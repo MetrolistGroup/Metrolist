@@ -20,8 +20,10 @@ import com.metrolist.shared.youtube.logging.YtLogger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.minutes
 
 suspend fun MusicDatabase.preserveKnownPlaylistEditability(
     items: List<YTItem>,
@@ -161,30 +163,29 @@ suspend fun MusicDatabase.cacheRemotePlaylist(
     if (pending.isNotEmpty()) dao.update(entity.copy(remoteSongCount = songs.size + pending.size))
 }
 
+private val playlistMembershipRefreshAge = 5.minutes
+private const val MAX_CACHED_PLAYLIST_REFRESHES = 3
+
 internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
     repository: YouTubeRepository,
     playlists: List<PlaylistItem>,
+    currentRemotePlaylistIds: Set<String> = emptySet(),
     isCurrent: () -> Boolean,
 ) {
     val dao = dao()
     var complete = true
-    for (playlist in playlists.distinctBy { it.id.removePrefix("VL") }) {
-        if (!isCurrent()) return
-        if (playlist.isLocal || LibraryDeletionTracker.isDeleted(playlist)) continue
-        val entity = dao.findPlaylistEntity(playlist.id) ?: continue
-        if (entity.isLocal || entity.browseId == null) continue
-        val count = dao.localPlaylistSongCount(entity.id)
-        val expectedCount = entity.remoteSongCount
-        if (expectedCount != null && expectedCount > 0 && count >= expectedCount) continue
-        if (expectedCount == 0 && count == 0 && entity.isAutoSync) continue
+    val cached = mutableListOf<PlaylistEntity>()
+
+    suspend fun refreshMembership(entity: PlaylistEntity) {
+        val browseId = entity.browseId ?: return
         try {
-            val firstPage = repository.getPlaylistPageData(entity.browseId, applyContentFilters = false)
+            val firstPage = repository.getPlaylistPageData(browseId, applyContentFilters = false)
             val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
-            if (!isCurrent()) return
-            if (page.isOffline) continue
-            val header = page.sections["header"]?.firstOrNull() as? PlaylistItem ?: continue
+            if (!isCurrent() || page.isOffline) return
+            val header = page.sections["header"]?.firstOrNull() as? PlaylistItem ?: return
             withDatabaseTransaction {
-                if (isCurrent() && dao.findPlaylistEntity(entity.id) != null) {
+                val current = dao.findPlaylistEntity(entity.id)
+                if (isCurrent() && current == entity) {
                     cacheRemotePlaylist(entity.id, header, page.songs)
                 }
             }
@@ -195,10 +196,46 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
             YtLogger.e("LibrarySync", "Playlist membership repair failed type=${error::class.simpleName}")
             if (isCurrent()) {
                 YouTubeSyncState.failed("playlist-membership") {
-                    if (isCurrent()) repairRemotePlaylistMembership(repository, playlists, isCurrent)
+                    if (isCurrent()) repairRemotePlaylistMembership(repository, playlists, currentRemotePlaylistIds, isCurrent)
                 }
             }
         }
+    }
+
+    for (playlist in playlists.distinctBy { it.id.removePrefix("VL") }) {
+        if (!isCurrent()) return
+        if (playlist.isLocal || LibraryDeletionTracker.isDeleted(playlist)) continue
+        val entity = dao.findPlaylistEntity(playlist.id) ?: continue
+        if (entity.isLocal || entity.browseId == null) continue
+        val count = dao.localPlaylistSongCount(entity.id)
+        val expectedCount = entity.remoteSongCount
+        if (
+            (expectedCount != null && expectedCount > 0 && count >= expectedCount) ||
+            (expectedCount == 0 && count == 0 && entity.isAutoSync)
+        ) {
+            if (entity.browseId.isSyncablePlaylistId() && entity.browseId.removePrefix("VL") in currentRemotePlaylistIds) {
+                cached += entity
+            }
+            continue
+        }
+        refreshMembership(entity)
+    }
+
+    // A cached count cannot prove membership is current, especially when library results omit counts.
+    // Revalidate a bounded, oldest-first batch after the ordinary missing-membership repairs.
+    val cutoff = Clock.System.now() - playlistMembershipRefreshAge
+    var refreshed = 0
+    for (entity in cached.sortedBy { it.lastUpdateTime }) {
+        if (!isCurrent()) return
+        if (refreshed >= MAX_CACHED_PLAYLIST_REFRESHES) break
+        val needsRefresh =
+            entity.remoteHeader == null ||
+                entity.lastUpdateTime?.toInstant(TimeZone.UTC)?.let { it <= cutoff } != false ||
+                (entity.isEditable && dao.hasUnresolvedPlaylistOccurrences(entity.id))
+        if (!needsRefresh || dao.hasPendingPlaylistAdds(entity.id)) continue
+        if (dao.findPlaylistEntity(entity.id) != entity) continue
+        refreshed++
+        refreshMembership(entity)
     }
     if (complete && isCurrent()) YouTubeSyncState.succeeded("playlist-membership")
 }

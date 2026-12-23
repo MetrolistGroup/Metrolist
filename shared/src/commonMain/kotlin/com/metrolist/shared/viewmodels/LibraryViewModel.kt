@@ -705,7 +705,13 @@ class LibraryViewModel(
                             val savedPlaylists =
                                 loadLocalItems(db, setOf(LocalLibraryCollection.PLAYLISTS), groupDownloads = false)
                                     .filterIsInstance<PlaylistItem>()
-                            db.repairRemotePlaylistMembership(repository, savedPlaylists) {
+                            val currentRemotePlaylistIds =
+                                if (canReconcile) {
+                                    musicItems.filterIsInstance<PlaylistItem>().mapTo(mutableSetOf()) { it.id.removePrefix("VL") }
+                                } else {
+                                    emptySet()
+                                }
+                            db.repairRemotePlaylistMembership(repository, savedPlaylists, currentRemotePlaylistIds) {
                                 isCurrentRefresh()
                             }
                         }
