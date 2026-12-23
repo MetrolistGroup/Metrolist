@@ -93,13 +93,21 @@ class ExternalMusicLinkTest {
 
         val localized = MusicLinkMetadata(MusicLinkType.SONG, "First Love", "宇多田ヒカル", durationSeconds = 258)
         assertEquals("top", localized.matchSong(listOf(song("top", "First Love", "Hikaru Utada", 257)))?.id)
+        assertNull(localized.copy(artist = "Someone Else").matchSong(listOf(song("top", "First Love", "Hikaru Utada", 257))))
+        assertNull(remaster.matchSong(listOf(studio.copy(duration = null))))
 
         val translated = MusicLinkMetadata(MusicLinkType.SONG, "結び", "Ayumu Imazu", durationSeconds = 207)
         val liveTranslated = song("live", "結び - musubi (Live)", "Ayumu Imazu", 207)
         assertEquals("song", translated.matchSong(listOf(liveTranslated, song("song", "結び - musubi", "Ayumu Imazu", 207)))?.id)
         assertNull(translated.matchSong(listOf(liveTranslated)))
 
-        val score = MusicLinkMetadata(MusicLinkType.SONG, "Hurricane (feat. SZA) [From GTAVI: Original Score]", "Justice, SZA")
+        val score =
+            MusicLinkMetadata(
+                MusicLinkType.SONG,
+                "Hurricane (feat. SZA) [From GTAVI: Original Score]",
+                "Justice, SZA",
+                durationSeconds = 200,
+            )
         assertEquals("Hurricane Justice", score.searchQueries.last())
         assertEquals("song", score.matchSong(listOf(song("song", "Hurricane (feat. SZA)", "Justice", 200)))?.id)
         assertEquals("Iron Man", MusicLinkMetadata(MusicLinkType.SONG, "Iron Man - 2012 - Remaster").searchQuery)

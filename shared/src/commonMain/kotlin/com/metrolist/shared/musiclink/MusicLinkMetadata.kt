@@ -96,9 +96,11 @@ internal fun appleLinkMetadata(
 
 /** Returns the same recording, or null when none of the [candidates] is certain enough to play unasked. */
 internal fun MusicLinkMetadata.matchSong(candidates: List<SongItem>): SongItem? {
+    if (durationSeconds == null) return null
     val track = PlaylistImportManager.CsvTrack(title, artist, null, album = album, durationSeconds = durationSeconds)
     val plainTrack = track.copy(title = title.withoutCredits())
-    val songs = candidates.map { it.copy(title = it.title.withoutTranslation(plainTrack.title)) }
+    val songs =
+        candidates.filter { it.duration != null }.map { it.copy(title = it.title.withoutTranslation(plainTrack.title)) }
     val sameRating = songs.filter { isExplicit == null || it.isExplicit == isExplicit }
     val match =
         listOf(sameRating, songs).firstNotNullOfOrNull { pool ->
@@ -107,8 +109,8 @@ internal fun MusicLinkMetadata.matchSong(candidates: List<SongItem>): SongItem? 
         }
             // The services can spell an artist in different scripts, so the title and length identify the top result instead.
             ?: songs.firstOrNull()?.takeIf { song ->
-                song.title.comparable() == title.comparable() &&
-                    durationSeconds != null && song.duration != null &&
+                song.title.comparable() == title.comparable() && song.duration != null &&
+                    artist.hasOtherScript() != song.artists.any { it.name.hasOtherScript() } &&
                     abs(durationSeconds - song.duration) <= LOCALIZED_ARTIST_TOLERANCE_SECONDS
             }
     return match?.let { song -> candidates.first { it.id == song.id } }
@@ -132,6 +134,8 @@ private fun MusicLinkMetadata.artistMatches(artists: List<ArtistTiny>): Boolean 
         artist.split(',', '&').any { it.comparable() in names }
 }
 
+private fun String.hasOtherScript(): Boolean = any { it.isLetter() && it > LAST_LATIN_LETTER }
+
 private fun String.comparable(): String = lowercase().filter(Char::isLetterOrDigit).ifEmpty { trim().lowercase() }
 
 /** Removes guest credits, soundtrack names and editions, but keeps anything that names another recording. */
@@ -152,7 +156,7 @@ private fun String.withoutCredits(): String {
 
 /** YouTube Music adds a translation to titles in other scripts, as in "告白 - Kokuhaku". */
 private fun String.withoutTranslation(original: String): String {
-    if (original.none { it.isLetter() && it > LAST_LATIN_LETTER }) return this
+    if (!original.hasOtherScript()) return this
     return titleSeparator
         .findAll(this)
         .firstOrNull { separator ->

@@ -49,7 +49,11 @@ object SearchState {
                 val previous = uiState
                 val failed = state.historyMutationFailures > previous.historyMutationFailures
                 uiState = state
-                state.musicLinkTarget?.let(::openMusicLinkTarget)
+                state.musicLinkTarget?.let { target ->
+                    // A link that finishes after the user left search must not pull them away from the page they opened.
+                    val isSearchOpen = DesktopNavigation.navigator.state.currentRoute == Screen.Search
+                    if (isSearchOpen) openMusicLinkTarget(target) else controller.resetSearch()
+                }
                 if (previous.isQuerySubmitted && state.isQuerySubmitted && state.query != previous.query &&
                     parseExternalMusicLink(previous.query) != null
                 ) {

@@ -118,7 +118,7 @@ internal class MusicLinkResolver(
                 MusicLinkType.PLAYLIST -> error("Playlists open in the importer")
             }
         for (query in metadata.searchQueries) {
-            val results = repository.searchFiltered(query, filter, allowOfflineFallback = false, applyContentFilters = false).items
+            val results = repository.searchFiltered(query, filter, allowOfflineFallback = false).items
             val match =
                 when (metadata.type) {
                     MusicLinkType.SONG -> metadata.matchSong(results.filterIsInstance<SongItem>())
