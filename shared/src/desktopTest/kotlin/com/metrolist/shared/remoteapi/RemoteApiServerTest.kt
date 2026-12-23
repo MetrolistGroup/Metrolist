@@ -144,7 +144,7 @@ class RemoteApiServerTest {
             val explicit = Json.parseToJsonElement("""{"title":"Love/Hate.mp3","artist":"Mira"}""").jsonObject.toPlaylistTrack()
             assertTrue(explicit.canSearchByMetadata)
             assertEquals(explicit, explicit.toUnmatchedTrack().toPlaylistTrack())
-            assertFalse(UniversalPlaylistParser.parseImportable("Love/Hate.mp3").single().canSearchByMetadata)
+            assertFalse(UniversalPlaylistParser.parse("Love/Hate.mp3").single().canSearchByMetadata)
             val inferred = UniversalPlaylistParser.parseImportable("Signal.mp3").single()
             assertFalse(inferred.canSearchByMetadata)
             assertFalse(inferred.toUnmatchedTrack().toPlaylistTrack().canSearchByMetadata)
