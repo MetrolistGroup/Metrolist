@@ -157,6 +157,7 @@ import com.metrolist.shared.generated.resources.restore_replaces_data
 import com.metrolist.shared.generated.resources.restoring_backup
 import com.metrolist.shared.generated.resources.sensitive_backup
 import com.metrolist.shared.generated.resources.youtube_music
+import com.metrolist.shared.musiclink.PendingPlaylistImport
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportProgressState
@@ -526,6 +527,11 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 liveProgressState = ImportProgressState.Idle
             }
         }
+    }
+
+    val pendingPlaylistLink by PendingPlaylistImport.url.collectAsState()
+    LaunchedEffect(pendingPlaylistLink, isBusy) {
+        if (pendingPlaylistLink != null && !isBusy) PendingPlaylistImport.take()?.let(::handleLinkOrTextSubmitted)
     }
 
     fun openLinkOrTextInput(

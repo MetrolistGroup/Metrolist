@@ -63,6 +63,14 @@ Android, desktop and iOS request suggestions while the user types and load resul
 
 Desktop inline search uses the shared loader and does not start a separate preview search.
 
+### Spotify and Apple Music links
+
+`parseExternalMusicLink` finds a Spotify or Apple Music link in search text, a shared message or an opened URL. Episodes, shows and other link types stay ordinary searches. `MusicLinkResolver` reads the title, artist, duration and explicit flag without an account. Spotify data comes from the public embed page that playlist import also uses, and `spotify.link` addresses are followed first. Apple Music data comes from the iTunes Lookup API with the link's storefront, or the content country when the link has none.
+
+The resolver then searches YouTube Music. A song opens only when its title and artist match and its duration is within five seconds, with the source's explicit flag preferred. Guest credits, soundtrack names and edition suffixes such as "Remastered 2011" and "Deluxe" may differ, but live, remix and other versions may not. YouTube Music adds a translation to titles in other scripts, such as "結び - musubi", and the resolver ignores it. If the artist differs, only the top result can match, with the same title and a duration within two seconds, because the services can spell an artist in different scripts. Without a match, the app searches for the title and artist instead of guessing.
+
+Pasting a link shows the match in the suggestions, and submitting it opens the match. Playlist links go to the playlist importer through `PendingPlaylistImport`. On Android the user must allow these domains in the system's link settings, because only their owners can verify them.
+
 ## Home
 
 Home projects API renderers through shared models. Preserve shelf order, header endpoints, subtitles, durations and continuation ownership. Card shelves retain parent collections and child tracks through existing cards. Rich preview layouts need matching response data before implementation.

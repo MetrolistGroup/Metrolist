@@ -71,6 +71,7 @@ import com.metrolist.shared.listentogether.ListenTogetherPresentationText
 import com.metrolist.shared.listentogether.ListenTogetherTrackResolver
 import com.metrolist.shared.listentogether.toSongItem
 import com.metrolist.shared.model.canEdit
+import com.metrolist.shared.musiclink.PendingPlaylistImport
 import com.metrolist.shared.network.createHttpClient
 import com.metrolist.shared.playback.IosMemoryPressure
 import com.metrolist.shared.playback.IosPlaybackController
@@ -330,6 +331,8 @@ private fun MetrolistIOSContent() {
     var backupBusy by remember { mutableStateOf(false) }
     var foreignImportStatus by remember { mutableStateOf<String?>(null) }
     var showPlaylistImporter by rememberSaveable { mutableStateOf(false) }
+    val pendingPlaylistLink by PendingPlaylistImport.url.collectAsState()
+    LaunchedEffect(pendingPlaylistLink) { if (pendingPlaylistLink != null) showPlaylistImporter = true }
     val storageUsage by downloadManager.storageUsageUpdates.collectAsState()
     val cleanupSession by rememberUpdatedState {
         if (!sessionClosed) {

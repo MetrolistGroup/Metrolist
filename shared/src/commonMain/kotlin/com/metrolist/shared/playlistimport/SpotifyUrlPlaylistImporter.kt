@@ -175,12 +175,11 @@ object SpotifyUrlPlaylistImporter {
         }
     }
 
-    private suspend fun loadFromEmbed(
+    /** Loads the public embed page's state. Spotify answers HTTP 200 without a state for unknown or unavailable items. */
+    internal suspend fun loadEmbedState(
         type: String,
         id: String,
-        fallbackTitles: PlaylistImportFallbackTitles?,
-        onProgress: (loaded: Int, total: Int?) -> Unit,
-    ): Result<ImportedPlaylistData> {
+    ): JsonObject {
         val embedUrl = "https://open.spotify.com/embed/$type/$id"
         val response =
             withTimeoutOrNull(15_000.milliseconds) {
@@ -190,29 +189,32 @@ object SpotifyUrlPlaylistImporter {
                 }
             } ?: throw ImportException(ImportErrorKey.IncompleteSource)
         val html = response.bodyAsTextLimited(MAX_EMBED_HTML_BYTES)
-        if (!response.status.isSuccess() || html.isNullOrBlank()) {
-            return Result.failure(IllegalStateException("Spotify $type not found (HTTP ${response.status.value})"))
-        }
+        check(response.status.isSuccess() && !html.isNullOrBlank()) { "Spotify $type not found (HTTP ${response.status.value})" }
 
-        val scriptMatch =
-            Regex("""<script id="__NEXT_DATA__"[^>]*>(.*?)</script>""", RegexOption.DOT_MATCHES_ALL).find(html)
-                ?: return Result.failure(IllegalStateException("Could not parse Spotify embed payload"))
+        val nextData =
+            Regex("""<script id="__NEXT_DATA__"[^>]*>(.*?)</script>""", RegexOption.DOT_MATCHES_ALL).find(html)?.groupValues?.get(1)
+        return importJson
+            .parseToJsonElement(checkNotNull(nextData) { "Could not parse Spotify embed payload" })
+            .jsonObject["props"]
+            ?.jsonObject
+            ?.get("pageProps")
+            ?.jsonObject
+            ?.get("state")
+            ?.jsonObject
+            ?: error("Spotify metadata not found in embed")
+    }
 
-        val nextData = scriptMatch.groupValues[1]
-        val root = importJson.parseToJsonElement(nextData).jsonObject
+    internal fun embedEntity(state: JsonObject): JsonObject =
+        state["data"]?.jsonObject?.get("entity")?.jsonObject ?: error("Spotify metadata not found in embed")
 
-        val entity =
-            root["props"]
-                ?.jsonObject
-                ?.get("pageProps")
-                ?.jsonObject
-                ?.get("state")
-                ?.jsonObject
-                ?.get("data")
-                ?.jsonObject
-                ?.get("entity")
-                ?.jsonObject
-                ?: return Result.failure(IllegalStateException("Spotify metadata not found in embed"))
+    private suspend fun loadFromEmbed(
+        type: String,
+        id: String,
+        fallbackTitles: PlaylistImportFallbackTitles?,
+        onProgress: (loaded: Int, total: Int?) -> Unit,
+    ): Result<ImportedPlaylistData> {
+        val state = loadEmbedState(type, id)
+        val entity = embedEntity(state)
 
         val title =
             entity["name"]?.jsonPrimitive?.contentOrNull
@@ -253,13 +255,7 @@ object SpotifyUrlPlaylistImporter {
 
         if (type == "playlist" && trackList.size >= 100) {
             val accessToken =
-                root["props"]
-                    ?.jsonObject
-                    ?.get("pageProps")
-                    ?.jsonObject
-                    ?.get("state")
-                    ?.jsonObject
-                    ?.get("settings")
+                state["settings"]
                     ?.jsonObject
                     ?.get("session")
                     ?.jsonObject
