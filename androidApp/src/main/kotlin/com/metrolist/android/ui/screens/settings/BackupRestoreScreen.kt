@@ -754,8 +754,11 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     }
 
     val pendingPlaylistLink by PendingPlaylistImport.url.collectAsState()
+    val canPrepareLink by AndroidPlaylistImportTransfer.canPrepareLink.collectAsState()
     val canLoadPlaylist =
-        controlsEnabled && !showInputDialog && !showDestinationPicker && pendingImportData?.csv == null && duplicateWarning == null &&
+        controlsEnabled && canPrepareLink && errorDetails == null && !showInputDialog && !showDestinationPicker &&
+            pendingImportData?.csv == null &&
+            duplicateWarning == null &&
             !showSpotifyPlaylistPicker && !showSpotifyPreviewSheet && !showAppleMusicPlaylistPicker && !showAppleMusicPreviewSheet &&
             accountPlaylists == null && !checkCreation && !showBackupWarning &&
             !showSpotifyProviderDialog && !showAppleMusicProviderDialog && !showDeezerProviderDialog &&
@@ -764,9 +767,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             !isSpotifyAuthenticating && !isAppleMusicAuthenticating && !isDeezerAuthenticating && !isTidalAuthenticating &&
             !isAmazonAuthenticating
     LaunchedEffect(pendingPlaylistLink, canLoadPlaylist) {
-        if (pendingPlaylistLink != null &&
-            canLoadPlaylist
-        ) {
+        if (pendingPlaylistLink != null && canLoadPlaylist && AndroidPlaylistImportTransfer.canPrepareLink.value) {
             PendingPlaylistImport.take(pendingPlaylistLink)?.let(::handleLinkOrTextSubmitted)
         }
     }

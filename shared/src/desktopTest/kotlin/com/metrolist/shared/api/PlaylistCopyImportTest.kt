@@ -95,16 +95,17 @@ class PlaylistCopyImportTest {
                 assertIs<PlaylistCreationRejectedException>(failed.error)
                 assertEquals(1, creates)
                 Settings.shared.accountEmail = "updated@example.invalid"
-                assertEquals(Destination.NewSynced, writer.pending().single().destination)
+                val provisional = writer.pending().single()
+                assertEquals(Destination.NewSynced, provisional.destination)
                 Settings.shared.dataSyncId = "channel"
                 Settings.shared.delegatedSessionDataSyncId = "channel"
                 Settings.shared.delegatedSessionId = "page"
                 val discovered = writer.pending().single()
                 // Both an open provisional review and an already migrated journal belong to this session.
-                val retry = writer.stageBatch(listOf(staged.copy(revision = discovered.revision)), listOf(approval)).single()
+                val retry = writer.stageBatch(listOf(provisional), listOf(approval)).single()
                 assertEquals(discovered.account, retry.account)
                 assertFalse(retry.blocked)
-                assertEquals(listOf(song.id), retry.selectedIds)
+                assertEquals(listOf(song.id), writer.pending().single().selectedIds)
                 Settings.shared.delegatedSessionId = "different-page"
                 assertTrue(writer.pending().isEmpty())
                 Settings.shared.delegatedSessionId = "page"

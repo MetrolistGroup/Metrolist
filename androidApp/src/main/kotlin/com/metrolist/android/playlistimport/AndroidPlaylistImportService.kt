@@ -117,6 +117,14 @@ object AndroidPlaylistImportTransfer {
 
     internal val preparationResult: StateFlow<PlaylistImportPreparationResult?> = preparationStore.result
 
+    // The progress indicator can finish before the result is handed to its picker.
+    private val acceptingLinks = MutableStateFlow(true)
+    internal val canPrepareLink = acceptingLinks.asStateFlow()
+
+    private fun refreshLinkAvailability() {
+        acceptingLinks.value = pending == null && runningId == null && !preparationStore.hasResult()
+    }
+
     internal fun <T> prepareForeground(
         context: Context,
         playlistTitle: String,
@@ -260,7 +268,10 @@ object AndroidPlaylistImportTransfer {
                         val value = block(update)
                         TaskOutcome(value, completed?.invoke(value))
                     },
-                ).also { pending = it },
+                ).also {
+                    pending = it
+                    refreshLinkAvailability()
+                },
             )
         }
 
@@ -311,11 +322,16 @@ object AndroidPlaylistImportTransfer {
         } else {
             request.previousPreparation?.close()
         }
+        refreshLinkAvailability()
     }
 
     internal fun currentPreparationResult(requestId: String): PlaylistImportPreparationResult? = preparationStore.current(requestId)
 
-    internal fun clearPreparationResult(requestId: String) = preparationStore.clear(requestId)
+    @Synchronized
+    internal fun clearPreparationResult(requestId: String) {
+        preparationStore.clear(requestId)
+        refreshLinkAvailability()
+    }
 
     internal fun replacePreparationResult(
         data: ImportedPlaylistData,
@@ -331,6 +347,7 @@ object AndroidPlaylistImportTransfer {
         PlaylistImportStatusManager.cancel(request.statusId)
         complete(request, Result.failure(CancellationException()), replayPreparation = false)
         request.previousPreparation?.close()
+        refreshLinkAvailability()
         return true
     }
 
@@ -346,6 +363,7 @@ object AndroidPlaylistImportTransfer {
         request.preparationType?.let { type ->
             preparationStore.publish(PlaylistImportPreparationResult(requestId, type, Result.failure(error), request.previousPreparation))
         }
+        refreshLinkAvailability()
     }
 
     internal data class PendingRequest(

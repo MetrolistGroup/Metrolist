@@ -225,9 +225,8 @@ class ReviewWriter(
                 val restoring = snapshot.saved.isNotEmpty() && !snapshot.favorites
                 val before =
                     if (restoring) {
-                        localRows(
-                            snapshot,
-                        ).filter { snapshot.beforeMappings?.contains(it.id) != false }
+                        val earlier = snapshot.beforeMappings
+                        localRows(snapshot).filter { earlier == null || it.id in earlier }
                     } else {
                         emptyList()
                     }
@@ -396,7 +395,8 @@ private fun PendingImport.checkLocalProgress(local: List<PlaylistSongMap>): Pend
     if (missing.isEmpty()) return this
     val reopened =
         missing.map { row ->
-            val source = row.source ?: CsvTrack(row.songId, "", row.songId, searchAllowed = false)
+            // Older journals have no source metadata. A local URI must never become a video lookup.
+            val source = row.source ?: CsvTrack(row.songId, "", UniversalPlaylistParser.extractVideoId(row.songId), searchAllowed = false)
             PendingSong(row.index, source, selectedId = null)
         }
     return copy(revision = UUID.randomUUID().toString(), songs = (songs + reopened).sortedBy { it.index }, saved = present)
