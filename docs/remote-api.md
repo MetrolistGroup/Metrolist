@@ -49,7 +49,7 @@ curl -H "Authorization: Bearer <token>" -d '{"query":"Daft Punk One More Time"}'
 
 Creating or editing a synced playlist requires YouTube Music sign-in. Local playlists work while signed out.
 
-`create_playlist` and `add_to_playlist` accept a `tracks` array, playlist `text` (`Artist - Title` lines, CSV, M3U, JSON), or both. Supply a `video_id` to request a particular YouTube recording. For a search, give the `title` and include `artist`, `album` and `duration_seconds` when available. Duration is a non-negative integer in seconds. Zero, null and an omitted duration all mean unknown. The optional `custom_title` sets a display name after matching.
+`create_playlist` and `add_to_playlist` accept a `tracks` array, playlist `text` (`Artist - Title` lines, CSV, M3U, JSON), or both. Supply a `video_id` to request a particular YouTube recording. For a search, give the `title` and include `artist`, `album` and `duration_seconds` when available. Duration is a non-negative integer in seconds. Zero, null and an omitted duration all mean unknown. The legacy sentinel `-1` also means unknown. The optional `custom_title` sets a display name after matching.
 
 An unsupported link can be searched only when the playlist supplies both a title and an artist. A filename alone cannot start a search. Such entries carry `search_allowed: false` on retry without exposing the original path or URL. Supply a valid `video_id` to resolve one directly.
 

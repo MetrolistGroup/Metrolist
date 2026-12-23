@@ -502,7 +502,7 @@ internal suspend fun JsonObject.toPlaylistTrack(): PlaylistImportManager.CsvTrac
     val duration =
         when (this["duration_seconds"]) {
             null, JsonNull -> null
-            else -> int("duration_seconds")?.takeIf { it >= 0 } ?: throw ApiException(getString(Res.string.import_api_invalid_duration))
+            else -> int("duration_seconds")?.takeIf { it >= -1 } ?: throw ApiException(getString(Res.string.import_api_invalid_duration))
         }
     return PlaylistImportManager.CsvTrack(
         title = title,
@@ -610,8 +610,8 @@ private class SchemaBuilder {
                             add(JsonPrimitive("integer"))
                             add(JsonPrimitive("null"))
                         }
-                        put("minimum", 0)
-                        put("description", "Recording length in seconds. Zero or null means unknown.")
+                        put("minimum", -1)
+                        put("description", "Recording length in seconds. Zero, -1 or null means unknown.")
                         put("maximum", Int.MAX_VALUE)
                     }
                     putJsonObject("video_id") { put("type", "string") }

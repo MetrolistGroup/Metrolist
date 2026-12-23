@@ -97,11 +97,11 @@ internal fun appleLinkMetadata(
 
 /** Returns the same recording, or null when none of the [candidates] is certain enough to play unasked. */
 internal fun MusicLinkMetadata.matchSong(candidates: List<SongItem>): SongItem? {
-    if (durationSeconds == null) return null
+    if (durationSeconds == null || durationSeconds <= 0) return null
     val track = PlaylistImportManager.CsvTrack(title, artist, null, album = album, durationSeconds = durationSeconds)
     val plainTrack = track.copy(title = title.withoutCredits())
     val songs =
-        candidates.filter { it.duration != null }.map { it.copy(title = it.title.withoutTranslation(plainTrack.title)) }
+        candidates.filter { (it.duration ?: 0) > 0 }.map { it.copy(title = it.title.withoutTranslation(plainTrack.title)) }
     val sameRating = songs.filter { isExplicit == null || it.isExplicit == isExplicit }
     val match =
         listOf(sameRating, songs).firstNotNullOfOrNull { pool ->
@@ -109,13 +109,15 @@ internal fun MusicLinkMetadata.matchSong(candidates: List<SongItem>): SongItem? 
                 ?: bestTrackMatch(
                     track.copy(title = title.withoutCredits(keepPerformers = true)),
                     pool.map { it.copy(title = it.title.withoutCredits(keepPerformers = true)) },
+                    allowMissingRemaster = true,
                 )
         }
             // The services can spell an artist in different scripts, so the title and length identify the top result instead.
             ?: songs.firstOrNull()?.takeIf { song ->
                 song.title.comparable() == title.comparable() && song.duration != null &&
                     artist.hasOtherScript() != song.artists.any { it.name.hasOtherScript() } &&
-                    abs(durationSeconds - song.duration) <= LOCALIZED_ARTIST_TOLERANCE_SECONDS
+                    abs(durationSeconds - song.duration) <= LOCALIZED_ARTIST_TOLERANCE_SECONDS &&
+                    bestTrackMatch(track.copy(artist = ""), listOf(song)) != null
             }
     return match?.let { song -> candidates.first { it.id == song.id } }
 }
@@ -145,18 +147,23 @@ private fun String.comparable(): String = lowercase().filter(Char::isLetterOrDig
 /** Removes guest credits, soundtrack names and editions, but keeps anything that names another recording. */
 private fun String.withoutCredits(keepPerformers: Boolean = false): String {
     var title = trim()
+    val retained = mutableListOf<String>()
     while (true) {
-        val suffix = trailingQualifier.find(title) ?: return title
-        if (keepPerformers && guestQualifier.containsMatchIn(suffix.value)) return title
-        if (!creditQualifier.containsMatchIn(suffix.value) || otherRecordingQualifier.containsMatchIn(suffix.value)) return title
+        val suffix = trailingQualifier.find(title) ?: break
+        if (!creditQualifier.containsMatchIn(suffix.value) || otherRecordingQualifier.containsMatchIn(suffix.value)) break
+        val base = title.removeRange(suffix.range).trimEnd()
+        if (base.isEmpty()) break
         // Spotify also writes "Iron Man - 2012 - Remaster".
-        title =
-            title
-                .removeRange(suffix.range)
-                .replace(trailingYear, "")
-                .trimEnd()
-                .ifEmpty { return title }
+        if (keepPerformers && (guestQualifier.containsMatchIn(suffix.value) || remasterQualifier.containsMatchIn(suffix.value))) {
+            retained.add(suffix.value)
+            title = base
+        } else {
+            val stripped = base.replace(trailingYear, "").trimEnd()
+            if (stripped.isEmpty()) break
+            title = stripped
+        }
     }
+    return title + retained.asReversed().joinToString("")
 }
 
 /** YouTube Music adds a translation to titles in other scripts, as in "告白 - Kokuhaku". */
@@ -185,6 +192,7 @@ private val trailingQualifier = Regex("""\s+-\s+[^-()\[\]]+$|\s*[(\[][^()\[\]]+[
 private val trailingYear = Regex("""\s+-\s+\d{4}$""")
 private val titleSeparator = Regex("""\s+-\s+""")
 private const val LAST_LATIN_LETTER = '\u024F'
+private val remasterQualifier = Regex("""\bremaster(?:ed)?\b""", RegexOption.IGNORE_CASE)
 private val guestQualifier = Regex("""^\W*(?:feat|ft|featuring)\b""", RegexOption.IGNORE_CASE)
 private val creditQualifier =
     Regex(

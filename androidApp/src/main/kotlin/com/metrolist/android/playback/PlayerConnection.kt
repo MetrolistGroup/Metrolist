@@ -345,7 +345,7 @@ class PlayerConnection(
 
     internal fun shouldTakePreviewAudioFocus(): Boolean =
         (musicService?.player as? ExoPlaybackPlayer)?.shouldHandleAudioFocus()
-            ?: (!Settings.shared.playAlongsideOtherApps && appMayTakeAudioFocus(context))
+            ?: shouldHandlePlaybackAudioFocus(context)
 
     val audioSessionId: Int
         get() = musicService?.player?.getAudioSessionId() ?: 0

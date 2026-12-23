@@ -5081,6 +5081,9 @@
     <!-- Translators: Progress or status message for saving tracks in the playlist import. %1$d is the saved track count; %2$d is the total track count. -->
     <string name="import_status_saving_tracks">Saving to library: %1$d / %2$d…</string>
     <string name="import_review_pending">Pending reviews</string>
+    <string name="import_review_check_creation">Check YouTube Music first</string>
+    <string name="import_review_creation_unknown">YouTube Music did not confirm whether it created “%1$s”. Check your playlists before retrying. If it already exists, retrying could create a duplicate.</string>
+    <string name="import_review_retry_creation">Playlist missing, review again</string>
     <string name="import_review_pending_count">Songs saved for later · %1$d    Playlists · %2$d</string>
     <string name="import_review_pending_error">Could not load pending reviews. Try again.</string>
     <string name="import_review_title">Review import</string>
@@ -5154,7 +5157,7 @@
     <!-- Translators: Confirmation message about notification in the playlist import. %1$d is the imported song count; %2$s is the playlist name. -->
     <string name="import_notification_success">Imported %1$d songs into \u0022%2$s\u0022</string>
     <!-- Translators: Label for notification partial in the playlist import. %1$d is the imported song count; %2$s is the playlist name; %3$d is the unmatched song count. -->
-    <string name="import_notification_partial">Imported %1$d songs into \u0022%2$s\u0022 (%3$d could not be found)</string>
+    <string name="import_notification_partial">Imported %1$d songs into \u0022%2$s\u0022 (%3$d could not be loaded or matched)</string>
     <!-- Translators: Error message about notification in the playlist import. %1$s is the playlist name; %2$s is the failure reason. -->
     <string name="import_notification_failed">Failed to import \u0022%1$s\u0022: %2$s</string>
     <!-- Translators: Error message about unsupported link in the playlist import. -->
@@ -5678,7 +5681,7 @@
     <string name="import_api_no_matches">None of the tracks matched a song on YouTube Music.</string>
     <string name="import_api_missing_track">Each track needs a title or a valid video ID.</string>
     <string name="import_api_invalid_search">Expected a search_allowed boolean.</string>
-    <string name="import_api_invalid_duration">Expected a non-negative duration_seconds integer.</string>
+    <string name="import_api_invalid_duration">Expected whole seconds or -1 for an unknown duration.</string>
     <string name="import_error_incomplete_source">Could not load the complete playlist. Please try again.</string>
     <string name="ios_screen_privacy">Hide screen previews and recordings</string>
     <string name="ios_screen_privacy_description">Hide app content in the app switcher and during screen recording or mirroring. iOS still allows screenshots.</string>

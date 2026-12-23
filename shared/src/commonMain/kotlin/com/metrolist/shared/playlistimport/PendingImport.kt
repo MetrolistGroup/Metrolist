@@ -19,6 +19,7 @@ internal data class SavedOccurrence(
     val songId: String,
     val mappingId: Int?,
     val setVideoId: String?,
+    val source: CsvTrack? = null,
 )
 
 @Serializable
@@ -37,7 +38,12 @@ internal data class PendingImport(
     val writing: Boolean = false,
     val creatingLocal: Boolean = false,
     val creatingRemote: Boolean = false,
+    val failedIndices: Set<Int> = emptySet(),
+    val beforeMappings: Set<Int>? = null,
+    val beforeRemote: Set<String>? = null,
 ) {
+    val creationUncertain get() = writing && creatingRemote && remote && playlistId == null && browseId == null
+
     fun destination(current: PlaylistEntity?): Destination? =
         when {
             favorites -> {
@@ -73,6 +79,7 @@ internal data class PendingImport(
             provider = provider,
             pendingId = id,
             blocked = destination == null || account != reviewAccount(),
+            creationUncertain = creationUncertain,
             revision = revision,
             account = account,
             selectedIds = songs.map { it.selectedId },

@@ -190,15 +190,17 @@ class ReviewSession(
             }
 
     suspend fun prepare() {
-        if (step != ReviewStep.MATCHING || !preparing.tryLock()) return
-        error = null
-        progress = 0
+        // A replacement screen can start before the old matching coroutine finishes cancelling.
+        preparing.lock()
         try {
+            if (step != ReviewStep.MATCHING) return
+            error = null
+            progress = 0
             groups =
                 withContext(Dispatchers.Default) {
                     var completed = 0
                     playlists.map { playlist ->
-                        check(playlist.account == reviewAccount())
+                        check(isCurrentReviewAccount(playlist.account))
                         val rows =
                             if (playlist.blocked || playlist.tracks.isEmpty()) {
                                 emptyList()

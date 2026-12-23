@@ -222,6 +222,7 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.tidalimport.TidalImportManager
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
+import com.metrolist.shared.ui.components.PendingReviewDialog
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.menu.CsvColumnMappingDialog
@@ -333,10 +334,11 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             ReviewWriter(database, GlobalYouTubeRepository.instance, File(appContext.noBackupFilesDir, "import-reviews.json"))
         }
     val account = reviewAccount()
-    var pendingReviews by remember(account) { mutableStateOf(emptyList<ReviewPlaylist>()) }
-    var pendingLoadFailed by remember(account) { mutableStateOf(false) }
     var pendingJob by remember { mutableStateOf<Job?>(null) }
     var pendingRetry by remember { mutableIntStateOf(0) }
+    var pendingReviews by remember(reviewWriter, account, controlsEnabled, pendingRetry) { mutableStateOf(emptyList<ReviewPlaylist>()) }
+    var pendingLoadFailed by remember(reviewWriter, account, controlsEnabled, pendingRetry) { mutableStateOf(false) }
+    var checkCreation by remember(pendingReviews) { mutableStateOf(false) }
     LaunchedEffect(reviewWriter, account, controlsEnabled, pendingRetry) {
         if (!controlsEnabled) return@LaunchedEffect
         pendingJob = currentCoroutineContext().job
@@ -616,6 +618,10 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
         AndroidPlaylistImportTransfer.openReview(ReviewSession(playlists, playlistImportManager))
     }
 
+    if (checkCreation) {
+        PendingReviewDialog(pendingReviews, onDismiss = { checkCreation = false }, onReview = ::openReview)
+    }
+
     fun ImportedPlaylistData.forReview(
         destination: PlaylistImportManager.Destination,
         name: String = title,
@@ -750,9 +756,19 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     val pendingPlaylistLink by PendingPlaylistImport.url.collectAsState()
     val canLoadPlaylist =
         controlsEnabled && !showInputDialog && !showDestinationPicker && pendingImportData?.csv == null && duplicateWarning == null &&
-            !showSpotifyPlaylistPicker && !showSpotifyPreviewSheet && !showAppleMusicPlaylistPicker && !showAppleMusicPreviewSheet
+            !showSpotifyPlaylistPicker && !showSpotifyPreviewSheet && !showAppleMusicPlaylistPicker && !showAppleMusicPreviewSheet &&
+            accountPlaylists == null && !checkCreation && !showBackupWarning &&
+            !showSpotifyProviderDialog && !showAppleMusicProviderDialog && !showDeezerProviderDialog &&
+            !showTidalProviderDialog && !showAmazonProviderDialog &&
+            !showSpotifyLogin && !showAppleMusicLogin && !showDeezerLogin && !showTidalLogin && !showAmazonLogin &&
+            !isSpotifyAuthenticating && !isAppleMusicAuthenticating && !isDeezerAuthenticating && !isTidalAuthenticating &&
+            !isAmazonAuthenticating
     LaunchedEffect(pendingPlaylistLink, canLoadPlaylist) {
-        if (pendingPlaylistLink != null && canLoadPlaylist) PendingPlaylistImport.take()?.let(::handleLinkOrTextSubmitted)
+        if (pendingPlaylistLink != null &&
+            canLoadPlaylist
+        ) {
+            PendingPlaylistImport.take(pendingPlaylistLink)?.let(::handleLinkOrTextSubmitted)
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -2061,10 +2077,10 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             },
                         enabled = controlsEnabled && (pendingLoadFailed || pendingReviews.isNotEmpty()),
                         onClick = {
-                            if (pendingLoadFailed) {
-                                pendingRetry++
-                            } else {
-                                openReview(pendingReviews)
+                            when {
+                                pendingLoadFailed -> pendingRetry++
+                                pendingReviews.any { it.creationUncertain } -> checkCreation = true
+                                else -> openReview(pendingReviews)
                             }
                         },
                     ),

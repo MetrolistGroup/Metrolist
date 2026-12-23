@@ -14,6 +14,7 @@ data class ReviewPlaylist(
     val coverUrl: String? = null,
     val pendingId: String? = null,
     val blocked: Boolean = false,
+    val creationUncertain: Boolean = false,
     val revision: String? = null,
     val account: String = reviewAccount(),
     val selectedIds: List<String?> = emptyList(),
@@ -48,6 +49,8 @@ private fun reviewKey(
     val key = listOf(identity, delegation, Settings.shared.innerTubeAuthUser).joinToString("\u0000")
     return key.encodeUtf8().sha256().hex()
 }
+
+fun isCurrentReviewAccount(key: String): Boolean = key == reviewAccount() || key in provisionalReviewKeys()
 
 // Only the verified discovery of a channel under the same credentials may claim its provisional reviews.
 internal fun provisionalReviewKeys(): Set<String> {

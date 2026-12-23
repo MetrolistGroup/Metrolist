@@ -278,6 +278,14 @@ class UniversalPlaylistParserTest {
             assertEquals(guest, match(duet, listOf(guest)))
             val creditFirst = song("first", "Signal (feat. Rio, Live)")
             assertEquals(creditFirst, match(duet, listOf(creditFirst)))
+            for (delimiter in listOf(" - ", " – ", " — ", " / ")) {
+                val remaster = source.copy(title = "Signal (feat. Rio${delimiter}2011 Remaster)")
+                val exact = song("exact", "Signal (feat. Rio) (2011 Remaster)")
+                assertEquals(exact, match(remaster, listOf(exact)))
+                assertNull(
+                    match(remaster, listOf(song("wrong", "Signal (feat. Rio) (2015 Remaster)"), song("plain", "Signal (feat. Rio)"))),
+                )
+            }
             val creditBetween = song("between", "Signal (Live, feat. Rio, 2011 Remaster)")
             assertEquals(creditBetween, match(source.copy(artist = "Mira, Rio"), listOf(creditBetween)))
             assertNull(match(duet, listOf(song("solo", "Signal (Live)"), song("other", "Signal (Live, feat. Tom)"))))
@@ -355,6 +363,9 @@ class UniversalPlaylistParserTest {
             assertEquals(selected, match(source, results.reversed()))
             assertEquals(reissue, match(source.copy(durationSeconds = 264), results))
             assertEquals(reissue, match(source, listOf(reissue), cached = original))
+            assertEquals(reissue, match(source, results, cached = reissue))
+            assertEquals(original, match(source.copy(durationSeconds = 265), results, cached = reissue))
+            assertNull(match(source, listOf(original, reissue.copy(duration = 280)), cached = reissue))
             assertNull(match(source, emptyList(), cached = original))
 
             val copies = List(5) { original.copy(id = "copy-$it") }
