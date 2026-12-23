@@ -1,4 +1,4 @@
-- Lecture YouTube Music ultra-rapide et sans interruption
+- Lecture YouTube Music ultrarapide et sans interruption
 - Prise en charge de la connexion à YouTube Music (il est aussi possible de profiter pleinement de l'application sans se connecter)
 - Design Material 3 Expressive
 - Discord Rich Presence, Scrobbling via Last.fm et Listenbrainz

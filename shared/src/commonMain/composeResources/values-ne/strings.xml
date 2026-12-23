@@ -768,10 +768,6 @@
     <string name="ai_api_key_label">AI API कुञ्ज</string>
     <string name="ai_system_prompt_label">प्रणाली प्रम्प्ट</string>
     <string name="ai_translation_enable">गीतका शब्द अनुवाद गर्नुहोस्</string>
-    <string name="ai_translation_enable_description">मूल शब्दहरूको तल आफ्नै भाषामा गीतका शब्द हेर्नुहोस्</string>
-    <string name="ai_translation_for_track">यस ट्र्याकको लागि AI अनुवाद</string>
-    <string name="ai_translation_new_title">नयाँ AI लिरिक्स अनुवाद</string>
-    <string name="ai_translation_new_desc">नयाँ अनुवाद सिर्जना गर्नुहोस्</string>
     <string name="ai_translation_mode_literal">अनुवाद</string>
     <string name="ai_translation_mode_transcribed">ट्रान्सक्रिप्सन</string>
     <string name="device_language">डिभाइस भाषा</string>
@@ -1051,7 +1047,6 @@
     <string name="keyboard_shortcuts">कीबोर्ड शॉर्टकट्स</string>
     <!-- Desktop: keyboard shortcuts sheet -->
     <!-- Desktop player & lyrics menu -->
-    <string name="automatic_mode">स्वचालित मोड</string>
     <string name="downloading_percent">डाउनलोड गरिँदै…%1$d%2$s</string>
     <string name="hide_queue">क्यु लुकाउनुहोस्</string>
     <string name="lyrics_menu">लिरिक्स मेनु</string>

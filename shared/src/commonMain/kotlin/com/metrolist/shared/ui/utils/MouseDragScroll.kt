@@ -60,9 +60,8 @@ internal fun Modifier.mouseDragScroll(
     horizontal: Boolean,
     flingBehavior: FlingBehavior,
     reverseDirection: Boolean = false,
-    onScroll: ((Float) -> Unit)? = null,
 ): Modifier =
-    pointerInput(state, horizontal, reverseDirection, flingBehavior, onScroll) {
+    pointerInput(state, horizontal, reverseDirection, flingBehavior) {
         coroutineScope {
             val pointerScope: CoroutineScope = this
             awaitEachGesture {
@@ -100,8 +99,7 @@ internal fun Modifier.mouseDragScroll(
                                 pointerScope.launch {
                                     state.scroll(MutatePriority.UserInput) {
                                         for (amount in channel) {
-                                            val consumed = scrollBy(if (reverseDirection) amount else -amount)
-                                            onScroll?.invoke(consumed)
+                                            scrollBy(if (reverseDirection) amount else -amount)
                                         }
                                         if (completed) {
                                             with(flingBehavior) { performFling(releaseVelocity) }

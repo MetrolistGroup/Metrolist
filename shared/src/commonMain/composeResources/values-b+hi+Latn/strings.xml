@@ -648,7 +648,6 @@
     <string name="openrouter_auth_instruction">Apne browser mein OpenRouter ka dikhaya hua anumati code yahan chipkaaye.</string>
     <string name="openrouter_auth_code">Anumati code</string>
     <string name="ai_translation_enable">Gaane ke bol ka anuvaad karein</string>
-    <string name="ai_translation_enable_description">Asli bol ke neeche apni bhasha mein gaane ke bol dekhein</string>
     <string name="artist_latest_release">Sabse nayi release</string>
     <string name="error_occurred">Ek gadbadi hui</string>
     <string name="lyrics_romanization_enable">Bol Latin aksharon mein dikhayein</string>

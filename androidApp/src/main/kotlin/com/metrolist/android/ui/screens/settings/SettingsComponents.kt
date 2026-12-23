@@ -28,6 +28,7 @@ fun switchSettingsItem(
     enabled: Boolean = true,
     isBeta: Boolean = false,
     wrapTitle: Boolean = false,
+    currentChecked: () -> Boolean = { checked },
 ): SettingsSubScreenItem =
     SettingsSubScreenItem(
         title = title,
@@ -46,7 +47,7 @@ fun switchSettingsItem(
         checked = checked,
         onClick =
             if (enabled) {
-                { onCheckedChange(!checked) }
+                { onCheckedChange(!currentChecked()) }
             } else {
                 null
             },

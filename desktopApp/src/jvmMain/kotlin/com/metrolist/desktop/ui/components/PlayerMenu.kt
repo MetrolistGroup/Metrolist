@@ -526,6 +526,7 @@ fun PlayerMenuPanel(
     isLyricsActive: Boolean = false,
     onToggleFullscreen: (() -> Unit)? = null,
     isFullscreen: Boolean = false,
+    overflowActions: List<PlayerMenuAction> = emptyList(),
 ) {
     val currentTrack = PlayerState.currentTrack
     val playback = LocalPlaybackController.current
@@ -750,6 +751,7 @@ fun PlayerMenuPanel(
                         }
                     },
                 ),
+                overflowActions,
             ),
     )
 }

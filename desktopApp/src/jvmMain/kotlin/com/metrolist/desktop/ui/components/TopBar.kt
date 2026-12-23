@@ -212,7 +212,6 @@ fun DesktopWindowScope.CustomTitleBar(
     requestBackgroundFocus: () -> Unit,
     selectedNavIndex: Int = 0,
     hideSearch: Boolean = false,
-    showAccountButton: Boolean,
     canGoBack: Boolean,
     canGoForward: Boolean,
     onBack: () -> Unit,
@@ -235,6 +234,7 @@ fun DesktopWindowScope.CustomTitleBar(
                 if (isMacOS) {
                     Spacer(Modifier.width(12.dp))
                 }
+                AccountMenuButton()
                 TopBarNavigationButtons(
                     canGoBack = canGoBack,
                     canGoForward = canGoForward,
@@ -268,7 +268,6 @@ fun DesktopWindowScope.CustomTitleBar(
                     PlaylistImportProgressIndicator()
                 }
                 ExpressiveDownloadIndicatorPill(colorScheme)
-                if (showAccountButton) AccountMenuButton()
             },
         )
     }
@@ -296,7 +295,6 @@ fun DesktopWindowScope.TopBarWithPlayer(
     onMaximized: () -> Unit,
     toggleWindowFullscreen: () -> Unit,
     showSearchInTopBar: Boolean = true,
-    showAccountButton: Boolean,
     canGoBack: Boolean,
     canGoForward: Boolean,
     onBack: () -> Unit,
@@ -332,6 +330,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
             background = colorScheme.surfaceContainer,
             startSpacing = 4.dp,
             start = {
+                AccountMenuButton()
                 TopBarNavigationButtons(
                     canGoBack = canGoBack,
                     canGoForward = canGoForward,
@@ -690,7 +689,6 @@ fun DesktopWindowScope.TopBarWithPlayer(
                     PlaylistImportProgressIndicator()
                 }
                 ExpressiveDownloadIndicatorPill(colorScheme)
-                if (showAccountButton) AccountMenuButton()
             },
         )
     }
@@ -757,15 +755,17 @@ private fun TitleBarLayout(
         val leftInset = trafficLightInset.roundToPx() + edgePadding
         val rightInset = captionInsets.getRight(this, layoutDirection) + edgePadding
         val usableWidth = (width - leftInset - rightInset).coerceAtLeast(0)
-        // Same budget as the old 1:2:1 weights: half the usable width for the center, a quarter per side.
+        // The start buttons cannot shrink, so in a narrow window the center gives up space to them. The end
+        // group keeps up to a quarter of the width and also gets whatever the center leaves unused.
+        val startPlaceable =
+            startMeasurables.first().measure(Constraints(maxWidth = usableWidth / 2, minHeight = height, maxHeight = height))
+        val endReserve = endMeasurables.first().maxIntrinsicWidth(height).coerceAtMost(usableWidth / 4)
+        val centerMaxWidth = (usableWidth - startPlaceable.width - endReserve).coerceAtMost(usableWidth / 2)
         val centerPlaceable =
-            centerMeasurables.first().measure(
-                Constraints(maxWidth = usableWidth / 2, minHeight = height, maxHeight = height),
-            )
-        val sideConstraints =
-            Constraints(maxWidth = (usableWidth - centerPlaceable.width) / 2, minHeight = height, maxHeight = height)
-        val startPlaceable = startMeasurables.first().measure(sideConstraints)
-        val endPlaceable = endMeasurables.first().measure(sideConstraints)
+            centerMeasurables.first().measure(Constraints(maxWidth = centerMaxWidth, minHeight = height, maxHeight = height))
+        val endMaxWidth = usableWidth - startPlaceable.width - centerPlaceable.width
+        val endPlaceable =
+            endMeasurables.first().measure(Constraints(maxWidth = endMaxWidth, minHeight = height, maxHeight = height))
         // Window insets are physical, so place in physical coordinates and swap the groups for RTL.
         val isRtl = layoutDirection == LayoutDirection.Rtl
         val leftPlaceable = if (isRtl) endPlaceable else startPlaceable
@@ -856,30 +856,26 @@ private fun DevtoolsButton(colorScheme: ColorScheme) {
 }
 
 @Composable
-internal fun AccountMenuButton(
-    modifier: Modifier = Modifier,
-    size: Dp = 40.dp,
-    avatarSize: Dp = 28.dp,
-) {
+private fun AccountMenuButton() {
     var showAccountMenu by remember { mutableStateOf(false) }
     val description = stringResource(Res.string.cd_account_menu)
-    Box(modifier) {
+    Box {
         IconButton(
             onClick = { showAccountMenu = !showAccountMenu },
-            modifier = Modifier.size(size).navigationPopupSource().semantics { contentDescription = description },
+            modifier = Modifier.size(40.dp).navigationPopupSource().semantics { contentDescription = description },
             shapes = IconButtonDefaults.shapes(),
         ) {
             val profilePicUrl = AuthState.profilePicUrl
             if (AuthState.isSignedIn && !profilePicUrl.isNullOrBlank()) {
                 AsyncImage(
                     url = profilePicUrl,
-                    modifier = Modifier.size(avatarSize).clip(CircleShape),
+                    modifier = Modifier.size(28.dp).clip(CircleShape),
                 )
             } else {
                 Icon(
                     MetrolistIcons.Outlined.AccountCircle,
                     contentDescription = null,
-                    modifier = Modifier.size(avatarSize - 4.dp),
+                    modifier = Modifier.size(24.dp),
                     tint = with(MaterialTheme.colorScheme) { if (showAccountMenu) primary else onSurfaceVariant },
                 )
             }

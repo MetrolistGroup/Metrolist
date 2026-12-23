@@ -45,7 +45,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.Month
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Clock
@@ -66,7 +66,7 @@ fun WrappedHomeCard(
     onDismissed: (message: String) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val today = Clock.System.todayIn(TimeZone.currentSystemDefault())
+    val today = Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
     var dismissed by remember { mutableStateOf(false) }
     if (dismissed || !wrappedHomeCardDue(today)) return
     val message = stringResource(Res.string.wrapped_home_card_dismissed, today.year.toString())

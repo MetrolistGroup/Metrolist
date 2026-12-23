@@ -934,13 +934,18 @@ fun main() {
 
 private val waylandFallbackAttempted = AtomicBoolean(false)
 
-private fun retryWithXWayland(error: Throwable) {
-    synchronized(shutdownRecoveryLock) {
-        if (!OsUtil.isLinux || !WaylandScale.isNativeWaylandActive() || isShuttingDown.get()) return
-        val hasX11Display =
+private fun canRetryWithXWayland(): Boolean =
+    OsUtil.isLinux &&
+        WaylandScale.isNativeWaylandActive() &&
+        (
             !System.getenv("DISPLAY").isNullOrBlank() ||
                 System.getenv("XDG_RUNTIME_DIR")?.let { File(it, "x11-display").isFile } == true
-        if (!hasX11Display || !waylandFallbackAttempted.compareAndSet(false, true)) return
+        )
+
+private fun retryWithXWayland(error: Throwable) {
+    synchronized(shutdownRecoveryLock) {
+        if (isShuttingDown.get() || !canRetryWithXWayland()) return
+        if (!waylandFallbackAttempted.compareAndSet(false, true)) return
         System.err.println("[Main] Wayland failed, retrying with XWayland: ${error.javaClass.simpleName}")
         val recordedWaylandAttempt = System.getenv("METROLIST_WAYLAND_ATTEMPT_FILE")?.let { File(it).length() > 0 } == true
         if (WaylandScale.hasLauncherSupervisor() && recordedWaylandAttempt) {
@@ -1397,6 +1402,11 @@ private fun runDesktopApp(args: Array<String>) {
 
     applicationScope.launch(Dispatchers.IO) { ThemeUtils.observeSystemTheme() }
     startupJob = applicationScope.launch { initializeBackend() }
+
+    // Nucleus blocks on its own error dialog before rethrowing, which would hold up the automatic XWayland retry.
+    if (canRetryWithXWayland()) {
+        System.getProperties().putIfAbsent("nucleus.tao.fatalErrorDialog", "false")
+    }
 
     desktopApplication {
         if (!uiVisible) {

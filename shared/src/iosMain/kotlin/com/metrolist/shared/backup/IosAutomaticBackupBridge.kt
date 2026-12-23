@@ -60,7 +60,8 @@ fun createIosAutomaticBackup(completion: (Boolean) -> Unit) {
     val backupJob =
         CoroutineScope(SupervisorJob() + Dispatchers.Default).launch(start = CoroutineStart.LAZY) {
             try {
-                if (!Settings.shared.autoBackupEnabled) {
+                // A backup made while the Keychain is locked would lack the credentials.
+                if (!Settings.shared.autoBackupEnabled || Settings.shared.credentialsPending) {
                     completion(false)
                     return@launch
                 }

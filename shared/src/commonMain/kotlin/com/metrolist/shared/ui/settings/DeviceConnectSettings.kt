@@ -126,6 +126,13 @@ internal fun SettingsUiRegistryBuilder.deviceConnectPage(host: DeviceConnectSett
                     description = stringResource(Res.string.device_connect_server_failed),
                 ) { host.onEnabledChange(true) }
             }
+            if (state.forgetFailed) {
+                action(
+                    id = "deviceConnectForgetFailed",
+                    title = stringResource(Res.string.device_connect_forget_failed),
+                    enabled = false,
+                ) {}
+            }
             action(
                 id = "deviceConnectRescan",
                 title = stringResource(Res.string.device_connect_rescan),

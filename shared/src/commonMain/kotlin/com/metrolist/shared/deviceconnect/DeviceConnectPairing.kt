@@ -227,6 +227,13 @@ internal class DevicePairStore(
                     it.anonymous == identity.anonymous
             } + saved,
         )
+        try {
+            settings.checkSecretsSaved()
+        } catch (error: IllegalStateException) {
+            // The peer is told that pairing failed, so the grant must not be saved later.
+            write(pairs)
+            throw error
+        }
     }
 
     fun forget(
@@ -241,6 +248,7 @@ internal class DevicePairStore(
                     it.anonymous == identity.anonymous
             },
         )
+        settings.checkSecretsSaved()
     }
 
     fun forgetIfSecret(
@@ -260,7 +268,10 @@ internal class DevicePairStore(
                 removed = removed || matches
                 matches
             }
-        if (removed) write(kept)
+        if (removed) {
+            write(kept)
+            settings.checkSecretsSaved()
+        }
         return removed
     }
 

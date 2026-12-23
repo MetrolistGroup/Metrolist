@@ -1855,11 +1855,12 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             description = stringResource(Res.string.automatic_backup_location),
             items =
                 listOf(
-                    SettingsSubScreenItem(
+                    switchSettingsItem(
                         title = stringResource(Res.string.automatic_backup),
                         description = stringResource(Res.string.automatic_backup_description),
                         checked = appSettings.autoBackupEnabled,
-                        onClick = { appSettings.autoBackupEnabled = !appSettings.autoBackupEnabled },
+                        currentChecked = { appSettings.autoBackupEnabled },
+                        onCheckedChange = { appSettings.autoBackupEnabled = it },
                     ),
                     listChooserSettingsItem(
                         title = stringResource(Res.string.automatic_backup_frequency),

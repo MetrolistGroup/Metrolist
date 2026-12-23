@@ -529,7 +529,7 @@ kotlin {
                 }
                 implementation(libs.ktor.client.darwin)
                 implementation(libs.sqlite.bundled)
-                implementation("no.synth:kmp-zip:2.1.0")
+                implementation("no.synth:kmp-zip:3.0.0")
             }
         }
     }
