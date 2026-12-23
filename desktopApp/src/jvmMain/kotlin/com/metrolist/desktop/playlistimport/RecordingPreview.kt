@@ -48,10 +48,19 @@ internal class RecordingPreview(
     private data class InterruptedTrack(
         val instance: Long,
         val command: Long,
+        val pendingTransition: Long?,
+        val trackId: String? = PlayerState.currentTrack?.id,
+        val occurrence: String? = PlayerState.currentTrackOccurrenceId,
     ) {
+        // Resolving a track can replace the player instance after we pause it.
+        private fun sameLoad() =
+            pendingTransition != null && PlayerState.isCurrentPlaybackTransition(pendingTransition) &&
+                trackId != null && trackId == PlayerState.currentTrack?.id &&
+                occurrence == PlayerState.currentTrackOccurrenceId
+
         fun unchanged(): Boolean =
             PlayerState.explicitPlaybackGeneration == command &&
-                PlayerState.player.currentPlaybackInstanceId == instance &&
+                (PlayerState.player.currentPlaybackInstanceId == instance || sameLoad()) &&
                 !PlayerState.wantsPlayback &&
                 !PlayerState.keepsCanonicalMedia() &&
                 !PlayerState.castManager.state.value.isConnected
@@ -96,8 +105,9 @@ internal class RecordingPreview(
                     }
                     if (!PlayerState.castManager.state.value.isConnected && PlayerState.wantsPlayback) {
                         val instance = PlayerState.player.currentPlaybackInstanceId
+                        val pending = PlayerState.playbackTransitionGeneration.takeIf { PlayerState.isPlaybackLoading }
                         PlayerState.pause()
-                        interrupted = InterruptedTrack(instance, PlayerState.explicitPlaybackGeneration)
+                        interrupted = InterruptedTrack(instance, PlayerState.explicitPlaybackGeneration, pending)
                     }
                     val command = PlayerState.explicitPlaybackGeneration
                     playing = player

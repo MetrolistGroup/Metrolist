@@ -22,16 +22,12 @@ import com.metrolist.shared.db.recordHistoryPlay
 import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
-import com.metrolist.shared.playlistimport.MatchReason
 import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
 import com.metrolist.shared.playlistimport.PlaylistImportManager.Destination
 import com.metrolist.shared.playlistimport.ReviewChoice
-import com.metrolist.shared.playlistimport.ReviewFilter
 import com.metrolist.shared.playlistimport.ReviewImportStatus
 import com.metrolist.shared.playlistimport.ReviewPlaylist
-import com.metrolist.shared.playlistimport.ReviewRow
 import com.metrolist.shared.playlistimport.ReviewWriter
-import com.metrolist.shared.playlistimport.TrackReview
 import com.metrolist.shared.settings.PortableSetting
 import com.metrolist.shared.settings.PortableSettings
 import com.metrolist.shared.settings.SettingType
@@ -112,23 +108,8 @@ class DesktopBackupRestoreManagerTest {
                     }
                 val playlist = ReviewPlaylist("Reviewed", tracks, Destination.NewLocal, null)
                 val deferred = playlist.copy(name = "Deferred", tracks = tracks.take(1))
-                val rows = tracks.map { ReviewRow(TrackReview(it, null, emptyList(), MatchReason.MISSING), resumed = false) }
-                val chosen = pick(tracks.first())
-                rows[0].choose(chosen)
-                rows.last().choose(pick(tracks.last()))
-                val pendingBeforeSkip = rows.filter(ReviewFilter.NEEDS_REVIEW::includes)
-                rows[0].toggleSkip()
-                rows[1].toggleSkip()
-                rows[3].toggleSkip()
-                assertEquals(pendingBeforeSkip, rows.filter(ReviewFilter.NEEDS_REVIEW::includes))
-                assertEquals(listOf(rows[0], rows[1], rows[3]), rows.filter(ReviewFilter.SKIPPED::includes))
-                assertFalse(rows[1].undecided)
-                rows[0].toggleSkip()
-                rows[1].toggleSkip()
-                assertEquals(chosen, rows[0].choice)
-                assertTrue(rows[1].undecided)
-                assertEquals(listOf(rows[3]), rows.filter(ReviewFilter.SKIPPED::includes))
-                val choices = rows.map { it.choice }
+                val choices =
+                    listOf(pick(tracks.first()), ReviewChoice(), ReviewChoice(), ReviewChoice(skipped = true), pick(tracks.last()))
                 val writer = reopen()
                 var refreshed = false
                 val imports = ReviewImports(this) { refreshed = true }

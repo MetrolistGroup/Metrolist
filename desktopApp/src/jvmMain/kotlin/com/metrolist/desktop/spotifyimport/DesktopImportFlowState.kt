@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import com.metrolist.desktop.state.auth.AuthState
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.import_destination_favorites
 import com.metrolist.shared.generated.resources.ok
 import com.metrolist.shared.generated.resources.spotify_import_alert_title
 import com.metrolist.shared.playlistimport.ImportProgressState
@@ -133,6 +134,7 @@ internal fun DesktopImportStages(
     pickerContent: @Composable () -> Unit,
 ) {
     val playlists by remember(database) { database.dao().allPlaylists() }.collectAsState(emptyList())
+    val favorites = stringResource(Res.string.import_destination_favorites)
 
     fun review(
         destination: Destination,
@@ -141,7 +143,12 @@ internal fun DesktopImportStages(
         onReviewReady(
             state.previewPlaylists.map { playlist ->
                 ReviewPlaylist(
-                    name = name ?: playlist.name,
+                    name =
+                        when (destination) {
+                            Destination.Favorites -> favorites
+                            is Destination.EXISTING -> destination.playlist.name
+                            Destination.NewLocal, Destination.NewSynced -> name ?: playlist.name
+                        },
                     tracks =
                         playlist.tracks.map {
                             CsvTrack(
