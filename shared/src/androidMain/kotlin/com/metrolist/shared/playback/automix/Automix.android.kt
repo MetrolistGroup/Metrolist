@@ -35,7 +35,11 @@ internal actual fun automixPlatform(): AutomixPlatform? {
             ),
         // The APK keeps ONNX Runtime's JNI glue only. Its later System.loadLibrary("onnxruntime")
         // resolves to this already-loaded library by soname.
-        loadRuntime = { System.load(it.absolutePath) },
+        // API 37 refuses to load a native library that the app can still write to.
+        loadRuntime = {
+            check(it.setReadOnly()) { "Could not make ${it.name} read-only" }
+            System.load(it.absolutePath)
+        },
     )
 }
 
