@@ -153,24 +153,37 @@ class PlaylistMembershipRepairTest {
         runBlocking {
             val item = PlaylistItem("PLstale", "Stale", null)
             val sameCount = PlaylistItem("PLsamecount", "Same count", null)
+            val empty = PlaylistItem("PLempty", "Empty", null)
+            val playlists = listOf(item, sameCount, empty)
             database.cacheRemotePlaylist(item.id, item, listOf(song()))
-            database.cacheRemotePlaylist(sameCount.id, sameCount, listOf(song(), song().copy(id = "removed", playlistSetVideoId = "removed")))
-            for (playlist in listOf(item, sameCount)) {
+            database.cacheRemotePlaylist(
+                sameCount.id,
+                sameCount,
+                listOf(song(), song().copy(id = "removed", playlistSetVideoId = "removed")),
+            )
+            database.cacheRemotePlaylist(empty.id, empty, emptyList())
+            for (playlist in playlists) {
                 val entity = database.dao().findPlaylistEntity(playlist.id)!!
                 database.dao().update(entity.copy(lastUpdateTime = LocalDateTime(2000, 1, 1, 0, 0)))
             }
-            database.syncRemotePlaylists(listOf(item, sameCount))
+            database.syncRemotePlaylists(playlists)
             assertEquals(1, database.dao().findPlaylistEntity(item.id)!!.remoteSongCount)
+            assertEquals(2, database.dao().findPlaylistEntity(sameCount.id)!!.remoteSongCount)
+            assertEquals(0, database.dao().findPlaylistEntity(empty.id)!!.remoteSongCount)
 
-            database.repairRemotePlaylistMembership(repository, listOf(item, sameCount), setOf(item.id, sameCount.id)) { true }
+            database.repairRemotePlaylistMembership(repository, playlists, playlists.map { it.id }.toSet()) { true }
 
-            val mappings = database.dao().playlistSongs(item.id).first().map { it.map }
-            assertEquals(listOf("first", "second"), mappings.map { it.setVideoId })
-            assertEquals(listOf("song", "song"), mappings.map { it.songId })
-            assertEquals(2, database.dao().findPlaylistEntity(item.id)!!.remoteSongCount)
-            val sameCountMappings = database.dao().playlistSongs(sameCount.id).first().map { it.map }
-            assertEquals(listOf("first", "second"), sameCountMappings.map { it.setVideoId })
-            assertEquals(listOf("song", "song"), sameCountMappings.map { it.songId })
+            for (playlist in playlists) {
+                val mappings =
+                    database
+                        .dao()
+                        .playlistSongs(playlist.id)
+                        .first()
+                        .map { it.map }
+                assertEquals(listOf("first", "second"), mappings.map { it.setVideoId })
+                assertEquals(listOf("song", "song"), mappings.map { it.songId })
+                assertEquals(2, database.dao().findPlaylistEntity(playlist.id)!!.remoteSongCount)
+            }
         }
 
     @Test
@@ -186,7 +199,12 @@ class PlaylistMembershipRepairTest {
 
             database.repairRemotePlaylistMembership(repository, listOf(item), setOf(item.id)) { true }
 
-            val mappings = database.dao().playlistSongs(item.id).first().map { it.map }
+            val mappings =
+                database
+                    .dao()
+                    .playlistSongs(item.id)
+                    .first()
+                    .map { it.map }
             assertEquals(listOf("first", "second"), mappings.map { it.setVideoId })
             assertEquals(listOf("song", "song"), mappings.map { it.songId })
         }
@@ -204,13 +222,37 @@ class PlaylistMembershipRepairTest {
                 val entity = database.dao().findPlaylistEntity(item.id)!!
                 database.dao().update(entity.copy(lastUpdateTime = LocalDateTime(2000, 1, 1, 0, 0)))
             }
-            val pendingBefore = database.dao().playlistSongs(pending.id).first().map { it.map }
-            val otherBefore = database.dao().playlistSongs(other.id).first().map { it.map }
+            val pendingBefore =
+                database
+                    .dao()
+                    .playlistSongs(pending.id)
+                    .first()
+                    .map { it.map }
+            val otherBefore =
+                database
+                    .dao()
+                    .playlistSongs(other.id)
+                    .first()
+                    .map { it.map }
 
             database.repairRemotePlaylistMembership(repository, listOf(pending, other), setOf(pending.id)) { true }
 
-            assertEquals(pendingBefore, database.dao().playlistSongs(pending.id).first().map { it.map })
-            assertEquals(otherBefore, database.dao().playlistSongs(other.id).first().map { it.map })
+            assertEquals(
+                pendingBefore,
+                database
+                    .dao()
+                    .playlistSongs(pending.id)
+                    .first()
+                    .map { it.map },
+            )
+            assertEquals(
+                otherBefore,
+                database
+                    .dao()
+                    .playlistSongs(other.id)
+                    .first()
+                    .map { it.map },
+            )
         }
 
     @Test

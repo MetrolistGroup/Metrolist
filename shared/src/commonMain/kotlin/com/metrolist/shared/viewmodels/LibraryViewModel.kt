@@ -279,7 +279,11 @@ class LibraryViewModel(
     private var cachedBookmarkSnapshot = LibraryBookmarkMutations.capture()
 
     fun setActive(active: Boolean) {
+        val wasActive = localActive.value
         localActive.value = active
+        if (active && !wasActive && PlaybackNetworkStateStore.current.connected && repository.canManagePlaylists()) {
+            refresh(force = false)
+        }
         if (!active) {
             searchPageJob?.cancel()
             loadedSearchRequest = null
