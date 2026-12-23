@@ -5668,6 +5668,11 @@
     <string name="listen_together_suggestion_waiting">Waiting for the host to review your suggestion</string>
     <string name="playlist_update_partially_failed">Playlist renamed, but the description could not be saved. Try editing the description again.</string>
     <string name="import_error_resolution_failed">Could not search for songs. Check your connection and try the import again.</string>
+    <string name="import_api_lookup_failed">No songs were added. Retry failed_tracks when YouTube Music is available.</string>
+    <string name="import_api_no_matches">None of the tracks matched a song on YouTube Music.</string>
+    <string name="import_api_missing_track">Each track needs a title or a valid video ID.</string>
+    <string name="import_api_invalid_search">Expected a search_allowed boolean.</string>
+    <string name="import_api_invalid_duration">Expected a non-negative duration_seconds integer.</string>
     <string name="import_error_incomplete_source">Could not load the complete playlist. Please try again.</string>
     <string name="ios_screen_privacy">Hide screen previews and recordings</string>
     <string name="ios_screen_privacy_description">Hide app content in the app switcher and during screen recording or mirroring. iOS still allows screenshots.</string>
