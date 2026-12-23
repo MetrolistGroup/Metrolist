@@ -79,6 +79,7 @@ sealed interface ImportProgressState {
         val importedTracks: Int,
         val destinationName: String,
         val unresolvedTracks: List<PlaylistImportManager.CsvTrack> = emptyList(),
+        val reviewSummary: String? = null,
     ) : ImportProgressState
 
     data class Failed(

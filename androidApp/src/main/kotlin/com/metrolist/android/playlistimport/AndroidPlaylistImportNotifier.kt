@@ -11,7 +11,6 @@ import androidx.core.app.NotificationManagerCompat
 import com.metrolist.android.MainActivity
 import com.metrolist.android.R
 import com.metrolist.shared.playlistimport.ImportProgressState
-import com.metrolist.shared.playlistimport.PlaylistImportManager
 
 object AndroidPlaylistImportNotifier {
     const val CHANNEL_ID = "playlist_import_progress"
@@ -105,17 +104,14 @@ object AndroidPlaylistImportNotifier {
         context: Context,
         playlistTitle: String,
         importedCount: Int,
-        unimportedTracks: List<PlaylistImportManager.CsvTrack>,
+        reviewSummary: String?,
     ) {
         ensureChannel(context)
         context.getSystemService(NotificationManager::class.java)?.cancel(PROGRESS_NOTIFICATION_ID)
 
         val text =
-            if (unimportedTracks.isEmpty()) {
-                context.getString(R.string.import_notification_success, importedCount, playlistTitle)
-            } else {
-                context.getString(R.string.import_notification_partial, importedCount, playlistTitle, unimportedTracks.size)
-            }
+            reviewSummary?.let { "$playlistTitle · $it" }
+                ?: context.getString(R.string.import_notification_success, importedCount, playlistTitle)
 
         val builder =
             NotificationCompat

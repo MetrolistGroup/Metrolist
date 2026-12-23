@@ -13,23 +13,28 @@ import com.metrolist.android.R
 import com.metrolist.shared.playlistimport.CsvColumnMapping
 import com.metrolist.shared.playlistimport.ImportProgressState
 import com.metrolist.shared.playlistimport.ImportedPlaylistData
-import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
-import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
-import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.playlistimport.ReviewBatch
+import com.metrolist.shared.playlistimport.ReviewSession
+import com.metrolist.shared.playlistimport.ReviewWriter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.selects.select
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Duration.Companion.milliseconds
@@ -112,27 +117,6 @@ object AndroidPlaylistImportTransfer {
 
     internal val preparationResult: StateFlow<PlaylistImportPreparationResult?> = preparationStore.result
 
-    suspend fun <T> runForeground(
-        context: Context,
-        playlistTitle: String,
-        source: String,
-        completed: ((T) -> ImportProgressState.Completed)? = null,
-        block: suspend ((ImportProgressState) -> Unit) -> T,
-    ): Result<T> {
-        val request =
-            createRequest(
-                context = context,
-                playlistTitle = playlistTitle,
-                source = source,
-                preparationType = null,
-                completed = completed,
-                block = block,
-            ).getOrElse { return Result.failure(it) }
-        startService(context, request)
-        @Suppress("UNCHECKED_CAST")
-        return request.result.await().map { it as T }
-    }
-
     internal fun <T> prepareForeground(
         context: Context,
         playlistTitle: String,
@@ -154,82 +138,91 @@ object AndroidPlaylistImportTransfer {
         return startService(context, request).map { request.requestId }
     }
 
-    suspend fun start(
-        context: Context,
-        manager: PlaylistImportManager,
-        data: ImportedPlaylistData,
-        title: String,
-        destination: PlaylistImportManager.Destination,
-    ): Result<ImportProgressState.Completed> =
-        runForeground(
-            context = context,
-            playlistTitle = title,
-            source = data.source,
-            completed = { it },
-        ) { update ->
-            UnifiedPlaylistImporter
-                .executeImport(
-                    manager = manager,
-                    title = title,
-                    tracks = data.tracks,
-                    destination = destination,
-                    onStateUpdate = update,
-                    provider = data.provider,
-                    sourceYouTubePlaylistId = data.sourceYouTubePlaylistId,
-                    coverUrl = data.coverUrl,
-                ).getOrThrow()
-        }
+    // Retain choices across activity recreation. Only confirmed decisions reach the on-disk journal.
+    private val currentReview = MutableStateFlow<ReviewSession?>(null)
+    internal val review = currentReview.asStateFlow()
 
-    internal suspend fun startBatch(
+    internal fun openReview(session: ReviewSession) {
+        currentReview.compareAndSet(null, session)
+    }
+
+    internal fun closeReview(session: ReviewSession) {
+        currentReview.compareAndSet(session, null)
+    }
+
+    internal suspend fun confirmReview(
         context: Context,
-        manager: PlaylistImportManager,
-        playlists: List<ImportedPlaylistData>,
-    ): Result<ImportProgressState.Completed> {
-        val title = context.resources.getQuantityString(R.plurals.import_playlists, playlists.size)
-        return runForeground(context, title, playlists.first().source, completed = { it }) { update ->
-            val destination =
-                if (GlobalYouTubeRepository.instance.canManagePlaylists()) {
-                    PlaylistImportManager.Destination.NewSynced
-                } else {
-                    PlaylistImportManager.Destination.NewLocal
+        session: ReviewSession,
+        writer: ReviewWriter,
+    ) {
+        val accepted =
+            session.confirm { playlists, choices ->
+                val batch = ReviewBatch(playlists, choices)
+                if (batch.initial.total == 0) {
+                    // Later and Skip only update the journal, with no playlist or service to start.
+                    check(currentReview.value === session)
+                    batch.stage(writer)
+                    return@confirm
                 }
-            val result =
-                executePlaylistBatch(playlists, title, update) { data, onStateUpdate ->
-                    UnifiedPlaylistImporter.executeImport(
-                        manager = manager,
-                        title = data.title,
-                        tracks = data.tracks,
-                        destination = destination,
-                        provider = data.provider,
-                        coverUrl = data.coverUrl,
-                        onStateUpdate = onStateUpdate,
-                    )
+                val title =
+                    playlists.singleOrNull()?.name ?: context.resources.getQuantityString(R.plurals.import_playlists, playlists.size)
+                val staged = CompletableDeferred<Unit>()
+                val request =
+                    createRequest<ImportProgressState.Completed>(
+                        context = context,
+                        playlistTitle = title,
+                        source = context.getString(R.string.import_review_title),
+                        preparationType = null,
+                        completed = { it },
+                        reviewSession = session,
+                    ) { update ->
+                        // Cancellation must not leave a committed journal paired with an open, retryable review.
+                        currentCoroutineContext().ensureActive()
+                        val confirmed =
+                            withContext(NonCancellable) {
+                                batch.stage(writer).also { staged.complete(Unit) }
+                            }
+                        var saved = 0
+                        val result =
+                            try {
+                                confirmed.save { status ->
+                                    saved = status.previousAdded + status.saved
+                                    update(ImportProgressState.SavingToLibrary(status.previous + status.saved, status.total))
+                                }
+                            } catch (cancelled: CancellationException) {
+                                if (saved > 0) update(ImportProgressState.Cancelled(saved, title))
+                                throw cancelled
+                            }
+                        if (result.results.any { it.failed }) {
+                            throw IllegalStateException(context.getString(R.string.import_review_save_error))
+                        }
+                        val added = result.results.sumOf { it.added }
+                        val deferred = batch.deferredTracks()
+                        val summary =
+                            buildList {
+                                add(context.getString(R.string.import_review_result, added, deferred.size))
+                                if (result.results.any { it.blocked }) add(context.getString(R.string.import_review_blocked))
+                                if (result.results.any { it.placementFailed }) add(context.getString(R.string.import_review_placement))
+                            }.joinToString("\n")
+                        ImportProgressState.Completed(
+                            playlistTitle = title,
+                            totalSourceTracks = session.totalTracks,
+                            resolvedTracks = batch.initial.total,
+                            importedTracks = added,
+                            destinationName = title,
+                            unresolvedTracks = deferred,
+                            reviewSummary = summary,
+                        )
+                    }.getOrThrow()
+                startService(context, request).getOrThrow()
+                // Release the dialog as soon as the service owns a durable batch. A start or
+                // staging failure must leave the original decisions available for retry.
+                select<Unit> {
+                    staged.onAwait {}
+                    request.result.onAwait { result -> result.exceptionOrNull()?.let { throw it } }
                 }
-            if (result.failures.isNotEmpty()) {
-                val summary =
-                    context.getString(
-                        R.string.spotify_import_imported_partial,
-                        result.completed.size,
-                        playlists.size,
-                        result.importedTracks,
-                        result.failures.size,
-                    )
-                throw IllegalStateException(
-                    summary + "\n\n" +
-                        result.failures.joinToString("\n") { (name, error) ->
-                            "$name: ${error.message ?: context.getString(R.string.import_error_generic)}"
-                        },
-                )
             }
-            ImportProgressState.Completed(
-                playlistTitle = title,
-                totalSourceTracks = playlists.sumOf { it.tracks.size },
-                resolvedTracks = result.completed.sumOf { it.resolvedTracks },
-                importedTracks = result.importedTracks,
-                destinationName = title,
-                unresolvedTracks = result.completed.flatMap { it.unresolvedTracks },
-            )
-        }
+        if (accepted) closeReview(session)
     }
 
     private fun <T> createRequest(
@@ -239,12 +232,14 @@ object AndroidPlaylistImportTransfer {
         preparationType: PlaylistImportPreparationType?,
         completed: ((T) -> ImportProgressState.Completed)?,
         replaceRetainedResult: Boolean = false,
+        reviewSession: ReviewSession? = null,
         block: suspend ((ImportProgressState) -> Unit) -> T,
     ): Result<PendingRequest> =
         synchronized(this) {
             if (
                 pending != null ||
                 runningId != null ||
+                currentReview.value !== reviewSession ||
                 PlaylistImportStatusManager.activeImport.value?.isRunning == true ||
                 (preparationStore.hasResult() && !replaceRetainedResult)
             ) {
@@ -470,7 +465,7 @@ class AndroidPlaylistImportService : Service() {
                             this@AndroidPlaylistImportService,
                             completed.playlistTitle,
                             completed.importedTracks,
-                            completed.unresolvedTracks,
+                            completed.reviewSummary,
                         )
                     } ?: run {
                         PlaylistImportStatusManager.clear(request.statusId)

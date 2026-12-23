@@ -231,7 +231,7 @@ private fun ImportProgressState.statusText(): String =
         }
 
         is ImportProgressState.Completed -> {
-            if (unresolvedTracks.isNotEmpty()) {
+            reviewSummary ?: if (unresolvedTracks.isNotEmpty()) {
                 stringResource(Res.string.import_notification_partial, importedTracks, destinationName, unresolvedTracks.size)
             } else {
                 stringResource(Res.string.import_status_completed)
