@@ -1597,6 +1597,8 @@
     <string name="cast_playback_failed">Le périphérique de diffusion n'a pas pu effectuer cette opération.</string>
     <string name="cast_stream_port_unavailable">Impossible d'ouvrir un port de diffusion en continu local pour la diffusion. Vérifiez que ce réseau est disponible.</string>
     <string name="cast_stream_unreachable">Le haut-parleur n'a pas demandé le flux audio. Vérifiez que votre pare-feu autorise les connexions de streaming entrantes provenant du haut-parleur et que les deux appareils se trouvent sur le même réseau.</string>
+    <string name="cast_sonos_upnp_disabled">Sonos bloque Metrolist. Dans l'application Sonos, ouvrez Compte &gt; Confidentialité et sécurité &gt; Sécurité de la connexion, puis activez UPnP.</string>
+    <string name="cast_receiver_taken_over">La diffusion s'est arrêtée car une autre lecture a démarré sur cette enceinte.</string>
     <string name="lyrics_romanize_as_main">Afficher d'abord la transcription</string>
     <string name="lyrics_romanization_syllable_title">Transcription par syllabe sous chaque mot</string>
     <string name="lyrics_romanization_syllable_description">Affiche la transcription des syllabes sous chaque mot pour les paroles synchronisées mot par mot (style Apple Music)</string>
@@ -2725,6 +2727,7 @@
     </plurals>
     <string name="queue_youtube_history_paused_desc">Réactivez l'historique d'écoute pour enregistrer les écoutes hors ligne en attente de synchronisation</string>
     <string name="search_online_failed">Recherche impossible. Vérifiez votre connexion et réessayez.</string>
+    <string name="music_link_failed">Impossible d'ouvrir ce lien Spotify ou Apple Music. Vérifiez le lien et votre connexion, puis réessayez.</string>
     <string name="youtube_request_failed">Impossible de charger le contenu depuis YouTube Music. Veuillez réessayer.</string>
     <string name="youtube_request_failed_http">YouTube Music n'a pas pu traiter la requête (HTTP %1$d). Réessayez plus tard.</string>
     <string name="search_load_more_failed">Impossible de charger plus de résultats.</string>
