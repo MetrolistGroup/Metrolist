@@ -221,8 +221,15 @@ class MusicQueue {
         val newSongs = if (preventDuplicates) playableSongs.distinctBy { it.id }.filterNot { it.id == currentId } else playableSongs
         if (newSongs.isEmpty()) return
         val entries = newSongs.map { Entry(nextEntryKey++, it) }
+        val following = displayedEntries.getOrNull(insertAt)
+        val originalInsertAt =
+            when {
+                !isShuffled -> insertAt
+                following == null -> originalEntries.size
+                else -> originalEntries.indexOf(following)
+            }
         displayedEntries = displayedEntries.toMutableList().apply { addAll(insertAt, entries) }
-        originalEntries = originalEntries.toMutableList().apply { addAll(if (isShuffled) size else insertAt, entries) }
+        originalEntries = originalEntries.toMutableList().apply { addAll(originalInsertAt, entries) }
         publishItems(_currentIndex.value + if (insertAt <= _currentIndex.value) entries.size else 0)
     }
 
