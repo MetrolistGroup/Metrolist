@@ -5078,6 +5078,11 @@
     <string name="import_status_saving_tracks">Saving to library: %1$d / %2$d…</string>
     <!-- Translators: Confirmation message about completed in the playlist import. -->
     <string name="import_status_completed">Import completed</string>
+    <!-- Translators: Number of songs that could not be loaded or matched in a batch of playlists. -->
+    <plurals name="import_unresolved_songs">
+        <item quantity="one">%1$d song could not be loaded or matched.</item>
+        <item quantity="other">%1$d songs could not be loaded or matched.</item>
+    </plurals>
     <!-- Translators: Error message about status in the playlist import. -->
     <string name="import_status_failed">Import failed</string>
     <!-- Translators: Label for notification channel name in the playlist import. -->

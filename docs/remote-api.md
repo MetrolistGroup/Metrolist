@@ -49,9 +49,16 @@ curl -H "Authorization: Bearer <token>" -d '{"query":"Daft Punk One More Time"}'
 
 Creating or editing a synced playlist requires YouTube Music sign-in. Local playlists work while signed out.
 
-`create_playlist` and `add_to_playlist` accept a `tracks` array, playlist `text` (`Artist - Title` lines, CSV, M3U, JSON), or both. Each track object needs a valid `video_id` or a `title`. For title searches, include `artist`, `album` and `duration_seconds` (a positive integer) when available to distinguish recordings.
+`create_playlist` and `add_to_playlist` accept a `tracks` array, playlist `text` (`Artist - Title` lines, CSV, M3U, JSON), or both. Supply a `video_id` to request a particular YouTube recording. For a search, give the `title` and include `artist`, `album` and `duration_seconds` when available. Duration is a non-negative integer in seconds. Zero, null and an omitted duration all mean unknown. The optional `custom_title` sets a display name after matching.
 
-To retry unmatched songs, pass the response’s `unmatched_tracks` array as `tracks` to `add_to_playlist` with the destination `playlist_id`. The array retains the album and duration when supplied, including those parsed from playlist text. If an import stops part way, the error includes the `playlist` and `added_songs` so the client can finish it with `add_to_playlist`.
+An unsupported link can be searched only when the playlist supplies both a title and an artist. A filename alone cannot start a search. Such entries carry `search_allowed: false` on retry without exposing the original path or URL. Supply a valid `video_id` to resolve one directly.
+
+Check both arrays in the import response. They preserve each occurrence and its recording details, including any custom title.
+
+- `unmatched_tracks` lists entries without a confident match. Review the metadata or provide an exact video ID before retrying.
+- `failed_tracks` lists lookups that could not finish after retries. Pass this array as `tracks` to `add_to_playlist` with the returned `playlist.playlist_id` to retry those lookups. If a failed entry may repeat an already imported recording, send the full original list to that destination. The importer compares the requested count of each recording with the copies already present.
+
+If no songs matched, the error includes both arrays and no new playlist is created. Retry the original operation with the outstanding entries. If writing a playlist stops partway, the error includes `playlist`, `added_songs` and `failed_songs`. The latter counts write failures separately from lookup failures.
 
 ## MCP adapter
 

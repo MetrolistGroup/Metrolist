@@ -16,7 +16,6 @@ import com.metrolist.shared.model.playlistLibraryKey
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.PlaylistImportManager
-import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.playlistimport.UniversalPlaylistParser
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
@@ -160,7 +159,7 @@ class RemoteApi(
                         "Create a library playlist. Songs without a video ID are matched on YouTube Music using the supplied metadata. " +
                             "Pass tracks, text in any format the playlist importer reads " +
                             "(one \"Artist - Title\" per line, CSV, M3U or JSON), or both. " +
-                            "Returns the new playlist ID and the songs that could not be matched.",
+                            "Returns the playlist ID, unmatched_tracks and failed_tracks for lookups that could not finish.",
                     inputSchema =
                         objectSchema(required = listOf("name")) {
                             stringProperty("name", "Playlist name.")
@@ -286,14 +285,22 @@ class RemoteApi(
         if (destination.isRemote && !repository.canManagePlaylists()) {
             throw ApiException("Sign in to YouTube Music to create or edit a synced playlist.")
         }
-        val matches = importManager.resolveImportTracks(tracks, destination, provider = null)
-        if (matches.isEmpty()) throw ApiException("None of the tracks matched a song on YouTube Music.")
+        val resolution = importManager.resolveImportTracks(tracks, destination, provider = null)
         if (destination != PlaylistImportManager.Destination.NewLocal && !repository.isPlaybackTrackingSessionCurrent(session)) {
             throw ApiException("The account changed during matching. Try again.")
         }
+        if (resolution.matches.isEmpty()) {
+            val message =
+                if (resolution.hasFailures) {
+                    "No songs were added. Retry failed_tracks when YouTube Music is available."
+                } else {
+                    "None of the tracks matched a song on YouTube Music."
+                }
+            throw ApiException(message, buildJsonObject { putUnresolvedTracks(resolution) })
+        }
         if (destination is PlaylistImportManager.Destination.EXISTING) requirePlaylist(destination.playlist.id)
         val result =
-            importManager.importResolvedTracks(name, matches, destination, provider = null).getOrElse { error ->
+            importManager.importResolvedTracks(name, resolution, destination, provider = null).getOrElse { error ->
                 if (error is CancellationException) throw error
                 val partial = error as? PlaylistImportManager.IncompleteImportException ?: throw error
                 // The playlist exists, so the client needs its ID to finish the import instead of creating a second one.
@@ -303,16 +310,14 @@ class RemoteApi(
                         put("playlist", partial.playlist.toJson(songCount = null))
                         put("added_songs", partial.importedSongCount)
                         put("failed_songs", partial.failedSongCount)
+                        putUnresolvedTracks(resolution)
                     },
                 )
             }
-        val unresolved = UnifiedPlaylistImporter.unresolvedTracks(tracks, matches)
         return buildJsonObject {
             put("playlist", result.playlist.toJson(songCount = null))
             put("added_songs", result.importedSongCount)
-            putJsonArray("unmatched_tracks") {
-                unresolved.forEach { add(it.toUnmatchedTrack()) }
-            }
+            putUnresolvedTracks(resolution)
         }
     }
 
@@ -473,30 +478,55 @@ class RemoteApi(
 }
 
 internal fun JsonObject.toPlaylistTrack(): PlaylistImportManager.CsvTrack {
-    val videoId = string("video_id")?.let(UniversalPlaylistParser::extractVideoId)
+    val reference = string("video_id")
+    val videoId = reference?.let(UniversalPlaylistParser::extractVideoId)
+    val directReference = reference?.takeIf { videoId == null && UniversalPlaylistParser.looksLikeDirectReference(it) }
+    val malformedId = reference != null && videoId == null && directReference == null
+    val searchAllowed =
+        if ("search_allowed" in this) {
+            boolean("search_allowed") ?: throw ApiException("Expected a search_allowed boolean.")
+        } else {
+            true
+        }
     val title = string("title").orEmpty()
-    if (title.isBlank() && videoId == null) throw ApiException("Each track needs a title or a valid video ID.")
+    if (title.isBlank() && videoId == null && directReference == null && searchAllowed) {
+        throw ApiException("Each track needs a title or a valid video ID.")
+    }
     val duration =
         when (this["duration_seconds"]) {
             null, JsonNull -> null
-            else -> int("duration_seconds")?.takeIf { it > 0 } ?: throw ApiException("Expected a positive duration_seconds integer.")
+            else -> int("duration_seconds")?.takeIf { it >= 0 } ?: throw ApiException("Expected a non-negative duration_seconds integer.")
         }
     return PlaylistImportManager.CsvTrack(
         title = title,
         artist = string("artist").orEmpty(),
         videoId = videoId,
+        directReference = directReference,
         album = string("album").orEmpty(),
-        durationSeconds = duration?.toLong(),
+        durationSeconds = duration?.takeIf { it > 0 }?.toLong(),
+        customTitle = string("custom_title"),
+        searchAllowed = searchAllowed && !malformedId,
     )
+}
+
+private fun JsonObjectBuilder.putUnresolvedTracks(resolution: PlaylistImportManager.Resolution) {
+    putJsonArray("unmatched_tracks") {
+        resolution.unmatched.forEach { add(it.toUnmatchedTrack()) }
+    }
+    putJsonArray("failed_tracks") {
+        resolution.failed.forEach { add(it.toUnmatchedTrack()) }
+    }
 }
 
 internal fun PlaylistImportManager.CsvTrack.toUnmatchedTrack(): JsonObject =
     buildJsonObject {
-        put("title", title)
+        put("title", if (titleIsReference) "" else title)
         put("artist", artist)
         videoId?.let { put("video_id", it) }
         if (album.isNotBlank()) put("album", album)
         durationSeconds?.let { put("duration_seconds", it) }
+        customTitle?.takeUnless { it == title && titleIsReference }?.let { put("custom_title", it) }
+        if (videoId == null && !canSearchByMetadata) put("search_allowed", false)
     }
 
 private fun SongItem.toJson(): JsonObject =
@@ -558,11 +588,20 @@ private class SchemaBuilder {
                 put("type", "object")
                 putJsonObject("properties") {
                     putJsonObject("title") { put("type", "string") }
+                    putJsonObject("custom_title") {
+                        put("type", "string")
+                        put("description", "Display name to keep after matching. Use title for the recording search.")
+                    }
+                    putJsonObject("search_allowed") {
+                        put("type", "boolean")
+                        put("description", "Keep false on unsupported references to skip a title search when retrying.")
+                    }
                     putJsonObject("artist") { put("type", "string") }
                     putJsonObject("album") { put("type", "string") }
                     putJsonObject("duration_seconds") {
                         put("type", "integer")
-                        put("minimum", 1)
+                        put("minimum", 0)
+                        put("description", "Recording length in seconds. Zero means unknown.")
                         put("maximum", Int.MAX_VALUE)
                     }
                     putJsonObject("video_id") { put("type", "string") }

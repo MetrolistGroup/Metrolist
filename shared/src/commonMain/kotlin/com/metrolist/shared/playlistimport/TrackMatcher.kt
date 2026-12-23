@@ -15,19 +15,77 @@ private val punctuation = Regex("""[^\p{L}\p{M}\p{N}]+""")
 private val spaces = Regex("""\s+""")
 private val decoration = Regex("""(?i)[(\[]\s*official\s+(?:audio|lyric video|music video|video)\s*[)\]]""")
 private val credit =
-    Regex("""(?i)[(\[]\s*(?:feat\.?|ft\.?|featuring|with)\s+([^\])]+)[)\]]|\s+(?:feat\.?|ft\.?|featuring)\s+(.+)$""")
+    Regex(
+        """(?i)[(\[]\s*(?:feat\.?|ft\.?|featuring|with)\s+([^\])]+)[)\]]|""" +
+            """\s+(?:feat\.?|ft\.?|featuring)\s+(.+?)(?=$|\s+(?:[(\[]|[-–—]\s))""",
+    )
 private val separator = Regex("""(?i)\s*[,;·/+&]\s*|\s+(?:and|feat\.?|ft\.?|featuring|with|x|vs\.?)\s+""")
 private const val NAMED_VERSION = """(?:radio|single|extended|club|mono|stereo|album|original) (?:edit|version|mix)"""
-private val edition =
+private val versionMarker =
     Regex(
-        """\b(?:$NAMED_VERSION|live|unplugged|acoustic|cover|remix|mix|karaoke|instrumental|remaster(?:ed)?|demo|slowed|sped up|""" +
+        """\b(?:$NAMED_VERSION|live|unplugged|acoustic|cover|remix(?:es)?|mix|karaoke|instrumental|remaster(?:ed)?|demo|slowed|sped up|""" +
             """edit|version|reverb|re recorded|extended|clean|explicit)\b""",
     )
-private val performanceAlbum = Regex("""(?i)\blive\s+(?:at|from|in|on)\b|(?:^|[(\[:–—]|\s-)\s*live\s*(?:[)\]]|$)""")
-private val albumEdition = Regex("""\b(?:$NAMED_VERSION|acoustic|unplugged|instrumental|karaoke|remix(?:es)?|remaster(?:ed)?|demo)\b""")
+private val annotation = Regex("""[(\[][^()\[\]]+[)\]]|(?:\s+-|[:–—])\s*[^()\[\]]+""")
+private val versionSuffix =
+    Regex(
+        """\b(?:$NAMED_VERSION|(?:live|unplugged) (?:at|from|in|on) .+|mtv unplugged|""" +
+            """(?:acoustic|live|unplugged) sessions?(?: vol(?:ume)? \d+)?|""" +
+            """(?:\d{4} )?(?:digital(?:ly)? )?remaster(?:ed)?(?: (?:in )?\d{4})?(?: edition)?|remixes)$""",
+    )
 
 // Keep diacritics and combining marks, including vowels.
 private fun key(text: String): String = composeCanonical(text.lowercase()).replace(punctuation, " ").trim()
+
+private data class Version(
+    val kind: String,
+    val detail: String,
+)
+
+private fun version(label: String): Version? {
+    val marker = versionMarker.find(label) ?: return null
+    val kind =
+        when (marker.value) {
+            "remastered" -> "remaster"
+            "remixes" -> "remix"
+            else -> marker.value
+        }
+    return Version(kind, label.removeRange(marker.range).trim().replace(spaces, " "))
+}
+
+private class RecordingName(
+    text: String,
+    album: Boolean = false,
+) {
+    val versions = mutableSetOf<Version>()
+    val name: String
+
+    init {
+        // Identify annotations before normalizing punctuation. "Long Live" and "Acoustic Soul"
+        // are ordinary names, while "(Live!)" and a standalone "Live!" album are labels.
+        val base =
+            text.replace(annotation) { match ->
+                val label = version(key(match.value)) ?: return@replace match.value
+                versions.add(label)
+                " "
+            }
+        val normalized = key(base)
+        val suffix =
+            if (album && (versionMarker.matches(normalized) || normalized.endsWith(" remix"))) {
+                normalized
+            } else {
+                versionSuffix.find(normalized)?.value?.takeIf { album || it != normalized }
+            }
+        val label = suffix?.let(::version)
+        if (label != null) versions.add(label)
+        name =
+            when {
+                suffix == null || label == null -> normalized.ifEmpty { key(text) }
+                suffix == normalized -> (label.kind + " " + label.detail).trimEnd()
+                else -> normalized.removeSuffix(suffix).trimEnd()
+            }
+    }
+}
 
 private class Recording(
     title: String,
@@ -35,37 +93,45 @@ private class Recording(
     album: String,
     val duration: Long?,
 ) {
-    val cleanTitle =
-        title
-            .replace(decoration, " ")
-            .replace(credit, " ")
-            .replace(punctuation, " ")
-            .trim()
-    val name = key(cleanTitle)
+    private val uncredited = title.replace(decoration, " ").replace(credit, " ")
+    val cleanTitle = uncredited.replace(punctuation, " ").trim()
+    val titleName = RecordingName(uncredited)
+    val name = titleName.name
     private val credits = artists.flatMap { it.split(separator) }.filter(String::isNotBlank)
     val primary = credits.firstOrNull().orEmpty()
     val artist = key(primary)
-    private val featured = credit.findAll(title).flatMap { match -> match.groupValues.drop(1).flatMap { it.split(separator) } }
-    val guests =
-        (credits.drop(1) + featured)
+    private val featured =
+        credit
+            .findAll(title)
+            .flatMap { match -> match.groupValues.drop(1).flatMap { it.split(separator) } }
             .map(::key)
             .filter(String::isNotBlank)
-            .toSet() - artist
-    val albumName = key(album)
-    val editions =
-        buildSet {
-            edition.findAll(name).forEach { add(it.value) }
-            // Keep the punctuation that distinguishes "(Live)" from a title like "Long Live".
-            if (performanceAlbum.containsMatchIn(album)) add("live")
+            .toSet()
+    private val splitNames = credits.map(::key).toSet()
+    val guests = (splitNames + featured) - artist
+
+    // Preserve whole structured names for ties, even when the input also permits "Mira&Rio" as a duet.
+    val creditedNames = artists.map(::key).toSet() + (featured - splitNames)
+    private val release = RecordingName(album, album = true)
+    val albumName = release.name
+    private val labels = titleName.versions + release.versions
+
+    // A generic album label (e.g. "Remixes") adds no information to an already named remix.
+    val versions =
+        labels.filterNotTo(mutableSetOf()) { label ->
+            label.detail.isEmpty() && labels.any { it.kind == label.kind && it.detail.isNotEmpty() }
         }
+    val live = versions.any { it.kind == "live" }
 }
 
 private class Candidate(
     val song: SongItem,
+    val recording: Recording,
     val sameAlbum: Boolean,
-    val albumName: String,
     val durationGap: Long?,
-)
+) {
+    val albumName = recording.albumName
+}
 
 private fun Recording.candidate(song: SongItem): Candidate? {
     if (song.isUnavailable || song.id.isBlank() || song.isLocal || song.isPodcast || song.isVideoSong) return null
@@ -76,11 +142,13 @@ private fun Recording.candidate(song: SongItem): Candidate? {
             song.album?.name.orEmpty(),
             song.duration,
         )
-    if (name != other.name || editions != other.editions) return null
+    if (name != other.name) return null
+    val sameVersion = versions == other.versions
+    if (!sameVersion && (versions.isNotEmpty() || other.titleName.versions.isNotEmpty() || other.live)) return null
     if (artist.isNotEmpty() && artist != other.artist) return null
     // A missing artist column tells us nothing about other performers on the recording.
     if ((artist.isNotEmpty() || guests.isNotEmpty()) && guests != other.guests) return null
-    if (isLiveType(song.musicVideoType) && "live" !in editions) return null
+    if (isLiveType(song.musicVideoType) && !live) return null
     val gap =
         if (duration != null && duration > 0 && other.duration != null && other.duration > 0) {
             abs(duration - other.duration)
@@ -88,7 +156,7 @@ private fun Recording.candidate(song: SongItem): Candidate? {
             null
         }
     if (gap != null && gap > DURATION_TOLERANCE_SECONDS) return null
-    return Candidate(song, albumName.isNotEmpty() && albumName == other.albumName, other.albumName, gap)
+    return Candidate(song, other, sameVersion && albumName.isNotEmpty() && albumName == other.albumName, gap)
 }
 
 private val evidence =
@@ -102,15 +170,12 @@ private fun Recording.preferredCopy(
 ): Candidate? {
     val best = ranked.first()
 
-    // Even a unique duration winner can be a different version identified only by its album.
-    fun albumOnlyVersions(album: String) = albumEdition.findAll(album).map { it.value }.toSet() - editions
-    if (!best.sameAlbum && albumOnlyVersions(albumName) != albumOnlyVersions(best.albumName)) return null
+    // When the source has no version, an equally close album-only edit makes a studio guess unsafe.
+    if (best.recording.versions != versions) return null
     if (ranked.size == 1 || evidence.compare(best, ranked[1]) != 0) return best
     val tied = ranked.takeWhile { evidence.compare(best, it) == 0 }
 
-    // The search accepts "Mira&Rio" as a duet, but one band credit and two solo credits are distinct.
-    fun SongItem.creditNames() = (canonicalArtists ?: artists).map { key(it.name) }.sorted()
-    val creditedNames = best.song.creditNames()
+    val creditedNames = best.recording.creditedNames
     val artistIds = mutableMapOf<String, String>()
     val trackNumbers = mutableMapOf<String, Int>()
     var shortest = Long.MAX_VALUE
@@ -118,7 +183,7 @@ private fun Recording.preferredCopy(
     for (candidate in tied) {
         val song = candidate.song
         if (song.isUploaded || candidate.albumName.isBlank()) return null
-        if (song.creditNames() != creditedNames) return null
+        if (candidate.recording.versions != versions || candidate.recording.creditedNames != creditedNames) return null
         if ((song.artworkExplicitness == true) != (best.song.artworkExplicitness == true)) return null
         val length = song.duration?.takeIf { it > 0 } ?: return null
         shortest = minOf(shortest, length)
@@ -136,8 +201,7 @@ private fun Recording.preferredCopy(
     }
     if (tied.all { it.albumName == best.albumName } && (albumName.isEmpty() || best.sameAlbum)) return best
 
-    fun hasVersionLabel(album: String) = edition.findAll(album).any { it.value != "live" || "live" in editions }
-    if (hasVersionLabel(albumName) || tied.any { hasVersionLabel(it.albumName) }) return null
+    if (versions.isNotEmpty()) return null
 
     // With a source duration, the closest copies can agree across releases. Without it, require
     // a majority on one album as well as the tight duration spread. A cache entry gets no vote.
@@ -166,9 +230,8 @@ internal suspend fun matchPlaylistTrack(
         if (id.isBlank()) return null
         return lookup(id)?.takeIf { it.id == id && !it.isUnavailable }
     }
+    if (!source.canSearchByMetadata) return null
     val titleOnly = source.artist.isBlank()
-    // A URL or path can supply a file name in place of a real title.
-    if (source.directReference != null && (titleOnly || PlaylistImportManager.isLocalReference(source.directReference))) return null
     val recording = Recording(source.title, listOf(source.artist), source.album, source.durationSeconds)
     if (recording.name.isBlank() || (!titleOnly && recording.artist.isBlank())) return null
 

@@ -59,7 +59,11 @@ A failed Home load keeps the content already shown. The inline error appears onl
 
 Playlist imports look up YouTube IDs directly. If the requested recording is unavailable, the importer leaves it unmatched. For tracks without an ID, the importer searches by title and any artist and album information available. It can retry without the album and with simplified credits. Each search checks the original title, artist credits and recording version. When both durations are known, they must agree within five seconds.
 
-Without an artist, the importer accepts only one distinct exact title match across all searches. It skips titles inferred from a URL or file path.
+Without an artist, the importer accepts only one distinct exact title match across all searches. An unsupported link needs both a supplied title and artist. The importer skips titles inferred from URLs and paths, including on retry.
+
+The matcher reads version labels in the title and album together. For example, `2011 Remaster` and `2011 Remastered` describe the same edition. A missing or conflicting year, venue or remixer leaves a requested version unmatched.
+
+Each source entry keeps its own outcome. When a lookup exhausts its retries, an offline copy can satisfy an explicit YouTube ID only if the ID matches. Other failed lookups remain separate from searches that completed without a match. The importer saves successful matches in source order and creates no playlist if none matched. Cancellation and account changes stop the import.
 
 An album match takes priority, followed by the closest duration. If several results still tie, the importer checks whether their credits, track numbers, explicit labels and durations are consistent with copies of the same recording. It leaves ambiguous versions unmatched.
 

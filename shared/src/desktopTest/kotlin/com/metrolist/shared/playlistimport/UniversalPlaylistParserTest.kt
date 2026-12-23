@@ -47,6 +47,24 @@ class UniversalPlaylistParserTest {
         }
 
     @Test
+    fun guestCreditCanMoveBetweenTitleAndArtistListOnDuplicateReleases() =
+        runTest {
+            val source = CsvTrack("Signal", "Mira, Rio", null)
+            val titleOnly = song("a", "Signal (feat. Rio)").copy(album = AlbumTiny(null, "Collection"), duration = 180)
+            val both = titleOnly.copy(id = "b", artists = titleOnly.artists + ArtistTiny("rio", "Rio"))
+            val artistsOnly = both.copy(id = "c", title = source.title)
+            val releases = listOf(titleOnly, both, artistsOnly)
+            for (results in listOf(releases, releases.reversed())) {
+                assertEquals(titleOnly, match(source, results))
+            }
+            val edit = artistsOnly.copy(title = "Signal (Radio Edit)")
+            val withSuffix = source.copy(title = "Signal feat. Rio - Radio Edit", artist = "Mira")
+            assertEquals(edit, match(withSuffix, listOf(artistsOnly, edit)))
+            val differentGuest = artistsOnly.copy(artists = titleOnly.artists + ArtistTiny("other", "Rio"))
+            assertNull(match(source, listOf(titleOnly, both, differentGuest)))
+        }
+
+    @Test
     fun tiedBandAndDuetCreditsAreDifferentRecordings() =
         runTest {
             val source = CsvTrack("Signal", "Mira&Rio", null, album = "Signal", durationSeconds = 180)
@@ -97,6 +115,16 @@ class UniversalPlaylistParserTest {
             assertNull(ambiguous)
             val inferred = UniversalPlaylistParser.parse("https://example.invalid/Signal.mp3").single()
             assertNull(match(inferred, listOf(exact)))
+
+            val supplied = UniversalPlaylistParser.parse("#EXTM3U\n#EXTINF:180,Mira - Signal\nhttps://example.invalid/file").single()
+            assertEquals(exact, match(supplied, listOf(exact)))
+            assertNull(match(supplied, listOf(exact.copy(duration = 200))))
+            val blocked = UniversalPlaylistParser.parse("""[{"title":"Signal","artist":"Mira","search_allowed":false}]""").single()
+            val invalid = UniversalPlaylistParser.parse("""[{"title":"Signal","artist":"Mira","video_id":"invalid"}]""").single()
+            val filename = UniversalPlaylistParser.parse("Signal.mp3").single()
+            for (track in listOf(blocked, invalid, inferred, filename, supplied.copy(title = "https://example.invalid/file"))) {
+                assertNull(matchPlaylistTrack(track, null, { error("No ID") }) { error("No search metadata") })
+            }
         }
 
     @Test
@@ -125,9 +153,45 @@ class UniversalPlaylistParserTest {
             assertEquals(studio, match(source.copy(album = "Long Live"), listOf(studio)))
             val compilation = studio.copy(id = "reissue", album = AlbumTiny(null, "Anthology"))
             assertNotNull(match(source.copy(durationSeconds = 180), listOf(compilation, longLive)))
-            for (album in listOf("Live", "Signal [Live]", "Signal - LIVE", "Live at the Garden")) {
+            for (album in listOf("Live", "Live!", "Signal (Live!)", "Signal [Live]", "Signal - LIVE", "Live at the Garden")) {
+                val recording = studio.copy(album = AlbumTiny(null, album))
+                assertNull(match(source, listOf(recording)))
+                assertNull(match(source.copy(album = album), listOf(studio)))
+            }
+            val video = CsvTrack("Video", "India.Arie", null)
+            val acousticSoul = song("video", video.title, video.artist).copy(album = AlbumTiny(null, "Acoustic Soul"))
+            assertEquals(acousticSoul, match(video, listOf(acousticSoul)))
+            for (album in listOf("MTV Unplugged", "Acoustic Sessions, Vol. 1")) {
                 assertNull(match(source, listOf(studio.copy(album = AlbumTiny(null, album)))))
             }
+        }
+
+    @Test
+    fun versionsCanMoveBetweenTitleAndAlbumWithoutLosingRecordingDetails() =
+        runTest {
+            val source = CsvTrack("Signal", "Mira", null, album = "Collection (2011 Remastered)", durationSeconds = 180)
+            val remaster = song("a").copy(album = AlbumTiny(null, "Collection (2011 Remaster)"), duration = 181)
+            val onTitle = song("b", "Signal - Remastered 2011").copy(album = AlbumTiny(null, "Collection"), duration = 181)
+            val wrongYear = song("c").copy(album = AlbumTiny(null, "Collection (2015 Remaster)"), duration = 180)
+            val missingYear = song("d").copy(album = AlbumTiny(null, "Collection (Remaster)"), duration = 180)
+            val results = listOf(remaster, onTitle, wrongYear, missingYear)
+            assertNull(match(source, listOf(wrongYear, missingYear)))
+            assertEquals(remaster, match(source, results))
+            assertEquals(remaster, match(source, results.reversed()))
+            for (edition in listOf("Digital Remaster", "Remastered Edition")) {
+                val request = source.copy(album = "Collection 2011 $edition")
+                val wrong = remaster.copy(album = AlbumTiny(null, "Collection 2015 $edition"))
+                assertNull(match(request, listOf(wrong)))
+            }
+
+            val remix = source.copy(title = "Signal (Rio Remix)", album = "Signal (Remixes)")
+            val named = song("named", remix.title).copy(duration = 180)
+            assertEquals(named, match(remix, listOf(named)))
+            assertNull(match(remix, listOf(song("anonymous", "Signal (Remix)"), song("other", "Signal (Tom Remix)"))))
+            val live = source.copy(title = "Signal (Live)", album = "Live at the Garden")
+            val concert = song("live", "Signal - Live at the Garden").copy(duration = 180)
+            assertEquals(concert, match(live, listOf(concert)))
+            assertNull(match(live, listOf(song("live", "Signal (Live)"), song("other", "Signal (Live at Wembley)"))))
         }
 
     @Test

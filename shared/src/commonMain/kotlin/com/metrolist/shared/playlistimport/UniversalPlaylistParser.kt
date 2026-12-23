@@ -30,6 +30,7 @@ object UniversalPlaylistParser {
     // A separator between two digits is part of titles like 4:44, not a list marker.
     private val numberingRegex = Regex("""^\s*(?:\[\d+]|\d+(?![.\-:]\d)[\.\-\):\s]+)\s*""")
     private val pathFileExtensionRegex = Regex("""\.[A-Za-z0-9]+$""")
+    private val audioFileName = Regex("""(?i)\.(?:mp3|m4a|flac|wav|ogg|opus|aac|wma|aiff|alac)$""")
     private val bareYoutubeIdRegex = Regex("[A-Za-z0-9_-]{11}")
     private val youtubeHosts = setOf("youtube.com", "www.youtube.com", "m.youtube.com", "music.youtube.com", "youtu.be")
 
@@ -176,7 +177,10 @@ object UniversalPlaylistParser {
             rawReference?.takeIf { videoId == null && looksLikeDirectReference(it) }?.let {
                 resolveDirectReference(it, resolveLocalReference)
             }
-        if (title.isNullOrBlank() && videoId == null && directReference == null) return null
+        val searchAllowed =
+            obj["search_allowed"] != JsonPrimitive(false) &&
+                (rawReference == null || videoId != null || directReference != null)
+        if (title.isNullOrBlank() && videoId == null && directReference == null && searchAllowed) return null
         val album = obj["album"]
         val albumName =
             if (album is JsonObject) {
@@ -192,7 +196,8 @@ object UniversalPlaylistParser {
             directReference?.second == true,
             album = albumName ?: obj.trackText("albumName") ?: obj.trackText("album_name").orEmpty(),
             durationSeconds = obj.durationSeconds(),
-            customTitle = title,
+            customTitle = obj.trackText("custom_title") ?: title,
+            searchAllowed = searchAllowed,
         )
     }
 
@@ -341,6 +346,13 @@ object UniversalPlaylistParser {
         if (scheme?.equals("http", true) == true || scheme?.equals("https", true) == true) return value to false
         val local = resolveLocalReference(value)
         return (local ?: value) to (local != null)
+    }
+
+    internal fun isReferenceTitle(value: String): Boolean {
+        val text = value.trim()
+        if (text.startsWith('/') || '\\' in text || text.startsWith("./") || text.startsWith("../")) return true
+        if (uriScheme(text) != null && ("://" in text || text.startsWith("file:", true) || text.startsWith("spotify:", true))) return true
+        return audioFileName.containsMatchIn(text) || ('/' in text && pathFileExtensionRegex.containsMatchIn(text.substringAfterLast('/')))
     }
 
     internal fun looksLikeDirectReference(value: String): Boolean {

@@ -2973,6 +2973,9 @@ class YouTubeRepository(
 
     suspend fun getSongMetadata(videoId: String): SongItem? = getSongsMetadata(listOf(videoId)).firstOrNull()
 
+    internal suspend fun getOfflineSongForImport(videoId: String): SongItem? =
+        offlineSongMetadata(listOf(videoId)).singleOrNull()?.takeIf { it.id == videoId && !it.isUnavailable }
+
     internal suspend fun getSongMetadataForImport(videoId: String): SongItem? =
         getSongsMetadata(listOf(videoId), throwOnFailure = true).firstOrNull()
 
