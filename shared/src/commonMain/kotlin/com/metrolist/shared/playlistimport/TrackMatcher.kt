@@ -500,6 +500,10 @@ internal suspend fun reviewTrack(
             null
         }
 
+    // A verified cached song is useful for manual review when offline. Never promote it on its own.
+    if (failed && source.videoId == null && cached != null && cached.id !in results && recording.candidate(cached) != null) {
+        results[cached.id] = cached
+    }
     val ranked = results.values.mapNotNull { recording.suggestion(it) }.sortedWith(suggestionOrder)
     val best = ranked.firstOrNull()
     val reason =

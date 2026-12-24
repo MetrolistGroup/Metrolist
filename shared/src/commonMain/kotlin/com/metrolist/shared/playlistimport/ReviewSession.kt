@@ -55,6 +55,7 @@ class ReviewRow(
     review: TrackReview,
     resumed: Boolean,
     private val selectedId: String? = null,
+    private val selectedLabel: String? = null,
 ) {
     var review by mutableStateOf(review)
         private set
@@ -66,6 +67,7 @@ class ReviewRow(
         private set
 
     val undecided get() = choice.song == null && !choice.skipped
+    val unavailableRecording get() = choice.unavailableId?.let { selectedLabel ?: it }
 
     private fun restoredChoice(result: TrackReview): ReviewChoice =
         when {
@@ -214,7 +216,12 @@ class ReviewSession(
                                     ) { count, _, _ ->
                                         progress = completed + count
                                     }.mapIndexed { index, review ->
-                                        ReviewRow(review, playlist.pendingId != null, playlist.selectedIds.getOrNull(index))
+                                        ReviewRow(
+                                            review,
+                                            playlist.pendingId != null,
+                                            playlist.selectedIds.getOrNull(index),
+                                            playlist.selectedLabels.getOrNull(index),
+                                        )
                                     }
                             }
                         completed += rows.size

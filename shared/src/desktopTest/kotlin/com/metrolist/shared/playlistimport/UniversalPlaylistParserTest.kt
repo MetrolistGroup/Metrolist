@@ -57,6 +57,9 @@ class UniversalPlaylistParserTest {
             val failed = reviewTrack(source, null, { null }) { error("Offline") }
             assertNull(failed.match)
             assertEquals(MatchReason.FAILED, failed.reason)
+            val offline = reviewTrack(source, exact, { null }) { error("offline") }
+            assertNull(offline.match)
+            assertEquals(listOf(exact), offline.candidates)
             val cancelled = runCatching { reviewTrack(source, null, { null }) { throw CancellationException() } }
             assertTrue(cancelled.exceptionOrNull() is CancellationException)
 

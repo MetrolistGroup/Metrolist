@@ -484,6 +484,7 @@ class PlaylistImportManager(
                 importSongs.forEachIndexed { index, song ->
                     val occurrence = nextOccurrence(song)
                     val addedRemotely = remoteCounts.getOrElse(song.id) { 0 } < occurrence
+                    var setVideoId: String? = null
                     if (addedRemotely) {
                         val addResult = addRemoteSong(remoteId, song.id, occurrence, session)
                         if (addResult.isFailure) {
@@ -495,6 +496,7 @@ class PlaylistImportManager(
                             onProgress(importedSongCount, importSongs.size, song)
                             return@forEachIndexed
                         }
+                        setVideoId = addResult.getOrNull()?.takeIf(String::isNotBlank)
                         remoteCounts[song.id] = occurrence
                     }
                     val persisted =
@@ -505,6 +507,7 @@ class PlaylistImportManager(
                                     playlist,
                                     song,
                                     occurrence = occurrence,
+                                    setVideoId = setVideoId,
                                 )
                             }
                         }
@@ -616,8 +619,8 @@ class PlaylistImportManager(
         songId: String,
         occurrence: Int,
         session: PlaybackTrackingSession,
-    ): Result<Unit> {
-        var failure: Result<Unit> = repository.addToPlaylist(playlistId, songId, session = session)
+    ): Result<String?> {
+        var failure = repository.addPlaylistOccurrence(playlistId, songId, session = session)
         repeat(REMOTE_ADD_RETRIES) { attempt ->
             if (failure.isSuccess) return failure
             val remoteCounts =
@@ -628,10 +631,10 @@ class PlaylistImportManager(
                 } catch (error: Exception) {
                     Result.failure(error)
                 }
-            if ((remoteCounts.getOrNull()?.get(songId) ?: 0) >= occurrence) return Result.success(Unit)
+            if ((remoteCounts.getOrNull()?.get(songId) ?: 0) >= occurrence) return Result.success(null)
             if (!shouldRetryRemoteAdd(attempt, remoteCounts.isSuccess)) return failure
             delay((REMOTE_ADD_RETRY_DELAY_MILLIS * (attempt + 1)).milliseconds)
-            failure = repository.addToPlaylist(playlistId, songId, session = session)
+            failure = repository.addPlaylistOccurrence(playlistId, songId, session = session)
         }
         return failure
     }
@@ -641,6 +644,7 @@ class PlaylistImportManager(
         song: SongItem,
         nextPosition: Int? = null,
         occurrence: Int,
+        setVideoId: String? = null,
     ): Boolean {
         val dao = database.dao()
         val existing = persistImportedTitle(song)
@@ -653,6 +657,7 @@ class PlaylistImportManager(
             PlaylistSongMap(
                 playlistId = playlist.id,
                 songId = song.id,
+                setVideoId = setVideoId,
                 position =
                     nextPosition ?: dao.nextPlaylistPosition(playlist.id),
             ),

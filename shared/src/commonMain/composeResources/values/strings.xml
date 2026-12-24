@@ -5086,6 +5086,7 @@
     <string name="import_review_retry_creation">Playlist missing, review again</string>
     <string name="import_review_pending_count">Songs saved for later · %1$d    Playlists · %2$d</string>
     <string name="import_review_pending_error">Could not load pending reviews. Try again.</string>
+    <string name="import_review_unavailable_choice">Previous selection unavailable · %1$s</string>
     <string name="import_review_title">Review import</string>
     <string name="import_review_summary">%1$d selected    ·    %2$d pending    ·    %3$d skipped</string>
     <string name="import_review_filter">Needs review</string>
