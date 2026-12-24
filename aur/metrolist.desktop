@@ -5,6 +5,6 @@ Comment=YouTube Music desktop client
 Exec=/usr/bin/metrolist %u
 Icon=metrolist
 Terminal=false
-StartupWMClass=Metrolist
+StartupWMClass=com.metrolist.desktop
 Categories=AudioVideo;Player;
 MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;

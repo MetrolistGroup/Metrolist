@@ -17,6 +17,7 @@ import com.metrolist.shared.playlistimport.ReviewBatch
 import com.metrolist.shared.playlistimport.ReviewChoice
 import com.metrolist.shared.playlistimport.ReviewPlaylist
 import com.metrolist.shared.playlistimport.ReviewWriter
+import com.metrolist.shared.playlistimport.SavedOccurrence
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.playlistimport.searchReviewRecordings
 import com.metrolist.shared.settings.Settings
@@ -104,6 +105,7 @@ class PlaylistCopyImportTest {
                 // Both an open provisional review and an already migrated journal belong to this session.
                 val retry = writer.stageBatch(listOf(provisional), listOf(approval)).single()
                 assertEquals(discovered.account, retry.account)
+                assertEquals(listOf("Recording"), writer.pending().single().selectedLabels)
                 assertFalse(retry.blocked)
                 assertEquals(listOf(song.id), writer.pending().single().selectedIds)
                 Settings.shared.delegatedSessionId = "different-page"
@@ -343,6 +345,44 @@ class PlaylistCopyImportTest {
                 assertTrue(writer.pending().isEmpty())
                 assertEquals(tracks.take(2).map { it.directReference }, database.dao().playlistSongMaps(id, 0).map { it.songId })
 
+                // Simulate exit after moving two equal songs ahead of an earlier saved occurrence.
+                val repeated = group.copy(name = "Repeated", tracks = tracks.take(3) + tracks.first())
+                val a = ReviewChoice(rows[0].match)
+                val initial = listOf(ReviewChoice(), ReviewChoice(), ReviewChoice(), a)
+                ReviewBatch(listOf(repeated), listOf(initial)).stage(writer).save {}
+                val copies = writer.pending().single()
+                val repeatedId = (copies.destination as Destination.EXISTING).playlist.id
+                val last = database.dao().playlistSongMaps(repeatedId, 0).single()
+                writer.stageBatch(listOf(copies), listOf(listOf(a, ReviewChoice(), a)))
+                for (position in 1..2) {
+                    database.dao().insert(PlaylistSongMap(playlistId = repeatedId, songId = last.songId, position = position))
+                    val inserted = database.dao().playlistSongMaps(repeatedId, 0).last()
+                    database.dao().moveMappingBefore(repeatedId, inserted.id, last.id)
+                }
+                val moved = database.dao().playlistSongMaps(repeatedId, 0)
+                store.locked {
+                    val entry =
+                        read().values.single().copy(
+                            writing = true,
+                            beforeMappings = setOf(last.id),
+                            placing =
+                                listOf(
+                                    SavedOccurrence(0, last.songId, moved[0].id, null),
+                                    SavedOccurrence(2, last.songId, moved[1].id, null),
+                                ),
+                        )
+                    write(mapOf(entry.id to entry))
+                }
+                val deferredB = writer.pending().single()
+                assertEquals(listOf(tracks[1]), deferredB.tracks)
+                val addB = listOf(ReviewChoice(rows[1].match))
+                val stagedB = writer.stageBatch(listOf(deferredB), listOf(addB)).single()
+                assertFalse(writer.save(stagedB, addB).placementFailed)
+                val restored = database.dao().playlistSongMaps(repeatedId, 0)
+                assertEquals(repeated.tracks.map { it.directReference }, restored.map { it.songId })
+                assertEquals(moved.map { it.id }, restored.filter { it.songId == last.songId }.map { it.id })
+                assertTrue(writer.pending().isEmpty())
+
                 // Restoring an older local playlist must not silently drop missing songs or approve their re-add.
                 ReviewBatch(listOf(interrupted.copy(name = "Rollback")), listOf(partial)).stage(writer).save {}
                 val rollback = checkNotNull(database.dao().findPlaylistByName("Rollback"))
@@ -351,6 +391,32 @@ class PlaylistCopyImportTest {
                 assertEquals(tracks.take(2), reopened.tracks)
                 assertEquals(listOf<String?>(null, null), reopened.selectedIds)
                 writer.stageBatch(listOf(reopened), listOf(List(2) { ReviewChoice(skipped = true) }))
+
+                // Membership alone cannot confirm an interrupted title update.
+                val rename =
+                    group.copy(
+                        tracks = listOf(tracks[1].copy(customTitle = "My B")),
+                        destination = Destination.EXISTING(playlist),
+                    )
+                val renameChoice = listOf(ReviewChoice(rows[1].match))
+                writer.stageBatch(listOf(rename), listOf(renameChoice))
+                store.locked {
+                    val entry = read().values.single().copy(writing = true)
+                    write(mapOf(entry.id to entry))
+                }
+                val retryTitle = writer.pending().single()
+                assertEquals("My B", retryTitle.tracks.single().customTitle)
+                val renamed = writer.stageBatch(listOf(retryTitle), listOf(renameChoice)).single()
+                assertEquals(0, writer.save(renamed, renameChoice).pending)
+                assertEquals(
+                    "My B",
+                    database
+                        .dao()
+                        .getSongById(entries[1].songId)
+                        ?.song
+                        ?.customTitle,
+                )
+                assertEquals(entries, database.dao().playlistSongMaps(playlist.id, 0))
 
                 // An earlier like is not proof that the new title was committed.
                 val liked = checkNotNull(rows[0].match)
@@ -612,6 +678,7 @@ class PlaylistCopyImportTest {
             val a = SongItem("aaaaaaaaaaa", "A", null, emptyList(), null)
             val b = a.copy(id = "bbbbbbbbbbb", title = "B")
             val remote = mutableListOf<String>()
+            val setIds = mutableListOf<String>()
             val client =
                 HttpClient(
                     MockEngine { request ->
@@ -623,12 +690,18 @@ class PlaylistCopyImportTest {
                                 action == null -> {
                                     var index = 0
                                     playlist(remote).replace(Regex(""""playlistItemData":\{""")) {
-                                        """"playlistItemData":{"playlistSetVideoId":"set-${index++}","""
+                                        """"playlistItemData":{"playlistSetVideoId":"${setIds[index++]}","""
                                     }
                                 }
 
                                 added == null -> {
-                                    remote.add(0, remote.removeAt(remote.lastIndex))
+                                    check(action.getValue("action").jsonPrimitive.content == "ACTION_MOVE_VIDEO_BEFORE")
+                                    val source = action.getValue("setVideoId").jsonPrimitive.content
+                                    val successor = action.getValue("movedSetVideoIdSuccessor").jsonPrimitive.content
+                                    val song = remote.removeAt(setIds.indexOf(source))
+                                    setIds.remove(source)
+                                    remote.add(setIds.indexOf(successor), song)
+                                    setIds.add(setIds.indexOf(successor), source)
                                     """{"status":"STATUS_SUCCEEDED"}"""
                                 }
 
@@ -637,8 +710,10 @@ class PlaylistCopyImportTest {
                                 }
 
                                 else -> {
+                                    val setId = "set-${setIds.size}"
+                                    setIds.add(setId)
                                     remote.add(added)
-                                    """{"status":"STATUS_SUCCEEDED"}"""
+                                    """{"status":"STATUS_SUCCEEDED","playlistEditResults":[{"playlistEditVideoAddedResultData":{"setVideoId":"$setId"}}]}"""
                                 }
                             }
                         respond(response, headers = headersOf(HttpHeaders.ContentType, "application/json"))
@@ -665,7 +740,10 @@ class PlaylistCopyImportTest {
                 assertEquals(0, result.pending)
                 assertFalse(result.placementFailed)
                 assertEquals(songs.map { it.id }, remote)
-                assertEquals(remote, database.dao().playlistSongMaps(destination.id, 0).map { it.songId })
+                assertEquals(listOf("set-2", "set-0", "set-1"), setIds)
+                val local = database.dao().playlistSongMaps(destination.id, 0)
+                assertEquals(remote, local.map { it.songId })
+                assertEquals(setIds.toList(), local.map { it.setVideoId })
                 assertTrue(writer.pending().isEmpty())
             } finally {
                 Settings.replaceSharedForTest(null)
@@ -727,6 +805,7 @@ class PlaylistCopyImportTest {
         val path = Files.createTempFile("playlist-copy", ".db")
         Files.deleteIfExists(path)
         val database = getDatabaseBuilder(path.toFile()).build()
+        val journal = path.resolveSibling("${path.fileName}.json")
         val destinationSongs = existingSongs.toMutableList()
         var copies = 0
         var adds = 0
@@ -768,26 +847,32 @@ class PlaylistCopyImportTest {
         val tube = InnerTube(client, retryDelay = {}).apply { cookie = "SAPISID=test" }
         Settings.replaceSharedForTest(Settings(MapSettings()))
         try {
-            val manager = PlaylistImportManager(database, YouTubeRepository(tube))
+            val writer = ReviewWriter(database, YouTubeRepository(tube), journal.toFile())
             val destination = PlaylistEntity(id = "local-cache", name = "Destination", browseId = "PLdestination", isEditable = true)
             database.dao().insert(destination.copy(name = "Renamed during matching"))
             val songs = (1..selectedCount).map { SongItem("song-$it", "Song $it", null, emptyList(), null) }
-            val result =
-                manager
-                    .importVerbose(
-                        "Copy",
-                        songs,
-                        PlaylistImportManager.Destination.EXISTING(destination),
-                        sourceYouTubePlaylistId = sourceId,
-                    ).getOrThrow()
+            val source =
+                ReviewPlaylist(
+                    "Copy",
+                    songs.map { CsvTrack(it.title, "", it.id) },
+                    Destination.EXISTING(destination),
+                    null,
+                    sourceYouTubePlaylistId = sourceId,
+                )
+            val choices = songs.map { ReviewChoice(it) }
+            val staged = writer.stageBatch(listOf(source), listOf(choices)).single()
+            val result = writer.save(staged, choices)
+            assertNull(result.error)
+            assertEquals(0, result.pending)
             assertEquals("Renamed during matching", database.dao().findPlaylistEntity(destination.id)?.name)
-            assertEquals(selectedCount, result.importedSongCount)
+            assertEquals(selectedCount, result.imported)
             assertEquals(expectedCopies, copies)
             assertEquals(expectedAdds, adds)
             assertEquals(songs.map { it.id }, destinationSongs)
             assertEquals(if (copyStatus == "STATUS_FAILED" && copies > 0) 2 else 1, destinationReads)
             assertEquals(selectedCount, database.dao().playlistSongMaps(destination.id, 0).size)
         } finally {
+            Files.deleteIfExists(journal)
             Settings.replaceSharedForTest(null)
             tube.close()
             client.close()

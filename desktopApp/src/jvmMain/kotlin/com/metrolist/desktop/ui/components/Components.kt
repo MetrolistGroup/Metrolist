@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.layout.ContentScale
@@ -150,7 +151,7 @@ internal fun AsyncImage(
         return
     }
     val previewImage = artworkPreview?.image
-    val previewPainter = remember(previewImage, context) { previewImage?.asPainter(context) }
+    val previewPainter = remember(previewImage, context) { previewImage?.asPainter(context, FilterQuality.Medium) }
     val model =
         remember(url, maxDecodeWidth, context) {
             if (maxDecodeWidth == null) {
@@ -180,6 +181,7 @@ internal fun AsyncImage(
                 },
                 onError = { hasError = true },
                 colorFilter = saturationFilter,
+                filterQuality = FilterQuality.Medium,
             )
         }
         if (hasError) {

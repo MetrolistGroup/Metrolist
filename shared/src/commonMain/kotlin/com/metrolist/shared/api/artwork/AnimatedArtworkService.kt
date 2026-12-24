@@ -570,6 +570,7 @@ class AnimatedArtworkService internal constructor(
         album: String? = null,
         explicit: Boolean? = null,
         includeTallVariant: Boolean = true,
+        resolution: AnimatedCoverResolution = Settings.shared.animatedCoverResolution,
     ): AnimatedCoverResult? {
         if (title.length > MAX_METADATA_CHARS || artist.length > MAX_METADATA_CHARS || (album?.length ?: 0) > MAX_METADATA_CHARS) {
             return null
@@ -579,7 +580,7 @@ class AnimatedArtworkService internal constructor(
         cacheLoadJob.join()
 
         val artworkExplicitness = resolveArtworkExplicitness(album, explicit)
-        val fullCacheKey = buildCacheKey(title, artist, album, artworkExplicitness)
+        val fullCacheKey = buildCacheKey(title, artist, album, artworkExplicitness, resolution)
         val cacheKey = if (includeTallVariant) fullCacheKey else "$fullCacheKey|square"
         val now = currentTimeSeconds()
         val generation =
@@ -639,7 +640,7 @@ class AnimatedArtworkService internal constructor(
                 val motionVideo = fetchMotionVideo(collectionId, token, country) ?: continue
                 val mp4Url =
                     try {
-                        resolveBestVariant(motionVideo.url, Settings.shared.animatedCoverResolution)
+                        resolveBestVariant(motionVideo.url, resolution)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -653,7 +654,7 @@ class AnimatedArtworkService internal constructor(
                         when {
                             !includeTallVariant -> Result.success(null)
                             motionVideo.tallUrl == motionVideo.url -> Result.success(mp4Url)
-                            else -> resolveTallVariant(motionVideo.tallUrl)
+                            else -> resolveTallVariant(motionVideo.tallUrl, resolution)
                         }
                     val tallUrl = tall.getOrNull()
                     if (tall.isSuccess) {
@@ -748,7 +749,8 @@ class AnimatedArtworkService internal constructor(
         title: String,
         artist: String,
         album: String?,
-        explicit: Boolean? = null,
+        explicit: Boolean?,
+        resolution: AnimatedCoverResolution,
     ): String {
         val cleanArtist = escapeCacheComponent(artist.lowercase().trim())
         val cleanAlbum = normalizeAlbumOrNull(album)
@@ -772,7 +774,7 @@ class AnimatedArtworkService internal constructor(
                 }
             }
         val explicitKey = explicit?.let { if (it) "|E" else "|C" }.orEmpty()
-        return "$CACHE_KEY_VERSION|$key$explicitKey|R${Settings.shared.animatedCoverResolution.name}" +
+        return "$CACHE_KEY_VERSION|$key$explicitKey|R${resolution.name}" +
             "|C${Settings.shared.lastResolvedContentCountry}"
     }
 
@@ -1547,10 +1549,13 @@ class AnimatedArtworkService internal constructor(
         }
     }
 
-    private suspend fun resolveTallVariant(masterUrl: String?): Result<String?> {
+    private suspend fun resolveTallVariant(
+        masterUrl: String?,
+        resolution: AnimatedCoverResolution,
+    ): Result<String?> {
         masterUrl ?: return Result.success(null)
         return try {
-            Result.success(resolveBestVariant(masterUrl, Settings.shared.animatedCoverResolution)?.takeIf { isTrustedArtworkUrl(it) })
+            Result.success(resolveBestVariant(masterUrl, resolution)?.takeIf { isTrustedArtworkUrl(it) })
         } catch (e: TimeoutCancellationException) {
             currentCoroutineContext().ensureActive()
             Result.failure(e)

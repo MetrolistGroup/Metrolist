@@ -69,6 +69,7 @@ import com.metrolist.shared.generated.resources.import_review_skipped
 import com.metrolist.shared.generated.resources.import_review_summary
 import com.metrolist.shared.generated.resources.import_review_synced
 import com.metrolist.shared.generated.resources.import_review_title
+import com.metrolist.shared.generated.resources.import_review_unavailable_choice
 import com.metrolist.shared.generated.resources.import_review_unskip
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.skip
@@ -343,8 +344,12 @@ private fun ReviewTrack(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Text(
-                        listOfNotNull(stringResource(row.statusLabel), selected?.title, selected?.artists?.displayNames())
-                            .filter(String::isNotBlank)
+                        listOfNotNull(
+                            row.unavailableRecording?.let { stringResource(Res.string.import_review_unavailable_choice, it) }
+                                ?: stringResource(row.statusLabel),
+                            selected?.title,
+                            selected?.artists?.displayNames(),
+                        ).filter(String::isNotBlank)
                             .joinToString(" · "),
                         style = MaterialTheme.typography.bodySmall,
                         color = if (row.undecided) colors.onSecondaryContainer else colors.onSurfaceVariant,

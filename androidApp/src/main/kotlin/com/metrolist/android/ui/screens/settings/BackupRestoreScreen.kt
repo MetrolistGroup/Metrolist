@@ -625,7 +625,14 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     fun ImportedPlaylistData.forReview(
         destination: PlaylistImportManager.Destination,
         name: String = title,
-    ) = ReviewPlaylist(name, tracks, destination, provider, coverUrl = coverUrl)
+    ) = ReviewPlaylist(
+        name,
+        tracks,
+        destination,
+        provider,
+        coverUrl = coverUrl,
+        sourceYouTubePlaylistId = sourceYouTubePlaylistId,
+    )
 
     fun reviewImport(
         data: ImportedPlaylistData,

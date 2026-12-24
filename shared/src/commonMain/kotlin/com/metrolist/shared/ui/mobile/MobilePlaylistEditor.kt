@@ -23,6 +23,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import coil3.compose.AsyncImage
@@ -246,6 +247,7 @@ internal fun MobilePlaylistEditDialog(editor: MobilePlaylistEditor) {
                                 fallback = painterResource(Res.drawable.logo),
                                 error = painterResource(Res.drawable.logo),
                                 contentScale = ContentScale.Crop,
+                                filterQuality = FilterQuality.Medium,
                                 modifier = Modifier.size(72.dp).clip(RoundedCornerShape(12.dp)),
                             )
                             Column {

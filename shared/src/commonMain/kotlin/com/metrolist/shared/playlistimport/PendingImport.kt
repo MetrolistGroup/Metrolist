@@ -11,6 +11,7 @@ internal data class PendingSong(
     val source: CsvTrack,
     val selectedId: String?,
     val attempted: Boolean = selectedId != null,
+    val selectedLabel: String? = null,
 )
 
 @Serializable
@@ -41,6 +42,8 @@ internal data class PendingImport(
     val failedIndices: Set<Int> = emptySet(),
     val beforeMappings: Set<Int>? = null,
     val beforeRemote: Set<String>? = null,
+    val sourceYouTubePlaylistId: String? = null,
+    val placing: List<SavedOccurrence> = emptyList(),
 ) {
     val creationUncertain get() = writing && creatingRemote && remote && playlistId == null && browseId == null
 
@@ -83,6 +86,8 @@ internal data class PendingImport(
             revision = revision,
             account = account,
             selectedIds = songs.map { it.selectedId },
+            selectedLabels = songs.map { it.selectedLabel },
+            sourceYouTubePlaylistId = sourceYouTubePlaylistId,
         )
     }
 }

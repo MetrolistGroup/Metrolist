@@ -2670,9 +2670,17 @@ class YouTubeRepository(
         allowDuplicate: Boolean = true,
         notifyChange: Boolean = true,
         session: PlaybackTrackingSession = playbackTrackingSession(),
-    ): Result<Unit> =
+    ): Result<Unit> = addPlaylistOccurrence(playlistId, videoId, allowDuplicate, notifyChange, session).map { }
+
+    internal suspend fun addPlaylistOccurrence(
+        playlistId: String,
+        videoId: String,
+        allowDuplicate: Boolean = true,
+        notifyChange: Boolean = true,
+        session: PlaybackTrackingSession,
+    ): Result<String?> =
         playlistAddMutex.withLock {
-            addToPlaylistLocked(playlistId, videoId, allowDuplicate, notifyChange, session).map { }
+            addToPlaylistLocked(playlistId, videoId, allowDuplicate, notifyChange, session)
         }
 
     internal suspend fun addToPlaylistLocked(

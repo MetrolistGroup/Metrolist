@@ -1,5 +1,8 @@
 package com.metrolist.shared.remoteapi
 
+import com.metrolist.shared.db.entities.PlaylistEntity
+import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playlistimport.PlaylistImportManager.TrackResolution
 import com.metrolist.shared.playlistimport.UniversalPlaylistParser
 import com.metrolist.shared.settings.Settings
 import com.russhwolf.settings.MapSettings
@@ -18,6 +21,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
@@ -104,6 +108,20 @@ class RemoteApiServerTest {
                         """{"title":"","artist":"","video_id":"abcdefghijk","custom_title":"My recording"}""",
                     ).jsonObject
             assertEquals(direct, direct.toPlaylistTrack().toUnmatchedTrack())
+            val resolved = TrackResolution.Matched(retry, SongItem("abcdefghijk", "Signal", null, emptyList(), null))
+            val playlist = PlaylistEntity(id = "destination", name = "Test", isLocal = true)
+            val incomplete =
+                assertFailsWith<ApiException> {
+                    playlistImportResponse(playlist, 2, listOf(resolved, TrackResolution.Failed(retry), resolved))
+                }
+            val details = checkNotNull(incomplete.details)
+            assertEquals(JsonPrimitive(2), details["added_songs"])
+            assertEquals(JsonPrimitive("destination"), details.getValue("playlist").jsonObject["playlist_id"])
+            assertEquals(listOf(unmatched), details.getValue("failed_tracks").jsonArray.toList())
+            val replay = details.getValue("retry_tracks").jsonArray.map { it.jsonObject.toPlaylistTrack() }
+            assertEquals(listOf("abcdefghijk", null, "abcdefghijk"), replay.map { it.videoId })
+            assertEquals(retry, replay[1])
+            assertEquals(retry.customTitle, replay[0].customTitle)
             val noSearch = direct.toPlaylistTrack().copy(searchAllowed = false)
             assertFalse(noSearch.toUnmatchedTrack().toPlaylistTrack().searchAllowed)
             for (placeholder in listOf("-1", "0", "null")) {
@@ -174,7 +192,19 @@ class RemoteApiServerTest {
             assertEquals(Json.parseToJsonElement("""{"title":"Friday","artist":"Goldspot"}"""), metadata.toUnmatchedTrack())
             assertTrue(metadata.toUnmatchedTrack().toPlaylistTrack().canSearchByMetadata)
 
-            for (reference in listOf("file:///music/Friday.mp3", "invalid-id")) {
+            for (reference in listOf("https://example.invalid/track", "spotify:track:abc", "invalid-id")) {
+                val track =
+                    Json
+                        .parseToJsonElement(
+                            """{"video_id":"$reference","artist":"Mira","title":"Love/Hate.mp3"}""",
+                        ).jsonObject
+                        .toPlaylistTrack()
+                assertTrue(track.canSearchByMetadata)
+                val retry = track.toUnmatchedTrack().toPlaylistTrack()
+                assertEquals("Love/Hate.mp3", retry.title)
+                assertTrue(retry.canSearchByMetadata)
+            }
+            for (reference in listOf("file:///music/Friday.mp3", "../music/Friday.mp3")) {
                 val track =
                     Json
                         .parseToJsonElement(
