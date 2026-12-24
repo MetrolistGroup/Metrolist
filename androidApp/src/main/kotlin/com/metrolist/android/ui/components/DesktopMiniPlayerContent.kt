@@ -207,11 +207,12 @@ private fun DesktopMiniPlayerProgress(
     val position = if (active) player.currentPosition.collectAsState() else remember { mutableLongStateOf(player.currentPosition.value) }
     val duration by player.duration.collectAsState()
     val buffered by player.bufferedProgress.collectAsState()
+    val castState by player.castState.collectAsState()
     val automix =
         rememberAutomixMotion(
             player.automixArtworkState,
             songId,
-            active && !isLive && duration > 0L && !player.castState.value.isConnected,
+            active && !isLive && duration > 0L && !castState.isConnected,
         )
     val queueState by player.queueState.collectAsState()
     val occurrenceId =
