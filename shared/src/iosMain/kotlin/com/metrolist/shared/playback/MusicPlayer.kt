@@ -3541,9 +3541,8 @@ class MusicPlayer internal constructor(
                 }
                 val squareUrl = result.url.takeUnless { result.squareIsTallFallback }
                 val tallUrl = result.tallUrl
-                // v2 marks remuxed clips, so clips cached before remuxing are not reused.
-                val squareId = squareUrl?.let { "1x1:v2:${it.encodeUtf8().sha256().hex()}" }
-                val tallId = tallUrl?.let { "3x4:v2:${it.encodeUtf8().sha256().hex()}" }
+                val squareId = squareUrl?.let { "1x1:${it.encodeUtf8().sha256().hex()}" }
+                val tallId = tallUrl?.let { "3x4:${it.encodeUtf8().sha256().hex()}" }
                 val newActiveIds = setOfNotNull(squareId, tallId)
                 if (newActiveIds.isEmpty()) {
                     clearNowPlayingAnimatedArtwork(updateInfo = true)
