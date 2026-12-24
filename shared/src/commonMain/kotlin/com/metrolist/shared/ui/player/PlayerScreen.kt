@@ -101,6 +101,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
@@ -112,6 +113,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
@@ -230,6 +232,7 @@ import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SheetCollapseBackHandler
 import com.metrolist.shared.ui.components.SleepTimerDialog
+import com.metrolist.shared.ui.components.SwipeSongPreview
 import com.metrolist.shared.ui.components.TopRoundedSurfaceShape
 import com.metrolist.shared.ui.components.VintageAudioVideoModeSwitcher
 import com.metrolist.shared.ui.components.VintageClassicActionButtons
@@ -251,6 +254,7 @@ import com.metrolist.shared.ui.components.lyrics.LocalCompactPlayerLyrics
 import com.metrolist.shared.ui.components.lyrics.LyricsContrastScrim
 import com.metrolist.shared.ui.components.lyrics.LyricsOffsetEditor
 import com.metrolist.shared.ui.components.nextArtworkUrl
+import com.metrolist.shared.ui.components.nextQueueItem
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.components.playerAccentContainerColor
 import com.metrolist.shared.ui.components.playerAccentContentColor
@@ -259,6 +263,7 @@ import com.metrolist.shared.ui.components.playerControlContentColor
 import com.metrolist.shared.ui.components.playerInactiveControlContainerColor
 import com.metrolist.shared.ui.components.playerOnAccentContentColor
 import com.metrolist.shared.ui.components.previousArtworkUrl
+import com.metrolist.shared.ui.components.previousQueueItem
 import com.metrolist.shared.ui.components.previousTrackFromSwipe
 import com.metrolist.shared.ui.components.rememberBottomSheetState
 import com.metrolist.shared.ui.components.rememberTrackMarquee
@@ -271,6 +276,7 @@ import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
+import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
 import com.metrolist.shared.ui.tv.requestFocusWhenReady
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.Logger
@@ -297,6 +303,18 @@ import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
 private const val ARTWORK_TRACK_CHANGE_TIMEOUT_MS = 5_000L
+
+// A quick skip ends before this, so only a swipe held to look at the next song shows its card.
+private const val ARTWORK_PREVIEW_DELAY_MS = 250L
+private const val ARTWORK_PREVIEW_FADE_IN_MS = 200
+private const val ARTWORK_PREVIEW_FADE_OUT_MS = 600
+
+private data class SwipeCard(
+    val side: Int,
+    val song: PlayerViewModel.QueueItemUiModel?,
+    val url: String,
+)
+
 private const val ARTWORK_RESTART_POSITION_DELTA_MS = 1_000L
 private const val ARTWORK_FLING_VELOCITY_THRESHOLD_PX_PER_SECOND = 500f
 
@@ -427,6 +445,9 @@ internal fun ArtworkSwipeBox(
     canNavigateNext: Boolean,
     previousArtworkUrl: String?,
     nextArtworkUrl: String?,
+    previousSong: PlayerViewModel.QueueItemUiModel?,
+    nextSong: PlayerViewModel.QueueItemUiModel?,
+    downloadedSongIds: Set<String>,
     trackKey: String?,
     trackArtworkUrl: String?,
     replacementArtworkReady: Boolean,
@@ -438,13 +459,15 @@ internal fun ArtworkSwipeBox(
     contentAlignment: Alignment = Alignment.Center,
     swipeEdgePadding: Dp = 0.dp,
     fullscreenSwipeState: FullscreenArtworkSwipeState? = null,
-    adjacentArtwork: @Composable BoxScope.(url: String) -> Unit,
+    adjacentArtwork: @Composable BoxScope.(url: String, artworkModifier: Modifier, songPreview: @Composable BoxScope.() -> Unit) -> Unit,
     overlay: @Composable BoxScope.() -> Unit,
     content: @Composable BoxScope.() -> Unit,
 ) {
     val isRtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     val leftPaneUrl = if (isRtl) nextArtworkUrl else previousArtworkUrl
     val rightPaneUrl = if (isRtl) previousArtworkUrl else nextArtworkUrl
+    val leftPaneSong = if (isRtl) nextSong else previousSong
+    val rightPaneSong = if (isRtl) previousSong else nextSong
     val onSettleFromLeft by rememberUpdatedState(if (isRtl) onNext else onPrevious)
     val onSettleFromRight by rememberUpdatedState(if (isRtl) onPrevious else onNext)
     val currentTrackKey by rememberUpdatedState(trackKey)
@@ -454,6 +477,8 @@ internal fun ArtworkSwipeBox(
     // Keep gesture callbacks current across track changes.
     val currentLeftPaneUrl by rememberUpdatedState(leftPaneUrl)
     val currentRightPaneUrl by rememberUpdatedState(rightPaneUrl)
+    val currentLeftPaneSong by rememberUpdatedState(leftPaneSong)
+    val currentRightPaneSong by rememberUpdatedState(rightPaneSong)
     // Navigation follows queue position even when a neighbor has no distinct artwork.
     val currentCanSettleFromLeft by rememberUpdatedState(if (isRtl) canNavigateNext else canNavigatePrevious)
     val currentCanSettleFromRight by rememberUpdatedState(if (isRtl) canNavigatePrevious else canNavigateNext)
@@ -480,6 +505,8 @@ internal fun ArtworkSwipeBox(
     // Freeze neighboring artwork URLs until the track-change animation completes.
     var frozenLeftUrl by remember { mutableStateOf<String?>(null) }
     var frozenRightUrl by remember { mutableStateOf<String?>(null) }
+    var frozenLeftSong by remember { mutableStateOf<PlayerViewModel.QueueItemUiModel?>(null) }
+    var frozenRightSong by remember { mutableStateOf<PlayerViewModel.QueueItemUiModel?>(null) }
     var freezePanes by remember { mutableStateOf(false) }
     // Hold settled artwork until replacement loads (-1 = left, 1 = right, 0 = none).
     var holdSide by remember { mutableStateOf(0) }
@@ -490,8 +517,44 @@ internal fun ArtworkSwipeBox(
     val navigationRequested = remember { mutableStateOf(false) }
     val shownLeftUrl = if (freezePanes) frozenLeftUrl else leftPaneUrl
     val shownRightUrl = if (freezePanes) frozenRightUrl else rightPaneUrl
+    val shownLeftSong = if (freezePanes) frozenLeftSong else leftPaneSong
+    val shownRightSong = if (freezePanes) frozenRightSong else rightPaneSong
     val travelPx = paneWidthPx + paneSpacingPx
     val swipeOffsetFraction = if (travelPx > 0f) (displayedOffsetPx / travelPx).coerceIn(-1f, 1f) else 0f
+
+    // The card fades from the moment of release, which can outlast the swipe animation.
+    val cardAlpha = remember { Animatable(0f) }
+    var lingeringCard by remember { mutableStateOf<SwipeCard?>(null) }
+    val paneLeftUrl = lingeringCard?.takeIf { it.side == -1 }?.url ?: shownLeftUrl
+    val paneRightUrl = lingeringCard?.takeIf { it.side == 1 }?.url ?: shownRightUrl
+    val paneLeftSong = lingeringCard?.takeIf { it.side == -1 }?.song ?: shownLeftSong
+    val paneRightSong = lingeringCard?.takeIf { it.side == 1 }?.song ?: shownRightSong
+
+    // The card sits in the corner nearest the current cover, which is the part of a neighbor that shows first.
+    @Composable
+    fun BoxScope.SongPreview(
+        song: PlayerViewModel.QueueItemUiModel?,
+        url: String,
+        side: Int,
+    ) {
+        if (song == null) return
+        // Loaded as soon as the neighbor is known, so the color is ready before the card shows.
+        val coverColor = rememberArtworkSeedColor(url)
+        // A new gesture restarts the title scroll delay.
+        key(settleGeneration) {
+            SwipeSongPreview(
+                song,
+                coverColor,
+                // Text hugs the card's outer corner.
+                horizontalAlignment = if (side < 0) AbsoluteAlignment.Right else AbsoluteAlignment.Left,
+                isDownloaded = song.song?.id in downloadedSongIds,
+                modifier =
+                    Modifier
+                        .align(if (side < 0) AbsoluteAlignment.BottomRight else AbsoluteAlignment.BottomLeft)
+                        .graphicsLayer { alpha = cardAlpha.value },
+            )
+        }
+    }
 
     SideEffect {
         fullscreenSwipeState?.let { state ->
@@ -527,6 +590,8 @@ internal fun ArtworkSwipeBox(
                         keyAtDragStart: String?,
                         leftAtRelease: String?,
                         rightAtRelease: String?,
+                        leftSongAtRelease: PlayerViewModel.QueueItemUiModel?,
+                        rightSongAtRelease: PlayerViewModel.QueueItemUiModel?,
                         paneWidth: Float,
                         velocityX: Float,
                         offsetAtRelease: Float,
@@ -584,6 +649,8 @@ internal fun ArtworkSwipeBox(
                                     }
                                     frozenLeftUrl = leftAtRelease
                                     frozenRightUrl = rightAtRelease
+                                    frozenLeftSong = leftSongAtRelease
+                                    frozenRightSong = rightSongAtRelease
                                     freezePanes = true
                                     offset.animateTo(
                                         settleDirection * (paneWidth + currentPaneSpacingPx),
@@ -599,6 +666,11 @@ internal fun ArtworkSwipeBox(
                                         val positionBeforeNavigation = currentPositionFlow.value
                                         navigate()
                                         holdSide = -settleDirection
+                                        val songAtRelease = if (isFromLeft) leftSongAtRelease else rightSongAtRelease
+                                        // Keeps the pane up only while its card is still fading.
+                                        if (cardAlpha.value > 0f) {
+                                            lingeringCard = SwipeCard(-settleDirection, songAtRelease, previewUrl)
+                                        }
                                         offset.snapTo(0f)
                                         if (awaitTrackHandoff(positionBeforeNavigation, previewUrl) == false &&
                                             settleGeneration == generation
@@ -651,6 +723,13 @@ internal fun ArtworkSwipeBox(
                             navigationRequested.value = false
                             holdSide = 0
                             freezePanes = false
+                            lingeringCard = null
+                            val cardReveal =
+                                scope.launch {
+                                    cardAlpha.snapTo(0f)
+                                    delay(ARTWORK_PREVIEW_DELAY_MS)
+                                    cardAlpha.animateTo(1f, tween(ARTWORK_PREVIEW_FADE_IN_MS))
+                                }
                             isDragging = true
                             dragOffsetPx = 0f
                             var gestureOffsetPx = clampDragOffset(overSlop)
@@ -662,6 +741,11 @@ internal fun ArtworkSwipeBox(
                                     dragOffsetPx = gestureOffsetPx
                                     change.consume()
                                 }
+                            cardReveal.cancel()
+                            scope.launch {
+                                cardAlpha.animateTo(0f, tween(ARTWORK_PREVIEW_FADE_OUT_MS))
+                                lingeringCard = null
+                            }
                             if (!completed) {
                                 velocityTracker.resetTracking()
                                 val offsetAtCancel = gestureOffsetPx
@@ -715,6 +799,8 @@ internal fun ArtworkSwipeBox(
                                 keyAtDragStart = keyAtDragStart,
                                 leftAtRelease = leftAtRelease,
                                 rightAtRelease = rightAtRelease,
+                                leftSongAtRelease = currentLeftPaneSong,
+                                rightSongAtRelease = currentRightPaneSong,
                                 paneWidth = paneWidth,
                                 velocityX = velocityX,
                                 offsetAtRelease = offsetAtRelease,
@@ -731,6 +817,9 @@ internal fun ArtworkSwipeBox(
                         freezePanes = false
                         frozenLeftUrl = null
                         frozenRightUrl = null
+                        frozenLeftSong = null
+                        frozenRightSong = null
+                        lingeringCard = null
                         withContext(NonCancellable) {
                             offset.snapTo(0f)
                         }
@@ -739,38 +828,42 @@ internal fun ArtworkSwipeBox(
     ) {
         // Keep neighboring images loaded so they appear immediately during a swipe.
         if (enabled && fullscreenSwipeState == null) {
-            shownLeftUrl?.let { url ->
+            paneLeftUrl?.let { url ->
                 Box(
                     contentAlignment = contentAlignment,
                     modifier =
                         Modifier
                             .matchParentSize()
                             .padding(horizontal = swipeEdgePadding)
-                            .zIndex(if (holdSide == -1) 1f else 0f)
+                            .zIndex(if (holdSide == -1 || lingeringCard?.side == -1) 1f else 0f)
                             .graphicsLayer {
-                                alpha = if (holdSide == -1 || displayedOffsetPx != 0f) 1f else 0f
-                                translationX =
-                                    if (holdSide == -1) 0f else displayedOffsetPx - paneWidthPx - paneSpacingPx
+                                val settled = holdSide == -1 || lingeringCard?.side == -1
+                                alpha = if (settled || displayedOffsetPx != 0f) 1f else 0f
+                                translationX = if (settled) 0f else displayedOffsetPx - paneWidthPx - paneSpacingPx
                             },
                 ) {
-                    adjacentArtwork(url)
+                    val artworkModifier =
+                        Modifier.graphicsLayer { alpha = if (holdSide != -1 && lingeringCard?.side == -1) 0f else 1f }
+                    adjacentArtwork(url, artworkModifier) { SongPreview(paneLeftSong, url, -1) }
                 }
             }
-            shownRightUrl?.let { url ->
+            paneRightUrl?.let { url ->
                 Box(
                     contentAlignment = contentAlignment,
                     modifier =
                         Modifier
                             .matchParentSize()
                             .padding(horizontal = swipeEdgePadding)
-                            .zIndex(if (holdSide == 1) 1f else 0f)
+                            .zIndex(if (holdSide == 1 || lingeringCard?.side == 1) 1f else 0f)
                             .graphicsLayer {
-                                alpha = if (holdSide == 1 || displayedOffsetPx != 0f) 1f else 0f
-                                translationX =
-                                    if (holdSide == 1) 0f else displayedOffsetPx + paneWidthPx + paneSpacingPx
+                                val settled = holdSide == 1 || lingeringCard?.side == 1
+                                alpha = if (settled || displayedOffsetPx != 0f) 1f else 0f
+                                translationX = if (settled) 0f else displayedOffsetPx + paneWidthPx + paneSpacingPx
                             },
                 ) {
-                    adjacentArtwork(url)
+                    val artworkModifier =
+                        Modifier.graphicsLayer { alpha = if (holdSide != 1 && lingeringCard?.side == 1) 0f else 1f }
+                    adjacentArtwork(url, artworkModifier) { SongPreview(paneRightSong, url, 1) }
                 }
             }
         }
@@ -779,6 +872,27 @@ internal fun ArtworkSwipeBox(
             modifier = Modifier.graphicsLayer { translationX = displayedOffsetPx },
             content = content,
         )
+        // Fullscreen artwork is revealed by a separate layer, so only the song info is placed here.
+        if (enabled && fullscreenSwipeState != null) {
+            listOf(Triple(paneLeftSong, paneLeftUrl, -1), Triple(paneRightSong, paneRightUrl, 1)).forEach { (song, url, side) ->
+                if (song != null && url != null) {
+                    Box(
+                        modifier =
+                            Modifier
+                                .matchParentSize()
+                                .padding(horizontal = swipeEdgePadding)
+                                .zIndex(1f)
+                                .graphicsLayer {
+                                    val held = holdSide == side || lingeringCard?.side == side
+                                    alpha = if (held || displayedOffsetPx * side < 0f) 1f else 0f
+                                    translationX = if (held) 0f else displayedOffsetPx + side * (paneWidthPx + paneSpacingPx)
+                                },
+                    ) {
+                        SongPreview(song, url, side)
+                    }
+                }
+            }
+        }
         Box(
             contentAlignment = contentAlignment,
             modifier = Modifier.matchParentSize().zIndex(2f),
@@ -2608,6 +2722,9 @@ fun PlayerScreen(
                                                     canNavigateNext = uiState.canSkipNext,
                                                     previousArtworkUrl = uiState.previousArtworkUrl(),
                                                     nextArtworkUrl = uiState.nextArtworkUrl(),
+                                                    previousSong = uiState.previousQueueItem(),
+                                                    nextSong = uiState.nextQueueItem(),
+                                                    downloadedSongIds = platform.downloadedSongIds(),
                                                     // Queue entry identity, so duplicate songs in the queue still count as a track change.
                                                     trackKey =
                                                         uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.id?.let { id ->
@@ -2670,11 +2787,8 @@ fun PlayerScreen(
                                                             visible = seekFeedbackVisible,
                                                         )
                                                     },
-                                                    adjacentArtwork = { url ->
-                                                        AsyncImage(
-                                                            url = url,
-                                                            contentDescription = null,
-                                                            contentScale = ContentScale.Crop,
+                                                    adjacentArtwork = { url, artworkModifier, songPreview ->
+                                                        Box(
                                                             modifier =
                                                                 if (usesFullscreenThumbnail || usesCanvasThumbnail) {
                                                                     Modifier.fillMaxSize()
@@ -2683,7 +2797,15 @@ fun PlayerScreen(
                                                                         .aspectRatio(1f)
                                                                         .clip(albumArtShape)
                                                                 },
-                                                        )
+                                                        ) {
+                                                            AsyncImage(
+                                                                url = url,
+                                                                contentDescription = null,
+                                                                contentScale = ContentScale.Crop,
+                                                                modifier = artworkModifier.fillMaxSize(),
+                                                            )
+                                                            songPreview()
+                                                        }
                                                     },
                                                 ) {
                                                     if (
