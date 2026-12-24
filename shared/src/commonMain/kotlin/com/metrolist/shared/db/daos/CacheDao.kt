@@ -16,6 +16,7 @@ import com.metrolist.shared.db.entities.LyricsEntity
 import com.metrolist.shared.db.entities.MixingTransitionEntity
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.PlaylistSongMap
+import com.metrolist.shared.db.entities.SONG_ANALYSIS_KEY_SUFFIX
 import com.metrolist.shared.db.entities.SetVideoIdEntity
 import com.metrolist.shared.db.entities.SongAlbumMap
 import com.metrolist.shared.db.entities.SongAnalysisEntity
@@ -368,18 +369,20 @@ interface CacheDao {
     // Rows only show BPM and key; the waveform blob stays in the database until the editor asks for it.
     @Query(
         "SELECT songId, bpm, tempoConfidence, keyName, keyConfidence, beatsJson, downbeatsJson, detectorId, analyzedAt, " +
-            "NULL AS waveform FROM song_analysis WHERE songId IN (:songIds)",
+            "NULL AS waveform FROM song_analysis WHERE songId IN (:songIds) AND detectorId LIKE '%$SONG_ANALYSIS_KEY_SUFFIX'",
     )
     fun songAnalyses(songIds: List<String>): Flow<List<SongAnalysisEntity>>
 
-    @Query("SELECT * FROM song_analysis WHERE songId = :songId")
+    @Query("SELECT * FROM song_analysis WHERE songId = :songId AND detectorId LIKE '%$SONG_ANALYSIS_KEY_SUFFIX'")
     suspend fun songAnalysis(songId: String): SongAnalysisEntity?
 
-    @Query("SELECT * FROM song_analysis WHERE songId IN (:songIds)")
+    @Query("SELECT * FROM song_analysis WHERE songId IN (:songIds) AND detectorId LIKE '%$SONG_ANALYSIS_KEY_SUFFIX'")
     fun songAnalysesWithWaveform(songIds: List<String>): Flow<List<SongAnalysisEntity>>
 
-    // Analyses from before the editor's waveform are redone once.
-    @Query("SELECT EXISTS(SELECT 1 FROM song_analysis WHERE songId = :songId AND waveform IS NOT NULL)")
+    // Analyses from before the editor's waveform or the current key detector are redone once.
+    @Query(
+        "SELECT EXISTS(SELECT 1 FROM song_analysis WHERE songId = :songId AND waveform IS NOT NULL AND detectorId LIKE '%$SONG_ANALYSIS_KEY_SUFFIX')",
+    )
     suspend fun hasSongAnalysis(songId: String): Boolean
 
     @Query("SELECT * FROM mixing_transition WHERE playlistId = :playlistId AND fromSongId = :fromSongId AND toSongId = :toSongId")

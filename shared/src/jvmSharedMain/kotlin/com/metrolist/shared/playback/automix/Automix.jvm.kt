@@ -1,5 +1,6 @@
 package com.metrolist.shared.playback.automix
 
+import com.metrolist.shared.db.entities.SONG_ANALYSIS_KEY_SUFFIX
 import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.playback.MixSong
 import com.metrolist.shared.playback.MixingPair
@@ -398,15 +399,16 @@ actual object Automix {
                 "Analyzed $songId: decode ${(decodedAt - startedAt) / 1_000_000} ms, " +
                     "model ${(System.nanoTime() - decodedAt) / 1_000_000} ms",
             )
+            val key = detectKey(mono, AUTOMIX_ANALYSIS_SAMPLE_RATE, yieldingCancel)
             SongAnalysisEntity(
                 songId = songId,
                 bpm = audio.bpm.takeIf { it.isFinite() && it > 0.0 },
                 tempoConfidence = audio.tempoConfidence,
-                keyName = audio.keyEstimate.takeIf { it != "unknown" },
-                keyConfidence = audio.keyConfidence,
+                keyName = key?.first,
+                keyConfidence = key?.second ?: 0.0,
                 beatsJson = Json.encodeToString(audio.beats.map { it.seconds }),
                 downbeatsJson = Json.encodeToString(audio.downbeatSeconds),
-                detectorId = audio.detectorId,
+                detectorId = audio.detectorId + SONG_ANALYSIS_KEY_SUFFIX,
                 analyzedAt = System.currentTimeMillis(),
                 waveform = loudnessEnvelope(mono, AUTOMIX_ANALYSIS_SAMPLE_RATE),
             )

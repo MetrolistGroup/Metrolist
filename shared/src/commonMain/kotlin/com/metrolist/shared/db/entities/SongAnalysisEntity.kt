@@ -4,6 +4,9 @@ import androidx.room3.Entity
 import androidx.room3.PrimaryKey
 import com.metrolist.shared.playback.MIXING_WAVEFORM_PER_SECOND
 
+/** Ends the [SongAnalysisEntity.detectorId] of current analyses. Rows without it have a wrong key and are redone. */
+const val SONG_ANALYSIS_KEY_SUFFIX = "+key2"
+
 // ponytail: the ByteArray compares by identity in equals(); nothing compares analyses.
 
 /** BeatWeave's full-track analysis of a song, for Mixing. A null [bpm] means the song was analyzed but has no usable pulse. */

@@ -32,15 +32,15 @@ import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
 import kotlin.math.roundToInt
 
-private val pitchClasses = listOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
+internal val PITCH_CLASSES = listOf("C", "C#", "D", "D#", "E", "F", "F#", "G", "G#", "A", "A#", "B")
 
 // SQLite caps bound parameters per query.
 private const val QUERY_CHUNK = 900
 
-/** BeatWeave's "A minor" / "C# major" as a Camelot code ("8A", "3B"); null for anything else. */
+/** A stored key such as "A minor" / "C# major" as a Camelot code ("8A", "3B"); null for anything else. */
 fun camelotKey(keyName: String?): String? {
     val (note, mode) = keyName?.split(' ')?.takeIf { it.size == 2 } ?: return null
-    val pitch = pitchClasses.indexOf(note).takeIf { it >= 0 } ?: return null
+    val pitch = PITCH_CLASSES.indexOf(note).takeIf { it >= 0 } ?: return null
     val (majorPitch, letter) =
         when (mode) {
             "major" -> pitch to 'B'
