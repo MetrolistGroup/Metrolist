@@ -2087,7 +2087,6 @@
     <string name="shortcut_toggle_shortcuts">Comută foaia cu comenzi rapide</string>
     <string name="shortcut_developer_log">Vizualizatorul jurnalului pentru dezvoltatori</string>
     <string name="shortcut_dismiss_dialogs">Închide ferestrele de dialog sau modul ecran complet</string>
-    <string name="shortcut_reload_app">Reîncarcă aplicația</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Adaugă romanizarea sub versuri</string>
     <string name="allow_song_to_be_liked_again">Permite aprecierea din nou a acestei melodii</string>
