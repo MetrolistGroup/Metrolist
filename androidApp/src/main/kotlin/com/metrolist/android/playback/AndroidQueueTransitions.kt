@@ -67,8 +67,8 @@ internal class AndroidQueueTransitions(
     /** A mixed playlist's saved transition and stored analyses for a pair. */
     private val mixingPair: suspend (
         playlistId: String,
-        fromSongId: String,
-        toSongId: String,
+        from: SongItem,
+        to: SongItem,
     ) -> MixingPair? = { _, _, _ -> null },
     private val episodeResumePosition: suspend (SongItem, Long) -> Long,
 ) {
@@ -583,16 +583,16 @@ internal class AndroidQueueTransitions(
         }
         val currentResource = player.currentPlaybackResource.value ?: return skip("nothing playing")
         if (currentResource.hasVideo || currentResource.isLive || nextResource.isLive) return skip("video or live playback")
-        Automix.unavailableReason()?.let { return skip(it) }
         // The queue keeps the playlist's own song; playback may have swapped it for an audio counterpart with another id.
         val playlistSong = player.songQueue.value.getOrNull(player.currentMediaItemIndex.value) ?: current
-        val pair = playlistSong?.let { song -> queue.mixingOrigin?.let { mixingPair(it, song.id, nextSong.id) } }
+        val pair = playlistSong?.let { song -> queue.mixingOrigin?.let { mixingPair(it, song, nextSong) } }
+        Automix.unavailableReason()?.let { return skip(it) }
         if (pair?.spec?.preset?.isNone == true) return skip("no transition set for this pair")
         val outgoingFile =
-            audioCacheManager.automixSourceFile(currentResource.videoId, currentResource)
+            audioCacheManager.automixSourceFile(current ?: return skip("nothing playing"), currentResource)
                 ?: return skip("no local audio for current song")
         val incomingFile =
-            audioCacheManager.automixSourceFile(nextResource.videoId, nextResource)
+            audioCacheManager.automixSourceFile(nextTrackPreloadSong ?: nextSong, nextResource)
                 ?: return skip("no local audio for next song")
         if (!isCurrent()) return skip("queue changed")
         Automix.renderForQueue(

@@ -103,7 +103,6 @@ import com.metrolist.shared.cast.isPlayableOn
 import com.metrolist.shared.cast.resolveCastResource
 import com.metrolist.shared.cast.shouldHandleCastPlaybackEnd
 import com.metrolist.shared.db.MusicDatabase
-import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.deviceconnect.DcPlaybackAction
 import com.metrolist.shared.deviceconnect.DcPlaybackCommand
 import com.metrolist.shared.deviceconnect.DcRepeatMode
@@ -126,9 +125,7 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.previewThumbnailUrl
-import com.metrolist.shared.playback.AnalysisDeferredException
 import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
-import com.metrolist.shared.playback.MixingAnalysisQueue
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.playback.PauseOnMuteController
 import com.metrolist.shared.playback.PlaybackErrorContext
@@ -147,10 +144,7 @@ import com.metrolist.shared.playback.TokenlessStreamRenewal
 import com.metrolist.shared.playback.asManuallyAddedQueueItem
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.automix.AutomixArtworkState
-import com.metrolist.shared.playback.automix.AutomixComponentsState
 import com.metrolist.shared.playback.automix.MixPreviewSource
-import com.metrolist.shared.playback.automix.automixCanDownload
-import com.metrolist.shared.playback.automix.automixDownloadsAvailable
 import com.metrolist.shared.playback.enqueueOrStartQueue
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
@@ -246,7 +240,6 @@ import com.metrolist.shared.generated.resources.Res as SharedRes
 import com.metrolist.shared.generated.resources.start_radio as sharedStartRadio
 
 private const val QUEUE_RESOLVE_RETRY_DELAY_MS = 350L
-private const val MIXING_ANALYSIS_DIRECTORY = "mixing-analysis"
 private const val CONTENT_METADATA_TIMEOUT_MS = 2_000L
 
 // How long a start command that arrives during a cold start waits for startup before the service gives it up.
@@ -747,7 +740,10 @@ class MusicService :
                 audioCacheManager = audioCacheManager,
                 musicVideoResolver = musicVideoResolver,
                 queue = queueCoordinator,
-                mixingPair = { playlistId, from, to -> database.dao().mixingPair(playlistId, from, to) },
+                mixingPair = { playlistId, from, to ->
+                    mixingAnalysis.enqueueAndAwait(playlistId, listOf(from, to))
+                    database.dao().mixingPair(playlistId, from.id, to.id)
+                },
                 fetchPlaybackResource = { song, wantVideo, readSpanProbe ->
                     fetchPlaybackResource(song, wantVideo, readSpanProbe).resource
                 },
@@ -3773,46 +3769,15 @@ class MusicService :
 
     /** Background BeatWeave analysis (BPM, key, beats) of the songs in mixed playlists. */
     val mixingAnalysis by lazy {
-        MixingAnalysisQueue(
-            scope = serviceScope,
-            isAnalyzed = { database.dao().hasSongAnalysis(it) },
-            analyze = ::analyzeForMixing,
-            store = { database.dao().upsert(it) },
-            onError = { song, error -> Timber.tag(TAG).w(error, "Mixing analysis failed for %s", song.id) },
-            upNext = { player.songQueue.value.drop(player.currentMediaItemIndex.value.coerceAtLeast(0)) },
-            retry = merge(Automix.componentsState.filter { it == AutomixComponentsState.READY }, automixDownloadsAvailable()),
-        )
-    }
-
-    private suspend fun analyzeForMixing(song: SongItem): SongAnalysisEntity? {
-        // Mixing can be on with Automix off, so nothing else may have asked for the model yet. A failed download stays FAILED,
-        // so the songs after it don't start it again.
-        if (Automix.componentsState.value == AutomixComponentsState.NOT_INSTALLED && automixCanDownload()) {
-            Automix.installComponents()
-        }
-        if (Automix.componentsState.value != AutomixComponentsState.READY) throw AnalysisDeferredException()
-        // Analysis needs the whole song, so where it can't be downloaded only songs already on the device are used.
-        if (!automixCanDownload() && !audioCacheManager.isCached(song.id)) throw AnalysisDeferredException()
-        val resource = fetchPlaybackResource(song, wantVideo = false).resource
-        val file = resource?.let { audioCacheManager.automixSourceFile(song.id, it, MIXING_ANALYSIS_DIRECTORY) }
-        if (file == null) {
-            if (!automixCanDownload()) throw AnalysisDeferredException()
-            return null
-        }
-        return try {
-            withContext(Dispatchers.Default) {
-                val job = coroutineContext.job
-                Automix.analyzeSong(song.id, file.path, isCancelled = { !job.isActive })
-            }
-        } finally {
-            if (file.parentFile?.name == MIXING_ANALYSIS_DIRECTORY) file.delete()
+        Automix.analysisQueue(serviceScope, database.dao(), player.queueState) { song, urgent ->
+            audioCacheManager.automixSourceFile(song, urgent = urgent)
         }
     }
 
     /** A complete local copy of [song] with its loudness gain, for the transition editor's live preview. */
     suspend fun mixPreviewSource(song: SongItem): MixPreviewSource? {
         val resource = fetchPlaybackResource(song, wantVideo = false).resource ?: return null
-        val file = audioCacheManager.automixSourceFile(song.id, resource) ?: return null
+        val file = audioCacheManager.automixSourceFile(song, resource) ?: return null
         return MixPreviewSource(file.path, resource.normalizationGain())
     }
 

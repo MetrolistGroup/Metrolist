@@ -1,17 +1,19 @@
 package com.metrolist.shared.playback.automix
 
+import com.metrolist.shared.db.entities.SONG_ANALYSIS_KEY_SUFFIX
 import com.metrolist.shared.playback.BEATS_PER_BAR
 import com.metrolist.shared.playback.MixTempo
 import com.metrolist.shared.playback.MixingTransitionSpec
 import com.metrolist.shared.playback.barAlignedBeat
 import com.metrolist.shared.playback.crossfadeNextStartSeconds
 import com.metrolist.shared.playback.crossfadeSeconds
+import com.metrolist.shared.playback.fitTempo
 import com.metrolist.shared.playback.nearestIndex
 import com.metrolist.shared.playback.pulseRatio
+import kotlinx.coroutines.suspendCancellableCoroutine
 import org.metrolist.beatweave.BeatGrid
 import org.metrolist.beatweave.MixCancelledException
 import org.metrolist.beatweave.MixPlan
-import org.metrolist.beatweave.learned.LocalSongAnalysis
 import org.metrolist.beatweave.learned.LocalSongAnalyzer
 import java.io.Closeable
 import java.io.File
@@ -40,11 +42,37 @@ class AutomixEngine(
     private val backend = lazy { OnnxBeatThisBackend(modelFile) }
     private val analyzer by lazy { LocalSongAnalyzer(backend.value) }
 
-    /** Safe to call concurrently: the backend serializes each model chunk, and the analyzer keeps no state. */
-    fun analyze(
-        mono22050: FloatArray,
+    /** Called by the single analysis worker. A skip can interrupt native inference between operators. */
+    internal suspend fun analyze(
+        mono: FloatArray,
+        urgent: Boolean,
         isCancelled: () -> Boolean,
-    ): LocalSongAnalysis = analyzer.analyze(mono22050, cancellationCheck = { if (isCancelled()) throw MixCancelledException() })
+    ): TransitionPulse =
+        suspendCancellableCoroutine { continuation ->
+            val model = backend.value
+            model.terminate(false)
+            continuation.invokeOnCancellation { model.terminate(true) }
+
+            fun checkCancelled() {
+                if (isCancelled()) throw MixCancelledException()
+            }
+            continuation.resumeWith(
+                runCatching {
+                    val early = if (urgent) model.transitionPulse(mono, ::checkCancelled) else null
+                    early ?: run {
+                        val audio = analyzer.analyze(mono, cancellationCheck = ::checkCancelled).audio
+                        val beats = audio.beats.map { it.seconds }
+                        TransitionPulse(
+                            fitTempo(beats.toDoubleArray(), audio.bpm)?.bpm,
+                            audio.tempoConfidence,
+                            beats,
+                            audio.downbeatSeconds,
+                            audio.detectorId + SONG_ANALYSIS_KEY_SUFFIX,
+                        )
+                    }
+                },
+            )
+        }
 
     /**
      * Blends at [spec]'s points, beat-matched when it asks for that and both tempos allow it, else as a timed crossfade,

@@ -1,7 +1,10 @@
 package com.metrolist.shared.playback.automix
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.flow.Flow
@@ -22,16 +25,14 @@ expect object Automix {
 
     /** Starts the one-time component download when it is not installed yet. */
     fun installComponents()
+}
 
-    /**
-     * Blocking: decodes and analyzes the whole song at [path]. Null when the components are not installed or the
-     * file cannot be decoded; a result with a null BPM when the song has no usable pulse.
-     */
-    fun analyzeSong(
-        songId: String,
-        path: String,
-        isCancelled: () -> Boolean,
-    ): SongAnalysisEntity?
+internal enum class AnalysisWait { WIFI, HEAT, BATTERY, FAILED }
+
+internal object AnalysisStatus {
+    val waiting = mutableStateMapOf<String, AnalysisWait>()
+    var active by mutableStateOf<String?>(null)
+    var paused by mutableStateOf<AnalysisWait?>(null)
 }
 
 /** Songs that are not cached are only downloaded on mobile data when the user allowed it. */

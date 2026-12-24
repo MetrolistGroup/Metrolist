@@ -1,12 +1,16 @@
 package com.metrolist.shared.playback.automix
 
-import com.metrolist.shared.db.entities.SONG_ANALYSIS_KEY_SUFFIX
+import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.entities.SongAnalysisEntity
+import com.metrolist.shared.db.entities.isPartial
+import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playback.AnalysisDeferredException
 import com.metrolist.shared.playback.MixSong
+import com.metrolist.shared.playback.MixingAnalysisQueue
 import com.metrolist.shared.playback.MixingPair
 import com.metrolist.shared.playback.MixingTransitionSpec
+import com.metrolist.shared.playback.MusicQueueState
 import com.metrolist.shared.playback.autoMixSpec
-import com.metrolist.shared.playback.fitTempo
 import com.metrolist.shared.playback.loudnessEnvelope
 import com.metrolist.shared.playback.normalizationGain
 import com.metrolist.shared.playback.toMixSong
@@ -22,12 +26,17 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
@@ -36,7 +45,9 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import org.metrolist.beatweave.MixCancelledException
+import java.io.DataInputStream
 import java.io.File
+import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.atomic.AtomicInteger
@@ -76,7 +87,7 @@ internal class AutomixPlatform(
     val runtimeArtifact: AutomixArtifact,
     val loadRuntime: (File) -> Unit,
     /** Why background analysis should wait now, or null. */
-    val pauseReason: () -> String? = { null },
+    val pauseReason: (urgent: Boolean) -> Flow<AnalysisWait?> = { flowOf(null) },
     /** Lowers the calling thread's priority; the returned function restores it. */
     val enterBackground: () -> () -> Unit = { {} },
 )
@@ -142,6 +153,7 @@ internal expect fun decodeAutomixTrack(
 /** The whole of [source] as 22050 Hz mono, on the same clock as [decodeAutomixTrack]'s, without writing its stereo PCM. */
 internal expect fun decodeAutomixMono(
     source: File,
+    urgent: Boolean,
     isCancelled: () -> Boolean,
 ): FloatArray
 
@@ -331,9 +343,10 @@ actual object Automix {
                     writer.await()
                 }
 
+            val strain = platform?.pauseReason(true) ?: return null
             val transition =
                 playbackPosition
-                    .map { it < deadline }
+                    .combine(strain) { position, reason -> position < deadline && reason == null }
                     .distinctUntilChanged()
                     .transformLatest { inTime -> if (inTime) emit(render()) }
                     .first() ?: return null
@@ -429,71 +442,192 @@ actual object Automix {
         }
     }
 
-    actual fun analyzeSong(
-        songId: String,
-        path: String,
-        isCancelled: () -> Boolean,
-    ): SongAnalysisEntity? {
-        // The decoder and BeatWeave poll this often, so background analysis pauses mid-song while playback prepares a
-        // transition, the device is hot or battery saver is on.
-        var pausedFor: String? = null
-        val yieldingCancel = {
-            while (!isCancelled()) {
-                val reason = platform?.pauseReason?.invoke()
-                if (reason != pausedFor) {
-                    Logger.d(TAG, reason?.let { "Analysis paused: $it" } ?: "Analysis continues")
-                    pausedFor = reason
-                }
-                if (reason == null && playbackPreparations.get() == 0) break
-                Thread.sleep(PLAYBACK_YIELD_POLL_MS)
-            }
-            isCancelled()
-        }
-        var leaveBackground: (() -> Unit)? = null
-        return try {
-            val engine = engine() ?: return null
-            // Before the model loads, so its threads start at this priority too.
-            leaveBackground = platform?.enterBackground?.invoke()
-            val startedAt = System.nanoTime()
-            val mono = decodeAutomixMono(File(path), yieldingCancel)
-            val decodedAt = System.nanoTime()
-            val audio = engine.analyze(mono, yieldingCancel).audio
-            Logger.d(
-                TAG,
-                "Analyzed $songId: decode ${(decodedAt - startedAt) / 1_000_000} ms, " +
-                    "model ${(System.nanoTime() - decodedAt) / 1_000_000} ms",
-            )
-            val beats = audio.beats.map { it.seconds }
-            val key =
+    /** Playback and the playlist share one worker, including its download and the two passes of a song. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    fun analysisQueue(
+        scope: CoroutineScope,
+        dao: DatabaseDao,
+        queue: StateFlow<MusicQueueState>,
+        source: suspend (SongItem, Boolean) -> File?,
+    ) = MixingAnalysisQueue(
+        scope = scope,
+        isAnalyzed = dao::hasSongAnalysis,
+        analyze = analyze@{ song, urgent ->
+            val device = platform ?: return@analyze null
+            val partial = dao.songAnalysis(song.id)?.takeIf { it.isPartial }
+            if (urgent && partial != null) {
+                partial
+            } else {
+                // A heat change also interrupts a pending download or native inference.
+                val waits = mutableSetOf<String>()
+                AnalysisStatus.waiting.remove(song.id)?.let { waits += it.name }
+                AnalysisStatus.active = song.id
                 try {
-                    detectKey(mono, AUTOMIX_ANALYSIS_SAMPLE_RATE, yieldingCancel)
-                } catch (error: Exception) {
-                    if (error is MixCancelledException || error is CancellationException) throw error
-                    Logger.w(TAG, "Key detection failed for $songId", error)
-                    null
+                    device
+                        .pauseReason(urgent)
+                        .distinctUntilChanged()
+                        .transformLatest { reason ->
+                            AnalysisStatus.paused = reason
+                            if (reason != null) {
+                                waits += reason.name
+                            } else {
+                                emit(analyzeSong(song.id, urgent, partial, waits) { source(song, urgent) })
+                            }
+                        }.first()
+                } finally {
+                    AnalysisStatus.active = null
+                    AnalysisStatus.paused = null
                 }
-            SongAnalysisEntity(
-                songId = songId,
-                bpm = fitTempo(beats.toDoubleArray(), audio.bpm)?.bpm,
-                tempoConfidence = audio.tempoConfidence,
-                keyName = key?.first,
-                keyConfidence = key?.second ?: 0.0,
-                beatsJson = Json.encodeToString(beats),
-                downbeatsJson = Json.encodeToString(audio.downbeatSeconds),
-                detectorId = audio.detectorId + SONG_ANALYSIS_KEY_SUFFIX,
-                analyzedAt = System.currentTimeMillis(),
-                waveform = loudnessEnvelope(mono, AUTOMIX_ANALYSIS_SAMPLE_RATE),
-            )
-        } catch (error: MixCancelledException) {
-            throw CancellationException("Song analysis cancelled", error)
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Throwable) {
-            // Includes native link errors from the runtime download, and running out of memory on the decoded song.
-            Logger.w(TAG, "Analysis of $songId failed", error)
-            null
+            }
+        },
+        store = { dao.upsert(it) },
+        onError = { song, error -> Logger.w(TAG, "Analysis of ${song.id} failed", error) },
+        onFailed = { AnalysisStatus.waiting[it.id] = AnalysisWait.FAILED },
+        upNext =
+            queue.map { state ->
+                val index = state.currentIndex
+                if (index < 0) return@map emptyList()
+                (index..index + 1).mapNotNull {
+                    state.entries
+                        .getOrNull(it)
+                        ?.song
+                        ?.id
+                }
+            },
+        retry = merge(componentsState.filter { it == AutomixComponentsState.READY }, automixDownloadsAvailable()),
+    )
+
+    private suspend fun analyzeSong(
+        songId: String,
+        urgent: Boolean,
+        partial: SongAnalysisEntity?,
+        waits: MutableSet<String>,
+        source: suspend () -> File?,
+    ): SongAnalysisEntity? =
+        withContext(Dispatchers.IO) {
+            val platform = platform ?: return@withContext null
+            val job = coroutineContext.job
+            var waited = 0L
+
+            fun activeTime() = System.nanoTime() - waited
+
+            fun cancelled(): Boolean {
+                while (job.isActive && playbackPreparations.get() != 0) {
+                    val start = System.nanoTime()
+                    waits += "playback"
+                    Thread.sleep(PLAYBACK_YIELD_POLL_MS)
+                    waited += System.nanoTime() - start
+                }
+                return !job.isActive
+            }
+
+            fun defer(): Nothing {
+                when {
+                    !automixCanDownload() -> AnalysisStatus.waiting[songId] = AnalysisWait.WIFI
+                    componentsState.value == AutomixComponentsState.FAILED -> AnalysisStatus.waiting[songId] = AnalysisWait.FAILED
+                }
+                throw AnalysisDeferredException()
+            }
+
+            if (cancelled()) throw CancellationException()
+            if (componentsState.value == AutomixComponentsState.NOT_INSTALLED && automixCanDownload()) installComponents()
+            if (componentsState.value != AutomixComponentsState.READY) defer()
+            val engine = engine() ?: return@withContext null
+            val directory = File(platform.workDirectory, "analysis").apply { mkdirs() }
+            val saved = File(directory, songId.replace(Regex("[^A-Za-z0-9._-]"), "_") + ".mono")
+            val resumed = saved.isFile
+            val sourceStart = activeTime()
+            val file = if (resumed) null else source()
+            if (!resumed && file == null) {
+                if (!automixCanDownload()) defer()
+                return@withContext null
+            }
+            val previous = partial?.takeIf { resumed }
+            val restore = if (urgent) null else platform.enterBackground()
+            try {
+                val started = activeTime()
+                val mono = if (file == null) readMono(saved) else decodeAutomixMono(file, urgent, ::cancelled)
+                val decoded = activeTime()
+                // Save only interrupted or unfinished work. A completed full pass needs no PCM on disk.
+                var finished = false
+                try {
+                    val pulse = engine.analyze(mono, urgent, ::cancelled)
+                    val analyzed = activeTime()
+                    val key =
+                        try {
+                            if (previous != null) {
+                                previous.keyName?.let { it to previous.keyConfidence }
+                            } else {
+                                detectKey(mono, AUTOMIX_ANALYSIS_SAMPLE_RATE, ::cancelled)
+                            }
+                        } catch (error: Exception) {
+                            if (error is MixCancelledException || error is CancellationException) throw error
+                            Logger.w(TAG, "Key detection failed for $songId", error)
+                            null
+                        }
+                    val keyed = activeTime()
+                    val row =
+                        SongAnalysisEntity(
+                            songId = songId,
+                            bpm = pulse.bpm,
+                            tempoConfidence = pulse.confidence,
+                            keyName = key?.first,
+                            keyConfidence = key?.second ?: 0.0,
+                            beatsJson = Json.encodeToString(pulse.beats),
+                            downbeatsJson = Json.encodeToString(pulse.downbeats),
+                            detectorId = pulse.detectorId,
+                            analyzedAt = System.currentTimeMillis(),
+                            waveform = previous?.waveform ?: loudnessEnvelope(mono, AUTOMIX_ANALYSIS_SAMPLE_RATE),
+                        )
+                    finished = !row.isPartial
+                    val step = if (finished) "full" else "edges"
+                    Logger.d(
+                        TAG,
+                        "Analyzed $songId $step urgent=$urgent resumed=$resumed threads=$MODEL_THREADS " +
+                            "source ${(started - sourceStart) / 1_000_000} ms, decode ${(decoded - started) / 1_000_000} ms, " +
+                            "model ${(analyzed - decoded) / 1_000_000} ms, " +
+                            "key ${(keyed - analyzed) / 1_000_000} ms, playbackWait=${waited / 1_000_000} ms, waitedFor=$waits",
+                    )
+                    row
+                } finally {
+                    if (finished) {
+                        saved.delete()
+                    } else if (!resumed) {
+                        saveAnalysisAudio(saved, mono)
+                    }
+                }
+            } catch (error: MixCancelledException) {
+                throw CancellationException("Song analysis cancelled", error)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Throwable) {
+                saved.delete()
+                Logger.w(TAG, "Analysis of $songId failed", error)
+                null
+            } finally {
+                restore?.invoke()
+            }
+        }
+
+    private fun saveAnalysisAudio(
+        file: File,
+        mono: FloatArray,
+    ) {
+        val temp = File(file.path + ".tmp")
+        try {
+            writeMono(temp, mono)
+            if (temp.renameTo(file)) {
+                file.parentFile
+                    ?.listFiles()
+                    .orEmpty()
+                    .sortedByDescending(File::lastModified)
+                    .drop(3)
+                    .forEach(File::delete)
+            }
+        } catch (error: IOException) {
+            Logger.w(TAG, "Could not save analysis audio", error)
         } finally {
-            leaveBackground?.invoke()
+            temp.delete()
         }
     }
 
@@ -619,12 +753,30 @@ private fun writeMono(
     file: File,
     samples: FloatArray,
 ) {
-    val buffer = ByteBuffer.allocate(samples.size * 4).order(ByteOrder.LITTLE_ENDIAN)
-    buffer.asFloatBuffer().put(samples)
-    file.writeBytes(buffer.array())
+    // An interrupted song can be ten minutes long. Keep the extra allocation bounded.
+    val bytes = ByteArray(64 * 1024)
+    val floats = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
+    file.outputStream().use { output ->
+        for (offset in samples.indices step floats.capacity()) {
+            val count = minOf(floats.capacity(), samples.size - offset)
+            floats.clear()
+            floats.put(samples, offset, count)
+            output.write(bytes, 0, count * 4)
+        }
+    }
 }
 
 private fun readMono(file: File): FloatArray {
-    val buffer = ByteBuffer.wrap(file.readBytes()).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
-    return FloatArray(buffer.remaining()).also(buffer::get)
+    val samples = FloatArray((file.length() / 4).toInt())
+    val bytes = ByteArray(64 * 1024)
+    val floats = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
+    DataInputStream(file.inputStream()).use { input ->
+        for (offset in samples.indices step floats.capacity()) {
+            val count = minOf(floats.capacity(), samples.size - offset)
+            input.readFully(bytes, 0, count * 4)
+            floats.clear()
+            floats.get(samples, offset, count)
+        }
+    }
+    return samples
 }

@@ -66,15 +66,11 @@ internal actual fun decodeAutomixTrack(
 
 internal actual fun decodeAutomixMono(
     source: File,
+    urgent: Boolean,
     isCancelled: () -> Boolean,
 ): FloatArray {
-    // Only counts the stereo frames, for the analysis audio's clock.
-    val writer = AutomixPcmWriter(null)
-    val rate =
-        decodeFloat(source, null, channels = 2, 0L, Long.MAX_VALUE, isCancelled) { samples ->
-            writer.writeStereo(FloatArray(0), samples.remaining() / 2)
-        }
-    return decodeMono(source, 0L, Long.MAX_VALUE, isCancelled).toAnalysisArray(writer.frames, rate)
+    val mono = decodeMono(source, 0L, Long.MAX_VALUE, isCancelled)
+    return mono.toAnalysisArray(mono.size.toLong(), AUTOMIX_ANALYSIS_SAMPLE_RATE)
 }
 
 private fun decodeMono(

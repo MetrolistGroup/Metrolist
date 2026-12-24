@@ -53,7 +53,6 @@ import com.metrolist.shared.db.entities.MixingTransitionEntity
 import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.close
-import com.metrolist.shared.generated.resources.mixing_analyzing
 import com.metrolist.shared.generated.resources.mixing_bpm
 import com.metrolist.shared.generated.resources.mixing_discard
 import com.metrolist.shared.generated.resources.mixing_discard_message
@@ -81,6 +80,7 @@ import com.metrolist.shared.playback.automix.MixPreviewSource
 import com.metrolist.shared.playback.automix.MixPreviewStatus
 import com.metrolist.shared.playback.automix.MixingLivePreview
 import com.metrolist.shared.playback.mixingPlaylistKey
+import com.metrolist.shared.ui.components.analysisMessage
 import com.metrolist.shared.ui.components.camelotKey
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.rememberSongAnalyses
@@ -170,7 +170,7 @@ fun TransitionEditor(
     val loaded = saved ?: return
     // Editing waits for both analyses, so their arrival can't reset a draft.
     if (outgoing == null || incoming == null) {
-        AnalyzingPlaceholder(onClose.takeIf { showClose }, modifier)
+        AnalyzingPlaceholder(if (outgoing == null) from else to, onClose.takeIf { showClose }, modifier)
         return
     }
     val state = remember(loaded) { TransitionEditorState(from, to, outgoing, incoming, loaded.row) }
@@ -469,13 +469,14 @@ private fun Presets(state: TransitionEditorState) {
 
 @Composable
 private fun AnalyzingPlaceholder(
+    song: SongItem,
     onClose: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         EditorHeader(onClose)
         Text(
-            text = stringResource(Res.string.mixing_analyzing),
+            text = analysisMessage(song),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(horizontal = 16.dp),

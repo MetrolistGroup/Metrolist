@@ -342,7 +342,7 @@ fun PlaylistContent(
         if (isMixed) {
             { song, sourceIndex ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    MixingAnalysisLabel(analyses[song.id])
+                    MixingAnalysisLabel(song, analyses[song.id])
                     trackTrailingContent?.invoke(song, sourceIndex)
                 }
             }

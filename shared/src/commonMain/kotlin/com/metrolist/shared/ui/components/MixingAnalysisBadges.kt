@@ -21,11 +21,22 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.mixing_analyzing
 import com.metrolist.shared.generated.resources.mixing_bpm
+import com.metrolist.shared.generated.resources.mixing_wait_battery
+import com.metrolist.shared.generated.resources.mixing_wait_cool
+import com.metrolist.shared.generated.resources.mixing_wait_wifi
+import com.metrolist.shared.generated.resources.queued
+import com.metrolist.shared.generated.resources.unavailable
+import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playback.automix.AnalysisStatus
+import com.metrolist.shared.playback.automix.AnalysisWait
+import com.metrolist.shared.playback.canAnalyzeMix
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
@@ -92,14 +103,42 @@ fun rememberSongAnalyses(
 /** Spotify's amber for a tempo that can't be beat-matched with its neighbour. */
 private val NotBeatMatchableColor = Color(0xFFFFA42B)
 
-/** "128 [8A]" for a mixed playlist row; nothing until the song is analyzed. [warn] marks a BPM that can't be beat-matched. */
+@Composable
+internal fun analysisMessage(song: SongItem): String {
+    val reason = AnalysisStatus.waiting[song.id] ?: AnalysisStatus.paused
+    val label =
+        when {
+            !song.canAnalyzeMix || reason == AnalysisWait.FAILED -> Res.string.unavailable
+            reason == AnalysisWait.WIFI -> Res.string.mixing_wait_wifi
+            reason == AnalysisWait.HEAT -> Res.string.mixing_wait_cool
+            reason == AnalysisWait.BATTERY -> Res.string.mixing_wait_battery
+            AnalysisStatus.active == song.id -> Res.string.mixing_analyzing
+            else -> Res.string.queued
+        }
+    return stringResource(label)
+}
+
+/** "128 [8A]" for a mixed playlist row. [warn] marks a BPM that can't be beat-matched. */
 @Composable
 fun MixingAnalysisLabel(
+    song: SongItem,
     analysis: SongAnalysisEntity?,
     modifier: Modifier = Modifier,
     warn: Boolean = false,
 ) {
-    if (analysis == null) return
+    if (analysis == null) {
+        if (song.canAnalyzeMix) {
+            Text(
+                text = analysisMessage(song),
+                style = MaterialTheme.typography.labelSmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = modifier,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        }
+        return
+    }
     val bpm =
         produceState<Int?>(null, analysis) {
             value = withContext(Dispatchers.Default) { analysis.tempo.bpm?.roundToInt() }

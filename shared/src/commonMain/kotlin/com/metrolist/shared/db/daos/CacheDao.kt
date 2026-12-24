@@ -21,6 +21,7 @@ import com.metrolist.shared.db.entities.SetVideoIdEntity
 import com.metrolist.shared.db.entities.SongAlbumMap
 import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.db.entities.SongEntity
+import com.metrolist.shared.db.entities.TRANSITION_ANALYSIS_SUFFIX
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
 
@@ -381,7 +382,8 @@ interface CacheDao {
 
     // Analyses from before the editor's waveform or the current key detector are redone once.
     @Query(
-        "SELECT EXISTS(SELECT 1 FROM song_analysis WHERE songId = :songId AND waveform IS NOT NULL AND detectorId LIKE '%$SONG_ANALYSIS_KEY_SUFFIX')",
+        "SELECT EXISTS(SELECT 1 FROM song_analysis WHERE songId = :songId AND waveform IS NOT NULL " +
+            "AND detectorId LIKE '%$SONG_ANALYSIS_KEY_SUFFIX' AND detectorId NOT LIKE '%$TRANSITION_ANALYSIS_SUFFIX')",
     )
     suspend fun hasSongAnalysis(songId: String): Boolean
 

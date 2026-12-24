@@ -3404,6 +3404,9 @@
     <string name="mixing_not_beat_matchable">Beat matching not possible between these tracks</string>
     <!-- Translators: Shown in the transition editor while a song's tempo and waveform are still being analyzed. -->
     <string name="mixing_analyzing">Analyzing…</string>
+    <string name="mixing_wait_wifi">Waiting for Wi-Fi</string>
+    <string name="mixing_wait_cool">Waiting to cool down</string>
+    <string name="mixing_wait_battery">Battery saver on</string>
     <!-- Translators: Title of the sheet that edits how one song of a mixed playlist blends into the next. -->
     <string name="mixing_transition_title">Transition</string>
     <!-- Translators: Button that shows or hides the detailed settings of a transition. Screen reader label. -->

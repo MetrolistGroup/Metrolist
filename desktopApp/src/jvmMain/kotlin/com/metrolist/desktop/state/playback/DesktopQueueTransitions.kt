@@ -309,6 +309,7 @@ internal class DesktopQueueTransitions(
                                     preloadToken = null
                                     preloadToken = prepare(0L)?.also { player.allowContinuousTransition(it) } ?: return@mix
                                 }
+                                MixingAnalysis.awaitPair(mixingOrigin, from, next)
                                 val transition = prepareAutomix(resource, next, instanceId) ?: return@mix
                                 // Keep the plain preload if it is too late to replace it.
                                 if (player.currentPosition.value >= transition.fadeStartMs - AUTOMIX_REPLACE_LEAD_MS) return@mix
