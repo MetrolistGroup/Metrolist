@@ -99,6 +99,11 @@ object LayoutUtils {
                 }
             }
 
+            is Screen.HomeSection -> {
+                // Shelves built only from Home items have no endpoint of their own.
+                if (route.section?.browseId != null || route.section?.continuation != null) ({ contentRefreshKey++ }) else null
+            }
+
             is Screen.Podcast -> {
                 { PodcastState.fetch(route.id, addToHistory = false) }
             }
