@@ -2,6 +2,7 @@ package com.metrolist.shared.playback.automix
 
 import com.metrolist.shared.playback.normalizationGain
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -19,7 +20,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.metrolist.beatweave.MixCancelledException
-import org.metrolist.beatweave.learned.BeatThisModelVariant
 import org.metrolist.beatweave.learned.LocalSongAnalysis
 import java.io.File
 import java.nio.ByteBuffer
@@ -33,17 +33,16 @@ private const val TAG = "Automix"
 /** An armed splice must be in place this long before the mix starts. */
 const val AUTOMIX_ARM_LEAD_MS = 1_000L
 
-// BeatWeave's evaluation finds fewer wrong bars with final0 than small0, which decide where a blend lands.
-private val modelVariant = BeatThisModelVariant.FINAL0
+// The int8 build of final0: BeatWeave's evaluation finds fewer wrong bars with it than with small0,
+// which decide where a blend lands, at about a quarter of final0's size.
 internal val modelArtifact =
     AutomixArtifact(
-        // This release publishes final0 inside the model distribution, not as a standalone asset.
-        url = "https://github.com/adrielGGmotion/BeatWeave/releases/download/v0.10.0/BeatWeave-models-0.10.0.zip",
-        sha256 = "7222c2f0421f559b8a2f12e9fb3a74918c74097c3a00fc1c32a244ff4d2b7a5b",
-        maxBytes = 100L * 1024 * 1024,
-        format = AutomixArtifactFormat.ZIP,
-        fileName = modelVariant.assetFileName,
-        entryPath = "learned-beats/models/${modelVariant.assetFileName}",
+        url = "https://github.com/adrielGGmotion/BeatWeave/releases/download/model-final0-int8/beat-this-final0-int8.onnx",
+        sha256 = "6ac6b5f0321abfcac4a62d73253d95c883894409c36aef145d5eb7fd31a4bb9f",
+        bytes = 22_742_176,
+        maxBytes = 30L * 1024 * 1024,
+        format = AutomixArtifactFormat.FILE,
+        fileName = "beat-this-final0-int8.onnx",
     )
 
 /** Platform storage, the ONNX Runtime native for this process, and how to load it before first use. */
@@ -62,7 +61,8 @@ enum class AutomixWindow(
     val fromEnd: Boolean,
     val seconds: Double,
 ) {
-    TAIL(fromEnd = true, seconds = 90.0),
+    // The model works in blocks of about 29.8 s, so 89 s needs one run less than 90 s.
+    TAIL(fromEnd = true, seconds = 89.0),
     HEAD(fromEnd = false, seconds = 100.0),
 }
 
@@ -111,6 +111,7 @@ actual object Automix {
 
     actual val isSupported: Boolean get() = platform != null
     actual val componentsState: StateFlow<AutomixComponentsState> get() = state.asStateFlow()
+    actual val downloadBytes: Long get() = platform?.let { modelArtifact.bytes + it.runtimeArtifact.bytes } ?: 0L
 
     actual fun installComponents() {
         val platform = platform ?: return
@@ -143,7 +144,10 @@ actual object Automix {
         return AutomixEngine(model, platform.workDirectory).also { engine = it }
     }
 
-    /** Why playback can't render a transition now, or null when it can; starts the one-time download when it's missing. */
+    /**
+     * Why playback can't render a transition now, or null when it can. Starts the missing download, but only off mobile
+     * data and only once: after a failure it waits for the user to retry from the setting.
+     */
     fun unavailableReason(): String? =
         when {
             !isSupported -> {
@@ -151,7 +155,10 @@ actual object Automix {
             }
 
             state.value != AutomixComponentsState.READY -> {
-                installComponents()
+                val network = PlaybackNetworkStateStore.current
+                if (state.value == AutomixComponentsState.NOT_INSTALLED && network.connected && !network.isCellular) {
+                    installComponents()
+                }
                 "components not ready (${state.value})"
             }
 

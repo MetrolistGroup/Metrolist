@@ -92,7 +92,7 @@ For example, Android's `ui/screens/HomeScreen.kt` uses the Android `HomeViewMode
 
 Automix renders a beat-matched blend of the playing song's outro and the next song's intro, then splices it into the outgoing song's PCM. The next song starts where the blend leaves it. It runs on Android 8 and later and on Linux x86_64 desktop; iOS reports it as unsupported. Shared rendering lives under `shared/src/jvmSharedMain/kotlin/com/metrolist/shared/playback/automix/`, on top of [BeatWeave](https://github.com/adrielGGmotion/BeatWeave).
 
-The beat model and ONNX Runtime are downloaded and checksum-verified when the setting is first turned on. The builds ship only ONNX Runtime's Java classes and JNI glue. Offloaded audio and video or live songs skip the blend, as do two songs from the same album.
+The beat model, an int8 build of Beat This `final0` run by `OnnxBeatThisBackend`, and ONNX Runtime are downloaded and checksum-verified when the setting is first turned on. The setting shows their size and asks first on mobile data; playback starts a missing download only off mobile data, and only once. Songs that are not cached are downloaded in full for analysis, on mobile data only if the user allowed it. The builds ship only ONNX Runtime's Java classes and JNI glue. Offloaded audio and video or live songs skip the blend, as do two songs from the same album.
 
 A splice only ever affects the outgoing song. Dropping the prepared next song disarms it, and the desktop output handoff disarms it and restarts the frame count.
 

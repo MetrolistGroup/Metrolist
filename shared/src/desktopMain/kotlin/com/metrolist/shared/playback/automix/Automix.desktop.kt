@@ -19,6 +19,7 @@ internal actual fun automixPlatform(): AutomixPlatform? {
             AutomixArtifact(
                 url = "https://github.com/microsoft/onnxruntime/releases/download/v1.22.0/onnxruntime-linux-x64-1.22.0.tgz",
                 sha256 = "8344d55f93d5bc5021ce342db50f62079daf39aaafb5d311a451846228be49b3",
+                bytes = 7_798_730,
                 maxBytes = 16L * 1024 * 1024,
                 format = AutomixArtifactFormat.TAR_GZ,
                 fileName = "libonnxruntime.so",

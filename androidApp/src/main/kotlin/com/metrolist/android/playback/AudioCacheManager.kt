@@ -39,6 +39,7 @@ import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
 import com.metrolist.shared.playback.PlaybackHttpStatusCarrier
 import com.metrolist.shared.playback.PlaybackPreCache
+import com.metrolist.shared.playback.automix.automixMayDownloadSongs
 import com.metrolist.shared.playback.canReuseCachedAudio
 import com.metrolist.shared.playback.downloadSabrAudio
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
@@ -377,6 +378,7 @@ class AudioCacheManager(
                 target.setLastModified(System.currentTimeMillis())
                 return@withContext target
             }
+            if (!automixMayDownloadSongs()) return@withContext null
             // A cancelled download of the same song may still be writing, so each gets its own file.
             val tempFile = File.createTempFile("$safeId.", ".tmp", directory)
             try {

@@ -12,7 +12,6 @@ import org.metrolist.beatweave.learned.LocalMixPlan
 import org.metrolist.beatweave.learned.LocalMixPlanner
 import org.metrolist.beatweave.learned.LocalSongAnalysis
 import org.metrolist.beatweave.learned.LocalSongAnalyzer
-import org.metrolist.beatweave.learned.OrtBeatThisBackend
 import org.metrolist.beatweave.rubberband.RubberBandEngine
 import java.io.BufferedOutputStream
 import java.io.Closeable
@@ -45,7 +44,7 @@ class AutomixEngine(
     modelFile: File,
     private val workDirectory: File,
 ) : Closeable {
-    private val backend = OrtBeatThisBackend(modelFile, threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4))
+    private val backend = OnnxBeatThisBackend(modelFile, threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4))
     private val analyzer = LocalSongAnalyzer(backend)
     private val analyses =
         object : LinkedHashMap<String, LocalSongAnalysis>(4, 0.75f, true) {

@@ -28,6 +28,7 @@ internal actual fun automixPlatform(): AutomixPlatform? {
             AutomixArtifact(
                 url = "https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.22.0/onnxruntime-android-1.22.0.aar",
                 sha256 = "04a4617a9c797cf49225595e45b5546081cb34c86ac817581141577d3b7dbfe2",
+                bytes = 28_515_295,
                 maxBytes = 40L * 1024 * 1024,
                 format = AutomixArtifactFormat.ZIP,
                 fileName = "libonnxruntime.so",
