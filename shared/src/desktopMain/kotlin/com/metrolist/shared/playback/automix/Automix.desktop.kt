@@ -58,15 +58,37 @@ internal actual fun decodeAutomixTrack(
         }
     val mono =
         if (withAnalysisAudio) {
-            val buffer = MonoPcmBuffer()
-            decodeFloat(source, AUTOMIX_ANALYSIS_SAMPLE_RATE, channels = 1, startUs, endUs, isCancelled) { samples ->
-                while (samples.hasRemaining()) buffer.add(samples.get())
-            }
-            buffer.toAnalysisArray(writer.frames, rate)
+            decodeMono(source, startUs, endUs, isCancelled).toAnalysisArray(writer.frames, rate)
         } else {
             null
         }
     return DecodedAutomixTrack(FileStereoPcm(stereoOut, rate), mono, startUs / 1_000_000.0)
+}
+
+internal actual fun decodeAutomixMono(
+    source: File,
+    isCancelled: () -> Boolean,
+): FloatArray {
+    // Only counts the stereo frames, for the analysis audio's clock.
+    val writer = AutomixPcmWriter(null)
+    val rate =
+        decodeFloat(source, null, channels = 2, 0L, Long.MAX_VALUE, isCancelled) { samples ->
+            writer.writeStereo(FloatArray(0), samples.remaining() / 2)
+        }
+    return decodeMono(source, 0L, Long.MAX_VALUE, isCancelled).toAnalysisArray(writer.frames, rate)
+}
+
+private fun decodeMono(
+    source: File,
+    startUs: Long,
+    endUs: Long,
+    isCancelled: () -> Boolean,
+): MonoPcmBuffer {
+    val buffer = MonoPcmBuffer()
+    decodeFloat(source, AUTOMIX_ANALYSIS_SAMPLE_RATE, channels = 1, startUs, endUs, isCancelled) { samples ->
+        while (samples.hasRemaining()) buffer.add(samples.get())
+    }
+    return buffer
 }
 
 private fun probeDurationUs(source: File): Long {

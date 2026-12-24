@@ -56,11 +56,11 @@ class FileStereoPcm(
     override fun close() = channel.close()
 }
 
-/** Streams decoded PCM into a [FileStereoPcm] file and a mono analysis buffer. */
+/** Streams decoded PCM into a [FileStereoPcm] file. Without a [file] it only counts the frames. */
 class AutomixPcmWriter(
-    file: File,
+    file: File?,
 ) : Closeable {
-    private val output = BufferedOutputStream(file.outputStream(), 1 shl 16)
+    private val output = file?.let { BufferedOutputStream(it.outputStream(), 1 shl 16) }
     private val scratch = ByteBuffer.allocate(1 shl 16).order(ByteOrder.LITTLE_ENDIAN)
     var frames = 0L
         private set
@@ -69,6 +69,8 @@ class AutomixPcmWriter(
         interleaved: FloatArray,
         frameCount: Int = interleaved.size / 2,
     ) {
+        frames += frameCount
+        if (output == null) return
         var offset = 0
         while (offset < frameCount * 2) {
             if (scratch.remaining() < 4) flushScratch()
@@ -77,17 +79,16 @@ class AutomixPcmWriter(
             scratch.position(scratch.position() + count * 4)
             offset += count
         }
-        frames += frameCount
     }
 
     private fun flushScratch() {
-        output.write(scratch.array(), 0, scratch.position())
+        output?.write(scratch.array(), 0, scratch.position())
         scratch.clear()
     }
 
     override fun close() {
         flushScratch()
-        output.close()
+        output?.close()
     }
 }
 

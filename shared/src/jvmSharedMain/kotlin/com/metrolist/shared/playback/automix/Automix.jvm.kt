@@ -32,7 +32,6 @@ import kotlin.math.roundToLong
 
 private const val KEPT_WINDOWS = 6
 private const val TAG = "Automix"
-private const val STALE_ANALYSIS_MS = 60 * 60 * 1_000L
 
 /** An armed splice must be in place this long before the mix starts. */
 const val AUTOMIX_ARM_LEAD_MS = 1_000L
@@ -131,6 +130,12 @@ internal expect fun decodeAutomixTrack(
     window: AutomixWindow,
     isCancelled: () -> Boolean,
 ): DecodedAutomixTrack
+
+/** The whole of [source] as 22050 Hz mono, on the same clock as [decodeAutomixTrack]'s, without writing its stereo PCM. */
+internal expect fun decodeAutomixMono(
+    source: File,
+    isCancelled: () -> Boolean,
+): FloatArray
 
 actual object Automix {
     private val platform by lazy { automixPlatform() }
@@ -360,7 +365,6 @@ actual object Automix {
         path: String,
         isCancelled: () -> Boolean,
     ): SongAnalysisEntity? {
-        var stereo: File? = null
         // The decoder and BeatWeave poll this often, so background analysis pauses mid-song while playback prepares a transition.
         val yieldingCancel = {
             while (playbackPreparations.get() > 0 && !isCancelled()) Thread.sleep(PLAYBACK_YIELD_POLL_MS)
@@ -368,19 +372,15 @@ actual object Automix {
         }
         return try {
             val engine = engine() ?: return null
-            // Its own directory, outside [workLock]: a transition must neither wait for a whole analysis nor trim its file.
-            val directory = File(platform!!.workDirectory, "analysis").apply { mkdirs() }
-            directory
-                .listFiles()
-                .orEmpty()
-                .filter { System.currentTimeMillis() - it.lastModified() > STALE_ANALYSIS_MS }
-                .forEach(File::delete)
-            val output = File.createTempFile("analysis-", ".decoding", directory).also { stereo = it }
-            // ponytail: the shared decoder also writes the stereo PCM, which analysis doesn't need; add a mono-only path if the disk churn shows up.
-            val decoded = decodeAutomixTrack(File(path), null, output, withAnalysisAudio = true, AutomixWindow.WHOLE, yieldingCancel)
-            decoded.pcm.close()
-            val mono = decoded.mono22050!!
+            val startedAt = System.nanoTime()
+            val mono = decodeAutomixMono(File(path), yieldingCancel)
+            val decodedAt = System.nanoTime()
             val audio = engine.analyze(mono, yieldingCancel).audio
+            Logger.d(
+                TAG,
+                "Analyzed $songId: decode ${(decodedAt - startedAt) / 1_000_000} ms, " +
+                    "model ${(System.nanoTime() - decodedAt) / 1_000_000} ms",
+            )
             SongAnalysisEntity(
                 songId = songId,
                 bpm = audio.bpm.takeIf { it.isFinite() && it > 0.0 },
@@ -401,8 +401,6 @@ actual object Automix {
             // Includes native link errors from the runtime download, and running out of memory on the decoded song.
             Logger.w(TAG, "Analysis of $songId failed", error)
             null
-        } finally {
-            stereo?.delete()
         }
     }
 

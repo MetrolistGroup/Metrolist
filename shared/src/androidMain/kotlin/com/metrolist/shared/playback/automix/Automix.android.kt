@@ -54,10 +54,33 @@ internal actual fun decodeAutomixTrack(
     window: AutomixWindow,
     isCancelled: () -> Boolean,
 ): DecodedAutomixTrack {
+    val mono = if (withAnalysisAudio) MonoPcmBuffer() else null
+    val writer = AutomixPcmWriter(stereoOut)
+    val (outputRate, startSeconds) = decode(source, sampleRate, writer, mono, window, isCancelled)
+    return DecodedAutomixTrack(FileStereoPcm(stereoOut, outputRate), mono?.toAnalysisArray(writer.frames, outputRate), startSeconds)
+}
+
+internal actual fun decodeAutomixMono(
+    source: File,
+    isCancelled: () -> Boolean,
+): FloatArray {
+    val mono = MonoPcmBuffer()
+    val writer = AutomixPcmWriter(null)
+    val (outputRate, _) = decode(source, null, writer, mono, AutomixWindow.WHOLE, isCancelled)
+    return mono.toAnalysisArray(writer.frames, outputRate)
+}
+
+/** Decodes [window] into [writer] and [mono], closing [writer]. Returns the stereo rate and where the window starts. */
+private fun decode(
+    source: File,
+    sampleRate: Int?,
+    writer: AutomixPcmWriter,
+    mono: MonoPcmBuffer?,
+    window: AutomixWindow,
+    isCancelled: () -> Boolean,
+): Pair<Int, Double> {
     val extractor = MediaExtractor()
     var codec: MediaCodec? = null
-    val writer = AutomixPcmWriter(stereoOut)
-    val mono = if (withAnalysisAudio) MonoPcmBuffer() else null
     var stereoResampler: PcmResampler? = null
     var monoResampler: PcmResampler? = null
     var outputRate = 0
@@ -77,82 +100,90 @@ internal actual fun decodeAutomixTrack(
         val endUs = if (window.fromEnd) Long.MAX_VALUE else saturatingEndUs(startUs, window.seconds)
         if (startUs > 0) extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
         windowStartSeconds = startUs / 1_000_000.0
-        codec = MediaCodec.createDecoderByType(format.getString(MediaFormat.KEY_MIME)!!)
-        codec.configure(format, null, null, 0)
-        codec.start()
+        codec = startDecoder(format) { extractor.getTrackFormat(track) }
         var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+        var inputRate = 0
         var inputDone = false
         var windowDone = false
+        var outputDone = false
         val info = MediaCodec.BufferInfo()
-        while (true) {
+        while (!outputDone) {
             if (isCancelled()) throw MixCancelledException()
-            if (!inputDone) {
-                val index = codec.dequeueInputBuffer(CODEC_TIMEOUT_US)
-                if (index >= 0) {
-                    val size = extractor.readSampleData(codec.getInputBuffer(index)!!, 0)
-                    if (size < 0) {
-                        codec.queueInputBuffer(index, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
-                        inputDone = true
-                    } else {
-                        codec.queueInputBuffer(index, 0, size, extractor.sampleTime, 0)
-                        extractor.advance()
-                    }
+            // Keeping the codec's queue full is what makes it fast: one packet in flight waits a round trip each time.
+            var queued = false
+            while (!inputDone) {
+                val index = codec.dequeueInputBuffer(0L)
+                if (index < 0) break
+                val size = extractor.readSampleData(codec.getInputBuffer(index)!!, 0)
+                if (size < 0) {
+                    codec.queueInputBuffer(index, 0, 0, 0, MediaCodec.BUFFER_FLAG_END_OF_STREAM)
+                    inputDone = true
+                } else {
+                    codec.queueInputBuffer(index, 0, size, extractor.sampleTime, 0)
+                    extractor.advance()
                 }
+                queued = true
             }
-            val index = codec.dequeueOutputBuffer(info, CODEC_TIMEOUT_US)
-            if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
-                channels = codec.outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-                continue
-            }
-            if (index < 0) continue
-            if (info.size > 0) {
-                if (stereoResampler == null) {
-                    val inputRate = codec.outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-                    outputRate = sampleRate ?: inputRate
-                    stereoResampler = PcmResampler(inputRate, 2, outputRate) { writer.writeStereo(it.toFloats()) }
-                    if (mono != null) {
-                        monoResampler = PcmResampler(inputRate, 1, AUTOMIX_ANALYSIS_SAMPLE_RATE) { mono.add(it.toFloats()) }
+            // Only waits when no input buffer was free either.
+            var index = codec.dequeueOutputBuffer(info, if (queued) 0L else CODEC_TIMEOUT_US)
+            while (!outputDone && index != MediaCodec.INFO_TRY_AGAIN_LATER) {
+                if (index == MediaCodec.INFO_OUTPUT_FORMAT_CHANGED) {
+                    channels = codec.outputFormat.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
+                    inputRate = codec.outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                } else if (index >= 0) {
+                    if (info.size > 0) {
+                        if (inputRate == 0) inputRate = codec.outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
+                        if (stereoResampler == null) {
+                            outputRate = sampleRate ?: inputRate
+                            stereoResampler = PcmResampler(inputRate, 2, outputRate) { writer.writeStereo(it.toFloats()) }
+                            if (mono != null) {
+                                monoResampler =
+                                    PcmResampler(inputRate, 1, AUTOMIX_ANALYSIS_SAMPLE_RATE) { mono.add(it.toFloats()) }
+                            }
+                        }
+                        val pcm =
+                            codec
+                                .getOutputBuffer(index)!!
+                                .apply {
+                                    position(info.offset)
+                                    limit(info.offset + info.size)
+                                }.order(ByteOrder.LITTLE_ENDIAN)
+                                .asShortBuffer()
+                        val allFrames = pcm.remaining() / channels
+                        // Seeking lands on an earlier sync point; trim to the exact window.
+                        val first =
+                            ((startUs - info.presentationTimeUs) * inputRate / 1_000_000).coerceIn(0L, allFrames.toLong()).toInt()
+                        val last =
+                            if (endUs == Long.MAX_VALUE) {
+                                allFrames
+                            } else {
+                                ((endUs - info.presentationTimeUs) * inputRate / 1_000_000).coerceIn(0L, allFrames.toLong()).toInt()
+                            }
+                        // A buffer wholly before the window is skipped: priming samples have negative times, and a seek can
+                        // land early.
+                        if (last < allFrames) windowDone = true
+                        val frames = (last - first).coerceAtLeast(0)
+                        // The decoder's samples are copied in bulk: reading them one at a time through the buffer is very slow.
+                        val samples = ShortArray(frames * channels)
+                        pcm.position(first * channels)
+                        pcm.get(samples)
+                        val stereo =
+                            if (channels == 2) {
+                                samples
+                            } else {
+                                ShortArray(frames * 2) { samples[(it / 2) * channels + if (channels > 1) it % 2 else 0] }
+                            }
+                        stereoResampler.queue(stereo.toByteBuffer())
+                        monoResampler?.let { resampler ->
+                            val downmix = ShortArray(frames) { ((stereo[2 * it] + stereo[2 * it + 1]) / 2).toShort() }
+                            resampler.queue(downmix.toByteBuffer())
+                        }
                     }
+                    codec.releaseOutputBuffer(index, false)
+                    outputDone = windowDone || info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
                 }
-                val pcm =
-                    codec
-                        .getOutputBuffer(index)!!
-                        .apply {
-                            position(info.offset)
-                            limit(info.offset + info.size)
-                        }.order(ByteOrder.LITTLE_ENDIAN)
-                        .asShortBuffer()
-                val allFrames = pcm.remaining() / channels
-                val inputRate = codec.outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-                // Seeking lands on an earlier sync point; trim to the exact window.
-                val first = ((startUs - info.presentationTimeUs) * inputRate / 1_000_000).coerceIn(0L, allFrames.toLong()).toInt()
-                val last =
-                    if (endUs == Long.MAX_VALUE) {
-                        allFrames
-                    } else {
-                        ((endUs - info.presentationTimeUs) * inputRate / 1_000_000).coerceIn(0L, allFrames.toLong()).toInt()
-                    }
-                // A buffer wholly before the window is skipped: priming samples have negative times, and a seek can land early.
-                if (last < allFrames) windowDone = true
-                val frames = (last - first).coerceAtLeast(0)
-                // The decoder's samples are copied in bulk: reading them one at a time through the buffer is very slow.
-                val samples = ShortArray(frames * channels)
-                pcm.position(first * channels)
-                pcm.get(samples)
-                val stereo =
-                    if (channels == 2) {
-                        samples
-                    } else {
-                        ShortArray(frames * 2) { samples[(it / 2) * channels + if (channels > 1) it % 2 else 0] }
-                    }
-                stereoResampler.queue(stereo.toByteBuffer())
-                monoResampler?.let { resampler ->
-                    val downmix = ShortArray(frames) { ((stereo[2 * it] + stereo[2 * it + 1]) / 2).toShort() }
-                    resampler.queue(downmix.toByteBuffer())
-                }
+                if (!outputDone) index = codec.dequeueOutputBuffer(info, 0L)
             }
-            codec.releaseOutputBuffer(index, false)
-            if (windowDone || info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break
         }
         stereoResampler?.end()
         monoResampler?.end()
@@ -163,7 +194,32 @@ internal actual fun decodeAutomixTrack(
         extractor.release()
     }
     check(outputRate > 0) { "No decoded audio" }
-    return DecodedAutomixTrack(FileStereoPcm(stereoOut, outputRate), mono?.toAnalysisArray(writer.frames, outputRate), windowStartSeconds)
+    return outputRate to windowStartSeconds
+}
+
+/** Asks for decoding as fast as the device can, and starts a plain decoder where that is refused. */
+private fun startDecoder(
+    format: MediaFormat,
+    plainFormat: () -> MediaFormat,
+): MediaCodec {
+    fun start(configuration: MediaFormat): MediaCodec {
+        val codec = MediaCodec.createDecoderByType(configuration.getString(MediaFormat.KEY_MIME)!!)
+        try {
+            codec.configure(configuration, null, null, 0)
+            codec.start()
+        } catch (error: Exception) {
+            codec.release()
+            throw error
+        }
+        return codec
+    }
+    format.setInteger(MediaFormat.KEY_PRIORITY, 0)
+    format.setInteger(MediaFormat.KEY_OPERATING_RATE, Short.MAX_VALUE.toInt())
+    return try {
+        start(format)
+    } catch (_: Exception) {
+        start(plainFormat())
+    }
 }
 
 // ponytail: Sonic interpolates rather than band-limits; fine for beat analysis and same-rate YouTube
