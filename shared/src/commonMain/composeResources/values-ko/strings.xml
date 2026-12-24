@@ -923,6 +923,7 @@
     <string name="device_connect_pair_code_accessibility">페어링 코드: %1$s</string>
     <string name="device_connect_waiting_peer">상대 기기를 기다리는 중…</string>
     <string name="device_connect_forget">등록 해제</string>
+    <string name="device_connect_forget_failed">기기 등록 해제를 저장하지 못했습니다. Metrolist를 다시 열고 페어링이 해제되었는지 확인하세요.</string>
     <string name="device_connect_forget_message">다시 연결하려면 이 기기를 다시 페어링해야 합니다.</string>
     <string name="device_connect_offline">오프라인</string>
     <string name="device_connect_device_type_android_phone">Android 휴대전화</string>
