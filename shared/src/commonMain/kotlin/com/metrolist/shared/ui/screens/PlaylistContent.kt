@@ -334,7 +334,6 @@ fun PlaylistContent(
                 to = next,
                 custom = (song.id to next.id) in transitions,
                 onClick = { edit(song, next) },
-                modifier = Modifier.padding(start = 16.dp, top = 2.dp, bottom = 6.dp),
             )
         }
     }
