@@ -56,7 +56,7 @@ The source recipe and verification live in `aur/`. The generator writes `aur/rel
 
 The sandbox includes PipeWire's client library and plugins for native audio output. It includes `glib-networking` and adds its GIO modules to `GIO_EXTRA_MODULES` for WebKitGTK TLS, preserving any existing module paths.
 
-Nix and Arch install the AppImage's desktop entry as `Metrolist.desktop`, the name AppImages use for their per-user entry, matching `StartupWMClass=Metrolist` and the Linux window's `Metrolist` app ID. Inside the AppImage the entry is `com.metrolist.desktop.desktop`; releases before it was renamed used `Metrolist.desktop`, and both recipes accept either name.
+Nix and Arch name the installed desktop entry after its `StartupWMClass`, which equals the [Linux app ID](desktop.md) the window reports. That is `com.metrolist.desktop`, or `Metrolist` for releases up to 14.2.0, so the recipes work with either.
 
 ```sh
 nix build path:./build/distribution/nix

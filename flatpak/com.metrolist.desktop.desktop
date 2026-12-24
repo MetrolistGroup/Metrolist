@@ -6,6 +6,6 @@ Exec=com.metrolist.desktop %u
 Icon=com.metrolist.desktop
 Terminal=false
 Categories=AudioVideo;Player;Music;
-StartupWMClass=Metrolist
+StartupWMClass=com.metrolist.desktop
 Keywords=music;player;youtube;streaming;
 MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;

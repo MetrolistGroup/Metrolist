@@ -34,5 +34,8 @@ package() {
   chmod -R u+rwX,go+rX,go-w "$pkgdir/opt/metrolist"
   ln -s /opt/metrolist/bin/Metrolist "$pkgdir/usr/bin/metrolist"
   install -Dm644 Metrolist.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/metrolist.png"
-  install -Dm644 ./*.desktop "$pkgdir/usr/share/applications/Metrolist.desktop"
+  # Desktops match windows to the entry by app ID, which releases after 14.2.0 changed.
+  local app_id
+  app_id="$(sed -n 's/^StartupWMClass=//p' ./*.desktop)"
+  install -Dm644 ./*.desktop "$pkgdir/usr/share/applications/$app_id.desktop"
 }
