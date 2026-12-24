@@ -172,8 +172,6 @@ actual fun Modifier.artworkVerticalProgressiveBlur(
     maxRadius: Dp,
     enabled: Boolean,
 ): Modifier {
-    if (!enabled) return this
-
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         return artworkVerticalProgressiveBlurTiramisu(
             topStartFraction,
@@ -181,8 +179,11 @@ actual fun Modifier.artworkVerticalProgressiveBlur(
             bottomStartFraction,
             bottomEndFraction,
             maxRadius,
+            enabled,
         )
     }
+
+    if (!enabled) return this
 
     return this.blur {
         val h = size.height
@@ -221,16 +222,16 @@ private fun Modifier.artworkVerticalProgressiveBlurTiramisu(
     bottomStartFraction: () -> Float,
     bottomEndFraction: () -> Float,
     maxRadius: Dp,
+    enabled: Boolean,
 ): Modifier {
     val density = LocalDensity.current
     val effect =
-        remember {
-            ProgressiveBlurEffect.create(
-                PROGRESSIVE_BLUR_VERTICAL_H_SKSL,
-                PROGRESSIVE_BLUR_VERTICAL_V_SKSL,
-                VERTICAL_EDGE_UNIFORMS,
-            )
-        } ?: return this
+        rememberProgressiveBlurEffect(
+            enabled,
+            PROGRESSIVE_BLUR_VERTICAL_H_SKSL,
+            PROGRESSIVE_BLUR_VERTICAL_V_SKSL,
+            VERTICAL_EDGE_UNIFORMS,
+        ) ?: return this
     return this.graphicsLayer {
         val w = size.width
         val h = size.height
@@ -261,11 +262,21 @@ internal actual fun Modifier.lyricsFusedFadeProgressiveBlurOrNull(
     maxRadius: Dp,
     enabled: Boolean,
 ): Modifier? {
-    // Fusion only exists on the runtime-shader path. A non-positive fade length would make the original gradients
-    // degenerate, so those cases keep the unfused chain too.
-    if (!enabled || Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
-    if (fadeTop <= 0.dp || fadeBottom <= 0.dp) return null
+    // Fusion only exists on the runtime-shader path.
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU) return null
+    // Manual scrolling turns the blur off, so the compiled shaders are remembered above the enabled check.
+    val effect =
+        rememberProgressiveBlurEffect(
+            enabled,
+            PROGRESSIVE_BLUR_VERTICAL_H_SKSL,
+            PROGRESSIVE_BLUR_VERTICAL_V_FADED_SKSL,
+            VERTICAL_EDGE_UNIFORMS,
+            LYRICS_FADE_UNIFORMS,
+        )
+    // A non-positive fade length would make the original gradients degenerate, so it keeps the unfused chain.
+    if (effect == null || fadeTop <= 0.dp || fadeBottom <= 0.dp) return null
     return lyricsFusedFadeProgressiveBlurTiramisu(
+        effect,
         fadeTop,
         fadeBottom,
         fadeBlendMode,
@@ -281,11 +292,11 @@ internal actual fun Modifier.lyricsFusedFadeProgressiveBlurOrNull(
  * One layer replaces the former fade layer (`alpha = 0.99`, blend mode, two DstIn gradients) wrapped around the blur
  * layer: the fade is multiplied in by the vertical pass, while the 0.99 alpha and the blend mode (Plus or SrcOver) are
  * applied when this layer is composited, after the render effect, as the old outer layer did.
- * Returns null when the shaders do not compile, so the caller falls back to the unfused chain.
  */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 @Composable
 private fun Modifier.lyricsFusedFadeProgressiveBlurTiramisu(
+    effect: ProgressiveBlurEffect,
     fadeTop: Dp,
     fadeBottom: Dp,
     fadeBlendMode: BlendMode,
@@ -294,17 +305,8 @@ private fun Modifier.lyricsFusedFadeProgressiveBlurTiramisu(
     bottomStartFraction: () -> Float,
     bottomEndFraction: () -> Float,
     maxRadius: Dp,
-): Modifier? {
+): Modifier {
     val density = LocalDensity.current
-    val effect =
-        remember {
-            ProgressiveBlurEffect.create(
-                PROGRESSIVE_BLUR_VERTICAL_H_SKSL,
-                PROGRESSIVE_BLUR_VERTICAL_V_FADED_SKSL,
-                VERTICAL_EDGE_UNIFORMS,
-                LYRICS_FADE_UNIFORMS,
-            )
-        } ?: return null
     return this.graphicsLayer {
         alpha = LYRICS_FADE_LAYER_ALPHA
         blendMode = fadeBlendMode
@@ -338,20 +340,38 @@ private const val LYRICS_FADE_LAYER_ALPHA = 0.99f
 private const val UNIFORM_BLUR_RADIUS = "blurRadius"
 private const val UNIFORM_CROP = "crop"
 private const val CHILD_SHADER_CONTENT = "content"
-private const val MAX_EDGE_UNIFORMS = 4
-private const val MAX_VERTICAL_ONLY_UNIFORMS = 2
+
+/**
+ * Compiles on the first enabled composition and keeps the result while [enabled] toggles. Returns null while disabled
+ * or when the device rejects either shader.
+ */
+@RequiresApi(Build.VERSION_CODES.TIRAMISU)
+@Composable
+private fun rememberProgressiveBlurEffect(
+    enabled: Boolean,
+    sourceH: String,
+    sourceV: String,
+    edgeUniforms: Array<String>,
+    verticalOnlyUniforms: Array<String> = emptyArray(),
+): ProgressiveBlurEffect? {
+    val effect =
+        remember {
+            lazy(LazyThreadSafetyMode.NONE) {
+                ProgressiveBlurEffect.create(sourceH, sourceV, edgeUniforms, verticalOnlyUniforms)
+            }
+        }
+    return if (enabled) effect.value else null
+}
 
 /**
  * Owns one H/V shader pair and the chained [ComposeRenderEffect] built from it.
  *
- * The effect snapshots shader uniforms when it is created, so a new effect is only built when a uniform actually
- * changed; otherwise the same instance is returned and the layer sees no change. Unchanged uniforms are not re-sent
- * to the shaders (they keep their last value). The cache-hit path performs no allocation, and this runs from the
- * graphicsLayer block on every layer invalidation. Instances are confined to one modifier's layer block (UI thread)
- * and must not be shared, because the shaders carry mutable uniform state.
+ * The effect snapshots shader uniforms when it is created, so it is rebuilt only when a value changes. The cache-hit
+ * path performs no allocation, and this runs from the graphicsLayer block on every layer invalidation. Instances are
+ * confined to one modifier's layer block (UI thread) and must not be shared, because the shaders carry mutable state.
  *
- * [verticalOnlyUniforms] are float uniforms declared only by the vertical shader (e.g. the fused lyrics fade); they are
- * cached and applied like the edge uniforms, but never sent to the horizontal shader, which does not declare them.
+ * [verticalOnlyUniforms] are declared only by the vertical shader (the fused lyrics fade), so they are never sent to
+ * the horizontal one.
  */
 @RequiresApi(Build.VERSION_CODES.TIRAMISU)
 private class ProgressiveBlurEffect private constructor(
@@ -360,11 +380,15 @@ private class ProgressiveBlurEffect private constructor(
     private val edgeUniforms: Array<String>,
     private val verticalOnlyUniforms: Array<String>,
 ) {
-    private val appliedEdgeBits = IntArray(edgeUniforms.size)
-    private val appliedVerticalOnlyBits = IntArray(verticalOnlyUniforms.size)
-    private var appliedRadiusBits = 0
-    private var appliedWidthBits = 0
-    private var appliedHeightBits = 0
+    private var appliedRadius = 0f
+    private var appliedWidth = 0f
+    private var appliedHeight = 0f
+    private var appliedE0 = 0f
+    private var appliedE1 = 0f
+    private var appliedE2 = 0f
+    private var appliedE3 = 0f
+    private var appliedV0 = 0f
+    private var appliedV1 = 0f
     private var effect: ComposeRenderEffect? = null
 
     fun get(
@@ -379,54 +403,49 @@ private class ProgressiveBlurEffect private constructor(
         v1: Float = 0f,
     ): ComposeRenderEffect {
         val cached = effect
-        val first = cached == null
-        val radiusBits = radiusPx.toRawBits()
-        val widthBits = width.toRawBits()
-        val heightBits = height.toRawBits()
-        val radiusDirty = first || radiusBits != appliedRadiusBits
-        val cropDirty = first || widthBits != appliedWidthBits || heightBits != appliedHeightBits
-        var dirtyEdges = 0
-        for (i in edgeUniforms.indices) {
-            if (first || edgeAt(i, e0, e1, e2, e3).toRawBits() != appliedEdgeBits[i]) {
-                dirtyEdges = dirtyEdges or (1 shl i)
-            }
+        if (cached != null &&
+            radiusPx == appliedRadius &&
+            width == appliedWidth &&
+            height == appliedHeight &&
+            e0 == appliedE0 &&
+            e1 == appliedE1 &&
+            e2 == appliedE2 &&
+            e3 == appliedE3 &&
+            v0 == appliedV0 &&
+            v1 == appliedV1
+        ) {
+            return cached
         }
-        var dirtyVerticalOnly = 0
-        for (i in verticalOnlyUniforms.indices) {
-            if (first || verticalOnlyAt(i, v0, v1).toRawBits() != appliedVerticalOnlyBits[i]) {
-                dirtyVerticalOnly = dirtyVerticalOnly or (1 shl i)
-            }
-        }
-        if (cached != null && !radiusDirty && !cropDirty && dirtyEdges == 0 && dirtyVerticalOnly == 0) return cached
 
-        // Drop the cached effect first: if a uniform update throws, the next call re-applies everything.
+        // Cleared first so that a throwing uniform update is retried on the next call.
         effect = null
-        if (radiusDirty) {
-            shaderH.setFloatUniform(UNIFORM_BLUR_RADIUS, radiusPx)
-            shaderV.setFloatUniform(UNIFORM_BLUR_RADIUS, radiusPx)
-            appliedRadiusBits = radiusBits
+        shaderH.setFloatUniform(UNIFORM_BLUR_RADIUS, radiusPx)
+        shaderV.setFloatUniform(UNIFORM_BLUR_RADIUS, radiusPx)
+        shaderH.setFloatUniform(UNIFORM_CROP, 0f, 0f, width, height)
+        shaderV.setFloatUniform(UNIFORM_CROP, 0f, 0f, width, height)
+        edgeUniforms.forEachIndexed { index, name ->
+            val value =
+                when (index) {
+                    0 -> e0
+                    1 -> e1
+                    2 -> e2
+                    else -> e3
+                }
+            shaderH.setFloatUniform(name, value)
+            shaderV.setFloatUniform(name, value)
         }
-        if (cropDirty) {
-            shaderH.setFloatUniform(UNIFORM_CROP, 0f, 0f, width, height)
-            shaderV.setFloatUniform(UNIFORM_CROP, 0f, 0f, width, height)
-            appliedWidthBits = widthBits
-            appliedHeightBits = heightBits
+        verticalOnlyUniforms.forEachIndexed { index, name ->
+            shaderV.setFloatUniform(name, if (index == 0) v0 else v1)
         }
-        for (i in edgeUniforms.indices) {
-            if (dirtyEdges and (1 shl i) != 0) {
-                val value = edgeAt(i, e0, e1, e2, e3)
-                shaderH.setFloatUniform(edgeUniforms[i], value)
-                shaderV.setFloatUniform(edgeUniforms[i], value)
-                appliedEdgeBits[i] = value.toRawBits()
-            }
-        }
-        for (i in verticalOnlyUniforms.indices) {
-            if (dirtyVerticalOnly and (1 shl i) != 0) {
-                val value = verticalOnlyAt(i, v0, v1)
-                shaderV.setFloatUniform(verticalOnlyUniforms[i], value)
-                appliedVerticalOnlyBits[i] = value.toRawBits()
-            }
-        }
+        appliedRadius = radiusPx
+        appliedWidth = width
+        appliedHeight = height
+        appliedE0 = e0
+        appliedE1 = e1
+        appliedE2 = e2
+        appliedE3 = e3
+        appliedV0 = v0
+        appliedV1 = v1
         return RenderEffect
             .createChainEffect(
                 RenderEffect.createRuntimeShaderEffect(shaderV, CHILD_SHADER_CONTENT),
@@ -435,26 +454,6 @@ private class ProgressiveBlurEffect private constructor(
             .also { effect = it }
     }
 
-    private fun edgeAt(
-        index: Int,
-        e0: Float,
-        e1: Float,
-        e2: Float,
-        e3: Float,
-    ): Float =
-        when (index) {
-            0 -> e0
-            1 -> e1
-            2 -> e2
-            else -> e3
-        }
-
-    private fun verticalOnlyAt(
-        index: Int,
-        v0: Float,
-        v1: Float,
-    ): Float = if (index == 0) v0 else v1
-
     companion object {
         /** Compiles both passes; returns null when the device rejects either shader, so callers skip the effect. */
         fun create(
@@ -462,10 +461,8 @@ private class ProgressiveBlurEffect private constructor(
             sourceV: String,
             edgeUniforms: Array<String>,
             verticalOnlyUniforms: Array<String> = emptyArray(),
-        ): ProgressiveBlurEffect? {
-            require(edgeUniforms.size in 1..MAX_EDGE_UNIFORMS)
-            require(verticalOnlyUniforms.size <= MAX_VERTICAL_ONLY_UNIFORMS)
-            return runCatching {
+        ): ProgressiveBlurEffect? =
+            runCatching {
                 ProgressiveBlurEffect(
                     RuntimeShader(sourceH),
                     RuntimeShader(sourceV),
@@ -473,6 +470,5 @@ private class ProgressiveBlurEffect private constructor(
                     verticalOnlyUniforms,
                 )
             }.getOrNull()
-        }
     }
 }
