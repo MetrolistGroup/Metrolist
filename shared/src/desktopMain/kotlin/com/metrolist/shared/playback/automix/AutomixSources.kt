@@ -53,6 +53,7 @@ object AutomixSources {
                 target.setLastModified(System.currentTimeMillis())
                 return@withContext target
             }
+            if (!automixMayDownloadSongs()) return@withContext null
             directory.mkdirs()
             // A cancelled download of the same song may still be writing, so each gets its own file.
             val temp = File.createTempFile("${target.name}.", ".tmp", directory)

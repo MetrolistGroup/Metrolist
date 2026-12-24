@@ -3260,10 +3260,18 @@
     <string name="automix">Automix</string>
     <!-- Translators: Supporting text beneath the Automix option in the settings. -->
     <string name="automix_desc">Blend songs with beat-matched transitions</string>
-    <!-- Translators: Supporting text beneath the Automix option while its analysis model downloads. -->
-    <string name="automix_downloading">Downloading the song analysis model…</string>
-    <!-- Translators: Supporting text beneath the Automix option when its model download failed. -->
-    <string name="automix_download_failed">Download failed. Turn Automix off and on to retry.</string>
+    <!-- Translators: Supporting text beneath the Automix option before its files are downloaded. %1$s is the download size, such as 48.9 MB. -->
+    <string name="automix_desc_download">Blend songs with beat-matched transitions. Needs a %1$s download.</string>
+    <!-- Translators: Supporting text beneath the Automix option while its files download. %1$s is the download size. -->
+    <string name="automix_downloading">Downloading %1$s…</string>
+    <!-- Translators: Supporting text beneath the Automix option when its download failed. %1$s is the download size. -->
+    <string name="automix_download_failed">Download of %1$s failed. Turn Automix off and on to retry.</string>
+    <!-- Translators: Dialog message shown when turning Automix on while on mobile data. %1$s is the download size. -->
+    <string name="automix_download_confirm">You are on mobile data. Automix needs a %1$s download.</string>
+    <!-- Translators: Switch and dialog title allowing Automix to download songs over mobile data. -->
+    <string name="automix_mobile_data">Use mobile data for Automix</string>
+    <!-- Translators: Dialog message shown when allowing Automix to use mobile data. -->
+    <string name="automix_mobile_data_confirm">Songs that are not cached will be downloaded a second time over mobile data.</string>
     <!-- Translators: Switch label in a playlist's more-options menu that plays the playlist with DJ-style transitions between songs. -->
     <string name="mixing_enable">Enable Mixing</string>
     <!-- Translators: Small tag in a playlist header showing that the playlist plays with mixing (DJ-style transitions) on. -->

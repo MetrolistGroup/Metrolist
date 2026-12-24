@@ -20,6 +20,8 @@ internal enum class AutomixArtifactFormat { FILE, ZIP, TAR_GZ }
 internal data class AutomixArtifact(
     val url: String,
     val sha256: String,
+    /** The exact download size, shown before downloading. */
+    val bytes: Long,
     val maxBytes: Long,
     val format: AutomixArtifactFormat,
     val fileName: String,
