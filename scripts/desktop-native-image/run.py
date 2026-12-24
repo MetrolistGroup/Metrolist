@@ -64,7 +64,7 @@ def environment(profile):
                           "sentryEnabled=false\nenableLogging=true\nenableDiscordIntegration=false\n")
     # Match the shipped Linux launcher; only the renderer differs because the private display is headless.
     env.update(HOME=str(profile), DBUS_SESSION_BUS_ADDRESS="unix:path=/nonexistent-r6-bus",
-               MALLOC_ARENA_MAX="4", MALLOC_MMAP_THRESHOLD_="131072",
+               MALLOC_ARENA_MAX="2", MALLOC_MMAP_THRESHOLD_="131072",
                WEBKIT_DISABLE_DMABUF_RENDERER="1", WEBKIT_DISABLE_COMPOSITING_MODE="1", METROLIST_STARTUP_TRACE="1", SKIKO_RENDER_API="SOFTWARE_COMPAT",
                LIBGL_ALWAYS_SOFTWARE="1", METROLIST_CURSOR_CONFIGURED="1")
     temporary = profile / "tmp"
@@ -218,8 +218,6 @@ def run(args):
     work = args.work / args.name
     work.mkdir(parents=True)
     env = environment(profile)
-    if args.mode == "native":
-        env["MALLOC_ARENA_MAX"] = "2"  # The native package's linux-launcher.sh default; the JVM launcher uses 4.
     result = {"mode": args.mode, "profile": args.profile, "samples": [], "first_paint_seconds": None}
     with private_display(work, env) as (env, connection), \
             (private_audio(work, env) if args.media else contextlib.nullcontext(env)) as env, \

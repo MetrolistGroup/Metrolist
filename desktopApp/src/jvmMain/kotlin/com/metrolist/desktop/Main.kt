@@ -81,7 +81,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
@@ -116,6 +115,7 @@ import com.metrolist.desktop.storage.SongCacheManager
 import com.metrolist.desktop.ui.DesktopDensityProvider
 import com.metrolist.desktop.ui.components.DesktopMenuBar
 import com.metrolist.desktop.ui.components.DesktopPlayerVisibility
+import com.metrolist.desktop.ui.components.DesktopTitleBarHeight
 import com.metrolist.desktop.ui.components.FloatingSearchOverlay
 import com.metrolist.desktop.ui.components.FullscreenPlayerView
 import com.metrolist.desktop.ui.components.LocalCaptionBarInsets
@@ -166,6 +166,7 @@ import com.metrolist.desktop.utils.prepareDesktopRelaunch
 import com.metrolist.desktop.window.DesktopContentVisibility
 import com.metrolist.desktop.window.DesktopWindow
 import com.metrolist.desktop.window.DesktopWindowScope
+import com.metrolist.desktop.window.DisplayWakeLockEffect
 import com.metrolist.desktop.window.IconResources
 import com.metrolist.desktop.window.LinuxWindowFrame
 import com.metrolist.desktop.window.WindowFrame
@@ -235,7 +236,6 @@ import com.metrolist.shared.state.applyContentRegion
 import com.metrolist.shared.state.coreModule
 import com.metrolist.shared.ui.YouTubeSyncSnackbar
 import com.metrolist.shared.ui.components.AlertDialog
-import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.LocalDownloadedSongIds
@@ -243,7 +243,6 @@ import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
 import com.metrolist.shared.ui.components.PlaylistSnackbarHost
 import com.metrolist.shared.ui.components.PopupVisibility
-import com.metrolist.shared.ui.crash.CrashLogsScreen
 import com.metrolist.shared.ui.navigation.LocalNavigationContainerState
 import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.NavigationContentProvider
@@ -263,6 +262,7 @@ import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.isCrashReportingAvailable
 import com.metrolist.shared.youtube.di.sharedModule
+import dev.nucleusframework.core.runtime.NucleusApp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -288,7 +288,6 @@ import org.koin.core.context.stopKoin
 import sun.misc.Signal
 import sun.misc.SignalHandler
 import java.awt.Desktop
-import java.awt.Frame
 import java.awt.GraphicsEnvironment
 import java.awt.Toolkit
 import java.awt.desktop.AppReopenedListener
@@ -302,7 +301,6 @@ import java.nio.file.Files
 import java.nio.file.Path
 import java.sql.DriverManager
 import java.util.concurrent.atomic.AtomicBoolean
-import javax.imageio.ImageIO
 import javax.swing.JOptionPane
 import javax.swing.SwingUtilities
 import kotlin.coroutines.resume
@@ -355,6 +353,7 @@ private fun DesktopWindowScope.AppContent(
         val playerObscuresContent = isExpandedPlayerVisible && playerVisibility.currentState && playerVisibility.isIdle
         var settingsFullyVisible by remember { mutableStateOf(false) }
         val settingsObscuresContent = UiState.showSettings && settingsFullyVisible
+        DisplayWakeLockEffect(contentObscured = { UiState.showSettings && settingsFullyVisible })
         checkDarkMode(
             if (isExpandedPlayerVisible && !UiState.showSettings && !UiState.isRefreshingApp) {
                 Settings.shared.playerBackgroundStyle != PlayerBackgroundStyle.SOLID || !colorScheme.surfaceContainer.isLight()
@@ -460,24 +459,6 @@ private fun DesktopWindowScope.AppContent(
             }
             PopupVisibility(visible = UiState.showLogViewer) {
                 ApplicationLogsDialog(onDismiss = { UiState.showLogViewer = false })
-            }
-            if (UiState.showCrashLogs) {
-                LaunchedEffect(Unit) {
-                    recoveryReportId?.let { id -> val _ = runCatching { DesktopCrashRecovery.store.acknowledge(id) } }
-                    recoveryReportId = null
-                }
-                Dialog(
-                    onDismissRequest = { UiState.showCrashLogs = false },
-                    properties = DialogProperties(usePlatformDefaultWidth = false),
-                ) {
-                    Surface(Modifier.fillMaxSize(), color = colorScheme.surface) {
-                        CrashLogsScreen(
-                            DesktopCrashRecovery.store,
-                            onClose = { UiState.showCrashLogs = false },
-                            onShare = DesktopCrashRecovery::share,
-                        )
-                    }
-                }
             }
             PopupVisibility(visible = UiState.showTokenLogin) {
                 TokenLoginDialog(
@@ -644,7 +625,8 @@ private fun DesktopWindowScope.AppContent(
                 isPlaybackBackgroundFocused = {
                     isRootFocused || (isExpandedPlayerVisible && isPlayerBackgroundFocused)
                 },
-                onRefresh = { LayoutUtils.refreshCurrentPage(navigator.state.currentRoute) },
+                // Reloading a page closes the expanded player, which covers that page.
+                onRefresh = { if (!isExpandedPlayerVisible) LayoutUtils.refreshAction(navigator.state.currentRoute)?.invoke() },
                 toggleWindowFullscreen = toggleWindowFullscreen,
             ) {
                 // Inside the layer so Compose shortcuts on native Wayland reach it while it holds focus.
@@ -827,7 +809,8 @@ private suspend fun startupRuntimeAvailable(): Boolean {
 
 private fun configureLinuxWindowIdentity() {
     if (!OsUtil.isLinux) return
-    System.setProperty("awt.app.id", "Metrolist")
+    val appId = NucleusApp.linuxDesktopEntryId ?: return
+    System.setProperty("awt.app.id", appId)
     if (WaylandScale.isNativeWaylandActive()) return
     val _ =
         runCatching {
@@ -836,7 +819,7 @@ private fun configureLinuxWindowIdentity() {
             if (toolkit.javaClass.name != "sun.awt.X11.XToolkit") return@runCatching
             toolkit.javaClass.getDeclaredField("awtAppClassName").apply {
                 isAccessible = true
-                set(null, "Metrolist")
+                set(null, appId)
             }
         }
 }
@@ -925,21 +908,29 @@ private fun installGracefulShutdownSignals() {
     val _ = runCatching { Signal.handle(Signal("INT"), handler) }
 }
 
-@Volatile private var recoveryReportId: String? = null
-
 fun main() {
     main(emptyArray())
 }
 
 private val waylandFallbackAttempted = AtomicBoolean(false)
 
-private fun retryWithXWayland(error: Throwable) {
-    synchronized(shutdownRecoveryLock) {
-        if (!OsUtil.isLinux || !WaylandScale.isNativeWaylandActive() || isShuttingDown.get()) return
-        val hasX11Display =
+private fun canRetryWithXWayland(): Boolean =
+    OsUtil.isLinux &&
+        WaylandScale.isNativeWaylandActive() &&
+        (
             !System.getenv("DISPLAY").isNullOrBlank() ||
                 System.getenv("XDG_RUNTIME_DIR")?.let { File(it, "x11-display").isFile } == true
-        if (!hasX11Display || !waylandFallbackAttempted.compareAndSet(false, true)) return
+        )
+
+/** Nucleus blocks on its own error dialog before rethrowing, which would hold up the automatic XWayland retry. */
+private fun allowXWaylandRetry() {
+    if (canRetryWithXWayland()) System.getProperties().putIfAbsent("nucleus.tao.fatalErrorDialog", "false")
+}
+
+private fun retryWithXWayland(error: Throwable) {
+    synchronized(shutdownRecoveryLock) {
+        if (isShuttingDown.get() || !canRetryWithXWayland()) return
+        if (!waylandFallbackAttempted.compareAndSet(false, true)) return
         System.err.println("[Main] Wayland failed, retrying with XWayland: ${error.javaClass.simpleName}")
         val recordedWaylandAttempt = System.getenv("METROLIST_WAYLAND_ATTEMPT_FILE")?.let { File(it).length() > 0 } == true
         if (WaylandScale.hasLauncherSupervisor() && recordedWaylandAttempt) {
@@ -976,16 +967,9 @@ fun main(args: Array<String>) {
         val _ = runCatching { System.getProperty("metrolist.cds.cache")?.let { File(it).mkdirs() } }
         startup.trace("main")
         if (recoveryIndex >= 0 || pendingReport != null) {
-            val reportId = pendingReport ?: args.getOrElse(recoveryIndex + 1) { "" }
-            if (!OsUtil.isLinux || !WaylandScale.configureNativeWaylandBackend()) {
-                DesktopCrashRecovery.show(reportId)
-                return
-            }
-            // Swing cannot open a window under native Wayland, so the app starts with its crash log screen open.
-            // Without the crash handler a second crash exits instead of relaunching in a loop. The report stays
-            // pending until the screen appears, so a crash during startup shows it again on the next launch.
-            recoveryReportId = reportId
-            UiState.showCrashLogs = true
+            allowXWaylandRetry()
+            DesktopCrashRecovery.show(pendingReport ?: args.getOrElse(recoveryIndex + 1) { "" }, ::retryWithXWayland)
+            return
         }
         configureDesktopJvmErrorFile()
         NativeMemoryTrimmer.limitArenasByReexec()
@@ -1029,19 +1013,8 @@ private fun exitOnOmarchy(): Nothing {
     exitProcess(1)
 }
 
+// Taskbars and the Dock show through translucent icon pixels, so the gradient blends toward white and black instead of fading.
 private fun iconGradient(
-    iconColor: Color,
-    start: Offset,
-    end: Offset,
-): Brush =
-    Brush.linearGradient(
-        colors = listOf(iconColor.copy(alpha = 0.8f), iconColor, iconColor.copy(alpha = 0.6f)),
-        start = start,
-        end = end,
-    )
-
-// The Dock shows through translucent icon pixels, so the macOS gradient blends toward white and black instead of fading.
-private fun macIconGradient(
     iconColor: Color,
     start: Offset,
     end: Offset,
@@ -1052,29 +1025,17 @@ private fun macIconGradient(
         end = end,
     )
 
-private fun DrawScope.drawIconForeground(
-    logoPainter: Painter,
-    iconColor: Color,
-    contentTopLeft: Offset,
-    contentSize: Size,
-) {
-    val center = contentTopLeft + Offset(contentSize.width / 2f, contentSize.height / 2f)
-    drawCircle(color = iconColor, radius = contentSize.minDimension / 2.5f, center = center)
-    drawIconLogo(logoPainter, iconColor, contentTopLeft, contentSize)
-}
-
 private fun DrawScope.drawIconLogo(
     logoPainter: Painter,
     iconColor: Color,
     contentTopLeft: Offset,
     contentSize: Size,
 ) {
+    // The logo vector carries its own padding, so drawing it at full size matches the Android launcher glyph.
     with(logoPainter) {
-        val logoSize = contentSize * 0.75f
-        val offset = contentTopLeft + Offset((contentSize.width - logoSize.width) / 2f, (contentSize.height - logoSize.height) / 2f)
-        translate(offset.x, offset.y) {
+        translate(contentTopLeft.x, contentTopLeft.y) {
             draw(
-                logoSize,
+                contentSize,
                 colorFilter =
                     ColorFilter.tint(
                         color =
@@ -1420,6 +1381,8 @@ private fun runDesktopApp(args: Array<String>) {
     applicationScope.launch(Dispatchers.IO) { ThemeUtils.observeSystemTheme() }
     startupJob = applicationScope.launch { initializeBackend() }
 
+    allowXWaylandRetry()
+
     desktopApplication {
         if (!uiVisible) {
             SideEffect { uiDisposed.complete(Unit) }
@@ -1558,7 +1521,7 @@ private fun runDesktopApp(args: Array<String>) {
                             radius = size.minDimension / 2,
                             center = center,
                         )
-                        drawIconForeground(logoPainter, iconColor, Offset.Zero, size)
+                        drawIconLogo(logoPainter, iconColor, Offset.Zero, size)
                     }
                 }
             }
@@ -1578,7 +1541,7 @@ private fun runDesktopApp(args: Array<String>) {
                             val contentSize = Size(size.width - inset * 2, size.height - inset * 2)
                             drawRoundRect(
                                 brush =
-                                    macIconGradient(
+                                    iconGradient(
                                         iconColor,
                                         contentTopLeft,
                                         contentTopLeft + Offset(contentSize.width, contentSize.height),
@@ -1587,7 +1550,6 @@ private fun runDesktopApp(args: Array<String>) {
                                 size = contentSize,
                                 cornerRadius = CornerRadius(contentSize.minDimension * 0.22f),
                             )
-                            // The round icon's inner circle does not fit the squircle, so only the logo is drawn.
                             drawIconLogo(logoPainter, iconColor, contentTopLeft, contentSize)
                         }
                     }
@@ -1662,7 +1624,7 @@ private fun runDesktopApp(args: Array<String>) {
             title = windowTitle,
             state = windowState,
             visible = !ComposeTrayManager.isHiddenAtStart,
-            frameStyle = if (isLinux && !useSystemWindowFrame) WindowFrameStyle.Custom else WindowFrameStyle.System,
+            frameStyle = if (!OsUtil.isWindows && !useSystemWindowFrame) WindowFrameStyle.Custom else WindowFrameStyle.System,
             transparent = false,
             icon = dynamicIcon,
             minimumSize = DpSize(800.dp, 500.dp),
@@ -1721,7 +1683,9 @@ private fun runDesktopApp(args: Array<String>) {
                                         startup.frameDrawn(backendReady = false)
                                     },
                             ) {
-                                Column(Modifier.padding(24.dp)) {
+                                // The custom macOS frame draws its window buttons over the content.
+                                val titleBarInset = if (OsUtil.isMac && !useSystemWindowFrame) DesktopTitleBarHeight else 0.dp
+                                Column(Modifier.padding(top = titleBarInset).padding(24.dp)) {
                                     Text(stringResource(Res.string.app_name), style = MaterialTheme.typography.titleLarge)
                                     HomeLoadingPlaceholder(Modifier.fillMaxSize().padding(top = 24.dp))
                                 }
@@ -1741,22 +1705,6 @@ private fun runDesktopApp(args: Array<String>) {
                 return@DesktopWindow
             }
             val appPlaybackController = playbackController ?: return@DesktopWindow
-            LaunchedEffect(awtFrame) {
-                val frame = awtFrame ?: return@LaunchedEffect
-                val _ =
-                    runCatching {
-                        val icon =
-                            withContext(Dispatchers.IO) {
-                                Thread
-                                    .currentThread()
-                                    .contextClassLoader
-                                    .getResourceAsStream("logo.png")
-                                    ?.use(ImageIO::read)
-                            }
-                        if (icon != null) (frame as? Frame)?.iconImage = icon
-                    }
-            }
-
             if (OsUtil.isMac) {
                 asComposeFrameWindowScope()?.apply {
                     DesktopMenuBar(
@@ -1791,21 +1739,6 @@ private fun runDesktopApp(args: Array<String>) {
                     frame.minimumSize = java.awt.Dimension(800, 500)
                 } catch (_: Exception) {
                 }
-            }
-
-            DisposableEffect(useSystemWindowFrame, awtFrame) {
-                val frame = awtFrame
-                if (OsUtil.isMac && !useSystemWindowFrame && frame != null) {
-                    try {
-                        val rootPane = frame.rootPane
-                        rootPane.putClientProperty("apple.awt.fullWindowContent", true)
-                        rootPane.putClientProperty("apple.awt.transparentTitleBar", true)
-                        rootPane.putClientProperty("apple.awt.windowTitleVisible", false)
-                        rootPane.putClientProperty("apple.awt.draggableWindowBackground", false)
-                    } catch (_: Exception) {
-                    }
-                }
-                onDispose { }
             }
 
             val placementBeforeMinimize = remember { mutableStateOf<WindowPlacement?>(null) }

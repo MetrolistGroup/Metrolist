@@ -35,6 +35,7 @@ import com.metrolist.shared.model.heardInShortsItemIds
 import com.metrolist.shared.model.isDesktopHomeDiscoverySection
 import com.metrolist.shared.model.isQuickPicksSection
 import com.metrolist.shared.model.mergeAndDeduplicateHomeSections
+import com.metrolist.shared.ui.menu.SpeedDialPinMoves
 import com.metrolist.shared.viewmodels.HomeViewModel
 import com.metrolist.shared.viewmodels.uncategorizedHomeSections
 import kotlinx.coroutines.launch
@@ -140,6 +141,9 @@ object HomeState {
     fun moveSpeedDialItemEarlier(id: String) = homeViewModel.moveSpeedDialItemEarlier(id)
 
     fun moveSpeedDialItemLater(id: String) = homeViewModel.moveSpeedDialItemLater(id)
+
+    fun speedDialPinMoves(id: String) =
+        SpeedDialPinMoves.of(uiState.speedDialPinnedIds, id, ::moveSpeedDialItemEarlier, ::moveSpeedDialItemLater)
 
     fun setSpeedDialSurprisePinned(pinned: Boolean) = homeViewModel.setSpeedDialSurprisePinned(pinned)
 

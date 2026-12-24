@@ -171,6 +171,7 @@ jobs:
       artifact-name: release-desktop-linux-x64
       verify-launch: true
       upload-sentry: true
+      appimage-update-information: gh-releases-zsync|${{ github.repository_owner }}|${{ github.event.repository.name }}|latest|metrolist-desktop-linux-x64-*.AppImage.zsync
     secrets:
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
@@ -190,6 +191,7 @@ jobs:
       upload-artifact: true
       artifact-prefix: release-
       upload-sentry: true
+      appimage-update-information: gh-releases-zsync|${{ github.repository_owner }}|${{ github.event.repository.name }}|latest|metrolist-desktop-linux-{0}-*.AppImage.zsync
     secrets:
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
@@ -285,6 +287,11 @@ jobs:
           path: release-assets
           merge-multiple: true
 
+      - name: Install zsync
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zsync
+
       - name: Validate and checksum release assets
         shell: bash
         env:
@@ -301,6 +308,11 @@ jobs:
           mv \
             release-assets/Metrolist-Desktop-Windows-arm64.zip \
             "release-assets/metrolist-desktop-windows-arm64-${APP_VERSION}.zip"
+          # AppImageUpdate fetches these through the update information embedded at build time.
+          for arch in x64 arm64; do
+            appimage="metrolist-desktop-linux-${arch}-${APP_VERSION}.AppImage"
+            (cd release-assets && zsyncmake -u "$appimage" -o "$appimage.zsync" "$appimage")
+          done
           if [[ -f release-assets/Metrolist.ipa ]]; then
             python3 scripts/generate_altstore_source.py \
               "$GITHUB_REPOSITORY" "$APP_VERSION" release-assets/Metrolist.ipa release-assets/metrolist-altstore.json
@@ -309,7 +321,6 @@ jobs:
             "release-assets/Metrolist.apk"
             # Publish the FOSS APK with a flavor-specific asset name.
             "release-assets/Metrolist-foss.apk"
-            "release-assets/Metrolist-mapping.txt"
             "release-assets/Metrolist.ipa"
             "release-assets/metrolist-altstore.json"
             "release-assets/Metrolist-Desktop-windows.zip"
@@ -317,7 +328,9 @@ jobs:
             "release-assets/metrolist-installer-windows-arm64-${APP_VERSION}.exe"
             "release-assets/metrolist-desktop-windows-arm64-${APP_VERSION}.zip"
             "release-assets/metrolist-desktop-linux-x64-${APP_VERSION}.AppImage"
+            "release-assets/metrolist-desktop-linux-x64-${APP_VERSION}.AppImage.zsync"
             "release-assets/metrolist-desktop-linux-arm64-${APP_VERSION}.AppImage"
+            "release-assets/metrolist-desktop-linux-arm64-${APP_VERSION}.AppImage.zsync"
             "release-assets/metrolist-desktop-macos-arm64-${APP_VERSION}.dmg"
             "release-assets/metrolist-desktop-macos-x64-${APP_VERSION}.dmg"
           )

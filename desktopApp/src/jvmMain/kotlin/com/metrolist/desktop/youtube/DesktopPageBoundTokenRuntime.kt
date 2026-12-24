@@ -12,6 +12,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.utils.isLinuxWebKitAvailable
+import com.metrolist.desktop.utils.isLinuxWebKitInstalled
 import com.metrolist.desktop.utils.prepareDesktopWebViewDataDirectory
 import com.metrolist.desktop.web.DesktopWebView
 import com.metrolist.desktop.web.DesktopWebViewAvailability
@@ -23,6 +24,7 @@ import com.metrolist.shared.youtube.playback.PAGE_BOUND_TOKEN_SCRIPT
 import io.github.kdroidfilter.webview.web.WebContent
 import io.github.kdroidfilter.webview.web.WebViewState
 import io.github.kdroidfilter.webview.web.rememberWebViewNavigator
+import io.github.kdroidfilter.webview.wry.WebViewException
 import io.github.kdroidfilter.webview.wry.WryWebViewPanel
 import kotlinx.coroutines.CancellableContinuation
 import kotlinx.coroutines.CoroutineScope
@@ -77,7 +79,7 @@ private class PanelTokenWebView(
 }
 
 class DesktopPageBoundTokenRuntime(
-    isPlatformAvailable: () -> Boolean = { !OsUtil.isLinux || isLinuxWebKitAvailable() },
+    isPlatformAvailable: (() -> Boolean)? = null,
     private val isHostAvailable: () -> Boolean = { true },
 ) : DesktopPoTokenJavaScriptRuntime {
     private val mutex = Mutex()
@@ -86,7 +88,10 @@ class DesktopPageBoundTokenRuntime(
 
     internal val hostRequested = MutableStateFlow(false)
     private val webView = MutableStateFlow<Result<TokenWebView>?>(null)
-    private val platformAvailable by lazy(isPlatformAvailable)
+    private val customPlatformCheck = isPlatformAvailable != null
+    private val platformAvailableDelegate = lazy { isPlatformAvailable?.invoke() ?: (!OsUtil.isLinux || isLinuxWebKitAvailable()) }
+    private val platformAvailable by platformAvailableDelegate
+    private val platformInstalled by lazy { !OsUtil.isLinux || isLinuxWebKitInstalled() }
     private val reaper = CoroutineScope(SupervisorJob() + Dispatchers.IO)
 
     @Volatile
@@ -98,6 +103,14 @@ class DesktopPageBoundTokenRuntime(
 
     override val available: Boolean
         get() = webView.value?.isFailure != true && platformAvailable && isHostAvailable()
+
+    override val potentiallyAvailable: Boolean
+        get() =
+            if (customPlatformCheck || platformAvailableDelegate.isInitialized()) {
+                available
+            } else {
+                webView.value?.isFailure != true && platformInstalled && isHostAvailable()
+            }
 
     internal fun failInitialization(error: Throwable) {
         webView.value = Result.failure(error)
@@ -148,10 +161,22 @@ class DesktopPageBoundTokenRuntime(
         if (loadedPage == page) return
         val url = "$PAGE_BOUND_TOKEN_ORIGIN_URL?metrolistSession=$session"
         while (!view.isReady()) awaitPagePoll(view)
-        view.navigate(url)
+        view.navigateTokenPage(url)
         // wry exposes page loads only through polling, as its Compose wrapper does.
         while (!view.hasLoaded(url)) awaitPagePoll(view)
         loadedPage = page
+    }
+
+    private fun TokenWebView.navigateTokenPage(url: String) {
+        try {
+            navigate(url)
+        } catch (error: WebViewException.WryException) {
+            if (!OsUtil.isWindows) throw error
+            failInitialization(error)
+            DesktopWebViewAvailability.shared.reportCreationFailure(error)
+            // Reset has no caller waiting for a page. An active evaluation must stop before polling.
+            if (url != BLANK_PAGE_URL) throw error
+        }
     }
 
     /** Fails a page load as soon as the view fails or detaches, as pending script callbacks do. */
@@ -171,7 +196,7 @@ class DesktopPageBoundTokenRuntime(
                 webView.value
                     ?.getOrNull()
                     ?.takeIf { it.isReady() }
-                    ?.navigate(BLANK_PAGE_URL)
+                    ?.navigateTokenPage(BLANK_PAGE_URL)
                 failPending(IllegalStateException("Desktop page-bound WebView reset"))
             }
         }

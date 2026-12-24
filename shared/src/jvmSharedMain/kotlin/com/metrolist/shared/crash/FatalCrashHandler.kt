@@ -4,16 +4,19 @@ import java.util.concurrent.atomic.AtomicBoolean
 
 class FatalCrashHandler(
     private val fallback: Thread.UncaughtExceptionHandler?,
+    private val onFailureWhileHandling: Thread.UncaughtExceptionHandler? = fallback,
     private val handoff: (Thread, Throwable) -> Unit,
 ) : Thread.UncaughtExceptionHandler {
     private val handling = AtomicBoolean()
+
+    val isHandling: Boolean get() = handling.get()
 
     override fun uncaughtException(
         thread: Thread,
         error: Throwable,
     ) {
         if (!handling.compareAndSet(false, true)) {
-            fallback?.uncaughtException(thread, error)
+            onFailureWhileHandling?.uncaughtException(thread, error)
             return
         }
         try {

@@ -2,9 +2,6 @@ package com.metrolist.shared.api
 
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_LIVE
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_OMV
-import com.metrolist.shared.model.MusicVideoType
-import com.metrolist.shared.model.isVideoType
-import com.metrolist.shared.model.parseMusicVideoType
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -29,18 +26,32 @@ internal fun String.inferredMusicVideoType(hasVideoEvidence: Boolean = false): S
         else -> null
     }
 
-fun isLiveLyricsVideo(
-    musicVideoType: String?,
-    title: String,
-): Boolean =
-    parseMusicVideoType(musicVideoType) == MusicVideoType.LIVE ||
-        title.inferredMusicVideoType(isVideoType(musicVideoType)) == MUSIC_VIDEO_TYPE_LIVE
-
 internal fun JsonObject.hasExplicitBadge(): Boolean =
     hasExplicitBadgeArray(this["badges"]?.jsonArray) ||
         hasExplicitBadgeArray(this["subtitleBadges"]?.jsonArray)
 
 internal fun JsonObject.musicVideoType(): String? = findStringValue("musicVideoType")
+
+internal fun resolveParsedMusicVideoType(
+    primaryRenderer: JsonObject,
+    fallbackRenderer: JsonObject? = null,
+    title: String,
+    duration: Long?,
+): String? {
+    if ((duration == null || duration <= 0L) &&
+        (primaryRenderer.hasLiveBadge() || fallbackRenderer?.hasLiveBadge() == true)
+    ) {
+        return MUSIC_VIDEO_TYPE_LIVE
+    }
+    return primaryRenderer.musicVideoType()
+        ?: fallbackRenderer?.musicVideoType()
+        ?: title.inferredMusicVideoType(primaryRenderer.hasVideoThumbnail())
+}
+
+private fun JsonObject.hasLiveBadge(): Boolean =
+    listOfNotNull(this["badges"] as? JsonArray, this["subtitleBadges"] as? JsonArray).any { array ->
+        array.any { badge -> (badge as? JsonObject)?.get("liveBadge") is JsonObject }
+    }
 
 private fun JsonElement.findStringValue(key: String): String? =
     when (this) {

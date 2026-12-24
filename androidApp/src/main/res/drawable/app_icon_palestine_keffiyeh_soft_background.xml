@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- The Gray pattern dimmed by a translucent wash of its own background color. -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@drawable/app_icon_palestine_keffiyeh_gray_background" />
+    <item android:drawable="@color/app_icon_palestine_keffiyeh_soft_wash" />
+</layer-list>

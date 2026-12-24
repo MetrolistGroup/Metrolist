@@ -83,9 +83,10 @@ fun HomeSectionScreen(
             LocalWindowInfo.current.containerSize.width
                 .toDp()
         }
+    // Match Home's own build: it numbers shelves after dropping hidden ones, and hidden shelves cannot be opened.
     val initialSection =
         section ?: HomeShelfBuilder
-            .build(homeState, text, width, includeHidden = true)
+            .build(homeState, text, width)
             .firstOrNull { it.pageKey == sectionKey }
             ?.toHomeSection()
     if (initialSection == null) {

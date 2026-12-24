@@ -83,6 +83,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -249,7 +250,6 @@ import com.metrolist.shared.constants.ModernMiniPlayerBottomSpacing
 import com.metrolist.shared.constants.WideNavigationRailCollapsedWidth
 import com.metrolist.shared.constants.modernMiniPlayerHeight
 import com.metrolist.shared.db.MusicDatabase
-import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.db.isHistoryPlaylistId
 import com.metrolist.shared.deviceconnect.DeviceConnectPairingHost
 import com.metrolist.shared.generated.resources.Res
@@ -263,7 +263,6 @@ import com.metrolist.shared.generated.resources.devtools_title
 import com.metrolist.shared.generated.resources.downloads
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.filter_library
-import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.lastfm_session_expired_description
 import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.listen_together
@@ -293,6 +292,7 @@ import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
@@ -308,6 +308,7 @@ import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.UploadNotificationState
 import com.metrolist.shared.state.applyContentRegion
+import com.metrolist.shared.state.observeDownloadedSongIds
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.TokenLoginScreen
 import com.metrolist.shared.ui.YouTubeSyncSnackbar
@@ -316,6 +317,7 @@ import com.metrolist.shared.ui.components.BottomSheet
 import com.metrolist.shared.ui.components.DISMISSED_ANCHOR
 import com.metrolist.shared.ui.components.DynamicNotificationPill
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
+import com.metrolist.shared.ui.components.HomeTitle
 import com.metrolist.shared.ui.components.LocalDownloadedSongIds
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
 import com.metrolist.shared.ui.components.PlaylistSnackbarHost
@@ -338,6 +340,7 @@ import com.metrolist.shared.ui.menu.settingsPage
 import com.metrolist.shared.ui.mobile.rememberSongsPlaylistAdder
 import com.metrolist.shared.ui.navigation.AdaptiveFormFactor
 import com.metrolist.shared.ui.navigation.AdaptiveHeightBreakpoint
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.DesktopContentMaxWidth
 import com.metrolist.shared.ui.navigation.LocalAlbumArtworkSource
 import com.metrolist.shared.ui.navigation.LocalContentObscured
@@ -369,6 +372,7 @@ import com.metrolist.shared.ui.theme.resolveThemeSeedColor
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.LocalMouseScrollFactors
 import com.metrolist.shared.utils.BlockScreenshots
+import com.metrolist.shared.utils.WHITESPACE_REGEX
 import com.metrolist.shared.utils.extractListenTogetherRoomCode
 import com.metrolist.shared.utils.parseYouTubePodcastId
 import com.metrolist.shared.utils.parseYouTubeStartPositionMs
@@ -409,7 +413,9 @@ fun MetrolistApp(
 ) {
     val hasDynamicColorSdk = Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
     val context = LocalContext.current
-    val directionToNavigationRail = if (LocalLayoutDirection.current == LayoutDirection.Ltr) FocusDirection.Left else FocusDirection.Right
+    val isLtr = LocalLayoutDirection.current == LayoutDirection.Ltr
+    val directionToNavigationRail = if (isLtr) FocusDirection.Left else FocusDirection.Right
+    val directionFromNavigationRail = if (isLtr) FocusDirection.Right else FocusDirection.Left
     val stopPlaybackLabel = stringResource(Res.string.menu_stop)
     val isLandscape = LocalConfiguration.current.orientation == Configuration.ORIENTATION_LANDSCAPE
     val authManager = remember { AuthManager() }
@@ -439,12 +445,16 @@ fun MetrolistApp(
     }
 
     val systemJvmLocale = AppLocale.systemLocale(context)
-
-    GlobalYouTube.applyContentRegion(
-        contentCountry = Settings.shared.contentCountry,
-        contentLanguage = Settings.shared.contentLanguage,
-        systemLocale = systemJvmLocale,
-    )
+    val contentCountry = Settings.shared.contentCountry
+    val contentLanguage = Settings.shared.contentLanguage
+    // Not in composition: it writes settings that startup code also writes, which fails the snapshot apply.
+    LaunchedEffect(contentCountry, contentLanguage, systemJvmLocale) {
+        GlobalYouTube.applyContentRegion(
+            contentCountry = contentCountry,
+            contentLanguage = contentLanguage,
+            systemLocale = systemJvmLocale,
+        )
+    }
 
     val playbackViewModel: PlaybackViewModel = koinViewModel()
     val libraryViewModel: LibraryViewModel = koinViewModel()
@@ -741,7 +751,7 @@ fun MetrolistApp(
         RemoteApiHost(database, playbackController)
         val downloadedSongIds by
             remember(database) {
-                database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD).distinctUntilChanged().map { ids ->
+                database.observeDownloadedSongIds().distinctUntilChanged().map { ids ->
                     withContext(Dispatchers.Default) { ids.toSet() }
                 }
             }.collectAsStateWithLifecycle(initialValue = emptySet())
@@ -818,9 +828,13 @@ fun MetrolistApp(
         val captionHeight = WindowInsets.captionBar.getTop(LocalDensity.current)
         val statusBarHeight = WindowInsets.statusBars.getTop(LocalDensity.current)
         val hasDesktopCaption = shouldUseDesktopCaption(Build.VERSION.SDK_INT, captionHeight, useDesktopLayout, statusBarHeight)
+        // A remote reaches the rail and the mini player only through the page's edge, so TV pages always keep the rail.
         val shouldShowNavigationBar =
-            (useDesktopUi || currentRoute in topLevelRoutes) &&
-                !(currentRoute == Screen.Search && searchResultsVisible)
+            isAndroidTv ||
+                (
+                    (useDesktopUi || currentRoute in topLevelRoutes) &&
+                        !(currentRoute == Screen.Search && searchResultsVisible)
+                )
         val usesDirectionalNavigation = isAndroidTv || isAutomotive
         val navigationSuiteType = adaptiveLayout.navigationSuiteType
         val useNavigationRail = !navigationSuiteType.isNavigationBar
@@ -842,6 +856,7 @@ fun MetrolistApp(
         val topAppBarScrollBehavior = appBarScrollBehavior()
         val selectedRailFocusRequester = remember { FocusRequester() }
         val contentFocusRequester = remember { FocusRequester() }
+        val railFocusGate = remember { TvRailFocusGate() }
 
         LaunchedEffect(usesDirectionalNavigation, useNavigationRail, shouldShowNavigationBar) {
             if (usesDirectionalNavigation && useNavigationRail && shouldShowNavigationBar) {
@@ -961,9 +976,11 @@ fun MetrolistApp(
         val overscrollFactory = LocalOverscrollFactory.current
 
         var tvAppHasFocus by remember { mutableStateOf(false) }
+        var tvFocusDrops by remember { mutableIntStateOf(0) }
         NavigationContentProvider(
             miniPlayerContentInset,
             LocalTvAppHasFocus provides { tvAppHasFocus },
+            LocalTvFocusDrops provides { tvFocusDrops },
             LocalTvNavigationFocusFallback provides {
                 shouldShowNavigationBar && useNavigationRail &&
                     runCatching { selectedRailFocusRequester.requestFocus() }.getOrDefault(false)
@@ -1427,13 +1444,21 @@ fun MetrolistApp(
                                         FocusRequester.Cancel
                                     },
                                 contentFocusRequester = contentFocusRequester,
+                                acceptsFocus = { !railFocusGate.closed },
                                 onScrollToTop = ::requestScrollToTop,
                                 modifier =
                                     Modifier
                                         .fillMaxSize()
                                         .windowInsetsPadding(horizontalSystemBars.only(WindowInsetsSides.Horizontal))
                                         .focusProperties {
-                                            onEnter = { if (isPlayerExpandedOrExpanding) cancelFocusChange() }
+                                            onEnter = {
+                                                if (isPlayerExpandedOrExpanding) {
+                                                    cancelFocusChange()
+                                                } else if (isAndroidTv && requestedFocusDirection == FocusDirection.Down) {
+                                                    // The focused item disappeared, so Android restarts from the first one, which is in the rail.
+                                                    tvFocusDrops++
+                                                }
+                                            }
                                         }.focusGroup()
                                         .graphicsLayer {
                                             // Cache the static content as a texture during sheet motion to avoid redrawing it each frame.
@@ -1491,40 +1516,63 @@ fun MetrolistApp(
                                         topBar = {
                                             AnimatedVisibility(
                                                 visible = shouldShowTopBar,
+                                                modifier =
+                                                    if (usesDirectionalNavigation) {
+                                                        Modifier
+                                                            .onFocusChanged {
+                                                                if (it.hasFocus) {
+                                                                    coroutineScope.launch {
+                                                                        topAppBarScrollBehavior.state.resetHeightOffset()
+                                                                    }
+                                                                }
+                                                            }.focusProperties {
+                                                                // The rail's first item is closer to the bar than the page's restored item.
+                                                                onExit = {
+                                                                    if (requestedFocusDirection == FocusDirection.Down) {
+                                                                        contentFocusRequester.requestFocus()
+                                                                    }
+                                                                }
+                                                            }.focusGroup()
+                                                    } else {
+                                                        Modifier
+                                                    },
                                                 enter = if (navigationMotion.enabled) fadeIn(topBarEffectsSpec) else EnterTransition.None,
                                                 exit = if (navigationMotion.enabled) fadeOut(topBarEffectsSpec) else ExitTransition.None,
                                             ) {
+                                                val isOffline = !playbackNetworkState.connected
+                                                // Offline the update cannot be fetched anyway, and the account badge still shows it.
+                                                val showUpdateWarning =
+                                                    hasPendingUpdate && displayedTopBarRoute == Screen.Home && !isOffline
+                                                // On phones the status text needs the space the app name would take.
+                                                val showAppName =
+                                                    adaptiveLayout.widthBreakpoint != AdaptiveWidthBreakpoint.COMPACT ||
+                                                        !(showUpdateWarning || (isOffline && useFloatingTopBar))
                                                 val topBarTitle: @Composable () -> Unit = {
                                                     AppTitleWithUpdateWarning(
-                                                        title =
+                                                        title = {
                                                             when (displayedTopBarRoute) {
                                                                 Screen.Home -> {
-                                                                    stringResource(Res.string.home)
+                                                                    HomeTitle(showName = showAppName)
                                                                 }
 
                                                                 Screen.Library -> {
-                                                                    stringResource(Res.string.filter_library)
+                                                                    TopBarTitle(stringResource(Res.string.filter_library))
                                                                 }
 
                                                                 Screen.EasterEgg -> {
-                                                                    stringResource(Res.string.mysterious_fourth_tab)
+                                                                    TopBarTitle(
+                                                                        stringResource(Res.string.mysterious_fourth_tab),
+                                                                    )
                                                                 }
 
-                                                                else -> {
-                                                                    ""
-                                                                }
-                                                            },
-                                                        // Offline the update cannot be fetched anyway, and the account badge still shows it.
-                                                        showWarning =
-                                                            hasPendingUpdate &&
-                                                                displayedTopBarRoute == Screen.Home &&
-                                                                playbackNetworkState.connected,
+                                                                else -> {}
+                                                            }
+                                                        },
+                                                        showWarning = showUpdateWarning,
                                                     )
                                                 }
                                                 val topBarSubtitle: @Composable () -> Unit = {
-                                                    if (displayedTopBarRoute == Screen.Home &&
-                                                        !playbackNetworkState.connected
-                                                    ) {
+                                                    if (displayedTopBarRoute == Screen.Home && isOffline) {
                                                         Text(
                                                             stringResource(Res.string.offline_mode),
                                                             maxLines = 1,
@@ -1678,23 +1726,33 @@ fun MetrolistApp(
                                                                         .focusProperties { canFocus = !isPlayerExpanded }
                                                                         .focusGroup()
                                                                 } else {
-                                                                    Modifier
+                                                                    Modifier.tvSkipRailVertically(railFocusGate)
                                                                 },
-                                                            ).focusRequester(contentFocusRequester)
-                                                            .focusRestorer()
-                                                            .then(
+                                                            ).then(
                                                                 if (useNavigationRail && shouldShowNavigationBar) {
                                                                     Modifier.focusProperties {
                                                                         onExit = {
-                                                                            if (requestedFocusDirection == directionToNavigationRail) {
-                                                                                selectedRailFocusRequester.requestFocus()
+                                                                            when (requestedFocusDirection) {
+                                                                                directionToNavigationRail -> {
+                                                                                    selectedRailFocusRequester.requestFocus()
+                                                                                }
+
+                                                                                // Nothing sits past this edge, so the search would pick the top bar.
+                                                                                directionFromNavigationRail -> {
+                                                                                    if (isAndroidTv) cancelFocusChange()
+                                                                                }
                                                                             }
                                                                         }
                                                                     }
                                                                 } else {
                                                                     Modifier
                                                                 },
-                                                            ).focusGroup(),
+                                                            )
+                                                            // A separate group, because the restorer replaces an exit rule set on its own group.
+                                                            .focusGroup()
+                                                            .focusRequester(contentFocusRequester)
+                                                            .focusRestorer()
+                                                            .focusGroup(),
                                                 ) {
                                                     val navEntryProvider =
                                                         remember(
@@ -1952,6 +2010,7 @@ fun MetrolistApp(
                             val playerLifecycleState by lifecycleOwner.lifecycle.currentStateAsState()
                             PlayerScreen(
                                 isScreenVisible = playerLifecycleState.isAtLeast(Lifecycle.State.STARTED),
+                                showCollapseButton = usesDirectionalNavigation,
                                 supportsLandscapeLyricsExpansion = !usesDirectionalNavigation,
                                 supportsLandscapeOverlayControls = !usesDirectionalNavigation,
                                 viewModel = playerViewModel,
@@ -1959,12 +2018,12 @@ fun MetrolistApp(
                                 requestPlayPauseFocus = focusPlayPauseOnPlayerExpand,
                                 onPlayPauseFocusRequested = { focusPlayPauseOnPlayerExpand = false },
                                 onLyricsVisibleChange = { lyricsVisible = it },
-                                onOpenLyricsSettings = {
+                                onOpenLyricsSettings = { page ->
                                     playerBottomSheetState.collapseSoft()
                                     lyricsSettingsOpenId += 1
                                     navigator.navigate(
                                         Screen.SettingsPage(
-                                            page = SettingsPageId.LYRICS,
+                                            page = page,
                                             launchId = lyricsSettingsOpenId,
                                         ),
                                     )
@@ -2216,17 +2275,22 @@ private fun TopBarProfileAvatar(
 }
 
 @Composable
+private fun TopBarTitle(text: String) {
+    Text(
+        text = text,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = MaterialTheme.typography.titleLargeEmphasized,
+    )
+}
+
+@Composable
 private fun AppTitleWithUpdateWarning(
-    title: String,
+    title: @Composable () -> Unit,
     showWarning: Boolean,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = title,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.titleLargeEmphasized,
-        )
+        title()
         if (showWarning) {
             Text(
                 text = stringResource(Res.string.updates_pending_parenthetical),
@@ -2364,7 +2428,7 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
                     getCharSequenceExtra(Intent.EXTRA_TEXT)
                         ?.toString()
                         ?.trim()
-                        ?.split(Regex("\\s+"))
+                        ?.split(WHITESPACE_REGEX)
                         .orEmpty()
                 } else {
                     emptyList()
@@ -2458,6 +2522,7 @@ private fun incomingUrlDestination(rawUri: String): IncomingDestination? {
 
         null -> {}
     }
+    if (parseExternalMusicLink(rawUri) != null) return IncomingDestination.Search(rawUri)
     val uri = rawUri.toUri()
     val host = uri.host?.lowercase()
     if ((uri.scheme == "https" || uri.scheme == "http") &&

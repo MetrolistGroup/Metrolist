@@ -5,6 +5,7 @@
 
 package com.metrolist.desktop.utils
 
+import com.metrolist.desktop.crash.DesktopCrashRecovery
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.playback.PlaybackClientStats
 import com.metrolist.shared.settings.Settings
@@ -105,7 +106,6 @@ internal fun configureDesktopSentry(
     options: SentryOptions,
     release: String,
     environment: String,
-    sourceRevision: String = BuildConfig.SOURCE_REVISION,
 ) {
     options.dsn = "https://fe4474514a54a507252b26c60e229016@o4511744603193344.ingest.de.sentry.io/4511744608436304"
     options.sampleRate = 1.0
@@ -116,7 +116,6 @@ internal fun configureDesktopSentry(
     options.setTag("desktop.os", System.getProperty("os.name"))
     options.setTag("desktop.os_version", System.getProperty("os.version"))
     options.setTag("desktop.arch", System.getProperty("os.arch"))
-    sourceRevision.takeIf(String::isNotBlank)?.let { options.setTag("source_revision", it) }
     options.isAttachServerName = false
     options.isEnableUncaughtExceptionHandler = true
     options.isEnableAutoSessionTracking = false
@@ -132,6 +131,8 @@ internal fun configureDesktopSentry(
         }
     options.beforeSend =
         SentryOptions.BeforeSendCallback { event, _ ->
+            // Failures after a fatal crash come from the broken UI it left behind, not new bugs.
+            if (DesktopCrashRecovery.isHandlingCrash) return@BeforeSendCallback null
             event.takeUnless { it.getTag("playback.recovered") == "true" }?.let(::sanitizeSentryEvent)
         }
 }

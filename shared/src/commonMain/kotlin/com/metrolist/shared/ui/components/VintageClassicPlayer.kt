@@ -164,7 +164,7 @@ fun VintageClassicControls(
                     .size(buttonSize)
                     .clip(RoundedCornerShape(playPauseRoundness))
                     .background(buttonColor)
-                    .tvFocusHighlight(RoundedCornerShape(playPauseRoundness), color = onButtonColor)
+                    .tvFocusHighlight(RoundedCornerShape(playPauseRoundness), color = onButtonColor, outlined = true)
                     .then(
                         if (playPauseFocusRequester != null) Modifier.focusRequester(playPauseFocusRequester) else Modifier,
                     ).semantics { contentDescription = playPauseDescription }
@@ -308,7 +308,7 @@ private fun VintageCircleButton(
                 .navigationPopupSource()
                 .clip(RoundedCornerShape(24.dp))
                 .background(buttonColor)
-                .tvFocusHighlight(CircleShape, color = onButtonColor)
+                .tvFocusHighlight(CircleShape, color = onButtonColor, outlined = true)
                 .semantics { contentDescription = description }
                 .navigationPopupSource()
                 .clickable(role = Role.Button, onClick = onClick),
@@ -606,7 +606,7 @@ private fun VintageAudioVideoModeItem(
             modifier
                 .clip(shape)
                 .background(if (selected) selectedColor else Color.Transparent)
-                .tvFocusHighlight(shape, color = iconTint)
+                .tvFocusHighlight(shape, color = iconTint, outlined = true)
                 .selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

@@ -59,7 +59,6 @@ import com.metrolist.android.locale.AppLocale
 import com.metrolist.android.onboarding.OnboardingDestination
 import com.metrolist.android.onboarding.OnboardingScreen
 import com.metrolist.android.playback.PlayerConnection
-import com.metrolist.android.playback.playbackAudioQuality
 import com.metrolist.android.playback.prefetchIncomingAudio
 import com.metrolist.android.playback.resolveIncomingPlaybackSong
 import com.metrolist.android.playback.toAndroidContentHints
@@ -72,6 +71,7 @@ import com.metrolist.android.utils.CrashHandler
 import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.innertubex.extraction.TokenProvider
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.defaultOpenTabRoot
@@ -177,7 +177,7 @@ class MainActivity : ComponentActivity() {
         }
         super.onCreate(savedInstanceState)
         lifecycleScope.launch {
-            recovery.report.collect { id -> if (id != null) showStartupRecovery() }
+            recovery.failure.collect { failure -> if (failure != null) showStartupRecovery() }
         }
         recovery.run { initializeActivity(savedInstanceState) }
     }
@@ -188,8 +188,11 @@ class MainActivity : ComponentActivity() {
     }
 
     private fun showStartupRecovery() {
-        val id = (application as App).recovery.claimReport(window.decorView.hasWindowFocus()) ?: return
-        CrashHandler.launch(this, id, terminateAfterHandoff = true)
+        when (val failure = (application as App).recovery.claimFailure(window.decorView.hasWindowFocus())) {
+            null -> return
+            is StartupRecovery.Failure.Report -> CrashHandler.launch(this, failure.id, terminateAfterHandoff = true)
+            StartupRecovery.Failure.StorageFull -> CrashHandler.launchStorageFull(this)
+        }
         finish()
     }
 
@@ -239,6 +242,12 @@ class MainActivity : ComponentActivity() {
                 }
                 consumeDiscordCallback(intent)
                 app.restoreDeviceConnectIfEnabled()
+                // Applied before setContent; MetrolistApp only follows later changes.
+                GlobalYouTube.applyContentRegion(
+                    contentCountry = Settings.shared.contentCountry,
+                    contentLanguage = Settings.shared.contentLanguage,
+                    systemLocale = AppLocale.systemLocale(this@MainActivity),
+                )
                 prepareIncomingPlayback()
                 showContent()
             }
@@ -248,11 +257,6 @@ class MainActivity : ComponentActivity() {
     private fun prepareIncomingPlayback() {
         if (!(application as App).onboardingManager.isComplete) return
         val destination = incomingIntentState.value?.toIncomingDestination() as? IncomingDestination.PlayVideo ?: return
-        GlobalYouTube.applyContentRegion(
-            contentCountry = Settings.shared.contentCountry,
-            contentLanguage = Settings.shared.contentLanguage,
-            systemLocale = AppLocale.systemLocale(this),
-        )
         lifecycleScope.launch {
             (get<TokenProvider>() as? AndroidTokenProvider)?.prewarm()
         }

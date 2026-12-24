@@ -10,6 +10,7 @@ import androidx.room3.ConstructedBy
 import androidx.room3.Database
 import androidx.room3.RoomDatabase
 import androidx.room3.RoomDatabaseConstructor
+import androidx.sqlite.SQLiteDriver
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.daos.ImportTrackMatchDao
 import com.metrolist.shared.db.daos.PendingScrobbleDao
@@ -42,6 +43,8 @@ import com.metrolist.shared.db.entities.SortedSongAlbumMap
 import com.metrolist.shared.db.entities.SortedSongArtistMap
 import com.metrolist.shared.db.entities.SpeedDialItem
 import com.metrolist.shared.scrobble.PendingScrobble
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 
 const val DATABASE_VERSION = 72
 
@@ -310,4 +313,13 @@ expect object MusicDatabaseConstructor : RoomDatabaseConstructor<MusicDatabase> 
     override fun initialize(): MusicDatabase
 }
 
+internal fun RoomDatabase.Builder<MusicDatabase>.configureMusicDatabase(driver: SQLiteDriver): RoomDatabase.Builder<MusicDatabase> =
+    setDriver(driver)
+        .setQueryCoroutineContext(Dispatchers.IO)
+        .addCallback(LegacyUserLyricsRecovery)
+        .addCallback(SongPlayTimeRecovery)
+        .addMigrations(*DATABASE_MIGRATIONS)
+
 expect fun getDatabaseBuilder(context: Any? = null): RoomDatabase.Builder<MusicDatabase>
+
+internal expect fun Throwable.isDatabaseReadFailure(): Boolean

@@ -134,34 +134,26 @@ private val grainBrush: ShaderBrush by lazy {
     ShaderBrush(ImageShader(pixelsToImageBitmap(pixels, GRAIN_TILE, GRAIN_TILE), TileMode.Repeated, TileMode.Repeated))
 }
 
-/**
- * Static artwork for the portrait Full screen style: the cover starts [topInset] below the top and is zoomed so it fills
- * most of the player, continuing below into a stretched copy of its bottom rows under a progressive blur, so no sharp
- * layer ghosts over the blur. Above it a mirrored copy of its top rows blurs out under the status bar and top buttons.
- * The bleed is built at the zoomed width and centered, which crops the cover's sides.
- * Text and controls over it stay white, so a scrim in the cover's shadow colour darkens the area from just above
- * [textBounds] down to the bottom, and a lighter one sits under the status bar.
- */
-@Composable
-internal fun FullscreenArtworkBleed(
-    url: String,
-    artwork: ImageBitmap?,
+private class BleedLayout(
     viewport: IntSize,
     topInset: Int,
-    textBounds: Rect?,
+    artWidth: Int,
+    artHeight: Int,
 ) {
-    if (artwork == null) return
-    if (viewport.width <= 0 || viewport.height <= 0) return
-    val coverHeight = viewport.width * artwork.height / artwork.width.toFloat()
     val inset = topInset.coerceIn(0, viewport.height / 4)
+    private val coverHeight = viewport.width * artHeight / artWidth.toFloat()
+
     // The cover's bottom stays where it was without the inset, so moving it down zooms and crops it less.
-    val zoom = ((viewport.height * COVER_HEIGHT_FRACTION - inset) / coverHeight).coerceIn(1f, MAX_COVER_ZOOM)
+    private val zoom = ((viewport.height * COVER_HEIGHT_FRACTION - inset) / coverHeight).coerceIn(1f, MAX_COVER_ZOOM)
     val displayWidth = (viewport.width * zoom).roundToInt()
-    val displayArtHeight = (displayWidth * artwork.height / artwork.width.toFloat()).roundToInt().coerceAtLeast(1)
+    val displayArtHeight = (displayWidth * artHeight / artWidth.toFloat()).roundToInt().coerceAtLeast(1)
+
     // Bound every intermediate canvas, including tall covers, independently of display density.
     val renderScale = min(1f, REFERENCE_WIDTH / maxOf(displayWidth, viewport.height, displayArtHeight))
+
     // A multiple of SOFT_DIVISOR keeps the quarter-size preview of the band aligned with the cover.
     val topRows = (inset * renderScale / SOFT_DIVISOR).roundToInt() * SOFT_DIVISOR
+
     // The container is the part from the cover's top edge down; the band above it is rendered separately.
     val container =
         IntSize(
@@ -170,6 +162,58 @@ internal fun FullscreenArtworkBleed(
         )
     val displayScale = displayWidth / container.width.toFloat()
     val coverTop = topRows * displayScale
+}
+
+/**
+ * Where [FullscreenArtworkBleed] draws a [artWidth] x [artHeight] cover, so an animated cover can play over it exactly.
+ * The rect is centered and can be wider than [viewport].
+ */
+internal fun fullscreenCoverRect(
+    viewport: IntSize,
+    topInset: Int,
+    artWidth: Int,
+    artHeight: Int,
+): Rect {
+    val layout = BleedLayout(viewport, topInset, artWidth.coerceAtLeast(1), artHeight.coerceAtLeast(1))
+    val left = (viewport.width - layout.displayWidth) / 2f
+    return Rect(left, layout.coverTop, left + layout.displayWidth, layout.coverTop + layout.displayArtHeight)
+}
+
+// Where the scrim behind the text reaches full strength; content over the cover has to be gone by then.
+internal fun fullscreenTextTop(
+    textBounds: Rect?,
+    height: Float,
+): Float = textBounds?.takeUnless { it.isEmpty }?.top ?: (height * COVER_HEIGHT_FRACTION)
+
+/**
+ * Static artwork for the portrait Full screen style: the cover starts [topInset] below the top and is zoomed so it fills
+ * most of the player, continuing below into a stretched copy of its bottom rows under a progressive blur, so no sharp
+ * layer ghosts over the blur. Above it a mirrored copy of its top rows blurs out under the status bar and top buttons.
+ * The bleed is built at the zoomed width and centered, which crops the cover's sides.
+ * Text and controls over it stay white, so a scrim in the cover's shadow colour darkens the area from just above
+ * [textBounds] down to the bottom, and a lighter one sits under the status bar.
+ * [coverAlpha] hides the sharp cover while an animated cover plays over it.
+ */
+@Composable
+internal fun FullscreenArtworkBleed(
+    url: String,
+    artwork: ImageBitmap?,
+    viewport: IntSize,
+    topInset: Int,
+    textBounds: Rect?,
+    coverAlpha: () -> Float = { 1f },
+) {
+    if (artwork == null) return
+    if (viewport.width <= 0 || viewport.height <= 0) return
+    val layout = BleedLayout(viewport, topInset, artwork.width, artwork.height)
+    val inset = layout.inset
+    val displayWidth = layout.displayWidth
+    val displayArtHeight = layout.displayArtHeight
+    val renderScale = layout.renderScale
+    val topRows = layout.topRows
+    val container = layout.container
+    val displayScale = layout.displayScale
+    val coverTop = layout.coverTop
     val key = BleedKey(url, container, topRows)
     val artHeight = (displayArtHeight * renderScale).roundToInt().coerceAtLeast(1)
     // Both bitmaps start on a multiple of SOFT_DIVISOR so the quarter-width part lines up with the detail part.
@@ -205,7 +249,12 @@ internal fun FullscreenArtworkBleed(
         tone?.let { drawRect(it) }
         translate(left = (size.width - displayWidth) / 2f) {
             translate(top = coverTop) {
-                drawImage(artwork, dstSize = IntSize(displayWidth, displayArtHeight), filterQuality = FilterQuality.High)
+                drawImage(
+                    artwork,
+                    dstSize = IntSize(displayWidth, displayArtHeight),
+                    alpha = coverAlpha(),
+                    filterQuality = FilterQuality.High,
+                )
                 scale(displayScale, displayScale, pivot = Offset.Zero) {
                     drawBleed(container.width, detailTop, softTop, bleed, previewAlpha, bleedAlpha)
                 }
@@ -228,7 +277,7 @@ internal fun FullscreenArtworkBleed(
         if (tone != null || !needsBleed) {
             val scrim = lerp(tone ?: Color.Black, Color.Black, SCRIM_DARKEN)
             val scrimAlpha = if (needsBleed) previewAlpha else 1f
-            val textTop = textBounds?.takeUnless { it.isEmpty }?.top ?: (size.height * COVER_HEIGHT_FRACTION)
+            val textTop = fullscreenTextTop(textBounds, size.height)
             val fadeTop = textTop - size.height * SCRIM_FADE
             drawRect(
                 easedScrim(scrim, fadeTop, textTop, 0f, SCRIM_TEXT_ALPHA),
@@ -688,32 +737,60 @@ private fun upsampledRows(
     val left = IntArray(width)
     val right = IntArray(width)
     val rightWeight = FloatArray(width)
-    for (x in 0 until width) {
-        val at = ((x + 0.5f) / factor - 0.5f).coerceIn(0f, smallWidth - 1f)
-        left[x] = at.toInt()
-        right[x] = min(left[x] + 1, smallWidth - 1)
-        rightWeight[x] = at - left[x]
-    }
-    val out = IntArray((last - first + 1) * width)
-    for (row in first..last) {
-        val at = ((row + 0.5f) / factor - 0.5f).coerceIn(0f, smallHeight - 1f)
-        val top = at.toInt() * smallWidth
-        val bottom = min(at.toInt() + 1, smallHeight - 1) * smallWidth
-        val bottomWeight = at - at.toInt()
+    samplePositions(0, factor, smallWidth, left, right, rightWeight)
+    val rows = last - first + 1
+    val top = IntArray(rows)
+    val bottom = IntArray(rows)
+    val bottomWeight = FloatArray(rows)
+    samplePositions(first, factor, smallHeight, top, bottom, bottomWeight)
+    val out = IntArray(rows * width)
+    for (row in 0 until rows) {
+        val topStart = top[row] * smallWidth
+        val bottomStart = bottom[row] * smallWidth
+        val wy = bottomWeight[row]
         for (x in 0 until width) {
-            val a = small[top + left[x]]
-            val b = small[top + right[x]]
-            val c = small[bottom + left[x]]
-            val d = small[bottom + right[x]]
+            val a = small[topStart + left[x]]
+            val b = small[topStart + right[x]]
+            val c = small[bottomStart + left[x]]
+            val d = small[bottomStart + right[x]]
             val wx = rightWeight[x]
-            out[(row - first) * width + x] =
+            out[row * width + x] =
                 (0xFF shl 24) or
-                (bilinear(a shr 16, b shr 16, c shr 16, d shr 16, wx, bottomWeight) shl 16) or
-                (bilinear(a shr 8, b shr 8, c shr 8, d shr 8, wx, bottomWeight) shl 8) or
-                bilinear(a, b, c, d, wx, bottomWeight)
+                (bilinear(a shr 16, b shr 16, c shr 16, d shr 16, wx, wy) shl 16) or
+                (bilinear(a shr 8, b shr 8, c shr 8, d shr 8, wx, wy) shl 8) or
+                bilinear(a, b, c, d, wx, wy)
         }
     }
     return out
+}
+
+// For each full-size coordinate from [start], the two reduced pixels around its centre and the weight of the second,
+// clamped to [0, size - 1]. Plain integer branches on purpose: the earlier float coerceIn plus min() read one past the
+// end of the reduced image on Android 8 and 9, although the source could not.
+private fun samplePositions(
+    start: Int,
+    factor: Int,
+    size: Int,
+    lower: IntArray,
+    upper: IntArray,
+    upperWeight: FloatArray,
+) {
+    val span = 2 * factor
+    for (i in lower.indices) {
+        // The centre of full-size pixel start + i sits at offset / span in reduced pixels.
+        val offset = 2 * (start + i) + 1 - factor
+        val below = if (offset > 0) offset / span else 0
+        if (offset <= 0 || below >= size - 1) {
+            val edge = if (offset <= 0) 0 else size - 1
+            lower[i] = edge
+            upper[i] = edge
+            upperWeight[i] = 0f
+        } else {
+            lower[i] = below
+            upper[i] = below + 1
+            upperWeight[i] = (offset - below * span) / span.toFloat()
+        }
+    }
 }
 
 private fun bilinear(

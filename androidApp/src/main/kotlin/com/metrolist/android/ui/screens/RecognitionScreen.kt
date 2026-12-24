@@ -9,7 +9,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionManager
 import android.os.Build
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -53,8 +52,6 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -69,8 +66,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBarDefaults
-import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -78,7 +73,6 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonColors
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
-import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -93,7 +87,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -146,7 +139,6 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.add_to_playlist
 import com.metrolist.shared.generated.resources.cancel
-import com.metrolist.shared.generated.resources.clear_search
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.device_has_no_microphone
@@ -193,6 +185,8 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.HistoryEntryGroupPosition
+import com.metrolist.shared.ui.components.InlineSearchField
+import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.sliders.rememberWavePhase
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -201,7 +195,9 @@ import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.morphSafe
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.tv.tvRowActions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -372,7 +368,8 @@ fun RecognitionScreen(
                 .toDp()
         }
     val chromeAboveContent = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp + 16.dp
-    val topEmptySpace = (screenHeight / 2 - chromeAboveContent - HeroBlobCenterOffset).coerceAtLeast(0.dp)
+    // Centring the hero on a short TV screen would push its message under the mini player, where a remote can't scroll it out.
+    val topEmptySpace = if (isTv) 0.dp else (screenHeight / 2 - chromeAboveContent - HeroBlobCenterOffset).coerceAtLeast(0.dp)
 
     SettingsSubScreen(
         title = stringResource(Res.string.recognition),
@@ -506,30 +503,6 @@ fun RecognitionHistoryContent(
     onPlay: (RecognitionHistory) -> Unit,
     onDelete: (RecognitionHistory) -> Unit,
 ) {
-    val textFieldState = rememberTextFieldState(initialText = query)
-    val searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded)
-    val latestQuery by rememberUpdatedState(query)
-    val latestOnQueryChange by rememberUpdatedState(onQueryChange)
-
-    LaunchedEffect(query) {
-        if (textFieldState.text.toString() != query) {
-            textFieldState.setTextAndPlaceCursorAtEnd(query)
-        }
-    }
-
-    LaunchedEffect(textFieldState) {
-        snapshotFlow { textFieldState.text.toString() }
-            .collect { text ->
-                if (text != latestQuery) {
-                    latestOnQueryChange(text)
-                }
-            }
-    }
-
-    val searchBarColors =
-        SearchBarDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        )
     var nowMs by remember { mutableLongStateOf(Clock.System.now().toEpochMilliseconds()) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle) {
@@ -559,41 +532,11 @@ fun RecognitionHistoryContent(
         }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Surface(
-                modifier = Modifier.weight(1f).height(56.dp),
-                shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = 0.dp,
-            ) {
-                SearchBarDefaults.InputField(
-                    textFieldState = textFieldState,
-                    searchBarState = searchBarState,
-                    onSearch = {},
-                    modifier = Modifier.fillMaxSize(),
-                    placeholder = {
-                        Text(stringResource(Res.string.search_recognized_songs))
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = MetrolistIcons.Default.Search,
-                            contentDescription = null,
-                        )
-                    },
-                    trailingIcon = {
-                        if (query.isNotEmpty()) {
-                            IconButton(onClick = { onQueryChange("") }, shapes = IconButtonDefaults.shapes()) {
-                                Icon(
-                                    imageVector = MetrolistIcons.Default.Clear,
-                                    contentDescription = stringResource(Res.string.clear_search),
-                                )
-                            }
-                        }
-                    },
-                    colors = searchBarColors.inputFieldColors,
-                )
-            }
-        }
+        InlineSearchField(
+            query = query,
+            onQueryChange = onQueryChange,
+            placeholder = stringResource(Res.string.search_recognized_songs),
+        )
         Spacer(Modifier.height(8.dp))
         if (history.isEmpty()) {
             RecognitionHistoryEmptyState(isSearching = query.isNotBlank())
@@ -669,7 +612,9 @@ private fun RecognitionHistoryRow(
             Modifier
                 .fillMaxWidth()
                 .padding(vertical = 1.dp)
+                .focusOutline(shape)
                 .clip(shape)
+                .tvRowActions()
                 .clickable(enabled = playable, onClick = onPlay),
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -913,7 +858,7 @@ private fun RecognitionHero(
                             .then(
                                 if (kind == HeroKind.Capture) {
                                     Modifier
-                                        .tvFocusHighlight(CircleShape)
+                                        .tvFocusHighlight(CircleShape, outlined = true)
                                         .semantics { contentDescription = captureLabel }
                                         .clickable(role = Role.Button, onClickLabel = captureLabel, onClick = onCapture)
                                 } else {
@@ -1267,7 +1212,7 @@ private fun connectedShapes(
         index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
         index == count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
         else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-    }
+    }.morphSafe()
 
 /** ToggleButton supplies connected shapes; unchecked actions expose Button semantics. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

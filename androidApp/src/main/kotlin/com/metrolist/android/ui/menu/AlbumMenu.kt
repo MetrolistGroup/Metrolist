@@ -91,6 +91,7 @@ fun AlbumMenu(
                     Unit
                 },
             onTogglePin = pin.toggle,
+            pinMoves = pin.moves,
             onDownload = download.invoke,
             onHideFromLibrary = onHideFromLibrary,
             onExport = onExport,

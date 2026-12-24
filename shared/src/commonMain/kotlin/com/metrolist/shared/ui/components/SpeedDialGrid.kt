@@ -10,7 +10,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
@@ -47,6 +46,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.toPath
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -96,7 +96,6 @@ import androidx.graphics.shapes.RoundedPolygon
 import androidx.graphics.shapes.rectangle
 import com.metrolist.shared.constants.GridThumbnailHeight
 import com.metrolist.shared.constants.GridTileSpacing
-import com.metrolist.shared.constants.ThumbnailCornerRadius
 import com.metrolist.shared.constants.speedDialLayout
 import com.metrolist.shared.constants.thumbnailHeight
 import com.metrolist.shared.generated.resources.Res
@@ -106,7 +105,6 @@ import com.metrolist.shared.generated.resources.view_artist
 import com.metrolist.shared.generated.resources.view_podcast
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
-import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
@@ -125,7 +123,6 @@ import com.metrolist.shared.ui.menu.onSecondaryClick
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.playback.LocalPlaybackController
-import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.utils.isDesktop
@@ -186,6 +183,13 @@ fun SpeedDialGrid(
     var highlightedItemKey by remember { mutableStateOf<String?>(null) }
     var diceFace by remember { mutableStateOf(5) }
     val playbackController = LocalPlaybackController.current
+
+    // Fresh shortcuts replace the cached ones after launch. An untouched grid stays at the start instead of following
+    // its old first item.
+    DisposableEffect(items) {
+        if (gridState.firstVisibleItemIndex == 0 && gridState.firstVisibleItemScrollOffset == 0) gridState.requestScrollToItem(0)
+        onDispose { }
+    }
 
     LaunchedEffect(rootActive, isLandscape, pendingRoll) {
         val request = pendingRoll ?: return@LaunchedEffect
@@ -299,7 +303,6 @@ fun SpeedDialGrid(
                         .fillMaxWidth()
                         .height(gridHeight)
                         .clipToBounds()
-                        .focusGroup()
                         .carouselScroll(gridState, flingBehavior),
                 contentPadding = contentPadding,
                 horizontalArrangement = Arrangement.spacedBy(itemGap),
@@ -357,7 +360,7 @@ fun SpeedDialGrid(
                     key = { page -> contentKey(page * itemsPerPage, surpriseIndex) },
                     pageSpacing = 16.dp,
                     flingBehavior = flingBehavior,
-                    modifier = Modifier.clipToBounds().focusGroup().carouselScroll(pagerState, flingBehavior),
+                    modifier = Modifier.clipToBounds().carouselScroll(pagerState, flingBehavior),
                 ) { page ->
                     Column(
                         modifier =
@@ -478,7 +481,7 @@ fun SpeedDialGridItem(
     val displayItem = if (item is PlaylistItem) localizedBuiltinPlaylist(item) else item
     val multilineSongTitle = item is SongItem && !item.isPodcast && Settings.shared.multilineSongTitles
     var captionHeightPx by remember { mutableIntStateOf(0) }
-    val shape = RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp))
+    val shape = RoundedCornerShape(12.dp)
     val artworkShape =
         when (item) {
             is ArtistItem -> artistArtworkShape(item.id)
@@ -545,14 +548,6 @@ fun SpeedDialGridItem(
                         onDrawBehind { drawRect(scrim) }
                     },
         )
-
-        if (!Settings.shared.uiEnhancements && (item is SongItem || item is EpisodeItem)) {
-            SongThumbnailPlayOverlay(
-                isActive = isCurrent,
-                isPlaying = isPlaying,
-                shape = artworkShape,
-            )
-        }
 
         Row(
             modifier =

@@ -6,6 +6,7 @@ import androidx.room3.useReaderConnection
 import com.metrolist.android.backup.BackupRestoreManager
 import com.metrolist.android.backup.createFrameworkDatabaseSnapshot
 import com.metrolist.shared.backup.BACKUP_DATABASE_ENTRY
+import com.metrolist.shared.db.checkAndroidDatabaseVersion
 import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.settings.ArtistNameAliases
 import kotlinx.coroutines.Dispatchers
@@ -178,6 +179,7 @@ class LegacyInstallMigration(
 
     private fun recoverInterruptedMigration() {
         if (!migrationMarker.exists()) return
+        checkAndroidDatabaseVersion(context)
         when (migrationMarker.readText()) {
             MARKER_INSTALLED -> databaseFiles().forEach { backupFor(it).delete() }
             MARKER_ARCHIVED -> restoreBackups(replaceAll = true)

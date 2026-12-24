@@ -20,7 +20,8 @@ Packaging jobs always keep the macOS architecture inspection, APK signature chec
 
 Blacksmith routes the upstream `actions/cache` and Gradle setup requests to its [colocated cache](https://docs.blacksmith.sh/blacksmith-caching/dependencies-actions). Keep the pinned upstream actions; no cache fork, extra cache step or sticky disk is needed. Preserve these rules when changing workflows:
 
-- Verification builds use `-Pmetrolist.sourceRevision=` to avoid invalidating Kotlin compilation on every commit. Published packages keep the real revision. On iOS, clear it only for backend tests, not the Xcode archive.
+- Stable apps use the declared version. Only nightly builds append the first seven commit characters as version metadata.
+- The [setup-jdk action](../.github/actions/setup-jdk/action.yml) downloads each JDK 25 archive from its release URL, checks its SHA-256 and caches it from main. It does not query api.adoptium.net. New Java updates are not picked up automatically: change the URL and checksum together, along with `gradle/gradle-daemon-jvm.properties`, `scripts/deps.sh` and the Flatpak manifest.
 - Give each distinct task graph its own `prepare-ci-gradle` cache scope. Android debug and release, and iOS tests and packaging, must not overwrite each other's caches.
 - Do not persist the configuration cache for builds that read credentials during configuration, including Android debug and iOS jobs. Release Android and desktop packaging use `--no-configuration-cache` to avoid serializing secrets into a cache entry.
 - Pull requests may restore caches but must not save them. Keep native cache keys specific to runner architecture, OS and toolchain. iOS caches `~/.konan` separately for tests and packaging, with a dependency fingerprint so changed dependencies can save an updated cache. Fallback restores must keep the full OS, architecture, Kotlin, Xcode and task-graph prefix. Releases reuse verified tests through the gate; manual IPA builds run tests and packaging. Windows caches NuGet packages by SDK and project dependencies. Rust toolchain caches include the pinned version, OS and architecture. Linux WebView compilation keys include the actual distribution and native library versions.
@@ -72,13 +73,19 @@ Android release packaging uses 8 vCPUs for compilation and R8; debug verificatio
 
 ## Blacksmith scheduling
 
-Scheduled Nightly jobs opt into [Flex scheduling](https://docs.blacksmith.sh/blacksmith-runners/flex-scheduling). The reusable build workflows default to standard scheduling, so PR checks, stable releases and manual builds keep on-demand runners. Each queued Flex job can take up to 24 hours to start; the workflow's dependent stages can extend the total wait beyond a day.
+Scheduled Nightly jobs and the monthly [AI model update](ai-translation-models.md) opt into [Flex scheduling](https://docs.blacksmith.sh/blacksmith-runners/flex-scheduling). The reusable build workflows default to standard scheduling, so PR checks, stable releases and manual builds keep on-demand runners. Each queued Flex job can take up to 24 hours to start; the workflow's dependent stages can extend the total wait beyond a day.
 
 Use [right-sizing](https://docs.blacksmith.sh/blacksmith-runners/rightsizing) metrics before changing runner sizes. Review the last seven days with `blacksmith jobs diagnose rightsize --org MetrolistGroup --repo MetrolistGroup/Metrolist --since 7d --objective cost`. Keep runner sizes when no safe downsizing is recommended. Speed recommendations can increase cost and need a separate decision. New Apple nightly jobs need their own run history before right-sizing them.
 
 ## Native Image runners
 
-Native jobs run for nightlies, stable releases and manual dispatch, never for PRs. Linux x64, Linux ARM64 and Windows x64 use 8 vCPUs for the builder's peak of about 10 GiB; macOS ARM64 uses the 6-vCPU Apple Silicon tier. Native Image gets a 12 GiB heap and two compiler threads, and Gradle always finishes before Native Image starts. The workflow caches only checksum-verified GraalVM archives. Its Gradle restore is read-only, and images, traces and profiles are never cached. See [Native Image](desktop-native-image.md).
+Native jobs run for nightlies, stable releases and manual dispatch, never for PRs. Linux x64, Linux ARM64 and Windows x64 use 8 vCPUs; macOS ARM64 uses the 6-vCPU Apple Silicon tier. CI passes `--dedicated-host` to the builder, so Native Image uses every processor and [up to 85% of system memory](https://www.graalvm.org/jdk25/reference-manual/native-image/overview/BuildOutput/#glossary-build-resources). Its peak RSS on these runners is 11 to 17 GiB. On Linux, the Gradle daemon and Native Image also request transparent huge pages, which Ubuntu grants only on request.
+
+Blacksmith assigns AMD EPYC or Intel Xeon hosts to the same Linux label, and the same commit can take 30% longer on EPYC. Compare `user_cpu_seconds` in the evidence artifact and the host's `lscpu` model before crediting a change with a speedup.
+
+The job compiles the desktop code in a [background step](https://docs.github.com/en/actions/reference/workflows-and-actions/workflow-syntax#jobsjob_idstepsbackground) while later steps install GraalVM, system packages and the Windows login helper. On Linux ARM64 the WebView toolchain is installed first, because the compilation builds the WebView library. `prepareNativeImage` then reuses those outputs in the same Gradle daemon, and `./gradlew --stop` frees its memory before Native Image starts. Do not run two composite actions that share a nested action, such as `generate-icons` and `desktop-ffmpeg`, in the background at once: both download the nested action to the same path, and the runner fails with a missing `action.yml`.
+
+The workflow caches checksum-verified GraalVM archives. No other job on main saves Windows x64 Gradle dependencies, so that native job saves its own Gradle home; the other platforms restore theirs read-only. The build passes `--no-build-cache`, which keeps compiled outputs with generated credentials out of the saved Gradle home. Keep that flag. Images, traces and profiles are never cached. See [Native Image](desktop-native-image.md).
 
 ## macOS x64 packaging on Apple Silicon
 
@@ -102,4 +109,13 @@ The build uses Kotlin and the Compose compiler 2.5.0. Kotlin 2.5 [disables](http
 
 Room 3 requires KSP with Kotlin code generation ([Room 3 release notes](https://developer.android.com/jetpack/androidx/releases/room3#3.0.3)). [KSP2](https://github.com/google/ksp/blob/2.3.15/docs/ksp2.md) runs separately from the Kotlin compiler. Room KSP runs only in shared production source sets; `androidApp` does not apply KSP.
 
-Kotlin's [release-cache options](https://kotlinlang.org/docs/native-improving-compilation-time.html#enable-caches-for-release-binaries) trade some compiler optimizations for build speed.
+Kotlin's [release-cache options](https://kotlinlang.org/docs/native-improving-compilation-time.html#enable-caches-for-release-binaries) compile each dependency once into `~/.konan` and give up optimization across module boundaries. Kotlin 2.5.0 needs both `kotlin.native.binary.enableReleaseBinaryCache=true` and `kotlin.internal.native.enableReleaseBinaryCache=true`. Without the second one, every iOS release link optimizes the whole program again. The second one is an internal property, so Gradle prints a warning about it; check that it still exists when updating Kotlin. CI keeps these caches in its Kotlin/Native cache. A new Kotlin or Xcode version starts without them, so the first iOS build after one takes about twice as long.
+
+## JVM compilation and daemon tuning
+
+- `gradle.properties` and the CI Gradle workflows reserve 512 MB of JIT code cache (`-XX:ReservedCodeCacheSize=512m`) so in-process Kotlin, KSP, R8 and lint do not fill HotSpot's 240 MB default code cache and trigger repeated code-cache full GCs.
+- `gradle.properties` enables `org.gradle.configuration-cache.parallel=true` to parallelize configuration-cache serialization and loading.
+- `shared`, `androidApp` and `desktopApp` disable Compose trace markers (`includeTraceMarkers = false`) while keeping source information enabled for stack trace mapping.
+- `generateResourceAccessorsForCommonMain` packs `(catalogIndex, offset, size)` resource triples into ASCII VLQ string literals and delegates through shared `lazyString` and `lazyPlurals` helpers instead of emitting one `by lazy { ... }` lambda and integer vararg list per resource.
+- `shared` and `androidApp` detect non-empty locale string catalogs with a streaming StAX reader instead of DOM-parsing every `strings.xml` during configuration, and `desktopApp` skips resolving its packaging JDK toolchain on Android-only builds.
+- Do not enable Kotlin's `-Xbackend-threads` greater than 1 on Kotlin 2.5.0: `org.jetbrains.kotlin.codegen.inline.InlineCache` stores class bytes in an unsynchronized `SLRUMap` and throws `ArrayIndexOutOfBoundsException` during concurrent inline code generation.

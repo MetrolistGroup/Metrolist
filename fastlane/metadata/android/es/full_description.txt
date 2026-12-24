@@ -1,7 +1,3 @@
-Cliente de YouTube Music con diseño Material 3 para Android
-
-Características:
-
 - Reproducción de YouTube Music ultrarrápida y sin interrupciones
 - Compatibilidad con el inicio de sesión en YouTube Music; los usuarios que no hayan iniciado sesión también pueden disfrutar plenamente de la app
 - Diseño **Material 3 Expressive**
@@ -17,5 +13,4 @@ Características:
 - Filtrado de contenido exhaustivo
 - **Canvas de Apple Music**, Spotify y YouTube Music
 - Varios tipos de reproductores, miniaturas, minirreproductores y fondos para elegir
-- Compatibilidad con fuentes personalizadas e íconos de aplicación
 - ... ¡y mucho más!

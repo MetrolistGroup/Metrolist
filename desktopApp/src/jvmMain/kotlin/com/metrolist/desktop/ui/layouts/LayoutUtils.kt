@@ -7,11 +7,13 @@ package com.metrolist.desktop.ui.layouts
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.BrowseState
@@ -38,57 +40,164 @@ import com.metrolist.shared.generated.resources.uploaded_playlist_name
 import com.metrolist.shared.settings.NavItem
 import com.metrolist.shared.settings.NavigationId
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.navigation.Screen
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 object LayoutUtils {
+    /** Pages that load inside the composition key their load on this, so a refresh keeps their filters and scroll position. */
     var contentRefreshKey by mutableIntStateOf(0)
         private set
 
-    fun refreshCurrentPage(route: Screen) {
+    /** Returns the action that reloads [route], or null when the page has nothing to fetch. */
+    fun refreshAction(route: Screen): (() -> Unit)? =
         when (route) {
-            is Screen.Artist -> {
-                ArtistState.fetchArtistData(route.id, addToHistory = false)
-            }
-
-            is Screen.Playlist -> {
-                PlaylistAlbumState.fetchPlaylistData(route.id, route.thumbnailHint, addToHistory = false)
-            }
-
-            is Screen.Album -> {
-                PlaylistAlbumState.fetchAlbumData(route.id, addToHistory = false)
-            }
-
-            is Screen.Browse -> {
-                BrowseState.fetchBrowseData(route.browseId, route.params, route.title, addToHistory = false, artistId = route.artistId)
-            }
-
-            is Screen.Podcast -> {
-                PodcastState.fetch(route.id, addToHistory = false)
-            }
-
-            Screen.Search -> {
-                SearchState.selectedSearchFilter?.let(SearchState::updateSearchFilter)
-                    ?: SearchState.currentSearchQuery.takeIf(String::isNotBlank)?.let(SearchState::search)
-            }
-
             Screen.Home -> {
-                HomeState.refresh()
+                HomeState::refresh
             }
 
             Screen.Library -> {
-                LibraryContentState.fetchLibraryData(force = true)
+                { LibraryContentState.fetchLibraryData(force = true) }
             }
 
-            Screen.History -> {
-                contentRefreshKey++
+            Screen.History,
+            Screen.Statistics,
+            -> {
+                { contentRefreshKey++ }
+            }
+
+            Screen.Search -> {
+                if (SearchState.uiState.isQuerySubmitted) ::refreshSearch else null
+            }
+
+            is Screen.Artist -> {
+                { ArtistState.fetchArtistData(route.id, addToHistory = false) }
+            }
+
+            is Screen.AboutArtist -> {
+                {
+                    ArtistState.fetchArtistData(route.id, addToHistory = false)
+                    contentRefreshKey++
+                }
+            }
+
+            is Screen.Playlist -> {
+                if (PlaylistAlbumState.isPlaylistReordering) {
+                    null
+                } else {
+                    { PlaylistAlbumState.fetchPlaylistData(route.id, route.thumbnailHint, addToHistory = false, forceRefresh = true) }
+                }
+            }
+
+            is Screen.Album -> {
+                { PlaylistAlbumState.fetchAlbumData(route.id, addToHistory = false) }
+            }
+
+            is Screen.Browse -> {
+                {
+                    BrowseState.fetchBrowseData(
+                        route.browseId,
+                        route.params,
+                        route.title,
+                        addToHistory = false,
+                        artistId = route.artistId,
+                    )
+                }
+            }
+
+            is Screen.HomeSection -> {
+                // Only an endpoint returns a fresh first page. A continuation extends the items already taken from Home.
+                val section = route.section
+                if (section?.browseId != null && section.continuation == null) ({ contentRefreshKey++ }) else null
+            }
+
+            is Screen.Podcast -> {
+                { PodcastState.fetch(route.id, addToHistory = false) }
+            }
+
+            is Screen.AutoPlaylist -> {
+                refreshAutoPlaylistAction(route.type)
             }
 
             else -> {
-                contentRefreshKey++
+                null
             }
         }
+
+    private fun refreshAutoPlaylistAction(type: String): (() -> Unit)? =
+        when (type) {
+            LayoutConstants.PlaylistTypes.LIKED -> {
+                {
+                    AppState.scope.launch { SongLikeState.refreshLikesFromRemote() }
+                }
+            }
+
+            LayoutConstants.PlaylistTypes.UPLOADED -> {
+                { contentRefreshKey++ }
+            }
+
+            LayoutConstants.PlaylistTypes.TOP100 -> {
+                {
+                    PlayerState.refreshHistory()
+                }
+            }
+
+            // Downloaded and cached songs already follow the files on disk.
+            else -> {
+                null
+            }
+        }
+
+    private fun refreshSearch() {
+        val filter = SearchState.selectedSearchFilter
+        if (filter != null) SearchState.updateSearchFilter(filter) else SearchState.search(SearchState.currentSearchQuery)
     }
+
+    /** Whether [route] is loading. Pages that load inside the composition show their own progress. */
+    @Composable
+    fun isPageLoading(route: Screen): Boolean =
+        when (route) {
+            Screen.Home -> {
+                HomeState.isHomeLoading
+            }
+
+            Screen.Library -> {
+                LibraryContentState.isLibraryLoading
+            }
+
+            Screen.Search -> {
+                SearchState.uiState.isSearching
+            }
+
+            is Screen.Artist, is Screen.AboutArtist -> {
+                ArtistState.isArtistLoading
+            }
+
+            is Screen.Playlist -> {
+                PlaylistAlbumState.isPlaylistLoading
+            }
+
+            is Screen.Album -> {
+                PlaylistAlbumState.isAlbumLoading
+            }
+
+            is Screen.Browse -> {
+                BrowseState.isBrowseLoading
+            }
+
+            is Screen.Podcast -> {
+                PodcastState.isLoading && PodcastState.page == null
+            }
+
+            is Screen.AutoPlaylist -> {
+                route.type == LayoutConstants.PlaylistTypes.LIKED && SongLikeState.isRefreshing.collectAsState().value
+            }
+
+            else -> {
+                false
+            }
+        }
 
     @Composable
     fun rememberVisibleNavItems(): State<List<NavItem>> =

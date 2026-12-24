@@ -18,7 +18,7 @@ import com.metrolist.shared.generated.resources.liked_songs
 import com.metrolist.shared.generated.resources.spotify_import_error_no_playlists
 import com.metrolist.shared.generated.resources.spotify_import_error_sign_in_failed
 import com.metrolist.shared.playlistimport.ImportSourceType
-import com.metrolist.shared.spotifyimport.SpotifyImportManager
+import com.metrolist.shared.spotifyimport.toLoadedPlaylist
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import java.util.logging.Logger
@@ -86,23 +86,7 @@ internal fun DesktopAmazonMusicImportFlow(
                         manager.loadPlaylist(playlist, likedSongsName = getString(Res.string.liked_songs)) { loaded, total ->
                             onProgress(loaded, total ?: 0)
                         }
-                    add(
-                        SpotifyImportManager.LoadedPlaylist(
-                            uri = playlist.id,
-                            name = playlist.name,
-                            image = playlist.image,
-                            tracks =
-                                importedData.tracks.map {
-                                    SpotifyImportManager.ImportTrack(
-                                        it.title,
-                                        it.artist,
-                                        it.album,
-                                        it.durationSeconds,
-                                    )
-                                },
-                            reachedTrackLimit = false,
-                        ),
-                    )
+                    add(importedData.toLoadedPlaylist(playlist.id, playlist.name, playlist.image))
                 }
             }
         },

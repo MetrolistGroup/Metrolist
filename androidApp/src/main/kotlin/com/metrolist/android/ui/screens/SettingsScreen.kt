@@ -46,8 +46,6 @@ import com.metrolist.android.locale.rememberAppLanguageChoices
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.PlayerConnection
-import com.metrolist.android.spotifyimport.SpotifyLoginScreen
-import com.metrolist.android.spotifyimport.androidSpotifyImportManager
 import com.metrolist.android.ui.component.rememberMetroEqProfilePicker
 import com.metrolist.android.ui.components.AppIconSelectorDialog
 import com.metrolist.android.ui.components.getRegionFilteredAppIcons
@@ -64,10 +62,11 @@ import com.metrolist.android.ui.screens.settings.UpdatesScreen
 import com.metrolist.android.update.AppUpdateManager
 import com.metrolist.android.update.AppUpdateState
 import com.metrolist.android.utils.AppFontManager
-import com.metrolist.android.utils.AppIcon
 import com.metrolist.android.utils.IconUtils
 import com.metrolist.android.utils.QuickFontManager
 import com.metrolist.android.utils.SentryManager
+import com.metrolist.android.utils.calculateDirectorySize
+import com.metrolist.android.utils.isAndroidCrashReportingAvailable
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.android.viewmodels.HomeViewModel
@@ -92,12 +91,12 @@ import com.metrolist.shared.generated.resources.device_language
 import com.metrolist.shared.generated.resources.search_history_removal_failed
 import com.metrolist.shared.generated.resources.settings_storage_summary
 import com.metrolist.shared.generated.resources.settings_updates_available_description
-import com.metrolist.shared.generated.resources.spotify_import_error_sign_in_failed
 import com.metrolist.shared.generated.resources.updates_no_updates
 import com.metrolist.shared.settings.FontOption
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.applyContentRegion
 import com.metrolist.shared.state.contentCountryCodes
+import com.metrolist.shared.ui.settings.AppIcon
 import com.metrolist.shared.ui.settings.PlayerLyricsSettingsPreview
 import com.metrolist.shared.ui.settings.SettingsChangeEffect
 import com.metrolist.shared.ui.settings.SettingsChoice
@@ -110,7 +109,6 @@ import com.metrolist.shared.ui.settings.SharedSettingsScreen
 import com.metrolist.shared.ui.settings.settingsHomeSections
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
 import com.metrolist.shared.viewmodels.PlayerViewModel
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -120,7 +118,6 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
-import java.io.File
 import java.util.Locale
 import com.metrolist.shared.settings.Settings as SharedPreferences
 
@@ -201,7 +198,7 @@ fun SettingsScreen(
         availableAppIcons.map { icon ->
             SettingsChoice(
                 id = icon.name,
-                label = stringResource(icon.labelRes),
+                label = stringResource(icon.label),
             )
         }
     val customFontFile = SharedPreferences.shared.androidCustomFontFile
@@ -439,6 +436,7 @@ fun SettingsScreen(
                     availablePages = availablePages,
                     initialPage = initialPage,
                     externalPages = setOf(SettingsPageId.SUPPORTED_LINKS),
+                    crashReportingAvailable = isAndroidCrashReportingAvailable(),
                     onPageChanged = { page ->
                         if (page != currentPage) {
                             currentPage?.let(pageViewModels::clearKey)
@@ -613,13 +611,6 @@ fun SettingsScreen(
                 ),
             modifier = Modifier.fillMaxSize(),
         )
-    }
-}
-
-private fun File.calculateDirectorySize(): Long {
-    if (!exists()) return 0L
-    return listFiles().orEmpty().sumOf { file ->
-        if (file.isDirectory) file.calculateDirectorySize() else file.length()
     }
 }
 

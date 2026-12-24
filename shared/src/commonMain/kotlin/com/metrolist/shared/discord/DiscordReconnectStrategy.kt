@@ -18,7 +18,8 @@ internal class DiscordReconnectBackoff {
 
     fun nextDelayMs(rateLimited: Boolean): Long {
         attempt = (attempt + 1).coerceAtMost(MAX_ATTEMPT)
-        return if (rateLimited) 60_000L else (1_000L * (1 shl (attempt - 1))).coerceAtMost(64_000L)
+        val backoffMs = 1_000L * (1 shl (attempt - 1))
+        return if (rateLimited) maxOf(60_000L, backoffMs) else backoffMs
     }
 
     fun reset() {
@@ -26,7 +27,7 @@ internal class DiscordReconnectBackoff {
     }
 
     private companion object {
-        const val MAX_ATTEMPT = 7
+        const val MAX_ATTEMPT = 8
     }
 }
 
@@ -47,15 +48,12 @@ object DiscordReconnectStrategy {
                     }
                 }
 
-                4001, 4003, 4005, 4007, 4009 -> {
-                    ReconnectAction.ReIdentify
-                }
-
                 4004 -> {
                     ReconnectAction.RefreshAndReIdentify
                 }
 
-                4010, 4011, 4012, 4013, 4014 -> {
+                // Replaying the same invalid opcode or payload cannot fix it.
+                4001, 4002, 4010, 4011, 4012, 4013, 4014 -> {
                     ReconnectAction.SurfaceFatal
                 }
 

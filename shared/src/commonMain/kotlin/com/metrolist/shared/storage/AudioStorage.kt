@@ -2,11 +2,14 @@ package com.metrolist.shared.storage
 
 import com.metrolist.shared.db.entities.CachedAudioEntity
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
+import com.metrolist.shared.utils.WHITESPACE_REGEX
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
+
+private val unsafeFileIdRegex = Regex("[^A-Za-z0-9._-]")
 
 internal const val IOS_QUARANTINED_DOWNLOAD_LOCATION = "IOS_APPLICATION_SUPPORT_QUARANTINED"
 
@@ -68,7 +71,7 @@ internal suspend fun removeAudioAfterFileDeletion(
 
 internal fun safeAudioFileId(id: String): String =
     id
-        .replace(Regex("[^A-Za-z0-9._-]"), "_")
+        .replace(unsafeFileIdRegex, "_")
         .trim('.')
         .take(120)
         .ifBlank { "audio" }
@@ -86,7 +89,7 @@ internal fun readableAudioFileName(
             .orEmpty()
             .map { if (it == '/' || it == '\\' || it == ':' || it.isISOControl()) ' ' else it }
             .joinToString("")
-            .replace(Regex("\\s+"), " ")
+            .replace(WHITESPACE_REGEX, " ")
             .trim()
     var name =
         listOf(clean(artist), clean(title))

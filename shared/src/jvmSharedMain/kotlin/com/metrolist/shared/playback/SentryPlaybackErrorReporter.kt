@@ -5,6 +5,7 @@ import com.metrolist.innertubex.extraction.StreamResolveException
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.utils.PLAYBACK_FAILURE_LOG_PREFIX
 import com.metrolist.shared.utils.redactDiagnosticText
+import com.metrolist.shared.youtube.playback.PlaybackEvent
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.playbackResolveSummary
@@ -17,11 +18,36 @@ import io.sentry.SentryLevel
 import io.sentry.SentryLogLevel
 import io.sentry.logger.SentryLogParameters
 import io.sentry.protocol.SentryId
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.channels.BufferOverflow
+import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.launch
 import java.util.ArrayDeque
 import java.util.Collections
 import java.util.IdentityHashMap
 
 object SentryPlaybackErrorReporter {
+    private class PendingReport(
+        val error: Throwable,
+        val context: PlaybackErrorContext,
+        val tags: Map<String, String>,
+        val extras: Map<String, String>,
+        val snapshot: List<Lazy<PlaybackEvent>>,
+    )
+
+    // Bounded so a burst of failures cannot keep old event snapshots alive behind a slow report.
+    private val pendingReports = Channel<PendingReport>(PENDING_REPORTS, BufferOverflow.DROP_OLDEST)
+
+    init {
+        CoroutineScope(Dispatchers.Default).launch {
+            for (report in pendingReports) {
+                with(report) { captureFailure(error, context, tags, extras, snapshot.map { it.value }) }
+            }
+        }
+    }
+
+    private const val PENDING_REPORTS = 8
     private const val PLAYBACK_LOG_EVENTS = 200
     private const val PLAYBACK_LOG_CHARS = 64 * 1024
     private val resourceExtraKeys =
@@ -86,6 +112,16 @@ object SentryPlaybackErrorReporter {
         extras: Map<String, String> = emptyMap(),
     ) {
         if (!error.shouldReportPlaybackFailure(context)) return
+        pendingReports.trySend(PendingReport(error, context, tags, extras, PlaybackEventLog.events.snapshot()))
+    }
+
+    private fun captureFailure(
+        error: Throwable,
+        context: PlaybackErrorContext,
+        tags: Map<String, String>,
+        extras: Map<String, String>,
+        events: List<PlaybackEvent>,
+    ) {
         val eventId =
             Sentry.captureException(error) { scope ->
                 scope.level = SentryLevel.ERROR
@@ -110,7 +146,7 @@ object SentryPlaybackErrorReporter {
                 context.resource?.let { resource -> setResourceExtras(resource, scope::setExtra) }
                 val diagnostics = error.streamDiagnostics() ?: context.resource?.streamDiagnostics
                 diagnostics?.let { setDiagnosticsExtras(it, scope::setExtra) }
-                playbackResolveSummary(PlaybackEventLog.events.value, context.videoId)?.let { summary ->
+                playbackResolveSummary(events, context.videoId)?.let { summary ->
                     summary.tags.forEach(scope::setTag)
                     summary.extras.forEach { (key, value) -> scope.setExtra(key, redactDiagnosticText(value)) }
                 }
@@ -125,7 +161,7 @@ object SentryPlaybackErrorReporter {
                     ),
                 ),
                 "$PLAYBACK_FAILURE_LOG_PREFIX%s",
-                redactDiagnosticText(PlaybackEventLog.exportText(PLAYBACK_LOG_EVENTS, PLAYBACK_LOG_CHARS)),
+                redactDiagnosticText(PlaybackEventLog.exportText(events, PLAYBACK_LOG_EVENTS, PLAYBACK_LOG_CHARS)),
             )
         }
     }

@@ -1,12 +1,8 @@
-Android için Material 3 tasarımlı YouTube Music istemcisi
-
-**Özellikler:**
-
 - Son derece hızlı ve kesintisiz YouTube Music oynatma
-- YouTube Music oturum açma desteği. Oturum açmayan kullanıcılar da uygulamanın tüm özelliklerinden yararlanabilir.
+- YouTube Music oturum açma desteği.
 - **Material 3 Expressive** tasarım
 - **Discord Rich Presence**, **Last.fm ve ListenBrainz** üzerinden dinleme geçmişi paylaşımı
-- Kesinlikle **reklam yok**
+- No ads
 - Diğer kişilerle çevrimiçi olarak gerçek zamanlı birlikte müzik dinleme
 - **Google Cast**, F-Cast, SONOS cihazlarına ve DLNA üzerinden yayın yapma
 - 29'dan fazla farklı istemciden ve 6 farklı hizmetten yedekleri ve çalma listelerini içe aktarma
@@ -17,5 +13,4 @@ Android için Material 3 tasarımlı YouTube Music istemcisi
 - Gelişmiş içerik filtreleme
 - Apple Music, Spotify ve YouTube Music **Canvas** desteği
 - Farklı oynatıcı, küçük resim, mini oynatıcı ve arka plan türleri arasından seçim yapma
-- Özel yazı tipi ve uygulama simgesi desteği
 - ... ve çok daha fazlası!

@@ -15,6 +15,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.theme.morphSafe
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -37,9 +38,9 @@ fun SegmentedToggle(
             labels.forEachIndexed { index, label ->
                 val shapes =
                     if (index == 0) {
-                        ButtonGroupDefaults.connectedLeadingButtonShapes()
+                        ButtonGroupDefaults.connectedLeadingButtonShapes().morphSafe()
                     } else {
-                        ButtonGroupDefaults.connectedTrailingButtonShapes()
+                        ButtonGroupDefaults.connectedTrailingButtonShapes().morphSafe()
                     }
                 ToggleButton(
                     checked = selectedIndex == index,

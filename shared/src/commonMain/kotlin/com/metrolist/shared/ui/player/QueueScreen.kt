@@ -10,12 +10,10 @@ package com.metrolist.shared.ui.player
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.shrinkHorizontally
-import androidx.compose.animation.slideInVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -154,7 +152,6 @@ import com.metrolist.shared.model.moveSelection
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.SleepTimerState
-import com.metrolist.shared.settings.AiSongLabels
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AiBadge
@@ -163,6 +160,7 @@ import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.LocalPlayerAppColorScheme
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.ReorderMenu
+import com.metrolist.shared.ui.components.aiLabeledIds
 import com.metrolist.shared.ui.components.animateCurrentSongColors
 import com.metrolist.shared.ui.components.animatedCurrentSongArtworkShape
 import com.metrolist.shared.ui.components.currentSongSemantics
@@ -182,8 +180,10 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.tv.TvReorderScrollTarget
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.queueVerticalBlur
+import com.metrolist.shared.ui.utils.turn
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.formatQueueDuration
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -290,9 +290,7 @@ data class QueueTrack(
     val uniqueKey: String = id,
     val thumbnailAspectRatio: Float = 1f,
     val checkAiLabel: Boolean = false,
-) {
-    val aiLabeled: Boolean get() = checkAiLabel && id in AiSongLabels.labeledIds
-}
+)
 
 internal fun prepareQueueTracks(
     items: List<PlayerViewModel.QueueItemUiModel>,
@@ -403,10 +401,16 @@ fun QueueScreen(
     headerActions: @Composable RowScope.() -> Unit = {},
 ) {
     // Suggested tracks are a feed, so labeled songs leave them. Queued songs stay and show a badge.
-    val labeled = AiSongLabels.labeledIds
+    val labeled = aiLabeledIds()
     val suggestions =
         remember(queueState.suggestedTracks, labeled) {
-            if (labeled.isEmpty()) queueState.suggestedTracks else queueState.suggestedTracks.filterNot { it.aiLabeled }
+            if (labeled.isEmpty()) {
+                queueState.suggestedTracks
+            } else {
+                queueState.suggestedTracks.filterNot {
+                    it.checkAiLabel && it.id in labeled
+                }
+            }
         }
     val state = if (suggestions === queueState.suggestedTracks) queueState else queueState.copy(suggestedTracks = suggestions)
     val lazyListState = session?.listState ?: rememberLazyListState()
@@ -654,7 +658,8 @@ fun QueueScreen(
                             .clip(queueItemShape),
                 ) {
                     val baseListModifier =
-                        if (nestedScrollConnection != null) {
+                        // Scrolling to a focused row reaches the sheet as a drag, so on TV moving down could close the queue.
+                        if (nestedScrollConnection != null && !isTv) {
                             Modifier.fillMaxSize().nestedScroll(nestedScrollConnection)
                         } else {
                             Modifier.fillMaxSize()
@@ -934,7 +939,11 @@ fun QueueScreen(
                 isShuffleOn = state.isShuffleOn,
                 repeatMode = state.repeatMode,
                 collapseIcon =
-                    if (isDesktopPanel) MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight else MetrolistIcons.Rounded.KeyboardArrowDown,
+                    if (isDesktopPanel) {
+                        MetrolistIcons.AutoMirrored.Filled.KeyboardArrowRight
+                    } else {
+                        MetrolistIcons.Rounded.KeyboardArrowDown
+                    },
                 selectionActions = queueSelectionActions.takeIf { hasSelection },
                 onEvent = onEvent,
                 modifier =
@@ -1436,9 +1445,10 @@ private fun TrackItem(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = 60.dp)
-                .tvFocusHighlight(shape)
+                .tvFocusHighlight(shape, outlined = true)
                 .currentSongSemantics(isActive, isPlaying)
                 .cursorContextMenu(contextMenu)
+                .tvRowActions()
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -1485,7 +1495,7 @@ private fun TrackItem(
                 modifier =
                     Modifier
                         .squareArtworkSlot(44.dp, if (isActive) 1f else track.thumbnailAspectRatio)
-                        .graphicsLayer { rotationZ = artworkRotation.value }
+                        .turn { artworkRotation.value }
                         .clip(artworkShape)
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                 contentAlignment = Alignment.Center,

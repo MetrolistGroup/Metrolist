@@ -34,6 +34,7 @@ fun PodcastMenu(
             onPlayNext = onPlayNext,
             onAddToQueue = onAddToQueue,
             onTogglePin = pin.toggle,
+            pinMoves = pin.moves,
             onDownload = download.invoke,
             onRemoveFromLibrary = onRemoveFromLibrary,
         )

@@ -2,6 +2,7 @@ package com.metrolist.shared.ui.components
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.remember
 import com.metrolist.shared.backup.isYouTubeVideoId
@@ -23,11 +24,15 @@ fun SearchSuggestions.visibleRecommendations(): List<YTItem> = recommendedItems.
 /** Drops songs labeled after the feed loaded. Feeds filter known labels earlier through BlockedContent.feedSnapshot. */
 @Composable
 fun <T : YTItem> List<T>.withoutAiLabeled(): List<T> {
-    val labeled = AiSongLabels.labeledIds
+    val labeled = aiLabeledIds()
     return remember(this, labeled) {
         if (labeled.isEmpty()) this else filterNot { it is SongItem && it.canCheckAiLabel && it.id in labeled }
     }
 }
+
+@Composable
+internal fun aiLabeledIds(): Set<String> =
+    if (Settings.shared.blockAiSlopArtists) AiSongLabels.labels.collectAsState().value else emptySet()
 
 private val SongItem.canCheckAiLabel get() = !isLocal && !isUploaded && !isUnavailable && !isPodcast
 
@@ -44,7 +49,8 @@ fun YTItem.isAiLabeled(): Boolean {
 @Composable
 internal fun isAiLabeled(id: String): Boolean {
     if (!Settings.shared.blockAiSlopArtists || !isYouTubeVideoId(id)) return false
-    if (remember(id) { derivedStateOf { id in AiSongLabels.labeledIds } }.value) return true
+    val labels = AiSongLabels.labels.collectAsState()
+    if (remember(id, labels) { derivedStateOf { id in labels.value } }.value) return true
     if (AiSongLabels.isFreshlyChecked(id)) return false
     if (!LocalRootContentActive.current || LocalContentObscured.current) return false
     val visualWork = LocalVisualWorkActive.current

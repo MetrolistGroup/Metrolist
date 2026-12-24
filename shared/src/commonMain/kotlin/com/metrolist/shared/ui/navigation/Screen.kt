@@ -7,6 +7,7 @@ import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.statistics.StatisticsDateRange
 import com.metrolist.shared.ui.statistics.StatisticsPeriodMode
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.Transient
 import com.metrolist.shared.model.HomeSection as HomeSectionData
 
 @Serializable
@@ -104,8 +105,12 @@ sealed class Screen : NavKey {
     data class HomeSection(
         val key: String,
         val title: String,
-        val section: HomeSectionData? = null,
-    ) : Screen()
+        // Android rebuilds the shelf from Home by key after process death.
+        @Transient val section: HomeSectionData? = null,
+    ) : Screen() {
+        // Navigation 3 also saves the route's string representation as its content key.
+        override fun toString(): String = "HomeSection(key=$key, title=$title)"
+    }
 
     @Serializable
     data class Browse(

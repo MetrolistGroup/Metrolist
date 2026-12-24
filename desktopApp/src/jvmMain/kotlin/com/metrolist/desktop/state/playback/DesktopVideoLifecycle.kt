@@ -277,12 +277,13 @@ internal class DesktopVideoLifecycle(
                         val wantsVideo = UiState.showVideoViewer || UiState.showVideoFullscreen
                         videoPlaybackResource = resource
                         val ready =
-                            if (wantsVideo) {
+                            if (wantsVideo && shouldSwitchToCounterpartAudio(song.id, resource)) {
                                 switchToVideoAudio(song, resource).also { switched ->
                                     if (switched) instanceId = player.currentPlaybackInstanceId
                                 }
+                            } else if (!shouldSwitchToCounterpartAudio(song.id, resource)) {
+                                player.attachVideoResource(resource)
                             } else {
-                                if (!shouldSwitchToCounterpartAudio(song.id, resource)) player.attachPlaybackResource(resource)
                                 true
                             }
                         if (ready && current()) {

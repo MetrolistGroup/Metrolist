@@ -13,9 +13,8 @@ import com.metrolist.shared.generated.resources.import_provider_apple_music
 import com.metrolist.shared.generated.resources.import_status_fetching_metadata
 import com.metrolist.shared.playlistimport.AppleMusicPlaylistImporter
 import com.metrolist.shared.playlistimport.ImportSourceType
-import com.metrolist.shared.spotifyimport.SpotifyImportManager
+import com.metrolist.shared.spotifyimport.toLoadedPlaylist
 import meow.nyx.spotlib.PlaylistMeta
-import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import java.util.logging.Logger
 
@@ -83,23 +82,7 @@ internal fun DesktopAppleMusicImportFlow(
                                 playlistName = meta.name,
                                 onProgress = { loaded, total -> onProgress(loaded, total ?: 0) },
                             ).getOrThrow()
-                    add(
-                        SpotifyImportManager.LoadedPlaylist(
-                            uri = meta.uri,
-                            name = meta.name,
-                            image = meta.image,
-                            tracks =
-                                importedData.tracks.map {
-                                    SpotifyImportManager.ImportTrack(
-                                        it.title,
-                                        it.artist,
-                                        it.album,
-                                        it.durationSeconds,
-                                    )
-                                },
-                            reachedTrackLimit = false,
-                        ),
-                    )
+                    add(importedData.toLoadedPlaylist(meta.uri, meta.name, meta.image))
                 }
             }
         },

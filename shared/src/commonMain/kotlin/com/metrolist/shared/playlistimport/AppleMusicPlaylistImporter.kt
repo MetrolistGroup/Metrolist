@@ -11,14 +11,12 @@ import com.metrolist.shared.utils.systemCountryCode
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
-import io.ktor.client.request.parameter
 import io.ktor.http.Url
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -31,7 +29,6 @@ import kotlin.io.encoding.Base64
 import kotlin.time.Clock
 
 object AppleMusicPlaylistImporter {
-    private const val UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
     private const val MAX_HTML_RESPONSE_BYTES = 4 * 1024 * 1024
     private const val MAX_SCRIPT_RESPONSE_BYTES = 16 * 1024 * 1024
     private const val MAX_JSON_RESPONSE_BYTES = 8 * 1024 * 1024
@@ -39,11 +36,6 @@ object AppleMusicPlaylistImporter {
     private val defaultHttpClient: HttpClient by lazy { createHttpClient() }
     internal var clientProvider: () -> HttpClient = { defaultHttpClient }
     private val httpClient: HttpClient get() = clientProvider()
-    private val json =
-        Json {
-            ignoreUnknownKeys = true
-            isLenient = true
-        }
 
     private var cachedToken: String? = null
     private var tokenExpiry: Long = 0L
@@ -65,15 +57,7 @@ object AppleMusicPlaylistImporter {
         val exp: Long? = null,
     )
 
-    fun extractAppleMusicUserToken(cookieHeader: String?): String? {
-        if (cookieHeader.isNullOrBlank()) return null
-        val match = Regex("""(?:^|;\s*)media-user-token=([^;]+)""").find(cookieHeader)
-        return match
-            ?.groupValues
-            ?.get(1)
-            ?.trim()
-            ?.takeIf { it.isNotEmpty() }
-    }
+    fun extractAppleMusicUserToken(cookieHeader: String?): String? = cookieValue(cookieHeader, "media-user-token")
 
     suspend fun loadUserPlaylists(userToken: String): Result<List<PlaylistMeta>> {
         return try {
@@ -82,20 +66,7 @@ object AppleMusicPlaylistImporter {
             var nextUrl: String? = "https://api.music.apple.com/v1/me/library/playlists?limit=100"
 
             while (nextUrl != null && playlists.size < 500) {
-                val fullUrl = appleApiUrl(nextUrl)
-                val response =
-                    withImportRequestTimeout {
-                        httpClient.get(fullUrl) {
-                            header("Authorization", "Bearer $devToken")
-                            header("Music-User-Token", userToken)
-                            header("Origin", "https://music.apple.com")
-                            header("User-Agent", UA)
-                        }
-                    }
-                if (!response.status.isSuccess()) throw ImportException(ImportErrorKey.IncompleteSource)
-                val body = response.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES) ?: throw ImportException(ImportErrorKey.IncompleteSource)
-
-                val root = json.parseToJsonElement(body).jsonObject
+                val root = fetchPage(appleApiUrl(nextUrl), devToken, userToken)
                 val dataArray = root["data"] as? JsonArray ?: throw ImportException(ImportErrorKey.IncompleteSource)
                 for (item in dataArray) {
                     val id = item.jsonObject["id"]?.jsonPrimitive?.content ?: continue
@@ -137,32 +108,9 @@ object AppleMusicPlaylistImporter {
             var nextUrl: String? = "https://api.music.apple.com/v1/me/library/playlists/$cleanId/tracks?limit=100"
 
             while (nextUrl != null && tracks.size < PlaylistImportManager.MAX_PLAYLIST_TRACKS) {
-                val fullUrl = appleApiUrl(nextUrl)
-                val response =
-                    withImportRequestTimeout {
-                        httpClient.get(fullUrl) {
-                            header("Authorization", "Bearer $devToken")
-                            header("Music-User-Token", userToken)
-                            header("Origin", "https://music.apple.com")
-                            header("User-Agent", UA)
-                        }
-                    }
-                if (!response.status.isSuccess()) throw ImportException(ImportErrorKey.IncompleteSource)
-                val body = response.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES) ?: throw ImportException(ImportErrorKey.IncompleteSource)
-
-                val root = json.parseToJsonElement(body).jsonObject
+                val root = fetchPage(appleApiUrl(nextUrl), devToken, userToken)
                 val dataArray = root["data"] as? JsonArray ?: throw ImportException(ImportErrorKey.IncompleteSource)
-                for (trackItem in dataArray) {
-                    val attrs = trackItem.jsonObject["attributes"]?.jsonObject ?: continue
-                    val trackName = attrs["name"]?.jsonPrimitive?.content?.trim() ?: continue
-                    val artistName = attrs["artistName"]?.jsonPrimitive?.content?.trim() ?: ""
-                    tracks +=
-                        PlaylistImportManager.CsvTrack(
-                            title = trackName,
-                            artist = artistName,
-                            videoId = null,
-                        )
-                }
+                dataArray.mapNotNullTo(tracks) { it.jsonObject.libraryTrack() }
                 onProgress(tracks.size, null)
                 nextUrl = root["next"]?.jsonPrimitive?.content
             }
@@ -268,7 +216,7 @@ object AppleMusicPlaylistImporter {
                 httpClient.get(metaUrl) {
                     header("Authorization", "Bearer $token")
                     header("Origin", "https://music.apple.com")
-                    header("User-Agent", UA)
+                    header("User-Agent", IMPORT_USER_AGENT)
                 }
             }
         val metaBody = metaResponse.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES)
@@ -276,7 +224,7 @@ object AppleMusicPlaylistImporter {
             return Result.failure(IllegalStateException("Apple Music playlist not found (HTTP ${metaResponse.status.value})"))
         }
 
-        val metaRoot = json.parseToJsonElement(metaBody).jsonObject
+        val metaRoot = importJson.parseToJsonElement(metaBody).jsonObject
         val playlistItem =
             metaRoot["data"]?.jsonArray?.firstOrNull()?.jsonObject
                 ?: return Result.failure(IllegalStateException("Apple Music playlist data empty"))
@@ -311,31 +259,9 @@ object AppleMusicPlaylistImporter {
         var nextUrl: String? = "https://api.music.apple.com/v1/catalog/$storefront/playlists/$playlistId/tracks?limit=100"
 
         while (nextUrl != null && tracks.size < PlaylistImportManager.MAX_PLAYLIST_TRACKS) {
-            val fullUrl = appleApiUrl(nextUrl)
-            val response =
-                withImportRequestTimeout {
-                    httpClient.get(fullUrl) {
-                        header("Authorization", "Bearer $token")
-                        header("Origin", "https://music.apple.com")
-                        header("User-Agent", UA)
-                    }
-                }
-            if (!response.status.isSuccess()) throw ImportException(ImportErrorKey.IncompleteSource)
-            val body = response.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES) ?: throw ImportException(ImportErrorKey.IncompleteSource)
-
-            val root = json.parseToJsonElement(body).jsonObject
+            val root = fetchPage(appleApiUrl(nextUrl), token)
             val dataArray = root["data"] as? JsonArray ?: throw ImportException(ImportErrorKey.IncompleteSource)
-            for (trackItem in dataArray) {
-                val attrs = trackItem.jsonObject["attributes"]?.jsonObject ?: continue
-                val trackName = attrs["name"]?.jsonPrimitive?.content?.trim() ?: continue
-                val artistName = attrs["artistName"]?.jsonPrimitive?.content?.trim() ?: ""
-                tracks +=
-                    PlaylistImportManager.CsvTrack(
-                        title = trackName,
-                        artist = artistName,
-                        videoId = null,
-                    )
-            }
+            dataArray.mapNotNullTo(tracks) { it.jsonObject.libraryTrack() }
 
             onProgress(tracks.size, totalReported ?: tracks.size)
             nextUrl = root["next"]?.jsonPrimitive?.content
@@ -368,7 +294,7 @@ object AppleMusicPlaylistImporter {
                 httpClient.get(metaUrl) {
                     header("Authorization", "Bearer $token")
                     header("Origin", "https://music.apple.com")
-                    header("User-Agent", UA)
+                    header("User-Agent", IMPORT_USER_AGENT)
                 }
             }
         val body = response.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES)
@@ -376,7 +302,7 @@ object AppleMusicPlaylistImporter {
             return Result.failure(IllegalStateException("Apple Music album not found (HTTP ${response.status.value})"))
         }
 
-        val root = json.parseToJsonElement(body).jsonObject
+        val root = importJson.parseToJsonElement(body).jsonObject
         val albumItem =
             root["data"]?.jsonArray?.firstOrNull()?.jsonObject
                 ?: return Result.failure(IllegalStateException("Apple Music album data empty"))
@@ -426,19 +352,7 @@ object AppleMusicPlaylistImporter {
             if (tracks.size == PlaylistImportManager.MAX_PLAYLIST_TRACKS) throw ImportException(ImportErrorKey.IncompleteSource)
             val nextUrl = Url(appleApiUrl(next)).toString()
             if (!visited.add(nextUrl)) throw ImportException(ImportErrorKey.IncompleteSource)
-            val nextResponse =
-                withImportRequestTimeout {
-                    httpClient.get(nextUrl) {
-                        header("Authorization", "Bearer $token")
-                        header("Origin", "https://music.apple.com")
-                        header("User-Agent", UA)
-                    }
-                }
-            if (!nextResponse.status.isSuccess()) throw ImportException(ImportErrorKey.IncompleteSource)
-            val nextBody =
-                nextResponse.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES)
-                    ?: throw ImportException(ImportErrorKey.IncompleteSource)
-            page = json.parseToJsonElement(nextBody).jsonObject
+            page = fetchPage(nextUrl, token)
         }
         if (expectedCount != null && tracks.size != expectedCount) throw ImportException(ImportErrorKey.IncompleteSource)
 
@@ -455,6 +369,35 @@ object AppleMusicPlaylistImporter {
         )
     }
 
+    private suspend fun fetchPage(
+        url: String,
+        token: String,
+        userToken: String? = null,
+    ): JsonObject {
+        val response =
+            withImportRequestTimeout {
+                httpClient.get(url) {
+                    header("Authorization", "Bearer $token")
+                    userToken?.let { header("Music-User-Token", it) }
+                    header("Origin", "https://music.apple.com")
+                    header("User-Agent", IMPORT_USER_AGENT)
+                }
+            }
+        if (!response.status.isSuccess()) throw ImportException(ImportErrorKey.IncompleteSource)
+        val body = response.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES) ?: throw ImportException(ImportErrorKey.IncompleteSource)
+        return importJson.parseToJsonElement(body).jsonObject
+    }
+
+    private fun JsonObject.libraryTrack(): PlaylistImportManager.CsvTrack? {
+        val attrs = this["attributes"]?.jsonObject ?: return null
+        val name = attrs["name"]?.jsonPrimitive?.content?.trim() ?: return null
+        return PlaylistImportManager.CsvTrack(
+            title = name,
+            artist = attrs["artistName"]?.jsonPrimitive?.content?.trim() ?: "",
+            videoId = null,
+        )
+    }
+
     private suspend fun getDevToken(): String? {
         val now = Clock.System.now().epochSeconds
         tokenMutex.withLock {
@@ -468,7 +411,7 @@ object AppleMusicPlaylistImporter {
                 withImportRequestTimeout {
                     val response =
                         httpClient.get("https://music.apple.com/browse") {
-                            header("User-Agent", UA)
+                            header("User-Agent", IMPORT_USER_AGENT)
                             header("Accept", "text/html")
                         }
                     response.takeIf { it.status.isSuccess() }?.bodyAsTextLimited(MAX_HTML_RESPONSE_BYTES)
@@ -481,7 +424,7 @@ object AppleMusicPlaylistImporter {
                 withImportRequestTimeout {
                     val response =
                         httpClient.get(jsUrl) {
-                            header("User-Agent", UA)
+                            header("User-Agent", IMPORT_USER_AGENT)
                         }
                     response.takeIf { it.status.isSuccess() }?.bodyAsTextLimited(MAX_SCRIPT_RESPONSE_BYTES)
                 } ?: return null
@@ -493,7 +436,7 @@ object AppleMusicPlaylistImporter {
                     val parts = jwt.split('.')
                     if (parts.size >= 2) {
                         val payload =
-                            json.decodeFromString<TokenPayload>(
+                            importJson.decodeFromString<TokenPayload>(
                                 Base64.UrlSafe
                                     .withPadding(Base64.PaddingOption.ABSENT_OPTIONAL)
                                     .decode(parts[1])

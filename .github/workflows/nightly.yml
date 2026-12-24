@@ -93,6 +93,7 @@ jobs:
       flex-scheduling: ${{ github.event_name == 'schedule' }}
       platform: linux-x64
       app-version: ${{ needs.version.outputs.value }}
+      appimage-update-information: gh-releases-zsync|${{ github.repository_owner }}|${{ github.event.repository.name }}|nightly|Metrolist-Desktop-linux-x64.AppImage.zsync
     secrets:
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
@@ -188,46 +189,20 @@ jobs:
           APP_VERSION: ${{ needs.version.outputs.value }}
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
-          OPENROUTER_MODEL: z-ai/glm-5.3-flash
-          PROMPT: >-
-            You write release notes for Metrolist, a YouTube Music client for Android, desktop and iOS.
-            The input is a list of Conventional Commit subjects with short hashes.
-            Write a short Markdown list of the changes users will notice under the subheadings
-            "### New", "### Fixed" and "### Improved", leaving out empty subheadings.
-            Combine all commits about the same feature, screen or component into one bullet
-            that starts with the area's name, such as "Import:" or "Lyrics:", followed by its
-            changes as brief comma-separated phrases of a few words, not full sentences.
-            End each bullet with all of its short hashes in parentheses. Leave out CI, build,
-            test, docs, refactor and chore commits unless users would notice them.
-            Output only the subheadings and bullets, without an introduction, conclusion or emoji.
-            If no commit is user-facing, output exactly: Internal changes only.
         run: |
           set -euo pipefail
-          summarise() {
-            [[ -n "${OPENROUTER_API_KEY:-}" ]] || return 1
-            jq -nc --arg model "$OPENROUTER_MODEL" --arg prompt "$PROMPT" --arg commits "$1" \
-              '{model: $model, reasoning: {effort: "low"}, messages: [{role: "system", content: $prompt}, {role: "user", content: $commits}]}' |
-              curl -fsS --max-time 240 https://openrouter.ai/api/v1/chat/completions \
-                -H "Authorization: Bearer $OPENROUTER_API_KEY" -H 'Content-Type: application/json' --data @- |
-              jq -er '.choices[0].message.content | select(length > 0)'
-          }
           section() {
-            local heading="$1" commits summary
+            local heading="$1" commits
             shift
-            commits="$(git log --first-parent --format='* %s (%h)' "$@")"
+            commits="$(git log -n 51 --first-parent --format='* %s (%h)' "$@")"
             printf '\n## %s\n\n' "$heading"
             if [[ -z "$commits" ]]; then
               printf 'No changes.\n'
-            elif summary="$(summarise "$commits")"; then
-              printf '%s\n' "$summary"
-              summarised=true
             else
               head -n 50 <<< "$commits"
               (( $(wc -l <<< "$commits") <= 50 )) || printf '\nOnly the latest 50 first-parent commits are shown.\n'
             fi
           }
-          summarised=false
           # The nightly tag never moves, so the previous build is read back from the notes it published.
           previous="$(gh release view nightly --json body \
             --jq '.body | capture("built from \\[(?<sha>[0-9a-f]{40})\\]").sha' 2>/dev/null)" || previous=""
@@ -242,9 +217,6 @@ jobs:
             if [[ -n "$release" ]]; then
               # By date, because release tags need not be ancestors of main after a history rewrite.
               section "Changes since ${release%%$'\t'*}" --since="${release#*$'\t'}" "$GITHUB_SHA"
-            fi
-            if [[ "$summarised" == true ]]; then
-              printf '\nSummarised from commit messages by %s.\n' "$OPENROUTER_MODEL"
             fi
           } > "$RUNNER_TEMP/nightly-notes.md"
 
@@ -313,6 +285,11 @@ jobs:
           name: nightly-ios
           path: artifacts/ios
 
+      - name: Install zsync
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y zsync
+
       - name: Prepare nightly assets
         shell: bash
         env:
@@ -339,6 +316,8 @@ jobs:
           mkdir nightly-assets
           cp "${apks[0]}" nightly-assets/Metrolist.apk
           cp "${appimages[0]}" nightly-assets/Metrolist-Desktop-linux-x64.AppImage
+          # AppImageUpdate fetches this through the update information embedded at build time.
+          (cd nightly-assets && zsyncmake -u Metrolist-Desktop-linux-x64.AppImage -o Metrolist-Desktop-linux-x64.AppImage.zsync Metrolist-Desktop-linux-x64.AppImage)
           cp "${zips[0]}" nightly-assets/Metrolist-Desktop-windows.zip
           [[ "$INSTALLER" != true ]] || cp "${installers[0]}" nightly-assets/Metrolist-Installer-windows-x64.exe
           cp "${dmgs[0]}" nightly-assets/Metrolist-Desktop-macos-arm64.dmg

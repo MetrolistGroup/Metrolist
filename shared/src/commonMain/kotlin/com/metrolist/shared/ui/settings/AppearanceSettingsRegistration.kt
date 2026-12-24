@@ -139,12 +139,6 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 checked = settings.materialYouEnabled,
                 enabled = !matugenActive,
             ) { settings.materialYouEnabled = it }
-            switch(
-                id = "uiEnhancements",
-                title = stringResource(Res.string.ui_enhancements),
-                description = stringResource(Res.string.ui_enhancements_description),
-                checked = settings.uiEnhancements,
-            ) { settings.uiEnhancements = it }
             if (!settings.materialYouEnabled && !matugenActive) {
                 custom(
                     id = "themeColor",
@@ -309,6 +303,15 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     checked = settings.forceBottomNavBar,
                     description = stringResource(Res.string.settings_bottom_navigation_summary),
                 ) { settings.forceBottomNavBar = it }
+                host.onEditSidebar?.let { onEditSidebar ->
+                    action(
+                        id = "editSidebar",
+                        title = stringResource(Res.string.edit_sidebar),
+                        description = stringResource(Res.string.edit_sidebar_summary),
+                        enabled = host.editSidebarEnabled,
+                        onClick = onEditSidebar,
+                    )
+                }
             }
         }
         if (host.platform == SettingsPlatform.DESKTOP) {
@@ -684,6 +687,13 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
             tone = SettingsTone.ROSE,
         ) {
             group("layout", stringResource(Res.string.layout)) {
+                if (host.platform != SettingsPlatform.DESKTOP) {
+                    switch(
+                        id = "showPlayerCollapseButton",
+                        title = stringResource(Res.string.show_player_collapse_button),
+                        checked = settings.showPlayerCollapseButton,
+                    ) { settings.showPlayerCollapseButton = it }
+                }
                 switch(
                     id = "showPlayerCastButton",
                     title = stringResource(Res.string.show_player_cast_button),

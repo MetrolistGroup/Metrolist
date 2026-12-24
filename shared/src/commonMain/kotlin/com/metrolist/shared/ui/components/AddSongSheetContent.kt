@@ -11,8 +11,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -20,21 +18,14 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBarDefaults
-import androidx.compose.material3.SearchBarValue
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -43,7 +34,6 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.add
 import com.metrolist.shared.generated.resources.add_a_song
 import com.metrolist.shared.generated.resources.add_anyway
-import com.metrolist.shared.generated.resources.clear_search
 import com.metrolist.shared.generated.resources.duplicate_song
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.search_songs
@@ -123,64 +113,12 @@ fun AddSongSheetContent(
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         SheetHeader(stringResource(Res.string.add_a_song))
-        val textFieldState = rememberTextFieldState(initialText = query)
-        val searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded)
-        val latestQuery by rememberUpdatedState(query)
-
-        LaunchedEffect(query) {
-            if (textFieldState.text.toString() != query) {
-                textFieldState.setTextAndPlaceCursorAtEnd(query)
-            }
-        }
-
-        LaunchedEffect(textFieldState) {
-            snapshotFlow { textFieldState.text.toString() }
-                .collect { text ->
-                    if (text != latestQuery) {
-                        query = text
-                    }
-                }
-        }
-
-        val searchBarColors =
-            SearchBarDefaults.colors(
-                containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-            )
-
         val searchContent: @Composable () -> Unit = {
-            // Keep inline search editable; the collapsed SearchBar disables the keyboard.
-            Surface(
-                shape = SearchBarDefaults.inputFieldShape,
-                content = {
-                    SearchBarDefaults.InputField(
-                        textFieldState = textFieldState,
-                        searchBarState = searchBarState,
-                        onSearch = { search(textFieldState.text.toString()) },
-                        modifier = Modifier.fillMaxWidth(),
-                        placeholder = { Text(stringResource(Res.string.search_songs)) },
-                        leadingIcon = {
-                            Icon(
-                                imageVector = MetrolistIcons.Default.Search,
-                                contentDescription = null,
-                            )
-                        },
-                        trailingIcon = {
-                            if (query.isNotEmpty()) {
-                                IconButton(onClick = { query = "" }, shapes = IconButtonDefaults.shapes()) {
-                                    Icon(
-                                        imageVector = MetrolistIcons.Default.Clear,
-                                        contentDescription = stringResource(Res.string.clear_search),
-                                    )
-                                }
-                            }
-                        },
-                        colors = searchBarColors.inputFieldColors,
-                    )
-                },
-                modifier = Modifier.fillMaxWidth(),
-                color = searchBarColors.containerColor,
-                tonalElevation = 0.dp,
-                shadowElevation = 0.dp,
+            InlineSearchField(
+                query = query,
+                onQueryChange = { query = it },
+                placeholder = stringResource(Res.string.search_songs),
+                onSearch = ::search,
             )
             if (failed) Text(stringResource(Res.string.error), color = MaterialTheme.colorScheme.error)
             if (isSearching) {

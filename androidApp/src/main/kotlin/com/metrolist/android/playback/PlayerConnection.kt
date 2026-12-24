@@ -15,7 +15,7 @@ import com.metrolist.android.R
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.deviceconnect.toDeviceConnectRepeatMode
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
-import com.metrolist.android.models.decodePersistPlayerState
+import com.metrolist.android.models.restorePlayerState
 import com.metrolist.shared.api.PlaylistPage
 import com.metrolist.shared.cast.CastDevice
 import com.metrolist.shared.cast.CastState
@@ -39,6 +39,7 @@ import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.PlayerSession
 import com.metrolist.shared.playback.QUEUE_SOURCE_ADDED_MANUALLY
 import com.metrolist.shared.playback.QueueRemoval
+import com.metrolist.shared.playback.QueueUndo
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.fromPlaylist
@@ -178,45 +179,6 @@ internal fun queueEntryIndices(
             }
         }
     return indices.takeIf { it.size == entryKeys.size }
-}
-
-internal data class QueueUndo(
-    val removals: List<QueueRemoval>,
-    val before: MusicQueueSnapshot,
-    val after: MusicQueueSnapshot,
-    val sessionId: String?,
-    val queueRevision: Long?,
-) {
-    fun isCurrent(
-        queue: MusicQueueSnapshot,
-        sessionId: String?,
-        queueRevision: Long?,
-    ): Boolean =
-        this.sessionId == sessionId && after.currentIndex == queue.currentIndex &&
-            if (sessionId == null) after == queue else this.queueRevision == queueRevision
-
-    fun originalRemovalIndices(): Set<Int> {
-        val remaining = before.displayedItems.indices.toMutableList()
-        return buildSet {
-            removals.forEach { removal ->
-                removal.items.sortedByDescending { it.index }.forEach { add(remaining.removeAt(it.index)) }
-            }
-        }
-    }
-
-    fun append(
-        removal: QueueRemoval,
-        before: MusicQueueSnapshot,
-        after: MusicQueueSnapshot,
-        sessionId: String?,
-        currentRevision: Long?,
-        resultingRevision: Long? = currentRevision,
-    ): QueueUndo =
-        if (isCurrent(before, sessionId, currentRevision)) {
-            copy(removals = removals + removal, after = after, queueRevision = resultingRevision)
-        } else {
-            QueueUndo(listOf(removal), before, after, sessionId, resultingRevision)
-        }
 }
 
 class PlayerConnection(
@@ -580,16 +542,15 @@ class PlayerConnection(
             return
         }
         if (previewJob?.isActive == true) return
-        val writerRevision = MusicService.playbackPersistenceRevision()
         previewJob =
             scope.launch {
+                MusicService.awaitFinalPlaybackState()
+                val writerRevision = MusicService.playbackPersistenceRevision()
                 val restored =
                     withContext(Dispatchers.IO) {
                         runCatching {
-                            val raw = Settings.shared.persistentPlaybackState
-                            if (raw.isBlank()) return@runCatching null
-                            decodePersistPlayerState(raw, Settings.shared.persistentPlaybackPosition)
-                                .restoredPlaybackState(Settings.shared.rememberShuffleAndRepeat, queueBlockFilter())
+                            restorePlayerState()
+                                ?.restoredPlaybackState(Settings.shared.rememberShuffleAndRepeat, queueBlockFilter())
                         }.onFailure { Timber.w(it, "Could not restore playback preview") }.getOrNull()
                     } ?: return@launch
                 if (bindingRequested || musicService != null || MusicService.running.value) return@launch
@@ -890,12 +851,12 @@ class PlayerConnection(
         playWhenConnected(generation) { playSongInternal(song, url, startPositionMs, startVideo) }
     }
 
-    private fun localSongChangeStartsPlayback(): Boolean =
+    private fun localSongChangeStartsPlayback(sessionPlaying: Boolean? = null): Boolean =
         _castState.value.isConnected ||
             shouldPlayAfterSongChange(
                 keepPaused = Settings.shared.keepPausedOnSongChange,
-                hasCurrentSong = _currentSong.value != null,
-                playbackRequested = musicService?.player?.wantsPlayback == true,
+                hasCurrentSong = sessionPlaying != null || _currentSong.value != null,
+                playbackRequested = sessionPlaying ?: (musicService?.player?.wantsPlayback == true),
             )
 
     private fun playSongInternal(
@@ -1493,8 +1454,11 @@ class PlayerConnection(
         player.skipToQueueItem(if (toIndex >= 0) toIndex else index, resumePlayback = localSongChangeStartsPlayback())
     }
 
-    override fun skipToQueueEntry(entryKey: Long) {
-        if (deferUntilConnected { skipToQueueEntry(entryKey) }) return
+    override fun skipToQueueEntry(
+        entryKey: Long,
+        backward: Boolean,
+    ) {
+        if (deferUntilConnected { skipToQueueEntry(entryKey, backward) }) return
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
         val player = musicService?.player ?: return
         val state = player.queueState.value
@@ -1509,14 +1473,18 @@ class PlayerConnection(
                     index = index,
                     toIndex = targetIndex,
                     promoteSuggestion = updatedSong != null,
+                    preservePlaying = backward && Settings.shared.keepPausedOnSongChange,
+                    startPlaying =
+                        if (backward) localSongChangeStartsPlayback(AndroidDeviceConnect.manager.remote.sessionPlaying) else null,
                 ),
                 expectedQueue = expectedQueue,
+                requireActiveSession = backward,
             )
         ) {
             return
         }
         if (updatedSong != null) player.moveQueueItem(index, targetIndex, updatedSong)
-        player.skipToQueueItem(targetIndex, resumePlayback = localSongChangeStartsPlayback())
+        player.skipToQueueItem(targetIndex, resumePlayback = localSongChangeStartsPlayback(), backward = backward)
     }
 
     fun setPlaybackPitch(pitch: Float) {
@@ -1929,8 +1897,7 @@ class PlayerConnection(
             _currentPosition.value = 0L
             _duration.value = 0L
             Settings.shared.pendingContinuePlayback = false
-            Settings.shared.persistentPlaybackState = ""
-            Settings.shared.persistentPlaybackPosition = ""
+            MusicService.clearPlaybackPreview()
             updateProgress()
             return
         }

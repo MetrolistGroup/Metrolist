@@ -1,17 +1,16 @@
-* Redare YouTube Music extrem de rapidă, fără întreruperi
-* Suport pentru autentificarea la YouTube Music; utilizatorii neautentificați se pot bucura, de asemenea, pe deplin de aplicație
-* Design Material 3 Expressive
-* Discord Rich Presence, scrobbling prin Last.fm și ListenBrainz
-* Fără reclame
-* Ascultare împreună cu alte persoane online, în timp real
-* Difuzare pe Google Cast, F-Cast, dispozitive SONOS și prin DLNA
-* Importare de copii de rezervă/liste de redare din peste 29 de alți clienți și 6 servicii diferite
-* Recunoaștere muzicală prin Shazam
-* Furnizor rapid și personalizat de versuri, suport pentru traducerea și romanizarea versurilor
-* Traduceri în peste 15 limbi
-* Suport pentru redarea videoclipurilor
-* Filtrare extinsă a conținutului
-* Canvas din Apple Music, Spotify și YouTube Music
-* Mai multe tipuri de player, miniatură, miniplayer și fundal dintre care puteți alege
-* Suport pentru fonturi și pictograme personalizate ale aplicației
-* ... și multe altele!
+- Redare a conținutului de pe YouTube Music incredibilă de rapidă și fără întreruperi
+- Suport pentru autentificarea la YouTube Music, utilizatorii neautentificați putând să se bucure, de asemenea, de aplicație
+- Design Material 3 Expressive
+- Discord Rich Presence, scrobbling prin Last.fm și Listenbrainz
+- Fără reclame
+- Ascultă împreună cu alte persoane online în timp real
+- Difuzează pe Google Cast, F-Cast, difuzoare SONOS și prin DLNA
+- Importă backupuri/playlisturi din peste alte 30+ aplicații și 6 servicii diferite
+- Recunoaștere muzicală prin Shazam
+- Furnizor rapid de versuri personalizate, traduceri ale versurilor și romanizare
+- Traduceri în peste 15 limbi
+- Suport pentru redarea video
+- Opțiuni extinse de filtrare a conținutului
+- Canvas de pe Apple Music, Spotify și YouTube Music
+- Tipuri multiple de player, miniaturi, miniplayer și fundaluri dintre care poți alege
+- ... și multe altele!

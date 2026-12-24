@@ -63,8 +63,10 @@ internal fun validDcSong(song: SongItem): Boolean =
     song.id.isNotBlank() && (song.duration == null || song.duration in 0L..Long.MAX_VALUE / 1_000L)
 
 internal fun DcLocalPlaybackState.isShareableDeviceConnectState(): Boolean =
-    queue.displayedItems.none { it.isLocal || it.id.startsWith("local_") } &&
-        queue.originalItems.none { it.isLocal || it.id.startsWith("local_") }
+    queue.displayedItems.all { it.isDeviceConnectShareable } && queue.originalItems.all { it.isDeviceConnectShareable }
+
+/** Files on one device cannot be resolved by another. */
+val SongItem.isDeviceConnectShareable: Boolean get() = !isLocal && !id.startsWith("local_")
 
 internal fun MusicQueueSnapshot.forDeviceConnect(): MusicQueueSnapshot =
     copy(
@@ -199,7 +201,11 @@ internal fun reduceDcPlayback(
             } else if (command.toIndex >= 0) {
                 queue.move(command.index, command.toIndex)
             }
-            select(command.toIndex.takeIf { it >= 0 } ?: command.index, command.positionMs, command.startPlaying ?: true)
+            select(
+                command.toIndex.takeIf { it >= 0 } ?: command.index,
+                command.positionMs,
+                playing = if (command.preservePlaying) state.playing else command.startPlaying ?: true,
+            )
         }
 
         DcPlaybackAction.REPLACE_QUEUE -> {

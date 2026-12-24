@@ -44,6 +44,10 @@ internal data class CastSessionState(
     val volume: Float = 1f,
     val hasEnded: Boolean = false,
     val mediaGeneration: Long = 0L,
+    /** Set when playback moved to a receiver other than the one the session was opened with. */
+    val movedTo: CastDevice? = null,
+    /** Why the session closed, when it is known. */
+    val failure: CastError? = null,
 )
 
 internal interface CastSession {

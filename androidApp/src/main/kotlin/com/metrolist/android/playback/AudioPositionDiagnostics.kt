@@ -6,6 +6,7 @@ import android.media.AudioTimestamp
 import android.media.AudioTrack
 import android.os.Handler
 import android.os.Looper
+import android.os.SystemClock
 import androidx.media3.common.C
 import androidx.media3.common.util.Util
 import androidx.media3.exoplayer.audio.AudioOutput
@@ -13,10 +14,10 @@ import androidx.media3.exoplayer.audio.AudioOutputProvider
 import androidx.media3.exoplayer.audio.AudioTrackAudioOutput
 import androidx.media3.exoplayer.audio.ForwardingAudioOutput
 import androidx.media3.exoplayer.audio.ForwardingAudioOutputProvider
+import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicReference
 
 internal class AudioPositionDiagnostics {
-    @Volatile private var audioTrack: AudioTrack? = null
-
     @Volatile private var activeOutput: ActiveOutput? = null
 
     // Kept after release so a failure reported after Media3 drops the track still knows its mode.
@@ -25,42 +26,49 @@ internal class AudioPositionDiagnostics {
 
     private class ActiveOutput(
         val track: AudioTrack,
-        val config: AudioOutputProvider.OutputConfig,
-        val output: AudioOutput,
+        val handler: Handler,
     ) {
-        var lastPositionUs: Long = Long.MIN_VALUE
+        @Volatile var details: Map<String, String> = emptyMap()
 
-        var lastPositionNs: Long = Long.MIN_VALUE
+        @Volatile var sampleRequested = true
+        val headPending = AtomicBoolean()
+        val head = AtomicReference<PlaybackHeadSample?>()
     }
 
     val details: Map<String, String>
         get() {
             val current = activeOutput ?: return emptyMap()
-            val (positionUs, sampleNs) =
-                synchronized(current) {
-                    if (current.lastPositionUs == Long.MIN_VALUE) return emptyMap()
-                    current.lastPositionUs to current.lastPositionNs
-                }
-            return runCatching {
-                snapshot(
-                    track = current.track,
-                    config = current.config,
-                    timestamp = AudioTimestamp(),
-                    positionUs = positionUs,
-                    nowNs = sampleNs,
-                    outputSpeed = current.output.playbackParameters.speed,
-                )
-            }.getOrElse { mapOf("audioPositionDiagnosticError" to it.javaClass.simpleName) }
+            current.sampleRequested = true
+            return current.details
         }
 
-    fun playbackHeadPosition(): Long? =
-        audioTrack?.let { track ->
-            runCatching { Integer.toUnsignedLong(track.playbackHeadPosition) }.getOrNull()
+    // Offload sleep stops position callbacks. Queue at most one read and never count a cached head twice.
+    fun pollPlaybackHead(): PlaybackHeadSample? {
+        val current = activeOutput ?: return null
+        if (current.handler.looper === Looper.getMainLooper()) return null
+        val head = current.head.getAndSet(null)
+        if (current.headPending.compareAndSet(false, true)) {
+            current.handler.post {
+                if (activeOutput === current) {
+                    try {
+                        val frames = Integer.toUnsignedLong(current.track.playbackHeadPosition)
+                        current.head.set(PlaybackHeadSample(frames, SystemClock.elapsedRealtime()))
+                    } catch (_: RuntimeException) {
+                        // A missing sample cannot establish a stall.
+                    } finally {
+                        current.headPending.set(false)
+                    }
+                }
+            }
         }
+        return head
+    }
 
     // Diagnostic only. Hidden APIs can be absent or blocked on the current Android release.
-    @SuppressLint("PrivateApi")
-    private val latencyMethod = runCatching { AudioTrack::class.java.getMethod("getLatency") }.getOrNull()
+    private val latencyMethod by lazy {
+        @SuppressLint("PrivateApi")
+        runCatching { AudioTrack::class.java.getMethod("getLatency") }.getOrNull()
+    }
 
     fun wrap(
         provider: AudioOutputProvider,
@@ -73,7 +81,6 @@ internal class AudioPositionDiagnostics {
                 lastOutputOffloaded = config.isOffload
                 val platformOutput = super.getAudioOutput(config)
                 val track = (platformOutput as? AudioTrackAudioOutput)?.audioTrack ?: return platformOutput
-                audioTrack = track
                 val diagnosticOutput =
                     onOutputEvent?.let { DiagnosticAudioOutput(platformOutput, config, it, onOutputSignal = onOutputSignal) }
                         ?: platformOutput
@@ -88,7 +95,7 @@ internal class AudioPositionDiagnostics {
                         null
                     }
                 val output = timestampOutput ?: diagnosticOutput
-                val active = ActiveOutput(track, config, output)
+                val active = ActiveOutput(track, Handler(Util.getCurrentOrMainLooper()))
                 activeOutput = active
                 return object : ForwardingAudioOutput(output) {
                     @Volatile private var released = false
@@ -97,6 +104,7 @@ internal class AudioPositionDiagnostics {
                             if (!released) {
                                 // Increment before reading routedDevice so a vendor getter failure still invalidates the anchor.
                                 timestampOutput?.onRoutingChanged()
+                                if (Looper.myLooper() === Looper.getMainLooper()) return@OnRoutingChangedListener
                                 try {
                                     onOutputSignal(track.routedDevice.outputSignal())
                                 } catch (_: RuntimeException) {
@@ -106,22 +114,40 @@ internal class AudioPositionDiagnostics {
                         }
 
                     init {
-                        track.addOnRoutingChangedListener(routingListener, Handler(Looper.getMainLooper()))
+                        track.addOnRoutingChangedListener(routingListener, active.handler)
                     }
 
                     override fun getPositionUs(): Long {
                         val positionUs = super.getPositionUs()
-                        synchronized(active) {
-                            active.lastPositionUs = positionUs
-                            active.lastPositionNs = System.nanoTime()
+                        if (active.sampleRequested) {
+                            active.sampleRequested = false
+                            active.details =
+                                try {
+                                    snapshot(
+                                        track = track,
+                                        config = config,
+                                        timestamp = timestampOutput?.lastTimestamp,
+                                        positionUs = positionUs,
+                                        nowNs = System.nanoTime(),
+                                        outputSpeed = output.playbackParameters.speed,
+                                    )
+                                } catch (error: RuntimeException) {
+                                    mapOf("audioPositionDiagnosticError" to error.javaClass.simpleName)
+                                }
                         }
                         return positionUs
+                    }
+
+                    override fun flush() {
+                        super.flush()
+                        active.details = emptyMap()
+                        active.sampleRequested = true
+                        active.head.set(null)
                     }
 
                     override fun release() {
                         released = true
                         track.removeOnRoutingChangedListener(routingListener)
-                        if (audioTrack === track) audioTrack = null
                         if (activeOutput === active) activeOutput = null
                         super.release()
                     }
@@ -132,12 +158,12 @@ internal class AudioPositionDiagnostics {
     private fun snapshot(
         track: AudioTrack,
         config: AudioOutputProvider.OutputConfig,
-        timestamp: AudioTimestamp,
+        timestamp: AudioTimestamp?,
         positionUs: Long,
         nowNs: Long,
         outputSpeed: Float,
     ): Map<String, String> {
-        val hasTimestamp = track.getTimestamp(timestamp)
+        val route = track.routedDevice
         val latencyMs = runCatching { latencyMethod?.invoke(track) as? Int }.getOrNull()
         val pcm = Util.isEncodingLinearPcm(config.encoding)
         val bufferDurationUs =
@@ -153,14 +179,14 @@ internal class AudioPositionDiagnostics {
             put("audioOutputSpeed", outputSpeed.toString())
             put("audioPlaybackHeadFrames", Integer.toUnsignedLong(track.playbackHeadPosition).toString())
             put("audioSampleRate", config.sampleRate.toString())
-            put("audioRouteType", track.routedDevice?.type.toString())
-            put("audioRouteId", track.routedDevice?.id.toString())
+            put("audioRouteType", route?.type.toString())
+            put("audioRouteId", route?.id.toString())
             put("audioOutputOffload", config.isOffload.toString())
             put("audioBufferDurationUs", bufferDurationUs.toString())
             put("audioTrackLatencyMs", latencyMs.toString())
             put("audioPcmFallbackLatencyUs", pcmFallbackLatencyUs(latencyMs, bufferDurationUs).toString())
-            put("audioTimestampAvailable", hasTimestamp.toString())
-            if (hasTimestamp) {
+            put("audioTimestampAvailable", (timestamp != null).toString())
+            if (timestamp != null) {
                 val timestampPositionUs =
                     timestamp.framePosition * C.MICROS_PER_SECOND / config.sampleRate +
                         ((nowNs - timestamp.nanoTime) / 1_000L * outputSpeed).toLong()

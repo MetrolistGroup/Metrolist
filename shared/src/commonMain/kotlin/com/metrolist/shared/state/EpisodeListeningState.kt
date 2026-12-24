@@ -18,6 +18,7 @@ object EpisodeListeningState {
             .get<MusicDatabase>()
             .dao()
             .episodeListeningProgress()
+            .keepLastOnDatabaseFailure()
             .map { rows -> rows.filter { it.hasStarted }.associateBy { it.id } }
             .distinctUntilChanged()
             .stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptyMap())

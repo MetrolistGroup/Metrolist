@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -72,7 +73,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canonicalHomeItemId
 import com.metrolist.shared.model.homeSectionLayout
-import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.model.playableSongs
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.GenreCard
@@ -121,7 +122,7 @@ fun BrowseContent(
     val layoutDirection = LocalLayoutDirection.current
     val isTv = LocalIsTv.current
     val contentFocusRequester = remember { FocusRequester() }
-    val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier
+    val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier
     // Phones keep two category cards per row; desktop and TV fit as many as the width allows.
     val fitCategories = isDesktop || isTv
     // Loading and empty states have nothing to focus, so Down keeps the default search (for example to the mini player).
@@ -297,7 +298,7 @@ fun BrowseContent(
                         }
                         page.sections.forEachIndexed { sectionIndex, section ->
                             if (section.items.isEmpty()) return@forEachIndexed
-                            val songs = section.items.toPlayableSongs()
+                            val songs = section.items.playableSongs()
                             if (section.items.all { it is BrowseItem }) {
                                 item(key = "section_${sectionIndex}_title", span = { GridItemSpan(maxLineSpan) }) {
                                     Text(
@@ -455,12 +456,3 @@ private fun LoadMore(
         }
     }
 }
-
-internal fun List<YTItem>.toPlayableSongs() =
-    mapNotNull { item ->
-        when (item) {
-            is SongItem -> item
-            is EpisodeItem -> item.toSongItem()
-            else -> null
-        }
-    }

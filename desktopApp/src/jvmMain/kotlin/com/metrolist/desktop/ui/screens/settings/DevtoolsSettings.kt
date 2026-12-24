@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -31,6 +32,7 @@ import com.metrolist.innertubex.extraction.strategy.PlaybackClientManifest
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.crash_logs
 import com.metrolist.shared.generated.resources.crash_restart
+import com.metrolist.shared.generated.resources.crash_save_log
 import com.metrolist.shared.generated.resources.devtools_playback_client
 import com.metrolist.shared.generated.resources.devtools_playback_client_automatic
 import com.metrolist.shared.generated.resources.devtools_playback_client_automatic_description
@@ -51,6 +53,7 @@ import com.metrolist.shared.generated.resources.devtools_title
 import com.metrolist.shared.generated.resources.settings_crash_reports_summary
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.crash.CrashLogsScreen
+import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.CapabilityStatusKey
 import com.metrolist.shared.ui.settings.ClientAccessKey
 import com.metrolist.shared.ui.settings.ClientAccessLabel
@@ -62,7 +65,13 @@ import org.jetbrains.compose.resources.stringResource
 fun DevtoolsSettingsScreen(colorScheme: ColorScheme) {
     var showCrashLogs by remember { mutableStateOf(false) }
     if (showCrashLogs) {
-        CrashLogsScreen(DesktopCrashRecovery.store, onClose = { showCrashLogs = false }, onShare = DesktopCrashRecovery::share)
+        CrashLogsScreen(
+            DesktopCrashRecovery.store,
+            onClose = { showCrashLogs = false },
+            onShare = DesktopCrashRecovery::share,
+            shareLabel = stringResource(Res.string.crash_save_log),
+            shareIcon = MetrolistIcons.Outlined.Download,
+        )
         return
     }
     var devtoolsEnabled by remember { mutableStateOf(true) }
@@ -131,14 +140,18 @@ fun DevtoolsSettingsScreen(colorScheme: ColorScheme) {
             )
         }
         item {
-            TextButton(onClick = { showCrashLogs = true }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.crash_logs)) }
-        }
-        item {
-            Text(
-                stringResource(Res.string.settings_crash_reports_summary),
-                modifier = Modifier.padding(horizontal = 16.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = colorScheme.onSurfaceVariant,
+            Material3SettingsGroup(
+                colorScheme = colorScheme,
+                items =
+                    listOf(
+                        Material3SettingsItem(
+                            title = { Text(stringResource(Res.string.crash_logs)) },
+                            description = { Text(stringResource(Res.string.settings_crash_reports_summary)) },
+                            icon = MetrolistIcons.Outlined.Warning,
+                            trailingContent = { Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null) },
+                            onClick = { showCrashLogs = true },
+                        ),
+                    ),
             )
         }
         if (!devtoolsEnabled) return@DragScrollableColumn
