@@ -46,6 +46,25 @@ internal fun bleedingArtworkWidth(
     availableHeight: Dp,
 ): Dp = availableHeight.coerceIn(availableWidth * 0.45f, availableWidth * 0.55f)
 
+/** Size of the full-height cover while lyrics are open, relative to its size beside the controls. */
+internal const val LYRICS_ARTWORK_SCALE = 0.86f
+
+/** Where the controls sit on the faded end of the full-height cover while lyrics are open. */
+internal class ArtworkOverlayBounds(
+    val margin: Dp,
+    val controlsWidth: Dp,
+)
+
+/** [scale] is the [sideBySidePlayerScale] of the same player. */
+internal fun artworkOverlayBounds(
+    bleedingWidth: Dp,
+    scale: Float,
+): ArtworkOverlayBounds {
+    val margin = (64.dp * scale).coerceAtLeast(24.dp)
+    // Below 320 dp the secondary row no longer fits its buttons.
+    return ArtworkOverlayBounds(margin, (bleedingWidth * LYRICS_ARTWORK_SCALE - margin * 2).coerceAtLeast(320.dp))
+}
+
 internal fun Density.sideBySidePlayerBounds(
     availableWidth: Dp,
     availableHeight: Dp,

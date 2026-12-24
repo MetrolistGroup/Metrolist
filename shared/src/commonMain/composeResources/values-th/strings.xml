@@ -232,7 +232,6 @@
     <string name="openrouter_auth_instruction">วางรหัสอนุญาตที่ OpenRouter แสดงในเบราว์เซอร์ของคุณ</string>
     <string name="openrouter_auth_code">รหัสอนุญาต</string>
     <string name="ai_translation_enable">แปลเนื้อเพลง</string>
-    <string name="ai_translation_enable_description">แสดงเนื้อเพลงในภาษาของคุณใต้เนื้อเพลงต้นฉบับ</string>
     <string name="artist">ศิลปิน</string>
     <string name="artist_latest_release">ผลงานล่าสุด</string>
     <string name="error_occurred">เกิดข้อผิดพลาด</string>

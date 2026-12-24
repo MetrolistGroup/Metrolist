@@ -353,6 +353,7 @@ class ListenTogetherManager(
 
     private var reconnectAttempts = 0
     private var sessionReconnectRejected = false
+    private var sessionClearedWhileLocked = false
     private var pingSequence = 0L
     private var lastPongSequence = 0L
     private val outstandingPings = LinkedHashMap<Long, OutstandingPing>()
@@ -432,6 +433,25 @@ class ListenTogetherManager(
             delay(500.milliseconds)
             if (hasPersistedSession) connect()
         }
+    }
+
+    /** Reloads the saved servers and room after credentials that were locked at construction became readable. */
+    fun restoreAfterCredentialRecovery() {
+        synchronized(participationLock) {
+            _servers.value = buildServers()
+            if (closed || hasActiveOrPendingRoom || hasPersistedSession) return
+            _serverUrl.value =
+                Settings.shared.listenTogetherServerUrl.takeIf(::isAllowedListenTogetherServerUrl) ?: DEFAULT_SERVER_URL
+            if (!sessionPersistenceEnabled) return
+            if (sessionClearedWhileLocked || !Settings.shared.listenTogetherEnabled) {
+                // Clearing the session could not reach it while the credentials were locked.
+                sessionClearedWhileLocked = false
+                Settings.shared.listenTogetherDesktopSession = ""
+                return
+            }
+            restoreSession()
+        }
+        if (hasPersistedSession) connect()
     }
 
     fun setEnabled(enabled: Boolean) {
@@ -2588,7 +2608,10 @@ class ListenTogetherManager(
                 playback.setPlaybackSpeedFromRemote(Settings.shared.playbackSpeed.coerceIn(0.5f, 2f))
             }
         }
-        if (clearSession && sessionPersistenceEnabled) Settings.shared.listenTogetherDesktopSession = ""
+        if (clearSession && sessionPersistenceEnabled) {
+            if (Settings.shared.credentialsPending) sessionClearedWhileLocked = true
+            Settings.shared.listenTogetherDesktopSession = ""
+        }
         if (clearSession) disconnectIfIdle()
     }
 

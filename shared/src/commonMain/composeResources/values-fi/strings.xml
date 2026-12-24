@@ -540,6 +540,9 @@
     <string name="lyrics_provider_kugou_description">Riveihin synkronoituja LRC-tiedostoja kestotiedoilla, erityisen hyödyllinen kiinalaiselle/aasialaiselle musiikille</string>
     <string name="lyrics_provider_paxsenix_description">Paxsenix hakee Apple Musicista sanoihin synkronoituja sanoituksia, taustalaulua ja translitterointeja</string>
     <string name="lyrics_provider_lyrics_plus_description">Useamman palvelun lähde sanoihin tai riveihin synkronoituna, laulajien rooleilla, taustalaululla ja translitteroinneilla</string>
+    <string name="lyrics_provider_youtube_captions_description">Tietyn Youtube-videon tekstitykset, sanoihin synkronoituna kun mahdollista</string>
+    <string name="lyrics_provider_youtube_music_description">Riveihin synkronoituja tai synkronoimattomia sanoituksia Youtube Musicista</string>
+    <string name="lyrics_provider_simpmusic_description">Yhteidön tekemiä sanoituksia Youtuben tunnuksen mukaan. Automaattinen haku käyttää tätä lähdettä vain musiikkivideoille.</string>
     <string name="lyrics_provider_unknown_description">Muut sanoituslähteet</string>
     <string name="lyrics_text_position_left">Vasen</string>
     <string name="lyrics_text_position_center">Keskellä</string>
@@ -566,12 +569,20 @@
     <string name="lyrics_active_by_real_timing_description">Korosta jokaista riviä vain niiden oman ajoituksensa ajan myös kun ne ovat limittäin</string>
     <string name="lyrics_progressive_blur">Kasvava sanoitusten sumennus</string>
     <string name="lyrics_progressive_blur_description">Kasvata sanoitusten sumennusta reunoja kohden pitäen aktiivisen rivin kuitenkin selvänä</string>
+    <string name="lyrics_plus_lighter">Plus lighter</string>
+    <string name="lyrics_plus_lighter_desc">Kirkastaa sanoituksia plus-lighter-sekoituksella nestemäisillä taustoilla</string>
     <!-- Privacy Settings -->
     <string name="privacy_settings_title">Tietosuoja</string>
+    <string name="privacy_diagnostics">Vianmääritys</string>
     <string name="sentry_reporting">Kaatumis- ja suorituskykyraportit</string>
     <string name="sentry_reporting_desc">Lähettää kaatumiset, virheet, suorituskykytiedot ja toiston tiedot, kuten kappaleen tiedot, Sentrylle. Poistaa kirjautumistiedot.</string>
     <string name="history_duration_desc">Kuunteluaika, jonka jälkeen kappale lisätään historiaan</string>
     <string name="privacy_blocklists">Estolistat</string>
+    <string name="blocked_songs">Estetyt kappaleet</string>
+    <string name="blocked_songs_desc">Palauta kappaleita, joista et tykännyt tai jotka estit</string>
+    <string name="blocked_songs_empty">Ei estettyjä kappaleita</string>
+    <string name="content_undo_hint">Voit perua tämän sijainnissa %1$s.</string>
+    <string name="content_undo_path">%1$s &gt; %2$s &gt; %3$s</string>
     <string name="blocked_artists">Estetyt artistit</string>
     <string name="blocked_artists_desc">Nämä artistit piilotetaan jonoista, suosituksista ja tilastoista</string>
     <string name="blocked_artists_empty">Ei estettyjä artisteja</string>
@@ -582,19 +593,34 @@
     </plurals>
     <!-- Settings: Android Auto -->
     <string name="android_auto_pinned_playlists">Kiinnitetyt autosoittolistat</string>
+    <string name="android_auto_pinned_playlists_order">Kotinäytön soittolistat näkyvät kiinnitysjärjestyksessä.</string>
     <string name="android_auto_pinned_playlists_count">Kiinnitetty %1$d/%2$d</string>
     <string name="android_auto_choose_pinned_playlists">Valitse autosoittolista</string>
     <string name="android_auto_pinned_playlist_mode">Soittolistan toisto</string>
     <string name="android_auto_pinned_playlist_mode_desc">Valitse, kuinka kiinnitetyt soittolistat alkavat</string>
     <string name="android_auto_play_in_order">Toista järjestyksessä</string>
+    <string name="android_auto_show_tracks">Näytä kappaleet</string>
     <string name="android_auto_no_playlists">Ei soittolistoja saatavilla.</string>
     <string name="android_auto_local_playlist">Tallennettu soittolista</string>
     <string name="android_auto_youtube_playlist">Youtube-soittolista</string>
     <string name="android_auto_driving_playlists">Autosoittolista</string>
     <string name="android_auto_song_playback_mode">Haun kappaleiden toisto</string>
+    <string name="android_auto_song_playback_mode_desc">Valitse mitä toistetaan klikatessa kappaletta hakutuloksissa</string>
+    <string name="android_auto_play_queue">Hakutulosten jono</string>
+    <string name="android_auto_play_single_song">Vain valittu kappale</string>
+    <string name="android_auto_play_radio">Radiomix valitusta kappaleesta</string>
+    <string name="android_auto_templates">Kuljettajaan keskittyvät näkymät</string>
+    <string name="android_auto_templates_desc">Näytä kotinäkymät ja koko toistonäkymä Android Autossa. Pidä tämä pois päältä käyttääksesi oletusmediaselainta. Yhdistä puhelimesi uudelleen ottaaksesi tämän asetuksen käyttöön.</string>
+    <string name="android_auto_voice_search_name_conflict">Äänihaun nimikonfliktit</string>
+    <string name="android_auto_voice_search_name_conflict_desc">Valitse mitä toistetaan kun hakusana vastaa sekä artistia että kappaletta.</string>
+    <string name="android_auto_voice_search_prefer_song">Toista kappale</string>
+    <string name="android_auto_voice_search_prefer_artist">Toista artisti</string>
     <string name="my_top_100">Oma top 100</string>
     <string name="uploaded_playlist_name">Lähetetty</string>
     <string name="prompt_continue_playback">Kysy toiston jatkamisesta</string>
+    <string name="resume_on_open_title">Jos musiikkia toistettiin suljettaessa sovellus</string>
+    <string name="resume_on_open_nothing">Älä tee mitään</string>
+    <string name="resume_on_open_continue">Jatka avatessa sovellus</string>
     <string name="continue_playback_title">Jatketaanko toistoa?</string>
     <string name="continue_playback_message">Toistetaanko "%1$s"?</string>
     <string name="yes">Kyllä</string>
@@ -633,13 +659,30 @@
         <item quantity="other">Tuotu %1$d kappaletta</item>
     </plurals>
     <string name="backup_restore_export_desc">Vie asetukset, kirjaston tietokanta, soittolistat, tykkäykset ja historia zip-tiedostoon</string>
+    <string name="backup_share_title">Jaa varmuuskopio</string>
+    <string name="backup_share_desc">Luo varmuuskopio ja jaa se suoraan toiseen sovellukseen</string>
     <string name="backup_restore_import_desc">Tuo Metrolist-varmuuskopio. Sovellus käynnistyy uudelleen onnistuneen tuonnin jälkeen.</string>
     <string name="backup_restore_busy">Työskennellään…</string>
+    <string name="automatic_backup">Automaattinen varmuuskopiointi</string>
+    <string name="automatic_backup_description">Luo automaattisesti paikallisen varmuuskopion ja säilyttää 10 viimeisintä versiota.</string>
+    <string name="automatic_backup_frequency">Varmuuskopioinnin aikaväli</string>
+    <string name="automatic_backup_daily">Joka päivä</string>
+    <string name="automatic_backup_weekly">Joka viikko</string>
+    <string name="automatic_backup_monthly">Joka kuukausi</string>
+    <string name="automatic_backup_location">Varmuuskopiot säilytetään tällä laitteella. Mobiilikäyttöjärjestelmät saattavat lykätä varmuuskopiointia. Tietokoneella varmuuskopioita luodaan vain Metrolistin ollessa auki.</string>
+    <string name="automatic_backup_restore">Palauta automaattinen varmuuskopio</string>
+    <string name="automatic_backup_restore_empty">Ei automaattisia varmuuskopioita saatavilla.</string>
+    <string name="automatic_backup_restore_desc">Valitse palautettava automaattinen varmuuskopio.</string>
     <string name="foreign_import_title">Tuo toisesta sovelluksesta</string>
     <string name="foreign_import_desc">Tuo tykkäyksesi, soittolistasi ja kuunteluhistoriasi InnerTune-, OuterTune-, ViMusic-, RiMusic-, Kreate- tai SimpMusic-varmuuskopiosta. Sovellus säilyttää nykyisen kirjastosi.</string>
+    <string name="legacy_recovery_export_title">Vie vanha kirjasto</string>
+    <string name="legacy_recovery_export_desc">Vie kirjasto, jota ei voitu tuoda versiosta 13, varmuuskopiotiedostona. Palauta se yrittääksesi siirtoa uudelleen.</string>
+    <string name="legacy_recovery_export_success">Vanha kirjasto viety</string>
+    <string name="legacy_recovery_export_failed">Vanhan kirjaston vieminen epäonnistui</string>
     <string name="foreign_import_success">Tuotiin %1$d kappaletta, %2$d tykkäystä, %3$d soittolistaa ja %4$d toistokertaa</string>
     <string name="foreign_import_unsupported">Tiedosto ei ole tuetun sovelluksen varmuuskopio</string>
     <string name="foreign_import_failed">Tuonti epäonnistui: %1$s</string>
+    <string name="foreign_import_error_generic">Varmuuskopion tuonti epäonnistui</string>
     <string name="backup_sensitive_title">Arkaluonteinen varmuuskopio</string>
     <string name="backup_sensitive_message">Varmuuskopiot sisältävät API-avaimesi, kirjautumistietosi, todennusevästeet, istunnon tunnisteet ja muita arkaluonteisia tietoja. Kuka tahansa tämän tiedoston saanut voi käyttää tilejäsi. Säilytä se turvallisesti äläkä koskaan jaa sitä.</string>
     <string name="restore_in_progress">Tuodaan varmuuskopiota...\nMetrolist käynnistyy automaattisesti uudelleen.</string>
@@ -869,10 +912,6 @@
     <string name="ai_api_key_label">Palvelun API-avain</string>
     <string name="ai_system_prompt_label">Järjestelmän kehote</string>
     <string name="ai_translation_enable">Käännä sanoitukset</string>
-    <string name="ai_translation_enable_description">Näytä sanoitukset omalla kielelläsi alkuperäisten sanojen alla</string>
-    <string name="ai_translation_for_track">Käännä tämä kappale</string>
-    <string name="ai_translation_new_title">Luo uusi tekoälykäännös</string>
-    <string name="ai_translation_new_desc">Luo uuden sanoituskäännöksen</string>
     <string name="ai_translation_mode_literal">Käännös</string>
     <string name="ai_translation_mode_transcribed">Transkriptio</string>
     <string name="device_language">Laitteen kieli</string>
@@ -1504,7 +1543,6 @@
     <string name="playback_error">Toistovirhe</string>
     <string name="spotify_login_title">Kirjaudu sisään Spotifyhin</string>
     <string name="spotify_login_unavailable">Spotifyhin kirjautuminen ei ole saatavilla</string>
-    <string name="spotify_webview_not_writable">Spotifyhin ei voida kirjautua, sillä sen WebView-profiili ei ole kirjoitettavissa.</string>
     <string name="spotify_session_read_failed">Spotify-istunnon lukeminen epäonnistui.</string>
     <string name="spotify_session_sign_in">Kirjaudu sisään Spotifyhin jatkaaksesi</string>
     <string name="spotify_login_sign_in">Spotify-kirjautuminen</string>
@@ -1773,16 +1811,13 @@
     <string name="shortcut_reload_app">Lataa sovellus uudelleen</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Lisää sanoitusten alle latinalaistettu versio</string>
-    <string name="ai_translation">Tekoälykäännökset</string>
     <string name="allow_song_to_be_liked_again">Salli tämän kappaleen uudelleen tykkääminen</string>
-    <string name="automatic_mode">Automaattinen</string>
     <string name="display_gaps_between_sections">Näytä välejä sanoitusosioiden väleissä</string>
     <string name="downloading_percent">Ladataan... %1$d%2$s</string>
     <string name="follow_agent_positioning_hints">Noudata eri roolien mukaista asettelua</string>
     <string name="hide_lyrics">Piilota sanoitukset</string>
     <string name="hide_queue">Piilota jono</string>
     <string name="lyrics_menu">Sanoitusvalikko</string>
-    <string name="manual_translate_this_track">Manuaalinen: Käännä tämä kappale</string>
     <string name="make_available_offline">Lataa offline-tilaa varten</string>
     <string name="media_details">Median tiedot</string>
     <string name="no_provider_results_found">Sanoituspalveluista ei löytynyt tuloksia</string>
@@ -1942,7 +1977,6 @@
     <string name="failed_to_load_logs">Lokien lataaminen epäonnistui: %1$s</string>
     <string name="logs_exported_to">Lokit viety kohteeseen %1$s</string>
     <string name="failed_to_export_logs">Lokien vienti epäonnistui</string>
-    <string name="expand_sidebar">Laajenna sivupalkki</string>
     <string name="imported_playlist">Tuotu soittolista</string>
     <string name="song_type">Kappale</string>
     <!-- Playlist Imports -->

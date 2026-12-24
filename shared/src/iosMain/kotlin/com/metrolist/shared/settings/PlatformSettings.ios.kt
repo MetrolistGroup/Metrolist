@@ -9,6 +9,15 @@ internal actual fun defaultMultiplatformSettings(): MultiplatformSettings {
     return IosSecureSettings(NSUserDefaultsSettings(defaults))
 }
 
+/** Returns true when credentials that were locked at launch became available. Call on the main thread. */
+internal fun recoverIosCredentials(): Boolean {
+    val settings = Settings.shared
+    if ((settings.settings as? IosSecureSettings)?.recover() != true) return false
+    settings.finishPendingSecretMigrations()
+    settings.refreshStoredValues()
+    return true
+}
+
 internal actual fun defaultMinimizeToTrayOnClose(): Boolean = false
 
 internal actual fun isDesktopMac(): Boolean = false

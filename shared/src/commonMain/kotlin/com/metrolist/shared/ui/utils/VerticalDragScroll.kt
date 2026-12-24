@@ -24,6 +24,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.tv.tvFocusRestorer
 import com.metrolist.shared.utils.isDesktop
 
 @Composable
@@ -32,17 +33,10 @@ private fun Modifier.verticalMouseDragScroll(
     enabled: Boolean,
     flingBehavior: FlingBehavior,
     reverseDirection: Boolean = false,
-    onScroll: ((Float) -> Unit)? = null,
 ): Modifier =
     if (isDesktop && enabled) {
         (if (reverseDirection) this else smoothWheelScroll(state, Orientation.Vertical))
-            .mouseDragScroll(
-                state,
-                horizontal = false,
-                flingBehavior = flingBehavior,
-                reverseDirection = reverseDirection,
-                onScroll = onScroll,
-            )
+            .mouseDragScroll(state, horizontal = false, flingBehavior = flingBehavior, reverseDirection = reverseDirection)
     } else {
         this
     }
@@ -68,12 +62,11 @@ fun DragScrollableColumn(
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     userScrollEnabled: Boolean = true,
     cacheWindow: LazyLayoutCacheWindow = LazyListDefaults.cacheWindow(state),
-    onUserScroll: ((Float) -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val flingBehavior = ScrollableDefaults.flingBehavior()
     LazyColumn(
-        modifier = modifier.verticalMouseDragScroll(state, userScrollEnabled, flingBehavior, onScroll = onUserScroll),
+        modifier = modifier.tvFocusRestorer().verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
         state = state,
         flingBehavior = flingBehavior,
         contentPadding = contentPadding,
@@ -99,7 +92,7 @@ fun DragScrollableGrid(
     val flingBehavior = ScrollableDefaults.flingBehavior()
     LazyVerticalGrid(
         columns = columns,
-        modifier = modifier.verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
+        modifier = modifier.tvFocusRestorer().verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
         state = state,
         flingBehavior = flingBehavior,
         contentPadding = contentPadding,

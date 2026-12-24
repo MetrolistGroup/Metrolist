@@ -59,9 +59,17 @@ A failed Home load keeps the content already shown. The inline error appears onl
 
 Spotify account imports first search with the source album in the query, then retry without it if no exact title, artist and duration match is found. This handles YouTube Music catalog entries whose album metadata differs while keeping the match checks unchanged.
 
-Android, desktop and iOS request suggestions after a 300 ms typing debounce and load results on submit. Only an empty field shows the search start page. Nonempty input keeps the suggestions page, with the typed query available as a search action while suggestions are unavailable. Existing suggestions stay visible while their replacement loads or fails. Clearing, submission and edits shorter than two characters discard remote suggestions; cancelled requests cannot publish old suggestions.
+Android, desktop and iOS request suggestions while the user types and load results on submit. `SearchSuggestionLoader` starts at most one request every 300 ms, keeps at most two in flight and always requests the latest text. Failures double the interval up to 9.6 seconds. Text already requested since the field was last empty or submitted comes from memory. Only an empty field shows the search start page. Nonempty input keeps the suggestions page, which never lists the typed text itself. Existing suggestions stay visible while their replacement loads or fails. Clearing, submission and edits shorter than two characters discard remote suggestions; cancelled requests cannot publish old suggestions, and a late response never replaces a newer one.
 
-Desktop inline search uses the shared debounce and does not start a separate preview search.
+Desktop inline search uses the shared loader and does not start a separate preview search.
+
+### Spotify and Apple Music links
+
+`parseExternalMusicLink` finds a Spotify or Apple Music link in search text, a shared message or an opened URL. Episodes, shows and other link types stay ordinary searches. `MusicLinkResolver` reads the title, artist, duration and explicit flag without an account. Spotify data comes from the public embed page that playlist import also uses, and `spotify.link` addresses are followed first. Apple Music data comes from the iTunes Lookup API with the link's storefront, or the content country when the link has none.
+
+The resolver then searches YouTube Music. A song opens only when its title and artist match and its duration is within five seconds, with the source's explicit flag preferred. Guest credits, soundtrack names and edition suffixes such as "Remastered 2011" and "Deluxe" may differ, but live, remix and other versions may not. YouTube Music adds a translation to titles in other scripts, such as "結び - musubi", and the resolver ignores it. The services can also spell an artist in different scripts. Then only the top result can match, with the same title and a duration within two seconds. The user's content filters apply to the results before matching. Without a match, the app searches for the title and artist instead of guessing.
+
+Pasting a link shows the match in the suggestions, and submitting it opens the match. Playlist links go to the playlist importer through `PendingPlaylistImport`. On Android the user must allow these domains in the system's link settings, because only their owners can verify them.
 
 ## Home
 
@@ -131,7 +139,7 @@ Providers advertise capabilities. Do not substitute a generic sidecar token for 
 
 A CDN 403 for an explicitly untokenized `_nopo` profile excludes that profile without discarding unrelated cached attestation. Tokenized or unidentified profiles invalidate attestation. Retain provider cooldowns, bounded mint deadlines and account/visitor validation.
 
-After a web-token rejection, audio requests try tokenless VISIONOS 0.1 first. If a tokenized profile was already rejected for the same song, they try `IOS_PRODUCER` next, because the remaining web clients carry the same rejected token. A failed probe continues through the normal clients. Video and YouTube canvas requests keep their video requirement and skip this audio-only preference.
+After a web-token rejection, audio requests try tokenless VISIONOS 0.1 first. If a tokenized or SABR profile was already rejected for the same song, they try `IOS_PRODUCER` next, because the remaining web clients carry the same rejected token. A failed probe continues through the normal clients. Video and YouTube canvas requests keep their video requirement and skip this audio-only preference.
 
 If the preferred clients fail for any reason, including a redirected watch page or a transport error, automatic playback still tries the deferred visionOS clients. They can request a stream without the watch configuration. Rate limits still stop extraction.
 

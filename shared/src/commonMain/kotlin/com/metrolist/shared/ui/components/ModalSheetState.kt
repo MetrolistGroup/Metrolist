@@ -1,5 +1,6 @@
 package com.metrolist.shared.ui.components
 
+import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.AnimationSpec
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.foundation.MutatePriority
@@ -21,6 +22,7 @@ import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -265,3 +267,16 @@ fun rememberModalSheetState(
             ),
     ) { ModalSheetState(initialValue, enabledValues, density, spatialSpec) { confirm.value(it) } }
 }
+
+/**
+ * Animates height changes of the sheet's content once the sheet is open. While the sheet slides in, [ModalSheetState]
+ * retargets the slide instead, because resizing on every frame would keep restarting it.
+ */
+@OptIn(ExperimentalMaterial3Api::class)
+@Composable
+fun Modifier.animateSettledContentSize(sheetState: ModalSheetState): Modifier =
+    if (sheetState.anchorsState.settledValue == SheetValue.Hidden) {
+        this
+    } else {
+        animateContentSize(MaterialTheme.motionScheme.defaultEffectsSpec())
+    }

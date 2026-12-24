@@ -670,12 +670,13 @@ class DefaultStreamResolver(
     ): PlaybackResource {
         val startTime = Clock.System.now().toEpochMilliseconds()
         val failureKey = FailureKey(videoId, sessionFingerprint, networkState().connectivityScope)
-        val excludedClients =
+        val recordedFailures =
             stateMutex.withLock {
                 val active = failedProfiles[failureKey].orEmpty().filterValues { it > startTime }
                 if (active.isEmpty()) failedProfiles.remove(failureKey) else failedProfiles[failureKey] = active.toMutableMap()
-                active.keys + excludedProfiles
+                active.keys
             }
+        val excludedClients = recordedFailures + excludedProfiles
         YtLogger.d(TAG, "resolve start hints=${hints.diagnosticSummary()} quality=$audioQuality")
         PlaybackEventLog.info(
             PlaybackEventKind.RESOLVE,
@@ -891,7 +892,13 @@ class DefaultStreamResolver(
                 buildList {
                     add(WebPoTokenHealth.TOKENLESS_AUDIO_CLIENT)
                     // The other web clients carry the same rejected token, so this song needs a stream without one.
-                    if (extractHints.allowProgressive && excludedClients.any { it.endsWith("__po") }) {
+                    if (
+                        extractHints.allowProgressive &&
+                        (
+                            excludedClients.any { it.endsWith("__po") } ||
+                                recordedFailures.any { it.contains("_SABR__") }
+                        )
+                    ) {
                         add(WebPoTokenHealth.TOKENLESS_PROGRESSIVE_CLIENT)
                     }
                 }.filterNot { it in excludedClients || "${it}__nopo" in excludedClients }

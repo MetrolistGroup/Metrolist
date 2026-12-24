@@ -40,7 +40,7 @@ python3 scripts/desktop-native-image/package.py \
   --image "$WORK/image" --platform linux-x64 --output "$WORK/packages"
 ```
 
-On Linux the builder holds `/tmp/metrolist-gradle.lock` and runs in a 16 GiB systemd user scope with 2 GiB swap. Native Image gets a 12 GiB heap, four processors and two compiler threads. Arguments go through a file, which also avoids the Windows command-line length limit. A failed build keeps the last good image.
+On Linux the builder holds `/tmp/metrolist-gradle.lock` and runs in a 16 GiB systemd user scope with 2 GiB swap. Native Image gets a 12 GiB heap, four processors and two compiler threads. `--dedicated-host` removes these limits for machines that run nothing else; CI uses it. Arguments go through a file, which also avoids the Windows command-line length limit. A failed build keeps the last good image.
 
 For Windows, build `metro-wv2-helper` for `win-x64` first so the prepare task can copy it, then run the prepare task on a Windows x64 host and pass `--platform windows-x64` to the builder and packager. GraalVM needs Visual Studio 2022 17.6 or newer with C++ and the Windows SDK; see the [GraalVM Windows guide](https://www.graalvm.org/jdk25/getting-started/windows/). The executable uses the GUI subsystem and `mainCRTStartup`.
 
@@ -52,7 +52,7 @@ The macOS package ships the JDK's `lib/fontconfig.properties.src` as `Contents/R
 
 Native input preparation uses the same [minimal FFmpeg JAR](build-performance.md#ffmpeg-cache) as JVM packages. Run `build-desktop-native.yml` manually with one target; the reusable workflow also serves release tags and the nightly and rejects pull requests. Each build runs on its target OS and architecture. Release native jobs run the strict launch smoke; nightlies skip it. Each job keeps a `desktop-native-<platform>-evidence` artifact for four days.
 
-The toolchain cache holds only the original GraalVM archives, rechecked by SHA-256 on every restore. Images, profiles, traces and compiled outputs are never cached. Native jobs restore Gradle caches read-only and never persist configuration caches, so generated credentials cannot enter a cache.
+The toolchain cache holds only the original GraalVM archives, rechecked by SHA-256 on every restore. Images, profiles, traces and compiled outputs are never cached. Native jobs build without the Gradle build cache and never persist configuration caches, so generated credentials cannot enter a cache. Only the Windows x64 job saves its Gradle home.
 
 Every native build scans jars and class directories on its classpath for Kotlin serialization bytecode in `com.metrolist.**`. The builder writes `serialization-config/reachability-metadata.json` under the work directory and adds it to `-H:ConfigurationFileDirectories`. It registers model types, companion fields and generated `serializer` methods, including generic overloads, object instances and the generated serializer singleton fallback. Field and method enumeration supports objects and named companions. Runtime annotations retain the enum and polymorphic lookup paths. The scanner never loads application classes and writes no absolute paths into metadata. These registrations cover signed-in request and response models even when the tracing agent only ran as a guest. Lookup follows [Platform.kt in kotlinx.serialization 1.13.0](https://github.com/Kotlin/kotlinx.serialization/blob/v1.13.0/core/jvmMain/src/kotlinx/serialization/internal/Platform.kt), the version on the native classpath.
 

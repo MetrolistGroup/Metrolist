@@ -6,6 +6,11 @@ export APPDIR
 export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}"
 export MALLOC_MMAP_THRESHOLD_="${MALLOC_MMAP_THRESHOLD_:-131072}"
 
+# Entries the user or another tool created stay alone.
+is_own_entry() {
+    [ -f "$1" ] && grep -qx 'X-Metrolist-AppImage=true' "$1"
+}
+
 install_desktop_entry() {
     # AppImage managers (such as Gear Lever) signal that integration is already handled.
     [ -z "${DESKTOPINTEGRATION:-}" ] || return 0
@@ -16,11 +21,21 @@ install_desktop_entry() {
         /*) data_home="$XDG_DATA_HOME" ;;
         *) data_home="$HOME/.local/share" ;;
     esac
+    for source in "$APPDIR"/*.desktop; do break; done
+    app_id="$(basename "$source" .desktop)"
+    target="$data_home/applications/$app_id.desktop"
+    # AppImages up to 14.2.0 named the entry Metrolist.desktop in both channels, and packages still may.
+    legacy="$data_home/applications/Metrolist.desktop"
     old_ifs="$IFS"
     IFS=:
     for directory in ${XDG_DATA_DIRS:-/usr/local/share:/usr/share}; do
-        if [ -f "$directory/applications/Metrolist.desktop" ]; then
+        [ "${directory%/}" != "${data_home%/}" ] || continue
+        if [ -f "$directory/applications/$app_id.desktop" ] ||
+            { [ "$app_id" = com.metrolist.desktop ] && [ -f "$directory/applications/Metrolist.desktop" ]; }; then
             IFS="$old_ifs"
+            # A leftover per-user entry of the same name would hide the installed package or Flatpak.
+            if is_own_entry "$target"; then rm -f "$target"; fi
+            if [ "$app_id" = com.metrolist.desktop ] && is_own_entry "$legacy"; then rm -f "$legacy"; fi
             return 0
         fi
     done
@@ -30,11 +45,8 @@ install_desktop_entry() {
         *'
 '*|*"$cr"*) return 1 ;;
     esac
-    target="$data_home/applications/Metrolist.desktop"
-    # Leave entries the user or another tool created alone.
-    if [ -f "$target" ] && ! grep -qx 'X-Metrolist-AppImage=true' "$target"; then
-        return 0
-    fi
+    if [ -f "$target" ] && ! is_own_entry "$target"; then return 0; fi
+    if [ "$app_id" = com.metrolist.desktop ] && [ -f "$legacy" ] && ! is_own_entry "$legacy"; then return 0; fi
     icon="$data_home/icons/hicolor/512x512/apps/Metrolist.png"
     mkdir -p "$data_home/applications" "$(dirname "$icon")" || return 1
     cp "$APPDIR/Metrolist.png" "$icon" || return 1
@@ -49,11 +61,16 @@ install_desktop_entry() {
                 Icon=*) printf 'Icon=%s\n' "$icon" ;;
                 *) printf '%s\n' "$line" ;;
             esac
-        done < "$APPDIR/com.metrolist.desktop.desktop" > "$entry" &&
+        done < "$source" > "$entry" &&
             printf '%s\n' 'X-Metrolist-AppImage=true' >> "$entry"
     } || ! chmod 644 "$entry" || ! mv -f "$entry" "$target"; then
         rm -f "$entry"
         return 1
+    fi
+    # The nightly removes only an entry that starts itself, because the other one belongs to the stable AppImage.
+    if is_own_entry "$legacy" &&
+        { [ "$app_id" = com.metrolist.desktop ] || grep -qxF "Exec=env \"$launcher\" %u" "$legacy"; }; then
+        rm -f "$legacy"
     fi
 }
 

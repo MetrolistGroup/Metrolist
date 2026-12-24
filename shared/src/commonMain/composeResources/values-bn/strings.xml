@@ -277,7 +277,6 @@
     <string name="openrouter_auth_instruction">আপনার ব্রাউজারে OpenRouter দেখানো অনুমোদন কোডটি পেস্ট করুন।</string>
     <string name="openrouter_auth_code">অনুমোদন কোড</string>
     <string name="ai_translation_enable">গানের কথা অনুবাদ করুন</string>
-    <string name="ai_translation_enable_description">মূল কথার নিচে আপনার ভাষায় গানের কথা দেখান</string>
     <string name="artist">আর্টিস্ট</string>
     <string name="artist_latest_release">সর্বশেষ প্রকাশনা</string>
     <string name="error_occurred">একটি ত্রুটি ঘটেছে</string>

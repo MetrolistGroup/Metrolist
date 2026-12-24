@@ -225,7 +225,6 @@
     <string name="openrouter_auth_instruction">Lim inn autorisasjonskoden som OpenRouter viser i nettlesaren.</string>
     <string name="openrouter_auth_code">Autorisasjonskode</string>
     <string name="ai_translation_enable">Omset songtekstar</string>
-    <string name="ai_translation_enable_description">Vis songtekstar på ditt språk under dei opphavlege orda</string>
     <string name="artist_latest_release">Nyaste utgjeving</string>
     <string name="error_occurred">Det oppstod ein feil</string>
     <string name="lyrics_romanization_enable">Songtekstar med latinske bokstavar</string>

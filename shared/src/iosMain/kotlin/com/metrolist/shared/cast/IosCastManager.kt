@@ -315,9 +315,17 @@ internal class IosCastManager(
                     }
                     session =
                         when (device.protocol) {
-                            CastProtocol.FCAST -> FcastSession(scope, device.host, device.port, BuildConfig.APP_VERSION)
-                            CastProtocol.GOOGLE_CAST -> GoogleCastSession(scope, device.host, device.port)
-                            CastProtocol.DLNA, CastProtocol.SONOS -> IosDlnaSession(scope, requireNotNull(device.endpoint))
+                            CastProtocol.FCAST -> {
+                                FcastSession(scope, device.host, device.port, BuildConfig.APP_VERSION)
+                            }
+
+                            CastProtocol.GOOGLE_CAST -> {
+                                GoogleCastSession(scope, device.host, device.port)
+                            }
+
+                            CastProtocol.DLNA, CastProtocol.SONOS -> {
+                                IosDlnaSession(scope, requireNotNull(device.endpoint), nextProxy::allowReceivers)
+                            }
                         }
                 }
                 activeDeviceId = device.id
@@ -339,10 +347,11 @@ internal class IosCastManager(
                 if (reservation != expectedReservation) throw CancellationException("Superseded cast load")
                 val receiver = loadingSession.state.value
                 check(receiver.connected) { "Receiver closed during media handoff" }
+                receiver.movedTo?.let { activeDeviceId = it.id }
                 mutableState.value =
                     CastState(
                         status = CastConnectionStatus.CONNECTED,
-                        device = device,
+                        device = receiver.movedTo ?: device,
                         isPlaying = receiver.isPlaying,
                         isBuffering = receiver.isBuffering,
                         positionMs = receiver.positionMs,
@@ -375,7 +384,7 @@ internal class IosCastManager(
                 ) {
                     resumeAbandonedReplacementLocked(abandoned, nextGeneration)
                 } else {
-                    val failure = state.value.error ?: CastError.CONNECTION_FAILED
+                    val failure = state.value.error ?: error.castErrorOr(CastError.CONNECTION_FAILED)
                     disconnectLocked(stopRemote = true, expectedReservation = expectedReservation)
                     if (reservation == expectedReservation) showError(failure)
                     Logger.w("IosCast", "Receiver load failed (${error::class.simpleName})")
@@ -423,10 +432,14 @@ internal class IosCastManager(
                         return@collect
                     }
                     if (!receiver.connected) {
-                        fail(CastError.PLAYBACK_FAILED, expectedReservation)
+                        fail(receiver.failure ?: CastError.PLAYBACK_FAILED, expectedReservation)
                     } else {
+                        // A pending reservation may already show another receiver.
+                        val movedTo = receiver.movedTo?.takeIf { reservation == expectedReservation }
+                        if (movedTo != null) activeDeviceId = movedTo.id
                         mutableState.value =
                             state.value.copy(
+                                device = movedTo ?: state.value.device,
                                 isPlaying = receiver.isPlaying,
                                 isBuffering = receiver.isBuffering,
                                 positionMs = receiver.positionMs,
@@ -507,9 +520,9 @@ internal class IosCastManager(
                 error: CancellationException,
             ) {
                 throw error
-            } catch (_: Exception) {
+            } catch (error: Exception) {
                 disconnectLocked(stopRemote = true, expectedReservation = expectedReservation)
-                if (reservation == expectedReservation) showError(CastError.PLAYBACK_FAILED)
+                if (reservation == expectedReservation) showError(error.castErrorOr(CastError.PLAYBACK_FAILED))
             }
         }
 
@@ -604,40 +617,20 @@ private suspend fun describeDevices(endpoint: String): List<CastDevice> {
             CastDevice("dlna:${descriptor.id}", descriptor.name, CastProtocol.DLNA, uri.host, uri.port, endpoint),
         )
     }
-    val service = "urn:schemas-upnp-org:service:ZoneGroupTopology:1"
-    val envelope =
-        """<s:Envelope xmlns:s="http://schemas.xmlsoap.org/soap/envelope/"><s:Body>""" +
-            """<u:GetZoneGroupState xmlns:u="$service"/></s:Body></s:Envelope>"""
-    val topology =
-        iosCastHttpRequestCancellable(
-            "http://${uri.host}:${uri.port}/ZoneGroupTopology/Control",
-            "POST",
-            mapOf("Content-Type" to "text/xml; charset=utf-8", "SOAPACTION" to "\"$service#GetZoneGroupState\""),
-            envelope.encodeToByteArray(),
-        ) { response ->
-            check(response.status in 200..299)
-            val state = checkNotNull(parseIosCastXml(response.body).text("ZoneGroupState"))
-            parseIosCastXml(state.encodeToByteArray())
+    val groups =
+        try {
+            requestSonosGroups(endpoint)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            // Keep the speaker listed, so that connecting to it can explain what is wrong.
+            Logger.w("IosCastDiscovery", "Sonos topology unavailable (${error::class.simpleName})")
+            return listOf(CastDevice("dlna:${descriptor.id}", descriptor.name, CastProtocol.SONOS, uri.host, uri.port, endpoint))
         }
-    return topology
-        .elements("ZoneGroup")
+    return groups
         .asSequence()
-        .mapNotNull { group ->
-            val id = group.attributes["Coordinator"] ?: return@mapNotNull null
-            val members = group.children.filter { it.name == "ZoneGroupMember" }
-            val leader = members.firstOrNull { it.attributes["UUID"] == id } ?: return@mapNotNull null
-            if (leader.attributes["Invisible"] == "1") return@mapNotNull null
-            val location = leader.attributes["Location"] ?: return@mapNotNull null
-            val leaderUrl = runCatching { validatedIosCastUrl(location) }.getOrNull() ?: return@mapNotNull null
-            val name =
-                members
-                    .filter {
-                        it.attributes["Invisible"] != "1"
-                    }.mapNotNull { it.attributes["ZoneName"]?.trim()?.takeIf(String::isNotEmpty) }
-                    .distinct()
-                    .joinToString(" + ")
-                    .ifEmpty { id }
-            CastDevice("dlna:uuid:$id", name, CastProtocol.SONOS, leaderUrl.host, leaderUrl.port, location)
-        }.take(MAX_SONOS_GROUPS)
+        .filter { it.coordinator.visible }
+        .mapNotNull { it.toCastDevice() }
+        .take(MAX_SONOS_GROUPS)
         .toList()
 }
