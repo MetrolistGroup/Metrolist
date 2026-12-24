@@ -487,6 +487,7 @@ fun BackupRestoreSettingsScreen(
                                     destination = destination,
                                     provider = data.provider,
                                     coverUrl = data.coverUrl,
+                                    sourceYouTubePlaylistId = data.sourceYouTubePlaylistId,
                                 ),
                             )
                     }

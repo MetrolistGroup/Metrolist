@@ -67,6 +67,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -195,16 +196,19 @@ import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
+import com.metrolist.shared.ui.utils.turn
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.utils.highResolutionArtworkUrl
 import com.metrolist.shared.utils.isPullToRefreshSupported
 import com.metrolist.shared.utils.monthlyAudienceText
 import com.metrolist.shared.utils.parseAudienceCount
 import com.metrolist.shared.utils.withoutPlaybackCountLabel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun ArtistScreen(
@@ -1353,6 +1357,9 @@ private fun ArtistHeader(
     }
 }
 
+// Longer than the image loader's 200 ms crossfade.
+private val PhotoFadeInDuration = 300.milliseconds
+
 @Composable
 private fun ArtistHeaderImage(
     imageUrl: String?,
@@ -1379,6 +1386,15 @@ private fun ArtistHeaderImage(
             else -> BiasAlignment(0f, -0.65f)
         }
     val surface = MaterialTheme.colorScheme.surface
+    // The square photo covers the whole header, so once it has faded in the blur below it is never seen.
+    var photoLoaded by remember(currentUrl) { mutableStateOf(false) }
+    val backdropCovered by produceState(false, square, photoLoaded) {
+        value = false
+        if (square && photoLoaded) {
+            delay(PhotoFadeInDuration)
+            value = true
+        }
+    }
     Box(modifier) {
         if (headerVideoLayer != null) {
             AsyncImage(
@@ -1404,12 +1420,14 @@ private fun ArtistHeaderImage(
                 )
             }
         } else {
-            BlurredArtworkBackground(
-                url = currentUrl,
-                modifier = Modifier.fillMaxSize(),
-                blurRadiusPx = with(LocalDensity.current) { 48.dp.toPx() },
-                verticalBias = if (isWide) -0.35f else -0.65f,
-            )
+            if (!backdropCovered) {
+                BlurredArtworkBackground(
+                    url = currentUrl,
+                    modifier = Modifier.fillMaxSize(),
+                    blurRadiusPx = with(LocalDensity.current) { 48.dp.toPx() },
+                    verticalBias = if (isWide) -0.35f else -0.65f,
+                )
+            }
             Box(
                 modifier =
                     Modifier
@@ -1424,6 +1442,7 @@ private fun ArtistHeaderImage(
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
                     alignment = imageAlignment,
+                    onImageLoaded = { photoLoaded = it },
                 )
             }
         }
@@ -2035,7 +2054,7 @@ private fun ArtistCompactSongColumn(
                         Box(
                             Modifier
                                 .squareArtworkSlot(44.dp, if (isCurrent) 1f else song.previewAspectRatio)
-                                .graphicsLayer { rotationZ = artworkRotation }
+                                .turn { artworkRotation }
                                 .clip(artworkShape),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -2209,7 +2228,7 @@ private fun ArtistSongListItem(
         Box(
             Modifier
                 .squareArtworkSlot(40.dp, if (isCurrent) 1f else song.previewAspectRatio)
-                .graphicsLayer { rotationZ = artworkRotation }
+                .turn { artworkRotation }
                 .clip(artworkShape),
             contentAlignment = Alignment.Center,
         ) {

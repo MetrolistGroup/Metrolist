@@ -55,6 +55,7 @@ import com.metrolist.shared.generated.resources.import_review_skipped
 import com.metrolist.shared.generated.resources.import_review_summary
 import com.metrolist.shared.generated.resources.import_review_synced
 import com.metrolist.shared.generated.resources.import_review_title
+import com.metrolist.shared.generated.resources.import_review_unavailable_choice
 import com.metrolist.shared.generated.resources.import_review_unskip
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.skip
@@ -324,7 +325,9 @@ private fun ReviewTrack(
                     overflow = TextOverflow.Ellipsis,
                     style = MaterialTheme.typography.titleSmall,
                 )
-                val label = stringResource(row.statusLabel)
+                val label =
+                    row.unavailableRecording?.let { stringResource(Res.string.import_review_unavailable_choice, it) }
+                        ?: stringResource(row.statusLabel)
                 Text(
                     if (selected == null) label else "$label · ${selected.title} · ${selected.artists.joinToString { it.name }}",
                     maxLines = 2,

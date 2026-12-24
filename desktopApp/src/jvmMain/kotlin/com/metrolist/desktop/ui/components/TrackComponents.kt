@@ -120,6 +120,7 @@ import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.gridCellShape
 import com.metrolist.shared.ui.utils.artistArtworkShape
+import com.metrolist.shared.ui.utils.turn
 import com.metrolist.shared.utils.formatDuration
 import org.jetbrains.compose.resources.stringResource
 
@@ -341,7 +342,7 @@ fun YTListItem(
                 Box(
                     modifier =
                         listThumbnailModifier
-                            .graphicsLayer { rotationZ = artworkRotation }
+                            .turn { artworkRotation }
                             .clip(shape),
                 ) {
                     AsyncImage(

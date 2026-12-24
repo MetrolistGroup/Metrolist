@@ -17,6 +17,19 @@ private class PlacementIndex<K : Any>(
     private val old = before.mapIndexed { index, pair -> pair to index }.toMap()
     private val current = after.mapIndexed { index, pair -> pair to index }.toMap()
 
+    fun alreadyPlaced(
+        added: SavedOccurrence,
+        previous: SavedOccurrence?,
+        next: SavedOccurrence,
+    ): Boolean {
+        val source = current[(key(added) ?: return false) to added.songId] ?: return false
+        val successor = current[(key(next) ?: return false) to next.songId] ?: return false
+        if (source >= successor) return false
+        if (previous == null) return true
+        val predecessor = current[(key(previous) ?: return false) to previous.songId] ?: return false
+        return predecessor < source
+    }
+
     fun canMove(
         added: SavedOccurrence,
         previous: SavedOccurrence?,
@@ -34,6 +47,24 @@ private class PlacementIndex<K : Any>(
     }
 }
 
+// Only mirror a known server order when all local and remote occurrences correspond one-to-one.
+private fun alignedRows(
+    local: List<PlaylistSongMap>,
+    remote: List<SongItem>,
+    saved: List<SavedOccurrence>,
+): List<PlaylistSongMap>? {
+    if (local.size != remote.size || local.any { it.pendingAccountKey != null }) return null
+    val known = saved.associateBy { it.mappingId }
+    val mappings =
+        local.associateBy { row ->
+            val setId = row.setVideoId ?: known[row.id]?.takeIf { it.songId == row.songId }?.setVideoId ?: return null
+            setId to row.songId
+        }
+    if (mappings.size != local.size) return null
+    val ordered = remote.map { song -> mappings[(song.playlistSetVideoId ?: return null) to song.id] ?: return null }
+    return ordered.takeIf { it.distinctBy(PlaylistSongMap::id).size == local.size }
+}
+
 internal suspend fun restorePlacement(
     database: MusicDatabase,
     repository: YouTubeRepository,
@@ -46,7 +77,10 @@ internal suspend fun restorePlacement(
 ): Boolean {
     val playlistId = checkNotNull(review.playlistId)
     if (review.remote && serverAfter == null) return false
-    val local = PlacementIndex(before.map { it.id to it.songId }, after.map { it.id to it.songId }) { it.mappingId }
+    val aligned = serverAfter?.let { alignedRows(after, it, saved) } ?: after
+    val originalIds = before.mapTo(mutableSetOf()) { it.id }
+    val original = if (aligned == after) before else aligned.filter { it.id in originalIds }
+    val local = PlacementIndex(original.map { it.id to it.songId }, aligned.map { it.id to it.songId }) { it.mappingId }
     val remote =
         if (serverBefore != null && serverAfter != null) {
             PlacementIndex(
@@ -64,7 +98,12 @@ internal suspend fun restorePlacement(
         val gap = anchors.binarySearchBy(added.index) { it.index }.inv()
         val next = anchors.getOrNull(gap) ?: continue
         val previous = anchors.getOrNull(gap - 1)
-        if (remote != null) {
+        val localDone = local.alreadyPlaced(added, previous, next)
+        if (!localDone && !local.canMove(added, previous, next)) {
+            complete = false
+            continue
+        }
+        if (remote != null && !remote.alreadyPlaced(added, previous, next)) {
             if (!remote.canMove(added, previous, next) || review.account != reviewAccount()) {
                 complete = false
                 continue
@@ -81,19 +120,21 @@ internal suspend fun restorePlacement(
             }
             remoteMoved = true
         }
-        if (local.canMove(added, previous, next)) {
-            moves += checkNotNull(added.mappingId) to checkNotNull(next.mappingId)
-        } else if (remote == null) {
-            complete = false
-        }
+        if (!localDone) moves += checkNotNull(added.mappingId) to checkNotNull(next.mappingId)
     }
-    if (moves.isNotEmpty()) {
+    val updateLocal = moves.isNotEmpty() || aligned != after
+    if (updateLocal) {
         try {
             database.withDatabaseTransaction {
                 val dao = database.dao()
                 val current = dao.findPlaylistEntity(playlistId)
                 check(review.destination(current) != null && review.account == reviewAccount())
                 check(dao.playlistSongMaps(playlistId, Int.MIN_VALUE) == after)
+                if (aligned != after) {
+                    aligned.forEachIndexed { position, row ->
+                        if (row.position != position) dao.updateMappingPosition(playlistId, row.id, position)
+                    }
+                }
                 for ((from, to) in moves) dao.moveMappingBefore(playlistId, from, to)
                 dao.updatePlaylistLastUpdated(playlistId)
             }
@@ -103,7 +144,7 @@ internal suspend fun restorePlacement(
             complete = false
         }
     }
-    if (moves.isNotEmpty() || remoteMoved) {
+    if (updateLocal || remoteMoved) {
         PlaylistChanges.notifyChanged(if (review.remote) checkNotNull(review.browseId) else playlistId)
     }
     return complete
