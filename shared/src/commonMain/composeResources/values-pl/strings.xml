@@ -1296,7 +1296,7 @@
     <string name="search_recognized_songs">Wyszukaj utwory</string>
     <string name="search_songs">Wyszukaj utwory</string>
     <string name="search_episodes">Wyszukaj odcinki</string>
-    <string name="search_songs_artists_podcasts">Szukaj utworów, wykonawców i podcastów</string>
+    <string name="search_songs_artists_podcasts">Wyszukaj…</string>
     <string name="see_all">Pokaż wszystko</string>
     <string name="select_all">Zaznacz wszystko</string>
     <string name="select_track_by_artist">Zaznacz %1$s w wykonaniu %2$s</string>
