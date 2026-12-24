@@ -84,6 +84,7 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
+import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.playback.playbackCrossfadeGains
 import com.metrolist.shared.playback.playbackCrossfadeProgress
 import com.metrolist.shared.playback.playbackFailureCategoryFromSabr
@@ -3974,12 +3975,14 @@ class ExoPlaybackPlayer(
     ): PlaybackFailure {
         val httpStatusCode = error.findMedia3HttpStatusCode()
         val category = error.media3PlaybackFailureCategory()
+        val outputFailure = category == PlaybackFailureCategory.DECODER || category == PlaybackFailureCategory.RENDERER
+        // Codes from 4000 are decoder, output and DRM errors. Below that, a new stream replaces unreadable or unparsable media.
         val mediaSourceFailure =
-            (category == PlaybackFailureCategory.TIMEOUT && error.stuckPlayerCause() != null) ||
-                (
-                    (error as? PlaybackException)?.errorCode?.let { it in 2000..2999 }
-                        ?: (category != PlaybackFailureCategory.DECODER && category != PlaybackFailureCategory.RENDERER)
-                )
+            when ((error as? PlaybackException)?.errorCode) {
+                in 2000..2999 -> true
+                null, in 1000..3999 -> !outputFailure
+                else -> false
+            }
         return PlaybackFailure(
             stage = stage,
             message = "Media3 playback failed",

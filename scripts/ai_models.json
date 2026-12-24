@@ -1,0 +1,104 @@
+{
+  "limits": { "input": 0.5, "output": 3.0 },
+  "providers": {
+    "OpenRouter": {
+      "source": "openrouter",
+      "models": [
+        { "id": "openai/gpt-6-luna" },
+        { "id": "anthropic/claude-haiku-5.5" },
+        { "id": "google/gemini-3.5-flash-lite" },
+        { "id": "google/gemini-3.1-flash-lite" },
+        { "id": "deepseek/deepseek-v4.1-flash-1214" },
+        { "id": "qwen/qwen3.8-flash" },
+        { "id": "google/gemma-4-31b-it" },
+        { "id": "nvidia/nemotron-3.5-super-vl:free" },
+        { "id": "z-ai/glm-5.3:free" },
+        {
+          "id": "google/gemma-4-31b-it:free",
+          "waive": ["structured_output"],
+          "why": "Backup for when the other free models are busy. JSON mode works, and the app checks the line count."
+        }
+      ]
+    },
+    "OpenCodeZen": {
+      "source": "opencode",
+      "models": [
+        { "id": "deepseek-v4.1-flash" },
+        { "id": "claude-haiku-5-5" },
+        { "id": "glm-5.3-flash" },
+        { "id": "deepseek-v4.1-flash-free" }
+      ]
+    },
+    "OpenCodeGo": {
+      "source": "opencode-go",
+      "models": [
+        { "id": "deepseek-v4.1-flash" },
+        { "id": "claude-haiku-5-5" },
+        { "id": "glm-5.3-flash" }
+      ]
+    },
+    "Kilo": {
+      "source": "kilo",
+      "models": [
+        { "id": "reflection/beam-contributor" },
+        { "id": "nvidia/nemotron-3.5-super-vl:free" },
+        { "id": "openai/gpt-6-luna" },
+        { "id": "anthropic/claude-haiku-5.5" },
+        { "id": "google/gemini-3.5-flash-lite" },
+        { "id": "qwen/qwen3.8-flash" }
+      ]
+    },
+    "Groq": {
+      "source": "groq",
+      "models": [{ "id": "openai/gpt-oss-120b" }, { "id": "openai/gpt-oss-20b" }]
+    },
+    "OpenAI": {
+      "source": "openai",
+      "models": [{ "id": "gpt-6-luna" }, { "id": "gpt-5.6-luna" }]
+    },
+    "Anthropic": {
+      "source": "anthropic",
+      "models": [{ "id": "claude-haiku-5-5" }]
+    },
+    "Gemini": {
+      "source": "google",
+      "models": [
+        { "id": "gemini-flash-lite-latest" },
+        { "id": "gemini-3.1-flash-lite" },
+        { "id": "gemma-4-31b-it" }
+      ]
+    },
+    "XAi": {
+      "source": "xai",
+      "models": [
+        {
+          "id": "grok-4.3",
+          "waive": ["price"],
+          "why": "xAI has no cheaper text model, and this one can skip reasoning."
+        }
+      ]
+    },
+    "Mistral": {
+      "source": "mistral",
+      "models": [{ "id": "mistral-small-latest" }, { "id": "ministral-14b-latest" }]
+    },
+    "Inception": {
+      "source": "inception",
+      "models": [{ "id": "mercury-3" }]
+    },
+    "DeepSeek": {
+      "source": "deepseek",
+      "models": [{ "id": "deepseek-flash" }]
+    },
+    "Perplexity": {
+      "source": "perplexity",
+      "models": [
+        {
+          "id": "sonar",
+          "waive": ["price", "status", "structured_output"],
+          "why": "Perplexity ended Sonar support on 2026-09-27 but still answers these requests. The app does not implement its Agent API."
+        }
+      ]
+    }
+  }
+}

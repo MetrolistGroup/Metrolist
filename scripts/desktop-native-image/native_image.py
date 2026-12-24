@@ -170,11 +170,15 @@ def macos_deployment_target(graal):
     return os.environ.get('MACOSX_DEPLOYMENT_TARGET') or macos_minimum_version([graal / 'lib/libawt.dylib'])
 
 
-def arguments(graal, work, output, target, experiment=False, agent=None, macos_version=None):
+def arguments(graal, work, output, target, experiment=False, agent=None, macos_version=None, dedicated_host=False):
     windows = target.startswith('windows-')
     compiler = graal / 'bin' / ('native-image.cmd' if windows else 'native-image')
-    options = [str(compiler), '-J-Xmx12g', '-J-XX:ActiveProcessorCount=4',
-               f'-J-Djava.io.tmpdir={work / "native-tmp"}', '--no-fallback', '--parallelism=2',
+    # Native Image sizes itself to the whole host by default, which only a dedicated build machine can afford.
+    limits = [] if dedicated_host else ['-J-Xmx12g', '-J-XX:ActiveProcessorCount=4', '--parallelism=2']
+    if dedicated_host and target.startswith('linux-'):
+        limits.append('-J-XX:+UseTransparentHugePages')
+    options = [str(compiler), *limits,
+               f'-J-Djava.io.tmpdir={work / "native-tmp"}', '--no-fallback',
                os.environ.get('NATIVE_IMAGE_OPTIMIZATION', '-Os') if experiment else '-Os',
                '--gc=' + (os.environ.get('NATIVE_IMAGE_GC', 'serial') if experiment else 'serial'),
                '--exact-reachability-metadata', '--enable-url-protocols=http,https',
@@ -186,7 +190,13 @@ def arguments(graal, work, output, target, experiment=False, agent=None, macos_v
         options += ['--add-opens=java.desktop/sun.awt=ALL-UNNAMED', '--add-opens=java.desktop/sun.awt.X11=ALL-UNNAMED']
     if not experiment:
         # Testers fall back like the JVM on a missing registration; CI smoke fails on any reported registration.
-        options += ['-R:MaximumHeapSizePercent=25', '-R:MinHeapSize=32m', '-R:MissingRegistrationReportingMode=Warn']
+        options += [
+            '-R:MaximumHeapSizePercent=25',
+            '-R:MinHeapSize=16m',
+            '-R:MaxNewSize=8m',
+            '-R:MaxHeapFree=8m',
+            '-R:MissingRegistrationReportingMode=Warn',
+        ]
         # The default x86-64-v3 / armv8.1-a target refuses to start on CPUs without AVX2 or on Raspberry Pi 4 class ARM.
         options += ['-march=compatibility']
         if windows:
@@ -207,7 +217,7 @@ def arguments(graal, work, output, target, experiment=False, agent=None, macos_v
     return [*options, '-cp', classpath, '-o', str(output.with_suffix('') if windows else output), main]
 
 
-def build(graal, work, target, experiment=False, agent=None):
+def build(graal, work, target, experiment=False, agent=None, dedicated_host=False):
     if target != host_platform() or target not in ('linux-x64', 'linux-arm64', 'windows-x64', 'macos-arm64'):
         raise ValueError('Native Image must build on its supported target OS and architecture')
     if target.startswith('linux-'):
@@ -247,7 +257,7 @@ def build(graal, work, target, experiment=False, agent=None):
         if target.startswith('windows') and not experiment:
             windows_resources(work, os.environ.get('ORG_GRADLE_PROJECT_appVersion') or next(
                 line.split('=', 1)[1] for line in (ROOT / 'gradle.properties').read_text().splitlines() if line.startswith('appVersion=')))
-        command = arguments(graal, work, output, target, experiment, agent, macos_version)
+        command = arguments(graal, work, output, target, experiment, agent, macos_version, dedicated_host)
         argfile = work / 'native-image.args'
         argfile.write_text('\n'.join(json.dumps(arg, ensure_ascii=False) for arg in command[1:]) + '\n', encoding='utf-8')
         command = [command[0], '@' + str(argfile)]
@@ -309,6 +319,8 @@ def main():
     parser.add_argument('--platform', default=host_platform())
     parser.add_argument('--experiment', action='store_true')
     parser.add_argument('--agent', type=Path)
+    parser.add_argument('--dedicated-host', action='store_true',
+                        help='use every processor and most of the memory, for build machines that run nothing else')
     parser.add_argument('--inside-scope', action='store_true', help=argparse.SUPPRESS)
     args = parser.parse_args()
     args.work = args.work.resolve(); args.graalvm = args.graalvm.resolve()
@@ -321,12 +333,12 @@ def main():
         import fcntl
         with open('/tmp/metrolist-gradle.lock', 'w') as lock:
             fcntl.flock(lock, fcntl.LOCK_EX)
-            command = ['systemd-run', '--user', '--scope', '--quiet', '-p', 'MemoryMax=16G',
-                       '-p', 'MemorySwapMax=2G', '-p', 'CPUWeight=50', sys.executable,
+            limits = [] if args.dedicated_host else ['-p', 'MemoryMax=16G', '-p', 'MemorySwapMax=2G', '-p', 'CPUWeight=50']
+            command = ['systemd-run', '--user', '--scope', '--quiet', *limits, sys.executable,
                        str(Path(__file__).resolve()), *sys.argv[1:], '--inside-scope']
             subprocess.run(command, check=True)
     else:
-        build(args.graalvm, args.work, args.platform, args.experiment, args.agent)
+        build(args.graalvm, args.work, args.platform, args.experiment, args.agent, args.dedicated_host)
 
 
 if __name__ == '__main__':

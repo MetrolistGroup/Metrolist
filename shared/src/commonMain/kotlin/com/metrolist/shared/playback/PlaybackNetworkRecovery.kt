@@ -20,6 +20,10 @@ import kotlin.time.TimeSource
 object PlaybackNetworkRecovery {
     private val HANDOFF = 20.seconds
 
+    // How long an interrupted song waits for a usable connection, and how long a song that has not started does.
+    const val INTERRUPTED_STALL_LIMIT_MS = 600_000L
+    const val START_STALL_LIMIT_MS = 120_000L
+
     fun handles(category: PlaybackFailureCategory): Boolean =
         category == PlaybackFailureCategory.NETWORK || category == PlaybackFailureCategory.TIMEOUT
 
@@ -36,6 +40,8 @@ object PlaybackNetworkRecovery {
         onReconnecting: (Boolean) -> Unit,
         stateChanges: Flow<Unit>,
         timeSource: TimeSource = TimeSource.Monotonic,
+        stallLimitMs: Long = INTERRUPTED_STALL_LIMIT_MS,
+        attemptTimeoutMs: Long = 30_000L,
         finishAfterDeadline: () -> Boolean = { false },
         retry: suspend () -> Boolean,
     ): Boolean =
@@ -90,14 +96,14 @@ object PlaybackNetworkRecovery {
                     previousTime = now
                     previousPosition = position
                     onReconnecting(stalledMs >= 1_000L)
-                    if (stalledMs >= 120_000L) break
+                    if (stalledMs >= stallLimitMs) break
                     if (attempt == null && connected() && now >= nextAttemptMs) {
                         attempt =
                             async {
                                 try {
                                     coroutineScope {
                                         val work = async { retry() }
-                                        if (withTimeoutOrNull(30_000L) { work.join() } == null) {
+                                        if (withTimeoutOrNull(attemptTimeoutMs) { work.join() } == null) {
                                             // Past the deadline, admitted work may finish and hand off its result in a bounded window.
                                             var handoff: TimeMark? = null
                                             while (work.isActive) {

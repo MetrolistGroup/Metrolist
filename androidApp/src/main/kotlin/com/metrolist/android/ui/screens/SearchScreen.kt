@@ -55,7 +55,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
@@ -72,6 +71,7 @@ import com.metrolist.android.LocalPlayerExpanded
 import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.playback.LocalPlayerConnection
+import com.metrolist.android.playback.resolveIncomingPlaybackSong
 import com.metrolist.android.ui.component.SwipeGestureHandler
 import com.metrolist.android.ui.menu.AlbumMenu
 import com.metrolist.android.ui.menu.ArtistMenu
@@ -79,8 +79,9 @@ import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.PodcastMenu
 import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.android.ui.utils.playSong
+import com.metrolist.android.ui.utils.withAlbumSongs
 import com.metrolist.android.utils.copyToClipboard
-import com.metrolist.android.utils.startActivitySafely
+import com.metrolist.android.utils.shareText
 import com.metrolist.android.viewmodels.SearchViewModel
 import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.metrolist.shared.generated.resources.Res
@@ -97,13 +98,14 @@ import com.metrolist.shared.generated.resources.voice_search_unavailable
 import com.metrolist.shared.generated.resources.youtube_music
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
-import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.musiclink.MusicLinkTarget
+import com.metrolist.shared.musiclink.PendingPlaylistImport
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
@@ -120,6 +122,7 @@ import com.metrolist.shared.ui.navigation.PredictiveNavigationContent
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.screens.SearchScreen
 import com.metrolist.shared.ui.screens.searchScreenText
+import com.metrolist.shared.ui.tv.tvFloatingButton
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.parseYouTubeStartPositionMs
 import com.metrolist.shared.utils.parseYouTubeUrl
@@ -145,6 +148,7 @@ fun SearchScreen(
     val albumLinkText = stringResource(Res.string.album_link)
     val artistLinkText = stringResource(Res.string.artist_link)
     val playlistLinkText = stringResource(Res.string.playlist_link)
+    val youtubeMusicLabel = stringResource(Res.string.youtube_music)
 
     val searchUiState by searchViewModel.shared.uiState.collectAsState()
     val query = searchUiState.query
@@ -238,6 +242,7 @@ fun SearchScreen(
         onDispose {
             if (context.findActivity()?.isChangingConfigurations != true) {
                 searchViewModel.hasRequestedInitialFocus = false
+                searchViewModel.shared.cancelMusicLink()
             }
             dismissKeyboardAndFocus()
             onSearchResultsVisible(false)
@@ -283,18 +288,12 @@ fun SearchScreen(
 
             is YouTubeUrlParser.ParsedUrl.Video -> {
                 scope.launch {
-                    val info =
-                        runCatching {
-                            GlobalYouTubeRepository.instance.getSongPlayerInformation(parsed.id)
-                        }.getOrNull()
                     val song =
-                        SongItem(
-                            id = parsed.id,
-                            title = info?.title ?: parsed.id,
-                            thumbnail = info?.thumbnail,
-                            artists = listOf(ArtistTiny(id = null, name = info?.artist ?: getString(Res.string.youtube_music))),
-                            album = null,
-                            duration = info?.durationSeconds,
+                        resolveIncomingPlaybackSong(
+                            videoId = parsed.id,
+                            fallbackArtist = youtubeMusicLabel,
+                            loadMetadata = GlobalYouTubeRepository.instance::getSongMetadata,
+                            loadPlayerInformation = GlobalYouTubeRepository.instance::getSongPlayerInformation,
                         )
                     playerConnection?.playSong(song, "", startPositionMs = parseYouTubeStartPositionMs(text))
                 }
@@ -329,8 +328,63 @@ fun SearchScreen(
             focusManager.clearFocus(force = true)
             if (!routeYouTubeUrl(normalized)) {
                 isResultsPage = true
-                searchViewModel.shared.onQueryChange(normalized)
                 searchViewModel.shared.searchQuery(normalized)
+            }
+        }
+    }
+
+    val openItem: (YTItem) -> Unit = { item ->
+        dismissKeyboardAndFocus()
+        when (item) {
+            is SongItem -> {
+                searchViewModel.shared.addPlayedSearchSong(item)
+                playSong(item, playerConnection, scope)
+            }
+
+            is AlbumItem -> {
+                navigator.navigate(Screen.Album(item.id))
+            }
+
+            is ArtistItem -> {
+                CollectionPreviews.record(item)
+                navigator.navigate(Screen.Artist(item.id))
+            }
+
+            is PlaylistItem -> {
+                navigator.navigate(Screen.Playlist(item.id, thumbnailHint = item.thumbnail))
+            }
+
+            is PodcastItem -> {
+                navigator.navigate(Screen.Podcast(item.id))
+            }
+
+            is EpisodeItem -> {
+                playSong(item.toSongItem(), playerConnection, scope)
+            }
+
+            else -> {}
+        }
+    }
+
+    val musicLinkTarget = searchUiState.musicLinkTarget
+    LaunchedEffect(musicLinkTarget, playerConnection) {
+        // A shared link can start the app, so the player may connect after the link is ready.
+        if (musicLinkTarget == null || playerConnection == null) return@LaunchedEffect
+        returnToMainSearch()
+        // Keep the keyboard closed, because this return is not the user asking for another search.
+        searchViewModel.hasRequestedInitialFocus = true
+        when (musicLinkTarget) {
+            is MusicLinkTarget.Item -> {
+                openItem(musicLinkTarget.item)
+            }
+
+            is MusicLinkTarget.Playlist -> {
+                PendingPlaylistImport.open(musicLinkTarget.url)
+                navigator.navigate(Screen.PlaylistImport)
+            }
+
+            is MusicLinkTarget.Search -> {
+                submitSearch(musicLinkTarget.query)
             }
         }
     }
@@ -450,38 +504,7 @@ fun SearchScreen(
                                 playSong(item, playerConnection, scope, startVideo = true)
                             }
                         },
-                        onItemClick = { item ->
-                            dismissKeyboardAndFocus()
-                            when (item) {
-                                is SongItem -> {
-                                    searchViewModel.shared.addPlayedSearchSong(item)
-                                    playSong(item, playerConnection, scope)
-                                }
-
-                                is AlbumItem -> {
-                                    navigator.navigate(Screen.Album(item.id))
-                                }
-
-                                is ArtistItem -> {
-                                    CollectionPreviews.record(item)
-                                    navigator.navigate(Screen.Artist(item.id))
-                                }
-
-                                is PlaylistItem -> {
-                                    navigator.navigate(Screen.Playlist(item.id, thumbnailHint = item.thumbnail))
-                                }
-
-                                is PodcastItem -> {
-                                    navigator.navigate(Screen.Podcast(item.id))
-                                }
-
-                                is EpisodeItem -> {
-                                    playSong(item.toSongItem(), playerConnection, scope)
-                                }
-
-                                else -> {}
-                            }
-                        },
+                        onItemClick = openItem,
                         onPlaylistPlay = { playlist ->
                             dismissKeyboardAndFocus()
                             playerConnection?.playPlaylist(playlist.id, playlist.title)
@@ -571,6 +594,7 @@ fun SearchScreen(
                         .padding(end = 16.dp, bottom = maxOf(imeBottomInset, floatingActionsBottomInset.value) + 16.dp),
             ) {
                 FloatingActionButton(
+                    modifier = Modifier.tvFloatingButton(),
                     onClick = { navigator.openRecognition() },
                     shape = RoundedCornerShape(12.dp),
                     containerColor = MaterialTheme.colorScheme.primaryContainer,
@@ -596,14 +620,7 @@ fun SearchScreen(
             onAddToQueue = { playerConnection?.addToQueue(song) },
             onLike = { SongLikeState.toggleLike(song) },
             onShare = {
-                val shareIntent =
-                    Intent(Intent.ACTION_SEND).apply {
-                        type = "text/plain"
-                        putExtra(Intent.EXTRA_TEXT, ShareUrls.song(song.id))
-                    }
-                val chooser = Intent.createChooser(shareIntent, shareSongText)
-                chooser.addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
-                context.startActivitySafely(chooser)
+                context.shareText(ShareUrls.song(song.id), shareSongText)
             },
             onGoToAlbum = song.album?.id?.let { albumId -> { navigator.navigate(Screen.Album(albumId)) } },
             onGoToArtist = { navigator.navigate(Screen.Artist(it)) },
@@ -620,14 +637,7 @@ fun SearchScreen(
             },
             onAddToQueue = {
                 showAlbumMenu = null
-                scope.launch {
-                    playerConnection?.addToQueue(
-                        GlobalYouTubeRepository.instance
-                            .getAlbum(album.id)
-                            ?.songs
-                            .orEmpty(),
-                    )
-                }
+                scope.withAlbumSongs(album) { songs -> playerConnection?.addToQueue(songs) }
             },
             onShare = {
                 showAlbumMenu = null
@@ -665,15 +675,7 @@ fun SearchScreen(
             onPlayNext = { withPodcastSongs(podcast) { playerConnection?.addToQueue(it, playNext = true) } },
             onAddToQueue = { withPodcastSongs(podcast) { playerConnection?.addToQueue(it) } },
             onShare = {
-                context.startActivitySafely(
-                    Intent.createChooser(
-                        Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, ShareUrls.podcast(podcast.id))
-                        },
-                        sharePodcastText,
-                    ),
-                )
+                context.shareText(ShareUrls.podcast(podcast.id), sharePodcastText)
             },
         )
     }

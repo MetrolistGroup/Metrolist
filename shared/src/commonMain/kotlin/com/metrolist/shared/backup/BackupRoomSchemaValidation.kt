@@ -6,13 +6,62 @@ import androidx.room3.util.TableInfo
 import androidx.room3.util.ViewInfo
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteDriver
+import androidx.sqlite.execSQL
 import com.metrolist.shared.db.DATABASE_MIGRATIONS
 import com.metrolist.shared.db.DATABASE_VERSION
 import com.metrolist.shared.db.DATA_REPAIRS_TABLE
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.recoverSongPlayTimes
 
-suspend fun validateAndMigrateBackupDatabase(
+data class BackupDatabaseInfo(
+    val version: Int,
+    val identityHash: String?,
+)
+
+/** Rejects damaged files and foreign triggers before anything writes to the staged database. */
+fun readBackupDatabaseInfo(connection: SQLiteConnection): BackupDatabaseInfo {
+    validateBackupDatabaseTriggers(connection)
+    validateBackupDatabaseIntegrity(connection)
+    val version =
+        connection.prepare("PRAGMA user_version").use {
+            check(it.step()) { "Backup database version is unavailable" }
+            it.getLong(0).toInt()
+        }
+    return BackupDatabaseInfo(version, readRoomIdentityHash(connection))
+}
+
+fun readRoomIdentityHash(connection: SQLiteConnection): String? =
+    runCatching {
+        connection.prepare("SELECT identity_hash FROM room_master_table WHERE id = 42").use {
+            if (it.step()) it.getText(0) else null
+        }
+    }.getOrNull()
+
+/** Brings a staged backup database to the current schema. [convertLegacy] must replace the file at [path] with a converted copy. */
+suspend fun prepareRestoredDatabase(
+    path: String,
+    referencePath: String,
+    driver: SQLiteDriver,
+    backup: BackupDatabaseInfo,
+    manifest: BackupManifest?,
+    currentIdentityHash: String?,
+    convertLegacy: suspend (Int) -> Unit,
+    databaseBuilder: (String) -> RoomDatabase.Builder<MusicDatabase>,
+) {
+    requireSupportedBackupDatabaseVersion(backup.version, DATABASE_VERSION)
+    manifest?.databaseVersion?.let { check(it == backup.version) { "Backup database version does not match its manifest" } }
+    if (shouldConvertRestoredDatabase(backup.version, backup.identityHash, DATABASE_VERSION, currentIdentityHash)) {
+        convertLegacy(backup.version)
+    }
+    validateAndMigrateBackupDatabase(path, referencePath, driver, databaseBuilder)
+    driver.open(path).use { connection ->
+        // Legacy history files on this device belong to the replaced library.
+        connection.execSQL("INSERT OR REPLACE INTO history_import_policy (id, enabled) VALUES (1, 0)")
+        invalidateRestoredDataRepairs(connection)
+    }
+}
+
+internal suspend fun validateAndMigrateBackupDatabase(
     path: String,
     referencePath: String,
     driver: SQLiteDriver,

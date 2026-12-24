@@ -1,0 +1,5 @@
+inheritance: true
+reviews:
+  auto_review:
+    labels:
+      - "!crowdin-sync"

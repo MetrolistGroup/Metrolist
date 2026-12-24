@@ -5469,9 +5469,6 @@
       "glob": "logo.png"
     },
     {
-      "glob": "logo.svg"
-    },
-    {
       "glob": "nucleus/native/linux-x64/libnucleus_linux_theme.so"
     },
     {

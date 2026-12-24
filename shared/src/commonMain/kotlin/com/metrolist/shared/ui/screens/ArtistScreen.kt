@@ -67,6 +67,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
@@ -82,6 +83,7 @@ import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -187,20 +189,26 @@ import com.metrolist.shared.ui.navigation.navigationPageSource
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.widthBreakpoint
 import com.metrolist.shared.ui.theme.morphSafe
+import com.metrolist.shared.ui.tv.tvCarouselItem
+import com.metrolist.shared.ui.tv.tvRevealWhole
+import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
+import com.metrolist.shared.ui.utils.turn
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.utils.highResolutionArtworkUrl
 import com.metrolist.shared.utils.isPullToRefreshSupported
 import com.metrolist.shared.utils.monthlyAudienceText
 import com.metrolist.shared.utils.parseAudienceCount
 import com.metrolist.shared.utils.withoutPlaybackCountLabel
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
 fun ArtistScreen(
@@ -446,7 +454,7 @@ private fun ArtistScreenContent(
     val librarySection = remember(page) { page.librarySection }
     val isTv = LocalIsTv.current
     val contentFocusRequester = remember { FocusRequester() }
-    val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier
+    val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier
     val containerTop = remember { mutableFloatStateOf(0f) }
     BoxWithConstraints(
         modifier =
@@ -980,8 +988,10 @@ private fun ArtistHeader(
     scrollCollapseProgress: () -> Float = { 0f },
     contentAlpha: () -> Float = { 1f },
 ) {
-    val isHeroVisible by remember(contentAlpha) {
-        derivedStateOf { contentAlpha() > 0f }
+    val isTv = LocalIsTv.current
+    // The D-pad passes over disabled buttons, so on TV the faded hero stays reachable and scrolls back in on focus.
+    val isHeroVisible by remember(contentAlpha, isTv) {
+        derivedStateOf { isTv || contentAlpha() > 0f }
     }
     val actionsEnabled = !isPlaceholder && isHeroVisible
     val isLightSurface = MaterialTheme.colorScheme.surface.luminance() > 0.5f
@@ -1003,7 +1013,7 @@ private fun ArtistHeader(
         )
 
     Box(
-        modifier = Modifier.fillMaxWidth().heightIn(min = heroHeight),
+        modifier = Modifier.fillMaxWidth().tvRevealWhole().heightIn(min = heroHeight),
         contentAlignment = Alignment.BottomCenter,
     ) {
         Column(
@@ -1347,6 +1357,9 @@ private fun ArtistHeader(
     }
 }
 
+// Longer than the image loader's 200 ms crossfade.
+private val PhotoFadeInDuration = 300.milliseconds
+
 @Composable
 private fun ArtistHeaderImage(
     imageUrl: String?,
@@ -1373,6 +1386,15 @@ private fun ArtistHeaderImage(
             else -> BiasAlignment(0f, -0.65f)
         }
     val surface = MaterialTheme.colorScheme.surface
+    // The square photo covers the whole header, so once it has faded in the blur below it is never seen.
+    var photoLoaded by remember(currentUrl) { mutableStateOf(false) }
+    val backdropCovered by produceState(false, square, photoLoaded) {
+        value = false
+        if (square && photoLoaded) {
+            delay(PhotoFadeInDuration)
+            value = true
+        }
+    }
     Box(modifier) {
         if (headerVideoLayer != null) {
             AsyncImage(
@@ -1398,12 +1420,14 @@ private fun ArtistHeaderImage(
                 )
             }
         } else {
-            BlurredArtworkBackground(
-                url = currentUrl,
-                modifier = Modifier.fillMaxSize(),
-                blurRadiusPx = with(LocalDensity.current) { 48.dp.toPx() },
-                verticalBias = if (isWide) -0.35f else -0.65f,
-            )
+            if (!backdropCovered) {
+                BlurredArtworkBackground(
+                    url = currentUrl,
+                    modifier = Modifier.fillMaxSize(),
+                    blurRadiusPx = with(LocalDensity.current) { 48.dp.toPx() },
+                    verticalBias = if (isWide) -0.35f else -0.65f,
+                )
+            }
             Box(
                 modifier =
                     Modifier
@@ -1418,6 +1442,7 @@ private fun ArtistHeaderImage(
                     modifier = Modifier.fillMaxSize(),
                     contentScale = ContentScale.Crop,
                     alignment = imageAlignment,
+                    onImageLoaded = { photoLoaded = it },
                 )
             }
         }
@@ -1580,6 +1605,7 @@ private fun ArtistSectionContent(
                         .fillMaxWidth()
                         .navigationPageSource(token)
                         .artworkMenuActions({ onItemLongClick(release) }, menuLabel)
+                        .tvRowActions()
                         .combinedClickable(
                             onClick = {
                                 artworkSource.select()
@@ -1665,6 +1691,7 @@ private fun ArtistSectionContent(
                 }
                 YTGridItem(
                     item = item,
+                    modifier = Modifier.tvCarouselItem(carouselState, index, carouselItemDrawInfo),
                     onClick = { onItemClick(item) },
                     onLongClick = { onItemLongClick(item) },
                     fillWidth = true,
@@ -1764,7 +1791,7 @@ private fun ArtistSectionContent(
                     (item as? AlbumItem)?.let { album ->
                         AlbumArtworkSource(album, token) { onAlbumArtworkClick?.invoke(album, token) ?: onItemClick(album) }
                     }
-                Box(Modifier.fillMaxWidth()) {
+                Box(Modifier.fillMaxWidth().tvCarouselItem(carouselState, index, carouselItemDrawInfo)) {
                     YTGridItem(
                         item = item,
                         onClick = {
@@ -1870,6 +1897,7 @@ private fun ArtistWideSpotlightSection(
                                 .clip(RoundedCornerShape(12.dp))
                                 .navigationPageSource(token)
                                 .artworkMenuActions({ onItemLongClick(latestRelease) }, menuLabel)
+                                .tvRowActions()
                                 .combinedClickable(
                                     onClick = { artworkSource.select() },
                                     onLongClick = { onItemLongClick(latestRelease) },
@@ -2017,6 +2045,7 @@ private fun ArtistCompactSongColumn(
                                 .clip(RoundedCornerShape(8.dp))
                                 .background(colors.container)
                                 .currentSongSemantics(isCurrent, isSongPlaying)
+                                .tvRowActions()
                                 .clickable { onSongClick(song) }
                                 .onSecondaryClick { onSongMenu(song) }
                                 .padding(horizontal = 6.dp, vertical = 5.dp),
@@ -2025,7 +2054,7 @@ private fun ArtistCompactSongColumn(
                         Box(
                             Modifier
                                 .squareArtworkSlot(44.dp, if (isCurrent) 1f else song.previewAspectRatio)
-                                .graphicsLayer { rotationZ = artworkRotation }
+                                .turn { artworkRotation }
                                 .clip(artworkShape),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -2190,6 +2219,7 @@ private fun ArtistSongListItem(
                 .clip(if (isCurrent) CircleShape else RoundedCornerShape(8.dp))
                 .background(colors.container)
                 .currentSongSemantics(isCurrent, isPlaying)
+                .tvRowActions()
                 .clickable(onClick = onClick)
                 .onSecondaryClick(onMenuClick)
                 .padding(horizontal = 8.dp, vertical = 4.dp),
@@ -2198,7 +2228,7 @@ private fun ArtistSongListItem(
         Box(
             Modifier
                 .squareArtworkSlot(40.dp, if (isCurrent) 1f else song.previewAspectRatio)
-                .graphicsLayer { rotationZ = artworkRotation }
+                .turn { artworkRotation }
                 .clip(artworkShape),
             contentAlignment = Alignment.Center,
         ) {

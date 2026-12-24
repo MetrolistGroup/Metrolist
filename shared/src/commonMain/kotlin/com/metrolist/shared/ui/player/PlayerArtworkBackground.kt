@@ -263,7 +263,6 @@ fun PlayerFullscreenArtworkBackground(
     playerBackground: PlayerBackgroundStyle,
     backgroundColor: Color,
     gradientColors: List<Color>,
-    isLandscape: Boolean,
     active: Boolean,
     textBounds: Rect?,
     canvasKey: Pair<String, String>?,
@@ -278,8 +277,7 @@ fun PlayerFullscreenArtworkBackground(
             gradientColorStops = playerGradientStops(gradientColors),
             alpha = 1f,
             transitionBounds = null,
-            isLandscape = isLandscape,
-            controlsBesideArtwork = isLandscape,
+            isLandscape = false,
             textBounds = textBounds,
             canvasKey = canvasKey,
             canvasReady = canvasReady,
@@ -821,7 +819,7 @@ internal val LandscapePlayerHorizontalPadding = 28.dp
 internal val LandscapePlayerVerticalPadding = 20.dp
 internal val LandscapePlayerArtworkSize = 392.dp
 private const val LANDSCAPE_CONTROLS_SCRIM_ALPHA = 0.6f
-internal val PlayerArtworkCornerRadius = 12.dp
+val PlayerArtworkCornerRadius = 12.dp
 val PlayerArtworkShape = RoundedCornerShape(PlayerArtworkCornerRadius)
 
 private const val WIDE_ARTWORK_MIN_ASPECT = 1.1f
@@ -914,14 +912,12 @@ internal fun rememberAnimatedGradientStops(
 
 internal const val ALBUM_ART_SHARED_KEY = "player_album_art"
 
-internal fun Shape.asStaticShape(): Shape =
-    object : Shape {
-        override fun createOutline(
-            size: Size,
-            layoutDirection: LayoutDirection,
-            density: Density,
-        ): Outline = this@asStaticShape.createOutline(size, layoutDirection, density)
-    }
+internal fun Shape.asStaticShape(): Shape = StaticShape(this)
+
+/** Compares by its [shape], because Material drops a focused control's ring when its shape changes. */
+private data class StaticShape(
+    val shape: Shape,
+) : Shape by shape
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

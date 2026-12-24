@@ -12,6 +12,8 @@ import kotlin.io.encoding.Base64
 
 // Providers that switch routes must check the client requirements before reading either cache.
 internal interface RouteAwareTokenProvider : TokenProvider {
+    fun supportsPoTokenKinds(kinds: Set<PoTokenProviderKind>): Boolean = kinds.any { it in capabilities.providers }
+
     suspend fun getPoToken(
         videoId: String,
         visitorData: String,
@@ -32,12 +34,12 @@ internal fun sabrStreamingTokenSupplier(
     val kinds =
         manifest.poTokens.gvs.providers
             .ifEmpty { setOf(PoTokenProviderKind.WEBPAGE_ATTESTATION) }
-    if (kinds.none { it in provider.capabilities.providers }) return null
+    if (!provider.supportsPoTokenKinds(kinds)) return null
     val session = innerTube.sessionSnapshot()
     val mintMutex = Mutex()
     return supplier@{
         mintMutex.withLock {
-            if (innerTube.sessionSnapshot().generation != session.generation || kinds.none { it in provider.capabilities.providers }) {
+            if (innerTube.sessionSnapshot().generation != session.generation || !provider.supportsPoTokenKinds(kinds)) {
                 return@supplier null
             }
             val visitor =
@@ -68,3 +70,10 @@ internal fun sabrStreamingTokenSupplier(
         }
     }
 }
+
+private fun TokenProvider.supportsPoTokenKinds(kinds: Set<PoTokenProviderKind>): Boolean =
+    if (this is RouteAwareTokenProvider) {
+        supportsPoTokenKinds(kinds)
+    } else {
+        kinds.any { it in capabilities.providers }
+    }

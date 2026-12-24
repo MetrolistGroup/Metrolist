@@ -92,36 +92,17 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
-      - name: Prepare desktop FFmpeg
-        uses: ./.github/actions/desktop-ffmpeg
+      # Comes first: compiling the desktop code builds this WebView, and its apt-get cannot overlap the one below.
+      - name: Prepare ARM64 WebView
+        if: inputs.platform == 'linux-arm64'
+        uses: ./.github/actions/prepare-linux-webview
         with:
-          platform: ${{ fromJSON('{"linux-x64":"linux-x86_64","linux-arm64":"linux-arm64","windows-x64":"windows-x86_64","macos-arm64":"macosx-arm64"}')[inputs.platform] }}
-
-      - name: Prepare CI Gradle
-        uses: ./.github/actions/prepare-ci-gradle
-        with:
-          cache-scope: desktop-native-${{ inputs.platform }}
           cache-read-only: 'true'
-          persist-configuration-cache: 'false'
 
-      - name: Generate installer icons
-        uses: ./.github/actions/generate-icons
-
-      - name: Cache verified GraalVM archives
-        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
-        with:
-          path: ${{ runner.tool_cache }}/metrolist-graalvm/archives
-          key: graalvm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/graalvm-pins.json', 'scripts/desktop-native-image/toolchain.py') }}
-
-      - name: Install pinned GraalVM
-        shell: bash
-        run: |
-          python scripts/desktop-native-image/toolchain.py --platform "$NATIVE_PLATFORM" \
-            --cache "$RUNNER_TOOL_CACHE/metrolist-graalvm/archives" \
-            --destination "$RUNNER_TOOL_CACHE/metrolist-graalvm/current"
-          mkdir -p "$NATIVE_WORK/evidence"
-
+      # Setup that nothing else needs yet overlaps the cache restores and the Kotlin compilation.
       - name: Prepare Linux native dependencies and user scope
+        id: packages
+        background: true
         if: runner.os == 'Linux'
         shell: bash
         run: |
@@ -135,17 +116,66 @@ jobs:
           echo "XDG_RUNTIME_DIR=/run/user/$(id -u)" >> "$GITHUB_ENV"
           echo "DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus" >> "$GITHUB_ENV"
 
-      - name: Prepare ARM64 WebView
-        if: inputs.platform == 'linux-arm64'
-        uses: ./.github/actions/prepare-linux-webview
-        with:
-          cache-read-only: 'true'
-
       - name: Set up Windows login helper SDK
+        id: dotnet
+        background: true
         if: runner.os == 'Windows'
         uses: actions/setup-dotnet@0f4a354dd5547a28c70b7853dbd95d5b67886e73 # v6
         with:
           global-json-file: metro-wv2-helper/global.json
+
+      - name: Prepare desktop FFmpeg
+        uses: ./.github/actions/desktop-ffmpeg
+        with:
+          platform: ${{ fromJSON('{"linux-x64":"linux-x86_64","linux-arm64":"linux-arm64","windows-x64":"windows-x86_64","macos-arm64":"macosx-arm64"}')[inputs.platform] }}
+
+      - name: Prepare CI Gradle
+        uses: ./.github/actions/prepare-ci-gradle
+        with:
+          cache-scope: desktop-native-${{ inputs.platform }}
+          # No other job saves Windows x64 dependencies on main. The build below runs without the build cache,
+          # so outputs holding generated credentials stay out of the saved Gradle home.
+          cache-read-only: ${{ inputs.platform != 'windows-x64' || inputs.test-signing }}
+          persist-configuration-cache: 'false'
+
+      - name: Compile desktop code
+        id: compile
+        background: true
+        shell: bash
+        env:
+          LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
+          LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
+          LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
+          LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
+        run: |
+          # Ubuntu gives huge pages only to processes that ask, and HotSpot has this flag only on Linux.
+          if [[ "$RUNNER_OS" == Linux ]]; then
+            sed -i 's/^org.gradle.jvmargs=.*/& -XX:+UseTransparentHugePages/' gradle.properties
+          fi
+          ./gradlew -I scripts/desktop-native-image/prepare.init.gradle \
+            -PnativeExperimentDir="$NATIVE_WORK" -Pmetrolist.debug=false \
+            :desktopApp:compileKotlinJvm --no-build-cache --no-configuration-cache
+
+      # Stays in the foreground: composite actions that share a nested action fail when they download it at once.
+      - name: Generate installer icons
+        uses: ./.github/actions/generate-icons
+
+      - name: Cache verified GraalVM archives
+        uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+        with:
+          path: ${{ runner.tool_cache }}/metrolist-graalvm/archives
+          key: graalvm-${{ runner.os }}-${{ runner.arch }}-${{ hashFiles('scripts/graalvm-pins.json', 'scripts/desktop-native-image/toolchain.py') }}
+
+      - name: Wait for tools and system packages
+        wait: [packages, dotnet]
+
+      - name: Install pinned GraalVM
+        shell: bash
+        run: |
+          python scripts/desktop-native-image/toolchain.py --platform "$NATIVE_PLATFORM" \
+            --cache "$RUNNER_TOOL_CACHE/metrolist-graalvm/archives" \
+            --destination "$RUNNER_TOOL_CACHE/metrolist-graalvm/current"
+          mkdir -p "$NATIVE_WORK/evidence"
 
       - name: Build Windows login helper
         if: runner.os == 'Windows'
@@ -160,6 +190,9 @@ jobs:
           dotnet publish metro-wv2-helper/metro-wv2-helper.csproj --configuration Release --runtime win-x64 --self-contained true --output desktopApp/src/desktopMain/resources/windows -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -p:DebugType=None -p:DebugSymbols=false -p:PublishReadyToRun=true @versionArgs
           if ($LASTEXITCODE -ne 0) { throw 'Windows login helper build failed' }
 
+      - name: Wait for desktop code
+        wait: compile
+
       - name: Prepare native application inputs
         shell: bash
         env:
@@ -170,7 +203,9 @@ jobs:
         run: |
           ./gradlew -I scripts/desktop-native-image/prepare.init.gradle \
             -PnativeExperimentDir="$NATIVE_WORK" -Pmetrolist.debug=false \
-            :desktopApp:prepareNativeImage --no-daemon --no-build-cache --no-configuration-cache
+            :desktopApp:prepareNativeImage --no-build-cache --no-configuration-cache
+          # Native Image needs the memory that the idle daemon holds.
+          ./gradlew --stop
 
       - name: Trace Windows startup when a desktop is available
         # Signing must use the same checked-in reachability metadata as release tags.
@@ -187,7 +222,7 @@ jobs:
         shell: bash
         run: |
           python scripts/desktop-native-image/native_image.py --platform "$NATIVE_PLATFORM" \
-            --work "$NATIVE_WORK" --graalvm "$GRAALVM_HOME" --agent "$NATIVE_WORK/agent"
+            --work "$NATIVE_WORK" --graalvm "$GRAALVM_HOME" --agent "$NATIVE_WORK/agent" --dedicated-host
 
       - name: Package native tester
         id: package

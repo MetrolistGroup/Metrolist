@@ -43,6 +43,8 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -207,6 +209,7 @@ internal fun AiModelPicker(
     if (!open) return
     val catalog = remember { KoinPlatform.getKoin().get<AiModelCatalog>() }
     var reload by remember { mutableIntStateOf(0) }
+    var showAll by remember { mutableStateOf(false) }
     val query = remember { TextFieldState() }
     val state by produceState<ModelsState>(ModelsState.Loading, preset.id, apiKey, baseUrl, reload) {
         value = ModelsState.Loading
@@ -279,6 +282,7 @@ internal fun AiModelPicker(
                                             true,
                                         ) || it.name.contains(typed, true)
                                 }
+                        val (recommended, others) = shown.partition { preset.curatedModel(it.id) != null }
                         if (shown.isEmpty() && typed.isNotEmpty()) {
                             item(key = "empty") {
                                 Text(
@@ -288,8 +292,44 @@ internal fun AiModelPicker(
                                 )
                             }
                         }
-                        items(shown, key = { it.id }) { info ->
+                        if (recommended.isNotEmpty()) {
+                            item(key = "recommended") {
+                                Text(
+                                    stringResource(Res.string.ai_model_recommended),
+                                    style = MaterialTheme.typography.titleSmall,
+                                    color = MaterialTheme.colorScheme.primary,
+                                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).semantics { heading() },
+                                )
+                            }
+                        }
+                        items(recommended, key = { it.id }) { info ->
                             AiChoiceRow(info.id == model, { pick(info.id) }) { AiModelDetails(info, catalog, preset) }
+                        }
+                        // Search, and a model picked from the full list, must stay visible.
+                        val othersVisible = showAll || typed.isNotEmpty() || recommended.isEmpty() || others.any { it.id == model }
+                        if (others.isNotEmpty() && !othersVisible) {
+                            item(key = "showAll") {
+                                TextButton(
+                                    onClick = { showAll = true },
+                                    shapes = ButtonDefaults.shapes(),
+                                    modifier = Modifier.padding(horizontal = 12.dp),
+                                ) { Text(stringResource(Res.string.ai_model_show_all)) }
+                            }
+                        }
+                        if (others.isNotEmpty() && othersVisible) {
+                            if (recommended.isNotEmpty()) {
+                                item(key = "others") {
+                                    Text(
+                                        stringResource(Res.string.ai_model_others),
+                                        style = MaterialTheme.typography.titleSmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp).semantics { heading() },
+                                    )
+                                }
+                            }
+                            items(others, key = { it.id }) { info ->
+                                AiChoiceRow(info.id == model, { pick(info.id) }) { AiModelDetails(info, catalog, preset) }
+                            }
                         }
                     }
                 }

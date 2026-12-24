@@ -82,9 +82,7 @@ fun PlayerLyricsSettingsPreview(
     LaunchedEffect(
         state.currentSong?.id,
         state.isPlaying,
-        Settings.shared.lyricsProviderOrder,
-        Settings.shared.lyricsEnabledProviders,
-        Settings.shared.lyricsYoutubeCaptionsEnabled,
+        Settings.shared.lyricsFetchProviders,
         Settings.shared.preferWordSyncedLyrics,
     ) {
         if (state.isPlaying) state.currentSong?.let { viewModel.loadLyrics(it) }
@@ -137,7 +135,7 @@ fun LyricsSettingsPreview(
     var result by remember { mutableStateOf<PreviewLyrics?>(null) }
     var loading by remember { mutableStateOf(true) }
     var attempt by remember { mutableIntStateOf(0) }
-    LaunchedEffect(repository, attempt, useCurrentLyrics, Settings.shared.lyricsYoutubeCaptionsEnabled) {
+    LaunchedEffect(repository, attempt, useCurrentLyrics, Settings.shared.lyricsFetchProviders) {
         if (useCurrentLyrics) return@LaunchedEffect
         loading = true
         try {

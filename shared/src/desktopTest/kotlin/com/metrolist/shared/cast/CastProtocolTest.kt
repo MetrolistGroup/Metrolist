@@ -814,6 +814,9 @@ class CastProtocolTest {
             parseSsdpLocation(response),
         )
         assertNull(parseSsdpLocation("HTTP/1.1 404 Not Found\r\nLocation: http://192.168.1.20/\r\n"))
+        for (host in listOf("127.0.0.1", "0.0.0.0", "[::1]", "[::ffff:127.0.0.1]", "localhost", "8.8.8.8")) {
+            assertNull(parseSsdpLocation("HTTP/1.1 200 OK\r\nLocation: http://$host:8080/device.xml\r\n"), host)
+        }
     }
 
     @Test

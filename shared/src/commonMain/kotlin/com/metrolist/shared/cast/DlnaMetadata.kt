@@ -56,7 +56,13 @@ internal fun CastSessionState.withAcceptedDlnaTrack(
     mediaGeneration: Long,
 ): CastSessionState =
     if (connected) {
-        CastSessionState(connected = true, durationMs = durationMs, volume = volume, mediaGeneration = mediaGeneration)
+        CastSessionState(
+            connected = true,
+            durationMs = durationMs,
+            volume = volume,
+            mediaGeneration = mediaGeneration,
+            movedTo = movedTo,
+        )
     } else {
         this
     }

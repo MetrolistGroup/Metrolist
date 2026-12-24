@@ -3,7 +3,6 @@ package com.metrolist.shared.discord
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.MetrolistClock
-import kotlin.uuid.Uuid
 
 actual object DiscordTokenStore {
     private const val TAG = "DiscordSvc"
@@ -15,11 +14,10 @@ actual object DiscordTokenStore {
         refreshToken: String,
         expiresInSec: Long,
     ) {
-        s.discordAccessToken = accessToken
-        s.discordRefreshToken = refreshToken
+        s.storeDiscordTokens(accessToken, refreshToken)
         val expiresAt = (MetrolistClock.nowMs() / 1000L) + expiresInSec
         s.discordExpiresAt = expiresAt
-        Logger.d(TAG, "tokenStore: stored (accessToken length=${accessToken.length})")
+        Logger.d(TAG, "tokenStore: stored")
     }
 
     actual fun retrieve(): String? = s.discordAccessToken.takeIf { it.isNotEmpty() }
@@ -28,30 +26,23 @@ actual object DiscordTokenStore {
 
     actual fun getExpiresAt(): Long = s.discordExpiresAt
 
-    actual fun getDeviceVendorId(): String? {
-        var id = s.discordDeviceVendorId
-        if (id.isEmpty()) {
-            id = Uuid.random().toString()
-            s.discordDeviceVendorId = id
-        }
-        return id
-    }
-
-    actual fun getClientUuid(): String? {
-        var id = s.discordClientUuid
-        if (id.isEmpty()) {
-            id = Uuid.random().toString()
-            s.discordClientUuid = id
-        }
-        return id
-    }
-
     actual fun clear() {
-        s.discordAccessToken = ""
-        s.discordRefreshToken = ""
+        s.storeDiscordTokens("", "")
         s.discordExpiresAt = 0L
         s.discordDeviceVendorId = ""
         s.discordClientUuid = ""
         Logger.d(TAG, "tokenStore: cleared")
     }
+}
+
+internal fun Settings.storeDiscordTokens(
+    accessToken: String,
+    refreshToken: String,
+) {
+    applyStringBatch(
+        mapOf(
+            Settings::discordAccessToken.name to accessToken,
+            Settings::discordRefreshToken.name to refreshToken,
+        ),
+    )
 }

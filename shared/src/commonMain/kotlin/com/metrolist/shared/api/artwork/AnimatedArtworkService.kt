@@ -3,6 +3,7 @@ package com.metrolist.shared.api.artwork
 import com.metrolist.shared.network.readTextLimited
 import com.metrolist.shared.settings.AnimatedCoverResolution
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.utils.WHITESPACE_REGEX
 import com.metrolist.shared.youtube.logging.YtLogger
 import io.ktor.client.HttpClient
 import io.ktor.client.request.header
@@ -40,6 +41,11 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.io.encoding.Base64
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
+
+private val resolutionRegex = Regex("""RESOLUTION=(\d+)x(\d+)""")
+private val bandwidthRegex = Regex("""(?:#EXT-X-STREAM-INF:|,)BANDWIDTH=(\d+)""")
+private val masterUrlRegex = Regex("^(https://[^/]+)(/.*)?$")
+private val repeatedSlashRegex = Regex("(?<!:)//+")
 
 private fun artworkAlbumSuffix(
     album: String,
@@ -1118,7 +1124,7 @@ class AnimatedArtworkService internal constructor(
         title
             .trim()
             .replace(smartQuotePattern, "'")
-            .replace(Regex("""\s+"""), " ")
+            .replace(WHITESPACE_REGEX, " ")
             .lowercase()
 
     private fun normalizeTrackTitle(title: String): String = normalizeTitleText(title).replace('[', '(').replace(']', ')')
@@ -1162,7 +1168,7 @@ class AnimatedArtworkService internal constructor(
             .trim()
             .lowercase()
             .replace(smartQuotePattern, "'")
-            .replace(Regex("""\s+"""), " ")
+            .replace(WHITESPACE_REGEX, " ")
 
     private fun normalizeArtist(artistName: String): String =
         artistName
@@ -1595,7 +1601,7 @@ class AnimatedArtworkService internal constructor(
                         currentInfo = null
                         continue
                     }
-                    val resMatch = Regex("""RESOLUTION=(\d+)x(\d+)""").find(currentInfo)
+                    val resMatch = resolutionRegex.find(currentInfo)
                     if (resMatch != null) {
                         val width = resMatch.groupValues[1].toInt()
                         val height = resMatch.groupValues[2].toInt()
@@ -1605,7 +1611,7 @@ class AnimatedArtworkService internal constructor(
                             fallbackVariant = variantUrl
                         }
                         val bandwidth =
-                            Regex("""(?:#EXT-X-STREAM-INF:|,)BANDWIDTH=(\d+)""")
+                            bandwidthRegex
                                 .find(currentInfo)
                                 ?.groupValues
                                 ?.get(1)
@@ -1677,7 +1683,7 @@ internal fun resolveAnimatedArtworkPlaylistUrl(
     variant: String,
 ): String? {
     if (variant.startsWith("https://")) return variant
-    val match = Regex("^(https://[^/]+)(/.*)?$").find(masterUrl) ?: return null
+    val match = masterUrlRegex.find(masterUrl) ?: return null
     val origin = match.groupValues[1]
     if (variant.startsWith("/")) return origin + variant
     val path =
@@ -1685,7 +1691,7 @@ internal fun resolveAnimatedArtworkPlaylistUrl(
             .getOrNull(2)
             .orEmpty()
             .substringBeforeLast('/', "")
-    return "$origin/$path/$variant".replace(Regex("(?<!:)//+"), "/")
+    return "$origin/$path/$variant".replace(repeatedSlashRegex, "/")
 }
 
 data class AnimatedCoverResult(

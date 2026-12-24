@@ -7,6 +7,7 @@ package com.metrolist.shared.remoteapi
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.db.MusicDatabase
@@ -46,6 +47,14 @@ fun RemoteApiHost(
     if (!remoteApiSupported) return
     val settings = Settings.shared
     val enabled = settings.remoteApiEnabled
+    if (!enabled) {
+        LaunchedEffect(Unit) {
+            if (RemoteApiStatus.state.value !is RemoteApiState.Stopped) {
+                RemoteApiStatus.update(RemoteApiState.Stopped)
+            }
+        }
+        return
+    }
     val allowNetwork = settings.remoteApiAllowNetwork
     val port = settings.remoteApiPort
     val operations =
@@ -61,17 +70,13 @@ fun RemoteApiHost(
                 mcpEnabled = { settings.remoteApiMcpEnabled },
             )
         }
-    DisposableEffect(enabled, allowNetwork, port, service) {
+    DisposableEffect(allowNetwork, port, service) {
         val server = RemoteApiServer()
-        if (enabled) {
-            try {
-                server.start(port, allowNetwork, { RemoteApiStatus.update(RemoteApiState.Failed) }, service::handle)
-                RemoteApiStatus.update(RemoteApiState.Running(port, allowNetwork))
-            } catch (_: Exception) {
-                RemoteApiStatus.update(RemoteApiState.Failed)
-            }
-        } else {
-            RemoteApiStatus.update(RemoteApiState.Stopped)
+        try {
+            server.start(port, allowNetwork, { RemoteApiStatus.update(RemoteApiState.Failed) }, service::handle)
+            RemoteApiStatus.update(RemoteApiState.Running(port, allowNetwork))
+        } catch (_: Exception) {
+            RemoteApiStatus.update(RemoteApiState.Failed)
         }
         onDispose {
             server.stop()

@@ -7,10 +7,10 @@ package com.metrolist.android.ui.components
 
 import android.content.Context
 import android.content.pm.PackageManager
+import android.graphics.drawable.AdaptiveIconDrawable
 import android.os.Build
 import android.telephony.TelephonyManager
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -51,24 +51,29 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
-import androidx.compose.ui.draw.scale
+import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.metrolist.android.locale.AppLocale
-import com.metrolist.android.utils.AppIcon
+import com.metrolist.android.utils.IconUtils
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.appearance_app_icon
 import com.metrolist.shared.generated.resources.appearance_app_icon_credit
 import com.metrolist.shared.generated.resources.apply
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.ui.components.Dialog
+import com.metrolist.shared.ui.settings.AppIcon
 import com.metrolist.shared.utils.isArabRegion
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.roundToInt
 
 internal fun getRegionFilteredAppIcons(context: Context): List<AppIcon> {
     val telephony = context.getSystemService(TelephonyManager::class.java)
@@ -87,9 +92,7 @@ internal fun getRegionFilteredAppIcons(context: Context): List<AppIcon> {
             AppLocale.systemLocale(context).country,
         )
 
-    return AppIcon.entries.filterNot {
-        restricted && (it == AppIcon.PRIDE_SPECIAL || it == AppIcon.PRIDE_SPECTRUM)
-    }
+    return AppIcon.available(regionRestricted = restricted)
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -194,7 +197,7 @@ fun AppIconSelectorDialog(
                                 Spacer(modifier = Modifier.height(10.dp))
 
                                 Text(
-                                    text = stringResource(selectedIcon.labelRes),
+                                    text = stringResource(selectedIcon.label),
                                     style = MaterialTheme.typography.titleMedium,
                                     maxLines = 1,
                                     overflow = TextOverflow.Ellipsis,
@@ -272,7 +275,7 @@ fun AppIconSelectorDialog(
                                 }
                                 Spacer(modifier = Modifier.height(4.dp))
                                 Text(
-                                    text = stringResource(icon.labelRes),
+                                    text = stringResource(icon.label),
                                     style = MaterialTheme.typography.labelSmall,
                                     color =
                                         if (isSelected) {
@@ -329,30 +332,35 @@ fun AppIconSelectorDialog(
     }
 }
 
+/** Draws the layers the launcher uses, cropped to its viewport, so the preview cannot drift from the real icon. */
 @Composable
 private fun AppIconPreview(
     icon: AppIcon,
     modifier: Modifier = Modifier,
 ) {
-    Box(modifier = modifier) {
-        icon.previewBackgroundRes?.let { background ->
-            Image(
-                painter = painterResource(background),
-                contentDescription = null,
-                modifier = Modifier.matchParentSize(),
-            )
+    val context = LocalContext.current
+    val resources = LocalResources.current
+    val configuration = LocalConfiguration.current
+    val launcherIcon =
+        remember(icon, context, resources, configuration) {
+            resources.getDrawable(IconUtils.iconResource(context, icon), context.theme)
         }
-        // Adaptive foreground uses a 108dp canvas; launchers crop to the inner 72dp viewport.
-        val foregroundScale =
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && (icon.adaptivePreview || icon == AppIcon.ORIGINAL)) {
-                1.5f
-            } else {
-                1f
-            }
-        Image(
-            painter = painterResource(icon.previewRes),
-            contentDescription = null,
-            modifier = Modifier.matchParentSize().scale(foregroundScale),
-        )
-    }
+    Spacer(
+        modifier =
+            modifier.drawBehind {
+                val width = size.width.roundToInt()
+                val height = size.height.roundToInt()
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O && launcherIcon is AdaptiveIconDrawable) {
+                    val insetX = (width * AdaptiveIconDrawable.getExtraInsetFraction()).roundToInt()
+                    val insetY = (height * AdaptiveIconDrawable.getExtraInsetFraction()).roundToInt()
+                    listOfNotNull(launcherIcon.background, launcherIcon.foreground).forEach { layer ->
+                        layer.setBounds(-insetX, -insetY, width + insetX, height + insetY)
+                        layer.draw(drawContext.canvas.nativeCanvas)
+                    }
+                } else {
+                    launcherIcon.setBounds(0, 0, width, height)
+                    launcherIcon.draw(drawContext.canvas.nativeCanvas)
+                }
+            },
+    )
 }

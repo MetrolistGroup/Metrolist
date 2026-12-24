@@ -1,1 +1,1 @@
-Material 3 põhine YouTube Musicu klient Androidile
+A multi-platform Material Design YouTube Music client
