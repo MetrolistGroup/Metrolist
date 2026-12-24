@@ -44,9 +44,9 @@ fun SongAnalysisEntity?.toMixSong(fallbackDurationSeconds: Double): MixSong {
     return MixSong(
         durationSeconds = waveform?.let { it.size / MIXING_WAVEFORM_PER_SECOND.toDouble() } ?: fallbackDurationSeconds,
         envelope = waveform,
-        bpm = this?.bpm?.takeIf { it.isFinite() && it > 0.0 },
-        beats = this?.beatSeconds() ?: DoubleArray(0),
-        downbeats = this?.downbeatSeconds() ?: DoubleArray(0),
+        bpm = this?.tempo?.bpm,
+        beats = this?.tempo?.beats ?: DoubleArray(0),
+        downbeats = this?.tempo?.downbeats ?: DoubleArray(0),
         keyName = this?.keyName,
     )
 }

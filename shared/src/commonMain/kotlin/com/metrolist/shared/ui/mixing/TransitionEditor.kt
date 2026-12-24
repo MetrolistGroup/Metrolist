@@ -435,7 +435,7 @@ private fun SongRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        analysis?.bpm?.let {
+        analysis?.tempo?.bpm?.let {
             Text(
                 text = stringResource(Res.string.mixing_bpm, it.roundToInt()),
                 style = MaterialTheme.typography.labelLarge,

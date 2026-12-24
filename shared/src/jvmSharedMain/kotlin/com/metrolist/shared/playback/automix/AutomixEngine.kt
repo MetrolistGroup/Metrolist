@@ -1,12 +1,10 @@
 package com.metrolist.shared.playback.automix
 
-import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.playback.BEATS_PER_BAR
+import com.metrolist.shared.playback.MixTempo
 import com.metrolist.shared.playback.MixingTransitionSpec
 import com.metrolist.shared.playback.barAlignedBeat
-import com.metrolist.shared.playback.beatSeconds
 import com.metrolist.shared.playback.crossfadeNextStartSeconds
-import com.metrolist.shared.playback.downbeatSeconds
 import com.metrolist.shared.playback.handoffSeconds
 import com.metrolist.shared.playback.mix.MixAutomation
 import com.metrolist.shared.playback.nearestIndex
@@ -26,12 +24,8 @@ import org.metrolist.beatweave.learned.LocalSongAnalyzer
 import org.metrolist.beatweave.rubberband.RubberBandEngine
 import java.io.Closeable
 import java.io.File
-import kotlin.math.PI
-import kotlin.math.atan2
-import kotlin.math.cos
 import kotlin.math.floor
 import kotlin.math.roundToLong
-import kotlin.math.sin
 import kotlin.math.sqrt
 
 /**
@@ -88,7 +82,7 @@ class AutomixEngine(
         val incomingStart = spec.incomingStartMs / 1000.0 - incomingOffsetSeconds
         val mix =
             if (spec.beatMatch && outgoingTempo != null && incomingTempo != null) {
-                planBeatMatched(outgoingTempo, incomingTempo, outgoingStart, incomingStart, spec.bars, rate)
+                planBeatMatched(outgoingTempo, incomingTempo, spec, rate, outgoingOffsetSeconds, incomingOffsetSeconds)
             } else {
                 null
             }
@@ -357,24 +351,23 @@ internal const val RELEASE_SECONDS = 2.5
 private const val TAG = "AutomixEngine"
 
 /**
- * A Custom transition's beat-matched clock: the incoming song warped beat by beat onto the outgoing song's beats from the
- * snapped entry points, [bars] bars long, easing back to its own tempo afterwards. Unlike BeatWeave's bar planner it needs
- * no matching bar structure, only both beat grids and tempos close enough to pair ([pulseRatio]); null otherwise.
+ * Match the songs from their snapped entry points for the requested number of bars, then release to normal speed.
+ * Requires both beat grids and tempos close enough to pair ([pulseRatio]).
  */
 internal fun planBeatMatched(
     outgoing: MixTempo,
     incoming: MixTempo,
-    outgoingStartSeconds: Double,
-    incomingStartSeconds: Double,
-    bars: Int,
+    spec: MixingTransitionSpec,
     sampleRate: Int,
+    outgoingOffsetSeconds: Double = 0.0,
+    incomingOffsetSeconds: Double = 0.0,
 ): MixPlan? {
     val (outgoingBeatsPerCycle, incomingBeatsPerCycle) = pulseRatio(outgoing.bpm, incoming.bpm) ?: return null
     val outgoingBeats = outgoing.beats
     val incomingBeats = incoming.beats
     if (outgoingBeats.size < 4 || incomingBeats.size < 4) return null
     // The outgoing start is the beat the editor (or Auto) chose, any beat of a bar; the incoming one keeps the bars together.
-    val firstBeat = nearestIndex(outgoingBeats, outgoingStartSeconds)
+    val firstBeat = nearestIndex(outgoingBeats, spec.outgoingStartMs / 1000.0)
     val secondBeat =
         barAlignedBeat(
             outgoingBeats,
@@ -382,15 +375,18 @@ internal fun planBeatMatched(
             firstBeat,
             incomingBeats,
             incoming.downbeats,
-            nearestIndex(incomingBeats, incomingStartSeconds),
+            nearestIndex(incomingBeats, spec.incomingStartMs / 1000.0),
             outgoingBeatsPerCycle to incomingBeatsPerCycle,
         )
-    val crossfadeBeats = bars * BEATS_PER_BAR
+    val crossfadeBeats = spec.bars * BEATS_PER_BAR
     if (firstBeat < 0 || secondBeat < 0 || firstBeat + crossfadeBeats >= outgoingBeats.size) return null
+
+    // Align bars before shifting to the decoded windows, so even the neighbouring beats are identical in preview.
+    fun DoubleArray.onClock(offset: Double) = BeatGrid(if (offset == 0.0) this else DoubleArray(size) { this[it] - offset })
     return runCatching {
         MixPlan(
-            first = BeatGrid(outgoingBeats),
-            second = BeatGrid(incomingBeats),
+            first = outgoingBeats.onClock(outgoingOffsetSeconds),
+            second = incomingBeats.onClock(incomingOffsetSeconds),
             firstBeat = firstBeat,
             secondBeat = secondBeat,
             crossfadeBeats = crossfadeBeats,
@@ -400,52 +396,6 @@ internal fun planBeatMatched(
             releaseAfterFade = true,
         )
     }.getOrNull()
-}
-
-/** A song's tempo and beat positions in seconds, on the clock of the audio window a blend renders from. */
-class MixTempo(
-    val bpm: Double?,
-    val beats: DoubleArray,
-    val downbeats: DoubleArray,
-)
-
-/**
- * The stored whole-song analysis, cut to the window of [windowSeconds] that starts at [windowStartSeconds]. Beat trackers
- * wander on some songs (a synth intro can read as beats 0.1 to 0.9 s apart); the tempo is steadier, so an uneven grid is
- * rebuilt as an even one at the tempo, in step with the beats that do agree with it.
- */
-internal fun SongAnalysisEntity.toTempo(
-    windowStartSeconds: Double,
-    windowSeconds: Double,
-): MixTempo? {
-    fun DoubleArray.inWindow() = map { it - windowStartSeconds }.filter { it in 0.0..windowSeconds }.toDoubleArray()
-    val tempo = bpm?.takeIf { it.isFinite() && it > 0.0 } ?: return null
-    val beats = beatSeconds().inWindow()
-    if (beats.size < 4) return null
-    val downbeats = downbeatSeconds().inWindow()
-    val period = 60.0 / tempo
-    if (beats.toList().zipWithNext { a, b -> b - a }.all { it in period * 0.75..period * 1.25 }) return MixTempo(tempo, beats, downbeats)
-    val even = evenBeats(beats, period, windowSeconds)
-    return MixTempo(tempo, even, downbeats.map { downbeat -> even[nearestIndex(even, downbeat)] }.distinct().toDoubleArray())
-}
-
-/** Beats every [period] seconds up to [windowSeconds], on the phase most of [beats] agree with. */
-private fun evenBeats(
-    beats: DoubleArray,
-    period: Double,
-    windowSeconds: Double,
-): DoubleArray {
-    // Circular mean of each beat's position within a period: a beat a whole number of periods away counts the same.
-    var sin = 0.0
-    var cos = 0.0
-    for (beat in beats) {
-        val angle = 2 * PI * (beat / period)
-        sin += sin(angle)
-        cos += cos(angle)
-    }
-    var phase = atan2(sin, cos) / (2 * PI) * period
-    if (phase < 0) phase += period
-    return DoubleArray(((windowSeconds - phase) / period).toInt().coerceAtLeast(0) + 1) { phase + it * period }
 }
 
 /** RMS of both tracks over the blend, so the incoming song can start at the outgoing song's loudness. */

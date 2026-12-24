@@ -1,0 +1,146 @@
+package com.metrolist.shared.playback
+
+import kotlin.math.PI
+import kotlin.math.abs
+import kotlin.math.atan2
+import kotlin.math.ceil
+import kotlin.math.cos
+import kotlin.math.round
+import kotlin.math.roundToInt
+import kotlin.math.sin
+import kotlin.math.sqrt
+
+/** Fit once on the song clock. Cutting the audio into windows must never change a beat's position. */
+class MixTempo internal constructor(
+    estimate: Double?,
+    detected: DoubleArray,
+    bars: DoubleArray,
+) {
+    private val fit = fitTempo(detected, estimate)
+    val bpm = fit?.bpm
+
+    val beats by lazy {
+        if (fit == null || detected.size < 4) return@lazy detected
+        val grid = if (fit.steady) fit.localBeats(detected) else fillGaps(detected, 60 / fit.bpm)
+        // Two centred averages give a triangular window. The 20 ms detector steps shouldn't modulate playback speed.
+        smooth(smooth(grid))
+    }
+
+    val downbeats by lazy {
+        if (beats.isEmpty()) return@lazy bars
+        val indices = bars.map { nearestIndex(beats, it) }.distinct()
+        // Offbeat detections can land on either side of a beat. Only restore bars when the meter is unambiguous.
+        if (fit?.steady == true && indices.size >= BEATS_PER_BAR) {
+            val votes = IntArray(BEATS_PER_BAR)
+            for (index in indices) votes[index % BEATS_PER_BAR]++
+            val first = votes.indices.maxBy { votes[it] }
+            if (votes[first] >= indices.size * 0.8) return@lazy beats.filterIndexed { i, _ -> i % BEATS_PER_BAR == first }.toDoubleArray()
+        }
+        DoubleArray(indices.size) { beats[indices[it]] }
+    }
+}
+
+internal class TempoFit(
+    val bpm: Double,
+    val phase: Double,
+    val agreement: Double,
+) {
+    val steady get() = agreement >= 0.65
+}
+
+/**
+ * Maximize phase agreement near the detector's estimate. A missing beat doesn't shift later beat numbers,
+ * and a section tracked on the offbeat votes against the pulse without biasing its period.
+ */
+internal fun fitTempo(
+    beats: DoubleArray,
+    estimate: Double?,
+): TempoFit? {
+    if (estimate == null || !estimate.isFinite() || estimate <= 0) return null
+    if (beats.size < 4) return TempoFit(estimate, 0.0, 0.0)
+    val span = beats.last() - beats.first()
+    // Corrupt or sparse timestamps must not size a search or a reconstructed grid.
+    if (span * estimate / 60 !in 1.0..beats.size * 4.0 || (1..beats.lastIndex).any { beats[it] <= beats[it - 1] }) return null
+    if (beats.size < 8) return TempoFit(estimate, 0.0, 0.0)
+    // Start a quarter of a beat apart over the track, then zoom in on the strongest peak.
+    val samples = if (beats.size <= 1024) beats else DoubleArray(1024) { beats[(it.toLong() * beats.size / 1024).toInt()] }
+    var step = 60 / (4 * span)
+    var radius = ceil(estimate * 0.02 / step).toInt()
+    var best = TempoFit(estimate, 0.0, 0.0)
+    repeat(3) {
+        val center = best.bpm
+        for (i in -radius..radius) {
+            val bpm = center + i * step
+            val frequency = 2 * PI * bpm / 60
+            var x = 0.0
+            var y = 0.0
+            for (beat in samples) {
+                x += cos(beat * frequency)
+                y += sin(beat * frequency)
+            }
+            val agreement = sqrt(x * x + y * y) / samples.size
+            if (agreement > best.agreement) best = TempoFit(bpm, atan2(y, x) / frequency, agreement)
+        }
+        step /= 8
+        radius = 5
+    }
+    return best
+}
+
+/** Use the fitted pulse to number beats across gaps and half-beat slips, but take the phase from nearby beats. */
+private fun TempoFit.localBeats(times: DoubleArray): DoubleArray {
+    val period = 60 / bpm
+
+    fun slot(time: Double) = round((time - phase) / period)
+
+    fun offset(time: Double) = time - phase - slot(time) * period
+    val first = slot(times.first())
+    val anchors = times.filter { abs(offset(it)) < period / 5 }
+    val offsets = DoubleArray(anchors.size) { offset(anchors[it]) }
+    // A local median over eight bars either side rejects short bursts of late onsets in quiet passages.
+    val width = minOf(offsets.size, 2 * 8 * BEATS_PER_BAR + 1)
+    val local = DoubleArray(width)
+    var next = 0
+    return DoubleArray((slot(times.last()) - first).toInt() + 1) { index ->
+        val beat = first + index
+        while (next < anchors.size && slot(anchors[next]) < beat) next++
+        val start = (next - width / 2).coerceIn(0, offsets.size - width)
+        offsets.copyInto(local, startIndex = start, endIndex = start + width)
+        local.sort()
+        phase + beat * period + local[width / 2]
+    }
+}
+
+/** With a changing tempo keep the measured clock, interpolating only missing beats between its anchors. */
+private fun fillGaps(
+    times: DoubleArray,
+    period: Double,
+): DoubleArray =
+    buildList {
+        add(times.first())
+        for (i in 1..times.lastIndex) {
+            val gap = times[i] - times[i - 1]
+            val count = (gap / period).roundToInt().coerceAtLeast(1)
+            for (j in 1 until count) add(times[i - 1] + gap * j / count)
+            add(times[i])
+        }
+    }.toDoubleArray()
+
+private fun smooth(times: DoubleArray): DoubleArray {
+    val radius = minOf(2 * BEATS_PER_BAR, times.lastIndex)
+    val last = times.lastIndex
+    val head = (times[radius] - times.first()) / radius
+    val tail = (times.last() - times[last - radius]) / radius
+    return DoubleArray(times.size) { i ->
+        var sum = 0.0
+        for (j in i - radius..i + radius) {
+            sum +=
+                when {
+                    j < 0 -> times.first() + j * head
+                    j > last -> times.last() + (j - last) * tail
+                    else -> times[j]
+                }
+        }
+        sum / (2 * radius + 1)
+    }
+}

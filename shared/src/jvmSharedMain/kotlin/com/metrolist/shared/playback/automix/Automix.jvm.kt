@@ -5,6 +5,7 @@ import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.playback.MixSong
 import com.metrolist.shared.playback.MixingPair
 import com.metrolist.shared.playback.autoMixSpec
+import com.metrolist.shared.playback.fitTempo
 import com.metrolist.shared.playback.loudnessEnvelope
 import com.metrolist.shared.playback.normalizationGain
 import com.metrolist.shared.playback.toMixSong
@@ -361,8 +362,8 @@ actual object Automix {
                             incomingGain,
                             mixFile,
                             isCancelled,
-                            outgoingAnalysis?.toTempo(outgoing.track.startSeconds, outgoing.track.pcm.durationSeconds),
-                            incomingAnalysis?.toTempo(incoming.track.startSeconds, incoming.track.pcm.durationSeconds),
+                            outgoingAnalysis?.tempo,
+                            incomingAnalysis?.tempo,
                             onProgress,
                         )
                     if (transition == null) mixFile.delete() else latestMix = mixFile
@@ -412,14 +413,22 @@ actual object Automix {
                 "Analyzed $songId: decode ${(decodedAt - startedAt) / 1_000_000} ms, " +
                     "model ${(System.nanoTime() - decodedAt) / 1_000_000} ms",
             )
-            val key = detectKey(mono, AUTOMIX_ANALYSIS_SAMPLE_RATE, yieldingCancel)
+            val beats = audio.beats.map { it.seconds }
+            val key =
+                try {
+                    detectKey(mono, AUTOMIX_ANALYSIS_SAMPLE_RATE, yieldingCancel)
+                } catch (error: Exception) {
+                    if (error is MixCancelledException || error is CancellationException) throw error
+                    Logger.w(TAG, "Key detection failed for $songId", error)
+                    null
+                }
             SongAnalysisEntity(
                 songId = songId,
-                bpm = audio.bpm.takeIf { it.isFinite() && it > 0.0 },
+                bpm = fitTempo(beats.toDoubleArray(), audio.bpm)?.bpm,
                 tempoConfidence = audio.tempoConfidence,
                 keyName = key?.first,
                 keyConfidence = key?.second ?: 0.0,
-                beatsJson = Json.encodeToString(audio.beats.map { it.seconds }),
+                beatsJson = Json.encodeToString(beats),
                 downbeatsJson = Json.encodeToString(audio.downbeatSeconds),
                 detectorId = audio.detectorId + SONG_ANALYSIS_KEY_SUFFIX,
                 analyzedAt = System.currentTimeMillis(),

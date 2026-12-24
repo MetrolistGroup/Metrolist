@@ -1,8 +1,10 @@
 package com.metrolist.shared.db.entities
 
 import androidx.room3.Entity
+import androidx.room3.Ignore
 import androidx.room3.PrimaryKey
 import com.metrolist.shared.playback.MIXING_WAVEFORM_PER_SECOND
+import com.metrolist.shared.playback.toTempo
 
 /** Ends the [SongAnalysisEntity.detectorId] of current analyses. Rows without it have a wrong key and are redone. */
 const val SONG_ANALYSIS_KEY_SUFFIX = "+key2"
@@ -26,4 +28,7 @@ data class SongAnalysisEntity(
     val analyzedAt: Long,
     /** Loudness envelope for the transition editor: [MIXING_WAVEFORM_PER_SECOND] values per second, 0–255. */
     val waveform: ByteArray? = null,
-)
+) {
+    @delegate:Ignore
+    val tempo by lazy { toTempo() }
+}

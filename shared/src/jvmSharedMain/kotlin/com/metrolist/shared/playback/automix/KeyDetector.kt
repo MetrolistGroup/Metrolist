@@ -59,6 +59,7 @@ fun detectKey(
             magnitudes[i] = sqrt(real[i] * real[i] + imaginary[i] * imaginary[i])
             loudest = max(loudest, magnitudes[i])
         }
+        if (!loudest.isFinite()) continue
         var count = 0
         for (bin in lowBin until highBin) {
             val below = magnitudes[bin - 1]
@@ -68,7 +69,9 @@ fun detectKey(
             val a = ln(below + 1e-9)
             val b = ln(peak + 1e-9)
             val c = ln(above + 1e-9)
-            val offset = (0.5 * (a - c) / (a - 2 * b + c)).coerceIn(-0.5, 0.5)
+            val curvature = a - 2 * b + c
+            if (curvature >= 0.0) continue
+            val offset = (0.5 * (a - c) / curvature).coerceIn(-0.5, 0.5)
             // In semitones, MIDI numbering, so a whole number mod 12 is the pitch class from C.
             val pitch = 69 + 12 * log2((bin + offset) * sampleRate / FRAME / 440)
             val weight = sqrt(peak)

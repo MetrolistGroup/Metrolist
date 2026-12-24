@@ -9,6 +9,7 @@ import androidx.compose.runtime.setValue
 import com.metrolist.shared.db.entities.MixingTransitionEntity
 import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playback.BEATS_PER_BAR
 import com.metrolist.shared.playback.MIXING_WAVEFORM_PER_SECOND
 import com.metrolist.shared.playback.MixingPreset
 import com.metrolist.shared.playback.MixingPresets
@@ -16,9 +17,7 @@ import com.metrolist.shared.playback.MixingTransitionSpec
 import com.metrolist.shared.playback.autoMixSpec
 import com.metrolist.shared.playback.availableBars
 import com.metrolist.shared.playback.barAlignedBeat
-import com.metrolist.shared.playback.beatSeconds
 import com.metrolist.shared.playback.crossfadeSeconds
-import com.metrolist.shared.playback.downbeatSeconds
 import com.metrolist.shared.playback.encodeCustomCurves
 import com.metrolist.shared.playback.isBeatMatchable
 import com.metrolist.shared.playback.mix.CurvePoint
@@ -55,13 +54,13 @@ class TransitionEditorState(
     val outgoingDuration = durationSeconds(from, outgoing)
     val incomingDuration = durationSeconds(to, incoming)
     val beatMatchable = isBeatMatchable(outgoing, incoming)
-    val outgoingBeats = outgoing?.beatSeconds() ?: DoubleArray(0)
-    val outgoingDownbeats = outgoing?.downbeatSeconds() ?: DoubleArray(0)
-    val incomingBeats = incoming?.beatSeconds() ?: DoubleArray(0)
-    val incomingDownbeats = incoming?.downbeatSeconds() ?: DoubleArray(0)
+    val outgoingBeats = outgoing?.tempo?.beats ?: DoubleArray(0)
+    val outgoingDownbeats = outgoing?.tempo?.downbeats ?: DoubleArray(0)
+    val incomingBeats = incoming?.tempo?.beats ?: DoubleArray(0)
+    val incomingDownbeats = incoming?.tempo?.downbeats ?: DoubleArray(0)
 
     /** The blend lengths that fit these two songs. */
-    val barOptions = availableBars(outgoing?.bpm, minOf(outgoingDuration, incomingDuration))
+    val barOptions = availableBars(outgoing?.tempo?.bpm, minOf(outgoingDuration, incomingDuration))
 
     private val auto =
         autoMixSpec(outgoing.toMixSong(outgoingDuration), incoming.toMixSong(incomingDuration))
@@ -95,7 +94,18 @@ class TransitionEditorState(
     var incomingStart by mutableDoubleStateOf(0.0)
         private set
 
-    val overlapSeconds: Double get() = timedSeconds ?: crossfadeSeconds(bars, outgoing?.bpm)
+    /** The grid, including the end of the blend, follows the outgoing song's local beat intervals. */
+    fun beatOffset(index: Int): Double {
+        if (beatMatched) {
+            val first = nearestIndex(outgoingBeats, outgoingStart)
+            if (first >= 0 && first + bars * BEATS_PER_BAR < outgoingBeats.size) {
+                outgoingBeats.getOrNull(first + index)?.let { return it - outgoingBeats[first] }
+            }
+        }
+        return (timedSeconds ?: crossfadeSeconds(bars, outgoing?.tempo?.bpm)) * index / (bars * BEATS_PER_BAR)
+    }
+
+    val overlapSeconds: Double get() = beatOffset(bars * BEATS_PER_BAR)
     val limits get() = transitionStartLimits(outgoingDuration, incomingDuration, overlapSeconds)
     val beatMatched: Boolean get() = beatMatch && beatMatchable
     val isAuto: Boolean get() = presetId == AUTO_PRESET_ID
@@ -309,8 +319,9 @@ class TransitionEditorState(
      */
     private fun alignBars() {
         if (!beatMatched) return
-        val pulse = pulseRatio(outgoing?.bpm, incoming?.bpm) ?: return
+        val pulse = pulseRatio(outgoing?.tempo?.bpm, incoming?.tempo?.bpm) ?: return
         val firstBeat = nearestIndex(outgoingBeats, outgoingStart).takeIf { it >= 0 } ?: return
+        outgoingStart = outgoingBeats[firstBeat]
         val target = nearestIndex(incomingBeats, incomingStart).takeIf { it >= 0 } ?: return
         val beat =
             barAlignedBeat(outgoingBeats, outgoingDownbeats, firstBeat, incomingBeats, incomingDownbeats, target, pulse) {
@@ -405,7 +416,7 @@ private fun durationSeconds(
             ?.size
             ?.toDouble()
             ?.div(MIXING_WAVEFORM_PER_SECOND)
-        ?: analysis?.beatSeconds()?.lastOrNull()
+        ?: analysis?.tempo?.beats?.lastOrNull()
         ?: 0.0
 
 /** Which pair the transition editor is open for. */

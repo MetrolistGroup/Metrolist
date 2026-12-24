@@ -10,7 +10,7 @@ class MixPreviewSource(
     val gain: Float,
 )
 
-/** What a preview plays now, in each song's own seconds; null for a song that isn't playing. */
+/** Where a preview is, in each song's own seconds. The outgoing clock runs on after the handoff; null for a song not heard yet. */
 data class MixPreviewPlayhead(
     val outgoingSeconds: Double?,
     val incomingSeconds: Double?,

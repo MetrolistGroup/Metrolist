@@ -2,7 +2,6 @@ package com.metrolist.shared.playback.automix
 
 import kotlin.math.PI
 import kotlin.math.cos
-import kotlin.math.roundToLong
 import kotlin.math.sqrt
 
 private const val GRAIN_SECONDS = 0.04
@@ -11,13 +10,13 @@ private const val LAG_STEP = 2
 private const val COMPARE_STEP = 4
 
 /**
- * Plays stereo audio at [ratio] times its speed without changing its pitch (WSOLA): overlapping grains, each nudged to
- * where it continues the one before best. Output is read in order, its first frame being source frame [origin].
+ * Plays stereo audio along the mapping given by [sourceFrame] without changing its pitch (WSOLA).
+ * Each grain starts near the mapped position that best continues the previous grain. Output starts at [origin].
  */
 internal class TimeStretch(
-    private val ratio: Double,
     sampleRate: Int,
     private val origin: Long,
+    private val sourceFrame: (Long) -> Long,
     private val source: (Long, Int) -> FloatArray,
 ) {
     private val hop = (sampleRate * GRAIN_SECONDS / 2).toInt()
@@ -48,7 +47,7 @@ internal class TimeStretch(
     }
 
     private fun produce() {
-        val ideal = origin + (grains * hop * ratio).roundToLong()
+        val ideal = sourceFrame(origin + grains * hop)
         val start = if (grains == 0L) ideal else continuation(ideal)
         val grain = source(start, hop * 2)
         for (i in 0 until hop * 2) {
@@ -64,6 +63,7 @@ internal class TimeStretch(
 
     /** The grain start near [ideal] whose audio best matches what would follow the previous grain. */
     private fun continuation(ideal: Long): Long {
+        if (ideal == previous + hop) return ideal
         val wanted = source(previous + hop, hop)
         val around = source(ideal - seek, hop + seek * 2)
         var best = seek

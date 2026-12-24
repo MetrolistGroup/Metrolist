@@ -241,7 +241,13 @@ fun barAlignedBeat(
 fun nearestIndex(
     times: DoubleArray,
     seconds: Double,
-): Int = times.indices.minByOrNull { abs(times[it] - seconds) } ?: -1
+): Int {
+    val index = times.asList().binarySearch(seconds)
+    if (index >= 0) return index
+    val next = -index - 1
+    if (next == times.size) return times.lastIndex
+    return if (next == 0 || times[next] - seconds < seconds - times[next - 1]) next else next - 1
+}
 
 /**
  * Where a rendered transition hands the outgoing song over, on its own clock: after the blend plus [releaseSeconds]
@@ -278,7 +284,9 @@ fun loudnessEnvelope(
 ): ByteArray {
     val block = (sampleRate / perSecond).coerceAtLeast(1)
     val peaks = FloatArray((mono.size + block - 1) / block)
-    for (i in mono.indices) peaks[i / block] = max(peaks[i / block], abs(mono[i]))
+    for (i in mono.indices) {
+        if (mono[i].isFinite()) peaks[i / block] = max(peaks[i / block], abs(mono[i]))
+    }
     val loudest = peaks.maxOrNull()?.takeIf { it > 0f } ?: return ByteArray(peaks.size)
     return ByteArray(peaks.size) { ((peaks[it] / loudest) * 255f).roundToInt().toByte() }
 }
@@ -286,9 +294,7 @@ fun loudnessEnvelope(
 /** The envelope value at [index], 0–1. */
 fun ByteArray.loudnessAt(index: Int): Float = (getOrNull(index)?.toInt()?.and(0xFF) ?: 0) / 255f
 
-fun SongAnalysisEntity.beatSeconds(): DoubleArray = secondsFromJson(beatsJson)
-
-fun SongAnalysisEntity.downbeatSeconds(): DoubleArray = secondsFromJson(downbeatsJson)
+internal fun SongAnalysisEntity.toTempo() = MixTempo(bpm, secondsFromJson(beatsJson), secondsFromJson(downbeatsJson))
 
 private fun secondsFromJson(json: String): DoubleArray =
     runCatching {
@@ -299,7 +305,9 @@ private fun secondsFromJson(json: String): DoubleArray =
 fun isBeatMatchable(
     outgoing: SongAnalysisEntity?,
     incoming: SongAnalysisEntity?,
-): Boolean = pulseRatio(outgoing?.bpm, incoming?.bpm) != null
+): Boolean =
+    outgoing != null && incoming != null && pulseRatio(outgoing.tempo.bpm, incoming.tempo.bpm) != null &&
+        outgoing.tempo.beats.size >= 4 && incoming.tempo.beats.size >= 4
 
 /** Where each song's side of a transition may start, in seconds on its own clock. */
 data class TransitionStartLimits(

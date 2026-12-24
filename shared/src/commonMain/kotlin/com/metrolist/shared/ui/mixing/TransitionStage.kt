@@ -655,7 +655,7 @@ private fun LaneFocus(
 ) {
     val incoming = lane.incoming
     val analysis = if (incoming) state.incoming else state.outgoing
-    val perBeat = analysis?.bpm?.let { 60.0 / it }
+    val perBeat = analysis?.tempo?.bpm?.let { 60.0 / it }
     // The incoming song only starts on beats that keep the bars together.
     val barsOnly = incoming && state.beatMatched
     val keySeconds = perBeat?.let { if (barsOnly) it * BEATS_PER_BAR else it }
@@ -838,9 +838,9 @@ private fun DrawScope.drawBlendBox(
     val start = axis.x(0.0)
     val end = axis.x(axis.overlap)
     drawRoundRect(boxColor, Offset(start, 0f), Size(end - start, size.height), CornerRadius(BOX_RADIUS.toPx()))
-    val bar = axis.overlap / state.bars
+    val scale = axis.overlap / state.overlapSeconds
     for (index in 1 until state.bars) {
-        val x = axis.x(index * bar)
+        val x = axis.x(state.beatOffset(index * BEATS_PER_BAR) * scale)
         drawLine(lineColor.copy(alpha = 0.12f), Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.dp.toPx())
     }
 }
@@ -910,10 +910,11 @@ private fun DrawScope.drawBeatTicks(
     color: Color,
 ) {
     val beat = axis.overlap / (state.bars * BEATS_PER_BAR)
+    val scale = axis.overlap / state.overlapSeconds
     val middle = (LANE_HEIGHT + MIDDLE_HEIGHT / 2).toPx()
     val reach = 7.dp.toPx()
     for (index in ceil(axis.seconds(0f) / beat).toInt()..floor(axis.seconds(size.width) / beat).toInt()) {
-        val x = axis.x(index * beat)
+        val x = axis.x(state.beatOffset(index) * scale)
         val half = if (index.mod(BEATS_PER_BAR) == 0) reach else reach / 2
         drawLine(
             color.copy(alpha = 0.5f),

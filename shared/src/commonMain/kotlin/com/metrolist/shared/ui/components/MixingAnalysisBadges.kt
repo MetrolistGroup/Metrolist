@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -26,8 +27,10 @@ import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.mixing_bpm
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
 import kotlin.math.roundToInt
@@ -96,7 +99,11 @@ fun MixingAnalysisLabel(
     modifier: Modifier = Modifier,
     warn: Boolean = false,
 ) {
-    val bpm = analysis?.bpm?.roundToInt() ?: return
+    if (analysis == null) return
+    val bpm =
+        produceState<Int?>(null, analysis) {
+            value = withContext(Dispatchers.Default) { analysis.tempo.bpm?.roundToInt() }
+        }.value ?: return
     val key = camelotKey(analysis.keyName)
     val bpmDescription = stringResource(Res.string.mixing_bpm, bpm)
     Row(

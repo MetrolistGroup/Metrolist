@@ -1,8 +1,7 @@
 package com.metrolist.shared.playback.automix
 
 import com.metrolist.shared.db.entities.SongAnalysisEntity
-import com.metrolist.shared.playback.BEATS_PER_BAR
-import com.metrolist.shared.playback.MIXING_WAVEFORM_PER_SECOND
+import com.metrolist.shared.playback.MixTempo
 import com.metrolist.shared.playback.MixingTransitionSpec
 import com.metrolist.shared.playback.crossfadeSeconds
 import com.metrolist.shared.utils.Logger
@@ -14,9 +13,9 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import org.metrolist.beatweave.MixCancelledException
+import org.metrolist.beatweave.MixPlan
 import java.io.File
 import kotlin.concurrent.thread
-import kotlin.math.abs
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
@@ -29,7 +28,6 @@ private const val EDIT_FADE_SECONDS = 0.02
 
 // What a new mix is run over first, so its filters and effect tails are where the old ones were.
 private const val WARM_UP_SECONDS = 2.0
-private const val SAME_TEMPO = 0.001
 private const val WAIT_MS = 20L
 
 /** The audio output of the preview. [write] blocks while its buffer is full. */
@@ -69,14 +67,14 @@ private class PreviewTrack(
 
 /**
  * The blend's place in both songs, in seconds: it runs from [fadeStart] to [fadeEnd] on the outgoing song's clock, the
- * incoming song plays from [incomingStart] at [ratio] times its speed, and the outgoing one is gone after [handoff].
+ * incoming song follows [plan] from [incomingStart], and the outgoing one is gone after [handoff].
  */
-private data class Timing(
+private class Timing(
     val fadeStart: Double,
     val fadeEnd: Double,
     val handoff: Double,
     val incomingStart: Double,
-    val ratio: Double,
+    val plan: MixPlan?,
     val bar: Double,
 )
 
@@ -97,7 +95,7 @@ actual class MixingLivePreview actual constructor() {
     @Volatile private var loadFailed = false
 
     @Volatile private var closed = false
-    private var outgoingBpm: Double? = null
+    private val outgoingBpm get() = outgoingTempo?.bpm
     private var outgoingTempo: MixTempo? = null
     private var incomingTempo: MixTempo? = null
     private var outgoingGain = 1f
@@ -117,9 +115,8 @@ actual class MixingLivePreview actual constructor() {
         incomingAnalysis: SongAnalysisEntity?,
         spec: MixingTransitionSpec,
     ) {
-        outgoingBpm = outgoingAnalysis?.bpm
-        outgoingTempo = outgoingAnalysis?.wholeSongTempo()
-        incomingTempo = incomingAnalysis?.wholeSongTempo()
+        outgoingTempo = outgoingAnalysis?.tempo
+        incomingTempo = incomingAnalysis?.tempo
         outgoingGain = outgoing.gain
         incomingGain = incoming.gain
         // An edit made while the sources were being fetched wins over the spec they were fetched with.
@@ -186,14 +183,16 @@ actual class MixingLivePreview actual constructor() {
 
     @Synchronized
     actual fun update(spec: MixingTransitionSpec) {
-        val before = timing
-        val playing = session?.takeIf { it.incomingAlone == null }
-        if (playing != null && timingOf(spec) != before) {
-            apply(spec)
-            play(leadBars = 1)
-        } else {
-            apply(spec)
+        val before = this.spec
+        // Style and curve edits keep the running clock, stretcher and filter history.
+        if (before != null && before.outgoingStartMs == spec.outgoingStartMs && before.incomingStartMs == spec.incomingStartMs &&
+            before.bars == spec.bars && before.beatMatch == spec.beatMatch && before.timedSeconds == spec.timedSeconds
+        ) {
+            this.spec = spec
+            return
         }
+        apply(spec)
+        if (session?.let { it.incomingAlone == null } == true) play(leadBars = 1)
     }
 
     private fun apply(spec: MixingTransitionSpec) {
@@ -262,24 +261,22 @@ actual class MixingLivePreview actual constructor() {
         val incomingStart = spec.incomingStartMs / 1000.0
         val bar = crossfadeSeconds(1, outgoingBpm, fallbackSeconds = spec.blendSeconds(outgoingBpm) / spec.bars)
         val plan =
-            if (spec.beatMatch && outgoingTempo?.bpm != null && incomingTempo?.bpm != null) {
-                planBeatMatched(outgoingTempo, incomingTempo, outgoingStart, incomingStart, spec.bars, AUTOMIX_ANALYSIS_SAMPLE_RATE)
+            if (spec.beatMatch && outgoingTempo != null && incomingTempo != null) {
+                planBeatMatched(outgoingTempo, incomingTempo, spec, AUTOMIX_ANALYSIS_SAMPLE_RATE)
             } else {
                 null
             }
         if (plan == null) {
             val end = outgoingStart + spec.blendSeconds(outgoingBpm)
-            return Timing(outgoingStart, end, end, incomingStart, 1.0, bar)
+            return Timing(outgoingStart, end, end, incomingStart, null, bar)
         }
-        val ratio =
-            plan.secondBeatsPerCycle * outgoingTempo!!.bpm!! / (plan.firstBeatsPerCycle * incomingTempo!!.bpm!!)
         return Timing(
             fadeStart = plan.startSeconds,
             fadeEnd = plan.fadeEndSeconds,
             handoff = plan.fadeEndSeconds + RELEASE_SECONDS,
             incomingStart = plan.secondSourceTime(plan.startSeconds),
-            ratio = if (abs(ratio - 1.0) < SAME_TEMPO) 1.0 else ratio,
-            bar = 60.0 * BEATS_PER_BAR / outgoingTempo.bpm!!,
+            plan = plan,
+            bar = (plan.fadeEndSeconds - plan.startSeconds) / spec.bars,
         )
     }
 
@@ -357,7 +354,11 @@ actual class MixingLivePreview actual constructor() {
             val loopEnd = fadeEnd + LOOP_BARS * bar
             var position = (fadeStart - leadBars * bar).coerceAtLeast(0L)
 
-            fun incomingFrame(frame: Long) = incomingStart + ((frame - fadeStart) * at.ratio).roundToLong()
+            fun incomingFrame(frame: Long): Long {
+                val plan = at.plan ?: return incomingStart + (frame - fadeStart)
+                return (plan.secondSourceTime(at.fadeStart + (frame - fadeStart).toDouble() / rate) * rate).roundToLong()
+            }
+
             val ready = {
                 outgoing!!.covers(minOf(position, loopStart), loopEnd) &&
                     incoming!!.covers(incomingStart, incomingFrame(loopEnd) + rate / 10)
@@ -383,8 +384,10 @@ actual class MixingLivePreview actual constructor() {
                     outgoingBpm,
                 )
 
-            fun stretcher() =
-                if (at.ratio == 1.0) null else TimeStretch(at.ratio, rate, incomingStart) { frame, count -> incoming!!.read(frame, count) }
+            fun stretcher(): TimeStretch? {
+                if (at.plan == null) return null
+                return TimeStretch(rate, fadeStart, ::incomingFrame) { frame, count -> incoming!!.read(frame, count) }
+            }
 
             var current = first
             var mix = mixOf(current)
@@ -439,9 +442,8 @@ actual class MixingLivePreview actual constructor() {
                     playback.write(mixed, count, outgoingGain) { into ->
                         val frame = from + into
                         MixPreviewPlayhead(
-                            outgoingSeconds = if (frame < handoff) frame.toDouble() / rate else null,
-                            incomingSeconds =
-                                if (frame >= fadeStart) (incomingStart + (frame - fadeStart) * at.ratio) / rate else null,
+                            outgoingSeconds = frame.toDouble() / rate,
+                            incomingSeconds = if (frame >= fadeStart) incomingFrame(frame).toDouble() / rate else null,
                         )
                     }
 
@@ -498,12 +500,6 @@ actual class MixingLivePreview actual constructor() {
             override fun close() = output.close()
         }
     }
-}
-
-/** The stored beats of the whole song, as a beat-matched blend uses them. */
-private fun SongAnalysisEntity.wholeSongTempo(): MixTempo? {
-    val seconds = waveform?.let { it.size.toDouble() / MIXING_WAVEFORM_PER_SECOND } ?: return null
-    return toTempo(0.0, seconds)
 }
 
 private const val LOUD_PERCENTILE = 0.98
