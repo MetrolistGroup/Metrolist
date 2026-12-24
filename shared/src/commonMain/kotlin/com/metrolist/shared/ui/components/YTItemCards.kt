@@ -137,6 +137,7 @@ import com.metrolist.shared.ui.tv.tvLinkHighlight
 import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import com.metrolist.shared.ui.utils.carouselCaption
+import com.metrolist.shared.ui.utils.turn
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.utils.monthlyAudienceText
 import com.metrolist.shared.utils.withoutPlaybackCountLabel
@@ -405,7 +406,7 @@ fun SongListItem(
                 modifier =
                     Modifier
                         .squareArtworkSlot(if (numberedArtwork) 36.dp else 48.dp, if (isCurrent) 1f else song.previewAspectRatio)
-                        .then(if (hasRotation) Modifier.graphicsLayer { rotationZ = artworkRotation } else Modifier)
+                        .then(if (hasRotation) Modifier.turn { artworkRotation } else Modifier)
                         .clip(artworkShape)
                         .background(MaterialTheme.colorScheme.secondaryContainer),
                 contentAlignment = Alignment.Center,
@@ -893,7 +894,7 @@ fun YTListItem(
                 Modifier
                     .then(pageArtwork?.modifier(12.dp, includePageSource = false) ?: Modifier)
                     .squareArtworkSlot(48.dp, if (currentSong) 1f else item.thumbnailAspectRatio)
-                    .then(if (hasRotation) Modifier.graphicsLayer { rotationZ = artworkRotation } else Modifier)
+                    .then(if (hasRotation) Modifier.turn { artworkRotation } else Modifier)
                     .clip(shape)
                     .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center,
@@ -1311,7 +1312,7 @@ fun Artwork(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .then(if (hasRotation) Modifier.graphicsLayer { rotationZ = artworkRotation } else Modifier)
+                    .then(if (hasRotation) Modifier.turn { artworkRotation } else Modifier)
                     .clip(artworkShape)
                     .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center,
