@@ -116,6 +116,10 @@ group = "com.metrolist"
 val appVersion = providers.gradleProperty("appVersion").get()
 version = appVersion
 
+// Nightly versions carry their commit as build metadata. scripts/desktop-native-image/package.py applies the same rule.
+val linuxAppId = if (Regex("""\+[0-9a-f]{7,}$""").containsMatchIn(appVersion)) "com.metrolist.desktop.nightly" else "com.metrolist.desktop"
+extra["linuxAppId"] = linuxAppId
+
 val desktopMemoryJvmArgs =
     listOf(
         "-XX:MaxDirectMemorySize=64m",
@@ -695,6 +699,9 @@ val generateSentryDebugMetaProperties =
 
 tasks.named<ProcessResources>("jvmProcessResources") {
     dependsOn(generateSentryDebugMetaProperties)
+    val appId = linuxAppId
+    inputs.property("linuxAppId", appId)
+    filesMatching("nucleus/nucleus-app.properties") { filter { it.replace("@LINUX_APP_ID@", appId) } }
     from(sentryDebugMetaProperties)
     from(layout.projectDirectory.dir("src/desktopMain/resources")) {
         include(
