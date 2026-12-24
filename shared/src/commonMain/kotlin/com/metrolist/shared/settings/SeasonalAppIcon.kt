@@ -5,10 +5,10 @@
 
 package com.metrolist.shared.settings
 
-import kotlin.time.Clock
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
+import kotlin.time.Clock
 
 /**
  * First day the seasonal icon stops being the default, read in the device time zone.
@@ -18,4 +18,7 @@ internal val seasonalIconEndsOn = LocalDate(2027, 1, 25)
 
 /** True while a device that never picked an icon should still show the seasonal one. */
 internal fun isSeasonalIconDefault(): Boolean =
-    Clock.System.now().toLocalDateTime(TimeZone.currentSystemDefault()).date < seasonalIconEndsOn
+    Clock.System
+        .now()
+        .toLocalDateTime(TimeZone.currentSystemDefault())
+        .date < seasonalIconEndsOn
