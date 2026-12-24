@@ -312,7 +312,7 @@ private const val ARTWORK_PREVIEW_FADE_OUT_MS = 600
 private data class SwipeCard(
     val side: Int,
     val song: PlayerViewModel.QueueItemUiModel?,
-    val url: String,
+    val url: String?,
 )
 
 private const val ARTWORK_RESTART_POSITION_DELTA_MS = 1_000L
@@ -459,7 +459,7 @@ internal fun ArtworkSwipeBox(
     contentAlignment: Alignment = Alignment.Center,
     swipeEdgePadding: Dp = 0.dp,
     fullscreenSwipeState: FullscreenArtworkSwipeState? = null,
-    adjacentArtwork: @Composable BoxScope.(url: String, artworkModifier: Modifier, songPreview: @Composable BoxScope.() -> Unit) -> Unit,
+    adjacentArtwork: @Composable BoxScope.(url: String?, artworkModifier: Modifier, songPreview: @Composable BoxScope.() -> Unit) -> Unit,
     overlay: @Composable BoxScope.() -> Unit,
     content: @Composable BoxScope.() -> Unit,
 ) {
@@ -534,7 +534,7 @@ internal fun ArtworkSwipeBox(
     @Composable
     fun BoxScope.SongPreview(
         song: PlayerViewModel.QueueItemUiModel?,
-        url: String,
+        url: String?,
         side: Int,
     ) {
         if (song == null) return
@@ -577,6 +577,7 @@ internal fun ArtworkSwipeBox(
                 .pointerInput(enabled, sensitivity, swipeEdgePadding, isRtl) {
                     if (!enabled) return@pointerInput
                     val velocityTracker = VelocityTracker()
+                    var cardReveal: Job? = null
 
                     fun clampDragOffset(value: Float): Float {
                         val travel = (size.width.toFloat() - 2 * edgePaddingPx).coerceAtLeast(0f) + currentPaneSpacingPx
@@ -643,8 +644,15 @@ internal fun ArtworkSwipeBox(
                                     val previewUrl = if (isFromLeft) leftAtRelease else rightAtRelease
                                     val navigate = if (isFromLeft) onSettleFromLeft else onSettleFromRight
                                     if (previewUrl == null) {
+                                        // Keeps the card on the same song while the cover slides back.
+                                        frozenLeftUrl = leftAtRelease
+                                        frozenRightUrl = rightAtRelease
+                                        frozenLeftSong = leftSongAtRelease
+                                        frozenRightSong = rightSongAtRelease
+                                        freezePanes = true
                                         if (currentPlaybackTrackKey() == keyAtDragStart) navigate()
                                         offset.animateTo(0f, settleSpec)
+                                        if (settleGeneration == generation) freezePanes = false
                                         return@launch
                                     }
                                     frozenLeftUrl = leftAtRelease
@@ -724,7 +732,7 @@ internal fun ArtworkSwipeBox(
                             holdSide = 0
                             freezePanes = false
                             lingeringCard = null
-                            val cardReveal =
+                            cardReveal =
                                 scope.launch {
                                     cardAlpha.snapTo(0f)
                                     delay(ARTWORK_PREVIEW_DELAY_MS)
@@ -741,7 +749,7 @@ internal fun ArtworkSwipeBox(
                                     dragOffsetPx = gestureOffsetPx
                                     change.consume()
                                 }
-                            cardReveal.cancel()
+                            cardReveal?.cancel()
                             scope.launch {
                                 cardAlpha.animateTo(0f, tween(ARTWORK_PREVIEW_FADE_OUT_MS))
                                 lingeringCard = null
@@ -807,6 +815,7 @@ internal fun ArtworkSwipeBox(
                             )
                         }
                     } finally {
+                        cardReveal?.cancel()
                         settleGeneration += 1
                         settleJob?.cancel()
                         settleJob = null
@@ -821,6 +830,7 @@ internal fun ArtworkSwipeBox(
                         frozenRightSong = null
                         lingeringCard = null
                         withContext(NonCancellable) {
+                            cardAlpha.snapTo(0f)
                             offset.snapTo(0f)
                         }
                     }
@@ -828,7 +838,8 @@ internal fun ArtworkSwipeBox(
     ) {
         // Keep neighboring images loaded so they appear immediately during a swipe.
         if (enabled && fullscreenSwipeState == null) {
-            paneLeftUrl?.let { url ->
+            if (paneLeftSong != null) {
+                val url = paneLeftUrl
                 Box(
                     contentAlignment = contentAlignment,
                     modifier =
@@ -847,7 +858,8 @@ internal fun ArtworkSwipeBox(
                     adjacentArtwork(url, artworkModifier) { SongPreview(paneLeftSong, url, -1) }
                 }
             }
-            paneRightUrl?.let { url ->
+            if (paneRightSong != null) {
+                val url = paneRightUrl
                 Box(
                     contentAlignment = contentAlignment,
                     modifier =
@@ -875,7 +887,7 @@ internal fun ArtworkSwipeBox(
         // Fullscreen artwork is revealed by a separate layer, so only the song info is placed here.
         if (enabled && fullscreenSwipeState != null) {
             listOf(Triple(paneLeftSong, paneLeftUrl, -1), Triple(paneRightSong, paneRightUrl, 1)).forEach { (song, url, side) ->
-                if (song != null && url != null) {
+                if (song != null) {
                     Box(
                         modifier =
                             Modifier
@@ -2798,12 +2810,14 @@ fun PlayerScreen(
                                                                         .clip(albumArtShape)
                                                                 },
                                                         ) {
-                                                            AsyncImage(
-                                                                url = url,
-                                                                contentDescription = null,
-                                                                contentScale = ContentScale.Crop,
-                                                                modifier = artworkModifier.fillMaxSize(),
-                                                            )
+                                                            url?.let {
+                                                                AsyncImage(
+                                                                    url = it,
+                                                                    contentDescription = null,
+                                                                    contentScale = ContentScale.Crop,
+                                                                    modifier = artworkModifier.fillMaxSize(),
+                                                                )
+                                                            }
                                                             songPreview()
                                                         }
                                                     },

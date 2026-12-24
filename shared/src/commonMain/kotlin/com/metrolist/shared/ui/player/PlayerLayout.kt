@@ -504,12 +504,14 @@ internal fun TabletPlayerContent(
                                         Box(
                                             modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
                                         ) {
-                                            AsyncImage(
-                                                url = url,
-                                                contentDescription = null,
-                                                contentScale = ContentScale.Crop,
-                                                modifier = artworkModifier.fillMaxSize(),
-                                            )
+                                            url?.let {
+                                                AsyncImage(
+                                                    url = it,
+                                                    contentDescription = null,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = artworkModifier.fillMaxSize(),
+                                                )
+                                            }
                                             songPreview()
                                         }
                                     },
@@ -1544,12 +1546,14 @@ internal fun LandscapePlayerContent(
                                                         .clip(RoundedCornerShape(PlayerArtworkCornerRadius))
                                                 },
                                         ) {
-                                            AsyncImage(
-                                                url = url,
-                                                contentDescription = null,
-                                                contentScale = ContentScale.Crop,
-                                                modifier = artworkModifier.fillMaxSize(),
-                                            )
+                                            url?.let {
+                                                AsyncImage(
+                                                    url = it,
+                                                    contentDescription = null,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = artworkModifier.fillMaxSize(),
+                                                )
+                                            }
                                             songPreview()
                                         }
                                     },
