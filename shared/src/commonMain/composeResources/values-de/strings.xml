@@ -1568,6 +1568,7 @@
     <string name="cast_playback_failed">Das Cast-Gerät konnte diese Wiedergabeaktion nicht ausführen.</string>
     <string name="cast_stream_port_unavailable">Ein lokaler Streaming-Port für die Übertragung konnte nicht geöffnet werden. Bitte überprüfen Sie, ob dieses Netzwerk verfügbar ist.</string>
     <string name="cast_stream_unreachable">Der Lautsprecher hat den Audiostream nicht angefordert. Überprüfen Sie, ob Ihre Firewall eingehende Streaming-Verbindungen vom Lautsprecher zulässt und ob sich beide Geräte im selben Netzwerk befinden.</string>
+    <string name="cast_sonos_upnp_disabled">Sonos blockiert Metrolist. Öffnen Sie in der Sonos-App „Konto“ &gt; „Datenschutz &amp; Sicherheit“ &gt; „Verbindungssicherheit“ und aktivieren Sie UPnP.</string>
     <string name="lyrics_romanize_as_main">Romanisierte Lyrics als Haupttext</string>
     <string name="lyrics_romanization_syllable_title">Romanisierte Silben unter den Wörtern</string>
     <string name="lyrics_romanization_syllable_description">Romanisierung unter jedem Wort in wortsynchronen Lyrics anzeigen (Apple Music-Stil)</string>
@@ -1750,6 +1751,8 @@
     <string name="account_logout_confirm">Abmelden?</string>
     <string name="account_logout_message">Sie werden auf diesem Gerät aus Ihrem YouTube Music-Konto abgemeldet. Heruntergeladene und lokal gespeicherte Inhalte bleiben weiterhin verfügbar.</string>
     <string name="account_sign_in">Anmelden</string>
+    <string name="account_keyring_required">Entsperren Sie Ihren System-Schlüsselbund, um Ihr Konto wiederherzustellen.</string>
+    <string name="account_linux_keyring_required">Um Ihr Konto wiederherzustellen, installieren Sie secret-tool (libsecret) und entsperren Sie Ihren Schlüsselbund.</string>
     <string name="account_logout_webview_failed">Abgemeldet, aber das WebView-Anmeldeprofil konnte nicht entfernt werden.</string>
     <string name="account_webview_remove_failed">Das WebView-Anmeldeprofil konnte nicht entfernt werden.</string>
     <string name="account_retry_cleanup">Aufräumen erneut versuchen</string>
@@ -2921,6 +2924,7 @@
     <string name="ai_setup_finished_headline">Übersetzung ist an</string>
     <string name="ai_setup_finished_description">Öffne die Lyrics eines Songs in einer anderen Sprache, um die Übersetzung zu sehen. Um sie auszublenden, öffne das Lyrics-Menü und schalte „%1$s“ aus.</string>
     <string name="ai_setup_title">KI-Lyrics-Übersetzung einrichten</string>
+    <string name="ai_setup_sign_in_again">Erneut anmelden</string>
     <string name="lyrics_share_square_image">Quadratbild</string>
     <string name="lyrics_share_story_image">Story-Bild (9:16)</string>
     <string name="discord_time_left">%1$s</string>
