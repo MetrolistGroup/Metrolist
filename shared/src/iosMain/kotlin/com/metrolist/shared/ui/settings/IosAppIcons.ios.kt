@@ -33,7 +33,6 @@ private object IosAppIconSelection {
     private const val MAX_SEASONAL_RETRIES = 3
 
     private var changing = false
-    private var seasonalChanging = false
     private var pendingSelection: Pair<String, () -> Unit>? = null
     private var failedSeasonalTarget: AppIcon? = null
     private var failedSeasonalAttempts = 0
@@ -84,15 +83,19 @@ private object IosAppIconSelection {
         failedSeasonalAt = null
     }
 
+    private fun drainPendingSelection() {
+        val pending = pendingSelection ?: return
+        pendingSelection = null
+        select(pending.first, pending.second)
+    }
+
     private fun applySeasonal(icon: AppIcon) {
         if (changing || !canAttemptSeasonal(icon)) return
         changing = true
-        seasonalChanging = true
         UIApplication.sharedApplication.setAlternateIconName(icon.assetName) { error ->
             // UIKit may invoke completion away from the main thread.
             NSOperationQueue.mainQueue.addOperationWithBlock {
                 changing = false
-                seasonalChanging = false
                 if (error == null) {
                     clearSeasonalFailure()
                     reportedIconName = icon.name
@@ -103,11 +106,7 @@ private object IosAppIconSelection {
                     }
                     sync(allowSeasonalChange = false)
                 }
-                val pending = pendingSelection
-                pendingSelection = null
-                if (pending != null) {
-                    select(pending.first, pending.second)
-                }
+                drainPendingSelection()
             }
         }
     }
@@ -120,7 +119,7 @@ private object IosAppIconSelection {
         val application = UIApplication.sharedApplication
         if (!application.supportsAlternateIcons) return
         if (changing) {
-            if (seasonalChanging) pendingSelection = name to onError
+            pendingSelection = name to onError
             return
         }
         changing = true
@@ -136,6 +135,7 @@ private object IosAppIconSelection {
                     sync(allowSeasonalChange = false)
                     onError()
                 }
+                drainPendingSelection()
             }
         }
     }

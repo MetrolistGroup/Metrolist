@@ -404,6 +404,7 @@ class App :
                 .collect { foreground ->
                     DiscordRpcManager.setForeground(foreground)
                     if (foreground) {
+                        Settings.shared.refreshAppIcon()
                         get<CoroutineScope>().launch(Dispatchers.Default) {
                             IconUtils.syncWithPreference(this@App)
                         }
