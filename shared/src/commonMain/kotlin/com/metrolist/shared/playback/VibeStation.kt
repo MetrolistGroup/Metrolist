@@ -77,7 +77,8 @@ object VibeStation {
             if (queue.identity == null || queue.identity !== followed.identity) {
                 // Updates from another device rebuild the queue but keep its songs in order.
                 val songIds = queue.entries.map { it.song.id }.iterator()
-                return followedSize > 1 && followed.entries.all { entry -> songIds.asSequence().any { it == entry.song.id } }
+                val sameStart = queue.identity == null && queue.firstSongId() == followed.firstSongId()
+                return (followedSize > 1 || sameStart) && followed.entries.all { entry -> songIds.asSequence().any { it == entry.song.id } }
             }
             val keys = followed.entries.mapTo(hashSetOf()) { it.key }
             return size > 0 && size * 2 >= followedSize && queue.entries.count { it.key in keys } * 2 >= minOf(size, followedSize)
@@ -146,19 +147,16 @@ object VibeStation {
         val previous = controller.queueState.first()
         controller.startRadio(seed)
 
-        fun isRadio(queue: MusicQueueState) =
-            queue.differsFrom(previous) &&
-                queue.entries
-                    .firstOrNull()
-                    ?.song
-                    ?.id == seed.id
-        // The player adds the first radio page itself.
+        // The player adds the first radio page itself, but iOS can keep it out of the queue.
         val queue =
-            withTimeoutOrNull(queueTimeout) { controller.queueState.first { isRadio(it) && it.entries.size > 1 } }
-                ?: controller.queueState.first()
-        if (isRadio(queue)) vibe.follow(queue)
+            withTimeoutOrNull(queueTimeout) {
+                controller.queueState.first { it.differsFrom(previous) && it.firstSongId() == seed.id && it.entries.size > 1 }
+            } ?: controller.queueState.first()
+        if (queue.firstSongId() == seed.id && (queue.entries.size == 1 || queue.differsFrom(previous))) vibe.follow(queue)
         return VibeStatus.IDLE
     }
+
+    private fun MusicQueueState.firstSongId() = entries.firstOrNull()?.song?.id
 
     private fun MusicQueueState.differsFrom(other: MusicQueueState) = identity !== other.identity || entries != other.entries
 
