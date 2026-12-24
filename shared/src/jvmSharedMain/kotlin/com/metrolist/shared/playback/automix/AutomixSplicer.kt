@@ -23,17 +23,16 @@ class AutomixSplicer(
     private var entryMixEnergy = 0.0
 
     /**
-     * Rewrites [pcm] (S16LE stereo starting at media frame [frame]) in place. Frames past the mix
-     * are silenced: if the caller's frame count runs early, the unmixed end of the outgoing song
-     * must not play at full level.
+     * Rewrites [pcm] (S16LE stereo starting at media frame [frame]) in place. Returns the number
+     * of valid frames. Never send the unused end of a decoder packet to the output.
      */
     fun apply(
         frame: Long,
         pcm: ByteArray,
-    ) {
-        val frames = pcm.size / 4
+    ): Int {
+        val frames = (transition.endFrame - frame).coerceIn(0L, pcm.size / 4L).toInt()
         val from = maxOf(frame, transition.startFrame)
-        if (from >= frame + frames) return
+        if (from >= frame + frames) return frames
         val mixEnd = minOf(frame + frames, transition.endFrame)
         val data = ByteBuffer.wrap(pcm).order(ByteOrder.LITTLE_ENDIAN)
         if (mixEnd > from) {
@@ -42,11 +41,11 @@ class AutomixSplicer(
                 var position = (from - transition.startFrame) * 4
                 while (mix.hasRemaining()) {
                     val read = channel.read(mix, position)
-                    if (read < 0) return
+                    if (read < 0) return frames
                     position += read
                 }
             } catch (_: Exception) {
-                return // Closed mid-read; keep the original audio.
+                return frames // Closed mid-read; keep the original audio.
             }
             mix.flip()
             val blendFrames = transition.sampleRate * ENTRY_BLEND_MS / 1000
@@ -73,10 +72,7 @@ class AutomixSplicer(
                 }
             }
         }
-        val silenceFrom = maxOf(from, transition.endFrame)
-        if (silenceFrom < frame + frames) {
-            pcm.fill(0, ((silenceFrom - frame) * 4).toInt(), frames * 4)
-        }
+        return frames
     }
 
     override fun close() = channel.close()

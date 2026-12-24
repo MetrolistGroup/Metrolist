@@ -2,6 +2,8 @@ package com.metrolist.shared.playback.automix
 
 import com.metrolist.shared.db.entities.TRANSITION_ANALYSIS_SUFFIX
 import com.metrolist.shared.playback.BEATS_PER_BAR
+import com.metrolist.shared.playback.EDGE_GAP_SECONDS
+import com.metrolist.shared.playback.LOCAL_GRID_SUFFIX
 import com.metrolist.shared.playback.TempoFit
 import com.metrolist.shared.playback.fitTempo
 import org.metrolist.beatweave.learned.BeatThisAnalyzer
@@ -32,28 +34,106 @@ internal fun BeatThisBackend.transitionPulse(
     if (duration <= 60) return null
     val frontend = BeatThisFrontend()
 
-    fun edge(tail: Boolean): Pair<List<Double>, List<Double>> {
-        val count = CHUNK - BORDER
-        val start = if (tail) 1 + mono.size / BeatThisFrontend.HOP - count else 0
+    val hop = BeatThisFrontend.HOP
+    val frames = 1 + mono.size / hop
+    val step = hop.toDouble() / AUTOMIX_ANALYSIS_SAMPLE_RATE
+
+    fun edge(
+        tail: Boolean,
+        inner: Boolean = false,
+    ): Pair<List<Double>, List<Double>> {
+        val shift = if (inner) CHUNK - 2 * BORDER else 0
+        val start = if (tail) frames - CHUNK + BORDER - shift else shift - BORDER
         val from = (start - 2).coerceAtLeast(0)
-        val to = if (tail) mono.size else (count + 2) * BeatThisFrontend.HOP
-        val mel = frontend.transform(mono.copyOfRange(from * BeatThisFrontend.HOP, to), checkCancelled)
+        val to = minOf(mono.size, (start + CHUNK + 2) * hop)
+        val mel = frontend.transform(mono.copyOfRange(from * hop, to), checkCancelled)
         val input = FloatArray(CHUNK * BINS)
-        val offset = if (tail) 0 else BORDER
-        val skip = (start - from) * BINS
-        mel.values.copyInto(input, offset * BINS, skip, skip + count * BINS)
+        val skip = (start - from).coerceAtLeast(0) * BINS
+        val offset = (-start).coerceAtLeast(0) * BINS
+        val count = minOf(frames, start + CHUNK) - start.coerceAtLeast(0)
+        mel.values.copyInto(input, offset, skip, skip + count * BINS)
+        checkCancelled()
         val (beats, bars) = BeatThisAnalyzer.postprocess(infer(input, CHUNK))
         checkCancelled()
-        val origin = (start - offset) * BeatThisFrontend.HOP.toDouble() / AUTOMIX_ANALYSIS_SAMPLE_RATE
-        // Ignore padding, and the very start and fade where detectors often follow a different subdivision.
-        val range = if (tail) duration - 29..duration - 11 else 11.0..29.0
+        val origin = start * step
+        val range = origin + 0.5..origin + 29.5
         return beats.map { origin + it.seconds }.filter { it in range } to bars.map { origin + it }.filter { it in range }
     }
 
-    return transitionPulse(duration, edge(false), edge(true), modelId)
+    return transitionPulse(duration, edge(false), edge(true), modelId) { edge(it, inner = true) }
 }
 
 internal fun transitionPulse(
+    duration: Double,
+    head: Pair<List<Double>, List<Double>>,
+    tail: Pair<List<Double>, List<Double>>,
+    modelId: String,
+    inner: (Boolean) -> Pair<List<Double>, List<Double>>? = { null },
+): TransitionPulse? {
+    fun central(
+        points: Pair<List<Double>, List<Double>>,
+        range: ClosedFloatingPointRange<Double>,
+    ) = points.first.filter { it in range } to points.second.filter { it in range }
+
+    // Retain the strict whole-song fit when both ends really share a clock.
+    val intro = central(head, 11.0..29.0)
+    val outro = central(tail, duration - 29..duration - 11)
+    commonPulse(duration, intro, outro, modelId)?.let { return it }
+
+    // An edit near the start or fade can shift the phase. Try the stable part of the same block first.
+    val a = localPulse(central(head, 3.0..29.0)) ?: localPulse(intro) ?: inner(false)?.let(::localPulse) ?: return null
+    val b = localPulse(central(tail, duration - 29..duration - 3)) ?: localPulse(outro) ?: inner(true)?.let(::localPulse) ?: return null
+    if (a.beats.last() >= b.beats.first() - EDGE_GAP_SECONDS) return null
+    val label = if (a.support >= b.support) a else b
+    return TransitionPulse(
+        label.fit.bpm,
+        minOf(a.fit.agreement, b.fit.agreement),
+        a.beats + b.beats,
+        a.bars + b.bars,
+        modelId + LOCAL_GRID_SUFFIX,
+    )
+}
+
+private class LocalPulse(
+    val fit: TempoFit,
+    val beats: List<Double>,
+    val bars: List<Double>,
+    val support: Double,
+)
+
+/** Extra subdivisions should not move a live drummer's pulse or disqualify the other end of the song. */
+private fun localPulse(points: Pair<List<Double>, List<Double>>): LocalPulse? {
+    val (times, downbeats) = points
+    if (times.size < 12) return null
+    val spans = times.windowed(3).map { it.last() - it.first() }.sorted()
+    val estimate = 120 / spans[spans.size / 2]
+    if (estimate !in 45.0..240.0) return null
+    val initial = fitTempo(times.toDoubleArray(), estimate)?.takeIf { it.steady } ?: return null
+    val anchors =
+        times.filter {
+            val beat = (it - initial.phase) * initial.bpm / 60
+            abs(beat - beat.roundToInt()) <= 0.2
+        }
+    if (anchors.size < 12 || anchors.last() - anchors.first() < 10) return null
+    val fit = fitTempo(anchors.toDoubleArray(), initial.bpm)?.takeIf { it.agreement >= 0.85 } ?: return null
+    val period = 60 / fit.bpm
+
+    fun slot(time: Double) = ((time - fit.phase) / period).roundToInt()
+    val first = slot(anchors.first())
+    val last = slot(anchors.last())
+    val support = anchors.map(::slot).distinct().size
+    if (support < (last - first + 1) * 0.6) return null
+    val beats = (first..last).map { fit.phase + it * period }
+    val bars =
+        downbeats
+            .map(::slot)
+            .distinct()
+            .filter { it in first..last }
+            .map { beats[it - first] }
+    return LocalPulse(fit, beats, bars, support * period)
+}
+
+private fun commonPulse(
     duration: Double,
     head: Pair<List<Double>, List<Double>>,
     tail: Pair<List<Double>, List<Double>>,

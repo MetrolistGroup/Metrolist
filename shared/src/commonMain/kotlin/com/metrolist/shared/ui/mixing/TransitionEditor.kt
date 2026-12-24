@@ -44,6 +44,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -316,9 +317,19 @@ internal fun TransitionEditorContent(
     modifier: Modifier = Modifier,
 ) {
     val songs: @Composable ColumnScope.() -> Unit = {
-        SongRow(state.from, state.outgoing, incoming = false)
-        TransitionStage(state, audio)
-        SongRow(state.to, state.incoming, incoming = true)
+        // One card: each song's name sits next to its own wave.
+        Surface(
+            shape = MaterialTheme.shapes.extraLarge,
+            color = MaterialTheme.colorScheme.surfaceContainer,
+            modifier = Modifier.padding(horizontal = 16.dp),
+        ) {
+            Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                SongRow(state.from, state.outgoing, incoming = false)
+                TransitionStage(state, audio)
+                SongRow(state.to, state.incoming, incoming = true)
+            }
+        }
+        TransitionControls(state, audio, Modifier.padding(horizontal = 16.dp))
     }
     val settings: @Composable ColumnScope.() -> Unit = {
         Presets(state)
@@ -393,7 +404,7 @@ private fun SongRow(
     ) {
         AsyncImage(
             url = song.previewThumbnailUrl,
-            modifier = Modifier.size(56.dp).clip(MaterialTheme.shapes.extraSmall).background(colors.surfaceContainerHigh),
+            modifier = Modifier.size(48.dp).clip(MaterialTheme.shapes.small).background(colors.surfaceContainerHigh),
         )
         Column(Modifier.weight(1f)) {
             Text(song.title, style = MaterialTheme.typography.titleMediumEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -406,10 +417,13 @@ private fun SongRow(
             )
         }
         analysis?.tempo?.bpm?.let {
+            val bpm = it.roundToInt()
+            val description = stringResource(Res.string.mixing_bpm, bpm)
             Text(
-                text = stringResource(Res.string.mixing_bpm, it.roundToInt()),
+                text = bpm.toString(),
                 style = MaterialTheme.typography.labelLarge,
                 color = colors.onSurfaceVariant,
+                modifier = Modifier.semantics { contentDescription = description },
             )
         }
         camelotKey(analysis?.keyName)?.let { key ->
@@ -418,7 +432,7 @@ private fun SongRow(
                 color = if (incoming) colors.tertiaryContainer else colors.primaryContainer,
                 contentColor = if (incoming) colors.onTertiaryContainer else colors.onPrimaryContainer,
             ) {
-                Text(key, style = MaterialTheme.typography.labelLargeEmphasized, modifier = Modifier.padding(12.dp, 6.dp))
+                Text(key, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(8.dp, 4.dp))
             }
         }
     }

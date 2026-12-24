@@ -89,7 +89,11 @@ internal class SilenceSkippingSupport(
                         context,
                         enableAudioOutputPlaybackParams,
                         playoutTracker.wrap(
-                            musicAudioProcessorChain(*listOfNotNull(splice, equalizer).toTypedArray(), *extraProcessors, detector),
+                            musicAudioProcessorChain(
+                                *listOfNotNull(splice, splice?.resampler, equalizer).toTypedArray(),
+                                *extraProcessors,
+                                detector,
+                            ),
                         ),
                         outputProvider = {
                             playoutTracker.wrap(
@@ -107,7 +111,7 @@ internal class SilenceSkippingSupport(
                             )
                         },
                     )
-                return if (splice != null) AutomixTimestampAudioSink(sink, splice) else sink
+                return sink
             }
 
             override fun buildAudioRenderers(

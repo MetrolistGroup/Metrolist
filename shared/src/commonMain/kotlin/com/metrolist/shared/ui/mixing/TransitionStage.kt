@@ -2,7 +2,6 @@ package com.metrolist.shared.ui.mixing
 
 import androidx.compose.animation.core.AnimationState
 import androidx.compose.animation.core.animateDecay
-import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.snap
@@ -11,8 +10,10 @@ import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -20,7 +21,10 @@ import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.MaterialTheme
@@ -76,7 +80,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.toSize
 import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.mixing_bars
@@ -124,18 +127,18 @@ internal class StageAudio(
     val stop: () -> Unit,
 )
 
-private val STAGE_HEIGHT = 292.dp
-private val LANE_HEIGHT = 104.dp
-private val MIDDLE_HEIGHT = 64.dp
+private val LANE_HEIGHT = 84.dp
+private val MIDDLE_HEIGHT = 40.dp
 private val INCOMING_TOP = LANE_HEIGHT + MIDDLE_HEIGHT
-private val WAVE_REACH = 46.dp
-private val HANDLE_WIDTH = 6.dp
-private val HANDLE_HEIGHT = 44.dp
+private val STAGE_HEIGHT = INCOMING_TOP + LANE_HEIGHT
+private val WAVE_COLUMN = 3.5.dp
+private val WAVE_STROKE = 2.dp
+private val HANDLE_WIDTH = 4.dp
+private val HANDLE_HEIGHT = 28.dp
 private val HANDLE_REACH = 24.dp
-private val BOX_RADIUS = 28.dp
-private val PLAY_SIZE = 64.dp
-private val POINT_RADIUS = 7.dp
-private val CURVE_INSET = 8.dp
+private val BOX_RADIUS = 16.dp
+private val POINT_RADIUS = 6.dp
+private val CURVE_INSET = 10.dp
 
 // Each side of the blend shows this share of its length.
 private const val MARGIN_SHARE = 0.18
@@ -145,7 +148,7 @@ private const val MAX_ZOOM = 4f
 // One notch of Ctrl + scroll.
 private const val SCROLL_ZOOM = 1.1f
 private val MIN_FLING = 200.dp
-private const val GHOST_ALPHA = 0.24f
+private const val UNHEARD_ALPHA = 0.2f
 private const val GAIN_STEPS = 256
 
 /** The stage's time axis, in seconds from the blend's start: the blend's middle is in the middle. */
@@ -180,16 +183,14 @@ private fun peaksOf(
     decoded?.let { Peaks(it, MIXING_PEAKS_PER_SECOND, LINEAR_SHAPE) }
         ?: analysis?.waveform?.let { Peaks(it, MIXING_WAVEFORM_PER_SECOND, STORED_SHAPE) }
 
-/** One lane's paths and its loudness per pixel, reused between frames. */
+/** One lane's loudness per column, reused between frames. */
 private class LaneShapes {
-    val ghost = Path()
-    val solid = Path()
     private var levels = FloatArray(0)
     private var cached: Peaks? = null
     private var cachedPerSecond = 0f
     private var cachedFirst = 0L
 
-    /** The loudest value in each pixel column from [first] on, at [perSecond] columns a second; -1 outside the song. */
+    /** How loud each column from [first] on is, between its average and its peak so single hits stay visible, at [perSecond] columns a second; -1 outside the song. */
     fun levels(
         peaks: Peaks,
         perSecond: Float,
@@ -209,11 +210,15 @@ private class LaneShapes {
                 levels[i] = -1f
                 continue
             }
-            var loudest = 0
-            for (index in from until max(from + 1, floor((column + 1) * perColumn).toInt()).coerceAtMost(peaks.values.size)) {
-                loudest = max(loudest, peaks.values[index].toInt() and 0xFF)
+            var loudest = 0f
+            var sum = 0f
+            val to = max(from + 1, floor((column + 1) * perColumn).toInt()).coerceAtMost(peaks.values.size)
+            for (index in from until to) {
+                val level = peaks.shape[peaks.values[index].toInt() and 0xFF]
+                loudest = max(loudest, level)
+                sum += level
             }
-            levels[i] = peaks.shape[loudest]
+            levels[i] = (loudest + sum / (to - from)) / 2
         }
         return levels
     }
@@ -228,9 +233,9 @@ private class Lane(
 }
 
 /**
- * Both songs on one time axis around the blend: the outgoing song above, the incoming one below, each drawn faintly at
- * full height and solid at the height its volume gives it. A drag slides a song under the blend box, a handle changes the
- * blend's length, a pinch zooms and a long press plays one song alone.
+ * Both songs on one time axis around the blend: the outgoing song above, the incoming one below, each standing on its
+ * lane's floor at the height its volume gives it, so a volume curve runs along the tops. What isn't heard is faint. A drag
+ * slides a song under the blend box, a handle changes the blend's length, a pinch zooms and a long press plays one song alone.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -266,8 +271,8 @@ internal fun TransitionStage(
     // Without a blend the songs change over gaplessly, at full volume.
     val outgoingGain = remember(automation, state.isNone) { gainTable(automation.volumeOut, state.isNone) }
     val incomingGain = remember(automation, state.isNone) { gainTable(automation.volumeIn, state.isNone) }
-    val curveStroke = remember(density) { with(density) { Stroke(3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round) } }
-    val pointStroke = remember(density) { with(density) { Stroke(2.5.dp.toPx()) } }
+    val curveStroke = remember(density) { with(density) { Stroke(2.5.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round) } }
+    val pointStroke = remember(density) { with(density) { Stroke(2.dp.toPx()) } }
     val editing = state.editing?.takeUnless { state.isNone }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
@@ -299,28 +304,29 @@ internal fun TransitionStage(
                     .pointerInput(state) { scrollZoom { gestures.value.zoomBy(it) } },
             ) {
                 Canvas(Modifier.fillMaxSize()) {
-                    drawBlendBox(state, axis, colors.surfaceContainerHigh, colors.onSurface)
-                    val laneHeight = LANE_HEIGHT.toPx()
+                    drawBlendBox(axis, colors.surfaceContainerHighest)
                     drawSong(
                         lanes[0].shapes,
                         outgoingPeaks,
                         axis,
                         outgoingStart.toDouble(),
-                        laneHeight / 2,
+                        curvePlot(axis, incoming = false),
                         colors.primary,
                         outgoingGain,
                         before = outgoingGain.first(),
+                        after = 0f,
                     )
                     drawSong(
                         lanes[1].shapes,
                         incomingPeaks,
                         axis,
                         incomingStart.toDouble(),
-                        INCOMING_TOP.toPx() + laneHeight / 2,
+                        curvePlot(axis, incoming = true),
                         colors.tertiary,
                         incomingGain,
                         // The incoming song is silent until the blend starts.
                         before = if (state.isNone) 1f else 0f,
+                        after = incomingGain.last(),
                     )
                     drawBeatTicks(state, axis, colors.onSurfaceVariant)
                     if (editing != null) {
@@ -333,7 +339,7 @@ internal fun TransitionStage(
                                 }
                             val plot = curvePlot(axis, lane.incoming)
                             drawCurve(lane.curve, curve, plot, colors.onSurface, curveStroke)
-                            drawPoints(state.points(lane.incoming), plot, colors.onSurface, colors.surface, pointStroke)
+                            drawPoints(state.points(lane.incoming), plot, colors.onSurface, colors.surfaceContainerHighest, pointStroke)
                         }
                     }
                     drawHandles(axis, colors.onSurface)
@@ -347,7 +353,7 @@ internal fun TransitionStage(
                                 ?: heard.incomingSeconds?.minus(state.incomingStart)
                                 ?: return@Canvas
                         val x = axis.x(seconds)
-                        val line = 4.dp.toPx()
+                        val line = 2.dp.toPx()
                         if (x in 0f..size.width) {
                             drawRoundRect(
                                 colors.onSurface,
@@ -361,12 +367,8 @@ internal fun TransitionStage(
                 for (lane in lanes) {
                     LaneFocus(state, lane, Modifier.offset(y = if (lane.incoming) INCOMING_TOP else 0.dp))
                 }
-                if (audio != null) {
-                    PlayButton(state, audio, Modifier.align(Alignment.TopCenter).offset(y = LANE_HEIGHT))
-                }
-                BarsPill(state, Modifier.align(Alignment.BottomCenter).padding(bottom = 2.dp))
                 dragged?.let { incoming ->
-                    TimePill(state, incoming, Modifier.align(Alignment.TopCenter).offset(y = if (incoming) INCOMING_TOP else 4.dp))
+                    TimePill(state, incoming, Modifier.align(Alignment.TopCenter).offset(y = if (incoming) INCOMING_TOP + 4.dp else 4.dp))
                 }
             }
         }
@@ -758,70 +760,60 @@ private fun TimePill(
     }
 }
 
+/** Under the stage: the blend's length and the preview, out of the way of what they change. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-private fun PlayButton(
+internal fun TransitionControls(
     state: TransitionEditorState,
-    audio: StageAudio,
+    audio: StageAudio?,
     modifier: Modifier = Modifier,
 ) {
-    val status = audio.status.value
-    val playing = status != MixPreviewStatus.STOPPED
-    val label = stringResource(if (playing) Res.string.mixing_stop_preview else Res.string.mixing_preview)
-    val corner by animateDpAsState(if (playing) PLAY_SIZE / 2 else 22.dp, MaterialTheme.motionScheme.fastSpatialSpec())
-    val shape = RoundedCornerShape(corner)
-    Surface(
-        onClick = audio.toggle,
-        enabled = playing || !state.isNone,
-        shape = shape,
-        color = MaterialTheme.colorScheme.primary,
-        contentColor = MaterialTheme.colorScheme.onPrimary,
-        modifier = modifier.size(PLAY_SIZE).focusOutline(shape).semantics { contentDescription = label },
-    ) {
-        Box(contentAlignment = Alignment.Center) {
-            if (status == MixPreviewStatus.LOADING) {
-                LoadingIndicator(Modifier.size(32.dp), color = MaterialTheme.colorScheme.onPrimary)
-            } else {
-                Icon(
-                    if (playing) MetrolistIcons.Filled.Stop else MetrolistIcons.Filled.PlayArrow,
-                    contentDescription = null,
-                    modifier = Modifier.size(32.dp),
+    var expanded by remember { mutableStateOf(false) }
+    Row(modifier, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        Box(Modifier.weight(1f)) {
+            FilledTonalButton(
+                onClick = { expanded = true },
+                shapes = ButtonDefaults.shapes(),
+                modifier = Modifier.fillMaxWidth().height(CONTROL_HEIGHT),
+            ) {
+                Text(stringResource(Res.string.mixing_bars, state.bars), style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                Icon(MetrolistIcons.Outlined.KeyboardArrowDown, contentDescription = null, modifier = Modifier.padding(start = 4.dp))
+            }
+            ExpressiveSelectionMenu(
+                expanded = expanded,
+                onDismissRequest = { expanded = false },
+                options = state.barOptions,
+                selectedOption = state.bars,
+                onOptionSelected = state::selectBars,
+                optionLabel = { stringResource(Res.string.mixing_bars, it) },
+            )
+        }
+        if (audio != null) {
+            val status = audio.status.value
+            val playing = status != MixPreviewStatus.STOPPED
+            Button(
+                onClick = audio.toggle,
+                enabled = playing || !state.isNone,
+                shapes = ButtonDefaults.shapes(),
+                modifier = Modifier.weight(1f).height(CONTROL_HEIGHT),
+            ) {
+                if (status == MixPreviewStatus.LOADING) {
+                    LoadingIndicator(Modifier.size(24.dp), color = MaterialTheme.colorScheme.onPrimary)
+                } else {
+                    Icon(if (playing) MetrolistIcons.Filled.Stop else MetrolistIcons.Filled.PlayArrow, contentDescription = null)
+                }
+                Text(
+                    text = stringResource(if (playing) Res.string.mixing_stop_preview else Res.string.mixing_preview),
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                    modifier = Modifier.padding(start = 8.dp),
                 )
             }
         }
     }
 }
 
-/** The blend's length; a tap offers the others. */
-@Composable
-private fun BarsPill(
-    state: TransitionEditorState,
-    modifier: Modifier = Modifier,
-) {
-    var expanded by remember { mutableStateOf(false) }
-    Box(modifier) {
-        Surface(
-            onClick = { expanded = true },
-            shape = MaterialTheme.shapes.large,
-            color = MaterialTheme.colorScheme.surfaceContainerHighest,
-            modifier = Modifier.focusOutline(MaterialTheme.shapes.large),
-        ) {
-            Text(
-                text = stringResource(Res.string.mixing_bars, state.bars),
-                style = MaterialTheme.typography.labelLargeEmphasized,
-                modifier = Modifier.padding(16.dp, 6.dp),
-            )
-        }
-        ExpressiveSelectionMenu(
-            expanded = expanded,
-            onDismissRequest = { expanded = false },
-            options = state.barOptions,
-            selectedOption = state.bars,
-            onOptionSelected = state::selectBars,
-            optionLabel = { stringResource(Res.string.mixing_bars, it) },
-        )
-    }
-}
+private val CONTROL_HEIGHT = 56.dp
 
 private fun gainTable(
     volume: Curve,
@@ -829,80 +821,67 @@ private fun gainTable(
 ) = FloatArray(GAIN_STEPS + 1) { if (full) 1f else volume.at(it.toDouble() / GAIN_STEPS).toFloat().coerceIn(0f, 1f) }
 
 private fun DrawScope.drawBlendBox(
-    state: TransitionEditorState,
     axis: Axis,
-    boxColor: Color,
-    lineColor: Color,
+    color: Color,
 ) {
     val start = axis.x(0.0)
-    val end = axis.x(axis.overlap)
-    drawRoundRect(boxColor, Offset(start, 0f), Size(end - start, size.height), CornerRadius(BOX_RADIUS.toPx()))
-    val scale = axis.overlap / state.overlapSeconds
-    for (index in 1 until state.bars) {
-        val x = axis.x(state.beatOffset(index * BEATS_PER_BAR) * scale)
-        drawLine(lineColor.copy(alpha = 0.12f), Offset(x, 0f), Offset(x, size.height), strokeWidth = 1.dp.toPx())
-    }
+    drawRoundRect(color, Offset(start, 0f), Size(axis.x(axis.overlap) - start, size.height), CornerRadius(BOX_RADIUS.toPx()))
 }
 
 /**
- * The song from [songStart] at the blend's start: a faint shape at full height, and on it a solid one at the height the
- * volume leaves it, [before] ahead of the blend and [gain] through it.
+ * The song from [songStart] at the blend's start, as columns on the lane's floor: as high as the volume leaves them,
+ * [before] ahead of the blend, [gain] through it and [after] behind it, or at full height and faint where it is silent.
  */
 private fun DrawScope.drawSong(
     shapes: LaneShapes,
     peaks: Peaks?,
     axis: Axis,
     songStart: Double,
-    middle: Float,
+    plot: CurvePlot,
     color: Color,
     gain: FloatArray,
     before: Float,
+    after: Float,
 ) {
+    val floor = plot.y(0.0)
+    val reach = floor - plot.y(1.0)
+    val stroke = WAVE_STROKE.toPx()
+    val unheard = color.copy(alpha = UNHEARD_ALPHA)
     if (peaks == null) {
-        drawLine(color.copy(alpha = GHOST_ALPHA), Offset(0f, middle), Offset(size.width, middle), strokeWidth = 1.dp.toPx())
+        drawLine(unheard, Offset(0f, floor), Offset(size.width, floor), strokeWidth = stroke)
         return
     }
     // Columns are fixed to the song, so its shape doesn't shimmer as it slides.
-    val left = (songStart + axis.seconds(0f)) * axis.perSecond
+    val column = WAVE_COLUMN.toPx()
+    val perSecond = axis.perSecond / column
+    val left = (songStart + axis.seconds(0f)) * perSecond
     val first = floor(left).toLong()
-    val count = size.width.toInt() + 2
-    val levels = shapes.levels(peaks, axis.perSecond, first, count)
-    var from = 0
-    while (from < count && levels[from] < 0) from++
-    var to = count - 1
-    while (to >= from && levels[to] < 0) to--
-    if (to < from) return
-    val shift = (first - left).toFloat()
-    val reach = WAVE_REACH.toPx()
+    val levels = shapes.levels(peaks, perSecond, first, (size.width / column).toInt() + 2)
     val start = axis.x(0.0)
     val blend = axis.x(axis.overlap) - start
-    shapes.ghost.reset()
-    shapes.solid.reset()
-    for (mirror in 0..1) {
-        for (step in 0..to - from) {
-            val i = if (mirror == 0) from + step else to - step
-            val x = i + shift
-            val u = (x - start) / blend
-            val volume = if (u < 0f) before else gain[(u.coerceAtMost(1f) * GAIN_STEPS).toInt()]
-            val half = levels[i] * reach
-            val ghost = max(half, 0.5f)
-            val sign = if (mirror == 0) -1 else 1
-            if (mirror == 0 && step == 0) {
-                shapes.ghost.moveTo(x, middle + sign * ghost)
-                shapes.solid.moveTo(x, middle + sign * half * volume)
-            } else {
-                shapes.ghost.lineTo(x, middle + sign * ghost)
-                shapes.solid.lineTo(x, middle + sign * half * volume)
+    for (i in levels.indices) {
+        if (levels[i] < 0) continue
+        val x = ((first + i - left) * column).toFloat()
+        val u = (x - start) / blend
+        val volume =
+            when {
+                u < 0f -> before
+                u > 1f -> after
+                else -> gain[(u * GAIN_STEPS).toInt()]
             }
-        }
+        val silent = volume == 0f && u !in 0f..1f
+        val height = levels[i] * reach * if (silent) 1f else volume
+        drawLine(
+            if (silent) unheard else color,
+            Offset(x, floor),
+            Offset(x, floor - height),
+            strokeWidth = stroke,
+            cap = StrokeCap.Round,
+        )
     }
-    shapes.ghost.close()
-    shapes.solid.close()
-    drawPath(shapes.ghost, color.copy(alpha = GHOST_ALPHA))
-    drawPath(shapes.solid, color)
 }
 
-/** Ticks on the blend's beat grid between the songs, taller on each bar. */
+/** The blend's grid between the songs: a dot on each bar, and smaller ones on the beats once there is room for them. */
 private fun DrawScope.drawBeatTicks(
     state: TransitionEditorState,
     axis: Axis,
@@ -911,16 +890,16 @@ private fun DrawScope.drawBeatTicks(
     val beat = axis.overlap / (state.bars * BEATS_PER_BAR)
     val scale = axis.overlap / state.overlapSeconds
     val middle = (LANE_HEIGHT + MIDDLE_HEIGHT / 2).toPx()
-    val reach = 7.dp.toPx()
+    val showBeats = beat * axis.perSecond >= 8.dp.toPx()
     for (index in ceil(axis.seconds(0f) / beat).toInt()..floor(axis.seconds(size.width) / beat).toInt()) {
-        val x = axis.x(state.beatOffset(index) * scale)
-        val half = if (index.mod(BEATS_PER_BAR) == 0) reach else reach / 2
-        drawLine(
-            color.copy(alpha = 0.5f),
-            Offset(x, middle - half),
-            Offset(x, middle + half),
-            strokeWidth = 2.dp.toPx(),
-            cap = StrokeCap.Round,
+        val bar = index.mod(BEATS_PER_BAR) == 0
+        // The blend's ends have their handles.
+        if ((!bar && !showBeats) || index == 0 || index == state.bars * BEATS_PER_BAR) continue
+        val inside = index in 0..state.bars * BEATS_PER_BAR
+        drawCircle(
+            color.copy(alpha = if (inside) 0.8f else 0.3f),
+            (if (bar) 2.dp else 1.dp).toPx(),
+            Offset(axis.x(state.beatOffset(index) * scale), middle),
         )
     }
 }

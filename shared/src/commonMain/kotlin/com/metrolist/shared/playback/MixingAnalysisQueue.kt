@@ -35,7 +35,7 @@ class AnalysisDeferredException : Exception()
 class MixingAnalysisQueue(
     scope: CoroutineScope,
     private val isAnalyzed: suspend (String) -> Boolean,
-    private val analyze: suspend (song: SongItem, urgent: Boolean) -> SongAnalysisEntity?,
+    private val analyze: suspend (song: SongItem, urgent: Boolean, publish: suspend (SongAnalysisEntity) -> Unit) -> SongAnalysisEntity?,
     private val store: suspend (SongAnalysisEntity) -> Unit,
     retry: Flow<*>,
     upNext: Flow<List<String>>,
@@ -156,7 +156,12 @@ class MixingAnalysisQueue(
     ): Outcome {
         try {
             if (isAnalyzed(song.id)) return Outcome.DONE
-            val analysis = analyze(song, urgent) ?: return Outcome.FAILED
+            val analysis =
+                analyze(song, urgent) { pulse ->
+                    store(pulse)
+                    // Let playback render as soon as both grids exist, even if key detection is still running.
+                    requests.send { pending[song.id]?.ready?.complete() }
+                } ?: return Outcome.FAILED
             store(analysis)
             return if (urgent && analysis.isPartial) Outcome.PARTIAL else Outcome.DONE
         } catch (_: AnalysisDeferredException) {

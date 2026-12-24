@@ -1,11 +1,17 @@
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,7 +27,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.SongAnalysisEntity
@@ -127,16 +132,7 @@ fun MixingAnalysisLabel(
     warn: Boolean = false,
 ) {
     if (analysis == null) {
-        if (song.canAnalyzeMix) {
-            Text(
-                text = analysisMessage(song),
-                style = MaterialTheme.typography.labelSmall,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = modifier,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        }
+        if (song.canAnalyzeMix) PendingAnalysis(song, modifier)
         return
     }
     val bpm =
@@ -169,4 +165,50 @@ fun MixingAnalysisLabel(
             }
         }
     }
+}
+
+/** A song without a result yet: moving while it is analyzed, else the empty place its BPM and key will take. */
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun PendingAnalysis(
+    song: SongItem,
+    modifier: Modifier = Modifier,
+) {
+    val message = analysisMessage(song)
+    val color = LocalContentColor.current
+    Box(modifier.width(56.dp).semantics { contentDescription = message }, contentAlignment = Alignment.CenterEnd) {
+        when {
+            AnalysisStatus.waiting[song.id] == AnalysisWait.FAILED -> {
+                Icon(
+                    MetrolistIcons.Outlined.Info,
+                    contentDescription = null,
+                    tint = color.copy(alpha = 0.5f),
+                    modifier = Modifier.size(18.dp),
+                )
+            }
+
+            AnalysisStatus.active == song.id && AnalysisStatus.paused == null -> {
+                LoadingIndicator(Modifier.size(28.dp), color = color)
+            }
+
+            else -> {
+                Box(Modifier.size(44.dp, 20.dp).background(color.copy(alpha = 0.08f), CircleShape))
+            }
+        }
+    }
+}
+
+/** What the analysis as a whole is doing or waiting for, or null when it is idle; the rows only show which song it is at. */
+@Composable
+internal fun analysisSummary(): String? {
+    val reason = AnalysisStatus.paused ?: AnalysisWait.WIFI.takeIf { AnalysisStatus.waiting.containsValue(it) }
+    val label =
+        when {
+            reason == AnalysisWait.HEAT -> Res.string.mixing_wait_cool
+            reason == AnalysisWait.BATTERY -> Res.string.mixing_wait_battery
+            AnalysisStatus.active != null -> Res.string.mixing_analyzing
+            reason == AnalysisWait.WIFI -> Res.string.mixing_wait_wifi
+            else -> return null
+        }
+    return stringResource(label)
 }

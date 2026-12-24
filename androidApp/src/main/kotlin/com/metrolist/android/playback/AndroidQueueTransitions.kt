@@ -53,6 +53,7 @@ import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import timber.log.Timber
+import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 
 internal class AndroidQueueTransitions(
@@ -487,7 +488,7 @@ internal class AndroidQueueTransitions(
                 suspend fun prepare(
                     prepared: PlaybackResource,
                     positionMs: Long,
-                    awaitMix: (suspend () -> Boolean)? = null,
+                    mixSource: File? = null,
                 ) = player.prepareNextTrack(
                     resource = prepared,
                     expectedCurrentPlaybackInstanceId = trigger.currentPlaybackInstanceId,
@@ -497,7 +498,7 @@ internal class AndroidQueueTransitions(
                     positionMs = positionMs,
                     playbackSong = playbackSong,
                     sourceSong = sourceSong,
-                    awaitMix = awaitMix,
+                    mixSource = mixSource,
                     onFailure = preloadFailureHandler(prepared, playbackSong, wantNextVideo),
                 )
 
@@ -535,13 +536,10 @@ internal class AndroidQueueTransitions(
                             resource,
                             nextSong,
                             isCurrent = { isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo) },
-                        ) { transition, ready ->
+                        ) { transition, file ->
                             if (!player.canArmAutomixSplice(transition, AUTOMIX_ARM_LEAD_MS)) return@prepareAutomix
-                            val mixToken =
-                                prepare(resource, transition.nextStartMs) {
-                                    ready() && player.canArmAutomixSplice(transition, AUTOMIX_ARM_LEAD_MS)
-                                } ?: return@prepareAutomix
-                            if (player.armAutomixSplice(mixToken, transition)) {
+                            val mixToken = prepare(resource, transition.nextStartMs, file)
+                            if (mixToken != null && player.armAutomixSplice(mixToken, transition)) {
                                 nextTrackPreloadToken = mixToken
                                 armedAutomix = ArmedAutomix(mixToken, transition, playbackSong)
                                 armAutomixArtwork(trigger.currentPlaybackInstanceId, transition, playbackSong)
@@ -569,12 +567,12 @@ internal class AndroidQueueTransitions(
             }
     }
 
-    /** Buffer the handoff alongside rendering. The existing preload stays active until both are ready. */
+    /** Keep the gapless preload until the replacement PCM is ready. */
     private suspend fun prepareAutomix(
         nextResource: PlaybackResource,
         nextSong: SongItem,
         isCurrent: () -> Boolean,
-        preload: suspend (AutomixTransition, suspend () -> Boolean) -> Unit,
+        preload: suspend (AutomixTransition, File) -> Unit,
     ) {
         val current = player.currentSong.value
 
@@ -595,17 +593,18 @@ internal class AndroidQueueTransitions(
             audioCacheManager.automixSourceFile(nextTrackPreloadSong ?: nextSong, nextResource)
                 ?: return skip("no local audio for next song")
         if (!isCurrent()) return skip("queue changed")
-        Automix.renderForQueue(
-            current = currentResource,
-            outgoingFile = outgoingFile,
-            next = nextResource,
-            incomingFile = incomingFile,
-            pair = pair,
-            playbackPosition = player.currentPosition,
-            positionMs = player::getRealtimePositionMs,
-            isCurrent = isCurrent,
-            preload = preload,
-        )
+        Automix
+            .renderForQueue(
+                current = currentResource,
+                outgoingFile = outgoingFile,
+                next = nextResource,
+                incomingFile = incomingFile,
+                pair = pair,
+                playbackPosition = player.currentPosition,
+                positionMs = player::getRealtimePositionMs,
+                isCurrent = isCurrent,
+                lead = AUTOMIX_ARM_LEAD_MS,
+            )?.let { preload(it, incomingFile) }
     }
 
     private fun isMixing(
@@ -1061,8 +1060,6 @@ internal class AndroidQueueTransitions(
         }
         // Sample the outgoing song's last moment before the swap replaces it.
         updateAutomixArtwork(completedPlaybackInstanceId)
-        val blend = armedAutomix
-        val handoverMs = player.getRealtimePositionMs()
         val swapped = player.swapToPreloadedQueueNext(token, resource, preloadedQueueSongForPromotion())
         if (swapped) {
             automixArtwork.complete(
@@ -1072,7 +1069,6 @@ internal class AndroidQueueTransitions(
                 isPlaying = player.isPlaying.value,
                 playbackSpeed = player.playbackSpeed.value,
             )
-            blend?.let { Timber.tag(AUTOMIX_TAG).d("Handed over to %s at %d", it.nextSong.id, handoverMs) }
         }
         endAutomix("the handover failed".takeUnless { swapped })
         // A render still running is for a change that has now happened.

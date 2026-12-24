@@ -80,7 +80,6 @@ actual class MixingLivePreview actual constructor() {
     @Volatile private var loadFailed = false
 
     @Volatile private var closed = false
-    private val outgoingBpm get() = outgoingTempo?.bpm
     private var outgoingTempo: MixTempo? = null
     private var incomingTempo: MixTempo? = null
     private var outgoingGain = 1f
@@ -343,7 +342,7 @@ actual class MixingLivePreview actual constructor() {
                     gain,
                     startGain,
                     spec.automation(),
-                    outgoingBpm,
+                    outgoingTempo?.at(at.fadeStart)?.bpm,
                 )
 
             var current = first

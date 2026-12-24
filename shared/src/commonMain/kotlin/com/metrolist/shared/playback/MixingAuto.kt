@@ -32,11 +32,18 @@ class MixSong(
     /** A [loudnessEnvelope] starting at [envelopeStartSeconds]; null when unknown. */
     val envelope: ByteArray? = null,
     val envelopeStartSeconds: Double = 0.0,
-    val bpm: Double? = null,
-    val beats: DoubleArray = DoubleArray(0),
-    val downbeats: DoubleArray = DoubleArray(0),
+    val tempo: MixTempo? = null,
     val keyName: String? = null,
-)
+) {
+    val bpm get() = tempo?.bpm
+    val beats = tempo?.beats ?: doubleArrayOf()
+    val downbeats = tempo?.downbeats ?: doubleArrayOf()
+
+    fun edge(outgoing: Boolean): MixSong {
+        val local = tempo?.edge(outgoing)
+        return if (local === tempo) this else MixSong(durationSeconds, envelope, envelopeStartSeconds, local, keyName)
+    }
+}
 
 /** The stored analysis as Auto sees it; [fallbackDurationSeconds] when it has no waveform to measure. */
 fun SongAnalysisEntity?.toMixSong(fallbackDurationSeconds: Double): MixSong {
@@ -44,9 +51,7 @@ fun SongAnalysisEntity?.toMixSong(fallbackDurationSeconds: Double): MixSong {
     return MixSong(
         durationSeconds = waveform?.let { it.size / MIXING_WAVEFORM_PER_SECOND.toDouble() } ?: fallbackDurationSeconds,
         envelope = waveform,
-        bpm = this?.tempo?.bpm,
-        beats = this?.tempo?.beats ?: DoubleArray(0),
-        downbeats = this?.tempo?.downbeats ?: DoubleArray(0),
+        tempo = this?.tempo,
         keyName = this?.keyName,
     )
 }
@@ -57,32 +62,59 @@ fun SongAnalysisEntity?.toMixSong(fallbackDurationSeconds: Double): MixSong {
  * matched, it is a short timed crossfade that still skips silence. Playback and the editor both use it.
  */
 fun autoMixSpec(
-    outgoing: MixSong,
-    incoming: MixSong,
+    from: MixSong,
+    to: MixSong,
 ): MixingTransitionSpec {
+    val outgoing = from.edge(outgoing = true)
+    val incoming = to.edge(outgoing = false)
     val outgoingBars = outgoing.bars()
     val incomingBars = incoming.bars()
     val pulse = if (outgoingBars != null && incomingBars != null) pulseRatio(outgoing.bpm, incoming.bpm) else null
-    val bars =
-        if (pulse == null) {
-            MIXING_BAR_COUNTS.first()
-        } else {
-            val wanted = if (keysClash(outgoing.keyName, incoming.keyName)) 2 else 4
-            val fits = availableBars(outgoing.bpm, min(outgoing.durationSeconds, incoming.durationSeconds))
-            fits.lastOrNull { it <= wanted } ?: fits.first()
+
+    fun spec(
+        bars: Int,
+        matched: Boolean,
+    ): MixingTransitionSpec? {
+        val overlap = if (matched) crossfadeSeconds(bars, outgoing.bpm) else TIMED_CROSSFADE_SECONDS
+        val limits = transitionStartLimits(outgoing.durationSeconds, incoming.durationSeconds, overlap)
+        val earliest = max(limits.outgoing.start, outgoing.durationSeconds - MAX_CUT_SECONDS - overlap)
+        val latest = min(MAX_SKIP_SECONDS, limits.incoming.endInclusive)
+        var starts = earliest..limits.outgoing.endInclusive
+        var entries = 0.0..latest
+        if (matched && pulse != null) {
+            val beats = bars * BEATS_PER_BAR
+            starts = outgoing.knownStarts(starts, beats) ?: return null
+            entries = incoming.knownStarts(entries, beats * pulse.second / pulse.first) ?: return null
         }
-    val overlap = if (pulse == null) TIMED_CROSSFADE_SECONDS else crossfadeSeconds(bars, outgoing.bpm)
-    val limits = transitionStartLimits(outgoing.durationSeconds, incoming.durationSeconds, overlap)
-    val outgoingStart = outgoingStartSeconds(outgoing, outgoingBars, overlap, limits.outgoing, pulse != null)
-    val latestIncoming = min(MAX_SKIP_SECONDS, limits.incoming.endInclusive)
-    val incomingStart = incomingStartSeconds(incoming, incomingBars, latestIncoming)
-    return MixingTransitionSpec(
-        outgoingStartMs = (outgoingStart * 1000).roundToLong(),
-        incomingStartMs = (incomingStart * 1000).roundToLong(),
-        bars = bars,
-        beatMatch = pulse != null,
-        timedSeconds = TIMED_CROSSFADE_SECONDS.takeIf { pulse == null },
-    )
+        val outgoingStart = outgoingStartSeconds(outgoing, outgoingBars, overlap, starts, matched)
+        val incomingStart = incomingStartSeconds(incoming, incomingBars, entries.endInclusive).coerceIn(entries)
+        return MixingTransitionSpec(
+            outgoingStartMs = (outgoingStart * 1000).roundToLong(),
+            incomingStartMs = (incomingStart * 1000).roundToLong(),
+            bars = bars,
+            beatMatch = matched,
+            timedSeconds = TIMED_CROSSFADE_SECONDS.takeUnless { matched },
+        )
+    }
+
+    if (pulse != null) {
+        val wanted = if (keysClash(outgoing.keyName, incoming.keyName)) 2 else 4
+        val fits = availableBars(outgoing.bpm, min(outgoing.durationSeconds, incoming.durationSeconds))
+        for (bars in fits.asReversed()) {
+            if (bars <= wanted) spec(bars, matched = true)?.let { return it }
+        }
+    }
+    return checkNotNull(spec(MIXING_BAR_COUNTS.first(), matched = false))
+}
+
+/** A short edge can fit fewer bars than the song. Keep the skip and cut limits even after a retry. */
+private fun MixSong.knownStarts(
+    limits: ClosedFloatingPointRange<Double>,
+    count: Int,
+): ClosedFloatingPointRange<Double>? {
+    if (tempo?.partial != true) return limits
+    val last = beats.getOrNull(beats.lastIndex - count) ?: return null
+    return (max(limits.start, beats.first())..min(limits.endInclusive, last)).takeUnless { it.isEmpty() }
 }
 
 /** Whether two keys are more than a neighbour apart on the Camelot wheel; unknown keys don't clash. */
@@ -105,12 +137,10 @@ private fun outgoingStartSeconds(
 ): Double {
     val audibleEnd = song.audibleSeconds().endInclusive
     val blendEnd = min(audibleEnd, bars?.fullEnergyEndSeconds() ?: audibleEnd)
-    val earliest = max(limits.start, song.durationSeconds - MAX_CUT_SECONDS - overlap).coerceAtMost(limits.endInclusive)
-    val range = earliest..limits.endInclusive
-    val target = (blendEnd - overlap).coerceIn(range)
+    val target = (blendEnd - overlap).coerceIn(limits)
     if (bars == null) return target
     return song.downbeats
-        .filter { it in range }
+        .filter { it in limits }
         .minByOrNull { abs(it - target) }
         ?.takeIf { beatMatched || abs(it - target) <= TIMED_SNAP_SECONDS }
         ?: target
@@ -166,7 +196,7 @@ private fun MixSong.bars(): SongBars? {
     if (barSeconds <= 0.0) return null
     // Beat trackers lose the pulse in fades and silence; the bars go on to the end so those are measured too.
     val starts = tracked.toMutableList()
-    while (starts.last() + barSeconds * 1.5 < durationSeconds) starts += starts.last() + barSeconds
+    while (tempo?.partial != true && starts.last() + barSeconds * 1.5 < durationSeconds) starts += starts.last() + barSeconds
     val loudness =
         FloatArray(starts.size) { bar ->
             val from = ((starts[bar] - envelopeStartSeconds) * MIXING_WAVEFORM_PER_SECOND).toInt()

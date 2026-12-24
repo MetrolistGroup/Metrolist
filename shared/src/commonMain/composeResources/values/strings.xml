@@ -3409,7 +3409,6 @@
     <string name="mixing_wait_battery">Battery saver on</string>
     <!-- Translators: Title of the sheet that edits how one song of a mixed playlist blends into the next. -->
     <string name="mixing_transition_title">Transition</string>
-    <!-- Translators: Button that shows or hides the detailed settings of a transition. Screen reader label. -->
     <!-- Translators: Where a transition starts in a song, shown while dragging it. %1$s is a time such as 3:07.1, %2$d a bar number and %3$d the beat in that bar. -->
     <string name="mixing_time_position">%1$s\u2003bar %2$d.%3$d</string>
     <!-- Translators: Screen reader action that moves a transition's start in a song one beat earlier. -->

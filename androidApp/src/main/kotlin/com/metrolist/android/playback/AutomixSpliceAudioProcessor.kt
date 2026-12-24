@@ -4,46 +4,50 @@ import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.BaseAudioProcessor
+import androidx.media3.common.audio.SonicAudioProcessor
 import androidx.media3.common.util.UnstableApi
-import androidx.media3.exoplayer.audio.AudioSink
-import androidx.media3.exoplayer.audio.ForwardingAudioSink
 import com.metrolist.shared.playback.automix.AutomixSplicer
 import com.metrolist.shared.playback.automix.AutomixTransition
+import com.metrolist.shared.youtube.playback.PlaybackResource
 import timber.log.Timber
 import java.nio.ByteBuffer
+import kotlin.math.abs
+import kotlin.math.roundToLong
 
-/**
- * Splices an Automix transition into the outgoing track. The audio sink reports each buffer's media
- * position through [bufferStartUs], which stays exact across seeks and resumes, so nothing has to be
- * counted. With nothing armed it passes audio through.
- */
+/** The stream clock resets on a seek. Between flushes count frames, not rounded packet timestamps. */
 @OptIn(UnstableApi::class)
-internal class AutomixSpliceAudioProcessor : BaseAudioProcessor() {
+internal class AutomixSpliceAudioProcessor(
+    private val mixing: () -> Boolean,
+) : BaseAudioProcessor() {
     private class Armed(
         val splicer: AutomixSplicer,
-        val videoId: String,
-    )
+        val outgoingPeriod: Any,
+        val next: PlaybackResource,
+    ) {
+        var writtenUntil = 0L
+    }
 
     @Volatile private var armed: Armed? = null
 
-    /** Media position of the next buffer's first sample, set by [AutomixTimestampAudioSink]. */
-    @Volatile var bufferStartUs = 0L
-
     @Volatile private var configuredFormat: AudioProcessor.AudioFormat? = null
+    private var periodUid: Any? = null
+    private var frame = 0L
+    private var incomingStream: Armed? = null
+    private var join: AutomixJoin? = null
 
-    /** The song whose PCM is flowing, which leads the player's current item on a gapless change. */
-    @Volatile private var streamVideoId: String? = null
+    // Keep the AudioTrack even when the next song has a different sample rate.
+    val resampler = SonicAudioProcessor()
+    private var outputRate = SonicAudioProcessor.SAMPLE_RATE_NO_CHANGE
 
     val isArmed: Boolean get() = armed != null
 
-    /** Whether this player's format is the mix's. */
     fun accepts(transition: AutomixTransition): Boolean =
         configuredFormat?.let { it.channelCount == 2 && it.sampleRate == transition.sampleRate } == true
 
-    /** Splices [transition] into [videoId]'s PCM; false when this player's format differs from the mix. */
     fun arm(
         transition: AutomixTransition,
-        videoId: String,
+        outgoingPeriod: Any,
+        next: PlaybackResource,
     ): Boolean {
         if (!accepts(transition)) return false
         val splicer =
@@ -51,7 +55,7 @@ internal class AutomixSpliceAudioProcessor : BaseAudioProcessor() {
                 Timber.tag("MusicService").d("Automix splice entry level: played %.1f dB, mix %.1f dB", original, mix)
             }
         val previous = armed
-        armed = Armed(splicer, videoId)
+        armed = Armed(splicer, outgoingPeriod, next)
         previous?.splicer?.close()
         return true
     }
@@ -67,55 +71,137 @@ internal class AutomixSpliceAudioProcessor : BaseAudioProcessor() {
             configuredFormat = null
             return AudioProcessor.AudioFormat.NOT_SET
         }
+        if (!mixing()) {
+            outputRate = SonicAudioProcessor.SAMPLE_RATE_NO_CHANGE
+        } else if (outputRate == SonicAudioProcessor.SAMPLE_RATE_NO_CHANGE) {
+            outputRate = inputAudioFormat.sampleRate
+        }
+        resampler.setOutputSampleRateHz(outputRate)
         configuredFormat = inputAudioFormat
         return inputAudioFormat
     }
 
     override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
-        streamVideoId = streamMetadata.playbackResource()?.videoId
+        periodUid = streamMetadata.periodUid
+        val rate = inputAudioFormat.sampleRate
+        frame = (streamMetadata.positionOffsetUs * rate / 1_000_000.0).roundToLong()
+        join = null
+        val active = armed
+        if (active != null && periodUid == active.outgoingPeriod) active.writtenUntil = 0
+        incomingStream = active?.takeIf { streamMetadata.playbackResource() === it.next && inputAudioFormat.channelCount == 2 }
+    }
+
+    private fun startIncoming(
+        active: Armed,
+        input: ByteBuffer,
+    ) {
+        val rate = inputAudioFormat.sampleRate
+        val transition = active.splicer.transition
+        val shortfall = transition.endFrame - active.writtenUntil
+        if (shortfall !in 0L..transition.sampleRate / 10L) return
+        val resume = (transition.nextStartMs * rate / 1000.0).roundToLong()
+        if (abs(frame - resume) > rate / 20) return // An explicit skip or seek.
+        val actual = if (rate == transition.sampleRate) transition.alignPacket(input, frame - resume) else frame - resume
+        frame = resume + actual
+        val joiner = AutomixJoin(transition, rate, shortfall, frame)
+        val gap = frame - joiner.expected
+        active.writtenUntil = 0
+        join = joiner
+        Timber.tag("Automix").d("Handed over to %s PCM gap=%d frames correction=%d frames rate=%d", active.next.videoId, gap, -gap, rate)
     }
 
     override fun queueInput(inputBuffer: ByteBuffer) {
         val size = inputBuffer.remaining()
         if (size == 0) return
-        val output = replaceOutputBuffer(size)
-        val active =
-            armed?.takeIf {
-                it.videoId == streamVideoId && inputAudioFormat.channelCount == 2 &&
-                    inputAudioFormat.sampleRate == it.splicer.transition.sampleRate
-            }
-        if (active == null) {
-            output.put(inputBuffer)
-        } else {
+        incomingStream?.let { startIncoming(it, inputBuffer) }
+        incomingStream = null
+        val start = frame
+        frame += size / inputAudioFormat.bytesPerFrame
+        val active = armed
+        val incoming = join
+        if (incoming != null) {
+            val output = replaceOutputBuffer(size + incoming.prefixFrames(start) * 4)
+            incoming.write(start, inputBuffer, output)
+            output.flip()
+            if (incoming.done) join = null
+        } else if (active != null && periodUid == active.outgoingPeriod && inputAudioFormat.channelCount == 2 &&
+            inputAudioFormat.sampleRate == active.splicer.transition.sampleRate && frame > active.splicer.transition.startFrame
+        ) {
             val pcm = ByteArray(size)
             inputBuffer.get(pcm)
-            active.splicer.apply(bufferStartUs * inputAudioFormat.sampleRate / C.MICROS_PER_SECOND, pcm)
-            output.put(pcm)
+            val written = active.splicer.apply(start, pcm)
+            if (written > 0) active.writtenUntil = start + written
+            replaceOutputBuffer(size).put(pcm, 0, written * 4).flip()
+        } else {
+            replaceOutputBuffer(size).put(inputBuffer).flip()
         }
-        output.flip()
     }
 }
 
-/** Hands the media position of every buffer to the splice, which the processor chain cannot see. */
-@OptIn(UnstableApi::class)
-internal class AutomixTimestampAudioSink(
-    sink: AudioSink,
-    private val splice: AutomixSpliceAudioProcessor,
-) : ForwardingAudioSink(sink) {
-    private var streamOffsetUs = 0L
+/** Media3 clips compressed packets. Trim duplicate frames or supply the missing prefix from the render's source. */
+internal class AutomixJoin(
+    private val transition: AutomixTransition,
+    private val rate: Int,
+    shortfall: Long,
+    firstFrame: Long,
+) {
+    private val resume = (transition.nextStartMs * rate / 1000.0).roundToLong()
+    val expected = resume - (shortfall * rate.toDouble() / transition.sampleRate).roundToLong()
+    private var cursor = expected
+    private val fadeStart = maxOf(expected, firstFrame)
+    private val fade = rate / 100
+    val done get() = cursor >= fadeStart + fade
 
-    override fun setOutputStreamOffsetUs(outputStreamOffsetUs: Long) {
-        streamOffsetUs = outputStreamOffsetUs
-        super.setOutputStreamOffsetUs(outputStreamOffsetUs)
-    }
+    fun prefixFrames(start: Long) = (start - cursor).coerceAtLeast(0L).toInt()
 
-    override fun handleBuffer(
-        buffer: ByteBuffer,
-        presentationTimeUs: Long,
-        encodedAccessUnitCount: Int,
-    ): Boolean {
-        // Renderer timestamps carry a constant offset on top of the media position.
-        splice.bufferStartUs = presentationTimeUs - streamOffsetUs
-        return super.handleBuffer(buffer, presentationTimeUs, encodedAccessUnitCount)
+    fun write(
+        start: Long,
+        input: ByteBuffer,
+        output: ByteBuffer,
+    ) {
+        val skip = (cursor - start).coerceIn(0L, input.remaining() / 4L).toInt()
+        input.position(input.position() + skip * 4)
+        while (cursor < start || (!done && input.hasRemaining())) {
+            val source = ((cursor - resume) * transition.sampleRate.toDouble() / rate).roundToLong()
+            val index = (transition.resumePcm.size / 4 + source).toInt().coerceIn(0, transition.resumePcm.size / 2 - 1) * 2
+            val weight = ((cursor - fadeStart + 1).toFloat() / fade).coerceAtMost(1f)
+            for (channel in 0..1) {
+                val original = (transition.resumePcm[index + channel] * 32768f).toInt().coerceIn(-32768, 32767)
+                val decoded = if (cursor < start) original else input.short.toInt()
+                output.putShort((original + (decoded - original) * weight).toInt().toShort())
+            }
+            cursor++
+        }
+        output.put(input)
     }
+}
+
+/** Codec priming can differ between MediaCodec and the playback decoder. Trust the clock on quiet or unrelated PCM. */
+internal fun AutomixTransition.alignPacket(
+    input: ByteBuffer,
+    offset: Long,
+): Long {
+    val count = minOf(input.remaining() / 4, 256, sampleRate / 100)
+    if (count < 64) return offset
+    val samples = FloatArray(count / 4) { input.getShort(input.position() + it * 16) / 32768f }
+    var error = 0f
+    for (sample in samples) error += sample * sample
+    if (error < samples.size * 1e-6f) return offset
+    error *= 0.05f
+    var best = offset
+    val radius = sampleRate * 30 / 1000
+    for (delta in -radius..radius) {
+        val start = (resumePcm.size / 4 + offset.toInt() + delta) * 2
+        var difference = 0f
+        for (i in samples.indices) {
+            val residual = samples[i] - resumePcm[start + i * 8]
+            difference += residual * residual
+            if (difference > error) break
+        }
+        if (difference < error || (difference == error && abs(delta.toLong()) < abs(best - offset))) {
+            error = difference
+            best = offset + delta
+        }
+    }
+    return best
 }
