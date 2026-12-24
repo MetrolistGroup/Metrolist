@@ -56,6 +56,42 @@ class DeezerPlaylistImporterTest {
         }
 
     @Test
+    fun playlistAcceptsNullInitialContinuation() =
+        runBlocking {
+            var requests = 0
+            withClient(
+                MockEngine {
+                    requests++
+                    respond("""{"title":"Playlist","nb_tracks":1,"tracks":{"data":[{"title":"First"}],"next":null}}""")
+                },
+            ) {
+                val result = DeezerPlaylistImporter.loadPlaylist("123").getOrThrow()
+                assertEquals(listOf("First"), result.tracks.map { it.title })
+                assertEquals(1, requests)
+            }
+        }
+
+    @Test
+    fun playlistAcceptsNullFinalContinuation() =
+        runBlocking {
+            var requests = 0
+            withClient(
+                MockEngine { request ->
+                    requests++
+                    if (request.url.encodedPath == "/playlist/123") {
+                        respond(initialPage)
+                    } else {
+                        respond("""{"data":[{"title":"Second"}],"next":null}""")
+                    }
+                },
+            ) {
+                val result = DeezerPlaylistImporter.loadPlaylist("123").getOrThrow()
+                assertEquals(listOf("First", "Second"), result.tracks.map { it.title })
+                assertEquals(2, requests)
+            }
+        }
+
+    @Test
     fun continuationPreservesCallerCancellation() =
         runBlocking {
             withClient(

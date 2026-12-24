@@ -133,13 +133,13 @@ object DeezerPlaylistImporter {
                 ?.jsonObject
                 ?.get("next")
                 ?.jsonPrimitive
-                ?.content
+                ?.contentOrNull
         while (nextUrl != null && tracks.size < PlaylistImportManager.MAX_PLAYLIST_TRACKS) {
             val pageRoot = fetchPage(deezerApiUrl(nextUrl))
             pageRoot.pageData().mapNotNullTo(tracks) { it.jsonObject.deezerTrack() }
 
             onProgress(tracks.size, totalExpected ?: tracks.size)
-            nextUrl = pageRoot["next"]?.jsonPrimitive?.content
+            nextUrl = pageRoot["next"]?.jsonPrimitive?.contentOrNull
         }
 
         if (tracks.isEmpty()) {
