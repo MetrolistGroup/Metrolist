@@ -61,7 +61,7 @@ The script builds the shared Kotlin framework through the Xcode project and copi
 ./scripts/build_ios.sh --ipa
 ```
 
-This produces `dist/Metrolist.ipa`, signed ad hoc with the app's and widget's entitlements. Sideloading tools grant the app group only to binaries that declare it, and the widget reads playback through that group. The IPA still needs signing or a sideloading tool before device installation. Linux can compile shared iOS sources but cannot build or run the Xcode app.
+This produces `dist/Metrolist.ipa`, signed ad hoc with the app's and widget's entitlements. Sideloading tools grant the app group only to binaries that declare it, and the widget reads playback through that group. The script fails if the archive's central directory exceeds 32 KiB, because ESign 5.0.2 extracted an incomplete app from such an IPA. The IPA still needs signing or a sideloading tool before device installation. Linux can compile shared iOS sources but cannot build or run the Xcode app.
 
 ## Find the code for a change
 
