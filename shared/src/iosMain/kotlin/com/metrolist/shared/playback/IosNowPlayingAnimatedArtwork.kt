@@ -117,6 +117,9 @@ internal object IosNowPlayingAnimatedArtworkCache {
     private const val MAX_PLAYLIST_BYTES = 1024 * 1024
     private const val CHUNK_BYTES = 64L * 1024L
 
+    // AVFoundation picks the container from the extension, so temporary files must end in .mp4 too.
+    private const val TEMP_SUFFIX = ".tmp.mp4"
+
     private val mutex = Mutex()
     private val inFlight = mutableMapOf<String, CompletableDeferred<String?>>()
     private val activeTempFileNames = mutableSetOf<String>()
@@ -214,10 +217,10 @@ internal object IosNowPlayingAnimatedArtworkCache {
         val fileManager = NSFileManager.defaultManager
         if (!ensureDirectory(fileManager)) return null
         val plan = resolveDownloadPlan(sourceUrl, httpClient) ?: return null
-        val tempFileName = "${NSUUID().UUIDString}.mp4.tmp"
-        val tempPath = "$directory/$tempFileName"
-        mutex.withLock { activeTempFileNames += tempFileName }
-        var published = false
+        val id = NSUUID().UUIDString
+        val tempFileNames = setOf("$id.download$TEMP_SUFFIX", "$id.remux$TEMP_SUFFIX")
+        val (tempPath, remuxedPath) = tempFileNames.map { "$directory/$it" }
+        mutex.withLock { activeTempFileNames += tempFileNames }
         var handle: NSFileHandle? = null
         try {
             if (!fileManager.createFileAtPath(tempPath, contents = null, attributes = null)) return null
@@ -273,23 +276,26 @@ internal object IosNowPlayingAnimatedArtworkCache {
             if (!succeeded || fileSizeBytes(fileManager, tempPath) <= 0L) {
                 return null
             }
+            if (!remuxAnimatedArtwork(tempPath, remuxedPath)) {
+                Logger.w(TAG, "Failed to remux lock screen animated artwork")
+                return null
+            }
 
             if (fileManager.fileExistsAtPath(destination)) {
                 touchFile(fileManager, destination)
                 return destination
             }
-            if (fileManager.moveItemAtPath(tempPath, toPath = destination, error = null)) {
-                published = true
+            if (fileManager.moveItemAtPath(remuxedPath, toPath = destination, error = null)) {
                 return destination
             }
             return destination.takeIf { fileManager.fileExistsAtPath(it) && fileSizeBytes(fileManager, it) > 0L }
         } finally {
             handle?.closeFile()
-            if (!published && fileManager.fileExistsAtPath(tempPath)) {
-                fileManager.removeItemAtPath(tempPath, error = null)
+            for (path in listOf(tempPath, remuxedPath)) {
+                if (fileManager.fileExistsAtPath(path)) fileManager.removeItemAtPath(path, error = null)
             }
             withContext(NonCancellable) {
-                mutex.withLock { activeTempFileNames.remove(tempFileName) }
+                mutex.withLock { activeTempFileNames -= tempFileNames }
             }
         }
     }
@@ -398,7 +404,7 @@ internal object IosNowPlayingAnimatedArtworkCache {
         val entries = mutableListOf<CachedEntry>()
         for (name in names) {
             val path = "$directory/$name"
-            if (name.endsWith(".tmp")) {
+            if (name.endsWith(TEMP_SUFFIX)) {
                 if (name !in activeTempFileNames) {
                     fileManager.removeItemAtPath(path, error = null)
                 }

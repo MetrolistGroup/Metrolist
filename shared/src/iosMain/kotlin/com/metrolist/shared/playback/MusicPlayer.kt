@@ -24,6 +24,7 @@ import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.listentogether.PlaybackReadiness
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.artworkExplicitness
+import com.metrolist.shared.settings.AnimatedCoverResolution
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -3520,6 +3521,8 @@ class MusicPlayer internal constructor(
                                 artist = artist,
                                 album = song.album?.name,
                                 explicit = song.artworkExplicitness,
+                                // Larger clips exceed the lock screen download limit.
+                                resolution = minOf(Settings.shared.animatedCoverResolution, AnimatedCoverResolution.HIGH_1080),
                             )
                         }
                     } catch (error: CancellationException) {
@@ -3538,8 +3541,9 @@ class MusicPlayer internal constructor(
                 }
                 val squareUrl = result.url.takeUnless { result.squareIsTallFallback }
                 val tallUrl = result.tallUrl
-                val squareId = squareUrl?.let { "1x1:${it.encodeUtf8().sha256().hex()}" }
-                val tallId = tallUrl?.let { "3x4:${it.encodeUtf8().sha256().hex()}" }
+                // v2 marks remuxed clips, so clips cached before remuxing are not reused.
+                val squareId = squareUrl?.let { "1x1:v2:${it.encodeUtf8().sha256().hex()}" }
+                val tallId = tallUrl?.let { "3x4:v2:${it.encodeUtf8().sha256().hex()}" }
                 val newActiveIds = setOfNotNull(squareId, tallId)
                 if (newActiveIds.isEmpty()) {
                     clearNowPlayingAnimatedArtwork(updateInfo = true)
