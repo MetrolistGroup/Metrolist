@@ -55,7 +55,7 @@ if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/android" ]; then
     else
         sed -i.bak "s|^sdk\.dir=.*|sdk.dir=$ANDROID_HOME|" local.properties && rm -f local.properties.bak
     fi
-elif [ ! -f local.properties ] || ! grep -q '^sdk\.dir=' local.properties; then
+elif [ ! -f local.properties ] || ! grep -Eq '^[[:space:]]*sdk\.dir([[:space:]:=]|$)' local.properties; then
     printf '\nsdk.dir=%s\n' "$ANDROID_HOME" >> local.properties
 fi
 
