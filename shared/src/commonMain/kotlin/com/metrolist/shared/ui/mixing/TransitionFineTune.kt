@@ -1,8 +1,6 @@
 package com.metrolist.shared.ui.mixing
 
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -10,11 +8,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
-import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -23,6 +21,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.mixing_beat_match
@@ -77,7 +76,6 @@ import com.metrolist.shared.ui.components.ExpressiveSwitch
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
-import com.metrolist.shared.ui.utils.segmentedGroupShape
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -143,28 +141,32 @@ private val fxNames: Map<Int, StringResource> =
         0 to Res.string.mixing_style_none,
     )
 
-/** Beat matching and, unless the pair changes without a blend, each ingredient, as one grouped list. */
+/** Beat matching and, unless the pair changes without a blend, each ingredient, as one group that fits below the songs. */
 @Composable
 internal fun TransitionFineTune(
     state: TransitionEditorState,
     modifier: Modifier = Modifier,
 ) {
-    val last = if (state.isNone) 0 else 4
-    Column(modifier, verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(modifier.clip(RoundedCornerShape(24.dp)), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         FineTuneItem(
             title = stringResource(Res.string.mixing_beat_match),
             description = stringResource(Res.string.mixing_not_beat_matchable).takeUnless { state.beatMatchable },
-            index = 0,
-            last = last,
             onClick = { state.selectBeatMatch(!state.beatMatched) }.takeIf { state.beatMatchable },
+            modifier = Modifier.fillMaxWidth(),
         ) {
             ExpressiveSwitch(checked = state.beatMatched, onCheckedChange = state::selectBeatMatch, enabled = state.beatMatchable)
         }
         if (!state.isNone) {
-            Ingredient(Res.string.mixing_ingredient_volume, state.volumeChoice, volumeNames, 1, last, state::selectVolume)
-            Ingredient(Res.string.mixing_ingredient_eq, state.eqChoice, eqNames, 2, last, state::selectEq)
-            Ingredient(Res.string.mixing_ingredient_filter, state.filterChoice, filterNames, 3, last, state::selectFilter)
-            Ingredient(Res.string.mixing_ingredient_effects, state.effectiveFx, fxNames, 4, last, state::selectFx)
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                val half = Modifier.weight(1f)
+                Ingredient(Res.string.mixing_ingredient_volume, state.volumeChoice, volumeNames, state::selectVolume, half)
+                Ingredient(Res.string.mixing_ingredient_eq, state.eqChoice, eqNames, state::selectEq, half)
+            }
+            Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
+                val half = Modifier.weight(1f)
+                Ingredient(Res.string.mixing_ingredient_filter, state.filterChoice, filterNames, state::selectFilter, half)
+                Ingredient(Res.string.mixing_ingredient_effects, state.effectiveFx, fxNames, state::selectFx, half)
+            }
         }
     }
 }
@@ -175,17 +177,15 @@ private fun Ingredient(
     label: StringResource,
     current: Int,
     names: Map<Int, StringResource>,
-    index: Int,
-    last: Int,
     onSelect: (Int) -> Unit,
+    modifier: Modifier,
 ) {
     var expanded by remember { mutableStateOf(false) }
     FineTuneItem(
         title = stringResource(label),
         description = names[current]?.let { stringResource(it) },
-        index = index,
-        last = last,
         onClick = { expanded = true },
+        modifier = modifier,
     ) {
         Box {
             Icon(MetrolistIcons.Outlined.KeyboardArrowDown, contentDescription = null)
@@ -205,34 +205,32 @@ private fun Ingredient(
 private fun FineTuneItem(
     title: String,
     description: String?,
-    index: Int,
-    last: Int,
     onClick: (() -> Unit)?,
+    modifier: Modifier,
     trailing: @Composable () -> Unit,
 ) {
-    val interactions = remember { MutableInteractionSource() }
-    val pressed by interactions.collectIsPressedAsState()
-    val shape = segmentedGroupShape(index == 0, index == last, pressed, outer = 24.dp, inner = 4.dp)
-    Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = shape, modifier = Modifier.fillMaxWidth()) {
+    val shape = MaterialTheme.shapes.extraSmall
+    Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = shape, modifier = modifier) {
         Row(
             modifier =
                 Modifier
-                    .clip(shape)
                     .focusOutline(shape)
-                    .clickable(
-                        interactionSource = interactions,
-                        indication = ripple(),
-                        enabled = onClick != null,
-                        onClick = { onClick?.invoke() },
-                    ).heightIn(min = 64.dp)
+                    .clickable(enabled = onClick != null) { onClick?.invoke() }
+                    .heightIn(min = 64.dp)
                     .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Column(Modifier.weight(1f)) {
-                Text(title, style = MaterialTheme.typography.titleMediumEmphasized)
+                Text(title, style = MaterialTheme.typography.titleMediumEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 description?.let {
-                    Text(it, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Text(
+                        text = it,
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 2,
+                        overflow = TextOverflow.Ellipsis,
+                    )
                 }
             }
             trailing()

@@ -1,10 +1,5 @@
 package com.metrolist.shared.ui.mixing
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.expandVertically
-import androidx.compose.animation.fadeIn
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -24,10 +19,8 @@ import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
-import androidx.compose.material3.FilledTonalIconToggleButton
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
-import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -54,7 +47,6 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.MixingTransitionEntity
@@ -66,7 +58,6 @@ import com.metrolist.shared.generated.resources.mixing_bpm
 import com.metrolist.shared.generated.resources.mixing_discard
 import com.metrolist.shared.generated.resources.mixing_discard_message
 import com.metrolist.shared.generated.resources.mixing_discard_title
-import com.metrolist.shared.generated.resources.mixing_fine_tune
 import com.metrolist.shared.generated.resources.mixing_keep_editing
 import com.metrolist.shared.generated.resources.mixing_preset_afterglow
 import com.metrolist.shared.generated.resources.mixing_preset_blend
@@ -323,27 +314,15 @@ internal fun TransitionEditorContent(
     onClose: (() -> Unit)?,
     audio: StageAudio?,
     modifier: Modifier = Modifier,
-    fineTuneOpen: Boolean = false,
 ) {
-    var fineTune by remember(state) { mutableStateOf(fineTuneOpen) }
-    val motion = MaterialTheme.motionScheme
-    val sizeSpec = motion.defaultSpatialSpec<IntSize>()
-    val alphaSpec = motion.defaultEffectsSpec<Float>()
-
     val songs: @Composable ColumnScope.() -> Unit = {
         SongRow(state.from, state.outgoing, incoming = false)
-        TransitionStage(state, audio, editingVisible = fineTune)
+        TransitionStage(state, audio)
         SongRow(state.to, state.incoming, incoming = true)
     }
     val settings: @Composable ColumnScope.() -> Unit = {
         Presets(state)
-        AnimatedVisibility(
-            visible = fineTune,
-            enter = expandVertically(sizeSpec) + fadeIn(alphaSpec),
-            exit = shrinkVertically(sizeSpec) + fadeOut(alphaSpec),
-        ) {
-            TransitionFineTune(state, Modifier.padding(horizontal = 16.dp))
-        }
+        TransitionFineTune(state, Modifier.padding(horizontal = 16.dp))
     }
 
     BoxWithConstraints(modifier) {
@@ -353,15 +332,6 @@ internal fun TransitionEditorContent(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             EditorHeader(onClose) {
-                val label = stringResource(Res.string.mixing_fine_tune)
-                FilledTonalIconToggleButton(
-                    checked = fineTune,
-                    onCheckedChange = { fineTune = it },
-                    shapes = IconButtonDefaults.toggleableShapes(),
-                    modifier = Modifier.size(48.dp),
-                ) {
-                    Icon(MetrolistIcons.Outlined.Tune, contentDescription = label)
-                }
                 Button(onClick = onSave, enabled = state.isDirty, modifier = Modifier.height(48.dp)) {
                     Text(stringResource(Res.string.save))
                 }

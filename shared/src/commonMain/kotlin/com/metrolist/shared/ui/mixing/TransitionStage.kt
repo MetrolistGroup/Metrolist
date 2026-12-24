@@ -237,7 +237,6 @@ private class Lane(
 internal fun TransitionStage(
     state: TransitionEditorState,
     audio: StageAudio?,
-    editingVisible: Boolean,
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
@@ -269,7 +268,7 @@ internal fun TransitionStage(
     val incomingGain = remember(automation, state.isNone) { gainTable(automation.volumeIn, state.isNone) }
     val curveStroke = remember(density) { with(density) { Stroke(3.dp.toPx(), cap = StrokeCap.Round, join = StrokeJoin.Round) } }
     val pointStroke = remember(density) { with(density) { Stroke(2.5.dp.toPx()) } }
-    val editing = state.editing?.takeIf { editingVisible && !state.isNone }
+    val editing = state.editing?.takeUnless { state.isNone }
 
     CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
         BoxWithConstraints(modifier.fillMaxWidth().height(STAGE_HEIGHT)) {
