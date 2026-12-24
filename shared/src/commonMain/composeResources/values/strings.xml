@@ -136,6 +136,8 @@
     <string name="edit">Edit</string>
     <!-- Translators: Imperative action label for start radio in the multiple app screens. -->
     <string name="start_radio">Start radio</string>
+    <!-- Translators: Action in song menus and on the player screen that starts an endless queue based on the song. "Vibe by Track" is the feature name. -->
+    <string name="start_vibe_by_track">Start Vibe by Track</string>
     <!-- Translators: Imperative action label for play in the multiple app screens. -->
     <string name="play">Play</string>
     <!-- Translators: Imperative action label for pause in the multiple app screens. -->

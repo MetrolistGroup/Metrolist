@@ -16,7 +16,7 @@ Lyrics settings and the manual source picker list the same lyrics providers in t
 
 Unavailable episodes remain visible for management and sharing. Disable playback, queue insertion and new downloads while keeping removal of existing downloads.
 
-Keep downloads, storage permissions, confirmation, native sharing, clipboard modifiers, file export and System equalizer as platform callbacks. Guests cannot start radio or bypass host transport restrictions.
+Keep downloads, storage permissions, confirmation, native sharing, clipboard modifiers, file export and System equalizer as platform callbacks. Guests cannot start radio or bypass host transport restrictions. Song and player menus offer Start Vibe by Track to everyone who can start radio, except for podcasts, local files and unavailable songs.
 
 Player copy actions confirm success only after the clipboard write completes. Android clipboard permission denials show an error and keep the Share icon. Desktop completion callbacks run after either the AWT write or the asynchronous Wayland write.
 

@@ -293,7 +293,8 @@ fun songMediaMenuModel(
                         },
                     )
                 } else {
-                    queueActions(onDismiss, onPlayNext, onAddToQueue)
+                    listOfNotNull(onStartRadio?.let { vibeMenuAction(song, onDismiss) }) +
+                        queueActions(onDismiss, onPlayNext, onAddToQueue)
                 }.map { it.copy(enabled = it.enabled && !song.isUnavailable) },
             removal =
                 entryActions +
