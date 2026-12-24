@@ -1,9 +1,20 @@
 package com.metrolist.shared.playback.automix
 
+import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.MusicQueueState
+import com.metrolist.shared.playback.mix.Curve
 
 const val AUTOMIX_ARTWORK_PREPARE_DURATION_MS = 2_600L
 const val AUTOMIX_ARTWORK_SETTLE_DURATION_MS = 1_900L
+
+/** Retains just the splice's beat mapping and faders, independent of its audio buffers and player. */
+class AutomixTimeline(
+    val handoffMs: Long,
+    val nextStartMs: Long,
+    val volumeOut: Curve,
+    val volumeIn: Curve,
+    val incomingPosition: (Long) -> Long,
+)
 
 /**
  * The two artworks and media clock of a rendered, armed Automix splice. The fade boundaries come
@@ -12,37 +23,62 @@ const val AUTOMIX_ARTWORK_SETTLE_DURATION_MS = 1_900L
 data class AutomixArtworkState(
     val transitionId: String,
     val outgoingSongId: String,
-    val incomingSongId: String,
+    val incomingSong: SongItem,
     val outgoingArtworkUrl: String?,
-    val incomingArtworkUrl: String?,
+    val outgoingDurationMs: Long,
+    val incomingDurationMs: Long,
+    val timeline: AutomixTimeline,
     val positionMs: Long,
     val startMs: Long,
     val endMs: Long,
     val isPlaying: Boolean,
     val playbackSpeed: Float = 1f,
     val isComplete: Boolean = false,
-)
+    val interaction: AutomixInteraction = AutomixInteraction(),
+    internal val clock: AutomixArtworkClock = AutomixArtworkClock(positionMs),
+    internal val settlingArtwork: AutomixArtworkState? = null,
+) {
+    val incomingSongId get() = incomingSong.id
+    val incomingArtworkUrl get() = incomingSong.thumbnail
+    val handoffMs get() = timeline.handoffMs
+    val nextStartMs get() = timeline.nextStartMs
+    val incomingPositionMs get() = incomingPositionAt(positionMs)
+
+    fun incomingPositionAt(positionMs: Long): Long {
+        val mapped = if (positionMs >= handoffMs) nextStartMs else timeline.incomingPosition(positionMs.coerceAtLeast(startMs))
+        return mapped.coerceIn(0L, incomingDurationMs.coerceAtLeast(0L))
+    }
+
+    fun outgoingVolumeAt(positionMs: Long): Float = if (positionMs >= handoffMs) 0f else volumeAt(timeline.volumeOut, positionMs)
+
+    fun incomingVolumeAt(positionMs: Long): Float = if (positionMs >= handoffMs) 1f else volumeAt(timeline.volumeIn, positionMs)
+
+    private fun volumeAt(
+        curve: Curve,
+        positionMs: Long,
+    ): Float {
+        val fraction = (positionMs - startMs).toDouble() / (endMs - startMs).coerceAtLeast(1L)
+        return curve.at(fraction).toFloat().coerceIn(0f, 1f)
+    }
+}
 
 /** Publish clock ticks only while they affect artwork, retaining the validated final incoming cover. */
 fun visibleAutomixArtwork(state: AutomixArtworkState?): AutomixArtworkState? {
-    state ?: return null
-    if (state.positionMs < state.startMs - AUTOMIX_ARTWORK_PREPARE_DURATION_MS) return null
-    val settledPositionMs = state.endMs + AUTOMIX_ARTWORK_SETTLE_DURATION_MS
-    return if (state.positionMs > settledPositionMs) state.copy(positionMs = settledPositionMs) else state
+    val visible = state?.settlingArtwork ?: state ?: return null
+    if (visible.positionMs < visible.startMs - AUTOMIX_ARTWORK_PREPARE_DURATION_MS) return null
+    val settledPositionMs = visible.endMs + AUTOMIX_ARTWORK_SETTLE_DURATION_MS
+    return if (visible.positionMs > settledPositionMs) visible.copy(positionMs = settledPositionMs) else visible
 }
 
-/** Keep the acknowledged handoff until the next pair enters its visible preparation. */
+/** Publish the new pair immediately for preloading while the previous cover finishes settling. */
 fun selectAutomixArtwork(
     armed: AutomixArtworkState?,
     completed: AutomixArtworkState?,
 ): AutomixArtworkState? =
-    if (completed != null &&
-        (
-            completed.positionMs - completed.endMs < AUTOMIX_ARTWORK_SETTLE_DURATION_MS ||
-                armed == null || armed.positionMs < armed.startMs - AUTOMIX_ARTWORK_PREPARE_DURATION_MS
-        )
+    if (armed != null && completed != null && armed.positionMs < armed.startMs &&
+        completed.positionMs - maxOf(completed.handoffMs, completed.endMs) < AUTOMIX_ARTWORK_SETTLE_DURATION_MS
     ) {
-        completed
+        armed.copy(settlingArtwork = completed)
     } else {
         armed ?: completed
     }
@@ -57,6 +93,7 @@ class ArmedAutomixArtwork(
     private val incomingQueueSongId: String = artwork.incomingSongId,
 ) {
     private var valid = true
+    private var previousPositionMs = artwork.positionMs
 
     fun atPlayback(
         playbackInstanceId: Long,
@@ -75,6 +112,8 @@ class ArmedAutomixArtwork(
             valid = false
             return null
         }
+        if (positionMs < artwork.startMs && previousPositionMs >= artwork.startMs) artwork.interaction.reset()
+        previousPositionMs = positionMs
         return artwork.copy(positionMs = positionMs, isPlaying = isPlaying, playbackSpeed = playbackSpeed)
     }
 }
@@ -88,7 +127,7 @@ class CompletedAutomixArtwork(
 ) {
     private val completedArtwork = artwork.copy(positionMs = artwork.endMs, isComplete = true)
     private var valid = true
-    private val elapsedBeforeHandoffMs = (artwork.positionMs - artwork.endMs).coerceAtLeast(0L)
+    private val elapsedBeforeHandoffMs = (maxOf(artwork.handoffMs, artwork.positionMs) - artwork.endMs).coerceAtLeast(0L)
     private var elapsedMs = elapsedBeforeHandoffMs
 
     fun atPlayback(

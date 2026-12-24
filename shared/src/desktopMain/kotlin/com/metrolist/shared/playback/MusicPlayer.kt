@@ -307,6 +307,9 @@ class MusicPlayer(
     val nextPlayerFailed: Boolean
         get() = synchronized(playerLock) { reportedNextPlayerFailure || nextPlayer == null || nextPlayer?.hasFailed == true }
 
+    val nextPlaybackDurationMs: Long
+        get() = synchronized(playerLock) { nextPlayer?.getDuration() ?: 0L }
+
     @Volatile private var controllerClock: DeviceConnectControllerClock? = null
 
     private val _currentSong = MutableStateFlow<SongItem?>(null)

@@ -138,6 +138,8 @@ import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.player.AutomixMotion
+import com.metrolist.shared.ui.player.AutomixTime
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.delay
@@ -355,8 +357,10 @@ fun PlayerSlider(
     bufferedValueProvider: () -> Float = { bufferedValue },
     songId: String? = null,
     metroTransitionState: MetroProgressTransitionState = remember { MetroProgressTransitionState() },
+    automix: AutomixMotion? = null,
 ) {
     PlaybackProgressSlider(
+        automix = automix,
         value = value,
         valueProvider = valueProvider,
         onValueChange = onValueChange,
@@ -478,12 +482,14 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
             }
             PlayerProgressTime(
                 positionProvider = displayPosition,
+                automix = smoothPosition.automix,
                 style = MaterialTheme.typography.labelMedium,
                 color = colorScheme.onSurfaceVariant,
                 modifier = Modifier.widthIn(min = 52.dp),
                 textAlign = TextAlign.Center,
             )
             PlayerSlider(
+                automix = smoothPosition.automix,
                 value = sampledProgress.coerceIn(0f, maxProgress),
                 songId = currentSongId,
                 metroTransitionState = metroTransitionState,
@@ -497,6 +503,7 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
                 onValueChange = {
                     if (canSeek) {
                         if (!isDragging.value) {
+                            smoothPosition.seek.start(smoothPosition.automix)
                             isDragging.value = true
                             dragStartPosMs = PlayerState.playbackPosition.value
                         }
@@ -505,7 +512,9 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
                     }
                 },
                 onValueChangeFinished = {
-                    if (canSeek) {
+                    if (!smoothPosition.seek.canFinish()) {
+                        isDragging.value = false
+                    } else if (canSeek) {
                         val targetMs = (sliderValue.floatValue * playerDuration).toLong()
                         PlayerState.seekTo(sliderValue.floatValue)
                         isDragging.value = false
@@ -525,7 +534,9 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
                 },
                 enabled = canSeek,
             )
-            Text(
+            AutomixTime(
+                motion = smoothPosition.automix,
+                duration = true,
                 text = formatDuration(playerDuration),
                 style = MaterialTheme.typography.labelMedium,
                 color = colorScheme.onSurfaceVariant,

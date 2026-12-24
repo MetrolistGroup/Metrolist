@@ -5,6 +5,7 @@ import com.metrolist.shared.cast.CastDevice
 import com.metrolist.shared.cast.CastState
 import com.metrolist.shared.model.RadioQueueChip
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playback.automix.AutomixArtworkState
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -13,6 +14,7 @@ import kotlinx.coroutines.flow.StateFlow
 interface PlayerSession {
     val isConnected: StateFlow<Boolean>
     val currentSong: StateFlow<SongItem?>
+    val automixArtworkState: StateFlow<AutomixArtworkState?>? get() = null
     val isPlaying: StateFlow<Boolean>
     val wantsPlaybackState: StateFlow<Boolean> get() = isPlaying
     val isReconnecting: StateFlow<Boolean>

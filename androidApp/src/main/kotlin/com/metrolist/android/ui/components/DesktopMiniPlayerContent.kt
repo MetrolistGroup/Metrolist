@@ -64,6 +64,8 @@ import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.components.sliders.rememberPendingSeekPosition
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.player.AutomixTime
+import com.metrolist.shared.ui.player.rememberAutomixMotion
 import com.metrolist.shared.utils.formatDuration
 import org.jetbrains.compose.resources.stringResource
 
@@ -205,6 +207,12 @@ private fun DesktopMiniPlayerProgress(
     val position = if (active) player.currentPosition.collectAsState() else remember { mutableLongStateOf(player.currentPosition.value) }
     val duration by player.duration.collectAsState()
     val buffered by player.bufferedProgress.collectAsState()
+    val automix =
+        rememberAutomixMotion(
+            player.automixArtworkState,
+            songId,
+            active && !isLive && duration > 0L && !player.castState.value.isConnected,
+        )
     val queueState by player.queueState.collectAsState()
     val occurrenceId =
         queueState.entries
@@ -220,9 +228,12 @@ private fun DesktopMiniPlayerProgress(
         position = { position.value },
     )
     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        Text(formatDuration(pendingSeek?.targetMs ?: position.value), color = contentColor, style = MaterialTheme.typography.labelSmall)
+        val preview = if (automix != null) draggedFraction?.let { (it * duration).toLong() } else null
+        val elapsed = preview ?: pendingSeek?.targetMs ?: position.value
+        AutomixTime(formatDuration(elapsed), automix, color = contentColor, style = MaterialTheme.typography.labelSmall)
         PlaybackProgressSlider(
             value = 0f,
+            automix = automix,
             songId = occurrenceId,
             valueProvider = {
                 if (isLive) {
@@ -240,7 +251,7 @@ private fun DesktopMiniPlayerProgress(
             },
             onValueChangeFinished = {
                 if (!isLive) {
-                    draggedFraction?.let {
+                    draggedFraction?.takeIf { automix == null || player.currentSong.value?.id == songId }?.let {
                         val targetMs = (it * duration).toLong()
                         pendingSeek = PendingSeekPosition(targetMs, player.currentPosition.value)
                         player.seekTo(targetMs)
@@ -261,7 +272,13 @@ private fun DesktopMiniPlayerProgress(
         if (isLive) {
             LiveBadge()
         } else {
-            Text(formatDuration(duration), color = contentColor, style = MaterialTheme.typography.labelSmall)
+            AutomixTime(
+                formatDuration(duration),
+                automix,
+                color = contentColor,
+                style = MaterialTheme.typography.labelSmall,
+                duration = true,
+            )
         }
     }
 }

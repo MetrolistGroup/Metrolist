@@ -88,6 +88,7 @@ import kotlin.math.roundToInt
 
 internal val LYRICS_LINE_HORIZONTAL_PADDING = 12.dp
 private const val MULTI_SINGER_PADDING_RATIO = 0.10f
+private const val MIX_LYRICS_PADDING_RATIO = 0.20f
 
 private const val AUTO_SIZE_STEP_SP = 0.25f
 
@@ -804,6 +805,7 @@ internal fun InlineLyricsLine(
     isPlusLighter: Boolean = false,
     translationShimmer: State<Float>? = null,
     backgroundTranslationShimmer: State<Float>? = null,
+    mixLayer: MixLyricsLayer? = null,
 ) {
     val animStyle =
         remember(Settings.shared.lyricsAnimationStyle) {
@@ -950,21 +952,9 @@ internal fun InlineLyricsLine(
     val hasJoiningScript = remember(displayedMainText) { isJoiningScript(displayedMainText) }
 
     val layoutDirection = LocalLayoutDirection.current
-    val isVisuallyRightAligned =
-        when (alignment) {
-            TextAlign.Right -> true
-            TextAlign.Left -> false
-            TextAlign.Center, TextAlign.Justify -> false
-            TextAlign.End -> if (isRtlContent) false else layoutDirection != LayoutDirection.Rtl
-            else -> if (isRtlContent) true else layoutDirection == LayoutDirection.Rtl
-        }
-
-    val visualAlignment =
-        when {
-            alignment == TextAlign.Center || alignment == TextAlign.Justify -> TextAlign.Center
-            isVisuallyRightAligned -> TextAlign.Right
-            else -> TextAlign.Left
-        }
+    val split = mixLayer?.split
+    val separated = mixLayer != null && split != null && !mixLayer.settling
+    val visualAlignment = visualLyricsAlignment(alignment, layoutDirection, isRtlContent, if (separated) mixLayer?.incoming else null)
 
     val bodyStyle = MaterialTheme.typography.bodyLarge
     val mainStyle =
@@ -1032,6 +1022,25 @@ internal fun InlineLyricsLine(
             else -> 0f
         }
 
+    // Once promoted, typeset in the song's own alignment and slide each text run from the end edge.
+    fun Modifier.settleFromMix(
+        text: String,
+        style: TextStyle,
+    ): Modifier {
+        if (split == null || separated) return this
+        val from = if (layoutDirection == LayoutDirection.Rtl) 0f else 1f
+        if (from == pivotX) return this
+        return layout { measurable, constraints ->
+            val child = measurable.measure(constraints)
+            val width = if (hasMultipleSingers) child.width / (1f - MULTI_SINGER_PADDING_RATIO) else child.width.toFloat()
+            val runWidth = textMeasurer.measure(text, style, constraints = Constraints(maxWidth = child.width)).size.width
+            val distance = (from - pivotX) * (width - runWidth)
+            layout(child.width, child.height) {
+                child.place((distance * split.value).roundToInt(), 0)
+            }
+        }
+    }
+
     val innerFlipEnabled = !isSelectionMode
     val innerFlip = if (flipShifter != null) remember(flipShifter, flipIndex) { LyricsItemFlip() } else null
 
@@ -1078,10 +1087,11 @@ internal fun InlineLyricsLine(
                         scaleY = s
                         transformOrigin = TransformOrigin(pivotX, 0.5f)
                     }.then(
-                        if (hasMultipleSingers) {
+                        if (separated || hasMultipleSingers) {
+                            val paddingRatio = if (separated) MIX_LYRICS_PADDING_RATIO else MULTI_SINGER_PADDING_RATIO
                             Modifier.layout { measurable, constraints ->
                                 val totalW = constraints.maxWidth
-                                val sidePx = (totalW * MULTI_SINGER_PADDING_RATIO).roundToInt()
+                                val sidePx = (totalW * paddingRatio).roundToInt()
                                 val centerPx = sidePx / 2
                                 val (leftPx, rightPx) =
                                     when (visualAlignment) {
@@ -1177,7 +1187,9 @@ internal fun InlineLyricsLine(
             val showRomanBg = !romanizeAsMainSetting && roman != null && romanBgText.isNotBlank()
 
             val mainContent: @Composable () -> Unit = {
-                Box(Modifier.lyricsTranslationShimmer(translationShimmer, colorScheme.primary)) {
+                Box(
+                    Modifier.settleFromMix(displayedMainText, mainStyle).lyricsTranslationShimmer(translationShimmer, colorScheme.primary),
+                ) {
                     if (isWordAnimEnabled && !mainWords.isNullOrEmpty()) {
                         WordLevelLyrics(
                             mainText = mainText,
@@ -1253,7 +1265,13 @@ internal fun InlineLyricsLine(
                                     },
                         ) {
                             if (hasBg && bgText.isNotBlank()) {
-                                Box(Modifier.lyricsTranslationShimmer(backgroundTranslationShimmer, colorScheme.primary)) {
+                                Box(
+                                    Modifier
+                                        .settleFromMix(
+                                            bgText,
+                                            bgDisplayStyle,
+                                        ).lyricsTranslationShimmer(backgroundTranslationShimmer, colorScheme.primary),
+                                ) {
                                     if (isWordAnimEnabled && !bgWords.isNullOrEmpty()) {
                                         WordLevelLyrics(
                                             mainText = bgText,
@@ -1286,6 +1304,7 @@ internal fun InlineLyricsLine(
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()
+                                            .settleFromMix(romanBgText, romanBgDisplayStyle)
                                             .padding(top = if (hasBg && bgText.isNotBlank()) 4.dp else 0.dp),
                                 ) {
                                     if (isWordAnimEnabled && !romanBgWords.isNullOrEmpty()) {
@@ -1320,7 +1339,13 @@ internal fun InlineLyricsLine(
                                     text = backgroundTranslated,
                                     style = backgroundTranslationStyle ?: romanBgStyle,
                                     color = translationColor,
-                                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                                    modifier =
+                                        Modifier
+                                            .fillMaxWidth()
+                                            .settleFromMix(
+                                                backgroundTranslated,
+                                                backgroundTranslationStyle ?: romanBgStyle,
+                                            ).padding(top = 4.dp),
                                 )
                             }
                         }
@@ -1334,6 +1359,7 @@ internal fun InlineLyricsLine(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
+                                    .settleFromMix(entry.text, origDisplayStyle)
                                     .padding(top = 4.dp),
                         ) {
                             if (isWordAnimEnabled && !origWords.isNullOrEmpty()) {
@@ -1376,6 +1402,7 @@ internal fun InlineLyricsLine(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
+                                    .settleFromMix(romanMainText, romanMainStyle)
                                     .padding(top = 4.dp),
                         ) {
                             if (isWordAnimEnabled && !romanMainWords.isNullOrEmpty()) {
@@ -1429,6 +1456,7 @@ internal fun InlineLyricsLine(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
+                                .settleFromMix(translated, translatedStyle ?: bgStyle)
                                 .padding(top = 4.dp),
                     )
                 }

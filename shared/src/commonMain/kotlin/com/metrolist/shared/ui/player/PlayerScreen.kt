@@ -1091,6 +1091,12 @@ fun PlayerScreen(
     var showSongDetails by remember { mutableStateOf(false) }
     var showSleepTimerDialog by remember { mutableStateOf(false) }
     var showLyricsMenu by remember { mutableStateOf(false) }
+    val openLyricsMenu = {
+        viewModel.automixArtworkState.value
+            ?.interaction
+            ?.dismissLyrics()
+        showLyricsMenu = true
+    }
     var showLyricsOffsetEditor by rememberSaveable(currentSong?.id) { mutableStateOf(false) }
     val hapticManager = rememberMetrolistHaptics()
     var seekFeedback by remember { mutableStateOf<SeekFeedback?>(null) }
@@ -1996,7 +2002,7 @@ fun PlayerScreen(
                                     onNavigateToAlbum = onNavigateToAlbum,
                                     sleepTimerState = sleepTimerState,
                                     onShowSleepTimer = { showSleepTimerDialog = true },
-                                    onShowLyricsMenu = { showLyricsMenu = true },
+                                    onShowLyricsMenu = openLyricsMenu,
                                     onOpenQueue = ::openQueueSheet,
                                     onShowPlayerMenu = { showPlayerMenu = true },
                                     onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
@@ -2049,7 +2055,7 @@ fun PlayerScreen(
                                     onNavigateToAlbum = onNavigateToAlbum,
                                     sleepTimerState = sleepTimerState,
                                     onShowSleepTimer = { showSleepTimerDialog = true },
-                                    onShowLyricsMenu = { showLyricsMenu = true },
+                                    onShowLyricsMenu = openLyricsMenu,
                                     onOpenQueue = ::openQueueSheet,
                                     onShowPlayerMenu = { showPlayerMenu = true },
                                     onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
@@ -2989,7 +2995,7 @@ fun PlayerScreen(
                                                 },
                                                 onShowLyricsMenu = {
                                                     hapticManager.perform(HapticEvent.PRESS)
-                                                    showLyricsMenu = true
+                                                    openLyricsMenu()
                                                 },
                                                 onShareClick = {
                                                     Logger.d("Haptics", "Trigger PlayerScreen share click")
@@ -3015,7 +3021,7 @@ fun PlayerScreen(
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     viewModel.setLyricsExpanded(!uiState.isLyricsExpanded)
                                                 },
-                                                onShowLyricsMenu = { showLyricsMenu = true },
+                                                onShowLyricsMenu = openLyricsMenu,
                                                 isLiked = isLiked,
                                                 onLikeClick = {
                                                     Logger.d("Haptics", "Trigger PlayerScreen like click liked=$isLiked")

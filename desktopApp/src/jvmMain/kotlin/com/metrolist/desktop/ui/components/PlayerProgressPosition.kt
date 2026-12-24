@@ -1,6 +1,5 @@
 package com.metrolist.desktop.ui.components
 
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.LongState
@@ -20,6 +19,9 @@ import com.metrolist.shared.model.isLive
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.lyrics.rememberSmoothLyricsPositionState
+import com.metrolist.shared.ui.player.AutomixMotion
+import com.metrolist.shared.ui.player.AutomixTime
+import com.metrolist.shared.ui.player.rememberAutomixMotion
 import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -39,12 +41,31 @@ internal fun progressFrameInterval(
     return ceil(durationMs.toDouble() / widthPx / speed).toLong().coerceIn(16L, 250L).milliseconds
 }
 
+/** A mouse drag can outlive the Mix and even the song it started on. */
+internal class MixSeek {
+    private var occurrence: String? = null
+
+    fun start(motion: AutomixMotion?) {
+        occurrence = if (motion != null && !motion.isComplete) PlayerState.currentTrackOccurrenceId else null
+    }
+
+    fun canFinish(): Boolean = occurrence == null || occurrence == PlayerState.currentTrackOccurrenceId
+}
+
+internal class PlayerProgressPosition(
+    private val position: LongState,
+    val automix: AutomixMotion?,
+    val seek: MixSeek,
+) {
+    val longValue get() = position.longValue
+}
+
 @Composable
 internal fun rememberPlayerProgressPosition(
     durationMs: Long,
     widthPx: Int,
     isLive: Boolean,
-): LongState {
+): PlayerProgressPosition {
     val connection =
         remember {
             PlayerState.castManager.state
@@ -53,16 +74,20 @@ internal fun rememberPlayerProgressPosition(
         }
     val isCasting by connection.collectAsState(PlayerState.castManager.state.value.isConnected)
     val speed = Settings.shared.playbackSpeed
-    return rememberSmoothLyricsPositionState(
-        positionFlow = PlayerState.playbackPosition,
-        isPlaying = PlayerState.isPlaying,
-        songId = PlayerState.currentTrack?.id,
-        frameInterval = progressFrameInterval(durationMs, widthPx, speed),
-        playbackSpeed = speed,
-        isCasting = isCasting,
-        enabled = !isLive,
-        compensateDisplayLatency = false,
-    )
+    val automix = rememberAutomixMotion(PlayerState.automixArtwork, PlayerState.currentTrack?.id, !isLive && !isCasting && durationMs > 0L)
+    val position =
+        rememberSmoothLyricsPositionState(
+            positionFlow = PlayerState.playbackPosition,
+            isPlaying = PlayerState.isPlaying,
+            songId = PlayerState.currentTrack?.id,
+            frameInterval = progressFrameInterval(durationMs, widthPx, speed),
+            playbackSpeed = speed,
+            isCasting = isCasting,
+            enabled = !isLive,
+            compensateDisplayLatency = false,
+        )
+    val seek = remember { MixSeek() }
+    return remember(position, automix) { PlayerProgressPosition(position, automix, seek) }
 }
 
 /** Collects milliseconds rounded down to whole seconds, so readers recompose once a second instead of on every 50 ms sample. */
@@ -96,10 +121,12 @@ internal fun PlayerProgressTime(
     color: Color,
     modifier: Modifier = Modifier,
     textAlign: TextAlign? = null,
+    automix: AutomixMotion? = null,
 ) {
     val latestPosition by rememberUpdatedState(positionProvider)
     val second by remember { derivedStateOf { latestPosition() / 1000L } }
-    Text(
+    AutomixTime(
+        motion = automix,
         text = formatDuration(second * 1000L),
         style = style,
         color = color,

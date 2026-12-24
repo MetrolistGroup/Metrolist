@@ -951,6 +951,7 @@ class LyricsRepository(
         forceAiTranslation: Boolean = false,
         allowRemoteTranslation: Boolean = true,
         skipTranslationCache: Boolean = false,
+        allowDictionaryDownload: Boolean = true,
         onDictionaryPreparation: suspend () -> Unit = {},
         onTranslationProgress: suspend (LyricsTranslationProgress) -> Unit = {},
         onTranslationFailure: suspend (LyricsTranslationFailure) -> Unit = {},
@@ -1007,8 +1008,12 @@ class LyricsRepository(
                     pieces.getOrNull(0)?.takeIf { pieces.getOrNull(1)?.toBooleanStrictOrNull() ?: false }
                 }.toSet()
         val prepareDictionary: suspend () -> Boolean = {
-            onDictionaryPreparation()
-            prepareDictionaries(dictionaryDetectionText, enabledLanguages)
+            if (allowDictionaryDownload) {
+                onDictionaryPreparation()
+                prepareDictionaries(dictionaryDetectionText, enabledLanguages)
+            } else {
+                false
+            }
         }
         val romanizationEnabled = Settings.shared.isLyricsRomanizationActive
         val backgroundSources =

@@ -127,6 +127,7 @@ import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.player.AutomixArtwork
+import com.metrolist.shared.ui.player.AutomixTime
 import com.metrolist.shared.ui.player.PlayerArtistLine
 import com.metrolist.shared.ui.player.PlayerArtworkCornerRadius
 import com.metrolist.shared.ui.player.PlayerArtworkShape
@@ -994,6 +995,7 @@ fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMe
                 }
             }
             PlayerSlider(
+                automix = smoothPosition.automix,
                 songId = currentOccurrenceId,
                 metroTransitionState = metroTransitionState,
                 value = sampledProgress.coerceIn(0f, maxProgress),
@@ -1007,6 +1009,7 @@ fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMe
                 onValueChange = {
                     if (canSeek) {
                         if (!isDragging.value) {
+                            smoothPosition.seek.start(smoothPosition.automix)
                             isDragging.value = true
                             dragStartPosMs = PlayerState.playbackPosition.value
                         }
@@ -1015,7 +1018,9 @@ fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMe
                     }
                 },
                 onValueChangeFinished = {
-                    if (canSeek) {
+                    if (!smoothPosition.seek.canFinish()) {
+                        isDragging.value = false
+                    } else if (canSeek) {
                         val targetMs = (sliderValue.floatValue * duration).toLong()
                         PlayerState.seekTo(sliderValue.floatValue)
                         isDragging.value = false
@@ -1048,10 +1053,17 @@ fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMe
             ) {
                 PlayerProgressTime(
                     positionProvider = displayPosition,
+                    automix = smoothPosition.automix,
                     style = timeStyle,
                     color = textSecondaryColor,
                 )
-                Text(formatDuration(duration), style = timeStyle, color = textSecondaryColor)
+                AutomixTime(
+                    formatDuration(duration),
+                    smoothPosition.automix,
+                    style = timeStyle,
+                    color = textSecondaryColor,
+                    duration = true,
+                )
             }
         }
     }

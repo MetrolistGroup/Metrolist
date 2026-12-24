@@ -910,6 +910,10 @@ object PlayerState {
                     scrobbleManager.onPlayerStateChanged(player.isPlaying.value, song, newPlayback = true)
                 }
                 updateCurrentTrack(song, startArtworkFetch = true)
+                val lyricsOpen = UiState.showLyricsDrawer || (UiState.showVideoFullscreen && UiState.showVideoFullscreenLyrics)
+                if (lyricsOpen && LyricsState.currentLyricsSongId != song.id && LyricsState.automixLyrics.ready(song.id) != null) {
+                    LyricsState.fetchLyrics(song)
+                }
                 if (!resource.hasVideo) attachBackgroundVideoResource(song, playbackTransitionGeneration)
             },
             onUnconsumedEof = { skipNext(fromEOF = true) },
@@ -918,7 +922,9 @@ object PlayerState {
             mixingPair = { from, to ->
                 mixingOrigin?.let { database.dao().mixingPair(it, from, to) }
             },
-        )
+        ).also { controller ->
+            scope.launch { LyricsState.automixLyrics.follow(controller.automixArtwork) }
+        }
     }
 
     val isExpanded: Boolean get() = UiState.playerPresentation.isExpanded

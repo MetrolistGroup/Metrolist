@@ -53,7 +53,7 @@ class AutomixArtworkTracker {
             clear()
             return
         }
-        disarm()
+        forgetArmed()
         completed = CompletedAutomixArtwork(playbackInstanceId, artwork, incoming.key, positionMs)
         _state.value =
             completed?.atPlayback(
@@ -79,15 +79,23 @@ class AutomixArtworkTracker {
             armed
                 ?.atPlayback(playbackInstanceId, queue, positionMs, isPlaying, playbackSpeed)
                 ?.takeIf { it.outgoingSongId == currentSongId }
-        if (armedArtwork == null) disarm()
+        if (armedArtwork == null) forgetArmed()
         val completedArtwork = completed?.atPlayback(playbackInstanceId, currentSongId, isPlaying, playbackSpeed, queue, positionMs)
-        if (completedArtwork == null) completed = null
-        _state.value = selectAutomixArtwork(armedArtwork, completedArtwork)
+        val selected = selectAutomixArtwork(armedArtwork, completedArtwork)
+        if (selected?.isComplete != true && selected?.settlingArtwork == null) completed = null
+        _state.value = selected
     }
 
     /** Drops the armed splice's artwork, keeping a finished handoff's until it settles. */
     @Synchronized
     fun disarm() {
+        forgetArmed()
+        // A paused player may never deliver another tick after an edit or failed preload.
+        val current = _state.value ?: return
+        if (!current.isComplete) _state.value = current.settlingArtwork
+    }
+
+    private fun forgetArmed() {
         armed = null
         armedArtwork = null
         incomingQueueEntryKey = null
@@ -96,7 +104,7 @@ class AutomixArtworkTracker {
 
     @Synchronized
     fun clear() {
-        disarm()
+        forgetArmed()
         completed = null
         _state.value = null
     }

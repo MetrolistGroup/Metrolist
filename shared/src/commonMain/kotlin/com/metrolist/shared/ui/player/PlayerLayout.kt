@@ -2260,7 +2260,13 @@ internal fun LyricsViewWithPosition(
     val displayedProvider = if (isLocalLyricsProvider(provider)) stringResource(Res.string.local) else provider
     val providedByText = displayedProvider?.let { stringResource(Res.string.lyrics_provided_by, it) }
 
+    val songId = uiState.currentSong?.id
+    val session = LocalPlayerSession.current
+    val motion = rememberAutomixMotion(viewModel.automixArtworkState, songId, LocalPlayerPositionActive.current && !isCasting)
+    val incoming = if (motion != null) viewModel.incomingLyrics.collectAsState().value else null
     LyricsView(
+        automixMotion = motion,
+        incomingLyrics = incoming,
         noLyricsText = stringResource(Res.string.lyrics_not_found),
         textSizeMultiplier = if (LocalCompactPlayerLyrics.current) 0.9f else 1f,
         translationProgress = uiState.lyricsTranslationProgress,
@@ -2281,7 +2287,9 @@ internal fun LyricsViewWithPosition(
         lyricsRetimed = uiState.mvLyricsRetimed,
         isPlaying = uiState.isPlaying,
         isVisible = LocalPlayerPositionActive.current,
-        onSeek = onSeek,
+        onSeek = { position, source ->
+            if (session == null || session.currentSong.value?.id == songId) onSeek(position, source)
+        },
         isLoading = isLoading,
         textColor = textColor,
         songId = uiState.currentSong?.id,

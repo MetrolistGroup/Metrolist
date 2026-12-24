@@ -30,10 +30,12 @@ data class AutomixTransition(
     val startFrame: Long,
     val endFrame: Long,
     val mixFile: File,
-    val nextStartMs: Long,
+    val timeline: AutomixTimeline,
     val fadeStartMs: Long,
     val fadeEndMs: Long,
-)
+) {
+    val nextStartMs get() = timeline.nextStartMs
+}
 
 class AutomixEngine(
     modelFile: File,
@@ -103,18 +105,26 @@ class AutomixEngine(
         if (blend.start <= 0 || blend.start < outgoingOffset || blend.start >= blend.end) return null
         if (blend.incomingFrame(blend.start) < incomingOffset || blend.resumeFrame >= incomingOffset + incomingPcm.frameCount) return null
         val gain = blend.levelMatch(outgoing, isCancelled)
+        val automation = spec.automation()
         val transition =
             AutomixTransition(
                 sampleRate = rate,
                 startFrame = blend.start,
                 endFrame = blend.end,
                 mixFile = output,
-                nextStartMs = blend.nextStartMs,
+                timeline =
+                    AutomixTimeline(
+                        handoffMs = (blend.end * 1000.0 / rate).roundToLong(),
+                        nextStartMs = blend.nextStartMs,
+                        volumeOut = automation.volumeOut,
+                        volumeIn = automation.volumeIn,
+                        incomingPosition = timing.positionMapping(blend.start, rate),
+                    ),
                 fadeStartMs = (timing.fadeStart * 1000).roundToLong(),
                 fadeEndMs = (timing.fadeEnd * 1000).roundToLong(),
             )
         onLevels(transition)
-        val mix = AutomatedMix(rate, timing.fadeStart, timing.fadeEnd, incomingGain, gain, spec.automation(), outgoingTempo?.bpm)
+        val mix = AutomatedMix(rate, timing.fadeStart, timing.fadeEnd, incomingGain, gain, automation, outgoingTempo?.bpm)
         writeAutomatedMix(mix, blend, outgoing, incomingGain, output, isCancelled)
         return transition
     }
@@ -137,6 +147,20 @@ internal class Timing(
     val bar: Double,
 ) {
     fun incomingSeconds(seconds: Double) = plan?.secondSourceTime(seconds) ?: crossfadeNextStartSeconds(fadeStart, incomingStart, seconds)
+
+    fun incomingFrame(
+        offset: Long,
+        rate: Int,
+    ): Long = (incomingSeconds(fadeStart + offset.toDouble() / rate) * rate).roundToLong()
+
+    fun positionMapping(
+        start: Long,
+        rate: Int,
+    ): (Long) -> Long =
+        { positionMs ->
+            val frame = (positionMs * rate / 1000.0).roundToLong().coerceAtLeast(start)
+            (incomingFrame(frame - start, rate) * 1000.0 / rate).roundToLong()
+        }
 }
 
 internal fun timingOf(
@@ -185,10 +209,7 @@ internal class Blend(
     val resumeFrame = (nextStartMs * rate / 1000.0).roundToLong()
     private val stretch = timing.plan?.let { TimeStretch(rate, start, ::incomingFrame, incoming) }
 
-    fun incomingFrame(frame: Long): Long {
-        val seconds = timing.fadeStart + (frame - start).toDouble() / rate
-        return (timing.incomingSeconds(seconds) * rate).roundToLong()
-    }
+    fun incomingFrame(frame: Long): Long = timing.incomingFrame(frame - start, rate)
 
     fun levelMatch(
         outgoing: (Long, Int) -> FloatArray,

@@ -1525,7 +1525,7 @@ private fun TopBarPlaybackProgress(color: Color) {
     // Throttled to one step per pixel instead of redrawing the window on every position sample.
     val position = rememberPlayerProgressPosition(duration.value, widthPx, isLive = false)
     Canvas(Modifier.fillMaxWidth().height(3.dp).onSizeChanged { widthPx = it.width }) {
-        val fraction = if (duration.value > 0L) position.longValue.toFloat() / duration.value else 0f
+        val fraction = position.automix?.fraction ?: if (duration.value > 0L) position.longValue.toFloat() / duration.value else 0f
         val progress = fraction.coerceIn(0f, if (PlayerState.isCrossfading) 0.995f else 1f)
         drawRect(color.copy(alpha = 0.2f))
         drawRect(

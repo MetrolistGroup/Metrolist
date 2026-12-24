@@ -68,6 +68,12 @@ internal fun PlayerProgressSlider(
     showTimers: Boolean = true,
     timerTextStyle: TextStyle = MaterialTheme.typography.labelMedium,
     isLive: Boolean = false,
+    automix: AutomixMotion? =
+        rememberAutomixMotion(
+            viewModel.automixArtworkState,
+            songId,
+            LocalPlayerPositionActive.current && !isCasting && !isLive && duration > 0L,
+        ),
 ) {
     val active = LocalPlayerContentActive.current
     val positionActive = LocalPlayerPositionActive.current
@@ -126,7 +132,9 @@ internal fun PlayerProgressSlider(
         if (isLive) {
             1f
         } else if (duration > 0L) {
-            progressAtPixel(displayedPositionState.value.toFloat() / duration, progressWidthPx)
+            // The interpolation producer can still contain its previous song until its coroutine restarts.
+            val position = if (automix?.isComplete == true) sampledPositionState.value else displayedPositionState.value
+            progressAtPixel(position.toFloat() / duration, progressWidthPx)
         } else {
             0f
         }
@@ -169,6 +177,7 @@ internal fun PlayerProgressSlider(
     key(songId, isLive) {
         PlaybackProgressSlider(
             songId = occurrenceId,
+            automix = automix,
             metroTransitionState = metroTransitionState,
             modifier =
                 Modifier
@@ -254,12 +263,15 @@ internal fun PlayerProgressSlider(
                     color = textBackgroundColor.copy(alpha = 0.75f),
                 )
             } else {
-                Text(
+                AutomixTime(
+                    motion = automix,
                     text = elapsedText,
                     style = timerTextStyle,
                     color = textBackgroundColor.copy(alpha = 0.75f),
                 )
-                Text(
+                AutomixTime(
+                    motion = automix,
+                    duration = true,
                     text = durationText,
                     style = timerTextStyle,
                     color = textBackgroundColor.copy(alpha = 0.75f),

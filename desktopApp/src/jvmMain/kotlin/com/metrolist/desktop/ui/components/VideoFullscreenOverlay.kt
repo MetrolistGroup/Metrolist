@@ -124,6 +124,7 @@ import com.metrolist.shared.ui.menu.CursorDropdownMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.player.AutomixTime
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
@@ -646,6 +647,7 @@ private fun FullscreenVideoControls(
                     )
                 } else {
                     PlayerProgressTime(
+                        automix = smoothPosition.automix,
                         positionProvider = {
                             if (isDragging) (dragProgress * duration).toLong() else pendingSeek?.targetMs ?: smoothPosition.longValue
                         },
@@ -653,6 +655,7 @@ private fun FullscreenVideoControls(
                         color = Color.White.copy(alpha = 0.9f),
                     )
                     PlayerSlider(
+                        automix = smoothPosition.automix,
                         songId = currentOccurrenceId,
                         metroTransitionState = metroTransitionState,
                         value =
@@ -667,6 +670,7 @@ private fun FullscreenVideoControls(
                         },
                         onValueChange = {
                             if (canSeek) {
+                                if (!isDragging) smoothPosition.seek.start(smoothPosition.automix)
                                 pendingSeek = null
                                 isDragging = true
                                 onDraggingChange(true)
@@ -675,7 +679,10 @@ private fun FullscreenVideoControls(
                             }
                         },
                         onValueChangeFinished = {
-                            if (canSeek) {
+                            if (!smoothPosition.seek.canFinish()) {
+                                isDragging = false
+                                onDraggingChange(false)
+                            } else if (canSeek) {
                                 pendingSeek = PendingSeekPosition((dragProgress * duration).toLong(), PlayerState.playbackPosition.value)
                                 isDragging = false
                                 onDraggingChange(false)
@@ -690,7 +697,9 @@ private fun FullscreenVideoControls(
                         enabled = canSeek,
                         modifier = Modifier.weight(1f).onSizeChanged { sliderWidthPx = it.width },
                     )
-                    Text(
+                    AutomixTime(
+                        motion = smoothPosition.automix,
+                        duration = true,
                         text = formatDuration(duration),
                         style = MaterialTheme.typography.labelMedium,
                         color = Color.White.copy(alpha = 0.9f),

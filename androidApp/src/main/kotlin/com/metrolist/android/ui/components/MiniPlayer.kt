@@ -164,6 +164,8 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.MetrolistHaptics
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.player.LocalPlayerPlatform
+import com.metrolist.shared.ui.player.rememberAutomixMotion
 import com.metrolist.shared.ui.player.shouldShowMusicVideoSurface
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.nativeBlurCompat
@@ -225,6 +227,9 @@ fun MiniPlayer(
     val duration by playerConnection.duration.collectAsState(initial = 0L)
     val playbackSpeed by playerConnection.playbackSpeedFlow.collectPlaybackDisplayState(progressActive) { it }
     val isCasting by playerConnection.castState.collectPlaybackDisplayState(progressActive) { it.isConnected }
+    val automix =
+        rememberAutomixMotion(playerConnection.automixArtworkState, currentSong?.id, progressActive && !isCasting && duration > 0L)
+    val showRealProgress = automix != null && isExpressiveMiniPlayer && LocalPlayerPlatform.current.isTouchExplorationEnabled()
     val interpolationSpeed = if (isCasting) 1f else playbackSpeed
     val isProgressAnimating = progressActive && duration > 0L && isPlaying && !isPlaybackLoading
     val progress =
@@ -449,7 +454,7 @@ fun MiniPlayer(
                         null
                     },
                 swipeEnabled = false,
-                progress = { progress.value },
+                progress = { if (showRealProgress) progress.value else automix?.fraction ?: progress.value },
                 progressAvailable = !isLive && duration > 0L,
                 isLiked = SongLikeState.isLikedAsState(song.id),
                 isArtistSubscribed = isArtistSubscribed,
@@ -487,7 +492,7 @@ fun MiniPlayer(
             artworkCrossfadeProgress = artworkCrossfadeProgress,
             isPlaying = isPlaying,
             isPlaybackLoading = isPlaybackLoading && miniPlayerActive,
-            progress = { progress.value },
+            progress = { automix?.fraction ?: progress.value },
             bufferedProgress = { bufferedProgress.value },
             arcAlpha = arcAlpha,
             dragOffset = dragOffset,

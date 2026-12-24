@@ -9,6 +9,8 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.border
+import androidx.compose.foundation.gestures.awaitEachGesture
+import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsFocusedAsState
@@ -49,13 +51,24 @@ import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.drawscope.scale
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
+import androidx.compose.ui.semantics.progressBarRangeInfo
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.setProgress
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.SliderStyle
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
+import com.metrolist.shared.ui.player.AutomixMotion
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -76,25 +89,64 @@ fun PlaybackProgressSlider(
     valueProvider: (() -> Float)? = null,
     songId: String? = null,
     metroTransitionState: MetroProgressTransitionState = remember { MetroProgressTransitionState() },
+    automix: AutomixMotion? = null,
 ) {
     val interactionSource = remember { MutableInteractionSource() }
 
+    val motion by rememberUpdatedState(automix)
     val latestValue by rememberUpdatedState(value)
     val latestValueProvider by rememberUpdatedState(valueProvider)
     val initialValue =
         remember {
             Snapshot.withoutReadObservation {
-                (valueProvider?.invoke() ?: value)
+                (automix?.fraction ?: valueProvider?.invoke() ?: value)
                     .takeIf { it.isFinite() }
                     ?.coerceIn(0f, 1f) ?: 0f
             }
         }
     val sliderState = rememberSliderState(value = initialValue)
     LaunchedEffect(sliderState) {
-        snapshotFlow { latestValueProvider?.invoke() ?: latestValue }.collect { position ->
+        snapshotFlow { motion?.fraction ?: latestValueProvider?.invoke() ?: latestValue }.collect { position ->
             sliderState.value = position.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
         }
     }
+
+    val inputModifier =
+        if (automix == null || automix.isComplete) {
+            modifier
+        } else {
+            modifier.automixInput(
+                automix,
+                sliderState,
+                enabled,
+                LocalLayoutDirection.current,
+                { latestValueProvider?.invoke() ?: latestValue },
+                onValueChange,
+                onValueChangeFinished,
+            )
+        }
+    val change: (Float) -> Unit =
+        if (automix == null) {
+            onValueChange
+        } else {
+            { fraction ->
+                automix.transition.interaction.dismissProgress()
+                automix.pressedFraction = null
+                automix.dragFraction = fraction
+                onValueChange(fraction)
+            }
+        }
+    val finish: () -> Unit =
+        if (automix == null) {
+            onValueChangeFinished
+        } else {
+            {
+                // A tap exactly on the travelling thumb need not produce a Material value change.
+                automix.pressedFraction?.let(change)
+                automix.dragFraction = null
+                onValueChangeFinished()
+            }
+        }
 
     val focused by interactionSource.collectIsFocusedAsState()
     val isTv = LocalIsTv.current
@@ -103,7 +155,7 @@ fun PlaybackProgressSlider(
         // The Default slider stays stock, so the buffered part only shows on this separate style.
         val bufferedTrack: @Composable (SliderState) -> Unit = { BufferedStockTrack(it, bufferedFractionProvider, colors, enabled) }
         val stockModifier =
-            modifier
+            inputModifier
                 .retainPlaybackKeyFocus()
                 .fillMaxWidth()
                 .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier)
@@ -112,8 +164,8 @@ fun PlaybackProgressSlider(
                 state = sliderState,
                 modifier = stockModifier,
                 enabled = enabled,
-                onValueChange = onValueChange,
-                onValueChangeFinished = onValueChangeFinished,
+                onValueChange = change,
+                onValueChangeFinished = finish,
                 colors = colors,
                 interactionSource = interactionSource,
                 thumb = { Spacer(Modifier.size(0.dp)) },
@@ -124,8 +176,8 @@ fun PlaybackProgressSlider(
                 state = sliderState,
                 modifier = stockModifier,
                 enabled = enabled,
-                onValueChange = onValueChange,
-                onValueChangeFinished = onValueChangeFinished,
+                onValueChange = change,
+                onValueChangeFinished = finish,
                 colors = colors,
                 interactionSource = interactionSource,
                 track = bufferedTrack,
@@ -138,13 +190,13 @@ fun PlaybackProgressSlider(
             Slider(
                 state = sliderState,
                 modifier =
-                    modifier
+                    inputModifier
                         .retainPlaybackKeyFocus()
                         .fillMaxWidth()
                         .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier),
                 enabled = enabled,
-                onValueChange = onValueChange,
-                onValueChangeFinished = onValueChangeFinished,
+                onValueChange = change,
+                onValueChangeFinished = finish,
                 colors = colors,
                 interactionSource = interactionSource,
                 thumb = { Spacer(Modifier.size(0.dp)) },
@@ -153,13 +205,13 @@ fun PlaybackProgressSlider(
             Slider(
                 state = sliderState,
                 modifier =
-                    modifier
+                    inputModifier
                         .retainPlaybackKeyFocus()
                         .fillMaxWidth()
                         .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier),
                 enabled = enabled,
-                onValueChange = onValueChange,
-                onValueChangeFinished = onValueChangeFinished,
+                onValueChange = change,
+                onValueChangeFinished = finish,
                 colors = colors,
                 interactionSource = interactionSource,
             )
@@ -177,7 +229,7 @@ fun PlaybackProgressSlider(
     Slider(
         state = sliderState,
         modifier =
-            modifier
+            inputModifier
                 .retainPlaybackKeyFocus()
                 .fillMaxWidth()
                 .height(48.dp)
@@ -195,8 +247,8 @@ fun PlaybackProgressSlider(
                     }
                 },
         enabled = enabled,
-        onValueChange = onValueChange,
-        onValueChangeFinished = onValueChangeFinished,
+        onValueChange = change,
+        onValueChangeFinished = finish,
         colors = colors,
         interactionSource = interactionSource,
         thumb = { Spacer(Modifier.size(0.dp)) },
@@ -208,7 +260,7 @@ fun PlaybackProgressSlider(
                         bufferedFraction = bufferedFractionProvider,
                         color = activeColor,
                         isDragging = dragging,
-                        animate = motionEnabled,
+                        animate = motionEnabled && automix?.isComplete != true,
                         songId = songId,
                         transitionState = metroTransitionState,
                     )
@@ -292,6 +344,58 @@ fun PlaybackProgressSlider(
             }
         },
     )
+}
+
+/** Keep the stock Slider's hit testing, drag, focus and key steps on the playing song's range. */
+@OptIn(ExperimentalMaterial3Api::class)
+private fun Modifier.automixInput(
+    motion: AutomixMotion,
+    slider: SliderState,
+    enabled: Boolean,
+    layoutDirection: LayoutDirection,
+    value: () -> Float,
+    change: (Float) -> Unit,
+    finish: () -> Unit,
+): Modifier {
+    fun real() = value().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+    val interaction = motion.transition.interaction
+    return this
+        .semantics {
+            progressBarRangeInfo = ProgressBarRangeInfo(real(), 0f..1f)
+            if (enabled) {
+                setProgress { target ->
+                    if (!target.isFinite()) return@setProgress false
+                    interaction.dismissProgress()
+                    slider.value = target.coerceIn(0f, 1f)
+                    change(slider.value)
+                    finish()
+                    true
+                }
+            }
+        }.onPreviewKeyEvent {
+            if (enabled && it.type == KeyEventType.KeyDown && !interaction.progressDismissed) {
+                interaction.dismissProgress()
+                slider.value = real()
+            }
+            false
+        }.pointerInput(motion, enabled, layoutDirection) {
+            if (!enabled) return@pointerInput
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                if (interaction.progressDismissed || size.width == 0) return@awaitEachGesture
+                // Pin the preview under the finger until the native slider delivers its first value.
+                val x = (down.position.x / size.width).coerceIn(0f, 1f)
+                motion.pressedFraction = if (layoutDirection == LayoutDirection.Rtl) 1f - x else x
+                interaction.dismissProgress()
+                try {
+                    do {
+                        val event = awaitPointerEvent(PointerEventPass.Final)
+                    } while (event.changes.any { it.pressed })
+                } finally {
+                    motion.pressedFraction = null
+                }
+            }
+        }
 }
 
 // Shades the buffered part of the stock track's inactive segment and leaves the rest of the stock slider unchanged.

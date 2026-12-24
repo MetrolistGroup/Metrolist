@@ -63,7 +63,6 @@ import coil3.request.crossfade
 import coil3.size.Scale
 import com.metrolist.shared.playback.automix.AUTOMIX_ARTWORK_PREPARE_DURATION_MS
 import com.metrolist.shared.playback.automix.AUTOMIX_ARTWORK_SETTLE_DURATION_MS
-import com.metrolist.shared.playback.automix.AutomixArtworkClock
 import com.metrolist.shared.playback.automix.AutomixArtworkState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.isActive
@@ -121,7 +120,7 @@ fun AutomixArtwork(
             it.positionMs >= it.startMs - PREPARE_MS &&
                 (currentSongId == it.outgoingSongId || currentSongId == it.incomingSongId)
         }
-    val motion = active?.let { key(it.transitionId) { rememberArtworkMotion(it) } }
+    val motion = active?.let { key(it.clock) { rememberArtworkMotion(it) } }
     val normalVisible = motion == null || (motion.settled && active.isComplete && currentSongId == active.incomingSongId)
     Box(modifier, contentAlignment = Alignment.Center) {
         // Kept mounted, so returning to the cover does not reload it.
@@ -348,7 +347,7 @@ private fun rememberArtworkMotion(active: AutomixArtworkState): ArtworkMotion {
     LaunchedEffect(active.transitionId) {
         val durationScale = coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
         var previousFrame = withFrameNanos { it }
-        val clock = AutomixArtworkClock(active.positionMs)
+        val clock = active.clock
         clock.positionAt(active.positionMs, active.isPlaying && !active.isComplete, active.playbackSpeed, previousFrame)
         var finished = active.isComplete || active.positionMs >= active.endMs
         while (isActive) {
@@ -357,7 +356,12 @@ private fun rememberArtworkMotion(active: AutomixArtworkState): ArtworkMotion {
             previousFrame = now
             val current = latest
             val running = current.isPlaying
-            val position = clock.positionAt(current.positionMs, running && !current.isComplete, current.playbackSpeed, now)
+            val position =
+                if (clock.frameDriver.isLocked) {
+                    clock.displayedPositionMs
+                } else {
+                    clock.positionAt(current.positionMs, running && !current.isComplete, current.playbackSpeed, now)
+                }
             val wasFinished = finished
             finished = current.isComplete || position >= current.endMs
             val reduced = durationScale == 0f

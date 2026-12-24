@@ -30,6 +30,7 @@ import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.repository.USER_LYRICS_PROVIDER
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.viewmodels.AutomixLyricsPreloader
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -67,6 +68,8 @@ open class DesktopLyricsState internal constructor(
     private val lyricsRepository: LyricsRepository by lazy {
         repository()
     }
+    internal val automixLyrics = AutomixLyricsPreloader { lyricsRepository }
+    val incomingLyrics = automixLyrics.incomingLyrics
     var currentLyrics by mutableStateOf<String?>(null)
     var currentLyricsAgents by mutableStateOf<Map<String, AgentInfo>>(emptyMap())
     var currentLyricsSongwriters by mutableStateOf<List<String>>(emptyList())
@@ -225,14 +228,16 @@ open class DesktopLyricsState internal constructor(
         providerSearch?.cancel()
         previousRetimeJob?.cancel()
         val keepCurrentLyrics = skipCache && currentLyricsSongId == song.id && currentLyricsEntries.isNotEmpty()
+        val handoff = if (!skipCache && !isCustomQuery && currentLyricsSongId != song.id) automixLyrics.ready(song.id) else null
         if (!keepCurrentLyrics) {
-            currentLyrics = null
-            currentLyricsAgents = emptyMap()
-            currentLyricsSongwriters = emptyList()
-            currentLyricsEntries = emptyList()
+            val incoming = handoff?.state
+            currentLyrics = incoming?.rawLyrics
+            currentLyricsAgents = incoming?.agents.orEmpty()
+            currentLyricsSongwriters = incoming?.songwriters.orEmpty()
+            currentLyricsEntries = incoming?.lyrics.orEmpty()
             manualAiTranslationEnabled = false
-            currentLyricsProvider = null
-            currentLyricsOffsetMs = 0
+            currentLyricsProvider = handoff?.source?.provider
+            currentLyricsOffsetMs = incoming?.timingOffsetMs ?: 0
             mvLyricsRetimed = false
         }
         translationProgress = LyricsTranslationProgress()
@@ -262,7 +267,7 @@ open class DesktopLyricsState internal constructor(
                                 isVideoContext = isVideoContext,
                             )
                         }
-                    val cachedMiss = if (skipCache) null else cachedMissExpiry()
+                    val cachedMiss = if (skipCache || handoff != null) null else cachedMissExpiry()
                     val offsetVideoId = activeLyricsVideoId(song)
                     val offsetMs =
                         lyricsOffsetWrites.resolve(offsetVideoId) { videoId ->
@@ -272,7 +277,7 @@ open class DesktopLyricsState internal constructor(
                     lyricsMissExpiresAt = cachedMiss
                     if (!keepCurrentLyrics && isCurrentLyricsOffsetTarget(song.id, offsetVideoId)) currentLyricsOffsetMs = offsetMs
                     if (cachedMiss != null) return@launch
-                    isLyricsLoading = true
+                    isLyricsLoading = handoff == null
                     val publicationContext = currentCoroutineContext()
 
                     var publishedResult: LyricsWithProvider? = null
@@ -321,7 +326,7 @@ open class DesktopLyricsState internal constructor(
                         return document
                     }
                     val result =
-                        withContext(Dispatchers.IO) {
+                        handoff?.source ?: withContext(Dispatchers.IO) {
                             if (cacheOnly) {
                                 lyricsRepository.getCachedLyrics(song.id, preferred, isVideoContext)
                             } else {
@@ -351,7 +356,7 @@ open class DesktopLyricsState internal constructor(
                         return@launch
                     }
 
-                    val document = publishLyrics(result)
+                    val document = handoff?.document ?: publishLyrics(result)
                     if (cacheOnly) return@launch
                     val parsed = document?.lines ?: withContext(Dispatchers.Default) { LyricsUtils.parseLyrics(result.lyrics) }
                     val mlxSongwriters = document?.song?.songwriters.orEmpty()
@@ -368,7 +373,7 @@ open class DesktopLyricsState internal constructor(
 
                     val enriched = enrichLyrics(song.id, parsed, requestId)
                     if (currentTrack()?.id != song.id || requestId != lyricsRequestId) return@launch
-                    if (enriched != parsed && !mvLyricsRetimed) currentLyricsEntries = enriched
+                    if (enriched != (handoff?.state?.lyrics ?: parsed) && !mvLyricsRetimed) currentLyricsEntries = enriched
                     Logger.i(
                         "LyricsRetimer",
                         "fetchLyrics loaded lyrics for songId=${song.id}: isVideoContext=$isVideoContext " +

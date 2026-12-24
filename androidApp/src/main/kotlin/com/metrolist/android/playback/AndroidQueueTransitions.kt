@@ -635,9 +635,11 @@ internal class AndroidQueueTransitions(
             AutomixArtworkState(
                 transitionId = "$playbackInstanceId:${incoming.key}:${nextSong.id}",
                 outgoingSongId = currentSong.id,
-                incomingSongId = nextSong.id,
+                incomingSong = nextSong,
                 outgoingArtworkUrl = currentSong.thumbnail,
-                incomingArtworkUrl = nextSong.thumbnail,
+                outgoingDurationMs = player.duration.value,
+                incomingDurationMs = player.nextPlaybackDurationMs.takeIf { it > 0L } ?: nextSong.duration?.times(1_000L) ?: 0L,
+                timeline = transition.timeline,
                 positionMs = player.currentPosition.value,
                 startMs = transition.fadeStartMs,
                 endMs = transition.fadeEndMs,

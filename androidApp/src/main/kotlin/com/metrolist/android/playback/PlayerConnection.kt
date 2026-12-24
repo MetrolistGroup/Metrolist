@@ -333,7 +333,7 @@ class PlayerConnection(
     private val crossfadeStateValue = MutableStateFlow<AndroidCrossfadeState?>(null)
     internal val crossfadeState: StateFlow<AndroidCrossfadeState?> = crossfadeStateValue.asStateFlow()
     private val automixArtworkStateValue = MutableStateFlow<AutomixArtworkState?>(null)
-    internal val automixArtworkState: StateFlow<AutomixArtworkState?> = automixArtworkStateValue.asStateFlow()
+    override val automixArtworkState: StateFlow<AutomixArtworkState?> = automixArtworkStateValue.asStateFlow()
 
     private val _isVideoViewerVisible = MutableStateFlow(Settings.shared.videoViewerVisible)
     override val isVideoViewerVisible: StateFlow<Boolean> = _isVideoViewerVisible.asStateFlow()

@@ -88,7 +88,10 @@ internal class DesktopQueueTransitions(
                 player.isPlaying,
                 player.playbackSpeed,
                 queue.state,
-            ) { _, _, _, _, _ -> }.collect { updateAutomixArtwork() }
+            ) { _, _, _, _, _ -> }.collect {
+                if (armedAutomix != null && preloadToken?.let(player::isPreloadedNextActive) == false) artwork.disarm()
+                updateAutomixArtwork()
+            }
         }
     }
 
@@ -213,6 +216,7 @@ internal class DesktopQueueTransitions(
                 onSongChanged(song, resource, previousSongId)
                 return true
             }
+            artwork.disarm()
             player.cancelNext()
         }
         return false
@@ -387,9 +391,11 @@ internal class DesktopQueueTransitions(
             AutomixArtworkState(
                 transitionId = "$instanceId:${incoming.key}:${next.id}",
                 outgoingSongId = current.id,
-                incomingSongId = next.id,
+                incomingSong = next,
                 outgoingArtworkUrl = current.thumbnail,
-                incomingArtworkUrl = next.thumbnail,
+                outgoingDurationMs = player.duration.value,
+                incomingDurationMs = player.nextPlaybackDurationMs.takeIf { it > 0L } ?: next.duration?.times(1_000L) ?: 0L,
+                timeline = transition.timeline,
                 positionMs = player.currentPosition.value,
                 startMs = transition.fadeStartMs,
                 endMs = transition.fadeEndMs,

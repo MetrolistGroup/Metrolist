@@ -390,6 +390,12 @@ private fun FullscreenControlsOverlay(
         }
     }
 
+    val automix =
+        rememberAutomixMotion(
+            viewModel.automixArtworkState,
+            currentSong?.id,
+            contentActive && visible && !isCasting && !uiState.isLive && duration > 0L,
+        )
     val currentSecond by viewModel.currentPosition.collectPlaybackDisplayState(contentActive && visible) {
         it.coerceAtLeast(0L) / 1_000L
     }
@@ -521,7 +527,9 @@ private fun FullscreenControlsOverlay(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.Bottom,
                     ) {
-                        Text(
+                        AutomixTime(
+                            motion = automix,
+                            combined = true,
                             text = "${formatDuration(currentSecond * 1_000L)} /\u00a0${formatDuration(duration)}",
                             style = MaterialTheme.typography.labelLarge,
                             color = Color.White.copy(alpha = 0.8f),
@@ -556,6 +564,7 @@ private fun FullscreenControlsOverlay(
                         isCasting = isCasting,
                         songId = currentSong?.id,
                         showTimers = false,
+                        automix = automix,
                         isLive = viewModel.uiState.value.isLive,
                     )
 

@@ -1152,6 +1152,7 @@ private fun MiniplayerProgress(
         )
     } else {
         PlayerSlider(
+            automix = smoothPosition.automix,
             songId = currentOccurrenceId,
             metroTransitionState = metroTransitionState,
             value = sampledProgress.coerceIn(0f, 1f),
@@ -1165,6 +1166,7 @@ private fun MiniplayerProgress(
             onValueChange = {
                 if (canSeek) {
                     if (!isDragging.value) {
+                        smoothPosition.seek.start(smoothPosition.automix)
                         isDragging.value = true
                         dragStartPosMs = PlayerState.playbackPosition.value
                     }
@@ -1173,7 +1175,9 @@ private fun MiniplayerProgress(
                 }
             },
             onValueChangeFinished = {
-                if (canSeek) {
+                if (!smoothPosition.seek.canFinish()) {
+                    isDragging.value = false
+                } else if (canSeek) {
                     val targetMs = (sliderValue.floatValue * playerDuration).toLong()
                     PlayerState.seekTo(sliderValue.floatValue)
                     isDragging.value = false
