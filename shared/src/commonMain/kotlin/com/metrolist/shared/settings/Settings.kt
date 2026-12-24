@@ -423,7 +423,7 @@ class Settings(
     var iosCustomFontName by preference(IosCustomFontNameKey, "")
     var iosCustomFontRevision by preference(IosCustomFontRevisionKey, 0L)
     var animatedGradient by preference(true)
-    var appIcon by preference(AppIconKey, defaultAppIconKey(), persistWhenUnset = true)
+    var appIcon by preference(AppIconKey, defaultAppIconKey(), persistWhenUnset = true, defaultProvider = ::defaultAppIconKey)
     val hasExplicitAppIcon: Boolean
         get() = settings.hasKey(AppIconKey)
     var enableHapticFeedback by preference(EnableHapticFeedbackKey, true)
@@ -1228,7 +1228,8 @@ class Settings(
         key: String?,
         defaultValue: String,
         persistWhenUnset: Boolean = false,
-    ) = preference(key, defaultValue, SettingType.STRING, settings::get, settings::set, persistWhenUnset)
+        defaultProvider: (() -> String)? = null,
+    ) = preference(key, defaultValue, SettingType.STRING, settings::get, settings::set, persistWhenUnset, defaultProvider)
 
     private fun preference(defaultValue: Boolean) = preference(null, defaultValue)
 
@@ -1281,11 +1282,12 @@ class Settings(
         getter: (String, T) -> T,
         setter: (String, T) -> Unit,
         persistWhenUnset: Boolean = false,
+        defaultProvider: (() -> T)? = null,
     ) = PropertyDelegateProvider<Settings, Preference<T>> { _, property ->
         val name = key ?: property.name
         settingTypes[name] = type
         preferenceDefaults[property.name] = defaultValue
-        Preference(name, defaultValue, getter, setter, persistWhenUnset).also {
+        Preference(name, defaultValue, getter, setter, persistWhenUnset, defaultProvider).also {
             preferenceRefreshers[name] = it::refresh
         }
     }
@@ -1298,6 +1300,7 @@ class Settings(
         private val getter: (String, T) -> T,
         private val setter: (String, T) -> Unit,
         private val persistWhenUnset: Boolean = false,
+        private val defaultProvider: (() -> T)? = null,
     ) {
         private val lock = SynchronizedObject()
 
@@ -1314,7 +1317,8 @@ class Settings(
         fun refresh() {
             synchronized(lock) {
                 if (value.isInitialized()) {
-                    val restored = getter(key, defaultValue)
+                    val fallback = defaultProvider?.invoke() ?: defaultValue
+                    val restored = getter(key, fallback)
                     if (value.value != restored) value = lazyOf(restored)
                 }
             }
@@ -1323,7 +1327,11 @@ class Settings(
         operator fun getValue(
             thisRef: Settings,
             property: KProperty<*>,
-        ): T = synchronized(lock) { value.value }
+        ): T =
+            synchronized(lock) {
+                val current = value.value
+                if (defaultProvider != null && !thisRef.settings.hasKey(key)) defaultProvider() else current
+            }
 
         operator fun setValue(
             thisRef: Settings,
