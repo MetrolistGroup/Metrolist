@@ -3280,8 +3280,6 @@
     <string name="mixing_transition_custom">Custom</string>
     <!-- Translators: Spoken label of the chip between two songs, e.g. "Edit transition: Song A to Song B". -->
     <string name="mixing_transition_chip_description">Edit transition: %1$s to %2$s</string>
-    <!-- Translators: Title of the panel where the user edits how one song blends into the next (a DJ-style mix). -->
-    <string name="mixing_edit_transition">Edit transition</string>
     <!-- Translators: Title of the dialog shown when closing the transition editor with unsaved changes. -->
     <string name="mixing_discard_title">Discard changes?</string>
     <!-- Translators: Body of the dialog shown when closing the transition editor with unsaved changes. -->
@@ -3296,10 +3294,6 @@
     <string name="mixing_preview">Preview</string>
     <!-- Translators: Button in the transition editor that stops the transition playing; playing it again starts over. -->
     <string name="mixing_stop_preview">Stop</string>
-    <!-- Translators: Help under the transition editor's waveforms while an effect is drawn by hand. -->
-    <string name="mixing_custom_curve_hint">Tap the curve to add a point. Drag a point to move it, or tap it to remove it.</string>
-    <!-- Translators: Heading above the row of transition styles in the transition editor. -->
-    <string name="mixing_presets">Presets</string>
     <!-- Translators: Transition style in the transition editor: a smooth crossfade with a bass swap in the middle. -->
     <string name="mixing_preset_fade">Fade</string>
     <!-- Translators: Transition style in the transition editor: a blend where filters open the next song and close the last. -->
@@ -3410,6 +3404,20 @@
     <string name="mixing_not_beat_matchable">Beat matching not possible between these tracks</string>
     <!-- Translators: Shown in the transition editor while a song's tempo and waveform are still being analyzed. -->
     <string name="mixing_analyzing">Analyzing…</string>
+    <!-- Translators: Title of the sheet that edits how one song of a mixed playlist blends into the next. -->
+    <string name="mixing_transition_title">Transition</string>
+    <!-- Translators: Button that shows or hides the detailed settings of a transition. Screen reader label. -->
+    <string name="mixing_fine_tune">Fine-tune</string>
+    <!-- Translators: Where a transition starts in a song, shown while dragging it. %1$s is a time such as 3:07.1, %2$d a bar number and %3$d the beat in that bar. -->
+    <string name="mixing_time_position">%1$s\u2003bar %2$d.%3$d</string>
+    <!-- Translators: Screen reader action that moves a transition's start in a song one beat earlier. -->
+    <string name="mixing_move_back_beat">Move back one beat</string>
+    <!-- Translators: Screen reader action that moves a transition's start in a song one beat later. -->
+    <string name="mixing_move_forward_beat">Move forward one beat</string>
+    <!-- Translators: Screen reader action that moves a transition's start in a song one bar (four beats) earlier. -->
+    <string name="mixing_move_back_bar">Move back one bar</string>
+    <!-- Translators: Screen reader action that moves a transition's start in a song one bar (four beats) later. -->
+    <string name="mixing_move_forward_bar">Move forward one bar</string>
     <!-- Translators: Supporting text beneath the crossfade option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for crossfade duration in the settings. -->
     <string name="crossfade_duration">Crossfade duration</string>

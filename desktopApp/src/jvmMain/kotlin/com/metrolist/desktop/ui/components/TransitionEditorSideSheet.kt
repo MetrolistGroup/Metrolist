@@ -78,6 +78,7 @@ fun TransitionEditorSideSheet(
                         to = editing.to,
                         guard = UiState.transitionGuard,
                         onClose = { UiState.transitionEditor = null },
+                        showClose = true,
                         previewHost =
                             remember {
                                 TransitionPreviewHost(
