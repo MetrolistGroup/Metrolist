@@ -135,18 +135,20 @@ class TransitionEditorState(
     val isDirty: Boolean get() = draft() != initial
 
     /**
-     * Moves the outgoing song's blend start by [deltaSeconds]; [snap] puts it on the nearest beat once the drag ends, any beat
-     * of the bar so a start between two bars can be reached.
+     * Moves the outgoing song's blend start by [deltaSeconds]; [snap] puts it on the nearest beat once the move ends, and
+     * [toBar] on a bar line that is close, as letting go of a drag does.
      */
     fun moveOutgoing(
         deltaSeconds: Double,
         snap: Boolean = false,
+        toBar: Boolean = false,
     ) {
         markCustom()
         val target = outgoingStart + deltaSeconds
         outgoingStart =
             if (snap) {
-                snapStartSeconds(target, outgoingBeats, NO_DOWNBEATS, beatMatched, limits.outgoing)
+                val downbeats = if (toBar) outgoingDownbeats else NO_DOWNBEATS
+                snapStartSeconds(target, outgoingBeats, downbeats, beatMatched, limits.outgoing, BAR_REACH_BEATS)
             } else {
                 target.coerceIn(limits.outgoing)
             }
@@ -156,12 +158,14 @@ class TransitionEditorState(
     fun moveIncoming(
         deltaSeconds: Double,
         snap: Boolean = false,
+        toBar: Boolean = false,
     ) {
         markCustom()
         val target = incomingStart + deltaSeconds
         incomingStart =
             if (snap) {
-                snapStartSeconds(target, incomingBeats, NO_DOWNBEATS, beatMatched, limits.incoming)
+                val downbeats = if (toBar) incomingDownbeats else NO_DOWNBEATS
+                snapStartSeconds(target, incomingBeats, downbeats, beatMatched, limits.incoming, BAR_REACH_BEATS)
             } else {
                 target.coerceIn(limits.incoming)
             }
@@ -368,6 +372,9 @@ class TransitionEditorState(
 }
 
 private val NO_DOWNBEATS = DoubleArray(0)
+
+// A start let go this close to a bar line goes onto it.
+private const val BAR_REACH_BEATS = 1.2
 
 // Points are kept to a thousandth; two at one moment would make a vertical jump the DSP can't play.
 private const val POINT_STEP = 0.001

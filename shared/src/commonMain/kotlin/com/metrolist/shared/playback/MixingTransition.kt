@@ -191,17 +191,18 @@ fun pulseRatio(
         ?.first
 }
 
-/** The beat to align on near [seconds]: the closest downbeat when one lies within half a bar, else the closest beat; -1 without beats. */
+/** The beat to align on near [seconds]: the closest downbeat when one lies within [reachBeats], else the closest beat; -1 without beats. */
 fun snapBeat(
     beats: DoubleArray,
     downbeats: DoubleArray,
     seconds: Double,
+    reachBeats: Double = BEATS_PER_BAR / 2.0,
 ): Int {
     val beat = nearestIndex(beats, seconds)
     if (beat < 0) return beat
     val downbeat = nearestIndex(downbeats, seconds).takeIf { it >= 0 } ?: return beat
     val period = if (beats.size > 1) (beats.last() - beats.first()) / (beats.size - 1) else return beat
-    if (abs(downbeats[downbeat] - seconds) > period * BEATS_PER_BAR / 2) return beat
+    if (abs(downbeats[downbeat] - seconds) > period * reachBeats) return beat
     return nearestIndex(beats, downbeats[downbeat])
 }
 
@@ -331,10 +332,11 @@ fun snapStartSeconds(
     downbeats: DoubleArray,
     beatMatched: Boolean,
     limits: ClosedFloatingPointRange<Double>,
+    reachBeats: Double = BEATS_PER_BAR / 2.0,
 ): Double {
     val clamped = seconds.coerceIn(limits)
     if (beatMatched && beats.isNotEmpty()) {
-        val snapped = beats[snapBeat(beats, downbeats, clamped)]
+        val snapped = beats[snapBeat(beats, downbeats, clamped, reachBeats)]
         if (snapped in limits) return snapped
     }
     return ((clamped * 10).roundToLong() / 10.0).coerceIn(limits)
