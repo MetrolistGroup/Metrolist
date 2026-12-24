@@ -395,11 +395,11 @@ class HttpRangeInputStream(
         var nextStart = currentStart + currentChunkLen
         for (i in 0 until MAX_CACHED_CHUNKS) {
             if (mediaSize > 0L && nextStart >= mediaSize) break
-            val isCached = synchronized(chunkCache) { chunkCache.containsKey(nextStart) }
-            if (!isCached) {
+            val cachedSize = synchronized(chunkCache) { chunkCache[nextStart]?.size }
+            if (cachedSize == null) {
                 prefetchStarts.add(nextStart)
             }
-            nextStart += prefetchSize.toLong()
+            nextStart += (cachedSize ?: prefetchSize).toLong()
         }
         if (prefetchStarts.isNotEmpty()) {
             prefetchJob =
