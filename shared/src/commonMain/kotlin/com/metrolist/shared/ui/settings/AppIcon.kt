@@ -89,7 +89,8 @@ enum class AppIcon(
         val MANIFEST_DEFAULT = CHRISTMAS
 
         /** The icon Settings and the picker start on; seasonal, see isSeasonalIconDefault(). */
-        val DEFAULT: AppIcon by lazy { entries.firstOrNull { it.name == defaultAppIconKey() } ?: ORIGINAL }
+        val DEFAULT: AppIcon
+            get() = entries.firstOrNull { it.name == defaultAppIconKey() } ?: ORIGINAL
 
         fun fromPreference(value: String): AppIcon = entries.firstOrNull { it.name == value } ?: DEFAULT
 
