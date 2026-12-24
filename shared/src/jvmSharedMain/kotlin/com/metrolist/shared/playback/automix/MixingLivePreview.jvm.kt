@@ -3,7 +3,6 @@ package com.metrolist.shared.playback.automix
 import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.playback.MixTempo
 import com.metrolist.shared.playback.MixingTransitionSpec
-import com.metrolist.shared.playback.crossfadeSeconds
 import com.metrolist.shared.utils.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -13,7 +12,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import org.metrolist.beatweave.MixCancelledException
-import org.metrolist.beatweave.MixPlan
 import java.io.File
 import kotlin.concurrent.thread
 import kotlin.math.pow
@@ -65,19 +63,6 @@ private class PreviewTrack(
     ) = pcm.readFrames(frame - offsetFrames, count, pcm.sampleRate)
 }
 
-/**
- * The blend's place in both songs, in seconds: it runs from [fadeStart] to [fadeEnd] on the outgoing song's clock, the
- * incoming song follows [plan] from [incomingStart], and the outgoing one is gone after [handoff].
- */
-private class Timing(
-    val fadeStart: Double,
-    val fadeEnd: Double,
-    val handoff: Double,
-    val incomingStart: Double,
-    val plan: MixPlan?,
-    val bar: Double,
-)
-
 actual class MixingLivePreview actual constructor() {
     private val statusState = MutableStateFlow(MixPreviewStatus.STOPPED)
     private val playheadState = MutableStateFlow<MixPreviewPlayhead?>(null)
@@ -104,7 +89,7 @@ actual class MixingLivePreview actual constructor() {
     private var session: Session? = null
     private var abandonFocus: (() -> Unit)? = null
 
-    // Every file this preview wrote, closed and deleted by close().
+    // Playback may briefly reuse completed decodes after the editor closes.
     private val files = mutableListOf<File>()
     private val opened = mutableListOf<FileStereoPcm>()
 
@@ -126,7 +111,7 @@ actual class MixingLivePreview actual constructor() {
             val isCancelled = { closed || !job.isActive }
             try {
                 val directory = checkNotNull(Automix.previewDirectory) { "Automix is unsupported" }
-                // Only one editor previews at a time, so anything here is left from a process that died.
+                // Only one editor previews at a time. Drop the previous session, including any abandoned files.
                 directory.mkdirs()
                 directory.listFiles().orEmpty().forEach(File::delete)
                 val outgoingFile = File(outgoing.path)
@@ -163,22 +148,33 @@ actual class MixingLivePreview actual constructor() {
         isCancelled: () -> Boolean,
     ): PreviewTrack {
         val file = File(directory, "${System.nanoTime()}.f32")
-        synchronized(files) { files += file }
-        try {
-            val decoded =
+        synchronized(files) {
+            if (closed) throw MixCancelledException()
+            files += file
+        }
+        val decoded =
+            try {
                 Automix.holdingAnalysis {
                     decodeAutomixTrack(source, rate, file, withAnalysisAudio = false, window, isCancelled)
                 }
-            synchronized(files) { opened += decoded.pcm }
-            return PreviewTrack(
-                decoded.pcm,
-                (decoded.startSeconds * decoded.pcm.sampleRate).roundToLong(),
-                complete = window === AutomixWindow.WHOLE,
-            )
-        } finally {
-            // close() may have run while this was being written.
-            if (closed) file.delete()
+            } catch (error: Throwable) {
+                file.delete()
+                throw error
+            }
+        synchronized(files) {
+            if (closed) {
+                decoded.pcm.close()
+                file.delete()
+                throw MixCancelledException()
+            }
+            opened += decoded.pcm
+            Automix.sharePreview(source, decoded, window)
         }
+        return PreviewTrack(
+            decoded.pcm,
+            (decoded.startSeconds * decoded.pcm.sampleRate).roundToLong(),
+            complete = window === AutomixWindow.WHOLE,
+        )
     }
 
     @Synchronized
@@ -196,7 +192,7 @@ actual class MixingLivePreview actual constructor() {
     }
 
     private fun apply(spec: MixingTransitionSpec) {
-        timing = timingOf(spec)
+        timing = timingOf(spec, outgoingTempo, incomingTempo)
         this.spec = spec
     }
 
@@ -249,35 +245,8 @@ actual class MixingLivePreview actual constructor() {
         last?.thread?.join(500)
         synchronized(files) {
             opened.forEach { runCatching { it.close() } }
-            files.forEach(File::delete)
+            Automix.releasePreview(files)
         }
-    }
-
-    /** Beat-matched exactly when the render would be, with the same snapped points. */
-    private fun timingOf(spec: MixingTransitionSpec): Timing {
-        val outgoingTempo = outgoingTempo
-        val incomingTempo = incomingTempo
-        val outgoingStart = spec.outgoingStartMs / 1000.0
-        val incomingStart = spec.incomingStartMs / 1000.0
-        val bar = crossfadeSeconds(1, outgoingBpm, fallbackSeconds = spec.blendSeconds(outgoingBpm) / spec.bars)
-        val plan =
-            if (spec.beatMatch && outgoingTempo != null && incomingTempo != null) {
-                planBeatMatched(outgoingTempo, incomingTempo, spec, AUTOMIX_ANALYSIS_SAMPLE_RATE)
-            } else {
-                null
-            }
-        if (plan == null) {
-            val end = outgoingStart + spec.blendSeconds(outgoingBpm)
-            return Timing(outgoingStart, end, end, incomingStart, null, bar)
-        }
-        return Timing(
-            fadeStart = plan.startSeconds,
-            fadeEnd = plan.fadeEndSeconds,
-            handoff = plan.fadeEndSeconds + RELEASE_SECONDS,
-            incomingStart = plan.secondSourceTime(plan.startSeconds),
-            plan = plan,
-            bar = (plan.fadeEndSeconds - plan.startSeconds) / spec.bars,
-        )
     }
 
     /** One playback on its own thread and output, from a Play to a Stop or the next one. */
@@ -345,53 +314,40 @@ actual class MixingLivePreview actual constructor() {
             if (!await { outgoing != null && incoming != null }) return
             val rate = outgoing!!.pcm.sampleRate
             val (first, at) = synchronized(this@MixingLivePreview) { spec!! to timing!! }
-            val fadeStart = (at.fadeStart * rate).roundToLong()
-            val fadeEnd = (at.fadeEnd * rate).roundToLong()
-            val handoff = (at.handoff * rate).roundToLong()
-            val incomingStart = (at.incomingStart * rate).roundToLong()
+
+            fun newBlend() = Blend(at, rate, outgoing!!.endFrame) { frame, count -> incoming!!.read(frame, count) }
+            var blend = newBlend()
+            val fadeStart = blend.start
+            val fadeEnd = blend.fadeEnd
             val bar = (at.bar * rate).roundToLong()
             val loopStart = (fadeStart - LOOP_BARS * bar).coerceAtLeast(0L)
             val loopEnd = fadeEnd + LOOP_BARS * bar
             var position = (fadeStart - leadBars * bar).coerceAtLeast(0L)
-
-            fun incomingFrame(frame: Long): Long {
-                val plan = at.plan ?: return incomingStart + (frame - fadeStart)
-                return (plan.secondSourceTime(at.fadeStart + (frame - fadeStart).toDouble() / rate) * rate).roundToLong()
+            if (!await {
+                    outgoing!!.covers(minOf(position, loopStart), loopEnd) &&
+                        incoming!!.covers(blend.incomingFrame(fadeStart), blend.incomingFrame(loopEnd) + rate / 10)
+                }
+            ) {
+                return
             }
-
-            val ready = {
-                outgoing!!.covers(minOf(position, loopStart), loopEnd) &&
-                    incoming!!.covers(incomingStart, incomingFrame(loopEnd) + rate / 10)
-            }
-            if (!await(ready)) return
-
-            val startGain =
-                levelMatch(
-                    { frame, count -> outgoing!!.read(frame, count) },
-                    { frame, count -> incoming!!.read(incomingFrame(frame), count) },
-                    fadeStart,
-                    fadeEnd,
-                )
+            // The whole song may have replaced the first window while we waited.
+            blend = newBlend()
+            val startGain = blend.levelMatch({ frame, count -> outgoing!!.read(frame, count) }, { stopped })
+            val gain = incomingGain / outgoingGain
 
             fun mixOf(spec: MixingTransitionSpec) =
                 AutomatedMix(
                     rate,
                     at.fadeStart,
                     at.fadeEnd,
-                    incomingGain / outgoingGain,
+                    gain,
                     startGain,
                     spec.automation(),
                     outgoingBpm,
                 )
 
-            fun stretcher(): TimeStretch? {
-                if (at.plan == null) return null
-                return TimeStretch(rate, fadeStart, ::incomingFrame) { frame, count -> incoming!!.read(frame, count) }
-            }
-
             var current = first
             var mix = mixOf(current)
-            var stretch = stretcher()
             val history = ArrayDeque<Triple<Long, FloatArray, FloatArray>>()
             val editFade = (EDIT_FADE_SECONDS * rate).toInt()
             var fadeIn = true
@@ -401,18 +357,7 @@ actual class MixingLivePreview actual constructor() {
                 while (!stopped) {
                     val count = minOf(PREVIEW_BLOCK_FRAMES.toLong(), loopEnd - position).toInt()
                     val a = outgoing!!.read(position, count)
-                    if (position + count > handoff) a.fill(0f, ((handoff - position).coerceAtLeast(0L) * 2).toInt(), count * 2)
-                    val b = FloatArray(count * 2)
-                    // The incoming song is silent until the blend starts, then comes in from its start point.
-                    val silent = (fadeStart - position).coerceIn(0L, count.toLong()).toInt()
-                    if (silent < count) {
-                        val stretched = stretch
-                        if (stretched != null) {
-                            stretched.read(b, silent, count - silent)
-                        } else {
-                            incoming!!.read(incomingFrame(position + silent), count - silent).copyInto(b, silent * 2)
-                        }
-                    }
+                    val b = blend.readIncoming(position, count)
 
                     val next = spec!!
                     var old: AutomatedMix? = null
@@ -430,6 +375,7 @@ actual class MixingLivePreview actual constructor() {
                             mixed[i] = replaced[i] + (mixed[i] - replaced[i]) * ((i / 2).toFloat() / editFade)
                         }
                     }
+                    blend.handoff(position, count, mixed, gain)
                     if (fadeIn) {
                         for (i in 0 until minOf(count, editFade) * 2) mixed[i] *= (i / 2).toFloat() / editFade
                         fadeIn = false
@@ -443,7 +389,7 @@ actual class MixingLivePreview actual constructor() {
                         val frame = from + into
                         MixPreviewPlayhead(
                             outgoingSeconds = frame.toDouble() / rate,
-                            incomingSeconds = if (frame >= fadeStart) incomingFrame(frame).toDouble() / rate else null,
+                            incomingSeconds = if (frame >= fadeStart) blend.incomingFrame(frame).toDouble() / rate else null,
                         )
                     }
 
@@ -453,7 +399,7 @@ actual class MixingLivePreview actual constructor() {
                     if (position >= loopEnd) {
                         position = loopStart
                         mix = mixOf(current)
-                        stretch = stretcher()
+                        blend = newBlend()
                         history.clear()
                         fadeIn = true
                     }

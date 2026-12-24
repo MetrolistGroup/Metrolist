@@ -1843,6 +1843,7 @@ class MusicPlayer(
                 ) {
                     return null
                 }
+                disarmAutomixSplice()
                 nextGeneration++
                 previousPlayer = nextPlayer
                 previousReporter = nextPlaybackReporter
@@ -1872,7 +1873,6 @@ class MusicPlayer(
             retirePlaybackReporter(reporter)
         }
         previousPlayer?.close()
-        disarmAutomixSplice()
         return try {
             val prepared = preloadPlayer.prepareResource(resource, startPaused = true, song = song, outputFormat = outputFormat)
             if (!prepared) {
@@ -1883,7 +1883,7 @@ class MusicPlayer(
                 discardPreparedNext(preloadPlayer, generation)
                 return null
             }
-            if (!preloadPlayer.prebuffer()) {
+            if (!preloadPlayer.prebuffer(startPositionMs = startPositionMs)) {
                 discardPreparedNext(preloadPlayer, generation)
                 return null
             }

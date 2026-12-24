@@ -936,7 +936,10 @@ class AudioPlayer(
         return dur
     }
 
-    internal fun prebuffer(frameCount: Int = DEFAULT_PREBUFFER_FRAMES): Boolean {
+    internal fun prebuffer(
+        frameCount: Int = DEFAULT_PREBUFFER_FRAMES,
+        startPositionMs: Long = 0L,
+    ): Boolean {
         require(frameCount > 0) { "Prebuffer frame count must be positive" }
         val currentDecoder = decoder ?: return false
         if (isRunning || decodeThread?.isAlive == true || renderThread?.isAlive == true) return false
@@ -949,7 +952,16 @@ class AudioPlayer(
                     lastPrepareFailure = streamError
                     return streamError == null && frameQueue.isNotEmpty()
                 }
-                frameQueue.put(QueuedAudioFrame(frame, seekRequestVersion, currentDecoder.lastDecodedPtsMs))
+                if (it == 0 && startPositionMs > 0) {
+                    // FFmpeg seeks to the packet containing the handoff. Its prefix already played in the mix.
+                    val offsetUs = startPositionMs * 1000 - currentDecoder.frameGrabber.timestamp
+                    val skip = offsetUs * currentDecoder.sampleRate / 1_000_000 * currentDecoder.audioChannels * 2
+                    if (skip !in 0L until frame.size.toLong()) return false
+                    renderer?.resetPosition(startPositionMs)
+                    frameQueue.put(QueuedAudioFrame(frame.copyOfRange(skip.toInt(), frame.size), seekRequestVersion, startPositionMs))
+                } else {
+                    frameQueue.put(QueuedAudioFrame(frame, seekRequestVersion, currentDecoder.lastDecodedPtsMs))
+                }
             }
             true
         } catch (error: Exception) {

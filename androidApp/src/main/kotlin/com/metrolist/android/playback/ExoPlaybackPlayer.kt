@@ -2009,6 +2009,7 @@ class ExoPlaybackPlayer(
         positionMs: Long,
         playbackSong: SongItem?,
         sourceSong: SongItem?,
+        awaitMix: (suspend () -> Boolean)?,
         onFailure: (Throwable) -> Unit,
     ): AndroidPlaybackPlayer.PlaybackPreloadToken? =
         withContext(Dispatchers.Main.immediate) {
@@ -2030,11 +2031,11 @@ class ExoPlaybackPlayer(
                         "playbackPositionMs" to positionMs.toString(),
                     ),
             )
-            cancelNextInternal(preserveTransitionGain = !nextStarted && transitionGain < 1f)
+            if (awaitMix == null) cancelNextInternal(preserveTransitionGain = !nextStarted && transitionGain < 1f)
             if (currentInstance != expectedCurrentPlaybackInstanceId || currentResource?.videoId != expectedCurrentVideoId) {
                 return@withContext null
             }
-            if (startPaused && positionMs == 0L && !resource.hasVideo && !resource.isLive &&
+            if (awaitMix == null && startPaused && positionMs == 0L && !resource.hasVideo && !resource.isLive &&
                 currentResource?.hasVideo == false && currentResource?.isLive == false &&
                 (
                     !Settings.shared.crossfadeEnabled ||
@@ -2103,7 +2104,7 @@ class ExoPlaybackPlayer(
             }
             var candidateAudioSource: SeekableMediaSource? = null
             var candidateVideoSource: SeekableMediaSource? = null
-            val generation = ++nextGeneration
+            var generation = if (awaitMix == null) ++nextGeneration else nextGeneration
             val loadFailure = CompletableDeferred<Throwable>()
             var preparing = true
 
@@ -2208,6 +2209,7 @@ class ExoPlaybackPlayer(
                     return@withContext null
                 }
                 if (
+                    (awaitMix != null && (!awaitMix() || loadFailure.isCompleted || candidate.playerError != null)) ||
                     generation != nextGeneration ||
                     currentInstance != expectedCurrentPlaybackInstanceId ||
                     currentResource?.videoId != expectedCurrentVideoId
@@ -2216,6 +2218,10 @@ class ExoPlaybackPlayer(
                     candidateVideoSource?.closePlaybackSource()
                     releasePlayer(candidate)
                     return@withContext null
+                }
+                if (awaitMix != null) {
+                    cancelNextInternal()
+                    generation = nextGeneration
                 }
                 val token =
                     AndroidPlaybackPlayer.PlaybackPreloadToken(

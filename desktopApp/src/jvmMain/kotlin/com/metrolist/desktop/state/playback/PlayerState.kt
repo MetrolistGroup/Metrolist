@@ -70,7 +70,6 @@ import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
 import com.metrolist.shared.playback.DESKTOP_PRELOAD_MIN_POSITION_MS
 import com.metrolist.shared.playback.IncompleteCachedAudioException
-import com.metrolist.shared.playback.MixingTransitionChanges
 import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.MusicQueueSnapshot
@@ -2517,9 +2516,6 @@ object PlayerState {
             }
         }
 
-        // A saved or removed Custom transition prepares the upcoming one again.
-        scope.launch { MixingTransitionChanges.events.collect { if (!transitions.isCrossfading) transitions.cancel() } }
-
         // A preload prepared under the other setting starts the next song in the wrong place or misses its blend.
         scope.launch {
             snapshotFlow { Settings.shared.mixedPlaylistsJson }.drop(1).collect { if (!transitions.isCrossfading) transitions.cancel() }
@@ -2582,7 +2578,7 @@ object PlayerState {
                         if (remaining in 1L..leadThreshold &&
                             pos > DESKTOP_PRELOAD_MIN_POSITION_MS && repeatMode != RepeatMode.ONE
                         ) {
-                            transitions.nearEnd(next, gapless, threshold, mixing)
+                            transitions.nearEnd(next, gapless, threshold, mixingOrigin.takeIf { mixing })
                         }
                     }
                 }
@@ -5272,10 +5268,11 @@ object PlayerState {
         }
         // The current song may already have ended into the next one's output, which its pending EOF promotes.
         if (!player.releaseOutputHandoff()) return
-        cancelCrossfadeForManualAction()
-        invalidatePersistedRestore()
         val dur = player.duration.value
         val targetMs = if (dur > 0) positionMs.coerceIn(0, dur) else positionMs.coerceAtLeast(0)
+        val keepMix = pendingResumePosition == null && transitions.keepMixForSeek(targetMs)
+        if (!keepMix) cancelCrossfadeForManualAction()
+        invalidatePersistedRestore()
         pendingResumePosition?.let {
             pendingResumePosition = it.first to targetMs
             playbackPosition.value = targetMs
@@ -5284,6 +5281,7 @@ object PlayerState {
             return
         }
         player.seekTo(targetMs)
+        if (keepMix) transitions.resumeMixHandoff()
         video.seekTo(targetMs)
         persistPlaybackState()
         podcastProgress.flush(force = true)

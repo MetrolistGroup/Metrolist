@@ -19,6 +19,7 @@ import com.metrolist.shared.playback.PlaybackCrossfadeController
 import com.metrolist.shared.playback.PlaybackCrossfadeSkip
 import com.metrolist.shared.playback.SleepTimerController
 import com.metrolist.shared.playback.audioQualityOf
+import com.metrolist.shared.playback.automix.AUTOMIX_ARM_LEAD_MS
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.automix.AutomixArtworkState
 import com.metrolist.shared.playback.automix.AutomixArtworkTracker
@@ -39,6 +40,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -74,9 +76,6 @@ internal class AndroidQueueTransitions(
         private const val TAG = "MusicService"
         private const val NEXT_RENDER_WAIT_TIMEOUT_MS = 5_000L
         private const val AUTOMIX_TAG = "Automix"
-
-        // Time to swap the preload before arming; under the 2 s at which the editor preview holds for its blend.
-        private const val AUTOMIX_REPLACE_LEAD_MS = 1_500L
     }
 
     private data class ForwardPreCacheKey(
@@ -161,27 +160,34 @@ internal class AndroidQueueTransitions(
                         player.isPreloadedPlaybackActive(token)
                 },
             ).collectLatest { trigger ->
-                if (trigger.shouldPreload && trigger.nextVideoId != null) {
+                val attempt = nextTrackPreloadAttempt
+                if (!isCrossfading && attempt != null &&
+                    (attempt.currentPlaybackInstanceId != trigger.currentPlaybackInstanceId || attempt.nextVideoId != trigger.nextVideoId)
+                ) {
+                    cancelNextTrackPreload()
+                } else if (trigger.shouldPreload && trigger.nextVideoId != null) {
                     if (!trigger.hasValidPreload) {
                         while (isCrossfading) delay(CROSSFADE_UPDATE_INTERVAL_MS.milliseconds)
                         // A lost blend is prepared again; a lost plain preload is not retried.
-                        if (nextTrackPreloadToken != null) {
+                        nextTrackPreloadToken?.let { token ->
+                            if (player.isPreloadedPlaybackActive(token)) return@collectLatest
                             cancelNextTrackPreload(resetAttempt = armedAutomix != null, reason = "the preload was lost")
                         }
                         delay(NEXT_TRACK_PRELOAD_SETTLE_DELAY_MS.milliseconds)
                         scheduleNextTrackPreload(trigger)
                     }
                 } else if (nextTrackPreloadToken != null || nextTrackPreloadJob?.isActive == true) {
-                    // Seeking back to the song's start must not drop an armed blend.
-                    val keepArmed =
-                        armedAutomix != null && trigger.hasValidPreload &&
+                    // A restart of the same song can make a late blend playable again.
+                    val keepMix =
+                        nextTrackPreloadSourceSong?.let { isMixing(player.currentSong.value, it) } == true &&
+                            (trigger.hasValidPreload || nextTrackPreloadJob?.isActive == true) &&
                             shouldPreloadNextTrack(
                                 Long.MAX_VALUE,
                                 trigger.nextVideoId,
                                 queue.repeatMode.value,
                                 sleepTimer.isStopAfterCurrentSong,
                             )
-                    if (!keepArmed) cancelNextTrackPreload()
+                    if (!keepMix) cancelNextTrackPreload()
                 }
             }
         }
@@ -298,9 +304,6 @@ internal class AndroidQueueTransitions(
             }.distinctUntilChanged()
                 .collect { cancelNextTrackPreload(reason = "a playback setting changed") }
         }
-
-        // A saved or removed Custom transition prepares the upcoming one again.
-        scope.launch { MixingTransitionChanges.events.collect { cancelNextTrackPreload(reason = "a transition was edited") } }
 
         scope.launch {
             snapshotFlow { Settings.shared.maxSongCacheSize }
@@ -484,19 +487,19 @@ internal class AndroidQueueTransitions(
                 suspend fun prepare(
                     prepared: PlaybackResource,
                     positionMs: Long,
-                ) = withContext(Dispatchers.IO) {
-                    player.prepareNextTrack(
-                        resource = prepared,
-                        expectedCurrentPlaybackInstanceId = trigger.currentPlaybackInstanceId,
-                        expectedCurrentVideoId = currentVideoId,
-                        startPaused = true,
-                        queueSongId = nextSong.id,
-                        positionMs = positionMs,
-                        playbackSong = playbackSong,
-                        sourceSong = sourceSong,
-                        onFailure = preloadFailureHandler(prepared, playbackSong, wantNextVideo),
-                    )
-                }
+                    awaitMix: (suspend () -> Boolean)? = null,
+                ) = player.prepareNextTrack(
+                    resource = prepared,
+                    expectedCurrentPlaybackInstanceId = trigger.currentPlaybackInstanceId,
+                    expectedCurrentVideoId = currentVideoId,
+                    startPaused = true,
+                    queueSongId = nextSong.id,
+                    positionMs = positionMs,
+                    playbackSong = playbackSong,
+                    sourceSong = sourceSong,
+                    awaitMix = awaitMix,
+                    onFailure = preloadFailureHandler(prepared, playbackSong, wantNextVideo),
+                )
 
                 var token = prepare(resource, playbackPositionMs)
                 if (token == null && playbackSong.id != nextSong.id) {
@@ -516,56 +519,67 @@ internal class AndroidQueueTransitions(
                 nextTrackPreloadSourceSong = sourceSong
                 nextTrackPreloadExpectedInstanceId = trigger.currentPlaybackInstanceId
                 nextTrackPreloadAudioQuality = preloadAudioQuality.takeIf { it == Settings.shared.audioQuality }
-                if (wantNextVideo || playbackPositionMs != 0L || attempt == plainOnlyAttempt) return@launch
-                // The plain preload above keeps the change gapless while the blend renders, and if it isn't ready in time.
-                val transition =
-                    prepareAutomix(resource, nextSong) {
-                        isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)
-                    } ?: return@launch
-                // Preparing drops the plain preload, so it stays when the blend can no longer be armed.
-                if (!player.canArmAutomixSplice(transition, AUTOMIX_REPLACE_LEAD_MS)) {
-                    Timber.tag(AUTOMIX_TAG).d("Mix not armed for %s: too late or a different PCM format", nextSong.id)
-                    return@launch
-                }
-                // No token until a preload is back, or the trigger collector takes the swap for a lost preload and cancels it.
-                nextTrackPreloadToken = null
-                try {
-                    val mixToken = prepare(resource, transition.nextStartMs)
-                    if (mixToken != null && player.armAutomixSplice(mixToken, transition)) {
-                        nextTrackPreloadToken = mixToken
-                        armedAutomix = ArmedAutomix(mixToken, transition, playbackSong)
-                        armAutomixArtwork(trigger.currentPlaybackInstanceId, transition, playbackSong)
-                        Timber.tag(AUTOMIX_TAG).d("Armed %s -> %s, blend at %d", currentVideoId, nextSong.id, transition.fadeStartMs)
-                    } else {
-                        Timber.tag(AUTOMIX_TAG).d("Mix not armed for %s: too late or a different PCM format", nextSong.id)
-                        nextTrackPreloadToken = prepare(resource, playbackPositionMs)
-                    }
-                } finally {
-                    // Cancelled or failed with nothing preloaded: let a new trigger prepare the plain preload again.
-                    if (nextTrackPreloadToken == null && nextTrackPreloadAttempt == attempt) {
-                        plainOnlyAttempt = attempt
-                        nextTrackPreloadAttempt = null
-                        nextTrackPreloadInvalidation.value++
+                if (wantNextVideo || playbackPositionMs != 0L || !isMixing(player.currentSong.value, nextSong)) return@launch
+                val origin = queue.mixingOrigin ?: return@launch
+                val from = player.songQueue.value.getOrNull(player.currentMediaItemIndex.value) ?: return@launch
+                val edits = MixingTransitionChanges.forPair(origin, from.id, nextSong.id, includeCurrent = attempt != plainOnlyAttempt)
+                edits.collectLatest {
+                    try {
+                        // An edit invalidates a splice, but the ordinary preload is still a valid gapless fallback.
+                        if (armedAutomix != null || nextTrackPreloadToken == null) {
+                            endAutomix("a transition was edited")
+                            nextTrackPreloadToken = null
+                            nextTrackPreloadToken = prepare(resource, playbackPositionMs) ?: return@collectLatest
+                        }
+                        prepareAutomix(
+                            resource,
+                            nextSong,
+                            isCurrent = { isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo) },
+                        ) { transition, ready ->
+                            if (!player.canArmAutomixSplice(transition, AUTOMIX_ARM_LEAD_MS)) return@prepareAutomix
+                            val mixToken =
+                                prepare(resource, transition.nextStartMs) {
+                                    ready() && player.canArmAutomixSplice(transition, AUTOMIX_ARM_LEAD_MS)
+                                } ?: return@prepareAutomix
+                            if (player.armAutomixSplice(mixToken, transition)) {
+                                nextTrackPreloadToken = mixToken
+                                armedAutomix = ArmedAutomix(mixToken, transition, playbackSong)
+                                armAutomixArtwork(trigger.currentPlaybackInstanceId, transition, playbackSong)
+                                Timber.tag(AUTOMIX_TAG).d(
+                                    "Armed %s -> %s, blend at %d",
+                                    currentVideoId,
+                                    nextSong.id,
+                                    transition.fadeStartMs,
+                                )
+                            } else {
+                                nextTrackPreloadToken = null
+                                nextTrackPreloadToken = prepare(resource, playbackPositionMs)
+                            }
+                        }
+                    } finally {
+                        // Failed with nothing preloaded: let a new trigger prepare the plain preload again.
+                        if (nextTrackPreloadToken == null && currentCoroutineContext().isActive && nextTrackPreloadAttempt == attempt) {
+                            plainOnlyAttempt = attempt
+                            nextTrackPreloadAttempt = null
+                            nextTrackPreloadInvalidation.value++
+                            nextTrackPreloadJob?.cancel()
+                        }
                     }
                 }
             }
     }
 
-    /**
-     * Renders a mixed playlist's transition into the current track's outro. Null keeps the normal gapless
-     * change: not a Mix pair, components not installed, no local audio, or a render that finished too late.
-     */
+    /** Buffer the handoff alongside rendering. The existing preload stays active until both are ready. */
     private suspend fun prepareAutomix(
         nextResource: PlaybackResource,
         nextSong: SongItem,
         isCurrent: () -> Boolean,
-    ): AutomixTransition? {
+        preload: suspend (AutomixTransition, suspend () -> Boolean) -> Unit,
+    ) {
         val current = player.currentSong.value
-        if (!isMixing(current, nextSong)) return null
 
-        fun skip(reason: String): AutomixTransition? {
+        fun skip(reason: String) {
             Timber.tag(TAG).d("Mix skipped for %s: %s", nextSong.id, reason)
-            return null
         }
         val currentResource = player.currentPlaybackResource.value ?: return skip("nothing playing")
         if (currentResource.hasVideo || currentResource.isLive || nextResource.isLive) return skip("video or live playback")
@@ -581,14 +595,16 @@ internal class AndroidQueueTransitions(
             audioCacheManager.automixSourceFile(nextResource.videoId, nextResource)
                 ?: return skip("no local audio for next song")
         if (!isCurrent()) return skip("queue changed")
-        return Automix.renderForQueue(
+        Automix.renderForQueue(
             current = currentResource,
             outgoingFile = outgoingFile,
             next = nextResource,
             incomingFile = incomingFile,
             pair = pair,
+            playbackPosition = player.currentPosition,
             positionMs = player::getRealtimePositionMs,
             isCurrent = isCurrent,
+            preload = preload,
         )
     }
 
@@ -799,6 +815,7 @@ internal class AndroidQueueTransitions(
                     )
                 ) {
                     crossfadeCompletionGuard.discardConsumedCompletion()
+                    nextTrackPreloadJob?.cancel()
                     nextTrackPreloadJob = null
                     nextTrackPreloadToken = null
                     nextTrackPreloadResource = null
@@ -873,6 +890,7 @@ internal class AndroidQueueTransitions(
                     player.swapToPreloadedQueueNext(token, resource, preloadedQueueSongForPromotion())
                 ) {
                     crossfadeCompletionGuard.discardConsumedCompletion()
+                    nextTrackPreloadJob?.cancel()
                     nextTrackPreloadJob = null
                     nextTrackPreloadToken = null
                     nextTrackPreloadResource = null

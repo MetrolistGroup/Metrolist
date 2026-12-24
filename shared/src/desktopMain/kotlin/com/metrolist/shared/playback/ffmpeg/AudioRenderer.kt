@@ -234,7 +234,10 @@ class AudioRenderer internal constructor(
         val frame = sourceFrame
         sourceFrame += data.size / (2 * channelCount)
         if (splicer == null || channelCount != 2 || sampleRate != splicer.transition.sampleRate) return data
-        return data.copyOf().also { splicer.apply(frame, it) }
+        if (sourceFrame <= splicer.transition.startFrame) return data
+        // The next decoder starts at the handoff, without the zero padding of a partial final packet.
+        val bytes = ((splicer.transition.endFrame - frame) * 4).coerceIn(0L, data.size.toLong()).toInt()
+        return data.copyOf(bytes).also { splicer.apply(frame, it) }
     }
 
     val isAutomixArmed: Boolean get() = automixSplicer != null
@@ -242,7 +245,7 @@ class AudioRenderer internal constructor(
     /** Splices [transition] into the current stream; false when its format does not match the mix. */
     fun armAutomix(transition: AutomixTransition): Boolean =
         synchronized(safeLock) {
-            if (closed || channelCount != 2 || sampleRate != transition.sampleRate) return false
+            if (closed || channelCount != 2 || sampleRate != transition.sampleRate || sourceFrame > transition.startFrame) return false
             disarmAutomix()
             automixSplicer = AutomixSplicer(transition)
             true

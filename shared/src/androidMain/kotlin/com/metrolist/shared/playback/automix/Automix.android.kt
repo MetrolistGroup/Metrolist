@@ -24,7 +24,6 @@ internal actual fun automixPlatform(): AutomixPlatform? {
     // BeatWeave's minimum.
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
     val abi = (if (Process.is64Bit()) Build.SUPPORTED_64_BIT_ABIS else Build.SUPPORTED_32_BIT_ABIS).firstOrNull()
-    // BeatWeave's Rubber Band AAR ships these ABIs only.
     if (abi !in setOf("arm64-v8a", "armeabi-v7a", "x86_64")) return null
     val context = AndroidContextProvider.applicationContext
     return AutomixPlatform(
@@ -175,9 +174,11 @@ private fun decode(
                 } else if (index >= 0) {
                     if (info.size > 0) {
                         if (inputRate == 0) inputRate = codec.outputFormat.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-                        if (stereoResampler == null) {
+                        if (outputRate == 0) {
                             outputRate = sampleRate ?: inputRate
-                            stereoResampler = PcmResampler(inputRate, 2, outputRate) { writer.writeStereo(it.toFloats()) }
+                            if (inputRate != outputRate) {
+                                stereoResampler = PcmResampler(inputRate, 2, outputRate) { writer.writeStereo(it.toFloats()) }
+                            }
                             if (mono != null) {
                                 monoResampler =
                                     PcmResampler(inputRate, 1, AUTOMIX_ANALYSIS_SAMPLE_RATE) { mono.add(it.toFloats()) }
@@ -215,7 +216,11 @@ private fun decode(
                             } else {
                                 ShortArray(frames * 2) { samples[(it / 2) * channels + if (channels > 1) it % 2 else 0] }
                             }
-                        stereoResampler.queue(stereo.toByteBuffer())
+                        if (stereoResampler == null) {
+                            writer.writeStereo(FloatArray(stereo.size) { stereo[it] / 32768f })
+                        } else {
+                            stereoResampler.queue(stereo.toByteBuffer())
+                        }
                         monoResampler?.let { resampler ->
                             val downmix = ShortArray(frames) { ((stereo[2 * it] + stereo[2 * it + 1]) / 2).toShort() }
                             resampler.queue(downmix.toByteBuffer())

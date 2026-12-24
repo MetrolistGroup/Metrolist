@@ -10,7 +10,6 @@ import java.nio.FloatBuffer
 internal actual fun automixPlatform(): AutomixPlatform? {
     val os = System.getProperty("os.name").lowercase()
     val arch = System.getProperty("os.arch").lowercase()
-    // BeatWeave's Rubber Band JAR only bundles linux-x86_64.
     if (!os.contains("linux") || arch !in setOf("amd64", "x86_64")) return null
     return AutomixPlatform(
         storageDirectory = File(XdgUtils.getXdgDataHome(), "metrolist/automix"),

@@ -8,9 +8,11 @@ import com.metrolist.shared.playback.mix.AUTO_VOLUME
 import com.metrolist.shared.playback.mix.CustomCurves
 import com.metrolist.shared.playback.mix.EQUAL_POWER_VOLUME
 import com.metrolist.shared.playback.mix.MixAutomation
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
-import kotlinx.coroutines.flow.SharedFlow
-import kotlinx.coroutines.flow.asSharedFlow
+import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onSubscription
 import kotlinx.serialization.json.Json
 import kotlin.math.abs
 import kotlin.math.max
@@ -97,13 +99,32 @@ suspend fun DatabaseDao.mixingPair(
     songAnalysis(toSongId),
 )
 
-/** Saved or removed Custom transitions; playback re-prepares the upcoming transition so an edit applies to it too. */
+/** A queue observes just its current pair, including edits while the plain preload stands by. */
 object MixingTransitionChanges {
-    private val changes = MutableSharedFlow<Unit>(extraBufferCapacity = 1)
-    val events: SharedFlow<Unit> = changes.asSharedFlow()
+    private data class Change(
+        val playlist: String,
+        val from: String,
+        val to: String,
+    )
 
-    fun notifyChanged() {
-        changes.tryEmit(Unit)
+    private val changes = MutableSharedFlow<Change>(extraBufferCapacity = 1)
+
+    suspend fun notifyChanged(
+        playlistKey: String,
+        from: String,
+        to: String,
+    ) {
+        changes.emit(Change(playlistKey, from, to))
+    }
+
+    fun forPair(
+        playlistId: String,
+        from: String,
+        to: String,
+        includeCurrent: Boolean,
+    ): Flow<Unit> {
+        val pair = Change(mixingPlaylistKey(playlistId), from, to)
+        return changes.onSubscription { if (includeCurrent) emit(pair) }.filter { it == pair }.map { }
     }
 }
 
@@ -248,16 +269,6 @@ fun nearestIndex(
     if (next == times.size) return times.lastIndex
     return if (next == 0 || times[next] - seconds < seconds - times[next - 1]) next else next - 1
 }
-
-/**
- * Where a rendered transition hands the outgoing song over, on its own clock: after the blend plus [releaseSeconds]
- * (the stretched incoming song easing back to its tempo), never past [outgoingEndSeconds].
- */
-fun handoffSeconds(
-    fadeEndSeconds: Double,
-    releaseSeconds: Double,
-    outgoingEndSeconds: Double,
-): Double = (fadeEndSeconds + releaseSeconds).coerceAtMost(outgoingEndSeconds)
 
 /** Where the incoming song continues after a timed (not beat-matched) crossfade that aligned [incomingStart] with [outgoingStart]. */
 fun crossfadeNextStartSeconds(

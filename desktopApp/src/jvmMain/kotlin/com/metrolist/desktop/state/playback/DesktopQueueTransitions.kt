@@ -3,9 +3,11 @@ package com.metrolist.desktop.state.playback
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.playback.MixingPair
+import com.metrolist.shared.playback.MixingTransitionChanges
 import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.PlaybackCrossfadeSkip
+import com.metrolist.shared.playback.automix.AUTOMIX_REPLACE_LEAD_MS
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.automix.AutomixArtworkState
 import com.metrolist.shared.playback.automix.AutomixArtworkTracker
@@ -103,6 +105,7 @@ internal class DesktopQueueTransitions(
         targetSongId = null
         preloadJob?.cancel()
         preloadJob = null
+        mixJob = null
         preloadToken = null
         preloadSong = null
         preloadResource = null
@@ -177,9 +180,10 @@ internal class DesktopQueueTransitions(
             preloadToken = null
             preloadSong = null
             preloadResource = null
+            // Stop observing the old pair, including any render still in flight.
+            preloadJob?.cancel()
             preloadJob = null
-            // A render still running is for a change that has now happened.
-            mixJob?.cancel()
+            mixJob = null
             val previousSongId = player.currentSong.value?.id
             // Sample the outgoing song's last moment before the swap replaces it.
             updateAutomixArtwork()
@@ -214,6 +218,14 @@ internal class DesktopQueueTransitions(
         return false
     }
 
+    /** The splice uses the song's own clock. A seek before its start can keep it and its preload. */
+    fun keepMixForSeek(positionMs: Long): Boolean =
+        mixJob != null && hasCurrentTarget() && armedAutomix?.let { positionMs < it.fadeStartMs } != false
+
+    fun resumeMixHandoff() {
+        preloadToken?.let(player::allowContinuousTransition)
+    }
+
     fun queueChanged() {
         if (targetKey != null && (!allowed() || !hasCurrentTarget())) {
             val ended = pendingEof
@@ -233,7 +245,7 @@ internal class DesktopQueueTransitions(
         next: SongItem,
         gapless: Boolean,
         fadeDurationMs: Long = (Settings.shared.crossfadeDuration * 1_000f).toLong(),
-        mixing: Boolean = false,
+        mixingOrigin: String? = null,
     ) {
         queueChanged()
         if (!allowed()) return
@@ -242,21 +254,22 @@ internal class DesktopQueueTransitions(
         val instanceId = player.currentPlaybackInstanceId
         val attempt = instanceId to target.key
         if (attemptedPreload == attempt) return
+        if (preloadJob != null) cancel()
         attemptedPreload = attempt
         targetKey = target.key
         targetSongId = target.song.id
         val videoId = player.currentPlaybackResource.value?.videoId ?: player.currentSong.value?.id
-        val crossfades = !mixing && !gapless && Settings.shared.crossfadeEnabled && fadeDurationMs > 0L
+        val crossfades = mixingOrigin == null && !gapless && Settings.shared.crossfadeEnabled && fadeDurationMs > 0L
         preloadInstanceId = instanceId
         preloadJob =
             scope.launch {
                 val resource = withContext(Dispatchers.IO) { fetch(next) } ?: return@launch
                 if (!allowed() || !hasCurrentTarget() || player.currentPlaybackInstanceId != instanceId) return@launch
                 if (next.isPodcast && episodeResumePosition(next, resource.durationSeconds?.times(1000L) ?: 0L) > 0L) return@launch
-                val context = currentCoroutineContext()
 
                 suspend fun prepare(startPositionMs: Long): MusicPlayer.PlaybackPreloadToken? =
                     withContext(Dispatchers.IO) {
+                        val context = currentCoroutineContext()
                         player.prepareNextTrack(
                             resource,
                             instanceId,
@@ -282,33 +295,44 @@ internal class DesktopQueueTransitions(
                 } else {
                     player.allowContinuousTransition(token)
                 }
-                if (!mixing || attempt == plainOnlyAttempt) return@launch
-                // The plain preload above keeps the change gapless while the blend renders, and if it isn't ready in time.
-                mixJob =
-                    launch {
-                        val transition = prepareAutomix(resource, next, instanceId) ?: return@launch
-                        // Preparing drops the plain preload, so it stays when the blend is about to start.
-                        if (player.currentPosition.value >= transition.fadeStartMs - AUTOMIX_REPLACE_LEAD_MS) return@launch
-                        preloadToken = null
-                        try {
-                            var mixToken = prepare(transition.nextStartMs)
-                            if (mixToken != null && player.armAutomixSplice(mixToken, transition)) {
-                                armedAutomix = transition
-                                armAutomixArtwork(transition, next, instanceId)
-                                Logger.d("Automix", "Armed $videoId -> ${next.id}, blend at ${transition.fadeStartMs}")
-                            } else {
-                                mixToken = prepare(0L)
-                            }
-                            preloadToken = mixToken
-                            mixToken?.let(player::allowContinuousTransition)
-                        } finally {
-                            // Failed with nothing preloaded: let the next near-end call prepare the plain preload again.
-                            if (preloadToken == null && attemptedPreload == attempt) {
-                                plainOnlyAttempt = attempt
-                                attemptedPreload = null
+                if (mixingOrigin == null) return@launch
+                val from = queue.currentItem() ?: return@launch
+                val edits = MixingTransitionChanges.forPair(mixingOrigin, from.id, next.id, includeCurrent = attempt != plainOnlyAttempt)
+                edits.collect {
+                    mixJob?.cancel()
+                    mixJob =
+                        launch mix@{
+                            try {
+                                if (armedAutomix != null || preloadToken == null) {
+                                    armedAutomix = null
+                                    artwork.disarm()
+                                    preloadToken = null
+                                    preloadToken = prepare(0L)?.also { player.allowContinuousTransition(it) } ?: return@mix
+                                }
+                                val transition = prepareAutomix(resource, next, instanceId) ?: return@mix
+                                // Keep the plain preload if it is too late to replace it.
+                                if (player.currentPosition.value >= transition.fadeStartMs - AUTOMIX_REPLACE_LEAD_MS) return@mix
+                                preloadToken = null
+                                var mixToken = prepare(transition.nextStartMs)
+                                if (mixToken != null && player.armAutomixSplice(mixToken, transition)) {
+                                    armedAutomix = transition
+                                    armAutomixArtwork(transition, next, instanceId)
+                                    Logger.d("Automix", "Armed $videoId -> ${next.id}, blend at ${transition.fadeStartMs}")
+                                } else {
+                                    mixToken = prepare(0L)
+                                }
+                                preloadToken = mixToken
+                                mixToken?.let(player::allowContinuousTransition)
+                            } finally {
+                                // Failed with nothing preloaded: let the next near-end call prepare the plain preload again.
+                                if (isActive && preloadToken == null && attemptedPreload == attempt) {
+                                    plainOnlyAttempt = attempt
+                                    attemptedPreload = null
+                                    preloadJob?.cancel()
+                                }
                             }
                         }
-                    }
+                }
             }
     }
 
@@ -343,6 +367,7 @@ internal class DesktopQueueTransitions(
             next = nextResource,
             incomingFile = incomingFile,
             pair = pair,
+            playbackPosition = player.currentPosition,
             positionMs = { player.currentPosition.value },
             isCurrent = ::isCurrent,
         )
@@ -553,9 +578,6 @@ internal class DesktopQueueTransitions(
         }
     }
 }
-
-// Time to swap the preload before arming; under the 2 s at which the editor preview holds for its blend.
-private const val AUTOMIX_REPLACE_LEAD_MS = 1_500L
 
 internal fun desktopRemainingOutputMs(
     positionMs: Long,

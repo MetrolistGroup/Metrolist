@@ -4,6 +4,7 @@ import com.metrolist.shared.db.entities.SONG_ANALYSIS_KEY_SUFFIX
 import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.playback.MixSong
 import com.metrolist.shared.playback.MixingPair
+import com.metrolist.shared.playback.MixingTransitionSpec
 import com.metrolist.shared.playback.autoMixSpec
 import com.metrolist.shared.playback.fitTempo
 import com.metrolist.shared.playback.loudnessEnvelope
@@ -13,12 +14,21 @@ import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -30,6 +40,8 @@ import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.util.concurrent.atomic.AtomicInteger
+import kotlin.math.ceil
+import kotlin.math.floor
 import kotlin.math.roundToLong
 
 private const val KEPT_WINDOWS = 6
@@ -37,6 +49,9 @@ private const val TAG = "Automix"
 
 /** An armed splice must be in place this long before the mix starts. */
 const val AUTOMIX_ARM_LEAD_MS = 1_000L
+
+/** Allow the player time to replace the plain preload before the splice deadline. */
+const val AUTOMIX_REPLACE_LEAD_MS = 1_500L
 
 /** A mix ending closer than this to the track's end needs no early handoff. */
 const val AUTOMIX_HANDOFF_TOLERANCE_MS = 500L
@@ -66,7 +81,7 @@ internal class AutomixPlatform(
     val enterBackground: () -> () -> Unit = { {} },
 )
 
-/** Null where BeatWeave's Rubber Band or ONNX Runtime natives are unavailable. */
+/** Null where the ONNX Runtime native is unavailable. */
 internal expect fun automixPlatform(): AutomixPlatform?
 
 /** The part of a song Automix works on: the transition only uses its outro and its intro. */
@@ -76,13 +91,7 @@ class AutomixWindow(
     /** Where a window that doesn't start from the end begins, on the song's clock. */
     val startSeconds: Double = 0.0,
 ) {
-    val tag
-        get() =
-            when {
-                fromEnd -> "tail"
-                startSeconds > 0.0 -> "at${(startSeconds * 1000).roundToLong()}"
-                else -> "head"
-            }
+    val tag get() = if (fromEnd) "tail" else "head"
 
     companion object {
         // The model works in blocks of about 29.8 s, so 89 s needs one run less than 90 s.
@@ -91,18 +100,11 @@ class AutomixWindow(
         val WHOLE = AutomixWindow(fromEnd = false, seconds = Double.MAX_VALUE)
 
         // Room for an 8-bar blend at slow tempos, the tempo release and the stretcher's margin.
-        private const val CUSTOM_BEFORE_SECONDS = 20.0
         private const val CUSTOM_AFTER_SECONDS = 70.0
 
-        /** The incoming song is time-stretched from its window's start, so it only gets a short run-up to its entry point. */
-        const val INCOMING_BEFORE_SECONDS = 4.0
-
         /** A Custom transition's window around [seconds] on the song's clock. */
-        fun around(
-            seconds: Double,
-            beforeSeconds: Double = CUSTOM_BEFORE_SECONDS,
-        ): AutomixWindow {
-            val start = (seconds - beforeSeconds).coerceAtLeast(0.0)
+        fun around(seconds: Double): AutomixWindow {
+            val start = (seconds - 20.0).coerceAtLeast(0.0)
             return AutomixWindow(fromEnd = false, seconds = seconds - start + CUSTOM_AFTER_SECONDS, startSeconds = start)
         }
     }
@@ -155,14 +157,45 @@ actual object Automix {
     /** Held by whoever uses the work directory, so no two runs write one file or trim each other's. */
     private val workLock = Mutex()
 
-    /** The newest render, the only one a player can have armed or be about to arm. */
-    private var latestMix: File? = null
+    private data class RenderKey(
+        val outgoing: File,
+        val incoming: File,
+        val outgoingAnalysis: Long?,
+        val incomingAnalysis: Long?,
+        val gain: Float,
+        val spec: MixingTransitionSpec,
+    )
+
+    /** Reuse the one finished mix we already keep if an edit snapped back to the same beats. */
+    private var latestMix: Pair<RenderKey?, AutomixTransition>? = null
 
     // Playback transitions in progress; Mixing's background analysis waits for them so a transition is never prepared too late.
     private val playbackPreparations = AtomicInteger()
 
     /** Where the editor's live preview keeps its decoded songs; null where Automix is unsupported. */
     internal val previewDirectory: File? get() = platform?.let { File(it.workDirectory, "preview") }
+
+    // The editor closes on save. Keep its last two completed decodes briefly, with independent playback readers.
+    private val previews = mutableMapOf<File, Pair<DecodedAutomixTrack, AutomixWindow>>()
+
+    internal fun sharePreview(
+        source: File,
+        track: DecodedAutomixTrack,
+        window: AutomixWindow,
+    ) {
+        synchronized(previews) { previews[source] = track to window }
+    }
+
+    internal fun releasePreview(files: List<File>) {
+        val retained = synchronized(previews) { previews.values.map { it.first.pcm.file }.filter { it in files } }
+        files.filterNot { it in retained }.forEach(File::delete)
+        if (retained.isEmpty()) return
+        scope.launch {
+            delay(60_000)
+            synchronized(previews) { previews.entries.removeAll { it.value.first.pcm.file in retained } }
+            retained.forEach(File::delete)
+        }
+    }
 
     /** Runs [block] with background analysis paused, for audio someone is waiting on. */
     internal fun <T> holdingAnalysis(block: () -> T): T {
@@ -206,7 +239,7 @@ actual object Automix {
         val platform = platform ?: return null
         val (model, runtime) = installedFiles() ?: return null
         platform.loadRuntime(runtime)
-        return AutomixEngine(model, platform.workDirectory).also { engine = it }
+        return AutomixEngine(model).also { engine = it }
     }
 
     /**
@@ -233,69 +266,86 @@ actual object Automix {
         }
 
     /**
-     * Renders the playing [current] song's blend into [next] off the main thread, for a player to arm; null (with the reason
-     * logged) keeps the gapless change. [pair] is the mixed playlist's transition and analyses. A blend ready later than
-     * [AUTOMIX_ARM_LEAD_MS] before it starts at [positionMs] is dropped.
+     * Seeking back can make a late blend playable again. [preload] can start buffering as soon as the handoff
+     * is known, but must await its readiness check before replacing the gapless preload.
      */
+    @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun renderForQueue(
         current: PlaybackResource,
         outgoingFile: File,
         next: PlaybackResource,
         incomingFile: File,
         pair: MixingPair?,
+        playbackPosition: StateFlow<Long>,
         positionMs: () -> Long,
         isCurrent: () -> Boolean = { true },
+        preload: (suspend (AutomixTransition, suspend () -> Boolean) -> Unit)? = null,
     ): AutomixTransition? {
-        Logger.d(TAG, "Preparing ${current.videoId} -> ${next.videoId} (custom=${pair?.spec})")
-        val startedAt = System.nanoTime()
-        val transition =
-            try {
-                playbackPreparations.incrementAndGet()
-                workLock.withLock {
-                    withContext(Dispatchers.Default) {
-                        val job = coroutineContext.job
-                        prepareTransition(
-                            outgoingId = current.videoId,
-                            outgoingFile = outgoingFile,
-                            incomingId = next.videoId,
-                            incomingFile = incomingFile,
-                            incomingGain = next.normalizationGain() / current.normalizationGain(),
-                            isCancelled = { !job.isActive },
-                            onProgress = { Logger.d(TAG, it) },
-                            pair = pair,
-                        )
-                    }
+        try {
+            val (planned, timing) =
+                withContext(Dispatchers.Default) {
+                    val spec =
+                        pair?.spec ?: if (pair?.outgoing?.waveform != null && pair.incoming?.waveform != null) {
+                            autoMixSpec(pair.outgoing.toMixSong(0.0), pair.incoming.toMixSong(0.0))
+                        } else {
+                            null
+                        }
+                    spec to spec?.let { timingOf(it, pair?.outgoing?.tempo, pair?.incoming?.tempo) }
                 }
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Throwable) {
-                // Includes native link errors from the runtime download.
-                Logger.w(TAG, "Preparation failed", error)
-                return null
-            } finally {
-                playbackPreparations.decrementAndGet()
-            }
-        if (transition == null) {
-            Logger.d(TAG, "Skipped ${next.videoId}: the pair can't be blended")
+            val lead = if (preload == null) AUTOMIX_REPLACE_LEAD_MS else AUTOMIX_ARM_LEAD_MS
+            val deadline = timing?.let { (it.fadeStart * 1000).roundToLong() - lead } ?: Long.MAX_VALUE
+            val incomingGain = next.normalizationGain() / current.normalizationGain()
+
+            suspend fun render(): AutomixTransition? =
+                coroutineScope {
+                    Logger.d(TAG, "Preparing ${current.videoId} -> ${next.videoId}")
+                    val handoff = CompletableDeferred<AutomixTransition?>()
+                    val writer =
+                        async(Dispatchers.Default) {
+                            workLock.withLock {
+                                val job = coroutineContext.job
+                                holdingAnalysis {
+                                    prepareTransition(
+                                        current.videoId,
+                                        outgoingFile,
+                                        next.videoId,
+                                        incomingFile,
+                                        incomingGain,
+                                        { !job.isActive },
+                                        pair,
+                                        planned,
+                                        timing,
+                                        handoff,
+                                    )
+                                }
+                            }
+                        }
+                    writer.invokeOnCompletion { handoff.complete(null) }
+                    // Media3 can buffer the resume point while we mix. Keep the gapless preload until both are ready.
+                    val candidate = handoff.await()
+                    if (candidate != null && preload != null && isCurrent()) {
+                        preload(candidate) {
+                            writer.await() != null && isCurrent() && positionMs() < candidate.fadeStartMs - lead
+                        }
+                    }
+                    writer.await()
+                }
+
+            val transition =
+                playbackPosition
+                    .map { it < deadline }
+                    .distinctUntilChanged()
+                    .transformLatest { inTime -> if (inTime) emit(render()) }
+                    .first() ?: return null
+            return transition.takeIf { isCurrent() && positionMs() < it.fadeStartMs - lead }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Throwable) {
+            Logger.w(TAG, "Preparation failed", error)
             return null
         }
-        // Splicing after the mix has started would jump into the middle of it.
-        if (!isCurrent() || positionMs() >= transition.fadeStartMs - AUTOMIX_ARM_LEAD_MS) {
-            Logger.d(TAG, "Skipped ${next.videoId}: prepared too late")
-            return null
-        }
-        Logger.d(
-            TAG,
-            "Ready in ${(System.nanoTime() - startedAt) / 1_000_000} ms: mix ${transition.fadeStartMs}..${transition.fadeEndMs} ms, " +
-                "next resumes at ${transition.nextStartMs} ms",
-        )
-        return transition
     }
 
-    /**
-     * Blocking: decodes both tracks' ends and renders the transition between them. Returns null when the components are
-     * missing or the two can't be blended, so the caller keeps a gapless change.
-     */
     private fun prepareTransition(
         outgoingId: String,
         outgoingFile: File,
@@ -303,79 +353,79 @@ actual object Automix {
         incomingFile: File,
         incomingGain: Float,
         isCancelled: () -> Boolean,
-        onProgress: (String) -> Unit,
         pair: MixingPair?,
+        planned: MixingTransitionSpec?,
+        timing: Timing?,
+        handoff: CompletableDeferred<AutomixTransition?>,
     ): AutomixTransition? {
-        try {
-            val engine = engine() ?: return null
-            val workDirectory = platform!!.workDirectory.apply { mkdirs() }
-            val keep = mutableSetOf<File>()
-            val outgoingAnalysis = pair?.outgoing
-            val incomingAnalysis = pair?.incoming
-            // With both songs analyzed the blend is known before decoding; otherwise the decoded audio shows the silence.
-            val planned =
-                pair?.spec
-                    ?: if (outgoingAnalysis?.waveform != null && incomingAnalysis?.waveform != null) {
-                        autoMixSpec(outgoingAnalysis.toMixSong(0.0), incomingAnalysis.toMixSong(0.0))
-                    } else {
-                        null
-                    }
-            val outgoingWindow = planned?.let { AutomixWindow.around(it.outgoingStartMs / 1000.0) } ?: AutomixWindow.TAIL
-            val incomingWindow =
-                planned?.let { AutomixWindow.around(it.incomingStartMs / 1000.0, AutomixWindow.INCOMING_BEFORE_SECONDS) }
-                    ?: AutomixWindow.HEAD
-            val outgoing =
-                windowTrack(
-                    workDirectory,
-                    outgoingId,
-                    outgoingFile,
-                    null,
-                    outgoingWindow,
-                    isCancelled,
-                    onProgress,
-                    withMono = planned == null,
-                )
-            try {
-                keep += outgoing.files
-                val incoming =
-                    windowTrack(
-                        workDirectory,
-                        incomingId,
-                        incomingFile,
-                        outgoing.track.pcm.sampleRate,
-                        incomingWindow,
-                        isCancelled,
-                        onProgress,
-                        withMono = planned == null,
+        val started = System.nanoTime()
+        val key =
+            if (planned != null && timing != null) {
+                val effective =
+                    planned.copy(
+                        outgoingStartMs = (timing.fadeStart * 1000).roundToLong(),
+                        incomingStartMs = (timing.incomingStart * 1000).roundToLong(),
+                        beatMatch = timing.plan != null,
                     )
-                try {
-                    keep += incoming.files
-                    val mixFile = File(workDirectory, "mix-${System.nanoTime()}.pcm")
-                    trimWorkDirectory(workDirectory, keep)
+                RenderKey(outgoingFile, incomingFile, pair?.outgoing?.analyzedAt, pair?.incoming?.analyzedAt, incomingGain, effective)
+            } else {
+                null
+            }
+        val previous = latestMix
+        if (key != null && previous?.first == key) {
+            val mix = previous.second
+            if (mix.mixFile.length() == (mix.endFrame - mix.startFrame) * 4) {
+                handoff.complete(mix)
+                Logger.d(TAG, "Ready in ${(System.nanoTime() - started) / 1_000_000} ms: decode 0 ms, level 0 ms, mix 0 ms (reused)")
+                return mix
+            }
+        }
+        val engine = engine() ?: return null
+        val directory = platform!!.workDirectory.apply { mkdirs() }
+        val outgoingWindow = timing?.let { it.fadeStart..it.handoff }
+        val incomingWindow = timing?.let { it.incomingStart..it.incomingSeconds(it.handoff) }
+        val mixFile = File(directory, "mix-${System.nanoTime()}.pcm")
+        try {
+            val outgoing = windowTrack(directory, outgoingId, outgoingFile, null, outgoingWindow, isCancelled)
+            outgoing.pcm.use { a ->
+                val incoming = windowTrack(directory, incomingId, incomingFile, a.sampleRate, incomingWindow, isCancelled)
+                incoming.pcm.use { b ->
+                    trimWorkDirectory(directory, setOf(a.file, b.file))
+                    val spec = planned ?: autoMixSpec(outgoing.mixSong(pair?.outgoing), incoming.mixSong(pair?.incoming))
+                    val decoded = System.nanoTime()
+                    var leveled = decoded
                     val transition =
                         engine.renderTransition(
-                            planned ?: autoMixSpec(outgoing.mixSong(outgoingAnalysis), incoming.mixSong(incomingAnalysis)),
-                            outgoing.track.pcm,
-                            outgoing.track.startSeconds,
-                            incoming.track.pcm,
-                            incoming.track.startSeconds,
+                            spec,
+                            a,
+                            outgoing.startSeconds,
+                            b,
+                            incoming.startSeconds,
                             incomingGain,
                             mixFile,
                             isCancelled,
-                            outgoingAnalysis?.tempo,
-                            incomingAnalysis?.tempo,
-                            onProgress,
-                        )
-                    if (transition == null) mixFile.delete() else latestMix = mixFile
+                            pair?.outgoing?.tempo,
+                            pair?.incoming?.tempo,
+                        ) {
+                            leveled = System.nanoTime()
+                            handoff.complete(it)
+                        } ?: return null
+                    if (isCancelled()) throw MixCancelledException()
+                    latestMix = key to transition
+                    val done = System.nanoTime()
+                    Logger.d(
+                        TAG,
+                        "Ready in ${(done - started) / 1_000_000} ms: decode ${(decoded - started) / 1_000_000} ms, " +
+                            "level ${(leveled - decoded) / 1_000_000} ms, mix ${(done - leveled) / 1_000_000} ms, " +
+                            "${transition.fadeStartMs}..${transition.fadeEndMs} ms, next resumes at ${transition.nextStartMs} ms",
+                    )
                     return transition
-                } finally {
-                    incoming.track.pcm.close()
                 }
-            } finally {
-                outgoing.track.pcm.close()
             }
         } catch (error: MixCancelledException) {
             throw CancellationException("Automix preparation cancelled", error)
+        } finally {
+            if (latestMix?.second?.mixFile != mixFile) mixFile.delete()
         }
     }
 
@@ -447,22 +497,17 @@ actual object Automix {
         }
     }
 
-    private class WindowTrack(
-        val track: DecodedAutomixTrack,
-        val files: List<File>,
-    ) {
-        /** The song as Auto sees it: its stored analysis, else what this window's audio shows. */
-        fun mixSong(analysis: SongAnalysisEntity?): MixSong =
-            if (analysis?.waveform != null) {
-                analysis.toMixSong(0.0)
-            } else {
-                MixSong(
-                    durationSeconds = track.startSeconds + track.pcm.durationSeconds,
-                    envelope = track.mono22050?.let { loudnessEnvelope(it, AUTOMIX_ANALYSIS_SAMPLE_RATE) },
-                    envelopeStartSeconds = track.startSeconds,
-                )
-            }
-    }
+    /** The song as Auto sees it: its stored analysis, else what this window's audio shows. */
+    private fun DecodedAutomixTrack.mixSong(analysis: SongAnalysisEntity?): MixSong =
+        if (analysis?.waveform != null) {
+            analysis.toMixSong(0.0)
+        } else {
+            MixSong(
+                durationSeconds = startSeconds + pcm.durationSeconds,
+                envelope = mono22050?.let { loudnessEnvelope(it, AUTOMIX_ANALYSIS_SAMPLE_RATE) },
+                envelopeStartSeconds = startSeconds,
+            )
+        }
 
     /** One window of a song, decoded, reusing whatever an earlier run left behind. */
     private fun windowTrack(
@@ -470,56 +515,76 @@ actual object Automix {
         id: String,
         source: File,
         rate: Int?,
-        window: AutomixWindow,
+        span: ClosedFloatingPointRange<Double>?,
         isCancelled: () -> Boolean,
-        onProgress: (String) -> Unit,
-        withMono: Boolean,
-    ): WindowTrack {
-        val startedAt = System.nanoTime()
-        val key = id.replace(Regex("[^A-Za-z0-9._-]"), "_") + "." + window.tag
-        // Window files are named "<key>@<rate>@<startMs>.f32" with the analysis audio beside them.
-        val existing =
-            workDirectory.listFiles().orEmpty().firstNotNullOfOrNull { file ->
-                val parts = file.name.removeSuffix(".f32").split('@')
-                file.takeIf { file.name.endsWith(".f32") && parts.size == 3 && parts[0] == key }?.let {
-                    Triple(it, parts[1].toIntOrNull(), parts[2].toLongOrNull())
+    ): DecodedAutomixTrack {
+        if (isCancelled()) throw MixCancelledException()
+        val song = id.replace(Regex("[^A-Za-z0-9._-]"), "_")
+
+        // Match the actual span, not its padding: even a move across a grid boundary can reuse the same PCM.
+        fun covers(
+            start: Double,
+            end: Double,
+        ) = span != null && start <= span.start && end > span.endInclusive + AUTOMIX_HANDOFF_TOLERANCE_MS / 1000.0
+
+        if (span != null) {
+            val preview = synchronized(previews) { previews[source] }
+            if (preview != null) {
+                val (track, window) = preview
+                if ((rate == null || rate == track.pcm.sampleRate) && covers(track.startSeconds, track.startSeconds + window.seconds)) {
+                    val pcm = runCatching { FileStereoPcm(track.pcm.file, track.pcm.sampleRate) }.getOrNull()
+                    if (pcm != null) return DecodedAutomixTrack(pcm, null, track.startSeconds)
                 }
             }
-        val reusable =
-            existing?.takeIf { (file, existingRate, startMs) ->
-                existingRate != null && startMs != null &&
-                    (rate == null || existingRate == rate) &&
-                    file.length() >= existingRate * 8L
-            }
-        val reusableMono =
-            if (withMono) {
-                reusable
-                    ?.first
-                    ?.let(::monoSibling)
-                    ?.takeIf { it.isFile }
-                    ?.let(::readMono)
+        }
+
+        val unplanned = if (rate == null) AutomixWindow.TAIL else AutomixWindow.HEAD
+        for (file in workDirectory.listFiles().orEmpty()) {
+            if (file.extension != "f32" || !file.name.startsWith("$song.")) continue
+            val parts = file.nameWithoutExtension.split('@')
+            if (parts.size != 3 || parts[0].substringBeforeLast('.') != song) continue
+            val existingRate = parts[1].toIntOrNull() ?: continue
+            if (existingRate <= 0 || (rate != null && existingRate != rate)) continue
+            val start = (parts[2].toLongOrNull() ?: continue) / 1000.0
+            val duration = file.length() / (existingRate * 8.0)
+            if (duration < 1.0) continue
+            val tag = parts[0].substringAfterLast('.')
+            if (span == null) {
+                if (tag != unplanned.tag || !monoSibling(file).isFile) continue
             } else {
-                null
+                // A decode that hit EOF still covers a release which will be clipped to that EOF.
+                val end = if (tag == "eof" || tag == "tail") Double.MAX_VALUE else start + duration
+                if (!covers(start, end)) continue
             }
-        val decoded =
-            if (reusable != null && (!withMono || reusableMono != null)) {
-                DecodedAutomixTrack(FileStereoPcm(reusable.first, reusable.second!!), reusableMono, reusable.third!! / 1000.0)
+            val mono = if (span == null) readMono(monoSibling(file)) else null
+            return DecodedAutomixTrack(FileStereoPcm(file, existingRate), mono, start)
+        }
+
+        val window =
+            if (span == null) {
+                unplanned
             } else {
-                val staging = File(workDirectory, "$key.decoding")
-                val result = decodeAutomixTrack(source, rate, staging, withAnalysisAudio = withMono, window, isCancelled)
-                val target = File(workDirectory, "$key@${result.pcm.sampleRate}@${(result.startSeconds * 1000).roundToLong()}.f32")
-                result.pcm.close()
-                // Under a second is a broken decode: blending it would be silence, and keeping it would repeat that.
-                if (result.pcm.frameCount < result.pcm.sampleRate) {
-                    staging.delete()
-                    error("Decoded almost no audio from $id")
+                val from = (floor(span.start) - 1).coerceAtLeast(0.0)
+                AutomixWindow(false, ceil(span.endInclusive) + 1 - from, from)
+            }
+        val staging = File(workDirectory, "$song.decoding")
+        try {
+            val result = decodeAutomixTrack(source, rate, staging, withAnalysisAudio = span == null, window, isCancelled)
+            result.pcm.close()
+            check(result.pcm.frameCount >= result.pcm.sampleRate) { "Decoded almost no audio from $id" }
+            val tag =
+                when {
+                    span == null -> window.tag
+                    result.pcm.durationSeconds < window.seconds - 0.05 -> "eof"
+                    else -> "blend"
                 }
-                staging.renameTo(target)
-                result.mono22050?.let { writeMono(monoSibling(target), it) }
-                DecodedAutomixTrack(FileStereoPcm(target, result.pcm.sampleRate), result.mono22050, result.startSeconds)
-            }
-        onProgress("decoded $id ${window.tag} in ${(System.nanoTime() - startedAt) / 1_000_000} ms")
-        return WindowTrack(decoded, listOf(decoded.pcm.file, monoSibling(decoded.pcm.file)))
+            val target = File(workDirectory, "$song.$tag@${result.pcm.sampleRate}@${(result.startSeconds * 1000).roundToLong()}.f32")
+            check(staging.renameTo(target)) { "Couldn't cache decoded audio for $id" }
+            result.mono22050?.let { writeMono(monoSibling(target), it) }
+            return DecodedAutomixTrack(FileStereoPcm(target, result.pcm.sampleRate), result.mono22050, result.startSeconds)
+        } finally {
+            staging.delete()
+        }
     }
 
     /**
@@ -532,8 +597,10 @@ actual object Automix {
     ) {
         val files = workDirectory.listFiles().orEmpty()
         files
-            .filter { (it.name.startsWith("mix-") || it.name.endsWith(".decoding")) && it !in keep && it != latestMix }
-            .forEach(File::delete)
+            .filter {
+                ((it.name.startsWith("mix-") && it.extension == "pcm") || it.name.endsWith(".decoding")) && it !in keep &&
+                    it != latestMix?.second?.mixFile
+            }.forEach(File::delete)
         files
             .filter { it.name.endsWith(".f32") && it !in keep }
             .sortedByDescending(File::lastModified)

@@ -32,9 +32,9 @@ internal fun isNeutral(control: Double) = abs(control - 0.5) < 1e-6
 internal fun eqGain(control: Double): Double {
     val v = control.coerceIn(0.0, 1.0)
     if (v == 0.0) return 0.0
+    if (isNeutral(v)) return 1.0
     val db =
         when {
-            isNeutral(v) -> 0.0
             v < 0.5 -> -3.0 * 2.0.pow(10.0 * (0.5 - v) - 1.0)
             else -> 6.0.pow((10.0 * (v - 0.5) - 1.0) / 4.0)
         }
@@ -378,8 +378,8 @@ internal class AutomatedMix(
     private var volumeA = 1.0
     private var volumeB = 0.0
     private var levelB = incomingGain.toDouble()
-    private var gainsA = doubleArrayOf(1.0, 1.0, 1.0)
-    private var gainsB = doubleArrayOf(1.0, 1.0, 1.0)
+    private val gainsA = DoubleArray(3)
+    private val gainsB = DoubleArray(3)
     private var neutralA = true
     private var neutralB = true
     private var dry = 1.0
@@ -402,19 +402,26 @@ internal class AutomatedMix(
                 val u = ((seconds - fadeStartSeconds) / fadeLength).coerceIn(0.0, 1.0)
                 volumeA = automation.volumeOut.at(u)
                 volumeB = automation.volumeIn.at(u)
-                bassA = 2 * automation.eqLowOut.at(u)
-                bassB = 2 * automation.eqLowIn.at(u)
                 levelB = incomingStartGain + (incomingGain - incomingStartGain) * smoothstep(u.toFloat()).toDouble()
                 val lowA = automation.eqLowOut.at(u)
-                val midA = automation.eqMidOut.at(u)
-                val highA = automation.eqHighOut.at(u)
                 val lowB = automation.eqLowIn.at(u)
-                val midB = automation.eqMidIn.at(u)
-                val highB = automation.eqHighIn.at(u)
-                neutralA = isNeutral(lowA) && isNeutral(midA) && isNeutral(highA)
-                neutralB = isNeutral(lowB) && isNeutral(midB) && isNeutral(highB)
-                gainsA = doubleArrayOf(eqGain(lowA), eqGain(midA), eqGain(highA))
-                gainsB = doubleArrayOf(eqGain(lowB), eqGain(midB), eqGain(highB))
+                if (automation.splitBass) {
+                    bassA = 2 * lowA
+                    bassB = 2 * lowB
+                } else {
+                    val midA = automation.eqMidOut.at(u)
+                    val highA = automation.eqHighOut.at(u)
+                    val midB = automation.eqMidIn.at(u)
+                    val highB = automation.eqHighIn.at(u)
+                    neutralA = isNeutral(lowA) && isNeutral(midA) && isNeutral(highA)
+                    neutralB = isNeutral(lowB) && isNeutral(midB) && isNeutral(highB)
+                    gainsA[0] = eqGain(lowA)
+                    gainsA[1] = eqGain(midA)
+                    gainsA[2] = eqGain(highA)
+                    gainsB[0] = eqGain(lowB)
+                    gainsB[1] = eqGain(midB)
+                    gainsB[2] = eqGain(highB)
+                }
                 filterA.setControl(automation.cutoffOut.at(u))
                 filterB.setControl(automation.cutoffIn.at(u))
                 val echoControl = automation.echoWet.at(u)
@@ -463,29 +470,22 @@ internal class AutomatedMix(
 
 /** Renders a blend as S16LE stereo for the player's PCM path; see [AutomatedMix]. */
 internal fun writeAutomatedMix(
+    mix: AutomatedMix,
+    blend: Blend,
     readOutgoing: (Long, Int) -> FloatArray,
-    readIncoming: (Long, Int) -> FloatArray,
-    sampleRate: Int,
-    startFrame: Long,
-    endFrame: Long,
-    fadeStartSeconds: Double,
-    fadeEndSeconds: Double,
     incomingGain: Float,
-    incomingStartGain: Float,
-    automation: MixAutomation,
-    outgoingBpm: Double?,
     output: File,
     isCancelled: () -> Boolean,
 ) {
-    val mix = AutomatedMix(sampleRate, fadeStartSeconds, fadeEndSeconds, incomingGain, incomingStartGain, automation, outgoingBpm)
     val bytes = ByteBuffer.allocate(BLOCK_FRAMES * 4).order(ByteOrder.LITTLE_ENDIAN)
     val mixed = FloatArray(BLOCK_FRAMES * 2)
     BufferedOutputStream(output.outputStream(), 1 shl 16).use { stream ->
-        var frame = startFrame
-        while (frame < endFrame) {
+        var frame = blend.start
+        while (frame < blend.end) {
             if (isCancelled()) throw MixCancelledException()
-            val count = minOf(BLOCK_FRAMES.toLong(), endFrame - frame).toInt()
-            mix.process(frame, readOutgoing(frame, count), readIncoming(frame, count), count, mixed)
+            val count = minOf(BLOCK_FRAMES.toLong(), blend.end - frame).toInt()
+            mix.process(frame, readOutgoing(frame, count), blend.readIncoming(frame, count), count, mixed)
+            blend.handoff(frame, count, mixed, incomingGain)
             bytes.clear()
             for (i in 0 until count * 2) bytes.putShort(s16(mixed[i]))
             stream.write(bytes.array(), 0, bytes.position())

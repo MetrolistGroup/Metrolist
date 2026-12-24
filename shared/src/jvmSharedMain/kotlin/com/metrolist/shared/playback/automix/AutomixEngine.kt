@@ -5,26 +5,16 @@ import com.metrolist.shared.playback.MixTempo
 import com.metrolist.shared.playback.MixingTransitionSpec
 import com.metrolist.shared.playback.barAlignedBeat
 import com.metrolist.shared.playback.crossfadeNextStartSeconds
-import com.metrolist.shared.playback.handoffSeconds
-import com.metrolist.shared.playback.mix.MixAutomation
+import com.metrolist.shared.playback.crossfadeSeconds
 import com.metrolist.shared.playback.nearestIndex
 import com.metrolist.shared.playback.pulseRatio
-import com.metrolist.shared.utils.Logger
 import org.metrolist.beatweave.BeatGrid
-import org.metrolist.beatweave.BeatMixer
 import org.metrolist.beatweave.MixCancelledException
 import org.metrolist.beatweave.MixPlan
-import org.metrolist.beatweave.PitchStretchEngine
-import org.metrolist.beatweave.PreparedMix
-import org.metrolist.beatweave.PreparedStereoPcm
-import org.metrolist.beatweave.StereoPcm
-import org.metrolist.beatweave.WarpSchedule
 import org.metrolist.beatweave.learned.LocalSongAnalysis
 import org.metrolist.beatweave.learned.LocalSongAnalyzer
-import org.metrolist.beatweave.rubberband.RubberBandEngine
 import java.io.Closeable
 import java.io.File
-import kotlin.math.floor
 import kotlin.math.roundToLong
 import kotlin.math.sqrt
 
@@ -45,7 +35,6 @@ data class AutomixTransition(
 
 class AutomixEngine(
     modelFile: File,
-    private val workDirectory: File,
 ) : Closeable {
     // Only analysis needs the model; rendering a transition doesn't load it.
     private val backend = lazy { OnnxBeatThisBackend(modelFile) }
@@ -74,224 +63,32 @@ class AutomixEngine(
         isCancelled: () -> Boolean,
         outgoingTempo: MixTempo?,
         incomingTempo: MixTempo?,
-        onProgress: (String) -> Unit = {},
+        onLevels: (AutomixTransition) -> Unit = {},
     ): AutomixTransition? {
         val rate = outgoingPcm.sampleRate
-        val automation = spec.automation()
-        val outgoingStart = spec.outgoingStartMs / 1000.0 - outgoingOffsetSeconds
-        val incomingStart = spec.incomingStartMs / 1000.0 - incomingOffsetSeconds
-        val mix =
-            if (spec.beatMatch && outgoingTempo != null && incomingTempo != null) {
-                planBeatMatched(outgoingTempo, incomingTempo, spec, rate, outgoingOffsetSeconds, incomingOffsetSeconds)
-            } else {
-                null
-            }
-        val chosen =
-            when {
-                mix != null -> "Transition beat-matched (${mix.firstBeatsPerCycle}:${mix.secondBeatsPerCycle})"
-                !spec.beatMatch -> "Transition as a timed crossfade: beat-matching is off"
-                else -> "Transition as a timed crossfade: ${outgoingTempo?.bpm} → ${incomingTempo?.bpm} BPM not beat-matchable here"
-            }
-        Logger.d(TAG, chosen)
-        onProgress(chosen)
-        if (mix != null && mix.fadeEndSeconds + RELEASE_SECONDS <= outgoingPcm.durationSeconds) {
-            val handoff = handoffSeconds(mix.fadeEndSeconds, RELEASE_SECONDS, outgoingPcm.durationSeconds)
-            renderBeatMatched(
-                mix,
-                { stretch -> BeatMixer(stretch).prepare(outgoingPcm, incomingPcm, mix, isCancelled) },
-                outgoingPcm,
-                outgoingOffsetSeconds,
-                incomingPcm,
-                incomingOffsetSeconds,
-                handoff,
-                incomingGain,
-                automation,
-                outgoingTempo?.bpm,
-                output,
-                isCancelled,
-                onProgress,
-            )?.let { return it }
-        }
-        return renderCrossfade(
-            outgoingPcm,
-            outgoingOffsetSeconds,
-            outgoingStart,
-            outgoingTempo?.bpm,
-            incomingPcm,
-            incomingOffsetSeconds,
-            incomingStart,
-            spec,
-            incomingGain,
-            automation,
-            output,
-            isCancelled,
-            onProgress,
-        )
-    }
-
-    /** Hands the outgoing song over at [handoffSeconds] on its window's clock (its end for Auto). */
-    private fun renderBeatMatched(
-        mix: MixPlan,
-        prepare: (PitchStretchEngine) -> PreparedMix,
-        outgoingPcm: FileStereoPcm,
-        outgoingOffsetSeconds: Double,
-        incomingPcm: FileStereoPcm,
-        incomingOffsetSeconds: Double,
-        handoffSeconds: Double,
-        incomingGain: Float,
-        automation: MixAutomation,
-        outgoingBpm: Double?,
-        output: File,
-        isCancelled: () -> Boolean,
-        onProgress: (String) -> Unit,
-    ): AutomixTransition? {
-        val rate = outgoingPcm.sampleRate
-        val startFrame = floor(mix.startSeconds * rate).toLong()
-        val endFrame = floor(handoffSeconds * rate).toLong().coerceAtMost(outgoingPcm.frameCount)
-        if (startFrame <= 0 || startFrame >= endFrame) return null
-        val incomingHandoffSeconds = mix.secondSourceTime(endFrame.toDouble() / rate)
-        // The incoming window must cover the handoff, since the stretched stem ends there.
-        if (incomingHandoffSeconds + HANDOFF_HEADROOM_SECONDS > incomingPcm.durationSeconds) return null
-        val stretchSeconds = (incomingHandoffSeconds + STRETCH_MARGIN_SECONDS).coerceAtMost(incomingPcm.durationSeconds)
-        val stretchStartedAt = System.nanoTime()
-        val prepared =
-            try {
-                prepare(HandoffStretchEngine(RubberBandEngine(workDirectory), mix, stretchSeconds))
-            } catch (error: MixCancelledException) {
-                throw error
-            } catch (error: Exception) {
-                onProgress("beat-matched render failed, falling back: $error")
-                return null
-            }
-        onProgress(
-            "stretched ${"%.1f".format(stretchSeconds)} s of the incoming song in ${(System.nanoTime() - stretchStartedAt) / 1_000_000} ms",
-        )
-        // The incoming player resumes the original PCM here; the stretched stem is only similar to it.
-        val handoffFrame = (incomingHandoffSeconds * rate).roundToLong()
-        val blendStart = endFrame - rate / 10
-        val readOutgoing = { frame: Long, count: Int -> outgoingPcm.readFrames(frame, count, rate) }
-        val readIncoming = { frame: Long, count: Int ->
-            val stem = prepared.readIncoming(frame, count)
-            if (frame + count > blendStart) {
-                val original = incomingPcm.readFrames(handoffFrame - (endFrame - frame), count, rate)
-                for (i in 0 until count) {
-                    val weight = ((frame + i - blendStart).toFloat() / (endFrame - blendStart)).coerceIn(0f, 1f)
-                    stem[2 * i] += (original[2 * i] - stem[2 * i]) * weight
-                    stem[2 * i + 1] += (original[2 * i + 1] - stem[2 * i + 1]) * weight
-                }
-            }
-            stem
-        }
-        try {
-            val blendFrames = floor(mix.fadeEndSeconds * rate).toLong().coerceAtMost(endFrame)
-            val levelStartedAt = System.nanoTime()
-            val startGain = levelMatch(readOutgoing, readIncoming, startFrame, blendFrames)
-            onProgress("level-matched in ${(System.nanoTime() - levelStartedAt) / 1_000_000} ms")
-            val mixStartedAt = System.nanoTime()
-            writeAutomatedMix(
-                readOutgoing = readOutgoing,
-                readIncoming = readIncoming,
-                incomingStartGain = startGain,
+        val outgoingOffset = (outgoingOffsetSeconds * rate).roundToLong()
+        val incomingOffset = (incomingOffsetSeconds * rate).roundToLong()
+        val timing = timingOf(spec, outgoingTempo, incomingTempo)
+        val outgoing = { frame: Long, count: Int -> outgoingPcm.readFrames(frame - outgoingOffset, count, rate) }
+        val incoming = { frame: Long, count: Int -> incomingPcm.readFrames(frame - incomingOffset, count, rate) }
+        val blend = Blend(timing, rate, outgoingOffset + outgoingPcm.frameCount, incoming)
+        if (blend.start <= 0 || blend.start < outgoingOffset || blend.start >= blend.end) return null
+        if (blend.incomingFrame(blend.start) < incomingOffset || blend.resumeFrame >= incomingOffset + incomingPcm.frameCount) return null
+        val gain = blend.levelMatch(outgoing, isCancelled)
+        val transition =
+            AutomixTransition(
                 sampleRate = rate,
-                startFrame = startFrame,
-                endFrame = endFrame,
-                fadeStartSeconds = mix.startSeconds,
-                fadeEndSeconds = mix.fadeEndSeconds,
-                incomingGain = incomingGain,
-                output = output,
-                isCancelled = isCancelled,
-                automation = automation,
-                outgoingBpm = outgoingBpm,
+                startFrame = blend.start,
+                endFrame = blend.end,
+                mixFile = output,
+                nextStartMs = blend.nextStartMs,
+                fadeStartMs = (timing.fadeStart * 1000).roundToLong(),
+                fadeEndMs = (timing.fadeEnd * 1000).roundToLong(),
             )
-            onProgress(
-                "mixed ${"%.1f".format(
-                    (endFrame - startFrame).toDouble() / rate,
-                )} s in ${(System.nanoTime() - mixStartedAt) / 1_000_000} ms",
-            )
-        } finally {
-            prepared.close()
-        }
-        return transition(
-            rate,
-            outgoingOffsetSeconds,
-            startFrame,
-            endFrame,
-            output,
-            nextStartSeconds = incomingOffsetSeconds + incomingHandoffSeconds,
-            fadeStartSeconds = mix.startSeconds,
-            fadeEndSeconds = mix.fadeEndSeconds,
-        )
-    }
-
-    /** Not beat-matched: the incoming song's original audio, placed so [incomingStart] plays at [outgoingStart]. */
-    private fun renderCrossfade(
-        outgoingPcm: FileStereoPcm,
-        outgoingOffsetSeconds: Double,
-        outgoingStart: Double,
-        outgoingBpm: Double?,
-        incomingPcm: FileStereoPcm,
-        incomingOffsetSeconds: Double,
-        incomingStart: Double,
-        spec: MixingTransitionSpec,
-        incomingGain: Float,
-        automation: MixAutomation,
-        output: File,
-        isCancelled: () -> Boolean,
-        onProgress: (String) -> Unit,
-    ): AutomixTransition? {
-        val rate = outgoingPcm.sampleRate
-        val fadeEnd = outgoingStart + spec.blendSeconds(outgoingBpm)
-        val handoff = handoffSeconds(fadeEnd, 0.0, outgoingPcm.durationSeconds)
-        val startFrame = floor(outgoingStart * rate).toLong()
-        val endFrame = floor(handoff * rate).toLong()
-        if (startFrame <= 0 || startFrame >= endFrame) return null
-        val shiftFrames = ((incomingStart - outgoingStart) * rate).roundToLong()
-        val readOutgoing = { frame: Long, count: Int -> outgoingPcm.readFrames(frame, count, rate) }
-        val readIncoming = { frame: Long, count: Int -> incomingPcm.readFrames(frame + shiftFrames, count, rate) }
-        val mixStartedAt = System.nanoTime()
-        writeAutomatedMix(
-            readOutgoing = readOutgoing,
-            readIncoming = readIncoming,
-            incomingStartGain = levelMatch(readOutgoing, readIncoming, startFrame, endFrame),
-            sampleRate = rate,
-            startFrame = startFrame,
-            endFrame = endFrame,
-            fadeStartSeconds = outgoingStart,
-            fadeEndSeconds = fadeEnd,
-            incomingGain = incomingGain,
-            output = output,
-            isCancelled = isCancelled,
-            automation = automation,
-            outgoingBpm = outgoingBpm,
-        )
-        onProgress(
-            "mixed ${"%.1f".format((endFrame - startFrame).toDouble() / rate)} s in ${(System.nanoTime() - mixStartedAt) / 1_000_000} ms",
-        )
-        val next = crossfadeNextStartSeconds(outgoingStart, incomingStart, endFrame.toDouble() / rate)
-        return transition(rate, outgoingOffsetSeconds, startFrame, endFrame, output, incomingOffsetSeconds + next, outgoingStart, fadeEnd)
-    }
-
-    /** The mix is rendered on the analyzed windows' clocks; report it on the whole tracks'. */
-    private fun transition(
-        rate: Int,
-        outgoingOffsetSeconds: Double,
-        startFrame: Long,
-        endFrame: Long,
-        output: File,
-        nextStartSeconds: Double,
-        fadeStartSeconds: Double,
-        fadeEndSeconds: Double,
-    ): AutomixTransition {
-        val offsetFrames = (outgoingOffsetSeconds * rate).roundToLong()
-        return AutomixTransition(
-            sampleRate = rate,
-            startFrame = offsetFrames + startFrame,
-            endFrame = offsetFrames + endFrame,
-            mixFile = output,
-            nextStartMs = (nextStartSeconds * 1000).roundToLong(),
-            fadeStartMs = ((outgoingOffsetSeconds + fadeStartSeconds) * 1000).roundToLong(),
-            fadeEndMs = ((outgoingOffsetSeconds + fadeEndSeconds) * 1000).roundToLong(),
-        )
+        onLevels(transition)
+        val mix = AutomatedMix(rate, timing.fadeStart, timing.fadeEnd, incomingGain, gain, spec.automation(), outgoingTempo?.bpm)
+        writeAutomatedMix(mix, blend, outgoing, incomingGain, output, isCancelled)
+        return transition
     }
 
     override fun close() {
@@ -299,56 +96,114 @@ class AutomixEngine(
     }
 }
 
-private const val STRETCH_MARGIN_SECONDS = 3.0
-private const val HANDOFF_HEADROOM_SECONDS = 1.0
-
 /**
- * Rubber Band otherwise stretches the whole incoming song, though playback hands off to the real
- * track at the outgoing song's end. Stretch only up to the handoff plus a margin for the
- * stretcher's edge, and zero-pad the rest of the duration BeatWeave expects.
+ * The blend's place in both songs, in seconds: it runs from [fadeStart] to [fadeEnd] on the outgoing song's clock, the
+ * incoming song follows [plan] from [incomingStart], and the outgoing one is gone after [handoff].
  */
-internal class HandoffStretchEngine(
-    private val delegate: PitchStretchEngine,
-    private val plan: MixPlan,
-    private val stretchSeconds: Double,
-) : PitchStretchEngine {
-    override fun prepare(
-        source: StereoPcm,
-        schedule: WarpSchedule,
-        progress: (Double) -> Unit,
-    ): PreparedStereoPcm {
-        val stretched = delegate.prepare(source, WarpSchedule.from(plan, stretchSeconds), progress)
-        val stretchedFrames = (stretched.durationSeconds * schedule.sampleRate).roundToLong()
-        return object : PreparedStereoPcm {
-            override val durationSeconds = schedule.outputFrames.toDouble() / schedule.sampleRate
+internal class Timing(
+    val fadeStart: Double,
+    val fadeEnd: Double,
+    val handoff: Double,
+    val incomingStart: Double,
+    val plan: MixPlan?,
+    val bar: Double,
+) {
+    fun incomingSeconds(seconds: Double) = plan?.secondSourceTime(seconds) ?: crossfadeNextStartSeconds(fadeStart, incomingStart, seconds)
+}
 
-            override fun read(
-                startSeconds: Double,
-                frames: Int,
-                outputSampleRate: Int,
-            ) = readFrames((startSeconds * outputSampleRate).roundToLong(), frames, outputSampleRate)
+internal fun timingOf(
+    spec: MixingTransitionSpec,
+    outgoingTempo: MixTempo?,
+    incomingTempo: MixTempo?,
+): Timing {
+    val outgoingBpm = outgoingTempo?.bpm
+    val outgoingStart = spec.outgoingStartMs / 1000.0
+    val incomingStart = spec.incomingStartMs / 1000.0
+    val bar = crossfadeSeconds(1, outgoingBpm, fallbackSeconds = spec.blendSeconds(outgoingBpm) / spec.bars)
+    val plan =
+        if (spec.beatMatch && outgoingTempo != null && incomingTempo != null) {
+            planBeatMatched(outgoingTempo, incomingTempo, spec, AUTOMIX_ANALYSIS_SAMPLE_RATE)
+        } else {
+            null
+        }
+    if (plan == null) {
+        val end = outgoingStart + spec.blendSeconds(outgoingBpm)
+        return Timing(outgoingStart, end, end, incomingStart, null, bar)
+    }
+    return Timing(
+        fadeStart = plan.startSeconds,
+        fadeEnd = plan.fadeEndSeconds,
+        handoff = plan.fadeEndSeconds + RELEASE_SECONDS,
+        incomingStart = plan.secondSourceTime(plan.startSeconds),
+        plan = plan,
+        bar = (plan.fadeEndSeconds - plan.startSeconds) / spec.bars,
+    )
+}
 
-            override fun readFrames(
-                startFrame: Long,
-                frames: Int,
-                outputSampleRate: Int,
-            ): FloatArray {
-                val available = (stretchedFrames - startFrame).coerceIn(0L, frames.toLong()).toInt()
-                if (available == frames) return stretched.readFrames(startFrame, frames, outputSampleRate)
-                return FloatArray(frames * 2).also { padded ->
-                    if (available > 0) stretched.readFrames(startFrame, available, outputSampleRate).copyInto(padded)
-                }
+/** Both players read on the whole songs' clocks. A loop starts with a fresh stretcher. */
+internal class Blend(
+    private val timing: Timing,
+    private val rate: Int,
+    outgoingEnd: Long,
+    private val incoming: (Long, Int) -> FloatArray,
+) {
+    val start = (timing.fadeStart * rate).roundToLong()
+    val fadeEnd = (timing.fadeEnd * rate).roundToLong()
+
+    // Both players leave the last fraction of a second to natural EOF instead of scheduling an early cut.
+    private val handoff = (timing.handoff * rate).roundToLong()
+    val end = if (outgoingEnd - handoff <= rate * AUTOMIX_HANDOFF_TOLERANCE_MS / 1000) outgoingEnd else handoff
+    val nextStartMs = (incomingFrame(end) * 1000.0 / rate).roundToLong()
+    val resumeFrame = (nextStartMs * rate / 1000.0).roundToLong()
+    private val stretch = timing.plan?.let { TimeStretch(rate, start, ::incomingFrame, incoming) }
+
+    fun incomingFrame(frame: Long): Long {
+        val seconds = timing.fadeStart + (frame - start).toDouble() / rate
+        return (timing.incomingSeconds(seconds) * rate).roundToLong()
+    }
+
+    fun levelMatch(
+        outgoing: (Long, Int) -> FloatArray,
+        isCancelled: () -> Boolean,
+    ) = levelMatch(outgoing, { frame, count -> incoming(incomingFrame(frame), count) }, start, minOf(fadeEnd, end), isCancelled)
+
+    fun readIncoming(
+        frame: Long,
+        count: Int,
+    ): FloatArray {
+        val silent = (start - frame).coerceIn(0L, count.toLong()).toInt()
+        if (frame >= end) return incoming(resumeFrame + frame - end, count)
+        if (stretch == null && silent == 0) return incoming(incomingFrame(frame), count)
+        val samples = FloatArray(count * 2)
+        if (silent < count) {
+            if (stretch != null) {
+                stretch.read(samples, silent, count - silent)
+            } else {
+                incoming(incomingFrame(frame + silent), count - silent).copyInto(samples, silent * 2)
             }
+        }
+        return samples
+    }
 
-            override fun close() = stretched.close()
+    // Fade the complete output (including effects) to the exact PCM before the player's millisecond seek.
+    fun handoff(
+        frame: Long,
+        count: Int,
+        mixed: FloatArray,
+        gain: Float,
+    ) {
+        val from = maxOf(start, end - rate / 10)
+        if (frame + count <= from) return
+        val original = incoming(resumeFrame + frame - end, count)
+        for (i in maxOf(0L, from - frame).toInt() until count) {
+            val weight = smoothstep((frame + i - from + 1).toFloat() / (end - from).coerceAtLeast(1))
+            for (k in 2 * i..2 * i + 1) mixed[k] = mixed[k] * (1f - weight) + original[k] * gain * weight
         }
     }
 }
 
 /** BeatWeave eases the stretched incoming song back to its original tempo over about two seconds. */
 internal const val RELEASE_SECONDS = 2.5
-
-private const val TAG = "AutomixEngine"
 
 /**
  * Match the songs from their snapped entry points for the requested number of bars, then release to normal speed.
@@ -359,8 +214,6 @@ internal fun planBeatMatched(
     incoming: MixTempo,
     spec: MixingTransitionSpec,
     sampleRate: Int,
-    outgoingOffsetSeconds: Double = 0.0,
-    incomingOffsetSeconds: Double = 0.0,
 ): MixPlan? {
     val (outgoingBeatsPerCycle, incomingBeatsPerCycle) = pulseRatio(outgoing.bpm, incoming.bpm) ?: return null
     val outgoingBeats = outgoing.beats
@@ -381,12 +234,10 @@ internal fun planBeatMatched(
     val crossfadeBeats = spec.bars * BEATS_PER_BAR
     if (firstBeat < 0 || secondBeat < 0 || firstBeat + crossfadeBeats >= outgoingBeats.size) return null
 
-    // Align bars before shifting to the decoded windows, so even the neighbouring beats are identical in preview.
-    fun DoubleArray.onClock(offset: Double) = BeatGrid(if (offset == 0.0) this else DoubleArray(size) { this[it] - offset })
     return runCatching {
         MixPlan(
-            first = outgoingBeats.onClock(outgoingOffsetSeconds),
-            second = incomingBeats.onClock(incomingOffsetSeconds),
+            first = BeatGrid(outgoingBeats),
+            second = BeatGrid(incomingBeats),
             firstBeat = firstBeat,
             secondBeat = secondBeat,
             crossfadeBeats = crossfadeBeats,
@@ -404,11 +255,13 @@ internal fun levelMatch(
     readIncoming: (Long, Int) -> FloatArray,
     fromFrame: Long,
     toFrame: Long,
+    isCancelled: () -> Boolean,
 ): Float {
     var sumA = 0.0
     var sumB = 0.0
     var frame = fromFrame
     while (frame < toFrame) {
+        if (isCancelled()) throw MixCancelledException()
         val count = minOf(BLOCK_FRAMES.toLong(), toFrame - frame).toInt()
         val a = readOutgoing(frame, count)
         val b = readIncoming(frame, count)

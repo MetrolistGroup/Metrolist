@@ -301,6 +301,8 @@ interface AndroidPlaybackPlayer {
         positionMs: Long = 0L,
         playbackSong: SongItem? = null,
         sourceSong: SongItem? = null,
+        // For a Mix, keep the plain preload until the complete replacement PCM is ready.
+        awaitMix: (suspend () -> Boolean)? = null,
         onFailure: (Throwable) -> Unit = {},
     ): PlaybackPreloadToken?
 

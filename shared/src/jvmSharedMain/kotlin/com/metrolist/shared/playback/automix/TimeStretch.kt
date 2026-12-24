@@ -1,13 +1,14 @@
 package com.metrolist.shared.playback.automix
 
 import kotlin.math.PI
+import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sqrt
 
 private const val GRAIN_SECONDS = 0.04
-private const val SEEK_SECONDS = 0.01
+private const val SEEK_SECONDS = 0.003
 private const val LAG_STEP = 2
-private const val COMPARE_STEP = 4
+private const val COMPARE_STEP = 8
 
 /**
  * Plays stereo audio along the mapping given by [sourceFrame] without changing its pitch (WSOLA).
@@ -63,7 +64,8 @@ internal class TimeStretch(
 
     /** The grain start near [ideal] whose audio best matches what would follow the previous grain. */
     private fun continuation(ideal: Long): Long {
-        if (ideal == previous + hop) return ideal
+        // The exact continuation already has perfect correlation when it is in range.
+        if (abs(previous + hop - ideal) <= seek) return previous + hop
         val wanted = source(previous + hop, hop)
         val around = source(ideal - seek, hop + seek * 2)
         var best = seek

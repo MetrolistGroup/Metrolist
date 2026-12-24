@@ -65,7 +65,6 @@ ktlintGradle = "15.0.1"
 [libraries]
 beatweave-analysis = { module = "io.github.adrielggmotion.beatweave:analysis", version.ref = "beatweave" }
 beatweave-learned-beats = { module = "io.github.adrielggmotion.beatweave:learned-beats", version.ref = "beatweave" }
-beatweave-rubberband = { module = "io.github.adrielggmotion.beatweave:rubberband", version.ref = "beatweave" }
 onnxruntime = { module = "com.microsoft.onnxruntime:onnxruntime", version.ref = "onnxruntime" }
 kotlin-annotations-jvm = { module = "org.jetbrains.kotlin:kotlin-annotations-jvm", version.ref = "kotlin" }
 robolectric = { module = "org.robolectric:robolectric", version = "4.18.1" }

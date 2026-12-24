@@ -192,7 +192,7 @@ fun TransitionEditor(
             scope.launch {
                 val row = state.toEntity(playlistKey, Clock.System.now().toEpochMilliseconds())
                 if (row != null) dao.upsert(row) else loaded.row?.let { dao.delete(it) }
-                MixingTransitionChanges.notifyChanged()
+                MixingTransitionChanges.notifyChanged(playlistKey, from.id, to.id)
                 onClose()
             }
         },
