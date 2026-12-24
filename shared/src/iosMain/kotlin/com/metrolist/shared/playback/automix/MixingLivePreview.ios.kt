@@ -1,0 +1,32 @@
+package com.metrolist.shared.playback.automix
+
+import com.metrolist.shared.db.entities.SongAnalysisEntity
+import com.metrolist.shared.playback.MixingTransitionSpec
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+
+actual class MixingLivePreview actual constructor() {
+    actual val status: StateFlow<MixPreviewStatus> = MutableStateFlow(MixPreviewStatus.STOPPED)
+    actual val playhead: StateFlow<MixPreviewPlayhead?> = MutableStateFlow(null)
+
+    actual suspend fun load(
+        outgoing: MixPreviewSource,
+        incoming: MixPreviewSource,
+        outgoingAnalysis: SongAnalysisEntity?,
+        incomingAnalysis: SongAnalysisEntity?,
+        spec: MixingTransitionSpec,
+    ) = Unit
+
+    actual fun update(spec: MixingTransitionSpec) = Unit
+
+    actual fun play(leadBars: Int) = Unit
+
+    actual fun playSong(
+        incoming: Boolean,
+        fromSeconds: Double,
+    ) = Unit
+
+    actual fun stop() = Unit
+
+    actual fun close() = Unit
+}

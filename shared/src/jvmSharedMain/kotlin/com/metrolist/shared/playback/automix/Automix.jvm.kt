@@ -160,6 +160,19 @@ actual object Automix {
     // Playback transitions in progress; Mixing's background analysis waits for them so a transition is never prepared too late.
     private val playbackPreparations = AtomicInteger()
 
+    /** Where the editor's live preview keeps its decoded songs; null where Automix is unsupported. */
+    internal val previewDirectory: File? get() = platform?.let { File(it.workDirectory, "preview") }
+
+    /** Runs [block] with background analysis paused, for audio someone is waiting on. */
+    internal fun <T> holdingAnalysis(block: () -> T): T {
+        playbackPreparations.incrementAndGet()
+        return try {
+            block()
+        } finally {
+            playbackPreparations.decrementAndGet()
+        }
+    }
+
     actual val isSupported: Boolean get() = platform != null
     actual val componentsState: StateFlow<AutomixComponentsState> get() = state.asStateFlow()
     actual val downloadBytes: Long get() = platform?.let { modelArtifact.bytes + it.runtimeArtifact.bytes } ?: 0L

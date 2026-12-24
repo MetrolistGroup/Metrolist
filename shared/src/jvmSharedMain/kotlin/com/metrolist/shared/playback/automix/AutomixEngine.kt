@@ -352,7 +352,7 @@ internal class HandoffStretchEngine(
 }
 
 /** BeatWeave eases the stretched incoming song back to its original tempo over about two seconds. */
-private const val RELEASE_SECONDS = 2.5
+internal const val RELEASE_SECONDS = 2.5
 
 private const val TAG = "AutomixEngine"
 

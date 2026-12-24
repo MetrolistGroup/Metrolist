@@ -1,0 +1,58 @@
+package com.metrolist.shared.playback.automix
+
+import com.metrolist.shared.db.entities.SongAnalysisEntity
+import com.metrolist.shared.playback.MixingTransitionSpec
+import kotlinx.coroutines.flow.StateFlow
+
+/** A song the preview plays: a complete audio file on this device, and its loudness normalization gain. */
+class MixPreviewSource(
+    val path: String,
+    val gain: Float,
+)
+
+/** What a preview plays now, in each song's own seconds; null for a song that isn't playing. */
+data class MixPreviewPlayhead(
+    val outgoingSeconds: Double?,
+    val incomingSeconds: Double?,
+)
+
+/** [LOADING] is a requested playback waiting for the audio it needs to be decoded. */
+enum class MixPreviewStatus { STOPPED, LOADING, PLAYING }
+
+/**
+ * Plays a transition between two songs live, mixing their decoded audio block by block with the current spec through the
+ * same DSP as the offline render, so edits are heard at once. It has its own audio output and never touches the player.
+ */
+expect class MixingLivePreview() {
+    val status: StateFlow<MixPreviewStatus>
+    val playhead: StateFlow<MixPreviewPlayhead?>
+
+    /** Decodes both songs, first around the points of [spec]; returns once both are decoded whole. Call once. */
+    suspend fun load(
+        outgoing: MixPreviewSource,
+        incoming: MixPreviewSource,
+        outgoingAnalysis: SongAnalysisEntity?,
+        incomingAnalysis: SongAnalysisEntity?,
+        spec: MixingTransitionSpec,
+    )
+
+    /**
+     * Takes over an edited [spec]. A playing blend changes in place, or restarts a bar before the blend when the edit moved
+     * its start points or length.
+     */
+    fun update(spec: MixingTransitionSpec)
+
+    /** Loops the blend with two bars either side, starting [leadBars] bars before it. */
+    fun play(leadBars: Int = 2)
+
+    /** Plays one song alone, from [fromSeconds] on its own clock. */
+    fun playSong(
+        incoming: Boolean,
+        fromSeconds: Double,
+    )
+
+    fun stop()
+
+    /** Stops, gives up audio focus and deletes the decoded audio. */
+    fun close()
+}
