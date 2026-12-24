@@ -69,9 +69,13 @@ class AutomixPcmWriter(
         interleaved: FloatArray,
         frameCount: Int = interleaved.size / 2,
     ) {
-        for (i in 0 until frameCount * 2) {
-            if (!scratch.hasRemaining()) flushScratch()
-            scratch.putFloat(interleaved[i])
+        var offset = 0
+        while (offset < frameCount * 2) {
+            if (scratch.remaining() < 4) flushScratch()
+            val count = minOf(frameCount * 2 - offset, scratch.remaining() / 4)
+            scratch.asFloatBuffer().put(interleaved, offset, count)
+            scratch.position(scratch.position() + count * 4)
+            offset += count
         }
         frames += frameCount
     }
@@ -98,6 +102,12 @@ class MonoPcmBuffer(
     fun add(sample: Float) {
         if (size == data.size) data = data.copyOf(data.size * 2)
         data[size++] = sample
+    }
+
+    fun add(samples: FloatArray) {
+        if (size + samples.size > data.size) data = data.copyOf(maxOf(data.size * 2, size + samples.size))
+        samples.copyInto(data, size)
+        size += samples.size
     }
 
     /** BeatWeave rejects analysis whose clock differs from the stereo source by more than 2 ms. */

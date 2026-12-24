@@ -111,8 +111,7 @@ internal actual fun decodeAutomixTrack(
                     outputRate = sampleRate ?: inputRate
                     stereoResampler = PcmResampler(inputRate, 2, outputRate) { writer.writeStereo(it.toFloats()) }
                     if (mono != null) {
-                        monoResampler =
-                            PcmResampler(inputRate, 1, AUTOMIX_ANALYSIS_SAMPLE_RATE) { bytes -> bytes.toFloats().forEach(mono::add) }
+                        monoResampler = PcmResampler(inputRate, 1, AUTOMIX_ANALYSIS_SAMPLE_RATE) { mono.add(it.toFloats()) }
                     }
                 }
                 val pcm =
@@ -135,16 +134,21 @@ internal actual fun decodeAutomixTrack(
                     }
                 if (last < allFrames || last <= first) windowDone = true
                 val frames = (last - first).coerceAtLeast(0)
-                val stereo = ByteBuffer.allocate(frames * 4).order(ByteOrder.LITTLE_ENDIAN)
-                val downmix = ByteBuffer.allocate(frames * 2).order(ByteOrder.LITTLE_ENDIAN)
-                for (frame in first until first + frames) {
-                    val left = pcm.get(frame * channels)
-                    val right = if (channels > 1) pcm.get(frame * channels + 1) else left
-                    stereo.putShort(left).putShort(right)
-                    downmix.putShort(((left + right) / 2).toShort())
+                // The decoder's samples are copied in bulk: reading them one at a time through the buffer is very slow.
+                val samples = ShortArray(frames * channels)
+                pcm.position(first * channels)
+                pcm.get(samples)
+                val stereo =
+                    if (channels == 2) {
+                        samples
+                    } else {
+                        ShortArray(frames * 2) { samples[(it / 2) * channels + if (channels > 1) it % 2 else 0] }
+                    }
+                stereoResampler.queue(stereo.toByteBuffer())
+                monoResampler?.let { resampler ->
+                    val downmix = ShortArray(frames) { ((stereo[2 * it] + stereo[2 * it + 1]) / 2).toShort() }
+                    resampler.queue(downmix.toByteBuffer())
                 }
-                stereoResampler.queue(stereo.flip() as ByteBuffer)
-                monoResampler?.queue(downmix.flip() as ByteBuffer)
             }
             codec.releaseOutputBuffer(index, false)
             if (windowDone || info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0) break
@@ -198,7 +202,12 @@ private class PcmResampler(
     }
 }
 
+private fun ShortArray.toByteBuffer(): ByteBuffer =
+    ByteBuffer.allocate(size * 2).order(ByteOrder.LITTLE_ENDIAN).also { it.asShortBuffer().put(this) }
+
 private fun ByteBuffer.toFloats(): FloatArray {
-    val shorts = asShortBuffer()
-    return FloatArray(shorts.remaining()) { shorts.get(it) / 32768f }.also { position(limit()) }
+    val samples = ShortArray(remaining() / 2)
+    asShortBuffer().get(samples)
+    position(limit())
+    return FloatArray(samples.size) { samples[it] / 32768f }
 }
