@@ -167,12 +167,6 @@ val platformSqliteJdbc =
         }
     }
 
-val jnaPlatform =
-    when (platform) {
-        "win" -> if (isArm64) "win32-aarch64" else "win32-x86-64"
-        "mac" -> if (isArm64) "darwin-aarch64" else "darwin-x86-64"
-        else -> if (isArm64) "linux-aarch64" else "linux-x86-64"
-    }
 val onnxRuntimeSource = configurations.create("onnxRuntimeSource") { isTransitive = false }
 dependencies.add(onnxRuntimeSource.name, libs.onnxruntime)
 val onnxRuntimeSourceJar = onnxRuntimeSource.elements.map { files -> files.single().asFile }
@@ -193,6 +187,12 @@ val onnxRuntimeJniOnly =
         }
     }
 
+val jnaPlatform =
+    when (platform) {
+        "win" -> if (isArm64) "win32-aarch64" else "win32-x86-64"
+        "mac" -> if (isArm64) "darwin-aarch64" else "darwin-x86-64"
+        else -> if (isArm64) "linux-aarch64" else "linux-x86-64"
+    }
 tasks.matching { it.name == "proguardReleaseJars" }.configureEach {
     inputs.property("desktopArchitecture", targetArchitecture)
     val keptNatives =
