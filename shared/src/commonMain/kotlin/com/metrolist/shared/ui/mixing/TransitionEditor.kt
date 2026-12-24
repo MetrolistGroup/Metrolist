@@ -34,7 +34,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -278,6 +280,20 @@ private val CustomIngredient.color: Color
             CustomIngredient.FILTER -> FilterColor
         }
 
+/** Asks before unsaved edits are lost, however the editor is being left. */
+@Stable
+class TransitionDiscardGuard {
+    internal var draft by mutableStateOf<TransitionEditorState?>(null)
+    internal var pending by mutableStateOf<(() -> Unit)?>(null)
+
+    val hasUnsavedEdits: Boolean get() = draft?.isDirty == true
+
+    /** Runs [leave] now, or once the user has agreed to discard the edits. */
+    fun request(leave: () -> Unit) {
+        if (hasUnsavedEdits) pending = leave else leave()
+    }
+}
+
 /** One saved-or-Auto transition, loaded once; null while loading. */
 private class SavedTransition(
     val row: MixingTransitionEntity?,
@@ -297,6 +313,8 @@ fun TransitionEditor(
     modifier: Modifier = Modifier,
     /** Plays the draft (saved or not) from just before the blend; null where playback can't preview it. */
     onPreview: ((MixingTransitionSpec) -> Unit)? = null,
+    /** Shared with a host that can also close the editor or switch its pair. */
+    guard: TransitionDiscardGuard = remember { TransitionDiscardGuard() },
 ) {
     val dao = remember { KoinPlatform.getKoin().get<MusicDatabase>().dao() }
     val playlistKey = mixingPlaylistKey(playlistId)
@@ -314,8 +332,14 @@ fun TransitionEditor(
     }
     val state = remember(loaded) { TransitionEditorState(from, to, outgoing, incoming, loaded.row) }
     val scope = rememberCoroutineScope()
-    var confirmDiscard by remember { mutableStateOf(false) }
-    val requestClose = { if (state.isDirty) confirmDiscard = true else onClose() }
+    DisposableEffect(state) {
+        guard.draft = state
+        onDispose {
+            guard.draft = null
+            guard.pending = null
+        }
+    }
+    val requestClose = { guard.request(onClose) }
 
     // Each edit plays the transition again once it settles.
     val currentPreview by rememberUpdatedState(onPreview)
@@ -343,19 +367,20 @@ fun TransitionEditor(
         onPreview = onPreview,
     )
 
-    if (confirmDiscard) {
+    guard.pending?.let { leave ->
         AlertDialog(
-            onDismissRequest = { confirmDiscard = false },
+            onDismissRequest = { guard.pending = null },
             title = { Text(stringResource(Res.string.mixing_discard_title)) },
             text = { Text(stringResource(Res.string.mixing_discard_message)) },
             confirmButton = {
                 TextButton(onClick = {
-                    confirmDiscard = false
-                    onClose()
+                    guard.draft = null
+                    guard.pending = null
+                    leave()
                 }) { Text(stringResource(Res.string.mixing_discard)) }
             },
             dismissButton = {
-                TextButton(onClick = { confirmDiscard = false }) { Text(stringResource(Res.string.mixing_keep_editing)) }
+                TextButton(onClick = { guard.pending = null }) { Text(stringResource(Res.string.mixing_keep_editing)) }
             },
         )
     }

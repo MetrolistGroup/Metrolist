@@ -16,6 +16,9 @@ import android.view.Surface
 import android.view.SurfaceHolder
 import android.view.SurfaceView
 import android.view.TextureView
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.core.net.toUri
 import androidx.lifecycle.Lifecycle
@@ -422,6 +425,10 @@ class ExoPlaybackPlayer(
     private val silenceSupport = mutableMapOf<ExoPlayer, SilenceSkippingSupport>()
     private val normalizationProcessors = WeakHashMap<ExoPlayer, NormalizationAudioProcessor>()
     private val spliceProcessors = WeakHashMap<ExoPlayer, AutomixSpliceAudioProcessor>()
+
+    override var mixingOrigin by mutableStateOf<String?>(null)
+
+    private fun isMixQueue(): Boolean = mixingOrigin?.let(MixedPlaylists::isMixed) == true
 
     /** The preload that starts where an armed Automix splice hands over. */
     private var automixToken: AndroidPlaybackPlayer.PlaybackPreloadToken? = null
@@ -1158,7 +1165,7 @@ class ExoPlaybackPlayer(
                 Triple(
                     EqualizerProfiles.configuration,
                     Settings.shared.skipSilence to
-                        (Settings.shared.crossfadeEnabled || Settings.shared.automixEnabled || MixedPlaylists.hasAny()),
+                        (Settings.shared.crossfadeEnabled || isMixQueue()),
                     Settings.shared.audioNormalization to Settings.shared.loudnessLevel,
                 )
             }.combine(AudioSpectrumMeter.hasConsumers) { _, _ -> Unit }
@@ -2360,8 +2367,8 @@ class ExoPlaybackPlayer(
                     skipSilence = Settings.shared.skipSilence,
                     speed = parameters.speed,
                     pitch = parameters.pitch,
-                    // Offload bypasses the splice; a mixed playlist needs it even with Automix off.
-                    crossfade = Settings.shared.crossfadeEnabled || Settings.shared.automixEnabled || MixedPlaylists.hasAny(),
+                    // Offload bypasses the splice, which a mixed playlist's queue needs.
+                    crossfade = Settings.shared.crossfadeEnabled || isMixQueue(),
                     meterActive = AudioSpectrumMeter.hasConsumers.value,
                     audioResourceAvailable = resource != null,
                     outputFailed = offloadFailed,

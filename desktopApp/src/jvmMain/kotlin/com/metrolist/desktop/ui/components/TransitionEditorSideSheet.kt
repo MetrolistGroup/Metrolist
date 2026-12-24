@@ -71,6 +71,7 @@ fun TransitionEditorSideSheet(
                         playlistId = editing.playlistId,
                         from = editing.from,
                         to = editing.to,
+                        guard = UiState.transitionGuard,
                         onClose = {
                             MixingPreview.end()
                             UiState.transitionEditor = null

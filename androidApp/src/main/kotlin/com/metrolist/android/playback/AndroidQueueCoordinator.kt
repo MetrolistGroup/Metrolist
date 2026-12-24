@@ -118,7 +118,10 @@ internal class AndroidQueueCoordinator(
 
     /** The playlist this queue started from when it was played in the playlist's own order; see [isMixingTransition]. */
     var mixingOrigin: String? = null
-        private set
+        private set(value) {
+            field = value
+            player.mixingOrigin = value
+        }
     private val _playlistPage = MutableStateFlow<PlaylistPage?>(null)
     val playlistPageState = _playlistPage.asStateFlow()
     var playlistPage: PlaylistPage?

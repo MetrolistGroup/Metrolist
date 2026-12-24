@@ -32,7 +32,11 @@ data class MixingTransitionSpec(
     val fxStyle: Int? = null,
     /** Ingredients drawn by hand, which replace their styles. */
     val customCurves: CustomCurves? = null,
+    /** An Auto crossfade's own length, instead of [bars]; never stored. */
+    val timedSeconds: Double? = null,
 ) {
+    fun blendSeconds(outgoingBpm: Double?): Double = timedSeconds ?: crossfadeSeconds(bars, outgoingBpm)
+
     val preset: MixingPreset get() = MixingPresets.byId(presetId)
 
     fun automation(): MixAutomation =
@@ -328,27 +332,4 @@ fun snapStartSeconds(
         if (snapped in limits) return snapped
     }
     return ((clamped * 10).roundToLong() / 10.0).coerceIn(limits)
-}
-
-/** A new Custom transition's starting point: as late as allowed in the outgoing song, at the incoming song's first downbeat. */
-fun defaultTransitionStarts(
-    limits: TransitionStartLimits,
-    outgoing: SongAnalysisEntity?,
-    incoming: SongAnalysisEntity?,
-): Pair<Double, Double> {
-    val beatMatched = isBeatMatchable(outgoing, incoming)
-    val outgoingStart =
-        snapStartSeconds(
-            limits.outgoing.endInclusive,
-            outgoing?.beatSeconds() ?: DoubleArray(0),
-            outgoing?.downbeatSeconds() ?: DoubleArray(0),
-            beatMatched,
-            limits.outgoing,
-        )
-    val incomingStart =
-        incoming
-            ?.downbeatSeconds()
-            ?.firstOrNull { it in limits.incoming }
-            ?: limits.incoming.start
-    return outgoingStart to incomingStart
 }

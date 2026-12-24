@@ -274,7 +274,6 @@ internal class AndroidQueueTransitions(
                     Settings.shared.videoViewerVisible,
                     Settings.shared.crossfadeEnabled,
                     Settings.shared.crossfadeGapless,
-                    Settings.shared.automixEnabled,
                     Settings.shared.mixedPlaylistsJson,
                 )
             }.distinctUntilChanged()
@@ -462,14 +461,6 @@ internal class AndroidQueueTransitions(
                 if (playbackSong.isPodcast && episodeResumePosition(playbackSong, resource.durationSeconds?.times(1000L) ?: 0L) > 0L) {
                     return@launch
                 }
-                var transition =
-                    if (!wantNextVideo && playbackPositionMs == 0L) {
-                        prepareAutomix(resource, nextSong) {
-                            isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)
-                        }
-                    } else {
-                        null
-                    }
 
                 suspend fun prepare(
                     prepared: PlaybackResource,
@@ -488,18 +479,11 @@ internal class AndroidQueueTransitions(
                     )
                 }
 
-                var token = prepare(resource, transition?.nextStartMs ?: playbackPositionMs)
+                var token = prepare(resource, playbackPositionMs)
                 if (token == null && playbackSong.id != nextSong.id) {
-                    transition = null
                     playbackSong = sourceSong
                     playbackPositionMs = 0L
                     resource = cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false) ?: return@launch
-                    token = prepare(resource, playbackPositionMs)
-                }
-                val automix = transition
-                if (automix != null && token != null && !player.armAutomixSplice(token, automix)) {
-                    Timber.tag(TAG).d("Automix not armed for %s: too late or a different PCM format", nextSong.id)
-                    transition = null
                     token = prepare(resource, playbackPositionMs)
                 }
                 val preparedToken = token ?: return@launch
@@ -513,17 +497,27 @@ internal class AndroidQueueTransitions(
                 nextTrackPreloadSourceSong = sourceSong
                 nextTrackPreloadExpectedInstanceId = trigger.currentPlaybackInstanceId
                 nextTrackPreloadAudioQuality = preloadAudioQuality.takeIf { it == Settings.shared.audioQuality }
-                transition?.let {
-                    armedAutomix = ArmedAutomix(preparedToken, it, playbackSong)
-                    armAutomixArtwork(trigger.currentPlaybackInstanceId, it, playbackSong)
+                if (wantNextVideo || playbackPositionMs != 0L) return@launch
+                // The plain preload above keeps the change gapless while the blend renders, and if it isn't ready in time.
+                val transition =
+                    prepareAutomix(resource, nextSong) {
+                        isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)
+                    } ?: return@launch
+                val mixToken = prepare(resource, transition.nextStartMs)
+                if (mixToken != null && player.armAutomixSplice(mixToken, transition)) {
+                    nextTrackPreloadToken = mixToken
+                    armedAutomix = ArmedAutomix(mixToken, transition, playbackSong)
+                    armAutomixArtwork(trigger.currentPlaybackInstanceId, transition, playbackSong)
+                } else {
+                    Timber.tag(TAG).d("Mix not armed for %s: too late or a different PCM format", nextSong.id)
+                    nextTrackPreloadToken = prepare(resource, playbackPositionMs)
                 }
             }
     }
 
     /**
-     * Renders an Automix transition into the current track's outro. Null keeps the normal gapless
-     * change: Automix off or not installed, an album played in order (as Apple Music does), no local
-     * audio, a declined pair, or a render that finished too late.
+     * Renders a mixed playlist's transition into the current track's outro. Null keeps the normal gapless
+     * change: not a Mix pair, components not installed, no local audio, or a render that finished too late.
      */
     private suspend fun prepareAutomix(
         nextResource: PlaybackResource,
@@ -531,20 +525,18 @@ internal class AndroidQueueTransitions(
         isCurrent: () -> Boolean,
     ): AutomixTransition? {
         val current = player.currentSong.value
-        val mixing = isMixing(current, nextSong)
-        if (!Settings.shared.automixEnabled && !mixing) return null
+        if (!isMixing(current, nextSong)) return null
 
         fun skip(reason: String): AutomixTransition? {
-            Timber.tag(TAG).d("Automix skipped for %s: %s", nextSong.id, reason)
+            Timber.tag(TAG).d("Mix skipped for %s: %s", nextSong.id, reason)
             return null
         }
         val currentResource = player.currentPlaybackResource.value ?: return skip("nothing playing")
         if (currentResource.hasVideo || currentResource.isLive || nextResource.isLive) return skip("video or live playback")
         Automix.unavailableReason()?.let { return skip(it) }
-        if (!mixing && songsShareAlbum(current, nextSong)) return skip("same album")
         // The queue keeps the playlist's own song; playback may have swapped it for an audio counterpart with another id.
         val playlistSong = player.songQueue.value.getOrNull(player.currentMediaItemIndex.value) ?: current
-        val pair = playlistSong?.takeIf { mixing }?.let { song -> queue.mixingOrigin?.let { mixingPair(it, song.id, nextSong.id) } }
+        val pair = playlistSong?.let { song -> queue.mixingOrigin?.let { mixingPair(it, song.id, nextSong.id) } }
         if (pair?.spec?.preset?.isNone == true) return skip("no transition set for this pair")
         val outgoingFile =
             audioCacheManager.automixSourceFile(currentResource.videoId, currentResource)
@@ -554,13 +546,11 @@ internal class AndroidQueueTransitions(
                 ?: return skip("no local audio for next song")
         if (!isCurrent()) return skip("queue changed")
         return Automix.renderForQueue(
-            scope = scope,
             current = currentResource,
             outgoingFile = outgoingFile,
             next = nextResource,
             incomingFile = incomingFile,
             pair = pair,
-            mixing = mixing,
             positionMs = player::getRealtimePositionMs,
             isCurrent = isCurrent,
         )
@@ -1021,6 +1011,8 @@ internal class AndroidQueueTransitions(
             )
         }
         endAutomix()
+        // A render still running is for a change that has now happened.
+        nextTrackPreloadJob?.cancel()
         nextTrackPreloadJob = null
         nextTrackPreloadToken = null
         nextTrackPreloadResource = null

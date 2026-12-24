@@ -14,26 +14,21 @@ package com.metrolist.shared.ui.settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.playback.automix.Automix
-import com.metrolist.shared.playback.automix.AutomixComponentsState
 import com.metrolist.shared.settings.KeepScreenOnMode
 import com.metrolist.shared.settings.LoudnessLevel
-import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
 import com.metrolist.shared.utils.formatPlaybackPitch
 import com.metrolist.shared.utils.formatPlaybackSpeed
 import com.metrolist.shared.utils.playbackPitchToSemitones
 import com.metrolist.shared.utils.semitonesToPlaybackPitch
-import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -41,18 +36,8 @@ import kotlin.math.roundToInt
 @Composable
 internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSettingsHost) {
     val settings = Settings.shared
-    val automixSize = rememberFileSizeFormatter()(Automix.downloadBytes)
-    var confirmAutomixDownload by remember { mutableStateOf(false) }
     var confirmAutomixMobileData by remember { mutableStateOf(false) }
 
-    fun enableAutomix(enabled: Boolean) {
-        settings.automixEnabled = enabled
-        if (enabled) {
-            settings.crossfadeEnabled = false
-            Automix.installComponents()
-        }
-        host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
-    }
     val audioQualityChoices =
         listOf(
             SettingsChoice("LOW", stringResource(Res.string.audio_quality_low)),
@@ -282,48 +267,14 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     description = stringResource(Res.string.settings_equalizer_overview),
                 )
             }
-            if (Automix.isSupported) {
-                val automixState by Automix.componentsState.collectAsState()
+            // Desktop networks are never reported as mobile data.
+            if (Automix.isSupported && host.platform != SettingsPlatform.DESKTOP) {
                 switch(
-                    id = "automixEnabled",
-                    title = stringResource(Res.string.automix),
-                    description =
-                        when {
-                            automixState == AutomixComponentsState.READY -> {
-                                stringResource(Res.string.automix_desc)
-                            }
-
-                            settings.automixEnabled && automixState == AutomixComponentsState.DOWNLOADING -> {
-                                stringResource(Res.string.automix_downloading, automixSize)
-                            }
-
-                            settings.automixEnabled && automixState == AutomixComponentsState.FAILED -> {
-                                stringResource(Res.string.automix_download_failed, automixSize)
-                            }
-
-                            else -> {
-                                stringResource(Res.string.automix_desc_download, automixSize)
-                            }
-                        },
-                    checked = settings.automixEnabled,
+                    id = "automixMobileData",
+                    title = stringResource(Res.string.automix_mobile_data),
+                    checked = settings.automixMobileData,
                 ) {
-                    val needsDownload =
-                        automixState == AutomixComponentsState.NOT_INSTALLED || automixState == AutomixComponentsState.FAILED
-                    if (it && needsDownload && PlaybackNetworkStateStore.current.isCellular) {
-                        confirmAutomixDownload = true
-                    } else {
-                        enableAutomix(it)
-                    }
-                }
-                // Desktop networks are never reported as mobile data.
-                if ((settings.automixEnabled || MixedPlaylists.hasAny()) && host.platform != SettingsPlatform.DESKTOP) {
-                    switch(
-                        id = "automixMobileData",
-                        title = stringResource(Res.string.automix_mobile_data),
-                        checked = settings.automixMobileData,
-                    ) {
-                        if (it) confirmAutomixMobileData = true else settings.automixMobileData = false
-                    }
+                    if (it) confirmAutomixMobileData = true else settings.automixMobileData = false
                 }
             }
             switch(
@@ -333,7 +284,6 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 checked = settings.crossfadeEnabled,
             ) {
                 settings.crossfadeEnabled = it
-                if (it) settings.automixEnabled = false
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
             inlineSlider(
@@ -528,15 +478,6 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 description = stringResource(Res.string.settings_screen_awake_summary),
             ) { settings.keepScreenOnMode = KeepScreenOnMode.valueOf(it) }
         }
-    }
-    if (confirmAutomixDownload) {
-        SettingsConfirmDialog(
-            title = stringResource(Res.string.automix),
-            message = stringResource(Res.string.automix_download_confirm, automixSize),
-            confirmLabel = stringResource(Res.string.action_download),
-            onConfirm = { enableAutomix(true) },
-            onDismiss = { confirmAutomixDownload = false },
-        )
     }
     if (confirmAutomixMobileData) {
         SettingsConfirmDialog(

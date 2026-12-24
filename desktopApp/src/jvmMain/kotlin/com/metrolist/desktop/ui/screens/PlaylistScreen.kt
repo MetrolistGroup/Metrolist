@@ -106,6 +106,7 @@ import com.metrolist.shared.model.isReordering
 import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.sortedForPlaylist
+import com.metrolist.shared.playback.MixingPreview
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.mixingQueueOrigin
@@ -131,7 +132,7 @@ import com.metrolist.shared.ui.components.withoutAiLabeled
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.contextMenuAnchor
 import com.metrolist.shared.ui.menu.cursorContextMenu
-import com.metrolist.shared.ui.menu.mixingMenuAction
+import com.metrolist.shared.ui.menu.mixingMenuActions
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.mixing.TransitionEditorTarget
 import com.metrolist.shared.ui.navigation.LocalNavigator
@@ -230,7 +231,9 @@ fun PlaylistScreen(
         mixedPlaylistId?.let { MixingAnalysis.enqueue(it, songs) }
     }
     // ponytail: switching chips while the editor has unsaved edits replaces it without asking.
-    DisposableEffect(mixedPlaylistId) { onDispose { UiState.transitionEditor = null } }
+    DisposableEffect(mixedPlaylistId) {
+        onDispose { UiState.transitionGuard.request { UiState.transitionEditor = null } }
+    }
 
     val occurrenceKeys =
         remember(songs) {
@@ -578,7 +581,15 @@ fun PlaylistScreen(
             },
             onEditTransition =
                 mixingOrigin?.takeIf { !selection.active }?.let { origin ->
-                    { from, to -> UiState.transitionEditor = TransitionEditorTarget(origin, from, to) }
+                    { from, to ->
+                        val target = TransitionEditorTarget(origin, from, to)
+                        if (target != UiState.transitionEditor) {
+                            UiState.transitionGuard.request {
+                                MixingPreview.end()
+                                UiState.transitionEditor = target
+                            }
+                        }
+                    }
                 },
             onTrackLongClick = { song ->
                 if (!reorderMode) selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))
@@ -732,7 +743,7 @@ fun PlaylistScreen(
                 offset = playlistActionsMenu.offset,
                 onRename = if (canEditMetadata) ::openDesktopEdit else null,
                 additionalActions =
-                    listOfNotNull(mixingMenuAction(playlist.id)) +
+                    mixingMenuActions(playlist.id) +
                         if (!canEditMetadata) {
                             listOf(
                                 PlayerMenuAction(

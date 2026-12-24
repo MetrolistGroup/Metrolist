@@ -2556,9 +2556,7 @@ object PlayerState {
 
         // A preload prepared under the other setting starts the next song in the wrong place or misses its blend.
         scope.launch {
-            snapshotFlow {
-                Settings.shared.automixEnabled to Settings.shared.mixedPlaylistsJson
-            }.drop(1).collect { if (!transitions.isCrossfading) transitions.cancel() }
+            snapshotFlow { Settings.shared.mixedPlaylistsJson }.drop(1).collect { if (!transitions.isCrossfading) transitions.cancel() }
         }
 
         scope.launch {
@@ -2569,7 +2567,7 @@ object PlayerState {
                 player.playbackStateChanges,
                 snapshotFlow {
                     Triple(
-                        Triple(crossfadeEnabled, crossfadeDuration, Settings.shared.automixEnabled to Settings.shared.mixedPlaylistsJson),
+                        Triple(crossfadeEnabled, crossfadeDuration, Settings.shared.mixedPlaylistsJson),
                         Settings.shared.crossfadeGapless to repeatMode,
                         Triple(sleepTimerStopAfterCurrentSong, sleepTimerFadeOut, deviceConnect.isActive),
                     )
@@ -2609,9 +2607,9 @@ object PlayerState {
                             0L
                         }
                     player.setTransitionSampling(player.currentPlaybackInstanceId, threshold, threshold + TRANSITION_PREPARATION_LEAD_MS)
-                    // Automix renders ahead, so it takes the next song as soon as this one is underway.
+                    // A mix renders ahead, so it takes the next song as soon as this one is underway.
                     val leadThreshold =
-                        if (Settings.shared.automixEnabled || mixing) Long.MAX_VALUE else threshold + TRANSITION_PREPARATION_LEAD_MS
+                        if (mixing) Long.MAX_VALUE else threshold + TRANSITION_PREPARATION_LEAD_MS
                     player.currentPosition.collect { pos ->
                         if (transitions.isCrossfading) return@collect
                         val remaining = desktopRemainingOutputMs(pos, dur, speed)

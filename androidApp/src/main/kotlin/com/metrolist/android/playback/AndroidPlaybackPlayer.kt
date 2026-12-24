@@ -207,6 +207,9 @@ interface AndroidPlaybackPlayer {
     var onPreloadedPlaybackCommitted: ((SongItem, PlaybackResource) -> Unit)?
     var consumePreloadedNext: (() -> Boolean)?
     var skipDuringCrossfade: (() -> Boolean)?
+
+    /** The playlist the queue plays in its own order, so a mixed one can keep its audio path ready for transitions. */
+    var mixingOrigin: String?
     var startPreloadedNextAtEof: ((Long) -> Unit)?
 
     fun skipToNext(resumePlayback: Boolean = wantsPlayback)

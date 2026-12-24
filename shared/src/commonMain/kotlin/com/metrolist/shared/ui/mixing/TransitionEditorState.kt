@@ -13,11 +13,11 @@ import com.metrolist.shared.playback.MIXING_WAVEFORM_PER_SECOND
 import com.metrolist.shared.playback.MixingPreset
 import com.metrolist.shared.playback.MixingPresets
 import com.metrolist.shared.playback.MixingTransitionSpec
+import com.metrolist.shared.playback.autoMixSpec
 import com.metrolist.shared.playback.availableBars
 import com.metrolist.shared.playback.barAlignedBeat
 import com.metrolist.shared.playback.beatSeconds
 import com.metrolist.shared.playback.crossfadeSeconds
-import com.metrolist.shared.playback.defaultTransitionStarts
 import com.metrolist.shared.playback.downbeatSeconds
 import com.metrolist.shared.playback.encodeCustomCurves
 import com.metrolist.shared.playback.isBeatMatchable
@@ -28,12 +28,13 @@ import com.metrolist.shared.playback.mix.MixAutomation
 import com.metrolist.shared.playback.nearestIndex
 import com.metrolist.shared.playback.pulseRatio
 import com.metrolist.shared.playback.snapStartSeconds
+import com.metrolist.shared.playback.toMixSong
 import com.metrolist.shared.playback.toSpec
 import com.metrolist.shared.playback.transitionStartLimits
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
-/** The editor's preset for "no saved transition": Automix picks one at playback. */
+/** The editor's preset for "no saved transition": playback picks one. */
 const val AUTO_PRESET_ID = "auto"
 
 /** The menu choice for an ingredient drawn by hand; not a native style. */
@@ -62,12 +63,16 @@ class TransitionEditorState(
     /** The blend lengths that fit these two songs. */
     val barOptions = availableBars(outgoing?.bpm, minOf(outgoingDuration, incomingDuration))
 
-    var bars by mutableIntStateOf(saved?.bars ?: defaultBars())
+    private val auto =
+        autoMixSpec(outgoing.toMixSong(outgoingDuration), incoming.toMixSong(incomingDuration))
+
+    var bars by mutableIntStateOf(saved?.bars ?: auto.bars)
         private set
     var presetId by mutableStateOf(saved?.presetId ?: AUTO_PRESET_ID)
         private set
-    var beatMatch by mutableStateOf(saved?.beatMatch ?: beatMatchable)
+    var beatMatch by mutableStateOf(saved?.beatMatch ?: auto.beatMatch)
         private set
+    private var timedSeconds by mutableStateOf(auto.timedSeconds.takeIf { saved == null })
     var volumeStyle by mutableStateOf(saved?.volumeStyle)
         private set
     var eqStyle by mutableStateOf(saved?.eqStyle)
@@ -90,7 +95,7 @@ class TransitionEditorState(
     var incomingStart by mutableDoubleStateOf(0.0)
         private set
 
-    val overlapSeconds: Double get() = crossfadeSeconds(bars, outgoing?.bpm)
+    val overlapSeconds: Double get() = timedSeconds ?: crossfadeSeconds(bars, outgoing?.bpm)
     val limits get() = transitionStartLimits(outgoingDuration, incomingDuration, overlapSeconds)
     val beatMatched: Boolean get() = beatMatch && beatMatchable
     val isAuto: Boolean get() = presetId == AUTO_PRESET_ID
@@ -121,10 +126,10 @@ class TransitionEditorState(
     private val initial: MixingTransitionSpec
 
     init {
-        val (outgoingDefault, incomingDefault) = defaultTransitionStarts(limits, outgoing, incoming)
-        outgoingStart = saved?.outgoingStartMs?.div(1000.0) ?: outgoingDefault
-        incomingStart = saved?.incomingStartMs?.div(1000.0) ?: incomingDefault
-        alignBars()
+        outgoingStart = (saved?.outgoingStartMs ?: auto.outgoingStartMs) / 1000.0
+        incomingStart = (saved?.incomingStartMs ?: auto.incomingStartMs) / 1000.0
+        // Auto's points are shown exactly as they play.
+        if (saved != null) alignBars()
         initial = draft()
     }
 
@@ -174,6 +179,7 @@ class TransitionEditorState(
     /** A named recipe replaces the whole one, overrides included; Auto also returns to its computed timing. */
     fun selectPreset(id: String) {
         presetId = id
+        if (id != AUTO_PRESET_ID) timedSeconds = null
         volumeStyle = null
         eqStyle = null
         filterStyle = null
@@ -181,10 +187,11 @@ class TransitionEditorState(
         customCurves = CustomCurves()
         editing = null
         if (id == AUTO_PRESET_ID) {
-            bars = defaultBars()
-            val (outgoingDefault, incomingDefault) = defaultTransitionStarts(limits, outgoing, incoming)
-            outgoingStart = outgoingDefault
-            incomingStart = incomingDefault
+            bars = auto.bars
+            beatMatch = auto.beatMatch
+            timedSeconds = auto.timedSeconds
+            outgoingStart = auto.outgoingStartMs / 1000.0
+            incomingStart = auto.incomingStartMs / 1000.0
         }
     }
 
@@ -348,17 +355,17 @@ class TransitionEditorState(
             filterStyle = filterStyle,
             fxStyle = fxStyle,
             customCurves = customCurves.takeUnless { it.isEmpty },
+            timedSeconds = timedSeconds,
         )
 
     private fun markCustom() {
         if (isAuto) presetId = MixingPresets.DEFAULT.id
+        // A Custom transition is measured in bars.
+        timedSeconds = null
     }
 
     // The raw preset id, so Auto stays distinct from the recipe it plays.
     private fun draft() = toSpec().copy(presetId = presetId)
-
-    /** Eight bars is a full phrase; shorter when that doesn't fit these songs. */
-    private fun defaultBars() = if (8 in barOptions) 8 else barOptions.last()
 }
 
 private val NO_DOWNBEATS = DoubleArray(0)

@@ -3256,31 +3256,27 @@
     <string name="beta_tag">[BETA]</string>
     <!-- Translators: Option or section label for crossfade in the settings. -->
     <string name="crossfade">Crossfade</string>
-    <!-- Translators: Option label for Automix, which blends consecutive songs with beat-matched, DJ-style transitions. -->
-    <string name="automix">Automix</string>
-    <!-- Translators: Supporting text beneath the Automix option in the settings. -->
-    <string name="automix_desc">Blend songs with beat-matched transitions</string>
-    <!-- Translators: Supporting text beneath the Automix option before its files are downloaded. %1$s is the download size, such as 48.9 MB. -->
-    <string name="automix_desc_download">Blend songs with beat-matched transitions. Needs a %1$s download.</string>
-    <!-- Translators: Supporting text beneath the Automix option while its files download. %1$s is the download size. -->
+    <!-- Translators: Line under the Mix option of a playlist before its files are downloaded. %1$s is the download size, such as 48.9 MB. -->
+    <string name="automix_desc_download">Needs a %1$s download</string>
+    <!-- Translators: Line under the Mix option while its files download. %1$s is the download size. -->
     <string name="automix_downloading">Downloading %1$s…</string>
-    <!-- Translators: Supporting text beneath the Automix option when its download failed. %1$s is the download size. -->
-    <string name="automix_download_failed">Download of %1$s failed. Turn Automix off and on to retry.</string>
-    <!-- Translators: Dialog message shown when turning Automix on while on mobile data. %1$s is the download size. -->
-    <string name="automix_download_confirm">You are on mobile data. Automix needs a %1$s download.</string>
-    <!-- Translators: Switch and dialog title allowing Automix to download songs over mobile data. -->
-    <string name="automix_mobile_data">Use mobile data for Automix</string>
-    <!-- Translators: Dialog message shown when allowing Automix to use mobile data. -->
+    <!-- Translators: Line under the Mix option when its download failed. %1$s is the download size. -->
+    <string name="automix_download_failed">Download of %1$s failed</string>
+    <!-- Translators: Dialog message shown when turning Mix on while on mobile data. %1$s is the download size. -->
+    <string name="automix_download_confirm">You are on mobile data. Mix needs a %1$s download.</string>
+    <!-- Translators: Switch and dialog title allowing Mix to download songs over mobile data. "Mix" is the name of the feature that blends a playlist's songs. -->
+    <string name="automix_mobile_data">Use mobile data for Mix</string>
+    <!-- Translators: Dialog message shown when allowing Mix to use mobile data. -->
     <string name="automix_mobile_data_confirm">Songs that are not cached will be downloaded a second time over mobile data.</string>
-    <!-- Translators: Switch label in a playlist's more-options menu that plays the playlist with DJ-style transitions between songs. -->
-    <string name="mixing_enable">Enable Mixing</string>
-    <!-- Translators: Small tag in a playlist header showing that the playlist plays with mixing (DJ-style transitions) on. -->
-    <string name="mixing_badge">Mixed</string>
-    <!-- Translators: Spoken description of a song's tempo next to its number in a mixed playlist, e.g. "128 BPM" (beats per minute). -->
+    <!-- Translators: Name of the feature that blends a playlist's songs with DJ-style transitions; label of its switch in the playlist's menu. A music mix, not a mixture. -->
+    <string name="mixing_enable">Mix</string>
+    <!-- Translators: Small tag in a playlist header showing that the playlist plays with Mix (DJ-style transitions) on. -->
+    <string name="mixing_badge">Mix</string>
+    <!-- Translators: Spoken description of a song's tempo next to its number in a playlist with Mix on, e.g. "128 BPM" (beats per minute). -->
     <string name="mixing_bpm">%1$d BPM</string>
-    <!-- Translators: Chip between two songs of a mixed playlist; the app picks this transition automatically. -->
+    <!-- Translators: Chip between two songs of a playlist with Mix on; the app picks this transition automatically. -->
     <string name="mixing_transition_auto">Auto</string>
-    <!-- Translators: Chip between two songs of a mixed playlist; the user edited this transition. -->
+    <!-- Translators: Chip between two songs of a playlist with Mix on; the user edited this transition. -->
     <string name="mixing_transition_custom">Custom</string>
     <!-- Translators: Spoken label of the chip between two songs, e.g. "Edit transition: Song A to Song B". -->
     <string name="mixing_transition_chip_description">Edit transition: %1$s to %2$s</string>

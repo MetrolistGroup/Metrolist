@@ -38,6 +38,7 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -156,9 +157,11 @@ import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SongSelectionControls
 import com.metrolist.shared.ui.components.isLikedAsState
+import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.components.withoutAiLabeled
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.menu.mixingMenuAction
+import com.metrolist.shared.ui.menu.mixingMenuActions
+import com.metrolist.shared.ui.mixing.TransitionDiscardGuard
 import com.metrolist.shared.ui.mixing.TransitionEditor
 import com.metrolist.shared.ui.mixing.TransitionEditorTarget
 import com.metrolist.shared.ui.navigation.navigationPopupSource
@@ -1050,13 +1053,25 @@ fun PlaylistScreen(
                 MixingPreview.end()
                 editingTransition = null
             }
-            // ponytail: swiping the sheet away skips the discard prompt; route it through the editor if drafts get lost.
+            val guard = remember(target) { TransitionDiscardGuard() }
+            // A swipe, Back or the scrim would hide the sheet before asking, so unsaved edits keep it open.
+            val sheetState =
+                rememberModalSheetState(SheetValue.Hidden) { value ->
+                    val keepOpen = value == SheetValue.Hidden && guard.hasUnsavedEdits
+                    if (keepOpen) guard.request(::close)
+                    !keepOpen
+                }
             // Wider than a default sheet so tablets get the editor's side-by-side layout.
-            AdaptiveModalBottomSheet(onDismissRequest = ::close, sheetMaxWidth = 840.dp) {
+            AdaptiveModalBottomSheet(
+                onDismissRequest = { guard.request(::close) },
+                sheetState = sheetState,
+                sheetMaxWidth = 840.dp,
+            ) {
                 TransitionEditor(
                     playlistId = target.playlistId,
                     from = target.from,
                     to = target.to,
+                    guard = guard,
                     onClose = ::close,
                     onPreview = { spec -> playerConnection?.previewTransition(target.playlistId, target.from, target.to, spec) },
                 )
@@ -1130,7 +1145,7 @@ fun PlaylistScreen(
                             null
                         },
                     additionalActions =
-                        listOfNotNull(mixingMenuAction(playlist.id)) +
+                        mixingMenuActions(playlist.id) +
                             if (!canEditSingle) {
                                 listOf(
                                     PlayerMenuAction(
