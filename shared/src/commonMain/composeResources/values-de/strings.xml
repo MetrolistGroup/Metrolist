@@ -962,6 +962,7 @@
     <string name="device_connect_pair_code_accessibility">Kopplungscode: %1$s</string>
     <string name="device_connect_waiting_peer">Warte auf das andere Gerät…</string>
     <string name="device_connect_forget">Vergessen</string>
+    <string name="device_connect_forget_failed">Konnte nicht speichern, dass das Gerät vergessen wurde. Öffne Metrolist erneut und prüfe, dass es nicht mehr gekoppelt ist.</string>
     <string name="device_connect_forget_message">Dieses Gerät muss erneut gekoppelt werden, bevor es sich wieder verbinden kann.</string>
     <string name="device_connect_offline">Offline</string>
     <string name="device_connect_device_type_android_phone">Android</string>
@@ -1571,6 +1572,7 @@
     <string name="cast_stream_port_unavailable">Ein lokaler Streaming-Port für die Übertragung konnte nicht geöffnet werden. Bitte überprüfen Sie, ob dieses Netzwerk verfügbar ist.</string>
     <string name="cast_stream_unreachable">Der Lautsprecher hat den Audiostream nicht angefordert. Überprüfen Sie, ob Ihre Firewall eingehende Streaming-Verbindungen vom Lautsprecher zulässt und ob sich beide Geräte im selben Netzwerk befinden.</string>
     <string name="cast_sonos_upnp_disabled">Sonos blockiert Metrolist. Öffnen Sie in der Sonos-App „Konto“ &gt; „Datenschutz &amp; Sicherheit“ &gt; „Verbindungssicherheit“ und aktivieren Sie UPnP.</string>
+    <string name="cast_receiver_taken_over">Casting wurde beendet, da auf diesem Lautsprecher etwas anderes wiedergegeben wurde.</string>
     <string name="lyrics_romanize_as_main">Romanisierte Lyrics als Haupttext</string>
     <string name="lyrics_romanization_syllable_title">Romanisierte Silben unter den Wörtern</string>
     <string name="lyrics_romanization_syllable_description">Romanisierung unter jedem Wort in wortsynchronen Lyrics anzeigen (Apple Music-Stil)</string>
@@ -2451,6 +2453,7 @@
     <string name="play_music_videos_description">Zeigt das Video bei Songs, die eins haben (verbraucht mehr Daten)</string>
     <string name="cast_description">Spiele Musik auf deinem Fernseher, Chromecast oder Sonos-Lautsprechern im selben WLAN ab</string>
     <string name="settings_cast_title">Cast</string>
+    <string name="cast_volume_step">Cast-Lautstärkeschritte</string>
     <string name="cast_volume_step_description">Um wie viel sich die Lautstärke des Lautsprechers oder Fernsehers bei jedem Drücken der Lautstärketasten des Telefons während der Übertragung ändert</string>
     <!-- Statistics chart units and legend. -->
     <string name="statistics_chart_listens">Wiedergaben</string>
@@ -2686,9 +2689,11 @@
     </plurals>
     <string name="queue_youtube_history_paused_desc">Aktiviere den Hörverlauf wieder, um Wiedergaben offline zur späteren Übertragung zu speichern</string>
     <string name="search_online_failed">Die Onlinesuche ist fehlgeschlagen. Prüfe deine Verbindung und versuche es erneut.</string>
+    <string name="music_link_failed">Konnte diesen Spotify- oder Apple Music-Link nicht öffnen. Überprüfe den Link und deine Verbindung, versuche es dann erneut.</string>
     <string name="youtube_request_failed">Der Inhalt von YouTube Music konnte nicht geladen werden. Bitte versuche es erneut.</string>
     <string name="youtube_request_failed_http">YouTube Music konnte die Anfrage nicht ausführen (HTTP %1$d). Bitte versuche es später erneut.</string>
     <string name="search_load_more_failed">Weitere Ergebnisse konnten nicht geladen werden.</string>
+    <string name="discord_error_activity_rejected">Discord konnte diese Aktivität nicht lesen. Ändere deine Rich Presence-Einstellungen, lade dann erneut.</string>
     <string name="discord_error_gateway_configuration">Discord hat die Verbindungskonfiguration abgelehnt. Aktualisiere Metrolist, bevor du es erneut versuchst.</string>
     <string name="discord_preview_buttons_adjusted">Discord kürzt lange Schaltflächenbeschriftungen und lässt Schaltflächen mit zu langen Links weg. Diese Vorschau zeigt die Schaltflächen, die gesendet werden.</string>
     <string name="discord_presence_status_warning">Rich Presence sendet bei Aktivierung den Status „Online“ an Discord. Das kann „Unsichtbar“ oder „Nicht stören“ überschreiben, auch nach dem Wiedergabestopp.</string>
@@ -2958,7 +2963,9 @@
     <string name="lyrics_share_square_image">Quadratbild</string>
     <string name="lyrics_share_story_image">Story-Bild (9:16)</string>
     <string name="discord_presence_listening_to">Hört</string>
+    <string name="discord_preview_edit_hint">Tippe auf eine Zeile in der Vorschau, um sie zu bearbeiten</string>
     <string name="discord_time_left">%1$s</string>
+    <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
     <string name="wrapped">Metrolist Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
@@ -3012,8 +3019,19 @@
     <string name="car_lights_search">Nach Autolichtern suchen</string>
     <string name="car_lights_search_description">Schalte die Lichter an und halte das Handy nah</string>
     <string name="car_lights_searching">Sucht…</string>
-    <string name="car_lights_no_devices">Keine Autolichter gefunden</string>
+    <string name="car_lights_no_devices">Noch keine Autolichter gefunden</string>
+    <string name="car_lights_disconnect">Verbindung trennen</string>
+    <string name="car_lights_forget">Gespeicherte Lichter vergessen</string>
     <string name="car_lights_forget_description">Autom.-verbinden zu %1$s stoppen</string>
+    <string name="car_lights_permission_needed">Erlaube Bluetooth-Berechtigung, um deine Lichter zu finden und zu kontrollieren</string>
+    <string name="car_lights_grant_permission">Bluetooth-Berechtigung zulassen</string>
+    <string name="car_lights_bluetooth_off">Bluetooth ist ausgeschaltet</string>
+    <string name="car_lights_location_off">Android 11 und älter benötigen Standort für Bluetooth-Scans</string>
+    <string name="car_lights_zones_section">Zonen</string>
+    <string name="car_lights_zone_central">Mittelkonsole</string>
+    <string name="car_lights_zone_doors">Türen</string>
+    <string name="car_lights_zone_rear">Heck und Kofferraum</string>
+    <string name="car_lights_role_off">Aus (ungeändert lassen)</string>
     <string name="car_lights_role_primary">Primär</string>
     <string name="car_lights_role_secondary">Sekundär</string>
     <string name="car_lights_role_tertiary">Tertiär</string>
