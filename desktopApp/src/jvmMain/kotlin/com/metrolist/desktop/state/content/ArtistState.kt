@@ -42,9 +42,11 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonObject
@@ -265,7 +267,7 @@ object ArtistState {
                     val message = error.localizedPageLoadError()
                     if (retainedArtistId == id) artistLoadError = message
                 } finally {
-                    if (retainedArtistId == id) isArtistLoading = false
+                    if (retainedArtistId == id && currentCoroutineContext().isActive) isArtistLoading = false
                 }
             }
     }

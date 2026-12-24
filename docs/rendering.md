@@ -32,6 +32,8 @@ Android has no `ColorSpace` for some embedded ICC profiles, and System UI crashe
 
 Dimension-based recovery requires positive image dimensions. Prefetch requests keep cached bytes without attempting that recovery. Cache lookups preserve explicit precision and bitmap limits, including iOS now-playing artwork at 600 px.
 
+Desktop and iOS decode covers with `FilteredSkiaImageDecoder`, because Coil's own Skia decoder resizes with nearest-neighbor sampling. Artwork composables pass `FilterQuality.Medium`, which adds mipmaps on Skia, so a large cached cover stays smooth in a small slot. Android draws `Medium` the same way as `Low`.
+
 Android, desktop and iOS use the same artwork sizing and cache recovery interceptor. Only one refresh runs per destination key. Waiting requests check the repaired cache before fetching again.
 
 When skipping in the expanded player, keep the displayed track and decoded cover until the next cover or mini-player preview is ready. First open shows metadata immediately. Failed or missing covers advance to the new track without keeping old metadata. Keep the background fades and crossfade the title and artist together. Android's pause control follows playback intent between tracks, including a pause requested during loading.
@@ -75,7 +77,9 @@ On GPU backends the raster path can differ from the GPU filter by one channel st
 
 Wavy, Squiggly and Now Playing bars advance their phase from monotonic time at 30 updates per second. A phase write schedules its own rendering; waiting on the frame clock first schedules another render of the previous phase. Liquid, artwork-shape rotation and animated gradients write their drawing state after a monotonic delay, without requesting an intermediate frame. Their repaints share the playback clock's grid. Lifecycle and window visibility suspend hidden work.
 
-Desktop live-badge pulses and Wrapped's decorative loops step at 20 updates per second. Visible unfocused windows reduce these loops, artwork-shape rotation and Liquid to 5 updates per second; each detached mini player uses its own window's focus. Playback progress, lyrics timing and user-driven transitions retain their cadence. Other platforms keep their existing decorative animation cadence. The Wrapped Home card's badge uses artwork-shape rotation: it spins only while music plays and settles when paused, because every step repaints the whole window.
+Desktop live-badge pulses and Wrapped's decorative loops step at 20 updates per second. Visible unfocused windows reduce these loops, artwork-shape rotation and Liquid to 5 updates per second; each detached mini player uses its own window's focus. Playback progress, lyrics timing and user-driven transitions retain their cadence. Other platforms keep their existing decorative animation cadence. The Wrapped Home card's badge uses artwork-shape rotation: it spins only while music plays and settles when paused.
+
+Turn covers and badges with `Modifier.turn`. Compose clips its layers through an outline, which Android's renderer ignores when it works out what to repaint, so one turning cover used to repaint the whole window on every step. On API 29 and later `turn` draws the layer into a platform `RenderNode` that clips to its bounds, and a step repaints only the area between the turning elements. Older Android versions still repaint the window. This only helps layer property changes such as rotation. Redrawing the content of a layer still repaints the window. Artwork-shape rotation also stops under the expanded player and other content that covers it.
 
 ## Desktop software rendering
 
@@ -132,6 +136,8 @@ Player lyric captions have a separate alignment setting, centered by default. Th
 Dynamic is the default palette for new installs. Updates preserve the saved palette style.
 
 Generated palettes use MaterialKolor 6's upstream color engine, which corrects Expressive primary and on-primary colors for warm and pale seeds. Tonal spot, Vibrant, Expressive and Neutral use `SPEC_2025`; the other bundled styles resolve to `SPEC_2021` upstream. The 2026 specification applies to CMF, a separate palette that requires a second seed color. The selected palette style and accessibility contrast still apply to artwork, custom colors and Samsung wallpaper palettes. Other Android system palettes use the platform's color roles.
+
+The color scheme and typography are static composition locals, so a new instance of either recomposes the whole app. `MetrolistTheme` must not read state that changes while the player or a page animates. The status bar icon color follows the player and artist headers from its own composable for this reason. A color change takes at most eight steps at any refresh rate, and both ends of the animation return their original scheme, because each new scheme recomposes the whole app. The first scheme and light or dark switches are generated at once, and new artwork seeds run on a background dispatcher because generating one can take over 100 ms on slow phones.
 
 Android publishes system dark mode to shared settings before palette resolution. Check Auto mode after a system theme change. Player action groups use Screen blending over non-solid dark backgrounds and SrcOver in light mode or over solid backgrounds. Filled player controls pair surface-variant containers with on-surface-variant icons, including over artwork in light mode.
 
