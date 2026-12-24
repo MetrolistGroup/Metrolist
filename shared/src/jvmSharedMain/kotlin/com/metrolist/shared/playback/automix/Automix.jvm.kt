@@ -58,6 +58,10 @@ internal class AutomixPlatform(
     val workDirectory: File,
     val runtimeArtifact: AutomixArtifact,
     val loadRuntime: (File) -> Unit,
+    /** Why background analysis should wait now, or null. */
+    val pauseReason: () -> String? = { null },
+    /** Lowers the calling thread's priority; the returned function restores it. */
+    val enterBackground: () -> () -> Unit = { {} },
 )
 
 /** Null where BeatWeave's Rubber Band or ONNX Runtime natives are unavailable. */
@@ -365,13 +369,26 @@ actual object Automix {
         path: String,
         isCancelled: () -> Boolean,
     ): SongAnalysisEntity? {
-        // The decoder and BeatWeave poll this often, so background analysis pauses mid-song while playback prepares a transition.
+        // The decoder and BeatWeave poll this often, so background analysis pauses mid-song while playback prepares a
+        // transition, the device is hot or battery saver is on.
+        var pausedFor: String? = null
         val yieldingCancel = {
-            while (playbackPreparations.get() > 0 && !isCancelled()) Thread.sleep(PLAYBACK_YIELD_POLL_MS)
+            while (!isCancelled()) {
+                val reason = platform?.pauseReason?.invoke()
+                if (reason != pausedFor) {
+                    Logger.d(TAG, reason?.let { "Analysis paused: $it" } ?: "Analysis continues")
+                    pausedFor = reason
+                }
+                if (reason == null && playbackPreparations.get() == 0) break
+                Thread.sleep(PLAYBACK_YIELD_POLL_MS)
+            }
             isCancelled()
         }
+        var leaveBackground: (() -> Unit)? = null
         return try {
             val engine = engine() ?: return null
+            // Before the model loads, so its threads start at this priority too.
+            leaveBackground = platform?.enterBackground?.invoke()
             val startedAt = System.nanoTime()
             val mono = decodeAutomixMono(File(path), yieldingCancel)
             val decodedAt = System.nanoTime()
@@ -401,6 +418,8 @@ actual object Automix {
             // Includes native link errors from the runtime download, and running out of memory on the decoded song.
             Logger.w(TAG, "Analysis of $songId failed", error)
             null
+        } finally {
+            leaveBackground?.invoke()
         }
     }
 

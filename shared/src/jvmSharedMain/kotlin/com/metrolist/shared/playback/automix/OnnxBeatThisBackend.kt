@@ -19,7 +19,6 @@ private const val MODEL_ID =
  */
 internal class OnnxBeatThisBackend(
     modelFile: File,
-    threads: Int,
 ) : BeatThisBackend,
     Closeable {
     override val modelId = MODEL_ID
@@ -33,7 +32,9 @@ internal class OnnxBeatThisBackend(
 
     init {
         try {
-            sessionOptions.setIntraOpNumThreads(threads)
+            // Background work: more threads, or ones that spin while idle, only heat a phone up.
+            sessionOptions.setIntraOpNumThreads(2)
+            sessionOptions.addConfigEntry("session.intra_op.allow_spinning", "0")
             sessionOptions.setInterOpNumThreads(1)
             sessionOptions.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
             // Dynamic attention buffers otherwise stay in the CPU arena, and cached shape patterns

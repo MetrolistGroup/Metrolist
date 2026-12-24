@@ -54,8 +54,7 @@ class AutomixEngine(
     private val workDirectory: File,
 ) : Closeable {
     // Only analysis needs the model; rendering a transition doesn't load it.
-    private val backend =
-        lazy { OnnxBeatThisBackend(modelFile, threads = (Runtime.getRuntime().availableProcessors() / 2).coerceIn(1, 4)) }
+    private val backend = lazy { OnnxBeatThisBackend(modelFile) }
     private val analyzer by lazy { LocalSongAnalyzer(backend.value) }
 
     /** Safe to call concurrently: the backend serializes each model chunk, and the analyzer keeps no state. */

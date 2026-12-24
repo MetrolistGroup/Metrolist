@@ -1,9 +1,14 @@
 package com.metrolist.shared.playback.automix
 
+import android.content.BroadcastReceiver
+import android.content.Context
+import android.content.Intent
+import android.content.IntentFilter
 import android.media.MediaCodec
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.os.Build
+import android.os.PowerManager
 import android.os.Process
 import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor
@@ -13,6 +18,7 @@ import org.metrolist.beatweave.MixCancelledException
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.util.concurrent.atomic.AtomicBoolean
 
 internal actual fun automixPlatform(): AutomixPlatform? {
     // BeatWeave's minimum.
@@ -41,7 +47,42 @@ internal actual fun automixPlatform(): AutomixPlatform? {
             check(it.setReadOnly()) { "Could not make ${it.name} read-only" }
             System.load(it.absolutePath)
         },
+        pauseReason = watchDeviceStrain(context),
+        enterBackground = {
+            val thread = Process.myTid()
+            val priority = Process.getThreadPriority(thread)
+            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
+            val restore = { Process.setThreadPriority(thread, priority) }
+            restore
+        },
     )
+}
+
+/** Follows the thermal status and battery saver through their listeners, so asking costs nothing. */
+private fun watchDeviceStrain(context: Context): () -> String? {
+    val power = context.getSystemService(PowerManager::class.java) ?: return { null }
+    val hot = AtomicBoolean()
+    val saving = AtomicBoolean(power.isPowerSaveMode)
+    context.registerReceiver(
+        object : BroadcastReceiver() {
+            override fun onReceive(
+                context: Context,
+                intent: Intent,
+            ) = saving.set(power.isPowerSaveMode)
+        },
+        IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+    )
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+        hot.set(power.currentThermalStatus >= PowerManager.THERMAL_STATUS_MODERATE)
+        power.addThermalStatusListener(Runnable::run) { hot.set(it >= PowerManager.THERMAL_STATUS_MODERATE) }
+    }
+    return {
+        when {
+            hot.get() -> "device is hot"
+            saving.get() -> "battery saver is on"
+            else -> null
+        }
+    }
 }
 
 private const val CODEC_TIMEOUT_US = 10_000L
@@ -56,7 +97,7 @@ internal actual fun decodeAutomixTrack(
 ): DecodedAutomixTrack {
     val mono = if (withAnalysisAudio) MonoPcmBuffer() else null
     val writer = AutomixPcmWriter(stereoOut)
-    val (outputRate, startSeconds) = decode(source, sampleRate, writer, mono, window, isCancelled)
+    val (outputRate, startSeconds) = decode(source, sampleRate, writer, mono, window, urgent = true, isCancelled)
     return DecodedAutomixTrack(FileStereoPcm(stereoOut, outputRate), mono?.toAnalysisArray(writer.frames, outputRate), startSeconds)
 }
 
@@ -66,7 +107,7 @@ internal actual fun decodeAutomixMono(
 ): FloatArray {
     val mono = MonoPcmBuffer()
     val writer = AutomixPcmWriter(null)
-    val (outputRate, _) = decode(source, null, writer, mono, AutomixWindow.WHOLE, isCancelled)
+    val (outputRate, _) = decode(source, null, writer, mono, AutomixWindow.WHOLE, urgent = false, isCancelled)
     return mono.toAnalysisArray(writer.frames, outputRate)
 }
 
@@ -77,6 +118,7 @@ private fun decode(
     writer: AutomixPcmWriter,
     mono: MonoPcmBuffer?,
     window: AutomixWindow,
+    urgent: Boolean,
     isCancelled: () -> Boolean,
 ): Pair<Int, Double> {
     val extractor = MediaExtractor()
@@ -100,7 +142,7 @@ private fun decode(
         val endUs = if (window.fromEnd) Long.MAX_VALUE else saturatingEndUs(startUs, window.seconds)
         if (startUs > 0) extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
         windowStartSeconds = startUs / 1_000_000.0
-        codec = startDecoder(format) { extractor.getTrackFormat(track) }
+        codec = startDecoder(format, urgent) { extractor.getTrackFormat(track) }
         var channels = format.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
         var inputRate = 0
         var inputDone = false
@@ -197,9 +239,13 @@ private fun decode(
     return outputRate to windowStartSeconds
 }
 
-/** Asks for decoding as fast as the device can, and starts a plain decoder where that is refused. */
+/**
+ * An [urgent] decoder is asked to run as fast as the device can, any other at background priority. Starts a plain
+ * decoder where that is refused.
+ */
 private fun startDecoder(
     format: MediaFormat,
+    urgent: Boolean,
     plainFormat: () -> MediaFormat,
 ): MediaCodec {
     fun start(configuration: MediaFormat): MediaCodec {
@@ -213,8 +259,8 @@ private fun startDecoder(
         }
         return codec
     }
-    format.setInteger(MediaFormat.KEY_PRIORITY, 0)
-    format.setInteger(MediaFormat.KEY_OPERATING_RATE, Short.MAX_VALUE.toInt())
+    format.setInteger(MediaFormat.KEY_PRIORITY, if (urgent) 0 else 1)
+    if (urgent) format.setInteger(MediaFormat.KEY_OPERATING_RATE, Short.MAX_VALUE.toInt())
     return try {
         start(format)
     } catch (_: Exception) {
