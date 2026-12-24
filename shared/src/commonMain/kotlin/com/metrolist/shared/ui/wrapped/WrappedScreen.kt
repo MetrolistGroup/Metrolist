@@ -203,6 +203,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
@@ -369,7 +370,8 @@ fun WrappedScreen(
         } catch (_: Exception) {
             lastFmFailed = true
         } finally {
-            lastFmLoading = false
+            // A cancelled run was replaced, and the new run owns the flag.
+            if (currentCoroutineContext().isActive) lastFmLoading = false
         }
     }
     LaunchedEffect(database, range, lastFm, lastFmUser, syncRevision, refreshKey) {
@@ -411,7 +413,7 @@ fun WrappedScreen(
         } catch (_: Exception) {
             syncFailed = true
         } finally {
-            syncPending = false
+            if (currentCoroutineContext().isActive) syncPending = false
         }
     }
     NavigationBackHandler(onBack = onBack)
@@ -419,7 +421,8 @@ fun WrappedScreen(
         val title = stringResource(Res.string.wrapped)
         Surface(Modifier.fillMaxSize().semantics { paneTitle = title }) {
             val result = snapshot
-            if (loadFailed || result == null || result.totals.playCount == 0) {
+            // A failed refresh keeps the loaded report; its share note names the failure.
+            if (result == null || result.totals.playCount == 0) {
                 Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
                     if (showBackButton || desktopLayout) {
                         IconButton(onClick = onBack, modifier = Modifier.padding(8.dp)) {
@@ -467,6 +470,7 @@ fun WrappedScreen(
                     showBackButton,
                     listOfNotNull(
                         stringResource(Res.string.wrapped_share_history_note),
+                        stringResource(Res.string.statistics_load_failed).takeIf { loadFailed },
                         stringResource(Res.string.wrapped_share_sync_failed).takeIf { syncFailed },
                         when {
                             lastFmLoading || (lastFmLoaded && appliedLastFm !== lastFm) -> {

@@ -4,8 +4,10 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.ui.layouts.LayoutUtils
@@ -30,7 +32,7 @@ fun AboutArtistScreenHost(
     val viewModel = remember(artistId, artistName) { AboutArtistViewModel(artistId, artistName, scope) }
     val uiState by viewModel.uiState.collectAsState()
     val catalogTitles = remember(ArtistState.artistData) { artistCatalogTitles(ArtistState.artistData) }
-    val initialRefreshKey = remember(viewModel) { LayoutUtils.contentRefreshKey }
+    var handledRefreshKey by remember(viewModel) { mutableIntStateOf(LayoutUtils.contentRefreshKey) }
     LaunchedEffect(
         viewModel,
         catalogTitles,
@@ -39,7 +41,8 @@ fun AboutArtistScreenHost(
         LayoutUtils.contentRefreshKey,
     ) {
         if (!ArtistState.isArtistLoading) {
-            viewModel.load(catalogTitles, force = LayoutUtils.contentRefreshKey != initialRefreshKey)
+            viewModel.load(catalogTitles, force = LayoutUtils.contentRefreshKey != handledRefreshKey)
+            handledRefreshKey = LayoutUtils.contentRefreshKey
         }
     }
     val photoActions =
