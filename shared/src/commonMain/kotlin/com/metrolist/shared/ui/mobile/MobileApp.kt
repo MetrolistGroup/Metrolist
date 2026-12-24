@@ -221,6 +221,7 @@ import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.DynamicNotificationPill
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
+import com.metrolist.shared.ui.components.HomeTitle
 import com.metrolist.shared.ui.components.MiniPlayer
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
 import com.metrolist.shared.ui.components.PlaylistSnackbarHost
@@ -947,27 +948,27 @@ fun MobileApp(
                         if (isTopLevelRoute) {
                             TopAppBar(
                                 title = {
-                                    Text(
-                                        text =
-                                            when (selectedTab) {
-                                                MobileRoute.Home -> {
-                                                    stringResource(Res.string.home)
-                                                }
+                                    when (selectedTab) {
+                                        MobileRoute.Home -> {
+                                            HomeTitle()
+                                        }
 
-                                                MobileRoute.Library -> {
-                                                    stringResource(Res.string.filter_library)
-                                                }
+                                        MobileRoute.Library -> {
+                                            Text(
+                                                text = stringResource(Res.string.filter_library),
+                                                style = MaterialTheme.typography.titleLargeEmphasized,
+                                            )
+                                        }
 
-                                                MobileRoute.EasterEgg -> {
-                                                    stringResource(Res.string.mysterious_fourth_tab)
-                                                }
+                                        MobileRoute.EasterEgg -> {
+                                            Text(
+                                                text = stringResource(Res.string.mysterious_fourth_tab),
+                                                style = MaterialTheme.typography.titleLargeEmphasized,
+                                            )
+                                        }
 
-                                                else -> {
-                                                    ""
-                                                }
-                                            },
-                                        style = MaterialTheme.typography.titleLargeEmphasized,
-                                    )
+                                        else -> {}
+                                    }
                                 },
                                 subtitle = {
                                     if (selectedTab == MobileRoute.Home && !playbackNetworkState.connected) {

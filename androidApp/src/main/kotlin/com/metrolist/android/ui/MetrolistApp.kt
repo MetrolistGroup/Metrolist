@@ -263,7 +263,6 @@ import com.metrolist.shared.generated.resources.devtools_title
 import com.metrolist.shared.generated.resources.downloads
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.filter_library
-import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.lastfm_session_expired_description
 import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.listen_together
@@ -318,6 +317,7 @@ import com.metrolist.shared.ui.components.BottomSheet
 import com.metrolist.shared.ui.components.DISMISSED_ANCHOR
 import com.metrolist.shared.ui.components.DynamicNotificationPill
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
+import com.metrolist.shared.ui.components.HomeTitle
 import com.metrolist.shared.ui.components.LocalDownloadedSongIds
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
 import com.metrolist.shared.ui.components.PlaylistSnackbarHost
@@ -1540,24 +1540,27 @@ fun MetrolistApp(
                                             ) {
                                                 val topBarTitle: @Composable () -> Unit = {
                                                     AppTitleWithUpdateWarning(
-                                                        title =
+                                                        title = {
                                                             when (displayedTopBarRoute) {
                                                                 Screen.Home -> {
-                                                                    stringResource(Res.string.home)
+                                                                    HomeTitle()
                                                                 }
 
                                                                 Screen.Library -> {
-                                                                    stringResource(Res.string.filter_library)
+                                                                    TopBarTitle(stringResource(Res.string.filter_library))
                                                                 }
 
                                                                 Screen.EasterEgg -> {
-                                                                    stringResource(Res.string.mysterious_fourth_tab)
+                                                                    TopBarTitle(
+                                                                        stringResource(Res.string.mysterious_fourth_tab),
+                                                                    )
                                                                 }
 
                                                                 else -> {
-                                                                    ""
+                                                                    Unit
                                                                 }
-                                                            },
+                                                            }
+                                                        },
                                                         // Offline the update cannot be fetched anyway, and the account badge still shows it.
                                                         showWarning =
                                                             hasPendingUpdate &&
@@ -2271,17 +2274,22 @@ private fun TopBarProfileAvatar(
 }
 
 @Composable
+private fun TopBarTitle(text: String) {
+    Text(
+        text = text,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = MaterialTheme.typography.titleLargeEmphasized,
+    )
+}
+
+@Composable
 private fun AppTitleWithUpdateWarning(
-    title: String,
+    title: @Composable () -> Unit,
     showWarning: Boolean,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = title,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.titleLargeEmphasized,
-        )
+        title()
         if (showWarning) {
             Text(
                 text = stringResource(Res.string.updates_pending_parenthetical),
