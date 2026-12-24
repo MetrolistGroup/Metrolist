@@ -294,7 +294,13 @@ fun loudnessEnvelope(
 /** The envelope value at [index], 0–1. */
 fun ByteArray.loudnessAt(index: Int): Float = (getOrNull(index)?.toInt()?.and(0xFF) ?: 0) / 255f
 
-internal fun SongAnalysisEntity.toTempo() = MixTempo(bpm, secondsFromJson(beatsJson), secondsFromJson(downbeatsJson))
+internal fun SongAnalysisEntity.toTempo() =
+    MixTempo(
+        bpm,
+        secondsFromJson(beatsJson),
+        secondsFromJson(downbeatsJson),
+        songSeconds = (waveform?.size ?: 0) / MIXING_WAVEFORM_PER_SECOND.toDouble(),
+    )
 
 private fun secondsFromJson(json: String): DoubleArray =
     runCatching {

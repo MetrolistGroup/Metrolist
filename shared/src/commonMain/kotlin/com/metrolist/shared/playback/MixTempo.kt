@@ -15,6 +15,7 @@ class MixTempo internal constructor(
     estimate: Double?,
     detected: DoubleArray,
     bars: DoubleArray,
+    songSeconds: Double,
 ) {
     private val fit = fitTempo(detected, estimate)
     val bpm = fit?.bpm
@@ -23,7 +24,7 @@ class MixTempo internal constructor(
         if (fit == null || detected.size < 4) return@lazy detected
         val grid = if (fit.steady) fit.localBeats(detected) else fillGaps(detected, 60 / fit.bpm)
         // Two centred averages give a triangular window. The 20 ms detector steps shouldn't modulate playback speed.
-        smooth(smooth(grid))
+        coverSong(smooth(smooth(grid)), songSeconds)
     }
 
     val downbeats by lazy {
@@ -125,6 +126,29 @@ private fun fillGaps(
             add(times[i])
         }
     }.toDoubleArray()
+
+/**
+ * Trackers stop where the drums do, often well before the song ends. The pulse goes on at the tempo it had there, so a
+ * blend that reaches into the intro or outro stays matched.
+ */
+private fun coverSong(
+    times: DoubleArray,
+    songSeconds: Double,
+): DoubleArray {
+    val span = minOf(4 * BEATS_PER_BAR, times.lastIndex)
+    val head = (times[span] - times.first()) / span
+    val tail = (times.last() - times[times.lastIndex - span]) / span
+    val before = (times.first() / head).toInt().coerceAtLeast(0)
+    val after = ((songSeconds - times.last()) / tail).toInt().coerceAtLeast(0)
+    return DoubleArray(before + times.size + after) {
+        val index = it - before
+        when {
+            index < 0 -> times.first() + index * head
+            index > times.lastIndex -> times.last() + (index - times.lastIndex) * tail
+            else -> times[index]
+        }
+    }
+}
 
 private fun smooth(times: DoubleArray): DoubleArray {
     val radius = minOf(2 * BEATS_PER_BAR, times.lastIndex)
