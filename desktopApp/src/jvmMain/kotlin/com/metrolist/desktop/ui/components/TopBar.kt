@@ -139,6 +139,7 @@ import com.metrolist.desktop.storage.DownloadManager
 import com.metrolist.desktop.storage.DownloadState
 import com.metrolist.desktop.storage.downloadQueueSummary
 import com.metrolist.desktop.ui.layouts.AccountMenu
+import com.metrolist.desktop.ui.layouts.LayoutUtils
 import com.metrolist.desktop.utils.WindowDragHandle
 import com.metrolist.desktop.window.DesktopWindowScope
 import com.metrolist.desktop.window.asComposeWindowScope
@@ -174,6 +175,7 @@ import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.queue
 import com.metrolist.shared.generated.resources.queued
+import com.metrolist.shared.generated.resources.refresh
 import com.metrolist.shared.generated.resources.remove_from_search_history
 import com.metrolist.shared.generated.resources.repeat
 import com.metrolist.shared.generated.resources.retry
@@ -192,6 +194,7 @@ import com.metrolist.shared.ui.components.PlayerControlColors
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
+import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -804,6 +807,15 @@ private fun TopBarNavigationButtons(
         enabled = canGoForward,
         onClick = onForward,
     )
+    val route = LocalNavigator.current.state.currentRoute
+    val refresh = LayoutUtils.refreshAction(route)
+    TopBarNavigationButton(
+        icon = MetrolistIcons.Outlined.Refresh,
+        contentDescription = stringResource(Res.string.refresh),
+        enabled = refresh != null,
+        isLoading = refresh != null && LayoutUtils.isPageLoading(route),
+        onClick = { refresh?.invoke() },
+    )
 }
 
 @Composable
@@ -812,6 +824,7 @@ private fun TopBarNavigationButton(
     contentDescription: String,
     enabled: Boolean,
     onClick: () -> Unit,
+    isLoading: Boolean = false,
 ) {
     IconButton(
         onClick = onClick,
@@ -819,6 +832,13 @@ private fun TopBarNavigationButton(
         modifier = Modifier.size(40.dp),
         shapes = IconButtonDefaults.shapes(),
     ) {
+        if (isLoading) {
+            LoadingIndicator(
+                modifier = Modifier.size(24.dp).semantics { this.contentDescription = contentDescription },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            return@IconButton
+        }
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
