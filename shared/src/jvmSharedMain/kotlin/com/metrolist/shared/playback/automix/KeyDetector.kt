@@ -1,6 +1,7 @@
 package com.metrolist.shared.playback.automix
 
 import com.metrolist.shared.ui.components.PITCH_CLASSES
+import org.metrolist.beatweave.MixCancelledException
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
