@@ -4945,6 +4945,8 @@
     <!-- Translators: Error message about failed to export logs in the desktop app. -->
     <string name="failed_to_export_logs">Failed to export logs</string>
     <!-- Translators: Imperative action label for collapse sidebar in the desktop app. -->
+    <!-- Translators: Imperative action label for expand sidebar in the app navigation. -->
+    <string name="expand_sidebar">Expand sidebar</string>
     <!-- Translators: Label for imported playlist in the playlist import and Backup & Restore. -->
     <string name="imported_playlist">Imported playlist</string>
     <!-- Translators: Label for song type in the media cards and search. -->

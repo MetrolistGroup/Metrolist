@@ -44,8 +44,11 @@ import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.NavigationDrawerItem
 import androidx.compose.material3.NavigationItemIconPosition
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarArrangement
@@ -79,7 +82,6 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
@@ -87,7 +89,9 @@ import androidx.window.core.layout.WindowSizeClass
 import com.metrolist.shared.constants.WideNavigationRailCollapsedWidth
 import com.metrolist.shared.constants.WideNavigationRailExpandedWidth
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.drag_to_reorder_x
+import com.metrolist.shared.generated.resources.expand_sidebar
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -301,6 +305,9 @@ fun <T> AdaptiveNavigationScaffold(
     navigationItemVerticalArrangement: Arrangement.Vertical = Arrangement.Top,
     itemModifier: @Composable (T) -> Modifier = { Modifier },
     railEditingHeader: @Composable () -> Unit = {},
+    isSidebarExpanded: Boolean = false,
+    isSidebarExpandable: Boolean = false,
+    onToggleSidebar: () -> Unit = {},
     isEditing: Boolean = false,
     onReorderFinished: ((List<T>) -> Unit)? = null,
     onToggleVisibility: ((T) -> Unit)? = null,
@@ -374,6 +381,9 @@ fun <T> AdaptiveNavigationScaffold(
                     selectedKey = selectedKey,
                     onSelect = onSelect,
                     editingHeader = railEditingHeader,
+                    isSidebarExpanded = isSidebarExpanded,
+                    isSidebarExpandable = isSidebarExpandable,
+                    onToggleSidebar = onToggleSidebar,
                     isEditing = isEditing,
                     onReorderFinished = onReorderFinished,
                     onToggleVisibility = onToggleVisibility,
@@ -433,13 +443,17 @@ private fun <T> DesktopWideNavigationRail(
     selectedKey: T?,
     onSelect: (T) -> Unit,
     editingHeader: @Composable () -> Unit,
+    isSidebarExpanded: Boolean,
+    isSidebarExpandable: Boolean,
+    onToggleSidebar: () -> Unit,
     isEditing: Boolean,
     onReorderFinished: ((List<T>) -> Unit)?,
     onToggleVisibility: ((T) -> Unit)?,
 ) {
     val showEditor = isEditing && onReorderFinished != null && onToggleVisibility != null
+    val expanded = showEditor || (isSidebarExpandable && isSidebarExpanded)
     val animatedWidth by animateDpAsState(
-        targetValue = if (showEditor) WideNavigationRailExpandedWidth else WideNavigationRailCollapsedWidth,
+        targetValue = if (expanded) WideNavigationRailExpandedWidth else WideNavigationRailCollapsedWidth,
         animationSpec =
             spring(
                 dampingRatio = 0.82f,
@@ -472,13 +486,44 @@ private fun <T> DesktopWideNavigationRail(
             } else {
                 Column(
                     modifier = Modifier.fillMaxWidth().verticalScroll(rememberScrollState()).selectableGroup(),
-                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(if (expanded) 0.dp else 4.dp),
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
+                    if (isSidebarExpandable) {
+                        Box(
+                            modifier =
+                                Modifier
+                                    .fillMaxWidth()
+                                    .padding(horizontal = if (expanded) 4.dp else 0.dp, vertical = 4.dp),
+                            contentAlignment = if (expanded) Alignment.CenterStart else Alignment.Center,
+                        ) {
+                            IconButton(
+                                onClick = onToggleSidebar,
+                                modifier = Modifier.size(48.dp),
+                                shapes = IconButtonDefaults.shapes(),
+                            ) {
+                                Icon(
+                                    imageVector =
+                                        if (expanded) {
+                                            MetrolistIcons.AutoMirrored.Filled.MenuOpen
+                                        } else {
+                                            MetrolistIcons.Filled.Menu
+                                        },
+                                    contentDescription =
+                                        stringResource(
+                                            if (expanded) Res.string.close else Res.string.expand_sidebar,
+                                        ),
+                                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                                    modifier = Modifier.size(24.dp),
+                                )
+                            }
+                        }
+                    }
                     visibleItems.forEach { item ->
                         RailItem(
                             item = item,
                             selected = item.key == selectedKey,
+                            expanded = expanded,
                             onClick = { onSelect(item.key) },
                         )
                     }
@@ -492,63 +537,75 @@ private fun <T> DesktopWideNavigationRail(
 private fun <T> RailItem(
     item: AdaptiveNavigationItem<T>,
     selected: Boolean,
+    expanded: Boolean,
     onClick: () -> Unit,
 ) {
-    WideNavigationRailItem(
-        selected = selected,
-        onClick = onClick,
-        icon = {
-            AnimatedContent(
-                targetState = selected,
-                contentAlignment = Alignment.Center,
-                transitionSpec = {
-                    (
-                        fadeIn(animationSpec = tween(180)) +
-                            scaleIn(
-                                initialScale = 0.8f,
-                                animationSpec =
-                                    spring(
-                                        dampingRatio = Spring.DampingRatioMediumBouncy,
-                                        stiffness = Spring.StiffnessMediumLow,
-                                    ),
-                            )
-                    ) togetherWith (
-                        fadeOut(animationSpec = tween(120)) +
-                            scaleOut(
-                                targetScale = 0.85f,
-                                animationSpec = tween(120),
-                            )
-                    )
-                },
-                contentKey = { it },
-            ) { isSelected ->
-                Icon(
-                    imageVector = if (isSelected) item.selectedIcon else item.icon,
-                    contentDescription = null,
+    val icon: @Composable () -> Unit = {
+        AnimatedContent(
+            targetState = selected,
+            contentAlignment = Alignment.Center,
+            transitionSpec = {
+                (
+                    fadeIn(animationSpec = tween(180)) +
+                        scaleIn(
+                            initialScale = 0.8f,
+                            animationSpec =
+                                spring(
+                                    dampingRatio = Spring.DampingRatioMediumBouncy,
+                                    stiffness = Spring.StiffnessMediumLow,
+                                ),
+                        )
+                ) togetherWith (
+                    fadeOut(animationSpec = tween(120)) +
+                        scaleOut(
+                            targetScale = 0.85f,
+                            animationSpec = tween(120),
+                        )
                 )
-            }
-        },
-        label = {
-            Text(
-                text = item.label,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
+            },
+            contentKey = { it },
+        ) { isSelected ->
+            Icon(
+                imageVector = if (isSelected) item.selectedIcon else item.icon,
+                contentDescription = if (expanded) null else item.label,
             )
-        },
-        railExpanded = false,
-        iconPosition = NavigationItemIconPosition.Top,
-        colors =
-            WideNavigationRailItemDefaults.colors(
-                selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
-                selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSecondaryContainer,
-                selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer,
-                unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
-                unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
-            ),
-        modifier = Modifier.heightIn(min = 64.dp).padding(vertical = 4.dp),
-    )
+        }
+    }
+    if (expanded) {
+        NavigationDrawerItem(
+            selected = selected,
+            onClick = onClick,
+            icon = icon,
+            label = {
+                Text(
+                    text = item.label,
+                    style = MaterialTheme.typography.labelLarge,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                )
+            },
+            modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 2.dp),
+        )
+    } else {
+        WideNavigationRailItem(
+            selected = selected,
+            onClick = onClick,
+            icon = icon,
+            label = null,
+            railExpanded = false,
+            iconPosition = NavigationItemIconPosition.Top,
+            colors =
+                WideNavigationRailItemDefaults.colors(
+                    selectedIconColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    selectedTextColorTopIconPosition = MaterialTheme.colorScheme.onSurface,
+                    selectedTextColorStartIconPosition = MaterialTheme.colorScheme.onSecondaryContainer,
+                    selectedIndicatorColor = MaterialTheme.colorScheme.secondaryContainer,
+                    unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                    unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
+                ),
+            modifier = Modifier.heightIn(min = 64.dp).padding(vertical = 4.dp),
+        )
+    }
 }
 
 @Composable
