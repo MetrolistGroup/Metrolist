@@ -18,13 +18,10 @@ import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.async
-import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -88,6 +85,8 @@ internal class AutomixPlatform(
     val loadRuntime: (File) -> Unit,
     /** Why background analysis should wait now, or null. */
     val pauseReason: (urgent: Boolean) -> Flow<AnalysisWait?> = { flowOf(null) },
+    val urgentThreads: Int = MODEL_THREADS,
+    val urgentAffinity: String = "",
     /** Lowers the calling thread's priority; the returned function restores it. */
     val enterBackground: () -> () -> Unit = { {} },
 )
@@ -277,10 +276,7 @@ actual object Automix {
             }
         }
 
-    /**
-     * Seeking back can make a late blend playable again. [preload] can start buffering as soon as the handoff
-     * is known, but must await its readiness check before replacing the gapless preload.
-     */
+    /** Seeking back can make a late blend playable again. Keep the ordinary preload until the mix is ready. */
     @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun renderForQueue(
         current: PlaybackResource,
@@ -291,7 +287,7 @@ actual object Automix {
         playbackPosition: StateFlow<Long>,
         positionMs: () -> Long,
         isCurrent: () -> Boolean = { true },
-        preload: (suspend (AutomixTransition, suspend () -> Boolean) -> Unit)? = null,
+        lead: Long = AUTOMIX_REPLACE_LEAD_MS,
     ): AutomixTransition? {
         try {
             val (planned, timing) =
@@ -304,43 +300,28 @@ actual object Automix {
                         }
                     spec to spec?.let { timingOf(it, pair?.outgoing?.tempo, pair?.incoming?.tempo) }
                 }
-            val lead = if (preload == null) AUTOMIX_REPLACE_LEAD_MS else AUTOMIX_ARM_LEAD_MS
             val deadline = timing?.let { (it.fadeStart * 1000).roundToLong() - lead } ?: Long.MAX_VALUE
             val incomingGain = next.normalizationGain() / current.normalizationGain()
 
             suspend fun render(): AutomixTransition? =
-                coroutineScope {
+                withContext(Dispatchers.Default) {
                     Logger.d(TAG, "Preparing ${current.videoId} -> ${next.videoId}")
-                    val handoff = CompletableDeferred<AutomixTransition?>()
-                    val writer =
-                        async(Dispatchers.Default) {
-                            workLock.withLock {
-                                val job = coroutineContext.job
-                                holdingAnalysis {
-                                    prepareTransition(
-                                        current.videoId,
-                                        outgoingFile,
-                                        next.videoId,
-                                        incomingFile,
-                                        incomingGain,
-                                        { !job.isActive },
-                                        pair,
-                                        planned,
-                                        timing,
-                                        handoff,
-                                    )
-                                }
-                            }
-                        }
-                    writer.invokeOnCompletion { handoff.complete(null) }
-                    // Media3 can buffer the resume point while we mix. Keep the gapless preload until both are ready.
-                    val candidate = handoff.await()
-                    if (candidate != null && preload != null && isCurrent()) {
-                        preload(candidate) {
-                            writer.await() != null && isCurrent() && positionMs() < candidate.fadeStartMs - lead
+                    workLock.withLock {
+                        val job = coroutineContext.job
+                        holdingAnalysis {
+                            prepareTransition(
+                                current.videoId,
+                                outgoingFile,
+                                next.videoId,
+                                incomingFile,
+                                incomingGain,
+                                { !job.isActive },
+                                pair,
+                                planned,
+                                timing,
+                            )
                         }
                     }
-                    writer.await()
                 }
 
             val strain = platform?.pauseReason(true) ?: return null
@@ -369,7 +350,6 @@ actual object Automix {
         pair: MixingPair?,
         planned: MixingTransitionSpec?,
         timing: Timing?,
-        handoff: CompletableDeferred<AutomixTransition?>,
     ): AutomixTransition? {
         val started = System.nanoTime()
         val key =
@@ -388,7 +368,6 @@ actual object Automix {
         if (key != null && previous?.first == key) {
             val mix = previous.second
             if (mix.mixFile.length() == (mix.endFrame - mix.startFrame) * 4) {
-                handoff.complete(mix)
                 Logger.d(TAG, "Ready in ${(System.nanoTime() - started) / 1_000_000} ms: decode 0 ms, level 0 ms, mix 0 ms (reused)")
                 return mix
             }
@@ -421,7 +400,6 @@ actual object Automix {
                             pair?.incoming?.tempo,
                         ) {
                             leveled = System.nanoTime()
-                            handoff.complete(it)
                         } ?: return null
                     if (isCancelled()) throw MixCancelledException()
                     latestMix = key to transition
@@ -452,7 +430,7 @@ actual object Automix {
     ) = MixingAnalysisQueue(
         scope = scope,
         isAnalyzed = dao::hasSongAnalysis,
-        analyze = analyze@{ song, urgent ->
+        analyze = analyze@{ song, urgent, publish ->
             val device = platform ?: return@analyze null
             val partial = dao.songAnalysis(song.id)?.takeIf { it.isPartial }
             if (urgent && partial != null) {
@@ -471,7 +449,7 @@ actual object Automix {
                             if (reason != null) {
                                 waits += reason.name
                             } else {
-                                emit(analyzeSong(song.id, urgent, partial, waits) { source(song, urgent) })
+                                emit(analyzeSong(song.id, urgent, partial, waits, publish) { source(song, urgent) })
                             }
                         }.first()
                 } finally {
@@ -502,6 +480,7 @@ actual object Automix {
         urgent: Boolean,
         partial: SongAnalysisEntity?,
         waits: MutableSet<String>,
+        publish: suspend (SongAnalysisEntity) -> Unit,
         source: suspend () -> File?,
     ): SongAnalysisEntity? =
         withContext(Dispatchers.IO) {
@@ -543,6 +522,8 @@ actual object Automix {
                 return@withContext null
             }
             val previous = partial?.takeIf { resumed }
+            val threads = if (urgent) platform.urgentThreads else MODEL_THREADS
+            val affinity = if (urgent) platform.urgentAffinity else ""
             val restore = if (urgent) null else platform.enterBackground()
             try {
                 val started = activeTime()
@@ -551,44 +532,44 @@ actual object Automix {
                 // Save only interrupted or unfinished work. A completed full pass needs no PCM on disk.
                 var finished = false
                 try {
-                    val pulse = engine.analyze(mono, urgent, ::cancelled)
+                    val pulse = engine.analyze(mono, urgent, threads, affinity, ::cancelled)
                     val analyzed = activeTime()
-                    val key =
-                        try {
-                            if (previous != null) {
-                                previous.keyName?.let { it to previous.keyConfidence }
-                            } else {
-                                detectKey(mono, AUTOMIX_ANALYSIS_SAMPLE_RATE, ::cancelled)
-                            }
-                        } catch (error: Exception) {
-                            if (error is MixCancelledException || error is CancellationException) throw error
-                            Logger.w(TAG, "Key detection failed for $songId", error)
-                            null
-                        }
-                    val keyed = activeTime()
                     val row =
                         SongAnalysisEntity(
                             songId = songId,
                             bpm = pulse.bpm,
                             tempoConfidence = pulse.confidence,
-                            keyName = key?.first,
-                            keyConfidence = key?.second ?: 0.0,
+                            keyName = null,
+                            keyConfidence = 0.0,
                             beatsJson = Json.encodeToString(pulse.beats),
                             downbeatsJson = Json.encodeToString(pulse.downbeats),
                             detectorId = pulse.detectorId,
                             analyzedAt = System.currentTimeMillis(),
                             waveform = previous?.waveform ?: loudnessEnvelope(mono, AUTOMIX_ANALYSIS_SAMPLE_RATE),
                         )
+                    if (row.isPartial) publish(row)
+                    val ready = activeTime()
+                    val key =
+                        try {
+                            previous?.keyName?.let { it to previous.keyConfidence }
+                                ?: detectKey(mono, AUTOMIX_ANALYSIS_SAMPLE_RATE, ::cancelled)
+                        } catch (error: Exception) {
+                            if (error is MixCancelledException || error is CancellationException) throw error
+                            Logger.w(TAG, "Key detection failed for $songId", error)
+                            null
+                        }
+                    val keyed = activeTime()
                     finished = !row.isPartial
                     val step = if (finished) "full" else "edges"
                     Logger.d(
                         TAG,
-                        "Analyzed $songId $step urgent=$urgent resumed=$resumed threads=$MODEL_THREADS " +
+                        "Analyzed $songId $step urgent=$urgent resumed=$resumed threads=$threads blocks=${engine.modelBlocks} " +
+                            "priority=${if (urgent) "normal" else "background"} affinity=${affinity.ifEmpty { "os" }} " +
                             "source ${(started - sourceStart) / 1_000_000} ms, decode ${(decoded - started) / 1_000_000} ms, " +
                             "model ${(analyzed - decoded) / 1_000_000} ms, " +
-                            "key ${(keyed - analyzed) / 1_000_000} ms, playbackWait=${waited / 1_000_000} ms, waitedFor=$waits",
+                            "ready ${(ready - started) / 1_000_000} ms, key ${(keyed - ready) / 1_000_000} ms, playbackWait=${waited / 1_000_000} ms, waitedFor=$waits",
                     )
-                    row
+                    row.copy(keyName = key?.first, keyConfidence = key?.second ?: 0.0)
                 } finally {
                     if (finished) {
                         saved.delete()

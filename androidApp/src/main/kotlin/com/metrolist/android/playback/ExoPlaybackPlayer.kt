@@ -38,9 +38,9 @@ import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.DefaultDataSource
 import androidx.media3.datasource.DefaultHttpDataSource
+import androidx.media3.datasource.FileDataSource
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.PlayerMessage
 import androidx.media3.exoplayer.analytics.AnalyticsListener
 import androidx.media3.exoplayer.audio.AudioSink
 import androidx.media3.exoplayer.audio.AudioSink.AudioTrackConfig
@@ -85,7 +85,6 @@ import com.metrolist.shared.playback.TokenlessStreamRenewal
 import com.metrolist.shared.playback.YouTubePlaybackReporter
 import com.metrolist.shared.playback.asManuallyAddedQueueItem
 import com.metrolist.shared.playback.automix.AUTOMIX_ARM_LEAD_MS
-import com.metrolist.shared.playback.automix.AUTOMIX_HANDOFF_TOLERANCE_MS
 import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
@@ -148,6 +147,7 @@ import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import timber.log.Timber
+import java.io.File
 import java.io.IOException
 import java.util.WeakHashMap
 import java.util.concurrent.TimeoutException
@@ -433,8 +433,6 @@ class ExoPlaybackPlayer(
     /** The preload that starts where an armed Automix splice hands over. */
     private var automixToken: AndroidPlaybackPlayer.PlaybackPreloadToken? = null
 
-    /** Ends the track where a mix hands over early, in the middle of the song. */
-    private var automixHandoffMessage: PlayerMessage? = null
     private var automixHandoffMs = C.TIME_UNSET
     private val audioTrackConfigurations = WeakHashMap<ExoPlayer, AudioTrackConfig>()
     private val playerInstanceIds = WeakHashMap<Player, Long>()
@@ -468,8 +466,10 @@ class ExoPlaybackPlayer(
         role: AndroidPlaybackPlayerRole = AndroidPlaybackPlayerRole.PRIMARY,
         audioSessionId: Int = sharedAudioSessionId,
     ): ExoPlayer {
-        val normalization = NormalizationAudioProcessor { it.normalizationGain().coerceAtLeast(1f) }
-        val splice = AutomixSpliceAudioProcessor()
+        // In a Mix the sink can already be playing the next song while the main thread still owns the old one.
+        val normalization =
+            NormalizationAudioProcessor { if (isMixQueue()) it.normalizationGain() else it.normalizationGain().coerceAtLeast(1f) }
+        val splice = AutomixSpliceAudioProcessor(::isMixQueue)
         lateinit var createdPlayer: ExoPlayer
         var routeObserved = false
         val silence =
@@ -1392,8 +1392,8 @@ class ExoPlaybackPlayer(
         finishFadingOut()
         if (nextStarted) cancelNextInternal()
         val target = position.coerceAtLeast(0L)
-        // Past an early handoff the spliced track is silent; a seek there means the mix is over, as reaching it would.
         if (automixHandoffMs != C.TIME_UNSET && target >= automixHandoffMs) {
+            exo.seekToDefaultPosition(nextPlaylistIndex)
             completePlaybackAtEof()
             return
         }
@@ -2009,7 +2009,7 @@ class ExoPlaybackPlayer(
         positionMs: Long,
         playbackSong: SongItem?,
         sourceSong: SongItem?,
-        awaitMix: (suspend () -> Boolean)?,
+        mixSource: File?,
         onFailure: (Throwable) -> Unit,
     ): AndroidPlaybackPlayer.PlaybackPreloadToken? =
         withContext(Dispatchers.Main.immediate) {
@@ -2031,24 +2031,41 @@ class ExoPlaybackPlayer(
                         "playbackPositionMs" to positionMs.toString(),
                     ),
             )
-            if (awaitMix == null) cancelNextInternal(preserveTransitionGain = !nextStarted && transitionGain < 1f)
+            cancelNextInternal(preserveTransitionGain = !nextStarted && transitionGain < 1f)
             if (currentInstance != expectedCurrentPlaybackInstanceId || currentResource?.videoId != expectedCurrentVideoId) {
                 return@withContext null
             }
-            if (awaitMix == null && startPaused && positionMs == 0L && !resource.hasVideo && !resource.isLive &&
-                currentResource?.hasVideo == false && currentResource?.isLive == false &&
-                (
-                    !Settings.shared.crossfadeEnabled ||
-                        (Settings.shared.crossfadeGapless && songsShareAlbum(queue.currentSong(), queue.peekNext()))
-                )
-            ) {
+            val gapless =
+                startPaused && positionMs == 0L && !resource.hasVideo && !resource.isLive &&
+                    currentResource?.hasVideo == false && currentResource?.isLive == false &&
+                    (
+                        !Settings.shared.crossfadeEnabled ||
+                            (Settings.shared.crossfadeGapless && songsShareAlbum(queue.currentSong(), queue.peekNext()))
+                    )
+            if (mixSource != null || gapless) {
                 return@withContext try {
                     val mediaSource =
-                        buildSource(
-                            resource,
-                            onAudioSourceOpened = { nextAudioSource = it },
-                            onVideoSourceOpened = { nextVideoSource = it },
-                        )
+                        if (mixSource != null) {
+                            val item =
+                                MediaItem
+                                    .Builder()
+                                    .setUri(Uri.fromFile(mixSource))
+                                    .setTag(resource)
+                                    .build()
+                            val source =
+                                ProgressiveMediaSource
+                                    .Factory(
+                                        FileDataSource.Factory(),
+                                        resource.audioExtractorsFactory(),
+                                    ).createMediaSource(item)
+                            AutomixMediaSource(source, positionMs * 1000)
+                        } else {
+                            buildSource(
+                                resource,
+                                onAudioSourceOpened = { nextAudioSource = it },
+                                onVideoSourceOpened = { nextVideoSource = it },
+                            )
+                        }
                     val token =
                         AndroidPlaybackPlayer.PlaybackPreloadToken(
                             generation = ++nextGeneration,
@@ -2104,7 +2121,7 @@ class ExoPlaybackPlayer(
             }
             var candidateAudioSource: SeekableMediaSource? = null
             var candidateVideoSource: SeekableMediaSource? = null
-            var generation = if (awaitMix == null) ++nextGeneration else nextGeneration
+            val generation = ++nextGeneration
             val loadFailure = CompletableDeferred<Throwable>()
             var preparing = true
 
@@ -2209,7 +2226,6 @@ class ExoPlaybackPlayer(
                     return@withContext null
                 }
                 if (
-                    (awaitMix != null && (!awaitMix() || loadFailure.isCompleted || candidate.playerError != null)) ||
                     generation != nextGeneration ||
                     currentInstance != expectedCurrentPlaybackInstanceId ||
                     currentResource?.videoId != expectedCurrentVideoId
@@ -2218,10 +2234,6 @@ class ExoPlaybackPlayer(
                     candidateVideoSource?.closePlaybackSource()
                     releasePlayer(candidate)
                     return@withContext null
-                }
-                if (awaitMix != null) {
-                    cancelNextInternal()
-                    generation = nextGeneration
                 }
                 val token =
                     AndroidPlaybackPlayer.PlaybackPreloadToken(
@@ -2463,7 +2475,7 @@ class ExoPlaybackPlayer(
                 effectivePlaybackVolume(_volume.value, audioOutputEnabled),
                 sleepTimerGain,
                 if (tracker.fade == null) gain else 1f,
-                resource.normalizationGain().coerceAtMost(1f),
+                if (isMixQueue()) 1f else resource.normalizationGain().coerceAtMost(1f),
             )
         if (player === exo || (player === nextPlayer && nextStarted)) tracker.waitingForStart = false
     }
@@ -2472,12 +2484,16 @@ class ExoPlaybackPlayer(
         token: AndroidPlaybackPlayer.PlaybackPreloadToken,
         transition: AutomixTransition,
     ): Boolean {
-        if (token != nextToken || nextPlaylistIndex != C.INDEX_UNSET || currentInstance != nextExpectedCurrentInstanceId) return false
-        if (!canArmAutomixSplice(transition, AUTOMIX_ARM_LEAD_MS)) return false
-        val videoId = currentResource?.videoId ?: return false
-        if (spliceProcessors[exo]?.arm(transition, videoId) != true) return false
+        if (token != nextToken || nextPlaylistIndex == C.INDEX_UNSET || currentInstance != nextExpectedCurrentInstanceId) return false
+        if (nextMediaSource !is AutomixMediaSource || !canArmAutomixSplice(transition, AUTOMIX_ARM_LEAD_MS)) return false
+        val periodUid = exo.currentTimeline.getUidOfPeriod(exo.currentPeriodIndex)
+        val next = nextResource ?: return false
+        val endUs = (transition.endFrame * C.MICROS_PER_SECOND + transition.sampleRate / 2) / transition.sampleRate
+        val clipped = clippedItem(endUs) ?: return false
+        if (spliceProcessors[exo]?.arm(transition, periodUid, next) != true) return false
         automixToken = token
-        scheduleAutomixHandoff(transition.endFrame * 1000 / transition.sampleRate)
+        automixHandoffMs = endUs / 1000
+        exo.replaceMediaItem(exo.currentMediaItemIndex, clipped)
         return true
     }
 
@@ -2486,29 +2502,34 @@ class ExoPlaybackPlayer(
         transition: AutomixTransition,
         leadMs: Long,
     ): Boolean =
-        audioTrackConfigurations[exo]?.offload != true &&
+        activeMediaSource is AutomixMediaSource && audioTrackConfigurations[exo]?.offload != true &&
             getRealtimePositionMs() < transition.fadeStartMs - leadMs &&
             spliceProcessors[exo]?.accepts(transition) == true
 
-    /** A Custom transition can end mid-song: the splice is silent from there, so the track has to end there too. */
-    private fun scheduleAutomixHandoff(handoffMs: Long) {
-        val durationMs = exo.duration
-        if (durationMs != C.TIME_UNSET && handoffMs >= durationMs - AUTOMIX_HANDOFF_TOLERANCE_MS) return
-        val instance = currentInstance
-        automixHandoffMs = handoffMs
-        automixHandoffMessage =
-            exo
-                .createMessage { _, _ -> if (currentInstance == instance) completePlaybackAtEof(handoffMs) }
-                .setLooper(Looper.getMainLooper())
-                .setPosition(handoffMs)
-                .setDeleteAfterDelivery(false)
-                .send()
+    private fun clippedItem(endUs: Long): MediaItem? {
+        val item = exo.currentMediaItem ?: return null
+        val clip =
+            item.clippingConfiguration
+                .buildUpon()
+                .setEndPositionUs(endUs)
+                .build()
+        return item
+            .buildUpon()
+            .setClippingConfiguration(clip)
+            .build()
+            .takeIf { activeMediaSource?.canUpdateMediaItem(it) == true }
     }
 
     private fun disarmAutomixSplice() {
+        if (automixToken != null) {
+            if (exo.currentMediaItemIndex == nextPlaylistIndex) {
+                val source = nextMediaSource as? AutomixMediaSource
+                exo.createMessage { _, _ -> source?.clearEntry() }.send()
+            } else {
+                clippedItem(C.TIME_END_OF_SOURCE)?.let { exo.replaceMediaItem(exo.currentMediaItemIndex, it) }
+            }
+        }
         automixToken = null
-        automixHandoffMessage?.cancel()
-        automixHandoffMessage = null
         automixHandoffMs = C.TIME_UNSET
         spliceProcessors.values.forEach(AutomixSpliceAudioProcessor::disarm)
     }
@@ -2763,7 +2784,9 @@ class ExoPlaybackPlayer(
         val shouldPlay = previous.playWhenReady
         val keepOutgoingTail = fadeOutEndPositionMs != null && canFadeOutAfterPromotion && previous.isPlaying
         if (usesPlaylist) {
-            if (candidate.currentMediaItemIndex != playlistIndex) candidate.seekTo(playlistIndex, 0L)
+            if (candidate.currentMediaItemIndex != playlistIndex) {
+                if (token == automixToken) candidate.seekToDefaultPosition(playlistIndex) else candidate.seekTo(playlistIndex, 0L)
+            }
         } else {
             removeVideoSurface(previous, activeVideoSurface)
             detachPlayerListeners(previous)
@@ -3738,15 +3761,22 @@ class ExoPlaybackPlayer(
         onVideoSourceOpened: (SeekableMediaSource) -> Unit = {},
         deferAudioStart: Boolean = false,
         initialPositionMs: Long = 0L,
-    ) = buildMediaSource(
-        context = context,
-        resource = resource,
-        httpClient = GlobalYouTube.client,
-        onAudioSourceOpened = onAudioSourceOpened,
-        onVideoSourceOpened = onVideoSourceOpened,
-        deferAudioStart = deferAudioStart,
-        initialPositionMs = initialPositionMs,
-    )
+    ): MediaSource =
+        buildMediaSource(
+            context = context,
+            resource = resource,
+            httpClient = GlobalYouTube.client,
+            onAudioSourceOpened = onAudioSourceOpened,
+            onVideoSourceOpened = onVideoSourceOpened,
+            deferAudioStart = deferAudioStart,
+            initialPositionMs = initialPositionMs,
+        ).let { source ->
+            if (source is ProgressiveMediaSource && !resource.isLive && !resource.hasVideo && mixingOrigin != null) {
+                AutomixMediaSource(source, 0L)
+            } else {
+                source
+            }
+        }
 
     private fun request(
         song: SongItem?,

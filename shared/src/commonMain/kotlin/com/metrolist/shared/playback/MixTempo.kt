@@ -16,9 +16,27 @@ class MixTempo internal constructor(
     detected: DoubleArray,
     bars: DoubleArray,
     songSeconds: Double,
+    internal val partial: Boolean = false,
 ) {
-    private val fit = fitTempo(detected, estimate)
-    val bpm = fit?.bpm
+    // Local grids already contain fitted beats. Smoothing or covering the song would fill the unknown middle.
+    private val fit = if (partial) null else fitTempo(detected, estimate)
+    val bpm = if (partial) estimate else fit?.bpm
+    private val split = if (partial) (1..detected.lastIndex).firstOrNull { detected[it] - detected[it - 1] > EDGE_GAP_SECONDS } else null
+
+    fun edge(outgoing: Boolean): MixTempo {
+        val boundary = split ?: return this
+        val local = if (outgoing) beats.copyOfRange(boundary, beats.size) else beats.copyOfRange(0, boundary)
+        if (local.size < 2) return MixTempo(null, doubleArrayOf(), doubleArrayOf(), 0.0, partial = true)
+        val tempo = 60 * local.lastIndex / (local.last() - local.first())
+        val meter = downbeats.filter { it in local.first()..local.last() }.toDoubleArray()
+        return MixTempo(tempo, local, meter, 0.0, partial = true)
+    }
+
+    fun at(seconds: Double): MixTempo? {
+        if (!partial) return this
+        val local = edge(split != null && seconds >= beats[split] - 0.001)
+        return local.takeIf { it.beats.isNotEmpty() && seconds in it.beats.first() - 0.001..it.beats.last() + 0.001 }
+    }
 
     val beats by lazy {
         if (fit == null || detected.size < 4) return@lazy detected
@@ -28,7 +46,7 @@ class MixTempo internal constructor(
     }
 
     val downbeats by lazy {
-        if (beats.isEmpty()) return@lazy bars
+        if (partial || beats.isEmpty()) return@lazy bars
         val indices = bars.map { nearestIndex(beats, it) }.distinct()
         // Offbeat detections can land on either side of a beat. Only restore bars when the meter is unambiguous.
         if (fit?.steady == true && indices.size >= BEATS_PER_BAR) {

@@ -15,6 +15,7 @@ import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import java.io.File
 
 data class AndroidPlaybackRecoveryRequest(
     val transitionId: Long,
@@ -301,8 +302,8 @@ interface AndroidPlaybackPlayer {
         positionMs: Long = 0L,
         playbackSong: SongItem? = null,
         sourceSong: SongItem? = null,
-        // For a Mix, keep the plain preload until the complete replacement PCM is ready.
-        awaitMix: (suspend () -> Boolean)? = null,
+        // Continue from the same local audio used to render the blend.
+        mixSource: File? = null,
         onFailure: (Throwable) -> Unit = {},
     ): PlaybackPreloadToken?
 

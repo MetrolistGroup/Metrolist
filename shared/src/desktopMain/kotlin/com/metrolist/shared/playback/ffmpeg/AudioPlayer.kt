@@ -7,6 +7,7 @@ import java.io.InputStream
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.roundToLong
 
 internal enum class AudioPlayerFailureSource {
     DECODER,
@@ -953,12 +954,20 @@ class AudioPlayer(
                     return streamError == null && frameQueue.isNotEmpty()
                 }
                 if (it == 0 && startPositionMs > 0) {
-                    // FFmpeg seeks to the packet containing the handoff. Its prefix already played in the mix.
-                    val offsetUs = startPositionMs * 1000 - currentDecoder.frameGrabber.timestamp
-                    val skip = offsetUs * currentDecoder.sampleRate / 1_000_000 * currentDecoder.audioChannels * 2
-                    if (skip !in 0L until frame.size.toLong()) return false
+                    // Match Blend.resumeFrame. Truncating the difference repeats a sample at 44.1 kHz.
+                    val rate = currentDecoder.sampleRate
+                    val resumeFrame = (startPositionMs * rate / 1000.0).roundToLong()
+                    val packetFrame = (currentDecoder.frameGrabber.timestamp * rate / 1_000_000.0).roundToLong()
+                    val skip = (resumeFrame - packetFrame) * currentDecoder.audioChannels * 2
+                    if (skip !in 0L..frame.size.toLong()) return false
+                    val tail =
+                        if (skip == frame.size.toLong()) {
+                            currentDecoder.readPCMFrame(null) ?: return false
+                        } else {
+                            frame.copyOfRange(skip.toInt(), frame.size)
+                        }
                     renderer?.resetPosition(startPositionMs)
-                    frameQueue.put(QueuedAudioFrame(frame.copyOfRange(skip.toInt(), frame.size), seekRequestVersion, startPositionMs))
+                    frameQueue.put(QueuedAudioFrame(tail, seekRequestVersion, startPositionMs))
                 } else {
                     frameQueue.put(QueuedAudioFrame(frame, seekRequestVersion, currentDecoder.lastDecodedPtsMs))
                 }

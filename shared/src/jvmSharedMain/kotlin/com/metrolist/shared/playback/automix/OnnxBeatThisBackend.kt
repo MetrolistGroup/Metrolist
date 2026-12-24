@@ -23,6 +23,9 @@ private const val MODEL_ID =
  */
 internal class OnnxBeatThisBackend(
     modelFile: File,
+    val threads: Int = MODEL_THREADS,
+    val affinity: String = "",
+    private val chunks: MutableMap<ByteBuffer, BeatThisLogits> = LinkedHashMap(32, 0.75f, true),
 ) : BeatThisBackend,
     Closeable {
     override val modelId = MODEL_ID
@@ -37,16 +40,20 @@ internal class OnnxBeatThisBackend(
 
     // Keep only logits, keyed by the exact model input. Reuse completed chunks after a skip
     // and when LocalSongAnalyzer reaches the already analyzed ends of a song.
-    private val chunks = LinkedHashMap<ByteBuffer, BeatThisLogits>(32, 0.75f, true)
+    var blocks = 0
+        private set
     private val digest = MessageDigest.getInstance("SHA-256")
     private val input = ByteBuffer.allocateDirect(1500 * 128 * 4).order(ByteOrder.nativeOrder())
 
-    fun terminate(cancel: Boolean) = options.setTerminate(cancel)
+    fun terminate(cancel: Boolean) {
+        if (!cancel) blocks = 0
+        options.setTerminate(cancel)
+    }
 
     init {
         try {
-            // Background work: more threads, or ones that spin while idle, only heat a phone up.
-            sessionOptions.setIntraOpNumThreads(MODEL_THREADS)
+            sessionOptions.setIntraOpNumThreads(threads)
+            if (affinity.isNotEmpty()) sessionOptions.addConfigEntry("session.intra_op_thread_affinities", affinity)
             sessionOptions.addConfigEntry("session.intra_op.allow_spinning", "0")
             sessionOptions.setInterOpNumThreads(1)
             sessionOptions.setOptimizationLevel(OrtSession.SessionOptions.OptLevel.ALL_OPT)
@@ -83,6 +90,7 @@ internal class OnnxBeatThisBackend(
         digest.update(input)
         val key = ByteBuffer.wrap(digest.digest())
         chunks[key]?.let { return it }
+        blocks++
         input.rewind()
         return OnnxTensor
             .createTensor(environment, input.asFloatBuffer(), longArrayOf(1, frames.toLong(), 128))

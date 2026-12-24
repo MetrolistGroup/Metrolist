@@ -14,9 +14,11 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import org.metrolist.beatweave.BeatGrid
 import org.metrolist.beatweave.MixCancelledException
 import org.metrolist.beatweave.MixPlan
+import org.metrolist.beatweave.learned.BeatThisLogits
 import org.metrolist.beatweave.learned.LocalSongAnalyzer
 import java.io.Closeable
 import java.io.File
+import java.nio.ByteBuffer
 import kotlin.math.roundToLong
 import kotlin.math.sqrt
 
@@ -25,6 +27,7 @@ import kotlin.math.sqrt
  * (S16LE stereo at [sampleRate]) in place of its frames [startFrame, endFrame), then the incoming
  * track continues from [nextStartMs].
  */
+@Suppress("ArrayInDataClass")
 data class AutomixTransition(
     val sampleRate: Int,
     val startFrame: Long,
@@ -33,23 +36,40 @@ data class AutomixTransition(
     val nextStartMs: Long,
     val fadeStartMs: Long,
     val fadeEndMs: Long,
+    /** Original stereo PCM centred on the resume frame, for packet rounding at a gapless join. */
+    val resumePcm: FloatArray,
 )
 
 class AutomixEngine(
-    modelFile: File,
+    private val modelFile: File,
 ) : Closeable {
-    // Only analysis needs the model; rendering a transition doesn't load it.
-    private val backend = lazy { OnnxBeatThisBackend(modelFile) }
-    private val analyzer by lazy { LocalSongAnalyzer(backend.value) }
+    // ORT fixes the thread pool at session creation. Keep just one session and reuse logits across profiles.
+    private val chunks = LinkedHashMap<ByteBuffer, BeatThisLogits>(32, 0.75f, true)
+    private var backend: OnnxBeatThisBackend? = null
+    internal val modelBlocks get() = backend?.blocks ?: 0
+
+    private fun model(
+        threads: Int,
+        affinity: String,
+    ): OnnxBeatThisBackend {
+        backend?.let {
+            if (it.threads == threads && it.affinity == affinity) return it
+            it.close()
+            backend = null
+        }
+        return OnnxBeatThisBackend(modelFile, threads, affinity, chunks).also { backend = it }
+    }
 
     /** Called by the single analysis worker. A skip can interrupt native inference between operators. */
     internal suspend fun analyze(
         mono: FloatArray,
         urgent: Boolean,
+        threads: Int = MODEL_THREADS,
+        affinity: String = "",
         isCancelled: () -> Boolean,
     ): TransitionPulse =
         suspendCancellableCoroutine { continuation ->
-            val model = backend.value
+            val model = model(threads, affinity)
             model.terminate(false)
             continuation.invokeOnCancellation { model.terminate(true) }
 
@@ -60,7 +80,7 @@ class AutomixEngine(
                 runCatching {
                     val early = if (urgent) model.transitionPulse(mono, ::checkCancelled) else null
                     early ?: run {
-                        val audio = analyzer.analyze(mono, cancellationCheck = ::checkCancelled).audio
+                        val audio = LocalSongAnalyzer(model).analyze(mono, cancellationCheck = ::checkCancelled).audio
                         val beats = audio.beats.map { it.seconds }
                         TransitionPulse(
                             fitTempo(beats.toDoubleArray(), audio.bpm)?.bpm,
@@ -112,15 +132,25 @@ class AutomixEngine(
                 nextStartMs = blend.nextStartMs,
                 fadeStartMs = (timing.fadeStart * 1000).roundToLong(),
                 fadeEndMs = (timing.fadeEnd * 1000).roundToLong(),
+                resumePcm = incoming(blend.resumeFrame - rate / 10, rate / 5),
             )
         onLevels(transition)
-        val mix = AutomatedMix(rate, timing.fadeStart, timing.fadeEnd, incomingGain, gain, spec.automation(), outgoingTempo?.bpm)
+        val mix =
+            AutomatedMix(
+                rate,
+                timing.fadeStart,
+                timing.fadeEnd,
+                incomingGain,
+                gain,
+                spec.automation(),
+                outgoingTempo?.at(timing.fadeStart)?.bpm,
+            )
         writeAutomatedMix(mix, blend, outgoing, incomingGain, output, isCancelled)
         return transition
     }
 
     override fun close() {
-        if (backend.isInitialized()) backend.value.close()
+        backend?.close()
     }
 }
 
@@ -144,13 +174,15 @@ internal fun timingOf(
     outgoingTempo: MixTempo?,
     incomingTempo: MixTempo?,
 ): Timing {
-    val outgoingBpm = outgoingTempo?.bpm
     val outgoingStart = spec.outgoingStartMs / 1000.0
     val incomingStart = spec.incomingStartMs / 1000.0
+    val outgoing = outgoingTempo?.at(outgoingStart)
+    val incoming = incomingTempo?.at(incomingStart)
+    val outgoingBpm = outgoing?.bpm
     val bar = crossfadeSeconds(1, outgoingBpm, fallbackSeconds = spec.blendSeconds(outgoingBpm) / spec.bars)
     val plan =
-        if (spec.beatMatch && outgoingTempo != null && incomingTempo != null) {
-            planBeatMatched(outgoingTempo, incomingTempo, spec, AUTOMIX_ANALYSIS_SAMPLE_RATE)
+        if (spec.beatMatch && outgoing != null && incoming != null) {
+            planBeatMatched(outgoing, incoming, spec, AUTOMIX_ANALYSIS_SAMPLE_RATE)
         } else {
             null
         }
@@ -249,6 +281,10 @@ internal fun planBeatMatched(
     if (outgoingBeats.size < 4 || incomingBeats.size < 4) return null
     // The outgoing start is the beat the editor (or Auto) chose, any beat of a bar; the incoming one keeps the bars together.
     val firstBeat = nearestIndex(outgoingBeats, spec.outgoingStartMs / 1000.0)
+    val crossfadeBeats = spec.bars * BEATS_PER_BAR
+    val required = crossfadeBeats * incomingBeatsPerCycle / outgoingBeatsPerCycle
+    val target = nearestIndex(incomingBeats, spec.incomingStartMs / 1000.0)
+    if (incoming.partial && target + required >= incomingBeats.size) return null
     val secondBeat =
         barAlignedBeat(
             outgoingBeats,
@@ -256,10 +292,9 @@ internal fun planBeatMatched(
             firstBeat,
             incomingBeats,
             incoming.downbeats,
-            nearestIndex(incomingBeats, spec.incomingStartMs / 1000.0),
+            target,
             outgoingBeatsPerCycle to incomingBeatsPerCycle,
-        )
-    val crossfadeBeats = spec.bars * BEATS_PER_BAR
+        ) { !incoming.partial || it + required < incomingBeats.size }
     if (firstBeat < 0 || secondBeat < 0 || firstBeat + crossfadeBeats >= outgoingBeats.size) return null
 
     return runCatching {

@@ -30,6 +30,11 @@ import java.util.concurrent.CancellationException
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
+private const val URGENT_MODEL_THREADS = 4
+
+// Empty lets Android schedule the workers. ORT accepts one CPU set per worker, excluding the caller.
+private const val URGENT_MODEL_AFFINITY = ""
+
 internal actual fun automixPlatform(): AutomixPlatform? {
     // BeatWeave's minimum.
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
@@ -57,6 +62,8 @@ internal actual fun automixPlatform(): AutomixPlatform? {
             System.load(it.absolutePath)
         },
         pauseReason = watchDeviceStrain(context),
+        urgentThreads = minOf(URGENT_MODEL_THREADS, Runtime.getRuntime().availableProcessors()),
+        urgentAffinity = URGENT_MODEL_AFFINITY,
         enterBackground = {
             val thread = Process.myTid()
             val priority = Process.getThreadPriority(thread)

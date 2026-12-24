@@ -3,6 +3,7 @@ package com.metrolist.shared.playback
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.entities.MixingTransitionEntity
 import com.metrolist.shared.db.entities.SongAnalysisEntity
+import com.metrolist.shared.db.entities.TRANSITION_ANALYSIS_SUFFIX
 import com.metrolist.shared.playback.mix.AUTO_EQ
 import com.metrolist.shared.playback.mix.AUTO_VOLUME
 import com.metrolist.shared.playback.mix.CustomCurves
@@ -305,13 +306,26 @@ fun loudnessEnvelope(
 /** The envelope value at [index], 0–1. */
 fun ByteArray.loudnessAt(index: Int): Float = (getOrNull(index)?.toInt()?.and(0xFF) ?: 0) / 255f
 
+// The ordinary edges suffix also covers a verified whole-song grid. Only local grids have holes.
+internal const val LOCAL_GRID_SUFFIX = "+local$TRANSITION_ANALYSIS_SUFFIX"
+internal const val EDGE_GAP_SECONDS = 2.0
+
 internal fun SongAnalysisEntity.toTempo() =
     MixTempo(
         bpm,
         secondsFromJson(beatsJson),
         secondsFromJson(downbeatsJson),
         songSeconds = (waveform?.size ?: 0) / MIXING_WAVEFORM_PER_SECOND.toDouble(),
+        partial = detectorId.endsWith(LOCAL_GRID_SUFFIX),
     )
+
+/** The editor works on the outgoing half of one song and the incoming half of the other. */
+internal fun SongAnalysisEntity.forTransitionSide(outgoing: Boolean): SongAnalysisEntity {
+    if (!detectorId.endsWith(LOCAL_GRID_SUFFIX)) return this
+    val local = tempo.edge(outgoing)
+    if (local === tempo) return this
+    return copy(bpm = local.bpm, beatsJson = Json.encodeToString(local.beats), downbeatsJson = Json.encodeToString(local.downbeats))
+}
 
 private fun secondsFromJson(json: String): DoubleArray =
     runCatching {
@@ -322,9 +336,14 @@ private fun secondsFromJson(json: String): DoubleArray =
 fun isBeatMatchable(
     outgoing: SongAnalysisEntity?,
     incoming: SongAnalysisEntity?,
-): Boolean =
-    outgoing != null && incoming != null && pulseRatio(outgoing.tempo.bpm, incoming.tempo.bpm) != null &&
-        outgoing.tempo.beats.size >= 4 && incoming.tempo.beats.size >= 4
+): Boolean {
+    val a = outgoing?.tempo?.edge(outgoing = true) ?: return false
+    val b = incoming?.tempo?.edge(outgoing = false) ?: return false
+    val ratio = pulseRatio(a.bpm, b.bpm) ?: return false
+    val beats = MIXING_BAR_COUNTS.first() * BEATS_PER_BAR
+    return a.beats.size >= (if (a.partial) beats + 1 else 4) &&
+        b.beats.size >= (if (b.partial) beats * ratio.second / ratio.first + 1 else 4)
+}
 
 /** Where each song's side of a transition may start, in seconds on its own clock. */
 data class TransitionStartLimits(

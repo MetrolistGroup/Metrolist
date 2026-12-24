@@ -22,8 +22,10 @@ import com.metrolist.shared.db.entities.SongAlbumMap
 import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.db.entities.SongEntity
 import com.metrolist.shared.db.entities.TRANSITION_ANALYSIS_SUFFIX
+import com.metrolist.shared.playback.forTransitionSide
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 data class CachedAudioPath(
     val songId: String,
@@ -378,7 +380,12 @@ interface CacheDao {
     suspend fun songAnalysis(songId: String): SongAnalysisEntity?
 
     @Query("SELECT * FROM song_analysis WHERE songId IN (:songIds) AND detectorId LIKE '%$SONG_ANALYSIS_KEY_SUFFIX'")
-    fun songAnalysesWithWaveform(songIds: List<String>): Flow<List<SongAnalysisEntity>>
+    fun waveformRows(songIds: List<String>): Flow<List<SongAnalysisEntity>>
+
+    fun songAnalysesWithWaveform(songIds: List<String>): Flow<List<SongAnalysisEntity>> =
+        waveformRows(songIds).map { rows ->
+            if (songIds.size == 2) rows.map { it.forTransitionSide(outgoing = it.songId == songIds.first()) } else rows
+        }
 
     // Analyses from before the editor's waveform or the current key detector are redone once.
     @Query(
