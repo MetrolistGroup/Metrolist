@@ -196,12 +196,13 @@ private fun <T> FloatingNavigationBar(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 pillItems.forEach { item ->
+                    val itemWeight by animateFloatAsState(if (item.key == selectedKey) 1.4f else 1f, spring(dampingRatio = 0.9f, stiffness = 700f), label = "itemWeight")
                     FloatingNavigationItem(
                         item = item,
                         selected = item.key == selectedKey,
                         onClick = { onSelect(item.key) },
                         modifier =
-                            Modifier.weight(1f).then(itemModifier(item.key)).onGloballyPositioned {
+                            Modifier.weight(itemWeight).then(itemModifier(item.key)).onGloballyPositioned {
                                 val left = it.positionInParent().x + insetPx
                                 bounds[item.key] = left..(left + it.size.width)
                             },
@@ -289,7 +290,7 @@ private fun <T> FloatingNavigationItem(
         contentAlignment = Alignment.Center,
     ) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp),
+            modifier = Modifier.padding(horizontal = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.Center,
         ) {
@@ -300,7 +301,7 @@ private fun <T> FloatingNavigationItem(
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Icon(imageVector = item.selectedIcon, contentDescription = null, tint = contentColor)
-                    Spacer(Modifier.width(8.dp))
+                    Spacer(Modifier.width(6.dp))
                 }
             }
             Text(
