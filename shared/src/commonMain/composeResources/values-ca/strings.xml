@@ -1768,7 +1768,6 @@
     <string name="shortcut_toggle_shortcuts">Commuta el panell de dreceres</string>
     <string name="shortcut_developer_log">Visor de registre de desenvolupador</string>
     <string name="shortcut_dismiss_dialogs">Tanca els diàlegs o surt de pantalla completa</string>
-    <string name="shortcut_reload_app">Recarregar l’aplicació</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Afegeix la romanització sota la lletra</string>
     <string name="allow_song_to_be_liked_again">Permet tornar a marcar aquesta cançó amb m’agrada.</string>
