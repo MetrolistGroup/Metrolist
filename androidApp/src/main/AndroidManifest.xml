@@ -290,7 +290,7 @@
 
         <activity-alias
             android:name=".MainActivityOriginal"
-            android:enabled="true"
+            android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher"
             android:label="${appLabel}"
@@ -888,6 +888,24 @@
             android:enabled="false"
             android:exported="true"
             android:icon="@mipmap/ic_launcher_train_white"
+            android:label="${appLabel}"
+            android:targetActivity="com.metrolist.android.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.APP_MUSIC" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>
+
+        <activity-alias
+            android:name=".MainActivityChristmas"
+            android:enabled="true"
+            android:exported="true"
+            android:icon="@mipmap/ic_launcher_christmas"
             android:label="${appLabel}"
             android:targetActivity="com.metrolist.android.MainActivity">
             <intent-filter>
