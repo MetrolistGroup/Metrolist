@@ -12,6 +12,7 @@ import com.metrolist.shared.generated.resources.automix_desc_download
 import com.metrolist.shared.generated.resources.automix_download_confirm
 import com.metrolist.shared.generated.resources.automix_download_failed
 import com.metrolist.shared.generated.resources.automix_downloading
+import com.metrolist.shared.generated.resources.beta_tag
 import com.metrolist.shared.generated.resources.mixing_enable
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.playback.automix.Automix
@@ -58,7 +59,7 @@ fun mixingMenuActions(playlistId: String): List<PlayerMenuAction> {
     val switch =
         PlayerMenuAction(
             icon = MetrolistIcons.Outlined.Tune,
-            title = stringResource(Res.string.mixing_enable),
+            title = "${stringResource(Res.string.mixing_enable)} ${stringResource(Res.string.beta_tag)}",
             description =
                 when (state) {
                     AutomixComponentsState.READY -> null
