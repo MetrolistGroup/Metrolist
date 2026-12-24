@@ -8,6 +8,7 @@ package com.metrolist.desktop.ui.screens
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -101,14 +102,16 @@ fun StatsScreen() {
     var artistFallbacks by remember { mutableStateOf<Map<String, String?>>(emptyMap()) }
     var showWrapped by rememberSaveable { mutableStateOf(false) }
     if (showWrapped) {
-        WrappedScreen(
-            database = koinInject<MusicDatabase>(),
-            playbackController = LocalPlaybackController.current,
-            onBack = { showWrapped = false },
-            onExport = { saveImage(it, exportLabel, "metrolist-wrapped.png") },
-            exportLabel = exportLabel,
-            desktopLayout = true,
-        )
+        key(LayoutUtils.contentRefreshKey) {
+            WrappedScreen(
+                database = koinInject<MusicDatabase>(),
+                playbackController = LocalPlaybackController.current,
+                onBack = { showWrapped = false },
+                onExport = { saveImage(it, exportLabel, "metrolist-wrapped.png") },
+                exportLabel = exportLabel,
+                desktopLayout = true,
+            )
+        }
         return
     }
 

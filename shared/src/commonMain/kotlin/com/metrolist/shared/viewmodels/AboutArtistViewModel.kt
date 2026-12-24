@@ -61,7 +61,10 @@ class AboutArtistViewModel(
         }
     }
 
-    fun load(catalogTitles: List<String>) {
+    fun load(
+        catalogTitles: List<String>,
+        force: Boolean = false,
+    ) {
         val language = cache.currentLanguage()
         if (loadJob?.isActive == true && loadLanguage == language && loadCatalogTitles == catalogTitles) return
         loadJob?.cancel()
@@ -72,7 +75,7 @@ class AboutArtistViewModel(
             scope.launch {
                 Logger.d(TAG, "load start artistId=$artistId cached=${_uiState.value.lastFmData != null}")
                 try {
-                    cache.refresh(artistId, artistName, catalogTitles, client)
+                    cache.refresh(artistId, artistName, catalogTitles, client, force)
                     _uiState.update { it.copy(lastFmData = cache.get(artistId) ?: LastFmArtistData(), isLoading = false, hasError = false) }
                 } catch (e: CancellationException) {
                     throw e

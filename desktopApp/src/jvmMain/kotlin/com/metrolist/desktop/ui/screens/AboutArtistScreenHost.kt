@@ -8,6 +8,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.content.ArtistState
+import com.metrolist.desktop.ui.layouts.LayoutUtils
 import com.metrolist.desktop.utils.saveArtistPhoto
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.settings.Settings
@@ -29,8 +30,17 @@ fun AboutArtistScreenHost(
     val viewModel = remember(artistId, artistName) { AboutArtistViewModel(artistId, artistName, scope) }
     val uiState by viewModel.uiState.collectAsState()
     val catalogTitles = remember(ArtistState.artistData) { artistCatalogTitles(ArtistState.artistData) }
-    LaunchedEffect(viewModel, catalogTitles, ArtistState.isArtistLoading, Settings.shared.lastResolvedContentLanguage) {
-        if (!ArtistState.isArtistLoading) viewModel.load(catalogTitles)
+    val initialRefreshKey = remember(viewModel) { LayoutUtils.contentRefreshKey }
+    LaunchedEffect(
+        viewModel,
+        catalogTitles,
+        ArtistState.isArtistLoading,
+        Settings.shared.lastResolvedContentLanguage,
+        LayoutUtils.contentRefreshKey,
+    ) {
+        if (!ArtistState.isArtistLoading) {
+            viewModel.load(catalogTitles, force = LayoutUtils.contentRefreshKey != initialRefreshKey)
+        }
     }
     val photoActions =
         remember(artistName) {

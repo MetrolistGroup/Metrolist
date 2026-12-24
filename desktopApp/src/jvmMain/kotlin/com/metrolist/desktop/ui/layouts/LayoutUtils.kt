@@ -76,11 +76,18 @@ object LayoutUtils {
             }
 
             is Screen.AboutArtist -> {
-                { ArtistState.fetchArtistData(route.id, addToHistory = false) }
+                {
+                    ArtistState.fetchArtistData(route.id, addToHistory = false)
+                    contentRefreshKey++
+                }
             }
 
             is Screen.Playlist -> {
-                { PlaylistAlbumState.fetchPlaylistData(route.id, route.thumbnailHint, addToHistory = false, forceRefresh = true) }
+                if (PlaylistAlbumState.isPlaylistReordering) {
+                    null
+                } else {
+                    { PlaylistAlbumState.fetchPlaylistData(route.id, route.thumbnailHint, addToHistory = false, forceRefresh = true) }
+                }
             }
 
             is Screen.Album -> {
@@ -100,8 +107,9 @@ object LayoutUtils {
             }
 
             is Screen.HomeSection -> {
-                // Shelves built only from Home items have no endpoint of their own.
-                if (route.section?.browseId != null || route.section?.continuation != null) ({ contentRefreshKey++ }) else null
+                // Only an endpoint returns a fresh first page. A continuation extends the items already taken from Home.
+                val section = route.section
+                if (section?.browseId != null && section.continuation == null) ({ contentRefreshKey++ }) else null
             }
 
             is Screen.Podcast -> {
