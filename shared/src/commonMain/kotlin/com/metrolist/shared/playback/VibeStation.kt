@@ -14,25 +14,27 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.utils.Logger
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
-import kotlinx.coroutines.flow.conflate
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.takeWhile
+import kotlinx.coroutines.flow.transformWhile
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.mp.KoinPlatform
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.days
+import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
 
 enum class VibeStatus { IDLE, LOADING, PLAYING, FAILED }
@@ -49,27 +51,32 @@ object VibeStation {
     private const val RECENT_SEEDS = 20
     private const val MAX_RADIO_PAGES = 4
     private val queueTimeout = 10.seconds
+    private val minRetryDelay = 5.seconds
+    private val maxRetryDelay = 5.minutes
     private val topSongsPeriod = 30.days
 
     private class Vibe(
         val seed: SongItem?,
         val title: String?,
     ) {
-        var queueIds = emptySet<String>()
+        private var queueKeys = emptySet<Long>()
+        val isPlaying: Boolean get() = queueKeys.isNotEmpty()
         val usedIds = mutableSetOf<String>()
         var radioSeedId = seed?.id
         var continuation: String? = null
         var home: HomeSeeds? = null
 
-        fun follow(queue: List<SongItem>) {
-            queueIds = queue.mapTo(hashSetOf(), SongItem::id)
-            usedIds += queueIds
+        fun follow(queue: MusicQueueState) {
+            queueKeys = queue.entries.mapTo(hashSetOf()) { it.key }
+            queue.entries.mapTo(usedIds) { it.song.id }
         }
 
-        // Edits keep most of the queue, a new selection replaces it.
-        fun matches(queue: List<SongItem>): Boolean =
-            queue.isNotEmpty() && queue.size * 2 >= queueIds.size &&
-                queue.count { it.id in queueIds } * 2 >= minOf(queue.size, queueIds.size)
+        // Edits keep most entries. Another queue keeps the playing one at most.
+        fun matches(queue: MusicQueueState): Boolean {
+            val size = queue.entries.size
+            return size > 0 && size * 2 >= queueKeys.size &&
+                queue.entries.count { it.key in queueKeys } * 2 >= minOf(size, queueKeys.size)
+        }
     }
 
     private class HomeSeeds(
@@ -89,16 +96,16 @@ object VibeStation {
         if (song.canStartVibe) active.value = Vibe(seed = song, title = null)
     }
 
-    suspend fun attach(controller: PlaybackController) {
+    suspend fun attach(getController: () -> PlaybackController) {
+        val controller by lazy(getController)
         active.collectLatest { vibe ->
             if (vibe == null) return@collectLatest
             var status = VibeStatus.IDLE
-            // A recreated controller picks up the running vibe.
-            if (vibe.queueIds.isEmpty()) {
+            if (!vibe.isPlaying) {
                 _personalStatus.value = if (vibe.seed == null) VibeStatus.LOADING else VibeStatus.IDLE
                 status = if (vibe.seed == null) playPersonal(vibe, controller) else playFrom(vibe.seed, vibe, controller)
             }
-            if (vibe.queueIds.isNotEmpty()) {
+            if (vibe.isPlaying) {
                 _personalStatus.value = if (vibe.seed == null) VibeStatus.PLAYING else VibeStatus.IDLE
                 keepFilled(vibe, controller)
             }
@@ -118,8 +125,8 @@ object VibeStation {
         controller.playQueueAtGeneration(generation, songs, queueTitle = vibe.title)
         val songIds = songs.mapTo(hashSetOf(), SongItem::id)
         withTimeoutOrNull(queueTimeout) {
-            controller.presentationState.first { state -> state.queue.any() && state.queue.all { it.id in songIds } }
-        }?.let { vibe.follow(it.queue) }
+            controller.queueState.first { queue -> queue.entries.any() && queue.entries.all { it.song.id in songIds } }
+        }?.let(vibe::follow)
         return VibeStatus.IDLE
     }
 
@@ -128,11 +135,11 @@ object VibeStation {
         vibe: Vibe,
         controller: PlaybackController,
     ): VibeStatus {
-        val previous = controller.presentationState.first().queue
+        val previous = controller.queueState.first().entries
         controller.startRadio(seed)
         withTimeoutOrNull(queueTimeout) {
-            controller.presentationState.first { state -> state.queue != previous && state.queue.any { it.id == seed.id } }
-        }?.let { vibe.follow(it.queue) }
+            controller.queueState.first { queue -> queue.entries != previous && queue.entries.any { it.song.id == seed.id } }
+        }?.let(vibe::follow)
         return VibeStatus.IDLE
     }
 
@@ -140,30 +147,29 @@ object VibeStation {
         vibe: Vibe,
         controller: PlaybackController,
     ) {
-        // The queue is empty while a recreated controller connects.
-        var connecting = true
-        controller.presentationState
-            .map { it.queue to it.currentQueueIndex }
+        combine(controller.queueState, controller.stopsAtEndOfPlaylist, ::Pair)
             .distinctUntilChanged()
-            .conflate()
-            .takeWhile { (queue, _) ->
-                connecting = connecting && queue.isEmpty()
-                connecting || vibe.matches(queue)
-            }.collect { (queue, index) ->
-                if (queue.isEmpty()) return@collect
+            // The replacing queue is emitted too, so it cancels a pending refill.
+            .transformWhile {
+                emit(it)
+                vibe.matches(it.first)
+            }.collectLatest { (queue, stopsAtEnd) ->
+                if (!vibe.matches(queue)) return@collectLatest
                 vibe.follow(queue)
-                if (queue.lastIndex - index >= REFILL_THRESHOLD) return@collect
+                if (stopsAtEnd || queue.entries.lastIndex - queue.currentIndex >= REFILL_THRESHOLD) return@collectLatest
                 // The player loads the first radio page itself.
-                if (queue.size == 1 && vibe.seed != null) {
-                    val loaded = withTimeoutOrNull(queueTimeout) { controller.presentationState.first { it.queue.size != 1 } }
-                    if (loaded != null) return@collect
+                if (queue.entries.size == 1 && vibe.seed != null) delay(queueTimeout)
+                var retryDelay = minRetryDelay
+                while (true) {
+                    val songs = nextSongs(vibe)
+                    if (!vibe.matches(controller.queueState.first())) return@collectLatest
+                    if (songs.isNotEmpty()) {
+                        controller.addToQueueAtGeneration(controller.playbackReplacementGeneration, songs)
+                        return@collectLatest
+                    }
+                    delay(retryDelay)
+                    retryDelay = minOf(retryDelay * 2, maxRetryDelay)
                 }
-                val songs = nextSongs(vibe)
-                val current = controller.presentationState.first().queue
-                if (!vibe.matches(current)) return@collect
-                val queuedIds = current.mapTo(hashSetOf(), SongItem::id)
-                val additions = songs.filterNot { it.id in queuedIds }
-                if (additions.isNotEmpty()) controller.addToQueueAtGeneration(controller.playbackReplacementGeneration, additions)
             }
     }
 
@@ -216,7 +222,7 @@ object VibeStation {
         }
 
     private suspend fun loadHomeSeeds(): HomeSeeds? =
-        try {
+        loadOrNull {
             val items =
                 GlobalYouTubeRepository.instance
                     .getHomePageData()
@@ -226,11 +232,6 @@ object VibeStation {
                 playlists = items.filterIsInstance<PlaylistItem>(),
                 songIds = items.filterIsInstance<SongItem>().filter { it.canStartVibe }.map { it.id },
             )
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Exception) {
-            Logger.w(TAG, "Failed to load Home seeds (${error::class.simpleName})")
-            null
         }
 
     private suspend fun radioSongs(
@@ -265,18 +266,20 @@ object VibeStation {
         return unused.filterNot { it.id in recentIds }.ifEmpty { unused }
     }
 
-    private suspend fun songsOrEmpty(load: suspend () -> List<SongItem>): List<SongItem> =
+    private suspend fun songsOrEmpty(load: suspend () -> List<SongItem>): List<SongItem> = loadOrNull(load).orEmpty()
+
+    private suspend fun <T> loadOrNull(load: suspend () -> T): T? =
         try {
             load()
-        } catch (error: CancellationException) {
-            throw error
         } catch (error: Exception) {
+            // An account change cancels only the request.
+            currentCoroutineContext().ensureActive()
             Logger.w(TAG, "Failed to load songs (${error::class.simpleName})")
-            emptyList()
+            null
         }
 }
 
 @Composable
 fun VibeHost(playbackController: PlaybackController) {
-    LaunchedEffect(playbackController) { VibeStation.attach(playbackController) }
+    LaunchedEffect(playbackController) { VibeStation.attach { playbackController } }
 }

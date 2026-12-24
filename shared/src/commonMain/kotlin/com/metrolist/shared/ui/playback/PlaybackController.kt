@@ -8,13 +8,16 @@ import com.metrolist.shared.model.RadioQueueChip
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.MusicQueueEntry
+import com.metrolist.shared.playback.MusicQueueState
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 enum class PlaybackError {
     STREAM_UNAVAILABLE,
@@ -83,6 +86,12 @@ interface PlaybackController {
 
     val playbackCommandGeneration: Long get() = 0L
     val playbackCommands: Flow<Long> get() = flowOf(0L)
+
+    // Entry keys survive edits and change when the queue is replaced.
+    val queueState: Flow<MusicQueueState>
+        get() = presentationState.map { MusicQueueState(it.queueEntries.orEmpty(), it.currentQueueIndex) }.distinctUntilChanged()
+    val stopsAtEndOfPlaylist: Flow<Boolean>
+        get() = presentationState.map { it.sleepTimerState.stopAtEndOfPlaylist }.distinctUntilChanged()
     val listState: Flow<PlaybackListState> get() = presentationState.listStates()
     val canSkipNext: Boolean get() = state.value.canSkipNext()
     val canSkipNextFlow: Flow<Boolean>? get() = null

@@ -24,6 +24,7 @@ class AndroidPlaybackController(
     override val playbackCommandGeneration: Long get() = connection.playbackCommandGeneration
     override val playbackCommands = connection.playbackCommands
     override val explicitPlaybackGeneration: Long get() = connection.explicitPlaybackGeneration
+    override val queueState = connection.queueState
 
     override fun reserveExplicitPlaybackGeneration(): Long = connection.reserveExplicitPlaybackGeneration()
 
