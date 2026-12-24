@@ -956,9 +956,14 @@
         </activity-alias>
 
         <service
-            android:name="com.metrolist.shared.youtube.playback.PoTokenService"
+            android:name="com.metrolist.shared.youtube.playback.MetrolistPoTokenService"
             android:exported="false"
             android:process=":potoken" />
+
+        <!-- Replaced by MetrolistPoTokenService. -->
+        <service
+            android:name="com.metrolist.innertubex.extraction.potoken.WebViewPoTokenService"
+            tools:node="remove" />
 
         <service
             android:name="com.metrolist.android.playlistimport.AndroidPlaylistImportService"

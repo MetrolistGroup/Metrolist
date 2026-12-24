@@ -2,8 +2,8 @@ package com.metrolist.desktop.youtube
 
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.web.DesktopWebViewAvailability
+import com.metrolist.innertubex.extraction.potoken.PAGE_BOUND_PO_TOKEN_SCRIPT
 import com.metrolist.shared.youtube.playback.PAGE_BOUND_PO_TOKEN_USER_AGENT
-import com.metrolist.shared.youtube.playback.PAGE_BOUND_TOKEN_SCRIPT
 import com.sun.jna.Native
 import com.sun.jna.Pointer
 import com.sun.jna.platform.win32.User32
@@ -82,7 +82,7 @@ private class WindowsTokenWebView(
             zoom = false,
             transparent = false,
             backgroundColor = Rgba(0u, 0u, 0u, 255u),
-            initScript = PAGE_BOUND_TOKEN_SCRIPT,
+            initScript = PAGE_BOUND_PO_TOKEN_SCRIPT,
             clipboard = false,
             devTools = false,
             navigationGestures = false,

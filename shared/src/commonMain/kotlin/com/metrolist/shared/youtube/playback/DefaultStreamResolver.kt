@@ -14,6 +14,7 @@ import com.metrolist.innertubex.extraction.strategy.ClientFailureKind
 import com.metrolist.innertubex.extraction.strategy.ClientHealthScope
 import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.metrolist.innertubex.extraction.strategy.PlaybackTransport
+import com.metrolist.innertubex.extraction.streamingTokenSupplier
 import com.metrolist.innertubex.models.YouTubeClient
 import com.metrolist.shared.api.PLAYER_NEXT_RESPONSE_LIMIT
 import com.metrolist.shared.api.YouTubeResponseParser.asObject
@@ -1246,7 +1247,7 @@ class DefaultStreamResolver(
         val tokenSupplier =
             (audioBootstrap ?: videoBootstrap)
                 ?.takeIf { audioBootstrap?.poToken == null || videoBootstrap?.poToken == null }
-                ?.let { sabrStreamingTokenSupplier(it, profileId, innerTube, tokenProvider) }
+                ?.let { streamingTokenSupplier(it, profileId, innerTube, tokenProvider) }
         val durationSeconds = finiteDurationSeconds ?: sourceDurationSeconds?.takeIf { it > 0L }
         val isHls =
             mimeType.orEmpty().contains("mpegurl", ignoreCase = true) ||
