@@ -345,11 +345,123 @@ internal fun smoothstep(x: Float): Float {
 internal fun s16(sample: Float): Short = (sample.coerceIn(-1f, 1f) * Short.MAX_VALUE).toInt().toShort()
 
 /**
- * Renders a blend from its [automation] as S16LE stereo for the player's PCM path. Each song runs through its own 3-band EQ
+ * Mixes a blend from its [automation], block by block, for the offline render and the editor's live preview alike. Each song runs through its own 3-band EQ
  * and sweep filter and its volume curve; the outgoing song then feeds its reverb, echo and delay after the fader, so their
  * tails ring on once it has gone. The incoming song starts at level [incomingStartGain] (matching the outgoing song's
  * loudness) and eases to [incomingGain], its normal level, which is where the real track takes over.
  */
+internal class AutomatedMix(
+    private val sampleRate: Int,
+    private val fadeStartSeconds: Double,
+    fadeEndSeconds: Double,
+    private val incomingGain: Float,
+    private val incomingStartGain: Float,
+    private val automation: MixAutomation,
+    outgoingBpm: Double?,
+) {
+    private val fadeLength = (fadeEndSeconds - fadeStartSeconds).coerceAtLeast(1e-6)
+    private val eqA = ThreeBandEq(sampleRate)
+    private val eqB = ThreeBandEq(sampleRate)
+    private val filterA = SweepFilter(sampleRate)
+    private val filterB = SweepFilter(sampleRate)
+    private val splitA = if (automation.splitBass) BassSplit(sampleRate, AUTO_BASS_HZ) else null
+    private val splitB = if (automation.splitBass) BassSplit(sampleRate, AUTO_BASS_HZ) else null
+    private var bassA = 1.0
+    private var bassB = 0.0
+    private val limiter = PeakLimiter(sampleRate)
+    private val beatSeconds = 60.0 / (outgoingBpm?.takeIf { it.isFinite() && it > 0 } ?: 120.0)
+    private val echo = if (automation.echoWet.exceeds(0.0)) EchoDelay(sampleRate, automation.effectBeats * beatSeconds, 0.45f) else null
+    private val delay = if (automation.delayWet.exceeds(0.0)) EchoDelay(sampleRate, automation.effectBeats * beatSeconds, 0f) else null
+    private val reverb = if (automation.reverbWet.exceeds(0.0)) Reverb(sampleRate) else null
+    private val noise = if (automation.noiseColorOut.exceeds(0.5)) NoiseSource(sampleRate) else null
+    private val sampleOut = DoubleArray(2)
+    private var volumeA = 1.0
+    private var volumeB = 0.0
+    private var levelB = incomingGain.toDouble()
+    private var gainsA = doubleArrayOf(1.0, 1.0, 1.0)
+    private var gainsB = doubleArrayOf(1.0, 1.0, 1.0)
+    private var neutralA = true
+    private var neutralB = true
+    private var dry = 1.0
+    private var echoWet = 0.0
+    private var delayWet = 0.0
+    private var reverbWet = 0.0
+    private var noiseLevel = 0.0
+
+    /** Mixes [count] frames of both songs from [frame] of the outgoing song's clock into [output], as float stereo. */
+    fun process(
+        frame: Long,
+        a: FloatArray,
+        b: FloatArray,
+        count: Int,
+        output: FloatArray,
+    ) {
+        for (i in 0 until count) {
+            if (i % CONTROL_FRAMES == 0) {
+                val seconds = (frame + i + CONTROL_FRAMES / 2).toDouble() / sampleRate
+                val u = ((seconds - fadeStartSeconds) / fadeLength).coerceIn(0.0, 1.0)
+                volumeA = automation.volumeOut.at(u)
+                volumeB = automation.volumeIn.at(u)
+                bassA = 2 * automation.eqLowOut.at(u)
+                bassB = 2 * automation.eqLowIn.at(u)
+                levelB = incomingStartGain + (incomingGain - incomingStartGain) * smoothstep(u.toFloat()).toDouble()
+                val lowA = automation.eqLowOut.at(u)
+                val midA = automation.eqMidOut.at(u)
+                val highA = automation.eqHighOut.at(u)
+                val lowB = automation.eqLowIn.at(u)
+                val midB = automation.eqMidIn.at(u)
+                val highB = automation.eqHighIn.at(u)
+                neutralA = isNeutral(lowA) && isNeutral(midA) && isNeutral(highA)
+                neutralB = isNeutral(lowB) && isNeutral(midB) && isNeutral(highB)
+                gainsA = doubleArrayOf(eqGain(lowA), eqGain(midA), eqGain(highA))
+                gainsB = doubleArrayOf(eqGain(lowB), eqGain(midB), eqGain(highB))
+                filterA.setControl(automation.cutoffOut.at(u))
+                filterB.setControl(automation.cutoffIn.at(u))
+                val echoControl = automation.echoWet.at(u)
+                val delayControl = automation.delayWet.at(u)
+                val reverbControl = automation.reverbWet.at(u)
+                dry = dryGain(echoControl) * dryGain(delayControl) * dryGain(reverbControl)
+                echoWet = wetGain(echoControl)
+                delayWet = wetGain(delayControl)
+                reverbWet = wetGain(reverbControl)
+                val color = automation.noiseColorOut.at(u)
+                noiseLevel = NOISE_LEVEL * ((color - 0.5) / 0.33).coerceIn(0.0, 1.0)
+                noise?.setColor(color)
+            }
+            for (channel in 0..1) {
+                val sa = a[2 * i + channel].toDouble()
+                val sb = b[2 * i + channel].toDouble()
+                val outgoing =
+                    if (splitA != null) {
+                        filterA.process(channel, splitA.process(channel, sa, bassA, volumeA))
+                    } else {
+                        filterA.process(channel, eqA.process(channel, sa, gainsA[0], gainsA[1], gainsA[2], neutralA)) * volumeA
+                    }
+                val incoming =
+                    if (splitB != null) {
+                        filterB.process(channel, splitB.process(channel, sb, bassB, volumeB)) * levelB
+                    } else {
+                        filterB.process(channel, eqB.process(channel, sb, gainsB[0], gainsB[1], gainsB[2], neutralB)) *
+                            volumeB * levelB
+                    }
+                var wet = 0.0
+                echo?.let { wet += it.process(channel, outgoing.toFloat()) * echoWet }
+                delay?.let { wet += it.process(channel, outgoing.toFloat()) * delayWet }
+                reverb?.let { wet += it.process(channel, outgoing.toFloat()) * reverbWet }
+                sampleOut[channel] = outgoing * dry + wet + incoming + (noise?.sample(channel) ?: 0.0) * noiseLevel
+            }
+            echo?.advance()
+            delay?.advance()
+            val gain = limiter.next(maxOf(abs(sampleOut[0]), abs(sampleOut[1])).toFloat())
+            for (channel in 0..1) {
+                val sample = sampleOut[channel].toFloat() * gain
+                output[2 * i + channel] = if (automation.softClip) softClip(sample) else sample
+            }
+        }
+    }
+}
+
+/** Renders a blend as S16LE stereo for the player's PCM path; see [AutomatedMix]. */
 internal fun writeAutomatedMix(
     readOutgoing: (Long, Int) -> FloatArray,
     readIncoming: (Long, Int) -> FloatArray,
@@ -365,105 +477,17 @@ internal fun writeAutomatedMix(
     output: File,
     isCancelled: () -> Boolean,
 ) {
+    val mix = AutomatedMix(sampleRate, fadeStartSeconds, fadeEndSeconds, incomingGain, incomingStartGain, automation, outgoingBpm)
     val bytes = ByteBuffer.allocate(BLOCK_FRAMES * 4).order(ByteOrder.LITTLE_ENDIAN)
-    val fadeLength = (fadeEndSeconds - fadeStartSeconds).coerceAtLeast(1e-6)
-    val eqA = ThreeBandEq(sampleRate)
-    val eqB = ThreeBandEq(sampleRate)
-    val filterA = SweepFilter(sampleRate)
-    val filterB = SweepFilter(sampleRate)
-    val splitA = if (automation.splitBass) BassSplit(sampleRate, AUTO_BASS_HZ) else null
-    val splitB = if (automation.splitBass) BassSplit(sampleRate, AUTO_BASS_HZ) else null
-    var bassA = 1.0
-    var bassB = 0.0
-    val limiter = PeakLimiter(sampleRate)
-    val beatSeconds = 60.0 / (outgoingBpm?.takeIf { it.isFinite() && it > 0 } ?: 120.0)
-    val echo = if (automation.echoWet.exceeds(0.0)) EchoDelay(sampleRate, automation.effectBeats * beatSeconds, 0.45f) else null
-    val delay = if (automation.delayWet.exceeds(0.0)) EchoDelay(sampleRate, automation.effectBeats * beatSeconds, 0f) else null
-    val reverb = if (automation.reverbWet.exceeds(0.0)) Reverb(sampleRate) else null
-    val noise = if (automation.noiseColorOut.exceeds(0.5)) NoiseSource(sampleRate) else null
-    val sampleOut = DoubleArray(2)
-    var volumeA = 1.0
-    var volumeB = 0.0
-    var levelB = incomingGain.toDouble()
-    var gainsA = doubleArrayOf(1.0, 1.0, 1.0)
-    var gainsB = doubleArrayOf(1.0, 1.0, 1.0)
-    var neutralA = true
-    var neutralB = true
-    var dry = 1.0
-    var echoWet = 0.0
-    var delayWet = 0.0
-    var reverbWet = 0.0
-    var noiseLevel = 0.0
+    val mixed = FloatArray(BLOCK_FRAMES * 2)
     BufferedOutputStream(output.outputStream(), 1 shl 16).use { stream ->
         var frame = startFrame
         while (frame < endFrame) {
             if (isCancelled()) throw MixCancelledException()
             val count = minOf(BLOCK_FRAMES.toLong(), endFrame - frame).toInt()
-            val a = readOutgoing(frame, count)
-            val b = readIncoming(frame, count)
+            mix.process(frame, readOutgoing(frame, count), readIncoming(frame, count), count, mixed)
             bytes.clear()
-            for (i in 0 until count) {
-                if (i % CONTROL_FRAMES == 0) {
-                    val seconds = (frame + i + CONTROL_FRAMES / 2).toDouble() / sampleRate
-                    val u = ((seconds - fadeStartSeconds) / fadeLength).coerceIn(0.0, 1.0)
-                    volumeA = automation.volumeOut.at(u)
-                    volumeB = automation.volumeIn.at(u)
-                    bassA = 2 * automation.eqLowOut.at(u)
-                    bassB = 2 * automation.eqLowIn.at(u)
-                    levelB = incomingStartGain + (incomingGain - incomingStartGain) * smoothstep(u.toFloat()).toDouble()
-                    val lowA = automation.eqLowOut.at(u)
-                    val midA = automation.eqMidOut.at(u)
-                    val highA = automation.eqHighOut.at(u)
-                    val lowB = automation.eqLowIn.at(u)
-                    val midB = automation.eqMidIn.at(u)
-                    val highB = automation.eqHighIn.at(u)
-                    neutralA = isNeutral(lowA) && isNeutral(midA) && isNeutral(highA)
-                    neutralB = isNeutral(lowB) && isNeutral(midB) && isNeutral(highB)
-                    gainsA = doubleArrayOf(eqGain(lowA), eqGain(midA), eqGain(highA))
-                    gainsB = doubleArrayOf(eqGain(lowB), eqGain(midB), eqGain(highB))
-                    filterA.setControl(automation.cutoffOut.at(u))
-                    filterB.setControl(automation.cutoffIn.at(u))
-                    val echoControl = automation.echoWet.at(u)
-                    val delayControl = automation.delayWet.at(u)
-                    val reverbControl = automation.reverbWet.at(u)
-                    dry = dryGain(echoControl) * dryGain(delayControl) * dryGain(reverbControl)
-                    echoWet = wetGain(echoControl)
-                    delayWet = wetGain(delayControl)
-                    reverbWet = wetGain(reverbControl)
-                    val color = automation.noiseColorOut.at(u)
-                    noiseLevel = NOISE_LEVEL * ((color - 0.5) / 0.33).coerceIn(0.0, 1.0)
-                    noise?.setColor(color)
-                }
-                for (channel in 0..1) {
-                    val sa = a[2 * i + channel].toDouble()
-                    val sb = b[2 * i + channel].toDouble()
-                    val outgoing =
-                        if (splitA != null) {
-                            filterA.process(channel, splitA.process(channel, sa, bassA, volumeA))
-                        } else {
-                            filterA.process(channel, eqA.process(channel, sa, gainsA[0], gainsA[1], gainsA[2], neutralA)) * volumeA
-                        }
-                    val incoming =
-                        if (splitB != null) {
-                            filterB.process(channel, splitB.process(channel, sb, bassB, volumeB)) * levelB
-                        } else {
-                            filterB.process(channel, eqB.process(channel, sb, gainsB[0], gainsB[1], gainsB[2], neutralB)) *
-                                volumeB * levelB
-                        }
-                    var wet = 0.0
-                    echo?.let { wet += it.process(channel, outgoing.toFloat()) * echoWet }
-                    delay?.let { wet += it.process(channel, outgoing.toFloat()) * delayWet }
-                    reverb?.let { wet += it.process(channel, outgoing.toFloat()) * reverbWet }
-                    sampleOut[channel] = outgoing * dry + wet + incoming + (noise?.sample(channel) ?: 0.0) * noiseLevel
-                }
-                echo?.advance()
-                delay?.advance()
-                val gain = limiter.next(maxOf(abs(sampleOut[0]), abs(sampleOut[1])).toFloat())
-                for (channel in 0..1) {
-                    val sample = sampleOut[channel].toFloat() * gain
-                    bytes.putShort(s16(if (automation.softClip) softClip(sample) else sample))
-                }
-            }
+            for (i in 0 until count * 2) bytes.putShort(s16(mixed[i]))
             stream.write(bytes.array(), 0, bytes.position())
             frame += count
         }
