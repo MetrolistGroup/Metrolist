@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Icon
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -142,6 +143,14 @@ fun MixedBadge(modifier: Modifier = Modifier) {
         ) {
             Icon(MetrolistIcons.Outlined.Tune, contentDescription = null, modifier = Modifier.size(14.dp))
             Text(stringResource(Res.string.mixing_badge), style = MaterialTheme.typography.labelMedium)
+            analysisSummary()?.let {
+                Text(
+                    text = it,
+                    style = MaterialTheme.typography.labelMedium,
+                    color = LocalContentColor.current.copy(alpha = 0.7f),
+                    modifier = Modifier.padding(start = 4.dp),
+                )
+            }
         }
     }
 }
