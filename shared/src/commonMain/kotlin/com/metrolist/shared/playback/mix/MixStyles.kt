@@ -21,6 +21,13 @@ class MixAutomation(
     val delayWet: Curve,
     /** Beats the echo or delay repeats at, when the effect style is one of those. */
     val effectBeats: Double,
+    /**
+     * Auto's recipe: the bass, split off at [AUTO_BASS_HZ], follows the low EQ curves alone (0.5 is full level, linearly),
+     * and the volume curves move only what is above it.
+     */
+    val splitBass: Boolean = false,
+    /** Round off the peaks of two songs at full level, which the limiter alone lets clip. */
+    val softClip: Boolean = false,
 ) {
     companion object {
         fun of(
@@ -58,6 +65,8 @@ class MixAutomation(
                 if (effect?.kind == FxKind.REVERB) wet else Curve.constant(0.0),
                 if (effect?.kind == FxKind.DELAY) wet else Curve.constant(0.0),
                 effect?.beats ?: 1.0,
+                splitBass = volume == AUTO_VOLUME && eq == AUTO_EQ && custom?.volume == null && custom?.eq == null,
+                softClip = volume == AUTO_VOLUME || volume == EQUAL_POWER_VOLUME,
             )
         }
     }
@@ -67,6 +76,16 @@ class MixAutomation(
 internal fun rampWidth(bars: Int): Double = 1.0 / (16 * bars.coerceIn(2, 32))
 
 private const val NEUTRAL = 0.5
+
+/** Auto's own volume and EQ styles, beside the native ids. */
+const val AUTO_VOLUME = 12
+const val EQUAL_POWER_VOLUME = 13
+const val AUTO_EQ = 16
+
+const val AUTO_BASS_HZ = 170.0
+
+/** Where Auto's incoming song reaches full level and its outgoing one starts to leave: 1.5 bars before the end of four. */
+private const val AUTO_HANDOVER = 0.625
 
 private fun CustomCurve.curves() = outgoing.toCurve() to incoming.toCurve()
 
@@ -109,6 +128,15 @@ private fun volumeCurves(
 
         11 -> {
             fadeOutFrom(1.0 - 16 * r) to slowIn
+        }
+
+        AUTO_VOLUME -> {
+            curveOf(line(0.0, AUTO_HANDOVER, 1.0, 1.0), equalPower(AUTO_HANDOVER, 1.0, rising = false)) to
+                curveOf(equalPower(0.0, AUTO_HANDOVER, rising = true), line(AUTO_HANDOVER, 1.0, 1.0, 1.0))
+        }
+
+        EQUAL_POWER_VOLUME -> {
+            curveOf(equalPower(0.0, 1.0, rising = false)) to curveOf(equalPower(0.0, 1.0, rising = true))
         }
 
         else -> {
@@ -184,6 +212,20 @@ private fun eqCurves(
                 neutral,
                 neutral,
                 neutral,
+                neutral,
+                neutral,
+            )
+        }
+
+        // The basses swap at the very end and never play together: a quarter beat's half out, a little less in.
+        AUTO_EQ -> {
+            val cut = 1.0 - r / 2
+            val rise = 1.0 - r * 3 / 8
+            listOf(
+                curveOf(line(0.0, cut, NEUTRAL, NEUTRAL), line(cut, 1.0, NEUTRAL, 0.0)),
+                neutral,
+                neutral,
+                curveOf(line(0.0, rise, 0.0, 0.0), line(rise, 1.0, 0.0, NEUTRAL)),
                 neutral,
                 neutral,
             )

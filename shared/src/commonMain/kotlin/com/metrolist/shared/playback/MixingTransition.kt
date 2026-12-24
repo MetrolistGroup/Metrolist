@@ -3,7 +3,10 @@ package com.metrolist.shared.playback
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.entities.MixingTransitionEntity
 import com.metrolist.shared.db.entities.SongAnalysisEntity
+import com.metrolist.shared.playback.mix.AUTO_EQ
+import com.metrolist.shared.playback.mix.AUTO_VOLUME
 import com.metrolist.shared.playback.mix.CustomCurves
+import com.metrolist.shared.playback.mix.EQUAL_POWER_VOLUME
 import com.metrolist.shared.playback.mix.MixAutomation
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -39,15 +42,18 @@ data class MixingTransitionSpec(
 
     val preset: MixingPreset get() = MixingPresets.byId(presetId)
 
-    fun automation(): MixAutomation =
-        MixAutomation.of(
+    fun automation(): MixAutomation {
+        // Auto's timed crossfade has no beat to swap the basses on: a plain equal-power fade.
+        val timedAuto = timedSeconds != null && preset == MixingPresets.DEFAULT
+        return MixAutomation.of(
             bars,
-            volumeStyle ?: preset.volume,
-            eqStyle ?: preset.eq,
+            volumeStyle ?: if (timedAuto) EQUAL_POWER_VOLUME else preset.volume,
+            eqStyle ?: if (timedAuto) 0 else preset.eq,
             filterStyle ?: preset.filter,
             fxStyle ?: preset.fx,
             customCurves,
         )
+    }
 }
 
 fun MixingTransitionEntity.toSpec() =
@@ -130,15 +136,15 @@ object MixingPresets {
     val AFTERGLOW = MixingPreset("afterglow", volume = 6, eq = 4, filter = 0, fx = 1)
     val NONE = MixingPreset("none", volume = 0, eq = 0, filter = 0, fx = 0)
 
-    /** What an Auto transition plays. */
-    val DEFAULT = FADE
+    /** What an Auto transition plays, and what an edit of one starts from. Not on the shelf: the Auto chip stands for it. */
+    val DEFAULT = MixingPreset("short_blend", volume = AUTO_VOLUME, eq = AUTO_EQ, filter = 0, fx = 0)
 
     val all = listOf(FADE, RISE, BLEND, WAVE, MELT, SLAM, DISSOLVE, SURGE, AFTERGLOW)
 
     // Rows saved before the recipes were redone.
     private val legacy = mapOf("smooth" to FADE, "long_blend" to BLEND, "quick" to SLAM, "clean_fade" to FADE)
 
-    fun byId(id: String): MixingPreset = all.firstOrNull { it.id == id } ?: if (id == NONE.id) NONE else legacy[id] ?: DEFAULT
+    fun byId(id: String): MixingPreset = (all + NONE + DEFAULT).firstOrNull { it.id == id } ?: legacy[id] ?: FADE
 }
 
 /** Blend lengths offered in bars. */

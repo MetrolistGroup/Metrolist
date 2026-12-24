@@ -3,10 +3,8 @@ package com.metrolist.shared.playback
 import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.ui.components.camelotKey
 import kotlin.math.abs
-import kotlin.math.ceil
 import kotlin.math.max
 import kotlin.math.min
-import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 /** Levels below this share of the song's loudest moment count as silence. */
@@ -14,6 +12,9 @@ private const val SILENCE_LEVEL = 0.05f
 
 /** A bar at this share of the song's typical loudness plays at full energy. */
 private const val FULL_ENERGY_SHARE = 0.75f
+
+/** Auto's entry skips bars under this share of the song's typical loudness. */
+private const val QUIET_SHARE = 0.3f
 
 /** The most an Auto blend may cut from the outgoing song's end, and skip of the incoming song's start. */
 private const val MAX_CUT_SECONDS = 45.0
@@ -51,8 +52,8 @@ fun SongAnalysisEntity?.toMixSong(fallbackDurationSeconds: Double): MixSong {
 }
 
 /**
- * The Auto blend of a pair, on the whole songs' clocks: it ends about where the outgoing song stops playing at full energy,
- * and finishes as the incoming song reaches its own. Without usable beats and loudness for both songs, or tempos that can be
+ * The Auto blend of a pair, on the whole songs' clocks: a short one that ends about where the outgoing song stops playing
+ * at full energy, with the incoming song entering on its first downbeat that isn't very quiet. Without usable beats and loudness for both songs, or tempos that can be
  * matched, it is a short timed crossfade that still skips silence. Playback and the editor both use it.
  */
 fun autoMixSpec(
@@ -66,16 +67,15 @@ fun autoMixSpec(
         if (pulse == null) {
             MIXING_BAR_COUNTS.first()
         } else {
-            val wanted = if (keysClash(outgoing.keyName, incoming.keyName)) 4 else 8
+            val wanted = if (keysClash(outgoing.keyName, incoming.keyName)) 2 else 4
             val fits = availableBars(outgoing.bpm, min(outgoing.durationSeconds, incoming.durationSeconds))
             fits.lastOrNull { it <= wanted } ?: fits.first()
         }
     val overlap = if (pulse == null) TIMED_CROSSFADE_SECONDS else crossfadeSeconds(bars, outgoing.bpm)
     val limits = transitionStartLimits(outgoing.durationSeconds, incoming.durationSeconds, overlap)
     val outgoingStart = outgoingStartSeconds(outgoing, outgoingBars, overlap, limits.outgoing, pulse != null)
-    val incomingBarCount = pulse?.let { (first, second) -> ceil(bars * second / first.toDouble()).roundToInt() }
     val latestIncoming = min(MAX_SKIP_SECONDS, limits.incoming.endInclusive)
-    val incomingStart = incomingStartSeconds(incoming, incomingBars, incomingBarCount, overlap, latestIncoming)
+    val incomingStart = incomingStartSeconds(incoming, incomingBars, latestIncoming)
     return MixingTransitionSpec(
         outgoingStartMs = (outgoingStart * 1000).roundToLong(),
         incomingStartMs = (incomingStart * 1000).roundToLong(),
@@ -119,18 +119,13 @@ private fun outgoingStartSeconds(
 private fun incomingStartSeconds(
     song: MixSong,
     bars: SongBars?,
-    /** How many of this song's bars the beat-matched blend covers; null for a timed crossfade. */
-    barCount: Int?,
-    overlap: Double,
     latest: Double,
 ): Double {
     val audibleStart = song.audibleSeconds().start
     val earliest = audibleStart.coerceAtMost(latest)
     if (bars == null) return earliest
     val first = bars.starts.indexOfFirst { it >= audibleStart - 0.5 }.takeIf { it >= 0 } ?: return earliest
-    val full = bars.firstFullEnergy(first)
-    if (barCount == null) return (bars.starts[full] - overlap).coerceIn(earliest, latest)
-    val start = bars.starts[(full - barCount).coerceAtLeast(first)]
+    val start = bars.starts[bars.firstNotQuiet(first)]
     if (start <= latest) return start
     return bars.starts.lastOrNull { it <= latest } ?: earliest
 }
@@ -149,6 +144,7 @@ private class SongBars(
     val starts: DoubleArray,
     private val barSeconds: Double,
     private val full: BooleanArray,
+    private val quiet: BooleanArray,
 ) {
     /** Where the last two full bars in a row end; a lone loud hit in a quiet outro doesn't count. */
     fun fullEnergyEndSeconds(): Double? {
@@ -156,8 +152,8 @@ private class SongBars(
         return starts.getOrNull(last + 1) ?: (starts[last] + barSeconds)
     }
 
-    /** The first bar from [from] that reaches full energy and keeps it; [from] when none does. */
-    fun firstFullEnergy(from: Int): Int = (from until full.size).firstOrNull { full[it] && full.getOrElse(it + 1) { false } } ?: from
+    /** The first bar from [from] that isn't very quiet; [from] when all are. */
+    fun firstNotQuiet(from: Int): Int = (from until quiet.size).firstOrNull { !quiet[it] } ?: from
 }
 
 /** Null when the beats, downbeats or envelope are too thin to measure bars with. */
@@ -183,5 +179,10 @@ private fun MixSong.bars(): SongBars? {
     val middle = loudness.filterIndexed { bar, _ -> starts[bar] in durationSeconds * 0.25..durationSeconds * 0.75 }
     val typical = middle.ifEmpty { loudness.toList() }.sorted().let { it[it.size / 2] }
     if (typical < SILENCE_LEVEL) return null
-    return SongBars(starts.toDoubleArray(), barSeconds, BooleanArray(starts.size) { loudness[it] >= typical * FULL_ENERGY_SHARE })
+    return SongBars(
+        starts.toDoubleArray(),
+        barSeconds,
+        full = BooleanArray(starts.size) { loudness[it] >= typical * FULL_ENERGY_SHARE },
+        quiet = BooleanArray(starts.size) { loudness[it] < typical * QUIET_SHARE },
+    )
 }

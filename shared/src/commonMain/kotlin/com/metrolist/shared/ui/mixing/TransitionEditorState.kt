@@ -120,8 +120,7 @@ class TransitionEditorState(
         get() = volumeStyle != null || eqStyle != null || filterStyle != null || fxStyle != null || !customCurves.isEmpty
 
     /** The curves the blend automates, for drawing over the songs. */
-    val automation: MixAutomation
-        get() = MixAutomation.of(bars, effectiveVolume, effectiveEq, effectiveFilter, effectiveFx, customCurves)
+    val automation: MixAutomation get() = toSpec().automation()
 
     private val initial: MixingTransitionSpec
 

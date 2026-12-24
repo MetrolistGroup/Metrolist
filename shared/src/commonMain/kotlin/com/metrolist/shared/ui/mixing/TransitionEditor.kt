@@ -163,6 +163,8 @@ import com.metrolist.shared.playback.MixingPreview
 import com.metrolist.shared.playback.MixingTransitionChanges
 import com.metrolist.shared.playback.MixingTransitionSpec
 import com.metrolist.shared.playback.loudnessAt
+import com.metrolist.shared.playback.mix.AUTO_EQ
+import com.metrolist.shared.playback.mix.AUTO_VOLUME
 import com.metrolist.shared.playback.mix.Curve
 import com.metrolist.shared.playback.mix.CurvePoint
 import com.metrolist.shared.playback.mix.toCurve
@@ -211,6 +213,7 @@ private val presetNames: Map<String, StringResource> =
 private val volumeNames: Map<Int, StringResource> =
     mapOf(
         CUSTOM_STYLE to Res.string.mixing_transition_custom,
+        AUTO_VOLUME to Res.string.mixing_transition_auto,
         6 to Res.string.mixing_style_volume_6,
         7 to Res.string.mixing_style_volume_7,
         5 to Res.string.mixing_style_volume_5,
@@ -224,6 +227,7 @@ private val volumeNames: Map<Int, StringResource> =
 private val eqNames: Map<Int, StringResource> =
     mapOf(
         CUSTOM_STYLE to Res.string.mixing_transition_custom,
+        AUTO_EQ to Res.string.mixing_transition_auto,
         4 to Res.string.mixing_style_eq_4,
         10 to Res.string.mixing_style_eq_10,
         11 to Res.string.mixing_style_eq_11,
@@ -486,10 +490,12 @@ private fun TransitionRecipe(state: TransitionEditorState) {
 
     Text(stringResource(Res.string.mixing_presets), style = MaterialTheme.typography.labelLarge)
     // Custom marks a transition whose ingredients were changed: it is shown while selected, and chosen by changing them below.
+    // An edited Auto transition keeps Auto's recipe, which has no chip of its own.
+    val custom = state.isCustom || state.presetId == MixingPresets.DEFAULT.id
     ChipShelf(
         options =
-            listOfNotNull(CUSTOM_CHIP.takeIf { state.isCustom }, AUTO_PRESET_ID) + (MixingPresets.all + MixingPresets.NONE).map { it.id },
-        selectedOption = if (state.isCustom) CUSTOM_CHIP else state.presetId,
+            listOfNotNull(CUSTOM_CHIP.takeIf { custom }, AUTO_PRESET_ID) + (MixingPresets.all + MixingPresets.NONE).map { it.id },
+        selectedOption = if (custom) CUSTOM_CHIP else state.presetId,
         onSelectionChange = { id -> if (id != null && id != CUSTOM_CHIP) state.selectPreset(id) },
         label = { id ->
             when (id) {

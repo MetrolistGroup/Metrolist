@@ -1,6 +1,7 @@
 package com.metrolist.shared.playback.mix
 
 import kotlinx.serialization.Serializable
+import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -67,6 +68,21 @@ internal fun bezier(
     from: Double,
     to: Double,
 ) = CurveSegment(start, end, doubleArrayOf(0.0, x1, x2, 1.0), doubleArrayOf(from, from, to, to))
+
+/**
+ * A quarter sine up (or a quarter cosine down), so two crossing songs keep their combined power. The cubic is within
+ * 0.2 dB of the true curve.
+ */
+internal fun equalPower(
+    start: Double,
+    end: Double,
+    rising: Boolean,
+) = CurveSegment(
+    start,
+    end,
+    doubleArrayOf(0.0, 1.0 / 3, 2.0 / 3, 1.0),
+    if (rising) doubleArrayOf(0.0, PI / 6, 1.0, 1.0) else doubleArrayOf(1.0, 1.0, PI / 6, 0.0),
+)
 
 /** Segments that don't have zero width, as a curve. */
 internal fun curveOf(vararg segments: CurveSegment) = Curve(segments.filter { abs(it.end - it.start) > 0.0 })

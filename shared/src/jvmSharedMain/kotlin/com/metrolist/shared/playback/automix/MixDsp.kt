@@ -1,5 +1,6 @@
 package com.metrolist.shared.playback.automix
 
+import com.metrolist.shared.playback.mix.AUTO_BASS_HZ
 import com.metrolist.shared.playback.mix.Curve
 import com.metrolist.shared.playback.mix.MixAutomation
 import org.metrolist.beatweave.MixCancelledException
@@ -14,6 +15,7 @@ import kotlin.math.exp
 import kotlin.math.pow
 import kotlin.math.roundToInt
 import kotlin.math.sin
+import kotlin.math.tanh
 
 internal const val BLOCK_FRAMES = 4096
 
@@ -148,6 +150,26 @@ internal class ThreeBandEq(
         val midBand = highPass300.process(channel, rest)
         val lowBand = lowPass300.process(channel, rest)
         return if (neutral) x else lowBand * low + midBand * mid + highBand * high
+    }
+}
+
+/** Splits at [hz] into bass and the rest, each with its own gain; equal gains leave the signal untouched. */
+internal class BassSplit(
+    sampleRate: Int,
+    hz: Double,
+) {
+    private val lowPass = Cascade(sampleRate, true, hz)
+    private val highPass = Cascade(sampleRate, false, hz)
+
+    fun process(
+        channel: Int,
+        x: Double,
+        bass: Double,
+        rest: Double,
+    ): Double {
+        val low = lowPass.process(channel, x)
+        val high = highPass.process(channel, x)
+        return if (abs(bass - rest) < 1e-6) x * rest else low * bass + high * rest
     }
 }
 
@@ -304,6 +326,16 @@ internal class PeakLimiter(
     }
 }
 
+/** Bends what is over [SOFT_CLIP_KNEE] towards full scale instead of cutting it off. */
+private fun softClip(sample: Float): Float {
+    val over = abs(sample) - SOFT_CLIP_KNEE
+    if (over <= 0f) return sample
+    val bent = SOFT_CLIP_KNEE + (1f - SOFT_CLIP_KNEE) * tanh(over / (1f - SOFT_CLIP_KNEE))
+    return if (sample < 0f) -bent else bent
+}
+
+private const val SOFT_CLIP_KNEE = 0.95f
+
 internal fun smoothstep(x: Float): Float {
     val t = x.coerceIn(0f, 1f)
     return t * t * (3f - 2f * t)
@@ -339,6 +371,10 @@ internal fun writeAutomatedMix(
     val eqB = ThreeBandEq(sampleRate)
     val filterA = SweepFilter(sampleRate)
     val filterB = SweepFilter(sampleRate)
+    val splitA = if (automation.splitBass) BassSplit(sampleRate, AUTO_BASS_HZ) else null
+    val splitB = if (automation.splitBass) BassSplit(sampleRate, AUTO_BASS_HZ) else null
+    var bassA = 1.0
+    var bassB = 0.0
     val limiter = PeakLimiter(sampleRate)
     val beatSeconds = 60.0 / (outgoingBpm?.takeIf { it.isFinite() && it > 0 } ?: 120.0)
     val echo = if (automation.echoWet.exceeds(0.0)) EchoDelay(sampleRate, automation.effectBeats * beatSeconds, 0.45f) else null
@@ -372,6 +408,8 @@ internal fun writeAutomatedMix(
                     val u = ((seconds - fadeStartSeconds) / fadeLength).coerceIn(0.0, 1.0)
                     volumeA = automation.volumeOut.at(u)
                     volumeB = automation.volumeIn.at(u)
+                    bassA = 2 * automation.eqLowOut.at(u)
+                    bassB = 2 * automation.eqLowIn.at(u)
                     levelB = incomingStartGain + (incomingGain - incomingStartGain) * smoothstep(u.toFloat()).toDouble()
                     val lowA = automation.eqLowOut.at(u)
                     val midA = automation.eqMidOut.at(u)
@@ -399,9 +437,19 @@ internal fun writeAutomatedMix(
                 for (channel in 0..1) {
                     val sa = a[2 * i + channel].toDouble()
                     val sb = b[2 * i + channel].toDouble()
-                    val outgoing = filterA.process(channel, eqA.process(channel, sa, gainsA[0], gainsA[1], gainsA[2], neutralA)) * volumeA
+                    val outgoing =
+                        if (splitA != null) {
+                            filterA.process(channel, splitA.process(channel, sa, bassA, volumeA))
+                        } else {
+                            filterA.process(channel, eqA.process(channel, sa, gainsA[0], gainsA[1], gainsA[2], neutralA)) * volumeA
+                        }
                     val incoming =
-                        filterB.process(channel, eqB.process(channel, sb, gainsB[0], gainsB[1], gainsB[2], neutralB)) * volumeB * levelB
+                        if (splitB != null) {
+                            filterB.process(channel, splitB.process(channel, sb, bassB, volumeB)) * levelB
+                        } else {
+                            filterB.process(channel, eqB.process(channel, sb, gainsB[0], gainsB[1], gainsB[2], neutralB)) *
+                                volumeB * levelB
+                        }
                     var wet = 0.0
                     echo?.let { wet += it.process(channel, outgoing.toFloat()) * echoWet }
                     delay?.let { wet += it.process(channel, outgoing.toFloat()) * delayWet }
@@ -411,7 +459,10 @@ internal fun writeAutomatedMix(
                 echo?.advance()
                 delay?.advance()
                 val gain = limiter.next(maxOf(abs(sampleOut[0]), abs(sampleOut[1])).toFloat())
-                for (channel in 0..1) bytes.putShort(s16(sampleOut[channel].toFloat() * gain))
+                for (channel in 0..1) {
+                    val sample = sampleOut[channel].toFloat() * gain
+                    bytes.putShort(s16(if (automation.softClip) softClip(sample) else sample))
+                }
             }
             stream.write(bytes.array(), 0, bytes.position())
             frame += count
