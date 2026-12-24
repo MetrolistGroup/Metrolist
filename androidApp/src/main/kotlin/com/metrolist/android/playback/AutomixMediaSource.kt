@@ -3,6 +3,7 @@ package com.metrolist.android.playback
 import androidx.annotation.OptIn
 import androidx.media3.common.C
 import androidx.media3.common.Timeline
+import androidx.media3.common.util.ExperimentalApi
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.source.ClippingMediaSource
 import androidx.media3.exoplayer.source.ForwardingTimeline
@@ -10,7 +11,7 @@ import androidx.media3.exoplayer.source.ProgressiveMediaSource
 import androidx.media3.exoplayer.source.WrappingMediaSource
 
 /** Clip the playing period in place. Enter the next item on its own clock, keeping its whole seek range. */
-@OptIn(UnstableApi::class)
+@OptIn(UnstableApi::class, ExperimentalApi::class)
 internal class AutomixMediaSource(
     source: ProgressiveMediaSource,
     private var entryUs: Long,
