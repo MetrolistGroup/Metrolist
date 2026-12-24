@@ -2068,7 +2068,7 @@ class ExoPlaybackPlayer(
                         },
                 )
             normalizationProcessors[candidate]?.resource = resource
-            if (startPaused && !separateAudioSession && Settings.shared.crossfadeEnabled) {
+            if (startPaused && Settings.shared.crossfadeEnabled) {
                 silenceSupport.getValue(candidate).playoutTracker.waitingForStart = true
             }
             var candidateAudioSource: SeekableMediaSource? = null
@@ -2384,7 +2384,7 @@ class ExoPlaybackPlayer(
         }
         val outgoingTracker = silenceSupport.getValue(outgoing).playoutTracker
         val incomingTracker = silenceSupport.getValue(incoming).playoutTracker
-        if (outgoing.audioSessionId == incoming.audioSessionId && outgoingTracker.canFadePcm && incomingTracker.canFadePcm) {
+        if (outgoingTracker.canFadePcm && incomingTracker.canFadePcm) {
             val duration = durationMs.coerceAtLeast(1L)
             val speed = _playbackSpeed.value
             outgoingTracker.fade = PcmCrossfade.Fade(false, progress, duration, speed)
