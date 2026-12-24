@@ -59,23 +59,28 @@ object VibeStation {
         val seed: SongItem?,
         val title: String?,
     ) {
-        private var queueKeys = emptySet<Long>()
-        val isPlaying: Boolean get() = queueKeys.isNotEmpty()
+        private var followed = MusicQueueState()
+        val isPlaying: Boolean get() = followed.entries.isNotEmpty()
         val usedIds = mutableSetOf<String>()
         var radioSeedId = seed?.id
         var continuation: String? = null
         var home: HomeSeeds? = null
 
         fun follow(queue: MusicQueueState) {
-            queueKeys = queue.entries.mapTo(hashSetOf()) { it.key }
+            followed = queue
             queue.entries.mapTo(usedIds) { it.song.id }
         }
 
-        // Edits keep most entries. Another queue keeps the playing one at most.
         fun matches(queue: MusicQueueState): Boolean {
             val size = queue.entries.size
-            return size > 0 && size * 2 >= queueKeys.size &&
-                queue.entries.count { it.key in queueKeys } * 2 >= minOf(size, queueKeys.size)
+            val followedSize = followed.entries.size
+            if (queue.identity == null || queue.identity !== followed.identity) {
+                // Updates from another device rebuild the queue but keep its songs in order.
+                val songIds = queue.entries.map { it.song.id }.iterator()
+                return followedSize > 1 && followed.entries.all { entry -> songIds.asSequence().any { it == entry.song.id } }
+            }
+            val keys = followed.entries.mapTo(hashSetOf()) { it.key }
+            return size > 0 && size * 2 >= followedSize && queue.entries.count { it.key in keys } * 2 >= minOf(size, followedSize)
         }
     }
 
@@ -122,10 +127,13 @@ object VibeStation {
         val songs = nextSongs(vibe)
         if (controller.explicitPlaybackGeneration != generation) return VibeStatus.IDLE
         if (songs.isEmpty()) return VibeStatus.FAILED
+        val previous = controller.queueState.first()
         controller.playQueueAtGeneration(generation, songs, queueTitle = vibe.title)
         val songIds = songs.mapTo(hashSetOf(), SongItem::id)
         withTimeoutOrNull(queueTimeout) {
-            controller.queueState.first { queue -> queue.entries.any() && queue.entries.all { it.song.id in songIds } }
+            controller.queueState.first { queue ->
+                queue.differsFrom(previous) && queue.entries.any() && queue.entries.all { it.song.id in songIds }
+            }
         }?.let(vibe::follow)
         return VibeStatus.IDLE
     }
@@ -135,13 +143,24 @@ object VibeStation {
         vibe: Vibe,
         controller: PlaybackController,
     ): VibeStatus {
-        val previous = controller.queueState.first().entries
+        val previous = controller.queueState.first()
         controller.startRadio(seed)
-        withTimeoutOrNull(queueTimeout) {
-            controller.queueState.first { queue -> queue.entries != previous && queue.entries.any { it.song.id == seed.id } }
-        }?.let(vibe::follow)
+
+        fun isRadio(queue: MusicQueueState) =
+            queue.differsFrom(previous) &&
+                queue.entries
+                    .firstOrNull()
+                    ?.song
+                    ?.id == seed.id
+        // The player adds the first radio page itself.
+        val queue =
+            withTimeoutOrNull(queueTimeout) { controller.queueState.first { isRadio(it) && it.entries.size > 1 } }
+                ?: controller.queueState.first()
+        if (isRadio(queue)) vibe.follow(queue)
         return VibeStatus.IDLE
     }
+
+    private fun MusicQueueState.differsFrom(other: MusicQueueState) = identity !== other.identity || entries != other.entries
 
     private suspend fun keepFilled(
         vibe: Vibe,
@@ -157,8 +176,6 @@ object VibeStation {
                 if (!vibe.matches(queue)) return@collectLatest
                 vibe.follow(queue)
                 if (stopsAtEnd || queue.entries.lastIndex - queue.currentIndex >= REFILL_THRESHOLD) return@collectLatest
-                // The player loads the first radio page itself.
-                if (queue.entries.size == 1 && vibe.seed != null) delay(queueTimeout)
                 var retryDelay = minRetryDelay
                 while (true) {
                     val songs = nextSongs(vibe)
@@ -184,41 +201,54 @@ object VibeStation {
         vibe: Vibe,
         database: MusicDatabase,
         recentIds: List<String>,
+    ): List<SongItem> {
+        val home = vibe.home ?: loadHomeSeeds()?.also { vibe.home = it }
+        val since = (Clock.System.now() - topSongsPeriod).toEpochMilliseconds()
+        val favoriteIds =
+            SongLikeState.likedSongs.value
+                .filter { it.canStartVibe }
+                .map { it.id } +
+                database
+                    .dao()
+                    .mostPlayedSongs(since, limit = 50)
+                    .first()
+                    .map { it.id }
+        val seedIds =
+            (recentIds.take(RECENT_SEEDS).shuffled().take(1) + favoriteIds.shuffled().take(2))
+                .filterNot { it.startsWith("local_") }
+                .distinct()
+        val playlists = home?.playlists.orEmpty()
+        // Taste can yield nothing new, and new listeners have none.
+        return mixSongs(vibe, seedIds, playlists.filter { it.id.isMixPlaylistId() }, recentIds.toSet()).ifEmpty {
+            mixSongs(
+                vibe,
+                home
+                    ?.songIds
+                    .orEmpty()
+                    .shuffled()
+                    .take(3),
+                playlists,
+                recentIds.toSet(),
+            )
+        }
+    }
+
+    private suspend fun mixSongs(
+        vibe: Vibe,
+        seedIds: List<String>,
+        playlists: List<PlaylistItem>,
+        recentIds: Set<String>,
     ): List<SongItem> =
         coroutineScope {
             val repository = GlobalYouTubeRepository.instance
-            val home = vibe.home ?: loadHomeSeeds()?.also { vibe.home = it }
-            val since = (Clock.System.now() - topSongsPeriod).toEpochMilliseconds()
-            val favoriteIds =
-                SongLikeState.likedSongs.value
-                    .filter { it.canStartVibe }
-                    .map { it.id } +
-                    database
-                        .dao()
-                        .mostPlayedSongs(since, limit = 50)
-                        .first()
-                        .map { it.id }
-            val seedIds =
-                (recentIds.take(RECENT_SEEDS).shuffled().take(1) + favoriteIds.shuffled().take(2))
-                    .filterNot { it.startsWith("local_") }
-                    .distinct()
-                    .ifEmpty {
-                        home
-                            ?.songIds
-                            .orEmpty()
-                            .shuffled()
-                            .take(3)
-                    }
             val radios = seedIds.map { id -> async { songsOrEmpty { repository.startRadioQueue(id).songs } } }
-            // Home has no personal mixes and sometimes no songs for new listeners.
-            val playlists = home?.playlists.orEmpty().filter { seedIds.isEmpty() || it.id.isMixPlaylistId() }
             val mix =
                 playlists.randomOrNull()?.let { playlist ->
                     async { songsOrEmpty { repository.startMixQueue(playlist.id, playlist.playEndpointParams).songs } }
                 }
             val pages = (radios + listOfNotNull(mix)).awaitAll().map { it.shuffled() }
             val interleaved = (0 until (pages.maxOfOrNull { it.size } ?: 0)).flatMap { index -> pages.mapNotNull { it.getOrNull(index) } }
-            selectSongs(vibe, interleaved, recentIds.toSet()).take(BATCH_SIZE)
+            selectSongs(vibe, interleaved, recentIds).take(BATCH_SIZE)
         }
 
     private suspend fun loadHomeSeeds(): HomeSeeds? =

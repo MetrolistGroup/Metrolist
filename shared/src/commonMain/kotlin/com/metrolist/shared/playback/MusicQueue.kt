@@ -18,6 +18,8 @@ data class MusicQueueState(
     val currentIndex: Int = -1,
     val playbackQueueSize: Int = entries.size,
     val hasQueueContinuation: Boolean = false,
+    // Entry keys are unique only within one identity.
+    val identity: Any? = null,
 ) {
     fun promotedSuggestion(index: Int): SongItem? {
         val song = entries.getOrNull(index)?.song ?: return null
@@ -441,7 +443,7 @@ class MusicQueue {
         val entries = displayedEntries.map { it.publish() }
         _items.value = entries.map { it.song }
         _currentIndex.value = index
-        _state.value = MusicQueueState(entries, index)
+        _state.value = MusicQueueState(entries, index, identity = queueIdentity)
         val originalIndices = originalEntries.withIndex().associate { it.value to it.index }
         _snapshots.value =
             MusicQueueSnapshot(

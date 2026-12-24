@@ -30,6 +30,7 @@ data class PlaybackUiState(
     val durationMs: Long = 0,
     val queue: List<SongItem> = emptyList(),
     val queueEntries: List<MusicQueueEntry>? = null,
+    val queueIdentity: Any? = null,
     val backwardDestination: Long? = null,
     val currentQueueIndex: Int = -1,
     val isShuffled: Boolean = false,
@@ -87,9 +88,14 @@ interface PlaybackController {
     val playbackCommandGeneration: Long get() = 0L
     val playbackCommands: Flow<Long> get() = flowOf(0L)
 
-    // Entry keys survive edits and change when the queue is replaced.
     val queueState: Flow<MusicQueueState>
-        get() = presentationState.map { MusicQueueState(it.queueEntries.orEmpty(), it.currentQueueIndex) }.distinctUntilChanged()
+        get() =
+            presentationState
+                .map { state ->
+                    // Queues on another device come without keys.
+                    val entries = state.queueEntries ?: state.queue.mapIndexed { index, song -> MusicQueueEntry(index.toLong(), song) }
+                    MusicQueueState(entries, state.currentQueueIndex, identity = state.queueIdentity.takeIf { state.queueEntries != null })
+                }.distinctUntilChanged()
     val stopsAtEndOfPlaylist: Flow<Boolean>
         get() = presentationState.map { it.sleepTimerState.stopAtEndOfPlaylist }.distinctUntilChanged()
     val listState: Flow<PlaybackListState> get() = presentationState.listStates()
