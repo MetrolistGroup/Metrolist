@@ -13,11 +13,15 @@ import kotlinx.coroutines.launch
 // ponytail: whole-song analysis holds the decoded audio in memory; longer or unknown-length songs (DJ sets, podcasts) are skipped.
 private const val MAX_ANALYZED_SECONDS = 10 * 60L
 
+// The playing song and the ones right after it, whose transitions are needed first.
+private const val PRIORITY_SONGS = 4
+
 /** A song that can be analyzed later, once what it is waiting for is there. */
 class AnalysisDeferredException : Exception()
 
 /**
- * Analyzes the songs of mixed playlists one at a time, in request order, and stores each result. [analyze] returns null when
+ * Analyzes the songs of mixed playlists one at a time and stores each result: the first of [upNext] (the queue from the
+ * playing song on) go first, the rest in request order. [analyze] returns null when
  * a song cannot be analyzed (no audio, decode failure); it is not retried until the app restarts. It throws
  * [AnalysisDeferredException] when the song only has to wait (metered network, components missing); those songs are tried again
  * when [retry] emits. Songs are dropped once their playlist is no longer mixed.
@@ -30,6 +34,7 @@ class MixingAnalysisQueue(
     retry: Flow<*>,
     private val isWanted: (playlistId: String) -> Boolean = MixedPlaylists::isMixed,
     private val onError: (SongItem, Throwable) -> Unit = { _, _ -> },
+    private val upNext: () -> List<SongItem> = { emptyList() },
 ) {
     private class Request(
         val playlistId: String,
@@ -59,7 +64,9 @@ class MixingAnalysisQueue(
             while (true) {
                 if (pending.isEmpty()) take(requests.receive())
                 while (true) take(requests.tryReceive().getOrNull() ?: break)
-                val (song, playlistId) = pending.values.firstOrNull() ?: continue
+                // Read for every song, so a song change moves what comes next to the front.
+                val next = upNext().take(PRIORITY_SONGS).firstNotNullOfOrNull { pending[it.id] }
+                val (song, playlistId) = next ?: pending.values.firstOrNull() ?: continue
                 pending.remove(song.id)
                 deferred.remove(song.id)
                 if (!isWanted(playlistId)) continue

@@ -3780,6 +3780,7 @@ class MusicService :
             analyze = ::analyzeForMixing,
             store = { database.dao().upsert(it) },
             onError = { song, error -> Timber.tag(TAG).w(error, "Mixing analysis failed for %s", song.id) },
+            upNext = { player.songQueue.value.drop(player.currentMediaItemIndex.value.coerceAtLeast(0)) },
             retry = merge(Automix.componentsState.filter { it == AutomixComponentsState.READY }, automixDownloadsAvailable()),
         )
     }

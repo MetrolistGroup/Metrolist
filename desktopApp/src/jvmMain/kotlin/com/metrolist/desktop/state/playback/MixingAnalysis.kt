@@ -33,6 +33,13 @@ object MixingAnalysis {
             analyze = ::analyze,
             store = { database.dao().upsert(it) },
             onError = { song, error -> Logger.w("MixingAnalysis", "Analysis failed for ${song.id}: ${error.message}") },
+            upNext = {
+                PlayerState.queue.items.value
+                    .drop(
+                        PlayerState.queue.currentIndex.value
+                            .coerceAtLeast(0),
+                    )
+            },
             retry = merge(Automix.componentsState.filter { it == AutomixComponentsState.READY }, automixDownloadsAvailable()),
         )
     }
