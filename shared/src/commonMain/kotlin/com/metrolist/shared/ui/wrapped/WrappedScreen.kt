@@ -324,6 +324,8 @@ fun WrappedScreen(
     desktopLayout: Boolean = false,
     bottomContentPadding: Dp = 0.dp,
     showBackButton: Boolean = false,
+    // Changing this reloads the data and keeps the chapter and soundtrack state.
+    refreshKey: Int = 0,
     onHomeCardRetired: (message: String) -> Unit = {},
 ) {
     val today = Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
@@ -349,7 +351,7 @@ fun WrappedScreen(
     var lastFmLoading by remember(range, lastFmUser) { mutableStateOf(lastFmUser != null) }
     var lastFmFailed by remember(range, lastFmUser) { mutableStateOf(false) }
     var lastFmLoaded by remember(range, lastFmUser) { mutableStateOf(false) }
-    LaunchedEffect(range, lastFmUser) {
+    LaunchedEffect(range, lastFmUser, refreshKey) {
         if (lastFmUser.isNullOrBlank()) return@LaunchedEffect
         lastFmLoading = true
         lastFmFailed = false
@@ -370,7 +372,7 @@ fun WrappedScreen(
             lastFmLoading = false
         }
     }
-    LaunchedEffect(database, range, lastFm, lastFmUser, syncRevision) {
+    LaunchedEffect(database, range, lastFm, lastFmUser, syncRevision, refreshKey) {
         database.historyChanges().collectLatest {
             try {
                 loadFailed = false
@@ -395,7 +397,8 @@ fun WrappedScreen(
             }
         }
     }
-    LaunchedEffect(database, range) {
+    LaunchedEffect(database, range, refreshKey) {
+        syncPending = true
         syncFailed = false
         try {
             val outcome = withTimeout(30_000) { database.refreshYouTubeHistory() }

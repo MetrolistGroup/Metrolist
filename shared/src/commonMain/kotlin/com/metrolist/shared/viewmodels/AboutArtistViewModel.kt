@@ -52,6 +52,7 @@ class AboutArtistViewModel(
     private var loadJob: Job? = null
     private var loadLanguage: String? = null
     private var loadCatalogTitles: List<String>? = null
+    private var loadForced = false
 
     init {
         scope.launch {
@@ -66,10 +67,12 @@ class AboutArtistViewModel(
         force: Boolean = false,
     ) {
         val language = cache.currentLanguage()
-        if (loadJob?.isActive == true && loadLanguage == language && loadCatalogTitles == catalogTitles) return
+        val coversRequest = loadLanguage == language && loadCatalogTitles == catalogTitles && (loadForced || !force)
+        if (loadJob?.isActive == true && coversRequest) return
         loadJob?.cancel()
         loadLanguage = language
         loadCatalogTitles = catalogTitles
+        loadForced = force
         _uiState.update { AboutArtistUiState(lastFmData = cache.get(artistId), isLoading = true) }
         loadJob =
             scope.launch {
