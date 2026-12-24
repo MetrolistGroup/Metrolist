@@ -36,13 +36,16 @@ internal class AutomixSpliceAudioProcessor : BaseAudioProcessor() {
 
     val isArmed: Boolean get() = armed != null
 
+    /** Whether this player's format is the mix's. */
+    fun accepts(transition: AutomixTransition): Boolean =
+        configuredFormat?.let { it.channelCount == 2 && it.sampleRate == transition.sampleRate } == true
+
     /** Splices [transition] into [videoId]'s PCM; false when this player's format differs from the mix. */
     fun arm(
         transition: AutomixTransition,
         videoId: String,
     ): Boolean {
-        val format = configuredFormat ?: return false
-        if (format.channelCount != 2 || format.sampleRate != transition.sampleRate) return false
+        if (!accepts(transition)) return false
         val splicer =
             AutomixSplicer(transition) { original, mix ->
                 Timber.tag("MusicService").d("Automix splice entry level: played %.1f dB, mix %.1f dB", original, mix)

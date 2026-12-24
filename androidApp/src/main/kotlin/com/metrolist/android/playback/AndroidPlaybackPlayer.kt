@@ -314,6 +314,12 @@ interface AndroidPlaybackPlayer {
 
     fun cancelNext()
 
+    /** Whether [armAutomixSplice] can still succeed with at least [leadMs] left before the blend. */
+    fun canArmAutomixSplice(
+        transition: AutomixTransition,
+        leadMs: Long,
+    ): Boolean
+
     /**
      * Splices [transition] into the current track, ahead of the preload [token] that starts where it hands over.
      * False when it can't be, leaving the current track untouched.

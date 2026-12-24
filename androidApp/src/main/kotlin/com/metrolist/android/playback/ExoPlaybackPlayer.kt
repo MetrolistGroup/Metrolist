@@ -2467,15 +2467,22 @@ class ExoPlaybackPlayer(
         transition: AutomixTransition,
     ): Boolean {
         if (token != nextToken || nextPlaylistIndex != C.INDEX_UNSET || currentInstance != nextExpectedCurrentInstanceId) return false
-        // Offloaded audio bypasses the processors, and a splice armed late would jump into the middle of the mix.
-        if (audioTrackConfigurations[exo]?.offload == true) return false
-        if (getRealtimePositionMs() >= transition.fadeStartMs - AUTOMIX_ARM_LEAD_MS) return false
+        if (!canArmAutomixSplice(transition, AUTOMIX_ARM_LEAD_MS)) return false
         val videoId = currentResource?.videoId ?: return false
         if (spliceProcessors[exo]?.arm(transition, videoId) != true) return false
         automixToken = token
         scheduleAutomixHandoff(transition.endFrame * 1000 / transition.sampleRate)
         return true
     }
+
+    // Offloaded audio bypasses the processors, and a splice armed late would jump into the middle of the mix.
+    override fun canArmAutomixSplice(
+        transition: AutomixTransition,
+        leadMs: Long,
+    ): Boolean =
+        audioTrackConfigurations[exo]?.offload != true &&
+            getRealtimePositionMs() < transition.fadeStartMs - leadMs &&
+            spliceProcessors[exo]?.accepts(transition) == true
 
     /** A Custom transition can end mid-song: the splice is silent from there, so the track has to end there too. */
     private fun scheduleAutomixHandoff(handoffMs: Long) {
