@@ -4,8 +4,8 @@ import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.text.TextAutoSize
@@ -32,6 +32,8 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.luminance
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -57,7 +59,7 @@ import kotlin.math.cos
 import kotlin.math.sin
 import kotlin.time.Clock
 
-internal enum class HolidaySeason {
+private enum class HolidaySeason {
     CHRISTMAS,
     NEW_YEAR,
 }
@@ -93,32 +95,41 @@ private fun rememberHolidaySeason(): HolidaySeason? {
     return holidaySeason(date)
 }
 
-/** The app name followed by the logo, which wears a hat in December and gets fireworks around New Year. */
-@Composable
-fun HomeTitle(modifier: Modifier = Modifier) = HomeTitle(rememberHolidaySeason(), modifier)
-
+/**
+ * The logo followed by the app name. The logo wears a hat in December and gets fireworks around New Year.
+ * Without [showName] the logo stands alone and is announced as the app name.
+ */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-internal fun HomeTitle(
-    season: HolidaySeason?,
+fun HomeTitle(
     modifier: Modifier = Modifier,
+    showName: Boolean = true,
 ) {
+    val season = rememberHolidaySeason()
+    val appName = stringResource(Res.string.app_name)
     val style = MaterialTheme.typography.titleLargeEmphasized
-    Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(if (season == null) 1.dp else 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
-    ) {
-        Text(
-            text = stringResource(Res.string.app_name),
-            modifier = Modifier.weight(1f, fill = false),
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            // The floating bar leaves little room beside its buttons on narrow phones.
-            autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = style.fontSize),
-            style = style,
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
+        SeasonalLogo(
+            season,
+            Modifier
+                // The snow and fireworks reach past the logo.
+                .padding(end = if (season == null) 0.dp else 8.dp)
+                // The artwork has empty margins, so this lines the glyph up with the content below.
+                .offset(x = (-4).dp)
+                .size(32.dp)
+                .then(if (showName) Modifier else Modifier.semantics { contentDescription = appName }),
         )
-        SeasonalLogo(season, Modifier.padding(end = if (season == null) 0.dp else 10.dp).size(32.dp))
+        if (showName) {
+            Text(
+                text = appName,
+                modifier = Modifier.weight(1f, fill = false),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                // The floating bar leaves little room beside its buttons on narrow phones.
+                autoSize = TextAutoSize.StepBased(minFontSize = 12.sp, maxFontSize = style.fontSize),
+                style = style,
+            )
+        }
     }
 }
 

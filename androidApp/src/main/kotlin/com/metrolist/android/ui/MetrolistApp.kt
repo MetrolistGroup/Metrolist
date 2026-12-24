@@ -340,6 +340,7 @@ import com.metrolist.shared.ui.menu.settingsPage
 import com.metrolist.shared.ui.mobile.rememberSongsPlaylistAdder
 import com.metrolist.shared.ui.navigation.AdaptiveFormFactor
 import com.metrolist.shared.ui.navigation.AdaptiveHeightBreakpoint
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.DesktopContentMaxWidth
 import com.metrolist.shared.ui.navigation.LocalAlbumArtworkSource
 import com.metrolist.shared.ui.navigation.LocalContentObscured
@@ -1538,12 +1539,20 @@ fun MetrolistApp(
                                                 enter = if (navigationMotion.enabled) fadeIn(topBarEffectsSpec) else EnterTransition.None,
                                                 exit = if (navigationMotion.enabled) fadeOut(topBarEffectsSpec) else ExitTransition.None,
                                             ) {
+                                                val isOffline = !playbackNetworkState.connected
+                                                // Offline the update cannot be fetched anyway, and the account badge still shows it.
+                                                val showUpdateWarning =
+                                                    hasPendingUpdate && displayedTopBarRoute == Screen.Home && !isOffline
+                                                // On phones the status text needs the space the app name would take.
+                                                val showAppName =
+                                                    adaptiveLayout.widthBreakpoint != AdaptiveWidthBreakpoint.COMPACT ||
+                                                        !(showUpdateWarning || (isOffline && useFloatingTopBar))
                                                 val topBarTitle: @Composable () -> Unit = {
                                                     AppTitleWithUpdateWarning(
                                                         title = {
                                                             when (displayedTopBarRoute) {
                                                                 Screen.Home -> {
-                                                                    HomeTitle()
+                                                                    HomeTitle(showName = showAppName)
                                                                 }
 
                                                                 Screen.Library -> {
@@ -1556,22 +1565,14 @@ fun MetrolistApp(
                                                                     )
                                                                 }
 
-                                                                else -> {
-                                                                    Unit
-                                                                }
+                                                                else -> {}
                                                             }
                                                         },
-                                                        // Offline the update cannot be fetched anyway, and the account badge still shows it.
-                                                        showWarning =
-                                                            hasPendingUpdate &&
-                                                                displayedTopBarRoute == Screen.Home &&
-                                                                playbackNetworkState.connected,
+                                                        showWarning = showUpdateWarning,
                                                     )
                                                 }
                                                 val topBarSubtitle: @Composable () -> Unit = {
-                                                    if (displayedTopBarRoute == Screen.Home &&
-                                                        !playbackNetworkState.connected
-                                                    ) {
+                                                    if (displayedTopBarRoute == Screen.Home && isOffline) {
                                                         Text(
                                                             stringResource(Res.string.offline_mode),
                                                             maxLines = 1,
