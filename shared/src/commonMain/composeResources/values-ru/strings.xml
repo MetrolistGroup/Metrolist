@@ -1647,6 +1647,8 @@
     <string name="cast_playback_failed">Устройство для трансляции не смогло завершить это действие воспроизведения.</string>
     <string name="cast_stream_port_unavailable">Не удалось открыть локальный порт для потоковой трансляции. Убедитесь, что эта сеть доступна.</string>
     <string name="cast_stream_unreachable">Колонка не запросила аудиопоток. Убедитесь, что брандмауэр разрешает входящие потоковые подключения от колонки и оба устройства находятся в одной сети.</string>
+    <string name="cast_sonos_upnp_disabled">Sonos блокирует Metrolist. В приложении Sonos откройте раздел «Учетная запись» &gt; «Конфиденциальность и безопасность» &gt; «Безопасность подключения» и включите UPnP.</string>
+    <string name="cast_receiver_taken_over">Трансляция завершена, так как на этой колонке началось воспроизведение другого контента.</string>
     <string name="lyrics_romanize_as_main">Романизированный текст как основной</string>
     <string name="lyrics_romanization_syllable_title">Романизация по слогам под словами</string>
     <string name="lyrics_romanization_syllable_description">Показывать романизацию под каждым словом в тексте с пословной синхронизацией (как Apple Music)</string>
@@ -2786,6 +2788,7 @@
     </plurals>
     <string name="queue_youtube_history_paused_desc">Возобновите запись истории, чтобы в офлайн-режиме ставить прослушивания в очередь на отправку</string>
     <string name="search_online_failed">Не удалось выполнить поиск в интернете. Проверьте соединение и повторите попытку.</string>
+    <string name="music_link_failed">Не удалось открыть эту ссылку Spotify или Apple Music. Проверьте ссылку и подключение к сети, затем повторите попытку.</string>
     <string name="youtube_request_failed">Не удалось загрузить контент из YouTube Music. Повторите попытку.</string>
     <string name="youtube_request_failed_http">YouTube Music не удалось выполнить запрос (HTTP %1$d). Повторите попытку позже.</string>
     <string name="search_load_more_failed">Не удалось загрузить больше результатов.</string>
