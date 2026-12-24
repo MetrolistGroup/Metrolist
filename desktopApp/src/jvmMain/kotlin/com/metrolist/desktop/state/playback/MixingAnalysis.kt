@@ -43,15 +43,15 @@ object MixingAnalysis {
     ) = queue.enqueue(playlistId, songs)
 
     private suspend fun analyze(song: SongItem): SongAnalysisEntity? {
-        // Mixing can be on with Automix off, so nothing else may have asked for the model yet. A failed download stays FAILED,
+        // Nothing else may have asked for the model yet. A failed download stays FAILED,
         // so the songs after it don't start it again.
         if (Automix.componentsState.value == AutomixComponentsState.NOT_INSTALLED && automixCanDownload()) {
             Automix.installComponents()
         }
         if (Automix.componentsState.value != AutomixComponentsState.READY) throw AnalysisDeferredException()
         val resource =
-            DownloadManager.getLocalPlaybackResource(song.id)
-                ?: runCatching { SongCacheManager.getCachedPlaybackResource(song.id) }.getOrNull()
+            DownloadManager.getLocalPlaybackResource(song.id, song)
+                ?: runCatching { SongCacheManager.getCachedPlaybackResource(song.id, song) }.getOrNull()
                 ?: PlayerState.fetchPlaybackResource(song.id, song.toContentHints().copy(wantVideo = false), song = song)
         val file = resource?.let { AutomixSources.file(it, AutomixSources.analysisDirectory) }
         if (file == null) {
