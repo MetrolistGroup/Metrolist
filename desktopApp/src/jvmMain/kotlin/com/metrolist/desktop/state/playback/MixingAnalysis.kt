@@ -10,12 +10,15 @@ import com.metrolist.shared.playback.MixingAnalysisQueue
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.automix.AutomixComponentsState
 import com.metrolist.shared.playback.automix.AutomixSources
+import com.metrolist.shared.playback.automix.automixCanDownload
+import com.metrolist.shared.playback.automix.automixDownloadsAvailable
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import org.koin.core.context.GlobalContext
@@ -30,7 +33,7 @@ object MixingAnalysis {
             analyze = ::analyze,
             store = { database.dao().upsert(it) },
             onError = { song, error -> Logger.w("MixingAnalysis", "Analysis failed for ${song.id}: ${error.message}") },
-            retry = Automix.componentsState.filter { it == AutomixComponentsState.READY },
+            retry = merge(Automix.componentsState.filter { it == AutomixComponentsState.READY }, automixDownloadsAvailable()),
         )
     }
 
@@ -42,14 +45,19 @@ object MixingAnalysis {
     private suspend fun analyze(song: SongItem): SongAnalysisEntity? {
         // Mixing can be on with Automix off, so nothing else may have asked for the model yet. A failed download stays FAILED,
         // so the songs after it don't start it again.
-        if (Automix.componentsState.value == AutomixComponentsState.NOT_INSTALLED) Automix.installComponents()
+        if (Automix.componentsState.value == AutomixComponentsState.NOT_INSTALLED && automixCanDownload()) {
+            Automix.installComponents()
+        }
         if (Automix.componentsState.value != AutomixComponentsState.READY) throw AnalysisDeferredException()
         val resource =
             DownloadManager.getLocalPlaybackResource(song.id)
                 ?: runCatching { SongCacheManager.getCachedPlaybackResource(song.id) }.getOrNull()
                 ?: PlayerState.fetchPlaybackResource(song.id, song.toContentHints().copy(wantVideo = false), song = song)
-                ?: return null
-        val file = AutomixSources.file(resource, AutomixSources.analysisDirectory) ?: return null
+        val file = resource?.let { AutomixSources.file(it, AutomixSources.analysisDirectory) }
+        if (file == null) {
+            if (!automixCanDownload()) throw AnalysisDeferredException()
+            return null
+        }
         return try {
             withContext(Dispatchers.Default) {
                 val job = coroutineContext.job

@@ -357,7 +357,6 @@ class AudioCacheManager(
         songId: String,
         resource: PlaybackResource,
         directoryName: String = "automix-sources",
-        allowDownload: Boolean = true,
     ): File? =
         withContext(Dispatchers.IO) {
             database
@@ -369,7 +368,6 @@ class AudioCacheManager(
                 ?.takeIf { it.isFile && it.length() >= MIN_AUDIO_BYTES }
                 ?.let { return@withContext it }
             if (resource.url.startsWith("file:")) return@withContext File(URI(resource.url)).takeIf { it.length() >= MIN_AUDIO_BYTES }
-            if (!allowDownload) return@withContext null
             if (!resource.isSabr && (!resource.isDirectFile || !resource.url.startsWith("https://", ignoreCase = true))) {
                 return@withContext null
             }

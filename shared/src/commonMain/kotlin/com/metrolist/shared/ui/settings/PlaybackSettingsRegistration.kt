@@ -24,6 +24,7 @@ import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.automix.AutomixComponentsState
 import com.metrolist.shared.settings.KeepScreenOnMode
 import com.metrolist.shared.settings.LoudnessLevel
+import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -315,7 +316,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     }
                 }
                 // Desktop networks are never reported as mobile data.
-                if (settings.automixEnabled && host.platform != SettingsPlatform.DESKTOP) {
+                if ((settings.automixEnabled || MixedPlaylists.hasAny()) && host.platform != SettingsPlatform.DESKTOP) {
                     switch(
                         id = "automixMobileData",
                         title = stringResource(Res.string.automix_mobile_data),

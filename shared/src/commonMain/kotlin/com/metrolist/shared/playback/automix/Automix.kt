@@ -1,9 +1,14 @@
 package com.metrolist.shared.playback.automix
 
+import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.filter
 
 enum class AutomixComponentsState { NOT_INSTALLED, DOWNLOADING, READY, FAILED }
 
@@ -31,3 +36,12 @@ expect object Automix {
 
 /** Songs that are not cached are only downloaded on mobile data when the user allowed it. */
 fun automixMayDownloadSongs(): Boolean = Settings.shared.automixMobileData || !PlaybackNetworkStateStore.current.isCellular
+
+/** Whether background work can start a download now: connected, and allowed on this network. */
+fun automixCanDownload(): Boolean = PlaybackNetworkStateStore.current.connected && automixMayDownloadSongs()
+
+/** Emits each time [automixCanDownload] turns true, so work that was waiting for the network can run. */
+fun automixDownloadsAvailable(): Flow<Boolean> =
+    combine(PlaybackNetworkStateStore.state, snapshotFlow { Settings.shared.automixMobileData }) { _, _ -> automixCanDownload() }
+        .distinctUntilChanged()
+        .filter { it }
