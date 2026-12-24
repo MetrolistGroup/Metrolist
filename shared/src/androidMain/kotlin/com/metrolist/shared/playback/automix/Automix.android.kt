@@ -132,7 +132,8 @@ internal actual fun decodeAutomixTrack(
                     } else {
                         ((endUs - info.presentationTimeUs) * inputRate / 1_000_000).coerceIn(0L, allFrames.toLong()).toInt()
                     }
-                if (last < allFrames || last <= first) windowDone = true
+                // A buffer wholly before the window is skipped: priming samples have negative times, and a seek can land early.
+                if (last < allFrames) windowDone = true
                 val frames = (last - first).coerceAtLeast(0)
                 // The decoder's samples are copied in bulk: reading them one at a time through the buffer is very slow.
                 val samples = ShortArray(frames * channels)

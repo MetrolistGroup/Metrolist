@@ -445,9 +445,10 @@ actual object Automix {
                 }
             }
         val reusable =
-            existing?.takeIf { (_, existingRate, startMs) ->
+            existing?.takeIf { (file, existingRate, startMs) ->
                 existingRate != null && startMs != null &&
-                    (rate == null || existingRate == rate)
+                    (rate == null || existingRate == rate) &&
+                    file.length() >= existingRate * 8L
             }
         val reusableMono =
             if (withMono) {
@@ -467,6 +468,11 @@ actual object Automix {
                 val result = decodeAutomixTrack(source, rate, staging, withAnalysisAudio = withMono, window, isCancelled)
                 val target = File(workDirectory, "$key@${result.pcm.sampleRate}@${(result.startSeconds * 1000).roundToLong()}.f32")
                 result.pcm.close()
+                // Under a second is a broken decode: blending it would be silence, and keeping it would repeat that.
+                if (result.pcm.frameCount < result.pcm.sampleRate) {
+                    staging.delete()
+                    error("Decoded almost no audio from $id")
+                }
                 staging.renameTo(target)
                 result.mono22050?.let { writeMono(monoSibling(target), it) }
                 DecodedAutomixTrack(FileStereoPcm(target, result.pcm.sampleRate), result.mono22050, result.startSeconds)
