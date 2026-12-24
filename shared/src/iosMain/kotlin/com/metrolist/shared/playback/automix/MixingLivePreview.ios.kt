@@ -8,6 +8,7 @@ import kotlinx.coroutines.flow.StateFlow
 actual class MixingLivePreview actual constructor() {
     actual val status: StateFlow<MixPreviewStatus> = MutableStateFlow(MixPreviewStatus.STOPPED)
     actual val playhead: StateFlow<MixPreviewPlayhead?> = MutableStateFlow(null)
+    actual val waveforms: StateFlow<MixPreviewWaveforms> = MutableStateFlow(MixPreviewWaveforms())
 
     actual suspend fun load(
         outgoing: MixPreviewSource,

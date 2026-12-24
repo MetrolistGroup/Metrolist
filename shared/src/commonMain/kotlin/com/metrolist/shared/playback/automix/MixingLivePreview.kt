@@ -16,6 +16,18 @@ data class MixPreviewPlayhead(
     val incomingSeconds: Double?,
 )
 
+/** Values per second in [MixPreviewWaveforms]. */
+const val MIXING_PEAKS_PER_SECOND = 400
+
+/**
+ * Each song's loudness, [MIXING_PEAKS_PER_SECOND] values of 0–255 per second, shaped so single hits stand out; null until
+ * that song is decoded whole.
+ */
+class MixPreviewWaveforms(
+    val outgoing: ByteArray? = null,
+    val incoming: ByteArray? = null,
+)
+
 /** [LOADING] is a requested playback waiting for the audio it needs to be decoded. */
 enum class MixPreviewStatus { STOPPED, LOADING, PLAYING }
 
@@ -26,6 +38,7 @@ enum class MixPreviewStatus { STOPPED, LOADING, PLAYING }
 expect class MixingLivePreview() {
     val status: StateFlow<MixPreviewStatus>
     val playhead: StateFlow<MixPreviewPlayhead?>
+    val waveforms: StateFlow<MixPreviewWaveforms>
 
     /** Decodes both songs, first around the points of [spec]; returns once both are decoded whole. Call once. */
     suspend fun load(

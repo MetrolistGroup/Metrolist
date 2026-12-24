@@ -17,7 +17,10 @@ import org.metrolist.beatweave.MixCancelledException
 import java.io.File
 import kotlin.concurrent.thread
 import kotlin.math.abs
+import kotlin.math.pow
+import kotlin.math.roundToInt
 import kotlin.math.roundToLong
+import kotlin.math.sqrt
 
 private const val TAG = "MixPreview"
 private const val PREVIEW_BLOCK_FRAMES = 1024
@@ -82,6 +85,8 @@ actual class MixingLivePreview actual constructor() {
     private val playheadState = MutableStateFlow<MixPreviewPlayhead?>(null)
     actual val status: StateFlow<MixPreviewStatus> = statusState.asStateFlow()
     actual val playhead: StateFlow<MixPreviewPlayhead?> = playheadState.asStateFlow()
+    private val waveformState = MutableStateFlow(MixPreviewWaveforms())
+    actual val waveforms: StateFlow<MixPreviewWaveforms> = waveformState.asStateFlow()
 
     @Volatile private var outgoing: PreviewTrack? = null
 
@@ -135,8 +140,13 @@ actual class MixingLivePreview actual constructor() {
                 val rate = first.pcm.sampleRate
                 this@MixingLivePreview.outgoing = first
                 this@MixingLivePreview.incoming = decode(directory, incomingFile, rate, incomingPart, isCancelled)
-                this@MixingLivePreview.outgoing = decode(directory, outgoingFile, rate, AutomixWindow.WHOLE, isCancelled)
-                this@MixingLivePreview.incoming = decode(directory, incomingFile, rate, AutomixWindow.WHOLE, isCancelled)
+                val wholeOutgoing = decode(directory, outgoingFile, rate, AutomixWindow.WHOLE, isCancelled)
+                this@MixingLivePreview.outgoing = wholeOutgoing
+                waveformState.value = MixPreviewWaveforms(outgoing = loudnessPeaks(wholeOutgoing.pcm, isCancelled))
+                val wholeIncoming = decode(directory, incomingFile, rate, AutomixWindow.WHOLE, isCancelled)
+                this@MixingLivePreview.incoming = wholeIncoming
+                waveformState.value =
+                    MixPreviewWaveforms(waveformState.value.outgoing, loudnessPeaks(wholeIncoming.pcm, isCancelled))
             } catch (error: MixCancelledException) {
                 throw CancellationException("Preview closed", error)
             } catch (error: CancellationException) {
@@ -494,4 +504,34 @@ actual class MixingLivePreview actual constructor() {
 private fun SongAnalysisEntity.wholeSongTempo(): MixTempo? {
     val seconds = waveform?.let { it.size.toDouble() / MIXING_WAVEFORM_PER_SECOND } ?: return null
     return toTempo(0.0, seconds)
+}
+
+private const val LOUD_PERCENTILE = 0.98
+private const val PEAK_POWER = 1.5f
+
+/** The RMS of every 1/[MIXING_PEAKS_PER_SECOND] s of [pcm] against its 98th percentile, to the power of 1.5, as 0–255. */
+private fun loudnessPeaks(
+    pcm: FileStereoPcm,
+    isCancelled: () -> Boolean,
+): ByteArray {
+    // The bins' length in frames needn't be whole, so each starts where its own time falls.
+    fun firstFrame(bin: Int) = bin.toLong() * pcm.sampleRate / MIXING_PEAKS_PER_SECOND
+    val rms = FloatArray((pcm.frameCount * MIXING_PEAKS_PER_SECOND / pcm.sampleRate).toInt())
+    var bin = 0
+    while (bin < rms.size) {
+        if (isCancelled()) throw MixCancelledException()
+        val last = minOf(bin + MIXING_PEAKS_PER_SECOND, rms.size)
+        val from = firstFrame(bin)
+        val samples = pcm.readFrames(from, (firstFrame(last) - from).toInt(), pcm.sampleRate)
+        while (bin < last) {
+            val start = (firstFrame(bin) - from).toInt() * 2
+            val end = (firstFrame(bin + 1) - from).toInt() * 2
+            var sum = 0f
+            for (i in start until end) sum += samples[i] * samples[i]
+            rms[bin++] = sqrt(sum / (end - start).coerceAtLeast(1))
+        }
+    }
+    val sorted = rms.copyOf().apply { sort() }
+    val loud = sorted.getOrElse((sorted.size * LOUD_PERCENTILE).toInt()) { 0f }.takeIf { it > 0f } ?: return ByteArray(rms.size)
+    return ByteArray(rms.size) { ((rms[it] / loud).coerceAtMost(1f).pow(PEAK_POWER) * 255f).roundToInt().toByte() }
 }
