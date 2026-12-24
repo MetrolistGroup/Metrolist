@@ -14,11 +14,13 @@ import androidx.compose.material3.MotionScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.toArgb
 import coil3.BitmapImage
@@ -42,7 +44,8 @@ import kotlinx.coroutines.withContext
 
 val DefaultThemeColor = Color(0xFF6750A4)
 
-val LocalPlayerDarkThemeColorScheme = staticCompositionLocalOf<ColorScheme?> { null }
+/** Not static: only the player reads it, and a static local would recompose the whole app on each track change. */
+val LocalPlayerDarkThemeColorScheme = compositionLocalOf<ColorScheme?> { null }
 
 // Official material-color-utilities Score fallback (Google Blue), used when the artwork has no usable colour.
 val ArtworkFallbackSeedColor = Color(0xFF4285F4)
@@ -96,7 +99,9 @@ fun MetrolistTheme(
     content: @Composable () -> Unit,
 ) {
     val baseColorScheme = colorScheme ?: rememberDynamicColorScheme(seedColor, darkTheme, seedFromArtwork)
-    val darkPlayerColorScheme = playerDarkColorScheme ?: rememberDynamicColorScheme(seedColor, true, seedFromArtwork)
+    val darkPlayerColorScheme =
+        playerDarkColorScheme
+            ?: if (darkTheme && colorScheme == null) baseColorScheme else rememberDynamicColorScheme(seedColor, true, seedFromArtwork)
 
     val colorScheme =
         remember(baseColorScheme, pureBlack, darkTheme) {
@@ -123,15 +128,23 @@ fun MetrolistTheme(
     }
 }
 
+/** Generates the first scheme, and any light or dark switch, at once. New seeds run off the main thread, where a scheme can take over 100 ms. */
 @Composable
 fun rememberDynamicColorScheme(
     seedColor: Color,
     isDark: Boolean,
     seedFromArtwork: Boolean = false,
+    contrastLevel: Float = 0f,
 ): ColorScheme {
     val paletteStyle = Settings.shared.themePaletteStyle
-    return remember(seedColor, isDark, paletteStyle, seedFromArtwork) {
-        themeColorScheme(seedColor, isDark, paletteStyle, seedFromArtwork = seedFromArtwork)
+    return key(isDark, contrastLevel) {
+        val source = Triple(seedColor, paletteStyle, seedFromArtwork)
+        val generate = { themeColorScheme(seedColor, isDark, paletteStyle, contrastLevel.toDouble(), seedFromArtwork) }
+        val initial = remember { source to generate() }
+        val scheme by produceState(initial.second, source) {
+            value = if (source == initial.first) initial.second else withContext(Dispatchers.Default) { generate() }
+        }
+        scheme
     }
 }
 

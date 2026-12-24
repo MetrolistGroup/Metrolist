@@ -183,6 +183,7 @@ import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.queueVerticalBlur
+import com.metrolist.shared.ui.utils.turn
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.formatQueueDuration
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -1494,7 +1495,7 @@ private fun TrackItem(
                 modifier =
                     Modifier
                         .squareArtworkSlot(44.dp, if (isActive) 1f else track.thumbnailAspectRatio)
-                        .graphicsLayer { rotationZ = artworkRotation.value }
+                        .turn { artworkRotation.value }
                         .clip(artworkShape)
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                 contentAlignment = Alignment.Center,

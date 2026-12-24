@@ -26,6 +26,6 @@ pkgbase = metrolist-git
 	source = metrolist::git+https://github.com/MetrolistGroup/Metrolist.git#branch=main
 	source = metrolist.desktop
 	sha256sums = SKIP
-	sha256sums = 1c1b9dedc07ec7ed0efc27f524c21e35727b934791772296bff8f7a4461cbef0
+	sha256sums = 612d6afedbc7c3d1dd10469093ad0abc3f2d09a52f7af2476ca39f4b33052984
 
 pkgname = metrolist-git

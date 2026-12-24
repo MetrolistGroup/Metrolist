@@ -245,8 +245,11 @@ class UniversalPlaylistParserTest {
             assertNull(match(source, listOf(wrongYear, missingYear)))
             assertEquals(remaster, match(source, results))
             assertEquals(remaster, match(source, results.reversed()))
-            for (edition in listOf("Digital Remaster", "Remastered Edition")) {
+            for (edition in listOf("Digital Remaster", "Digitally Remastered", "Remastered Edition")) {
                 val request = source.copy(album = "Collection 2011 $edition")
+                assertEquals(remaster, match(request, listOf(remaster)))
+                assertEquals(remaster, match(source.copy(album = "Collection (2011 $edition)"), listOf(remaster)))
+                assertNull(match(request, listOf(missingYear, wrongYear)))
                 val wrong = remaster.copy(album = AlbumTiny(null, "Collection 2015 $edition"))
                 assertNull(match(request, listOf(wrong)))
             }
@@ -426,6 +429,10 @@ class UniversalPlaylistParserTest {
             val songs = listOf(other, second, longer, first)
             assertEquals(first, match(land, songs))
             assertEquals(first, match(land, songs.reversed()))
+            val differentAlbum = land.copy(album = "Missing collection")
+            val tied = listOf(first.copy(duration = 138), second.copy(duration = 140))
+            assertNull(match(differentAlbum, tied))
+            assertNull(match(differentAlbum, tied.reversed()))
             assertEquals(second, match(land.copy(album = "Hard Travelin'"), songs))
             assertEquals(longer, match(land.copy(durationSeconds = 166), songs))
             assertNull(match(land.copy(durationSeconds = null), songs))

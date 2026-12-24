@@ -14,12 +14,12 @@ options=('!strip' '!debug')
 _project_dir="$startdir/.."
 if [[ -f "$_project_dir/settings.gradle.kts" && -x "$_project_dir/gradlew" ]]; then
   source=('metrolist.desktop')
-  sha256sums=('1c1b9dedc07ec7ed0efc27f524c21e35727b934791772296bff8f7a4461cbef0')
+  sha256sums=('612d6afedbc7c3d1dd10469093ad0abc3f2d09a52f7af2476ca39f4b33052984')
 else
   source=("metrolist::git+https://github.com/MetrolistGroup/Metrolist.git#branch=main"
           'metrolist.desktop')
   sha256sums=('SKIP'
-              '1c1b9dedc07ec7ed0efc27f524c21e35727b934791772296bff8f7a4461cbef0')
+              '612d6afedbc7c3d1dd10469093ad0abc3f2d09a52f7af2476ca39f4b33052984')
 fi
 
 _source_dir() {
@@ -55,5 +55,5 @@ package() {
   ln -s /opt/metrolist/bin/Metrolist "$pkgdir/usr/bin/metrolist"
   install -Dm644 LICENSE "$pkgdir/usr/share/licenses/$pkgname/LICENSE"
   install -Dm644 desktopApp/src/desktopMain/resources/logo.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/metrolist.png"
-  install -Dm644 "$srcdir/metrolist.desktop" "$pkgdir/usr/share/applications/Metrolist.desktop"
+  install -Dm644 "$srcdir/metrolist.desktop" "$pkgdir/usr/share/applications/com.metrolist.desktop.desktop"
 }

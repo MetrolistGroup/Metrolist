@@ -40,6 +40,7 @@ private val punctuation = Regex("""[^\p{L}\p{M}\p{N}]+""")
 private val apostrophe = Regex("""([\p{L}\p{M}\p{N}])['’‘ʼ](?=[\p{L}\p{N}])""")
 private val featuredRole = Regex("""(?i)\s+(?:feat\.?|ft\.?|featuring|with)\s+""")
 private val remasterYear = Regex("""\bin (\d{4})\b""")
+private val remasterModifier = Regex("""\b(?:digitally|digital|edition)\b""")
 private val spaces = Regex("""\s+""")
 private val decoration = Regex("""(?i)[(\[]\s*official\s+(?:audio|lyric video|music video|video)\s*[)\]]""")
 private val credit =
@@ -81,7 +82,14 @@ private fun version(label: String): Version? {
             else -> marker.value
         }
     val detail = label.removeRange(marker.range).trim().replace(spaces, " ")
-    return Version(kind, if (kind == "remaster") detail.replace(remasterYear, "$1") else detail)
+    if (kind != "remaster") return Version(kind, detail)
+    val normalized =
+        detail
+            .replace(remasterModifier, "")
+            .trim()
+            .replace(spaces, " ")
+            .replace(remasterYear, "$1")
+    return Version(kind, normalized)
 }
 
 private fun annotationVersions(text: String): List<Version> {
@@ -283,13 +291,14 @@ private fun Recording.preferredCopy(
     ranked: List<Candidate>,
     cachedOnly: String?,
     previousId: String? = null,
+    checkAll: Boolean = false,
 ): Candidate? {
     val best = ranked.first()
 
     // When the source has no version, an equally close album-only edit makes a studio guess unsafe.
     val matched = best.matchingVersions ?: return null
-    if (ranked.size == 1 || evidence.compare(best, ranked[1]) != 0) return best
-    val tied = ranked.takeWhile { evidence.compare(best, it) == 0 }
+    if (ranked.size == 1 || (!checkAll && evidence.compare(best, ranked[1]) != 0)) return best
+    val tied = if (checkAll) ranked else ranked.takeWhile { evidence.compare(best, it) == 0 }
 
     val creditedNames = best.recording.creditedNames
     val artistIds = mutableMapOf<String, String>()
@@ -327,7 +336,10 @@ private fun Recording.preferredCopy(
     if (best.durationGap != null &&
         best.durationGap <= DUPLICATE_DURATION_SPREAD_SECONDS
     ) {
-        return fresh.firstOrNull { it.song.id == previousId } ?: majority ?: best
+        // A supplied album that matches none of the tied releases is evidence against guessing.
+        if (albumName.isNotEmpty() && !best.sameAlbum && (majority == null || fresh.size < 3)) return null
+        return fresh.firstOrNull { it.song.id == previousId && (albumName.isEmpty() || it.albumName == majority?.albumName) }
+            ?: majority ?: best
     }
     return majority?.takeIf { albumName.isEmpty() && duration == null && fresh.size >= 3 }
 }
@@ -337,6 +349,7 @@ internal fun bestTrackMatch(
     source: CsvTrack,
     songs: List<SongItem>,
     allowMissingRemaster: Boolean = false,
+    localizedArtist: Boolean = false,
 ): SongItem? {
     val recording = Recording(source.title, listOf(source.artist), source.album, source.durationSeconds)
     if (recording.name.isBlank() || (source.artist.isNotBlank() && recording.artist.isBlank())) return null
@@ -346,7 +359,12 @@ internal fun bestTrackMatch(
                 recording.candidate(it, allowMissingRemaster = allowMissingRemaster)
             }.distinctBy { it.song.id }
             .sortedWith(evidence)
-    if (ranked.isEmpty() || (source.artist.isBlank() && ranked.size != 1)) return null
+    if (ranked.isEmpty()) return null
+    if (source.artist.isBlank() && ranked.size != 1) {
+        if (!localizedArtist || ranked.any { it.albumName != ranked.first().albumName }) return null
+        // A closer duration alone cannot identify a transliterated artist. Validate every copy.
+        return recording.preferredCopy(ranked, cachedOnly = null, checkAll = true)?.song
+    }
     return recording.preferredCopy(ranked, cachedOnly = null)?.song
 }
 
