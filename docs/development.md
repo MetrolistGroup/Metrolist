@@ -2,7 +2,7 @@
 
 ## Set up a checkout
 
-Use Eclipse Temurin 25.0.5.1+2 or a newer Java 25 update, including for the IDE's Gradle JVM. Android-only builds also accept other JDK 25 vendors, including Debian OpenJDK. Desktop packaging still requires Temurin, or Microsoft OpenJDK on Windows ARM64. Java and Kotlin bytecode target 21; the desktop runtime is Java 25. For a custom JDK location, set Gradle's `org.gradle.java.installations.paths`.
+Use Azul Zulu 25.0.5.1 or a newer Java 25 update, including for the IDE's Gradle JVM. Android-only builds also accept other JDK 25 vendors, including Debian OpenJDK. Desktop builds also accept Eclipse Temurin, or Microsoft OpenJDK on Windows ARM64. They use Zulu when Gradle runs on it. Java and Kotlin bytecode target 21; the desktop runtime is Java 25. For a custom JDK location, set Gradle's `org.gradle.java.installations.paths`.
 
 Gradle and desktop packaging reject Java 25 builds older than 25.0.5.1 because of [CVE-2026-114938](https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell/). Upgrade an installed older JDK before building. Daemon provisioning downloads and `scripts/deps.sh` install the patched release; CI checks for the latest Java 25 update instead of accepting an older runner cache entry.
 
@@ -23,7 +23,7 @@ git submodule update --init --recursive
 
 `metroproto` supplies the shared protocol definitions; coordinate schema changes in its upstream repository. `opusDecoder` needs its `libopus` submodule for native builds.
 
-Install Android SDK Platform 37.2, as required by the Android modules and Navigation3, accept its licenses and set `sdk.dir` in the untracked `local.properties`. `./scripts/deps.sh` can provision Temurin 25 and the Android SDK on Linux and macOS. On Windows, install both manually; the script rejects Windows. Use current command-line tools with the `android` CLI, which replaces `sdkmanager`. `buildOpusJni` uses `android sdk install` to install its pinned NDK and CMake when missing.
+Install Android SDK Platform 37.2, as required by the Android modules and Navigation3, accept its licenses and set `sdk.dir` in the untracked `local.properties`. `./scripts/deps.sh` can provision Azul Zulu 25 and the Android SDK on Linux and macOS. On Windows, install both manually; the script rejects Windows. Use current command-line tools with the `android` CLI, which replaces `sdkmanager`. `buildOpusJni` uses `android sdk install` to install its pinned NDK and CMake when missing.
 
 ## Build and run
 

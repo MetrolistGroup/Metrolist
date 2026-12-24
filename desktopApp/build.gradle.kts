@@ -44,10 +44,11 @@ val isAndroidOnlyBuild =
         names.isNotEmpty() && names.all(::isAndroidRequest)
     }
 
-// Adoptium publishes no Windows ARM64 JDK 25; Microsoft's OpenJDK build is the one available there.
+// CI and new setups run Gradle on Azul Zulu. Other hosts keep Temurin, which has no Windows ARM64 JDK 25, so those use Microsoft's.
 val jdkVendor =
     when {
         isAndroidOnlyBuild -> null
+        System.getProperty("java.vendor").startsWith("Azul") -> JvmVendorSpec.AZUL
         System.getProperty("os.name").startsWith("Windows") && System.getProperty("os.arch") == "aarch64" -> JvmVendorSpec.MICROSOFT
         else -> JvmVendorSpec.ADOPTIUM
     }
@@ -783,7 +784,7 @@ compose.desktop {
             optimize.set(false)
             configurationFiles.from(project.file("proguard-rules.pro"))
 
-            // Temurin can link from lib/modules; the Compose packaging plugin only discovers JMOD libraries.
+            // A JDK without jmods, such as Temurin, links from lib/modules; the Compose packaging plugin only discovers JMOD libraries.
             if (!isAndroidOnlyBuild) {
                 val jdkHome =
                     desktopJavaLauncher

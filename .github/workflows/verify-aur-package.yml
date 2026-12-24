@@ -26,11 +26,11 @@ jobs:
           submodules: recursive
           persist-credentials: false
 
-      - name: Set up Temurin JDK 25
+      - name: Set up JDK 25
         uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
         with:
           problem-matcher: true
-          distribution: temurin
+          distribution: zulu
           java-version: '25'
           check-latest: true
 

@@ -16,7 +16,7 @@ case "$(uname -s)" in
             *) printf '%s\n' "Unsupported macOS architecture: $(uname -m)" >&2; exit 1 ;;
         esac
         ;;
-    MINGW*|MSYS*|CYGWIN*) printf '%s\n' "On Windows, install Temurin 25 and Android SDK command-line tools manually; deps.sh supports Linux and macOS." >&2; exit 1 ;;
+    MINGW*|MSYS*|CYGWIN*) printf '%s\n' "On Windows, install Azul Zulu 25 and Android SDK command-line tools manually; deps.sh supports Linux and macOS." >&2; exit 1 ;;
     *)                     printf '%s\n' "Unsupported OS: $(uname -s)" >&2; exit 1 ;;
 esac
 
@@ -32,9 +32,9 @@ if [[ ! "$java_version" =~ ^25\.0\.([0-9]+)(\.([0-9]+))?(\+.*)?$ ]] ||
     set +u
     # shellcheck source=/dev/null
     source "$HOME/.sdkman/bin/sdkman-init.sh"
-    sdk install java 25.0.5.1+2-tem
-    sdk use java 25.0.5.1+2-tem
-    sdk default java 25.0.5.1+2-tem
+    sdk install java 25.0.5.1+2-zulu
+    sdk use java 25.0.5.1+2-zulu
+    sdk default java 25.0.5.1+2-zulu
     set -u
 fi
 

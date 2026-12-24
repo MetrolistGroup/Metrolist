@@ -53,12 +53,12 @@ configurations.matching { it.name.startsWith("desktop") }.configureEach {
     exclude(group = "org.jetbrains.kotlin", module = "kotlin-reflect")
 }
 
-// Adoptium publishes no Windows ARM64 JDK 25; Microsoft's OpenJDK build is the one available there.
+// CI and new setups run Gradle on Azul Zulu. Other hosts keep Temurin, which has no Windows ARM64 JDK 25, so those use Microsoft's.
 val jdkVendor =
-    if (System.getProperty("os.name").startsWith("Windows") && System.getProperty("os.arch") == "aarch64") {
-        JvmVendorSpec.MICROSOFT
-    } else {
-        JvmVendorSpec.ADOPTIUM
+    when {
+        System.getProperty("java.vendor").startsWith("Azul") -> JvmVendorSpec.AZUL
+        System.getProperty("os.name").startsWith("Windows") && System.getProperty("os.arch") == "aarch64" -> JvmVendorSpec.MICROSOFT
+        else -> JvmVendorSpec.ADOPTIUM
     }
 
 val ffmpegVersion = "8.1.2-1.5.14"

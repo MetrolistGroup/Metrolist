@@ -59,7 +59,7 @@ runs:
       if: steps.cache.outputs.cache-hit != 'true'
       uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
       with:
-        distribution: ${{ inputs.platform == 'windows-arm64' && 'microsoft' || 'temurin' }}
+        distribution: ${{ inputs.platform == 'windows-arm64' && 'microsoft' || 'zulu' }}
         java-version: '25'
         architecture: ${{ endsWith(inputs.platform, '-arm64') && 'aarch64' || 'x64' }}
 

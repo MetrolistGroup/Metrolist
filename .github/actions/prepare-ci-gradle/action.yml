@@ -7,9 +7,9 @@ inputs:
     required: false
     default: ''
   java-distribution:
-    description: JDK distribution; Temurin has no Windows ARM64 JDK 25, so microsoft installs the pinned Windows ARM64 build
+    description: setup-java distribution, or microsoft for the pinned Windows ARM64 build
     required: false
-    default: temurin
+    default: zulu
   cache-strict-match:
     description: Restore Gradle User Home only from the same job and matrix
     required: false
