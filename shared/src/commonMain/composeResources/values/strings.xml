@@ -4451,8 +4451,6 @@
     <string name="shortcut_developer_log">Developer log viewer</string>
     <!-- Translators: Imperative action label for dismiss dialogs in the desktop keyboard shortcuts. -->
     <string name="shortcut_dismiss_dialogs">Dismiss / close dialogs or fullscreen</string>
-    <!-- Translators: Label for reload app in the desktop keyboard shortcuts. -->
-    <string name="shortcut_reload_app">Reload application</string>
 
     <!-- Desktop player & lyrics menu -->
     <!-- Translators: Imperative action label for add romanization below lyrics in the player menu. -->

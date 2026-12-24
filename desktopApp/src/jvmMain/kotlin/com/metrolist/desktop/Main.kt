@@ -625,7 +625,8 @@ private fun DesktopWindowScope.AppContent(
                 isPlaybackBackgroundFocused = {
                     isRootFocused || (isExpandedPlayerVisible && isPlayerBackgroundFocused)
                 },
-                onRefresh = { LayoutUtils.refreshCurrentPage(navigator.state.currentRoute) },
+                // Reloading a page closes the expanded player, which covers that page.
+                onRefresh = { if (!isExpandedPlayerVisible) LayoutUtils.refreshAction(navigator.state.currentRoute)?.invoke() },
                 toggleWindowFullscreen = toggleWindowFullscreen,
             ) {
                 // Inside the layer so Compose shortcuts on native Wayland reach it while it holds focus.
