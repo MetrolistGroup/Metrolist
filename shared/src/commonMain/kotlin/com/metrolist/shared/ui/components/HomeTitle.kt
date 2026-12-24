@@ -106,7 +106,7 @@ internal fun HomeTitle(
     val style = MaterialTheme.typography.titleLargeEmphasized
     Row(
         modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(if (season == null) 1.dp else 5.dp),
+        horizontalArrangement = Arrangement.spacedBy(if (season == null) 1.dp else 8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Text(
@@ -207,8 +207,8 @@ private class Snowflake(
 
 private val Snowflakes =
     listOf(
-        Snowflake(0.10f, 0.16f, 2.6f, 2),
-        Snowflake(-0.02f, 0.74f, 1.8f, 2),
+        Snowflake(0.06f, 0.16f, 2.6f, 2),
+        Snowflake(-0.06f, 0.78f, 1.8f, 2),
         Snowflake(1.02f, 0.10f, 1.8f, 3),
         Snowflake(1.16f, 0.50f, 2.6f, 2),
         Snowflake(0.88f, 0.86f, 2.1f, 2),
@@ -256,11 +256,11 @@ private class Firework(
 private val Fireworks =
     listOf(
         Firework(Offset(1.02f, 0.14f), 0.34f, 9, 2, 0f, 0.28f),
-        Firework(Offset(0.12f, 0.24f), 0.30f, 8, 1, 0.14f, 0.42f),
+        Firework(Offset(0.02f, 0.24f), 0.30f, 8, 1, 0.14f, 0.42f),
         Firework(Offset(1.08f, 0.72f), 0.28f, 8, 0, 0.30f, 0.58f),
         Firework(Offset(0.20f, 0.12f), 0.32f, 9, 2, 0.46f, 0.74f),
         Firework(Offset(0.98f, 0.10f), 0.34f, 9, 2, 0.62f, 0.90f, rests = true),
-        Firework(Offset(0.12f, 0.30f), 0.26f, 8, 1, 0.70f, 0.96f, rests = true),
+        Firework(Offset(0.02f, 0.28f), 0.26f, 8, 1, 0.70f, 0.96f, rests = true),
         Firework(Offset(1.10f, 0.70f), 0.22f, 7, 0, 0.76f, 1f, rests = true),
     )
 
