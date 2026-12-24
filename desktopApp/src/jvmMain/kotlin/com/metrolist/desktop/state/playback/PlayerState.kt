@@ -70,9 +70,7 @@ import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
 import com.metrolist.shared.playback.DESKTOP_PRELOAD_MIN_POSITION_MS
 import com.metrolist.shared.playback.IncompleteCachedAudioException
-import com.metrolist.shared.playback.MixingPreview
 import com.metrolist.shared.playback.MixingTransitionChanges
-import com.metrolist.shared.playback.MixingTransitionSpec
 import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.MusicQueueSnapshot
@@ -919,7 +917,7 @@ object PlayerState {
             episodeResumePosition = { song, duration -> podcastResumePosition(song, duration) ?: 0L },
             allowed = { !sleepTimerStopAfterCurrentSong && repeatMode != RepeatMode.ONE && !deviceConnect.isActive },
             mixingPair = { from, to ->
-                mixingOrigin?.let { database.dao().mixingPair(it, from, to) }?.let { MixingPreview.apply(it, from, to) }
+                mixingOrigin?.let { database.dao().mixingPair(it, from, to) }
             },
         )
     }
@@ -935,38 +933,6 @@ object PlayerState {
     /** The playlist the queue started from when it was played in the playlist's own order; see [isMixingTransition]. */
     var mixingOrigin: String? = null
         private set
-
-    /** Plays [from] then [to] with the editor's draft [spec] as their transition; see [MixingPreview]. */
-    fun previewTransition(
-        playlistId: String,
-        from: SongItem,
-        to: SongItem,
-        spec: MixingTransitionSpec,
-    ) {
-        val controls =
-            object : MixingPreview.Controls {
-                // The instance exists before its decoder does; a seek before that is lost.
-                override val playbackInstanceId get() = if (player.playbackReady) player.currentPlaybackInstanceId else 0L
-                override val isPlaying get() = player.isPlaying.value
-                override val queueIndex get() = queue.state.value.currentIndex
-                override val positionMs get() = playbackPosition.value
-                override val durationMs get() = playbackDuration.value
-                override val isTransitionReady get() = transitions.isPrepared
-
-                override fun playPair(
-                    from: SongItem,
-                    to: SongItem,
-                ) = playTrack(from, listOf(from, to), shuffleModeEnabled = false, mixingOrigin = playlistId)
-
-                // The player's own seek keeps the prepared transition armed, unlike a seek by the user.
-                override fun seekTo(positionMs: Long) = player.seekTo(positionMs)
-
-                override fun pause() = this@PlayerState.pause()
-
-                override fun play() = this@PlayerState.play()
-            }
-        MixingPreview.play(scope, from, to, spec, controls)
-    }
 
     private var localRepeatMode by mutableStateOf(RepeatMode.OFF)
     var repeatMode: RepeatMode

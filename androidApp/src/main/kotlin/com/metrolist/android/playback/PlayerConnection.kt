@@ -31,8 +31,6 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
-import com.metrolist.shared.playback.MixingPreview
-import com.metrolist.shared.playback.MixingTransitionSpec
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.playback.MusicQueueSnapshot
@@ -44,6 +42,7 @@ import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.QueueUndo
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.playback.automix.AutomixArtworkState
+import com.metrolist.shared.playback.automix.MixPreviewSource
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
@@ -1281,43 +1280,12 @@ class PlayerConnection(
         }
     }
 
-    /** Plays [from] then [to] with the editor's draft [spec] as their transition; see [MixingPreview]. */
-    fun previewTransition(
-        playlistId: String,
-        from: SongItem,
-        to: SongItem,
-        spec: MixingTransitionSpec,
-    ) {
-        val controls =
-            object : MixingPreview.Controls {
-                override val playbackInstanceId get() = musicService?.player?.currentPlaybackInstanceId ?: 0L
-                override val isPlaying get() = musicService?.player?.isPlaying?.value == true
-                override val queueIndex get() =
-                    musicService
-                        ?.player
-                        ?.queueState
-                        ?.value
-                        ?.currentIndex ?: -1
-                override val positionMs get() = currentPositionMs()
-                override val durationMs get() = _duration.value
-                override val isTransitionReady get() = musicService?.isMixTransitionReady == true
+    /** A local copy of [song] for the transition editor's live preview. */
+    suspend fun mixPreviewSource(song: SongItem): MixPreviewSource? = musicService?.mixPreviewSource(song)
 
-                override fun playPair(
-                    from: SongItem,
-                    to: SongItem,
-                ) = playQueue(listOf(from, to), shuffleModeEnabled = false, mixingOrigin = playlistId)
-
-                override fun seekTo(positionMs: Long) = this@PlayerConnection.seekTo(positionMs)
-
-                override fun pause() {
-                    musicService?.player?.pause()
-                }
-
-                override fun play() {
-                    musicService?.player?.resume()
-                }
-            }
-        MixingPreview.play(scope, from, to, spec, controls)
+    /** Stops normal playback before the transition editor's preview plays. */
+    fun pauseForMixPreview() {
+        musicService?.player?.pause()
     }
 
     override fun togglePlayPause() = setPlayback(null)

@@ -159,9 +159,11 @@ import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playback.BEATS_PER_BAR
 import com.metrolist.shared.playback.MIXING_WAVEFORM_PER_SECOND
 import com.metrolist.shared.playback.MixingPresets
-import com.metrolist.shared.playback.MixingPreview
 import com.metrolist.shared.playback.MixingTransitionChanges
 import com.metrolist.shared.playback.MixingTransitionSpec
+import com.metrolist.shared.playback.automix.MixPreviewSource
+import com.metrolist.shared.playback.automix.MixPreviewStatus
+import com.metrolist.shared.playback.automix.MixingLivePreview
 import com.metrolist.shared.playback.loudnessAt
 import com.metrolist.shared.playback.mix.AUTO_EQ
 import com.metrolist.shared.playback.mix.AUTO_VOLUME
@@ -178,13 +180,12 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.listentogether.SettingsSubScreenGroup
 import com.metrolist.shared.ui.listentogether.SettingsSubScreenItem
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
-import kotlinx.coroutines.FlowPreview
-import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
+import com.metrolist.shared.utils.Logger
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
-import kotlinx.coroutines.flow.filterNotNull
-import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -298,6 +299,22 @@ class TransitionDiscardGuard {
     }
 }
 
+/** What the editor's live preview needs from the app. */
+class TransitionPreviewHost(
+    /** A complete local copy of a song's audio, or null when it can't be had. */
+    val source: suspend (SongItem) -> MixPreviewSource?,
+    /** Pauses normal playback before the preview plays. */
+    val pausePlayback: () -> Unit,
+    /** Emits when normal playback starts, where no audio focus tells the preview to stop. */
+    val playbackStarts: Flow<*>? = null,
+)
+
+/** The editor's live preview engine and its Play button. */
+private class EditorPreview(
+    val engine: MixingLivePreview,
+    val toggle: () -> Unit,
+)
+
 /** One saved-or-Auto transition, loaded once; null while loading. */
 private class SavedTransition(
     val row: MixingTransitionEntity?,
@@ -307,7 +324,6 @@ private class SavedTransition(
  * Edits how [from] blends into [to] in [playlistId]: Save writes the Custom transition (or removes it for Auto), and
  * the next playback preparation picks it up. Closing with unsaved changes asks first.
  */
-@OptIn(FlowPreview::class)
 @Composable
 fun TransitionEditor(
     playlistId: String,
@@ -315,8 +331,8 @@ fun TransitionEditor(
     to: SongItem,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    /** Plays the draft (saved or not) from just before the blend; null where playback can't preview it. */
-    onPreview: ((MixingTransitionSpec) -> Unit)? = null,
+    /** Plays the draft (saved or not) live; null where it can't be previewed. */
+    previewHost: TransitionPreviewHost? = null,
     /** Shared with a host that can also close the editor or switch its pair. */
     guard: TransitionDiscardGuard = remember { TransitionDiscardGuard() },
 ) {
@@ -345,16 +361,7 @@ fun TransitionEditor(
     }
     val requestClose = { guard.request(onClose) }
 
-    // Each edit plays the transition again once it settles.
-    val currentPreview by rememberUpdatedState(onPreview)
-    LaunchedEffect(state) {
-        val edits = snapshotFlow { state.toSpec().takeUnless { state.isInteracting || state.isNone } }.distinctUntilChanged().drop(1)
-        // A drag, None or Stop arriving within the delay replaces the pending edit, so it never plays.
-        merge(edits, MixingPreview.stopped.map { null })
-            .debounce(AUTOPLAY_DELAY_MS)
-            .filterNotNull()
-            .collect { currentPreview?.invoke(it) }
-    }
+    val preview = rememberEditorPreview(state, previewHost)
 
     TransitionEditorContent(
         state = state,
@@ -368,7 +375,7 @@ fun TransitionEditor(
         },
         onClose = requestClose,
         modifier = modifier,
-        onPreview = onPreview,
+        preview = preview,
     )
 
     guard.pending?.let { leave ->
@@ -390,7 +397,74 @@ fun TransitionEditor(
     }
 }
 
-private const val AUTOPLAY_DELAY_MS = 500L
+// A start point still being dragged restarts the preview only once the finger rests this long.
+private const val DRAG_REST_MS = 300L
+
+/** The preview of [state]'s draft: every edit is heard, and playing while it is being made. */
+@Composable
+private fun rememberEditorPreview(
+    state: TransitionEditorState,
+    host: TransitionPreviewHost?,
+): EditorPreview? {
+    if (host == null) return null
+    val currentHost by rememberUpdatedState(host)
+    val engine = remember(state) { MixingLivePreview() }
+    var unavailable by remember(state) { mutableStateOf(false) }
+
+    fun play(leadBars: Int) {
+        if (state.isNone || unavailable) return
+        currentHost.pausePlayback()
+        engine.play(leadBars)
+    }
+
+    DisposableEffect(engine) { onDispose { engine.close() } }
+    LaunchedEffect(engine) {
+        val sources =
+            try {
+                currentHost.source(state.from)?.let { from -> currentHost.source(state.to)?.let { from to it } }
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Logger.w("TransitionEditor", "No audio to preview", error)
+                null
+            }
+        if (sources == null) {
+            unavailable = true
+            engine.stop()
+            return@LaunchedEffect
+        }
+        engine.load(sources.first, sources.second, state.outgoing, state.incoming, state.toSpec())
+    }
+    LaunchedEffect(engine) {
+        var heard = state.toSpec()
+        snapshotFlow { state.toSpec() to state.isInteracting }
+            .drop(1)
+            .collectLatest { (spec, dragging) ->
+                if (spec == heard) return@collectLatest
+                val moved =
+                    spec.outgoingStartMs != heard.outgoingStartMs || spec.incomingStartMs != heard.incomingStartMs ||
+                        spec.bars != heard.bars
+                if (dragging && moved) delay(DRAG_REST_MS)
+                heard = spec
+                if (state.isNone) {
+                    engine.stop()
+                } else {
+                    engine.update(spec)
+                    if (engine.status.value == MixPreviewStatus.STOPPED) play(leadBars = 1)
+                }
+            }
+    }
+    LaunchedEffect(engine) { currentHost.playbackStarts?.collect { engine.stop() } }
+
+    return EditorPreview(engine) {
+        if (engine.status.value == MixPreviewStatus.STOPPED) {
+            engine.update(state.toSpec())
+            play(leadBars = 2)
+        } else {
+            engine.stop()
+        }
+    }
+}
 
 @Composable
 private fun TransitionEditorContent(
@@ -398,7 +472,7 @@ private fun TransitionEditorContent(
     onSave: () -> Unit,
     onClose: () -> Unit,
     modifier: Modifier = Modifier,
-    onPreview: ((MixingTransitionSpec) -> Unit)? = null,
+    preview: EditorPreview? = null,
 ) {
     BoxWithConstraints(modifier) {
         val wide = maxWidth >= WIDE_EDITOR_MIN_WIDTH
@@ -410,11 +484,11 @@ private fun TransitionEditorContent(
             if (wide) {
                 // Tablets and wide panels: the songs get the larger pane, the recipe sits beside them.
                 Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
-                    Column(Modifier.weight(3f), verticalArrangement = Arrangement.spacedBy(12.dp)) { TransitionTimeline(state, onPreview) }
+                    Column(Modifier.weight(3f), verticalArrangement = Arrangement.spacedBy(12.dp)) { TransitionTimeline(state, preview) }
                     Column(Modifier.weight(2f), verticalArrangement = Arrangement.spacedBy(12.dp)) { TransitionRecipe(state) }
                 }
             } else {
-                TransitionTimeline(state, onPreview)
+                TransitionTimeline(state, preview)
                 TransitionRecipe(state)
             }
         }
@@ -447,10 +521,10 @@ private fun EditorHeader(
 @Composable
 private fun TransitionTimeline(
     state: TransitionEditorState,
-    onPreview: ((MixingTransitionSpec) -> Unit)?,
+    preview: EditorPreview?,
 ) {
     TransitionTrackLabel(state.from, state.outgoing, warn = !state.beatMatchable)
-    TransitionStage(state, onPreview)
+    TransitionStage(state, preview)
     TransitionTrackLabel(state.to, state.incoming, warn = !state.beatMatchable)
     state.editing?.takeUnless { state.isNone }?.let { ingredient ->
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -642,23 +716,23 @@ private fun BarsMenu(
     }
 }
 
-/** Plays the transition from just before it, or stops it; waits visibly while playback holds for the blend. */
+/** Plays the transition from just before it, or stops it; waits visibly while the songs are still being decoded. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 private fun PreviewButton(
     state: TransitionEditorState,
-    onPreview: (MixingTransitionSpec) -> Unit,
+    preview: EditorPreview,
 ) {
-    val playing by MixingPreview.playing.collectAsState()
-    val waiting by MixingPreview.waiting.collectAsState()
+    val status by preview.engine.status.collectAsState()
+    val playing = status != MixPreviewStatus.STOPPED
     val label = stringResource(if (playing) Res.string.mixing_stop_preview else Res.string.mixing_preview)
     FilledTonalIconButton(
-        onClick = { if (playing) MixingPreview.stop() else onPreview(state.toSpec()) },
+        onClick = preview.toggle,
         modifier = Modifier.semantics { contentDescription = label },
         enabled = playing || !state.isNone,
         shapes = IconButtonDefaults.shapes(),
     ) {
-        if (waiting) {
+        if (status == MixPreviewStatus.LOADING) {
             LoadingIndicator(Modifier.size(24.dp))
         } else {
             Icon(if (playing) MetrolistIcons.Filled.Stop else MetrolistIcons.Filled.PlayArrow, contentDescription = null)
@@ -726,11 +800,18 @@ private fun Density.curvePlot(
 @Composable
 private fun TransitionStage(
     state: TransitionEditorState,
-    onPreview: ((MixingTransitionSpec) -> Unit)?,
+    preview: EditorPreview?,
 ) {
     // The blend takes most of the stage, as it is what plays; the songs around it are a drag away.
     val scale = StageScale(state.overlapSeconds * STAGE_MARGIN_SHARE, state.overlapSeconds, state.bars)
-    val playhead by MixingPreview.playhead.collectAsState()
+    // Seconds from the blend's start, on the outgoing song's clock, then on the incoming song's once it plays alone.
+    val heard =
+        preview?.let {
+            it.engine.playhead
+                .collectAsState()
+                .value
+        }
+    val playhead = heard?.run { outgoingSeconds?.minus(state.outgoingStart) ?: incomingSeconds?.minus(state.incomingStart) }
     val boxColor = MaterialTheme.colorScheme.surfaceContainerHighest
     val lineColor = MaterialTheme.colorScheme.onSurface
     Box(Modifier.fillMaxWidth().drawBehind { drawBlendBox(scale, boxColor, lineColor) }) {
@@ -739,7 +820,7 @@ private fun TransitionStage(
             StageLane(state, incoming = false, scale, MaterialTheme.colorScheme.secondary, playhead)
             Box(Modifier.fillMaxWidth().height(RULER_HEIGHT), contentAlignment = Alignment.Center) {
                 BeatRuler(scale, playhead, Modifier.matchParentSize())
-                onPreview?.let { PreviewButton(state, it) }
+                preview?.let { PreviewButton(state, it) }
             }
             StageLane(state, incoming = true, scale, MaterialTheme.colorScheme.tertiary, playhead)
             Spacer(Modifier.height(BARS_ROW_HEIGHT))

@@ -10,8 +10,10 @@ import com.metrolist.shared.playback.MixingAnalysisQueue
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.automix.AutomixComponentsState
 import com.metrolist.shared.playback.automix.AutomixSources
+import com.metrolist.shared.playback.automix.MixPreviewSource
 import com.metrolist.shared.playback.automix.automixCanDownload
 import com.metrolist.shared.playback.automix.automixDownloadsAvailable
+import com.metrolist.shared.playback.normalizationGain
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import kotlinx.coroutines.CoroutineScope
@@ -49,6 +51,18 @@ object MixingAnalysis {
         songs: List<SongItem>,
     ) = queue.enqueue(playlistId, songs)
 
+    private suspend fun resourceOf(song: SongItem) =
+        DownloadManager.getLocalPlaybackResource(song.id, song)
+            ?: runCatching { SongCacheManager.getCachedPlaybackResource(song.id, song) }.getOrNull()
+            ?: PlayerState.fetchPlaybackResource(song.id, song.toContentHints().copy(wantVideo = false), song = song)
+
+    /** A complete local copy of [song] with its loudness gain, for the transition editor's live preview. */
+    suspend fun previewSource(song: SongItem): MixPreviewSource? {
+        val resource = resourceOf(song) ?: return null
+        val file = AutomixSources.file(resource) ?: return null
+        return MixPreviewSource(file.path, resource.normalizationGain())
+    }
+
     private suspend fun analyze(song: SongItem): SongAnalysisEntity? {
         // Nothing else may have asked for the model yet. A failed download stays FAILED,
         // so the songs after it don't start it again.
@@ -56,10 +70,7 @@ object MixingAnalysis {
             Automix.installComponents()
         }
         if (Automix.componentsState.value != AutomixComponentsState.READY) throw AnalysisDeferredException()
-        val resource =
-            DownloadManager.getLocalPlaybackResource(song.id, song)
-                ?: runCatching { SongCacheManager.getCachedPlaybackResource(song.id, song) }.getOrNull()
-                ?: PlayerState.fetchPlaybackResource(song.id, song.toContentHints().copy(wantVideo = false), song = song)
+        val resource = resourceOf(song)
         val file = resource?.let { AutomixSources.file(it, AutomixSources.analysisDirectory) }
         if (file == null) {
             if (!automixCanDownload()) throw AnalysisDeferredException()

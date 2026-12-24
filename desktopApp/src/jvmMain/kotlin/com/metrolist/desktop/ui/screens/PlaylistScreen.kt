@@ -106,7 +106,6 @@ import com.metrolist.shared.model.isReordering
 import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.sortedForPlaylist
-import com.metrolist.shared.playback.MixingPreview
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.mixingQueueOrigin
@@ -585,7 +584,6 @@ fun PlaylistScreen(
                         val target = TransitionEditorTarget(origin, from, to)
                         if (target != UiState.transitionEditor) {
                             UiState.transitionGuard.request {
-                                MixingPreview.end()
                                 UiState.transitionEditor = target
                             }
                         }

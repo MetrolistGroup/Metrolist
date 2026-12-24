@@ -131,7 +131,6 @@ import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.preparePlaylistPresentation
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.model.sortedForPlaylist
-import com.metrolist.shared.playback.MixingPreview
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.mixingQueueOrigin
@@ -164,6 +163,7 @@ import com.metrolist.shared.ui.menu.mixingMenuActions
 import com.metrolist.shared.ui.mixing.TransitionDiscardGuard
 import com.metrolist.shared.ui.mixing.TransitionEditor
 import com.metrolist.shared.ui.mixing.TransitionEditorTarget
+import com.metrolist.shared.ui.mixing.TransitionPreviewHost
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.screens.PlaylistContent
 import com.metrolist.shared.ui.screens.playlistContentText
@@ -1050,7 +1050,6 @@ fun PlaylistScreen(
 
         editingTransition?.let { target ->
             fun close() {
-                MixingPreview.end()
                 editingTransition = null
             }
             val guard = remember(target) { TransitionDiscardGuard() }
@@ -1073,7 +1072,10 @@ fun PlaylistScreen(
                     to = target.to,
                     guard = guard,
                     onClose = ::close,
-                    onPreview = { spec -> playerConnection?.previewTransition(target.playlistId, target.from, target.to, spec) },
+                    previewHost =
+                        playerConnection?.let { connection ->
+                            TransitionPreviewHost(connection::mixPreviewSource, connection::pauseForMixPreview)
+                        },
                 )
             }
         }

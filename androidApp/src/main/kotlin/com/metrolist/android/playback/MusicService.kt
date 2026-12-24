@@ -129,7 +129,6 @@ import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playback.AnalysisDeferredException
 import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
 import com.metrolist.shared.playback.MixingAnalysisQueue
-import com.metrolist.shared.playback.MixingPreview
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.playback.PauseOnMuteController
 import com.metrolist.shared.playback.PlaybackErrorContext
@@ -149,6 +148,7 @@ import com.metrolist.shared.playback.asManuallyAddedQueueItem
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.automix.AutomixArtworkState
 import com.metrolist.shared.playback.automix.AutomixComponentsState
+import com.metrolist.shared.playback.automix.MixPreviewSource
 import com.metrolist.shared.playback.automix.automixCanDownload
 import com.metrolist.shared.playback.automix.automixDownloadsAvailable
 import com.metrolist.shared.playback.enqueueOrStartQueue
@@ -157,6 +157,7 @@ import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.isMediaTransportFailure
 import com.metrolist.shared.playback.mixingPair
+import com.metrolist.shared.playback.normalizationGain
 import com.metrolist.shared.playback.observePlaybackCheckpoints
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.playback.shouldSkipAfterPlaybackFailure
@@ -534,8 +535,6 @@ class MusicService :
     internal val crossfadeState: StateFlow<AndroidCrossfadeState?> get() = transitions.crossfadeState
     internal val automixArtworkState: StateFlow<AutomixArtworkState?> get() = transitions.automixArtworkState
 
-    /** A mix transition is prepared for the next song; see [MixingPreview]. */
-    val isMixTransitionReady: Boolean get() = transitions.isAutomixArmed
     private val _repeatMode = MutableStateFlow(Player.REPEAT_MODE_OFF)
     val repeatMode: StateFlow<Int> = _repeatMode.asStateFlow()
     private val _shuffleModeEnabled = MutableStateFlow(false)
@@ -748,7 +747,7 @@ class MusicService :
                 audioCacheManager = audioCacheManager,
                 musicVideoResolver = musicVideoResolver,
                 queue = queueCoordinator,
-                mixingPair = { playlistId, from, to -> MixingPreview.apply(database.dao().mixingPair(playlistId, from, to), from, to) },
+                mixingPair = { playlistId, from, to -> database.dao().mixingPair(playlistId, from, to) },
                 fetchPlaybackResource = { song, wantVideo, readSpanProbe ->
                     fetchPlaybackResource(song, wantVideo, readSpanProbe).resource
                 },
@@ -3808,6 +3807,13 @@ class MusicService :
         } finally {
             if (file.parentFile?.name == MIXING_ANALYSIS_DIRECTORY) file.delete()
         }
+    }
+
+    /** A complete local copy of [song] with its loudness gain, for the transition editor's live preview. */
+    suspend fun mixPreviewSource(song: SongItem): MixPreviewSource? {
+        val resource = fetchPlaybackResource(song, wantVideo = false).resource ?: return null
+        val file = audioCacheManager.automixSourceFile(song.id, resource) ?: return null
+        return MixPreviewSource(file.path, resource.normalizationGain())
     }
 
     private suspend fun fetchPlaybackResource(

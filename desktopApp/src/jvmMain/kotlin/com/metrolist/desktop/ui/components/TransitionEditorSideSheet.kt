@@ -18,16 +18,21 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.UiState
+import com.metrolist.desktop.state.playback.MixingAnalysis
 import com.metrolist.desktop.state.playback.PlayerState
-import com.metrolist.shared.playback.MixingPreview
 import com.metrolist.shared.ui.mixing.TransitionEditor
 import com.metrolist.shared.ui.mixing.TransitionEditorTarget
+import com.metrolist.shared.ui.mixing.TransitionPreviewHost
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.filter
 
 /**
  * Wide enough for the waveforms, and for the editor's side-by-side layout on large windows, while leaving [primaryPaneWidth]
@@ -72,11 +77,16 @@ fun TransitionEditorSideSheet(
                         from = editing.from,
                         to = editing.to,
                         guard = UiState.transitionGuard,
-                        onClose = {
-                            MixingPreview.end()
-                            UiState.transitionEditor = null
-                        },
-                        onPreview = { spec -> PlayerState.previewTransition(editing.playlistId, editing.from, editing.to, spec) },
+                        onClose = { UiState.transitionEditor = null },
+                        previewHost =
+                            remember {
+                                TransitionPreviewHost(
+                                    source = MixingAnalysis::previewSource,
+                                    pausePlayback = PlayerState::pause,
+                                    playbackStarts =
+                                        snapshotFlow { PlayerState.isPlaying }.distinctUntilChanged().drop(1).filter { it },
+                                )
+                            },
                     )
                 }
             }
