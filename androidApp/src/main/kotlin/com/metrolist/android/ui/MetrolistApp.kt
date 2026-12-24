@@ -296,6 +296,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
+import com.metrolist.shared.playback.VibeHost
 import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
 import com.metrolist.shared.remoteapi.RemoteApiHost
@@ -748,6 +749,7 @@ fun MetrolistApp(
         val downloadManager: SongDownloadManager = koinInject()
         val database: MusicDatabase = koinInject()
         RemoteApiHost(database, playbackController)
+        VibeHost(playbackController)
         val downloadedSongIds by
             remember(database) {
                 database.observeDownloadedSongIds().distinctUntilChanged().map { ids ->

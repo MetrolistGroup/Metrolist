@@ -64,6 +64,12 @@
     <string name="recap">Recap</string>
     <!-- Translators: Error message about unavailable in the Home. -->
     <string name="home_unavailable">Home unavailable</string>
+    <!-- Translators: Feature name and title of the Home card that starts an endless personal queue. Also used as the queue title. -->
+    <string name="my_vibe">My Vibe</string>
+    <!-- Translators: Text on the My Vibe card on Home. -->
+    <string name="my_vibe_description">Endless music based on what you play and like</string>
+    <!-- Translators: Text on the My Vibe card on Home when no songs could be loaded. Tapping the card tries again. -->
+    <string name="my_vibe_failed">Couldn't load songs. Tap to try again.</string>
 
     <!-- History -->
     <!-- Translators: Label for today in the listening history. -->
