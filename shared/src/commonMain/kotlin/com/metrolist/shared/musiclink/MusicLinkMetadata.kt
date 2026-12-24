@@ -112,12 +112,20 @@ internal fun MusicLinkMetadata.matchSong(candidates: List<SongItem>): SongItem? 
                     allowMissingRemaster = true,
                 )
         }
-            // The services can spell an artist in different scripts, so the title and length identify the top result instead.
-            ?: songs.firstOrNull()?.takeIf { song ->
-                song.title.comparable() == title.comparable() && song.duration != null &&
-                    artist.hasOtherScript() != song.artists.any { it.name.hasOtherScript() } &&
-                    abs(durationSeconds - song.duration) <= LOCALIZED_ARTIST_TOLERANCE_SECONDS &&
-                    bestTrackMatch(track.copy(artist = ""), listOf(song)) != null
+            // Different scripts can hide the artist match. Check the entire pool before accepting a recording.
+            ?: if (artist.isBlank()) {
+                null
+            } else {
+                bestTrackMatch(
+                    track.copy(artist = ""),
+                    songs.filter { song ->
+                        song.title.comparable() == title.comparable() && song.duration != null &&
+                            song.artists.any { it.name.isNotBlank() } &&
+                            artist.hasOtherScript() != song.artists.any { it.name.hasOtherScript() } &&
+                            abs(durationSeconds - song.duration) <= LOCALIZED_ARTIST_TOLERANCE_SECONDS
+                    },
+                    localizedArtist = true,
+                )
             }
     return match?.let { song -> candidates.first { it.id == song.id } }
 }

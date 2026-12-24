@@ -704,7 +704,10 @@ class PlaylistImportManager(
         internal val titleIsReference: Boolean
             get() =
                 title == directReference ||
-                    UniversalPlaylistParser.isReferenceTitle(title, directReference == null && artist.isNotBlank())
+                    UniversalPlaylistParser.isReferenceTitle(
+                        title,
+                        artist.isNotBlank() && (directReference == null || !isLocalReference(directReference)),
+                    )
 
         val canSearchByMetadata: Boolean
             get() =

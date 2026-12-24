@@ -93,7 +93,14 @@ class ExternalMusicLinkTest {
         assertEquals("clean", explicit.matchSong(listOf(clean))?.id)
 
         val localized = MusicLinkMetadata(MusicLinkType.SONG, "First Love", "宇多田ヒカル", durationSeconds = 258)
-        assertEquals("top", localized.matchSong(listOf(song("top", "First Love", "Hikaru Utada", 257)))?.id)
+        val top = song("top", "First Love", "Hikaru Utada", 257).copy(album = AlbumTiny(null, "First Love"))
+        val alternate = song("other", "First Love", "Another Artist", 258)
+        assertEquals(top, localized.matchSong(listOf(top)))
+        assertEquals(top, localized.matchSong(listOf(live, top)))
+        assertNull(localized.matchSong(listOf(top, alternate)))
+        assertNull(localized.matchSong(listOf(alternate, top)))
+        assertEquals(top, localized.matchSong(listOf(top, top.copy(id = "reissue", duration = 256))))
+        assertNull(localized.matchSong(listOf(top, top.copy(id = "explicit", isExplicit = true))))
         assertNull(localized.copy(artist = "Someone Else").matchSong(listOf(song("top", "First Love", "Hikaru Utada", 257))))
         assertNull(remaster.matchSong(listOf(studio.copy(duration = null))))
 
