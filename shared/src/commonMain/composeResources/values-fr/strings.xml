@@ -304,7 +304,7 @@
     <string name="play_music_videos">Lire les clips musicaux</string>
     <string name="player_canvas_desc">Lire les vidéos Spotify et YouTube Canvas en arrière-plan du lecteur agrandi lorsqu'elles sont disponibles. Cela nécessite davantage d'espace de stockage et de données mobiles.</string>
     <string name="enable_animated_covers">Pochettes animées</string>
-    <string name="disable_animated_artwork_on_mobile_data">Désactiver les pochettes</string>
+    <string name="disable_animated_artwork_on_mobile_data">Désactiver les pochettes animées lors de la connexion via les données mobiles</string>
     <string name="disable_animated_artwork_on_mobile_data_desc">Affichez des illustrations statiques lorsque l'on utilise les données mobiles, même lorsque les animations sont mises en cache</string>
     <string name="enable_animated_covers_desc">Affichez les pochettes animées de Spotify et d'Apple Music lorsqu'elles sont disponibles. Cette fonctionnalité consomme davantage d'espace de stockage et de données mobiles.</string>
     <string name="pause_listen_history">Suspendre l'historique d'écoute</string>
@@ -493,6 +493,7 @@
     <string name="app_icon_gradient_light"></string>
     <string name="app_icon_train_black"></string>
     <string name="app_icon_train_white"></string>
+    <string name="app_icon_christmas">Noël</string>
     <string name="app_icon_palestine">Palestine</string>
     <string name="app_icon_palestine_plain">Plaine de Palestine</string>
     <string name="app_icon_palestine_white">Palestine Blanche</string>
