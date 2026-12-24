@@ -76,8 +76,6 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.DesktopNavigation
 import com.metrolist.desktop.state.app.UiState
-import com.metrolist.desktop.state.content.HomeState
-import com.metrolist.desktop.state.content.LibraryContentState
 import com.metrolist.desktop.state.content.LibraryState
 import com.metrolist.desktop.state.content.SearchState
 import com.metrolist.desktop.state.playback.PlayerState
@@ -146,27 +144,6 @@ private fun currentSelectedNavIndex(
     visibleItems: List<NavItem>,
     navigationId: String?,
 ): Int = visibleItems.indexOfFirst { it.id == navigationId }.coerceAtLeast(0)
-
-private fun refreshActionFor(route: Screen): (() -> Unit)? =
-    when (route) {
-        Screen.Home -> {
-            HomeState::refresh
-        }
-
-        Screen.Library -> {
-            { LibraryContentState.fetchLibraryData(force = true) }
-        }
-
-        Screen.History,
-        Screen.Statistics,
-        -> {
-            { LayoutUtils.refreshCurrentPage(route) }
-        }
-
-        else -> {
-            null
-        }
-    }
 
 private fun navIcons(navId: String): Pair<ImageVector, ImageVector> =
     when (navId) {
@@ -388,7 +365,6 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
                 onMaximized = onMaximized,
                 toggleWindowFullscreen = toggleWindowFullscreen,
                 showSearchInTopBar = true,
-                onRefresh = refreshActionFor(route),
                 canGoBack = navigator.canGoBack,
                 canGoForward = navigator.canGoForward,
                 onBack = { navigator.goBack() },
@@ -405,7 +381,6 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
                 onMaximize = onMaximized,
                 selectedNavIndex = layoutState.selectedNavIndex,
                 hideSearch = adaptiveLayout.widthBreakpoint < AdaptiveWidthBreakpoint.MEDIUM,
-                onRefresh = refreshActionFor(route),
                 canGoBack = navigator.canGoBack,
                 canGoForward = navigator.canGoForward,
                 onBack = { navigator.goBack() },

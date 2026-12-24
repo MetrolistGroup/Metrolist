@@ -174,7 +174,6 @@ import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.queue
 import com.metrolist.shared.generated.resources.queued
-import com.metrolist.shared.generated.resources.refresh
 import com.metrolist.shared.generated.resources.remove_from_search_history
 import com.metrolist.shared.generated.resources.repeat
 import com.metrolist.shared.generated.resources.retry
@@ -213,7 +212,6 @@ fun DesktopWindowScope.CustomTitleBar(
     requestBackgroundFocus: () -> Unit,
     selectedNavIndex: Int = 0,
     hideSearch: Boolean = false,
-    onRefresh: (() -> Unit)? = null,
     canGoBack: Boolean,
     canGoForward: Boolean,
     onBack: () -> Unit,
@@ -242,7 +240,6 @@ fun DesktopWindowScope.CustomTitleBar(
                     onBack = onBack,
                     onForward = onForward,
                 )
-                TopBarRefreshButton(onRefresh)
                 DevtoolsButton(colorScheme)
             },
             center = {
@@ -298,7 +295,6 @@ fun DesktopWindowScope.TopBarWithPlayer(
     onMaximized: () -> Unit,
     toggleWindowFullscreen: () -> Unit,
     showSearchInTopBar: Boolean = true,
-    onRefresh: (() -> Unit)? = null,
     canGoBack: Boolean,
     canGoForward: Boolean,
     onBack: () -> Unit,
@@ -340,7 +336,6 @@ fun DesktopWindowScope.TopBarWithPlayer(
                     onBack = onBack,
                     onForward = onForward,
                 )
-                TopBarRefreshButton(onRefresh)
                 DevtoolsButton(colorScheme)
                 if (showSearchInTopBar) {
                     IconButton(
@@ -787,19 +782,6 @@ private fun TitleBarLayout(
             rightPlaceable.place(rightEdge, 0)
             centerPlaceable.place(centerX, 0)
         }
-    }
-}
-
-@Composable
-fun TopBarRefreshButton(onRefresh: (() -> Unit)?) {
-    if (onRefresh == null) return
-    IconButton(onClick = onRefresh, modifier = Modifier.size(40.dp), shapes = IconButtonDefaults.shapes()) {
-        Icon(
-            MetrolistIcons.Outlined.Refresh,
-            contentDescription = stringResource(Res.string.refresh),
-            modifier = Modifier.size(20.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
