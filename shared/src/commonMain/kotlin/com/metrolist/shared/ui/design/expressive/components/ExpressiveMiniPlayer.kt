@@ -320,8 +320,13 @@ fun ExpressiveMiniPlayer(
                 if (buttons.isNotEmpty()) {
                     Spacer(Modifier.width(8.dp))
                     Row(
-                        modifier = Modifier.widthIn(max = controlsMaxWidth).height(48.dp).horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        // The buttons stay left to right in RTL languages, so an overflowing row also starts at its left end.
+                        modifier =
+                            Modifier
+                                .widthIn(max = controlsMaxWidth)
+                                .height(48.dp)
+                                .horizontalScroll(rememberScrollState(), reverseScrolling = layoutDirection == LayoutDirection.Rtl),
+                        horizontalArrangement = Arrangement.Absolute.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         buttons.forEach { button ->

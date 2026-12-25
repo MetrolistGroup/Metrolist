@@ -903,7 +903,6 @@ internal fun MiniPlayerCard(
                                     val width = size.width * fraction.coerceIn(0f, 1f)
                                     drawRect(
                                         color = color,
-                                        topLeft = Offset(if (layoutDirection == LayoutDirection.Rtl) size.width - width else 0f, 0f),
                                         size = Size(width, size.height),
                                     )
                                 }
@@ -1244,59 +1243,62 @@ private fun VintageMiniPlayerContent(
             )
         }
 
-        IconButton(
-            onClick = onTogglePlayPause,
-            modifier = Modifier.testTag("mini_player_play").tvFocusHighlight(CircleShape, scale = 1f),
-            shapes = IconButtonDefaults.shapes(),
+        Row(
+            horizontalArrangement = Arrangement.Absolute.spacedBy(8.dp),
+            verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (isPlaybackLoading) {
-                val loadingText = stringResource(Res.string.loading)
-                LoadingIndicator(
-                    modifier = Modifier.size(32.dp).semantics { contentDescription = loadingText },
-                    color = contentColor,
-                )
-            } else {
-                Icon(
-                    imageVector =
-                        when {
-                            isListenTogetherGuest && isMuted -> MetrolistIcons.AutoMirrored.Filled.VolumeOff
-                            isListenTogetherGuest -> MetrolistIcons.AutoMirrored.Filled.VolumeUp
-                            isPlaying -> MetrolistIcons.Rounded.Pause
-                            else -> MetrolistIcons.Rounded.PlayArrow
-                        },
-                    contentDescription =
-                        stringResource(
+            IconButton(
+                onClick = onTogglePlayPause,
+                modifier = Modifier.testTag("mini_player_play").tvFocusHighlight(CircleShape, scale = 1f),
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                if (isPlaybackLoading) {
+                    val loadingText = stringResource(Res.string.loading)
+                    LoadingIndicator(
+                        modifier = Modifier.size(32.dp).semantics { contentDescription = loadingText },
+                        color = contentColor,
+                    )
+                } else {
+                    Icon(
+                        imageVector =
                             when {
-                                isListenTogetherGuest && isMuted -> Res.string.unmute
-                                isListenTogetherGuest -> Res.string.mute
-                                isPlaying -> Res.string.pause
-                                else -> Res.string.play
+                                isListenTogetherGuest && isMuted -> MetrolistIcons.AutoMirrored.Filled.VolumeOff
+                                isListenTogetherGuest -> MetrolistIcons.AutoMirrored.Filled.VolumeUp
+                                isPlaying -> MetrolistIcons.Rounded.Pause
+                                else -> MetrolistIcons.Rounded.PlayArrow
                             },
-                        ),
+                        contentDescription =
+                            stringResource(
+                                when {
+                                    isListenTogetherGuest && isMuted -> Res.string.unmute
+                                    isListenTogetherGuest -> Res.string.mute
+                                    isPlaying -> Res.string.pause
+                                    else -> Res.string.play
+                                },
+                            ),
+                        modifier = Modifier.size(28.dp),
+                        tint = contentColor,
+                    )
+                }
+            }
+
+            IconButton(
+                onClick = onSkipNext,
+                enabled = canSkipNext,
+                colors =
+                    IconButtonDefaults.iconButtonColors(
+                        containerColor = MaterialTheme.colorScheme.secondaryContainer,
+                        contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
+                    ),
+                modifier = Modifier.testTag("mini_player_skip_next").tvFocusHighlight(CircleShape, scale = 1f),
+                shapes = IconButtonDefaults.shapes(),
+            ) {
+                Icon(
+                    imageVector = MetrolistIcons.Rounded.SkipNext,
+                    contentDescription = stringResource(Res.string.next),
                     modifier = Modifier.size(28.dp),
-                    tint = contentColor,
                 )
             }
-        }
-
-        Spacer(modifier = Modifier.width(8.dp))
-
-        IconButton(
-            onClick = onSkipNext,
-            enabled = canSkipNext,
-            colors =
-                IconButtonDefaults.iconButtonColors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                ),
-            modifier = Modifier.testTag("mini_player_skip_next").tvFocusHighlight(CircleShape, scale = 1f),
-            shapes = IconButtonDefaults.shapes(),
-        ) {
-            Icon(
-                imageVector = MetrolistIcons.Rounded.SkipNext,
-                contentDescription = stringResource(Res.string.next),
-                modifier = Modifier.size(28.dp),
-            )
         }
     }
 }

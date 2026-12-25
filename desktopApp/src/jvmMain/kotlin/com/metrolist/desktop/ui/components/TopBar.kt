@@ -369,7 +369,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
                             Row(
                                 modifier = Modifier.width(if (isWindowTight) 128.dp else 280.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center,
+                                horizontalArrangement = Arrangement.Absolute.Center,
                             ) {
                                 if (!isWindowTight) {
                                     IconButton(
@@ -1534,7 +1534,6 @@ private fun TopBarPlaybackProgress(color: Color) {
         drawRect(color.copy(alpha = 0.2f))
         drawRect(
             color,
-            topLeft = Offset(if (layoutDirection == LayoutDirection.Rtl) size.width * (1f - progress) else 0f, 0f),
             size = Size(size.width * progress, size.height),
         )
     }
