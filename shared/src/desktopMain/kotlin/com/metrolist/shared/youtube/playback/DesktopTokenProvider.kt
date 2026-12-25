@@ -860,7 +860,7 @@ class DesktopTokenProvider internal constructor(
             val startMs = System.currentTimeMillis()
             var started = false
             while (System.currentTimeMillis() - startMs < deadlineMs) {
-                Thread.sleep(pollIntervalMs)
+                delay(pollIntervalMs)
                 if (!p.isAlive) break
                 if (isServerRunning() && p.isAlive) {
                     started = true

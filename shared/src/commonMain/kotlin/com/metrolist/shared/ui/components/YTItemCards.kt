@@ -43,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.carousel.CarouselItemDrawInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -341,7 +342,7 @@ fun SongListItem(
     val subtitleColor = colors.subtitle
     val linkColor = colors.link
     val artworkShape = animatedCurrentSongArtworkShape(isCurrent, gridCellShape())
-    val artworkRotation by rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
+    val artworkRotation = rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
     val numberedArtwork = index != null && !showThumbnail && leadingContent == null
     Row(
         modifier =
@@ -401,19 +402,19 @@ fun SongListItem(
         }
 
         if (hasArtwork) {
-            val hasRotation = isCurrent || artworkRotation != 0f
+            val hasRotation by remember(isCurrent, artworkRotation) { derivedStateOf { isCurrent || artworkRotation.value != 0f } }
             Box(
                 modifier =
                     Modifier
                         .squareArtworkSlot(if (numberedArtwork) 36.dp else 48.dp, if (isCurrent) 1f else song.previewAspectRatio)
-                        .then(if (hasRotation) Modifier.turn { artworkRotation } else Modifier)
+                        .then(if (hasRotation) Modifier.turn { artworkRotation.value } else Modifier)
                         .clip(artworkShape)
                         .background(MaterialTheme.colorScheme.secondaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
                 val imageModifier =
                     if (hasRotation) {
-                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation }
+                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation.value }
                     } else {
                         Modifier.fillMaxSize()
                     }
@@ -886,15 +887,15 @@ fun YTListItem(
                 currentSong,
                 if (item is ArtistItem) artistArtworkShape(item.id) else gridCellShape(),
             )
-        val artworkRotation by rememberCurrentSongArtworkRotation(currentSong, isPlaying)
-        val hasRotation = currentSong || artworkRotation != 0f
+        val artworkRotation = rememberCurrentSongArtworkRotation(currentSong, isPlaying)
+        val hasRotation by remember(currentSong, artworkRotation) { derivedStateOf { currentSong || artworkRotation.value != 0f } }
 
         Box(
             modifier =
                 Modifier
                     .then(pageArtwork?.modifier(12.dp, includePageSource = false) ?: Modifier)
                     .squareArtworkSlot(48.dp, if (currentSong) 1f else item.thumbnailAspectRatio)
-                    .then(if (hasRotation) Modifier.turn { artworkRotation } else Modifier)
+                    .then(if (hasRotation) Modifier.turn { artworkRotation.value } else Modifier)
                     .clip(shape)
                     .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center,
@@ -902,7 +903,7 @@ fun YTListItem(
             Box(
                 modifier =
                     if (hasRotation) {
-                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation }
+                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation.value }
                     } else {
                         Modifier.fillMaxSize()
                     },
@@ -1305,14 +1306,14 @@ fun Artwork(
     isPlaying: Boolean = false,
 ) {
     val artworkShape = animatedCurrentSongArtworkShape(isCurrent, shape)
-    val artworkRotation by rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
-    val hasRotation = isCurrent || artworkRotation != 0f
+    val artworkRotation = rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
+    val hasRotation by remember(isCurrent, artworkRotation) { derivedStateOf { isCurrent || artworkRotation.value != 0f } }
     Box(modifier) {
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .then(if (hasRotation) Modifier.turn { artworkRotation } else Modifier)
+                    .then(if (hasRotation) Modifier.turn { artworkRotation.value } else Modifier)
                     .clip(artworkShape)
                     .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center,
@@ -1320,7 +1321,7 @@ fun Artwork(
             Box(
                 modifier =
                     if (hasRotation) {
-                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation }
+                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation.value }
                     } else {
                         Modifier.fillMaxSize()
                     },

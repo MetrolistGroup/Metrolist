@@ -66,9 +66,12 @@ internal fun ObserveHyprlandRenderVisibility(
         val events = socket.resolveSibling(".socket2.sock")
         val pid = ProcessHandle.current().pid()
         var retainedFrame: HyprlandRetainedFrame? = null
+        var lastPublishedVisible: Boolean? = null
         val job =
             scope.launch(Dispatchers.IO) {
                 suspend fun setVisible(visible: Boolean) {
+                    if (lastPublishedVisible == visible) return
+                    lastPublishedVisible = visible
                     withContext(Dispatchers.Main) {
                         onVisibilityChanged(visible)
                         window.findSkiaLayer()?.let { layer ->

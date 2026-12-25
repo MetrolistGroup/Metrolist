@@ -22,6 +22,7 @@ import java.io.*
 import java.net.URL
 import java.nio.*
 import java.util.*
+import java.util.concurrent.ConcurrentHashMap
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
@@ -85,7 +86,14 @@ class FFmpegFrameGrabber : FrameGrabber {
             }
         }
 
-        private val inputStreams = Collections.synchronizedMap(HashMap<Long, InputStream>())
+        private const val AVIO_BUFFER_SIZE = 32_768
+
+        private class InputStreamEntry(
+            val stream: InputStream,
+            var buffer: ByteArray = ByteArray(AVIO_BUFFER_SIZE),
+        )
+
+        private val inputStreams = ConcurrentHashMap<Long, InputStreamEntry>()
 
         private val readCallback by lazy {
             object : Read_packet_Pointer_BytePointer_int() {
@@ -95,9 +103,14 @@ class FFmpegFrameGrabber : FrameGrabber {
                     buf_size: Int,
                 ): Int {
                     return try {
-                        val b = ByteArray(buf_size)
-                        val is_ = inputStreams[opaque?.address()] ?: return -1
-                        val size = is_.read(b, 0, buf_size)
+                        val address = opaque?.address() ?: return -1
+                        val entry = inputStreams[address] ?: return -1
+                        var b = entry.buffer
+                        if (b.size < buf_size) {
+                            b = ByteArray(buf_size)
+                            entry.buffer = b
+                        }
+                        val size = entry.stream.read(b, 0, buf_size)
                         if (size < 0) {
                             AVERROR_EOF()
                         } else {
@@ -124,7 +137,8 @@ class FFmpegFrameGrabber : FrameGrabber {
                     whence: Int,
                 ): Long {
                     return try {
-                        val is_ = inputStreams[opaque?.address()] ?: return -1
+                        val address = opaque?.address() ?: return -1
+                        val is_ = inputStreams[address]?.stream ?: return -1
                         if (is_ is SeekableMediaInput) {
                             if (whence == AVSEEK_SIZE) return is_.mediaSize ?: -1L
                             val targetPosition =
@@ -685,8 +699,8 @@ class FFmpegFrameGrabber : FrameGrabber {
                 oc = avformat_alloc_context()
                 avio =
                     avio_alloc_context(
-                        BytePointer(av_malloc(4096L)),
-                        4096,
+                        BytePointer(av_malloc(AVIO_BUFFER_SIZE.toLong())),
+                        AVIO_BUFFER_SIZE,
                         0,
                         oc,
                         readCallback,
@@ -702,7 +716,7 @@ class FFmpegFrameGrabber : FrameGrabber {
                 oc!!.pb(avio)
                 filename = bis.toString()
                 inputStreamAddress = oc!!.address()
-                inputStreams[inputStreamAddress!!] = bis
+                inputStreams[inputStreamAddress!!] = InputStreamEntry(bis)
             }
             val diagnosticFilename =
                 filename?.let {
@@ -802,7 +816,10 @@ class FFmpegFrameGrabber : FrameGrabber {
                 }
 
                 val vOptions = AVDictionary(null)
-                for ((key, value) in videoOptions) av_dict_set(vOptions, key, value, 0)
+                // Threading is configured directly on video_c below; passing "threads" in vOptions would overwrite it.
+                for ((key, value) in videoOptions) {
+                    if (key != "threads") av_dict_set(vOptions, key, value, 0)
+                }
 
                 val hwaccelOpt = this.options["hwaccel"]
                 var hwAccelConfigured = false
@@ -883,26 +900,29 @@ class FFmpegFrameGrabber : FrameGrabber {
                     video_c!!.thread_type(AVCodecContext.FF_THREAD_FRAME or AVCodecContext.FF_THREAD_SLICE)
                 }
 
-                var openResult = avcodec_open2(video_c, codec, vOptions)
-                if (openResult < 0 && hwAccelConfigured) {
-                    hw_device_ctx?.let {
-                        av_buffer_unref(it)
-                        it.releaseReference()
+                try {
+                    var openResult = avcodec_open2(video_c, codec, vOptions)
+                    if (openResult < 0 && hwAccelConfigured) {
+                        hw_device_ctx?.let {
+                            av_buffer_unref(it)
+                            it.releaseReference()
+                        }
+                        hw_device_ctx = null
+                        get_format_callback?.releaseReference()
+                        get_format_callback = null
+                        isHardwareAccelerated = false
+                        hardwareDeviceName = null
+                        video_c!!.hw_device_ctx(null)
+                        video_c!!.get_format(null)
+                        video_c!!.thread_count(softwareVideoDecoderThreadCount(Runtime.getRuntime().availableProcessors()))
+                        video_c!!.thread_type(AVCodecContext.FF_THREAD_FRAME or AVCodecContext.FF_THREAD_SLICE)
+                        openResult = avcodec_open2(video_c, codec, vOptions)
                     }
-                    hw_device_ctx = null
-                    get_format_callback?.releaseReference()
-                    get_format_callback = null
-                    isHardwareAccelerated = false
-                    hardwareDeviceName = null
-                    video_c!!.hw_device_ctx(null)
-                    video_c!!.get_format(null)
-                    video_c!!.thread_count(softwareVideoDecoderThreadCount(Runtime.getRuntime().availableProcessors()))
-                    video_c!!.thread_type(AVCodecContext.FF_THREAD_FRAME or AVCodecContext.FF_THREAD_SLICE)
-                    openResult = avcodec_open2(video_c, codec, vOptions)
+                    if (openResult < 0) throw Exception("avcodec_open2() error $openResult: Could not open video codec.")
+                    FFmpegLogCallback.logRejectedOptions(vOptions, "avcodec_open2")
+                } finally {
+                    av_dict_free(vOptions)
                 }
-                if (openResult < 0) throw Exception("avcodec_open2() error $openResult: Could not open video codec.")
-                FFmpegLogCallback.logRejectedOptions(vOptions, "avcodec_open2")
-                av_dict_free(vOptions)
 
                 if (video_c!!.time_base().num() > 1000 && video_c!!.time_base().den() == 1) video_c!!.time_base().den(1000)
 
@@ -931,11 +951,14 @@ class FFmpegFrameGrabber : FrameGrabber {
                 }
 
                 val aOptions = AVDictionary(null)
-                for ((key, value) in audioOptions) av_dict_set(aOptions, key, value, 0)
-                audio_c!!.thread_count(1)
-                if (avcodec_open2(audio_c, codec, aOptions) < 0) throw Exception("avcodec_open2() error: Could not open audio codec.")
-                FFmpegLogCallback.logRejectedOptions(aOptions, "avcodec_open2")
-                av_dict_free(aOptions)
+                try {
+                    for ((key, value) in audioOptions) av_dict_set(aOptions, key, value, 0)
+                    audio_c!!.thread_count(1)
+                    if (avcodec_open2(audio_c, codec, aOptions) < 0) throw Exception("avcodec_open2() error: Could not open audio codec.")
+                    FFmpegLogCallback.logRejectedOptions(aOptions, "avcodec_open2")
+                } finally {
+                    av_dict_free(aOptions)
+                }
 
                 samples_frame = av_frame_alloc()
                 if (samples_frame == null) throw Exception("av_frame_alloc() error: Could not allocate audio frame.")
