@@ -18,7 +18,8 @@ suspend fun savePlaylistCover(
     uploadToYouTube: Boolean,
 ): Result<Unit> =
     playlistMutation {
-        withContext(Dispatchers.IO) {
+        // A cancelled save could delete a file that the database already refers to.
+        withContext(NonCancellable + Dispatchers.IO) {
             val previousCover = database.dao().findPlaylistEntity(playlist.id)?.customThumbnailUrl ?: playlist.customThumbnail
             if (image == null) {
                 val _ = removeStoredPlaylistCover(database, repository, playlist.id, playlist, uploadToYouTube).getOrThrow()
@@ -32,7 +33,7 @@ suspend fun savePlaylistCover(
                     setStoredPlaylistCover(database, repository, playlist.id, created.absolutePath, playlist).getOrThrow()
                     created = null
                 } finally {
-                    withContext(NonCancellable) { created?.delete() }
+                    created?.delete()
                 }
             }
             previousCover?.let(::File)?.takeIf { it.parentFile == directory }?.delete()
