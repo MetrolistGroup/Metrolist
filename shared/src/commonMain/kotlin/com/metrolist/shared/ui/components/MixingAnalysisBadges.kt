@@ -1,33 +1,44 @@
 package com.metrolist.shared.ui.components
 
+import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
-import androidx.compose.material3.LoadingIndicator
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.layout.onVisibilityChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.generated.resources.Res
@@ -47,6 +58,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
 import kotlin.math.roundToInt
@@ -109,18 +121,18 @@ fun rememberSongAnalyses(
 private val NotBeatMatchableColor = Color(0xFFFFA42B)
 
 @Composable
-internal fun analysisMessage(song: SongItem): String {
+internal fun analysisMessage(song: SongItem): String = stringResource(analysisLabel(song))
+
+private fun analysisLabel(song: SongItem): StringResource {
     val reason = AnalysisStatus.waiting[song.id] ?: AnalysisStatus.paused
-    val label =
-        when {
-            !song.canAnalyzeMix || reason == AnalysisWait.FAILED -> Res.string.unavailable
-            reason == AnalysisWait.WIFI -> Res.string.mixing_wait_wifi
-            reason == AnalysisWait.HEAT -> Res.string.mixing_wait_cool
-            reason == AnalysisWait.BATTERY -> Res.string.mixing_wait_battery
-            AnalysisStatus.active == song.id -> Res.string.mixing_analyzing
-            else -> Res.string.queued
-        }
-    return stringResource(label)
+    return when {
+        !song.canAnalyzeMix || reason == AnalysisWait.FAILED -> Res.string.unavailable
+        reason == AnalysisWait.WIFI -> Res.string.mixing_wait_wifi
+        reason == AnalysisWait.HEAT -> Res.string.mixing_wait_cool
+        reason == AnalysisWait.BATTERY -> Res.string.mixing_wait_battery
+        AnalysisStatus.active == song.id -> Res.string.mixing_analyzing
+        else -> Res.string.queued
+    }
 }
 
 /** "128 [8A]" for a mixed playlist row. [warn] marks a BPM that can't be beat-matched. */
@@ -131,71 +143,143 @@ fun MixingAnalysisLabel(
     modifier: Modifier = Modifier,
     warn: Boolean = false,
 ) {
-    if (analysis == null) {
-        if (song.canAnalyzeMix) PendingAnalysis(song, modifier)
-        return
-    }
+    if (analysis == null && !song.canAnalyzeMix) return
     val bpm =
-        produceState<Int?>(null, analysis) {
-            value = withContext(Dispatchers.Default) { analysis.tempo.bpm?.roundToInt() }
-        }.value ?: return
-    val key = camelotKey(analysis.keyName)
-    val bpmDescription = stringResource(Res.string.mixing_bpm, bpm)
+        if (analysis?.bpm != null) {
+            produceState<Int?>(null, analysis) {
+                value = withContext(Dispatchers.Default) { analysis.tempo.bpm?.roundToInt() }
+            }.value
+        } else {
+            null
+        }
+    val key = remember(analysis?.keyName) { camelotKey(analysis?.keyName) }
+    val missingTempo = analysis?.bpm == null
+    val label =
+        if (missingTempo || key == null) {
+            remember(song) { derivedStateOf { analysisLabel(song) } }.value
+        } else {
+            null
+        }
+    val processing = label == Res.string.mixing_analyzing
+    val status = if (label != null && (processing || analysis == null)) stringResource(label) else null
+
+    // Leave room for a three-digit tempo and the widest Camelot codes, including at larger font scales.
+    val density = LocalDensity.current
+    val tempoWidth = with(density) { 26.sp.toDp() }
+    val keyWidth = with(density) { 24.sp.toDp() } + 16.dp
+    val height = with(density) { maxOf(20.sp.toDp(), 16.sp.toDp() + 4.dp) }
+    val gap = 8.dp
+
+    // A prefetched row must not animate. Keep the visible slots through the gap between the
+    // worker clearing its active id and Room publishing the result.
+    var revealTempo by remember(song.id) { mutableStateOf(false) }
+    var revealKey by remember(song.id) { mutableStateOf(false) }
+    val hasVisibleSlot = revealTempo || revealKey
+    val visibility =
+        if (processing || hasVisibleSlot) {
+            Modifier.onVisibilityChanged(minFractionVisible = 0f) { visible ->
+                revealTempo = visible && missingTempo
+                revealKey = visible && key == null
+            }
+        } else {
+            Modifier
+        }
+    val fadingTempo = revealTempo && bpm != null
+    val fadingKey = revealKey && key != null
+    val animate = hasVisibleSlot && (processing || fadingTempo || fadingKey) && analysisMotionEnabled()
+    val shimmer = if (processing) Modifier.loadingShimmer(animate) else Modifier
+    val bothMissing = missingTempo && key == null
+    val placeholder =
+        if (processing) {
+            (if (bothMissing) Modifier else shimmer).background(LocalContentColor.current.copy(alpha = 0.32f), CircleShape)
+        } else {
+            Modifier
+        }
     Row(
-        modifier = modifier,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        modifier =
+            modifier
+                // Font metrics can round a line up a pixel. Keep both labels centered on the same row.
+                .sizeIn(minWidth = tempoWidth + gap + keyWidth, minHeight = height + 2.dp)
+                .then(visibility)
+                .then(if (status != null) Modifier.semantics { contentDescription = status } else Modifier)
+                .then(if (bothMissing) shimmer else Modifier),
+        horizontalArrangement = Arrangement.spacedBy(gap, Alignment.End),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (warn) {
-            Icon(MetrolistIcons.Outlined.Info, contentDescription = null, tint = NotBeatMatchableColor, modifier = Modifier.size(14.dp))
-        }
-        Text(
-            text = bpm.toString(),
-            style = MaterialTheme.typography.labelLarge,
-            color = if (warn) NotBeatMatchableColor else MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.semantics { contentDescription = bpmDescription },
-        )
-        if (key != null) {
-            Surface(color = camelotColor(key), contentColor = Color(0xFF121212), shape = CircleShape) {
-                Text(
-                    text = key,
-                    style = MaterialTheme.typography.labelMedium,
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
-                )
-            }
-        }
-    }
-}
-
-/** A song without a result yet: moving while it is analyzed, else the empty place its BPM and key will take. */
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
-@Composable
-private fun PendingAnalysis(
-    song: SongItem,
-    modifier: Modifier = Modifier,
-) {
-    val message = analysisMessage(song)
-    val color = LocalContentColor.current
-    Box(modifier.width(56.dp).semantics { contentDescription = message }, contentAlignment = Alignment.CenterEnd) {
-        when {
-            AnalysisStatus.waiting[song.id] == AnalysisWait.FAILED -> {
+        if (analysis == null && !processing) {
+            val color = LocalContentColor.current
+            if (label == Res.string.unavailable) {
                 Icon(
                     MetrolistIcons.Outlined.Info,
                     contentDescription = null,
                     tint = color.copy(alpha = 0.5f),
                     modifier = Modifier.size(18.dp),
                 )
+            } else {
+                Spacer(Modifier.size(44.dp, 20.dp).background(color.copy(alpha = 0.08f), CircleShape))
             }
-
-            AnalysisStatus.active == song.id && AnalysisStatus.paused == null -> {
-                LoadingIndicator(Modifier.size(28.dp), color = color)
+            return@Row
+        }
+        if (warn && bpm != null) {
+            Icon(MetrolistIcons.Outlined.Info, contentDescription = null, tint = NotBeatMatchableColor, modifier = Modifier.size(14.dp))
+        }
+        if (bpm != null) {
+            val bpmDescription = stringResource(Res.string.mixing_bpm, bpm)
+            Text(
+                text = bpm.toString(),
+                style = MaterialTheme.typography.labelLarge,
+                color = if (warn) NotBeatMatchableColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = resultFade(fadingTempo, animate) { revealTempo = false }.semantics { contentDescription = bpmDescription },
+            )
+        } else if (processing && missingTempo) {
+            Spacer(placeholder.size(tempoWidth, with(density) { 12.sp.toDp() }))
+        }
+        if (key != null) {
+            Surface(
+                modifier = resultFade(fadingKey, animate) { revealKey = false }.widthIn(min = keyWidth),
+                color = camelotColor(key),
+                contentColor = Color(0xFF121212),
+                shape = CircleShape,
+            ) {
+                Text(
+                    text = key,
+                    style = MaterialTheme.typography.labelMedium,
+                    textAlign = TextAlign.Center,
+                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 2.dp),
+                )
             }
-
-            else -> {
-                Box(Modifier.size(44.dp, 20.dp).background(color.copy(alpha = 0.08f), CircleShape))
-            }
+        } else if (processing) {
+            Spacer(placeholder.size(keyWidth, height))
+        } else {
+            Spacer(Modifier.width(keyWidth))
         }
     }
+}
+
+@Composable
+private fun analysisMotionEnabled(): Boolean {
+    val scale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+    return scale > 0f && loadingMotionEnabled() && LocalVisualWorkActive.current.collectAsState().value
+}
+
+@Composable
+private fun resultFade(
+    reveal: Boolean,
+    animate: Boolean,
+    onFinished: () -> Unit,
+): Modifier {
+    if (!reveal) return Modifier
+    if (!animate) {
+        SideEffect(onFinished)
+        return Modifier
+    }
+    val opacity = remember { Animatable(0f) }
+    val spec = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
+    LaunchedEffect(Unit) {
+        opacity.animateTo(1f, spec)
+        onFinished()
+    }
+    return Modifier.graphicsLayer { alpha = opacity.value }
 }
 
 /** What the analysis as a whole is doing or waiting for, or null when it is idle; the rows only show which song it is at. */
