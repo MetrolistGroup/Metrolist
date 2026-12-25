@@ -136,12 +136,10 @@
     <string name="select_songs">حدد الأغاني</string>
     <string name="edit_song">عدل الأغنية</string>
     <string name="song_title">اسم الأغنية</string>
-    <string name="song_artists">فنانون الأغنية</string>
     <string name="save">احتفظ</string>
     <string name="edit_playlist">عدل قائمة التشغيل</string>
     <string name="edit_playlist_cover">تعديل غلاف قائمه التشغيل</string>
     <string name="edit_playlist_cover_note">لتغيير غلاف قائمة التشغيل، يلزم ربط حسابك برقم هاتف وتأكيده على YouTube Music</string>
-    <string name="edit_playlist_cover_note_wait">بعد اختيار الصورة، يرجى الانتظار لحظات قليلة حتى يظهر الغلاف الجديد في قائمة التشغيل الخاصة بك</string>
     <string name="choose_from_library">اختر من المكتبة</string>
     <string name="remove_custom_image">حذف الصورة المخصصة</string>
     <string name="playlist_cover_update_failed">تعذر تحديث غلاف قائمة التشغيل</string>
@@ -368,8 +366,6 @@
     <string name="artist">الفنان</string>
     <string name="artist_latest_release">أحدث إصدار</string>
     <string name="error_occurred">حدث خطأ</string>
-    <string name="lyrics_romanization_enable">عرض الكلمات بحروف لاتينية</string>
-    <string name="lyrics_romanization_enable_description">اعرض طريقة نطق الكلمات بحروف لاتينية للغات مثل اليابانية والكورية والروسية</string>
     <string name="remove_from_favorites">إزالة من المفضلة</string>
     <string name="start_typing_to_search_music">ابدأ الكتابة للبحث في YouTube Music</string>
     <string name="subscribers">المشتركون</string>
@@ -500,7 +496,6 @@
     <string name="imported_playlist">قائمة أغاني مستوردة</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">تقدّم استيراد قوائم التشغيل</string>
-    <string name="startup_error_title">خطأ في بدء تشغيل Metrolist</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -573,7 +568,6 @@
     <string name="import_error_playlist_tracks_unavailable">تعذر تحميل مقاطع قائمة التشغيل من %1$s. صدّر قائمة التشغيل والصق قائمة المقاطع.</string>
     <string name="import_error_album_tracks_unavailable">تعذر تحميل مقاطع الألبوم من %1$s. صدّر الألبوم والصق قائمة المقاطع.</string>
     <string name="playlist_cover_updated">تم تغيير غلاف قائمة التشغيل بنجاح</string>
-    <string name="playlist_cover_removed">تم حذف الغلاف المخصص بنجاح</string>
     <string name="metroeq_frequency_value">%1$s هرتز</string>
     <string name="cast_discovery_failed">تعذر البحث عن أجهزة Cast. أغلق نافذة اختيار الجهاز وافتحها مجددًا للمحاولة.</string>
     <string name="listen_together_pending_approvals">طلبات تنتظر الموافقة</string>
@@ -700,7 +694,6 @@
     <string name="settings_devtools_overview">عملاء التشغيل وسجلات التشخيص</string>
     <string name="settings_discord_overview">نشاط الملف الشخصي والقوالب وأزرار الروابط</string>
     <string name="settings_lastfm_overview">تقارير الاستماع وحالة التشغيل وإعدادات التوقيت</string>
-    <string name="settings_listenbrainz_overview">تقارير الاستماع وحالة التشغيل</string>
     <string name="settings_listen_together_overview">الخادم وطلبات الانضمام واقتراحات الأغاني</string>
     <string name="settings_device_connect_overview">الأجهزة القريبة والاقتران والتشغيل عن بُعد</string>
     <string name="settings_release_overview">ملاحظات الإصدار وخيارات التثبيت</string>
@@ -731,7 +724,6 @@
     <string name="settings_translation_formality_summary">اختر أسلوبًا رسميًا أو غير رسمي لترجمات DeepL</string>
     <string name="settings_discord_advanced_summary">أظهر قوالب النشاط وأزرار الروابط المخصصة</string>
     <string name="settings_discord_activity_type_summary">اختر طريقة وصف Discord لنشاطك الموسيقي</string>
-    <string name="settings_discord_activity_name_summary">الاسم الذي يظهر بجانب نوع النشاط في Discord</string>
     <string name="settings_discord_link_button_summary">أظهر زر رابط في ملفك الشخصي على Discord</string>
     <string name="settings_quick_add_summary">قائمة التشغيل لزر الإضافة إلى قائمة تشغيل في Android Auto</string>
     <string name="settings_room_server_summary">اختر الخادم الذي يربط أعضاء الغرفة</string>
