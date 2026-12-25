@@ -17,6 +17,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -169,13 +170,17 @@ class PlaylistEditor(
         }
     }
 
-    // The closing dialog still draws the staged cover, so show() clears it instead.
     fun dismiss() {
         if (!canDismiss) return
         pickJob?.cancel()
         pickJob = null
         busy = false
         close()
+    }
+
+    // The closing dialog still draws the staged cover, so it is released once the dialog is gone.
+    internal fun onDialogHidden() {
+        if (playlist == null) coverBytes = null
     }
 
     private fun close() {
@@ -276,6 +281,9 @@ private fun PlaylistEditDialogContent(
     playlist: PlaylistItem,
 ) {
     val canEditMetadata = editor.canEditMetadata(playlist)
+    DisposableEffect(editor) {
+        onDispose(editor::onDialogHidden)
+    }
     AlertDialog(
         onDismissRequest = editor::dismiss,
         title = {
