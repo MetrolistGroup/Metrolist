@@ -3237,6 +3237,164 @@
     <string name="beta_tag">[BETA]</string>
     <!-- Translators: Option or section label for crossfade in the settings. -->
     <string name="crossfade">Crossfade</string>
+    <!-- Translators: Switch and dialog title allowing Mix to download songs over mobile data. "Mix" is the name of the feature that blends a playlist's songs. -->
+    <string name="automix_mobile_data">Use mobile data for Mix</string>
+    <!-- Translators: Dialog message shown when allowing Mix to use mobile data. -->
+    <string name="automix_mobile_data_confirm">Songs that are not cached will be downloaded a second time over mobile data.</string>
+    <!-- Translators: Name of the feature that blends a playlist's songs with DJ-style transitions; label of its switch in the playlist's menu. A music mix, not a mixture. -->
+    <string name="mixing_enable">Mix</string>
+    <!-- Translators: Small tag in a playlist header showing that the playlist plays with Mix (DJ-style transitions) on. -->
+    <string name="mixing_badge">Mix</string>
+    <!-- Translators: Spoken description of a song's tempo next to its number in a playlist with Mix on, e.g. "128 BPM" (beats per minute). -->
+    <string name="mixing_bpm">%1$d BPM</string>
+    <!-- Translators: Chip between two songs of a playlist with Mix on; the app picks this transition automatically. -->
+    <string name="mixing_transition_auto">Auto</string>
+    <!-- Translators: Chip between two songs of a playlist with Mix on; the user edited this transition. -->
+    <string name="mixing_transition_custom">Custom</string>
+    <!-- Translators: Spoken label of the chip between two songs, e.g. "Edit transition: Song A to Song B". -->
+    <string name="mixing_transition_chip_description">Edit transition: %1$s to %2$s</string>
+    <!-- Translators: Title of the dialog shown when closing the transition editor with unsaved changes. -->
+    <string name="mixing_discard_title">Discard changes?</string>
+    <!-- Translators: Body of the dialog shown when closing the transition editor with unsaved changes. -->
+    <string name="mixing_discard_message">If you go back now, you'll lose your changes.</string>
+    <!-- Translators: Button that keeps the transition editor open instead of discarding changes. -->
+    <string name="mixing_keep_editing">Keep editing</string>
+    <!-- Translators: Button that closes the transition editor and throws away unsaved changes. -->
+    <string name="mixing_discard">Discard</string>
+    <string name="mixing_save_failed">Couldn't save the transition. Try again.</string>
+    <!-- Translators: Length of a transition in musical bars, e.g. "8 bars". -->
+    <plurals name="mixing_bars">
+        <item quantity="one">%1$d bar</item>
+        <item quantity="other">%1$d bars</item>
+    </plurals>
+    <!-- Translators: Button in the transition editor that plays the transition between the two songs. -->
+    <string name="mixing_preview">Preview</string>
+    <!-- Translators: Button in the transition editor that stops the transition playing; playing it again starts over. -->
+    <string name="mixing_stop_preview">Stop</string>
+    <!-- Translators: Transition style in the transition editor: a smooth crossfade with a bass swap in the middle. -->
+    <string name="mixing_preset_fade">Fade</string>
+    <!-- Translators: Transition style in the transition editor: a blend where filters open the next song and close the last. -->
+    <string name="mixing_preset_rise">Rise</string>
+    <!-- Translators: Transition style in the transition editor: an overlap that swaps the bass, mids and highs. -->
+    <string name="mixing_preset_blend">Blend</string>
+    <!-- Translators: Transition style in the transition editor: an overlap with low-pass filters on both songs. -->
+    <string name="mixing_preset_wave">Wave</string>
+    <!-- Translators: Transition style in the transition editor: a fade with high-pass filters on both songs. -->
+    <string name="mixing_preset_melt">Melt</string>
+    <!-- Translators: Transition style in the transition editor: an abrupt cut from one song to the next. -->
+    <string name="mixing_preset_slam">Slam</string>
+    <!-- Translators: Transition style in the transition editor: a fade that ends with an echo of the last song. -->
+    <string name="mixing_preset_dissolve">Dissolve</string>
+    <!-- Translators: Transition style in the transition editor: a fade that ends with a wash of reverb on the last song. -->
+    <string name="mixing_preset_surge">Surge</string>
+    <!-- Translators: Transition style in the transition editor: a crossfade that leaves reverb behind the last song. -->
+    <string name="mixing_preset_afterglow">Afterglow</string>
+    <!-- Translators: Transition style in the transition editor: the songs change without any blend. -->
+    <string name="mixing_preset_none">No transition</string>
+    <!-- Translators: Transition editor row: the tab for the user's own mix of volume, EQ, filter and effects. Short. -->
+    <string name="mixing_ingredient_volume">Volume</string>
+    <!-- Translators: Transition editor row: how the songs' bass, mid and treble levels change during the blend (an equalizer). Short. -->
+    <string name="mixing_ingredient_eq">EQ</string>
+    <!-- Translators: Transition editor row: a filter that cuts highs or lows from a song during the blend. Short. -->
+    <string name="mixing_ingredient_filter">Filter</string>
+    <!-- Translators: Transition editor row: audio effects (reverb, echo, delay) added during the blend. Short. -->
+    <string name="mixing_ingredient_effects">Effects</string>
+    <!-- Translators: Menu choice in a transition editor row that adds nothing of that kind to the blend. -->
+    <string name="mixing_style_none">None</string>
+    <!-- Translators: Menu choice in the transition editor; how the volumes of the two songs cross over: one fades out as the other comes in, with a gentle curve. -->
+    <string name="mixing_style_volume_6">Smooth crossfade</string>
+    <!-- Translators: Menu choice in the transition editor; both songs play at full volume together for most of the blend. -->
+    <string name="mixing_style_volume_7">Overlap</string>
+    <!-- Translators: Menu choice in the transition editor; the next song fades in during the first half, then the last song fades out during the second half. -->
+    <string name="mixing_style_volume_5">Fade in fade out</string>
+    <!-- Translators: Menu choice in the transition editor; the next song cuts in at once and the last song fades out. -->
+    <string name="mixing_style_volume_10">Cut in fade out</string>
+    <!-- Translators: Menu choice in the transition editor; the next song fades in and the last song cuts out at the end. -->
+    <string name="mixing_style_volume_9">Fade in cut out</string>
+    <!-- Translators: Menu choice in the transition editor; the last song cuts out and the next song cuts in, both at the middle of the blend. -->
+    <string name="mixing_style_volume_1">Center cut</string>
+    <!-- Translators: Menu choice in the transition editor; a straight-line crossfade between the two songs. -->
+    <string name="mixing_style_volume_2">Crossfade</string>
+    <!-- Translators: Menu choice in the transition editor; the next song fades in and the last song drops out quickly near the end. -->
+    <string name="mixing_style_volume_11">Fade in fast out</string>
+    <!-- Translators: Menu choice in the transition editor; the bass hands over from the last song to the next in the middle of the blend. -->
+    <string name="mixing_style_eq_4">Center bass swap</string>
+    <!-- Translators: Menu choice in the transition editor; the bass hands over from the last song to the next at the end of the blend. -->
+    <string name="mixing_style_eq_10">End bass swap</string>
+    <!-- Translators: Menu choice in the transition editor; the bass hands over from the last song to the next at the start of the blend. -->
+    <string name="mixing_style_eq_11">Start bass swap</string>
+    <!-- Translators: Menu choice in the transition editor; the bass swaps in the middle while the mids and highs fade between the songs. -->
+    <string name="mixing_style_eq_1">3-band fade</string>
+    <!-- Translators: Menu choice in the transition editor; the last song loses its bass shortly before the end, and the next song's bass returns at the end. -->
+    <string name="mixing_style_eq_12">Quick bass cut</string>
+    <!-- Translators: Menu choice in the transition editor; the last song loses its bass at once, and the next song's bass returns at the end. -->
+    <string name="mixing_style_eq_13">Long bass cut</string>
+    <!-- Translators: Menu choice in the transition editor; the last song's bass fades out over the first half of the blend. -->
+    <string name="mixing_style_eq_15">Bass fade out</string>
+    <!-- Translators: Menu choice in the transition editor; the last song gets duller until it is gone. -->
+    <string name="mixing_style_filter_10">Low pass filter out</string>
+    <!-- Translators: Menu choice in the transition editor; the next song starts dull and opens up. -->
+    <string name="mixing_style_filter_9">Low pass filter in</string>
+    <!-- Translators: Menu choice in the transition editor; the next song opens up while the last song gets duller. -->
+    <string name="mixing_style_filter_11">Low pass filter in low pass filter out</string>
+    <!-- Translators: Menu choice in the transition editor; the next song opens up while the last song thins out. -->
+    <string name="mixing_style_filter_13">Low pass filter in high pass filter out</string>
+    <!-- Translators: Menu choice in the transition editor; the last song thins out until it is gone. -->
+    <string name="mixing_style_filter_6">High pass filter out</string>
+    <!-- Translators: Menu choice in the transition editor; the next song starts thin and fills out. -->
+    <string name="mixing_style_filter_5">High pass filter in</string>
+    <!-- Translators: Menu choice in the transition editor; the next song fills out while the last song thins out. -->
+    <string name="mixing_style_filter_7">High pass filter in high pass filter out</string>
+    <!-- Translators: Menu choice in the transition editor; the next song fills out while the last song gets duller. -->
+    <string name="mixing_style_filter_12">High pass filter in low pass filter out</string>
+    <!-- Translators: Menu choice in the transition editor; the last song thins out during the second half. -->
+    <string name="mixing_style_filter_14">High pass filter half out</string>
+    <!-- Translators: Menu choice in the transition editor; noise washes over the last song near the end. -->
+    <string name="mixing_style_filter_15">Noise out end</string>
+    <!-- Translators: Menu choice in the transition editor; reverb builds on the last song and stays until it is gone. -->
+    <string name="mixing_style_fx_1">Reverb out center</string>
+    <!-- Translators: Menu choice in the transition editor; reverb builds on the last song and stops at the end. -->
+    <string name="mixing_style_fx_2">Reverb cut end</string>
+    <!-- Translators: Menu choice in the transition editor; reverb builds on the last song during the second half. -->
+    <string name="mixing_style_fx_3">Reverb out end</string>
+    <!-- Translators: Menu choice in the transition editor; a half-beat delay builds on the last song and stops at the end. -->
+    <string name="mixing_style_fx_8">Delay ½ cut end</string>
+    <!-- Translators: Menu choice in the transition editor; a three-quarter-beat delay builds on the last song and stops at the end. -->
+    <string name="mixing_style_fx_9">Delay ¾ cut end</string>
+    <!-- Translators: Menu choice in the transition editor; a half-beat echo builds on the last song and stops at the end. -->
+    <string name="mixing_style_fx_4">Echo ½ cut end</string>
+    <!-- Translators: Menu choice in the transition editor; a half-beat echo builds on the last song during the second half. -->
+    <string name="mixing_style_fx_5">Echo ½ out end</string>
+    <!-- Translators: Menu choice in the transition editor; a three-quarter-beat echo builds on the last song and stops at the end. -->
+    <string name="mixing_style_fx_6">Echo ¾ cut end</string>
+    <!-- Translators: Menu choice in the transition editor; a three-quarter-beat echo builds on the last song during the second half. -->
+    <string name="mixing_style_fx_7">Echo ¾ out end</string>
+    <!-- Translators: Menu choice in the transition editor; a one-beat echo builds on the last song and stops at the end. -->
+    <string name="mixing_style_fx_10">Echo 1 cut end</string>
+    <!-- Translators: Menu choice in the transition editor; a one-beat echo builds on the last song during the second half. -->
+    <string name="mixing_style_fx_11">Echo 1 out end</string>
+    <!-- Translators: Switch in the transition editor that keeps both songs on the same beat (time-stretching the next song). -->
+    <string name="mixing_beat_match">Beat matching</string>
+    <string name="mixing_finding_beats">Still finding the beats. Matching starts once they are known</string>
+    <string name="mixing_no_match_here">No beat match here. Try another starting point</string>
+    <!-- Translators: Explanation shown when two songs' tempos are too far apart to keep them on the same beat. -->
+    <string name="mixing_not_beat_matchable">Beat matching not possible between these tracks</string>
+    <!-- Translators: Shown in the transition editor while a song's tempo and waveform are still being analyzed. -->
+    <string name="mixing_analyzing">Analyzing…</string>
+    <string name="mixing_wait_wifi">Waiting for Wi-Fi</string>
+    <string name="mixing_wait_cool">Waiting to cool down</string>
+    <!-- Translators: Title of the sheet that edits how one song of a mixed playlist blends into the next. -->
+    <string name="mixing_transition_title">Transition</string>
+    <!-- Translators: Where a transition starts in a song, shown while dragging it. %1$s is a time such as 3:07.1, %2$d a bar number and %3$d the beat in that bar. -->
+    <string name="mixing_time_position">%1$s\u2003bar %2$d.%3$d</string>
+    <!-- Translators: Screen reader action that moves a transition's start in a song one beat earlier. -->
+    <string name="mixing_move_back_beat">Move back one beat</string>
+    <!-- Translators: Screen reader action that moves a transition's start in a song one beat later. -->
+    <string name="mixing_move_forward_beat">Move forward one beat</string>
+    <!-- Translators: Screen reader action that moves a transition's start in a song one bar (four beats) earlier. -->
+    <string name="mixing_move_back_bar">Move back one bar</string>
+    <!-- Translators: Screen reader action that moves a transition's start in a song one bar (four beats) later. -->
+    <string name="mixing_move_forward_bar">Move forward one bar</string>
     <!-- Translators: Supporting text beneath the crossfade option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for crossfade duration in the settings. -->
     <string name="crossfade_duration">Crossfade duration</string>

@@ -11,9 +11,11 @@ import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.QueuePlaybackRequest
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.SeekableMediaSource
+import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.StateFlow
+import java.io.File
 
 data class AndroidPlaybackRecoveryRequest(
     val transitionId: Long,
@@ -30,6 +32,7 @@ interface AndroidPlaybackPlayer {
     /** Media3's suppression reason for the current player, such as a transient audio focus loss. */
     val playbackSuppressionReason: StateFlow<Int>
     val volume: StateFlow<Float>
+    val localVolume: StateFlow<Float> get() = volume
     val playbackSpeed: StateFlow<Float>
     val playbackPitch: StateFlow<Float>
     val currentPosition: StateFlow<Long>
@@ -206,6 +209,9 @@ interface AndroidPlaybackPlayer {
     var onPreloadedPlaybackCommitted: ((SongItem, PlaybackResource) -> Unit)?
     var consumePreloadedNext: (() -> Boolean)?
     var skipDuringCrossfade: (() -> Boolean)?
+
+    /** The playlist the queue plays in its own order, so a mixed one can keep its audio path ready for transitions. */
+    var mixingOrigin: String?
     var startPreloadedNextAtEof: ((Long) -> Unit)?
 
     fun skipToNext(resumePlayback: Boolean = wantsPlayback)
@@ -297,6 +303,8 @@ interface AndroidPlaybackPlayer {
         positionMs: Long = 0L,
         playbackSong: SongItem? = null,
         sourceSong: SongItem? = null,
+        // Continue from the same local audio used to render the blend.
+        mixSource: File? = null,
         onFailure: (Throwable) -> Unit = {},
     ): PlaybackPreloadToken?
 
@@ -309,6 +317,24 @@ interface AndroidPlaybackPlayer {
     ): Boolean
 
     fun cancelNext()
+
+    /** The decoder's PCM rate before the Mix resampler, which can differ from the AudioTrack rate. */
+    val automixSpliceSampleRate: Int?
+
+    /** Whether [armAutomixSplice] can still succeed with at least [leadMs] left before the blend. */
+    fun canArmAutomixSplice(
+        transition: AutomixTransition,
+        leadMs: Long,
+    ): Boolean
+
+    /**
+     * Splices [transition] into the current track, ahead of the preload [token] that starts where it hands over.
+     * False when it can't be, leaving the current track untouched.
+     */
+    fun armAutomixSplice(
+        token: PlaybackPreloadToken,
+        transition: AutomixTransition,
+    ): Boolean
 
     fun invalidateActiveStreamForNetworkChange()
 

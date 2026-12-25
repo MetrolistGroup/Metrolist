@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.safeDrawing
@@ -184,7 +183,6 @@ import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionSt
 import com.metrolist.shared.ui.components.lyrics.resolveLyricsTextColor
 import com.metrolist.shared.ui.components.nextArtworkUrl
 import com.metrolist.shared.ui.components.nextQueueItem
-import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.components.playerAccentContainerColor
 import com.metrolist.shared.ui.components.playerAccentContentColor
 import com.metrolist.shared.ui.components.playerControlBlend
@@ -227,6 +225,7 @@ internal fun TabletPlayerContent(
     replacementArtworkReady: Boolean,
     crossfadeNextArtworkUrl: String?,
     artworkCrossfadeProgress: () -> Float,
+    mixing: Boolean,
     isPlaying: Boolean,
     duration: Long,
     isLiked: Boolean,
@@ -520,6 +519,7 @@ internal fun TabletPlayerContent(
                                             currentUrl = requireNotNull(currentSong?.displayThumbnail),
                                             nextUrl = crossfadeNextArtworkUrl,
                                             progress = artworkCrossfadeProgress,
+                                            mix = mixing,
                                             contentDescription = stringResource(Res.string.album_art),
                                             modifier =
                                                 Modifier
@@ -942,6 +942,7 @@ internal fun LandscapePlayerContent(
     replacementArtworkReady: Boolean,
     crossfadeNextArtworkUrl: String?,
     artworkCrossfadeProgress: () -> Float,
+    mixing: Boolean,
     isPlaying: Boolean,
     duration: Long,
     isLiked: Boolean,
@@ -1521,6 +1522,7 @@ internal fun LandscapePlayerContent(
                                             currentUrl = requireNotNull(currentSong?.displayThumbnail),
                                             nextUrl = crossfadeNextArtworkUrl,
                                             progress = artworkCrossfadeProgress,
+                                            mix = mixing,
                                             contentDescription = stringResource(Res.string.album_art),
                                             modifier =
                                                 Modifier

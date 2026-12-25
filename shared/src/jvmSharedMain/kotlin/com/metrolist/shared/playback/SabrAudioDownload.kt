@@ -45,6 +45,7 @@ suspend fun downloadSabrAudio(
                 )
             },
             renew = { current ->
+                awaitReady()
                 val resolver =
                     GlobalYouTubeRepository.streamResolver
                         ?: throw IncompleteAudioDownloadException("SABR download renewal is unavailable")

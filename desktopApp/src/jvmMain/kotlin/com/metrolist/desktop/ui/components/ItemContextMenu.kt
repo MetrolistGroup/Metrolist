@@ -501,6 +501,7 @@ fun PlaylistContextMenu(
     fallbackIcon: ImageVector? = null,
     additionalActions: List<PlayerMenuAction> = emptyList(),
     downloadSongs: List<SongItem> = songs,
+    onPlay: (() -> Unit)? = null,
     pendingPlayState: PendingCollectionPlayState? = null,
     onPlaybackAction: () -> Unit = {},
 ) {
@@ -571,7 +572,14 @@ fun PlaylistContextMenu(
             fallbackIcon = fallbackIcon,
             downloadState = downloadState,
             downloadProgress = downloadProgress,
-            onPlay = {
+            onPlay = play@{
+                if (onPlay != null) {
+                    onPlaybackAction()
+                    sharedMenuPlayState.cancel()
+                    sharedMenuQueueAdditions.cancel()
+                    pendingPlayState?.cancel()
+                    return@play onPlay()
+                }
                 launchTrackedMenuPlayback(
                     playlist,
                     songs,

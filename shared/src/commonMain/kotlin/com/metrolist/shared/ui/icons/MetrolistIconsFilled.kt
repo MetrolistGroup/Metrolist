@@ -468,6 +468,13 @@ object MetrolistIconsFilled {
         )
     }
 
+    val Stop: ImageVector by lazy {
+        materialSymbol(
+            name = "Filled.Stop",
+            pathData = "M240-240v-480h480v480H240Z",
+        )
+    }
+
     val Sync: ImageVector by lazy {
         materialSymbol(
             name = "Filled.Sync",
