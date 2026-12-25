@@ -410,7 +410,7 @@ suspend fun MusicDatabase.loadAndCachePlaylistPage(
         )
     onFirstPage(firstPage)
     val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
-    val header = checkNotNull(page.sections["header"]?.firstOrNull() as? PlaylistItem)
+    val header = PlaylistRenames.withCurrentName(checkNotNull(page.sections["header"]?.firstOrNull() as? PlaylistItem), readStarted)
     if (!page.isOffline && shouldCache()) cacheRemotePlaylist(id, header, page.songs, readStarted)
     return page.copy(sections = page.sections + ("header" to listOf(header)))
 }

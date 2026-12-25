@@ -61,7 +61,6 @@ import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.rememberModalSheetState
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.stringResource
-import kotlin.time.TimeSource
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -121,14 +120,13 @@ internal fun MobilePlaylistActions(
         if (workflow.song != null && signedIn && GlobalYouTubeRepository.instance.canManagePlaylists()) {
             try {
                 val bookmarkSnapshot = LibraryBookmarkMutations.capture()
-                val readStarted = TimeSource.Monotonic.markNow()
                 val result = GlobalYouTubeRepository.instance.getUserPlaylistsResult()
                 val playlists =
                     database
                         .preserveKnownPlaylistEditability(result.items, result.unresolvedPlaylistEditabilityIds)
                         .filterIsInstance<PlaylistItem>()
                 LibraryBookmarkMutations.withLock {
-                    database.syncRemotePlaylists(playlists, LibraryBookmarkMutations.newerChoices(bookmarkSnapshot).keys, readStarted)
+                    database.syncRemotePlaylists(playlists, LibraryBookmarkMutations.newerChoices(bookmarkSnapshot).keys, result.readStarted)
                 }
             } catch (error: CancellationException) {
                 throw error

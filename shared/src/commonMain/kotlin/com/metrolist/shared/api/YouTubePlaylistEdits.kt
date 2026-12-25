@@ -549,12 +549,19 @@ internal class YouTubePlaylistEdits(
             runSessionPlaylistEdit(playlistId, session = session) { requestTube, id, _ ->
                 val response = requestTube.removePlaylistSongs(YouTubeClient.WEB_REMIX, id, songs)
                 if (response.status.value == 404) throw PlaylistNotFoundException(id)
+                if (response.status.value in 400..499) {
+                    throw PlaylistEditRejectedException("Remove songs failed with HTTP ${response.status.value}")
+                }
                 check(response.status.isSuccess()) { "Remove songs failed with HTTP ${response.status.value}" }
-                check(response.bodyLimited<JsonObject>(SMALL_RESPONSE_LIMIT)["status"]?.jsonPrimitive?.contentOrNull == "STATUS_SUCCEEDED")
+                val status = checkNotNull(response.bodyLimited<JsonObject>(SMALL_RESPONSE_LIMIT)["status"]?.jsonPrimitive?.contentOrNull)
+                if (status != "STATUS_SUCCEEDED") throw PlaylistEditRejectedException("Remove songs failed with $status")
             }
             Result.success(Unit)
         } catch (e: CancellationException) {
             throw e
+        } catch (e: InnerTubeHttpException) {
+            val rejected = e.status.value in 400..499
+            Result.failure(if (rejected) PlaylistEditRejectedException("Remove songs failed with HTTP ${e.status.value}") else e)
         } catch (e: Exception) {
             Result.failure(e)
         }

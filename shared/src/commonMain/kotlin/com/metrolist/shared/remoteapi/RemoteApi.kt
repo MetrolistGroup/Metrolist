@@ -24,6 +24,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.playlistLibraryKey
 import com.metrolist.shared.network.isHttpTransportException
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
+import com.metrolist.shared.playlist.PlaylistEditUnconfirmedException
 import com.metrolist.shared.playlist.deleteStoredPlaylist
 import com.metrolist.shared.playlist.removeSongFromStoredPlaylist
 import com.metrolist.shared.playlist.updateStoredPlaylist
@@ -42,8 +43,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
@@ -407,7 +406,12 @@ class RemoteApi(
     private suspend fun playlistEdit(block: suspend () -> Result<Unit>): Result<Unit> =
         try {
             val result = block()
-            if (result.exceptionOrNull()?.isHttpTransportException() == true) unconfirmedEdit("The connection failed") else result
+            val error = result.exceptionOrNull()
+            when {
+                error?.isHttpTransportException() == true -> unconfirmedEdit("The connection failed")
+                error is PlaylistEditUnconfirmedException -> unconfirmedEdit("YouTube Music or the library did not confirm the change")
+                else -> result
+            }
         } catch (_: CancellationException) {
             currentCoroutineContext().ensureActive()
             unconfirmedEdit("The YouTube Music session changed")
@@ -421,30 +425,26 @@ class RemoteApi(
         videoId: String,
     ): Boolean = database.dao().playlistSongMaps(playlist.id, Int.MIN_VALUE).any { it.songId == videoId }
 
-    // Overlapping renames of one playlist must reach YouTube Music and the database in the same order.
-    private val renameMutex = Mutex()
-
-    private suspend fun renamePlaylist(arguments: JsonObject): JsonElement =
-        renameMutex.withLock {
-            val session = repository.playbackTrackingSession()
-            val playlist = requireEditablePlaylist(arguments)
-            val name = arguments.requireString("name")
-            requireSignInIfSynced(playlist)
-            playlistEdit {
-                updateStoredPlaylist(
-                    database = database,
-                    repository = repository,
-                    id = playlist.id,
-                    // The stored name can be older than the one on YouTube Music, so a synced rename is always sent.
-                    currentName = "",
-                    currentDescription = playlist.description,
-                    name = name,
-                    description = playlist.description.orEmpty(),
-                    session = session,
-                )
-            }.getOrThrow()
-            buildJsonObject { put("playlist", requirePlaylist(playlist.id).toJson(songCount = null)) }
-        }
+    private suspend fun renamePlaylist(arguments: JsonObject): JsonElement {
+        val session = repository.playbackTrackingSession()
+        val playlist = requireEditablePlaylist(arguments)
+        val name = arguments.requireString("name")
+        requireSignInIfSynced(playlist)
+        playlistEdit {
+            updateStoredPlaylist(
+                database = database,
+                repository = repository,
+                id = playlist.id,
+                currentName = playlist.name,
+                currentDescription = playlist.description,
+                name = name,
+                description = playlist.description.orEmpty(),
+                alwaysSendName = true,
+                session = session,
+            )
+        }.getOrThrow()
+        return buildJsonObject { put("playlist", playlist.copy(name = name.trim()).toJson(songCount = null)) }
+    }
 
     private suspend fun deletePlaylist(arguments: JsonObject): JsonElement {
         val session = repository.playbackTrackingSession()

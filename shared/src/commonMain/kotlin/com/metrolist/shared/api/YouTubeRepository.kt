@@ -151,6 +151,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 internal const val SMALL_RESPONSE_LIMIT = 2 * 1024 * 1024
 internal const val PLAYER_NEXT_RESPONSE_LIMIT = 4 * 1024 * 1024
@@ -161,6 +162,11 @@ private const val COUNTERPART_CACHE_TTL_MS = 30L * 24 * 60 * 60 * 1000
 internal class YouTubeSessionExpiredException : Exception()
 
 class PlaylistRemovalFailedException : Exception()
+
+/** YouTube Music answered that it did not apply the edit. */
+class PlaylistEditRejectedException(
+    message: String,
+) : Exception(message)
 
 class PlaylistSongAlreadyPresentException : Exception()
 
@@ -240,6 +246,8 @@ data class LibraryItemsResult(
     val complete: Boolean,
     val unresolvedPlaylistEditabilityIds: Set<String> = emptySet(),
     val uploadedSongs: List<SongItem>? = null,
+    /** When the first request was sent. A caller can join a request that started before its own call. */
+    val readStarted: TimeSource.Monotonic.ValueTimeMark = TimeSource.Monotonic.markNow(),
 )
 
 fun Map<String, List<YTItem>>.playlistSongs(): List<SongItem> {
@@ -600,6 +608,7 @@ class YouTubeRepository(
     suspend fun getCompleteLibraryItemsResult(force: Boolean = true): LibraryItemsResult {
         val requestSession = innerTube.sessionSnapshot()
         if (!innerTube.hasSapCookieAuth(requestSession)) return LibraryItemsResult(emptyList(), complete = true)
+        val readStarted = TimeSource.Monotonic.markNow()
         val results =
             coroutineScope {
                 listOf(
@@ -669,6 +678,12 @@ class YouTubeRepository(
             complete = results.all { it.getOrNull()?.complete == true },
             unresolvedPlaylistEditabilityIds = unresolvedPlaylistEditabilityIds,
             uploadedSongs = uploadedSongs,
+            readStarted =
+                results
+                    .last()
+                    .getOrNull()
+                    ?.readStarted
+                    ?.takeIf { it < readStarted } ?: readStarted,
         )
     }
 
@@ -2505,6 +2520,7 @@ class YouTubeRepository(
                 }
             }
             try {
+                val readStarted = TimeSource.Monotonic.markNow()
                 val result = getAllBrowseItems("FEmusic_liked_playlists", requestSession = requestSession, includeRecommendations = false)
                 val unresolvedIds = mutableSetOf<String>()
                 val items =
@@ -2532,7 +2548,7 @@ class YouTubeRepository(
                             }
                     }
                 requireCurrentSession(requestSession)
-                return LibraryItemsResult(items, result.complete, unresolvedIds).also(request::complete)
+                return LibraryItemsResult(items, result.complete, unresolvedIds, readStarted = readStarted).also(request::complete)
             } catch (error: Throwable) {
                 request.completeExceptionally(error)
                 throw error

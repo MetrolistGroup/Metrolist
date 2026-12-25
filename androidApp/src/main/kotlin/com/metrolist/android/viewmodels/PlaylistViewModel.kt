@@ -52,6 +52,7 @@ import com.metrolist.shared.model.selectionReorderMoves
 import com.metrolist.shared.model.withNavigationThumbnail
 import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
+import com.metrolist.shared.playlist.PlaylistRenames
 import com.metrolist.shared.playlist.deleteStoredPlaylist
 import com.metrolist.shared.playlist.removeSongsFromStoredPlaylist
 import com.metrolist.shared.playlist.removeStoredPlaylistCover
@@ -406,6 +407,7 @@ class PlaylistViewModel(
                 ?.firstOrNull()
                 ?.withNavigationThumbnail(thumbnailHint)
                 ?.copy(customThumbnail = customCover)
+                ?.let { PlaylistRenames.withCurrentName(it, readStarted) }
         val songs = page.songs.preservePlaylistOccurrenceMappings(expectedSongs ?: _songs.value)
         if (!page.hasMore && !page.isOffline) cachePlaylist(id, playlistInfo, songs, readStarted)
         publishLoadedSongs(songs, data.playlistSuggestions(), page.hasMore, expectedSongs) {

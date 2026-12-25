@@ -579,7 +579,6 @@ class LibraryViewModel(
         countResolutionJob?.cancel()
         val deletionVersion = playlistDeletionVersion
         val scanStartedAt = Clock.System.now().toEpochMilliseconds()
-        val readStarted = TimeSource.Monotonic.markNow()
         val bookmarkSnapshot = LibraryBookmarkMutations.capture()
         scope.launch {
             _uiState.update { it.copy(isLoading = it.items.isEmpty(), isRefreshing = it.items.isNotEmpty(), error = false) }
@@ -629,7 +628,7 @@ class LibraryViewModel(
                         podcasts,
                         episodes,
                         reconcile = canReconcile && completeRefresh,
-                        readStarted = readStarted,
+                        readStarted = musicResult.readStarted,
                         uploadedSongs = musicResult.uploadedSongs.takeIf { canReconcile },
                         bookmarkSnapshot = bookmarkSnapshot,
                     )
@@ -649,7 +648,9 @@ class LibraryViewModel(
                     } else {
                         val retained = LibraryBookmarkMutations.filterRemoved(cachedRemoteItems, cachedBookmarkSnapshot)
                         mergeLibraryItems(retained, hydratedRemote)
-                    }.let(LibraryDeletionTracker::filterDeleted).map { PlaylistRenames.withCurrentName(it, readStarted) }
+                    }.let(LibraryDeletionTracker::filterDeleted).map {
+                        if (it is PlaylistItem) PlaylistRenames.withCurrentName(it, musicResult.readStarted) else it
+                    }
                 cachedRemoteAccountKey = accountKey
                 cachedBookmarkSnapshot = bookmarkSnapshot
                 cachedRemoteRevision++
