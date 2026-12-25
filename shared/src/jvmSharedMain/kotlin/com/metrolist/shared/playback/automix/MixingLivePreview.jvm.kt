@@ -199,6 +199,24 @@ actual class MixingLivePreview actual constructor(
         if (session?.let { it.incomingAlone == null } == true) play(leadBars = 1)
     }
 
+    @Synchronized
+    actual fun retime(
+        outgoingAnalysis: SongAnalysisEntity?,
+        incomingAnalysis: SongAnalysisEntity?,
+        spec: MixingTransitionSpec,
+    ) {
+        val before = outgoingTempo to incomingTempo
+        outgoingTempo = outgoingAnalysis?.tempo
+        incomingTempo = incomingAnalysis?.tempo
+        // A row can also be rewritten just to add the key.
+        if (before.first.sameBeats(outgoingTempo) && before.second.sameBeats(incomingTempo)) return update(spec)
+        apply(spec)
+        if (session?.let { it.incomingAlone == null } == true) play(leadBars = 1)
+    }
+
+    private fun MixTempo?.sameBeats(other: MixTempo?) =
+        this?.bpm == other?.bpm && this?.beats.contentEquals(other?.beats) && this?.downbeats.contentEquals(other?.downbeats)
+
     private fun apply(spec: MixingTransitionSpec) {
         timing = timingOf(spec, outgoingTempo, incomingTempo)
         this.spec = spec

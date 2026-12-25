@@ -1131,6 +1131,7 @@ fun PlaylistScreen(
                                 lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && connection.pauseForMixPreview()
                             },
                             playbackStarts = connection.mixPreviewPlaybackStarts,
+                            analyzeFirst = connection::analyzeMixingFirst,
                         )
                     }
                 }

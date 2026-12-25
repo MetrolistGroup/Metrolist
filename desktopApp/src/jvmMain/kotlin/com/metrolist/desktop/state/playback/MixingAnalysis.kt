@@ -39,6 +39,11 @@ object MixingAnalysis {
         songs: List<SongItem>,
     ) = queue.enqueue(playlistId, songs)
 
+    fun focus(
+        playlistId: String,
+        songs: List<SongItem>,
+    ) = queue.focus(playlistId, songs)
+
     private suspend fun resourceOf(song: SongItem) =
         DownloadManager.getLocalPlaybackResource(song.id, song)
             ?: runCatching { SongCacheManager.getCachedPlaybackResource(song.id, song) }.getOrNull()

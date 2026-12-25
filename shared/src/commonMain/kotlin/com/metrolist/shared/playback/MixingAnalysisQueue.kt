@@ -37,13 +37,14 @@ class AnalysisDeferredException : Exception()
 
 class UnsupportedMixSongException : Exception()
 
-/** One analysis at a time. The playing song and the next one preempt work in playlist order. */
+/** One analysis at a time. The playing song, the next one and an edited pair preempt work in playlist order. */
 class MixingAnalysisQueue(
     scope: CoroutineScope,
     private val isAnalyzed: suspend (String) -> Boolean,
     private val analyze: suspend (
         song: SongItem,
         urgent: Boolean,
+        full: Boolean,
         isWanted: () -> Boolean,
         publish: suspend (SongAnalysisEntity) -> Unit,
     ) -> SongAnalysisEntity?,
@@ -95,6 +96,7 @@ class MixingAnalysisQueue(
     private val done = mutableSetOf<String>()
     private val unavailable = mutableSetOf<String>()
     private var priority = emptyList<String>()
+    private var focused = emptyList<String>()
 
     init {
         scope.launch {
@@ -122,13 +124,17 @@ class MixingAnalysisQueue(
         }
     }
 
-    private fun urgent() = priority.firstNotNullOfOrNull { id -> pending[id]?.takeIf { it.runnable && !it.partial } }
+    private fun urgent() = (priority + focused).firstNotNullOfOrNull { id -> pending[id]?.takeIf { it.runnable && !it.partial } }
+
+    // A Custom blend can start anywhere, so an edited pair needs the beats of the whole song and not only of its ends.
+    private fun edited() = focused.firstNotNullOfOrNull { id -> pending[id]?.takeIf { it.runnable && it.partial } }
 
     private val worker =
         scope.launch {
             while (isActive) {
                 while (true) (requests.tryReceive().getOrNull() ?: break).invoke()
-                val first = urgent()
+                val quick = urgent()
+                val first = quick ?: edited()
                 // Finish the pair while its PCM and model chunks are still cached.
                 val entry =
                     first ?: priority.firstNotNullOfOrNull { pending[it]?.takeIf { it.runnable } }
@@ -143,19 +149,21 @@ class MixingAnalysisQueue(
                     continue
                 }
                 val generation = entry.retryGeneration
-                val task = async { runAnalysis(entry, first != null) }
+                val task = async { runAnalysis(entry, urgent = first != null, full = quick == null) }
                 while (!task.isCompleted) {
                     select<Unit> {
                         task.onJoin {}
                         requests.onReceive { it() }
                     }
-                    if (pending[id] !== entry || urgent() !== first) task.cancelAndJoin()
+                    if (pending[id] !== entry || (urgent() ?: edited()) !== first) task.cancelAndJoin()
                 }
-                if (pending[id] !== entry || (task.isCancelled && urgent() !== first)) continue
+                if (pending[id] !== entry || (task.isCancelled && (urgent() ?: edited()) !== first)) continue
                 val outcome = if (task.isCancelled) Outcome.FAILED else task.await()
                 when (outcome) {
                     Outcome.DONE -> {
                         done += id
+                        // Only an edited pair is worth another render. Any other one keeps the mix it may already have armed.
+                        if (entry.partial && id in focused) MixingTransitionChanges.notifyAnalyzed(id)
                     }
 
                     Outcome.PARTIAL -> {
@@ -198,18 +206,19 @@ class MixingAnalysisQueue(
     private suspend fun runAnalysis(
         entry: Entry,
         urgent: Boolean,
+        full: Boolean,
     ): Outcome {
         val song = entry.song
         try {
             if (isAnalyzed(song.id)) return Outcome.DONE
             val analysis =
-                analyze(song, urgent, { entry.playlists.any(isWanted) }) { pulse ->
+                analyze(song, urgent, full, { entry.playlists.any(isWanted) }) { pulse ->
                     store(pulse)
                     // Let playback render as soon as both grids exist, even if key detection is still running.
                     requests.send { entry.complete() }
                 } ?: return Outcome.FAILED
             store(analysis)
-            return if (urgent && analysis.isPartial) Outcome.PARTIAL else Outcome.DONE
+            return if (!full && analysis.isPartial) Outcome.PARTIAL else Outcome.DONE
         } catch (_: AnalysisDeferredException) {
             return Outcome.DEFERRED
         } catch (_: UnsupportedMixSongException) {
@@ -239,6 +248,17 @@ class MixingAnalysisQueue(
         songs: List<SongItem>,
     ) {
         requests.trySend { add(playlistId, songs) }
+    }
+
+    /** Analyzes the pair open in the transition editor first, and to the end. */
+    fun focus(
+        playlistId: String,
+        songs: List<SongItem>,
+    ) {
+        requests.trySend {
+            add(playlistId, songs)
+            focused = songs.map { it.id }
+        }
     }
 
     /** Keep the gapless preload while waiting for usable rows, including across network changes. Cancelling playback leaves the playlist request intact. */

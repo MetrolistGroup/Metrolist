@@ -70,7 +70,7 @@ class AutomixEngine(
     /** Called by the single analysis worker. A skip can interrupt native inference between operators. */
     internal suspend fun analyze(
         mono: FloatArray,
-        urgent: Boolean,
+        quick: Boolean,
         threads: Int = MODEL_THREADS,
         affinity: String = "",
         isCancelled: () -> Boolean,
@@ -85,7 +85,7 @@ class AutomixEngine(
             }
             continuation.resumeWith(
                 runCatching {
-                    val early = if (urgent) model.transitionPulse(mono, ::checkCancelled) else null
+                    val early = if (quick) model.transitionPulse(mono, ::checkCancelled) else null
                     early ?: run {
                         val audio = LocalSongAnalyzer(model).analyze(mono, cancellationCheck = ::checkCancelled).audio
                         val beats = audio.beats.map { it.seconds }
@@ -208,7 +208,8 @@ internal fun timingOf(
     val incomingStart = spec.incomingStartMs / 1000.0
     val outgoing = outgoingTempo?.at(outgoingStart)
     val incoming = incomingTempo?.at(incomingStart)
-    val outgoingBpm = outgoing?.bpm
+    // Without beats at the start the blend isn't matched, but it still lasts as many bars as chosen.
+    val outgoingBpm = (outgoing ?: outgoingTempo?.edge(outgoing = true))?.bpm ?: outgoingTempo?.bpm
     val bar = crossfadeSeconds(1, outgoingBpm, fallbackSeconds = spec.blendSeconds(outgoingBpm) / spec.bars)
     val plan =
         if (spec.beatMatch && outgoing != null && incoming != null) {

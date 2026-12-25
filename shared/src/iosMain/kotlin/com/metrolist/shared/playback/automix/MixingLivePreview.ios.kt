@@ -24,6 +24,12 @@ actual class MixingLivePreview actual constructor(
 
     actual fun update(spec: MixingTransitionSpec) = Unit
 
+    actual fun retime(
+        outgoingAnalysis: SongAnalysisEntity?,
+        incomingAnalysis: SongAnalysisEntity?,
+        spec: MixingTransitionSpec,
+    ) = Unit
+
     actual fun play(leadBars: Int) = Unit
 
     actual fun playSong(

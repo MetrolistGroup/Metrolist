@@ -1294,6 +1294,16 @@ class PlayerConnection(
         musicService?.mixingAnalysis?.enqueue(playlistId, songs)
     }
 
+    /** Analyzes the pair open in the transition editor before the rest of its playlist. */
+    suspend fun analyzeMixingFirst(
+        playlistId: String,
+        songs: List<SongItem>,
+    ) {
+        ensureConnected()
+        isConnected.first { it }
+        musicService?.mixingAnalysis?.focus(playlistId, songs)
+    }
+
     /** A local copy of [song] for the transition editor's live preview. */
     suspend fun mixPreviewSource(song: SongItem): MixPreviewSource? = awaitMixingService()?.mixPreviewSource(song)
 

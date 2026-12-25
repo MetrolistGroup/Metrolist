@@ -526,10 +526,10 @@ actual object Automix {
     ) = MixingAnalysisQueue(
         scope = scope,
         isAnalyzed = dao::hasSongAnalysis,
-        analyze = analyze@{ song, urgent, isWanted, publish ->
+        analyze = analyze@{ song, urgent, full, isWanted, publish ->
             val device = platform ?: return@analyze null
             val partial = dao.songAnalysis(song.id)?.takeIf { it.isPartial }
-            if (urgent && partial != null) {
+            if (!full && partial != null) {
                 partial
             } else {
                 // A heat change also interrupts a pending download or native inference.
@@ -547,7 +547,7 @@ actual object Automix {
                             } else {
                                 if (!isWanted()) throw AnalysisDeferredException()
                                 val result =
-                                    analyzeSong(song.id, urgent, partial, waits, publish) {
+                                    analyzeSong(song.id, urgent, full, partial, waits, publish) {
                                         if (!isWanted()) throw AnalysisDeferredException()
                                         source(song, urgent)
                                     }
@@ -593,6 +593,7 @@ actual object Automix {
     private suspend fun analyzeSong(
         songId: String,
         urgent: Boolean,
+        full: Boolean,
         partial: SongAnalysisEntity?,
         waits: MutableSet<String>,
         publish: suspend (SongAnalysisEntity) -> Unit,
@@ -663,7 +664,7 @@ actual object Automix {
                 try {
                     val pulse =
                         try {
-                            engine.analyze(mono, urgent, threads, affinity, ::cancelled)
+                            engine.analyze(mono, quick = !full, threads, affinity, ::cancelled)
                         } catch (error: LinkageError) {
                             // On desktop the native library is loaded on the first inference.
                             runtimeFailed(platform, error)
