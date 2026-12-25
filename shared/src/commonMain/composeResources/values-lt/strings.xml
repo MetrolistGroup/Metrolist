@@ -82,8 +82,6 @@
     <string name="ai_translation_enable">Versti dainų žodžius</string>
     <string name="artist_latest_release">Naujausias leidimas</string>
     <string name="error_occurred">Įvyko klaida</string>
-    <string name="lyrics_romanization_enable">Žodžiai lotyniškomis raidėmis</string>
-    <string name="lyrics_romanization_enable_description">Rodyti lotyniškomis raidėmis, kaip tariami dainų žodžiai tokiomis kalbomis kaip japonų, korėjiečių ar rusų</string>
     <string name="remove_from_favorites">Pašalinti iš mėgstamiausių</string>
     <string name="start_typing_to_search_music">Pradėkite rašyti, kad ieškotumėte „YouTube Music“</string>
     <string name="subscribers">Prenumeratoriai</string>
@@ -197,7 +195,6 @@
     <!-- Desktop state / cache / update / sidebar / logs -->
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Grojaraščio importavimo eiga</string>
-    <string name="startup_error_title">„Metrolist“ paleidimo klaida</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
