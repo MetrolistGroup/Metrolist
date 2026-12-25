@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://donnn67.github.io/Donnify/sitemap.xml
