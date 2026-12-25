@@ -85,6 +85,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.getString
 import timber.log.Timber
 
@@ -1323,12 +1324,15 @@ class PlayerConnection(
                 .drop(1)
                 .filter { it && musicService?.player?.isPlaying?.value == true && !AndroidDeviceConnect.manager.remote.isFollowing }
 
-    fun pauseForMixPreview(): Boolean {
+    suspend fun pauseForMixPreview(): Boolean {
         val player = musicService?.player ?: return false
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return false
-        if (AndroidDeviceConnect.manager.remote.isFollowing || castState.value.isConnected) return true
-        player.pause()
-        return !player.wantsPlayback
+        val remote = AndroidDeviceConnect.manager.remote
+        if (remote.isFollowing || castState.value.isConnected || !player.wantsPlayback) return true
+        // A Device Connect session sends the pause to its other devices first, then applies it here.
+        pausePlayback()
+        val paused = withTimeoutOrNull(3_000L) { player.wantsPlaybackState.first { !it } } != null
+        return paused && !remote.isFollowing
     }
 
     override fun togglePlayPause() = setPlayback(null)
