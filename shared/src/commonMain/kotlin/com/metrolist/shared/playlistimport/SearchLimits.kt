@@ -20,7 +20,7 @@ import kotlin.time.TimeSource
 /**
  * YouTube refuses every search from a network address for several minutes after a burst of them. Searching on only
  * prolongs that, so one refusal pauses all workers, and later imports remember it. Song lookups by ID have their own
- * instance, because they keep working during a search block and say nothing about its end.
+ * instance, so that a successful one is not taken for the end of a search block.
  */
 internal class SearchLimits(
     private val pauses: List<Duration> = listOf(30.seconds, 1.minutes, 2.minutes, 3.minutes, 4.minutes, 5.minutes),
