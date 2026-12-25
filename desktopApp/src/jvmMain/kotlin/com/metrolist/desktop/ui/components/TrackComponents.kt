@@ -198,14 +198,14 @@ private fun SongDownloadBadge(
     colorScheme: ColorScheme,
 ) {
     val downloadState by remember(songId) { derivedStateOf { LibraryState.downloadStates[songId] } }
-    val rawProgress by remember(songId) { derivedStateOf { LibraryState.downloadProgress[songId] ?: 0f } }
-    val animatedProgress by animateFloatAsState(
-        targetValue = rawProgress,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
-    )
 
     when (downloadState) {
         DownloadState.DOWNLOADING -> {
+            val rawProgress by remember(songId) { derivedStateOf { LibraryState.downloadProgress[songId] ?: 0f } }
+            val animatedProgress by animateFloatAsState(
+                targetValue = rawProgress,
+                animationSpec = spring(stiffness = Spring.StiffnessLow),
+            )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(3.dp),
@@ -273,7 +273,8 @@ fun YTListItem(
     val isHovered by hoverIS.collectIsHoveredAsState()
     val isFocused by hoverIS.collectIsFocusedAsState()
     val showActions = isHovered || isFocused
-    val iconAlpha by animateFloatAsState(if (showActions) 1f else 0f, label = "iconAlpha")
+    val iconAlphaState = animateFloatAsState(if (showActions) 1f else 0f, label = "iconAlpha")
+    val showPlayOverlay by remember(iconAlphaState) { derivedStateOf { iconAlphaState.value > 0f } }
 
     val finalOnClick = {
         if (enabled) {
@@ -354,12 +355,12 @@ fun YTListItem(
                                 .graphicsLayer { rotationZ = -artworkRotation.value },
                     )
                 }
-                if (enabled && !isCurrentTrack && item is SongItem) {
+                if (enabled && !isCurrentTrack && item is SongItem && showPlayOverlay) {
                     Box(
                         modifier =
                             Modifier
                                 .matchParentSize()
-                                .alpha(iconAlpha)
+                                .graphicsLayer { alpha = iconAlphaState.value }
                                 .clip(shape)
                                 .background(Color.Black.copy(alpha = 0.6f)),
                         contentAlignment = Alignment.Center,
@@ -466,7 +467,11 @@ fun YTListItem(
 
             IconButton(
                 onClick = contextMenu::open,
-                modifier = Modifier.alpha(iconAlpha).size(48.dp).navigationPopupSource(),
+                modifier =
+                    Modifier
+                        .graphicsLayer { alpha = iconAlphaState.value }
+                        .size(48.dp)
+                        .navigationPopupSource(),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(

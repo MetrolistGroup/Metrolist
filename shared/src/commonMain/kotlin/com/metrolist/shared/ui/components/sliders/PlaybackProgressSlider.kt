@@ -40,6 +40,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -309,21 +310,29 @@ private fun BufferedStockTrack(
     SliderDefaults.Track(
         sliderState = state,
         modifier =
-            Modifier.drawWithContent {
-                drawContent()
-                val played = state.value.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
-                val buffered = bufferedFraction().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
-                val start = size.width * played + StockThumbClearance.toPx()
-                val end = size.width * buffered
-                if (end <= start) return@drawWithContent
-                val outline = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(size.height / 2f))) }
-                clipPath(outline) {
-                    drawRoundRect(
-                        color = activeColor.copy(alpha = activeColor.alpha * 0.38f),
-                        topLeft = Offset(start, 0f),
-                        size = Size(end - start, size.height),
-                        cornerRadius = CornerRadius(StockTrackInsideCorner.toPx()),
-                    )
+            Modifier.drawWithCache {
+                val outline =
+                    Path().apply {
+                        addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(size.height / 2f)))
+                    }
+                val thumbClearancePx = StockThumbClearance.toPx()
+                val insideCorner = CornerRadius(StockTrackInsideCorner.toPx())
+                val bufferedColor = activeColor.copy(alpha = activeColor.alpha * 0.38f)
+                onDrawWithContent {
+                    drawContent()
+                    val played = state.value.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+                    val buffered = bufferedFraction().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+                    val start = size.width * played + thumbClearancePx
+                    val end = size.width * buffered
+                    if (end <= start) return@onDrawWithContent
+                    clipPath(outline) {
+                        drawRoundRect(
+                            color = bufferedColor,
+                            topLeft = Offset(start, 0f),
+                            size = Size(end - start, size.height),
+                            cornerRadius = insideCorner,
+                        )
+                    }
                 }
             },
         enabled = enabled,

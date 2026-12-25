@@ -6,6 +6,8 @@ import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.key
 import androidx.compose.runtime.produceState
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 
 internal data class PlayerContentState(
     val isVisible: Boolean,
@@ -32,5 +34,18 @@ internal fun <T> StateFlow<T>.collectWhilePlayerActive(active: Boolean = LocalPl
     key(this, active) {
         produceState(value) {
             if (active) collect { value = it }
+        }
+    }
+
+@Composable
+internal fun <T, R> StateFlow<T>.collectWhilePlayerActive(
+    active: Boolean = LocalPlayerContentActive.current,
+    transform: (T) -> R,
+): State<R> =
+    key(this, active) {
+        produceState(transform(value)) {
+            if (active) {
+                map(transform).distinctUntilChanged().collect { value = it }
+            }
         }
     }

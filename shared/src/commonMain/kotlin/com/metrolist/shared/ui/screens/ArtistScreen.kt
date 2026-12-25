@@ -93,6 +93,8 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
@@ -553,30 +555,50 @@ private fun ArtistScreenContent(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .drawBehind {
-                        // Items below the header gap are transparent, so paint the page behind them.
-                        val top = heroCoverTop().coerceAtLeast(0f)
-                        // Keep the feather in the gap under the hero controls; their translucent pills would show it.
-                        val featherPx = heroControlsBottomPadding(compact = !isWide).toPx()
-                        val featherTop = (top - featherPx).coerceAtLeast(0f)
-                        if (top > featherTop) {
+                    .drawWithCache {
+                        val featherPx = heroControlsBottomPadding(compact = !isWide).toPx().coerceAtLeast(1f)
+                        val featherBrush =
+                            Brush.verticalGradient(
+                                0f to Color.Transparent,
+                                1f to surface,
+                                startY = 0f,
+                                endY = featherPx,
+                            )
+                        onDrawBehind {
+                            // Items below the header gap are transparent, so paint the page behind them.
+                            val top = heroCoverTop().coerceAtLeast(0f)
+                            // Keep the feather in the gap under the hero controls; their translucent pills would show it.
+                            val featherTop = (top - featherPx).coerceAtLeast(0f)
+                            val featherHeight = top - featherTop
+                            if (featherHeight > 0f) {
+                                if (featherHeight >= featherPx) {
+                                    translate(top = featherTop) {
+                                        drawRect(
+                                            brush = featherBrush,
+                                            topLeft = Offset.Zero,
+                                            size = Size(size.width, featherPx),
+                                        )
+                                    }
+                                } else {
+                                    // Scale the cached feather gradient to fit the clipped top gap so y = 0 stays transparent.
+                                    withTransform({
+                                        translate(top = featherTop)
+                                        scale(scaleX = 1f, scaleY = featherHeight / featherPx, pivot = Offset.Zero)
+                                    }) {
+                                        drawRect(
+                                            brush = featherBrush,
+                                            topLeft = Offset.Zero,
+                                            size = Size(size.width, featherPx),
+                                        )
+                                    }
+                                }
+                            }
                             drawRect(
-                                brush =
-                                    Brush.verticalGradient(
-                                        0f to Color.Transparent,
-                                        1f to surface,
-                                        startY = featherTop,
-                                        endY = top,
-                                    ),
-                                topLeft = Offset(0f, featherTop),
-                                size = Size(size.width, top - featherTop),
+                                color = surface,
+                                topLeft = Offset(0f, top),
+                                size = Size(size.width, (size.height - top).coerceAtLeast(0f)),
                             )
                         }
-                        drawRect(
-                            color = surface,
-                            topLeft = Offset(0f, top),
-                            size = Size(size.width, (size.height - top).coerceAtLeast(0f)),
-                        )
                     }.desktopArrowScroll(listState)
                     .then(contentFocus)
                     .then(
@@ -670,66 +692,101 @@ private fun ArtistScreenContent(
         }
         val barMenuClick = onMenuClick.takeIf { isCompact }
         if (onBackClick != null || barMenuClick != null || onRefreshClick != null) {
-            // The bar turns opaque only once the hero image is fully behind it, so no strip of it shows below the bar.
-            val showAppBar by remember(listState, heroCoverTop) {
-                derivedStateOf {
-                    listState.firstVisibleItemIndex > 0 ||
-                        containerTop.floatValue + heroCoverTop() <= appBarBottom.floatValue
-                }
-            }
-            LaunchedEffect(showAppBar) { onAppBarVisibleChange(showAppBar) }
-            val progress by animateFloatAsState(if (showAppBar) 1f else 0f, MaterialTheme.motionScheme.fastEffectsSpec())
-            val surface = MaterialTheme.colorScheme.surface
-            val iconColor = lerp(Color.White, MaterialTheme.colorScheme.onSurface, progress)
-            // The list starts behind this bar, so D-pad focus search never treats it as below.
-            val buttonModifier =
-                Modifier
-                    .drawBehind { drawCircle(Color.Black, alpha = 0.4f * (1f - progress)) }
-                    .focusProperties { if (isTv) down = contentFocusRequester }
-            TopAppBar(
-                title = {
-                    Text(
-                        artist.displayTitle,
-                        modifier =
-                            Modifier
-                                .graphicsLayer { alpha = progress }
-                                .then(if (isPlaceholder) Modifier.clearAndSetSemantics {} else Modifier),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                },
-                navigationIcon = {
-                    if (onBackClick != null) {
-                        IconButton(onClick = onBackClick, modifier = buttonModifier, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back), tint = iconColor)
-                        }
-                    }
-                },
-                actions = {
-                    if (onRefreshClick != null) {
-                        IconButton(onClick = onRefreshClick, modifier = buttonModifier, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MetrolistIcons.Outlined.Refresh, stringResource(Res.string.artist_refresh), tint = iconColor)
-                        }
-                    }
-                    if (barMenuClick != null) {
-                        IconButton(
-                            onClick = barMenuClick,
-                            modifier = buttonModifier.navigationPopupSource(),
-                            shapes = IconButtonDefaults.shapes(),
-                        ) {
-                            Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.artist_actions), tint = iconColor)
-                        }
-                    }
-                },
-                modifier =
-                    Modifier
-                        .onGloballyPositioned { appBarBottom.floatValue = it.boundsInWindow().bottom }
-                        .drawBehind { drawRect(surface, alpha = progress) },
-                colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
-                windowInsets = headerWindowInsets,
+            ArtistTopAppBarOverlay(
+                title = artist.displayTitle,
+                isPlaceholder = isPlaceholder,
+                listState = listState,
+                heroCoverTop = heroCoverTop,
+                containerTop = { containerTop.floatValue },
+                appBarBottom = { appBarBottom.floatValue },
+                onAppBarBottomChanged = { appBarBottom.floatValue = it },
+                onAppBarVisibleChange = onAppBarVisibleChange,
+                onBackClick = onBackClick,
+                onRefreshClick = onRefreshClick,
+                barMenuClick = barMenuClick,
+                isTv = isTv,
+                contentFocusRequester = contentFocusRequester,
+                headerWindowInsets = headerWindowInsets,
             )
         }
     }
+}
+
+@Composable
+private fun ArtistTopAppBarOverlay(
+    title: String,
+    isPlaceholder: Boolean,
+    listState: LazyListState,
+    heroCoverTop: () -> Float,
+    containerTop: () -> Float,
+    appBarBottom: () -> Float,
+    onAppBarBottomChanged: (Float) -> Unit,
+    onAppBarVisibleChange: (Boolean) -> Unit,
+    onBackClick: (() -> Unit)?,
+    onRefreshClick: (() -> Unit)?,
+    barMenuClick: (() -> Unit)?,
+    isTv: Boolean,
+    contentFocusRequester: FocusRequester,
+    headerWindowInsets: WindowInsets,
+) {
+    // The bar turns opaque only once the hero image is fully behind it, so no strip of it shows below the bar.
+    val showAppBar by remember(listState, heroCoverTop) {
+        derivedStateOf {
+            listState.firstVisibleItemIndex > 0 ||
+                containerTop() + heroCoverTop() <= appBarBottom()
+        }
+    }
+    LaunchedEffect(showAppBar) { onAppBarVisibleChange(showAppBar) }
+    val progress by animateFloatAsState(if (showAppBar) 1f else 0f, MaterialTheme.motionScheme.fastEffectsSpec())
+    val surface = MaterialTheme.colorScheme.surface
+    val iconColor = lerp(Color.White, MaterialTheme.colorScheme.onSurface, progress)
+    // The list starts behind this bar, so D-pad focus search never treats it as below.
+    val buttonModifier =
+        Modifier
+            .drawBehind { drawCircle(Color.Black, alpha = 0.4f * (1f - progress)) }
+            .focusProperties { if (isTv) down = contentFocusRequester }
+    TopAppBar(
+        title = {
+            Text(
+                title,
+                modifier =
+                    Modifier
+                        .graphicsLayer { alpha = progress }
+                        .then(if (isPlaceholder) Modifier.clearAndSetSemantics {} else Modifier),
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+            )
+        },
+        navigationIcon = {
+            if (onBackClick != null) {
+                IconButton(onClick = onBackClick, modifier = buttonModifier, shapes = IconButtonDefaults.shapes()) {
+                    Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back), tint = iconColor)
+                }
+            }
+        },
+        actions = {
+            if (onRefreshClick != null) {
+                IconButton(onClick = onRefreshClick, modifier = buttonModifier, shapes = IconButtonDefaults.shapes()) {
+                    Icon(MetrolistIcons.Outlined.Refresh, stringResource(Res.string.artist_refresh), tint = iconColor)
+                }
+            }
+            if (barMenuClick != null) {
+                IconButton(
+                    onClick = barMenuClick,
+                    modifier = buttonModifier.navigationPopupSource(),
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
+                    Icon(MetrolistIcons.Default.MoreVert, stringResource(Res.string.artist_actions), tint = iconColor)
+                }
+            }
+        },
+        modifier =
+            Modifier
+                .onGloballyPositioned { onAppBarBottomChanged(it.boundsInWindow().bottom) }
+                .drawBehind { drawRect(surface, alpha = progress) },
+        colors = TopAppBarDefaults.topAppBarColors(containerColor = Color.Transparent),
+        windowInsets = headerWindowInsets,
+    )
 }
 
 @Composable

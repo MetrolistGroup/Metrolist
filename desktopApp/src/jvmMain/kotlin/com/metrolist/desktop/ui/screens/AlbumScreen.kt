@@ -91,6 +91,7 @@ import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.CollectionSongsLoadingPlaceholder
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.LoadingScreen
+import com.metrolist.shared.ui.components.LocalDownloadedSongIds
 import com.metrolist.shared.ui.components.SongSelectionControls
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.cursorContextMenu
@@ -147,7 +148,7 @@ fun AlbumScreen(
     }
 
     val album = page.album
-    val downloadedSongIds = LibraryState.downloadStates.filterValues { it == DownloadState.DOWNLOADED }.keys
+    val downloadedSongIds = LocalDownloadedSongIds.current
     val resolvedSongs =
         remember(page.songs, downloadedSongIds) {
             page.songs.withDownloadsPlayable(downloadedSongIds)

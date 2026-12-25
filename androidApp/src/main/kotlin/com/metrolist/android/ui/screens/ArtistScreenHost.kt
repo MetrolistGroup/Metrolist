@@ -167,7 +167,7 @@ fun ArtistScreenHost(
         }
     }
 
-    val likedSongs by SongLikeState.likedSongs.collectAsState()
+    val likedSongIds by SongLikeState.likedSongIds.collectAsState()
     ArtistScreen(
         listState = listState,
         onItemsVisible = viewModel.shared::loadItemMetadata,
@@ -238,7 +238,7 @@ fun ArtistScreenHost(
                 playerConnection?.playAlbum(item.id, item.title)
             }
         },
-        isSongLiked = { songId -> likedSongs.any { it.id == songId } },
+        isSongLiked = { songId -> songId in likedSongIds },
         onLikeSong = { SongLikeState.toggleLike(it) },
         onBackClick = onBackClick,
         onMenuClick = { showArtistMenu = true },

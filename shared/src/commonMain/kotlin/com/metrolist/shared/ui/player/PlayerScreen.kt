@@ -123,6 +123,7 @@ import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
@@ -135,6 +136,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.compositeOver
+import androidx.compose.ui.graphics.drawscope.translate
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.input.key.Key
@@ -378,30 +380,43 @@ private fun Modifier.fullscreenSwipeReveal(
     fromLeft: Boolean,
     reveal: () -> Float,
 ): Modifier =
-    graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-        .drawWithContent {
-            drawContent()
+    graphicsLayer {
+        val t = reveal().coerceIn(0f, 1f)
+        compositingStrategy = if (t > 0f && t < 1f) CompositingStrategy.Offscreen else CompositingStrategy.Auto
+    }.drawWithCache {
+        val feather = (size.width * FULLSCREEN_SWIPE_FEATHER).coerceAtLeast(1f)
+        val brush =
+            if (fromLeft) {
+                Brush.horizontalGradient(
+                    listOf(Color.Black, Color.Transparent),
+                    startX = -feather / 2f,
+                    endX = feather / 2f,
+                )
+            } else {
+                Brush.horizontalGradient(
+                    listOf(Color.Transparent, Color.Black),
+                    startX = -feather / 2f,
+                    endX = feather / 2f,
+                )
+            }
+        onDrawWithContent {
             val t = reveal().coerceIn(0f, 1f)
-            val feather = (size.width * FULLSCREEN_SWIPE_FEATHER).coerceAtLeast(1f)
+            if (t <= 0f) return@onDrawWithContent
+            drawContent()
+            if (t >= 1f) return@onDrawWithContent
             // The edge starts and ends fully outside the screen so the cover is fully hidden at 0 and fully shown at 1.
             val travel = -feather / 2f + t * (size.width + feather)
             val edge = if (fromLeft) travel else size.width - travel
-            val brush =
-                if (fromLeft) {
-                    Brush.horizontalGradient(
-                        listOf(Color.Black, Color.Transparent),
-                        startX = edge - feather / 2f,
-                        endX = edge + feather / 2f,
-                    )
-                } else {
-                    Brush.horizontalGradient(
-                        listOf(Color.Transparent, Color.Black),
-                        startX = edge - feather / 2f,
-                        endX = edge + feather / 2f,
-                    )
-                }
-            drawRect(brush = brush, blendMode = BlendMode.DstIn)
+            translate(left = edge) {
+                drawRect(
+                    brush = brush,
+                    topLeft = Offset(-edge, 0f),
+                    size = size,
+                    blendMode = BlendMode.DstIn,
+                )
+            }
         }
+    }
 
 @Composable
 private fun FullscreenSwipeAdjacentOverlay(
@@ -1196,7 +1211,9 @@ fun PlayerScreen(
     val isVideoViewerVisible by playerConnection?.isVideoViewerVisible?.collectWhilePlayerActive(isPlayerContentVisible && isScreenVisible)
         ?: remember { mutableStateOf(true) }
     val isListenTogetherGuest = platform.isListenTogetherGuest()
-    val castState by playerConnection?.castState?.collectWhilePlayerActive(isPlayerContentVisible && isScreenVisible) ?: remember {
+    val castState by playerConnection?.castState?.collectWhilePlayerActive(isPlayerContentVisible && isScreenVisible) {
+        it.copy(positionMs = 0L)
+    } ?: remember {
         mutableStateOf(
             CastState(),
         )

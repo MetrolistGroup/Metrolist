@@ -86,6 +86,7 @@ import com.metrolist.shared.ui.components.CollectionLoadingPlaceholder
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.CollectionSongsLoadingPlaceholder
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.LocalDownloadedSongIds
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SongSelectionControls
@@ -151,12 +152,7 @@ fun AlbumScreen(
         }
     }
 
-    val downloadedSongIds by
-        remember(database) {
-            database.observeDownloadedSongIds().distinctUntilChanged().map { ids ->
-                withContext(Dispatchers.Default) { ids.toSet() }
-            }
-        }.collectAsState(emptySet())
+    val downloadedSongIds = LocalDownloadedSongIds.current
     val resolvedSongs =
         remember(albumPage, downloadedSongIds) {
             albumPage?.songs.orEmpty().withDownloadsPlayable(downloadedSongIds)
