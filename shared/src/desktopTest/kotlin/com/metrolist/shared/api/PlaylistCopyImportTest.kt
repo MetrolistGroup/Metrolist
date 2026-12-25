@@ -152,6 +152,19 @@ class PlaylistCopyImportTest {
                 )
                 assertEquals(1, creates)
                 assertEquals(0, adds)
+
+                // The user found a playlist after creation returned no ID. Adopt it only on confirmation.
+                writer.stageBatch(listOf(group), listOf(approval))
+                store.locked {
+                    val entry = read().values.single().copy(writing = true, creatingRemote = true)
+                    write(mapOf(entry.id to entry))
+                }
+                val found = writer.pending().single().copy(blocked = false, destination = recovered.destination)
+                val adopted = writer.stageBatch(listOf(found), listOf(approval)).single()
+                assertEquals(0, writer.save(adopted, approval).pending)
+                assertTrue(writer.pending().isEmpty())
+                assertEquals(1, creates)
+                assertEquals(0, adds)
             } finally {
                 Settings.replaceSharedForTest(null)
                 tube.close()
@@ -694,6 +707,8 @@ class PlaylistCopyImportTest {
             val b = a.copy(id = "bbbbbbbbbbb", title = "B")
             val remote = mutableListOf<String>()
             val setIds = mutableListOf<String>()
+            var failMove: String? = null
+            var loseReceipt: String? = null
             val client =
                 HttpClient(
                     MockEngine { request ->
@@ -713,6 +728,13 @@ class PlaylistCopyImportTest {
                                     check(action.getValue("action").jsonPrimitive.content == "ACTION_MOVE_VIDEO_BEFORE")
                                     val source = action.getValue("setVideoId").jsonPrimitive.content
                                     val successor = action.getValue("movedSetVideoIdSuccessor").jsonPrimitive.content
+                                    if (source == failMove) {
+                                        failMove = null
+                                        return@MockEngine respond(
+                                            """{"status":"STATUS_FAILED"}""",
+                                            headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                                        )
+                                    }
                                     val song = remote.removeAt(setIds.indexOf(source))
                                     setIds.remove(source)
                                     remote.add(setIds.indexOf(successor), song)
@@ -728,6 +750,13 @@ class PlaylistCopyImportTest {
                                     val setId = "set-${setIds.size}"
                                     setIds.add(setId)
                                     remote.add(added)
+                                    if (loseReceipt == added) {
+                                        loseReceipt = null
+                                        return@MockEngine respond(
+                                            """{"status":"STATUS_FAILED"}""",
+                                            headers = headersOf(HttpHeaders.ContentType, "application/json"),
+                                        )
+                                    }
                                     """{"status":"STATUS_SUCCEEDED","playlistEditResults":[{"playlistEditVideoAddedResultData":{"setVideoId":"$setId"}}]}"""
                                 }
                             }
@@ -760,6 +789,49 @@ class PlaylistCopyImportTest {
                 assertEquals(remote, local.map { it.songId })
                 assertEquals(setIds.toList(), local.map { it.setVideoId })
                 assertTrue(writer.pending().isEmpty())
+
+                // A response is lost after D was added, then its move fails after C was moved.
+                val c = a.copy(id = "ccccccccccc", title = "C")
+                val d = a.copy(id = "ddddddddddd", title = "D")
+
+                suspend fun deferBetween(
+                    first: SongItem,
+                    last: SongItem,
+                    middle: List<SongItem>,
+                ): ReviewPlaylist {
+                    val source = (listOf(first) + middle + last).map { CsvTrack(it.title, "", it.id) }
+                    val initial = listOf(ReviewChoice(first)) + middle.map { ReviewChoice() } + ReviewChoice(last)
+                    val batch = group.copy(tracks = source)
+                    val prepared = writer.stageBatch(listOf(batch), listOf(initial)).single()
+                    assertEquals(middle.size, writer.save(prepared, initial).pending)
+                    return writer.pending().single()
+                }
+                val gap = deferBetween(a, b, listOf(c, d))
+                val pair = listOf(ReviewChoice(c), ReviewChoice(d))
+                loseReceipt = d.id
+                failMove = "set-4"
+                val stagedGap = writer.stageBatch(listOf(gap), listOf(pair)).single()
+                assertTrue(writer.save(stagedGap, pair).placementFailed)
+                assertEquals(listOf(a.id, c.id, b.id, a.id, d.id), remote)
+                val failed = writer.pending().single()
+                assertFailsWith<IllegalStateException> {
+                    writer.stageBatch(listOf(failed), listOf(listOf(ReviewChoice(a), ReviewChoice(d))))
+                }
+                val again = writer.stageBatch(listOf(failed), listOf(pair)).single()
+                assertFalse(writer.save(again, pair).placementFailed)
+                assertEquals(listOf(a.id, c.id, d.id, b.id, a.id), remote)
+                assertEquals(setIds, database.dao().playlistSongMaps(destination.id, 0).map { it.setVideoId })
+                assertTrue(writer.pending().isEmpty())
+
+                // A user edit occupies the old gap. Do not move that edit or keep asking to add E.
+                val e = a.copy(id = "eeeeeeeeeee", title = "E")
+                val unavailable = deferBetween(a, b, listOf(e))
+                val accept = listOf(ReviewChoice(e))
+                val fallback = writer.save(writer.stageBatch(listOf(unavailable), listOf(accept)).single(), accept)
+                assertTrue(fallback.placementFailed)
+                assertEquals(0, fallback.pending)
+                assertEquals(listOf(a.id, c.id, d.id, b.id, a.id, e.id), remote)
+                assertTrue(writer.pending().isEmpty())
             } finally {
                 Settings.replaceSharedForTest(null)
                 tube.close()
@@ -771,13 +843,20 @@ class PlaylistCopyImportTest {
         }
 
     @Test
-    fun completeSourceUsesOneServerCopy() = verifyCopy("STATUS_SUCCEEDED", copyApplied = true, expectedCopies = 1, expectedAdds = 0)
+    fun completeSourceUsesOneServerCopy() =
+        verifyCopy("STATUS_SUCCEEDED", copyApplied = true, reviewed = false, expectedCopies = 1, expectedAdds = 0)
 
     @Test
-    fun rejectedCopyFallsBackToSongs() = verifyCopy("STATUS_FAILED", copyApplied = false, expectedCopies = 1, expectedAdds = 2)
+    fun rejectedCopyFallsBackToSongs() =
+        verifyCopy("STATUS_FAILED", copyApplied = false, reviewed = false, expectedCopies = 1, expectedAdds = 2)
 
     @Test
-    fun uncertainCopyReconcilesBeforeFallback() = verifyCopy("STATUS_FAILED", copyApplied = true, expectedCopies = 1, expectedAdds = 0)
+    fun uncertainCopyReconcilesBeforeFallback() =
+        verifyCopy("STATUS_FAILED", copyApplied = true, reviewed = false, expectedCopies = 1, expectedAdds = 0)
+
+    @Test
+    fun reviewedCopySendsOnlyApprovedRecordingsEvenIfTheSourceChanges() =
+        verifyCopy("STATUS_SUCCEEDED", copyApplied = true, sourceSongs = listOf("other"), expectedCopies = 0, expectedAdds = 2)
 
     @Test
     fun partialSourceSelectionUsesSongs() =
@@ -811,6 +890,7 @@ class PlaylistCopyImportTest {
         copyStatus: String,
         copyApplied: Boolean,
         selectedCount: Int = 2,
+        reviewed: Boolean = true,
         sourceId: String? = "PLsource",
         sourceSongs: List<String> = listOf("song-1", "song-2"),
         existingSongs: List<String> = emptyList(),
@@ -831,7 +911,17 @@ class PlaylistCopyImportTest {
                     val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
                     val actions = body["actions"]?.jsonArray
                     val response =
-                        if (actions != null) {
+                        if (actions != null && actions.size > 1) {
+                            for (action in actions) {
+                                destinationSongs.add(
+                                    action.jsonObject
+                                        .getValue("addedVideoId")
+                                        .jsonPrimitive.content,
+                                )
+                                adds++
+                            }
+                            """{"status":"STATUS_SUCCEEDED"}"""
+                        } else if (actions != null) {
                             val action = actions.single().jsonObject
                             when (action["action"]?.jsonPrimitive?.content) {
                                 "ACTION_ADD_PLAYLIST" -> {
@@ -876,12 +966,21 @@ class PlaylistCopyImportTest {
                     sourceYouTubePlaylistId = sourceId,
                 )
             val choices = songs.map { ReviewChoice(it) }
-            val staged = writer.stageBatch(listOf(source), listOf(choices)).single()
-            val result = writer.save(staged, choices)
-            assertNull(result.error)
-            assertEquals(0, result.pending)
+            val imported =
+                if (reviewed) {
+                    val staged = writer.stageBatch(listOf(source), listOf(choices)).single()
+                    val result = writer.save(staged, choices)
+                    assertNull(result.error)
+                    assertEquals(0, result.pending)
+                    result.imported
+                } else {
+                    PlaylistImportManager(database, repository)
+                        .importVerbose(source.name, songs, source.destination, sourceYouTubePlaylistId = sourceId)
+                        .getOrThrow()
+                        .importedSongCount
+                }
             assertEquals("Renamed during matching", database.dao().findPlaylistEntity(destination.id)?.name)
-            assertEquals(selectedCount, result.imported)
+            assertEquals(selectedCount, imported)
             assertEquals(expectedCopies, copies)
             assertEquals(expectedAdds, adds)
             assertEquals(songs.map { it.id }, destinationSongs)

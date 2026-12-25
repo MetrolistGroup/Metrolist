@@ -2737,6 +2737,16 @@ class YouTubeRepository(
             addPlaylistBatchLocked(playlistId, listOf(videoId), allowDuplicate, notifyChange, session).getOrThrow().singleOrNull()
         }
 
+    internal suspend fun addReviewedSongs(
+        playlistId: String,
+        videoIds: List<String>,
+        session: PlaybackTrackingSession,
+    ): Result<List<String>> =
+        playlistAddMutex.withLock {
+            reconcilePlaylistAttempts(session, playlistId.removePrefix("VL"), videoIds.toSet())
+            addPlaylistBatchLocked(playlistId, videoIds, session = session)
+        }
+
     internal suspend fun addPlaylistBatchLocked(
         playlistId: String,
         videoIds: List<String>,
@@ -2760,7 +2770,8 @@ class YouTubeRepository(
         playlistId: String,
         setVideoId: String,
         successorSetVideoId: String?,
-    ): Result<Unit> = playlistEdits.movePlaylistSong(playlistId, setVideoId, successorSetVideoId)
+        session: PlaybackTrackingSession = playbackTrackingSession(),
+    ): Result<Unit> = playlistEdits.movePlaylistSong(playlistId, setVideoId, successorSetVideoId, session.snapshot)
 
     suspend fun removePlaylistSong(
         playlistId: String,
