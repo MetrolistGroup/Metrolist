@@ -136,12 +136,10 @@
     <string name="select_songs">Selecciona cançons</string>
     <string name="edit_song">Edita la cançó</string>
     <string name="song_title">Títol de la cançó</string>
-    <string name="song_artists">Artistes de la cançó</string>
     <string name="save">Desa</string>
     <string name="edit_playlist">Edita la llista</string>
     <string name="edit_playlist_cover">Edita la portada de la llista</string>
     <string name="edit_playlist_cover_note">El teu compte ha d’estar vinculat a un número de telèfon i verificat a YouTube Music per canviar la portada de la llista.</string>
-    <string name="edit_playlist_cover_note_wait">Després de seleccionar una imatge, espera un moment perquè la nova portada aparegui a la teva llista.</string>
     <string name="choose_from_library">Tria de la biblioteca</string>
     <string name="remove_custom_image">Elimina la imatge personalitzada</string>
     <string name="playlist_cover_update_failed">No s’ha pogut actualitzar la portada de la llista</string>
@@ -601,7 +599,6 @@
     <string name="foreign_import_desc">Importa els m’agrada, les llistes de reproducció i l’historial d’escolta d’una còpia de seguretat d’InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic o Prism. Es conserva la teva biblioteca actual.</string>
     <string name="foreign_import_success">S’han importat %1$d cançons, %2$d m’agrada, %3$d llistes de reproducció i %4$d reproduccions</string>
     <string name="foreign_import_unsupported">Aquest fitxer no és una còpia de seguretat d’una aplicació de música compatible.</string>
-    <string name="foreign_import_failed">Ha fallat la importació: %1$s</string>
     <string name="backup_sensitive_title">Còpia de seguretat sensible</string>
     <string name="backup_sensitive_message">Les còpies de seguretat contenen les teves claus d’API, credencials de compte, galetes d’autenticació, testimonis de sessió i altres dades sensibles. Qualsevol persona que tingui aquest fitxer pot accedir als teus comptes. Desa’l en un lloc segur. No el comparteixis mai.</string>
     <string name="restore_in_progress">S’està restaurant la còpia de seguretat…\nMetrolist es reiniciarà automàticament.</string>
@@ -848,7 +845,6 @@
     <string name="album_link">Enllaç d’àlbum</string>
     <string name="album_load_error">Error en carregar l’àlbum</string>
     <string name="album_no_songs">No hi ha cançons en aquest àlbum</string>
-    <string name="already_in_playlist_name">Ja a %1$s</string>
     <string name="animated_gradient">Degradat animat</string>
     <string name="artist">Artista</string>
     <string name="artist_latest_release">Darrer llançament</string>
@@ -869,8 +865,6 @@
     <string name="clear_recognition_history_question">Esborrar historial de reconeixement?</string>
     <string name="clear_section">Esborrar %1$s</string>
     <string name="clear_selection">Netejar selecció</string>
-    <string name="collection_sort_newest">Més nous</string>
-    <string name="collection_sort_oldest">Més antic</string>
     <string name="play_oldest_first">Reprodueix des de les més antigues</string>
     <string name="compact_rounded">Compacte arrodonit</string>
     <string name="configured">Configurat</string>
@@ -973,12 +967,9 @@
     <string name="local_file">Fitxer local</string>
     <string name="lock_queue">Bloqueja la cua</string>
     <string name="login_failed_with_error">Error d’inici de sessió: %1$s</string>
-    <string name="lyrics_romanization_as_main_description">Mostra la línia original a sota. El ressaltat per paraula es manté només al text original.</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line">Detecta el ciríl·lic per línia</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">Útil per a cançons que barregen diversos idiomes ciríl·lics</string>
     <string name="lyrics_romanization_display">Visualització</string>
-    <string name="lyrics_romanization_enable">Lletres amb caràcters llatins</string>
-    <string name="lyrics_romanization_enable_description">Mostra amb caràcters llatins com sonen les lletres en idiomes com el japonès, el coreà o el rus</string>
     <string name="lyrics_romanization_languages_description">Les línies que només contenen caràcters xinesos hanzi requereixen la romanització amb IA per obtenir un pinyin precís</string>
     <string name="metadata_refreshed">Metadades actualitzades</string>
     <string name="microphone_unavailable">Micròfon no disponible</string>
@@ -991,7 +982,6 @@
     <string name="move_to_top">Mou al principi</string>
     <string name="move_up">Puja</string>
     <string name="no_editable_playlists">Cap llista de reproducció editable</string>
-    <string name="no_lyrics_provider_results">No s’han trobat resultats del proveïdor</string>
     <string name="no_matches">Cap coincidència</string>
     <string name="no_newer_metadata">No s’han trobat metadades més noves</string>
     <string name="no_playable_items">No s’han trobat elements reproduïbles</string>
@@ -1009,7 +999,6 @@
     <string name="playlist_metadata_unavailable">Les metadades de la llista de reproducció no estan disponibles</string>
     <string name="playlist_unavailable">La llista de reproducció no està disponible</string>
     <string name="playlist_update_failed">No s’ha pogut actualitzar la llista de reproducció</string>
-    <string name="play_playlist">Reproduir la llista de reproducció</string>
     <string name="play_track_by_artist">Reproduir %1$s de %2$s</string>
     <string name="profile">Perfil</string>
     <string name="profiles">Perfils</string>
@@ -1036,7 +1025,6 @@
     <string name="remove_from_favorites">Suprimeix dels favorits</string>
     <string name="remove_from_recent_question">Vols treure-ho dels elements recents?</string>
     <string name="remove_from_saved_episodes">Suprimeix dels episodis guardats</string>
-    <string name="remove_from_speed_dial">Treu dels accessos ràpids</string>
     <string name="remove_recent_search_description">Suprimeix %1$s de les cerques recents?</string>
     <string name="remove_recent_search_item_description">Suprimeix %1$s de les cerques recents?</string>
     <string name="remove_recent_search_question">Suprimeix la cerca recent?</string>
@@ -1060,7 +1048,6 @@
     <string name="share_playlist">Comparteix llista de reproducció</string>
     <string name="share_podcast">Comparteix pòdcast</string>
     <string name="share_song">Comparteix cançó</string>
-    <string name="shuffle_playlist">Reprodueix la llista aleatòriament</string>
     <string name="sign_in_on_tv">Inicia sessió a la TV</string>
     <string name="sign_in_to_youtube_music">Inicia sessió a YouTube Music</string>
     <string name="choose_youtube_channel">Tria un canal de YouTube</string>
@@ -1230,11 +1217,6 @@
         <item quantity="many">%1$d cançons</item>
         <item quantity="other">%1$d cançons</item>
     </plurals>
-    <plurals name="statistics_tracks">
-        <item quantity="one">%1$d pista</item>
-        <item quantity="many">%1$d pistes</item>
-        <item quantity="other">%1$d pistes</item>
-    </plurals>
     <plurals name="stored_remove_selected_title">
         <item quantity="one">Elimina %1$d cançó d’aquest dispositiu?</item>
         <item quantity="many">Elimina %1$d cançons d’aquest dispositiu?</item>
@@ -1327,7 +1309,6 @@
     <string name="cast_unsupported_stream">Aquesta cançó no té un flux compatible per a transmetre.</string>
     <string name="cast_connection_failed">No s’ha pogut connectar al dispositiu de transmissió.</string>
     <string name="cast_playback_failed">El dispositiu de transmissió no ha pogut completar aquesta acció de reproducció.</string>
-    <string name="lyrics_romanize_as_main">Mostra la lletra romanitzada com a lletra principal</string>
     <string name="lyrics_romanization_syllable_title">Romanització sil·làbica sota les paraules</string>
     <string name="lyrics_romanization_syllable_description">Mostra la romanització sota cada paraula en lletres sincronitzades per paraula (estil Apple Music)</string>
     <string name="username">Nom d’usuari</string>
@@ -1716,8 +1697,6 @@
     <string name="queued">En cua</string>
     <string name="stop_downloading">Atura la descàrrega</string>
     <string name="drag_to_reorder_x">Arrossega per reordenar %1$s</string>
-    <string name="refresh_home">Actualitzar Inici</string>
-    <string name="search_ellipsis">Cerca…</string>
     <string name="close_fullscreen_player">Tancar reproductor a pantalla completa</string>
     <string name="exit_expanded_mode">Sortir del mode expandit</string>
     <string name="close_search">Tancar la cerca</string>
@@ -1833,7 +1812,6 @@
     <string name="listenbrainz_connected_as">Connectat com a %1$s</string>
     <string name="update_downloading_manager">S’està descarregant el gestor d’actualitzacions</string>
     <string name="update_failed">L’actualització ha fallat</string>
-    <string name="update_available">Actualització disponible</string>
     <string name="listenbrainz_connect_failed">Connexió fallida</string>
     <!-- Desktop: history screen -->
     <!-- Desktop: artist screen -->
@@ -2028,7 +2006,6 @@
     <string name="import_error_no_tracks_to_import">No hi ha pistes per importar</string>
     <string name="import_error_no_library_matches">No s’han pogut associar cap pista a la biblioteca de música</string>
     <string name="import_error_generic">Importació fallida</string>
-    <string name="startup_error_title">Error d’inici de Metrolist</string>
     <!-- Player control button labels -->
     <string name="video_viewer">Visor de vídeo</string>
     <string name="subtitles">Subtítols</string>
@@ -2195,20 +2172,15 @@
     <string name="settings_storage_summary">%1$s utilitzats • %2$s lliures</string>
     <string name="new_badge">Nou</string>
     <string name="live">EN DIRECTE</string>
-    <string name="playback_event_log_raw_description">Diagnòstics de reproducció sempre actius. Copia o exporta aquest registre en brut quan falli la reproducció.</string>
-    <string name="playback_event_log_raw_empty">Encara no s’ha registrat cap esdeveniment de reproducció. Reprodueix una pista per recopilar informació de diagnòstic.</string>
     <string name="import_error_playlist_tracks_unavailable">No s’han pogut carregar les cançons de la llista de reproducció de %1$s. Exporteu la llista de reproducció i enganxeu la llista de cançons.</string>
     <string name="import_error_album_tracks_unavailable">No s’han pogut carregar les cançons de l’àlbum de %1$s. Exporteu l’àlbum i enganxeu la llista de cançons.</string>
     <string name="audio_boost">Preamplificació</string>
     <string name="equalizer_usage_warning">L’equip de Metrolist no es fa responsable de l’ús que facis de MetroEQ.</string>
     <string name="playlist_cover_updated">S’ha actualitzat la portada de la llista de reproducció</string>
-    <string name="playlist_cover_removed">S’ha eliminat la portada personalitzada</string>
     <string name="login">Inicia la sessió</string>
     <string name="app_version">Versió de l’aplicació</string>
     <string name="yeah">Sí!</string>
     <string name="navigation">Navegació</string>
-    <string name="import_youtube_playlist">Importa una llista de reproducció de YouTube</string>
-    <string name="scrobble_login_failed">Ha fallat l’inici de sessió</string>
     <string name="together">Junts</string>
     <string name="equalizer_create_custom">Crea una equalització personalitzada</string>
     <string name="equalizer_band_gain">%1$s Hz · %2$s dB</string>
@@ -2218,17 +2190,14 @@
     <string name="linear">Lineal</string>
     <string name="recognize">Reconeix</string>
     <string name="select">Selecciona</string>
-    <string name="settings_storage_used">%1$s utilitzats</string>
     <string name="slider">Control lliscant</string>
     <string name="video_id">ID del vídeo</string>
     <string name="genres">Gèneres</string>
-    <string name="current_version">Versió actual</string>
     <string name="guest">Convidat</string>
     <string name="leave_room">Surt de la sala</string>
     <string name="charts">Llistes d’èxits</string>
     <string name="album_charts">Àlbums més escoltats</string>
     <string name="recap_playlists">Llistes de reproducció de resum</string>
-    <string name="settings_default">Predeterminat</string>
     <string name="apply">Aplica</string>
     <string name="max_delay">Retard màxim: %1$ds</string>
     <string name="blocked_users">Usuaris bloquejats</string>
@@ -2240,22 +2209,8 @@
     <string name="suggest_track">Suggereix una pista</string>
     <string name="reconnect">Torna a connectar</string>
     <string name="all">Tots</string>
-    <string name="done_editing">Acaba l’edició</string>
     <string name="offset">Desfasament</string>
-    <string name="add_to_bottom_of_queue">Afegeix al final de la cua</string>
-    <string name="add_to_top_of_queue">Afegeix al principi de la cua</string>
     <string name="selected">Seleccionades</string>
-    <string name="auto_playlist_liked_title">M’han agradat</string>
-    <string name="auto_playlist_liked_subtitle">Cançons preferides</string>
-    <string name="auto_playlist_downloaded_title">Descarregades</string>
-    <string name="auto_playlist_downloaded_subtitle">Cançons sense connexió</string>
-    <string name="auto_playlist_top_title">El meu top 100</string>
-    <string name="auto_playlist_top_subtitle">Les cançons que més escoltes</string>
-    <string name="auto_playlist_cached_title">A la memòria cau</string>
-    <string name="auto_playlist_cached_subtitle">Cançons a la memòria cau</string>
-    <string name="auto_playlist_uploaded_title">Carregades</string>
-    <string name="auto_playlist_uploaded_subtitle">Cançons que has carregat</string>
-    <string name="import_status_matching_tracks">S’està cercant una coincidència per a la pista %1$d de %2$d: %3$s…</string>
     <string name="canvas_cache">Memòria cau de Canvas</string>
     <string name="library_grid_columns">Columnes de la quadrícula de la biblioteca</string>
     <string name="metroeq_profiles">Perfils desats</string>
@@ -2488,7 +2443,6 @@
     <string name="settings_devtools_overview">Clients de reproducció i registres de diagnòstic</string>
     <string name="settings_discord_overview">Activitat del perfil, plantilles i botons amb enllaços</string>
     <string name="settings_lastfm_overview">Enviament d’escoltes, estat de reproducció i temps</string>
-    <string name="settings_listenbrainz_overview">Enviament d’escoltes i estat de reproducció</string>
     <string name="settings_listen_together_overview">Servidor, sol·licituds d’accés i suggeriments de cançons</string>
     <string name="settings_device_connect_overview">Dispositius propers, vinculació i reproducció remota</string>
     <string name="settings_release_overview">Notes de versió i opcions d’instal·lació</string>
@@ -2520,7 +2474,6 @@
     <string name="settings_translation_formality_summary">Tria un llenguatge formal o informal per a les traduccions de DeepL</string>
     <string name="settings_discord_advanced_summary">Mostra plantilles d’activitat i botons amb enllaços personalitzats</string>
     <string name="settings_discord_activity_type_summary">Tria com Discord descriu la teva activitat musical</string>
-    <string name="settings_discord_activity_name_summary">Nom que es mostra al costat del tipus d’activitat a Discord</string>
     <string name="settings_discord_link_button_summary">Mostra un botó amb un enllaç al teu perfil de Discord</string>
     <string name="settings_quick_add_summary">Llista per al botó Afegeix a la llista d’Android Auto</string>
     <string name="settings_room_server_summary">Tria el servidor que connecta els membres de la sala</string>
