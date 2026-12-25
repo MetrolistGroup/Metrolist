@@ -120,6 +120,7 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.FabMenuPopup
 import com.metrolist.shared.ui.components.LibraryItemContainer
+import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PlaylistDeleteConfirmation
 import com.metrolist.shared.ui.components.PlaylistEditDialog
 import com.metrolist.shared.ui.components.PlaylistEditor
@@ -392,6 +393,17 @@ fun LibraryScreen(
                                     onHideFromLibrary = hideFromLibrary.takeUnless { isHistoryPlaylist },
                                     pinnedId = pinnedId,
                                     onEdit = { playlistEditor.show(item) }.takeIf { playlistEditor.canEditMetadata(item) },
+                                    additionalActions =
+                                        if (playlistEditor.canEditMetadata(item)) {
+                                            emptyList()
+                                        } else {
+                                            listOf(
+                                                PlayerMenuAction(MetrolistIcons.Outlined.Edit, coverPickerTitle) {
+                                                    playlistEditor.show(item)
+                                                    contextMenu.dismiss()
+                                                },
+                                            )
+                                        },
                                     onDelete =
                                         {
                                             deleteConfirmation.open(item)

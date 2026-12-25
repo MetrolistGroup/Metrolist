@@ -99,6 +99,7 @@ import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.create_playlist
 import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.delete_playlist_question
+import com.metrolist.shared.generated.resources.edit_playlist_cover
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.hide_from_library
 import com.metrolist.shared.generated.resources.import_playlist
@@ -740,6 +741,17 @@ fun LibraryScreen(
                     onPlayNext = { queue(item, playNext = true) },
                     onAddToQueue = { queue(item, playNext = false) },
                     onEdit = { playlistEditor.show(item) }.takeIf { playlistEditor.canEditMetadata(item) },
+                    additionalActions =
+                        if (playlistEditor.canEditMetadata(item)) {
+                            emptyList()
+                        } else {
+                            listOf(
+                                PlayerMenuAction(MetrolistIcons.Outlined.Edit, stringResource(Res.string.edit_playlist_cover)) {
+                                    playlistEditor.show(item)
+                                    menuItem = null
+                                },
+                            )
+                        },
                     onDelete = { deleteConfirmation.open(item) }.takeUnless { isHistoryPlaylist },
                     onHideFromLibrary = hideFromLibrary.takeUnless { isHistoryPlaylist },
                     onExport = { exportItem = item },
