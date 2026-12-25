@@ -790,13 +790,14 @@ object SongCacheManager {
     }
 
     fun clearCache() {
-        Automix.clearAudioCache(cacheRoot)
+        val mixCleared = Automix.clearAudioCache(cacheRoot)
         synchronized(indexLock) {
             DirectPlaybackCache.clear(playbackCaptureDirectory())
             jobs.values.forEach { it.cancel() }
             jobs.clear()
             removeSongsFromCache(_cachedSongs.value.mapTo(mutableSetOf()) { it.songId })
         }
+        if (!mixCleared) throw IOException("Could not delete the Mix audio cache")
     }
 
     private fun reserveCacheBytes(

@@ -18,6 +18,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withContext
@@ -36,7 +37,7 @@ class AutomixLyricsPreloader(
     )
 
     private var prepared: Prepared? = null
-    private var revision = 0L
+    private val revision = MutableStateFlow(0L)
     private var transition: AutomixInteraction? = null
     private var artwork: StateFlow<AutomixArtworkState?>? = null
     private val incoming = MutableStateFlow<LyricsUiState?>(null)
@@ -44,9 +45,9 @@ class AutomixLyricsPreloader(
 
     fun invalidate(songId: String) {
         if (artwork?.value?.incomingSong?.id != songId) return
-        revision++
         prepared = null
         incoming.value = null
+        revision.value++
     }
 
     fun ready(songId: String?): Prepared? =
@@ -58,9 +59,16 @@ class AutomixLyricsPreloader(
     suspend fun follow(artwork: StateFlow<AutomixArtworkState?>) {
         this.artwork = artwork
         var finished = false
+        var followed = revision.value
         artwork
             .distinctUntilChanged { a, b -> a?.interaction === b?.interaction && a?.beforeBlend == b?.beforeBlend }
-            .collectLatest { mix ->
+            .combine(revision) { mix, request -> mix to request }
+            .collectLatest { (mix, request) ->
+                // Edited lyrics need another preparation for the same blend.
+                if (request != followed) {
+                    followed = request
+                    finished = false
+                }
                 if (mix?.interaction !== transition) {
                     transition = mix?.interaction
                     prepared = null
@@ -73,9 +81,8 @@ class AutomixLyricsPreloader(
                 permission.collectLatest preload@{ allowed ->
                     if (finished || (!allowed && prepared != null)) return@preload
                     try {
-                        val request = revision
                         val result = withContext(Dispatchers.Default) { repository().prepare(mix, allowed) }
-                        if (revision != request) return@preload
+                        if (revision.value != request) return@preload
                         prepared = result
                         incoming.value = prepared?.state
                     } catch (error: CancellationException) {

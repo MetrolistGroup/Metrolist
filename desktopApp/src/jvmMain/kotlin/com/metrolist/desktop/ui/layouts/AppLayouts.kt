@@ -486,12 +486,14 @@ private fun ColumnScope.MainLayoutContent(
 ) {
     BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxSize()) {
         val overlayWidth = maxWidth
-        val availableSupportingWidth = overlayWidth - LayoutConstants.MinimumPrimaryPaneWidth - startPadding - MainContentPadding
+        val transitionEditorWidth = transitionEditorSideSheetWidth(maxWidth, LayoutConstants.MinimumPrimaryPaneWidth)
+        val dockedEditorWidth = if (UiState.transitionEditor != null) transitionEditorWidth else 0.dp
+        val availableSupportingWidth =
+            overlayWidth - LayoutConstants.MinimumPrimaryPaneWidth - startPadding - MainContentPadding - dockedEditorWidth
         val playerDrawersOverlayContent = availableSupportingWidth < MinimumPlayerPaneWidth + ResizeHandleWidth
         val canShowBoth = availableSupportingWidth >= (MinimumPlayerPaneWidth + ResizeHandleWidth) * 2
         val deviceConnectWidth = deviceConnectSideSheetWidth(maxWidth)
         val deviceConnectOverlaysContent = maxWidth - deviceConnectWidth < LayoutConstants.MinimumPrimaryPaneWidth
-        val transitionEditorWidth = transitionEditorSideSheetWidth(maxWidth, LayoutConstants.MinimumPrimaryPaneWidth)
 
         SideEffect {
             if (!PlayerState.isExpanded) {

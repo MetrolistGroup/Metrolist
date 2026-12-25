@@ -322,20 +322,21 @@ actual object Automix {
             AutomixEngine(model).also { engine = it }
         } catch (error: Throwable) {
             if (error !is LinkageError && error !is SecurityException && error !is IllegalStateException) throw error
-            runtimeFailed(platform, error)
+            componentFailed(platform, error)
             null
         }
     }
 
     @Synchronized
-    private fun runtimeFailed(
+    private fun componentFailed(
         platform: AutomixPlatform,
         error: Throwable,
+        artifact: AutomixArtifact = platform.runtimeArtifact,
     ) {
         engine = null
-        runCatching { installer?.invalidate(platform.runtimeArtifact) }
+        runCatching { installer?.invalidate(artifact) }
         state.value = AutomixComponentsState.FAILED
-        Logger.w(TAG, "Cannot load Mix runtime", error)
+        Logger.w(TAG, "Cannot load ${artifact.fileName}", error)
     }
 
     /**
@@ -667,7 +668,10 @@ actual object Automix {
                             engine.analyze(mono, quick = !full, threads, affinity, ::cancelled)
                         } catch (error: LinkageError) {
                             // On desktop the native library is loaded on the first inference.
-                            runtimeFailed(platform, error)
+                            componentFailed(platform, error)
+                            defer()
+                        } catch (error: UnreadableModelException) {
+                            componentFailed(platform, error, modelArtifact)
                             defer()
                         }
                     val analyzed = activeTime()

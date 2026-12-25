@@ -69,6 +69,9 @@ internal class CanvasLayers {
             } else if (active?.key?.first != current.key.first) {
                 active = null
             }
+        } else if (active?.songId != current?.songId && isReady(current)) {
+            // The next song on the same album keeps the renderer, and its frame now belongs to that song.
+            active = current
         }
     }
 

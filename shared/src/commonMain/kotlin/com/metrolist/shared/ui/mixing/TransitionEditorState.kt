@@ -236,7 +236,7 @@ class TransitionEditorState(
     /** A named recipe replaces the whole one, overrides included; Auto also returns to its computed timing. */
     fun selectPreset(id: String) {
         presetId = id
-        if (id != AUTO_PRESET_ID) timedSeconds = null
+        if (id != AUTO_PRESET_ID) measureInBars()
         volumeStyle = null
         eqStyle = null
         filterStyle = null
@@ -420,8 +420,15 @@ class TransitionEditorState(
 
     private fun markCustom() {
         if (isAuto) presetId = MixingPresets.DEFAULT.id
-        // A Custom transition is measured in bars.
+        measureInBars()
+    }
+
+    /** Only Auto fades for a fixed time. The bars that replace it can be longer, so the starts make room for them. */
+    private fun measureInBars() {
+        if (timedSeconds == null) return
         timedSeconds = null
+        outgoingStart = outgoingStart.coerceIn(limits.outgoing)
+        incomingStart = incomingStart.coerceIn(limits.incoming)
     }
 
     // The raw preset id, so Auto stays distinct from the recipe it plays.

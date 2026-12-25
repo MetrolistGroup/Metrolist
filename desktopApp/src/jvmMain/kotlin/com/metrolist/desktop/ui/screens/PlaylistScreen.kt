@@ -582,7 +582,19 @@ fun PlaylistScreen(
                         val target = all.indexOfPlaylistOccurrence(song)
                         if (target >= 0) {
                             val queue = all.fromPlaylist(route.id)
-                            PlayerState.playTrack(queue[target], queue, startIndex = target, mixingOrigin = mixingOrigin)
+                            // A click in a filtered list plays the unfiltered one, so the search box doesn't count here.
+                            val origin =
+                                playlistInfo?.id?.let {
+                                    mixingQueueOrigin(
+                                        it,
+                                        sortMode,
+                                        sortDirection,
+                                        searchActive = false,
+                                        shuffled = false,
+                                        matchesPlaylistOrder = all == songs,
+                                    )
+                                }
+                            PlayerState.playTrack(queue[target], queue, startIndex = target, mixingOrigin = origin)
                         }
                     }
                 }
