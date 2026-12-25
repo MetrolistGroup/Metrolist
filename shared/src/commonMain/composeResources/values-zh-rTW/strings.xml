@@ -458,6 +458,7 @@
     <string name="theme_palette_neutral">中性</string>
     <string name="app_icon_original">原本</string>
     <string name="app_icon_static">靜態</string>
+    <string name="app_icon_christmas">聖誕節</string>
     <string name="app_font_choose">選取字體檔案</string>
     <string name="app_font_picker_desc">選取 TTF 或 OTF 字型檔案。Metrolist 即將複製該檔案至應用程式私有儲存空間。</string>
     <string name="app_font_system">系統預設</string>
