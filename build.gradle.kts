@@ -1,4 +1,5 @@
 import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
+import org.jetbrains.kotlin.gradle.tasks.KotlinJvmCompile
 import org.jlleitschuh.gradle.ktlint.KtlintExtension
 import org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask
 
@@ -27,6 +28,15 @@ require(Runtime.version().feature() == 25 && Runtime.version() >= minimumJavaVer
 tasks.register<Delete>("clean") {
     delete(rootProject.layout.buildDirectory)
 }
+
+abstract class KotlinCompileSlot : BuildService<BuildServiceParameters.None>
+
+// Kotlin compiles inside the Gradle JVM. Two targets of :shared at once overflow the local 4 GB heap and stall in GC.
+val kotlinCompileSlot =
+    gradle.sharedServices.registerIfAbsent("kotlinCompileSlot", KotlinCompileSlot::class) {
+        maxParallelUsages.set(1)
+    }
+val heapFitsParallelCompiles = Runtime.getRuntime().maxMemory() >= 6L * 1024 * 1024 * 1024
 
 subprojects {
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
@@ -60,5 +70,9 @@ subprojects {
                 setSource(sourceSet.kotlin.srcDirs.filterNot { it.startsWith(generatedSources) })
             }
         }
+    }
+
+    if (!heapFitsParallelCompiles) {
+        tasks.withType<KotlinJvmCompile>().configureEach { usesService(kotlinCompileSlot) }
     }
 }
