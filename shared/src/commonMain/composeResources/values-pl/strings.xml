@@ -2393,7 +2393,6 @@
     <string name="import_notification_channel_desc">Pokazuje postęp i wyniki importu playlist</string>
     <string name="import_notification_in_progress">Importowanie „%1$s”</string>
     <string name="import_notification_success">Zaimportowano utwory (%1$d) na playlistę „%2$s”</string>
-    <string name="import_notification_partial">Zaimportowano utwory (%1$d) na playlistę „%2$s” (nie znaleziono: %3$d)</string>
     <string name="import_notification_failed">Nie udało się zaimportować „%1$s”: %2$s</string>
     <string name="import_error_unsupported_link">Ten link nie jest obsługiwany lub nie został rozpoznany.</string>
     <string name="import_error_empty_playlist">Playlista nie zawiera utworów do zaimportowania.</string>
@@ -2490,7 +2489,6 @@
     <string name="csv_column_label">Kolumna %1$d</string>
     <string name="csv_named_column">Kolumna %1$d: %2$s</string>
     <string name="csv_url_column">URL lub ID YouTube</string>
-    <string name="csv_mapping_hint">Wybierz kolumnę z tytułem lub adresem URL YouTube. Wykonawca i album są opcjonalne. Do każdego pola przypisz inną kolumnę.</string>
     <string name="display_settings">Ekran</string>
     <string name="display_density">Gęstość interfejsu</string>
     <string name="refresh_rate_title">Preferowana częstotliwość odświeżania</string>
