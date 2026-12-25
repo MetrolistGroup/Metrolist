@@ -242,7 +242,8 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
                 )
             val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
             if (!isCurrent()) return MembershipRepairResult.SKIPPED
-            if (page.isOffline) return MembershipRepairResult.FAILED
+            // An unavailable page can still parse into a header, and caching it would wipe the saved songs.
+            if (page.isOffline || !page.hasPlaylistHeader) return MembershipRepairResult.FAILED
             val header = page.sections["header"]?.firstOrNull() as? PlaylistItem ?: return MembershipRepairResult.FAILED
             var membershipChanged = false
             val replaced =
