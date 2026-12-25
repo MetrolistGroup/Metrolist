@@ -131,7 +131,6 @@
     <string name="select_songs">Chọn bài hát</string>
     <string name="edit_song">Sửa bài hát</string>
     <string name="song_title">Tên bài hát</string>
-    <string name="song_artists">Nghệ sĩ bài hát</string>
     <string name="save">Lưu</string>
     <string name="edit_playlist">Chỉnh sửa danh sách phát</string>
     <string name="edit_playlist_cover">Sửa ảnh bìa danh sách phát</string>
@@ -139,7 +138,6 @@
     <string name="playlist_cover_local_description">Thay đổi ảnh bìa trên thiết bị này nhưng không làm thay đổi trên Youtube Music.</string>
     <string name="playlist_cover_youtube">Đồng bộ với Youtube Music</string>
     <string name="edit_playlist_cover_note">Tài khoản của bạn phải được liên kết với số điện thoại và xác minh trên YouTube Music để đổi ảnh bìa danh sách phát</string>
-    <string name="edit_playlist_cover_note_wait">Sau khi chọn ảnh, hãy đợi một lát để ảnh bìa mới xuất hiện trong danh sách phát của bạn</string>
     <string name="choose_from_library">Chọn từ thư viện</string>
     <string name="remove_custom_image">Xóa ảnh tùy chỉnh</string>
     <string name="playlist_cover_update_failed">Không thể cập nhật ảnh bìa danh sách phát</string>
@@ -641,7 +639,6 @@
     <string name="legacy_recovery_export_failed">Không thể xuất thư viện cũ</string>
     <string name="foreign_import_success">Đã nhập %1$d bài hát, %2$d lượt thích, %3$d danh sách phát và %4$d lượt phát</string>
     <string name="foreign_import_unsupported">Tệp này không phải bản sao lưu từ ứng dụng nhạc được hỗ trợ</string>
-    <string name="foreign_import_failed">Nhập thất bại: %1$s</string>
     <string name="foreign_import_error_generic">Không thể nhập bản sao lưu</string>
     <string name="backup_sensitive_title">Bản sao lưu nhạy cảm</string>
     <string name="backup_sensitive_message">Bản sao lưu chứa khóa API, thông tin xác thực tài khoản, cookie xác thực, mã thông báo phiên và các thông tin nhạy cảm khác. Bất kỳ ai có tệp này đều có thể truy cập tài khoản của bạn. Hãy lưu trữ an toàn và tuyệt đối không chia sẻ.</string>
@@ -684,7 +681,6 @@
     <string name="listenbrainz_server_url_description">Để trống cho ListenBrainz. Với máy chủ tương thích như Koito, hãy nhập địa chỉ API.</string>
     <string name="listenbrainz_invalid_server_url">Nhập địa chỉ http hoặc https</string>
     <string name="scrobble_create_account">Tạo tài khoản</string>
-    <string name="scrobble_service">Dịch vụ</string>
     <string name="scrobble_connected_as">Đã kết nối với tài khoản %1$s</string>
     <string name="sonosphere_enable_description">Gửi bản nhạc đã phát tới Sonosphere</string>
     <string name="sonosphere_now_playing_description">Hiển thị bản nhạc đang phát trên Sonosphere</string>
@@ -957,7 +953,6 @@
     <string name="album_load_error">Lỗi khi tải album</string>
     <string name="album_no_songs">Không có bài hát nào trong album này</string>
     <string name="already_in_playlist">Đã tồn tại</string>
-    <string name="already_in_playlist_name">Đã có trong %1$s</string>
     <string name="animated_gradient">Chuyển sắc động</string>
     <string name="artist">Nghệ sĩ</string>
     <string name="artist_latest_release">Bản phát hành mới nhất</string>
@@ -979,8 +974,6 @@
     <string name="clear_section">Xóa %1$s</string>
     <string name="clear_selection">Bỏ chọn</string>
     <string name="client">Ứng dụng khách</string>
-    <string name="collection_sort_newest">Mới nhất</string>
-    <string name="collection_sort_oldest">Cũ nhất</string>
     <string name="play_oldest_first">Phát từ cũ nhất</string>
     <string name="compact_rounded">Bo tròn gọn</string>
     <string name="configured">Đã cấu hình</string>
@@ -1087,12 +1080,9 @@
     <string name="local_file">Tệp cục bộ</string>
     <string name="lock_queue">Khóa hàng đợi</string>
     <string name="login_failed_with_error">Đăng nhập thất bại: %1$s</string>
-    <string name="lyrics_romanization_as_main_description">Hiện dòng gốc bên dưới. Làm nổi bật theo từng từ chỉ áp dụng cho văn bản gốc.</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line">Phát hiện chữ Cyrillic theo từng dòng</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">Hữu ích cho các bài hát pha trộn nhiều ngôn ngữ dùng chữ Cyrillic</string>
     <string name="lyrics_romanization_display">Hiển thị</string>
-    <string name="lyrics_romanization_enable">Hiện lời bằng chữ Latinh</string>
-    <string name="lyrics_romanization_enable_description">Hiện cách đọc lời bài hát bằng chữ Latinh cho các ngôn ngữ như tiếng Nhật, Hàn hoặc Nga</string>
     <string name="lyrics_romanization_languages_description">Các dòng chỉ có chữ Hán tiếng Trung cần chế độ Latinh hóa bằng AI để có pinyin chính xác</string>
     <string name="lyrics_romanization_larger_text">Cỡ chữ lớn hơn: chữ Latinh hoặc lời bài hát</string>
     <string name="lyrics_romanization_larger_text_description">Chọn lời bài hát hay chữ Latinh hiển thị lớn hơn khi hiện cả hai.</string>
@@ -1113,7 +1103,6 @@
     <string name="move_to_top">Di chuyển lên đầu</string>
     <string name="move_up">Di chuyển lên</string>
     <string name="no_editable_playlists">Không có danh sách phát nào có thể chỉnh sửa</string>
-    <string name="no_lyrics_provider_results">Không tìm thấy kết quả từ nhà cung cấp</string>
     <string name="no_matches">Không có kết quả khớp</string>
     <string name="no_newer_metadata">Không tìm thấy siêu dữ liệu mới hơn</string>
     <string name="no_playable_items">Không tìm thấy mục nào có thể phát</string>
@@ -1131,7 +1120,6 @@
     <string name="playlist_metadata_unavailable">Không có siêu dữ liệu danh sách phát</string>
     <string name="playlist_unavailable">Danh sách phát không khả dụng</string>
     <string name="playlist_update_failed">Cập nhật danh sách phát thất bại</string>
-    <string name="play_playlist">Phát danh sách phát</string>
     <string name="play_track_by_artist">Phát %1$s của %2$s</string>
     <string name="podcast">Podcast</string>
     <string name="profile">Hồ sơ</string>
@@ -1160,7 +1148,6 @@
     <string name="remove_from_favorites">Xóa khỏi mục yêu thích</string>
     <string name="remove_from_recent_question">Xóa khỏi gần đây?</string>
     <string name="remove_from_saved_episodes">Xóa khỏi các tập đã lưu</string>
-    <string name="remove_from_speed_dial">Xóa khỏi Quay số nhanh</string>
     <string name="remove_recent_search_description">Xóa “%1$s” khỏi tìm kiếm gần đây?</string>
     <string name="remove_recent_search_item_description">Xóa “%1$s” khỏi tìm kiếm gần đây?</string>
     <string name="remove_recent_search_question">Xóa tìm kiếm gần đây?</string>
@@ -1186,7 +1173,6 @@
     <string name="share_podcast">Chia sẻ podcast</string>
     <string name="share_song">Chia sẻ bài hát</string>
     <string name="share_song_to_story">Chia sẻ lên story</string>
-    <string name="shuffle_playlist">Trộn danh sách phát</string>
     <string name="sign_in_on_tv">Đăng nhập trên TV</string>
     <string name="sign_in_to_youtube_music">Đăng nhập YouTube Music</string>
     <string name="choose_youtube_channel">Chọn kênh YouTube</string>
@@ -1325,9 +1311,6 @@
     <plurals name="song_count">
         <item quantity="other">%1$d bài hát</item>
     </plurals>
-    <plurals name="statistics_tracks">
-        <item quantity="other">%1$d bài</item>
-    </plurals>
     <plurals name="stored_remove_selected_title">
         <item quantity="other">Xóa %1$d bài hát khỏi thiết bị này?</item>
     </plurals>
@@ -1431,7 +1414,6 @@
     <string name="cast_unsupported_stream">Bài hát này không có luồng tương thích với truyền.</string>
     <string name="cast_connection_failed">Không thể kết nối với thiết bị truyền.</string>
     <string name="cast_playback_failed">Thiết bị truyền không thể hoàn tất thao tác phát đó.</string>
-    <string name="lyrics_romanize_as_main">Ưu tiên lời Latinh hóa</string>
     <string name="lyrics_romanization_syllable_title">Latinh hóa âm tiết dưới từng từ</string>
     <string name="lyrics_romanization_syllable_description">Hiện chữ Latinh dưới từng từ trong lời đồng bộ theo từ (kiểu Apple Music)</string>
     <string name="username">Tên người dùng</string>
@@ -1823,8 +1805,6 @@
     <string name="queued">Trong hàng đợi</string>
     <string name="stop_downloading">Dừng tải xuống</string>
     <string name="drag_to_reorder_x">Kéo để sắp xếp lại %1$s</string>
-    <string name="refresh_home">Làm mới Trang chủ</string>
-    <string name="search_ellipsis">Tìm kiếm…</string>
     <string name="close_fullscreen_player">Đóng trình phát toàn màn hình</string>
     <string name="exit_expanded_mode">Thoát chế độ mở rộng</string>
     <string name="close_search">Đóng tìm kiếm</string>
@@ -1936,7 +1916,6 @@
     <string name="listenbrainz_connected_as">Đã kết nối với tên %1$s</string>
     <string name="update_downloading_manager">Đang tải trình quản lý cập nhật</string>
     <string name="update_failed">Cập nhật thất bại</string>
-    <string name="update_available">Có bản cập nhật</string>
     <string name="listenbrainz_connect_failed">Kết nối thất bại</string>
     <!-- Desktop: history screen -->
     <!-- Desktop: artist screen -->
@@ -2133,7 +2112,6 @@
     <string name="import_error_no_tracks_to_import">Không có bài hát để nhập</string>
     <string name="import_error_no_library_matches">Không thể khớp bài hát nào với thư viện nhạc</string>
     <string name="import_error_generic">Nhập thất bại</string>
-    <string name="startup_error_title">Lỗi khởi động Metrolist</string>
     <!-- Player control button labels -->
     <string name="video_viewer">Trình xem video</string>
     <string name="subtitles">Phụ đề</string>
@@ -2302,20 +2280,15 @@
     <string name="settings_storage_summary">Đã dùng %1$s • Còn trống %2$s</string>
     <string name="new_badge">Mới</string>
     <string name="live">TRỰC TIẾP</string>
-    <string name="playback_event_log_raw_description">Chẩn đoán phát nhạc luôn bật. Hãy sao chép hoặc xuất nhật ký thô này khi việc phát nhạc gặp sự cố.</string>
-    <string name="playback_event_log_raw_empty">Chưa ghi nhận sự kiện phát nào. Hãy phát một bài để thu thập chẩn đoán.</string>
     <string name="import_error_playlist_tracks_unavailable">Không thể tải các bài hát trong danh sách phát từ %1$s. Hãy xuất danh sách phát rồi dán danh sách bài hát.</string>
     <string name="import_error_album_tracks_unavailable">Không thể tải các bài hát trong album từ %1$s. Hãy xuất album rồi dán danh sách bài hát.</string>
     <string name="audio_boost">Bộ tiền khuếch đại</string>
     <string name="equalizer_usage_warning">Nhóm Metrolist không chịu trách nhiệm về việc bạn sử dụng MetroEQ.</string>
     <string name="playlist_cover_updated">Đã cập nhật ảnh bìa danh sách phát</string>
-    <string name="playlist_cover_removed">Đã xóa ảnh bìa tùy chỉnh</string>
     <string name="login">Đăng nhập</string>
     <string name="app_version">Phiên bản ứng dụng</string>
     <string name="yeah">Tuyệt!</string>
     <string name="navigation">Điều hướng</string>
-    <string name="import_youtube_playlist">Nhập danh sách phát YouTube</string>
-    <string name="scrobble_login_failed">Đăng nhập thất bại</string>
     <string name="together">Cùng nhau</string>
     <string name="equalizer_create_custom">Tạo EQ tùy chỉnh</string>
     <string name="equalizer_band_gain">%1$s Hz · %2$s dB</string>
@@ -2325,17 +2298,14 @@
     <string name="linear">Tuyến tính</string>
     <string name="recognize">Nhận diện</string>
     <string name="select">Chọn</string>
-    <string name="settings_storage_used">Đã dùng %1$s</string>
     <string name="slider">Thanh trượt</string>
     <string name="video_id">ID video</string>
     <string name="genres">Thể loại</string>
-    <string name="current_version">Phiên bản hiện tại</string>
     <string name="guest">Khách</string>
     <string name="leave_room">Rời phòng</string>
     <string name="charts">Bảng xếp hạng</string>
     <string name="album_charts">Album hàng đầu</string>
     <string name="recap_playlists">Danh sách phát tổng kết</string>
-    <string name="settings_default">Mặc định</string>
     <string name="apply">Áp dụng</string>
     <string name="max_delay">Độ trễ tối đa: %1$ds</string>
     <string name="blocked_users">Người dùng đã chặn</string>
@@ -2348,22 +2318,8 @@
     <string name="reconnect">Kết nối lại</string>
     <string name="all">Tất cả</string>
     <string name="errors">Lỗi</string>
-    <string name="done_editing">Xong chỉnh sửa</string>
     <string name="offset">Độ lệch</string>
-    <string name="add_to_bottom_of_queue">Thêm vào cuối hàng đợi</string>
-    <string name="add_to_top_of_queue">Thêm vào đầu hàng đợi</string>
     <string name="selected">Đã chọn</string>
-    <string name="auto_playlist_liked_title">Đã thích</string>
-    <string name="auto_playlist_liked_subtitle">Bài hát yêu thích</string>
-    <string name="auto_playlist_downloaded_title">Đã tải xuống</string>
-    <string name="auto_playlist_downloaded_subtitle">Bài hát ngoại tuyến</string>
-    <string name="auto_playlist_top_title">Top 100 của tôi</string>
-    <string name="auto_playlist_top_subtitle">Bài hát hàng đầu của bạn</string>
-    <string name="auto_playlist_cached_title">Đã lưu đệm</string>
-    <string name="auto_playlist_cached_subtitle">Bài hát đã lưu đệm</string>
-    <string name="auto_playlist_uploaded_title">Đã tải lên</string>
-    <string name="auto_playlist_uploaded_subtitle">Bài hát bạn đã tải lên</string>
-    <string name="import_status_matching_tracks">Đang khớp bài %1$d/%2$d: %3$s…</string>
     <string name="canvas_cache">Bộ nhớ đệm Canvas</string>
     <string name="library_grid_columns">Số cột lưới thư viện</string>
     <string name="metroeq_profiles">Cấu hình đã lưu</string>
@@ -2596,7 +2552,6 @@
     <string name="settings_devtools_overview">Ứng dụng khách phát nhạc và nhật ký chẩn đoán</string>
     <string name="settings_discord_overview">Hoạt động hồ sơ, mẫu và nút liên kết</string>
     <string name="settings_lastfm_overview">Báo cáo lượt nghe, trạng thái phát và thời gian</string>
-    <string name="settings_listenbrainz_overview">Báo cáo lượt nghe và trạng thái phát</string>
     <string name="settings_listen_together_overview">Máy chủ, yêu cầu tham gia và đề xuất bài hát</string>
     <string name="settings_device_connect_overview">Thiết bị ở gần, ghép nối và phát từ xa</string>
     <string name="settings_release_overview">Ghi chú phát hành và tùy chọn cài đặt</string>
@@ -2628,7 +2583,6 @@
     <string name="settings_translation_formality_summary">Chọn cách diễn đạt trang trọng hoặc thân mật cho bản dịch DeepL</string>
     <string name="settings_discord_advanced_summary">Hiện mẫu hoạt động và nút liên kết tùy chỉnh</string>
     <string name="settings_discord_activity_type_summary">Chọn cách Discord mô tả hoạt động nghe nhạc của bạn</string>
-    <string name="settings_discord_activity_name_summary">Tên hiển thị cạnh loại hoạt động trên Discord</string>
     <string name="settings_discord_link_button_summary">Hiện nút liên kết trên hồ sơ Discord của bạn</string>
     <string name="settings_quick_add_summary">Danh sách phát cho nút Thêm vào danh sách phát trong Android Auto</string>
     <string name="settings_room_server_summary">Chọn máy chủ kết nối các thành viên trong phòng</string>
