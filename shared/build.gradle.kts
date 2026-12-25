@@ -1015,20 +1015,6 @@ val innerTubePlaybackClientFilter =
         .orElse(providers.environmentVariable("INNERTUBE_PLAYBACK_CLIENT_FILTER").filter { it.isNotBlank() })
         .orElse("")
 
-val innerTubePoTokenProviderUrl =
-    providers
-        .systemProperty("innerTubePoTokenProviderUrl")
-        .filter { it.isNotBlank() }
-        .orElse(providers.environmentVariable("INNERTUBE_PO_TOKEN_PROVIDER_URL").filter { it.isNotBlank() })
-        .orElse("")
-
-val innerTubePoTokenProviderCapabilities =
-    providers
-        .systemProperty("innerTubePoTokenProviderCapabilities")
-        .filter { it.isNotBlank() }
-        .orElse(providers.environmentVariable("INNERTUBE_PO_TOKEN_PROVIDER_CAPABILITIES").filter { it.isNotBlank() })
-        .orElse("")
-
 val innerTubePlaybackStreamOrdinalFilter =
     providers
         .systemProperty("innerTubePlaybackStreamOrdinalFilter")
@@ -1105,8 +1091,6 @@ tasks.withType<Test>().configureEach {
     inputs.property("innerTubePlaybackCaseDelaySeconds", innerTubePlaybackCaseDelaySeconds)
     inputs.property("innerTubePlaybackUrls", innerTubePlaybackUrls)
     inputs.property("innerTubePlaybackClientFilter", innerTubePlaybackClientFilter)
-    inputs.property("innerTubePoTokenProviderUrl", innerTubePoTokenProviderUrl)
-    inputs.property("innerTubePoTokenProviderCapabilities", innerTubePoTokenProviderCapabilities)
     inputs.property("innerTubePlaybackStreamOrdinalFilter", innerTubePlaybackStreamOrdinalFilter)
     inputs.property("innerTubeClientFilter", innerTubeClientFilter)
     inputs.property("innerTubeContentTypeFilter", innerTubeContentTypeFilter)
@@ -1144,8 +1128,6 @@ tasks.withType<Test>().configureEach {
     systemProperty("innerTubePlaybackCaseDelaySeconds", innerTubePlaybackCaseDelaySeconds.get())
     systemProperty("innerTubePlaybackUrls", innerTubePlaybackUrls.get())
     systemProperty("innerTubePlaybackClientFilter", innerTubePlaybackClientFilter.get())
-    systemProperty("innerTubePoTokenProviderUrl", innerTubePoTokenProviderUrl.get())
-    systemProperty("innerTubePoTokenProviderCapabilities", innerTubePoTokenProviderCapabilities.get())
     systemProperty("innerTubePlaybackStreamOrdinalFilter", innerTubePlaybackStreamOrdinalFilter.get())
     systemProperty("innerTubeClientFilter", innerTubeClientFilter.get())
     systemProperty("innerTubeContentTypeFilter", innerTubeContentTypeFilter.get())
@@ -1167,7 +1149,6 @@ tasks.withType<Test>().configureEach {
     environment("RUN_LIVE_SIGNED_OUT_PLAYBACK_MATRIX", runLiveSignedOutPlaybackMatrix.get())
     environment("RUN_LIVE_INNERTUBE_PLAYBACK_MATRIX", runLiveInnerTubePlaybackMatrix.get())
     environment("INNERTUBE_PLAYBACK_CLIENT_FILTER", innerTubePlaybackClientFilter.get())
-    environment("INNERTUBE_PO_TOKEN_PROVIDER_CAPABILITIES", innerTubePoTokenProviderCapabilities.get())
     environment("INNERTUBE_SIGNED_OUT", innerTubeSignedOut.get())
     environment("FAIL_LIVE_INNERTUBE_CLIENT_FAILURES", failLiveInnerTubeClientFailures.get())
     environment("INNERTUBE_CLIENT_FILTER", innerTubeClientFilter.get())
