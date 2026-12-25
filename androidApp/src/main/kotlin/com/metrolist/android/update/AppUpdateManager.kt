@@ -126,7 +126,7 @@ sealed interface AppUpdateState {
     ) : AppUpdateState
 }
 
-enum class UpdateFailure { CHECK, NO_APK, DOWNLOAD, DIGEST, INSTALL }
+enum class UpdateFailure { CHECK, NO_APK, DOWNLOAD, DIGEST, IDENTITY, INSTALL }
 
 object AppUpdateManager {
     const val CHANNEL_ID = "updates"
@@ -456,7 +456,7 @@ object AppUpdateManager {
                 // Android's installer still rejects an update signed by a different key.
                 if (!skipVerification && !verifyApkIdentity(context, output)) {
                     output.delete()
-                    mutableState.value = AppUpdateState.Error(UpdateFailure.DIGEST, release)
+                    mutableState.value = AppUpdateState.Error(UpdateFailure.IDENTITY, release)
                     return@runCatching
                 }
                 if (!crashRecovery) Settings.shared.pendingUpdateReleaseJson = json.encodeToString(release)

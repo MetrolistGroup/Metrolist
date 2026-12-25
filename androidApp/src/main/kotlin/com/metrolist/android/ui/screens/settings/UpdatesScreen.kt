@@ -88,6 +88,7 @@ import com.metrolist.shared.generated.resources.crash_updates_download_failed
 import com.metrolist.shared.generated.resources.crash_updates_downloading_title
 import com.metrolist.shared.generated.resources.crash_updates_error
 import com.metrolist.shared.generated.resources.crash_updates_force_install
+import com.metrolist.shared.generated.resources.crash_updates_identity_failed
 import com.metrolist.shared.generated.resources.crash_updates_install
 import com.metrolist.shared.generated.resources.crash_updates_install_failed_title
 import com.metrolist.shared.generated.resources.crash_updates_installer_failed
@@ -119,6 +120,7 @@ import com.metrolist.shared.generated.resources.updates_download_failed
 import com.metrolist.shared.generated.resources.updates_downloading_title
 import com.metrolist.shared.generated.resources.updates_error
 import com.metrolist.shared.generated.resources.updates_force_install
+import com.metrolist.shared.generated.resources.updates_identity_failed
 import com.metrolist.shared.generated.resources.updates_install
 import com.metrolist.shared.generated.resources.updates_install_failed_title
 import com.metrolist.shared.generated.resources.updates_install_method
@@ -544,6 +546,12 @@ fun UpdateDetailsScreen(
                         )
                     }
 
+                    UpdateFailure.IDENTITY -> {
+                        stringResource(
+                            if (crashRecovery) Res.string.crash_updates_identity_failed else Res.string.updates_identity_failed,
+                        )
+                    }
+
                     UpdateFailure.DOWNLOAD -> {
                         stringResource(
                             if (crashRecovery) Res.string.crash_updates_download_failed else Res.string.updates_download_failed,
@@ -643,7 +651,7 @@ fun UpdateDetailsScreen(
 
                 current is AppUpdateState.Error -> {
                     Column(Modifier.background(MaterialTheme.colorScheme.surface)) {
-                        if (release != null && current.failure == UpdateFailure.DIGEST) {
+                        if (release != null && (current.failure == UpdateFailure.DIGEST || current.failure == UpdateFailure.IDENTITY)) {
                             OutlinedButton(
                                 onClick = {
                                     scope.launch {

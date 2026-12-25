@@ -1986,6 +1986,8 @@
     <string name="updates_download_failed">The update could not be downloaded.</string>
     <!-- Translators: Error message about digest in the update settings. -->
     <string name="updates_digest_failed">The downloaded update did not match GitHub\u0027s checksum.</string>
+    <!-- Translators: Error message about verifying the app and signing key in the update settings. -->
+    <string name="updates_identity_failed">Could not verify that the update matches the installed app and signing key.</string>
     <!-- Translators: Error message about installer in the update settings. -->
     <string name="updates_installer_failed">Android\u0027s package installer is unavailable or app installation is restricted on this device.</string>
     <!-- Translators: Error message about release unavailable in the update settings. -->
@@ -5762,6 +5764,7 @@
     <string name="crash_updates_checking" translatable="false">Checking for updates…</string>
     <string name="crash_updates_date" translatable="false">Date</string>
     <string name="crash_updates_digest_failed" translatable="false">The downloaded update did not match GitHub\u0027s checksum.</string>
+    <string name="crash_updates_identity_failed" translatable="false">Could not verify that the update matches the installed app and signing key.</string>
     <string name="crash_updates_download_failed" translatable="false">The update could not be downloaded.</string>
     <string name="crash_updates_error" translatable="false">Couldn\u0027t check for updates</string>
     <string name="crash_updates_install" translatable="false">Install</string>
