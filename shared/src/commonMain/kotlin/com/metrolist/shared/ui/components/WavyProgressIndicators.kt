@@ -6,6 +6,8 @@
 package com.metrolist.shared.ui.components
 
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.snap
+import androidx.compose.animation.core.spring
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -16,8 +18,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
@@ -35,6 +39,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.ui.components.sliders.rememberWavePhase
+import com.metrolist.shared.ui.theme.rememberReducedMotion
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.PI
 import kotlin.math.cos
@@ -109,9 +114,18 @@ fun WavyCircularProgressIndicator(
     trackColor: Color = MaterialTheme.colorScheme.surfaceVariant,
     animate: Boolean = true,
 ) {
-    // Drive the wave at 30 Hz via rememberWavePhase instead of Material 3's display-rate frame clock.
-    val phase = rememberWavePhase(running = animate, cycleMillis = 1_000L)
-    val amplitudeFactor = animateFloatAsState(if (animate) 1f else 0f, label = "circularWaveAmplitude")
+    // Drive the wave at 30 Hz via rememberWavePhase instead of Material 3's display-rate frame clock,
+    // and respect disabled system animations / reduced motion.
+    val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+    val motionEnabled = motionScale > 0f && !rememberReducedMotion()
+    val waveAnimating = animate && motionEnabled
+    val phase = rememberWavePhase(running = waveAnimating, cycleMillis = 1_000L)
+    val amplitudeFactor =
+        animateFloatAsState(
+            targetValue = if (waveAnimating) 1f else 0f,
+            animationSpec = if (motionEnabled) spring() else snap(),
+            label = "circularWaveAmplitude",
+        )
     val wavePath = remember { Path() }
     val wavelength = WavyProgressIndicatorDefaults.CircularWavelength
 

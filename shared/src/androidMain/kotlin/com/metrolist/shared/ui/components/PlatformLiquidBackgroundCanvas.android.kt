@@ -680,10 +680,16 @@ private class ArtworkShaderRenderer {
             val activeRatio = if (cached != null) ratio else lastRatio
             val previousTexture =
                 previous?.let { cachedTexture(it, radius, style == null) } ?: activeTexture
+            val previousRatio =
+                if (previousTexture === activeTexture || previous == null) {
+                    activeRatio
+                } else {
+                    previous.width.toFloat() / previous.height
+                }
             shader.setInputShader("artwork", activeTexture)
             shader.setInputShader("previous", previousTexture)
             shader.setFloatUniform("viewport", w, h)
-            shader.setFloatUniform("ratios", activeRatio, previous?.let { it.width.toFloat() / it.height } ?: activeRatio)
+            shader.setFloatUniform("ratios", activeRatio, previousRatio)
             val angles = liquidRotationAngles(time)
             shader.setFloatUniform("cosines", cos(angles[0]), cos(angles[1]), cos(angles[2]))
             shader.setFloatUniform("sines", sin(angles[0]), sin(angles[1]), sin(angles[2]))
