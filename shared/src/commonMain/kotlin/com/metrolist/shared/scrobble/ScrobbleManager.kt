@@ -514,7 +514,8 @@ class ScrobbleManager internal constructor(
                     pending.forEach { (account, entry) ->
                         if (!canReport(reportingGeneration)) return@withLock
                         val queued = withContext(persistenceDispatcher) { PendingScrobbleStore.get(entry.id) }
-                        if (queued != entry || isHeldForExpiredSession(account)) return@forEach
+                        // Scrobbling or this service may be switched off while an earlier request runs; the play then stays queued.
+                        if (queued != entry || account !in currentAccounts() || isHeldForExpiredSession(account)) return@forEach
                         Logger.i(REPORTING_TAG, "scrobble attempt provider=${account.provider} generation=$reportingGeneration")
                         val result = submit(account, artist, track, timestamp, album, albumArtist, duration)
                         Logger.i(
