@@ -507,6 +507,7 @@ private fun BlurredArtworkBackdrop(modifier: Modifier = Modifier) {
         artworkPreview = PlayerState.artworkPreview,
         modifier = modifier.fillMaxSize(),
         contentScale = ContentScale.Crop,
+        maxDecodeWidth = 256,
         saturation = 1.25f,
         blur =
             ArtworkBlurStyle(

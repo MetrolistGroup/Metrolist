@@ -14,7 +14,6 @@ import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.foundation.ExperimentalFoundationApi
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -50,8 +49,6 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
@@ -105,8 +102,6 @@ import com.metrolist.shared.ui.requestErrorMessage
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.HomeShelf
 import com.metrolist.shared.ui.screens.homeContentText
-import com.metrolist.shared.ui.tv.RequestTvFocus
-import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.wrapped.WrappedHomeCard
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.flow.Flow
@@ -240,9 +235,6 @@ fun HomeScreen(
     val enablePullToRefresh = !isTv
     val topPadding = tabContentTopPadding()
 
-    val initialTvFocusRequester = remember { FocusRequester() }
-    RequestTvFocus(initialTvFocusRequester, enabled = rootActive && !showTopRefreshIndicator)
-
     fun shuffleHomeContent() {
         if (playerConnection == null) {
             Toast.makeText(context, playerNotReadyText, Toast.LENGTH_SHORT).show()
@@ -357,19 +349,15 @@ fun HomeScreen(
                 Modifier
                     .fillMaxSize()
                     .then(layoutTrackModifier)
-                    .focusGroup()
                     .focusRestorer(),
             header = { horizontalShelves ->
                 if (isTv) {
                     item(key = "tv_refresh") {
                         Button(
-                            onClick = ::refreshHome,
-                            enabled = rootActive && !showTopRefreshIndicator,
-                            modifier =
-                                Modifier
-                                    .padding(horizontal = 16.dp, vertical = 8.dp)
-                                    .focusRequester(initialTvFocusRequester)
-                                    .tvFocusHighlight(),
+                            // Disabling the button while it refreshes would drop the remote's focus.
+                            onClick = { if (!showTopRefreshIndicator) refreshHome() },
+                            enabled = rootActive,
+                            modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp),
                             shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(stringResource(if (showTopRefreshIndicator) Res.string.refreshing else Res.string.refresh))
