@@ -930,6 +930,7 @@ class YouTubeRepository(
         playlistId: String,
         applyContentFilters: Boolean = true,
         useLocalCache: Boolean = false,
+        removeUnavailablePlaylistOnNotFound: Boolean = true,
     ): PlaylistPage {
         val id = playlistId.toPlaylistBrowseId()
         val voteRevision = SongLikeState.voteObservationRevision()
@@ -998,14 +999,21 @@ class YouTubeRepository(
                 hasPlaylistHeader = YouTubePlaylistParser.hasPlaylistHeader(response),
             )
         } catch (e: CancellationException) {
-            if (canRetrySessionRead(requestSession)) return getPlaylistPageData(playlistId, applyContentFilters, useLocalCache)
+            if (canRetrySessionRead(requestSession)) {
+                return getPlaylistPageData(playlistId, applyContentFilters, useLocalCache, removeUnavailablePlaylistOnNotFound)
+            }
             throw e
         } catch (e: Exception) {
             requireCurrentSession(requestSession)
             if (innerTube.hasSapCookieAuth(requestSession) && playlistId.isEditablePlaylistId() &&
                 (e is PlaylistNotFoundException || (e is InnerTubeHttpException && e.status.value == 404))
             ) {
-                onPlaylistNotFound(playlistId)
+                // A background cache revalidation should not retire a still-listed playlist or its unsent edits.
+                if (removeUnavailablePlaylistOnNotFound) {
+                    onPlaylistNotFound(playlistId)
+                } else {
+                    playlistMembership.invalidate(requestSession, playlistId)
+                }
                 throw PlaylistNotFoundException(playlistId)
             }
             Logger.w(TAG, "Playlist browse failed browseId=$id type=${e::class.simpleName}")
@@ -2423,8 +2431,11 @@ class YouTubeRepository(
                                 cached ?: try {
                                     requireCurrentSession(requestSession)
                                     val detail =
-                                        getPlaylistPageData(item.id, applyContentFilters = false)
-                                            .sections["header"]
+                                        getPlaylistPageData(
+                                            item.id,
+                                            applyContentFilters = false,
+                                            removeUnavailablePlaylistOnNotFound = false,
+                                        ).sections["header"]
                                             ?.firstOrNull() as? PlaylistItem
                                     requireCurrentSession(requestSession)
                                     CachedPlaylistCount(
@@ -2620,16 +2631,13 @@ class YouTubeRepository(
                     throw YouTubeSessionExpiredException()
                 }
                 requireCurrentSession(requestSession)
-                if (e.status.value == 404) {
-                    onPlaylistNotFound(playlistId)
-                    throw PlaylistNotFoundException(playlistId)
-                }
+                if (e.status.value == 404) playlistMembership.invalidate(requestSession, playlistId)
                 return null
             }
         requireCurrentSession(requestSession)
         if (response.status.value == 404) {
-            onPlaylistNotFound(playlistId)
-            throw PlaylistNotFoundException(playlistId)
+            playlistMembership.invalidate(requestSession, playlistId)
+            return null
         }
         if (
             isExpiredYouTubeSessionResponse(

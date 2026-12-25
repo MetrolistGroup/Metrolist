@@ -299,6 +299,8 @@ internal val MIGRATION_53_54_SQL =
 @ColumnTypeConverters(Converters::class)
 @ConstructedBy(MusicDatabaseConstructor::class)
 abstract class MusicDatabase : RoomDatabase() {
+    internal val cachedPlaylistMembershipAttempts = CachedPlaylistMembershipAttempts()
+
     abstract fun pendingScrobbleDao(): PendingScrobbleDao
 
     abstract fun dao(): DatabaseDao
