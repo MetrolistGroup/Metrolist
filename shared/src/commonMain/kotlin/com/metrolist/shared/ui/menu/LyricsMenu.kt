@@ -94,7 +94,7 @@ fun LyricsMenu(
     onLoadProviders: (customTitle: String?, customArtist: String?) -> Unit,
     onSelectProvider: (LyricsProviderResult) -> Unit,
     onShowLyricsOffset: () -> Unit,
-    onLyricsChanged: () -> Unit,
+    onLyricsChanged: (songId: String) -> Unit,
     onTranslate: (enabled: Boolean, retranslate: Boolean) -> Unit,
     onOpenLyricsSettings: (SettingsPageId) -> Unit,
     onWebSearch: ((String) -> Boolean)? = null,
@@ -125,11 +125,12 @@ fun LyricsMenu(
     val translation = LyricsTranslationControl(lyricsUiState.lyrics, lyricsUiState.translationProgress, onTranslate = onTranslate)
 
     PopupVisibility(visible = showEditDialog) {
+        val (songId, songTitle) = editorSong
         LyricsEditorScreen(
-            songId = editorSong.first,
-            songTitle = editorSong.second,
+            songId = songId,
+            songTitle = songTitle,
             rawLyrics = editText.text,
-            onChanged = onLyricsChanged,
+            onChanged = { onLyricsChanged(songId) },
             onDismiss = {
                 showEditDialog = false
                 onDismiss()

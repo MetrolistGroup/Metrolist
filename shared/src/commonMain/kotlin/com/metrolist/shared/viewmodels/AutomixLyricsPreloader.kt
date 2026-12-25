@@ -30,6 +30,7 @@ class AutomixLyricsPreloader(
         val source: LyricsWithProvider,
         val document: MlxDocument,
         val state: LyricsUiState,
+        val cacheOnly: Boolean,
         internal val providers: List<LyricsProvider>,
         internal val preferWords: Boolean,
     )
@@ -41,7 +42,7 @@ class AutomixLyricsPreloader(
     private val incoming = MutableStateFlow<LyricsUiState?>(null)
     val incomingLyrics = incoming.asStateFlow()
 
-    internal fun invalidate(songId: String) {
+    fun invalidate(songId: String) {
         if (artwork?.value?.incomingSong?.id != songId) return
         revision++
         prepared = null
@@ -70,7 +71,7 @@ class AutomixLyricsPreloader(
                 // Cancel provider searches at blend start or on loss of download permission.
                 val permission = if (mix.beforeBlend) automixDownloadPermission() else flowOf(false)
                 permission.collectLatest preload@{ allowed ->
-                    if (finished) return@preload
+                    if (finished || (!allowed && prepared != null)) return@preload
                     try {
                         val request = revision
                         val result = withContext(Dispatchers.Default) { repository().prepare(mix, allowed) }
@@ -82,7 +83,7 @@ class AutomixLyricsPreloader(
                     } catch (_: Exception) {
                         // A missed preload leaves the regular song change and its normal retry path intact.
                     }
-                    finished = allowed || prepared != null
+                    finished = allowed && prepared?.cacheOnly != true
                 }
             }
     }
@@ -98,8 +99,9 @@ class AutomixLyricsPreloader(
         val providers = Settings.shared.lyricsFetchProviders
         val preferWords = Settings.shared.preferWordSyncedLyrics
         val current = artwork?.value?.takeIf { it.interaction === mix.interaction && !it.isComplete } ?: return null
+        val cacheOnly = !allowed || !current.beforeBlend || !automixCanDownload()
         val source =
-            if (allowed && current.beforeBlend && automixCanDownload()) {
+            if (!cacheOnly) {
                 getLyrics(
                     videoId = song.id,
                     title = song.title,
@@ -119,7 +121,7 @@ class AutomixLyricsPreloader(
                 song.id,
                 document.lines,
                 allowRemoteTranslation = false,
-                allowDictionaryDownload = allowed && artwork?.value?.beforeBlend == true && automixCanDownload(),
+                allowDictionaryDownload = !cacheOnly && artwork?.value?.beforeBlend == true && automixCanDownload(),
             )
         return Prepared(
             source,
@@ -135,6 +137,7 @@ class AutomixLyricsPreloader(
                 queryArtist = artist,
                 timingOffsetMs = getLyricsOffset(song.id),
             ),
+            cacheOnly,
             providers,
             preferWords,
         )

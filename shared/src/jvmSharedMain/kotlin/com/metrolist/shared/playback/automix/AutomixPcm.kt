@@ -59,14 +59,39 @@ object AutomixCache {
 
     // A clear hides attached files immediately. The next lookup or sweep reclaims them once detached.
     @Synchronized
-    fun available(file: File): Boolean {
+    fun available(
+        file: File,
+        allowRetained: Boolean = false,
+    ): Boolean {
         if (file !in pending) return true
+        // The playing track can still supply the outgoing audio for its own next blend.
+        if (allowRetained && inUse(file)) return true
         if (deleteIfIdle(file) || !file.exists()) pending.remove(file)
         return false
     }
 
     private val sources = listOf("automix-sources", "mixing-analysis", "automix/analysis", "automix/preview")
     private val renders = listOf("automix")
+
+    // Desktop download folders can overlap any of these. Only reclaim names written by Mix.
+    private const val VIDEO_ID = "[A-Za-z0-9_-]{11}"
+    private const val SAFE_ID = "[A-Za-z0-9._-]+"
+    private val audioNames =
+        mapOf(
+            "automix-sources" to Regex("""$VIDEO_ID(?:\.\d+(?:\.tmp)?)?"""),
+            "mixing-analysis" to Regex("""$VIDEO_ID(?:\.\d+\.tmp)?"""),
+            "analysis" to Regex("""$SAFE_ID\.mono(?:\.tmp)?"""),
+            "preview" to Regex("""-?\d+\.f32"""),
+            "automix" to Regex("""mix--?\d+\.pcm|$SAFE_ID\.decoding|$SAFE_ID\.(head|tail|blend|eof)@\d+@\d+\.(f32|mono)"""),
+        )
+
+    internal fun audioFiles(directory: File): List<File> {
+        val pattern = audioNames[directory.name] ?: return emptyList()
+        val parent = directory.canonicalFile
+        return directory.listFiles().orEmpty().filter {
+            pattern.matches(it.name) && it.isFile && it.canonicalFile == File(parent, it.name)
+        }
+    }
 
     // Stay within cache directories even when the desktop has a symlink or shares its data and cache roots.
     private fun files(
@@ -76,10 +101,8 @@ object AutomixCache {
         directories.flatMap { name ->
             val dir = File(root, name)
             if (!dir.isDirectory || dir.canonicalFile != File(root.canonicalFile, name)) return@flatMap emptyList()
-            dir.listFiles().orEmpty().filter { it.isFile && (name != "automix" || it.extension in renderExtensions) }
+            audioFiles(dir)
         }
-
-    private val renderExtensions = setOf("pcm", "f32", "mono", "decoding")
 
     @Synchronized
     fun size(root: File): Long =

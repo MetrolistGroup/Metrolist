@@ -1462,7 +1462,7 @@ class PlayerViewModel(
         if (!skipCache && lyricsRequestKey == requestKey && (cacheOnly || !lyricsRequestCacheOnly)) return
         val prepared =
             if (!skipCache && !isCustomQuery && lyricsRequestKey == null) {
-                automixLyrics.ready(songId)?.takeIf { it.state.lyrics === _uiState.value.lyrics }
+                automixLyrics.ready(songId)?.takeIf { (cacheOnly || !it.cacheOnly) && it.state.lyrics === _uiState.value.lyrics }
             } else {
                 null
             }

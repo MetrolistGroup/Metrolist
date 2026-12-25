@@ -654,10 +654,10 @@ internal class AndroidQueueTransitions(
         Automix.unavailableReason()?.let { return skip(it) }
         if (pair?.spec?.preset?.isNone == true) return skip("no transition set for this pair")
         val outgoingFile =
-            audioCacheManager.automixSourceFile(current ?: return skip("nothing playing"), currentResource)
+            audioCacheManager.automixSourceFile(current ?: return skip("nothing playing"), currentResource, use = MixSourceUse.OUTGOING)
                 ?: return skip("no local audio for current song")
         val incomingFile =
-            audioCacheManager.automixSourceFile(nextTrackPreloadSong ?: nextSong, nextResource)
+            audioCacheManager.automixSourceFile(nextTrackPreloadSong ?: nextSong, nextResource, use = MixSourceUse.INCOMING)
                 ?: return skip("no local audio for next song")
         if (!isCurrent()) return skip("queue changed")
         Automix
