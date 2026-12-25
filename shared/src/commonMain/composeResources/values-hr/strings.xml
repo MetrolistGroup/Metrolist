@@ -107,7 +107,6 @@
     <string name="select_songs">Odaberi pjesme</string>
     <string name="edit_song">Uredi pjesmu</string>
     <string name="song_title">Naslov pjesme</string>
-    <string name="song_artists">Izvođač pjesme</string>
     <string name="save">Spremi</string>
     <string name="edit_playlist">Uredi playlistu</string>
     <string name="create_playlist">Stvori playlistu</string>
@@ -379,8 +378,6 @@
     <string name="artist">Izvođač</string>
     <string name="artist_latest_release">Najnovije izdanje</string>
     <string name="error_occurred">Došlo je do pogreške</string>
-    <string name="lyrics_romanization_enable">Tekstovi pjesama latinicom</string>
-    <string name="lyrics_romanization_enable_description">Prikaži latinicom kako se izgovaraju riječi pjesama na jezicima poput japanskog, korejskog ili ruskog</string>
     <string name="remove_from_favorites">Ukloni iz favorita</string>
     <string name="start_typing_to_search_music">Počni pisati za pretraživanje na YouTube Musicu</string>
     <string name="subscribers">Pretplatnici</string>
@@ -497,7 +494,6 @@
     <string name="imported_playlist">Uvezena playlista</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Napredak uvoza playlista</string>
-    <string name="startup_error_title">Pogreška pri pokretanju aplikacije Metrolist</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
