@@ -90,6 +90,7 @@ import com.materialkolor.utils.ColorUtils
 import com.metrolist.desktop.backup.DesktopAutomaticBackupScheduler
 import com.metrolist.desktop.backup.DesktopBackupRestoreManager
 import com.metrolist.desktop.crash.DesktopCrashRecovery
+import com.metrolist.desktop.crash.WaylandFailure
 import com.metrolist.desktop.deviceconnect.DesktopDeviceConnect
 import com.metrolist.desktop.di.composeStateModule
 import com.metrolist.desktop.history.HistoryRepository
@@ -186,6 +187,7 @@ import com.metrolist.desktop.youtube.DesktopPageBoundTokenRuntime
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.api.lastfm.LastFM
 import com.metrolist.shared.auth.YouTubeSessionState
+import com.metrolist.shared.crash.redactCrashReport
 import com.metrolist.shared.db.DatabaseDowngradeException
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.discord.DiscordRpcManager
@@ -831,6 +833,7 @@ private fun shutdownApp(onComplete: () -> Unit) {
     synchronized(shutdownRecoveryLock) {
         if (!isShuttingDown.compareAndSet(false, true)) return
         WaylandScale.stopLauncherRecovery()
+        WaylandFailure.windowSettled()
     }
     shutdownScope.launch {
         try {
@@ -918,22 +921,19 @@ fun main() {
 
 private val waylandFallbackAttempted = AtomicBoolean(false)
 
-private fun canRetryWithXWayland(): Boolean =
-    OsUtil.isLinux &&
-        WaylandScale.isNativeWaylandActive() &&
-        (
-            !System.getenv("DISPLAY").isNullOrBlank() ||
-                System.getenv("XDG_RUNTIME_DIR")?.let { File(it, "x11-display").isFile } == true
-        )
-
-/** Nucleus blocks on its own error dialog before rethrowing, which would hold up the automatic XWayland retry. */
-private fun allowXWaylandRetry() {
-    if (canRetryWithXWayland()) System.getProperties().putIfAbsent("nucleus.tao.fatalErrorDialog", "false")
+/** Nucleus blocks on its own error dialog before rethrowing, which would hold up the recovery below. */
+private fun disableNucleusErrorDialog() {
+    if (WaylandScale.isNativeWaylandActive()) System.getProperties().putIfAbsent("nucleus.tao.fatalErrorDialog", "false")
 }
 
-private fun retryWithXWayland(error: Throwable) {
+/** Restarts on XWayland, or explains the failure when no X11 display exists. Returns only when neither applies. */
+private fun recoverFromWaylandFailure(error: Throwable) {
     synchronized(shutdownRecoveryLock) {
-        if (isShuttingDown.get() || !canRetryWithXWayland()) return
+        if (isShuttingDown.get() || !WaylandScale.isNativeWaylandActive()) return
+        if (!WaylandScale.hasX11Display()) {
+            if (WaylandFailure.isOpeningWindow) explainWaylandFailure(error) else WaylandFailure.windowSettled()
+            return
+        }
         if (!waylandFallbackAttempted.compareAndSet(false, true)) return
         System.err.println("[Main] Wayland failed, retrying with XWayland: ${error.javaClass.simpleName}")
         val recordedWaylandAttempt = System.getenv("METROLIST_WAYLAND_ATTEMPT_FILE")?.let { File(it).length() > 0 } == true
@@ -959,11 +959,35 @@ private fun retryWithXWayland(error: Throwable) {
     }
 }
 
+private fun explainWaylandFailure(error: Throwable) {
+    System.err.println("[Main] Wayland failed and X11 is not available")
+    System.err.println(redactCrashReport(error.stackTraceToString()))
+    DesktopCrashRecovery.saveRecoveredFailure(error)
+    if (!WaylandFailure.hasLauncherHelper) {
+        // GTK state in this process may be broken, so the message gets its own process.
+        val result =
+            runCatching {
+                val builder =
+                    ProcessBuilder(desktopRestartCommand() + WaylandFailure.ARGUMENT)
+                        .prepareDesktopRelaunch(resetWaylandFallback = false)
+                builder.environment()["GDK_BACKEND"] = "wayland"
+                builder.inheritIO().start()
+            }
+        result.exceptionOrNull()?.let { System.err.println("[Main] Wayland failure message failed: ${it.javaClass.simpleName}") }
+    }
+    DesktopSingleInstance.release()
+    Runtime.getRuntime().halt(1)
+}
+
 fun main(args: Array<String>) {
+    if (WaylandFailure.ARGUMENT in args) {
+        WaylandFailure.showDialog()
+        exitProcess(1)
+    }
     try {
         val recoveryIndex = args.indexOf(DesktopCrashRecovery.ARGUMENT)
         val pendingReport = if (recoveryIndex < 0) runCatching { DesktopCrashRecovery.store.pendingReportId() }.getOrNull() else null
-        if (recoveryIndex < 0 && pendingReport == null) DesktopCrashRecovery.install(::retryWithXWayland)
+        if (recoveryIndex < 0 && pendingReport == null) DesktopCrashRecovery.install(::recoverFromWaylandFailure)
         // Xlib must enter thread-safe mode before AWT can initialize it on Linux/X11.
         if (OsUtil.isLinux && !WaylandScale.configureNativeWaylandBackend()) initializeLinuxX11Threading()
         // The JDK reads this once when its default proxy selector initializes.
@@ -971,15 +995,15 @@ fun main(args: Array<String>) {
         val _ = runCatching { System.getProperty("metrolist.cds.cache")?.let { File(it).mkdirs() } }
         startup.trace("main")
         if (recoveryIndex >= 0 || pendingReport != null) {
-            allowXWaylandRetry()
-            DesktopCrashRecovery.show(pendingReport ?: args.getOrElse(recoveryIndex + 1) { "" }, ::retryWithXWayland)
+            disableNucleusErrorDialog()
+            DesktopCrashRecovery.show(pendingReport ?: args.getOrElse(recoveryIndex + 1) { "" }, ::recoverFromWaylandFailure)
             return
         }
         configureDesktopJvmErrorFile()
         NativeMemoryTrimmer.limitArenasByReexec()
         runDesktopApp(args)
     } catch (error: Throwable) {
-        retryWithXWayland(error)
+        recoverFromWaylandFailure(error)
         val handler = Thread.getDefaultUncaughtExceptionHandler() ?: throw error
         handler.uncaughtException(Thread.currentThread(), error)
     }
@@ -1391,7 +1415,7 @@ private fun runDesktopApp(args: Array<String>) {
     applicationScope.launch(Dispatchers.IO) { ThemeUtils.observeSystemTheme() }
     startupJob = applicationScope.launch { initializeBackend() }
 
-    allowXWaylandRetry()
+    disableNucleusErrorDialog()
 
     desktopApplication {
         if (!uiVisible) {
