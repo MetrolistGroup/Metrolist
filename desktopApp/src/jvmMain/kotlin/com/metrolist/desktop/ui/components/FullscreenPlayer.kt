@@ -123,6 +123,8 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.navigation.widthBreakpoint
+import com.metrolist.shared.ui.player.AutomixBackdrop
+import com.metrolist.shared.ui.player.AutomixMotion
 import com.metrolist.shared.ui.player.PlayerFullscreenArtworkBackground
 import com.metrolist.shared.ui.player.PlayerGradientBackground
 import com.metrolist.shared.ui.theme.getGradientColors
@@ -268,20 +270,24 @@ fun FullscreenPlayerView(
                 var metadataBounds by remember { mutableStateOf<Rect?>(null) }
                 // The static artwork backdrop darkens behind its metadata, which stays white.
                 val metadataColor = Color.White.takeIf { stackedArtwork && animatedCoverUrl == null }
-                var hasAnimatedFrame by remember(animatedCoverUrl, stackedArtwork) { mutableStateOf(false) }
+                val motion = if (hasFullscreenArtwork) rememberDesktopArtworkMotion() else null
+                val incomingCanvas = rememberIncomingCanvas(motion)
 
                 if (stackedArtwork && artworkUrl != null) {
-                    Box(Modifier.matchParentSize().background(Color.Black)) {
+                    AutomixBackdrop(motion, currentTrack?.id, Modifier.matchParentSize().background(Color.Black)) { preview ->
+                        val url = preview?.previewThumbnailUrl ?: artworkUrl
+                        val canvas = if (preview == null) animatedCoverUrl else incomingCanvas
+                        var hasAnimatedFrame by remember(canvas) { mutableStateOf(false) }
                         FullscreenArtworkBackdrop(
-                            artworkUrl = artworkUrl,
-                            animatedCoverUrl = animatedCoverUrl,
+                            artworkUrl = url,
+                            animatedCoverUrl = canvas,
                             playerBackgroundStyle = playerBackgroundStyle,
                             seedColor = seedColor,
                             metadataBounds = metadataBounds,
                             hasAnimatedFrame = hasAnimatedFrame,
                             onHasAnimatedFrameChanged = { hasAnimatedFrame = it },
                         )
-                        if (animatedCoverUrl != null) {
+                        if (canvas != null) {
                             val fadeHeight = with(LocalDensity.current) { 48.dp.toPx() }
                             Box(
                                 Modifier.matchParentSize().drawBehind {
@@ -296,11 +302,10 @@ fun FullscreenPlayerView(
                                 },
                             )
                         }
+                        if (lyricsFraction > 0f) {
+                            BlurredArtworkBackdrop(Modifier.graphicsLayer { alpha = 0.88f * lyricsFraction }, url)
+                        }
                     }
-                }
-                if (stackedArtwork && lyricsFraction > 0f) {
-                    // The lyrics cover the artwork, so it softens and darkens to keep them readable.
-                    BlurredArtworkBackdrop(Modifier.graphicsLayer { alpha = 0.88f * lyricsFraction })
                 }
                 AnimatedVisibility(
                     visible = bleedsArtwork,
@@ -310,6 +315,8 @@ fun FullscreenPlayerView(
                     BleedingArtwork(
                         lyricsFraction = { lyricsFraction },
                         controlsTop = { metadataBounds?.top },
+                        motion = motion.takeIf { bleedsArtwork },
+                        incomingCanvas = incomingCanvas,
                     )
                 }
 
@@ -501,10 +508,13 @@ private fun FullscreenBackdropLayer(
 }
 
 @Composable
-private fun BlurredArtworkBackdrop(modifier: Modifier = Modifier) {
+private fun BlurredArtworkBackdrop(
+    modifier: Modifier = Modifier,
+    url: String? = PlayerState.currentArtworkUrl,
+) {
     AsyncImage(
-        url = PlayerState.currentArtworkUrl ?: "",
-        artworkPreview = PlayerState.artworkPreview,
+        url = url.orEmpty(),
+        artworkPreview = PlayerState.artworkPreview.takeIf { url == PlayerState.currentArtworkUrl },
         modifier = modifier.fillMaxSize(),
         contentScale = ContentScale.Crop,
         saturation = 1.25f,
@@ -527,9 +537,9 @@ private fun BlurredArtworkBackdrop(modifier: Modifier = Modifier) {
 private fun BleedingArtwork(
     lyricsFraction: () -> Float,
     controlsTop: () -> Float?,
+    motion: AutomixMotion?,
+    incomingCanvas: String?,
 ) {
-    val animatedCoverUrl = PlayerState.animatedCoverUrl
-    var hasAnimatedFrame by remember(animatedCoverUrl) { mutableStateOf(false) }
     val rtl = LocalLayoutDirection.current == LayoutDirection.Rtl
     BoxWithConstraints(Modifier.fillMaxSize()) {
         Box(
@@ -575,20 +585,28 @@ private fun BleedingArtwork(
                     }
                 },
         ) {
-            Crossfade(PlayerState.currentArtworkUrl, animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec()) { url ->
-                AsyncImage(
-                    url = url ?: "",
-                    artworkPreview = PlayerState.artworkPreview.takeIf { url == PlayerState.currentArtworkUrl },
-                    modifier = Modifier.fillMaxSize().alpha(if (hasAnimatedFrame) 0f else 1f),
-                    contentScale = ContentScale.Crop,
+            AutomixBackdrop(motion, PlayerState.currentTrack?.id) { preview ->
+                val animatedCoverUrl = if (preview == null) PlayerState.animatedCoverUrl else incomingCanvas
+                var hasAnimatedFrame by remember(animatedCoverUrl) { mutableStateOf(false) }
+                Crossfade(
+                    preview?.previewThumbnailUrl ?: PlayerState.currentArtworkUrl,
+                    animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                ) { url ->
+                    AsyncImage(
+                        url = url ?: "",
+                        artworkPreview = PlayerState.artworkPreview.takeIf { url == PlayerState.currentArtworkUrl },
+                        modifier = Modifier.fillMaxSize().alpha(if (hasAnimatedFrame) 0f else 1f),
+                        contentScale = ContentScale.Crop,
+                    )
+                }
+                AnimatedCover(
+                    playerCanvas = true,
+                    url = animatedCoverUrl,
+                    active = PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer && rememberNavigationMotion().enabled,
+                    modifier = Modifier.fillMaxSize(),
+                    onFrameAvailabilityChanged = { hasAnimatedFrame = it },
                 )
             }
-            AnimatedCover(
-                url = animatedCoverUrl,
-                active = PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer && rememberNavigationMotion().enabled,
-                modifier = Modifier.fillMaxSize(),
-                onFrameAvailabilityChanged = { hasAnimatedFrame = it },
-            )
         }
     }
 }
@@ -617,6 +635,7 @@ private fun FullscreenArtworkBackdrop(
             animatedCoverUrl?.let { url ->
                 @Composable { modifier ->
                     AnimatedCover(
+                        playerCanvas = true,
                         url = url,
                         modifier = modifier,
                         active = artworkAnimating,

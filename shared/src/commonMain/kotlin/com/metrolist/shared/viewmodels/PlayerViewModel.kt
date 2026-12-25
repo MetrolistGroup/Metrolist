@@ -353,15 +353,24 @@ class PlayerViewModel(
                         },
                 )
             if (isNewSong) {
-                if (preloaded == null ||
-                    (preloaded.spotifyAnimatedCoverUrl == null && preloaded.appleMusicAnimatedCoverUrl == null) ||
-                    preloaded.canvasState == CanvasArtworkState.NOT_REQUESTED ||
-                    preloaded.canvasState == CanvasArtworkState.LOADING ||
-                    preloaded.pendingCanvasSources.any { it != CanvasContentSource.YOUTUBE_MUSIC_VIDEO }
-                ) {
-                    song?.let { fetchAnimatedCover(it, keepAppleCover = sameAlbum && previousAppleMusicAnimatedCoverUrl != null) }
+                // A second lookup would put a provider back into pending and hide the playing canvas.
+                val promotedCanvas =
+                    preloaded != null && automixArtworkState.value?.incomingSongId == preloaded.id &&
+                        (
+                            preloaded.spotifyAnimatedCoverUrl != null || preloaded.appleMusicAnimatedCoverUrl != null ||
+                                preloaded.appleMusicTallAnimatedCoverUrl != null || preloaded.musicVideoCanvas != null
+                        )
+                if (!promotedCanvas) {
+                    if (preloaded == null ||
+                        (preloaded.spotifyAnimatedCoverUrl == null && preloaded.appleMusicAnimatedCoverUrl == null) ||
+                        preloaded.canvasState == CanvasArtworkState.NOT_REQUESTED ||
+                        preloaded.canvasState == CanvasArtworkState.LOADING ||
+                        preloaded.pendingCanvasSources.any { it != CanvasContentSource.YOUTUBE_MUSIC_VIDEO }
+                    ) {
+                        song?.let { fetchAnimatedCover(it, keepAppleCover = sameAlbum && previousAppleMusicAnimatedCoverUrl != null) }
+                    }
+                    if (preloaded?.musicVideoCanvas == null) song?.let { fetchMusicVideoCanvas(it) }
                 }
-                if (preloaded?.musicVideoCanvas == null) song?.let { fetchMusicVideoCanvas(it) }
                 song?.takeIf { it.isVideoSong }?.let { fetchCounterpart(it) }
                 song?.takeIf { it.album?.id == null }?.let(::fetchAlbum)
             } else if (
@@ -1056,6 +1065,7 @@ class PlayerViewModel(
             artists = song.artists,
             thumbnail = song.thumbnail,
             duration = song.duration.toDurationMillis(),
+            albumId = song.album?.id,
             isLocal = song.isLocal,
             spotifyAnimatedCoverUrl = spotify,
             appleMusicAnimatedCoverUrl = apple,

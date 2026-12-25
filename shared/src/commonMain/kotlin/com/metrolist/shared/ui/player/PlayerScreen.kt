@@ -101,7 +101,6 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -204,6 +203,7 @@ import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.generated.resources.video
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.settings.PlayerBackgroundStyle
@@ -1172,40 +1172,12 @@ fun PlayerScreen(
         Settings.shared.animatedCoverResolution,
     ) { canvasLayers.failed = emptySet() }
     LaunchedEffect(currentSong?.musicVideoCanvas) { canvasLayers.failed = emptySet() }
-    val currentCanvasLayer =
-        remember(
-            currentSong,
-            platform,
-            canvasLayers.failed,
-            artworkAllowedOnNetwork,
-            Settings.shared.isCanvasEnabled,
-            Settings.shared.enableAnimatedCovers,
-            Settings.shared.canvasContentOrder,
-            Settings.shared.canvasEnabledSources,
-            Settings.shared.musicVideoPlaybackEnabled,
-            Settings.shared.animatedCoverResolution,
-            prefersTallCover,
-        ) { if (artworkAllowedOnNetwork) canvasLayers.select(currentSong, platform, preferTall = prefersTallCover) else null }
+    val currentCanvasLayer = if (artworkAllowedOnNetwork) canvasLayers.select(currentSong, platform, prefersTallCover) else null
     val canRenderCanvasThumbnail =
         Settings.shared.isCanvasEnabled && currentCanvasLayer != null && currentCanvasLayer.source != CanvasContentSource.APPLE_MUSIC
     val isArtworkCover = currentCanvasLayer?.source == CanvasContentSource.APPLE_MUSIC
     val renderAnimatedCover = artworkAllowedOnNetwork && canvasLayers.shouldRender(currentCanvasLayer, playerContentState)
-    val artworkOverlayContent by rememberUpdatedState<@Composable (Modifier) -> Unit> { artworkModifier ->
-        if (renderAnimatedCover && isArtworkCover && (!isTv || !uiState.isLyricsVisible)) {
-            canvasLayers.Render(
-                current = currentCanvasLayer,
-                playing = isPlaying && !uiState.isLyricsVisible,
-                onError = { layer -> viewModel.retryMusicVideoCanvas(layer.songId, layer.url) },
-                modifier = artworkModifier,
-            )
-        }
-    }
-    // Move the same video renderer with the shared artwork so lyrics toggles keep its frame.
-    val artworkOverlay =
-        remember {
-            movableContentOf<Modifier> { artworkModifier -> artworkOverlayContent(artworkModifier) }
-        }
-    val animatedCoverReady = renderAnimatedCover && (currentCanvasLayer?.key in canvasLayers.ready || canvasLayers.isVisible)
+    val animatedCoverReady = renderAnimatedCover && (canvasLayers.isReady(currentCanvasLayer) || canvasLayers.isVisible)
     val usesCanvasThumbnail = canRenderCanvasThumbnail && (animatedCoverReady || canvasLayers.hasPresented(currentCanvasLayer))
     LaunchedEffect(currentSong?.id, uiState.nextCanvasSongId, uiState.previousCanvasSongId) {
         canvasLayers.failed =
@@ -1652,6 +1624,57 @@ fun PlayerScreen(
             }
 
             val canvasVisible = artworkAllowedOnNetwork && contentActive && !showVideoSurface && !uiState.isLyricsVisible
+            val artworkMotion =
+                rememberAutomixMotion(
+                    viewModel.automixArtworkState,
+                    currentSong?.id,
+                    enabled =
+                        automixArtwork != null && !isFullscreen && !showVideoSurface && !uiState.isLyricsVisible &&
+                            (displaysPlayingSong || uiState.currentSong?.id == automixArtwork.incomingSongId) &&
+                            (usesFullscreenThumbnail || (canvasVisible && Settings.shared.isAnimatedArtworkOrCanvasEnabled)),
+                    prepareArtwork = true,
+                )
+            val mix = artworkMotion?.transition
+            val nextCanvas =
+                if (mix != null && mix.outgoingSongId == currentSong?.id && mix.incomingSongId != currentSong.id &&
+                    canvasVisible && Settings.shared.isAnimatedArtworkOrCanvasEnabled
+                ) {
+                    val next = uiState.preloadedCanvases[mix.incomingSongId]
+                    canvasLayers.select(next, platform, prefersTallCover, previous = currentSong)
+                } else {
+                    null
+                }
+            val nextBackdrop = nextCanvas != null && nextCanvas.source != CanvasContentSource.APPLE_MUSIC
+            val backdropMotion = artworkMotion.takeIf { usesFullscreenThumbnail || canRenderCanvasThumbnail || nextBackdrop }
+            // If only one song fills the screen, let the other keep its deck above the backdrop.
+            val canvasSongId =
+                if (!usesFullscreenThumbnail && mix != null && mix.outgoingSongId == currentSong?.id &&
+                    canRenderCanvasThumbnail != nextBackdrop
+                ) {
+                    if (nextBackdrop) mix.incomingSongId else mix.outgoingSongId
+                } else {
+                    null
+                }
+            val artworkOverlay =
+                if (isArtworkCover || nextCanvas?.source == CanvasContentSource.APPLE_MUSIC) {
+                    rememberArtworkOverlay(artworkMotion, currentSong?.id) { preview, modifier ->
+                        val canvas = if (preview) nextCanvas else currentCanvasLayer
+                        if (renderAnimatedCover && canvas?.source == CanvasContentSource.APPLE_MUSIC &&
+                            (!isTv || !uiState.isLyricsVisible) && (!usesFullscreenThumbnail || artworkMotion == null)
+                        ) {
+                            canvasLayers.Render(
+                                current = canvas,
+                                playing = isPlaying && !uiState.isLyricsVisible,
+                                blending = artworkMotion != null,
+                                preview = preview,
+                                onError = { layer -> viewModel.retryMusicVideoCanvas(layer.songId, layer.url) },
+                                modifier = modifier,
+                            )
+                        }
+                    }
+                } else {
+                    null
+                }
             DisposableEffect(viewModel, canvasVisible) {
                 viewModel.setCanvasVisible(canvasVisible)
                 onDispose { viewModel.setCanvasVisible(false) }
@@ -1819,15 +1842,20 @@ fun PlayerScreen(
                             }
                             if (!uiState.isLyricsVisible) {
                                 Box(Modifier.fillMaxSize().clipToBounds()) {
-                                    Box(Modifier.fillMaxSize()) {
+                                    AutomixBackdrop(backdropMotion, currentSong?.id) { preview ->
+                                        val thumbnail = preview?.previewThumbnailUrl ?: currentSong?.displayThumbnail
+                                        val canvas = if (preview == null) currentCanvasLayer else nextCanvas
+                                        val appleCover = canvas?.source == CanvasContentSource.APPLE_MUSIC
+                                        val blending = backdropMotion != null
+                                        val ready = if (blending) canvasLayers.isReady(canvas) else animatedCoverReady
                                         if (
                                             showFullscreenThumbnailBackground &&
-                                            currentSong?.displayThumbnail != null &&
+                                            thumbnail != null &&
                                             !showVideoSurface
                                         ) {
                                             FullscreenBackgroundBounds(fullscreenTransitionBounds) { transitionBounds ->
                                                 FullscreenThumbnailBackground(
-                                                    thumbnailUrl = currentSong.displayThumbnail!!,
+                                                    thumbnailUrl = thumbnail,
                                                     playerBackground = playerBackground,
                                                     backgroundColor = backgroundColor,
                                                     gradientColorStops = gradientColorStops,
@@ -1835,19 +1863,21 @@ fun PlayerScreen(
                                                     transitionBounds = transitionBounds,
                                                     isLandscape = useLandscapeLayout,
                                                     controlsBesideArtwork = controlsBesideArtwork,
-                                                    canvasReady = animatedCoverReady && isArtworkCover,
-                                                    canvasKey = currentCanvasLayer?.key,
-                                                    canvasTall = currentCanvasLayer?.tall == true,
+                                                    canvasReady = ready && appleCover,
+                                                    canvasKey = canvas?.key,
+                                                    canvasTall = canvas?.tall == true,
                                                     artworkCrossfade = artworkCrossfade,
                                                     snapTransition = fullscreenSwipeState.holdSide != 0,
                                                     textBounds = fullscreenTextBounds,
                                                     favoriteBounds = fullscreenFavoriteBounds.takeIf { playerType == PlayerType.CLASSIC },
                                                     canvasContent =
-                                                        if (renderAnimatedCover && !uiState.isLyricsVisible && isArtworkCover) {
+                                                        if (renderAnimatedCover && !uiState.isLyricsVisible && appleCover) {
                                                             { modifier, onFrame ->
                                                                 canvasLayers.Render(
-                                                                    current = currentCanvasLayer,
-                                                                    playing = true,
+                                                                    current = canvas,
+                                                                    playing = !blending || isPlaying,
+                                                                    blending = blending,
+                                                                    preview = preview != null,
                                                                     onError = { layer ->
                                                                         viewModel.retryMusicVideoCanvas(layer.songId, layer.url)
                                                                     },
@@ -1862,9 +1892,9 @@ fun PlayerScreen(
                                             }
                                         } else if (
                                             playerBackground != PlayerBackgroundStyle.BLURRED_ARTWORK &&
-                                            usesFullscreenThumbnail && showVideoSurface && currentSong?.displayThumbnail != null
+                                            usesFullscreenThumbnail && showVideoSurface && thumbnail != null
                                         ) {
-                                            PlayerBackgroundArtwork(currentSong.displayThumbnail!!, artworkCrossfade) { backgroundUrl ->
+                                            PlayerBackgroundArtwork(thumbnail, artworkCrossfade) { backgroundUrl ->
                                                 BlurredArtworkBackground(
                                                     url = backgroundUrl,
                                                     modifier = Modifier.fillMaxSize(),
@@ -1881,7 +1911,7 @@ fun PlayerScreen(
                                         }
 
                                         if (
-                                            !showFullscreenThumbnailBackground &&
+                                            preview == null && !showFullscreenThumbnailBackground &&
                                             gradientColorStops.isNotEmpty() &&
                                             (
                                                 playerBackground == PlayerBackgroundStyle.GRADIENT ||
@@ -1901,32 +1931,60 @@ fun PlayerScreen(
                                             )
                                         }
 
-                                        if (canRenderCanvasThumbnail && renderAnimatedCover && !showVideoSurface) {
+                                        val fullCanvas = canvas != null && !appleCover
+                                        if (preview != null && !showFullscreenThumbnailBackground && !fullCanvas) {
+                                            LyricsPlayerBackground(
+                                                playerBackground,
+                                                thumbnail,
+                                                playerColorScheme.surfaceContainer,
+                                                gradientColorStops,
+                                                alpha = 1f,
+                                            )
+                                        }
+                                        if (fullCanvas && renderAnimatedCover && !showVideoSurface) {
                                             Box(Modifier.fillMaxSize()) {
+                                                if (blending && !showFullscreenThumbnailBackground && thumbnail != null) {
+                                                    AsyncImage(
+                                                        url = thumbnail,
+                                                        contentDescription = null,
+                                                        modifier = Modifier.fillMaxSize(),
+                                                        contentScale = ContentScale.Crop,
+                                                    )
+                                                }
                                                 canvasLayers.Render(
-                                                    current = currentCanvasLayer,
-                                                    playing = true,
+                                                    current = canvas,
+                                                    playing = !blending || isPlaying,
+                                                    blending = blending,
+                                                    preview = preview != null,
                                                     onError = { layer -> viewModel.retryMusicVideoCanvas(layer.songId, layer.url) },
                                                     modifier = Modifier.fillMaxSize(),
                                                 )
                                                 // Overlay controls sit along the bottom edge, so they use the vertical scrim instead.
+                                                val scrim =
+                                                    if (blending &&
+                                                        textBackgroundColor.luminance() < 0.5f
+                                                    ) {
+                                                        Color.White
+                                                    } else {
+                                                        Color.Black
+                                                    }
                                                 val canvasControlsBeside =
                                                     controlsBesideArtwork &&
                                                         (uiState.isLyricsVisible || !landscapeOverlayControls)
-                                                if (usesCanvasThumbnail && canvasControlsBeside) {
-                                                    Box(Modifier.fillMaxSize().landscapeControlsScrim(Color.Black, { 0.2f }, 0.65f))
-                                                } else if (usesCanvasThumbnail) {
+                                                if ((usesCanvasThumbnail || blending) && canvasControlsBeside) {
+                                                    Box(Modifier.fillMaxSize().landscapeControlsScrim(scrim, { 0.2f }, 0.65f))
+                                                } else if (usesCanvasThumbnail || blending) {
                                                     Box(
                                                         Modifier
                                                             .fillMaxSize()
                                                             .background(
                                                                 Brush.verticalGradient(
-                                                                    0f to Color.Black.copy(alpha = 0.65f),
-                                                                    0.12f to Color.Black.copy(alpha = 0.45f),
-                                                                    0.3f to Color.Black.copy(alpha = 0.2f),
-                                                                    0.48f to Color.Black.copy(alpha = 0.2f),
-                                                                    0.64f to Color.Black.copy(alpha = 0.65f),
-                                                                    1f to Color.Black.copy(alpha = 0.8f),
+                                                                    0f to scrim.copy(alpha = 0.65f),
+                                                                    0.12f to scrim.copy(alpha = 0.45f),
+                                                                    0.3f to scrim.copy(alpha = 0.2f),
+                                                                    0.48f to scrim.copy(alpha = 0.2f),
+                                                                    0.64f to scrim.copy(alpha = 0.65f),
+                                                                    1f to scrim.copy(alpha = 0.8f),
                                                                 ),
                                                             ),
                                                     )
@@ -2024,6 +2082,7 @@ fun PlayerScreen(
                                 TabletPlayerContent(
                                     viewModel = viewModel,
                                     artworkOverlay = artworkOverlay,
+                                    canvasSongId = canvasSongId,
                                     onToggleFullscreen = onToggleFullscreen,
                                     showLyricsOffsetEditor = showLyricsOffsetEditor,
                                     onLyricsOffsetChange = { offset -> currentSong?.let { viewModel.setLyricsOffset(it.id, offset) } },
@@ -2076,6 +2135,7 @@ fun PlayerScreen(
                                 LandscapePlayerContent(
                                     viewModel = viewModel,
                                     artworkOverlay = artworkOverlay,
+                                    canvasSongId = canvasSongId,
                                     onToggleFullscreen = onToggleFullscreen,
                                     adaptControlsToWidth = useTwoPanesOnLargePortrait,
                                     canExpandLyrics = canExpandLandscapeLyrics,
@@ -2743,7 +2803,7 @@ fun PlayerScreen(
                                                     if (
                                                         !showVideoSurface &&
                                                         !usesFullscreenThumbnail &&
-                                                        !usesCanvasThumbnail &&
+                                                        (!usesCanvasThumbnail || canvasSongId != null) &&
                                                         !artworkBesideTitle &&
                                                         currentSong?.displayThumbnail != null &&
                                                         !(
@@ -2771,10 +2831,12 @@ fun PlayerScreen(
                                                                     currentSongId = currentSong.id,
                                                                     currentUrl = currentSong.displayThumbnail,
                                                                     transition = automixArtwork,
+                                                                    video = artworkOverlay.takeUnless { uiState.isLyricsVisible },
+                                                                    canvasSongId = canvasSongId,
                                                                     contentDescription = stringResource(Res.string.album_art),
                                                                     cornerRadius = PlayerArtworkCornerRadius,
                                                                     modifier = Modifier.fillMaxSize(),
-                                                                ) {
+                                                                ) { normal ->
                                                                     Box(Modifier.fillMaxSize().clip(albumArtShape)) {
                                                                         CrossfadeArtwork(
                                                                             animate = LocalPlayerContentActive.current,
@@ -2785,7 +2847,11 @@ fun PlayerScreen(
                                                                             modifier = Modifier.fillMaxSize(),
                                                                             contentScale = ContentScale.Crop,
                                                                         )
-                                                                        if (!uiState.isLyricsVisible) artworkOverlay(Modifier.fillMaxSize())
+                                                                        if (normal &&
+                                                                            !uiState.isLyricsVisible
+                                                                        ) {
+                                                                            artworkOverlay?.invoke(currentSong.id, Modifier.fillMaxSize())
+                                                                        }
                                                                     }
                                                                 }
                                                             }
@@ -2897,7 +2963,12 @@ fun PlayerScreen(
                                                                 modifier = Modifier.fillMaxSize(),
                                                                 contentScale = ContentScale.Crop,
                                                             )
-                                                            if (uiState.isLyricsVisible) artworkOverlay(Modifier.fillMaxSize())
+                                                            if (uiState.isLyricsVisible) {
+                                                                artworkOverlay?.invoke(
+                                                                    currentSong?.id,
+                                                                    Modifier.fillMaxSize(),
+                                                                )
+                                                            }
                                                         }
                                                     }
                                                 }

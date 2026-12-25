@@ -217,7 +217,8 @@ private val TabletPlayerShortChromeHeight = 416.dp
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 internal fun TabletPlayerContent(
     viewModel: PlayerViewModel,
-    artworkOverlay: @Composable (Modifier) -> Unit,
+    artworkOverlay: (@Composable (String?, Modifier) -> Unit)?,
+    canvasSongId: String?,
     onToggleFullscreen: (() -> Unit)?,
     showLyricsOffsetEditor: Boolean,
     onLyricsOffsetChange: (Int) -> Unit,
@@ -512,10 +513,12 @@ internal fun TabletPlayerContent(
                                             currentSongId = currentSong?.id,
                                             currentUrl = currentSong?.displayThumbnail,
                                             transition = automixArtwork,
+                                            video = artworkOverlay,
+                                            canvasSongId = canvasSongId,
                                             contentDescription = stringResource(Res.string.album_art),
                                             cornerRadius = PlayerArtworkCornerRadius,
                                             modifier = Modifier.requiredSize(artworkSize),
-                                        ) {
+                                        ) { normal ->
                                             Box(Modifier.fillMaxSize().clip(RoundedCornerShape(PlayerArtworkCornerRadius))) {
                                                 CrossfadeArtwork(
                                                     animate = LocalPlayerContentActive.current,
@@ -526,7 +529,7 @@ internal fun TabletPlayerContent(
                                                     modifier = Modifier.fillMaxSize(),
                                                     contentScale = ContentScale.Crop,
                                                 )
-                                                artworkOverlay(Modifier.fillMaxSize())
+                                                if (normal) artworkOverlay?.invoke(currentSong?.id, Modifier.fillMaxSize())
                                             }
                                         }
                                     }
@@ -971,7 +974,8 @@ private val LandscapeArtworkSwipeEdgePadding = 24.dp
 @Composable
 internal fun LandscapePlayerContent(
     viewModel: PlayerViewModel,
-    artworkOverlay: @Composable (Modifier) -> Unit,
+    artworkOverlay: (@Composable (String?, Modifier) -> Unit)?,
+    canvasSongId: String?,
     onToggleFullscreen: (() -> Unit)?,
     adaptControlsToWidth: Boolean,
     canExpandLyrics: Boolean,
@@ -1551,15 +1555,17 @@ internal fun LandscapePlayerContent(
                                         )
                                     },
                                 ) {
-                                    if (!showVideoSurface && !usesFullscreenThumbnail && !usesCanvasThumbnail) {
+                                    if (!showVideoSurface && !usesFullscreenThumbnail && (!usesCanvasThumbnail || canvasSongId != null)) {
                                         AutomixArtwork(
                                             currentSongId = currentSong?.id,
                                             currentUrl = currentSong?.displayThumbnail,
                                             transition = automixArtwork,
+                                            video = artworkOverlay,
+                                            canvasSongId = canvasSongId,
                                             contentDescription = stringResource(Res.string.album_art),
                                             cornerRadius = PlayerArtworkCornerRadius,
                                             modifier = Modifier.requiredSize(artworkSize),
-                                        ) {
+                                        ) { normal ->
                                             Box(Modifier.fillMaxSize().clip(RoundedCornerShape(PlayerArtworkCornerRadius))) {
                                                 CrossfadeArtwork(
                                                     animate = LocalPlayerContentActive.current,
@@ -1570,7 +1576,7 @@ internal fun LandscapePlayerContent(
                                                     modifier = Modifier.fillMaxSize(),
                                                     contentScale = ContentScale.Crop,
                                                 )
-                                                artworkOverlay(Modifier.fillMaxSize())
+                                                if (normal) artworkOverlay?.invoke(currentSong?.id, Modifier.fillMaxSize())
                                             }
                                         }
                                     }

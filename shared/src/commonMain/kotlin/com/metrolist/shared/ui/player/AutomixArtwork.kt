@@ -19,7 +19,7 @@ import androidx.compose.animation.slideOut
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentSize
@@ -30,9 +30,12 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -44,11 +47,13 @@ import androidx.compose.ui.MotionDurationScale
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
+import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.CornerRounding
@@ -61,6 +66,7 @@ import coil3.compose.rememberAsyncImagePainter
 import coil3.request.ImageRequest
 import coil3.request.crossfade
 import coil3.size.Scale
+import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.automix.AUTOMIX_ARTWORK_PREPARE_DURATION_MS
 import com.metrolist.shared.playback.automix.AUTOMIX_ARTWORK_SETTLE_DURATION_MS
 import com.metrolist.shared.playback.automix.AutomixArtworkState
@@ -83,6 +89,83 @@ private val ArtworkEmphasizedEasing =
             cubicTo(.208333f, .82f, .25f, 1f, 1f, 1f)
         },
     )
+
+@Composable
+private fun rememberArtworkSlot(
+    mix: AutomixArtworkState?,
+    currentSongId: String?,
+): Any? {
+    var current by remember { mutableStateOf<Any?>(null) }
+    if (mix == null || currentSongId != mix.incomingSongId) return current
+    SideEffect { current = mix.interaction }
+    return mix.interaction
+}
+
+/** Move one renderer per song between the normal cover and its deck, never between two copies of an animated target. */
+@Composable
+fun rememberArtworkOverlay(
+    motion: AutomixMotion?,
+    currentSongId: String?,
+    content: @Composable (preview: Boolean, modifier: Modifier) -> Unit,
+): @Composable (String?, Modifier) -> Unit {
+    val mix = motion?.transition?.takeUnless { it.outgoingSongId == it.incomingSongId }
+    val current = rememberArtworkSlot(mix, currentSongId)
+    val next = mix?.takeIf { it.outgoingSongId == currentSongId }
+    val songs = remember(currentSongId, next?.incomingSongId) { listOfNotNull(currentSongId, next?.incomingSongId) }
+    val overlays =
+        songs.associateWith { id ->
+            val preview = id != currentSongId
+            key(if (preview) next?.interaction else current) {
+                val render by rememberUpdatedState(content)
+                val incoming by rememberUpdatedState(preview)
+                remember { movableContentOf<Modifier> { render(incoming, it) } }
+            }
+        }
+    return { id, modifier -> overlays[id]?.invoke(modifier) }
+}
+
+/** Retain the incoming composition, including its decoder, when it becomes the regular backdrop. */
+@Composable
+fun AutomixBackdrop(
+    motion: AutomixMotion?,
+    currentSongId: String?,
+    modifier: Modifier = Modifier,
+    content: @Composable BoxScope.(preview: SongItem?) -> Unit,
+) {
+    val mix = motion?.transition?.takeUnless { it.incomingSongId == it.outgoingSongId }
+    val preview = mix?.incomingSong?.takeIf { currentSongId == mix.outgoingSongId }
+    val currentSlot = rememberArtworkSlot(mix, currentSongId)
+    // The splice can keep playing the incoming song alone for a while before queue promotion.
+    val paired =
+        preview != null && !mix.isComplete &&
+            remember(motion) { derivedStateOf { motion.positionMs < minOf(mix.endMs, mix.handoffMs) } }.value
+    repeat(if (paired) 2 else 1) { index ->
+        val incoming = preview != null && (!paired || index == 1)
+        key(if (incoming) mix.interaction else currentSlot) {
+            val layer =
+                if (paired) {
+                    Modifier.graphicsLayer {
+                        val end = minOf(mix.endMs, mix.handoffMs)
+                        val fraction = ((motion.positionMs - mix.startMs).toFloat() / (end - mix.startMs).coerceAtLeast(1)).coerceIn(0f, 1f)
+                        // Keep an opaque base even when both faders dip. Anchor custom curves at both ends.
+                        if (incoming) {
+                            alpha = smoothStep(fraction + (motion.incomingVolume - motion.outgoingVolume) * fraction * (1f - fraction))
+                        }
+                        // The decks travel along opposite diagonals. Stay within the enlarged crop.
+                        val distance = ArtworkEmphasizedEasing.transform(if (incoming) 1f - fraction else fraction)
+                        val direction = if (incoming) 1f else -1f
+                        scaleX = 1f + .14f * distance
+                        scaleY = scaleX
+                        translationX = direction * size.width * .055f * distance
+                        translationY = -direction * size.height * .025f * distance
+                    }
+                } else {
+                    Modifier
+                }
+            Box(layer.then(modifier).fillMaxSize()) { content(if (incoming) preview else null) }
+        }
+    }
+}
 
 private enum class ArtworkStage {
     OUTGOING,
@@ -113,7 +196,9 @@ fun AutomixArtwork(
     contentDescription: String?,
     cornerRadius: Dp,
     modifier: Modifier = Modifier,
-    normalArtwork: @Composable () -> Unit,
+    video: (@Composable (String?, Modifier) -> Unit)? = null,
+    canvasSongId: String? = null,
+    normalArtwork: @Composable (Boolean) -> Unit,
 ) {
     val active =
         transition?.takeIf {
@@ -121,8 +206,15 @@ fun AutomixArtwork(
                 (currentSongId == it.outgoingSongId || currentSongId == it.incomingSongId)
         }
     val motion = active?.let { key(it.clock) { rememberArtworkMotion(it) } }
-    val normalVisible = motion == null || (motion.settled && active.isComplete && currentSongId == active.incomingSongId)
-    Box(modifier, contentAlignment = Alignment.Center) {
+    // A subcomposition for the decks would dispose the playing video before its new slot is composed.
+    val bounds = if (motion != null) remember { mutableStateOf(IntSize.Zero) } else null
+    val normalVisible =
+        motion == null || bounds?.value == IntSize.Zero ||
+            (motion.settled && active.isComplete && currentSongId == active.incomingSongId)
+    Box(
+        if (bounds == null) modifier else modifier.onSizeChanged { bounds.value = it },
+        contentAlignment = Alignment.Center,
+    ) {
         // Kept mounted, so returning to the cover does not reload it.
         Box(
             Modifier
@@ -130,16 +222,17 @@ fun AutomixArtwork(
                 .then(if (normalVisible) Modifier else Modifier.clearAndSetSemantics {})
                 .graphicsLayer { alpha = if (normalVisible) 1f else 0f },
         ) {
-            normalArtwork()
+            normalArtwork(normalVisible)
         }
-        if (active == null || motion == null || normalVisible) return@Box
-        BoxWithConstraints(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
-            val artworkWidth = maxWidth
-            val artworkHeight = maxHeight
-            val side = minOf(maxWidth, maxHeight)
+        if (active == null || motion == null || bounds == null || normalVisible) return@Box
+        Box(Modifier.matchParentSize(), contentAlignment = Alignment.Center) {
+            val size = bounds.value
+            val artworkWidth = with(LocalDensity.current) { size.width.toDp() }
+            val artworkHeight = with(LocalDensity.current) { size.height.toDp() }
+            val side = minOf(artworkWidth, artworkHeight)
             // Decode once at the largest displayed size, before the incoming deck appears. Matching
             // shared elements draw the same painter.
-            val decodeSize = with(LocalDensity.current) { (maxOf(maxWidth, maxHeight).toPx() * 1.14f).roundToInt().coerceAtLeast(1) }
+            val decodeSize = (maxOf(size.width, size.height) * 1.14f).roundToInt().coerceAtLeast(1)
             val outgoingUrl =
                 remember(active.transitionId) {
                     if (currentSongId == active.outgoingSongId) currentUrl ?: active.outgoingArtworkUrl else active.outgoingArtworkUrl
@@ -156,6 +249,10 @@ fun AutomixArtwork(
                     separated -> ArtworkStage.MIXING
                     else -> ArtworkStage.OUTGOING
                 }
+            val incomingVideo = video.takeIf { active.incomingSongId != active.outgoingSongId || finished }
+            if (stage == ArtworkStage.OUTGOING && incomingVideo != null) {
+                incomingVideo(active.incomingSongId, Modifier.fillMaxSize().graphicsLayer { alpha = 0f })
+            }
             val preparation =
                 ((motion.positionMs - (active.startMs - PREPARE_MS + 200L)) / (PREPARE_MS - MOVE_MS - 200f))
                     .coerceIn(0f, 1f)
@@ -216,9 +313,12 @@ fun AutomixArtwork(
                         label = "automixArtworkPlacement",
                     ) { target ->
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            if (target != ArtworkStage.INCOMING) {
+                            if (target != ArtworkStage.INCOMING && active.outgoingSongId != canvasSongId) {
                                 ArtworkImage(
                                     painter = painters.getValue(outgoingUrl),
+                                    video = video.takeIf { target == stage },
+                                    departing = active,
+                                    songId = active.outgoingSongId,
                                     contentDescription = contentDescription,
                                     modifier =
                                         Modifier
@@ -254,10 +354,12 @@ fun AutomixArtwork(
                                             },
                                 )
                             }
-                            if (target != ArtworkStage.OUTGOING) {
+                            if (target != ArtworkStage.OUTGOING && active.incomingSongId != canvasSongId) {
                                 val incomingSharedState = rememberSharedContentState("${active.transitionId}:incoming")
                                 ArtworkImage(
                                     painter = painters.getValue(active.incomingArtworkUrl),
+                                    video = incomingVideo.takeIf { target == stage },
+                                    songId = active.incomingSongId,
                                     contentDescription = if (target == ArtworkStage.INCOMING) contentDescription else null,
                                     modifier =
                                         Modifier
@@ -316,6 +418,9 @@ private fun rememberArtworkPainter(
 @Composable
 private fun ArtworkImage(
     painter: AsyncImagePainter,
+    video: (@Composable (String?, Modifier) -> Unit)?,
+    departing: AutomixArtworkState? = null,
+    songId: String,
     contentDescription: String?,
     modifier: Modifier,
 ) {
@@ -329,6 +434,20 @@ private fun ArtworkImage(
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(28.dp),
             )
+        }
+        if (video != null) {
+            // Leave the cover on the departing deck when its decoder closes.
+            val layer =
+                remember(departing?.clock) {
+                    if (departing == null) {
+                        Modifier
+                    } else {
+                        Modifier.graphicsLayer {
+                            alpha = smoothStep((departing.endMs - departing.clock.displayedPositionMs) / MOVE_MS)
+                        }
+                    }
+                }
+            video(songId, layer.fillMaxSize())
         }
     }
 }

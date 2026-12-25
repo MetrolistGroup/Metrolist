@@ -17,6 +17,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.semantics
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playback.automix.AUTOMIX_ARTWORK_PREPARE_DURATION_MS
 import com.metrolist.shared.playback.automix.AUTOMIX_ARTWORK_SETTLE_DURATION_MS
 import com.metrolist.shared.playback.automix.AutomixArtworkState
 import com.metrolist.shared.playback.automix.displayProgress
@@ -39,6 +40,7 @@ class AutomixMotion internal constructor(
     val positionMs: Long
         get() {
             if (isComplete || transition.isComplete) return transition.handoffMs
+            if (transition.positionMs < transition.startMs) return transition.positionMs
             val clockMs = transition.clock.displayedPositionMs.roundToLong()
             // A late or paused first subscriber can arrive before the first artwork frame.
             val position = if (clockMs < transition.startMs) transition.positionMs else clockMs
@@ -65,10 +67,13 @@ class AutomixMotion internal constructor(
     val fraction get() = pressedFraction ?: progress?.fraction
 }
 
-private fun AutomixArtworkState?.startedBlend(songId: String?): AutomixArtworkState? {
+private fun AutomixArtworkState?.startedBlend(
+    songId: String?,
+    leadMs: Long = 0L,
+): AutomixArtworkState? {
     val state = this?.settlingArtwork ?: this ?: return null
     if (songId != state.outgoingSongId && songId != state.incomingSongId) return null
-    if (state.positionMs < state.startMs || state.handoffMs <= state.startMs) return null
+    if (state.positionMs < state.startMs - leadMs || state.handoffMs <= state.startMs) return null
     return state
 }
 
@@ -94,8 +99,11 @@ fun rememberAutomixSong(
 
 fun Modifier.automixTitle(incoming: Boolean): Modifier = if (incoming) semantics { liveRegion = LiveRegionMode.Polite } else this
 
-private fun AutomixArtworkState?.activeBlend(songId: String): AutomixArtworkState? {
-    val state = startedBlend(songId) ?: return null
+private fun AutomixArtworkState?.activeBlend(
+    songId: String,
+    prepareArtwork: Boolean,
+): AutomixArtworkState? {
+    val state = startedBlend(songId, if (prepareArtwork) AUTOMIX_ARTWORK_PREPARE_DURATION_MS else 0L) ?: return null
     if (state.isComplete && state.positionMs - maxOf(state.handoffMs, state.endMs) >= AUTOMIX_ARTWORK_SETTLE_DURATION_MS) return null
     return state
 }
@@ -104,14 +112,16 @@ private fun AutomixArtworkState?.activeBlend(songId: String): AutomixArtworkStat
 private fun rememberActiveBlend(
     source: StateFlow<AutomixArtworkState?>,
     songId: String,
+    prepareArtwork: Boolean = false,
 ): AutomixArtworkState? {
     // Only the blend boundaries and transport changes invalidate composition.
-    val active by key(source, songId) {
-        produceState(source.value.activeBlend(songId)) {
+    val active by key(source, songId, prepareArtwork) {
+        produceState(source.value.activeBlend(songId, prepareArtwork)) {
             source
-                .map { it.activeBlend(songId) }
+                .map { it.activeBlend(songId, prepareArtwork) }
                 .distinctUntilChanged { a, b ->
                     a?.clock === b?.clock && a?.isComplete == b?.isComplete && a?.isPlaying == b?.isPlaying &&
+                        (a == null || b == null || (a.positionMs < a.startMs) == (b.positionMs < b.startMs)) &&
                         (a?.isPlaying != false || a.positionMs == b?.positionMs)
                 }.collect { value = it }
         }
@@ -124,17 +134,20 @@ fun rememberAutomixMotion(
     source: StateFlow<AutomixArtworkState?>,
     songId: String?,
     enabled: Boolean,
+    prepareArtwork: Boolean = false,
 ): AutomixMotion? {
     if (!enabled || songId == null) return null
     val scale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
     if (scale <= 0f || rememberReducedMotion()) return null
-    val state = rememberActiveBlend(source, songId) ?: return null
+    val state = rememberActiveBlend(source, songId, prepareArtwork) ?: return null
     val complete = songId == state.incomingSongId && (state.isComplete || songId != state.outgoingSongId)
     val visibility = LocalVisualWorkActive.current
     val clock = state.clock
-    if (!complete && !state.isComplete) {
+    val preparing = state.positionMs < state.startMs
+    val pausedPosition = state.positionMs.takeUnless { state.isPlaying }
+    if (!complete && !state.isComplete && !preparing) {
         // A seek while paused needs one fresh sample even when no artwork is on screen.
-        LaunchedEffect(source, clock, visibility, state.isPlaying, state.positionMs) {
+        LaunchedEffect(source, clock, visibility, pausedPosition) {
             visibility.collectLatest { visible ->
                 if (!visible) return@collectLatest
                 // Several controls or windows may be visible. Only one needs to advance the artwork clock.
@@ -150,5 +163,5 @@ fun rememberAutomixMotion(
             }
         }
     }
-    return remember(clock, state.isComplete, complete) { AutomixMotion(state, complete) }
+    return remember(clock, state.isComplete, complete, preparing) { AutomixMotion(state, complete) }
 }
