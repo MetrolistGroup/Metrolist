@@ -35,9 +35,7 @@ enum class MixPreviewStatus { STOPPED, LOADING, PLAYING }
  * Plays a transition between two songs live, mixing their decoded audio block by block with the current spec through the
  * same DSP as the offline render, so edits are heard at once. It has its own audio output and never touches the player.
  */
-expect class MixingLivePreview(
-    onFocusLost: () -> Unit,
-) {
+interface MixingLivePreview {
     /** The local master volume, separate from both songs' normalization. */
     var volume: Float
     val ready: StateFlow<Boolean>
@@ -86,3 +84,6 @@ expect class MixingLivePreview(
     /** Stops, gives up audio focus and deletes the decoded audio. */
     fun close()
 }
+
+/** Only where [Automix] is supported. */
+internal expect fun mixingLivePreview(onFocusLost: () -> Unit): MixingLivePreview

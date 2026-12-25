@@ -9,6 +9,7 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.graphics.shapes.Morph
+import com.metrolist.shared.playback.mix.smoothStep
 import kotlin.math.PI
 import kotlin.math.abs
 import kotlin.math.atan2
@@ -19,16 +20,8 @@ internal class ProgressiveCookieOutline(
 ) {
     private val square = morph.asCubics(0f)
     private val cookie = morph.asCubics(1f)
-    private val sourceCenterX =
-        FloatArray(square.size) { index ->
-            val cubic = square[index]
-            (cubic.anchor0X + cubic.control0X + cubic.control1X + cubic.anchor1X) / 4f
-        }
-    private val sourceCenterY =
-        FloatArray(square.size) { index ->
-            val cubic = square[index]
-            (cubic.anchor0Y + cubic.control0Y + cubic.control1Y + cubic.anchor1Y) / 4f
-        }
+    private val sourceCenterX = FloatArray(square.size) { i -> square[i].run { (anchor0X + control0X + control1X + anchor1X) / 4f } }
+    private val sourceCenterY = FloatArray(square.size) { i -> square[i].run { (anchor0Y + control0Y + control1Y + anchor1Y) / 4f } }
     private val phases =
         FloatArray(cookie.size) { index ->
             val anchor = cookie[index]
@@ -50,10 +43,7 @@ internal class ProgressiveCookieOutline(
                 val extraWidth = size.width - side
                 val extraHeight = size.height - side
                 val weights =
-                    FloatArray(cookie.size) { index ->
-                        val t = ((progress.coerceIn(0f, 1f) * 1.25f - phases[index]) / .25f).coerceIn(0f, 1f)
-                        t * t * (3f - 2f * t)
-                    }
+                    FloatArray(cookie.size) { smoothStep((progress.coerceIn(0f, 1f) * 1.25f - phases[it]) / .25f) }
                 val path = Path()
                 for (index in cookie.indices) {
                     val start = square[index]

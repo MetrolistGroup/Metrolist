@@ -143,3 +143,8 @@ internal fun List<CurvePoint>.toCurve(): Curve {
     val segments = zipWithNext { a, b -> line(a.u, b.u, a.value, b.value) }.filter { it.end > it.start }
     return if (segments.isEmpty()) Curve.constant(0.5) else Curve(segments)
 }
+
+internal fun smoothStep(x: Float): Float {
+    val t = x.coerceIn(0f, 1f)
+    return t * t * (3f - 2f * t)
+}

@@ -8,8 +8,6 @@ import com.metrolist.shared.utils.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.job
 import kotlinx.coroutines.withContext
 import org.metrolist.beatweave.MixCancelledException
@@ -65,20 +63,17 @@ private class PreviewTrack(
     ) = pcm.readFrames(frame - offsetFrames, count, pcm.sampleRate)
 }
 
-actual class MixingLivePreview actual constructor(
+internal actual fun mixingLivePreview(onFocusLost: () -> Unit): MixingLivePreview = LivePreview(onFocusLost)
+
+private class LivePreview(
     private val onFocusLost: () -> Unit,
-) {
-    @Volatile actual var volume: Float = 0f
-    private val readyState = MutableStateFlow(false)
-    actual val ready: StateFlow<Boolean> = readyState.asStateFlow()
-    private val statusState = MutableStateFlow(MixPreviewStatus.STOPPED)
-    private val playheadState = MutableStateFlow<MixPreviewPlayhead?>(null)
-    actual val status: StateFlow<MixPreviewStatus> = statusState.asStateFlow()
-    actual val playhead: StateFlow<MixPreviewPlayhead?> = playheadState.asStateFlow()
-    private val waveformState = MutableStateFlow(MixPreviewWaveforms())
-    actual val waveforms: StateFlow<MixPreviewWaveforms> = waveformState.asStateFlow()
-    private val matchedState = MutableStateFlow(true)
-    actual val matched: StateFlow<Boolean> = matchedState.asStateFlow()
+) : MixingLivePreview {
+    @Volatile override var volume: Float = 0f
+    override val ready = MutableStateFlow(false)
+    override val status = MutableStateFlow(MixPreviewStatus.STOPPED)
+    override val playhead = MutableStateFlow<MixPreviewPlayhead?>(null)
+    override val waveforms = MutableStateFlow(MixPreviewWaveforms())
+    override val matched = MutableStateFlow(true)
 
     @Volatile private var outgoing: PreviewTrack? = null
 
@@ -101,7 +96,7 @@ actual class MixingLivePreview actual constructor(
     private val files = mutableListOf<File>()
     private val opened = mutableListOf<FileStereoPcm>()
 
-    actual suspend fun load(
+    override suspend fun load(
         outgoing: MixPreviewSource,
         incoming: MixPreviewSource,
         outgoingAnalysis: SongAnalysisEntity?,
@@ -129,16 +124,16 @@ actual class MixingLivePreview actual constructor(
                 val incomingPart = AutomixWindow.around(current.incomingStartMs / 1000.0)
                 val first = decode(directory, outgoingFile, null, outgoingPart, generation, isCancelled)
                 val rate = first.pcm.sampleRate
-                this@MixingLivePreview.outgoing = first
-                this@MixingLivePreview.incoming = decode(directory, incomingFile, rate, incomingPart, generation, isCancelled)
-                readyState.value = true
+                this@LivePreview.outgoing = first
+                this@LivePreview.incoming = decode(directory, incomingFile, rate, incomingPart, generation, isCancelled)
+                ready.value = true
                 val wholeOutgoing = decode(directory, outgoingFile, rate, AutomixWindow.WHOLE, generation, isCancelled)
-                this@MixingLivePreview.outgoing = wholeOutgoing
-                waveformState.value = MixPreviewWaveforms(outgoing = loudnessPeaks(wholeOutgoing.pcm, isCancelled))
+                this@LivePreview.outgoing = wholeOutgoing
+                waveforms.value = MixPreviewWaveforms(outgoing = loudnessPeaks(wholeOutgoing.pcm, isCancelled))
                 val wholeIncoming = decode(directory, incomingFile, rate, AutomixWindow.WHOLE, generation, isCancelled)
-                this@MixingLivePreview.incoming = wholeIncoming
-                waveformState.value =
-                    MixPreviewWaveforms(waveformState.value.outgoing, loudnessPeaks(wholeIncoming.pcm, isCancelled))
+                this@LivePreview.incoming = wholeIncoming
+                waveforms.value =
+                    MixPreviewWaveforms(waveforms.value.outgoing, loudnessPeaks(wholeIncoming.pcm, isCancelled))
             } catch (error: MixCancelledException) {
                 throw CancellationException("Preview closed", error)
             } catch (error: CancellationException) {
@@ -146,7 +141,7 @@ actual class MixingLivePreview actual constructor(
             } catch (error: Throwable) {
                 Logger.w(TAG, "Couldn't decode the preview", error)
                 loadFailed = true
-                readyState.value = false
+                ready.value = false
             }
         }
         return !loadFailed
@@ -191,7 +186,7 @@ actual class MixingLivePreview actual constructor(
     }
 
     @Synchronized
-    actual fun update(spec: MixingTransitionSpec) {
+    override fun update(spec: MixingTransitionSpec) {
         val before = this.spec
         // Style and curve edits keep the running clock, stretcher and filter history.
         if (before != null && before.outgoingStartMs == spec.outgoingStartMs && before.incomingStartMs == spec.incomingStartMs &&
@@ -200,12 +195,11 @@ actual class MixingLivePreview actual constructor(
             this.spec = spec
             return
         }
-        apply(spec)
-        if (session?.let { it.incomingAlone == null } == true) play(leadBars = 1)
+        replace(spec)
     }
 
     @Synchronized
-    actual fun retime(
+    override fun retime(
         outgoingAnalysis: SongAnalysisEntity?,
         incomingAnalysis: SongAnalysisEntity?,
         spec: MixingTransitionSpec,
@@ -215,6 +209,10 @@ actual class MixingLivePreview actual constructor(
         incomingTempo = incomingAnalysis?.tempo
         // A row can also be rewritten just to add the key.
         if (before.first.sameBeats(outgoingTempo) && before.second.sameBeats(incomingTempo)) return update(spec)
+        replace(spec)
+    }
+
+    private fun replace(spec: MixingTransitionSpec) {
         apply(spec)
         if (session?.let { it.incomingAlone == null } == true) play(leadBars = 1)
     }
@@ -223,17 +221,17 @@ actual class MixingLivePreview actual constructor(
         this?.bpm == other?.bpm && this?.beats.contentEquals(other?.beats) && this?.downbeats.contentEquals(other?.downbeats)
 
     private fun apply(spec: MixingTransitionSpec) {
-        timing = timingOf(spec, outgoingTempo, incomingTempo).also { matchedState.value = it.plan != null }
+        timing = timingOf(spec, outgoingTempo, incomingTempo).also { matched.value = it.plan != null }
         this.spec = spec
     }
 
     @Synchronized
-    actual fun play(leadBars: Int) {
+    override fun play(leadBars: Int) {
         start(Session(leadBars = leadBars, incomingAlone = null, fromSeconds = 0.0))
     }
 
     @Synchronized
-    actual fun playSong(
+    override fun playSong(
         incoming: Boolean,
         fromSeconds: Double,
     ) {
@@ -245,7 +243,7 @@ actual class MixingLivePreview actual constructor(
         if (abandonFocus == null) abandonFocus = requestPreviewFocus(::loseFocus) ?: return
         session?.stopped = true
         session = next
-        statusState.value = MixPreviewStatus.LOADING
+        status.value = MixPreviewStatus.LOADING
         next.thread = thread(name = TAG) { next.run() }
     }
 
@@ -257,21 +255,21 @@ actual class MixingLivePreview actual constructor(
     }
 
     @Synchronized
-    actual fun releaseFocus() {
+    override fun releaseFocus() {
         stop()
         abandonFocus?.invoke()
         abandonFocus = null
     }
 
     @Synchronized
-    actual fun stop() {
+    override fun stop() {
         session?.stopped = true
         session = null
-        statusState.value = MixPreviewStatus.STOPPED
-        playheadState.value = null
+        status.value = MixPreviewStatus.STOPPED
+        playhead.value = null
     }
 
-    actual fun close() {
+    override fun close() {
         closed = true
         val last =
             synchronized(this) {
@@ -302,7 +300,7 @@ actual class MixingLivePreview actual constructor(
             } catch (error: Throwable) {
                 if (!stopped) Logger.w(TAG, "Preview failed", error)
             } finally {
-                synchronized(this@MixingLivePreview) { if (session === this) stop() }
+                synchronized(this@LivePreview) { if (session === this) stop() }
             }
         }
 
@@ -318,10 +316,10 @@ actual class MixingLivePreview actual constructor(
         private fun publish(
             state: MixPreviewStatus,
             head: MixPreviewPlayhead?,
-        ) = synchronized(this@MixingLivePreview) {
+        ) = synchronized(this@LivePreview) {
             if (session === this) {
-                statusState.value = state
-                playheadState.value = head
+                status.value = state
+                playhead.value = head
             }
         }
 
@@ -351,7 +349,7 @@ actual class MixingLivePreview actual constructor(
         private fun playBlend() {
             if (!await { outgoing != null && incoming != null }) return
             val rate = outgoing!!.pcm.sampleRate
-            val (first, at) = synchronized(this@MixingLivePreview) { spec!! to timing!! }
+            val (first, at) = synchronized(this@LivePreview) { spec!! to timing!! }
 
             fun newBlend() = Blend(at, rate, outgoing!!.endFrame) { frame, count -> incoming!!.read(frame, count) }
             var blend = newBlend()

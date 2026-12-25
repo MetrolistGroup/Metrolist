@@ -5,7 +5,6 @@ import java.io.Closeable
 import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import kotlin.math.log10
 
 private const val ENTRY_BLEND_MS = 10
 
@@ -22,12 +21,8 @@ private fun normalized(
  */
 class AutomixSplicer(
     val transition: AutomixTransition,
-    private val onEntryLevels: ((originalDb: Double, mixDb: Double) -> Unit)? = null,
 ) : Closeable {
     private val channel = AutomixCache.openPcm(transition.mixFile)
-    private var entryFrames = 0L
-    private var entryOriginalEnergy = 0.0
-    private var entryMixEnergy = 0.0
 
     /**
      * Rewrites [pcm] (S16LE stereo starting at media frame [frame]) in place. Returns the number
@@ -72,19 +67,7 @@ class AutomixSplicer(
                 for (channel in 0..1) {
                     val original = data.getShort(offset + channel * 2)
                     val replacement = normalized(mix.getShort(mixOffset + channel * 2), mixGain)
-                    if (onEntryLevels != null && entryFrames < transition.sampleRate) {
-                        entryOriginalEnergy += original.toDouble() * original
-                        entryMixEnergy += replacement.toDouble() * replacement
-                    }
                     data.putShort(offset + channel * 2, (original + (replacement - original) * blend).toInt().toShort())
-                }
-                if (onEntryLevels != null && entryFrames < transition.sampleRate && ++entryFrames == transition.sampleRate.toLong()) {
-                    // Played audio and the rendered mix come from different decoders; a level gap here is audible.
-                    val count = entryFrames * 2.0
-                    onEntryLevels(
-                        10 * log10(entryOriginalEnergy / count / (32768.0 * 32768.0) + 1e-12),
-                        10 * log10(entryMixEnergy / count / (32768.0 * 32768.0) + 1e-12),
-                    )
                 }
             }
         }
@@ -94,12 +77,9 @@ class AutomixSplicer(
     override fun close() = channel.close()
 
     companion object {
-        fun open(
-            transition: AutomixTransition,
-            onEntryLevels: ((originalDb: Double, mixDb: Double) -> Unit)? = null,
-        ): AutomixSplicer? =
+        fun open(transition: AutomixTransition): AutomixSplicer? =
             try {
-                AutomixSplicer(transition, onEntryLevels)
+                AutomixSplicer(transition)
             } catch (_: IOException) {
                 null
             } catch (_: SecurityException) {

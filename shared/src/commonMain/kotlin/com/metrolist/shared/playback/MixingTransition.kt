@@ -16,6 +16,7 @@ import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onSubscription
+import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.math.abs
 import kotlin.math.max
@@ -27,6 +28,7 @@ import kotlin.math.roundToLong
  * outgoing song's clock, the incoming song enters at [incomingStartMs] on its own clock, and the blend lasts [bars] bars.
  * "Auto" transitions have no spec. The style fields replace the preset's own volume, EQ, filter or effect.
  */
+@Serializable
 data class MixingTransitionSpec(
     val outgoingStartMs: Long,
     val incomingStartMs: Long,

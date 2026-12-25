@@ -3,6 +3,7 @@ package com.metrolist.shared.playback.automix
 import com.metrolist.shared.playback.mix.AUTO_BASS_HZ
 import com.metrolist.shared.playback.mix.Curve
 import com.metrolist.shared.playback.mix.MixAutomation
+import com.metrolist.shared.playback.mix.smoothStep
 import org.metrolist.beatweave.MixCancelledException
 import java.io.BufferedOutputStream
 import java.io.File
@@ -381,11 +382,6 @@ private fun softClip(sample: Float): Float {
 
 private const val SOFT_CLIP_KNEE = 0.95f
 
-internal fun smoothstep(x: Float): Float {
-    val t = x.coerceIn(0f, 1f)
-    return t * t * (3f - 2f * t)
-}
-
 /** A float sample as clipped S16. */
 internal fun s16(sample: Float): Short = (sample.coerceIn(-1f, 1f) * Short.MAX_VALUE).toInt().toShort()
 
@@ -452,7 +448,7 @@ internal class AutomatedMix(
                 val u = ((seconds - fadeStartSeconds) / fadeLength).coerceIn(0.0, 1.0)
                 volumeA = automation.volumeOut.at(u)
                 volumeB = automation.volumeIn.at(u)
-                levelB = incomingStartGain + (incomingGain - incomingStartGain) * smoothstep(u.toFloat()).toDouble()
+                levelB = incomingStartGain + (incomingGain - incomingStartGain) * smoothStep(u.toFloat()).toDouble()
                 if (automation.splitBass) {
                     bassA = 2 * automation.eqLowOut.at(u)
                     bassB = 2 * automation.eqLowIn.at(u)

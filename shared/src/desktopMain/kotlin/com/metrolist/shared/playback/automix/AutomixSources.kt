@@ -56,7 +56,7 @@ object AutomixSources {
                 if (!resource.url.contains("://")) {
                     File(resource.url).takeIf { it.readableAudio() }?.let { return@withContext it }
                 }
-                val target = File(directory, resource.videoId.replace(Regex("[^A-Za-z0-9._-]"), "_"))
+                val target = File(directory, safeFileName(resource.videoId))
                 if (target.readableAudio()) {
                     // Newest, so the trim below another download runs keeps it.
                     target.setLastModified(System.currentTimeMillis())

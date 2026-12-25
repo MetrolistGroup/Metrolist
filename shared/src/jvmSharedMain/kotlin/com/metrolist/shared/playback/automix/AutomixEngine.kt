@@ -10,6 +10,7 @@ import com.metrolist.shared.playback.barAlignedBeat
 import com.metrolist.shared.playback.crossfadeNextStartSeconds
 import com.metrolist.shared.playback.crossfadeSeconds
 import com.metrolist.shared.playback.fitTempo
+import com.metrolist.shared.playback.mix.smoothStep
 import com.metrolist.shared.playback.nearestIndex
 import com.metrolist.shared.playback.pulseRatio
 import org.metrolist.beatweave.BeatGrid
@@ -91,7 +92,6 @@ class AutomixEngine {
         isCancelled: () -> Boolean,
         outgoingTempo: MixTempo?,
         incomingTempo: MixTempo?,
-        onLevels: (AutomixTransition) -> Unit = {},
     ): AutomixTransition? {
         val rate = outgoingPcm.sampleRate
         val outgoingOffset = (outgoingOffsetSeconds * rate).roundToLong()
@@ -123,7 +123,6 @@ class AutomixEngine {
                 resumePcm = incoming(blend.resumeFrame - rate / 10, rate / 5),
                 headroom = incomingGain.coerceAtLeast(1f),
             )
-        onLevels(transition)
         val mix =
             AutomatedMix(
                 rate,
@@ -253,7 +252,7 @@ internal class Blend(
         if (frame + count <= from) return
         val original = incoming(resumeFrame + frame - end, count)
         for (i in maxOf(0L, from - frame).toInt() until count) {
-            val weight = smoothstep((frame + i - from + 1).toFloat() / (end - from).coerceAtLeast(1))
+            val weight = smoothStep((frame + i - from + 1).toFloat() / (end - from).coerceAtLeast(1))
             for (k in 2 * i..2 * i + 1) mixed[k] = mixed[k] * (1f - weight) + original[k] * gain * weight
         }
     }

@@ -39,31 +39,30 @@ class MixAutomation(
             custom: CustomCurves? = null,
         ): MixAutomation {
             val width = rampWidth(bars)
-            val neutral = Curve.constant(NEUTRAL)
             val (volumeOut, volumeIn) = custom?.volume?.curves() ?: volumeCurves(volume, width)
             // A Custom EQ draws the low band, the one the native styles swap; mid and high stay neutral.
-            val eqCurves =
-                custom?.eq?.curves()?.let { (out, into) -> listOf(out, neutral, neutral, into, neutral, neutral) }
-                    ?: eqCurves(eq, width)
+            val bands = custom?.eq?.curves()?.let { (out, into) -> EqCurves(out, into) } ?: eqCurves(eq, width)
             val (cutoffOut, cutoffIn, noise) =
                 custom?.filter?.curves()?.let { (out, into) -> Triple(out, into, neutral) } ?: filterCurves(filter, width)
             val effect = FX_STYLES[fx]
-            val wet = effect?.envelope(width) ?: Curve.constant(0.0)
+            val dry = Curve.constant(0.0)
+
+            fun wet(kind: FxKind) = if (effect?.kind == kind) effect.envelope(width) else dry
             return MixAutomation(
                 volumeOut,
                 volumeIn,
-                eqCurves[0],
-                eqCurves[1],
-                eqCurves[2],
-                eqCurves[3],
-                eqCurves[4],
-                eqCurves[5],
+                bands.lowOut,
+                bands.midOut,
+                bands.highOut,
+                bands.lowIn,
+                bands.midIn,
+                bands.highIn,
                 cutoffOut,
                 cutoffIn,
                 noise,
-                if (effect?.kind == FxKind.ECHO) wet else Curve.constant(0.0),
-                if (effect?.kind == FxKind.REVERB) wet else Curve.constant(0.0),
-                if (effect?.kind == FxKind.DELAY) wet else Curve.constant(0.0),
+                wet(FxKind.ECHO),
+                wet(FxKind.REVERB),
+                wet(FxKind.DELAY),
                 effect?.beats ?: 1.0,
                 splitBass = volume == AUTO_VOLUME && eq == AUTO_EQ && custom?.volume == null && custom?.eq == null,
                 softClip = volume == AUTO_VOLUME || volume == EQUAL_POWER_VOLUME,
@@ -76,6 +75,7 @@ class MixAutomation(
 internal fun rampWidth(bars: Int): Double = 1.0 / (16 * bars.coerceIn(2, 32))
 
 private const val NEUTRAL = 0.5
+private val neutral = Curve.constant(NEUTRAL)
 
 /** Auto's own volume and EQ styles, beside the native ids. */
 const val AUTO_VOLUME = 12
@@ -101,47 +101,21 @@ private fun volumeCurves(
     val slowIn = curveOf(line(0.0, 0.5, 0.0, 1.0), line(0.5, 1.0, 1.0, 1.0))
     val fastIn = curveOf(line(0.0, 0.5 - r, 0.0, 0.0), line(0.5 - r, 0.5, 0.0, 1.0), line(0.5, 1.0, 1.0, 1.0))
     val tinyIn = curveOf(bezier(0.0, tiny, 0.5, 0.5, 0.0, 1.0), line(tiny, 1.0, 1.0, 1.0))
+    val cutOut = curveOf(line(0.0, 0.5, 1.0, 1.0), line(0.5, 0.5 + r, 1.0, 0.0), line(0.5 + r, 1.0, 0.0, 0.0))
+    val lateOut = curveOf(line(0.0, 1.0 - tiny, 1.0, 1.0), bezier(1.0 - tiny, 1.0, 0.5, 0.5, 1.0, 0.0))
+    val autoOut = curveOf(line(0.0, AUTO_HANDOVER, 1.0, 1.0), equalPower(AUTO_HANDOVER, 1.0, rising = false))
+    val autoIn = curveOf(equalPower(0.0, AUTO_HANDOVER, rising = true), line(AUTO_HANDOVER, 1.0, 1.0, 1.0))
     return when (id) {
-        1 -> {
-            curveOf(line(0.0, 0.5, 1.0, 1.0), line(0.5, 0.5 + r, 1.0, 0.0), line(0.5 + r, 1.0, 0.0, 0.0)) to fastIn
-        }
-
-        2 -> {
-            curveOf(line(0.0, 1.0, 1.0, 0.0)) to curveOf(line(0.0, 1.0, 0.0, 1.0))
-        }
-
-        5 -> {
-            fadeOutFrom(0.5) to slowIn
-        }
-
-        7 -> {
-            curveOf(line(0.0, 1.0 - tiny, 1.0, 1.0), bezier(1.0 - tiny, 1.0, 0.5, 0.5, 1.0, 0.0)) to tinyIn
-        }
-
-        9 -> {
-            curveOf(line(0.0, 1.0 - tiny, 1.0, 1.0), bezier(1.0 - tiny, 1.0, 0.5, 0.5, 1.0, 0.0)) to slowIn
-        }
-
-        10 -> {
-            fadeOutFrom(0.5) to tinyIn
-        }
-
-        11 -> {
-            fadeOutFrom(1.0 - 16 * r) to slowIn
-        }
-
-        AUTO_VOLUME -> {
-            curveOf(line(0.0, AUTO_HANDOVER, 1.0, 1.0), equalPower(AUTO_HANDOVER, 1.0, rising = false)) to
-                curveOf(equalPower(0.0, AUTO_HANDOVER, rising = true), line(AUTO_HANDOVER, 1.0, 1.0, 1.0))
-        }
-
-        EQUAL_POWER_VOLUME -> {
-            curveOf(equalPower(0.0, 1.0, rising = false)) to curveOf(equalPower(0.0, 1.0, rising = true))
-        }
-
-        else -> {
-            curveOf(bezier(0.0, 1.0, 0.6, 0.6, 1.0, 0.0)) to curveOf(bezier(0.0, 1.0, 0.4, 0.4, 0.0, 1.0))
-        }
+        1 -> cutOut to fastIn
+        2 -> curveOf(line(0.0, 1.0, 1.0, 0.0)) to curveOf(line(0.0, 1.0, 0.0, 1.0))
+        5 -> fadeOutFrom(0.5) to slowIn
+        7 -> lateOut to tinyIn
+        9 -> lateOut to slowIn
+        10 -> fadeOutFrom(0.5) to tinyIn
+        11 -> fadeOutFrom(1.0 - 16 * r) to slowIn
+        AUTO_VOLUME -> autoOut to autoIn
+        EQUAL_POWER_VOLUME -> curveOf(equalPower(0.0, 1.0, rising = false)) to curveOf(equalPower(0.0, 1.0, rising = true))
+        else -> curveOf(bezier(0.0, 1.0, 0.6, 0.6, 1.0, 0.0)) to curveOf(bezier(0.0, 1.0, 0.4, 0.4, 0.0, 1.0))
     }
 }
 
@@ -153,148 +127,83 @@ private fun exchange(
     to: Double,
 ) = curveOf(line(0.0, e - w, from, from), bezier(e - w, e, 0.5, 0.5, from, to), line(e, 1.0, to, to))
 
-/** Low/mid/high out, then low/mid/high in. Ids are the native EQ styles. */
+private class EqCurves(
+    val lowOut: Curve,
+    val lowIn: Curve,
+    val midOut: Curve = neutral,
+    val midIn: Curve = neutral,
+    val highOut: Curve = neutral,
+    val highIn: Curve = neutral,
+)
+
+/** Ids are the native EQ styles. */
 private fun eqCurves(
     id: Int,
     r: Double,
-): List<Curve> {
-    val neutral = Curve.constant(NEUTRAL)
+): EqCurves {
+    fun swap(
+        at: Double,
+        width: Double,
+    ) = EqCurves(exchange(at, width, NEUTRAL, 0.0), exchange(at, width, 0.0, NEUTRAL))
+
     val tiny = r / 16
-    val swapOut = exchange(0.5, r, NEUTRAL, 0.0)
-    val swapIn = exchange(0.5, r, 0.0, NEUTRAL)
     val inFromCut = curveOf(line(0.0, 1.0 - r, 0.0, 0.0), bezier(1.0 - r, 1.0, 0.5, 0.5, 0.0, NEUTRAL))
+    val fadeOut = curveOf(bezier(0.0, 0.5, 0.75, 0.75, NEUTRAL, 0.0), line(0.5, 1.0, 0.0, 0.0))
+    // The basses swap at the very end and never play together: a quarter beat's half out, a little less in.
+    val cut = 1.0 - r / 2
+    val rise = 1.0 - r * 3 / 8
+    val autoOut = curveOf(line(0.0, cut, NEUTRAL, NEUTRAL), line(cut, 1.0, NEUTRAL, 0.0))
+    val autoIn = curveOf(line(0.0, rise, 0.0, 0.0), line(rise, 1.0, 0.0, NEUTRAL))
     return when (id) {
-        1 -> {
-            listOf(
-                swapOut,
-                curveOf(bezier(0.0, 1.0, 0.5, 0.5, NEUTRAL, 0.2)),
-                curveOf(bezier(0.0, 0.5, 0.5, 0.5, NEUTRAL, 0.2), line(0.5, 1.0, 0.2, 0.2)),
-                swapIn,
-                curveOf(bezier(0.0, 1.0, 0.5, 0.5, 0.2, NEUTRAL)),
-                curveOf(bezier(0.0, 0.5, 0.5, 0.5, 0.2, NEUTRAL), line(0.5, 1.0, NEUTRAL, NEUTRAL)),
-            )
-        }
-
-        4 -> {
-            listOf(swapOut, neutral, neutral, swapIn, neutral, neutral)
-        }
-
-        10 -> {
-            listOf(exchange(1.0, r, NEUTRAL, 0.0), neutral, neutral, exchange(1.0, r, 0.0, NEUTRAL), neutral, neutral)
-        }
-
-        11 -> {
-            listOf(exchange(tiny, tiny, NEUTRAL, 0.0), neutral, neutral, exchange(tiny, tiny, 0.0, NEUTRAL), neutral, neutral)
-        }
-
-        12 -> {
-            listOf(
-                curveOf(
-                    line(0.0, 1.0 - 16 * r, NEUTRAL, NEUTRAL),
-                    bezier(1.0 - 16 * r, 1.0 - 15 * r, 0.5, 0.5, NEUTRAL, 0.0),
-                    line(1.0 - 15 * r, 1.0, 0.0, 0.0),
-                ),
-                neutral,
-                neutral,
-                inFromCut,
-                neutral,
-                neutral,
-            )
-        }
-
-        13 -> {
-            listOf(exchange(tiny, tiny, NEUTRAL, 0.0), neutral, neutral, inFromCut, neutral, neutral)
-        }
-
-        15 -> {
-            listOf(
-                curveOf(bezier(0.0, 0.5, 0.75, 0.75, NEUTRAL, 0.0), line(0.5, 1.0, 0.0, 0.0)),
-                neutral,
-                neutral,
-                neutral,
-                neutral,
-                neutral,
-            )
-        }
-
-        // The basses swap at the very end and never play together: a quarter beat's half out, a little less in.
-        AUTO_EQ -> {
-            val cut = 1.0 - r / 2
-            val rise = 1.0 - r * 3 / 8
-            listOf(
-                curveOf(line(0.0, cut, NEUTRAL, NEUTRAL), line(cut, 1.0, NEUTRAL, 0.0)),
-                neutral,
-                neutral,
-                curveOf(line(0.0, rise, 0.0, 0.0), line(rise, 1.0, 0.0, NEUTRAL)),
-                neutral,
-                neutral,
-            )
-        }
-
-        else -> {
-            List(6) { neutral }
-        }
+        1 -> swapAllBands(r)
+        4 -> swap(0.5, r)
+        10 -> swap(1.0, r)
+        11 -> swap(tiny, tiny)
+        12 -> EqCurves(exchange(1.0 - 15 * r, r, NEUTRAL, 0.0), inFromCut)
+        13 -> EqCurves(exchange(tiny, tiny, NEUTRAL, 0.0), inFromCut)
+        15 -> EqCurves(fadeOut, neutral)
+        AUTO_EQ -> EqCurves(autoOut, autoIn)
+        else -> EqCurves(neutral, neutral)
     }
 }
+
+private fun swapAllBands(r: Double) =
+    EqCurves(
+        lowOut = exchange(0.5, r, NEUTRAL, 0.0),
+        lowIn = exchange(0.5, r, 0.0, NEUTRAL),
+        midOut = curveOf(bezier(0.0, 1.0, 0.5, 0.5, NEUTRAL, 0.2)),
+        midIn = curveOf(bezier(0.0, 1.0, 0.5, 0.5, 0.2, NEUTRAL)),
+        highOut = curveOf(bezier(0.0, 0.5, 0.5, 0.5, NEUTRAL, 0.2), line(0.5, 1.0, 0.2, 0.2)),
+        highIn = curveOf(bezier(0.0, 0.5, 0.5, 0.5, 0.2, NEUTRAL), line(0.5, 1.0, NEUTRAL, NEUTRAL)),
+    )
 
 /** Cutoff out, cutoff in, noise color out. Ids are the native filter styles; below 0.5 is low-pass, above is high-pass. */
 private fun filterCurves(
     id: Int,
     r: Double,
 ): Triple<Curve, Curve, Curve> {
-    val neutral = Curve.constant(NEUTRAL)
-
-    fun out(to: Double) = curveOf(line(0.0, 0.5, NEUTRAL, NEUTRAL), line(0.5, 1.0, NEUTRAL, to))
-
-    fun into(from: Double) = curveOf(line(0.0, 0.5, from, NEUTRAL), line(0.5, 1.0, NEUTRAL, NEUTRAL))
+    fun sweep(
+        out: Double = NEUTRAL,
+        into: Double = NEUTRAL,
+    ) = Triple(
+        if (out == NEUTRAL) neutral else curveOf(line(0.0, 0.5, NEUTRAL, NEUTRAL), line(0.5, 1.0, NEUTRAL, out)),
+        if (into == NEUTRAL) neutral else curveOf(line(0.0, 0.5, into, NEUTRAL), line(0.5, 1.0, NEUTRAL, NEUTRAL)),
+        neutral,
+    )
+    val late = curveOf(line(0.0, 0.5, NEUTRAL, NEUTRAL), line(0.5, 1.0, 0.664268585, 0.83))
+    val noise = curveOf(line(0.0, 0.5, NEUTRAL, NEUTRAL), line(0.5, 0.5 + 4 * r, NEUTRAL, 0.62), line(0.5 + 4 * r, 1.0, 0.62, 0.83))
     return when (id) {
-        5 -> {
-            Triple(neutral, into(1.0), neutral)
-        }
-
-        6 -> {
-            Triple(out(1.0), neutral, neutral)
-        }
-
-        7 -> {
-            Triple(out(1.0), into(1.0), neutral)
-        }
-
-        9 -> {
-            Triple(neutral, into(0.0), neutral)
-        }
-
-        10 -> {
-            Triple(out(0.0), neutral, neutral)
-        }
-
-        11 -> {
-            Triple(out(0.0), into(0.0), neutral)
-        }
-
-        12 -> {
-            Triple(out(0.0), into(1.0), neutral)
-        }
-
-        13 -> {
-            Triple(out(1.0), into(0.0), neutral)
-        }
-
-        14 -> {
-            Triple(curveOf(line(0.0, 0.5, NEUTRAL, NEUTRAL), line(0.5, 1.0, 0.664268585, 0.83)), neutral, neutral)
-        }
-
-        15 -> {
-            Triple(
-                neutral,
-                neutral,
-                curveOf(line(0.0, 0.5, NEUTRAL, NEUTRAL), line(0.5, 0.5 + 4 * r, NEUTRAL, 0.62), line(0.5 + 4 * r, 1.0, 0.62, 0.83)),
-            )
-        }
-
-        else -> {
-            Triple(neutral, neutral, neutral)
-        }
+        5 -> sweep(into = 1.0)
+        6 -> sweep(out = 1.0)
+        7 -> sweep(out = 1.0, into = 1.0)
+        9 -> sweep(into = 0.0)
+        10 -> sweep(out = 0.0)
+        11 -> sweep(out = 0.0, into = 0.0)
+        12 -> sweep(out = 0.0, into = 1.0)
+        13 -> sweep(out = 1.0, into = 0.0)
+        14 -> Triple(late, neutral, neutral)
+        15 -> Triple(neutral, neutral, noise)
+        else -> sweep()
     }
 }
 
@@ -307,21 +216,14 @@ internal class FxStyle(
     val beats: Double,
     private val shape: FxEnvelope,
 ) {
-    fun envelope(rampWidth: Double): Curve =
-        when (shape) {
-            FxEnvelope.CENTER -> {
-                curveOf(line(0.0, 0.5, 0.0, 0.5), line(0.5, 1.0, 0.5, 0.5))
-            }
-
-            FxEnvelope.CUT_END -> {
-                val cut = 1.0 - rampWidth / 8 // 1/32 beat, about 16 ms at 120 BPM.
-                curveOf(line(0.0, 0.5, 0.0, 0.0), line(0.5, cut, 0.0, 0.5), line(cut, 1.0, 0.5, 0.0))
-            }
-
-            FxEnvelope.OUT_END -> {
-                curveOf(line(0.0, 0.5, 0.0, 0.0), line(0.5, 1.0, 0.0, 0.5))
-            }
+    fun envelope(rampWidth: Double): Curve {
+        val cut = 1.0 - rampWidth / 8 // 1/32 beat, about 16 ms at 120 BPM.
+        return when (shape) {
+            FxEnvelope.CENTER -> curveOf(line(0.0, 0.5, 0.0, 0.5), line(0.5, 1.0, 0.5, 0.5))
+            FxEnvelope.CUT_END -> curveOf(line(0.0, 0.5, 0.0, 0.0), line(0.5, cut, 0.0, 0.5), line(cut, 1.0, 0.5, 0.0))
+            FxEnvelope.OUT_END -> curveOf(line(0.0, 0.5, 0.0, 0.0), line(0.5, 1.0, 0.0, 0.5))
         }
+    }
 }
 
 // The echo and delay divisions are read as beats at the outgoing song's tempo: the blend's wet curves don't say.

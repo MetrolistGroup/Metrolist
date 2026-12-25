@@ -10,7 +10,6 @@ import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.core.ArcMode
 import androidx.compose.animation.core.PathEasing
 import androidx.compose.animation.core.keyframes
-import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
@@ -70,6 +69,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.automix.AUTOMIX_ARTWORK_PREPARE_DURATION_MS
 import com.metrolist.shared.playback.automix.AUTOMIX_ARTWORK_SETTLE_DURATION_MS
 import com.metrolist.shared.playback.automix.AutomixArtworkState
+import com.metrolist.shared.playback.mix.smoothStep
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.isActive
 import kotlin.math.roundToInt
@@ -313,77 +313,56 @@ fun AutomixArtwork(
                         label = "automixArtworkPlacement",
                     ) { target ->
                         Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                            if (target != ArtworkStage.INCOMING && active.outgoingSongId != canvasSongId) {
+                            val mixing = target == ArtworkStage.MIXING
+                            for (incoming in listOf(false, true)) {
+                                val songId = if (incoming) active.incomingSongId else active.outgoingSongId
+                                val alone = if (incoming) ArtworkStage.INCOMING else ArtworkStage.OUTGOING
+                                if ((!mixing && target != alone) || songId == canvasSongId) continue
+                                val sharedState = rememberSharedContentState("${active.transitionId}:$alone")
+                                // Decks that have no other place to come from or go to cross the edge of the player.
+                                val enters = incoming && mixing && !sharedState.isMatchFound
+                                val leaves = !incoming && mixing && stage == ArtworkStage.INCOMING
+                                val travel = tween<IntOffset>(duration, easing = ArtworkEmphasizedEasing)
+                                val scale = if (incoming) 1f else enlargement
                                 ArtworkImage(
-                                    painter = painters.getValue(outgoingUrl),
-                                    video = video.takeIf { target == stage },
-                                    departing = active,
-                                    songId = active.outgoingSongId,
-                                    contentDescription = contentDescription,
+                                    painter = painters.getValue(if (incoming) active.incomingArtworkUrl else outgoingUrl),
+                                    video = (if (incoming) incomingVideo else video).takeIf { target == stage },
+                                    departing = active.takeUnless { incoming },
+                                    songId = songId,
+                                    contentDescription = contentDescription.takeUnless { incoming && mixing },
                                     modifier =
                                         Modifier
-                                            .align(if (target == ArtworkStage.MIXING) Alignment.BottomStart else Alignment.Center)
-                                            .animateEnterExit(
-                                                enter = EnterTransition.None,
+                                            .align(
+                                                when {
+                                                    !mixing -> Alignment.Center
+                                                    incoming -> Alignment.TopEnd
+                                                    else -> Alignment.BottomStart
+                                                },
+                                            ).animateEnterExit(
+                                                enter =
+                                                    if (enters) {
+                                                        slideIn(travel) { IntOffset(it.width * 2, -it.height / 2) } +
+                                                            fadeIn(tween(duration / 2))
+                                                    } else {
+                                                        EnterTransition.None
+                                                    },
                                                 exit =
-                                                    if (target == ArtworkStage.MIXING && stage == ArtworkStage.INCOMING) {
-                                                        slideOut(tween(duration, easing = ArtworkEmphasizedEasing)) {
-                                                            IntOffset(-it.width * 2, it.height / 2)
-                                                        } + fadeOut(tween(duration, easing = ArtworkEmphasizedEasing))
+                                                    if (leaves) {
+                                                        slideOut(travel) { IntOffset(-it.width * 2, it.height / 2) } +
+                                                            fadeOut(tween(duration, easing = ArtworkEmphasizedEasing))
                                                     } else {
                                                         ExitTransition.None
                                                     },
                                             ).wrapContentSize(unbounded = true)
                                             .sharedElement(
-                                                rememberSharedContentState("${active.transitionId}:outgoing"),
+                                                sharedState,
                                                 animatedVisibilityScope = this@AnimatedContent,
                                                 boundsTransform = boundsTransform,
                                             ).size(
-                                                width = if (target == ArtworkStage.MIXING) side * DECK_SIZE else artworkWidth * enlargement,
-                                                height =
-                                                    if (target ==
-                                                        ArtworkStage.MIXING
-                                                    ) {
-                                                        side * DECK_SIZE
-                                                    } else {
-                                                        artworkHeight * enlargement
-                                                    },
+                                                width = if (mixing) side * DECK_SIZE else artworkWidth * scale,
+                                                height = if (mixing) side * DECK_SIZE else artworkHeight * scale,
                                             ).graphicsLayer {
-                                                shape = outline.shape(if (finished) 1f else morphProgress, rotation)
-                                                clip = true
-                                            },
-                                )
-                            }
-                            if (target != ArtworkStage.OUTGOING && active.incomingSongId != canvasSongId) {
-                                val incomingSharedState = rememberSharedContentState("${active.transitionId}:incoming")
-                                ArtworkImage(
-                                    painter = painters.getValue(active.incomingArtworkUrl),
-                                    video = incomingVideo.takeIf { target == stage },
-                                    songId = active.incomingSongId,
-                                    contentDescription = if (target == ArtworkStage.INCOMING) contentDescription else null,
-                                    modifier =
-                                        Modifier
-                                            .align(if (target == ArtworkStage.MIXING) Alignment.TopEnd else Alignment.Center)
-                                            .animateEnterExit(
-                                                enter =
-                                                    if (target == ArtworkStage.MIXING && !incomingSharedState.isMatchFound) {
-                                                        slideIn(tween(duration, easing = ArtworkEmphasizedEasing)) {
-                                                            IntOffset(it.width * 2, -it.height / 2)
-                                                        } + fadeIn(tween(duration / 2))
-                                                    } else {
-                                                        EnterTransition.None
-                                                    },
-                                                exit = ExitTransition.None,
-                                            ).wrapContentSize(unbounded = true)
-                                            .sharedElement(
-                                                incomingSharedState,
-                                                animatedVisibilityScope = this@AnimatedContent,
-                                                boundsTransform = boundsTransform,
-                                            ).size(
-                                                width = if (target == ArtworkStage.MIXING) side * DECK_SIZE else artworkWidth,
-                                                height = if (target == ArtworkStage.MIXING) side * DECK_SIZE else artworkHeight,
-                                            ).graphicsLayer {
-                                                shape = outline.shape(if (finished) morphProgress else 1f, rotation)
+                                                shape = outline.shape(if (incoming == finished) morphProgress else 1f, rotation)
                                                 clip = true
                                             },
                                 )
@@ -521,9 +500,4 @@ private fun coastingRotation(
     // Give the mask enough distance to brake without reversing or jumping in angular speed.
     val distance = if (remaining < initialVelocity / 3f) remaining + 30f else remaining
     return start + initialVelocity * t * (1f - t) * (1f - t) + distance * smoothStep(t)
-}
-
-private fun smoothStep(value: Float): Float {
-    val t = value.coerceIn(0f, 1f)
-    return t * t * (3f - 2f * t)
 }

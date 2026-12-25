@@ -167,13 +167,25 @@ internal fun TransitionFineTune(
         if (!state.isNone) {
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 val half = Modifier.weight(1f)
-                Ingredient(Res.string.mixing_ingredient_volume, state.volumeChoice, volumeNames, state::selectVolume, half)
-                Ingredient(Res.string.mixing_ingredient_eq, state.eqChoice, eqNames, state::selectEq, half)
+                Ingredient(
+                    Res.string.mixing_ingredient_volume,
+                    state.volumeChoice,
+                    volumeNames,
+                    { state.selectStyle(CustomIngredient.VOLUME, it) },
+                    half,
+                )
+                Ingredient(Res.string.mixing_ingredient_eq, state.eqChoice, eqNames, { state.selectStyle(CustomIngredient.EQ, it) }, half)
             }
             Row(horizontalArrangement = Arrangement.spacedBy(2.dp)) {
                 val half = Modifier.weight(1f)
-                Ingredient(Res.string.mixing_ingredient_filter, state.filterChoice, filterNames, state::selectFilter, half)
-                Ingredient(Res.string.mixing_ingredient_effects, state.effectiveFx, fxNames, state::selectFx, half)
+                Ingredient(
+                    Res.string.mixing_ingredient_filter,
+                    state.filterChoice,
+                    filterNames,
+                    { state.selectStyle(CustomIngredient.FILTER, it) },
+                    half,
+                )
+                Ingredient(Res.string.mixing_ingredient_effects, state.fxChoice, fxNames, state::selectFx, half)
             }
         }
     }

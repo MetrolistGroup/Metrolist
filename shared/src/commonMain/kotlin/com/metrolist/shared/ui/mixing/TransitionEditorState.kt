@@ -25,15 +25,15 @@ import com.metrolist.shared.playback.isBeatMatchable
 import com.metrolist.shared.playback.mix.CurvePoint
 import com.metrolist.shared.playback.mix.CustomCurve
 import com.metrolist.shared.playback.mix.CustomCurves
-import com.metrolist.shared.playback.mix.MixAutomation
 import com.metrolist.shared.playback.nearestIndex
 import com.metrolist.shared.playback.pulseRatio
 import com.metrolist.shared.playback.snapStartSeconds
 import com.metrolist.shared.playback.toMixSong
 import com.metrolist.shared.playback.toSpec
 import com.metrolist.shared.playback.transitionStartLimits
+import kotlinx.serialization.Serializable
+import kotlinx.serialization.json.Json
 import kotlin.math.abs
-import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 /** The editor's preset for "no saved transition": playback picks one. */
@@ -61,9 +61,9 @@ class TransitionEditorState(
     /** Only the beats near the songs' ends are known so far; the rest follow with the full analysis. */
     val findingBeats = listOf(outgoing, incoming).any { it?.detectorId?.endsWith(LOCAL_GRID_SUFFIX) == true }
     val outgoingBeats = outgoing?.tempo?.beats ?: DoubleArray(0)
-    val outgoingDownbeats = outgoing?.tempo?.downbeats ?: DoubleArray(0)
+    private val outgoingDownbeats = outgoing?.tempo?.downbeats ?: DoubleArray(0)
     val incomingBeats = incoming?.tempo?.beats ?: DoubleArray(0)
-    val incomingDownbeats = incoming?.tempo?.downbeats ?: DoubleArray(0)
+    private val incomingDownbeats = incoming?.tempo?.downbeats ?: DoubleArray(0)
 
     /** The blend lengths that fit these two songs. */
     val barOptions = availableBars(outgoing?.tempo?.bpm, minOf(outgoingDuration, incomingDuration))
@@ -126,23 +126,15 @@ class TransitionEditorState(
     /** The recipe the blend starts from: Auto plays the default one. */
     val preset: MixingPreset get() = if (isAuto) MixingPresets.DEFAULT else MixingPresets.byId(presetId)
 
-    /** The native style each ingredient plays: the override, else the recipe's own. */
-    val effectiveVolume: Int get() = volumeStyle ?: preset.volume
-    val effectiveEq: Int get() = eqStyle ?: preset.eq
-    val effectiveFilter: Int get() = filterStyle ?: preset.filter
-    val effectiveFx: Int get() = fxStyle ?: preset.fx
-
-    /** What each ingredient's menu shows as chosen: [CUSTOM_STYLE] when drawn by hand. */
-    val volumeChoice: Int get() = if (customCurves.volume != null) CUSTOM_STYLE else effectiveVolume
-    val eqChoice: Int get() = if (customCurves.eq != null) CUSTOM_STYLE else effectiveEq
-    val filterChoice: Int get() = if (customCurves.filter != null) CUSTOM_STYLE else effectiveFilter
+    /** What each ingredient plays, as its menu shows it: the override, else the recipe's own; [CUSTOM_STYLE] when drawn by hand. */
+    val volumeChoice: Int get() = if (customCurves.volume != null) CUSTOM_STYLE else volumeStyle ?: preset.volume
+    val eqChoice: Int get() = if (customCurves.eq != null) CUSTOM_STYLE else eqStyle ?: preset.eq
+    val filterChoice: Int get() = if (customCurves.filter != null) CUSTOM_STYLE else filterStyle ?: preset.filter
+    val fxChoice: Int get() = fxStyle ?: preset.fx
 
     /** Whether an ingredient was changed from the recipe, which makes the transition Custom. */
     val isCustom: Boolean
         get() = volumeStyle != null || eqStyle != null || filterStyle != null || fxStyle != null || !customCurves.isEmpty
-
-    /** The curves the blend automates, for drawing over the songs. */
-    val automation: MixAutomation get() = toSpec().automation()
 
     private var initial: MixingTransitionSpec
 
@@ -156,18 +148,20 @@ class TransitionEditorState(
 
     val isDirty: Boolean get() = if (isAuto) initial.presetId != AUTO_PRESET_ID else draft() != initial
 
-    // Save only on recreation or a new analysis, never while a point is moving.
-    internal fun saveEdits(): List<Any?> {
-        if (!isDirty) return emptyList()
-        return listOf(editing?.name) + initial.fields() + draft().fields()
-    }
+    @Serializable
+    private class Edits(
+        val editing: CustomIngredient?,
+        val initial: MixingTransitionSpec,
+        val draft: MixingTransitionSpec,
+    )
 
-    internal fun restoreEdits(fields: List<Any?>) {
-        if (fields.isEmpty()) return
-        val values = fields.iterator()
-        val ingredient = (values.next() as String?)?.let(CustomIngredient::valueOf)
-        initial = values.readSpec()
-        val edited = values.readSpec()
+    // Save only on recreation or a new analysis, never while a point is moving.
+    internal fun saveEdits(): String? = if (isDirty) Json.encodeToString(Edits(editing, initial, draft())) else null
+
+    internal fun restoreEdits(saved: String?) {
+        val edits = Json.decodeFromString<Edits>(saved ?: return)
+        val edited = edits.draft
+        initial = edits.initial
         if (edited.presetId == AUTO_PRESET_ID) {
             selectPreset(AUTO_PRESET_ID)
             return
@@ -183,54 +177,46 @@ class TransitionEditorState(
         filterStyle = edited.filterStyle
         fxStyle = edited.fxStyle
         customCurves = edited.customCurves ?: CustomCurves()
-        editing = ingredient
+        editing = edits.editing
         // The draft may have been placed before these beats were known.
         alignBars()
     }
 
-    /**
-     * Moves the outgoing song's blend start by [deltaSeconds]; [snap] puts it on the nearest beat once the move ends, and
-     * [toBar] on a bar line that is close, as letting go of a drag does.
-     */
-    fun moveOutgoing(
-        deltaSeconds: Double,
-        snap: Boolean = false,
-        toBar: Boolean = false,
-    ) {
-        markCustom()
-        val target = outgoingStart + deltaSeconds
-        outgoingStart =
-            if (snap) {
-                val downbeats = if (toBar) outgoingDownbeats else NO_DOWNBEATS
-                snapStartSeconds(target, outgoingBeats, downbeats, beatMatched, limits.outgoing, BAR_REACH_BEATS)
-            } else {
-                target.coerceIn(limits.outgoing)
-            }
-        if (snap) alignBars()
-    }
+    fun start(incoming: Boolean) = if (incoming) incomingStart else outgoingStart
 
-    fun moveIncoming(
+    fun beats(incoming: Boolean) = if (incoming) incomingBeats else outgoingBeats
+
+    fun downbeats(incoming: Boolean) = if (incoming) incomingDownbeats else outgoingDownbeats
+
+    /**
+     * Moves one song's blend start by [deltaSeconds]; [snap] puts it on the nearest beat once the move ends, and [toBar] on a
+     * bar line that is close, as letting go of a drag does.
+     */
+    fun moveStart(
+        incoming: Boolean,
         deltaSeconds: Double,
         snap: Boolean = false,
         toBar: Boolean = false,
     ) {
         markCustom()
-        val target = incomingStart + deltaSeconds
-        incomingStart =
+        val range = if (incoming) limits.incoming else limits.outgoing
+        val target = start(incoming) + deltaSeconds
+        val moved =
             if (snap) {
-                val downbeats = if (toBar) incomingDownbeats else NO_DOWNBEATS
-                snapStartSeconds(target, incomingBeats, downbeats, beatMatched, limits.incoming, BAR_REACH_BEATS)
+                val downbeats = if (toBar) downbeats(incoming) else NO_DOWNBEATS
+                snapStartSeconds(target, beats(incoming), downbeats, beatMatched, range, BAR_REACH_BEATS)
             } else {
-                target.coerceIn(limits.incoming)
+                target.coerceIn(range)
             }
+        if (incoming) incomingStart = moved else outgoingStart = moved
         if (snap) alignBars()
     }
 
     fun selectBars(count: Int) {
         markCustom()
         bars = count
-        moveOutgoing(0.0, snap = true)
-        moveIncoming(0.0, snap = true)
+        moveStart(incoming = false, 0.0, snap = true)
+        moveStart(incoming = true, 0.0, snap = true)
     }
 
     /** A named recipe replaces the whole one, overrides included; Auto also returns to its computed timing. */
@@ -252,33 +238,26 @@ class TransitionEditorState(
         }
     }
 
-    /** A native style, or [CUSTOM_STYLE] to draw the volume by hand. */
-    fun selectVolume(style: Int) {
-        if (style == CUSTOM_STYLE) return drawByHand(CustomIngredient.VOLUME)
+    /** A native style, or [CUSTOM_STYLE] to draw the ingredient by hand. */
+    fun selectStyle(
+        ingredient: CustomIngredient,
+        style: Int,
+    ) {
+        if (style == CUSTOM_STYLE) return drawByHand(ingredient)
         markCustom()
-        dropHandDrawn(CustomIngredient.VOLUME)
-        volumeStyle = style.takeIf { it != preset.volume }
-    }
-
-    fun selectEq(style: Int) {
-        if (style == CUSTOM_STYLE) return drawByHand(CustomIngredient.EQ)
-        markCustom()
-        dropHandDrawn(CustomIngredient.EQ)
-        eqStyle = style.takeIf { it != preset.eq }
-    }
-
-    fun selectFilter(style: Int) {
-        if (style == CUSTOM_STYLE) return drawByHand(CustomIngredient.FILTER)
-        markCustom()
-        dropHandDrawn(CustomIngredient.FILTER)
-        filterStyle = style.takeIf { it != preset.filter }
+        dropHandDrawn(ingredient)
+        when (ingredient) {
+            CustomIngredient.VOLUME -> volumeStyle = style.takeIf { it != preset.volume }
+            CustomIngredient.EQ -> eqStyle = style.takeIf { it != preset.eq }
+            CustomIngredient.FILTER -> filterStyle = style.takeIf { it != preset.filter }
+        }
     }
 
     /** Draws [ingredient] by hand from where its current curves start and end, and edits its points on the stage. */
     private fun drawByHand(ingredient: CustomIngredient) {
         markCustom()
         if (customCurves.of(ingredient) == null) {
-            val automation = automation
+            val automation = toSpec().automation()
             val curve =
                 when (ingredient) {
                     CustomIngredient.VOLUME -> CustomCurve.from(automation.volumeOut, automation.volumeIn)
@@ -433,59 +412,6 @@ class TransitionEditorState(
 
     // The raw preset id, so Auto stays distinct from the recipe it plays.
     private fun draft() = toSpec().copy(presetId = presetId)
-}
-
-// The editor places points in thousandths. Two shorts per point keep even six full curves under 25 KiB.
-private fun List<CurvePoint>.coordinates() =
-    ShortArray(size * 2) { i ->
-        val point = this[i / 2]
-        ((if (i % 2 == 0) point.u else point.value) * 1000).roundToInt().toShort()
-    }
-
-private fun MixingTransitionSpec.fields(): List<Any?> =
-    listOf(
-        outgoingStartMs,
-        incomingStartMs,
-        bars,
-        presetId,
-        beatMatch,
-        volumeStyle,
-        eqStyle,
-        filterStyle,
-        fxStyle,
-        timedSeconds,
-        customCurves?.volume?.outgoing?.coordinates(),
-        customCurves?.volume?.incoming?.coordinates(),
-        customCurves?.eq?.outgoing?.coordinates(),
-        customCurves?.eq?.incoming?.coordinates(),
-        customCurves?.filter?.outgoing?.coordinates(),
-        customCurves?.filter?.incoming?.coordinates(),
-    )
-
-private fun Iterator<Any?>.readSpec(): MixingTransitionSpec {
-    fun points() =
-        (next() as ShortArray?)?.let { data ->
-            List(data.size / 2) { i -> CurvePoint(data[i * 2] / 1000.0, data[i * 2 + 1] / 1000.0) }
-        }
-
-    fun curve(): CustomCurve? {
-        val outgoing = points()
-        val incoming = points()
-        return if (outgoing != null && incoming != null) CustomCurve(outgoing, incoming) else null
-    }
-    return MixingTransitionSpec(
-        outgoingStartMs = next() as Long,
-        incomingStartMs = next() as Long,
-        bars = next() as Int,
-        presetId = next() as String,
-        beatMatch = next() as Boolean,
-        volumeStyle = next() as Int?,
-        eqStyle = next() as Int?,
-        filterStyle = next() as Int?,
-        fxStyle = next() as Int?,
-        timedSeconds = next() as Double?,
-        customCurves = CustomCurves(curve(), curve(), curve()).takeUnless { it.isEmpty },
-    )
 }
 
 private val NO_DOWNBEATS = DoubleArray(0)

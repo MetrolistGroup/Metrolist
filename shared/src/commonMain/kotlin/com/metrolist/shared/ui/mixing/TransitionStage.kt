@@ -394,20 +394,11 @@ private class StageGestures(
     val onPinching: (Boolean) -> Unit,
 )
 
-private fun TransitionEditorState.startOf(incoming: Boolean) = if (incoming) incomingStart else outgoingStart
-
-private fun TransitionEditorState.moveStart(
-    incoming: Boolean,
-    deltaSeconds: Double,
-    snap: Boolean,
-    toBar: Boolean = false,
-) = if (incoming) moveIncoming(deltaSeconds, snap, toBar) else moveOutgoing(deltaSeconds, snap, toBar)
-
 /** The index of the bar line at or before a song's blend start. */
 private fun TransitionEditorState.barAt(incoming: Boolean): Int {
-    val downbeats = if (incoming) incomingDownbeats else outgoingDownbeats
-    val nearest = nearestIndex(downbeats, startOf(incoming))
-    return if (nearest >= 0 && downbeats[nearest] > startOf(incoming)) nearest - 1 else nearest
+    val downbeats = downbeats(incoming)
+    val nearest = nearestIndex(downbeats, start(incoming))
+    return if (nearest >= 0 && downbeats[nearest] > start(incoming)) nearest - 1 else nearest
 }
 
 /** Slides a song by [deltaPx] of the stage, with a haptic tick for every bar line that passes. */
@@ -497,7 +488,7 @@ private suspend fun PointerInputScope.stageGestures(current: () -> StageGestures
             }
 
             settled == null && incoming != null && point == null && audio != null -> {
-                val second = state.startOf(incoming) + stage.axis.seconds(position.x)
+                val second = state.start(incoming) + stage.axis.seconds(position.x)
                 audio.playSong(incoming, second.coerceAtLeast(0.0))
                 stage.haptics.perform(HapticEvent.LONG_PRESS)
                 try {
@@ -589,12 +580,12 @@ private suspend fun flingSong(
         var last = 0f
         if (velocity != 0f) {
             AnimationState(0f, velocity).animateDecay(exponentialDecay()) {
-                val before = state.startOf(incoming)
+                val before = state.start(incoming)
                 val delta = value - last
                 last = value
                 current().slide(incoming, delta)
                 // At the start's limit there is nowhere left to go.
-                if (delta != 0f && state.startOf(incoming) == before) cancelAnimation()
+                if (delta != 0f && state.start(incoming) == before) cancelAnimation()
             }
         }
     } finally {
@@ -666,7 +657,7 @@ private fun LaneFocus(
     val barsOnly = incoming && state.beatMatched
     val keySeconds = perBeat?.let { if (barsOnly) it * BEATS_PER_BAR else it }
     val title = if (incoming) state.to.title else state.from.title
-    val time = timeCode(state.startOf(incoming))
+    val time = timeCode(state.start(incoming))
     val beat = perBeat?.takeIf { state.beatMatched } ?: 1.0
     val bar = perBeat?.let { it * BEATS_PER_BAR } ?: 10.0
     val steps =
@@ -743,9 +734,9 @@ private fun TimePill(
     modifier: Modifier = Modifier,
 ) {
     val colors = MaterialTheme.colorScheme
-    val start = state.startOf(incoming)
-    val beats = if (incoming) state.incomingBeats else state.outgoingBeats
-    val downbeats = if (incoming) state.incomingDownbeats else state.outgoingDownbeats
+    val start = state.start(incoming)
+    val beats = state.beats(incoming)
+    val downbeats = state.downbeats(incoming)
     // Half a beat early still counts as on it.
     val beat = nearestIndex(beats, start)
     val bar = downbeats.indexOfLast { it <= start + 0.05 }

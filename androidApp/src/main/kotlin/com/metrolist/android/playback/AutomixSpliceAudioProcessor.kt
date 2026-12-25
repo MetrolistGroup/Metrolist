@@ -85,10 +85,7 @@ internal class AutomixSpliceAudioProcessor(
         next: PlaybackResource,
     ): Boolean {
         if (!accepts(transition)) return false
-        val splicer =
-            AutomixSplicer.open(transition) { original, mix ->
-                Timber.tag("MusicService").d("Automix splice entry level: played %.1f dB, mix %.1f dB", original, mix)
-            } ?: return false
+        val splicer = AutomixSplicer.open(transition) ?: return false
         // Playback may have passed the start while the mix was opened.
         if (!accepts(transition)) {
             splicer.close()

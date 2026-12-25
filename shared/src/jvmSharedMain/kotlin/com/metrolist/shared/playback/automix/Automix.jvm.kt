@@ -220,31 +220,48 @@ actual object Automix {
 
     actual val isSupported: Boolean get() = platform != null
 
-    /** Seeking back can make a late blend playable again. Keep the ordinary preload until the mix is ready. */
+    /**
+     * Renders the change from [current] to [next] into the playing song's outro. Null keeps the ordinary gapless preload:
+     * nothing to blend, no local audio, or a render that finished too late.
+     */
     @OptIn(ExperimentalCoroutinesApi::class)
     suspend fun renderForQueue(
-        current: PlaybackResource,
-        outgoingFile: File,
+        current: PlaybackResource?,
         next: PlaybackResource,
-        incomingFile: File,
-        pair: MixingPair?,
+        pair: suspend () -> MixingPair?,
+        outgoingFile: suspend (PlaybackResource) -> File?,
+        incomingFile: suspend () -> File?,
         playbackPosition: StateFlow<Long>,
         positionMs: () -> Long,
-        isCurrent: () -> Boolean = { true },
-        lead: Long = AUTOMIX_REPLACE_LEAD_MS,
-        outputSampleRate: Int,
+        isCurrent: () -> Boolean,
+        lead: Long,
+        outputSampleRate: () -> Int?,
         incomingGain: Float = next.normalizationGain() / current.normalizationGain(),
     ): AutomixTransition? {
+        fun skip(reason: String): AutomixTransition? {
+            Logger.d(TAG, "Mix skipped for ${next.videoId}: $reason")
+            return null
+        }
+        val pauseReason = platform?.pauseReason ?: return skip("unsupported device")
+        if (current == null) return skip("nothing playing")
+        if (current.hasVideo || current.isLive || next.isLive) return skip("video or live playback")
         try {
+            val songs = pair()
+            if (songs?.spec?.preset?.isNone == true) return skip("no transition set for this pair")
+            if (!isCurrent()) return skip("queue changed")
+            val outgoing = outgoingFile(current) ?: return skip("no local audio for current song")
+            val incoming = incomingFile() ?: return skip("no local audio for next song")
+            if (!isCurrent()) return skip("queue changed")
+            val sampleRate = outputSampleRate() ?: return skip("no active output")
             val (planned, timing) =
                 withContext(Dispatchers.Default) {
                     val spec =
-                        pair?.spec ?: if (pair?.outgoing?.waveform != null && pair.incoming?.waveform != null) {
-                            autoMixSpec(pair.outgoing.toMixSong(0.0), pair.incoming.toMixSong(0.0))
+                        songs?.spec ?: if (songs?.outgoing?.waveform != null && songs.incoming?.waveform != null) {
+                            autoMixSpec(songs.outgoing.toMixSong(0.0), songs.incoming.toMixSong(0.0))
                         } else {
                             null
                         }
-                    spec to spec?.let { timingOf(it, pair?.outgoing?.tempo, pair?.incoming?.tempo) }
+                    spec to spec?.let { timingOf(it, songs?.outgoing?.tempo, songs?.incoming?.tempo) }
                 }
             val deadline = timing?.let { (it.fadeStart * 1000).roundToLong() - lead } ?: Long.MAX_VALUE
 
@@ -256,13 +273,13 @@ actual object Automix {
                         holdingAnalysis {
                             prepareTransition(
                                 current.videoId,
-                                outgoingFile,
+                                outgoing,
                                 next.videoId,
-                                incomingFile,
+                                incoming,
                                 incomingGain,
-                                outputSampleRate,
+                                sampleRate,
                                 { !job.isActive },
-                                pair,
+                                songs,
                                 planned,
                                 timing,
                             )
@@ -270,10 +287,10 @@ actual object Automix {
                     }
                 }
 
-            val strain = platform?.pauseReason(true) ?: return null
+            // Seeking back can make a late blend playable again.
             val transition =
                 playbackPosition
-                    .combine(strain) { position, reason -> position < deadline && reason == null }
+                    .combine(pauseReason(true)) { position, reason -> position < deadline && reason == null }
                     .distinctUntilChanged()
                     .transformLatest { inTime -> if (inTime) emit(render()) }
                     .first() ?: return null
@@ -323,7 +340,7 @@ actual object Automix {
         if (key != null && previous?.first == key) {
             val mix = previous.second
             if (AutomixCache.available(mix.mixFile) && mix.mixFile.length() == (mix.endFrame - mix.startFrame) * 4) {
-                Logger.d(TAG, "Ready in ${(System.nanoTime() - started) / 1_000_000} ms: decode 0 ms, level 0 ms, mix 0 ms (reused)")
+                Logger.d(TAG, "Reused the last mix")
                 return mix
             }
         }
@@ -340,8 +357,6 @@ actual object Automix {
                 incoming.pcm.use { b ->
                     trimWorkDirectory(directory, setOf(a.file, b.file))
                     val spec = planned ?: autoMixSpec(outgoing.mixSong(pair?.outgoing), incoming.mixSong(pair?.incoming))
-                    val decoded = System.nanoTime()
-                    var leveled = decoded
                     val transition =
                         engine.renderTransition(
                             spec,
@@ -354,17 +369,13 @@ actual object Automix {
                             isCancelled,
                             pair?.outgoing?.tempo,
                             pair?.incoming?.tempo,
-                        ) {
-                            leveled = System.nanoTime()
-                        } ?: return null
+                        ) ?: return null
                     if (isCancelled()) throw MixCancelledException()
                     latestMix = key to transition
-                    val done = System.nanoTime()
                     Logger.d(
                         TAG,
-                        "Ready in ${(done - started) / 1_000_000} ms: decode ${(decoded - started) / 1_000_000} ms, " +
-                            "level ${(leveled - decoded) / 1_000_000} ms, mix ${(done - leveled) / 1_000_000} ms, " +
-                            "${transition.fadeStartMs}..${transition.fadeEndMs} ms, next resumes at ${transition.nextStartMs} ms",
+                        "Mixed in ${elapsedMs(started)} ms: ${transition.fadeStartMs}..${transition.fadeEndMs} ms, " +
+                            "next resumes at ${transition.nextStartMs} ms",
                     )
                     return transition
                 }
@@ -394,8 +405,7 @@ actual object Automix {
                 partial
             } else {
                 // A heat change also interrupts a pending download or native inference.
-                val waits = mutableSetOf<String>()
-                AnalysisStatus.waiting.remove(song.id)?.let { waits += it.name }
+                AnalysisStatus.waiting.remove(song.id)
                 AnalysisStatus.active = song.id
                 try {
                     device
@@ -403,17 +413,14 @@ actual object Automix {
                         .distinctUntilChanged()
                         .transformLatest { reason ->
                             AnalysisStatus.paused = reason
-                            if (reason != null) {
-                                waits += reason.name
-                            } else {
-                                if (!isWanted()) throw AnalysisDeferredException()
-                                val result =
-                                    analyzeSong(song.id, urgent, full, partial, waits, publish) {
-                                        if (!isWanted()) throw AnalysisDeferredException()
-                                        source(song, urgent)
-                                    }
-                                emit(result)
-                            }
+                            if (reason != null) return@transformLatest
+                            if (!isWanted()) throw AnalysisDeferredException()
+                            val result =
+                                analyzeSong(song.id, urgent, full, partial, publish) {
+                                    if (!isWanted()) throw AnalysisDeferredException()
+                                    source(song, urgent)
+                                }
+                            emit(result)
                         }.first()
                 } finally {
                     AnalysisStatus.active = null
@@ -457,33 +464,23 @@ actual object Automix {
         urgent: Boolean,
         full: Boolean,
         partial: SongAnalysisEntity?,
-        waits: MutableSet<String>,
         publish: suspend (SongAnalysisEntity) -> Unit,
         source: suspend () -> File?,
     ): SongAnalysisEntity? =
         withContext(Dispatchers.IO) {
             val platform = platform ?: return@withContext null
             val job = coroutineContext.job
-            var waited = 0L
-
-            fun activeTime() = System.nanoTime() - waited
 
             fun cancelled(): Boolean {
-                while (job.isActive && playbackPreparations.get() != 0) {
-                    val start = System.nanoTime()
-                    waits += "playback"
-                    Thread.sleep(PLAYBACK_YIELD_POLL_MS)
-                    waited += System.nanoTime() - start
-                }
+                while (job.isActive && playbackPreparations.get() != 0) Thread.sleep(PLAYBACK_YIELD_POLL_MS)
                 return !job.isActive
             }
 
             if (cancelled()) throw CancellationException()
             val generation = AutomixCache.generation
             val directory = File(platform.workDirectory, "analysis").apply { mkdirs() }
-            val saved = File(directory, songId.replace(Regex("[^A-Za-z0-9._-]"), "_") + ".mono")
+            val saved = File(directory, safeFileName(songId) + ".mono")
             val resumed = saved.isFile
-            val sourceStart = activeTime()
             val file = if (resumed) null else source()
             if (!resumed && file == null) {
                 // Songs nothing is waiting for are never downloaded, only analyzed once they are cached.
@@ -495,19 +492,17 @@ actual object Automix {
             val previous = partial?.takeIf { resumed }
             val restore = if (urgent) null else platform.enterBackground()
             try {
-                val started = activeTime()
+                val started = System.nanoTime()
                 val mono = if (file == null) readMono(saved) else decodeAutomixMono(file, urgent, ::cancelled)
                 if (mono.size < 3 * AUTOMIX_ANALYSIS_SAMPLE_RATE) {
                     // A truncated checkpoint says nothing about the original song.
                     if (resumed) throw IOException("Incomplete analysis audio")
                     throw UnsupportedMixSongException()
                 }
-                val decoded = activeTime()
                 // Save only interrupted or unfinished work. A completed full pass needs no PCM on disk.
                 var finished = false
                 try {
                     val pulse = engine.analyze(mono, quick = !full, ::cancelled)
-                    val analyzed = activeTime()
                     val row =
                         SongAnalysisEntity(
                             songId = songId,
@@ -522,7 +517,6 @@ actual object Automix {
                             waveform = previous?.waveform ?: loudnessEnvelope(mono, AUTOMIX_ANALYSIS_SAMPLE_RATE),
                         )
                     if (row.isPartial) publish(row)
-                    val ready = activeTime()
                     val key =
                         try {
                             previous?.keyName?.let { it to previous.keyConfidence }
@@ -532,16 +526,9 @@ actual object Automix {
                             Logger.w(TAG, "Key detection failed for $songId", error)
                             null
                         }
-                    val keyed = activeTime()
                     finished = !row.isPartial
                     val step = if (finished) "full" else "edges"
-                    Logger.d(
-                        TAG,
-                        "Analyzed $songId $step urgent=$urgent resumed=$resumed " +
-                            "source ${(started - sourceStart) / 1_000_000} ms, decode ${(decoded - started) / 1_000_000} ms, " +
-                            "model ${(analyzed - decoded) / 1_000_000} ms, " +
-                            "ready ${(ready - started) / 1_000_000} ms, key ${(keyed - ready) / 1_000_000} ms, playbackWait=${waited / 1_000_000} ms, waitedFor=$waits",
-                    )
+                    Logger.d(TAG, "Analyzed $songId $step in ${elapsedMs(started)} ms, urgent=$urgent resumed=$resumed")
                     row.copy(keyName = key?.first, keyConfidence = key?.second ?: 0.0)
                 } finally {
                     if (finished) {
@@ -550,15 +537,10 @@ actual object Automix {
                         saveAnalysisAudio(saved, mono, generation)
                     }
                 }
-            } catch (error: UnsupportedMixSongException) {
-                throw error
             } catch (error: MixCancelledException) {
                 throw CancellationException("Song analysis cancelled", error)
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: AnalysisDeferredException) {
-                throw error
             } catch (error: Throwable) {
+                if (error is UnsupportedMixSongException || error is CancellationException) throw error
                 saved.delete()
                 Logger.w(TAG, "Analysis of $songId failed", error)
                 null
@@ -612,7 +594,7 @@ actual object Automix {
         isCancelled: () -> Boolean,
     ): DecodedAutomixTrack {
         if (isCancelled()) throw MixCancelledException()
-        val song = id.replace(Regex("[^A-Za-z0-9._-]"), "_")
+        val song = safeFileName(id)
 
         // Match the actual span, not its padding: even a move across a grid boundary can reuse the same PCM.
         fun covers(
@@ -738,3 +720,5 @@ private fun readMono(file: File): FloatArray {
     }
     return samples
 }
+
+private fun elapsedMs(startedNanos: Long): Long = (System.nanoTime() - startedNanos) / 1_000_000

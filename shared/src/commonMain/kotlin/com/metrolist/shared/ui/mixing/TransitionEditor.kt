@@ -43,7 +43,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.runtime.saveable.listSaver
+import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -95,6 +95,7 @@ import com.metrolist.shared.playback.MixingTransitionChanges
 import com.metrolist.shared.playback.automix.MixPreviewSource
 import com.metrolist.shared.playback.automix.MixPreviewStatus
 import com.metrolist.shared.playback.automix.MixingLivePreview
+import com.metrolist.shared.playback.automix.mixingLivePreview
 import com.metrolist.shared.playback.fadesWithoutAnalysis
 import com.metrolist.shared.playback.mixingPlaylistKey
 import com.metrolist.shared.ui.components.analysisFailed
@@ -138,18 +139,18 @@ private val presetNames: Map<String, StringResource> =
 class TransitionDiscardGuard {
     internal var draft by mutableStateOf<TransitionEditorState?>(null)
     internal var pending by mutableStateOf<(() -> Unit)?>(null)
-    internal var restored: List<Any?> = emptyList()
+    internal var restored: String? = null
 
     /** A running save closes the editor itself, or keeps it open when it fails. */
     internal var saving by mutableStateOf(false)
 
-    val hasUnsavedEdits: Boolean get() = draft?.isDirty ?: restored.isNotEmpty()
+    val hasUnsavedEdits: Boolean get() = draft?.isDirty ?: (restored != null)
 
     companion object {
         val Saver =
-            listSaver<TransitionDiscardGuard, Any?>(
+            Saver<TransitionDiscardGuard, String>(
                 save = { it.draft?.saveEdits() ?: it.restored },
-                restore = { fields -> TransitionDiscardGuard().apply { restored = fields } },
+                restore = { edits -> TransitionDiscardGuard().apply { restored = edits } },
             )
     }
 
@@ -250,7 +251,7 @@ fun TransitionEditor(
     var saveFailed by remember(loaded) { mutableStateOf(false) }
     DisposableEffect(loaded, guard) {
         guard.draft = state
-        guard.restored = emptyList()
+        guard.restored = null
         onDispose {
             guard.draft = null
             guard.pending = null
@@ -316,7 +317,7 @@ private fun TransitionDiscardDialog(guard: TransitionDiscardGuard) {
             confirmButton = {
                 TextButton(onClick = {
                     guard.draft = null
-                    guard.restored = emptyList()
+                    guard.restored = null
                     guard.pending = null
                     leave()
                 }) { Text(stringResource(Res.string.mixing_discard)) }
@@ -338,7 +339,7 @@ private fun rememberEditorPreview(
     host: TransitionPreviewHost?,
 ): StageAudio? {
     if (host == null) return null
-    var session by remember(state.from.id, state.to.id, host) { mutableStateOf(MixingLivePreview(host::suspendPreview)) }
+    var session by remember(state.from.id, state.to.id, host) { mutableStateOf(mixingLivePreview(host::suspendPreview)) }
     val engine = session
     // The decoded audio outlives a state that is replaced when better beats arrive.
     val latest by rememberUpdatedState(state)
@@ -355,7 +356,7 @@ private fun rememberEditorPreview(
         start: MixingLivePreview.() -> Unit,
     ) {
         if (automatic && (!host.allowAutomatic || failed)) return
-        if (failed) session = MixingLivePreview(host::suspendPreview)
+        if (failed) session = mixingLivePreview(host::suspendPreview)
         pending = start
     }
 

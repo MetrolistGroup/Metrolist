@@ -147,6 +147,8 @@ object AutomixCache {
         }
 }
 
+internal fun safeFileName(id: String) = id.replace(Regex("[^A-Za-z0-9._-]"), "_")
+
 /** Interleaved little-endian float32 stereo PCM on disk. Positional reads are thread-safe. */
 class FileStereoPcm(
     val file: File,
@@ -189,25 +191,21 @@ class FileStereoPcm(
     override fun close() = channel.close()
 }
 
-/** Streams decoded PCM into a [FileStereoPcm] file. Without a [file] it only counts the frames. */
+/** Streams decoded PCM into a [FileStereoPcm] file. */
 class AutomixPcmWriter(
-    file: File?,
+    file: File,
 ) : Closeable {
-    private val output = file?.let { BufferedOutputStream(it.outputStream(), 1 shl 16) }
+    private val output = BufferedOutputStream(file.outputStream(), 1 shl 16)
     private val scratch = ByteBuffer.allocate(1 shl 16).order(ByteOrder.LITTLE_ENDIAN)
     var frames = 0L
         private set
 
-    fun writeStereo(
-        interleaved: FloatArray,
-        frameCount: Int = interleaved.size / 2,
-    ) {
-        frames += frameCount
-        if (output == null) return
+    fun writeStereo(interleaved: FloatArray) {
+        frames += interleaved.size / 2
         var offset = 0
-        while (offset < frameCount * 2) {
+        while (offset < interleaved.size) {
             if (scratch.remaining() < 4) flushScratch()
-            val count = minOf(frameCount * 2 - offset, scratch.remaining() / 4)
+            val count = minOf(interleaved.size - offset, scratch.remaining() / 4)
             scratch.asFloatBuffer().put(interleaved, offset, count)
             scratch.position(scratch.position() + count * 4)
             offset += count
@@ -217,7 +215,7 @@ class AutomixPcmWriter(
     private fun flushScratch() {
         val bytes = scratch.position()
         scratch.clear()
-        output?.write(scratch.array(), 0, bytes)
+        output.write(scratch.array(), 0, bytes)
     }
 
     override fun close() {
@@ -226,22 +224,14 @@ class AutomixPcmWriter(
 }
 
 /** Growable mono float buffer for analysis audio. */
-class MonoPcmBuffer(
-    initialCapacity: Int = AUTOMIX_ANALYSIS_SAMPLE_RATE * 60 * 5,
-) {
-    private var data = FloatArray(initialCapacity)
+class MonoPcmBuffer {
+    private var data = FloatArray(AUTOMIX_ANALYSIS_SAMPLE_RATE * 60 * 5)
     var size = 0
         private set
 
     fun add(sample: Float) {
         if (size == data.size) data = data.copyOf(data.size * 2)
         data[size++] = sample
-    }
-
-    fun add(samples: FloatArray) {
-        if (size + samples.size > data.size) data = data.copyOf(maxOf(data.size * 2, size + samples.size))
-        samples.copyInto(data, size)
-        size += samples.size
     }
 
     /** BeatWeave rejects analysis whose clock differs from the stereo source by more than 2 ms. */
