@@ -159,6 +159,9 @@ def serve_locked_keyring(root, empty):
         invocation.return_value(result)
 
     def answer():
+        if (root / "unlock-elsewhere").exists():
+            state["locked"] = False
+            (root / "unlock-elsewhere").unlink()
         for name in ("close-prompt", "answer-prompt"):
             if state["open"] and (root / name).exists():
                 dismissed = name == "close-prompt"
@@ -204,7 +207,11 @@ def run_prompt_session(classpath, java, root, mode="keyring-prompt"):
         finally:
             keyring.terminate()
             keyring.wait(timeout=5)
-    print(f"PASS isolated {mode}: silent startup, unanswered, closed, requested again and answered")
+    print(f"PASS isolated {mode}: silent startup, unanswered, closed, requested again and unlocked")
+
+
+def run_abandoned_prompt_session(classpath, java, root):
+    run_prompt_session(classpath, java, root, "empty-keyring-abandoned-prompt")
 
 
 def run_empty_prompt_session(classpath, java, root):
@@ -533,7 +540,7 @@ def run_session(classpath, java, root):
 
 
 SESSIONS = {"service": run_session, "portal": run_portal_session, "prompt": run_prompt_session,
-            "empty-prompt": run_empty_prompt_session}
+            "empty-prompt": run_empty_prompt_session, "abandoned-prompt": run_abandoned_prompt_session}
 
 
 def run_isolated(session, classpath_file, java):
@@ -572,7 +579,7 @@ def main():
         serve_secret_portal()
         return
     if args.locked_keyring:
-        serve_locked_keyring(Path(os.environ["METROLIST_CREDENTIAL_TEST_ROOT"]), args.locked_keyring == "empty-keyring-prompt")
+        serve_locked_keyring(Path(os.environ["METROLIST_CREDENTIAL_TEST_ROOT"]), args.locked_keyring != "keyring-prompt")
         return
     if args.classpath_file is None:
         parser.error("--classpath-file is required")

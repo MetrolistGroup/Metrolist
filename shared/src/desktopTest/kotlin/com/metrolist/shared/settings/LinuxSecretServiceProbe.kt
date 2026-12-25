@@ -229,10 +229,10 @@ object LinuxSecretServiceProbe {
                 assertEquals("SAPISID=fake-cookie", store.get("innerTubeCookie"))
             }
 
-            "empty-keyring-prompt" -> {
+            "empty-keyring-prompt", "empty-keyring-abandoned-prompt" -> {
                 assertTrue(store.isPending)
                 assertTrue(startupNanos < TimeUnit.SECONDS.toNanos(3L))
-                keyringPrompt(root, store)
+                keyringPrompt(root, store, if (args[0] == "empty-keyring-prompt") "answer-prompt" else "unlock-elsewhere")
                 settings.putString("innerTubeCookie", "SAPISID=fake-first-save")
                 assertFalse(store.recover(), "The service fails the first save")
                 assertFalse(desktopKeyringPromptClosed.value, "A provider failure is not a closed prompt")
@@ -269,12 +269,13 @@ object LinuxSecretServiceProbe {
     private fun keyringPrompt(
         root: File,
         store: LinuxSecretServiceStore,
+        unlock: String = "answer-prompt",
     ) {
         val events = File(root, "prompt-events")
 
         fun answer(name: String) {
             File(root, name).createNewFile()
-            runBlocking { awaitDesktopCredentialRetry(5_000L) }
+            runBlocking { awaitDesktopCredentialRetry(if (name == "unlock-elsewhere") 500L else 5_000L) }
             assertFalse(File(root, name).exists())
         }
 
@@ -297,7 +298,7 @@ object LinuxSecretServiceProbe {
         assertFalse(store.recover())
         awaitEvents(listOf("Prompt", "Prompt"))
         runBlocking { awaitDesktopCredentialRetry(100L) }
-        answer("answer-prompt")
+        answer(unlock)
         assertTrue(store.recover())
         assertFalse(desktopKeyringPromptClosed.value)
         assertEquals(listOf("Prompt", "Prompt"), events.readLines())

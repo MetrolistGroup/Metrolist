@@ -161,7 +161,7 @@ internal object LinuxKeyringPrompts {
     private val finished = Channel<Unit>(Channel.CONFLATED)
     private val closed = MutableStateFlow(false)
     private var asked = false
-    private var isRunning = false
+    private var running: Any? = null
 
     /** True after the user declined a prompt until the keyring works again or the user asks for another prompt. */
     val isClosed = closed.asStateFlow()
@@ -170,13 +170,14 @@ internal object LinuxKeyringPrompts {
     var isSaving = false
         private set
 
-    /** Returns null while a prompt is open, and after the user declined one until [allowAgain] or [reset]. */
+    /** Returns null while a prompt is open, and after the user declined one until [allowAgain] or [keyringAvailable]. */
     @Synchronized
     fun open(
         saving: Boolean,
         operation: () -> CredentialCommandResult,
     ): Future<CredentialCommandResult>? {
-        if (asked || isRunning) return null
+        if (asked || running != null) return null
+        val token = Any()
         val task =
             FutureTask {
                 var declined = false
@@ -188,31 +189,37 @@ internal object LinuxKeyringPrompts {
                     }
                 } finally {
                     synchronized(this) {
-                        isRunning = false
-                        isSaving = false
-                        // Any other failure is the provider's, so recovery keeps retrying.
-                        if (!declined) asked = false
-                        closed.value = asked
+                        if (running === token) {
+                            running = null
+                            isSaving = false
+                            // Any other failure is the provider's, so recovery keeps retrying.
+                            if (!declined) asked = false
+                            closed.value = asked
+                            // A provider failure waits for the retry delay, or a failing save would repeat without pause.
+                            if (succeeded || declined) finished.trySend(Unit)
+                        }
                     }
-                    // A provider failure waits for the retry delay, or a failing save would repeat without pause.
-                    if (succeeded || declined) finished.trySend(Unit)
                 }
             }
         Thread(task, "DesktopKeyringPrompt").apply { isDaemon = true }.start()
         asked = true
-        isRunning = true
+        running = token
         isSaving = saving
         return task
     }
 
+    /** Also abandons an unlock prompt that never finished. A pending save keeps its place because it can still write. */
     @Synchronized
-    fun reset() {
+    fun keyringAvailable() {
         asked = false
         closed.value = false
+        if (!isSaving) running = null
     }
 
+    @Synchronized
     fun allowAgain() {
-        reset()
+        asked = false
+        closed.value = false
         finished.trySend(Unit)
     }
 
@@ -568,10 +575,13 @@ private object LinuxSecretServiceWriter {
                         return CredentialCommandResult(1, "", "Credential items are unreadable")
                     }
                 }
-            if (record != null && access == LinuxKeyringAccess.ASK) LinuxKeyringPrompts.reset()
+            if (record != null && access == LinuxKeyringAccess.ASK) LinuxKeyringPrompts.keyringAvailable()
             if (payload == null) {
                 if (record != null) return CredentialCommandResult(0, record.payload, "")
-                if (access == LinuxKeyringAccess.SILENT || defaultKeyringState(currentService, cancellable) != DefaultKeyring.LOCKED) {
+                if (access == LinuxKeyringAccess.SILENT) return CredentialCommandResult(1, "", "")
+                val initialState = defaultKeyringState(currentService, cancellable)
+                if (initialState != DefaultKeyring.LOCKED) {
+                    if (access == LinuxKeyringAccess.ASK && initialState == DefaultKeyring.UNLOCKED) LinuxKeyringPrompts.keyringAvailable()
                     return CredentialCommandResult(1, "", "")
                 }
                 // A locked default keyring without an item still blocks the first save.
