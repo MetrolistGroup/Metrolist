@@ -266,6 +266,7 @@ internal fun TabletPlayerContent(
     val isShuffleOn = uiState.isShuffleOn
     val isTv = LocalIsTv.current
     val hapticManager = rememberMetrolistHaptics()
+    val transport = rememberPlayerTransport(viewModel, hapticManager)
     val platform = LocalPlayerPlatform.current
     val playerConnection = LocalPlayerSession.current
     val isPlaybackLoading by viewModel.isPlaybackLoading.collectWhilePlayerActive()
@@ -632,30 +633,11 @@ internal fun TabletPlayerContent(
                                             isPlaying = isPlaying,
                                             isLoading = isPlaybackLoading && LocalPlayerContentActive.current,
                                             showLoadingIndicator = !(showVideoButton && isVideoModeResolving),
-                                            onSkipPrevious = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.previous()
-                                            },
-                                            onTogglePlay = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen play pause click isPlaying=$isPlaying")
-                                                viewModel.togglePlayPause()
-                                            },
-                                            onSkipNext = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.next()
-                                            },
-                                            onLongSkipPrevious = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen previous long click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.previousTrack()
-                                            },
-                                            onLongSkipNext = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen next long click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.nextTrack()
-                                            },
+                                            onSkipPrevious = transport::skipPrevious,
+                                            onTogglePlay = transport::togglePlay,
+                                            onSkipNext = transport::skipNext,
+                                            onLongSkipPrevious = transport::skipToPreviousTrack,
+                                            onLongSkipNext = transport::skipToNextTrack,
                                             sideButtonColor = playerAccentContentColor(),
                                             modifier = Modifier.fillMaxWidth(),
                                         )
@@ -666,30 +648,11 @@ internal fun TabletPlayerContent(
                                             showLoadingIndicator = !(showVideoButton && isVideoModeResolving),
                                             playText = stringResource(Res.string.play),
                                             pauseText = stringResource(Res.string.pause),
-                                            onSkipPrevious = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.previous()
-                                            },
-                                            onTogglePlay = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen play pause click isPlaying=$isPlaying")
-                                                viewModel.togglePlayPause()
-                                            },
-                                            onSkipNext = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.next()
-                                            },
-                                            onLongSkipPrevious = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen previous long click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.previousTrack()
-                                            },
-                                            onLongSkipNext = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen next long click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.nextTrack()
-                                            },
+                                            onSkipPrevious = transport::skipPrevious,
+                                            onTogglePlay = transport::togglePlay,
+                                            onSkipNext = transport::skipNext,
+                                            onLongSkipPrevious = transport::skipToPreviousTrack,
+                                            onLongSkipNext = transport::skipToNextTrack,
                                             showLabels = true,
                                             sideButtonContainerColor = sideButtonContainerColor,
                                             sideButtonContentColor = sideButtonContentColor,
@@ -1046,6 +1009,7 @@ internal fun LandscapePlayerContent(
         MaterialTheme.motionScheme.defaultEffectsSpec(),
     )
     val hapticManager = rememberMetrolistHaptics()
+    val transport = rememberPlayerTransport(viewModel, hapticManager)
     val platform = LocalPlayerPlatform.current
     val lyricsExpanded = canExpandLyrics && uiState.isLyricsVisible && uiState.isLyricsExpanded
     val controlsVisible = !uiState.isLyricsExpanded || !Settings.shared.lyricsHideStatusBarInFullscreen
@@ -1861,30 +1825,11 @@ internal fun LandscapePlayerContent(
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     viewModel.toggleRepeat()
                                                 },
-                                                onSkipPrevious = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.previous()
-                                                },
-                                                onTogglePlay = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen play pause click isPlaying=$isPlaying")
-                                                    viewModel.togglePlayPause()
-                                                },
-                                                onSkipNext = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.next()
-                                                },
-                                                onLongSkipPrevious = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen previous long click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.previousTrack()
-                                                },
-                                                onLongSkipNext = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen next long click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.nextTrack()
-                                                },
+                                                onSkipPrevious = transport::skipPrevious,
+                                                onTogglePlay = transport::togglePlay,
+                                                onSkipNext = transport::skipNext,
+                                                onLongSkipPrevious = transport::skipToPreviousTrack,
+                                                onLongSkipNext = transport::skipToNextTrack,
                                                 onToggleLike = {
                                                     Logger.d("Haptics", "Trigger PlayerScreen like click liked=$isLiked")
                                                     hapticManager.perform(HapticEvent.PRESS)
@@ -1924,30 +1869,11 @@ internal fun LandscapePlayerContent(
                                                 isPlaying = isPlaying,
                                                 isLoading = isPlaybackLoading && LocalPlayerContentActive.current,
                                                 showLoadingIndicator = !(showTopVideoSwitch && isVideoModeResolving),
-                                                onSkipPrevious = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.previous()
-                                                },
-                                                onTogglePlay = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen play pause click isPlaying=$isPlaying")
-                                                    viewModel.togglePlayPause()
-                                                },
-                                                onSkipNext = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.next()
-                                                },
-                                                onLongSkipPrevious = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen previous long click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.previousTrack()
-                                                },
-                                                onLongSkipNext = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen next long click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.nextTrack()
-                                                },
+                                                onSkipPrevious = transport::skipPrevious,
+                                                onTogglePlay = transport::togglePlay,
+                                                onSkipNext = transport::skipNext,
+                                                onLongSkipPrevious = transport::skipToPreviousTrack,
+                                                onLongSkipNext = transport::skipToNextTrack,
                                                 sideButtonColor = playerAccentContentColor(),
                                                 modifier = Modifier.fillMaxWidth(),
                                             )
@@ -1960,30 +1886,11 @@ internal fun LandscapePlayerContent(
                                                 showLoadingIndicator = !(showTopVideoSwitch && isVideoModeResolving),
                                                 playText = stringResource(Res.string.play),
                                                 pauseText = stringResource(Res.string.pause),
-                                                onSkipPrevious = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.previous()
-                                                },
-                                                onTogglePlay = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen play pause click isPlaying=$isPlaying")
-                                                    viewModel.togglePlayPause()
-                                                },
-                                                onSkipNext = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.next()
-                                                },
-                                                onLongSkipPrevious = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen previous long click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.previousTrack()
-                                                },
-                                                onLongSkipNext = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen next long click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.nextTrack()
-                                                },
+                                                onSkipPrevious = transport::skipPrevious,
+                                                onTogglePlay = transport::togglePlay,
+                                                onSkipNext = transport::skipNext,
+                                                onLongSkipPrevious = transport::skipToPreviousTrack,
+                                                onLongSkipNext = transport::skipToNextTrack,
                                                 showLabels = true,
                                                 sideButtonContainerColor =
                                                     if (isTv) MaterialTheme.colorScheme.secondaryContainer else sideButtonContainerColor,
