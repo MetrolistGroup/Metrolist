@@ -579,15 +579,19 @@ private fun FullscreenVideoControls(
     onShowDetailsDialog: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    var isDragging by remember { mutableStateOf(false) }
-    var dragProgress by remember { mutableStateOf(0f) }
-    val duration by PlayerState.player.duration.collectAsState(0L)
+    val duration by PlayerState.playbackDuration.collectAsState()
     val isLive = playerIsLiveStream()
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
     var sliderWidthPx by remember { mutableIntStateOf(0) }
     val smoothPosition = rememberPlayerProgressPosition(duration, sliderWidthPx, isLive)
+    val seek = smoothPosition.seek
+    var dragProgress by remember(seek) { mutableStateOf(0f) }
+    DisposableEffect(seek) {
+        onDispose { if (seek.isDragging) onDraggingChange(false) }
+    }
+    val currentOccurrenceId = PlayerState.currentTrackOccurrenceId
     var pendingSeek by rememberPendingSeekPosition(
-        songId = PlayerState.currentTrack?.id,
+        songId = currentOccurrenceId,
         durationMs = duration,
         enabled = !isListenTogetherGuest && !isLive && duration > 0L,
         position = { PlayerState.playbackPosition.value },
@@ -629,7 +633,6 @@ private fun FullscreenVideoControls(
             ) {
                 val canSeek = !isListenTogetherGuest && !isLive
                 val metroTransitionState = remember { MetroProgressTransitionState() }
-                val currentOccurrenceId = PlayerState.currentTrackOccurrenceId
 
                 if (isLive) {
                     LiveBadge()
@@ -649,20 +652,21 @@ private fun FullscreenVideoControls(
                     PlayerProgressTime(
                         automix = smoothPosition.automix,
                         positionProvider = {
-                            if (isDragging) (dragProgress * duration).toLong() else pendingSeek?.targetMs ?: smoothPosition.longValue
+                            if (seek.isDragging) (dragProgress * duration).toLong() else pendingSeek?.targetMs ?: smoothPosition.longValue
                         },
                         style = MaterialTheme.typography.labelMedium,
                         color = Color.White.copy(alpha = 0.9f),
                     )
                     PlayerSlider(
+                        durationMs = duration,
                         automix = smoothPosition.automix,
                         songId = currentOccurrenceId,
                         metroTransitionState = metroTransitionState,
                         value =
-                            if (isDragging || pendingSeek != null) dragProgress else sampledProgress.coerceIn(0f, 1f),
+                            if (seek.isDragging || pendingSeek != null) dragProgress else sampledProgress.coerceIn(0f, 1f),
                         valueProvider = {
                             when {
-                                isDragging -> dragProgress
+                                seek.isDragging -> dragProgress
                                 pendingSeek != null -> pendingSeek!!.targetMs.toFloat() / duration
                                 duration > 0L -> (smoothPosition.longValue.toFloat() / duration).coerceIn(0f, 1f)
                                 else -> 0f
@@ -670,22 +674,17 @@ private fun FullscreenVideoControls(
                         },
                         onValueChange = {
                             if (canSeek) {
-                                if (!isDragging) smoothPosition.seek.start(smoothPosition.automix)
+                                if (!seek.isDragging) seek.start()
                                 pendingSeek = null
-                                isDragging = true
                                 onDraggingChange(true)
                                 dragProgress = it
                                 onUserInteract()
                             }
                         },
                         onValueChangeFinished = {
-                            if (!smoothPosition.seek.canFinish()) {
-                                isDragging = false
-                                onDraggingChange(false)
-                            } else if (canSeek) {
+                            onDraggingChange(false)
+                            if (seek.finish() && canSeek) {
                                 pendingSeek = PendingSeekPosition((dragProgress * duration).toLong(), PlayerState.playbackPosition.value)
-                                isDragging = false
-                                onDraggingChange(false)
                                 PlayerState.seekTo(dragProgress)
                                 onUserInteract()
                             }

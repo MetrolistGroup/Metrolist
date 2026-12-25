@@ -145,10 +145,12 @@ internal fun PlayerProgressSlider(
     val bufferedProgress by viewModel.bufferedProgress.collectPlaybackDisplayState(positionActive) {
         progressAtPixel(it, progressWidthPx)
     }
-    var sliderValue by remember(songId, duration, isLive) { mutableFloatStateOf(0f) }
-    var isDraggingSlider by remember(songId, duration, isLive) { mutableStateOf(false) }
+    val occurrenceId = viewModel.currentTrackOccurrenceId.collectWhilePlayerActive(positionActive).value
+    val seekId = occurrenceId ?: songId
+    var sliderValue by remember(seekId, duration, isLive) { mutableFloatStateOf(0f) }
+    var isDraggingSlider by remember(seekId, duration, isLive) { mutableStateOf(false) }
     var pendingSeek by rememberPendingSeekPosition(
-        songId = songId,
+        songId = seekId,
         durationMs = duration,
         enabled = canSeek && !isLive && duration > 0L,
         position = { sampledPositionState.value },
@@ -173,8 +175,7 @@ internal fun PlayerProgressSlider(
         }
 
     val metroTransitionState = remember { MetroProgressTransitionState() }
-    val occurrenceId by viewModel.currentTrackOccurrenceId.collectWhilePlayerActive(positionActive)
-    key(songId, isLive) {
+    key(songId, occurrenceId, duration, isLive) {
         PlaybackProgressSlider(
             songId = occurrenceId,
             automix = automix,
@@ -213,7 +214,7 @@ internal fun PlayerProgressSlider(
                             targetMs = (sliderValue.coerceIn(0f, 1f).toDouble() * duration).toLong(),
                             previousPositionMs = viewModel.currentPosition.value,
                         )
-                    if (viewModel.seekTo(sliderValue, duration, songId)) pendingSeek = seek
+                    if (viewModel.seekTo(sliderValue, duration, songId, occurrenceId)) pendingSeek = seek
                 }
                 isDraggingSlider = false
             },

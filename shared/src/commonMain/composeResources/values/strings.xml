@@ -3288,6 +3288,7 @@
     <string name="mixing_keep_editing">Keep editing</string>
     <!-- Translators: Button that closes the transition editor and throws away unsaved changes. -->
     <string name="mixing_discard">Discard</string>
+    <string name="mixing_save_failed">Couldn't save the transition. Try again.</string>
     <!-- Translators: Length of a transition in musical bars, e.g. "8 bars". -->
     <string name="mixing_bars">%1$d bars</string>
     <!-- Translators: Button in the transition editor that plays the transition between the two songs. -->

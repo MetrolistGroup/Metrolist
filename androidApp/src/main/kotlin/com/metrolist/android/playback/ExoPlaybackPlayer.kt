@@ -853,6 +853,7 @@ class ExoPlaybackPlayer(
     override val wantsPlaybackState: StateFlow<Boolean> = _wantsPlayback.asStateFlow()
     override val playbackSuppressionReason: StateFlow<Int> = _playbackSuppressionReason.asStateFlow()
     override val volume: StateFlow<Float> = displayVolumeState.asStateFlow()
+    override val localVolume: StateFlow<Float> get() = _volume
     override val playbackSpeed: StateFlow<Float> = _playbackSpeed.asStateFlow()
     override val playbackPitch: StateFlow<Float> = _playbackPitch.asStateFlow()
     override val currentPosition: StateFlow<Long> = _currentPosition.asStateFlow()

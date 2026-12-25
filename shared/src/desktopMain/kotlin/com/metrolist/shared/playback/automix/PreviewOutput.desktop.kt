@@ -13,7 +13,11 @@ internal actual fun openPreviewOutput(sampleRate: Int): PreviewOutput {
     return object : PreviewOutput {
         private var bytes = ByteArray(0)
 
-        override val playedFrames get() = sink.longFramePosition
+        override val playedFrames: Long
+            get() {
+                check(sink.isOpen) { "Preview output closed" }
+                return sink.longFramePosition
+            }
 
         override fun write(
             samples: ShortArray,
@@ -26,8 +30,10 @@ internal actual fun openPreviewOutput(sampleRate: Int): PreviewOutput {
                 .asShortBuffer()
                 .put(samples, 0, frames * 2)
             var offset = 0
-            while (offset < frames * 4 && sink.isOpen) {
+            while (offset < frames * 4) {
+                check(sink.isOpen) { "Preview output closed" }
                 val written = sink.write(bytes, offset, frames * 4 - offset)
+                check(written >= 0) { "Preview output failed" }
                 offset += written
                 // PipeWire takes only what fits instead of waiting.
                 if (written == 0) Thread.sleep(5)

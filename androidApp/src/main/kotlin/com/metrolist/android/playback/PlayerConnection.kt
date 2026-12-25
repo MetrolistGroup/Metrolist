@@ -70,7 +70,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -81,6 +83,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.getString
 import timber.log.Timber
 
@@ -1281,11 +1284,32 @@ class PlayerConnection(
     }
 
     /** A local copy of [song] for the transition editor's live preview. */
-    suspend fun mixPreviewSource(song: SongItem): MixPreviewSource? = musicService?.mixPreviewSource(song)
+    suspend fun mixPreviewSource(song: SongItem): MixPreviewSource? {
+        if (musicService == null) {
+            ensureConnected()
+            withTimeoutOrNull(5_000L) { isConnected.first { it } } ?: return null
+        }
+        return musicService?.mixPreviewSource(song)
+    }
 
-    /** Stops normal playback before the transition editor's preview plays. */
-    fun pauseForMixPreview() {
-        musicService?.player?.pause()
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val mixPreviewVolume: Flow<Float> get() = isConnected.flatMapLatest { musicService?.player?.localVolume ?: flowOf(0f) }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val mixPreviewPlaybackStarts: Flow<Boolean>
+        get() =
+            isConnected
+                .flatMapLatest { musicService?.player?.isPlaying ?: flowOf(false) }
+                .distinctUntilChanged()
+                .drop(1)
+                .filter { it && musicService?.player?.isPlaying?.value == true && !AndroidDeviceConnect.manager.remote.isFollowing }
+
+    fun pauseForMixPreview(): Boolean {
+        val player = musicService?.player ?: return false
+        if (AndroidListenTogetherManager.isGuestPlaybackLocked) return false
+        if (AndroidDeviceConnect.manager.remote.isFollowing || castState.value.isConnected) return true
+        player.pause()
+        return !player.wantsPlayback
     }
 
     override fun togglePlayPause() = setPlayback(null)

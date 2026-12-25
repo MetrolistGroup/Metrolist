@@ -49,7 +49,12 @@ internal actual fun openPreviewOutput(sampleRate: Int): PreviewOutput {
             samples: ShortArray,
             frames: Int,
         ) {
-            check(track.write(samples, 0, frames * 2) >= 0) { "Audio output failed" }
+            var offset = 0
+            while (offset < frames * 2) {
+                val written = track.write(samples, offset, frames * 2 - offset)
+                check(written > 0) { "Audio output failed" }
+                offset += written
+            }
         }
 
         override fun close() {

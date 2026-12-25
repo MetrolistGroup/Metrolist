@@ -113,7 +113,7 @@ fun LyricsEditorScreen(
     val repository = remember { KoinPlatform.getKoin().get<LyricsRepository>() }
     val scope = remember(songId) { CoroutineScope(SupervisorJob() + Dispatchers.Main) }
     val latestChanged by rememberUpdatedState(onChanged)
-    val editor = remember(songId) { runCatching { LyricsEditor(rawLyrics) }.getOrElse { LyricsEditor("").apply { edit(rawLyrics, 0) } } }
+    var editor by remember(songId) { mutableStateOf(LyricsEditor("")) }
     val autosave = remember(songId) { LyricsEditorAutosave(songId, repository, scope) { latestChanged() } }
     var revision by remember(songId) { mutableIntStateOf(0) }
     var ready by remember(songId) { mutableStateOf(false) }
@@ -125,7 +125,7 @@ fun LyricsEditorScreen(
     val importText = remember { TextFieldState() }
     var rejectedImportText by remember { mutableStateOf<String?>(null) }
     val importError = rejectedImportText != null
-    val textState = remember(songId) { LyricsEditorTextState(editor) }
+    var textState by remember(songId) { mutableStateOf(LyricsEditorTextState(editor)) }
     val textFieldState = textState.field
     val failed by autosave.failed.collectAsState()
     val playback = LocalPlaybackController.current
@@ -146,9 +146,12 @@ fun LyricsEditorScreen(
     }
 
     LaunchedEffect(songId) {
-        repository.getUserLyricsDraft(songId)?.let { editor.edit(it, 0) }
-        textState.resetInput()
-        revision++
+        // The player may still be showing the previous document when the editor reopens.
+        val saved = repository.getLyricsForEditing(songId)
+        val source = saved?.userLyrics ?: rawLyrics
+        editor = runCatching { LyricsEditor(source) }.getOrElse { LyricsEditor("").apply { edit(source, 0) } }
+        saved?.userLyricsDraft?.let { editor.edit(it, 0) }
+        textState = LyricsEditorTextState(editor)
         ready = true
     }
     DisposableEffect(songId, lifecycle) {

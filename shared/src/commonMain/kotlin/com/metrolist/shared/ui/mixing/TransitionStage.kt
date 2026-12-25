@@ -106,6 +106,7 @@ import com.metrolist.shared.ui.haptics.MetrolistHaptics
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
+import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -542,8 +543,9 @@ private suspend fun PointerInputScope.stageGestures(current: () -> StageGestures
                         stage.onDragged(incoming)
                         current().slide(incoming, travel.x)
                     }
+                    // A point owns the movement that crossed touch slop, before the parent scroll sees it.
+                    var event = if (point != null && settled != null) currentEvent else awaitPointerEvent()
                     while (true) {
-                        val event = awaitPointerEvent()
                         val change = event.changes.firstOrNull { it.id == down.id } ?: break
                         if (change.isConsumed || !change.pressed) break
                         velocity.addPosition(change.uptimeMillis, change.position)
@@ -555,6 +557,7 @@ private suspend fun PointerInputScope.stageGestures(current: () -> StageGestures
                         } else {
                             current().slide(incoming, delta.x)
                         }
+                        event = awaitPointerEvent()
                     }
                     dragging = false
                 } finally {
@@ -684,6 +687,7 @@ private fun LaneFocus(
             .height(LANE_HEIGHT)
             .focusOutline(RoundedCornerShape(BOX_RADIUS))
             .focusRequester(lane.focus)
+            .retainPlaybackKeyFocus()
             .onKeyEvent { event ->
                 val step = keyboardStep(event, state.beatMatched, keySeconds) ?: return@onKeyEvent false
                 if (event.type == KeyEventType.KeyDown) state.moveStart(incoming, step.first, step.second)
