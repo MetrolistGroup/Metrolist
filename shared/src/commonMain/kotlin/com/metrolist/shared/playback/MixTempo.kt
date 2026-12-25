@@ -42,7 +42,7 @@ class MixTempo internal constructor(
         if (fit == null || detected.size < 4) return@lazy detected
         val grid = if (fit.steady) fit.localBeats(detected) else fillGaps(detected, 60 / fit.bpm)
         // Two centred averages give a triangular window. The 20 ms detector steps shouldn't modulate playback speed.
-        coverSong(smooth(smooth(grid)), songSeconds)
+        coverSong(if (fit.steady) smooth(smooth(grid)) else followTempo(grid), songSeconds)
     }
 
     val downbeats by lazy {
@@ -55,7 +55,12 @@ class MixTempo internal constructor(
             val first = votes.indices.maxBy { votes[it] }
             if (votes[first] >= indices.size * 0.8) return@lazy beats.filterIndexed { i, _ -> i % BEATS_PER_BAR == first }.toDoubleArray()
         }
-        DoubleArray(indices.size) { beats[indices[it]] }
+        val gaps = indices.zipWithNext { a, b -> b - a }
+        if (gaps.count { it == BEATS_PER_BAR } * 2 <= gaps.size) return@lazy DoubleArray(indices.size) { beats[indices[it]] }
+        // A song in four that also reports half bars, as over a slowing outro, keeps its whole ones.
+        var last = -BEATS_PER_BAR
+        val whole = indices.filter { index -> (index - last >= BEATS_PER_BAR).also { if (it) last = index } }
+        DoubleArray(whole.size) { beats[whole[it]] }
     }
 }
 
@@ -168,8 +173,23 @@ private fun coverSong(
     }
 }
 
-private fun smooth(times: DoubleArray): DoubleArray {
-    val radius = minOf(2 * BEATS_PER_BAR, times.lastIndex)
+/** Wide averages round off a tempo change and leave its beats early or late, so there the pulse follows nearby beats instead. */
+private fun followTempo(times: DoubleArray): DoubleArray {
+    val wide = smooth(smooth(times))
+    val near = smooth(times, reach = 2)
+    return DoubleArray(times.size) { i ->
+        val around = maxOf(0, i - BEATS_PER_BAR)..minOf(times.lastIndex, i + BEATS_PER_BAR)
+        val away = abs(around.sumOf { near[it] - wide[it] } / around.count())
+        val weight = ((away - 0.04) / 0.04).coerceIn(0.0, 1.0)
+        wide[i] + (near[i] - wide[i]) * weight
+    }
+}
+
+private fun smooth(
+    times: DoubleArray,
+    reach: Int = 2 * BEATS_PER_BAR,
+): DoubleArray {
+    val radius = minOf(reach, times.lastIndex)
     val last = times.lastIndex
     val head = (times[radius] - times.first()) / radius
     val tail = (times.last() - times[last - radius]) / radius

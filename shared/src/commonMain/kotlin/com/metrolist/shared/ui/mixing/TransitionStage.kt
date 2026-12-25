@@ -123,6 +123,7 @@ internal class StageAudio(
     val status: State<MixPreviewStatus>,
     val playhead: State<MixPreviewPlayhead?>,
     val waveforms: State<MixPreviewWaveforms>,
+    val matched: State<Boolean>,
     val toggle: () -> Unit,
     val playSong: (incoming: Boolean, fromSeconds: Double) -> Unit,
     val stop: () -> Unit,

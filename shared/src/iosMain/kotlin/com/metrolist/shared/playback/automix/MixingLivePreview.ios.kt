@@ -13,6 +13,7 @@ actual class MixingLivePreview actual constructor(
     actual val status: StateFlow<MixPreviewStatus> = MutableStateFlow(MixPreviewStatus.STOPPED)
     actual val playhead: StateFlow<MixPreviewPlayhead?> = MutableStateFlow(null)
     actual val waveforms: StateFlow<MixPreviewWaveforms> = MutableStateFlow(MixPreviewWaveforms())
+    actual val matched: StateFlow<Boolean> = MutableStateFlow(true)
 
     actual suspend fun load(
         outgoing: MixPreviewSource,
