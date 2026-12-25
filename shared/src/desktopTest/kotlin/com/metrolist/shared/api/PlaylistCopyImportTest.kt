@@ -418,6 +418,21 @@ class PlaylistCopyImportTest {
                 )
                 assertEquals(entries, database.dao().playlistSongMaps(playlist.id, 0))
 
+                // A small selection from a large source must not save the other songs as pending.
+                val large = List(1200) { index -> CsvTrack("Track $index", "Artist", null) }
+                val repeatImport = group.copy(tracks = large, destination = Destination.EXISTING(playlist))
+                assertEquals(setOf("file:///A.flac", "file:///B.flac", "file:///C.flac"), manager.existingRecordingIds(repeatImport))
+                val selection = MutableList(large.size) { ReviewChoice(skipped = true) }
+                selection[17] = ReviewChoice(SongItem("first", "First", null, emptyList(), null))
+                selection[1199] = ReviewChoice(SongItem("last", "Last", null, emptyList(), null))
+                val chosen = ReviewBatch(listOf(repeatImport), listOf(selection)).stage(writer).save {}
+                assertEquals(2, chosen.results.single().added)
+                assertEquals(
+                    entries.map { it.songId } + listOf("first", "last"),
+                    database.dao().playlistSongMaps(playlist.id, 0).map { it.songId },
+                )
+                assertTrue(writer.pending().isEmpty())
+
                 // An earlier like is not proof that the new title was committed.
                 val liked = checkNotNull(rows[0].match)
                 SongLikeState.replaceLikesLocally(listOf(liked))
@@ -839,7 +854,7 @@ class PlaylistCopyImportTest {
                             playlist(sourceSongs)
                         } else {
                             destinationReads++
-                            playlist(destinationSongs)
+                            playlist(destinationSongs, "Destination")
                         }
                     respond(response, headers = headersOf(HttpHeaders.ContentType, "application/json"))
                 },
@@ -847,7 +862,8 @@ class PlaylistCopyImportTest {
         val tube = InnerTube(client, retryDelay = {}).apply { cookie = "SAPISID=test" }
         Settings.replaceSharedForTest(Settings(MapSettings()))
         try {
-            val writer = ReviewWriter(database, YouTubeRepository(tube), journal.toFile())
+            val repository = YouTubeRepository(tube)
+            val writer = ReviewWriter(database, repository, journal.toFile())
             val destination = PlaylistEntity(id = "local-cache", name = "Destination", browseId = "PLdestination", isEditable = true)
             database.dao().insert(destination.copy(name = "Renamed during matching"))
             val songs = (1..selectedCount).map { SongItem("song-$it", "Song $it", null, emptyList(), null) }
@@ -871,6 +887,14 @@ class PlaylistCopyImportTest {
             assertEquals(songs.map { it.id }, destinationSongs)
             assertEquals(if (copyStatus == "STATUS_FAILED" && copies > 0) 2 else 1, destinationReads)
             assertEquals(selectedCount, database.dao().playlistSongMaps(destination.id, 0).size)
+            if (existingSongs.isNotEmpty()) {
+                // Another client changed the synced playlist since the last local write.
+                val manager = PlaylistImportManager(database, repository)
+                assertEquals(destinationSongs.toSet(), manager.existingRecordingIds(source))
+                destinationSongs.clear()
+                destinationSongs.add("remote-only")
+                assertEquals(setOf("remote-only"), manager.existingRecordingIds(source))
+            }
         } finally {
             Files.deleteIfExists(journal)
             Settings.replaceSharedForTest(null)

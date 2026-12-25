@@ -5090,6 +5090,10 @@
     <string name="import_review_title">Review import</string>
     <string name="import_review_summary">%1$d selected    ·    %2$d pending    ·    %3$d skipped</string>
     <string name="import_review_filter">Needs review</string>
+    <string name="import_review_select_new">Select only new songs</string>
+    <string name="import_review_check_failed">Could not check the destination playlist. Your choices are unchanged.</string>
+    <string name="import_review_include">Include %1$s</string>
+    <string name="import_review_no_selected">No songs selected</string>
     <string name="import_review_group">%1$s  ·  %2$d of %3$d selected</string>
     <string name="import_review_synced">Synced playlist</string>
     <string name="import_review_match">Matching tracks · %1$d of %2$d</string>
@@ -5117,7 +5121,7 @@
     <string name="import_review_result">%1$d added    ·    %2$d pending</string>
     <string name="import_review_placement">Added at the end because the original position was unavailable.</string>
     <string name="import_review_save_error">Could not save all choices. Check pending reviews before retrying.</string>
-    <string name="import_review_desc">Only selected songs will be added. Undecided songs stay in Pending reviews.</string>
+    <string name="import_review_desc">Checked songs will be added. A dash means pending. Unchecked songs will be skipped.</string>
     <string name="import_review_later">Saved for later</string>
     <string name="import_review_leave_pending">Later</string>
     <string name="import_review_retry">Retry search</string>
