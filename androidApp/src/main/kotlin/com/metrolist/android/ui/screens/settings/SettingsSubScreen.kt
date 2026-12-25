@@ -263,7 +263,7 @@ internal fun SettingsSubScreenItemRow(
                     .background(
                         color = backgroundColor,
                         shape = shape,
-                    ).tvFocusHighlight(shape)
+                    ).tvFocusHighlight(shape, outlined = true)
                     .then(
                         if (item.checked != null) {
                             Modifier.toggleable(

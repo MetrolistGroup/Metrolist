@@ -180,8 +180,10 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.tv.TvReorderScrollTarget
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.queueVerticalBlur
+import com.metrolist.shared.ui.utils.turn
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.formatQueueDuration
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -656,7 +658,8 @@ fun QueueScreen(
                             .clip(queueItemShape),
                 ) {
                     val baseListModifier =
-                        if (nestedScrollConnection != null) {
+                        // Scrolling to a focused row reaches the sheet as a drag, so on TV moving down could close the queue.
+                        if (nestedScrollConnection != null && !isTv) {
                             Modifier.fillMaxSize().nestedScroll(nestedScrollConnection)
                         } else {
                             Modifier.fillMaxSize()
@@ -1442,9 +1445,10 @@ private fun TrackItem(
             modifier
                 .fillMaxWidth()
                 .heightIn(min = 60.dp)
-                .tvFocusHighlight(shape)
+                .tvFocusHighlight(shape, outlined = true)
                 .currentSongSemantics(isActive, isPlaying)
                 .cursorContextMenu(contextMenu)
+                .tvRowActions()
                 .combinedClickable(
                     interactionSource = interactionSource,
                     indication = null,
@@ -1491,7 +1495,7 @@ private fun TrackItem(
                 modifier =
                     Modifier
                         .squareArtworkSlot(44.dp, if (isActive) 1f else track.thumbnailAspectRatio)
-                        .graphicsLayer { rotationZ = artworkRotation.value }
+                        .turn { artworkRotation.value }
                         .clip(artworkShape)
                         .background(MaterialTheme.colorScheme.surfaceContainerHighest),
                 contentAlignment = Alignment.Center,

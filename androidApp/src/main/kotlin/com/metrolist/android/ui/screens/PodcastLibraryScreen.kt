@@ -106,6 +106,7 @@ import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.EpisodePlayedIndicator
 import com.metrolist.shared.ui.components.ExpandableSearchBar
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
+import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.libraryCover
 import com.metrolist.shared.ui.components.menuAnchorSemantics
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -113,7 +114,9 @@ import com.metrolist.shared.ui.menu.BuiltinPlaylistMenuButton
 import com.metrolist.shared.ui.menu.groupedMenuItemShapes
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.gridCellShape
+import com.metrolist.shared.ui.tv.tvFloatingButton
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.utils.normalizeForSearch
 import kotlinx.coroutines.launch
@@ -366,7 +369,7 @@ internal fun PodcastLibraryScreen(
                 },
                 icon = { Icon(MetrolistIcons.Rounded.Shuffle, contentDescription = null) },
                 text = { Text(stringResource(Res.string.shuffle)) },
-                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = bottomInset + 16.dp),
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 16.dp, bottom = bottomInset + 16.dp).tvFloatingButton(),
             )
         }
     }
@@ -414,6 +417,7 @@ private fun AutoPlaylistCard(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp)
+                .focusOutline(RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
                 .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -480,6 +484,7 @@ private fun PodcastShowRow(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp)
+                .focusOutline(RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
                 .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -522,6 +527,7 @@ private fun PodcastLibraryChannelRow(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp)
+                .focusOutline(RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
                 .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
@@ -714,7 +720,9 @@ private fun PodcastLibraryEpisodeRow(
             Modifier
                 .fillMaxWidth()
                 .padding(horizontal = 12.dp)
+                .focusOutline(RoundedCornerShape(18.dp))
                 .clip(RoundedCornerShape(18.dp))
+                .tvRowActions()
                 .clickable(onClick = onClick),
         colors = CardDefaults.cardColors(containerColor = MaterialTheme.colorScheme.surfaceContainer),
         shape = RoundedCornerShape(18.dp),

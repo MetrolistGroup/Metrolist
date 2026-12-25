@@ -29,6 +29,7 @@ import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.tv.tvCarouselItem
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import org.jetbrains.compose.resources.stringResource
@@ -80,6 +81,7 @@ fun VideoShelf(
             }
             YTGridItem(
                 item = item,
+                modifier = Modifier.tvCarouselItem(state, index, carouselItemDrawInfo),
                 showDurationBadge = showDurationBadge,
                 onClick = { onItemClick(item) },
                 onLongClick = onItemLongClick?.let { callback -> { callback(item) } },

@@ -56,6 +56,7 @@ import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.drop
@@ -743,8 +744,14 @@ object PlaylistAlbumState {
         val pending = pendingPlaylistReorder ?: return
         pendingPlaylistReorder = null
         isPlaylistReordering = true
+        val olderLoad = playlistLoadJob?.takeIf { it.isActive && selectedPlaylistId == pending.playlistId }
         AppState.scope.launch {
             try {
+                // A load that started before this move would store the old order over it.
+                if (olderLoad != null) {
+                    olderLoad.cancelAndJoin()
+                    if (playlistLoadJob === olderLoad) isPlaylistLoading = false
+                }
                 val result =
                     withContext(Dispatchers.IO) {
                         try {
