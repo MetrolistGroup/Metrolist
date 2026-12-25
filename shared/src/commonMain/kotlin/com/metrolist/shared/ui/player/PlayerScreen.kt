@@ -3702,6 +3702,7 @@ fun PlayerScreen(
                                                     nestedScrollConnection = queueSheetState.preUpPostDownNestedScrollConnection,
                                                     backHandlerEnabled = isPlayerBackHandlerEnabled,
                                                     handleDismissalBack = false,
+                                                    hideBarsOnScroll = !isTv,
                                                 )
                                             }
                                         }
