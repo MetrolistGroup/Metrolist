@@ -142,7 +142,6 @@
     <string name="select_songs">Seleziona brani</string>
     <string name="edit_song">Modifica brano</string>
     <string name="song_title">Titolo del brano</string>
-    <string name="song_artists">Artisti del brano</string>
     <string name="save">Salva</string>
     <string name="edit_playlist">Modifica playlist</string>
     <string name="edit_playlist_cover">Modifica copertina playlist</string>
@@ -150,7 +149,6 @@
     <string name="playlist_cover_local_description">Cambia la copertina su questo dispositivo lasciandola invariata su YouTube Music.</string>
     <string name="playlist_cover_youtube">Sincronizza con YouTube Music</string>
     <string name="edit_playlist_cover_note">La sincronizzazione della copertina di una playlist con YouTube Music richiede un account Google verificato con un numero di telefono.</string>
-    <string name="edit_playlist_cover_note_wait">Dopo aver selezionato un'immagine, attendi qualche istante affinché la nuova copertina venga visualizzata nella playlist</string>
     <string name="choose_from_library">Scegli dalla libreria</string>
     <string name="remove_custom_image">Rimuovi immagine personalizzata</string>
     <string name="playlist_cover_update_failed">Impossibile aggiornare la copertina della playlist</string>
@@ -731,7 +729,6 @@
     <string name="legacy_recovery_export_failed">Impossibile esportare la libreria precedente</string>
     <string name="foreign_import_success">Importati %1$d brani, %2$d Mi piace, %3$d playlist e %4$d riproduzioni</string>
     <string name="foreign_import_unsupported">Il file non è un backup di un'app musicale supportata</string>
-    <string name="foreign_import_failed">Importazione non riuscita: %1$s</string>
     <string name="foreign_import_error_generic">Impossibile importare il backup</string>
     <string name="backup_sensitive_title">Backup con dati sensibili</string>
     <string name="backup_sensitive_message">I backup contengono le tue chiavi API, le credenziali dell'account, i cookie di autenticazione, i token di sessione e altre informazioni sensibili. Chiunque entri in possesso di questo file può accedere ai tuoi account. Conservalo al sicuro e non condividerlo mai.</string>
@@ -775,7 +772,6 @@
     <string name="listenbrainz_invalid_server_url">Inserisci un indirizzo http o https</string>
     <string name="scrobble_create_account">Crea un account</string>
     <string name="scrobbling">Scrobbling</string>
-    <string name="scrobble_service">Servizio</string>
     <string name="scrobble_connected_as">Connesso come %1$s</string>
     <string name="sonosphere_enable_description">Invia le tracce riprodotte a Sonosphere</string>
     <string name="sonosphere_now_playing_description">Mostra il brano attualmente in riproduzione su Sonosphere</string>
@@ -1060,7 +1056,6 @@
     <string name="album_load_error">Impossibile caricare l'album</string>
     <string name="album_no_songs">Nessun brano in questo album</string>
     <string name="already_in_playlist">Già presente</string>
-    <string name="already_in_playlist_name">Già presente in %1$s</string>
     <string name="animated_gradient">Gradiente animato</string>
     <string name="artist">Artista</string>
     <string name="artist_latest_release">Ultima uscita</string>
@@ -1082,8 +1077,6 @@
     <string name="clear_section">Cancella %1$s</string>
     <string name="clear_selection">Cancella selezione</string>
     <string name="client">Client</string>
-    <string name="collection_sort_newest">Più recente</string>
-    <string name="collection_sort_oldest">Meno recente</string>
     <string name="play_oldest_first">Riproduci dal più vecchio</string>
     <string name="compact_rounded">Compatto arrotondato</string>
     <string name="configured">Configurato</string>
@@ -1191,12 +1184,9 @@
     <string name="local_file">File locale</string>
     <string name="lock_queue">Blocca coda</string>
     <string name="login_failed_with_error">Accesso non riuscito: %1$s</string>
-    <string name="lyrics_romanization_as_main_description">Mostra la frase originale sotto. L'evidenziazione parola per parola si applica solo sul testo originale.</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line">Rileva il cirillico per frase</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">Utile per brani che mischiano diverse lingue cirilliche</string>
     <string name="lyrics_romanization_display">Visualizzazione</string>
-    <string name="lyrics_romanization_enable">Testi in alfabeto latino</string>
-    <string name="lyrics_romanization_enable_description">Mostra la pronuncia in lettere latine per le lingue come il giapponese, il coreano o il russo</string>
     <string name="lyrics_romanization_languages_description">Le frasi con solo caratteri hanzi necessitano della romanizzazione con IA per un pinyin accurato</string>
     <string name="lyrics_romanization_larger_text">Testo più grande: Romanizzazione o versi</string>
     <string name="lyrics_romanization_larger_text_description">Scegli se mostrare con un carattere più grande il testo originale o la romanizzazione quando sono visualizzati entrambi.</string>
@@ -1217,7 +1207,6 @@
     <string name="move_to_top">Sposta in cima</string>
     <string name="move_up">Sposta in alto</string>
     <string name="no_editable_playlists">Nessuna playlist modificabile</string>
-    <string name="no_lyrics_provider_results">Nessun provider trovato</string>
     <string name="no_matches">Nessuna corrispondenza</string>
     <string name="no_newer_metadata">Nessun nuovo metadato trovato</string>
     <string name="no_playable_items">Nessun elemento riproducibile trovato</string>
@@ -1235,7 +1224,6 @@
     <string name="playlist_metadata_unavailable">Metadati playlist non disponibili</string>
     <string name="playlist_unavailable">La playlist non è disponibile</string>
     <string name="playlist_update_failed">Impossibile aggiornare la playlist</string>
-    <string name="play_playlist">Riproduci playlist</string>
     <string name="play_track_by_artist">Riproduci %1$s di %2$s</string>
     <string name="podcast">Podcast</string>
     <string name="profile">Profilo</string>
@@ -1264,7 +1252,6 @@
     <string name="remove_from_favorites">Rimuovi dai preferiti</string>
     <string name="remove_from_recent_question">Rimuovere dai recenti?</string>
     <string name="remove_from_saved_episodes">Rimuovi dagli episodi salvati</string>
-    <string name="remove_from_speed_dial">Rimuovi da Accesso rapido</string>
     <string name="remove_recent_search_description">Rimuovere %1$s dalle ricerche recenti?</string>
     <string name="remove_recent_search_item_description">Rimuovere %1$s dalle ricerche recenti?</string>
     <string name="remove_recent_search_question">Rimuovere la ricerca recente?</string>
@@ -1290,7 +1277,6 @@
     <string name="share_podcast">Condividi podcast</string>
     <string name="share_song">Condividi brano</string>
     <string name="share_song_to_story">Condividi come storia</string>
-    <string name="shuffle_playlist">Riproduzione casuale playlist</string>
     <string name="sign_in_on_tv">Accedi sulla TV</string>
     <string name="sign_in_to_youtube_music">Accedi a YouTube Music</string>
     <string name="choose_youtube_channel">Scegli un canale YouTube</string>
@@ -1473,11 +1459,6 @@
         <item quantity="many">%1$d brani</item>
         <item quantity="other">%1$d brani</item>
     </plurals>
-    <plurals name="statistics_tracks">
-        <item quantity="one">%1$d brano</item>
-        <item quantity="many">%1$d brani</item>
-        <item quantity="other">%1$d brani</item>
-    </plurals>
     <plurals name="stored_remove_selected_title">
         <item quantity="one">Rimuovere %1$d brano da questo dispositivo?</item>
         <item quantity="many">Rimuovere %1$d brani da questo dispositivo?</item>
@@ -1611,7 +1592,6 @@
     <string name="cast_stream_unreachable">Lo speaker non ha richiesto il flusso audio. Verifica che il firewall consenta le connessioni in ingresso per lo streaming dallo speaker e che entrambi i dispositivi siano sulla stessa rete.</string>
     <string name="cast_sonos_upnp_disabled">Sonos sta bloccando Metrolist. Nell'app di Sonos, vai su Account &gt; Privacy &amp; Sicurezza &gt; Sicurezza della connessione e attiva UPnP.</string>
     <string name="cast_receiver_taken_over">​La trasmissione è terminata perché è iniziata un'altra riproduzione su questo altoparlante.</string>
-    <string name="lyrics_romanize_as_main">Testi romanizzati come principale</string>
     <string name="lyrics_romanization_syllable_title">Sillabe romanizzate sotto le parole</string>
     <string name="lyrics_romanization_syllable_description">Mostra il testo romanizzato sotto ogni parola nei testi sincronizzati per parola (come Apple Music)</string>
     <string name="username">Nome utente</string>
@@ -2038,8 +2018,6 @@
     <string name="queued">In coda</string>
     <string name="stop_downloading">Ferma il download</string>
     <string name="drag_to_reorder_x">Trascina per riordinare %1$s</string>
-    <string name="refresh_home">Aggiorna Home</string>
-    <string name="search_ellipsis">Cerca…</string>
     <string name="close_fullscreen_player">Chiudi lettore a schermo intero</string>
     <string name="exit_expanded_mode">Esci dalla modalità espansa</string>
     <string name="close_search">Chiudi ricerca</string>
@@ -2162,7 +2140,6 @@
     <string name="listenbrainz_connected_as">Connesso come %1$s</string>
     <string name="update_downloading_manager">Scaricando il gestore degli aggiornamenti</string>
     <string name="update_failed">Aggiornamento non riuscito</string>
-    <string name="update_available">Aggiornamento disponibile</string>
     <string name="listenbrainz_connect_failed">Connessione non riuscita</string>
     <!-- Desktop: history screen -->
     <!-- Desktop: artist screen -->
@@ -2376,7 +2353,6 @@
     <string name="import_error_no_library_matches">Impossibile abbinare alcun brano alla libreria musicale</string>
     <string name="import_error_generic">Importazione non riuscita</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Errore di avvio di Metrolist</string>
     <!-- Player control button labels -->
     <string name="video_viewer">Visualizzatore video</string>
     <string name="subtitles">Sottotitoli</string>
@@ -2590,8 +2566,6 @@
     <string name="ai_badge">AI</string>
     <string name="ai_badge_description">Etichettato come generato da IA da YouTube Music</string>
     <string name="live">LIVE</string>
-    <string name="playback_event_log_raw_description">Diagnostica di riproduzione sempre attiva. Copia o esporta questo log in caso di errori.</string>
-    <string name="playback_event_log_raw_empty">Nessun evento di riproduzione ancora registrato. Riproduci un brano per acquisire i dati diagnostici.</string>
     <string name="application_failure_log_raw_description">Qui vengono registrati gli eventi di riproduzione e gli errori dell'applicazione. Gli eventi dell'interfaccia utente sono esclusi.</string>
     <string name="application_failure_log_raw_empty">Nessun evento ancora registrato.</string>
     <string name="import_error_playlist_tracks_unavailable">Impossibile caricare i brani della playlist da %1$s. Esporta la playlist e incolla l'elenco dei brani.</string>
@@ -2599,13 +2573,10 @@
     <string name="audio_boost">Preamplificazione</string>
     <string name="equalizer_usage_warning">Il team di Metrolist non si assume alcuna responsabilità per l’uso di MetroEQ.</string>
     <string name="playlist_cover_updated">Copertina playlist aggiornata</string>
-    <string name="playlist_cover_removed">Copertina playlist rimossa</string>
     <string name="login">Accedi</string>
     <string name="app_version">Versione dell'app</string>
     <string name="yeah">Oh sì!</string>
     <string name="navigation">Navigazione</string>
-    <string name="import_youtube_playlist">Importa playlist YouTube</string>
-    <string name="scrobble_login_failed">Login non riuscito</string>
     <string name="together">Together</string>
     <string name="equalizer_create_custom">Crea equalizzatore personalizzato</string>
     <string name="equalizer_band_gain">%1$s Hz · %2$s dB</string>
@@ -2617,17 +2588,14 @@
     <string name="linear">Lineare</string>
     <string name="recognize">Riconosci</string>
     <string name="select">Seleziona</string>
-    <string name="settings_storage_used">%1$s utilizzati</string>
     <string name="slider">Cursore</string>
     <string name="video_id">ID video</string>
     <string name="genres">Generi</string>
-    <string name="current_version">Versione attuale</string>
     <string name="guest">Ospite</string>
     <string name="leave_room">Esci dalla stanza</string>
     <string name="charts">Classifiche</string>
     <string name="album_charts">Migliori Album</string>
     <string name="recap_playlists">Playlist di recap</string>
-    <string name="settings_default">Predefinito</string>
     <string name="apply">Applica</string>
     <string name="max_delay">Ritardo massimo: %1$ds</string>
     <string name="blocked_users">Utenti bloccati</string>
@@ -2640,22 +2608,8 @@
     <string name="reconnect">Riconnettiti</string>
     <string name="all">Tutti</string>
     <string name="errors">Errori</string>
-    <string name="done_editing">Modifica completata</string>
     <string name="offset">Offset</string>
-    <string name="add_to_bottom_of_queue">Aggiungi in fondo alla coda</string>
-    <string name="add_to_top_of_queue">Aggiungi in cima alla coda</string>
     <string name="selected">Selezionato</string>
-    <string name="auto_playlist_liked_title">Piaciuti</string>
-    <string name="auto_playlist_liked_subtitle">Brani preferiti</string>
-    <string name="auto_playlist_downloaded_title">Scaricati</string>
-    <string name="auto_playlist_downloaded_subtitle">Brani offline</string>
-    <string name="auto_playlist_top_title">La mia top 100</string>
-    <string name="auto_playlist_top_subtitle">I tuoi brani più ascoltati</string>
-    <string name="auto_playlist_cached_title">Cache</string>
-    <string name="auto_playlist_cached_subtitle">Brani nella cache</string>
-    <string name="auto_playlist_uploaded_title">Caricati</string>
-    <string name="auto_playlist_uploaded_subtitle">I tuoi brani caricati</string>
-    <string name="import_status_matching_tracks">Abbinamento brano %1$d di %2$d: %3$s…</string>
     <string name="canvas">Canvas</string>
     <string name="canvas_cache">Cache canvas</string>
     <string name="library_grid_columns">Colonne griglia libreria</string>
@@ -2914,7 +2868,6 @@
     <string name="settings_devtools_overview">Client di riproduzione e log diagnostici</string>
     <string name="settings_discord_overview">Attività del profilo, modelli e pulsanti con link</string>
     <string name="settings_lastfm_overview">Invio degli ascolti, stato di riproduzione e tempi</string>
-    <string name="settings_listenbrainz_overview">Invio degli ascolti e stato di riproduzione</string>
     <string name="settings_listen_together_overview">Server, richieste di partecipazione e suggerimenti di brani</string>
     <string name="settings_device_connect_overview">Dispositivi vicini, associazione e riproduzione remota</string>
     <string name="settings_release_overview">Note di versione e opzioni di installazione</string>
@@ -2946,7 +2899,6 @@
     <string name="settings_translation_formality_summary">Scegli un linguaggio formale o informale per le traduzioni DeepL</string>
     <string name="settings_discord_advanced_summary">Mostra i modelli di attività e i pulsanti di collegamento personalizzati</string>
     <string name="settings_discord_activity_type_summary">Scegli come Discord etichetta la tua attività musicale</string>
-    <string name="settings_discord_activity_name_summary">Nome visualizzato accanto al tipo di attività su Discord</string>
     <string name="settings_discord_link_button_summary">Mostra un pulsante di collegamento sul tuo profilo Discord</string>
     <string name="settings_quick_add_summary">Playlist per il pulsante Aggiungi alla playlist in Android Auto</string>
     <string name="settings_room_server_summary">Scegli il server che connette i membri della stanza</string>
@@ -3040,7 +2992,6 @@
     <string name="car_lights_auto_connect_description">Connetti automaticamente alle luci salvate quando Metrolist è in esecuzione</string>
     <string name="car_lights_auto_connect_description_legacy">Connetti mentre Metrolist è aperta o in riproduzione. Android 10 e 11 limitano le scansioni in background.</string>
     <string name="car_lights_zone_all">Colore luce</string>
-    <string name="car_lights_status">Stato</string>
     <string name="car_lights_status_off">Non connesso</string>
     <string name="car_lights_status_waiting">In attesa di %1$s</string>
     <string name="car_lights_status_connecting">Connessione a %1$s</string>
