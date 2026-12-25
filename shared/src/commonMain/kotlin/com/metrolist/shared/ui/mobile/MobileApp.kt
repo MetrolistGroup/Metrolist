@@ -309,6 +309,7 @@ import com.metrolist.shared.ui.wrapped.WrappedScreen
 import com.metrolist.shared.utils.BlockScreenshots
 import com.metrolist.shared.utils.openUrl
 import com.metrolist.shared.utils.parseYouTubeUrl
+import com.metrolist.shared.utils.runCatchingCancellable
 import com.metrolist.shared.utils.tryOpenUrl
 import com.metrolist.shared.viewmodels.HomeViewModel
 import com.metrolist.shared.viewmodels.LibraryViewModel
@@ -560,8 +561,12 @@ fun MobileApp(
     fun playAlbum(album: AlbumItem) {
         val generation = playbackController.reserveExplicitPlaybackGeneration()
         scope.launch {
-            val songs = runCatching { GlobalYouTubeRepository.instance.getAlbum(album.id)?.songs }.getOrNull().orEmpty()
-            if (songs.isNotEmpty()) playbackController.playAtGeneration(generation, songs.first(), songs)
+            val songs = runCatchingCancellable { GlobalYouTubeRepository.instance.getAlbum(album.id)?.songs }.getOrNull().orEmpty()
+            if (songs.isNotEmpty()) {
+                playbackController.playAtGeneration(generation, songs.first(), songs)
+            } else if (generation == playbackController.explicitPlaybackGeneration) {
+                PlaybackSnackbarEvents.emit(Res.string.error_occurred)
+            }
         }
     }
     var showAccountMenu by remember { mutableStateOf(false) }

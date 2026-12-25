@@ -93,6 +93,7 @@ import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.ui.components.visibleRecommendations
@@ -210,6 +211,43 @@ fun FloatingSearchOverlay(
         }
     }
 
+    fun openSuggestion(item: YTItem) {
+        when (item) {
+            is SongItem -> {
+                PlayerState.playTrack(item, listOf(item))
+            }
+
+            is EpisodeItem -> {
+                playEpisodeSuggestion(item)
+            }
+
+            is BrowseItem -> {
+                if (PlayerState.isExpanded) PlayerState.exitExpanded()
+                BrowseState.fetchBrowseData(item.id, item.params, item.title)
+            }
+
+            is PodcastItem -> {
+                if (PlayerState.isExpanded) PlayerState.exitExpanded()
+                BrowseState.fetchBrowseData(item.id, null, item.title)
+            }
+
+            is ArtistItem -> {
+                if (PlayerState.isExpanded) PlayerState.exitExpanded()
+                ArtistState.fetchArtistData(item)
+            }
+
+            is PlaylistItem -> {
+                if (PlayerState.isExpanded) PlayerState.exitExpanded()
+                PlaylistAlbumState.fetchPlaylistData(item.id, item.thumbnail)
+            }
+
+            is AlbumItem -> {
+                if (PlayerState.isExpanded) PlayerState.exitExpanded()
+                PlaylistAlbumState.fetchAlbumData(item.id)
+            }
+        }
+    }
+
     val performSubmitSearch = {
         if (selectedIndex in querySuggestions.indices) {
             val (finalQuery, _) = querySuggestions[selectedIndex]
@@ -220,40 +258,7 @@ fun FloatingSearchOverlay(
             }
         } else if (selectedIndex >= querySuggestions.size && selectedIndex < totalItems) {
             val itemIndex = selectedIndex - querySuggestions.size
-            when (val item = recommendedItems[itemIndex]) {
-                is SongItem -> {
-                    PlayerState.playTrack(item, listOf(item))
-                }
-
-                is EpisodeItem -> {
-                    playEpisodeSuggestion(item)
-                }
-
-                is BrowseItem -> {
-                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                    BrowseState.fetchBrowseData(item.id, item.params, item.title)
-                }
-
-                is PodcastItem -> {
-                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                    BrowseState.fetchBrowseData(item.id, null, item.title)
-                }
-
-                is ArtistItem -> {
-                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                    ArtistState.fetchArtistData(item)
-                }
-
-                is PlaylistItem -> {
-                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                    PlaylistAlbumState.fetchPlaylistData(item.id, item.thumbnail)
-                }
-
-                is AlbumItem -> {
-                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                    PlaylistAlbumState.fetchAlbumData(item.id)
-                }
-            }
+            openSuggestion(recommendedItems[itemIndex])
             animateDismiss()
         } else {
             if (query.isNotBlank()) {
@@ -518,40 +523,7 @@ fun FloatingSearchOverlay(
                                                 .background(bg),
                                     ) {
                                         YTListItem(item, colorScheme) {
-                                            when (item) {
-                                                is SongItem -> {
-                                                    PlayerState.playTrack(item, listOf(item))
-                                                }
-
-                                                is EpisodeItem -> {
-                                                    playEpisodeSuggestion(item)
-                                                }
-
-                                                is BrowseItem -> {
-                                                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                                                    BrowseState.fetchBrowseData(item.id, item.params, item.title)
-                                                }
-
-                                                is PodcastItem -> {
-                                                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                                                    BrowseState.fetchBrowseData(item.id, null, item.title)
-                                                }
-
-                                                is ArtistItem -> {
-                                                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                                                    ArtistState.fetchArtistData(item)
-                                                }
-
-                                                is PlaylistItem -> {
-                                                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                                                    PlaylistAlbumState.fetchPlaylistData(item.id, item.thumbnail)
-                                                }
-
-                                                is AlbumItem -> {
-                                                    if (PlayerState.isExpanded) PlayerState.exitExpanded()
-                                                    PlaylistAlbumState.fetchAlbumData(item.id)
-                                                }
-                                            }
+                                            openSuggestion(item)
                                             animateDismiss()
                                         }
                                     }

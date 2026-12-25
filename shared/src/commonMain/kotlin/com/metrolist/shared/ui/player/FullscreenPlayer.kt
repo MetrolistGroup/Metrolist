@@ -257,6 +257,7 @@ fun FullscreenPlayerContent(
                     onLongSkipPrevious = viewModel::previousTrack,
                     onToggleLike = onToggleLike,
                     onShareSong = onShareSong,
+                    onAltShareSong = onAltShareSong,
                     onToggleFullscreen = onToggleFullscreen,
                     onNavigateToArtist = onNavigateToArtist,
                     onToggleLyrics = { viewModel.setLyricsVisible(!uiState.isLyricsVisible) },

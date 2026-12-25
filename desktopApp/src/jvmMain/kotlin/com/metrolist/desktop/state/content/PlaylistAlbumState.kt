@@ -52,6 +52,7 @@ import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.player.automixSong
+import com.metrolist.shared.utils.runCatchingCancellable
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
@@ -852,22 +853,22 @@ object PlaylistAlbumState {
         val generation = PlayerState.reserveExplicitPlaybackGeneration()
         val replacementGeneration = PlayerState.playbackReplacementGeneration
         AppState.scope.launch(Dispatchers.IO) {
-            try {
-                val albumPage = GlobalYouTubeRepository.instance.getAlbum(albumId)
-                val songs = albumPage?.songs ?: emptyList()
-                if (songs.isNotEmpty()) {
-                    withContext(Dispatchers.Main) {
-                        if (generation == PlayerState.explicitPlaybackGeneration) {
-                            PlayerState.playTrack(
-                                songs.first(),
-                                songs,
-                                advanceGeneration = false,
-                                expectedReplacementGeneration = replacementGeneration,
-                            )
-                        }
-                    }
+            val songs =
+                runCatchingCancellable { GlobalYouTubeRepository.instance.getAlbum(albumId)?.songs }
+                    .getOrNull()
+                    .orEmpty()
+            withContext(Dispatchers.Main) {
+                if (generation != PlayerState.explicitPlaybackGeneration) return@withContext
+                if (songs.isEmpty()) {
+                    AppState.snackbarHostState.showSnackbar(getString(Res.string.error_occurred))
+                } else {
+                    PlayerState.playTrack(
+                        songs.first(),
+                        songs,
+                        advanceGeneration = false,
+                        expectedReplacementGeneration = replacementGeneration,
+                    )
                 }
-            } catch (e: Exception) {
             }
         }
     }

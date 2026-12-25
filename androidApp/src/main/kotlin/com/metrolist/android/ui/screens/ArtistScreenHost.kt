@@ -247,8 +247,11 @@ fun ArtistScreenHost(
         onMixClick = {
             displayArtist?.let { artist ->
                 scope.launch {
-                    GlobalYouTubeRepository.instance.startArtistRadio(artist.id).takeIf { it.isNotEmpty() }?.let {
-                        playerConnection?.playQueue(it, 0, artist.title)
+                    val songs = GlobalYouTubeRepository.instance.startArtistRadio(artist.id)
+                    if (songs.isEmpty()) {
+                        Toast.makeText(context, playbackErrorText, Toast.LENGTH_SHORT).show()
+                    } else {
+                        playerConnection?.playQueue(songs, 0, artist.title)
                     }
                 }
             }

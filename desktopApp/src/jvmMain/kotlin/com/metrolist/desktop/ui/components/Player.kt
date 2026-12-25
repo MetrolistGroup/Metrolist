@@ -92,6 +92,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
@@ -591,7 +592,6 @@ fun StandardBottomPlayer(
                 )
             }
 
-            val artists = shownTrack?.artists ?: emptyList()
             val isLiked = shownTrack?.let { SongLikeState.isLikedAsState(it.id) } == true
 
             // Component fit: the labeled controls and like and share buttons need 960 dp beside the track info.
@@ -619,109 +619,18 @@ fun StandardBottomPlayer(
                         modifier = Modifier.weight(1f).fillMaxHeight(),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        val compactCoverInteractionSource = remember { MutableInteractionSource() }
-                        val isCompactCoverHovered by compactCoverInteractionSource.collectIsHoveredAsState()
-                        val compactCoverOverlayAlpha by animateFloatAsState(
-                            targetValue = if (isCompactCoverHovered) 1f else 0f,
-                            animationSpec = spring(stiffness = Spring.StiffnessHigh),
-                        )
-                        Box(
-                            modifier =
-                                Modifier
-                                    .songThumbSize(PlayerState.currentTrack, 44.dp)
-                                    .clip(RoundedCornerShape(8.dp))
-                                    .hoverable(compactCoverInteractionSource)
-                                    .clickable(
-                                        indication = null,
-                                        interactionSource = remember { MutableInteractionSource() },
-                                    ) { PlayerState.enterExpanded() },
-                        ) {
-                            AsyncImage(
-                                url = PlayerState.currentArtworkUrl ?: "",
-                                artworkPreview = PlayerState.artworkPreview,
-                                modifier =
-                                    Modifier
-                                        .fillMaxSize()
-                                        .desktopPlayerArtwork(PlayerState.currentTrack?.id),
-                                contentScale = if (Settings.shared.cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
-                            )
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .fillMaxSize()
-                                        .graphicsLayer { alpha = compactCoverOverlayAlpha }
-                                        .background(Color.Black.copy(alpha = 0.6f)),
-                                contentAlignment = Alignment.Center,
-                            ) {
-                                Icon(
-                                    MetrolistIcons.Outlined.KeyboardArrowUp,
-                                    contentDescription = stringResource(Res.string.expand),
-                                    tint = Color.White,
-                                    modifier = Modifier.size(22.dp),
-                                )
-                            }
-                        }
+                        PlayerBarCover(44.dp)
                         Spacer(Modifier.width(8.dp))
 
-                        Column(modifier = Modifier.weight(1f).playerTitleMenu(incoming, dialogs)) {
-                            val trackMarquee =
-                                rememberTrackMarquee(
-                                    shownTrack?.id.orEmpty(),
-                                    !UiState.videoFullscreenObscuresPlayer,
-                                    10_000L,
-                                )
-                            Text(
-                                shownTrack?.title ?: stringResource(Res.string.not_playing),
-                                style = MaterialTheme.typography.bodyMedium,
-                                fontWeight = FontWeight.SemiBold,
-                                maxLines = 1,
-                                color = colorScheme.onSurface,
-                                modifier =
-                                    Modifier
-                                        .desktopAutomixTitle(incoming != null && !PlayerState.isExpanded)
-                                        .wrapContentWidth(Alignment.Start)
-                                        .then(trackMarquee)
-                                        .clickable(
-                                            enabled = shownTrack != null,
-                                            indication = null,
-                                            interactionSource = remember { MutableInteractionSource() },
-                                        ) { shownTrack?.let(PlaylistAlbumState::openSongAlbum) },
-                            )
-
-                            Row(
-                                modifier =
-                                trackMarquee,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                if (shownTrack?.isExplicit == true) {
-                                    ExplicitBadge()
-                                    Spacer(Modifier.width(4.dp))
-                                }
-                                artists.forEachIndexed { idx, artist ->
-                                    Text(
-                                        text = artist.displayName,
-                                        style = MaterialTheme.typography.bodySmall,
-                                        color = colorScheme.onSurfaceVariant,
-                                        maxLines = 1,
-                                        modifier =
-                                            Modifier.clickable(
-                                                enabled = artist.id != null,
-                                                indication = null,
-                                                interactionSource = remember { MutableInteractionSource() },
-                                            ) {
-                                                artist.id?.let { ArtistState.fetchArtistData(it) }
-                                            },
-                                    )
-                                    if (idx < artists.lastIndex) {
-                                        Text(
-                                            ", ",
-                                            style = MaterialTheme.typography.bodySmall,
-                                            color = colorScheme.onSurfaceVariant,
-                                        )
-                                    }
-                                }
-                            }
-                        }
+                        PlayerBarTrackText(
+                            track = shownTrack,
+                            incoming = incoming,
+                            dialogs = dialogs,
+                            titleStyle = MaterialTheme.typography.bodyMedium,
+                            artistStyle = MaterialTheme.typography.bodySmall,
+                            colorScheme = colorScheme,
+                            modifier = Modifier.weight(1f),
+                        )
                     }
 
                     Spacer(Modifier.width(8.dp))
@@ -730,22 +639,7 @@ fun StandardBottomPlayer(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.End,
                     ) {
-                        PlayerLikeShareButtons(
-                            isLiked = isLiked,
-                            onLikeClick = { shownTrack?.let { PlayerState.toggleLike(it) } },
-                            onShareClick = {
-                                shownTrack?.let { track ->
-                                    AppState.shareLink(ShareUrls.song(track.id), track.title)
-                                }
-                            },
-                            onAltShareClick = { onCopied ->
-                                shownTrack?.let { track ->
-                                    AppState.shareLink(ShareUrls.song(track.id), track.title, onCopied)
-                                }
-                            },
-                            groupHeight = 36.dp,
-                            iconSize = 18.dp,
-                        )
+                        PlayerBarLikeShareButtons(shownTrack, isLiked)
 
                         if (!isListenTogetherGuest) {
                             Spacer(Modifier.width(8.dp))
@@ -807,131 +701,28 @@ fun StandardBottomPlayer(
                             verticalAlignment = Alignment.CenterVertically,
                             horizontalArrangement = if (isCentered) Arrangement.Center else Arrangement.Start,
                         ) {
-                            val standardCoverInteractionSource = remember { MutableInteractionSource() }
-                            val isStandardCoverHovered by standardCoverInteractionSource.collectIsHoveredAsState()
-                            val standardCoverOverlayAlpha by animateFloatAsState(
-                                targetValue = if (isStandardCoverHovered) 1f else 0f,
-                                animationSpec = spring(stiffness = Spring.StiffnessHigh),
-                            )
-                            Box(
-                                modifier =
-                                    Modifier
-                                        .songThumbSize(PlayerState.currentTrack, 48.dp)
-                                        .clip(RoundedCornerShape(8.dp))
-                                        .hoverable(standardCoverInteractionSource)
-                                        .clickable(
-                                            indication = null,
-                                            interactionSource = remember { MutableInteractionSource() },
-                                        ) { PlayerState.enterExpanded() },
-                            ) {
-                                AsyncImage(
-                                    url = PlayerState.currentArtworkUrl ?: "",
-                                    artworkPreview = PlayerState.artworkPreview,
-                                    modifier =
-                                        Modifier
-                                            .fillMaxSize()
-                                            .desktopPlayerArtwork(PlayerState.currentTrack?.id),
-                                    contentScale = if (Settings.shared.cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
-                                )
-                                Box(
-                                    modifier =
-                                        Modifier
-                                            .fillMaxSize()
-                                            .graphicsLayer { alpha = standardCoverOverlayAlpha }
-                                            .background(Color.Black.copy(alpha = 0.6f)),
-                                    contentAlignment = Alignment.Center,
-                                ) {
-                                    Icon(
-                                        MetrolistIcons.Outlined.KeyboardArrowUp,
-                                        contentDescription = stringResource(Res.string.expand),
-                                        tint = Color.White,
-                                        modifier = Modifier.size(22.dp),
-                                    )
-                                }
-                            }
+                            PlayerBarCover(48.dp)
                             Spacer(Modifier.width(8.dp))
 
-                            Column(modifier = Modifier.weight(1f, fill = false).playerTitleMenu(incoming, dialogs)) {
-                                val trackMarquee =
-                                    rememberTrackMarquee(
-                                        shownTrack?.id.orEmpty(),
-                                        !UiState.videoFullscreenObscuresPlayer,
-                                        10_000L,
-                                    )
-                                Text(
-                                    shownTrack?.title ?: stringResource(Res.string.not_playing),
-                                    style = MaterialTheme.typography.titleMedium,
-                                    fontWeight = FontWeight.SemiBold,
-                                    maxLines = 1,
-                                    color = colorScheme.onSurface,
-                                    modifier =
-                                        Modifier
-                                            .desktopAutomixTitle(incoming != null && !PlayerState.isExpanded)
-                                            .wrapContentWidth(Alignment.Start)
-                                            .then(trackMarquee)
-                                            .clickable(
-                                                enabled = shownTrack != null,
-                                                indication = null,
-                                                interactionSource = remember { MutableInteractionSource() },
-                                            ) { shownTrack?.let(PlaylistAlbumState::openSongAlbum) },
-                                )
-
-                                Row(
-                                    modifier =
-                                    trackMarquee,
-                                    verticalAlignment = Alignment.CenterVertically,
-                                ) {
-                                    if (shownTrack?.isExplicit == true) {
-                                        ExplicitBadge()
-                                        Spacer(Modifier.width(4.dp))
-                                    }
-                                    artists.forEachIndexed { idx, artist ->
-                                        Text(
-                                            text = artist.displayName,
-                                            style = MaterialTheme.typography.bodyMedium,
-                                            color = colorScheme.onSurfaceVariant,
-                                            maxLines = 1,
-                                            modifier =
-                                                Modifier.clickable(
-                                                    enabled = artist.id != null,
-                                                    indication = null,
-                                                    interactionSource = remember { MutableInteractionSource() },
-                                                ) {
-                                                    artist.id?.let { ArtistState.fetchArtistData(it) }
-                                                },
-                                        )
-                                        if (idx < artists.lastIndex) {
-                                            Text(
-                                                ", ",
-                                                style = MaterialTheme.typography.bodyMedium,
-                                                color = colorScheme.onSurfaceVariant,
-                                            )
-                                        }
-                                    }
-                                }
-                            }
+                            PlayerBarTrackText(
+                                track = shownTrack,
+                                incoming = incoming,
+                                dialogs = dialogs,
+                                titleStyle = MaterialTheme.typography.titleMedium,
+                                artistStyle = MaterialTheme.typography.bodyMedium,
+                                colorScheme = colorScheme,
+                                modifier = Modifier.weight(1f, fill = false),
+                            )
 
                             if (isWide) {
                                 Spacer(Modifier.width(12.dp))
 
                                 PlayerMoreMenu(dialogs) {
-                                    PlayerLikeShareButtons(
+                                    PlayerBarLikeShareButtons(
+                                        track = shownTrack,
                                         isLiked = isLiked,
-                                        onLikeClick = { shownTrack?.let { PlayerState.toggleLike(it) } },
-                                        onShareClick = {
-                                            shownTrack?.let { track ->
-                                                AppState.shareLink(ShareUrls.song(track.id), track.title)
-                                            }
-                                        },
-                                        onAltShareClick = { onCopied ->
-                                            shownTrack?.let { track ->
-                                                AppState.shareLink(ShareUrls.song(track.id), track.title, onCopied)
-                                            }
-                                        },
                                         onMoreClick = { dialogs.openTitleMenu(incoming) },
                                         isMoreActive = playerMenu.expanded,
-                                        groupHeight = 36.dp,
-                                        iconSize = 18.dp,
                                     )
                                 }
                             }
@@ -1029,6 +820,151 @@ fun StandardBottomPlayer(
     }
 
     PlayerDialogs(dialogs)
+}
+
+@Composable
+private fun PlayerBarCover(size: Dp) {
+    val interactionSource = remember { MutableInteractionSource() }
+    val isHovered by interactionSource.collectIsHoveredAsState()
+    val overlayAlpha by animateFloatAsState(
+        targetValue = if (isHovered) 1f else 0f,
+        animationSpec = spring(stiffness = Spring.StiffnessHigh),
+    )
+    Box(
+        modifier =
+            Modifier
+                .songThumbSize(PlayerState.currentTrack, size)
+                .clip(RoundedCornerShape(8.dp))
+                .hoverable(interactionSource)
+                .clickable(
+                    indication = null,
+                    interactionSource = remember { MutableInteractionSource() },
+                ) { PlayerState.enterExpanded() },
+    ) {
+        AsyncImage(
+            url = PlayerState.currentArtworkUrl ?: "",
+            artworkPreview = PlayerState.artworkPreview,
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .desktopPlayerArtwork(PlayerState.currentTrack?.id),
+            contentScale = if (Settings.shared.cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
+        )
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .graphicsLayer { alpha = overlayAlpha }
+                    .background(Color.Black.copy(alpha = 0.6f)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(
+                MetrolistIcons.Outlined.KeyboardArrowUp,
+                contentDescription = stringResource(Res.string.expand),
+                tint = Color.White,
+                modifier = Modifier.size(22.dp),
+            )
+        }
+    }
+}
+
+@Composable
+private fun PlayerBarTrackText(
+    track: SongItem?,
+    incoming: SongItem?,
+    dialogs: PlayerDialogState,
+    titleStyle: TextStyle,
+    artistStyle: TextStyle,
+    colorScheme: ColorScheme,
+    modifier: Modifier = Modifier,
+) {
+    val artists = track?.artists.orEmpty()
+    Column(modifier.playerTitleMenu(incoming, dialogs)) {
+        val trackMarquee =
+            rememberTrackMarquee(
+                track?.id.orEmpty(),
+                !UiState.videoFullscreenObscuresPlayer,
+                10_000L,
+            )
+        Text(
+            track?.title ?: stringResource(Res.string.not_playing),
+            style = titleStyle,
+            fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            color = colorScheme.onSurface,
+            modifier =
+                Modifier
+                    .desktopAutomixTitle(incoming != null && !PlayerState.isExpanded)
+                    .wrapContentWidth(Alignment.Start)
+                    .then(trackMarquee)
+                    .clickable(
+                        enabled = track != null,
+                        indication = null,
+                        interactionSource = remember { MutableInteractionSource() },
+                    ) { track?.let(PlaylistAlbumState::openSongAlbum) },
+        )
+
+        Row(
+            modifier =
+            trackMarquee,
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (track?.isExplicit == true) {
+                ExplicitBadge()
+                Spacer(Modifier.width(4.dp))
+            }
+            artists.forEachIndexed { idx, artist ->
+                Text(
+                    text = artist.displayName,
+                    style = artistStyle,
+                    color = colorScheme.onSurfaceVariant,
+                    maxLines = 1,
+                    modifier =
+                        Modifier.clickable(
+                            enabled = artist.id != null,
+                            indication = null,
+                            interactionSource = remember { MutableInteractionSource() },
+                        ) {
+                            artist.id?.let { ArtistState.fetchArtistData(it) }
+                        },
+                )
+                if (idx < artists.lastIndex) {
+                    Text(
+                        ", ",
+                        style = artistStyle,
+                        color = colorScheme.onSurfaceVariant,
+                    )
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun PlayerBarLikeShareButtons(
+    track: SongItem?,
+    isLiked: Boolean,
+    onMoreClick: (() -> Unit)? = null,
+    isMoreActive: Boolean = false,
+) {
+    PlayerLikeShareButtons(
+        isLiked = isLiked,
+        onLikeClick = { track?.let { PlayerState.toggleLike(it) } },
+        onShareClick = {
+            track?.let {
+                AppState.shareLink(ShareUrls.song(it.id), it.title)
+            }
+        },
+        onAltShareClick = { onCopied ->
+            track?.let {
+                AppState.shareLink(ShareUrls.song(it.id), it.title, onCopied)
+            }
+        },
+        onMoreClick = onMoreClick,
+        isMoreActive = isMoreActive,
+        groupHeight = 36.dp,
+        iconSize = 18.dp,
+    )
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
