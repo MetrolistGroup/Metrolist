@@ -150,6 +150,9 @@ private enum class LinuxKeyringAccess {
     PROMPT,
 }
 
+/** The keyring stayed locked or missing after its prompt, which only the user can change. */
+private val keyringPromptDeclined = CredentialCommandResult(1, "", "Credential keyring prompt was closed")
+
 /**
  * Runs keyring operations that open a password prompt on their own thread, without a time limit.
  * A provider may never report that its prompt closed, so callers must not depend on the operation finishing.
@@ -160,14 +163,14 @@ internal object LinuxKeyringPrompts {
     private var asked = false
     private var isRunning = false
 
-    /** True after a prompt closed until the keyring works again or the user asks for another prompt. */
+    /** True after the user declined a prompt until the keyring works again or the user asks for another prompt. */
     val isClosed = closed.asStateFlow()
 
     @get:Synchronized
     var isSaving = false
         private set
 
-    /** Returns null while a prompt is open, and after one closed until [allowAgain] or [reset]. */
+    /** Returns null while a prompt is open, and after the user declined one until [allowAgain] or [reset]. */
     @Synchronized
     fun open(
         saving: Boolean,
@@ -176,12 +179,15 @@ internal object LinuxKeyringPrompts {
         if (asked || isRunning) return null
         val task =
             FutureTask {
+                var declined = false
                 try {
-                    operation().also { if (it.exit == 0) reset() }
+                    operation().also { declined = it == keyringPromptDeclined }
                 } finally {
                     synchronized(this) {
                         isRunning = false
                         isSaving = false
+                        // Any other failure is the provider's, so recovery keeps retrying.
+                        if (!declined) asked = false
                         closed.value = asked
                     }
                     finished.trySend(Unit)
@@ -255,6 +261,24 @@ private object LinuxSecretServiceWriter {
             label: String,
             value: Pointer,
             cancellable: Pointer,
+            error: PointerByReference,
+        ): Int
+
+        fun secret_collection_for_alias_sync(
+            service: Pointer,
+            alias: String,
+            flags: Int,
+            cancellable: Pointer,
+            error: PointerByReference,
+        ): Pointer?
+
+        fun secret_collection_get_locked(collection: Pointer): Int
+
+        fun secret_service_unlock_sync(
+            service: Pointer,
+            objects: Pointer,
+            cancellable: Pointer,
+            unlocked: PointerByReference?,
             error: PointerByReference,
         ): Int
 
@@ -344,6 +368,11 @@ private object LinuxSecretServiceWriter {
         fun g_free(value: Pointer)
 
         fun g_error_free(error: Pointer)
+
+        fun g_list_append(
+            list: Pointer?,
+            data: Pointer,
+        ): Pointer
 
         fun g_list_free(list: Pointer)
     }
@@ -530,11 +559,26 @@ private object LinuxSecretServiceWriter {
                     }
 
                     LinuxCredentialSelection.Unreadable -> {
+                        if (access == LinuxKeyringAccess.PROMPT) return keyringPromptDeclined
                         return CredentialCommandResult(1, "", "Credential items are unreadable")
                     }
                 }
             if (record != null && access == LinuxKeyringAccess.ASK) LinuxKeyringPrompts.reset()
-            if (payload == null) return CredentialCommandResult(if (record == null) 1 else 0, record?.payload.orEmpty(), "")
+            if (payload == null) {
+                if (record != null) return CredentialCommandResult(0, record.payload, "")
+                if (access == LinuxKeyringAccess.SILENT || defaultKeyringState(currentService, cancellable) != DefaultKeyring.LOCKED) {
+                    return CredentialCommandResult(1, "", "")
+                }
+                // A locked default keyring without an item still blocks the first save.
+                if (access == LinuxKeyringAccess.PROMPT) {
+                    val state = defaultKeyringState(currentService, cancellable, unlock = true)
+                    return if (state == DefaultKeyring.LOCKED) keyringPromptDeclined else CredentialCommandResult(1, "", "")
+                }
+                LinuxKeyringPrompts.open(saving = false) {
+                    executeLinuxCredentialCommand(attributes, null, credentialDeadlineNanos(), LinuxKeyringAccess.PROMPT)
+                }
+                return CredentialCommandResult(1, "", "Credential keyring is locked")
+            }
             if (access != LinuxKeyringAccess.PROMPT) {
                 // An answered prompt would write its older payload over this one.
                 if (LinuxKeyringPrompts.isSaving) return CredentialCommandResult(1, "", "Credential item is being created")
@@ -561,7 +605,20 @@ private object LinuxSecretServiceWriter {
                         error,
                     )
                 }
-            CredentialCommandResult(if (saved != 0) 0 else 1, "", "")
+            when {
+                saved != 0 -> {
+                    CredentialCommandResult(0, "", "")
+                }
+
+                access == LinuxKeyringAccess.PROMPT &&
+                    defaultKeyringState(currentService, cancellable) in setOf(DefaultKeyring.LOCKED, DefaultKeyring.MISSING) -> {
+                    keyringPromptDeclined
+                }
+
+                else -> {
+                    CredentialCommandResult(1, "", "")
+                }
+            }
         } finally {
             value?.let(secret::secret_value_unref)
             itemPointers.forEach(gobject::g_object_unref)
@@ -580,6 +637,35 @@ private object LinuxSecretServiceWriter {
                     gobject.g_object_unref(currentService)
                 }
             }
+        }
+    }
+
+    private enum class DefaultKeyring { UNLOCKED, LOCKED, MISSING, UNAVAILABLE }
+
+    /** With [unlock], opens the provider's password prompt first when the default keyring is locked. */
+    private fun defaultKeyringState(
+        service: Pointer,
+        cancellable: Pointer,
+        unlock: Boolean = false,
+    ): DefaultKeyring {
+        val error = PointerByReference()
+        val collection = secret.secret_collection_for_alias_sync(service, "default", 0, cancellable, error)
+        try {
+            if (error.value != null) return DefaultKeyring.UNAVAILABLE
+            if (collection == null) return DefaultKeyring.MISSING
+            if (secret.secret_collection_get_locked(collection) == 0) return DefaultKeyring.UNLOCKED
+            if (!unlock) return DefaultKeyring.LOCKED
+            val objects = glib.g_list_append(null, collection)
+            val unlocked = secret.secret_service_unlock_sync(service, objects, cancellable, null, error)
+            glib.g_list_free(objects)
+            return when {
+                error.value != null -> DefaultKeyring.UNAVAILABLE
+                unlocked > 0 -> DefaultKeyring.UNLOCKED
+                else -> DefaultKeyring.LOCKED
+            }
+        } finally {
+            collection?.let(gobject::g_object_unref)
+            error.value?.let(glib::g_error_free)
         }
     }
 

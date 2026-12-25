@@ -70,8 +70,8 @@ def serve_secret_portal():
     GLib.MainLoop().run()
 
 
-def serve_locked_keyring(root):
-    """Serves one locked item. Its prompt ignores Dismiss, like providers that leave libsecret waiting forever."""
+def serve_locked_keyring(root, empty):
+    """Serves a locked keyring, optionally without an item and failing the first save. Its prompt ignores Dismiss, like providers that leave libsecret waiting forever."""
     from gi.repository import Gio, GLib
     connection = Gio.bus_get_sync(Gio.BusType.SESSION, None)
     interfaces = {interface.name.rsplit(".", 1)[1]: interface for interface in Gio.DBusNodeInfo.new_for_xml('''<node>
@@ -89,7 +89,19 @@ def serve_locked_keyring(root):
         <method name="GetSecrets">
           <arg type="ao" direction="in"/><arg type="o" direction="in"/><arg type="a{o(oayays)}" direction="out"/>
         </method>
+        <method name="ReadAlias"><arg type="s" direction="in"/><arg type="o" direction="out"/></method>
         <property name="Collections" type="ao" access="read"/>
+      </interface>
+      <interface name="org.freedesktop.Secret.Collection">
+        <method name="CreateItem">
+          <arg type="a{sv}" direction="in"/><arg type="(oayays)" direction="in"/><arg type="b" direction="in"/>
+          <arg type="o" direction="out"/><arg type="o" direction="out"/>
+        </method>
+        <property name="Items" type="ao" access="read"/>
+        <property name="Label" type="s" access="read"/>
+        <property name="Locked" type="b" access="read"/>
+        <property name="Created" type="t" access="read"/>
+        <property name="Modified" type="t" access="read"/>
       </interface>
       <interface name="org.freedesktop.Secret.Item">
         <property name="Locked" type="b" access="read"/>
@@ -105,10 +117,12 @@ def serve_locked_keyring(root):
       </interface>
       <interface name="org.freedesktop.Secret.Session"><method name="Close"/></interface>
     </node>''').interfaces}
-    service, item, session = (f"/org/freedesktop/secrets{path}" for path in ("", "/collection/login/1", "/session/1"))
+    service = "/org/freedesktop/secrets"
+    collection, item, session = f"{service}/collection/login", f"{service}/collection/login/1", f"{service}/session/1"
     events = root / "prompt-events"
     events.touch()
-    state = {"locked": True, "prompts": 0, "open": None}
+    state = {"locked": True, "prompts": 0, "open": None, "failures": 1 if empty else 0,
+             "secret": None if empty else b"innerTubeCookie=SAPISID=fake-cookie"}
 
     def call(connection, sender, path, interface, method, parameters, invocation):
         result = None
@@ -118,14 +132,24 @@ def serve_locked_keyring(root):
                 return
             result = GLib.Variant("(vo)", (GLib.Variant("s", ""), session))
         elif method == "SearchItems":
-            result = GLib.Variant("(aoao)", ([], [item]) if state["locked"] else ([item], []))
+            items = [item] if state["secret"] else []
+            result = GLib.Variant("(aoao)", ([], items) if state["locked"] else (items, []))
+        elif method == "ReadAlias":
+            result = GLib.Variant("(o)", (collection,))
+        elif method == "CreateItem":
+            if state["failures"]:
+                state["failures"] -= 1
+                invocation.return_dbus_error("org.freedesktop.DBus.Error.Failed", "Temporary failure")
+                return
+            state["secret"] = bytes(parameters.unpack()[1][2])
+            result = GLib.Variant("(oo)", (item, "/"))
         elif method == "Unlock":
             state["prompts"] += 1
             prompt = f"{service}/prompt/{state['prompts']}"
             connection.register_object(prompt, interfaces["Prompt"], call, None, None)
             result = GLib.Variant("(aoo)", ([], prompt))
         elif method == "GetSecrets":
-            secret = (session, [], list(b"innerTubeCookie=SAPISID=fake-cookie"), "text/plain")
+            secret = (session, [], list(state["secret"] or b""), "text/plain")
             result = GLib.Variant("(a{o(oayays)})", ({} if state["locked"] else {item: secret},))
         elif method in ("Prompt", "Dismiss"):
             with events.open("a") as log:
@@ -142,14 +166,15 @@ def serve_locked_keyring(root):
                 (root / name).unlink()
                 connection.emit_signal(
                     None, state["open"], "org.freedesktop.Secret.Prompt", "Completed",
-                    GLib.Variant("(bv)", (dismissed, GLib.Variant("ao", [] if dismissed else [item]))),
+                    GLib.Variant("(bv)", (dismissed, GLib.Variant("ao", [] if dismissed else [collection, item]))),
                 )
                 state["open"] = None
         return True
 
     def read(connection, sender, path, interface, name):
         return {
-            "Collections": lambda: GLib.Variant("ao", []),
+            "Collections": lambda: GLib.Variant("ao", [collection]),
+            "Items": lambda: GLib.Variant("ao", [item] if state["secret"] else []),
             "Locked": lambda: GLib.Variant("b", state["locked"]),
             "Attributes": lambda: GLib.Variant("a{ss}", {}),
             "Label": lambda: GLib.Variant("s", "Metrolist"),
@@ -157,7 +182,8 @@ def serve_locked_keyring(root):
             "Modified": lambda: GLib.Variant("t", 1),
         }[name]()
 
-    for path, name in ((service, "Service"), (item, "Item"), (session, "Session")):
+    for path, name in ((service, "Service"), (collection, "Collection"), (f"{service}/aliases/default", "Collection"),
+                       (item, "Item"), (session, "Session")):
         connection.register_object(path, interfaces[name], call, read, None)
     connection.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
                          GLib.Variant("(su)", ("org.freedesktop.secrets", 0)), None,
@@ -167,18 +193,22 @@ def serve_locked_keyring(root):
     GLib.MainLoop().run()
 
 
-def run_prompt_session(classpath, java, root):
-    with subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--locked-keyring"],
+def run_prompt_session(classpath, java, root, mode="keyring-prompt"):
+    with subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--locked-keyring", mode],
                           stdout=subprocess.PIPE, text=True) as keyring:
         try:
             assert keyring.stdout.readline().strip() == "READY"
             subprocess.run([java, "-Djava.util.prefs.userRoot=" + str(root / "prefs"), "-cp", classpath,
-                            "com.metrolist.shared.settings.LinuxSecretServiceProbe", "keyring-prompt"],
+                            "com.metrolist.shared.settings.LinuxSecretServiceProbe", mode],
                            env=dict(os.environ, SECRET_BACKEND="service"), check=True, timeout=45)
         finally:
             keyring.terminate()
             keyring.wait(timeout=5)
-    print("PASS isolated keyring prompt: silent startup, unanswered, closed, requested again and answered")
+    print(f"PASS isolated {mode}: silent startup, unanswered, closed, requested again and answered")
+
+
+def run_empty_prompt_session(classpath, java, root):
+    run_prompt_session(classpath, java, root, "empty-keyring-prompt")
 
 
 def run_portal_session(classpath, java, root):
@@ -502,7 +532,8 @@ def run_session(classpath, java, root):
     print("PASS isolated Secret Service: late startup, locked startup, missing tool, concurrent login, large writes, interrupted save, duplicate keyrings, older and newer locked duplicates, header-only default with populated locked Login, malformed duplicates, unreadable writes, default collection, and restarts")
 
 
-SESSIONS = {"service": run_session, "portal": run_portal_session, "prompt": run_prompt_session}
+SESSIONS = {"service": run_session, "portal": run_portal_session, "prompt": run_prompt_session,
+            "empty-prompt": run_empty_prompt_session}
 
 
 def run_isolated(session, classpath_file, java):
@@ -535,13 +566,13 @@ def main():
     parser.add_argument("--java", default=shutil.which("java"))
     parser.add_argument("--inside-session", choices=SESSIONS, help=argparse.SUPPRESS)
     parser.add_argument("--secret-portal", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--locked-keyring", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--locked-keyring", help=argparse.SUPPRESS)
     args = parser.parse_args()
     if args.secret_portal:
         serve_secret_portal()
         return
     if args.locked_keyring:
-        serve_locked_keyring(Path(os.environ["METROLIST_CREDENTIAL_TEST_ROOT"]))
+        serve_locked_keyring(Path(os.environ["METROLIST_CREDENTIAL_TEST_ROOT"]), args.locked_keyring == "empty-keyring-prompt")
         return
     if args.classpath_file is None:
         parser.error("--classpath-file is required")

@@ -229,6 +229,17 @@ object LinuxSecretServiceProbe {
                 assertEquals("SAPISID=fake-cookie", store.get("innerTubeCookie"))
             }
 
+            "empty-keyring-prompt" -> {
+                assertTrue(store.isPending)
+                assertTrue(startupNanos < TimeUnit.SECONDS.toNanos(3L))
+                keyringPrompt(root, store)
+                settings.putString("innerTubeCookie", "SAPISID=fake-first-save")
+                assertFalse(store.recover(), "The service fails the first save")
+                assertFalse(desktopKeyringPromptClosed.value, "A provider failure is not a closed prompt")
+                assertTrue(store.recover())
+                assertFalse(file.exists())
+            }
+
             "native-timeout" -> {
                 val started = System.nanoTime()
                 val result =
