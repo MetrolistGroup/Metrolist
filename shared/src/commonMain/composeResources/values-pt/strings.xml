@@ -130,12 +130,10 @@
     <string name="select_songs">Selecionar músicas</string>
     <string name="edit_song">Editar música</string>
     <string name="song_title">Título</string>
-    <string name="song_artists">Artistas da música</string>
     <string name="save">Guardar</string>
     <string name="edit_playlist">Editar lista de reprodução</string>
     <string name="edit_playlist_cover">Editar a capa da playlist</string>
     <string name="edit_playlist_cover_note">A tua conta do YouTube precisa de um número de telefone atribuído e verificado para mudar a capa da playlist</string>
-    <string name="edit_playlist_cover_note_wait">Apôs selecção da imagen, aguarde um momento para a nova capa da playlist aparecer</string>
     <string name="choose_from_library">Escolher usando a galeria</string>
     <string name="remove_custom_image">Remover imagem personalizada</string>
     <string name="playlist_cover_update_failed">Não foi possível atualizar a capa da lista de reprodução</string>
@@ -677,8 +675,6 @@
     <string name="listen_together_log_room_created">Sala criada</string>
     <string name="listen_together_log_server_error">Erro do servidor</string>
     <string name="listen_together_log_suggestion_received">Sugestão de música recebida</string>
-    <string name="lyrics_romanization_enable">Letras em alfabeto latino</string>
-    <string name="lyrics_romanization_enable_description">Mostra em letras latinas como se pronunciam as letras em idiomas como japonês, coreano ou russo</string>
     <string name="remove_from_favorites">Remover dos favoritos</string>
     <string name="start_typing_to_search_music">Começa a escrever para pesquisar no YouTube Music</string>
     <string name="subscribers">Subscritores</string>
@@ -806,7 +802,6 @@
     <string name="imported_playlist">Lista de reprodução importada</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Progresso da importação de listas de reprodução</string>
-    <string name="startup_error_title">Erro ao iniciar o Metrolist</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -997,7 +992,6 @@
     <string name="settings_devtools_overview">Clientes de reprodução e registos de diagnóstico</string>
     <string name="settings_discord_overview">Atividade do perfil, modelos e botões com ligações</string>
     <string name="settings_lastfm_overview">Envio de reproduções, estado de reprodução e tempos</string>
-    <string name="settings_listenbrainz_overview">Envio de reproduções e estado de reprodução</string>
     <string name="settings_listen_together_overview">Servidor, pedidos de entrada e sugestões de músicas</string>
     <string name="settings_device_connect_overview">Dispositivos próximos, emparelhamento e reprodução remota</string>
     <string name="settings_release_overview">Notas de versão e opções de instalação</string>
@@ -1028,7 +1022,6 @@
     <string name="settings_translation_formality_summary">Escolha linguagem formal ou informal para as traduções do DeepL</string>
     <string name="settings_discord_advanced_summary">Mostre modelos de atividade e botões com ligações personalizadas</string>
     <string name="settings_discord_activity_type_summary">Escolha como o Discord descreve a sua atividade musical</string>
-    <string name="settings_discord_activity_name_summary">Nome apresentado junto ao tipo de atividade no Discord</string>
     <string name="settings_discord_link_button_summary">Mostre um botão com uma ligação no seu perfil do Discord</string>
     <string name="settings_quick_add_summary">Lista para o botão Adicionar à lista no Android Auto</string>
     <string name="settings_room_server_summary">Escolha o servidor que liga os membros da sala</string>
