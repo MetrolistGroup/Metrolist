@@ -1002,17 +1002,6 @@ fun PlayerScreen(
         viewModel.uiState.map { it.adjacentArtworkUrls() }.distinctUntilChanged()
     }.collectAsState(viewModel.uiState.value.adjacentArtworkUrls())
     val trackPresentation = rememberPlayerTrackPresentation(currentSongs, artworkRequestSize, artworkPrefetchUrls, isScreenVisible)
-    val preparedAdjacentArtwork = rememberPreparedAdjacentArtwork(artworkPrefetchUrls, artworkRequestSize, isScreenVisible)
-    val adjacentGradientColors = remember { mutableStateMapOf<String, List<Color>>() }
-    val adjacentQueueItems =
-        listOfNotNull(uiState.previousQueueIndex(), uiState.nextQueueIndex()).mapNotNull { uiState.queueItems.getOrNull(it) }
-    LaunchedEffect(adjacentQueueItems.map { it.id to it.thumbnail }) {
-        adjacentQueueItems.forEach { item ->
-            val url = item.thumbnail?.takeIf(String::isNotBlank) ?: return@forEach
-            if (url in adjacentGradientColors) return@forEach
-            launch { viewModel.adjacentGradientColors(item.id, url)?.let { adjacentGradientColors[url] = it } }
-        }
-    }
     val currentSong = trackPresentation.song
     val currentArtworkUrl = uiState.currentSong?.displayThumbnail
     val replacementArtworkReady =
@@ -1528,6 +1517,20 @@ fun PlayerScreen(
                     !showVideoSurface &&
                     !uiState.isLyricsVisible &&
                     !(useLandscapeLayout && (useTabletLayout || landscapeQueueVisible))
+            val showsAdjacentBackground = swipesFullscreenBackground && artworkSwipeEnabled && isScreenVisible
+            val preparedAdjacentArtwork =
+                rememberPreparedAdjacentArtwork(artworkPrefetchUrls, artworkRequestSize, showsAdjacentBackground)
+            val adjacentGradientColors = remember { mutableStateMapOf<String, List<Color>>() }
+            val adjacentQueueItems =
+                listOfNotNull(uiState.previousQueueIndex(), uiState.nextQueueIndex()).mapNotNull { uiState.queueItems.getOrNull(it) }
+            LaunchedEffect(showsAdjacentBackground, adjacentQueueItems.map { it.id to it.thumbnail }) {
+                if (!showsAdjacentBackground) return@LaunchedEffect
+                adjacentQueueItems.forEach { item ->
+                    val url = item.thumbnail?.takeIf(String::isNotBlank) ?: return@forEach
+                    if (url in adjacentGradientColors) return@forEach
+                    launch { viewModel.adjacentGradientColors(item.id, url)?.let { adjacentGradientColors[url] = it } }
+                }
+            }
             val activeFullscreenSwipeState = fullscreenSwipeState.takeIf { swipesFullscreenBackground }
             val canExpandLandscapeLyrics = supportsLandscapeLyricsExpansion && !landscapeQueueVisible
             val landscapeOverlayControls = supportsLandscapeOverlayControls && !isTv && playerType == PlayerType.MODERN

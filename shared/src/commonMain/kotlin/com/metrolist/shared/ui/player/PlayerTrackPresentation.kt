@@ -165,8 +165,10 @@ internal fun rememberPreparedAdjacentArtwork(
     isActive: Boolean,
 ): Map<String, PlayerTrackArtwork> {
     val context = LocalPlatformContext.current
-    val prepared = remember { mutableStateMapOf<String, PlayerTrackArtwork>() }
+    // A resized player needs covers decoded at its new size.
+    val prepared = remember(size) { mutableStateMapOf<String, PlayerTrackArtwork>() }
     LaunchedEffect(urls, size, isActive, context) {
+        if (!isActive) prepared.clear()
         if (!isActive || size.width <= 0 || size.height <= 0) return@LaunchedEffect
         // A held cover may outlive the neighbor list for a moment, so only trim once the map grows.
         if (prepared.size > MAX_PREPARED_ADJACENT_ARTWORK) prepared.keys.retainAll(urls.toSet())
@@ -192,4 +194,4 @@ internal fun rememberPreparedAdjacentArtwork(
     return prepared
 }
 
-private const val MAX_PREPARED_ADJACENT_ARTWORK = 6
+private const val MAX_PREPARED_ADJACENT_ARTWORK = 3
