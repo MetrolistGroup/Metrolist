@@ -1523,8 +1523,11 @@ fun PlayerScreen(
             val adjacentGradientColors = remember { mutableStateMapOf<String, List<Color>>() }
             val adjacentQueueItems =
                 listOfNotNull(uiState.previousQueueIndex(), uiState.nextQueueIndex()).mapNotNull { uiState.queueItems.getOrNull(it) }
-            LaunchedEffect(showsAdjacentBackground, adjacentQueueItems.map { it.id to it.thumbnail }) {
-                if (!showsAdjacentBackground) return@LaunchedEffect
+            val showsAdjacentGradient =
+                showsAdjacentBackground &&
+                    (playerBackground == PlayerBackgroundStyle.GRADIENT || playerBackground == PlayerBackgroundStyle.ANIMATED_GRADIENT)
+            LaunchedEffect(showsAdjacentGradient, adjacentQueueItems.map { it.id to it.thumbnail }) {
+                if (!showsAdjacentGradient) return@LaunchedEffect
                 adjacentQueueItems.forEach { item ->
                     val url = item.thumbnail?.takeIf(String::isNotBlank) ?: return@forEach
                     if (url in adjacentGradientColors) return@forEach
