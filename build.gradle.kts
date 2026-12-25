@@ -31,12 +31,17 @@ tasks.register<Delete>("clean") {
 
 abstract class KotlinCompileSlot : BuildService<BuildServiceParameters.None>
 
+/** A value source, so the configuration cache is discarded when the heap size changes. */
+abstract class GradleHeapBytes : ValueSource<Long, ValueSourceParameters.None> {
+    override fun obtain(): Long = Runtime.getRuntime().maxMemory()
+}
+
 // Kotlin compiles inside the Gradle JVM. Two targets of :shared at once overflow the local 4 GB heap and stall in GC.
 val kotlinCompileSlot =
     gradle.sharedServices.registerIfAbsent("kotlinCompileSlot", KotlinCompileSlot::class) {
         maxParallelUsages.set(1)
     }
-val heapFitsParallelCompiles = Runtime.getRuntime().maxMemory() >= 6L * 1024 * 1024 * 1024
+val heapFitsParallelCompiles = providers.of(GradleHeapBytes::class) {}.get() >= 6L * 1024 * 1024 * 1024
 
 subprojects {
     apply(plugin = "org.jlleitschuh.gradle.ktlint")
