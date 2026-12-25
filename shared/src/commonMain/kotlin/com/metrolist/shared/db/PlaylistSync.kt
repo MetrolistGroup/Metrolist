@@ -327,7 +327,7 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
             attempts.record(entity.id, result)
         }
         if (isCurrent()) {
-            if (failedUrgent.isEmpty() && !attempts.hasUnresolvedFailures) {
+            if (!attempts.hasUnresolvedFailures) {
                 YouTubeSyncState.succeeded("playlist-membership")
             } else {
                 YouTubeSyncState.failed("playlist-membership", replaceExisting = true) {
