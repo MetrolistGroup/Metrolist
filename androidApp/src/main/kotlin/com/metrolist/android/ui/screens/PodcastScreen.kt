@@ -128,8 +128,6 @@ fun PodcastScreen(
             onChannelClick = onChannelClick,
             onRetry = pager::retry,
             onLoadMore = pager::loadMore,
-            currentEpisodeId = currentSong?.id,
-            isPlaying = isPlaying,
             onPlay = { withAllEpisodes { playerConnection?.playQueue(it, queueTitle = currentPage?.podcast?.title, finite = true) } },
             onToggleSaved = {
                 currentPage?.let { loaded ->

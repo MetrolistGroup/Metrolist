@@ -55,7 +55,6 @@ import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalLocale
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.metrolist.shared.generated.resources.Res
@@ -104,6 +103,7 @@ import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.model.groupHistory
 import com.metrolist.shared.model.historyEntryTimeText
 import com.metrolist.shared.model.toggleDisplayedHistorySelection
+import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
@@ -166,7 +166,6 @@ fun HistoryContent(
     onNavigateBack: (() -> Unit)? = null,
     modifier: Modifier = Modifier,
     contentPadding: PaddingValues = PaddingValues(0.dp),
-    selectionBottomPadding: Dp = contentPadding.calculateBottomPadding(),
     canRefresh: Boolean = true,
     onSongMenu: ((HistoryEntryUi) -> Unit)? = null,
     showInlineEntryMenu: Boolean = true,
@@ -363,7 +362,7 @@ fun HistoryContent(
                             }
                             grouped.forEach { (header, sectionEntries) ->
                                 if (header.isNotEmpty()) {
-                                    item(key = "header_$header") {
+                                    item(key = "header_$header", contentType = "header") {
                                         Text(
                                             header,
                                             style = MaterialTheme.typography.labelLarge,
@@ -373,7 +372,11 @@ fun HistoryContent(
                                         )
                                     }
                                 }
-                                itemsIndexed(sectionEntries, key = { _, entry -> entry.id }) { index, entry ->
+                                itemsIndexed(
+                                    sectionEntries,
+                                    key = { _, entry -> entry.id },
+                                    contentType = { _, _ -> "history_entry" },
+                                ) { index, entry ->
                                     val groupPosition =
                                         when {
                                             sectionEntries.size == 1 -> HistoryEntryGroupPosition.SINGLE
@@ -414,7 +417,7 @@ fun HistoryContent(
                                 }
                             }
                             if (onLoadMore != null) {
-                                item(key = "history_load_more") {
+                                item(key = "history_load_more", contentType = "load_more") {
                                     LaunchedEffect(displayedEntries.size) { onLoadMore() }
                                     Box(Modifier.fillMaxWidth().padding(MdSpacing.sm), contentAlignment = Alignment.Center) {
                                         ContainedLoadingIndicator()
@@ -427,7 +430,7 @@ fun HistoryContent(
             }
         }
 
-        if (isPullToRefreshSupported && canRefresh) {
+        if (isPullToRefreshSupported && canRefresh && !LocalIsTv.current) {
             var userRefreshing by remember { mutableStateOf(false) }
             val isLoadingNow by rememberUpdatedState(isLoading)
             LaunchedEffect(userRefreshing) {

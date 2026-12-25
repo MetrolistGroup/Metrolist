@@ -2,7 +2,7 @@ package com.metrolist.android.playback
 
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.MusicQueue
-import com.metrolist.shared.playback.QUEUE_SOURCE_ADDED_MANUALLY
+import com.metrolist.shared.playback.asManuallyAddedQueueItem
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 
 internal fun enqueueSongs(
@@ -14,13 +14,7 @@ internal fun enqueueSongs(
     val additions = if (preventDuplicates && !playNext) songs.asReversed().distinctBy { it.id }.asReversed() else songs
     val prepared =
         additions.map { song ->
-            if (playNext && song.queueSourceTitle.isRecommendationGeneratedQueueSource()) {
-                song.copy(queueSourceTitle = QUEUE_SOURCE_ADDED_MANUALLY)
-            } else if (!playNext && !song.queueSourceTitle.isRecommendationGeneratedQueueSource()) {
-                song.copy(queueSourceTitle = song.queueSourceTitle ?: QUEUE_SOURCE_ADDED_MANUALLY)
-            } else {
-                song
-            }
+            if (playNext || !song.queueSourceTitle.isRecommendationGeneratedQueueSource()) song.asManuallyAddedQueueItem() else song
         }
     if (playNext) {
         queue.playNext(prepared, preventDuplicates)

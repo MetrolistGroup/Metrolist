@@ -2,7 +2,6 @@ package com.metrolist.shared.api
 
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.extraction.PlaybackTrackingData
-import com.metrolist.innertubex.extraction.generateClientPlaybackNonce
 import com.metrolist.innertubex.models.YouTubeClient
 import com.metrolist.innertubex.models.response.PlayerResponse
 import com.metrolist.shared.api.YouTubeRepository.PlaybackTrackingSession
@@ -18,17 +17,6 @@ import kotlin.time.Clock
 internal class YouTubePlaybackTracking(
     private val innerTube: InnerTube,
 ) {
-    suspend fun getPlaybackTrackingUrl(
-        videoId: String,
-        playlistId: String? = null,
-    ): String? =
-        fetchPlaybackTracking(
-            videoId = videoId,
-            playlistId = playlistId,
-            clientPlaybackNonce = generateClientPlaybackNonce(),
-            playbackSession = null,
-        )?.playbackUrl
-
     fun playbackTrackingSession(): PlaybackTrackingSession = PlaybackTrackingSession(innerTube.sessionSnapshot())
 
     fun isPlaybackTrackingSessionCurrent(playbackSession: PlaybackTrackingSession): Boolean =

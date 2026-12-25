@@ -65,7 +65,6 @@ fun WordLevelLyrics(
             Settings.shared.lyricsSyllableRomanizationEnabled &&
             (!Settings.shared.lyricsRomanizeAsMain || Settings.shared.lyricsShowOriginalLyrics),
     prewarmMasks: Boolean = isActiveLine,
-    useFixedTone: Boolean = true,
 ) {
     val vocalRange = remember(words) { lyricsWordAnimationRangeMs(words) }
     // Scroll focus can leave a row before its last word finishes.
@@ -101,11 +100,9 @@ fun WordLevelLyrics(
                 words = words,
                 isActiveLine = isVocalActive,
                 positionProvider = positionProvider,
-                adjustedEndTimeMs = adjustedEndTimeMs,
                 lyricStyle = lyricStyle,
                 lineColor = lineColor,
                 expressiveAccent = expressiveAccent,
-                isBackground = isBackground,
                 focusedAlpha = focusedAlpha,
                 alignment = alignment,
                 textMeasurer = textMeasurer,
@@ -119,7 +116,6 @@ fun WordLevelLyrics(
 
         LyricsAnimationStyle.EXPRESSIVE -> {
             ExpressiveWordAnimation(
-                useFixedTone = useFixedTone,
                 mainText = mainText,
                 words = words,
                 isActiveLine = isVocalActive,
@@ -151,7 +147,6 @@ fun WordLevelLyrics(
                 focusedAlpha = focusedAlpha,
                 alignment = alignment,
                 textMeasurer = textMeasurer,
-                isPlaying = isPlaying,
                 romanizedWords = romanizedWords,
                 romanizedText = romanizedText,
                 showSyllableRomanization = showSyllableRomanization,

@@ -46,9 +46,17 @@ Metrolist removes matches before choosing the next track for crossfade or gaples
 
 The filtered list uses data from NuclearBlox's SoundProof under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) and [Soul0verAI by xoundbyte](https://github.com/xoundbyte/soul-over-ai) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
+## Player during Mix
+
+A blend uses the ordinary crossfade state with `isMix` set. Both covers shrink into cookies while it plays, and the incoming one grows into place at the end. Title, lyrics, seek bar, media information and listening history follow actual playback, so they change at the handoff.
+
 ## Android track transitions
 
-When crossfade is disabled, or same-album gapless is enabled for consecutive tracks on one album, Android adds the resolved next audio source to the active ExoPlayer playlist before the current track ends. ExoPlayer handles the boundary without replacing the player or its audio session. Output volume applies user, sleep timer and normalization attenuation gains, while `NormalizationAudioProcessor` handles boost on PCM. Android applies [shared-session crossfades](audio-processing.md#equalizer-and-gain) to each player's PCM samples. Offload requires gapless support only for queued same-album gapless transitions and stays disabled when either queued track needs normalization boost.
+An eligible Mix pair uses the same player's playlist even with ordinary crossfade enabled. The next song starts at zero if no blend is ready. Otherwise Android replaces the outgoing tail with the rendered blend and sets the incoming window's default position to the first unplayed part of that song. The full song remains seekable. Promotion clears the entry point so repeat starts at zero. Switching Mix on during a song applies from the next song that loads, because the playing source has no splice.
+
+For a nonzero Mix entry, the [Mix sink](audio-processing.md#android-mix) uses the incoming renderer start and offset supplied together at the stream change. The output offset can still refer to the outgoing song. The sink drops decoded preroll and trims a buffer that straddles the entry to the nearest frame. The splice supplies missing frames or skips duplicates, then blends into decoded PCM. In debug logs, check for `Incoming PCM ready` with the dropped preroll in milliseconds and `outgoing pending=true`, followed by `Handed over to` with the frame correction. A skipped join logs its reason. A decoder change is expected across codecs. An AudioTrack stop, release or underrun at the boundary indicates a problem.
+
+Outside Mix, Android adds the next audio source to the active ExoPlayer playlist when crossfade is disabled or when same-album gapless applies. ExoPlayer handles the boundary without replacing the player or its audio session. Output volume applies user, sleep timer and normalization attenuation gains, while `NormalizationAudioProcessor` handles boost on PCM. Android applies [shared-session crossfades](audio-processing.md#equalizer-and-gain) to each player's PCM samples. Offload requires gapless support only for queued same-album gapless transitions and stays disabled when either queued track needs normalization boost.
 
 After a native handover, Android removes finished playlist items before queue promotion. The active player holds only the current source and, while preloading, the next source.
 
@@ -82,7 +90,7 @@ Lyrics taps include line indices, timestamps and offsets. Media-session seeks id
 
 Android keeps silent preloads out of system audio-effect session registration. A secondary player shares the primary player's session ID except on Xiaomi devices, where separate sessions prevent a muted preload from stalling background playback. It registers when overlap starts or when it becomes the primary player. Releasing the outgoing player keeps a shared session open; a separate session becomes the current ID on promotion. Silent preparation and cancellation send no effect-session broadcasts.
 
-Separate-player next-track preloads that share the current session are skipped while offload is requested or active, so their PCM output cannot take effects away from the playing track. Queue advancement then prepares the next source normally. Shared-session secondary players also prevent the primary from switching to offload while they exist. Native gapless playlist preloads keep their offload support.
+Separate-player next-track preloads that share the current session are skipped while offload is requested or active, so their PCM output cannot take effects away from the playing track. Queue advancement then prepares the next source normally. Shared-session secondary players also prevent the primary from switching to offload while they exist. Outside Mix, native gapless playlist preloads keep their offload support.
 
 Seek-bar release requires a changed value and the same song and duration as the gesture. Track/duration changes cancel pending gestures. Unknown-duration and live tracks cannot use the shared scrubber.
 

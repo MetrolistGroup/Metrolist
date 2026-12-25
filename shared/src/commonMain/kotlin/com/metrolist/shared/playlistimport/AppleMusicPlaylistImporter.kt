@@ -19,10 +19,12 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import meow.nyx.spotlib.PlaylistMeta
 import org.jetbrains.compose.resources.getString
 import kotlin.io.encoding.Base64
@@ -212,7 +214,7 @@ object AppleMusicPlaylistImporter {
     ): Result<ImportedPlaylistData> {
         val metaUrl = "https://api.music.apple.com/v1/catalog/$storefront/playlists/$playlistId"
         val metaResponse =
-            withImportRequestTimeout {
+            importRequest {
                 httpClient.get(metaUrl) {
                     header("Authorization", "Bearer $token")
                     header("Origin", "https://music.apple.com")
@@ -290,7 +292,7 @@ object AppleMusicPlaylistImporter {
     ): Result<ImportedPlaylistData> {
         val metaUrl = "https://api.music.apple.com/v1/catalog/$storefront/albums/$albumId"
         val response =
-            withImportRequestTimeout {
+            importRequest {
                 httpClient.get(metaUrl) {
                     header("Authorization", "Bearer $token")
                     header("Origin", "https://music.apple.com")
@@ -308,8 +310,9 @@ object AppleMusicPlaylistImporter {
                 ?: return Result.failure(IllegalStateException("Apple Music album data empty"))
 
         val attrs = albumItem["attributes"]?.jsonObject
-        val title = attrs?.get("name")?.jsonPrimitive?.content ?: fallbackTitles?.album ?: getString(Res.string.album)
-        val albumArtist = attrs?.get("artistName")?.jsonPrimitive?.content ?: ""
+        val albumName = attrs?.trackText("name")
+        val title = albumName ?: fallbackTitles?.album ?: getString(Res.string.album)
+        val albumArtist = attrs?.trackText("artistName")
 
         val expectedCount =
             attrs
@@ -333,18 +336,8 @@ object AppleMusicPlaylistImporter {
                 throw ImportException(ImportErrorKey.IncompleteSource)
             }
             for (trackItem in items) {
-                val trackAttrs =
-                    trackItem.jsonObject["attributes"]?.jsonObject
-                        ?: throw ImportException(ImportErrorKey.IncompleteSource)
-                val trackName =
-                    trackAttrs["name"]
-                        ?.jsonPrimitive
-                        ?.contentOrNull
-                        ?.trim()
-                        ?.takeIf(String::isNotEmpty)
-                        ?: throw ImportException(ImportErrorKey.IncompleteSource)
-                val trackArtist = trackAttrs["artistName"]?.jsonPrimitive?.contentOrNull?.trim() ?: albumArtist
-                tracks += PlaylistImportManager.CsvTrack(trackName, trackArtist, null)
+                tracks += trackItem.jsonObject.libraryTrack(albumName, albumArtist)
+                    ?: throw ImportException(ImportErrorKey.IncompleteSource)
             }
             if (expectedCount != null && tracks.size > expectedCount) throw ImportException(ImportErrorKey.IncompleteSource)
             onProgress(tracks.size, expectedCount ?: tracks.size.takeIf { next == null })
@@ -375,7 +368,7 @@ object AppleMusicPlaylistImporter {
         userToken: String? = null,
     ): JsonObject {
         val response =
-            withImportRequestTimeout {
+            importRequest {
                 httpClient.get(url) {
                     header("Authorization", "Bearer $token")
                     userToken?.let { header("Music-User-Token", it) }
@@ -388,13 +381,18 @@ object AppleMusicPlaylistImporter {
         return importJson.parseToJsonElement(body).jsonObject
     }
 
-    private fun JsonObject.libraryTrack(): PlaylistImportManager.CsvTrack? {
+    private fun JsonObject.libraryTrack(
+        albumName: String? = null,
+        albumArtist: String? = null,
+    ): PlaylistImportManager.CsvTrack? {
         val attrs = this["attributes"]?.jsonObject ?: return null
-        val name = attrs["name"]?.jsonPrimitive?.content?.trim() ?: return null
         return PlaylistImportManager.CsvTrack(
-            title = name,
-            artist = attrs["artistName"]?.jsonPrimitive?.content?.trim() ?: "",
+            title = attrs.trackText("name") ?: return null,
+            artist = attrs.trackText("artistName") ?: albumArtist.orEmpty(),
             videoId = null,
+            album = attrs.trackText("albumName") ?: albumName.orEmpty(),
+            durationSeconds = (attrs["durationInMillis"] as? JsonPrimitive)?.longOrNull?.div(1000)?.takeIf { it > 0 },
+            isExplicit = attrs.trackText("contentRating")?.let { it == "explicit" },
         )
     }
 
@@ -408,26 +406,22 @@ object AppleMusicPlaylistImporter {
 
         return try {
             val browseHtml =
-                withImportRequestTimeout {
-                    val response =
-                        httpClient.get("https://music.apple.com/browse") {
-                            header("User-Agent", IMPORT_USER_AGENT)
-                            header("Accept", "text/html")
-                        }
-                    response.takeIf { it.status.isSuccess() }?.bodyAsTextLimited(MAX_HTML_RESPONSE_BYTES)
-                } ?: return null
+                importRequest {
+                    httpClient.get("https://music.apple.com/browse") {
+                        header("User-Agent", IMPORT_USER_AGENT)
+                        header("Accept", "text/html")
+                    }
+                }.takeIf { it.status.isSuccess() }?.bodyAsTextLimited(MAX_HTML_RESPONSE_BYTES) ?: return null
 
             val bundlePath = Regex("""/assets/index[^"'\s]*\.js""").find(browseHtml)?.value ?: return null
             val jsUrl = "https://music.apple.com$bundlePath"
 
             val js =
-                withImportRequestTimeout {
-                    val response =
-                        httpClient.get(jsUrl) {
-                            header("User-Agent", IMPORT_USER_AGENT)
-                        }
-                    response.takeIf { it.status.isSuccess() }?.bodyAsTextLimited(MAX_SCRIPT_RESPONSE_BYTES)
-                } ?: return null
+                importRequest {
+                    httpClient.get(jsUrl) {
+                        header("User-Agent", IMPORT_USER_AGENT)
+                    }
+                }.takeIf { it.status.isSuccess() }?.bodyAsTextLimited(MAX_SCRIPT_RESPONSE_BYTES) ?: return null
 
             val jwt = Regex("""eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+""").find(js)?.value ?: return null
             var exp = now + 86400

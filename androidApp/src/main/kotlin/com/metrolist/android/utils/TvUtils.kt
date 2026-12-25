@@ -59,8 +59,9 @@ fun Context.startActivitySafely(intent: Intent): Boolean = launchActivitySafely 
 fun <I> ActivityResultLauncher<I>.launchSafely(
     context: Context,
     input: I,
+    onUnavailable: () -> Unit = {},
 ) {
-    context.launchActivitySafely { launch(input) }
+    if (!context.launchActivitySafely { launch(input) }) onUnavailable()
 }
 
 private inline fun Context.launchActivitySafely(launch: () -> Unit): Boolean {

@@ -100,16 +100,6 @@ fun HomeScreen() {
         return
     }
 
-    LaunchedEffect(listState) {
-        snapshotFlow {
-            if (listState.firstVisibleItemIndex > 0) {
-                Int.MAX_VALUE
-            } else {
-                listState.firstVisibleItemScrollOffset
-            }
-        }.collect { ArtistState.topBarScrollOffset = it }
-    }
-
     Box(
         Modifier
             .fillMaxSize()
@@ -151,8 +141,6 @@ fun HomeScreen() {
             onLoadMore = HomeState::loadMoreSections,
             shelves = if (uiState.isContentLoading) emptyList() else null,
             onArtistClick = ArtistState::fetchArtistData,
-            onAlbumClick = PlaylistAlbumState::fetchAlbumData,
-            onPlayAlbum = { PlaylistAlbumState.playAlbum(it.id) },
             currentSongId = remember { derivedStateOf { PlayerState.currentTrack?.id } },
             isPlaying = remember { derivedStateOf { PlayerState.isPlaying } },
             listState = listState,

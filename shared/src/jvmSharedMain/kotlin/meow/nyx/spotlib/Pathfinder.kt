@@ -2,6 +2,7 @@ package meow.nyx.spotlib
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 
 internal object Queries {
@@ -10,7 +11,6 @@ internal object Queries {
     const val PLAYLIST_CONTENTS_HASH = "e4b2953f160e58e38ac025d79b5a9b3aceee5c4c716598e9830bfceb69faff5f"
     const val LIBRARY_TRACKS_HASH = "087278b20b743578a6262c2b0b4bcd20d879c503cc359a2285baf083ef944240"
     const val PROFILE_ATTRIBUTES_HASH = "08ffb4730af3746e04a8301396f20875dbbce10c75243803091a9274eacc8ac0"
-    const val SEARCH_SUGGESTIONS_HASH = "b50ebd72524415b132ddaca04158fd7aca529da28be322c9924643c0633df5bd"
 
     val LIBRARY_FEATURES =
         listOf(
@@ -114,13 +114,6 @@ internal fun parseTrackItem(
     val wrapper = entry.obj("itemV2") ?: entry.obj("track") ?: entry
     val node = wrapper.obj("data") ?: wrapper
     val albumNode = node.obj("albumOfTrack")
-    val durationRaw = node["duration"]
-    val durationMs =
-        when (durationRaw) {
-            is JsonObject -> durationRaw["totalMilliseconds"]?.jsonPrimitive?.content?.toLongOrNull()
-            null -> node.obj("trackDuration")?.string("totalMilliseconds")?.toLongOrNull()
-            else -> durationRaw.jsonPrimitive.content.toLongOrNull()
-        }
     val playable =
         node
             .obj("playability")
@@ -140,7 +133,7 @@ internal fun parseTrackItem(
                 ?.objects("items")
                 ?.mapNotNull { it.obj("profile")?.string("name") }
                 .orEmpty(),
-        album = albumNode?.string("name"),
+        album = (albumNode?.get("name") as? JsonPrimitive)?.takeIf { it.isString }?.content,
         albumUri = albumNode?.string("uri"),
         albumArtists =
             albumNode
@@ -149,7 +142,7 @@ internal fun parseTrackItem(
                 ?.mapNotNull { it.obj("profile")?.string("name") }
                 .orEmpty(),
         releaseDate = albumNode?.obj("date")?.string("isoString"),
-        durationMs = durationMs,
+        durationMs = node.spotifyDurationMs(),
         trackNumber = node["trackNumber"]?.jsonPrimitive?.content?.toIntOrNull(),
         discNumber = node["discNumber"]?.jsonPrimitive?.content?.toIntOrNull(),
         explicit = node.obj("contentRating")?.string("label") == "EXPLICIT",

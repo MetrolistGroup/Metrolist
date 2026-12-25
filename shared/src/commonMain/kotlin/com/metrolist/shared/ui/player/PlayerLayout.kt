@@ -38,7 +38,6 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.safeDrawing
@@ -183,7 +182,7 @@ import com.metrolist.shared.ui.components.lyrics.contextLyricsText
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import com.metrolist.shared.ui.components.lyrics.resolveLyricsTextColor
 import com.metrolist.shared.ui.components.nextArtworkUrl
-import com.metrolist.shared.ui.components.playbackMarquee
+import com.metrolist.shared.ui.components.nextQueueItem
 import com.metrolist.shared.ui.components.playerAccentContainerColor
 import com.metrolist.shared.ui.components.playerAccentContentColor
 import com.metrolist.shared.ui.components.playerControlBlend
@@ -191,6 +190,7 @@ import com.metrolist.shared.ui.components.playerControlContentColor
 import com.metrolist.shared.ui.components.playerInactiveControlContainerColor
 import com.metrolist.shared.ui.components.playerOnAccentContentColor
 import com.metrolist.shared.ui.components.previousArtworkUrl
+import com.metrolist.shared.ui.components.previousQueueItem
 import com.metrolist.shared.ui.components.previousTrackFromSwipe
 import com.metrolist.shared.ui.components.rememberTrackMarquee
 import com.metrolist.shared.ui.components.usesAdaptiveMonochromePlayerControls
@@ -225,6 +225,7 @@ internal fun TabletPlayerContent(
     replacementArtworkReady: Boolean,
     crossfadeNextArtworkUrl: String?,
     artworkCrossfadeProgress: () -> Float,
+    mixing: Boolean,
     isPlaying: Boolean,
     duration: Long,
     isLiked: Boolean,
@@ -236,7 +237,6 @@ internal fun TabletPlayerContent(
     onNavigateToAlbum: (String) -> Unit,
     sleepTimerState: SleepTimerState,
     onShowSleepTimer: () -> Unit,
-    onShowLyricsMenu: () -> Unit,
     onOpenQueue: () -> Unit,
     onShowPlayerMenu: () -> Unit,
     onIsLyricsVisibleChange: (Boolean) -> Unit,
@@ -260,13 +260,12 @@ internal fun TabletPlayerContent(
     showVideoButton: Boolean,
     isVideoModeActive: Boolean,
     isVideoModeResolving: Boolean,
-    usesFullscreenThumbnail: Boolean = false,
-    usesCanvasThumbnail: Boolean = false,
 ) {
     val repeatMode = uiState.repeatMode
     val isShuffleOn = uiState.isShuffleOn
     val isTv = LocalIsTv.current
     val hapticManager = rememberMetrolistHaptics()
+    val transport = rememberPlayerTransport(viewModel, hapticManager)
     val platform = LocalPlayerPlatform.current
     val playerConnection = LocalPlayerSession.current
     val isPlaybackLoading by viewModel.isPlaybackLoading.collectWhilePlayerActive()
@@ -468,6 +467,9 @@ internal fun TabletPlayerContent(
                                     canNavigateNext = uiState.canSkipNext,
                                     previousArtworkUrl = uiState.previousArtworkUrl(),
                                     nextArtworkUrl = uiState.nextArtworkUrl(),
+                                    previousSong = uiState.previousQueueItem(),
+                                    nextSong = uiState.nextQueueItem(),
+                                    downloadedSongIds = platform.downloadedSongIds(),
                                     trackKey =
                                         uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.id?.let { id ->
                                             "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
@@ -495,13 +497,20 @@ internal fun TabletPlayerContent(
                                             visible = seekFeedbackVisible,
                                         )
                                     },
-                                    adjacentArtwork = { url ->
-                                        AsyncImage(
-                                            url = url,
-                                            contentDescription = null,
-                                            contentScale = ContentScale.Crop,
+                                    adjacentArtwork = { url, artworkModifier, songPreview ->
+                                        Box(
                                             modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
-                                        )
+                                        ) {
+                                            url?.let {
+                                                AsyncImage(
+                                                    url = it,
+                                                    contentDescription = null,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = artworkModifier.fillMaxSize(),
+                                                )
+                                            }
+                                            songPreview()
+                                        }
                                     },
                                 ) {
                                     if (!showVideoSurface) {
@@ -510,6 +519,7 @@ internal fun TabletPlayerContent(
                                             currentUrl = requireNotNull(currentSong?.displayThumbnail),
                                             nextUrl = crossfadeNextArtworkUrl,
                                             progress = artworkCrossfadeProgress,
+                                            mix = mixing,
                                             contentDescription = stringResource(Res.string.album_art),
                                             modifier =
                                                 Modifier
@@ -623,30 +633,11 @@ internal fun TabletPlayerContent(
                                             isPlaying = isPlaying,
                                             isLoading = isPlaybackLoading && LocalPlayerContentActive.current,
                                             showLoadingIndicator = !(showVideoButton && isVideoModeResolving),
-                                            onSkipPrevious = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.previous()
-                                            },
-                                            onTogglePlay = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen play pause click isPlaying=$isPlaying")
-                                                viewModel.togglePlayPause()
-                                            },
-                                            onSkipNext = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.next()
-                                            },
-                                            onLongSkipPrevious = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen previous long click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.previousTrack()
-                                            },
-                                            onLongSkipNext = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen next long click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.nextTrack()
-                                            },
+                                            onSkipPrevious = transport::skipPrevious,
+                                            onTogglePlay = transport::togglePlay,
+                                            onSkipNext = transport::skipNext,
+                                            onLongSkipPrevious = transport::skipToPreviousTrack,
+                                            onLongSkipNext = transport::skipToNextTrack,
                                             sideButtonColor = playerAccentContentColor(),
                                             modifier = Modifier.fillMaxWidth(),
                                         )
@@ -657,30 +648,11 @@ internal fun TabletPlayerContent(
                                             showLoadingIndicator = !(showVideoButton && isVideoModeResolving),
                                             playText = stringResource(Res.string.play),
                                             pauseText = stringResource(Res.string.pause),
-                                            onSkipPrevious = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.previous()
-                                            },
-                                            onTogglePlay = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen play pause click isPlaying=$isPlaying")
-                                                viewModel.togglePlayPause()
-                                            },
-                                            onSkipNext = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.next()
-                                            },
-                                            onLongSkipPrevious = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen previous long click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.previousTrack()
-                                            },
-                                            onLongSkipNext = {
-                                                Logger.d("Haptics", "Trigger PlayerScreen next long click")
-                                                hapticManager.perform(HapticEvent.PRESS)
-                                                viewModel.nextTrack()
-                                            },
+                                            onSkipPrevious = transport::skipPrevious,
+                                            onTogglePlay = transport::togglePlay,
+                                            onSkipNext = transport::skipNext,
+                                            onLongSkipPrevious = transport::skipToPreviousTrack,
+                                            onLongSkipNext = transport::skipToNextTrack,
                                             showLabels = true,
                                             sideButtonContainerColor = sideButtonContainerColor,
                                             sideButtonContentColor = sideButtonContentColor,
@@ -714,10 +686,8 @@ internal fun TabletPlayerContent(
                         onShowPlayerMenu = onShowPlayerMenu,
                         isLyricsVisible = uiState.isLyricsVisible,
                         onIsLyricsVisibleChange = onIsLyricsVisibleChange,
-                        isVideoAvailable = uiState.isVideoAvailable,
                         modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
                         isListenTogetherGuest = isListenTogetherGuest,
-                        controlHeight = if (compactHeight) 48.dp else 56.dp,
                         touchTarget = if (compactWidth) 40.dp else 48.dp,
                     )
                 }
@@ -972,6 +942,7 @@ internal fun LandscapePlayerContent(
     replacementArtworkReady: Boolean,
     crossfadeNextArtworkUrl: String?,
     artworkCrossfadeProgress: () -> Float,
+    mixing: Boolean,
     isPlaying: Boolean,
     duration: Long,
     isLiked: Boolean,
@@ -1039,6 +1010,7 @@ internal fun LandscapePlayerContent(
         MaterialTheme.motionScheme.defaultEffectsSpec(),
     )
     val hapticManager = rememberMetrolistHaptics()
+    val transport = rememberPlayerTransport(viewModel, hapticManager)
     val platform = LocalPlayerPlatform.current
     val lyricsExpanded = canExpandLyrics && uiState.isLyricsVisible && uiState.isLyricsExpanded
     val controlsVisible = !uiState.isLyricsExpanded || !Settings.shared.lyricsHideStatusBarInFullscreen
@@ -1167,8 +1139,6 @@ internal fun LandscapePlayerContent(
                 isQueueActive = false,
                 modifier = modifier,
                 compact = compactHeight,
-                volume = volume,
-                onVolumeChange = { newVolume -> playerConnection?.setVolume(newVolume) },
                 onShuffleClick =
                     if (!isListenTogetherGuest) {
                         {
@@ -1484,6 +1454,9 @@ internal fun LandscapePlayerContent(
                                     canNavigateNext = uiState.canSkipNext,
                                     previousArtworkUrl = uiState.previousArtworkUrl(),
                                     nextArtworkUrl = uiState.nextArtworkUrl(),
+                                    previousSong = uiState.previousQueueItem(),
+                                    nextSong = uiState.nextQueueItem(),
+                                    downloadedSongIds = platform.downloadedSongIds(),
                                     trackKey =
                                         uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.id?.let { id ->
                                             "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
@@ -1520,11 +1493,8 @@ internal fun LandscapePlayerContent(
                                             visible = seekFeedbackVisible,
                                         )
                                     },
-                                    adjacentArtwork = { url ->
-                                        AsyncImage(
-                                            url = url,
-                                            contentDescription = null,
-                                            contentScale = ContentScale.Crop,
+                                    adjacentArtwork = { url, artworkModifier, songPreview ->
+                                        Box(
                                             modifier =
                                                 if (usesFullscreenThumbnail || usesCanvasThumbnail) {
                                                     Modifier.fillMaxSize()
@@ -1533,7 +1503,17 @@ internal fun LandscapePlayerContent(
                                                         .fillMaxSize()
                                                         .clip(RoundedCornerShape(PlayerArtworkCornerRadius))
                                                 },
-                                        )
+                                        ) {
+                                            url?.let {
+                                                AsyncImage(
+                                                    url = it,
+                                                    contentDescription = null,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = artworkModifier.fillMaxSize(),
+                                                )
+                                            }
+                                            songPreview()
+                                        }
                                     },
                                 ) {
                                     if (!showVideoSurface && !usesFullscreenThumbnail && !usesCanvasThumbnail) {
@@ -1542,6 +1522,7 @@ internal fun LandscapePlayerContent(
                                             currentUrl = requireNotNull(currentSong?.displayThumbnail),
                                             nextUrl = crossfadeNextArtworkUrl,
                                             progress = artworkCrossfadeProgress,
+                                            mix = mixing,
                                             contentDescription = stringResource(Res.string.album_art),
                                             modifier =
                                                 Modifier
@@ -1846,30 +1827,11 @@ internal fun LandscapePlayerContent(
                                                     hapticManager.perform(HapticEvent.PRESS)
                                                     viewModel.toggleRepeat()
                                                 },
-                                                onSkipPrevious = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.previous()
-                                                },
-                                                onTogglePlay = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen play pause click isPlaying=$isPlaying")
-                                                    viewModel.togglePlayPause()
-                                                },
-                                                onSkipNext = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.next()
-                                                },
-                                                onLongSkipPrevious = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen previous long click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.previousTrack()
-                                                },
-                                                onLongSkipNext = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen next long click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.nextTrack()
-                                                },
+                                                onSkipPrevious = transport::skipPrevious,
+                                                onTogglePlay = transport::togglePlay,
+                                                onSkipNext = transport::skipNext,
+                                                onLongSkipPrevious = transport::skipToPreviousTrack,
+                                                onLongSkipNext = transport::skipToNextTrack,
                                                 onToggleLike = {
                                                     Logger.d("Haptics", "Trigger PlayerScreen like click liked=$isLiked")
                                                     hapticManager.perform(HapticEvent.PRESS)
@@ -1909,30 +1871,11 @@ internal fun LandscapePlayerContent(
                                                 isPlaying = isPlaying,
                                                 isLoading = isPlaybackLoading && LocalPlayerContentActive.current,
                                                 showLoadingIndicator = !(showTopVideoSwitch && isVideoModeResolving),
-                                                onSkipPrevious = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.previous()
-                                                },
-                                                onTogglePlay = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen play pause click isPlaying=$isPlaying")
-                                                    viewModel.togglePlayPause()
-                                                },
-                                                onSkipNext = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.next()
-                                                },
-                                                onLongSkipPrevious = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen previous long click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.previousTrack()
-                                                },
-                                                onLongSkipNext = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen next long click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.nextTrack()
-                                                },
+                                                onSkipPrevious = transport::skipPrevious,
+                                                onTogglePlay = transport::togglePlay,
+                                                onSkipNext = transport::skipNext,
+                                                onLongSkipPrevious = transport::skipToPreviousTrack,
+                                                onLongSkipNext = transport::skipToNextTrack,
                                                 sideButtonColor = playerAccentContentColor(),
                                                 modifier = Modifier.fillMaxWidth(),
                                             )
@@ -1945,30 +1888,11 @@ internal fun LandscapePlayerContent(
                                                 showLoadingIndicator = !(showTopVideoSwitch && isVideoModeResolving),
                                                 playText = stringResource(Res.string.play),
                                                 pauseText = stringResource(Res.string.pause),
-                                                onSkipPrevious = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen previous click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.previous()
-                                                },
-                                                onTogglePlay = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen play pause click isPlaying=$isPlaying")
-                                                    viewModel.togglePlayPause()
-                                                },
-                                                onSkipNext = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen next click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.next()
-                                                },
-                                                onLongSkipPrevious = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen previous long click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.previousTrack()
-                                                },
-                                                onLongSkipNext = {
-                                                    Logger.d("Haptics", "Trigger PlayerScreen next long click")
-                                                    hapticManager.perform(HapticEvent.PRESS)
-                                                    viewModel.nextTrack()
-                                                },
+                                                onSkipPrevious = transport::skipPrevious,
+                                                onTogglePlay = transport::togglePlay,
+                                                onSkipNext = transport::skipNext,
+                                                onLongSkipPrevious = transport::skipToPreviousTrack,
+                                                onLongSkipNext = transport::skipToNextTrack,
                                                 showLabels = true,
                                                 sideButtonContainerColor =
                                                     if (isTv) MaterialTheme.colorScheme.secondaryContainer else sideButtonContainerColor,
@@ -2403,7 +2327,6 @@ internal fun ActiveLyricsLine(
                             lineEndTimeMs = displayedLineEndTime,
                             isPlaying = isPlaying,
                             textColor = lyricColor,
-                            useFixedTone = false,
                             lyricStyle = style,
                             textMeasurer = rememberTextMeasurer(),
                             maxLines = 2,

@@ -160,7 +160,6 @@ import com.metrolist.shared.generated.resources.mysterious_fourth_tab
 import com.metrolist.shared.generated.resources.mysterious_fourth_tab_description
 import com.metrolist.shared.generated.resources.offline_mode
 import com.metrolist.shared.generated.resources.play
-import com.metrolist.shared.generated.resources.playback_error_no_playable_stream
 import com.metrolist.shared.generated.resources.playback_error_unable_to_play_link
 import com.metrolist.shared.generated.resources.playlist_cover_updated
 import com.metrolist.shared.generated.resources.queue
@@ -190,9 +189,10 @@ import com.metrolist.shared.musiclink.PendingPlaylistImport
 import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
+import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.playlist.deleteStoredPlaylist
-import com.metrolist.shared.playlist.renameStoredPlaylist
+import com.metrolist.shared.playlist.loadPlaylistDescription
 import com.metrolist.shared.playlist.updateStoredPlaylist
 import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
 import com.metrolist.shared.repository.LyricsRepository
@@ -223,6 +223,8 @@ import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.HomeTitle
 import com.metrolist.shared.ui.components.MiniPlayer
+import com.metrolist.shared.ui.components.PlaylistEditDialog
+import com.metrolist.shared.ui.components.PlaylistEditor
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
 import com.metrolist.shared.ui.components.PlaylistSnackbarHost
 import com.metrolist.shared.ui.components.PopupContent
@@ -307,6 +309,7 @@ import com.metrolist.shared.ui.wrapped.WrappedScreen
 import com.metrolist.shared.utils.BlockScreenshots
 import com.metrolist.shared.utils.openUrl
 import com.metrolist.shared.utils.parseYouTubeUrl
+import com.metrolist.shared.utils.runCatchingCancellable
 import com.metrolist.shared.utils.tryOpenUrl
 import com.metrolist.shared.viewmodels.HomeViewModel
 import com.metrolist.shared.viewmodels.LibraryViewModel
@@ -479,8 +482,12 @@ fun MobileApp(
         if (searchState.historyMutationFailures > 0) snackbarHostState.showSnackbar(historyRemovalFailed)
     }
     val playerState by remember(playbackController) {
-        playbackController.presentationState.map { it.copy(positionMs = 0L, bufferedPositionMs = 0L) }.distinctUntilChanged()
-    }.collectAsState(initial = playbackController.state.value.copy(positionMs = 0L, bufferedPositionMs = 0L))
+        playbackController.presentationState
+            .map { it.copy(positionMs = 0L, bufferedPositionMs = 0L, sleepTimerState = SleepTimerState()) }
+            .distinctUntilChanged()
+    }.collectAsState(
+        initial = playbackController.state.value.copy(positionMs = 0L, bufferedPositionMs = 0L, sleepTimerState = SleepTimerState()),
+    )
     val listenTogetherRole by listenTogetherManager.role.collectAsState()
     val inListenTogetherRoom by listenTogetherManager.isInRoom.collectAsState()
     val isListenTogetherGuest = inListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST
@@ -554,8 +561,12 @@ fun MobileApp(
     fun playAlbum(album: AlbumItem) {
         val generation = playbackController.reserveExplicitPlaybackGeneration()
         scope.launch {
-            val songs = runCatching { GlobalYouTubeRepository.instance.getAlbum(album.id)?.songs }.getOrNull().orEmpty()
-            if (songs.isNotEmpty()) playbackController.playAtGeneration(generation, songs.first(), songs)
+            val songs = runCatchingCancellable { GlobalYouTubeRepository.instance.getAlbum(album.id)?.songs }.getOrNull().orEmpty()
+            if (songs.isNotEmpty()) {
+                playbackController.playAtGeneration(generation, songs.first(), songs)
+            } else if (generation == playbackController.explicitPlaybackGeneration) {
+                PlaybackSnackbarEvents.emit(Res.string.error_occurred)
+            }
         }
     }
     var showAccountMenu by remember { mutableStateOf(false) }
@@ -567,8 +578,9 @@ fun MobileApp(
     val coverUpdatedMessage = rememberUpdatedState(stringResource(Res.string.playlist_cover_updated))
     val playlistEditor =
         remember(database, scope) {
-            MobilePlaylistEditor(
+            PlaylistEditor(
                 scope = scope,
+                loadDescription = { loadPlaylistDescription(database, GlobalYouTubeRepository.instance, it) },
                 canEditRemote = { GlobalYouTubeRepository.instance.canManagePlaylists() },
                 pickCover = { pickPlaylistCover.value() },
                 saveCover = { playlist, bytes, uploadToYouTube ->
@@ -580,19 +592,15 @@ fun MobileApp(
                 update = { playlist, name, description ->
                     val id = playlist.id
                     val result =
-                        if (playlist.isLocal) {
-                            renameStoredPlaylist(database, GlobalYouTubeRepository.instance, id, name)
-                        } else {
-                            updateStoredPlaylist(
-                                database,
-                                GlobalYouTubeRepository.instance,
-                                id,
-                                playlist.title,
-                                playlist.description,
-                                name,
-                                description,
-                            )
-                        }
+                        updateStoredPlaylist(
+                            database,
+                            GlobalYouTubeRepository.instance,
+                            id,
+                            playlist.title,
+                            playlist.description,
+                            name,
+                            description,
+                        )
                     result.also {
                         val updatedName =
                             if (result.isSuccess) name else (result.exceptionOrNull() as? PlaylistPartiallyUpdatedException)?.updatedName
@@ -1219,8 +1227,6 @@ fun MobileApp(
                                                     selectTab(MobileRoute.Library)
                                                 },
                                                 onArtistClick = { open(MobileRoute.Artist(it, "")) },
-                                                onAlbumClick = { open(MobileRoute.Album(it, "")) },
-                                                onPlayAlbum = ::playAlbum,
                                                 currentSongId =
                                                     remember(
                                                         playbackController,
@@ -1414,7 +1420,6 @@ fun MobileApp(
                                     onItemLongClick = { menuItem = MobileMenuSelection(it) },
                                     onAutoPlaylistClick = { type, title -> open(MobileRoute.SongCollection(type, title)) },
                                     onCreatePlaylist = playlistWorkflow::showCreate,
-                                    onPlayAlbum = ::playAlbum,
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
                                 )
                             }
@@ -1820,8 +1825,6 @@ fun MobileApp(
                                     isPlaying = remember(playbackController) { derivedStateOf { playerState.isPlaying } },
                                     isItemEnabled = isHomeItemEnabled,
                                     onArtistClick = { open(MobileRoute.Artist(it, "")) },
-                                    onAlbumClick = { open(MobileRoute.Album(it, "")) },
-                                    onAlbumPlay = ::playAlbum,
                                     onBack = ::back,
                                     onItemClick = { item, queue ->
                                         when (item) {
@@ -1864,7 +1867,6 @@ fun MobileApp(
                                     onDownload = downloadSongs,
                                     onAddToPlaylist = playlistWorkflow::select,
                                     albumId = route.id,
-                                    fallbackTitle = route.title,
                                     playbackController = playbackController,
                                     onBack = ::back,
                                     onArtistClick = { open(MobileRoute.Artist(it, "")) },
@@ -1906,7 +1908,6 @@ fun MobileApp(
                                     MobilePodcastScreen(
                                         bottomContentPadding = playerContentPadding,
                                         podcastId = route.id,
-                                        fallbackTitle = route.title,
                                         database = database,
                                         playbackController = playbackController,
                                         onSaveError = onSwipeFeedback,
@@ -1948,7 +1949,7 @@ fun MobileApp(
                                         onBack = ::back,
                                         onArtistClick = { open(MobileRoute.Artist(it, "")) },
                                         onMoreOptions = { menuItem = MobileMenuSelection(it) },
-                                        onEdit = { playlistEditor.show(it, deleting = false) },
+                                        onEdit = { playlistEditor.show(it) },
                                         onSongMenu = { menuItem = MobileMenuSelection(it, queuePlaylistId = route.id) },
                                         modifier = Modifier.fillMaxSize().padding(routePadding),
                                     )
@@ -1959,7 +1960,6 @@ fun MobileApp(
                                 MobilePodcastScreen(
                                     bottomContentPadding = playerContentPadding,
                                     podcastId = route.id,
-                                    fallbackTitle = route.title,
                                     database = database,
                                     playbackController = playbackController,
                                     onSaveError = onSwipeFeedback,
@@ -2006,7 +2006,7 @@ fun MobileApp(
                     onError = onSwipeFeedback,
                     removeFromPlaylist = selection.removeFromPlaylist,
                     removeLabel = selection.removeLabel,
-                    onRenamePlaylist = { playlistEditor.show(it, deleting = false) },
+                    onEditPlaylist = { playlistEditor.show(it) },
                     onDeletePlaylist = { playlistEditor.show(it, deleting = true) },
                     database = database,
                     playbackController = playbackController,
@@ -2040,7 +2040,7 @@ fun MobileApp(
                     onDismiss = { detailsSong = null },
                 )
             }
-            MobilePlaylistEditDialog(playlistEditor)
+            PlaylistEditDialog(playlistEditor)
 
             PopupContent(videoLookup.failedVideoId) { videoId ->
                 AlertDialog(
@@ -2327,12 +2327,6 @@ fun MobileApp(
                                         canSkipNext = !isListenTogetherGuest && playbackController.canSkipNext,
                                         canSkipPrevious = !isListenTogetherGuest && playbackController.canSkipPrevious,
                                         playbackEnabled = !isListenTogetherGuest,
-                                        error =
-                                            playbackState.error?.let {
-                                                stringResource(
-                                                    Res.string.playback_error_no_playable_stream,
-                                                )
-                                            },
                                         onExpand = { setPlayerVisible(true) },
                                     )
                                 }

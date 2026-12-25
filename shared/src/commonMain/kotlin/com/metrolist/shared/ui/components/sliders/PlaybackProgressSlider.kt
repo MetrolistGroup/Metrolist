@@ -29,6 +29,7 @@ import androidx.compose.material3.SliderState
 import androidx.compose.material3.WavyProgressIndicatorDefaults
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
@@ -39,6 +40,7 @@ import androidx.compose.runtime.snapshots.Snapshot
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.CornerRadius
 import androidx.compose.ui.geometry.Offset
@@ -48,8 +50,8 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.settings.Settings
@@ -77,204 +79,205 @@ fun PlaybackProgressSlider(
     songId: String? = null,
     metroTransitionState: MetroProgressTransitionState = remember { MetroProgressTransitionState() },
 ) {
-    val interactionSource = remember { MutableInteractionSource() }
+    // Playback progress follows time, not reading direction, so it never mirrors in RTL languages.
+    CompositionLocalProvider(LocalLayoutDirection provides LayoutDirection.Ltr) {
+        val interactionSource = remember { MutableInteractionSource() }
 
-    val latestValue by rememberUpdatedState(value)
-    val latestValueProvider by rememberUpdatedState(valueProvider)
-    val initialValue =
-        remember {
-            Snapshot.withoutReadObservation {
-                (valueProvider?.invoke() ?: value)
-                    .takeIf { it.isFinite() }
-                    ?.coerceIn(0f, 1f) ?: 0f
+        val latestValue by rememberUpdatedState(value)
+        val latestValueProvider by rememberUpdatedState(valueProvider)
+        val initialValue =
+            remember {
+                Snapshot.withoutReadObservation {
+                    (valueProvider?.invoke() ?: value)
+                        .takeIf { it.isFinite() }
+                        ?.coerceIn(0f, 1f) ?: 0f
+                }
+            }
+        val sliderState = rememberSliderState(value = initialValue)
+        LaunchedEffect(sliderState) {
+            snapshotFlow { latestValueProvider?.invoke() ?: latestValue }.collect { position ->
+                sliderState.value = position.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
             }
         }
-    val sliderState = rememberSliderState(value = initialValue)
-    LaunchedEffect(sliderState) {
-        snapshotFlow { latestValueProvider?.invoke() ?: latestValue }.collect { position ->
-            sliderState.value = position.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+
+        val focused by interactionSource.collectIsFocusedAsState()
+        val isTv = LocalIsTv.current
+        val focusColor = MaterialTheme.colorScheme.primary
+        if (style == SliderStyle.DEFAULT_BUFFERED) {
+            // The Default slider stays stock, so the buffered part only shows on this separate style.
+            val bufferedTrack: @Composable (SliderState) -> Unit = { BufferedStockTrack(it, bufferedFractionProvider, colors, enabled) }
+            val stockModifier =
+                modifier
+                    .retainPlaybackKeyFocus()
+                    .fillMaxWidth()
+                    .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier)
+            if (!showThumb) {
+                Slider(
+                    state = sliderState,
+                    modifier = stockModifier,
+                    enabled = enabled,
+                    onValueChange = onValueChange,
+                    onValueChangeFinished = onValueChangeFinished,
+                    colors = colors,
+                    interactionSource = interactionSource,
+                    thumb = { Spacer(Modifier.size(0.dp)) },
+                    track = bufferedTrack,
+                )
+            } else {
+                Slider(
+                    state = sliderState,
+                    modifier = stockModifier,
+                    enabled = enabled,
+                    onValueChange = onValueChange,
+                    onValueChangeFinished = onValueChangeFinished,
+                    colors = colors,
+                    interactionSource = interactionSource,
+                    track = bufferedTrack,
+                )
+            }
+            return@CompositionLocalProvider
         }
-    }
-
-    val focused by interactionSource.collectIsFocusedAsState()
-    val isTv = LocalIsTv.current
-    val focusColor = MaterialTheme.colorScheme.primary
-    if (style == SliderStyle.DEFAULT_BUFFERED) {
-        // The Default slider stays stock, so the buffered part only shows on this separate style.
-        val bufferedTrack: @Composable (SliderState) -> Unit = { BufferedStockTrack(it, bufferedFractionProvider, colors, enabled) }
-        val stockModifier =
-            modifier
-                .retainPlaybackKeyFocus()
-                .fillMaxWidth()
-                .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier)
-        if (!showThumb) {
-            Slider(
-                state = sliderState,
-                modifier = stockModifier,
-                enabled = enabled,
-                onValueChange = onValueChange,
-                onValueChangeFinished = onValueChangeFinished,
-                colors = colors,
-                interactionSource = interactionSource,
-                thumb = { Spacer(Modifier.size(0.dp)) },
-                track = bufferedTrack,
-            )
-        } else {
-            Slider(
-                state = sliderState,
-                modifier = stockModifier,
-                enabled = enabled,
-                onValueChange = onValueChange,
-                onValueChangeFinished = onValueChangeFinished,
-                colors = colors,
-                interactionSource = interactionSource,
-                track = bufferedTrack,
-            )
+        if (style == SliderStyle.DEFAULT) {
+            if (!showThumb) {
+                Slider(
+                    state = sliderState,
+                    modifier =
+                        modifier
+                            .retainPlaybackKeyFocus()
+                            .fillMaxWidth()
+                            .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier),
+                    enabled = enabled,
+                    onValueChange = onValueChange,
+                    onValueChangeFinished = onValueChangeFinished,
+                    colors = colors,
+                    interactionSource = interactionSource,
+                    thumb = { Spacer(Modifier.size(0.dp)) },
+                )
+            } else {
+                Slider(
+                    state = sliderState,
+                    modifier =
+                        modifier
+                            .retainPlaybackKeyFocus()
+                            .fillMaxWidth()
+                            .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier),
+                    enabled = enabled,
+                    onValueChange = onValueChange,
+                    onValueChangeFinished = onValueChangeFinished,
+                    colors = colors,
+                    interactionSource = interactionSource,
+                )
+            }
+            return@CompositionLocalProvider
         }
-        return
-    }
-    if (style == SliderStyle.DEFAULT) {
-        if (!showThumb) {
-            Slider(
-                state = sliderState,
-                modifier =
-                    modifier
-                        .retainPlaybackKeyFocus()
-                        .fillMaxWidth()
-                        .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier),
-                enabled = enabled,
-                onValueChange = onValueChange,
-                onValueChangeFinished = onValueChangeFinished,
-                colors = colors,
-                interactionSource = interactionSource,
-                thumb = { Spacer(Modifier.size(0.dp)) },
-            )
-        } else {
-            Slider(
-                state = sliderState,
-                modifier =
-                    modifier
-                        .retainPlaybackKeyFocus()
-                        .fillMaxWidth()
-                        .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier),
-                enabled = enabled,
-                onValueChange = onValueChange,
-                onValueChangeFinished = onValueChangeFinished,
-                colors = colors,
-                interactionSource = interactionSource,
-            )
-        }
-        return
-    }
 
-    val trackThickness = trackThicknessDp.coerceIn(2f, 10f).dp
-    val dragging by interactionSource.collectIsDraggedAsState()
-    val activeColor = if (enabled) colors.activeTrackColor else colors.disabledActiveTrackColor
-    val inactiveColor = activeColor.copy(alpha = activeColor.alpha * (77f / 255f))
-    val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
-    val motionEnabled = animate && motionScale > 0f
+        val trackThickness = trackThicknessDp.coerceIn(2f, 10f).dp
+        val dragging by interactionSource.collectIsDraggedAsState()
+        val activeColor = if (enabled) colors.activeTrackColor else colors.disabledActiveTrackColor
+        val inactiveColor = activeColor.copy(alpha = activeColor.alpha * (77f / 255f))
+        val motionScale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+        val motionEnabled = animate && motionScale > 0f
 
-    Slider(
-        state = sliderState,
-        modifier =
-            modifier
-                .retainPlaybackKeyFocus()
-                .fillMaxWidth()
-                .height(48.dp)
-                .then(if (focused && !isTv) Modifier.border(1.dp, activeColor) else Modifier)
-                .drawWithContent {
-                    drawContent()
-                    if (isTv && focused) {
-                        val fraction = if (layoutDirection == LayoutDirection.Rtl) 1f - sliderState.value else sliderState.value
-                        drawCircle(
-                            color = focusColor,
-                            radius = 12.dp.toPx(),
-                            center = Offset(size.width * fraction, center.y),
-                            style = Stroke(3.dp.toPx()),
-                        )
-                    }
-                },
-        enabled = enabled,
-        onValueChange = onValueChange,
-        onValueChangeFinished = onValueChangeFinished,
-        colors = colors,
-        interactionSource = interactionSource,
-        thumb = { Spacer(Modifier.size(0.dp)) },
-        track = { state ->
-            when (style) {
-                SliderStyle.METRO -> {
-                    MetroProgress(
-                        progress = { state.value },
-                        bufferedFraction = bufferedFractionProvider,
-                        color = activeColor,
-                        isDragging = dragging,
-                        animate = motionEnabled,
-                        songId = songId,
-                        transitionState = metroTransitionState,
-                    )
-                }
-
-                SliderStyle.SQUIGGLY -> {
-                    SquigglyProgress(
-                        progress = { state.value },
-                        bufferedFraction = bufferedFractionProvider,
-                        color = activeColor,
-                        isPlaying = isPlaying,
-                        isDragging = dragging,
-                        animate = motionEnabled,
-                        thickness = trackThickness,
-                        showThumb = showThumb,
-                    )
-                }
-
-                SliderStyle.WAVY, SliderStyle.LINEAR_WAVY -> {
-                    // Ported from Metrolist's WavySlider: spring amplitude and 8dp round thumb.
-                    val amplitude by animateFloatAsState(
-                        targetValue = if (isPlaying) 1f else 0f,
-                        animationSpec = if (animate) ProgressIndicatorDefaults.ProgressAnimationSpec else snap(),
-                        label = "amplitude",
-                    )
-                    val stroke = with(LocalDensity.current) { Stroke(width = trackThickness.toPx(), cap = StrokeCap.Round) }
-                    val thumbRadius = maxOf(8.dp, trackThickness)
-                    val waveHeight =
-                        WavyProgressIndicatorDefaults.LinearContainerHeight *
-                            (trackThickness / MaterialWavyStrokeWidth)
-                    Box(
-                        Modifier.fillMaxWidth().height(maxOf(waveHeight, thumbRadius * 2)),
-                        contentAlignment = Alignment.Center,
-                    ) {
-                        WavyProgress(
+        Slider(
+            state = sliderState,
+            modifier =
+                modifier
+                    .retainPlaybackKeyFocus()
+                    .fillMaxWidth()
+                    .height(48.dp)
+                    .then(if (focused && !isTv) Modifier.border(1.dp, activeColor) else Modifier)
+                    .drawWithContent {
+                        drawContent()
+                        if (isTv && focused) {
+                            val fraction = sliderState.value
+                            drawCircle(
+                                color = focusColor,
+                                radius = 12.dp.toPx(),
+                                center = Offset(size.width * fraction, center.y),
+                                style = Stroke(3.dp.toPx()),
+                            )
+                        }
+                    },
+            enabled = enabled,
+            onValueChange = onValueChange,
+            onValueChangeFinished = onValueChangeFinished,
+            colors = colors,
+            interactionSource = interactionSource,
+            thumb = { Spacer(Modifier.size(0.dp)) },
+            track = { state ->
+                when (style) {
+                    SliderStyle.METRO -> {
+                        MetroProgress(
                             progress = { state.value },
                             bufferedFraction = bufferedFractionProvider,
-                            amplitude = amplitude,
                             color = activeColor,
-                            trackColor = inactiveColor,
-                            stroke = stroke,
-                            gapSize = WavyProgressIndicatorDefaults.LinearIndicatorTrackGapSize + if (showThumb) thumbRadius else 0.dp,
-                            moving = motionEnabled && isPlaying && !dragging,
-                            thumbRadius = if (showThumb) thumbRadius else 0.dp,
-                            modifier = Modifier.fillMaxWidth(),
+                            isDragging = dragging,
+                            animate = motionEnabled,
+                            songId = songId,
+                            transitionState = metroTransitionState,
                         )
-                        if (showThumb) {
-                            Canvas(Modifier.fillMaxWidth().height(thumbRadius * 2)) {
-                                val fraction = if (layoutDirection == LayoutDirection.Rtl) 1f - state.value else state.value
-                                drawCircle(
-                                    color = if (enabled) colors.thumbColor else colors.disabledThumbColor,
-                                    radius = thumbRadius.toPx(),
-                                    center = Offset(size.width * fraction, center.y),
-                                )
+                    }
+
+                    SliderStyle.SQUIGGLY -> {
+                        SquigglyProgress(
+                            progress = { state.value },
+                            bufferedFraction = bufferedFractionProvider,
+                            color = activeColor,
+                            isPlaying = isPlaying,
+                            isDragging = dragging,
+                            animate = motionEnabled,
+                            thickness = trackThickness,
+                            showThumb = showThumb,
+                        )
+                    }
+
+                    SliderStyle.WAVY, SliderStyle.LINEAR_WAVY -> {
+                        // Ported from Metrolist's WavySlider: spring amplitude and 8dp round thumb.
+                        val amplitude by animateFloatAsState(
+                            targetValue = if (isPlaying) 1f else 0f,
+                            animationSpec = if (animate) ProgressIndicatorDefaults.ProgressAnimationSpec else snap(),
+                            label = "amplitude",
+                        )
+                        val stroke = with(LocalDensity.current) { Stroke(width = trackThickness.toPx(), cap = StrokeCap.Round) }
+                        val thumbRadius = maxOf(8.dp, trackThickness)
+                        val waveHeight =
+                            WavyProgressIndicatorDefaults.LinearContainerHeight *
+                                (trackThickness / MaterialWavyStrokeWidth)
+                        Box(
+                            Modifier.fillMaxWidth().height(maxOf(waveHeight, thumbRadius * 2)),
+                            contentAlignment = Alignment.Center,
+                        ) {
+                            WavyProgress(
+                                progress = { state.value },
+                                bufferedFraction = bufferedFractionProvider,
+                                amplitude = amplitude,
+                                color = activeColor,
+                                trackColor = inactiveColor,
+                                stroke = stroke,
+                                gapSize = WavyProgressIndicatorDefaults.LinearIndicatorTrackGapSize + if (showThumb) thumbRadius else 0.dp,
+                                moving = motionEnabled && isPlaying && !dragging,
+                                thumbRadius = if (showThumb) thumbRadius else 0.dp,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                            if (showThumb) {
+                                Canvas(Modifier.fillMaxWidth().height(thumbRadius * 2)) {
+                                    val fraction = state.value
+                                    drawCircle(
+                                        color = if (enabled) colors.thumbColor else colors.disabledThumbColor,
+                                        radius = thumbRadius.toPx(),
+                                        center = Offset(size.width * fraction, center.y),
+                                    )
+                                }
                             }
                         }
                     }
-                }
 
-                else -> {
-                    Canvas(Modifier.fillMaxWidth().height(trackThickness)) {
-                        val playedX = size.width * state.value
-                        val rawBuffered = bufferedFractionProvider().takeIf { it.isFinite() } ?: state.value
-                        val bufferedX = size.width * rawBuffered.coerceIn(state.value, 1f)
-                        val strokeWidth = trackThickness.toPx()
-                        scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
+                    else -> {
+                        Canvas(Modifier.fillMaxWidth().height(trackThickness)) {
+                            val playedX = size.width * state.value
+                            val rawBuffered = bufferedFractionProvider().takeIf { it.isFinite() } ?: state.value
+                            val bufferedX = size.width * rawBuffered.coerceIn(state.value, 1f)
+                            val strokeWidth = trackThickness.toPx()
                             drawLine(inactiveColor, Offset(0f, center.y), Offset(size.width, center.y), strokeWidth, StrokeCap.Round)
                             if (bufferedX > playedX) {
                                 drawLine(
@@ -289,9 +292,9 @@ fun PlaybackProgressSlider(
                         }
                     }
                 }
-            }
-        },
-    )
+            },
+        )
+    }
 }
 
 // Shades the buffered part of the stock track's inactive segment and leaves the rest of the stock slider unchanged.
@@ -307,21 +310,27 @@ private fun BufferedStockTrack(
     SliderDefaults.Track(
         sliderState = state,
         modifier =
-            Modifier.drawWithContent {
-                drawContent()
-                val played = state.value.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
-                val buffered = bufferedFraction().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
-                val start = size.width * played + StockThumbClearance.toPx()
-                val end = size.width * buffered
-                if (end <= start) return@drawWithContent
-                val outline = Path().apply { addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(size.height / 2f))) }
-                scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
+            Modifier.drawWithCache {
+                val outline =
+                    Path().apply {
+                        addRoundRect(RoundRect(0f, 0f, size.width, size.height, CornerRadius(size.height / 2f)))
+                    }
+                val thumbClearancePx = StockThumbClearance.toPx()
+                val insideCorner = CornerRadius(StockTrackInsideCorner.toPx())
+                val bufferedColor = activeColor.copy(alpha = activeColor.alpha * 0.38f)
+                onDrawWithContent {
+                    drawContent()
+                    val played = state.value.takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+                    val buffered = bufferedFraction().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+                    val start = size.width * played + thumbClearancePx
+                    val end = size.width * buffered
+                    if (end <= start) return@onDrawWithContent
                     clipPath(outline) {
                         drawRoundRect(
-                            color = activeColor.copy(alpha = activeColor.alpha * 0.38f),
+                            color = bufferedColor,
                             topLeft = Offset(start, 0f),
                             size = Size(end - start, size.height),
-                            cornerRadius = CornerRadius(StockTrackInsideCorner.toPx()),
+                            cornerRadius = insideCorner,
                         )
                     }
                 }

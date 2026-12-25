@@ -113,7 +113,13 @@ object DownloadedPlaylists {
         }
         val playlistId = stored?.id ?: normalized
         if (manual) return database.loadPlaylistForDownload(playlistId, repository)
-        val page = database.loadAndCachePlaylistPage(repository, playlistId, shouldCache = { subscription?.isActive != false })
+        val page =
+            database.loadAndCachePlaylistPage(
+                repository,
+                playlistId,
+                shouldCache = { subscription?.isActive != false },
+                removeUnavailablePlaylistOnNotFound = false,
+            )
         check(!page.isOffline) { "Playlist is only available offline" }
         return BlockedContent.filterItemSections(page.sections).playlistSongs()
     }

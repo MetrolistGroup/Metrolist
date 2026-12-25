@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.metrolist.shared.generated.resources.*
+import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.settings.KeepScreenOnMode
 import com.metrolist.shared.settings.LoudnessLevel
 import com.metrolist.shared.settings.ResumeOnOpenMode
@@ -36,6 +37,8 @@ import kotlin.math.roundToInt
 internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSettingsHost) {
     val settings = Settings.shared
     var showSleepTimerScheduleDialog by remember { mutableStateOf(false) }
+    var confirmAutomixMobileData by remember { mutableStateOf(false) }
+
     val audioQualityChoices =
         listOf(
             SettingsChoice("LOW", stringResource(Res.string.audio_quality_low)),
@@ -265,6 +268,16 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     description = stringResource(Res.string.settings_equalizer_overview),
                 )
             }
+            // Desktop networks are never reported as mobile data.
+            if (Automix.isSupported && host.platform != SettingsPlatform.DESKTOP) {
+                switch(
+                    id = "automixMobileData",
+                    title = stringResource(Res.string.automix_mobile_data),
+                    checked = settings.automixMobileData,
+                ) {
+                    if (it) confirmAutomixMobileData = true else settings.automixMobileData = false
+                }
+            }
             switch(
                 id = "crossfadeEnabled",
                 title = stringResource(Res.string.crossfade),
@@ -490,6 +503,13 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 settings.automaticSleepTimerSchedule = schedule
                 showSleepTimerScheduleDialog = false
             },
+    if (confirmAutomixMobileData) {
+        SettingsConfirmDialog(
+            title = stringResource(Res.string.automix_mobile_data),
+            message = stringResource(Res.string.automix_mobile_data_confirm),
+            confirmLabel = stringResource(Res.string.continue_action),
+            onConfirm = { settings.automixMobileData = true },
+            onDismiss = { confirmAutomixMobileData = false },
         )
     }
 }

@@ -3,8 +3,8 @@ package com.metrolist.shared.playlistimport
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.import_default_imported_playlist_title
+import com.metrolist.shared.generated.resources.import_destination_favorites
 import com.metrolist.shared.generated.resources.import_source_text_file
-import com.metrolist.shared.model.SongItem
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.getString
 
@@ -16,6 +16,7 @@ enum class ImportErrorKey {
     NoTracksToImport,
     NoLibraryMatches,
     ResolutionFailed,
+    SearchLimited,
     IncompleteSource,
     UnsupportedPlaylistEntries,
     LocalFilesRequireLocalPlaylist,
@@ -61,6 +62,7 @@ sealed interface ImportProgressState {
         val total: Int,
         val currentTrackTitle: String,
         val currentTrackArtist: String,
+        val searchPaused: Boolean = false,
     ) : ImportProgressState
 
     data class SavingToLibrary(
@@ -80,6 +82,7 @@ sealed interface ImportProgressState {
         val importedTracks: Int,
         val destinationName: String,
         val unresolvedTracks: List<PlaylistImportManager.CsvTrack> = emptyList(),
+        val searchLimited: Boolean = false,
     ) : ImportProgressState
 
     data class Failed(
@@ -259,47 +262,41 @@ object UnifiedPlaylistImporter {
                 return Result.failure(ImportException(ImportErrorKey.NoTracksToImport))
             }
 
-            onStateUpdate(
+            var matching =
                 ImportProgressState.ResolvingTracks(
                     resolved = 0,
                     total = tracks.size,
                     currentTrackTitle = tracks.firstOrNull()?.title.orEmpty(),
                     currentTrackArtist = tracks.firstOrNull()?.artist.orEmpty(),
-                ),
-            )
+                )
+            onStateUpdate(matching)
 
-            val matches =
-                manager.resolveImportTracks(tracks, destination, provider) { completed, total, currentTrack ->
-                    onStateUpdate(
+            val resolution =
+                manager.resolveImportTracks(
+                    tracks,
+                    destination,
+                    provider,
+                    onSearchPaused = { onStateUpdate(matching.copy(searchPaused = it)) },
+                ) { completed, total, currentTrack ->
+                    matching =
                         ImportProgressState.ResolvingTracks(
                             resolved = completed,
                             total = total,
                             currentTrackTitle = currentTrack?.title.orEmpty(),
                             currentTrackArtist = currentTrack?.artist.orEmpty(),
-                        ),
-                    )
+                        )
+                    onStateUpdate(matching)
                 }
 
-            val resolvedSongs = matches.map { it.second }
+            val resolvedCount = resolution.matches.size
+            if (resolvedCount == 0) throw ImportException(resolution.errorKey)
 
-            val unresolvedTracks = unresolvedTracks(tracks, matches)
-
-            if (resolvedSongs.isEmpty()) {
-                val failure =
-                    ImportProgressState.Failed(
-                        message = "",
-                        errorKey = ImportErrorKey.NoLibraryMatches,
-                    )
-                onStateUpdate(failure)
-                return Result.failure(ImportException(ImportErrorKey.NoLibraryMatches))
-            }
-
-            onStateUpdate(ImportProgressState.SavingToLibrary(0, resolvedSongs.size))
+            onStateUpdate(ImportProgressState.SavingToLibrary(0, resolvedCount))
 
             val importResult =
                 manager.importResolvedTracks(
                     name = title,
-                    matches = matches,
+                    resolution = resolution,
                     destination = destination,
                     provider = provider,
                     sourceYouTubePlaylistId = sourceYouTubePlaylistId,
@@ -314,17 +311,18 @@ object UnifiedPlaylistImporter {
                     is PlaylistImportManager.Destination.EXISTING -> destination.playlist.name
                     PlaylistImportManager.Destination.NewLocal -> title
                     PlaylistImportManager.Destination.NewSynced -> title
-                    PlaylistImportManager.Destination.Favorites -> title
+                    PlaylistImportManager.Destination.Favorites -> getString(Res.string.import_destination_favorites)
                 }
 
             val completed =
                 ImportProgressState.Completed(
                     playlistTitle = title,
                     totalSourceTracks = tracks.size,
-                    resolvedTracks = resolvedSongs.size,
+                    resolvedTracks = resolvedCount,
                     importedTracks = finalResult.importedSongCount,
                     destinationName = destinationName,
-                    unresolvedTracks = unresolvedTracks,
+                    unresolvedTracks = resolution.unresolved,
+                    searchLimited = resolution.searchLimited,
                 )
             onStateUpdate(completed)
             Result.success(completed)
@@ -342,18 +340,6 @@ object UnifiedPlaylistImporter {
                 )
             onStateUpdate(failure)
             Result.failure(e)
-        }
-    }
-
-    fun unresolvedTracks(
-        tracks: List<PlaylistImportManager.CsvTrack>,
-        matches: List<Pair<PlaylistImportManager.CsvTrack, SongItem>>,
-    ): List<PlaylistImportManager.CsvTrack> {
-        val remainingMatches = matches.groupingBy { it.first }.eachCount().toMutableMap()
-        return tracks.filter { track ->
-            val remaining = remainingMatches[track] ?: 0
-            if (remaining > 0) remainingMatches[track] = remaining - 1
-            remaining == 0
         }
     }
 }

@@ -300,7 +300,7 @@
     <string name="pause_search_history">暫停搜尋記錄</string>
     <string name="clear_search_history">清除搜尋記錄</string>
     <string name="clearing_search_history">清除搜尋記錄……</string>
-    <string name="clearing_search_history_progress">清除搜尋記錄… 已傳送 %1$d 到 YouTube Music 等待刪除</string>
+    <string name="clearing_search_history_progress">清除搜尋記錄…… 已傳送 %1$d 到 YouTube Music 等待刪除</string>
     <string name="settings_clear_search_history_description">從本裝置和 YouTube 中移除儲存的搜尋查詢</string>
     <string name="settings_clear_search_history_confirm_message">即將移除所有已儲存的搜尋查詢。這個動作無法復原。</string>
     <string name="settings_show_secret">顯示機密</string>
@@ -375,7 +375,7 @@
     <string name="discord_error_denied">Discord拒絕授權。</string>
     <string name="discord_error_connection_failed">無法連結Discord。Metrolist即將自動重試。</string>
     <string name="discord_error_no_browser">沒有可用應用程式來開啟 Discord 授權。</string>
-    <string name="discord_browsing">Navigazione</string>
+    <string name="discord_browsing">瀏覽</string>
     <string name="discord_error_token_exchange_failed">Token 交換失敗。請再試一次。</string>
     <string name="discord_error_token_refresh_failed">Token 更新失敗。請重新登入。</string>
     <string name="discord_error_invalid_scope">無效的範圍。請重新登入。</string>
@@ -446,6 +446,7 @@
     <string name="song_artwork_colors">歌曲封面中顏色</string>
     <string name="song_artwork_colors_description">以目前的歌曲封面覆寫應用程式色彩配置</string>
     <string name="matugen_colors">Matugen 色彩</string>
+    <string name="matugen_colors_description">利用 Matugen 寫入 ~/.config/metrolist/matugen.properties 的桌布色彩</string>
     <string name="theme_palette_content">內容</string>
     <string name="theme_palette_dynamic">動態</string>
     <string name="theme_palette_style">調色板樣式</string>
@@ -506,6 +507,8 @@
     <string name="appearance_swipe_song_gesture_description">往左滑動歌曲以加入播放佇列，或往右滑以接下播放</string>
     <string name="appearance_swipe_song_gesture_playlists">播放清單中的歌曲滑動手勢</string>
     <string name="appearance_swipe_song_gesture_playlists_description">滑動歌曲以在播放清單中移除</string>
+    <string name="appearance_swipe_song_gesture_queue">播放清單中的歌曲滑動手勢</string>
+    <string name="appearance_swipe_song_gesture_queue_description">往左滑動歌曲以從播放佇列中移除，無論播放佇列是否已鎖定</string>
     <string name="appearance_enable_haptic_feedback">觸覺回饋</string>
     <string name="appearance_enable_haptic_feedback_description">按下按鈕和互動時震動</string>
     <string name="appearance_auto_playlists">自動播放清單</string>
@@ -521,9 +524,13 @@
     <string name="open_lyrics_settings">歌詞設定</string>
     <string name="sources">來源</string>
     <string name="lyrics_provider_better_lyrics_description">可用時逐字同步 TTML，包含歌手角色、和聲及轉寫</string>
+    <string name="lyrics_provider_limusic_description">社群提供的歌曲與同樣的 YouTube 影片同步</string>
     <string name="lyrics_text_position_left">靠左</string>
     <string name="lyrics_text_position_center">置中</string>
     <string name="lyrics_text_position_right">靠右</string>
+    <string name="lyrics_source_preference">手動歌詞來源</string>
+    <string name="lyrics_hide_status_bar_fullscreen">全螢幕下隱藏媒體控制選項</string>
+    <string name="lyrics_hide_status_bar_fullscreen_desc">歌詞全螢幕顯示時隱藏媒體控制選項</string>
     <string name="lyrics_auto_scroll">自動捲動歌詞</string>
     <string name="lyrics_show_on_player_desc">在播放器上顯示歌詞</string>
     <string name="lyrics_active_line_above_artwork_desc">將歌詞顯示於專輯封面上方，而非下方</string>
@@ -545,16 +552,99 @@
     <string name="blocked_artists">封鎖的藝人</string>
     <string name="blocked_artists_empty">沒有封鎖的藝人</string>
     <plurals name="blocked_artists_count">
-        <item quantity="other">%1$d 藝人已封鎖</item>
+        <item quantity="other">%1$d 個藝人已封鎖</item>
     </plurals>
     <!-- Settings: Android Auto -->
+    <string name="android_auto_play_in_order">依序播放</string>
+    <string name="android_auto_no_playlists">沒有播放清單。</string>
+    <string name="android_auto_local_playlist">已儲存的播放清單</string>
+    <string name="android_auto_youtube_playlist">YouTube 播放清單</string>
+    <string name="my_top_100">我的前 100 熱門清單</string>
+    <string name="uploaded_playlist_name">已上傳</string>
+    <string name="resume_on_open_nothing">不操作</string>
+    <string name="resume_on_open_continue">App 開啟時繼續</string>
+    <string name="continue_playback_title">繼續播放？</string>
+    <string name="continue_playback_message">繼續播放 "%1$s"？</string>
+    <string name="yes">是</string>
+    <string name="no">否</string>
+    <string name="voice_search">聲音搜尋</string>
+    <string name="voice_search_prompt">想聽什麼？</string>
+    <string name="voice_search_unavailable">聲音搜尋不支援這部裝置。</string>
+    <string name="voice_search_setting_desc">使用麥克風按鈕進行語音搜尋。按住搜尋導航項目可進行音樂搜尋。</string>
     <!-- Settings: Backup & Restore -->
     <string name="backup_restore_title">備份與還原</string>
+    <string name="spotify_sign_in">登入 Spotify</string>
+    <string name="spotify_sign_in_again">重新登入</string>
+    <string name="spotify_choose_playlists_supporting">選擇要匯入 Metrolist 的播放清單。</string>
+    <plurals name="spotify_selected_playlist_count">
+        <item quantity="other">%1$d 個播放清單已選擇</item>
+    </plurals>
+    <plurals name="spotify_playlist_count">
+        <item quantity="other">%1$d 個播放清單</item>
+    </plurals>
+    <plurals name="spotify_playlist_track_count">
+        <item quantity="other">%1$d 首歌</item>
+    </plurals>
     <string name="import_playlist">匯入播放清單</string>
     <string name="playlist_name">名稱</string>
+    <string name="load_playlist">載入播放清單</string>
+    <string name="local_playlist">本地</string>
+    <plurals name="playlist_import_success">
+        <item quantity="other">已匯入 %1$d 首歌</item>
+    </plurals>
+    <string name="backup_restore_export_desc">將設定、媒體庫資料庫、播放清單、按讚和歷史記錄匯出到 zip 文件</string>
+    <string name="backup_share_title">分享備份</string>
+    <string name="backup_share_desc">建立備份檔並直接分享到其他應用程式</string>
+    <string name="backup_restore_import_desc">恢復 Metrolist 備份。恢復過程中應用程式將重新開啟。</string>
+    <string name="backup_restore_busy">工作中……</string>
+    <string name="automatic_backup">自動備份</string>
+    <string name="automatic_backup_description">自動備份到本機，並儲存最近的 10 個備份。</string>
+    <string name="automatic_backup_frequency">備份頻率</string>
+    <string name="automatic_backup_daily">每天</string>
+    <string name="automatic_backup_weekly">每週</string>
+    <string name="automatic_backup_monthly">每個月</string>
+    <string name="automatic_backup_restore">用自動備份檔還原</string>
+    <string name="automatic_backup_restore_empty">沒有自動備份檔。</string>
+    <string name="automatic_backup_restore_desc">選擇一個自動備份檔進行還原。</string>
+    <string name="foreign_import_title">從其他 App 匯入</string>
+    <string name="foreign_import_success">匯入了 %1$d 首歌，%2$d 個喜歡，%3$d 個播放清單跟 %4$d 次播放次數</string>
+    <string name="foreign_import_failed">匯入失敗：%1$s</string>
+    <string name="scrobble_connecting">連線中……</string>
+    <string name="scrobble_connection_failed">連線失敗</string>
+    <string name="lastfm_connect_account">連結你的 Last.fm 帳號</string>
+    <string name="lastfm_connect_title">連結 Last.fm</string>
+    <string name="listenbrainz_connect_title">連結 ListenBrainz</string>
+    <string name="fetched_lyrics">已取得的歌詞</string>
+    <string name="clear_fetched_lyrics">清除已取得的歌詞</string>
+    <string name="clear_fetched_lyrics_description">從目前的歌詞提供者重新獲取歌詞。你自己的歌詞、你為歌曲選擇的歌詞以及歌詞偏移量將保留。</string>
+    <string name="updates_install_method">更新安裝方法</string>
+    <string name="updates_install_method_desc">Root 和 Shizuku 會自動安裝更新，無需提示。</string>
+    <string name="updates_install_method_system">Android 套件安裝程式</string>
+    <string name="updates_install_method_root">Root</string>
+    <string name="updates_install_method_shizuku">Shizuku</string>
+    <string name="updates_root_unavailable">Root 存取權限被拒絕或不可用</string>
+    <string name="updates_shizuku_unavailable">Shizuku 未啟動</string>
+    <string name="updates_shizuku_denied">未授權 Shizuku</string>
+    <string name="updates_auto_install">自動安裝更新</string>
+    <string name="scrobble_create_account">創建帳號</string>
+    <string name="teal_connect_title">連結 Last.fm</string>
+    <string name="teal_app_password">密碼</string>
+    <string name="teal_invalid_credentials">檢查你的帳號名稱和密碼</string>
     <!-- Settings: Content Filters -->
+    <string name="hide_video_songs">隱藏影片歌曲</string>
     <string name="hide_non_musical_videos_desc">保留官方MV，隱藏其他影片，例如vlog和預告片</string>
+    <string name="hide_podcasts">隱藏 Podcasts</string>
+    <string name="hide_short_songs">隱藏過短歌曲</string>
+    <string name="block_ai_slop_artists">隱藏 AI 生成音樂</string>
     <!-- Settings: Listen Together -->
+    <string name="listen_together_join_tab">加入</string>
+    <string name="listen_together_enter_code_title">輸入房間號碼</string>
+    <string name="listen_together_enter_code_hint">向你的朋友索取 8 位數房間號碼。</string>
+    <string name="listen_together_room">房間</string>
+    <string name="listen_together_create_room_title">創建房間</string>
+    <string name="listen_together_username_required">使用者名稱必填</string>
+    <string name="listen_together_copy_link">複製連結</string>
+    <string name="listen_together_copy_code">複製房間號碼</string>
     <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
     <!-- Settings: Player Style -->
     <string name="player_type">播放器類型</string>
@@ -566,11 +656,72 @@
     <string name="lyrics_timing_unsynced">未同步歌詞</string>
     <string name="lyrics_timing_line_synced">逐行同步歌詞</string>
     <string name="lyrics_timing_word_synced">逐字同步歌詞</string>
+    <string name="artwork">封面</string>
     <!-- Settings: Updates -->
+    <string name="updates_title">應用程式更新</string>
+    <string name="updates_check">檢查更新</string>
+    <string name="updates_checking">檢查更新中……</string>
+    <string name="updates_no_updates">Metrolist 已是最新版本</string>
+    <string name="updates_status_current">已更新至 Metrolist %1$s</string>
+    <string name="updates_auto_check">自動檢查更新</string>
+    <string name="updates_notifications">更新通知</string>
+    <string name="updates_nightly_builds">每晚建置版本</string>
+    <string name="updates_share_app">分享 App</string>
+    <string name="updates_share_apk">分享應用程式 APK</string>
+    <string name="updates_share_apk_error">無法準備用於分享的應用程式 APK。</string>
+    <string name="updates_changelogs">更新日誌</string>
+    <string name="updates_last_check">上次成功檢查更新</string>
+    <string name="updates_pending_title">待更新</string>
+    <string name="updates_installing_title">安裝更新</string>
+    <string name="updates_installing_description">下載並安裝更新</string>
+    <string name="updates_installing_prompt_description">如果出現系統更新提示，請確認。
+在 Android 應用程式更新期間，Metrolist 將短暫關閉。</string>
+    <string name="updates_install_prompt_notification_title">更新已準備好安裝</string>
+    <string name="updates_install_failed_notification_title">Metrolist 更新失敗</string>
+    <string name="updates_install_failed_notification_text">點擊查看更新詳情並重試</string>
+    <string name="updates_install_status_blocked">安裝因系統或裝置安全設定而被阻止。</string>
+    <string name="updates_install_status_conflict">下載的安裝檔無效或已損壞。</string>
+    <string name="updates_install_status_incompatible">此 APK 與您的裝置不相容。</string>
+    <string name="updates_install_status_storage">空間不足，無法安裝更新。</string>
+    <string name="updates_version">Metrolist 版本</string>
+    <string name="updates_size">更新大小</string>
+    <string name="updates_date">日期</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
+    <string name="updates_changelog">更新日誌</string>
+    <string name="updates_install">安裝</string>
+    <string name="updates_retry">重試</string>
+    <string name="updates_force_install">強制安裝</string>
+    <string name="updates_available_title">Metrolist %1$s 可用</string>
+    <string name="updates_pending_parenthetical">（更新待處理）</string>
+    <string name="update_pending">更新待處理</string>
+    <string name="updates_action">更新</string>
+    <string name="updates_notification_title">Metrolist %1$s 已就緒</string>
+    <string name="updates_notification_text">點擊以下載並安裝更新</string>
+    <string name="updates_channel_name">應用程式更新</string>
+    <string name="updates_channel_description">關於新版本 Metrolist 的通知</string>
+    <string name="updates_download_failed">更新無法下載。</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
+    <string name="device_connect_title">裝置連線</string>
+    <string name="device_connect_beta">Beta</string>
+    <string name="device_connect_enable">啟用</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <string name="copy_logs">複製日誌</string>
+    <string name="device_connect_name_label">裝置名稱</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <string name="device_connect_rescan">重新掃描</string>
+    <string name="device_connect_pair">配對</string>
+    <string name="device_connect_paired">已配對</string>
+    <string name="device_connect_pairing">配對中……</string>
+    <string name="device_connect_waiting_approval">等待批准……</string>
+    <string name="device_connect_forget">忘記</string>
+    <string name="device_connect_offline">離線</string>
+    <string name="device_connect_device_type_android_phone">Android 手機</string>
+    <string name="device_connect_device_type_desktop">桌面</string>
+    <string name="device_connect_device_type_android_auto">Android Auto</string>
+    <string name="device_connect_device_type_wear_os">Wear OS</string>
+    <string name="device_connect_device_type_ios">iOS</string>
+    <string name="device_connect_device_type_unknown">未知設備</string>
+    <string name="device_connect_picker_title">連接到裝置</string>
     <!-- Crash report -->
     <!-- Side Menu -->
     <!-- Android UI strings -->
@@ -580,9 +731,21 @@
     <string name="ai_translation_enable">翻譯歌詞</string>
     <string name="artist">藝人</string>
     <string name="artist_latest_release">最新發行</string>
+    <string name="artist_link">藝人連結</string>
+    <string name="artist_refresh">重整藝人</string>
+    <string name="automatic">自動</string>
+    <string name="block">封鎖</string>
+    <string name="block_artist">封鎖藝人</string>
     <string name="blurred_artwork">模糊專輯封面</string>
     <string name="liquid">液態</string>
     <string name="browse">瀏覽</string>
+    <string name="cached_audio">快取音訊</string>
+    <string name="choose_lyrics">選擇歌詞提供者</string>
+    <string name="clear_section">清除 %1$s</string>
+    <string name="clear_selection">清除選擇</string>
+    <string name="collection_sort_newest">最新</string>
+    <string name="collection_sort_oldest">最舊</string>
+    <string name="play_oldest_first">從最舊的開始播放</string>
     <string name="error_occurred">發生錯誤</string>
     <string name="language_arabic">阿拉伯文</string>
     <string name="language_belarusian">白俄羅斯文</string>
