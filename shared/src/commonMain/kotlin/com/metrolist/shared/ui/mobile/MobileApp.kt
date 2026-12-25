@@ -563,10 +563,10 @@ fun MobileApp(
         val generation = playbackController.reserveExplicitPlaybackGeneration()
         scope.launch {
             val songs = runCatchingCancellable { GlobalYouTubeRepository.instance.getAlbum(album.id)?.songs }.getOrNull().orEmpty()
-            if (songs.isEmpty()) {
-                PlaybackSnackbarEvents.emit(Res.string.error_occurred)
-            } else {
+            if (songs.isNotEmpty()) {
                 playbackController.playAtGeneration(generation, songs.first(), songs)
+            } else if (generation == playbackController.explicitPlaybackGeneration) {
+                PlaybackSnackbarEvents.emit(Res.string.error_occurred)
             }
         }
     }
