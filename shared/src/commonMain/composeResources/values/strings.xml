@@ -6109,6 +6109,7 @@
     <string name="remote_api_cli_unknown_operation">Unknown operation: %1$s. Run without an operation to list them.</string>
     <string name="remote_api_cli_confirm">%1$s cannot be undone. Add %2$s to run it.</string>
     <string name="remote_api_cli_wrong_server">%1$s does not point to the remote API of Metrolist.</string>
+    <string name="remote_api_cli_no_answer">Metrolist did not answer %1$s, but may have carried it out. Check the result before you repeat it.</string>
     <string name="remote_api_cli_no_token">Set %1$s to a client token from Integrations &gt; Remote API.</string>
     <string name="remote_api_cli_invalid_setting">%1$s or %2$s is not valid.</string>
     <string name="remote_api_cli_rejected_token">The remote API rejected the token in %1$s.</string>

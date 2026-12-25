@@ -79,7 +79,7 @@ Programs that you start from the same shell can read an exported token. To avoid
 
 An operation that the API marks as destructive needs `--yes`.
 
-Errors go to standard error. The exit code is `1` when the API cannot be reached or rejects the request, and `2` when the command is wrong. Use the path of the executable or AppImage if `metrolist` is not on your `PATH`. The Windows app has no console, so redirect or pipe its output there and start it with `Start-Process -Wait` if you need the exit code.
+Errors go to standard error. The exit code is `1` when the API cannot be reached or rejects the request, and `2` when the command is wrong. If the connection breaks before the answer arrives, the error says that the operation may have run, so check the result before you repeat it. Use the path of the executable or AppImage if `metrolist` is not on your `PATH`. The Windows app has no console, so redirect or pipe its output there and start it with `Start-Process -Wait` if you need the exit code.
 
 ## MCP adapter
 

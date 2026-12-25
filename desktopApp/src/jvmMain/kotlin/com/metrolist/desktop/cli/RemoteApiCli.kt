@@ -16,6 +16,7 @@ import com.metrolist.shared.generated.resources.remote_api_cli_needs_json
 import com.metrolist.shared.generated.resources.remote_api_cli_needs_number
 import com.metrolist.shared.generated.resources.remote_api_cli_needs_object
 import com.metrolist.shared.generated.resources.remote_api_cli_needs_value
+import com.metrolist.shared.generated.resources.remote_api_cli_no_answer
 import com.metrolist.shared.generated.resources.remote_api_cli_no_token
 import com.metrolist.shared.generated.resources.remote_api_cli_operations
 import com.metrolist.shared.generated.resources.remote_api_cli_rejected_token
@@ -50,6 +51,7 @@ import java.io.FileDescriptor
 import java.io.FileOutputStream
 import java.io.IOException
 import java.io.PrintStream
+import java.net.ConnectException
 import java.net.Proxy
 import java.util.concurrent.TimeUnit
 
@@ -119,7 +121,16 @@ internal object RemoteApiCli {
         if (operation.isDestructive() && !options.confirmed) {
             throw usageError(Res.string.remote_api_cli_confirm, name, CONFIRM_OPTION)
         }
-        output.println(request(name, options.body))
+        val answer =
+            try {
+                request(name, options.body)
+            } catch (error: ConnectException) {
+                throw error
+            } catch (_: IOException) {
+                // The request may have arrived, so "unreachable" would invite the caller to repeat it.
+                throw CliException(message(Res.string.remote_api_cli_no_answer, name), EXIT_FAILED)
+            }
+        output.println(answer)
         return EXIT_OK
     }
 
