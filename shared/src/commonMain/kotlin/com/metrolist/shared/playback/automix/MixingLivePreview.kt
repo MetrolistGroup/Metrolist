@@ -60,6 +60,13 @@ expect class MixingLivePreview(
      */
     fun update(spec: MixingTransitionSpec)
 
+    /** Takes over better beats of the same songs, with [spec] placed on them. A playing blend restarts a bar before it. */
+    fun retime(
+        outgoingAnalysis: SongAnalysisEntity?,
+        incomingAnalysis: SongAnalysisEntity?,
+        spec: MixingTransitionSpec,
+    )
+
     /** Loops the blend with two bars either side, starting [leadBars] bars before it. */
     fun play(leadBars: Int = 2)
 

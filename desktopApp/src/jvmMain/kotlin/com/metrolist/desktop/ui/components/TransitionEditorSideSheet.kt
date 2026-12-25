@@ -95,6 +95,7 @@ fun TransitionEditorSideSheet(
                                         PlayerState.player.isPlaying.drop(1).filter {
                                             it && PlayerState.player.isPlaying.value && !DesktopDeviceConnect.manager.remote.isFollowing
                                         },
+                                    analyzeFirst = MixingAnalysis::focus,
                                 )
                             },
                     )

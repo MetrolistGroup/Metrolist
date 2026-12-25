@@ -9,10 +9,12 @@ import com.metrolist.shared.playback.mix.AUTO_VOLUME
 import com.metrolist.shared.playback.mix.CustomCurves
 import com.metrolist.shared.playback.mix.EQUAL_POWER_VOLUME
 import com.metrolist.shared.playback.mix.MixAutomation
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.onSubscription
 import kotlinx.serialization.json.Json
 import kotlin.math.abs
@@ -100,7 +102,7 @@ suspend fun DatabaseDao.mixingPair(
     songAnalysis(toSongId),
 )
 
-/** A queue observes just its current pair, including edits while the plain preload stands by. */
+/** A queue observes just its current pair, including edits and better beats while the plain preload stands by. */
 object MixingTransitionChanges {
     private data class Change(
         val playlist: String,
@@ -109,6 +111,12 @@ object MixingTransitionChanges {
     )
 
     private val changes = MutableSharedFlow<Change>(extraBufferCapacity = 1)
+    private val analyzed = MutableSharedFlow<String>(extraBufferCapacity = 4, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+
+    /** The whole song's beats replaced the quick ones an edited pair may have been prepared from, so it is due for another render. */
+    fun notifyAnalyzed(songId: String) {
+        analyzed.tryEmit(songId)
+    }
 
     suspend fun notifyChanged(
         playlistKey: String,
@@ -125,7 +133,10 @@ object MixingTransitionChanges {
         includeCurrent: Boolean,
     ): Flow<Unit> {
         val pair = Change(mixingPlaylistKey(playlistId), from, to)
-        return changes.onSubscription { if (includeCurrent) emit(pair) }.filter { it == pair }.map { }
+        return merge(
+            changes.onSubscription { if (includeCurrent) emit(pair) }.filter { it == pair }.map { },
+            analyzed.filter { it == from || it == to }.map { },
+        )
     }
 }
 

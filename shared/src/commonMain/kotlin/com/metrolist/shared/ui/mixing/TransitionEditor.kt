@@ -43,6 +43,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -155,6 +156,8 @@ class TransitionPreviewHost(
     val pausePlayback: suspend () -> Boolean,
     val playbackStarts: Flow<*>,
     val volume: Flow<Float>,
+    /** Moves the pair to the front of the analysis queue. */
+    val analyzeFirst: suspend (playlistId: String, songs: List<SongItem>) -> Unit,
 ) {
     internal var allowAutomatic = true
     internal var onSuspend: (() -> Unit)? = null
@@ -202,6 +205,7 @@ fun TransitionEditor(
     val saved by produceState<SavedTransition?>(null, playlistKey, from.id, to.id) {
         value = SavedTransition(dao.mixingTransition(playlistKey, from.id, to.id))
     }
+    LaunchedEffect(previewHost, playlistId, from.id, to.id) { previewHost?.analyzeFirst?.invoke(playlistId, listOf(from, to)) }
     val outgoing = analyses[from.id]
     val incoming = analyses[to.id]
     val loaded = saved ?: return
@@ -229,10 +233,10 @@ fun TransitionEditor(
     val audio = rememberEditorPreview(state, previewHost)
     LaunchedEffect(state, outgoing, incoming, audio?.status) {
         if (state.outgoing.matches(outgoing) && state.incoming.matches(incoming)) return@LaunchedEffect
-        // Replacing the grid also replaces the preview engine and gesture handlers.
+        // New beats also replace the gesture handlers. Beats the blend was missing don't wait for the preview to end.
         snapshotFlow {
             guard.draft === state && guard.pending == null && !saving && !state.isInteracting &&
-                (audio == null || audio.status.value == MixPreviewStatus.STOPPED)
+                (state.findingBeats || audio == null || audio.status.value == MixPreviewStatus.STOPPED)
         }.first { it }
         current = TransitionEditorState(from, to, outgoing, incoming, loaded.row).apply { restoreEdits(state.saveEdits()) }
         guard.draft = current
@@ -301,10 +305,12 @@ private fun rememberEditorPreview(
     host: TransitionPreviewHost?,
 ): StageAudio? {
     if (host == null) return null
-    var session by remember(state, host) { mutableStateOf(MixingLivePreview(host::suspendPreview)) }
+    var session by remember(state.from.id, state.to.id, host) { mutableStateOf(MixingLivePreview(host::suspendPreview)) }
     val engine = session
+    // The decoded audio outlives a state that is replaced when better beats arrive.
+    val latest by rememberUpdatedState(state)
     var failed by remember(engine) { mutableStateOf(false) }
-    var pending by remember(state, host) { mutableStateOf<(MixingLivePreview.() -> Unit)?>(null) }
+    var pending by remember(state.from.id, state.to.id, host) { mutableStateOf<(MixingLivePreview.() -> Unit)?>(null) }
 
     fun stop() {
         pending = null
@@ -345,7 +351,7 @@ private fun rememberEditorPreview(
         if (pending !== start) return@LaunchedEffect
         if (paused && engine.ready.value) {
             host.allowAutomatic = true
-            engine.update(state.toSpec())
+            engine.update(latest.toSpec())
             engine.start()
             // Don't expose a stopped preview between the request and the first status emission.
             playback = engine.status.value
@@ -355,21 +361,22 @@ private fun rememberEditorPreview(
     LaunchedEffect(engine) {
         val sources =
             try {
-                host.source(state.from)?.let { from -> host.source(state.to)?.let { from to it } }
+                host.source(latest.from)?.let { from -> host.source(latest.to)?.let { from to it } }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
                 Logger.w("TransitionEditor", "No audio to preview", error)
                 null
             }
-        if (sources == null || !engine.load(sources.first, sources.second, state.outgoing, state.incoming, state.toSpec())) {
+        if (sources == null || !engine.load(sources.first, sources.second, latest.outgoing, latest.incoming, latest.toSpec())) {
             failed = true
             pending = null
             engine.releaseFocus()
         }
     }
-    LaunchedEffect(engine) {
+    LaunchedEffect(engine, state) {
         var heard = state.toSpec()
+        engine.retime(state.outgoing, state.incoming, heard)
         snapshotFlow { state.toSpec() to state.isInteracting }
             .drop(1)
             .collectLatest { (spec, dragging) ->

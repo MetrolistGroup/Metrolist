@@ -10,6 +10,7 @@ import com.metrolist.shared.db.entities.MixingTransitionEntity
 import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.BEATS_PER_BAR
+import com.metrolist.shared.playback.LOCAL_GRID_SUFFIX
 import com.metrolist.shared.playback.MIXING_WAVEFORM_PER_SECOND
 import com.metrolist.shared.playback.MixingPreset
 import com.metrolist.shared.playback.MixingPresets
@@ -56,6 +57,9 @@ class TransitionEditorState(
     val outgoingDuration = durationSeconds(from, outgoing)
     val incomingDuration = durationSeconds(to, incoming)
     val beatMatchable = isBeatMatchable(outgoing, incoming)
+
+    /** Only the beats near the songs' ends are known so far; the rest follow with the full analysis. */
+    val findingBeats = listOf(outgoing, incoming).any { it?.detectorId?.endsWith(LOCAL_GRID_SUFFIX) == true }
     val outgoingBeats = outgoing?.tempo?.beats ?: DoubleArray(0)
     val outgoingDownbeats = outgoing?.tempo?.downbeats ?: DoubleArray(0)
     val incomingBeats = incoming?.tempo?.beats ?: DoubleArray(0)
@@ -180,6 +184,8 @@ class TransitionEditorState(
         fxStyle = edited.fxStyle
         customCurves = edited.customCurves ?: CustomCurves()
         editing = ingredient
+        // The draft may have been placed before these beats were known.
+        alignBars()
     }
 
     /**

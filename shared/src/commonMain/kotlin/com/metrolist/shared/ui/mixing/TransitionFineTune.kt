@@ -24,6 +24,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.mixing_analyzing
 import com.metrolist.shared.generated.resources.mixing_beat_match
 import com.metrolist.shared.generated.resources.mixing_ingredient_effects
 import com.metrolist.shared.generated.resources.mixing_ingredient_eq
@@ -150,7 +151,12 @@ internal fun TransitionFineTune(
     Column(modifier.clip(RoundedCornerShape(24.dp)), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         FineTuneItem(
             title = stringResource(Res.string.mixing_beat_match),
-            description = stringResource(Res.string.mixing_not_beat_matchable).takeUnless { state.beatMatchable },
+            description =
+                when {
+                    !state.beatMatchable -> stringResource(Res.string.mixing_not_beat_matchable)
+                    state.findingBeats -> stringResource(Res.string.mixing_analyzing)
+                    else -> null
+                },
             onClick = { state.selectBeatMatch(!state.beatMatched) }.takeIf { state.beatMatchable },
             modifier = Modifier.fillMaxWidth(),
         ) {
