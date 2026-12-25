@@ -31,10 +31,13 @@ import kotlin.concurrent.Volatile
 // Whole-song analysis holds the decoded audio in memory. Skip longer or unknown-length songs.
 private const val MAX_ANALYZED_SECONDS = 10 * 60L
 
-internal val SongItem.canAnalyzeMix get() = !isLocal && !isPodcast && (duration ?: 0L) in 3L..MAX_ANALYZED_SECONDS
+/** Long enough to fade in and out, analyzed or not. */
+internal val SongItem.canMix get() = (duration ?: 0L) >= 3L
+
+internal val SongItem.canAnalyzeMix get() = canMix && !isLocal && !isPodcast && duration!! <= MAX_ANALYZED_SECONDS
 
 /** A song that never gets an analysis, but is long enough to fade in and out without one. */
-internal val SongItem.fadesWithoutAnalysis get() = !canAnalyzeMix && (duration ?: 0L) >= 3L
+internal val SongItem.fadesWithoutAnalysis get() = canMix && !canAnalyzeMix
 
 /** A song that can be analyzed later, once what it is waiting for is there. */
 class AnalysisDeferredException : Exception()

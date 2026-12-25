@@ -2615,6 +2615,7 @@ class MusicService :
                             videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
                             networkConnected = PlaybackNetworkStateStore.current.connected,
                             guestPlaybackLocked = AndroidListenTogetherManager.isGuestPlaybackLocked,
+                            mixed = player.isMixing(sourceSong),
                         ),
                     isCounterpartAllowed = { !BlockedContent.isBlocked(it) && !SoundProof.matches(it) },
                     resolveMusicTrack = musicVideoResolver::resolveMusicTrack,

@@ -495,9 +495,25 @@ fun PlaylistScreen(
         }
     }
 
+    // The list on screen can still miss pages, so the order counts only once the whole playlist is there.
+    fun completeOrigin(
+        tracks: List<SongItem>,
+        searchActive: Boolean,
+    ) = playlistInfo?.id?.let {
+        mixingQueueOrigin(
+            it,
+            sortMode,
+            sortDirection,
+            searchActive,
+            shuffled = false,
+            matchesPlaylistOrder = tracks == PlaylistAlbumState.playlistData.playlistSongs(),
+        )
+    }
+
     fun playAll(tracks: List<SongItem>) {
+        val origin = completeOrigin(tracks, searchActive = searchQuery.isNotBlank())
         val queue = tracks.fromPlaylist(route.id)
-        queue.firstOrNull { !it.isUnavailable }?.let { PlayerState.playTrack(it, queue, mixingOrigin = mixingOrigin) }
+        queue.firstOrNull { !it.isUnavailable }?.let { PlayerState.playTrack(it, queue, mixingOrigin = origin) }
     }
 
     Box(
@@ -583,17 +599,7 @@ fun PlaylistScreen(
                         if (target >= 0) {
                             val queue = all.fromPlaylist(route.id)
                             // A click in a filtered list plays the unfiltered one, so the search box doesn't count here.
-                            val origin =
-                                mixingOrigin ?: playlistInfo?.id?.let {
-                                    mixingQueueOrigin(
-                                        it,
-                                        sortMode,
-                                        sortDirection,
-                                        searchActive = false,
-                                        shuffled = false,
-                                        matchesPlaylistOrder = all == PlaylistAlbumState.playlistData.playlistSongs(),
-                                    )
-                                }
+                            val origin = completeOrigin(all, searchActive = false)
                             PlayerState.playTrack(queue[target], queue, startIndex = target, mixingOrigin = origin)
                         }
                     }

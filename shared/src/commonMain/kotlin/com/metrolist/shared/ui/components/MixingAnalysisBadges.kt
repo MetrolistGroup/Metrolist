@@ -182,6 +182,7 @@ fun MixingAnalysisLabel(
     Row(
         modifier =
             modifier
+                .padding(start = gap)
                 // Font metrics can round a line up a pixel. Keep both labels centered on the same row.
                 .sizeIn(minWidth = tempoWidth + gap + keyWidth, minHeight = height + 2.dp)
                 .then(visibility)
@@ -206,7 +207,6 @@ fun MixingAnalysisLabel(
             Text(
                 text = bpm.toString(),
                 style = MaterialTheme.typography.labelLarge,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = resultFade(fadingTempo, animate) { revealTempo = false }.semantics { contentDescription = bpmDescription },
             )
         } else if (processing && missingTempo) {

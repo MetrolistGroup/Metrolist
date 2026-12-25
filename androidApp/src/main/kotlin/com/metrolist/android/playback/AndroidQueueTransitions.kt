@@ -68,6 +68,9 @@ internal fun AndroidPlaybackPlayer.isMixingPair(
     Automix.isSupported && isMixingTransition(mixingOrigin, isShuffleEnabled, outgoing, incoming) &&
         !AndroidListenTogetherManager.playbackRequired.value && AndroidListenTogetherManager.currentManager?.isInRoom?.value != true
 
+/** Whether [song] can be one side of a blend. */
+internal fun AndroidPlaybackPlayer.isMixing(song: SongItem): Boolean = isMixingPair(song, song)
+
 internal class AndroidQueueTransitions(
     private val player: AndroidPlaybackPlayer,
     private val scope: CoroutineScope,
@@ -552,6 +555,7 @@ internal class AndroidQueueTransitions(
                         // The shared queue must keep its track IDs, so a session target plays each entry as queued.
                         remotePlaybackActive = AndroidDeviceConnect.manager.remote.isActive,
                         guestPlaybackLocked = AndroidListenTogetherManager.isGuestPlaybackLocked,
+                        mixed = player.isMixing(sourceSong),
                     ),
                 isCounterpartAllowed = { !BlockedContent.isBlocked(it) && !SoundProof.matches(it) },
                 resolveMusicTrack = musicVideoResolver::resolveMusicTrack,
@@ -612,6 +616,7 @@ internal class AndroidQueueTransitions(
         if (currentVideoId != (from.originalQueueItemId ?: from.id) ||
             resource.videoId != (nextSong.originalQueueItemId ?: nextSong.id)
         ) {
+            Timber.tag(AUTOMIX_TAG).d("Mix skipped for %s: %s -> %s plays other recordings", nextSong.id, currentVideoId, resource.videoId)
             return true
         }
         val edits = MixingTransitionChanges.forPair(origin, from.id, nextSong.id, includeCurrent = attempt != plainOnlyAttempt)

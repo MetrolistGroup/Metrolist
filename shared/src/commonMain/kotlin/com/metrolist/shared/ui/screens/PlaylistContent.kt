@@ -67,6 +67,7 @@ import com.metrolist.shared.model.playlistSearchIndices
 import com.metrolist.shared.model.playlistTotalDuration
 import com.metrolist.shared.model.withLocalArtwork
 import com.metrolist.shared.playback.automix.Automix
+import com.metrolist.shared.playback.canMix
 import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.CollectionHeaderHorizontalPadding
@@ -335,7 +336,7 @@ fun PlaylistContent(
         if (song.isUnavailable) return null
         var nextIndex = index + 1
         while (nextIndex < displayedSongs.size && displayedSongs[nextIndex].isUnavailable) nextIndex++
-        val next = displayedSongs.getOrNull(nextIndex) ?: return null
+        val next = displayedSongs.getOrNull(nextIndex)?.takeIf { song.canMix && it.canMix } ?: return null
         return {
             MixingTransitionChip(
                 from = song,
