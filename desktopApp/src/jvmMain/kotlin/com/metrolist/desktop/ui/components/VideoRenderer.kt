@@ -34,9 +34,12 @@ uniform int colorSpace;
 uniform int colorRange;
 
 half4 main(vec2 coord) {
-    float y = max(yTex.eval(coord).r, yTex.eval(coord).a);
-    float u = max(uTex.eval(coord * 0.5).r, uTex.eval(coord * 0.5).a);
-    float v = max(vTex.eval(coord * 0.5).r, vTex.eval(coord * 0.5).a);
+    half4 ySample = yTex.eval(coord);
+    half4 uSample = uTex.eval(coord * 0.5);
+    half4 vSample = vTex.eval(coord * 0.5);
+    float y = max(ySample.r, ySample.a);
+    float u = max(uSample.r, uSample.a);
+    float v = max(vSample.r, vSample.a);
 
     if (colorRange == 0) {
         y = (y - 0.062745098) * 1.164383562;

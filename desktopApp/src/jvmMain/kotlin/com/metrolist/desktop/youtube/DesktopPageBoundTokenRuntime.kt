@@ -16,11 +16,11 @@ import com.metrolist.desktop.utils.isLinuxWebKitInstalled
 import com.metrolist.desktop.utils.prepareDesktopWebViewDataDirectory
 import com.metrolist.desktop.web.DesktopWebView
 import com.metrolist.desktop.web.DesktopWebViewAvailability
+import com.metrolist.innertubex.extraction.potoken.PAGE_BOUND_PO_TOKEN_ORIGIN_URL
+import com.metrolist.innertubex.extraction.potoken.PAGE_BOUND_PO_TOKEN_SCRIPT
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.youtube.playback.DesktopPoTokenJavaScriptRuntime
 import com.metrolist.shared.youtube.playback.PAGE_BOUND_PO_TOKEN_USER_AGENT
-import com.metrolist.shared.youtube.playback.PAGE_BOUND_TOKEN_ORIGIN_URL
-import com.metrolist.shared.youtube.playback.PAGE_BOUND_TOKEN_SCRIPT
 import io.github.kdroidfilter.webview.web.WebContent
 import io.github.kdroidfilter.webview.web.WebViewState
 import io.github.kdroidfilter.webview.web.rememberWebViewNavigator
@@ -87,6 +87,8 @@ class DesktopPageBoundTokenRuntime(
     private val pending = ConcurrentHashMap<Long, CancellableContinuation<String>>()
 
     internal val hostRequested = MutableStateFlow(false)
+    internal val windowsEventPumpActive = MutableStateFlow(false)
+    private var windowsPumpLeaseCount = 0
     private val webView = MutableStateFlow<Result<TokenWebView>?>(null)
     private val customPlatformCheck = isPlatformAvailable != null
     private val platformAvailableDelegate = lazy { isPlatformAvailable?.invoke() ?: (!OsUtil.isLinux || isLinuxWebKitAvailable()) }
@@ -132,24 +134,29 @@ class DesktopPageBoundTokenRuntime(
             check(available) { "Desktop page-bound WebView is unavailable" }
             requested = true
             hostRequested.value = true
-            withTimeoutOrNull(EVALUATION_TIMEOUT_MS.milliseconds) {
-                withContext(Dispatchers.Main) {
-                    val view = webView.filterNotNull().first().getOrThrow()
-                    loadPage(view)
-                    suspendCancellableCoroutine { continuation ->
-                        val requestId = generation.incrementAndGet()
-                        pending[requestId] = continuation
-                        continuation.invokeOnCancellation { pending.remove(requestId) }
-                        try {
-                            view.evaluateJavaScript(script) { result ->
-                                pending.remove(requestId)?.resume(normalizeJavaScriptResult(result))
+            acquireWindowsPump()
+            try {
+                withTimeoutOrNull(EVALUATION_TIMEOUT_MS.milliseconds) {
+                    withContext(Dispatchers.Main) {
+                        val view = webView.filterNotNull().first().getOrThrow()
+                        loadPage(view)
+                        suspendCancellableCoroutine { continuation ->
+                            val requestId = generation.incrementAndGet()
+                            pending[requestId] = continuation
+                            continuation.invokeOnCancellation { pending.remove(requestId) }
+                            try {
+                                view.evaluateJavaScript(script) { result ->
+                                    pending.remove(requestId)?.resume(normalizeJavaScriptResult(result))
+                                }
+                            } catch (error: Exception) {
+                                pending.remove(requestId)?.resumeWithException(error)
                             }
-                        } catch (error: Exception) {
-                            pending.remove(requestId)?.resumeWithException(error)
                         }
                     }
-                }
-            } ?: throw IllegalStateException("Desktop page-bound WebView did not become ready or respond")
+                } ?: throw IllegalStateException("Desktop page-bound WebView did not become ready or respond")
+            } finally {
+                releaseWindowsPump()
+            }
         }
 
     /**
@@ -159,7 +166,7 @@ class DesktopPageBoundTokenRuntime(
     private suspend fun loadPage(view: TokenWebView) {
         val page = LoadedPage(view, session)
         if (loadedPage == page) return
-        val url = "$PAGE_BOUND_TOKEN_ORIGIN_URL?metrolistSession=$session"
+        val url = "$PAGE_BOUND_PO_TOKEN_ORIGIN_URL?metrolistSession=$session"
         while (!view.isReady()) awaitPagePoll(view)
         view.navigateTokenPage(url)
         // wry exposes page loads only through polling, as its Compose wrapper does.
@@ -188,16 +195,28 @@ class DesktopPageBoundTokenRuntime(
     }
 
     override suspend fun reset() {
+        var navigatedBlank = false
         withContext(NonCancellable + Dispatchers.Main) {
             mutex.withLock {
                 requested = false
                 session++
                 loadedPage = null
-                webView.value
-                    ?.getOrNull()
-                    ?.takeIf { it.isReady() }
-                    ?.navigateTokenPage(BLANK_PAGE_URL)
+                val readyView = webView.value?.getOrNull()?.takeIf { it.isReady() }
+                if (readyView != null) {
+                    readyView.navigateTokenPage(BLANK_PAGE_URL)
+                    navigatedBlank = true
+                }
                 failPending(IllegalStateException("Desktop page-bound WebView reset"))
+            }
+        }
+        if (OsUtil.isWindows && navigatedBlank) {
+            reaper.launch {
+                acquireWindowsPump()
+                try {
+                    delay(WINDOWS_RESET_PUMP_MS)
+                } finally {
+                    releaseWindowsPump()
+                }
             }
         }
         if (OsUtil.isLinux) {
@@ -205,6 +224,20 @@ class DesktopPageBoundTokenRuntime(
                 delay(NETWORK_PROCESS_REAP_DELAY_MS)
                 if (!requested) reapIdleWebKitNetworkProcess()
             }
+        }
+    }
+
+    @Synchronized
+    private fun acquireWindowsPump() {
+        windowsPumpLeaseCount++
+        windowsEventPumpActive.value = true
+    }
+
+    @Synchronized
+    private fun releaseWindowsPump() {
+        windowsPumpLeaseCount = (windowsPumpLeaseCount - 1).coerceAtLeast(0)
+        if (windowsPumpLeaseCount == 0) {
+            windowsEventPumpActive.value = false
         }
     }
 
@@ -224,6 +257,7 @@ class DesktopPageBoundTokenRuntime(
         // Leave room for sidecar fallback inside the extractor's 18-second token deadline.
         const val EVALUATION_TIMEOUT_MS = 10_000L
         const val NETWORK_PROCESS_REAP_DELAY_MS = 3_000L
+        const val WINDOWS_RESET_PUMP_MS = 1_000L
         const val PAGE_POLL_INTERVAL_MS = 50L
     }
 }
@@ -263,7 +297,7 @@ private fun DesktopPageBoundTokenView(runtime: DesktopPageBoundTokenRuntime) {
                 webSettings.desktopWebSettings.dataDirectory = webViewDataDirectory.getOrNull()
                 webSettings.desktopWebSettings.incognito = true
                 webSettings.desktopWebSettings.focused = false
-                webSettings.desktopWebSettings.initScript = PAGE_BOUND_TOKEN_SCRIPT
+                webSettings.desktopWebSettings.initScript = PAGE_BOUND_PO_TOKEN_SCRIPT
             }
         }
     val panel = state.webView?.nativeWebView
