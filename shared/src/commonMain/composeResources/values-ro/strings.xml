@@ -2343,7 +2343,6 @@
     <string name="import_notification_channel_desc">Afișează progresul și rezultatele importurilor de playlisturi</string>
     <string name="import_notification_in_progress">Se importă „%1$s”</string>
     <string name="import_notification_success">S-au importat %1$d (de) melodii în „%2$s”</string>
-    <string name="import_notification_partial">S-au importat %1$d (de) melodii în „%2$s” (%3$d nu au putut fi găsite)</string>
     <string name="import_notification_failed">Nu s-a putut importa „%1$s”: %2$s</string>
     <string name="import_error_unsupported_link">Acest link nu este recunoscut sau nu este acceptat.</string>
     <string name="import_error_empty_playlist">Playlistul nu conține melodii ce pot fi importate.</string>
@@ -2440,7 +2439,6 @@
     <string name="csv_column_label">Coloana %1$d</string>
     <string name="csv_named_column">Coloana %1$d: %2$s</string>
     <string name="csv_url_column">URL sau ID YouTube</string>
-    <string name="csv_mapping_hint">Alege o coloană pentru titlu sau URL-ul YouTube. Coloanele pentru artist și album sunt opționale. Folosește câte o coloană diferită pentru fiecare câmp.</string>
     <string name="display_settings">Afișaj</string>
     <string name="display_density">Densitate afișare</string>
     <string name="refresh_rate_title">Rată de reîmprospătare preferată</string>
