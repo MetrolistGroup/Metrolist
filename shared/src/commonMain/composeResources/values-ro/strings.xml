@@ -1268,8 +1268,6 @@
     <string name="remove_recent_search_item_action">Elimină din căutări recente</string>
     <string name="remove_selected_count">Elimină (%1$d)</string>
     <string name="rename">Redenumește</string>
-    <string name="rename_playlist">Redenumește playlistul</string>
-    <string name="rename_playlist_description">Modifică numele playlistului</string>
     <string name="replace">Înlocuiește</string>
     <string name="required">Necesar</string>
     <string name="saved">Salvat</string>
@@ -2168,9 +2166,7 @@
     <string name="artist_actions">Acțiuni artist</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">Creează playlist</string>
-    <string name="rename_playlist_dialog_title">Redenumește playlistul</string>
     <string name="playlist_create_action">Creează</string>
-    <string name="playlist_rename_action">Redenumește</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_title">Melodii apreciate</string>
     <string name="liked_songs_subtitle">Melodiile tale favorite</string>
