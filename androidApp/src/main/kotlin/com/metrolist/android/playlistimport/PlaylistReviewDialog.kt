@@ -49,7 +49,6 @@ import androidx.compose.ui.window.DialogProperties
 import com.metrolist.android.ui.component.DensityAwareDialog
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.all
 import com.metrolist.shared.generated.resources.edit
 import com.metrolist.shared.generated.resources.favorites
 import com.metrolist.shared.generated.resources.import_review_blocked
@@ -57,13 +56,10 @@ import com.metrolist.shared.generated.resources.import_review_choose
 import com.metrolist.shared.generated.resources.import_review_desc
 import com.metrolist.shared.generated.resources.import_review_empty
 import com.metrolist.shared.generated.resources.import_review_existing
-import com.metrolist.shared.generated.resources.import_review_filter
 import com.metrolist.shared.generated.resources.import_review_group
 import com.metrolist.shared.generated.resources.import_review_leave_pending
 import com.metrolist.shared.generated.resources.import_review_match
 import com.metrolist.shared.generated.resources.import_review_new_local
-import com.metrolist.shared.generated.resources.import_review_no_pending
-import com.metrolist.shared.generated.resources.import_review_no_skipped
 import com.metrolist.shared.generated.resources.import_review_retry
 import com.metrolist.shared.generated.resources.import_review_skipped
 import com.metrolist.shared.generated.resources.import_review_summary
@@ -83,6 +79,8 @@ import com.metrolist.shared.playlistimport.ReviewSession
 import com.metrolist.shared.playlistimport.ReviewStep
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.ui.components.ChipShelf
+import com.metrolist.shared.ui.components.ReviewCheckbox
+import com.metrolist.shared.ui.components.ReviewSelectionActions
 import com.metrolist.shared.ui.components.SheetCloseButton
 import com.metrolist.shared.ui.components.SheetHeader
 import kotlinx.coroutines.launch
@@ -202,20 +200,13 @@ private fun ColumnScope.ReviewChoices(
     onConfirm: () -> Unit,
 ) {
     val ready = session.step == ReviewStep.READY
+    val scope = rememberCoroutineScope()
     ChipShelf(
         options = ReviewFilter.entries,
         selectedOption = filter,
         selectionRequired = true,
         onSelectionChange = { it?.let(onFilter) },
-        label = {
-            stringResource(
-                when (it) {
-                    ReviewFilter.ALL -> Res.string.all
-                    ReviewFilter.NEEDS_REVIEW -> Res.string.import_review_filter
-                    ReviewFilter.SKIPPED -> Res.string.import_review_skipped
-                },
-            )
-        },
+        label = { stringResource(it.label) },
     )
     HorizontalDivider()
     LazyColumn(
@@ -237,7 +228,12 @@ private fun ColumnScope.ReviewChoices(
             val indices = group.indicesFor(filter)
             if (indices != null && indices.isEmpty()) return@forEachIndexed
             visible = true
-            item(key = groupIndex) { GroupHeading(group) }
+            item(key = groupIndex) {
+                GroupHeading(group)
+                if (filter == ReviewFilter.ALL) {
+                    ReviewSelectionActions(group, ready) { scope.launch { group.selectNew(session.manager) } }
+                }
+            }
             items(
                 count = indices?.size ?: group.rows.size,
                 key = { "$groupIndex-${indices?.get(it) ?: it}" },
@@ -247,7 +243,7 @@ private fun ColumnScope.ReviewChoices(
                 ReviewTrack(
                     index = index,
                     row = row,
-                    enabled = ready && !row.retrying,
+                    enabled = ready && !group.checkingDestination && !row.retrying,
                     onPick = { onPick(groupIndex, index) },
                     onRetry = { onRetry(group, row) },
                 )
@@ -256,9 +252,7 @@ private fun ColumnScope.ReviewChoices(
         if (!visible) {
             item {
                 Text(
-                    stringResource(
-                        if (filter == ReviewFilter.SKIPPED) Res.string.import_review_no_skipped else Res.string.import_review_no_pending,
-                    ),
+                    stringResource(filter.emptyMessage),
                     modifier = Modifier.padding(12.dp),
                 )
             }
@@ -334,6 +328,7 @@ private fun ReviewTrack(
     ) {
         Column(Modifier.padding(start = 12.dp, top = 12.dp, end = 12.dp)) {
             Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                ReviewCheckbox(row, enabled)
                 Text((index + 1).toString(), style = MaterialTheme.typography.labelMedium, modifier = Modifier.padding(top = 3.dp))
                 Column(verticalArrangement = Arrangement.spacedBy(3.dp)) {
                     val title = source.title.ifBlank { source.videoId ?: source.directReference.orEmpty() }
