@@ -1270,8 +1270,6 @@
     <string name="remove_recent_search_item_action">Remover das pesquisas recentes</string>
     <string name="remove_selected_count">Remover (%1$d)</string>
     <string name="rename">Renomear</string>
-    <string name="rename_playlist">Renomear a playlist</string>
-    <string name="rename_playlist_description">Mudar o nome da playlist</string>
     <string name="replace">Substituir</string>
     <string name="required">Obrigatório</string>
     <string name="saved">Salvo</string>
@@ -2072,9 +2070,7 @@
     <string name="artist_actions">Ações do artista</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">Criar playlist</string>
-    <string name="rename_playlist_dialog_title">Renomear playlist</string>
     <string name="playlist_create_action">Criar</string>
-    <string name="playlist_rename_action">Renomear</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_title">Curtidas</string>
     <string name="liked_songs_subtitle">Suas músicas curtidas</string>
