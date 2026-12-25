@@ -1073,8 +1073,6 @@
     <string name="remove_recent_search_item_action">Ta bort från senaste sökningar</string>
     <string name="remove_selected_count">Ta bort (%1$d)</string>
     <string name="rename">Döp om</string>
-    <string name="rename_playlist">Byt namn på spellista</string>
-    <string name="rename_playlist_description">Ändra namn på spellistan</string>
     <string name="replace">Ersätta</string>
     <string name="required">Nödvändig</string>
     <string name="saved">Sparad</string>
