@@ -110,18 +110,23 @@ private fun VideoPreview(modifier: Modifier = Modifier) {
     var menuOffset by remember { mutableStateOf(DpOffset.Zero) }
     val density = LocalDensity.current
     val fullscreenLabel = stringResource(Res.string.fullscreen)
-    var windowOrigin by remember { mutableStateOf(Offset.Zero) }
+    val windowOrigin =
+        remember {
+            object {
+                var value: Offset = Offset.Zero
+            }
+        }
 
     Box(
         modifier =
             modifier
                 .onGloballyPositioned { coordinates ->
-                    windowOrigin = coordinates.localToWindow(Offset.Zero)
+                    windowOrigin.value = coordinates.localToWindow(Offset.Zero)
                 }.semantics { contentDescription = fullscreenLabel }
                 .clickable(onClickLabel = fullscreenLabel, role = Role.Button) {
                     UiState.showVideoFullscreen = true
                     PlayerState.enterExpanded()
-                }.pointerInput(density, windowOrigin) {
+                }.pointerInput(density) {
                     awaitPointerEventScope {
                         while (true) {
                             val event = awaitPointerEvent()
@@ -131,8 +136,8 @@ private fun VideoPreview(modifier: Modifier = Modifier) {
                                     menuOffset =
                                         with(density) {
                                             DpOffset(
-                                                (windowOrigin.x + change.position.x).toDp(),
-                                                (windowOrigin.y + change.position.y).toDp(),
+                                                (windowOrigin.value.x + change.position.x).toDp(),
+                                                (windowOrigin.value.y + change.position.y).toDp(),
                                             )
                                         }
                                     showContextMenu = true

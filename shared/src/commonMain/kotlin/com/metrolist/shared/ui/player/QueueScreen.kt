@@ -1276,60 +1276,63 @@ private fun QueueTrackSwipeToDismissBox(
         }
     }
 
-    val backgroundColor by animateColorAsState(
-        targetValue =
-            if (isThresholdReached) {
-                MaterialTheme.colorScheme.errorContainer
-            } else {
-                MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
-            },
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-        label = "swipeBackgroundColor",
-    )
-    val iconColor by animateColorAsState(
-        targetValue =
-            if (isThresholdReached) {
-                MaterialTheme.colorScheme.onErrorContainer
-            } else {
-                MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f)
-            },
-        animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-        label = "swipeIconColor",
-    )
-    val iconScale by animateFloatAsState(
-        targetValue = if (isThresholdReached) 1.2f else 0.9f,
-        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-        label = "swipeIconScale",
-    )
-
     SwipeToDismissBox(
         state = dismissState,
         modifier = modifier.clip(queueItemShape),
         backgroundContent = {
             val direction = dismissState.dismissDirection
-            val alignment =
-                when (direction) {
-                    SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
-                    SwipeToDismissBoxValue.EndToStart -> Alignment.CenterEnd
-                    SwipeToDismissBoxValue.Settled -> Alignment.Center
-                }
-            Box(
-                modifier =
-                    Modifier
-                        .fillMaxSize()
-                        .background(if (direction == SwipeToDismissBoxValue.Settled) Color.Transparent else backgroundColor)
-                        .padding(horizontal = 20.dp),
-                contentAlignment = alignment,
-            ) {
-                if (direction != SwipeToDismissBoxValue.Settled) {
+            if (direction == SwipeToDismissBoxValue.Settled) {
+                Box(Modifier.fillMaxSize())
+            } else {
+                val alignment =
+                    when (direction) {
+                        SwipeToDismissBoxValue.StartToEnd -> Alignment.CenterStart
+                        SwipeToDismissBoxValue.EndToStart -> Alignment.CenterEnd
+                        SwipeToDismissBoxValue.Settled -> Alignment.Center
+                    }
+                val backgroundColor by animateColorAsState(
+                    targetValue =
+                        if (isThresholdReached) {
+                            MaterialTheme.colorScheme.errorContainer
+                        } else {
+                            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
+                        },
+                    animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                    label = "swipeBackgroundColor",
+                )
+                val iconColor by animateColorAsState(
+                    targetValue =
+                        if (isThresholdReached) {
+                            MaterialTheme.colorScheme.onErrorContainer
+                        } else {
+                            MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f)
+                        },
+                    animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
+                    label = "swipeIconColor",
+                )
+                val iconScaleState =
+                    animateFloatAsState(
+                        targetValue = if (isThresholdReached) 1.2f else 0.9f,
+                        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
+                        label = "swipeIconScale",
+                    )
+                Box(
+                    modifier =
+                        Modifier
+                            .fillMaxSize()
+                            .background(backgroundColor)
+                            .padding(horizontal = 20.dp),
+                    contentAlignment = alignment,
+                ) {
                     Icon(
                         imageVector = MetrolistIcons.Outlined.Delete,
                         contentDescription = stringResource(Res.string.delete),
                         tint = iconColor,
                         modifier =
                             Modifier.graphicsLayer {
-                                scaleX = iconScale
-                                scaleY = iconScale
+                                val scale = iconScaleState.value
+                                scaleX = scale
+                                scaleY = scale
                             },
                     )
                 }
@@ -1372,14 +1375,14 @@ private fun TrackItem(
     val interactionSource = remember { MutableInteractionSource() }
     val isPressed by interactionSource.collectIsPressedAsState()
     val isHovered by interactionSource.collectIsHoveredAsState()
-    val highlightProgress =
+    val highlightProgressState =
         animateFloatAsState(
             targetValue = if (isActive) 1f else 0f,
             animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
             label = "queueCurrentShape",
-        ).value.coerceIn(0f, 1f)
+        )
     val shape =
-        remember(highlightProgress) {
+        remember(highlightProgressState) {
             RoundedCornerShape(
                 object : CornerSize {
                     override fun toPx(
@@ -1389,7 +1392,7 @@ private fun TrackItem(
                         lerp(
                             queueItemShape.topStart.toPx(shapeSize, density),
                             CircleShape.topStart.toPx(shapeSize, density),
-                            highlightProgress,
+                            highlightProgressState.value.coerceIn(0f, 1f),
                         )
                 },
             )

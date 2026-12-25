@@ -190,6 +190,7 @@ import com.metrolist.shared.musiclink.PendingPlaylistImport
 import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
+import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.playlist.deleteStoredPlaylist
 import com.metrolist.shared.playlist.renameStoredPlaylist
@@ -479,8 +480,12 @@ fun MobileApp(
         if (searchState.historyMutationFailures > 0) snackbarHostState.showSnackbar(historyRemovalFailed)
     }
     val playerState by remember(playbackController) {
-        playbackController.presentationState.map { it.copy(positionMs = 0L, bufferedPositionMs = 0L) }.distinctUntilChanged()
-    }.collectAsState(initial = playbackController.state.value.copy(positionMs = 0L, bufferedPositionMs = 0L))
+        playbackController.presentationState
+            .map { it.copy(positionMs = 0L, bufferedPositionMs = 0L, sleepTimerState = SleepTimerState()) }
+            .distinctUntilChanged()
+    }.collectAsState(
+        initial = playbackController.state.value.copy(positionMs = 0L, bufferedPositionMs = 0L, sleepTimerState = SleepTimerState()),
+    )
     val listenTogetherRole by listenTogetherManager.role.collectAsState()
     val inListenTogetherRoom by listenTogetherManager.isInRoom.collectAsState()
     val isListenTogetherGuest = inListenTogetherRoom && listenTogetherRole == ListenTogetherRoomRole.GUEST

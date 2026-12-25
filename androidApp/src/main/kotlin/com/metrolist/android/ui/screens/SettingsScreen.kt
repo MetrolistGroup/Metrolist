@@ -150,7 +150,10 @@ fun SettingsScreen(
     val appUpdateState by AppUpdateManager.state.collectAsState()
     val configuration = LocalConfiguration.current
     var availableAppIcons by remember(context, configuration) {
-        mutableStateOf(getAvailableAppIcons(context))
+        mutableStateOf(listOf(AppIcon.fromPreference(SharedPreferences.shared.appIcon)))
+    }
+    LaunchedEffect(context, configuration) {
+        availableAppIcons = withContext(Dispatchers.IO) { getAvailableAppIcons(context) }
     }
     val systemLocale = remember(configuration) { AppLocale.systemLocale(context) }
     val systemDefaultLabel = stringResource(Res.string.app_language_system)
@@ -202,7 +205,10 @@ fun SettingsScreen(
             )
         }
     val customFontFile = SharedPreferences.shared.androidCustomFontFile
-    val hasCustomFont = AppFontManager.hasImportedFont(context, customFontFile)
+    var hasCustomFont by remember(context, customFontFile) { mutableStateOf(!customFontFile.isNullOrBlank()) }
+    LaunchedEffect(context, customFontFile) {
+        hasCustomFont = withContext(Dispatchers.IO) { AppFontManager.hasImportedFont(context, customFontFile) }
+    }
     var downloadingFontId by remember { mutableStateOf<String?>(null) }
     var installedFontIds by remember { mutableStateOf<Set<String>?>(null) }
     val importCustomFontLabel = stringResource(Res.string.app_font_import_custom)
@@ -338,7 +344,9 @@ fun SettingsScreen(
             LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_RESUME) {
                     updateStorageStats()
-                    availableAppIcons = getAvailableAppIcons(context)
+                    scope.launch {
+                        availableAppIcons = withContext(Dispatchers.IO) { getAvailableAppIcons(context) }
+                    }
                 }
             }
         lifecycleOwner.lifecycle.addObserver(observer)

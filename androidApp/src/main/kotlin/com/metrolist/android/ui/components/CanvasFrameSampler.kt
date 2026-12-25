@@ -5,12 +5,22 @@ import android.graphics.Bitmap
 internal class CanvasFrameSampler(
     private val intervalMs: Long = 100L,
     private val maxSide: Int = 48,
+    private val maxLetterboxChecks: Int = 4,
 ) {
     private var lastSampleMs: Long? = null
     private var pixelBuffer = IntArray(0)
+    private var letterboxSamplesChecked = 0
+
+    @Volatile
+    private var letterboxSettled = false
+
+    val isLetterboxSettled: Boolean
+        get() = letterboxSettled
 
     fun reset() {
         lastSampleMs = null
+        letterboxSamplesChecked = 0
+        letterboxSettled = false
     }
 
     fun sampleSize(
@@ -28,14 +38,53 @@ internal class CanvasFrameSampler(
     }
 
     fun detectLetterboxZoom(bitmap: Bitmap): Float {
+        val (zoom, isNonBlack) = analyzeLetterbox(bitmap)
+        recordLetterboxResult(zoom, isNonBlack)
+        return zoom
+    }
+
+    /** Thread-safe pure analysis safe to call from a background PixelCopy handler thread. */
+    fun analyzeLetterbox(bitmap: Bitmap): Pair<Float, Boolean> {
         val w = bitmap.width
         val h = bitmap.height
-        if (w <= 0 || h < 6) return 1f
+        if (w <= 0 || h < 6) return 1f to false
+        val pixels = IntArray(w * h)
+        bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
+        val zoom = detectLetterboxZoom(pixels, w, h)
+        return zoom to !isCenterRowBlack(pixels, w, h)
+    }
 
-        val required = w * h
-        if (pixelBuffer.size < required) pixelBuffer = IntArray(required)
-        bitmap.getPixels(pixelBuffer, 0, w, 0, 0, w, h)
-        return detectLetterboxZoom(pixelBuffer, w, h)
+    /** Records a letterbox sample on the main thread so state updates never race with [reset]. */
+    fun recordLetterboxResult(
+        zoom: Float,
+        isNonBlack: Boolean,
+    ) {
+        if (isNonBlack) {
+            letterboxSamplesChecked++
+            if (zoom > 1.03f || letterboxSamplesChecked >= maxLetterboxChecks) {
+                letterboxSettled = true
+            }
+        }
+    }
+
+    private fun isCenterRowBlack(
+        pixels: IntArray,
+        w: Int,
+        h: Int,
+    ): Boolean {
+        val rowOffset = (h / 2) * w
+        val step = maxOf(1, w / 16)
+        var sumLum = 0
+        var count = 0
+        for (x in 0 until w step step) {
+            val color = pixels[rowOffset + x]
+            val r = (color shr 16) and 0xFF
+            val g = (color shr 8) and 0xFF
+            val b = color and 0xFF
+            sumLum += (r * 77 + g * 150 + b * 29) shr 8
+            count++
+        }
+        return if (count > 0) (sumLum / count) < 24 else true
     }
 
     internal fun detectLetterboxZoom(

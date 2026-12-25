@@ -107,7 +107,6 @@ object ArtistState {
     private var artistSubscription by mutableStateOf(ArtistSubscriptionState())
     val artistIsSubscribed get() = artistSubscription.isSubscribed
     val artistSubscribeSuccessCount get() = artistSubscription.subscribeSuccessCount
-    var topBarScrollOffset by mutableStateOf(Int.MAX_VALUE)
 
     var artistGenres by mutableStateOf<List<String>>(emptyList())
     var artistLastFmListeners by mutableStateOf<String?>(null)

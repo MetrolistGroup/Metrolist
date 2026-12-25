@@ -81,6 +81,7 @@ import coil3.request.SuccessResult
 import coil3.size.Scale
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.settings.PlayerBackgroundStyle
+import com.metrolist.shared.ui.components.ArtworkCropRect
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.LiquidBackground
 import com.metrolist.shared.ui.components.LocalDecorativeAnimationInterval
@@ -415,9 +416,8 @@ internal fun FullscreenThumbnailBackground(
                         drawContent()
                         drawRect(brush = videoMask, blendMode = BlendMode.DstIn)
                     }
-            // Android samples frames only while a callback is set, and that sampling also crops baked-in letterboxing.
             if (canvasContent != null) {
-                canvasContent(videoModifier) {}
+                canvasContent(videoModifier, null)
             } else if (animatedCoverUrl != null) {
                 AnimatedCoverVideo(
                     url = animatedCoverUrl,
@@ -431,7 +431,7 @@ internal fun FullscreenThumbnailBackground(
                         onAnimatedCoverError(animatedCoverUrl)
                     },
                     onReadyChanged = { coverReady = it },
-                    onFrame = {},
+                    onFrame = null,
                     modifier = videoModifier,
                 )
             }
@@ -535,11 +535,11 @@ private fun LandscapeFullscreenThumbnailBackground(
                         val scale = maxOf(fullWidthPx.toFloat() / bw, fullHeightPx.toFloat() / bh)
                         val imgW = bw * scale
                         val imgH = bh * scale
-                        floatArrayOf(
-                            (fullWidthPx.toFloat() - imgW) / 2f,
-                            (fullHeightPx.toFloat() - imgH) / 2f,
-                            imgW,
-                            imgH,
+                        ArtworkCropRect(
+                            x = (fullWidthPx.toFloat() - imgW) / 2f,
+                            y = (fullHeightPx.toFloat() - imgH) / 2f,
+                            width = imgW,
+                            height = imgH,
                         )
                     } else {
                         null
@@ -777,7 +777,7 @@ private fun FullscreenBlurredBackdropCanvas(
     artwork: ImageBitmap,
     blurRadius: Dp = FullscreenBackdropBlurRadius,
     scrimAlpha: Float = 0f,
-    cropOverride: FloatArray? = null,
+    cropOverride: ArtworkCropRect? = null,
 ) {
     BlurredArtworkBackground(
         artwork = artwork,

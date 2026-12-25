@@ -57,8 +57,11 @@ import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.toHomeSection
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -117,20 +120,32 @@ fun HomeSectionScreen(
     var selectedMenuItem by remember { mutableStateOf<YTItem?>(null) }
     val database: MusicDatabase = koinInject()
     val network by PlaybackNetworkStateStore.state.collectAsState()
-    val cachedIds by remember(database) {
-        database
-            .dao()
-            .cachedAudioIds()
-            .map { it.toSet() }
-            .distinctUntilChanged()
+    val cachedIds by remember(database, network.connected) {
+        if (network.connected) {
+            flowOf(emptySet())
+        } else {
+            database
+                .dao()
+                .cachedAudioIds()
+                .distinctUntilChanged()
+                .map { ids -> withContext(Dispatchers.Default) { ids.toSet() } }
+        }
     }.collectAsState(initial = emptySet())
-    val isItemEnabled: (YTItem) -> Boolean = { !it.isUnavailable && (network.connected || it.isAvailableOffline(cachedIds)) }
+    val isItemEnabled: (YTItem) -> Boolean =
+        remember(network.connected, cachedIds) {
+            { item -> !item.isUnavailable && (network.connected || item.isAvailableOffline(cachedIds)) }
+        }
     val songs =
-        visiblePage.sections
-            .flatMap { it.items }
-            .filterIsInstance<SongItem>()
-            .filter(isItemEnabled)
-    val showSongActions = songs.isNotEmpty() && visiblePage.sections.all { shelf -> shelf.items.all { it is SongItem } }
+        remember(visiblePage, isItemEnabled) {
+            visiblePage.sections
+                .flatMap { it.items }
+                .filterIsInstance<SongItem>()
+                .filter(isItemEnabled)
+        }
+    val showSongActions =
+        remember(visiblePage, songs) {
+            songs.isNotEmpty() && visiblePage.sections.all { shelf -> shelf.items.all { it is SongItem } }
+        }
     val loadError = stringResource(Res.string.error)
 
     BrowseContent(

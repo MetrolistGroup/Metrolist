@@ -1272,19 +1272,11 @@ fun ExpressiveDownloadIndicatorPill(
     modifier: Modifier = Modifier,
 ) {
     val states = LibraryState.downloadStates
-    val progresses = LibraryState.downloadProgress
     val pendingDownloads =
         remember(states) {
             states.filter { it.value == DownloadState.DOWNLOADING || it.value == DownloadState.QUEUED || it.value == DownloadState.FAILED }
         }
-    val pendingDownloadEntries = remember(pendingDownloads) { pendingDownloads.entries.toList() }
     val isVisible = pendingDownloads.isNotEmpty()
-    val summary = downloadQueueSummary(pendingDownloads, progresses, LibraryState.sessionCompletedCount)
-
-    val animatedProgress by animateFloatAsState(
-        targetValue = summary.progress,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
-    )
 
     var showMenu by remember { mutableStateOf(false) }
 
@@ -1319,6 +1311,13 @@ fun ExpressiveDownloadIndicatorPill(
                     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                 ),
     ) {
+        val progresses = LibraryState.downloadProgress
+        val pendingDownloadEntries = remember(pendingDownloads) { pendingDownloads.entries.toList() }
+        val summary = downloadQueueSummary(pendingDownloads, progresses, LibraryState.sessionCompletedCount)
+        val animatedProgress by animateFloatAsState(
+            targetValue = summary.progress,
+            animationSpec = spring(stiffness = Spring.StiffnessLow),
+        )
         Box(modifier = modifier) {
             Surface(
                 onClick = { showMenu = !showMenu },

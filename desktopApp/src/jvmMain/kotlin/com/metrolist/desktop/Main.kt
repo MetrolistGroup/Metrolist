@@ -359,13 +359,13 @@ private fun DesktopWindowScope.AppContent(
         var settingsFullyVisible by remember { mutableStateOf(false) }
         val settingsObscuresContent = UiState.showSettings && settingsFullyVisible
         DisplayWakeLockEffect(contentObscured = { UiState.showSettings && settingsFullyVisible })
-        checkDarkMode(
+        val isDarkCaption =
             if (isExpandedPlayerVisible && !UiState.showSettings && !UiState.isRefreshingApp) {
                 Settings.shared.playerBackgroundStyle != PlayerBackgroundStyle.SOLID || !colorScheme.surfaceContainer.isLight()
             } else {
                 !colorScheme.background.isLight()
-            },
-        )
+            }
+        SideEffect { checkDarkMode(isDarkCaption) }
         var onboardingComplete by remember { mutableStateOf(Settings.shared.desktopOnboardingComplete) }
         if (!onboardingComplete) {
             DesktopOnboarding { sendCrashReports, openLogin ->

@@ -100,16 +100,6 @@ fun HomeScreen() {
         return
     }
 
-    LaunchedEffect(listState) {
-        snapshotFlow {
-            if (listState.firstVisibleItemIndex > 0) {
-                Int.MAX_VALUE
-            } else {
-                listState.firstVisibleItemScrollOffset
-            }
-        }.collect { ArtistState.topBarScrollOffset = it }
-    }
-
     Box(
         Modifier
             .fillMaxSize()

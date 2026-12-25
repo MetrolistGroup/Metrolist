@@ -333,9 +333,11 @@ fun Modifier.playerControlBlend(): Modifier {
     val alphaProvider = LocalPlayerControlAlpha.current
     return graphicsLayer {
         if (alphaProvider != null) alpha = alphaProvider()
-        this.blendMode =
+        val effectiveBlendMode =
             blendMode ?: if (playerBackground != PlayerBackgroundStyle.SOLID && darkTheme) BlendMode.Screen else BlendMode.SrcOver
-        compositingStrategy = CompositingStrategy.Offscreen
+        this.blendMode = effectiveBlendMode
+        compositingStrategy =
+            if (effectiveBlendMode != BlendMode.SrcOver) CompositingStrategy.Offscreen else CompositingStrategy.Auto
     }
 }
 

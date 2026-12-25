@@ -6,6 +6,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.BoundsTransform
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
+import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
@@ -300,7 +301,6 @@ fun LibraryContent(
     val contentFilterVersion by BlockedContent.version.collectAsStateWithLifecycle()
     val effectiveFilter = selectedFilter.takeUnless { it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts }
     val effectiveSortType = sortType.takeIf { it.isAvailableFor(effectiveFilter) } ?: LibrarySortType.RECENTLY_ADDED
-    val likedSongs by SongLikeState.likedSongsFlow.collectAsStateWithLifecycle()
     val storedContentItems =
         when (effectiveFilter) {
             LibraryFilter.ALBUMS -> {
@@ -318,6 +318,7 @@ fun LibraryContent(
             }
 
             LibraryFilter.LIKED -> {
+                val likedSongs by SongLikeState.likedSongsFlow.collectAsStateWithLifecycle()
                 remember(items, likedSongs, downloadedItems) {
                     val storedSongs = (items.filterIsInstance<SongItem>() + downloadedItems).associateBy(SongItem::id)
                     likedSongs.map { storedSongs[it.id] ?: it }
@@ -527,17 +528,22 @@ fun LibraryContent(
         val retainedScrollState = scrollState
         val motionScheme = MaterialTheme.motionScheme
         val artworkBounds = remember(motionScheme) { BoundsTransform { _, _ -> motionScheme.defaultSpatialSpec<Rect>() } }
+        val layoutTransition = updateTransition(currentLayout, label = "libraryLayout")
+        val isLayoutTransitioning = layoutTransition.currentState != layoutTransition.targetState
         // The pinch sits outside the transition so a gesture survives the grid it started on being replaced.
         SharedTransitionLayout(Modifier.fillMaxSize().libraryGridPinch(isGridView && !useDesktopUi, useGridItemSize)) {
-            AnimatedContent(
-                targetState = currentLayout,
+            layoutTransition.AnimatedContent(
                 transitionSpec = { fadeIn(motionScheme.defaultEffectsSpec()) togetherWith fadeOut(motionScheme.fastEffectsSpec()) },
-                label = "libraryLayout",
             ) { layout ->
                 val isGridView = layout.isGrid
                 // Covers move to their new cell on the spatial spring while the rest of each item crossfades.
+                // Skip shared-element registration during normal scrolling so LazyVerticalGrid avoids per-item lookahead overhead.
                 val sharedArtwork: @Composable (String) -> Modifier = { key ->
-                    Modifier.sharedElement(rememberSharedContentState(key), this@AnimatedContent, boundsTransform = artworkBounds)
+                    if (isLayoutTransitioning) {
+                        Modifier.sharedElement(rememberSharedContentState(key), this@AnimatedContent, boundsTransform = artworkBounds)
+                    } else {
+                        Modifier
+                    }
                 }
                 val scrollState =
                     if (layout == currentLayout) {

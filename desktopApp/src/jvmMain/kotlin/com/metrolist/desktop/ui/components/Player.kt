@@ -18,10 +18,12 @@ import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.expandHorizontally
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
+import androidx.compose.animation.shrinkHorizontally
 import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
@@ -161,22 +163,25 @@ fun PersistentPlayerDrawer(
         UiState.showPersistentPlayerDrawer &&
             PlayerState.currentTrack != null &&
             availableWidth >= 280.dp
-    val targetDrawerWidth = if (drawerOpen) minOf(preferredWidth, availableWidth) else 0.dp
-    val animatedDrawerWidth by animateDpAsState(
-        targetValue = targetDrawerWidth,
-        animationSpec = tween(durationMillis = 280, easing = EaseOutCubic),
-        label = "queueDrawerWidth",
-    )
+    val drawerWidth = minOf(preferredWidth, availableWidth)
     AnimatedVisibility(
         visible = drawerOpen,
         modifier = modifier.fillMaxHeight(),
-        enter = fadeIn(animationSpec = tween(200)),
-        exit = fadeOut(animationSpec = tween(150)),
+        enter =
+            expandHorizontally(
+                expandFrom = Alignment.End,
+                animationSpec = tween(durationMillis = 280, easing = EaseOutCubic),
+            ) + fadeIn(animationSpec = tween(200)),
+        exit =
+            shrinkHorizontally(
+                shrinkTowards = Alignment.End,
+                animationSpec = tween(durationMillis = 250, easing = EaseOutCubic),
+            ) + fadeOut(animationSpec = tween(150)),
     ) {
         DesktopQueueContent(
             onDismiss = { UiState.showPersistentPlayerDrawer = false },
             colorScheme = colorScheme,
-            modifier = Modifier.width(animatedDrawerWidth).blockInput(!drawerOpen || animatedDrawerWidth != targetDrawerWidth),
+            modifier = Modifier.width(drawerWidth).blockInput(!drawerOpen),
         )
     }
 }
@@ -192,15 +197,10 @@ fun LyricsDrawer(
         UiState.showLyricsDrawer &&
             PlayerState.currentTrack != null &&
             availableWidth >= 280.dp
-    val targetDrawerWidth = if (drawerOpen) minOf(preferredWidth, availableWidth) else 0.dp
-    val animatedDrawerWidth by animateDpAsState(
-        targetValue = targetDrawerWidth,
-        animationSpec = tween(durationMillis = 280, easing = EaseOutCubic),
-        label = "lyricsDrawerWidth",
-    )
+    val drawerWidth = minOf(preferredWidth, availableWidth)
     LyricsDrawer(
         drawerOpen = drawerOpen,
-        animatedDrawerWidth = animatedDrawerWidth,
+        animatedDrawerWidth = drawerWidth,
         colorScheme = colorScheme,
         modifier = modifier,
         onClose = { UiState.showLyricsDrawer = false },
@@ -251,15 +251,16 @@ fun MetrolistPlayPauseButton(
     val isPressed by interactionSource.collectIsPressedAsState()
     val isHovered by interactionSource.collectIsHoveredAsState()
 
-    val scale by animateFloatAsState(
-        targetValue =
-            when {
-                isPressed -> 0.92f
-                isHovered -> 1.08f
-                else -> 1f
-            },
-        animationSpec = spring(dampingRatio = 0.75f),
-    )
+    val scaleState =
+        animateFloatAsState(
+            targetValue =
+                when {
+                    isPressed -> 0.92f
+                    isHovered -> 1.08f
+                    else -> 1f
+                },
+            animationSpec = spring(dampingRatio = 0.75f),
+        )
 
     val width by animateDpAsState(if (isWide) 120.dp else 56.dp)
     val height = 48.dp
@@ -270,8 +271,11 @@ fun MetrolistPlayPauseButton(
         modifier =
             modifier
                 .size(width = width, height = height)
-                .scale(scale)
-                .hoverable(interactionSource),
+                .graphicsLayer {
+                    val scale = scaleState.value
+                    scaleX = scale
+                    scaleY = scale
+                }.hoverable(interactionSource),
         shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(shapeRadius)),
         colors =
             ButtonDefaults.filledTonalButtonColors(
