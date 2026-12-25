@@ -18,10 +18,11 @@ class CurveSegment(
     fun at(u: Double): Double {
         val x = if (end > start) ((u - start) / (end - start)).coerceIn(0.0, 1.0) else 1.0
         if (xs.size == 2) return ys[0] + (ys[1] - ys[0]) * x
-        // Solve the Bezier's x(t) = x by bisection (x(t) is monotonic for these controls), then read y.
+        // Solve the Bezier's x(t) = x by bisection (x(t) is monotonic for these controls), then read y. 16 steps leave
+        // an error under 0.00002, far below what can be heard.
         var low = 0.0
         var high = 1.0
-        repeat(40) {
+        repeat(16) {
             val mid = (low + high) / 2
             if (cubic(xs, mid) < x) low = mid else high = mid
         }

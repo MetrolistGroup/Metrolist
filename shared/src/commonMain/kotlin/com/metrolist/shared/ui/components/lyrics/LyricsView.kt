@@ -55,7 +55,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -105,7 +104,6 @@ import androidx.compose.ui.text.TextLinkStyles
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
@@ -134,13 +132,11 @@ import com.metrolist.shared.ui.components.lyrics.words.LyricsAnimationStyle
 import com.metrolist.shared.ui.components.lyrics.words.withLyricsMotion
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
-import com.metrolist.shared.ui.player.AutomixMotion
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.artworkVerticalProgressiveBlur
 import com.metrolist.shared.ui.utils.fadingEdge
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.isDesktop
-import com.metrolist.shared.viewmodels.LyricsUiState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -304,94 +300,7 @@ fun LyricsView(
     isBuffering: Boolean = false,
     isVisible: Boolean = true,
     isLiquidBackground: Boolean = Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.LIQUID,
-    automixMotion: AutomixMotion? = null,
-    incomingLyrics: LyricsUiState? = null,
 ) {
-    DisposableEffect(Unit) {
-        onDispose(onLyricsClosed)
-    }
-    val selection = selectionState ?: remember(songId, lyrics) { LyricsSelectionState() }
-    val motion =
-        automixMotion?.takeIf {
-            isVisible && !isCasting && !it.transition.interaction.lyricsDismissed && Settings.shared.lyricsAutoScroll
-        }
-    if (motion != null && selection.isActive) SideEffect { motion.transition.interaction.dismissLyrics() }
-    val mix = rememberMixLyrics(songId, lyrics, timingOffsetMs, motion?.takeUnless { selection.isActive }, incomingLyrics)
-    val preview = mix?.preview
-    Box(modifier.fillMaxSize()) {
-        LyricsColumn(
-            noLyricsText = noLyricsText,
-            translationProgress = preview?.translationProgress ?: translationProgress,
-            autoScrollText = autoScrollText,
-            lyricsProvidedBy = lyricsProvidedBy,
-            sourceLyrics = preview?.lyrics ?: lyrics,
-            songwriters = preview?.songwriters ?: songwriters,
-            lyricsWrittenBy = lyricsWrittenBy,
-            agents = preview?.agents ?: agents,
-            provider = if (preview != null) preview.provider else provider,
-            providerUrl = providerUrl.takeIf { preview == null },
-            lyricsMeta = lyricsMeta.takeIf { preview == null },
-            lyricsCuratorUrl = lyricsCuratorUrl.takeIf { preview == null },
-            currentPosition = currentPosition,
-            currentPositionFlow = currentPositionFlow,
-            positionReader = positionReader,
-            playbackSpeed = playbackSpeed,
-            timingOffsetMs = preview?.timingOffsetMs ?: timingOffsetMs,
-            lyricsRetimed = lyricsRetimed,
-            isPlaying = isPlaying,
-            onSeek = onSeek.takeIf { preview == null },
-            modifier = mix?.previewModifier() ?: Modifier,
-            isLoading = preview == null && isLoading,
-            selection = if (preview != null) remember { LyricsSelectionState() } else selection,
-            onShareSelection = onShareSelection.takeIf { preview == null },
-            textSizeMultiplier = textSizeMultiplier,
-            textColor = textColor,
-            songId = preview?.songId ?: songId,
-            isCasting = isCasting,
-            isBuffering = isBuffering,
-            isVisible = isVisible,
-            isLiquidBackground = isLiquidBackground,
-            mix = mix,
-        )
-    }
-}
-
-@Composable
-private fun LyricsColumn(
-    noLyricsText: String,
-    translationProgress: LyricsTranslationProgress,
-    autoScrollText: String,
-    lyricsProvidedBy: (String) -> String,
-    sourceLyrics: List<LyricsEntry>,
-    songwriters: List<String>,
-    lyricsWrittenBy: ((List<String>) -> String)?,
-    agents: Map<String, AgentInfo>,
-    provider: String?,
-    providerUrl: String?,
-    lyricsMeta: MlxMeta?,
-    lyricsCuratorUrl: String?,
-    currentPosition: Long,
-    currentPositionFlow: StateFlow<Long>?,
-    positionReader: (() -> Long)?,
-    playbackSpeed: Float,
-    timingOffsetMs: Int,
-    lyricsRetimed: Boolean,
-    isPlaying: Boolean,
-    onSeek: ((Long, PlaybackSeekSource) -> Unit)?,
-    modifier: Modifier,
-    isLoading: Boolean,
-    selection: LyricsSelectionState,
-    onShareSelection: ((String) -> Unit)?,
-    textSizeMultiplier: Float,
-    textColor: Color,
-    songId: Any?,
-    isCasting: Boolean,
-    isBuffering: Boolean,
-    isVisible: Boolean,
-    isLiquidBackground: Boolean,
-    mix: MixLyrics?,
-) {
-    val lyrics = mix?.lyrics ?: sourceLyrics
     val compactLines = LocalCompactPlayerLyrics.current
     val textColor = resolveLyricsTextColor(textColor)
     val translationShimmer = rememberTranslationShimmer(translationProgress.isTranslating && isVisible)
@@ -401,6 +310,7 @@ private fun LyricsColumn(
     val isPlusLighter = isLiquidBackground && Settings.shared.lyricsPlusLighter && textColor.luminance() > 0.5f
     val lyricsActiveByRealTiming = Settings.shared.lyricsActiveByRealTiming
     val alwaysShowBackgroundLines = Settings.shared.lyricsAlwaysShowBackgroundLines
+    val selection = selectionState ?: remember(songId, lyrics) { LyricsSelectionState() }
     val selectedIndices = selection.selectedIndices
     val isSelectionMode = selection.isActive
     val onToggleSelection: (Int) -> Unit = selection::toggle
@@ -408,15 +318,10 @@ private fun LyricsColumn(
     LaunchedEffect(isSelectionMode) { if (isSelectionMode) focusRequester.requestFocus() }
     if (!isDesktop) NavigationBackHandler(enabled = isSelectionMode, onBack = selection::clear)
     val currentSongKey = songId?.toString()
-    val continuity = remember { LyricsListContinuity() }
-    val handoff = mix?.settling == true && continuity.merged
-    val listKey = remember(currentSongKey) { if (handoff) continuity.listKey else currentSongKey }
-    val isLrcSynced = mix?.rows != null || remember(lyrics) { LyricsUtils.hasPlaybackTiming(lyrics) }
-    var isAutoScrollEnabled by remember(currentSongKey, sourceLyrics) {
-        mutableStateOf(if (handoff) continuity.autoScroll else Settings.shared.lyricsAutoScroll)
-    }
+    val isLrcSynced = remember(lyrics) { LyricsUtils.hasPlaybackTiming(lyrics) }
+    var isAutoScrollEnabled by remember(currentSongKey, lyrics) { mutableStateOf(Settings.shared.lyricsAutoScroll) }
     var pendingSeekLineIndex by remember(currentSongKey, lyrics) { mutableStateOf<Int?>(null) }
-    var isFirstPass by remember(songId, sourceLyrics, effectiveOffsetMs) { mutableStateOf(!handoff) }
+    var isFirstPass by remember(songId, lyrics, effectiveOffsetMs) { mutableStateOf(true) }
     LaunchedEffect(isVisible) {
         if (isVisible) {
             isAutoScrollEnabled = Settings.shared.lyricsAutoScroll
@@ -433,6 +338,10 @@ private fun LyricsColumn(
             it.value = currentPosition
             LaunchedEffect(currentPosition) { it.value = currentPosition }
         }
+
+    DisposableEffect(Unit) {
+        onDispose(onLyricsClosed)
+    }
 
     val validSongwriters =
         remember(songwriters) {
@@ -468,7 +377,7 @@ private fun LyricsColumn(
                 }
             }
 
-    val displayLyrics = mix?.lyrics ?: remember(lyrics) { mergeBackgroundLyricsEntries(lyrics) }
+    val displayLyrics = remember(lyrics) { mergeBackgroundLyricsEntries(lyrics) }
     val unsyncedDisplayLyrics =
         remember(displayLyrics) {
             displayLyrics.mapIndexedNotNull { index, entry ->
@@ -511,28 +420,21 @@ private fun LyricsColumn(
         }
 
     val clockEnabled = isVisible && lyrics.isNotEmpty() && isLrcSynced
-    val mixing = mix != null && !mix.settling
     val viewPosition =
-        if (mix != null && mixing) {
-            remember(mix, effectiveOffsetMs) {
-                LyricsViewPosition(derivedStateOf { lyricsPositionForOffset(mix.positionMs, effectiveOffsetMs) }, null)
-            }
-        } else {
-            rememberLyricsViewPosition(
-                lyrics = lyrics,
-                timelineItems = timelineItems,
-                isWordByWord = isWordByWord || (mix?.settling == true && mix.paired),
-                positionFlow = positionFlow,
-                positionReader = positionReader,
-                playbackSpeed = playbackSpeed,
-                isPlaying = isPlaying,
-                songKey = currentSongKey,
-                effectiveOffsetMs = effectiveOffsetMs,
-                isCasting = isCasting,
-                isBuffering = isBuffering,
-                enabled = clockEnabled,
-            )
-        }
+        rememberLyricsViewPosition(
+            lyrics = lyrics,
+            timelineItems = timelineItems,
+            isWordByWord = isWordByWord,
+            positionFlow = positionFlow,
+            positionReader = positionReader,
+            playbackSpeed = playbackSpeed,
+            isPlaying = isPlaying,
+            songKey = currentSongKey,
+            effectiveOffsetMs = effectiveOffsetMs,
+            isCasting = isCasting,
+            isBuffering = isBuffering,
+            enabled = clockEnabled,
+        )
     val deadlinePosition = viewPosition.deadlinePosition
     val lyricsPositionState = viewPosition.position
 
@@ -546,11 +448,10 @@ private fun LyricsColumn(
             LyricsSyncEngine(timelineItems, lyricsItemIndex.firstLineListIndex, activeByRealTiming = lyricsActiveByRealTiming)
         }
 
-    val slide = if (mix?.paired == true) mix.rememberSlide(stablePositionProvider, effectiveOffsetMs, sourceLyrics) else null
     val lineAlignments =
-        remember(sourceLyrics, agents, Settings.shared.respectAgentPositioning, Settings.shared.lyricsTextPosition) {
+        remember(lyrics, agents, Settings.shared.respectAgentPositioning, Settings.shared.lyricsTextPosition) {
             LyricsUtils.assignLineAlignments(
-                sourceLyrics,
+                lyrics,
                 agents = agents,
                 respectAgentPositioning = Settings.shared.respectAgentPositioning,
                 lyricsTextPosition = Settings.shared.lyricsTextPosition,
@@ -558,9 +459,9 @@ private fun LyricsColumn(
         }
 
     val hasMultipleSingers =
-        remember(agents, sourceLyrics, Settings.shared.respectAgentPositioning) {
+        remember(agents, lyrics, Settings.shared.respectAgentPositioning) {
             Settings.shared.respectAgentPositioning &&
-                (agents.size > 1 || sourceLyrics.mapNotNull { it.agent }.distinct().size > 1)
+                (agents.size > 1 || lyrics.mapNotNull { it.agent }.distinct().size > 1)
         }
 
     val providerTextAlign = LyricsUtils.textAlignment(Settings.shared.lyricsTextPosition)
@@ -635,7 +536,7 @@ private fun LyricsColumn(
     var lastActiveLineIndex by remember(songId, lyrics, effectiveOffsetMs) {
         val currentLyricsPos =
             Snapshot.withoutReadObservation {
-                if (mixing) lyricsPositionState.value else lyricsPositionForOffset(positionFlow.value.coerceAtLeast(0L), effectiveOffsetMs)
+                lyricsPositionForOffset(positionFlow.value.coerceAtLeast(0L), effectiveOffsetMs)
             }
         val initialIdx =
             if (!isLrcSynced || timelineItems.isEmpty()) {
@@ -721,16 +622,7 @@ private fun LyricsColumn(
         remember(songId, lyrics, effectiveOffsetMs) {
             val currentLyricsPos =
                 Snapshot.withoutReadObservation {
-                    if (mix?.joinedLate == true && !continuity.merged) {
-                        lyricsPositionForOffset(mix.motion.transition.positionMs, effectiveOffsetMs)
-                    } else if (mixing) {
-                        lyricsPositionState.value
-                    } else {
-                        lyricsPositionForOffset(
-                            positionFlow.value.coerceAtLeast(0L),
-                            effectiveOffsetMs,
-                        )
-                    }
+                    lyricsPositionForOffset(positionFlow.value.coerceAtLeast(0L), effectiveOffsetMs)
                 }
             if (!isLrcSynced || timelineItems.isEmpty()) {
                 0
@@ -745,11 +637,11 @@ private fun LyricsColumn(
             }
         }
     val lazyListState =
-        key(listKey, isLrcSynced) { rememberLazyListState(initialFirstVisibleItemIndex = initialPlaybackListIndex) }
+        key(currentSongKey, isLrcSynced) { rememberLazyListState(initialFirstVisibleItemIndex = initialPlaybackListIndex) }
 
-    val activeProgrammaticScrolls = remember(listKey) { mutableIntStateOf(0) }
+    val activeProgrammaticScrolls = remember(currentSongKey) { mutableIntStateOf(0) }
     val scrollInCode = remember(activeProgrammaticScrolls) { derivedStateOf { activeProgrammaticScrolls.intValue > 0 } }
-    val isDragged = key(listKey) { lazyListState.interactionSource.collectIsDraggedAsState() }
+    val isDragged = key(currentSongKey) { lazyListState.interactionSource.collectIsDraggedAsState() }
     val isManualScrolling =
         remember(lazyListState, scrollInCode, isDragged) {
             derivedStateOf { isDragged.value || (lazyListState.isScrollInProgress && !scrollInCode.value) }
@@ -778,20 +670,9 @@ private fun LyricsColumn(
             }
         }
 
-    val scrollShifter = remember(listKey) { LyricsScrollShifter() }
+    val scrollShifter = remember(currentSongKey) { LyricsScrollShifter() }
     LaunchedEffect(scrollShifter) { scrollShifter.runClock() }
-    val itemKeys =
-        remember(processedItems, mix, currentSongKey, listKey) {
-            Array(processedItems.size) {
-                val item = processedItems[it]
-                if (item is LyricsListItem.Line && (mix?.rows != null || currentSongKey != listKey)) {
-                    item.mixKey(mix, currentSongKey, listKey)
-                } else {
-                    item.listKey()
-                }
-            }
-        }
-    continuity.update(listKey, mix, isAutoScrollEnabled, lazyListState, itemKeys, initialPlaybackListIndex, scrollShifter)
+    val itemKeys = remember(processedItems) { Array(processedItems.size) { processedItems[it].listKey() } }
     val linesBefore = remember(processedItems) { buildLinesBefore(processedItems) }
     val latestLinesBefore by rememberUpdatedState(linesBefore)
 
@@ -1470,8 +1351,6 @@ private fun LyricsColumn(
                                     },
                                 ) { index, listItem ->
                                     val itemKey = itemKeys[index]
-                                    val row = if (listItem is LyricsListItem.Line) mix?.rows?.get(listItem.index) else null
-                                    val fade = slide?.fadeFor(listItem, row)
                                     val itemAlpha =
                                         remember(itemKey) {
                                             Animatable(
@@ -1487,14 +1366,12 @@ private fun LyricsColumn(
                                         )
                                     }
                                     val flip = remember(itemKey) { LyricsItemFlip() }
-                                    val reflow = if (slide != null) remember(flip, slide) { MixLyricsReflow(slide.reflow) } else null
                                     Box(
                                         modifier =
                                             Modifier
                                                 .fillMaxWidth()
                                                 .onPlaced { coordinates ->
                                                     val itemTop = coordinates.positionInParent().y - latestKeepAliveZonePx
-                                                    reflow?.place(flip, itemTop)
                                                     if (!isSelectionMode && (isManualScrolling.value || !isAutoScrollEnabled)) {
                                                         scrollShifter.onPlacedWhileScrolling(
                                                             flip = flip,
@@ -1513,12 +1390,11 @@ private fun LyricsColumn(
                                                     val isActiveLine =
                                                         listItem is LyricsListItem.Line && listItem.index in highlightedLineIndices
                                                     alpha = if (isSelectionMode || isActiveLine) 1f else itemAlpha.value
-                                                    if (fade != null) alpha *= fade.value
                                                     translationY =
                                                         if (isSelectionMode) {
                                                             0f
                                                         } else {
-                                                            scrollShifter.translationFor(flip) + (reflow?.translation() ?: 0f)
+                                                            scrollShifter.translationFor(flip)
                                                         }
                                                 },
                                         contentAlignment = Alignment.Center,
@@ -1541,7 +1417,7 @@ private fun LyricsColumn(
                                                     }
                                                 }
                                                 val gapPositionState =
-                                                    if (!mixing && !isWordByWord && animateGapProgress && !isSelectionMode) {
+                                                    if (!isWordByWord && animateGapProgress && !isSelectionMode) {
                                                         val smoothGapPosition =
                                                             rememberSmoothLyricsPositionState(
                                                                 positionFlow = positionFlow,
@@ -1591,7 +1467,6 @@ private fun LyricsColumn(
                                             is LyricsListItem.Line -> {
                                                 val entry = listItem.entry
                                                 val idx = listItem.index
-                                                val sourceIndex = row?.sourceIndex ?: idx
                                                 val visibleIndex = visibleLinePositions[idx] ?: idx
                                                 val isActive = highlightedLineIndices.contains(idx)
                                                 val signedDistance =
@@ -1622,17 +1497,13 @@ private fun LyricsColumn(
                                                 val adjustedEndTimeMs =
                                                     lineEndTimesByIndex.getOrNull(idx)?.takeIf { it >= 0L }
                                                 val isInteractive =
-                                                    (row?.incoming != true && mix?.preview == null) &&
-                                                        (
-                                                            (!isSelectionMode && Settings.shared.lyricsClickToSeek) ||
-                                                                (entry.text.isNotBlank() && (isSelectionMode || onShareSelection != null))
-                                                        )
+                                                    (!isSelectionMode && Settings.shared.lyricsClickToSeek) ||
+                                                        (entry.text.isNotBlank() && (isSelectionMode || onShareSelection != null))
 
                                                 val seekLine =
                                                     remember(
                                                         isSelectionMode,
                                                         idx,
-                                                        sourceIndex,
                                                         entry.time,
                                                         entry.text,
                                                         effectiveOffsetMs,
@@ -1648,7 +1519,7 @@ private fun LyricsColumn(
                                                         {
                                                             if (isSelectionMode) {
                                                                 if (entry.text.isNotBlank()) onToggleSelection(idx)
-                                                            } else if (onSeek != null && Settings.shared.lyricsClickToSeek) {
+                                                            } else if (Settings.shared.lyricsClickToSeek) {
                                                                 pendingSeekLineIndex = idx
                                                                 if (Settings.shared.lyricsAutoScroll) {
                                                                     isAutoScrollEnabled = true
@@ -1661,7 +1532,7 @@ private fun LyricsColumn(
                                                                     PlaybackSeekSource(
                                                                         "lyrics_tap",
                                                                         mapOf(
-                                                                            "lineIndex" to sourceIndex.toString(),
+                                                                            "lineIndex" to idx.toString(),
                                                                             "listIndex" to index.toString(),
                                                                             "lineStartMs" to entry.time.toString(),
                                                                             "offsetMs" to effectiveOffsetMs.toString(),
@@ -1673,16 +1544,13 @@ private fun LyricsColumn(
                                                                     ),
                                                                 )
                                                             } else if (onShareSelection != null) {
-                                                                selection.select(sourceIndex)
+                                                                selection.select(idx)
                                                             }
                                                         }
                                                     }
 
-                                                val alignment = lineAlignments[sourceIndex] ?: providerTextAlign
-                                                val singers = if (row?.incoming == true) mix?.nextHasSingers == true else hasMultipleSingers
-                                                val lineModifier = Modifier.fillMaxWidth().padding(bottom = LYRICS_ITEM_GAP_DP)
                                                 Box(
-                                                    modifier = lineModifier.then(row?.readOnlyModifier() ?: Modifier),
+                                                    modifier = Modifier.fillMaxWidth().padding(bottom = LYRICS_ITEM_GAP_DP),
                                                     contentAlignment = Alignment.Center,
                                                 ) {
                                                     CompositionLocalProvider(LocalLyricsAnimationVisible provides isVisible) {
@@ -1701,19 +1569,15 @@ private fun LyricsColumn(
                                                                 if (onShareSelection != null &&
                                                                     entry.text.isNotBlank()
                                                                 ) {
-                                                                    ({ selection.select(sourceIndex) })
+                                                                    ({ selection.select(idx) })
                                                                 } else {
                                                                     null
                                                                 },
                                                             isInteractive = isInteractive,
                                                             isSelected = selectedIndices.contains(idx),
                                                             isSelectionMode = isSelectionMode,
-                                                            alignment = row?.alignment ?: alignment,
-                                                            slideFrom = if (row == null) TextAlign.Right else alignment,
-                                                            slide = slide?.remaining?.takeUnless { row?.incoming == true },
-                                                            sourceIndex = sourceIndex,
-                                                            mixRow = row,
-                                                            hasMultipleSingers = singers,
+                                                            alignment = lineAlignments[idx] ?: providerTextAlign,
+                                                            hasMultipleSingers = hasMultipleSingers,
                                                             textSizeMultiplier = textSizeMultiplier,
                                                             textColor = textColor,
                                                             textMeasurer = textMeasurer,
@@ -1723,12 +1587,12 @@ private fun LyricsColumn(
                                                             isPlusLighter = isPlusLighter,
                                                             translationShimmer =
                                                                 translationShimmer.takeIf {
-                                                                    row?.incoming != true && sourceIndex in
+                                                                    idx in
                                                                         translationProgress.lines
                                                                 },
                                                             backgroundTranslationShimmer =
                                                                 translationShimmer.takeIf {
-                                                                    row?.incoming != true && sourceIndex in
+                                                                    idx in
                                                                         translationProgress.backgroundLines
                                                                 },
                                                         )

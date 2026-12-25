@@ -951,7 +951,6 @@ class LyricsRepository(
         forceAiTranslation: Boolean = false,
         allowRemoteTranslation: Boolean = true,
         skipTranslationCache: Boolean = false,
-        allowDictionaryDownload: Boolean = true,
         onDictionaryPreparation: suspend () -> Unit = {},
         onTranslationProgress: suspend (LyricsTranslationProgress) -> Unit = {},
         onTranslationFailure: suspend (LyricsTranslationFailure) -> Unit = {},
@@ -1008,12 +1007,8 @@ class LyricsRepository(
                     pieces.getOrNull(0)?.takeIf { pieces.getOrNull(1)?.toBooleanStrictOrNull() ?: false }
                 }.toSet()
         val prepareDictionary: suspend () -> Boolean = {
-            if (allowDictionaryDownload) {
-                onDictionaryPreparation()
-                prepareDictionaries(dictionaryDetectionText, enabledLanguages)
-            } else {
-                false
-            }
+            onDictionaryPreparation()
+            prepareDictionaries(dictionaryDetectionText, enabledLanguages)
         }
         val romanizationEnabled = Settings.shared.isLyricsRomanizationActive
         val backgroundSources =
@@ -1706,7 +1701,7 @@ class LyricsRepository(
 
     suspend fun getUserLyrics(videoId: String): String? = databaseDao?.cachedLyrics(videoId)?.userLyrics
 
-    internal suspend fun getLyricsForEditing(videoId: String): LyricsEntity? = databaseDao?.cachedLyrics(videoId)
+    suspend fun getUserLyricsDraft(videoId: String): String? = databaseDao?.cachedLyrics(videoId)?.userLyricsDraft
 
     suspend fun saveCustomLyrics(
         videoId: String,

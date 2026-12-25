@@ -24,12 +24,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
@@ -43,17 +41,10 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import org.metrolist.beatweave.MixCancelledException
-import java.io.DataInputStream
 import java.io.File
-import java.io.IOException
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import java.util.concurrent.atomic.AtomicInteger
-import kotlin.math.ceil
-import kotlin.math.floor
 import kotlin.math.roundToLong
 
-private const val KEPT_WINDOWS = 6
 private const val TAG = "Automix"
 
 /** An armed splice must be in place this long before the mix starts. */
@@ -80,62 +71,38 @@ internal class AutomixPlatform(
 /** Null where Mix is unavailable. */
 internal expect fun automixPlatform(): AutomixPlatform?
 
-/** The part of a song Automix works on: the transition only uses its outro and its intro. */
-class AutomixWindow(
-    val fromEnd: Boolean,
+/** A part of a song: [seconds] of it from [startSeconds], or up to its end when [startSeconds] is null. */
+internal class AutomixWindow(
+    val startSeconds: Double?,
     val seconds: Double,
-    /** Where a window that doesn't start from the end begins, on the song's clock. */
-    val startSeconds: Double = 0.0,
 ) {
-    val tag get() = if (fromEnd) "tail" else "head"
+    val fromEnd get() = startSeconds == null
 
     companion object {
-        // The model works in blocks of about 29.8 s, so 89 s needs one run less than 90 s.
-        val TAIL = AutomixWindow(fromEnd = true, seconds = 89.0)
-        val HEAD = AutomixWindow(fromEnd = false, seconds = 100.0)
-        val WHOLE = AutomixWindow(fromEnd = false, seconds = Double.MAX_VALUE)
+        // Where the outro and the intro are looked for in songs without an analysis.
+        val TAIL = AutomixWindow(null, seconds = 89.0)
+        val HEAD = AutomixWindow(0.0, seconds = 100.0)
 
-        // Room for an 8-bar blend at slow tempos, the tempo release and the stretcher's margin.
-        private const val CUSTOM_AFTER_SECONDS = 70.0
-
-        /** A Custom transition's window around [seconds] on the song's clock. */
-        fun around(seconds: Double): AutomixWindow {
-            val start = (seconds - 20.0).coerceAtLeast(0.0)
-            return AutomixWindow(fromEnd = false, seconds = seconds - start + CUSTOM_AFTER_SECONDS, startSeconds = start)
+        /** What [span] needs, with [margin] seconds on either side. */
+        fun around(
+            span: ClosedFloatingPointRange<Double>,
+            margin: Double,
+        ): AutomixWindow {
+            val start = (span.start - margin).coerceAtLeast(0.0)
+            return AutomixWindow(start, span.endInclusive + margin - start)
         }
     }
 }
 
-/** A window's end in µs; [Long.MAX_VALUE] (to the end of the song) for windows like [AutomixWindow.WHOLE]. */
-internal fun saturatingEndUs(
-    startUs: Long,
-    seconds: Double,
-): Long {
-    val lengthUs = (seconds * 1_000_000).toLong()
-    return if (lengthUs >= Long.MAX_VALUE - startUs) Long.MAX_VALUE else startUs + lengthUs
-}
-
-class DecodedAutomixTrack(
-    val pcm: FileStereoPcm,
-    val mono22050: FloatArray?,
-    /** Where the window starts on the whole song's clock. */
-    val startSeconds: Double = 0.0,
-)
-
-/**
- * Decodes [window] of [source] to stereo float32 at [sampleRate] (or its native rate when null) into
- * [stereoOut]. [withAnalysisAudio] also returns 22050 Hz mono from the same decode pass.
- */
+/** Decodes [window] of [source] at [sampleRate], or at its own rate when null. */
 internal expect fun decodeAutomixTrack(
     source: File,
     sampleRate: Int?,
-    stereoOut: File,
-    withAnalysisAudio: Boolean,
     window: AutomixWindow,
     isCancelled: () -> Boolean,
-): DecodedAutomixTrack
+): SongPcm
 
-/** The whole of [source] as 22050 Hz mono, on the same clock as [decodeAutomixTrack]'s, without writing its stereo PCM. */
+/** The whole of [source] as 22050 Hz mono, on the same clock as [decodeAutomixTrack]'s. */
 internal expect fun decodeAutomixMono(
     source: File,
     urgent: Boolean,
@@ -164,49 +131,11 @@ actual object Automix {
         }
     }
 
-    private data class RenderKey(
-        val outgoing: File,
-        val incoming: File,
-        val outgoingAnalysis: Long?,
-        val incomingAnalysis: Long?,
-        val gain: Float,
-        val outputSampleRate: Int,
-        val spec: MixingTransitionSpec,
-    )
-
-    /** Reuse the one finished mix we already keep if an edit snapped back to the same beats. */
-    private var latestMix: Pair<RenderKey?, AutomixTransition>? = null
+    /** The last mix and what it was made from. Seeking or saving an unchanged transition asks for the same one again. */
+    private var latestMix: Pair<List<Any?>, AutomixTransition>? = null
 
     // Playback transitions in progress; Mixing's background analysis waits for them so a transition is never prepared too late.
     private val playbackPreparations = AtomicInteger()
-
-    /** Where the editor's live preview keeps its decoded songs; null where Automix is unsupported. */
-    internal val previewDirectory: File? get() = platform?.let { File(it.workDirectory, "preview") }
-
-    // The editor closes on save. Keep its last two completed decodes briefly, with independent playback readers.
-    private val previews = mutableMapOf<File, Pair<DecodedAutomixTrack, AutomixWindow>>()
-
-    internal fun sharePreview(
-        source: File,
-        track: DecodedAutomixTrack,
-        window: AutomixWindow,
-        generation: Long,
-    ) {
-        // The cache was cleared while this preview was still decoding.
-        if (generation != AutomixCache.generation) return
-        synchronized(previews) { previews[source] = track to window }
-    }
-
-    internal fun releasePreview(files: List<File>) {
-        val retained = synchronized(previews) { previews.values.map { it.first.pcm.file }.filter { it in files } }
-        files.filterNot { it in retained }.forEach(File::delete)
-        if (retained.isEmpty()) return
-        scope.launch {
-            delay(60_000)
-            synchronized(previews) { previews.entries.removeAll { it.value.first.pcm.file in retained } }
-            retained.forEach(File::delete)
-        }
-    }
 
     /** Runs [block] with background analysis paused, for audio someone is waiting on. */
     internal fun <T> holdingAnalysis(block: () -> T): T {
@@ -272,9 +201,7 @@ actual object Automix {
                         val job = coroutineContext.job
                         holdingAnalysis {
                             prepareTransition(
-                                current.videoId,
                                 outgoing,
-                                next.videoId,
                                 incoming,
                                 incomingGain,
                                 sampleRate,
@@ -304,9 +231,7 @@ actual object Automix {
     }
 
     private fun prepareTransition(
-        outgoingId: String,
         outgoingFile: File,
-        incomingId: String,
         incomingFile: File,
         incomingGain: Float,
         outputSampleRate: Int,
@@ -317,69 +242,51 @@ actual object Automix {
     ): AutomixTransition? {
         val started = System.nanoTime()
         val key =
-            if (planned != null && timing != null) {
-                val effective =
-                    planned.copy(
-                        outgoingStartMs = (timing.fadeStart * 1000).roundToLong(),
-                        incomingStartMs = (timing.incomingStart * 1000).roundToLong(),
-                        beatMatch = timing.plan != null,
-                    )
-                RenderKey(
-                    outgoingFile,
-                    incomingFile,
-                    pair?.outgoing?.analyzedAt,
-                    pair?.incoming?.analyzedAt,
-                    incomingGain,
-                    outputSampleRate,
-                    effective,
-                )
-            } else {
-                null
-            }
-        val previous = latestMix
-        if (key != null && previous?.first == key) {
-            val mix = previous.second
+            listOf(
+                outgoingFile,
+                incomingFile,
+                pair?.outgoing?.analyzedAt,
+                pair?.incoming?.analyzedAt,
+                incomingGain,
+                outputSampleRate,
+                planned,
+            )
+        latestMix?.takeIf { it.first == key }?.second?.let { mix ->
             if (AutomixCache.available(mix.mixFile) && mix.mixFile.length() == (mix.endFrame - mix.startFrame) * 4) {
                 Logger.d(TAG, "Reused the last mix")
                 return mix
             }
         }
         val directory = platform!!.workDirectory.apply { mkdirs() }
-        val outgoingWindow = timing?.let { it.fadeStart..it.handoff }
-        val incomingWindow = timing?.let { it.incomingStart..it.incomingSeconds(it.handoff) }
+        // A player can still be reading an older mix; the next render removes that one.
+        AutomixCache.audioFiles(directory).forEach { if (it != latestMix?.second?.mixFile) AutomixCache.deleteIfIdle(it) }
         val mixFile = File(directory, "mix-${System.nanoTime()}.pcm")
         try {
-            val outgoing =
-                windowTrack(directory, outgoingId, outgoingFile, outputSampleRate, AutomixWindow.TAIL, outgoingWindow, isCancelled)
-            outgoing.pcm.use { a ->
-                val incoming =
-                    windowTrack(directory, incomingId, incomingFile, a.sampleRate, AutomixWindow.HEAD, incomingWindow, isCancelled)
-                incoming.pcm.use { b ->
-                    trimWorkDirectory(directory, setOf(a.file, b.file))
-                    val spec = planned ?: autoMixSpec(outgoing.mixSong(pair?.outgoing), incoming.mixSong(pair?.incoming))
-                    val transition =
-                        engine.renderTransition(
-                            spec,
-                            a,
-                            outgoing.startSeconds,
-                            b,
-                            incoming.startSeconds,
-                            incomingGain,
-                            mixFile,
-                            isCancelled,
-                            pair?.outgoing?.tempo,
-                            pair?.incoming?.tempo,
-                        ) ?: return null
-                    if (isCancelled()) throw MixCancelledException()
-                    latestMix = key to transition
-                    Logger.d(
-                        TAG,
-                        "Mixed in ${elapsedMs(started)} ms: ${transition.fadeStartMs}..${transition.fadeEndMs} ms, " +
-                            "next resumes at ${transition.nextStartMs} ms",
-                    )
-                    return transition
-                }
-            }
+            val outgoingWindow = timing?.let { AutomixWindow.around(it.fadeStart..it.handoff, margin = 1.0) } ?: AutomixWindow.TAIL
+            val incomingWindow =
+                timing?.let { AutomixWindow.around(it.incomingStart..it.incomingSeconds(it.handoff), margin = 1.0) } ?: AutomixWindow.HEAD
+            val outgoing = decodeAutomixTrack(outgoingFile, outputSampleRate, outgoingWindow, isCancelled)
+            val incoming = decodeAutomixTrack(incomingFile, outputSampleRate, incomingWindow, isCancelled)
+            val spec = planned ?: autoMixSpec(outgoing.mixSong(pair?.outgoing), incoming.mixSong(pair?.incoming))
+            val transition =
+                engine.renderTransition(
+                    spec,
+                    outgoing,
+                    incoming,
+                    incomingGain,
+                    mixFile,
+                    isCancelled,
+                    pair?.outgoing?.tempo,
+                    pair?.incoming?.tempo,
+                ) ?: return null
+            if (isCancelled()) throw MixCancelledException()
+            latestMix = key to transition
+            Logger.d(
+                TAG,
+                "Mixed in ${elapsedMs(started)} ms: ${transition.fadeStartMs}..${transition.fadeEndMs} ms, " +
+                    "next resumes at ${transition.nextStartMs} ms",
+            )
+            return transition
         } catch (error: MixCancelledException) {
             throw CancellationException("Automix preparation cancelled", error)
         } finally {
@@ -477,71 +384,49 @@ actual object Automix {
             }
 
             if (cancelled()) throw CancellationException()
-            val generation = AutomixCache.generation
-            val directory = File(platform.workDirectory, "analysis").apply { mkdirs() }
-            val saved = File(directory, safeFileName(songId) + ".mono")
-            val resumed = saved.isFile
-            val file = if (resumed) null else source()
-            if (!resumed && file == null) {
+            val file = source()
+            if (file == null) {
                 // Songs nothing is waiting for are never downloaded, only analyzed once they are cached.
                 if (!urgent) throw AnalysisDeferredException()
                 if (automixCanDownload()) return@withContext null
                 AnalysisStatus.waiting[songId] = AnalysisWait.WIFI
                 throw AnalysisDeferredException()
             }
-            val previous = partial?.takeIf { resumed }
             val restore = if (urgent) null else platform.enterBackground()
             try {
                 val started = System.nanoTime()
-                val mono = if (file == null) readMono(saved) else decodeAutomixMono(file, urgent, ::cancelled)
-                if (mono.size < 3 * AUTOMIX_ANALYSIS_SAMPLE_RATE) {
-                    // A truncated checkpoint says nothing about the original song.
-                    if (resumed) throw IOException("Incomplete analysis audio")
-                    throw UnsupportedMixSongException()
-                }
-                // Save only interrupted or unfinished work. A completed full pass needs no PCM on disk.
-                var finished = false
-                try {
-                    val pulse = engine.analyze(mono, quick = !full, ::cancelled)
-                    val row =
-                        SongAnalysisEntity(
-                            songId = songId,
-                            bpm = pulse.bpm,
-                            tempoConfidence = pulse.confidence,
-                            keyName = null,
-                            keyConfidence = 0.0,
-                            beatsJson = Json.encodeToString(pulse.beats),
-                            downbeatsJson = Json.encodeToString(pulse.downbeats),
-                            detectorId = pulse.detectorId,
-                            analyzedAt = System.currentTimeMillis(),
-                            waveform = previous?.waveform ?: loudnessEnvelope(mono, AUTOMIX_ANALYSIS_SAMPLE_RATE),
-                        )
-                    if (row.isPartial) publish(row)
-                    val key =
-                        try {
-                            previous?.keyName?.let { it to previous.keyConfidence }
-                                ?: detectKey(mono, AUTOMIX_ANALYSIS_SAMPLE_RATE, ::cancelled)
-                        } catch (error: Exception) {
-                            if (error is MixCancelledException || error is CancellationException) throw error
-                            Logger.w(TAG, "Key detection failed for $songId", error)
-                            null
-                        }
-                    finished = !row.isPartial
-                    val step = if (finished) "full" else "edges"
-                    Logger.d(TAG, "Analyzed $songId $step in ${elapsedMs(started)} ms, urgent=$urgent resumed=$resumed")
-                    row.copy(keyName = key?.first, keyConfidence = key?.second ?: 0.0)
-                } finally {
-                    if (finished) {
-                        saved.delete()
-                    } else if (!resumed) {
-                        saveAnalysisAudio(saved, mono, generation)
+                val mono = decodeAutomixMono(file, urgent, ::cancelled)
+                if (mono.size < 3 * AUTOMIX_ANALYSIS_SAMPLE_RATE) throw UnsupportedMixSongException()
+                val pulse = engine.analyze(mono, quick = !full, ::cancelled)
+                val row =
+                    SongAnalysisEntity(
+                        songId = songId,
+                        bpm = pulse.bpm,
+                        tempoConfidence = pulse.confidence,
+                        keyName = null,
+                        keyConfidence = 0.0,
+                        beatsJson = Json.encodeToString(pulse.beats),
+                        downbeatsJson = Json.encodeToString(pulse.downbeats),
+                        detectorId = pulse.detectorId,
+                        analyzedAt = System.currentTimeMillis(),
+                        waveform = partial?.waveform ?: loudnessEnvelope(mono, AUTOMIX_ANALYSIS_SAMPLE_RATE),
+                    )
+                if (row.isPartial) publish(row)
+                val key =
+                    try {
+                        partial?.keyName?.let { it to partial.keyConfidence }
+                            ?: detectKey(mono, AUTOMIX_ANALYSIS_SAMPLE_RATE, ::cancelled)
+                    } catch (error: Exception) {
+                        if (error is MixCancelledException || error is CancellationException) throw error
+                        Logger.w(TAG, "Key detection failed for $songId", error)
+                        null
                     }
-                }
+                Logger.d(TAG, "Analyzed $songId ${if (row.isPartial) "edges" else "full"} in ${elapsedMs(started)} ms, urgent=$urgent")
+                row.copy(keyName = key?.first, keyConfidence = key?.second ?: 0.0)
             } catch (error: MixCancelledException) {
                 throw CancellationException("Song analysis cancelled", error)
             } catch (error: Throwable) {
                 if (error is UnsupportedMixSongException || error is CancellationException) throw error
-                saved.delete()
                 Logger.w(TAG, "Analysis of $songId failed", error)
                 null
             } finally {
@@ -549,176 +434,17 @@ actual object Automix {
             }
         }
 
-    private fun saveAnalysisAudio(
-        file: File,
-        mono: FloatArray,
-        generation: Long,
-    ) {
-        val temp = File(file.path + ".tmp")
-        try {
-            writeMono(temp, mono)
-            if (AutomixCache.publish(temp, file, generation)) {
-                AutomixCache
-                    .audioFiles(file.parentFile ?: return)
-                    .sortedByDescending(File::lastModified)
-                    .drop(3)
-                    .forEach(File::delete)
-            }
-        } catch (error: IOException) {
-            Logger.w(TAG, "Could not save analysis audio", error)
-        } finally {
-            temp.delete()
-        }
-    }
-
-    /** The song as Auto sees it: its stored analysis, else what this window's audio shows. */
-    private fun DecodedAutomixTrack.mixSong(analysis: SongAnalysisEntity?): MixSong =
+    /** The song as Auto sees it: its stored analysis, else what its decoded part shows. */
+    private fun SongPcm.mixSong(analysis: SongAnalysisEntity?): MixSong =
         if (analysis?.waveform != null) {
             analysis.toMixSong(0.0)
         } else {
             MixSong(
-                durationSeconds = startSeconds + pcm.durationSeconds,
-                envelope = mono22050?.let { loudnessEnvelope(it, AUTOMIX_ANALYSIS_SAMPLE_RATE) },
-                envelopeStartSeconds = startSeconds,
+                durationSeconds = endFrame.toDouble() / sampleRate,
+                envelope = loudnessEnvelope(mono(), sampleRate),
+                envelopeStartSeconds = startFrame.toDouble() / sampleRate,
             )
         }
-
-    /** One window of a song, decoded, reusing whatever an earlier run left behind. */
-    private fun windowTrack(
-        workDirectory: File,
-        id: String,
-        source: File,
-        rate: Int,
-        unplanned: AutomixWindow,
-        span: ClosedFloatingPointRange<Double>?,
-        isCancelled: () -> Boolean,
-    ): DecodedAutomixTrack {
-        if (isCancelled()) throw MixCancelledException()
-        val song = safeFileName(id)
-
-        // Match the actual span, not its padding: even a move across a grid boundary can reuse the same PCM.
-        fun covers(
-            start: Double,
-            end: Double,
-        ) = span != null && start <= span.start && end > span.endInclusive + AUTOMIX_HANDOFF_TOLERANCE_MS / 1000.0
-
-        if (span != null) {
-            val preview = synchronized(previews) { previews[source] }
-            if (preview != null) {
-                val (track, window) = preview
-                if (rate == track.pcm.sampleRate && covers(track.startSeconds, track.startSeconds + window.seconds)) {
-                    val pcm = runCatching { FileStereoPcm(track.pcm.file, track.pcm.sampleRate) }.getOrNull()
-                    if (pcm != null) return DecodedAutomixTrack(pcm, null, track.startSeconds)
-                }
-            }
-        }
-
-        for (file in workDirectory.listFiles().orEmpty()) {
-            if (file.extension != "f32" || !file.name.startsWith("$song.")) continue
-            val parts = file.nameWithoutExtension.split('@')
-            if (parts.size != 3 || parts[0].substringBeforeLast('.') != song) continue
-            val existingRate = parts[1].toIntOrNull() ?: continue
-            if (existingRate <= 0 || existingRate != rate) continue
-            val start = (parts[2].toLongOrNull() ?: continue) / 1000.0
-            val duration = file.length() / (existingRate * 8.0)
-            if (duration < 1.0) continue
-            val tag = parts[0].substringAfterLast('.')
-            if (span == null) {
-                if (tag != unplanned.tag || !monoSibling(file).isFile) continue
-            } else {
-                // A decode that hit EOF still covers a release which will be clipped to that EOF.
-                val end = if (tag == "eof" || tag == "tail") Double.MAX_VALUE else start + duration
-                if (!covers(start, end)) continue
-            }
-            val mono = if (span == null) readMono(monoSibling(file)) else null
-            return DecodedAutomixTrack(FileStereoPcm(file, existingRate), mono, start)
-        }
-
-        val window =
-            if (span == null) {
-                unplanned
-            } else {
-                val from = (floor(span.start) - 1).coerceAtLeast(0.0)
-                AutomixWindow(false, ceil(span.endInclusive) + 1 - from, from)
-            }
-        val staging = File(workDirectory, "$song.decoding")
-        try {
-            val result = decodeAutomixTrack(source, rate, staging, withAnalysisAudio = span == null, window, isCancelled)
-            result.pcm.close()
-            check(result.pcm.frameCount >= result.pcm.sampleRate) { "Decoded almost no audio from $id" }
-            val tag =
-                when {
-                    span == null -> window.tag
-                    result.pcm.durationSeconds < window.seconds - 0.05 -> "eof"
-                    else -> "blend"
-                }
-            val target = File(workDirectory, "$song.$tag@${result.pcm.sampleRate}@${(result.startSeconds * 1000).roundToLong()}.f32")
-            check(staging.renameTo(target)) { "Couldn't cache decoded audio for $id" }
-            result.mono22050?.let { writeMono(monoSibling(target), it) }
-            return DecodedAutomixTrack(FileStereoPcm(target, result.pcm.sampleRate), result.mono22050, result.startSeconds)
-        } finally {
-            staging.delete()
-        }
-    }
-
-    /**
-     * Drops stale renders and partial decodes and keeps the newest windows for the songs coming up.
-     * Only called under [workLock], so every partial decode it finds is abandoned.
-     */
-    private fun trimWorkDirectory(
-        workDirectory: File,
-        keep: Set<File>,
-    ) {
-        val files = AutomixCache.audioFiles(workDirectory)
-        files
-            .filter {
-                ((it.name.startsWith("mix-") && it.extension == "pcm") || it.name.endsWith(".decoding")) && it !in keep &&
-                    it != latestMix?.second?.mixFile
-            }.forEach { AutomixCache.deleteIfIdle(it) }
-        files
-            .filter { it.name.endsWith(".f32") && it !in keep }
-            .sortedByDescending(File::lastModified)
-            .drop(KEPT_WINDOWS)
-            .forEach {
-                it.delete()
-                monoSibling(it).delete()
-            }
-    }
-}
-
-/** The analysis audio stored beside a window's ".f32" PCM. */
-private fun monoSibling(pcm: File) = File(pcm.path.removeSuffix(".f32") + ".mono")
-
-private fun writeMono(
-    file: File,
-    samples: FloatArray,
-) {
-    // An interrupted song can be ten minutes long. Keep the extra allocation bounded.
-    val bytes = ByteArray(64 * 1024)
-    val floats = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
-    file.outputStream().use { output ->
-        for (offset in samples.indices step floats.capacity()) {
-            val count = minOf(floats.capacity(), samples.size - offset)
-            floats.clear()
-            floats.put(samples, offset, count)
-            output.write(bytes, 0, count * 4)
-        }
-    }
-}
-
-private fun readMono(file: File): FloatArray {
-    val samples = FloatArray((file.length() / 4).toInt())
-    val bytes = ByteArray(64 * 1024)
-    val floats = ByteBuffer.wrap(bytes).order(ByteOrder.LITTLE_ENDIAN).asFloatBuffer()
-    DataInputStream(file.inputStream()).use { input ->
-        for (offset in samples.indices step floats.capacity()) {
-            val count = minOf(floats.capacity(), samples.size - offset)
-            input.readFully(bytes, 0, count * 4)
-            floats.clear()
-            floats.get(samples, offset, count)
-        }
-    }
-    return samples
 }
 
 private fun elapsedMs(startedNanos: Long): Long = (System.nanoTime() - startedNanos) / 1_000_000

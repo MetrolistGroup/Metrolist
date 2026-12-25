@@ -143,7 +143,6 @@ import com.metrolist.shared.playback.SleepTimerController
 import com.metrolist.shared.playback.TokenlessStreamRenewal
 import com.metrolist.shared.playback.asManuallyAddedQueueItem
 import com.metrolist.shared.playback.automix.Automix
-import com.metrolist.shared.playback.automix.AutomixArtworkState
 import com.metrolist.shared.playback.automix.MixPreviewSource
 import com.metrolist.shared.playback.enqueueOrStartQueue
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
@@ -528,8 +527,6 @@ class MusicService :
     private lateinit var queueCoordinator: AndroidQueueCoordinator
     private lateinit var transitions: AndroidQueueTransitions
     internal val crossfadeState: StateFlow<AndroidCrossfadeState?> get() = transitions.crossfadeState
-    internal val automixArtworkState: StateFlow<AutomixArtworkState?> get() = transitions.automixArtworkState
-
     private val _repeatMode = MutableStateFlow(Player.REPEAT_MODE_OFF)
     val repeatMode: StateFlow<Int> = _repeatMode.asStateFlow()
     private val _shuffleModeEnabled = MutableStateFlow(false)

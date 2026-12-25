@@ -12,6 +12,7 @@ import com.metrolist.shared.playback.crossfadeSeconds
 import com.metrolist.shared.playback.fitTempo
 import com.metrolist.shared.playback.mix.smoothStep
 import com.metrolist.shared.playback.nearestIndex
+import com.metrolist.shared.playback.playbackCrossfadeProgress
 import com.metrolist.shared.playback.pulseRatio
 import org.metrolist.beatweave.BeatGrid
 import org.metrolist.beatweave.MixCancelledException
@@ -40,7 +41,7 @@ data class AutomixTransition(
     val startFrame: Long,
     val endFrame: Long,
     val mixFile: File,
-    val timeline: AutomixTimeline,
+    val nextStartMs: Long,
     val fadeStartMs: Long,
     val fadeEndMs: Long,
     /** Original stereo PCM centred on the resume frame, for packet rounding at a gapless join. */
@@ -48,7 +49,9 @@ data class AutomixTransition(
     /** The player restores this factor with its own normalization, after the PCM16 splice. */
     val headroom: Float,
 ) {
-    val nextStartMs get() = timeline.nextStartMs
+    /** From 0 where the blend starts to just under 1 while the next song has not taken over yet. */
+    fun progressAt(positionMs: Long): Float =
+        playbackCrossfadeProgress(fadeStartMs, endFrame * 1000L / sampleRate, positionMs).coerceAtMost(.999f)
 }
 
 class AutomixEngine {
@@ -81,28 +84,22 @@ class AutomixEngine {
      * then keeps the gapless change. [incomingGain] is the incoming loudness gain relative to the outgoing track's, because
      * the player's normalization applies to the whole spliced output.
      */
-    fun renderTransition(
+    internal fun renderTransition(
         spec: MixingTransitionSpec,
-        outgoingPcm: FileStereoPcm,
-        outgoingOffsetSeconds: Double,
-        incomingPcm: FileStereoPcm,
-        incomingOffsetSeconds: Double,
+        outgoing: SongPcm,
+        incoming: SongPcm,
         incomingGain: Float,
         output: File,
         isCancelled: () -> Boolean,
         outgoingTempo: MixTempo?,
         incomingTempo: MixTempo?,
     ): AutomixTransition? {
-        val rate = outgoingPcm.sampleRate
-        val outgoingOffset = (outgoingOffsetSeconds * rate).roundToLong()
-        val incomingOffset = (incomingOffsetSeconds * rate).roundToLong()
+        val rate = outgoing.sampleRate
         val timing = timingOf(spec, outgoingTempo, incomingTempo)
-        val outgoing = { frame: Long, count: Int -> outgoingPcm.readFrames(frame - outgoingOffset, count, rate) }
-        val incoming = { frame: Long, count: Int -> incomingPcm.readFrames(frame - incomingOffset, count, rate) }
-        val blend = Blend(timing, rate, outgoingOffset + outgoingPcm.frameCount, incoming)
-        if (blend.start <= 0 || blend.start < outgoingOffset || blend.start >= blend.end) return null
-        if (blend.incomingFrame(blend.start) < incomingOffset || blend.resumeFrame >= incomingOffset + incomingPcm.frameCount) return null
-        val gain = blend.levelMatch(outgoing, isCancelled)
+        val blend = Blend(timing, rate, outgoing.endFrame, incoming::read)
+        if (blend.start <= 0 || blend.start < outgoing.startFrame || blend.start >= blend.end) return null
+        if (blend.incomingFrame(blend.start) < incoming.startFrame || blend.resumeFrame >= incoming.endFrame) return null
+        val gain = blend.levelMatch(outgoing::read, isCancelled)
         val automation = spec.automation()
         val transition =
             AutomixTransition(
@@ -110,17 +107,10 @@ class AutomixEngine {
                 startFrame = blend.start,
                 endFrame = blend.end,
                 mixFile = output,
-                timeline =
-                    AutomixTimeline(
-                        handoffMs = (blend.end * 1000.0 / rate).roundToLong(),
-                        nextStartMs = blend.nextStartMs,
-                        volumeOut = automation.volumeOut,
-                        volumeIn = automation.volumeIn,
-                        incomingPosition = timing.positionMapping(blend.start, rate),
-                    ),
+                nextStartMs = blend.nextStartMs,
                 fadeStartMs = (timing.fadeStart * 1000).roundToLong(),
                 fadeEndMs = (timing.fadeEnd * 1000).roundToLong(),
-                resumePcm = incoming(blend.resumeFrame - rate / 10, rate / 5),
+                resumePcm = incoming.read(blend.resumeFrame - rate / 10, rate / 5),
                 headroom = incomingGain.coerceAtLeast(1f),
             )
         val mix =
@@ -133,7 +123,7 @@ class AutomixEngine {
                 automation,
                 outgoingTempo?.at(timing.fadeStart)?.bpm,
             )
-        writeAutomatedMix(mix, blend, outgoing, incomingGain.coerceAtMost(1f), output, isCancelled)
+        writeAutomatedMix(mix, blend, outgoing::read, incomingGain.coerceAtMost(1f), output, isCancelled)
         return transition
     }
 }
@@ -156,15 +146,6 @@ internal class Timing(
         offset: Long,
         rate: Int,
     ): Long = (incomingSeconds(fadeStart + offset.toDouble() / rate) * rate).roundToLong()
-
-    fun positionMapping(
-        start: Long,
-        rate: Int,
-    ): (Long) -> Long =
-        { positionMs ->
-            val frame = (positionMs * rate / 1000.0).roundToLong().coerceAtLeast(start)
-            (incomingFrame(frame - start, rate) * 1000.0 / rate).roundToLong()
-        }
 }
 
 internal fun timingOf(

@@ -68,12 +68,6 @@ internal fun PlayerProgressSlider(
     showTimers: Boolean = true,
     timerTextStyle: TextStyle = MaterialTheme.typography.labelMedium,
     isLive: Boolean = false,
-    automix: AutomixMotion? =
-        rememberAutomixMotion(
-            viewModel.automixArtworkState,
-            songId,
-            LocalPlayerPositionActive.current && !isCasting && !isLive && duration > 0L,
-        ),
 ) {
     val active = LocalPlayerContentActive.current
     val positionActive = LocalPlayerPositionActive.current
@@ -132,9 +126,7 @@ internal fun PlayerProgressSlider(
         if (isLive) {
             1f
         } else if (duration > 0L) {
-            // The interpolation producer can still contain its previous song until its coroutine restarts.
-            val position = if (automix?.isComplete == true) sampledPositionState.value else displayedPositionState.value
-            progressAtPixel(position.toFloat() / duration, progressWidthPx)
+            progressAtPixel(displayedPositionState.value.toFloat() / duration, progressWidthPx)
         } else {
             0f
         }
@@ -147,12 +139,10 @@ internal fun PlayerProgressSlider(
         viewModel.bufferedProgress.collectPlaybackDisplayState(positionActive) {
             progressAtPixel(it, progressWidthPx)
         }
-    val occurrenceId = viewModel.currentTrackOccurrenceId.collectWhilePlayerActive(positionActive).value
-    val seekId = occurrenceId ?: songId
-    val sliderValueState = remember(seekId, duration, isLive) { mutableFloatStateOf(0f) }
-    val isDraggingSliderState = remember(seekId, duration, isLive) { mutableStateOf(false) }
+    val sliderValueState = remember(songId, duration, isLive) { mutableFloatStateOf(0f) }
+    val isDraggingSliderState = remember(songId, duration, isLive) { mutableStateOf(false) }
     var pendingSeek by rememberPendingSeekPosition(
-        songId = seekId,
+        songId = songId,
         durationMs = duration,
         enabled = canSeek && !isLive && duration > 0L,
         position = { sampledPositionState.value },
@@ -166,10 +156,10 @@ internal fun PlayerProgressSlider(
         stringResource(Res.string.playback_position_time, ELAPSED_TIME_TOKEN, END_TIME_TOKEN)
 
     val metroTransitionState = remember { MetroProgressTransitionState() }
-    key(songId, occurrenceId, duration, isLive) {
+    val occurrenceId by viewModel.currentTrackOccurrenceId.collectWhilePlayerActive(positionActive)
+    key(songId, isLive) {
         PlaybackProgressSlider(
             songId = occurrenceId,
-            automix = automix,
             metroTransitionState = metroTransitionState,
             modifier =
                 Modifier
@@ -216,7 +206,7 @@ internal fun PlayerProgressSlider(
                             targetMs = (value.coerceIn(0f, 1f).toDouble() * duration).toLong(),
                             previousPositionMs = viewModel.currentPosition.value,
                         )
-                    if (viewModel.seekTo(value, duration, songId, occurrenceId)) pendingSeek = seek
+                    if (viewModel.seekTo(value, duration, songId)) pendingSeek = seek
                 }
                 isDraggingSliderState.value = false
             },
@@ -255,7 +245,6 @@ internal fun PlayerProgressSlider(
     if (showTimers) {
         PlayerProgressTimers(
             isLive = isLive,
-            automix = automix,
             duration = duration,
             durationText = durationText,
             isDragging = { isDraggingSliderState.value },
@@ -274,7 +263,6 @@ private const val END_TIME_TOKEN = "\u0001END\u0001"
 @Composable
 private fun PlayerProgressTimers(
     isLive: Boolean,
-    automix: AutomixMotion?,
     duration: Long,
     durationText: String,
     isDragging: () -> Boolean,
@@ -304,15 +292,12 @@ private fun PlayerProgressTimers(
                 color = textBackgroundColor.copy(alpha = 0.75f),
             )
         } else {
-            AutomixTime(
-                motion = automix,
+            Text(
                 text = elapsedText,
                 style = timerTextStyle,
                 color = textBackgroundColor.copy(alpha = 0.75f),
             )
-            AutomixTime(
-                motion = automix,
-                duration = true,
+            Text(
                 text = durationText,
                 style = timerTextStyle,
                 color = textBackgroundColor.copy(alpha = 0.75f),

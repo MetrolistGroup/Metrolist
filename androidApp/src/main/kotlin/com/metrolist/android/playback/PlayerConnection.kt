@@ -11,7 +11,6 @@ import android.widget.Toast
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.media3.common.Player
-import com.metrolist.android.R
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.deviceconnect.toDeviceConnectRepeatMode
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
@@ -41,7 +40,6 @@ import com.metrolist.shared.playback.QUEUE_SOURCE_ADDED_MANUALLY
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.QueueUndo
 import com.metrolist.shared.playback.SleepTimerState
-import com.metrolist.shared.playback.automix.AutomixArtworkState
 import com.metrolist.shared.playback.automix.MixPreviewSource
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.fromPlaylist
@@ -335,8 +333,6 @@ class PlayerConnection(
 
     private val crossfadeStateValue = MutableStateFlow<AndroidCrossfadeState?>(null)
     internal val crossfadeState: StateFlow<AndroidCrossfadeState?> = crossfadeStateValue.asStateFlow()
-    private val automixArtworkStateValue = MutableStateFlow<AutomixArtworkState?>(null)
-    override val automixArtworkState: StateFlow<AutomixArtworkState?> = automixArtworkStateValue.asStateFlow()
 
     private val _isVideoViewerVisible = MutableStateFlow(Settings.shared.videoViewerVisible)
     override val isVideoViewerVisible: StateFlow<Boolean> = _isVideoViewerVisible.asStateFlow()
@@ -479,7 +475,6 @@ class PlayerConnection(
         musicService = null
         pendingCommands.disconnected()
         crossfadeStateValue.value = null
-        automixArtworkStateValue.value = null
         updatePlaybackState(Player.STATE_IDLE)
         _isConnected.value = false
         _isPlaying.value = false
@@ -778,11 +773,6 @@ class PlayerConnection(
         }
         scope.launch {
             player.loadError.collect { _loadError.value = it }
-        }
-        scope.launch {
-            service.automixArtworkState.collect {
-                if (musicService === service) automixArtworkStateValue.value = it
-            }
         }
         scope.launch {
             service.crossfadeState.collect { transition ->

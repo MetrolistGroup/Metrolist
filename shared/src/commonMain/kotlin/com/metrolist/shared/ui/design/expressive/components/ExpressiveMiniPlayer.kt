@@ -92,7 +92,6 @@ import com.metrolist.shared.ui.components.rememberTrackMarquee
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.player.automixTitle
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.tv.tvRowActions
@@ -136,7 +135,6 @@ fun ExpressiveMiniPlayer(
     onSwipePrevious: () -> Unit = onSkipPrevious,
     playbackActionLabel: String? = null,
     playbackActionIcon: ImageVector? = null,
-    displayedSong: SongItem = song,
 ) {
     val settings = Settings.shared
     val buttons = settings.expressiveMiniPlayerButtons
@@ -145,7 +143,7 @@ fun ExpressiveMiniPlayer(
     val containerColor = scheme.primaryContainer
     val onContainer = scheme.onPrimaryContainer
     val artworkShape = if (settings.expressiveMiniPlayerCookieArtwork) currentSongArtworkShape() else CircleShape
-    val marquee = rememberTrackMarquee(displayedSong.id, active, 3_000L)
+    val marquee = rememberTrackMarquee(song.id, active, 3_000L)
     val layoutDirection = LocalLayoutDirection.current
     val scope = rememberCoroutineScope()
     val artworkMotionScale = scope.coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
@@ -296,7 +294,7 @@ fun ExpressiveMiniPlayer(
                 Spacer(Modifier.width(12.dp))
                 Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.Center) {
                     Text(
-                        text = displayedSong.title,
+                        text = song.title,
                         style =
                             MaterialTheme.typography.titleSmall.copy(
                                 fontSize = 15.sp,
@@ -307,10 +305,10 @@ fun ExpressiveMiniPlayer(
                         maxLines = 1,
                         softWrap = false,
                         overflow = TextOverflow.Ellipsis,
-                        modifier = marquee.automixTitle(active && displayedSong.id != song.id),
+                        modifier = marquee,
                     )
                     Text(
-                        text = displayedSong.artists.displayNames(),
+                        text = song.artists.displayNames(),
                         style = MaterialTheme.typography.bodySmall.copy(fontSize = 13.sp, letterSpacing = 0.sp),
                         color = onContainer.copy(alpha = 0.7f),
                         maxLines = 1,

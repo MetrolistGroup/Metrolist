@@ -51,7 +51,6 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.navigation.Screen
-import com.metrolist.shared.ui.player.automixSong
 import com.metrolist.shared.utils.runCatchingCancellable
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
@@ -423,11 +422,8 @@ object PlaylistAlbumState {
             val album = withContext(Dispatchers.IO) { GlobalYouTubeRepository.instance.resolveSongAlbum(song) }
             currentCoroutineContext().ensureActive()
             val current = GlobalYouTube.innerTube.sessionSnapshot()
-            val playingId = PlayerState.currentTrack?.id
-            val artwork = PlayerState.automixArtwork.value.takeUnless { PlayerState.castManager.state.value.isConnected }
-            val shownId = artwork.automixSong(playingId)?.id ?: playingId
             if ((current != session && !current.isDelegationInstallationOf(session) && !current.isVisitorPublicationOf(session)) ||
-                shownId != song.id
+                PlayerState.currentTrack?.id != song.id
             ) {
                 return@launch
             }

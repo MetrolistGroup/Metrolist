@@ -18,6 +18,8 @@ data class PlaybackCrossfadeState<T>(
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
     val outgoingSong: T? = null,
+    /** A Mix blend rather than an ordinary crossfade. */
+    val isMix: Boolean = false,
 )
 
 class PlaybackCrossfadeController<T> {
@@ -29,6 +31,7 @@ class PlaybackCrossfadeController<T> {
         outgoingSong: T? = null,
         positionMs: Long = 0L,
         durationMs: Long = 0L,
+        isMix: Boolean = false,
     ) {
         mutableState.value =
             PlaybackCrossfadeState(
@@ -37,6 +40,7 @@ class PlaybackCrossfadeController<T> {
                 positionMs = positionMs.coerceAtLeast(0L),
                 durationMs = durationMs.coerceAtLeast(0L),
                 outgoingSong = outgoingSong,
+                isMix = isMix,
             )
     }
 

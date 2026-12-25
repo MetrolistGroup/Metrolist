@@ -164,10 +164,6 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.MetrolistHaptics
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.player.LocalPlayerPlatform
-import com.metrolist.shared.ui.player.automixTitle
-import com.metrolist.shared.ui.player.rememberAutomixMotion
-import com.metrolist.shared.ui.player.rememberAutomixSong
 import com.metrolist.shared.ui.player.shouldShowMusicVideoSurface
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.nativeBlurCompat
@@ -231,16 +227,7 @@ fun MiniPlayer(
         }
     val duration by playerConnection.duration.collectAsState(initial = 0L)
     val playbackSpeed by playerConnection.playbackSpeedFlow.collectPlaybackDisplayState(progressActive) { it }
-    val incomingSong =
-        rememberAutomixSong(
-            playerConnection.automixArtworkState,
-            currentSong?.id,
-            isVisible && bottomSheetState?.isExpanded != true && lifecycleState == Lifecycle.State.RESUMED && !isLive,
-        )
-    val isCasting by playerConnection.castState.collectPlaybackDisplayState(progressActive || incomingSong != null) { it.isConnected }
-    val automix =
-        rememberAutomixMotion(playerConnection.automixArtworkState, currentSong?.id, progressActive && !isCasting && duration > 0L)
-    val showRealProgress = automix != null && isExpressiveMiniPlayer && LocalPlayerPlatform.current.isTouchExplorationEnabled()
+    val isCasting by playerConnection.castState.collectPlaybackDisplayState(progressActive) { it.isConnected }
     val interpolationSpeed = if (isCasting) 1f else playbackSpeed
     val isProgressAnimating = progressActive && duration > 0L && isPlaying && !isPlaybackLoading
     val progress =
@@ -306,7 +293,6 @@ fun MiniPlayer(
     if (currentSong == null) return
     val metadataRevision by SongMetadataState.revision.collectAsState()
     val song = remember(currentSong, metadataRevision) { SongMetadataState.apply(currentSong!!) }
-    val displayedSong = if (isCasting) song else incomingSong ?: song
     val nextArtworkUrl by remember(crossfadeState, song.id) {
         derivedStateOf {
             val transition = crossfadeState.value ?: return@derivedStateOf null
@@ -352,7 +338,7 @@ fun MiniPlayer(
     val sensitivityFactor = (173f - Settings.shared.swipeSensitivity) / 100f
     val swipeThreshold = with(LocalDensity.current) { 100.dp.toPx() } * sensitivityFactor
 
-    val marqueeModifier = rememberTrackMarquee(displayedSong.id, miniPlayerActive, 10_000L)
+    val marqueeModifier = rememberTrackMarquee(song.id, miniPlayerActive, 10_000L)
     val arcAlpha =
         animateFloatAsState(
             targetValue = if (isPlaying) 1f else 0.5f,
@@ -399,7 +385,7 @@ fun MiniPlayer(
     ) {
         if (isExpressiveMiniPlayer) {
             val database: MusicDatabase = koinInject()
-            val artist = displayedSong.artists.firstOrNull { !it.id.isNullOrBlank() }
+            val artist = song.artists.firstOrNull { !it.id.isNullOrBlank() }
             val artistId = artist?.id
             val isArtistSubscribed =
                 if (miniPlayerActive && Settings.shared.showExpressiveMiniPlayerSubscribeButton) {
@@ -412,7 +398,6 @@ fun MiniPlayer(
             val addToPlaylist = LocalPlaylistAdder.current
             ExpressiveMiniPlayer(
                 song = song,
-                displayedSong = displayedSong,
                 isPlaying = isPlaying,
                 isLoading = isPlaybackLoading && miniPlayerActive,
                 active = miniPlayerActive,
@@ -467,11 +452,11 @@ fun MiniPlayer(
                         null
                     },
                 swipeEnabled = false,
-                progress = { if (showRealProgress) progress.value else automix?.fraction ?: progress.value },
+                progress = { progress.value },
                 progressAvailable = !isLive && duration > 0L,
-                isLiked = SongLikeState.isLikedAsState(displayedSong.id),
+                isLiked = SongLikeState.isLikedAsState(song.id),
                 isArtistSubscribed = isArtistSubscribed,
-                onLike = { SongLikeState.toggleLike(displayedSong) },
+                onLike = { SongLikeState.toggleLike(song) },
                 onSubscribeToggle =
                     if (artistId != null) {
                         {
@@ -490,14 +475,13 @@ fun MiniPlayer(
                     } else {
                         null
                     },
-                onAddToPlaylist = { addToPlaylist(listOf(displayedSong)) },
+                onAddToPlaylist = { addToPlaylist(listOf(song)) },
             )
             return
         }
         MiniPlayerCard(
             useDesktopLayout = useDesktopLayout,
             currentSong = song,
-            displayedSong = displayedSong,
             isLive = isLive,
             modifier = Modifier.onSizeChanged { progressWidthPx = it.width },
             marqueeModifier = marqueeModifier,
@@ -506,7 +490,7 @@ fun MiniPlayer(
             artworkCrossfadeProgress = artworkCrossfadeProgress,
             isPlaying = isPlaying,
             isPlaybackLoading = isPlaybackLoading && miniPlayerActive,
-            progress = { automix?.fraction ?: progress.value },
+            progress = { progress.value },
             bufferedProgress = { bufferedProgress.value },
             arcAlpha = arcAlpha,
             dragOffset = dragOffset,
@@ -535,9 +519,9 @@ fun MiniPlayer(
             },
             isListenTogetherGuest = isListenTogetherGuest,
             isMuted = isMuted,
-            onLike = {
-                hapticManager.toggle(!SongLikeState.isLiked(displayedSong.id))
-                SongLikeState.toggleLike(displayedSong)
+            onLike = { songId ->
+                hapticManager.toggle(!SongLikeState.isLiked(songId))
+                SongLikeState.toggleLike(song)
             },
             videoPlayer = playerConnection.videoPlayer,
             showVideo =
@@ -636,7 +620,6 @@ private fun onHorizontalDragEnd(
 internal fun MiniPlayerCard(
     useDesktopLayout: Boolean,
     currentSong: SongItem,
-    displayedSong: SongItem,
     modifier: Modifier = Modifier,
     isLive: Boolean = false,
     marqueeModifier: Modifier,
@@ -658,7 +641,7 @@ internal fun MiniPlayerCard(
     onSkipNext: () -> Unit,
     isListenTogetherGuest: Boolean,
     isMuted: Boolean,
-    onLike: () -> Unit,
+    onLike: (songId: String) -> Unit,
     videoPlayer: androidx.media3.common.Player?,
     showVideo: Boolean,
     focusRequester: FocusRequester?,
@@ -819,7 +802,7 @@ internal fun MiniPlayerCard(
             }
 
             val subscribeDatabase: MusicDatabase = koinInject()
-            val subscribeArtist = displayedSong.artists.firstOrNull { !it.id.isNullOrBlank() }
+            val subscribeArtist = currentSong.artists.firstOrNull { !it.id.isNullOrBlank() }
             val subscribeArtistId = subscribeArtist?.id
             val isArtistSubscribed =
                 if (active && (isModern || useDesktopLayout) &&
@@ -848,8 +831,7 @@ internal fun MiniPlayerCard(
                     } else {
                         Modifier
                     },
-                currentSong = displayedSong,
-                playingSongId = currentSong.id,
+                currentSong = currentSong,
                 marqueeModifier = marqueeModifier,
                 artworkUrl = artworkUrl,
                 nextArtworkUrl = nextArtworkUrl,
@@ -868,7 +850,7 @@ internal fun MiniPlayerCard(
                 isListenTogetherGuest = isListenTogetherGuest,
                 isMuted = isMuted,
                 onLike = onLike,
-                onAddToPlaylist = { addToPlaylist(listOf(displayedSong)) },
+                onAddToPlaylist = { addToPlaylist(listOf(currentSong)) },
                 artistId = subscribeArtistId,
                 isArtistSubscribed = isArtistSubscribed,
                 onSubscribeToggle =
@@ -932,7 +914,6 @@ private fun MiniPlayerContent(
     isLive: Boolean = false,
     metadataModifier: Modifier,
     currentSong: SongItem,
-    playingSongId: String,
     marqueeModifier: Modifier,
     artworkUrl: String?,
     nextArtworkUrl: String?,
@@ -950,7 +931,7 @@ private fun MiniPlayerContent(
     onSkipNext: () -> Unit,
     isListenTogetherGuest: Boolean,
     isMuted: Boolean,
-    onLike: () -> Unit,
+    onLike: (songId: String) -> Unit,
     onAddToPlaylist: () -> Unit,
     artistId: String?,
     isArtistSubscribed: Boolean,
@@ -958,19 +939,15 @@ private fun MiniPlayerContent(
     videoPlayer: androidx.media3.common.Player?,
     showVideo: Boolean,
 ) {
-    val titleModifier = marqueeModifier.automixTitle(active && currentSong.id != playingSongId)
     if (useDesktopLayout) {
         DesktopMiniPlayerContent(
             song = currentSong,
-            playingSongId = playingSongId,
-            isLive = isLive,
             isPlaying = isPlaying,
             isLoading = isPlaybackLoading,
             isGuest = isListenTogetherGuest,
             isMuted = isMuted,
             active = active,
             onTogglePlayPause = onTogglePlayPause,
-            titleModifier = titleModifier,
             marqueeModifier = marqueeModifier,
             contentColor = contentColor,
             secondaryContentColor = secondaryContentColor,
@@ -1001,7 +978,7 @@ private fun MiniPlayerContent(
                     isLiked = SongLikeState.isLikedAsState(currentSong.id),
                     isArtistSubscribed = isArtistSubscribed,
                     onAddToPlaylist = onAddToPlaylist,
-                    onLike = onLike,
+                    onLike = { onLike(currentSong.id) },
                     onSubscribeToggle = onSubscribeToggle.takeIf { artistId != null },
                     borderColor = buttonBorderColor,
                     contentColor = secondaryContentColor,
@@ -1014,7 +991,6 @@ private fun MiniPlayerContent(
             metadataModifier = metadataModifier,
             currentSong = currentSong,
             isLive = isLive,
-            titleModifier = titleModifier,
             marqueeModifier = marqueeModifier,
             artworkUrl = artworkUrl,
             nextArtworkUrl = nextArtworkUrl,
@@ -1043,7 +1019,6 @@ private fun MiniPlayerContent(
             metadataModifier = metadataModifier,
             currentSong = currentSong,
             isLive = isLive,
-            titleModifier = titleModifier,
             marqueeModifier = marqueeModifier,
             artworkUrl = artworkUrl,
             nextArtworkUrl = nextArtworkUrl,
@@ -1069,7 +1044,6 @@ private fun ModernMiniPlayerContent(
     metadataModifier: Modifier,
     currentSong: SongItem,
     isLive: Boolean = false,
-    titleModifier: Modifier,
     marqueeModifier: Modifier,
     artworkUrl: String?,
     nextArtworkUrl: String?,
@@ -1084,7 +1058,7 @@ private fun ModernMiniPlayerContent(
     onTogglePlayPause: () -> Unit,
     isListenTogetherGuest: Boolean,
     isMuted: Boolean,
-    onLike: () -> Unit,
+    onLike: (songId: String) -> Unit,
     onAddToPlaylist: () -> Unit,
     artistId: String?,
     isArtistSubscribed: Boolean,
@@ -1130,7 +1104,7 @@ private fun ModernMiniPlayerContent(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                if (isLive) {
+                if (isLive || currentSong.isLive) {
                     LiveBadge(compact = true)
                 }
                 Text(
@@ -1141,7 +1115,7 @@ private fun ModernMiniPlayerContent(
                     fontWeight = FontWeight.Medium,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = titleModifier,
+                    modifier = marqueeModifier,
                 )
             }
 
@@ -1162,7 +1136,7 @@ private fun ModernMiniPlayerContent(
             isLiked = isLiked,
             isArtistSubscribed = isArtistSubscribed,
             onAddToPlaylist = onAddToPlaylist,
-            onLike = onLike,
+            onLike = { onLike(currentSong.id) },
             onSubscribeToggle = onSubscribeToggle.takeIf { artistId != null },
             borderColor = buttonBorderColor,
             contentColor = secondaryContentColor,
@@ -1177,7 +1151,6 @@ private fun VintageMiniPlayerContent(
     metadataModifier: Modifier,
     currentSong: SongItem,
     isLive: Boolean = false,
-    titleModifier: Modifier,
     marqueeModifier: Modifier,
     artworkUrl: String?,
     nextArtworkUrl: String?,
@@ -1238,7 +1211,7 @@ private fun VintageMiniPlayerContent(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(6.dp),
             ) {
-                if (isLive) {
+                if (isLive || currentSong.isLive) {
                     LiveBadge(compact = true)
                 }
                 Text(
@@ -1247,7 +1220,7 @@ private fun VintageMiniPlayerContent(
                     style = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = titleModifier,
+                    modifier = marqueeModifier,
                 )
             }
 

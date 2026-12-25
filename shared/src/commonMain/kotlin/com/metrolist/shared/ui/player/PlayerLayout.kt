@@ -151,7 +151,6 @@ import com.metrolist.shared.model.lyricsProviderUrl
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.SleepTimerState
-import com.metrolist.shared.playback.automix.AutomixArtworkState
 import com.metrolist.shared.repository.isLocalLyricsProvider
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerType
@@ -217,18 +216,16 @@ private val TabletPlayerShortChromeHeight = 416.dp
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 internal fun TabletPlayerContent(
     viewModel: PlayerViewModel,
-    artworkOverlay: (@Composable (String?, Modifier) -> Unit)?,
-    canvasSongId: String?,
+    artworkOverlay: @Composable (Modifier) -> Unit,
     onToggleFullscreen: (() -> Unit)?,
     showLyricsOffsetEditor: Boolean,
     onLyricsOffsetChange: (Int) -> Unit,
     onDoneLyricsOffset: () -> Unit,
     currentSong: PlayerViewModel.SongUiModel?,
-    titleSong: PlayerViewModel.SongUiModel?,
     replacementArtworkReady: Boolean,
     crossfadeNextArtworkUrl: String?,
     artworkCrossfadeProgress: () -> Float,
-    automixArtwork: AutomixArtworkState?,
+    mixing: Boolean,
     isPlaying: Boolean,
     duration: Long,
     isLiked: Boolean,
@@ -517,14 +514,21 @@ internal fun TabletPlayerContent(
                                     },
                                 ) {
                                     if (!showVideoSurface) {
-                                        PlayerCover(
-                                            currentSong = currentSong,
-                                            transition = automixArtwork,
-                                            video = artworkOverlay,
-                                            canvasSongId = canvasSongId,
-                                            crossfadeNextArtworkUrl = crossfadeNextArtworkUrl,
-                                            crossfadeProgress = artworkCrossfadeProgress,
-                                            modifier = Modifier.requiredSize(artworkSize),
+                                        CrossfadeArtwork(
+                                            animate = LocalPlayerContentActive.current,
+                                            currentUrl = requireNotNull(currentSong?.displayThumbnail),
+                                            nextUrl = crossfadeNextArtworkUrl,
+                                            progress = artworkCrossfadeProgress,
+                                            mix = mixing,
+                                            contentDescription = stringResource(Res.string.album_art),
+                                            modifier =
+                                                Modifier
+                                                    .requiredSize(artworkSize)
+                                                    .clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
+                                            contentScale = ContentScale.Crop,
+                                        )
+                                        artworkOverlay(
+                                            Modifier.requiredSize(artworkSize).clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
                                         )
                                     }
                                     if (showVideoSurface || prepareVideoSurface) {
@@ -543,7 +547,7 @@ internal fun TabletPlayerContent(
                             Spacer(modifier = Modifier.height(if (shortHeight) 12.dp else 24.dp))
 
                             Text(
-                                text = titleSong?.title ?: stringResource(Res.string.unknown),
+                                text = currentSong?.title ?: stringResource(Res.string.unknown),
                                 style = if (shortHeight) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = textBackgroundColor,
@@ -551,13 +555,27 @@ internal fun TabletPlayerContent(
                                 softWrap = false,
                                 overflow = TextOverflow.Ellipsis,
                                 textAlign = TextAlign.Center,
-                                modifier = Modifier.playerTitle(titleSong, currentSong?.id, onNavigateToAlbum),
+                                modifier =
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .clipToBounds()
+                                        .clickable(enabled = currentSong?.albumId != null) {
+                                            currentSong?.albumId?.let(onNavigateToAlbum)
+                                        }.then(
+                                            currentSong?.let { song ->
+                                                rememberTrackMarquee(
+                                                    trackId = song.id,
+                                                    enabled = LocalPlayerContentActive.current,
+                                                    initialDelayMillis = 3000L,
+                                                )
+                                            } ?: Modifier,
+                                        ),
                             )
 
                             Spacer(modifier = Modifier.height(6.dp))
 
                             PlayerArtistLine(
-                                artists = titleSong?.artists,
+                                artists = currentSong?.artists,
                                 onNavigateToArtist = onNavigateToArtist,
                                 iterations = if (LocalPlayerContentActive.current) 1 else 0,
                                 style = MaterialTheme.typography.titleMedium,
@@ -720,60 +738,6 @@ internal fun TabletPlayerContent(
             }
         }
     }
-}
-
-@Composable
-private fun PlayerCover(
-    currentSong: PlayerViewModel.SongUiModel?,
-    transition: AutomixArtworkState?,
-    video: (@Composable (String?, Modifier) -> Unit)?,
-    canvasSongId: String?,
-    crossfadeNextArtworkUrl: String?,
-    crossfadeProgress: () -> Float,
-    modifier: Modifier = Modifier,
-) {
-    val description = stringResource(Res.string.album_art)
-    AutomixArtwork(
-        currentSongId = currentSong?.id,
-        currentUrl = currentSong?.displayThumbnail,
-        transition = transition,
-        video = video,
-        canvasSongId = canvasSongId,
-        contentDescription = description,
-        cornerRadius = PlayerArtworkCornerRadius,
-        modifier = modifier,
-    ) { normal ->
-        Box(Modifier.fillMaxSize().clip(RoundedCornerShape(PlayerArtworkCornerRadius))) {
-            CrossfadeArtwork(
-                animate = LocalPlayerContentActive.current,
-                currentUrl = requireNotNull(currentSong?.displayThumbnail),
-                nextUrl = crossfadeNextArtworkUrl,
-                progress = crossfadeProgress,
-                contentDescription = description,
-                modifier = Modifier.fillMaxSize(),
-                contentScale = ContentScale.Crop,
-            )
-            if (normal) video?.invoke(currentSong?.id, Modifier.fillMaxSize())
-        }
-    }
-}
-
-/** Slides in the incoming title of a mix, scrolls a long one, and opens the album on a tap. */
-@Composable
-private fun Modifier.playerTitle(
-    song: PlayerViewModel.SongUiModel?,
-    currentSongId: String?,
-    onNavigateToAlbum: (String) -> Unit,
-): Modifier {
-    val marquee =
-        song?.let {
-            rememberTrackMarquee(trackId = it.id, enabled = LocalPlayerContentActive.current, initialDelayMillis = 3000L)
-        } ?: Modifier
-    return fillMaxWidth()
-        .clipToBounds()
-        .automixTitle(song?.id != currentSongId)
-        .clickable(enabled = song?.albumId != null) { song?.albumId?.let(onNavigateToAlbum) }
-        .then(marquee)
 }
 
 /** Mandatory gesture insets persist with hidden system bars and would shift centered content upward. */
@@ -967,8 +931,7 @@ private val LandscapeArtworkSwipeEdgePadding = 24.dp
 @Composable
 internal fun LandscapePlayerContent(
     viewModel: PlayerViewModel,
-    artworkOverlay: (@Composable (String?, Modifier) -> Unit)?,
-    canvasSongId: String?,
+    artworkOverlay: @Composable (Modifier) -> Unit,
     onToggleFullscreen: (() -> Unit)?,
     adaptControlsToWidth: Boolean,
     canExpandLyrics: Boolean,
@@ -976,11 +939,10 @@ internal fun LandscapePlayerContent(
     onLyricsOffsetChange: (Int) -> Unit,
     onDoneLyricsOffset: () -> Unit,
     currentSong: PlayerViewModel.SongUiModel?,
-    titleSong: PlayerViewModel.SongUiModel?,
     replacementArtworkReady: Boolean,
     crossfadeNextArtworkUrl: String?,
     artworkCrossfadeProgress: () -> Float,
-    automixArtwork: AutomixArtworkState?,
+    mixing: Boolean,
     isPlaying: Boolean,
     duration: Long,
     isLiked: Boolean,
@@ -994,7 +956,6 @@ internal fun LandscapePlayerContent(
     onShowSleepTimer: () -> Unit,
     onShowLyricsMenu: () -> Unit,
     onOpenQueue: () -> Unit,
-    onShowTitleMenu: () -> Unit,
     onShowPlayerMenu: () -> Unit,
     onIsLyricsVisibleChange: (Boolean) -> Unit,
     onShareSong: () -> Unit,
@@ -1141,11 +1102,11 @@ internal fun LandscapePlayerContent(
         val isClassic = playerType == PlayerType.CLASSIC
         val isVintage = playerType == PlayerType.VINTAGE
 
-        val overflowButton: @Composable (() -> Unit) -> Unit = { openMenu ->
+        val overflowButton: @Composable () -> Unit = {
             FilledIconButton(
                 onClick = {
                     hapticManager.perform(HapticEvent.PRESS)
-                    openMenu()
+                    onShowPlayerMenu()
                 },
                 shapes = IconButtonDefaults.shapes(shape = CircleShape),
                 colors =
@@ -1221,21 +1182,19 @@ internal fun LandscapePlayerContent(
         val overlayNowPlaying: @Composable (Modifier) -> Unit = { modifier ->
             Column(modifier) {
                 Text(
-                    text = titleSong?.title ?: stringResource(Res.string.unknown),
+                    text = currentSong?.title ?: stringResource(Res.string.unknown),
                     style = if (compactHeight) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,
                     color = Color.White,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier =
-                        Modifier
-                            .automixTitle(titleSong?.id != currentSong?.id)
-                            .clickable(enabled = titleSong?.albumId != null) {
-                                titleSong?.albumId?.let(onNavigateToAlbum)
-                            },
+                        Modifier.clickable(enabled = currentSong?.albumId != null) {
+                            currentSong?.albumId?.let(onNavigateToAlbum)
+                        },
                 )
                 PlayerArtistLine(
-                    artists = titleSong?.artists,
-                    isExplicit = titleSong?.isExplicit == true,
+                    artists = currentSong?.artists,
+                    isExplicit = currentSong?.isExplicit == true,
                     onNavigateToArtist = onNavigateToArtist,
                     iterations = if (LocalPlayerContentActive.current) 1 else 0,
                     style = MaterialTheme.typography.bodyLarge,
@@ -1323,7 +1282,7 @@ internal fun LandscapePlayerContent(
                         buttonGroup(Modifier.weight(1f, fill = false))
 
                         Box(modifier = Modifier.padding(start = 8.dp)) {
-                            overflowButton(onShowPlayerMenu)
+                            overflowButton()
                         }
                     }
                 }
@@ -1557,15 +1516,22 @@ internal fun LandscapePlayerContent(
                                         }
                                     },
                                 ) {
-                                    if (!showVideoSurface && !usesFullscreenThumbnail && (!usesCanvasThumbnail || canvasSongId != null)) {
-                                        PlayerCover(
-                                            currentSong = currentSong,
-                                            transition = automixArtwork,
-                                            video = artworkOverlay,
-                                            canvasSongId = canvasSongId,
-                                            crossfadeNextArtworkUrl = crossfadeNextArtworkUrl,
-                                            crossfadeProgress = artworkCrossfadeProgress,
-                                            modifier = Modifier.requiredSize(artworkSize),
+                                    if (!showVideoSurface && !usesFullscreenThumbnail && !usesCanvasThumbnail) {
+                                        CrossfadeArtwork(
+                                            animate = LocalPlayerContentActive.current,
+                                            currentUrl = requireNotNull(currentSong?.displayThumbnail),
+                                            nextUrl = crossfadeNextArtworkUrl,
+                                            progress = artworkCrossfadeProgress,
+                                            mix = mixing,
+                                            contentDescription = stringResource(Res.string.album_art),
+                                            modifier =
+                                                Modifier
+                                                    .requiredSize(artworkSize)
+                                                    .clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
+                                            contentScale = ContentScale.Crop,
+                                        )
+                                        artworkOverlay(
+                                            Modifier.requiredSize(artworkSize).clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
                                         )
                                     }
                                     if (showVideoSurface || prepareVideoSurface) {
@@ -1630,7 +1596,7 @@ internal fun LandscapePlayerContent(
                                     contentDescription = stringResource(Res.string.collapse),
                                     onClick = { viewModel.setLyricsExpanded(false) },
                                 )
-                                overflowButton(onShowTitleMenu)
+                                overflowButton()
                             }
                         }
                     }
@@ -1692,7 +1658,7 @@ internal fun LandscapePlayerContent(
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = titleSong?.title ?: stringResource(Res.string.unknown),
+                                        text = currentSong?.title ?: stringResource(Res.string.unknown),
                                         style =
                                             if (compactHeight) {
                                                 MaterialTheme.typography.titleLarge
@@ -1703,11 +1669,25 @@ internal fun LandscapePlayerContent(
                                         maxLines = 1,
                                         softWrap = false,
                                         overflow = TextOverflow.Ellipsis,
-                                        modifier = Modifier.playerTitle(titleSong, currentSong?.id, onNavigateToAlbum),
+                                        modifier =
+                                            Modifier
+                                                .fillMaxWidth()
+                                                .clipToBounds()
+                                                .clickable(enabled = currentSong?.albumId != null) {
+                                                    currentSong?.albumId?.let(onNavigateToAlbum)
+                                                }.then(
+                                                    currentSong?.let { song ->
+                                                        rememberTrackMarquee(
+                                                            trackId = song.id,
+                                                            enabled = LocalPlayerContentActive.current,
+                                                            initialDelayMillis = 3000L,
+                                                        )
+                                                    } ?: Modifier,
+                                                ),
                                     )
                                     PlayerArtistLine(
-                                        artists = titleSong?.artists,
-                                        isExplicit = titleSong?.isExplicit == true,
+                                        artists = currentSong?.artists,
+                                        isExplicit = currentSong?.isExplicit == true,
                                         onNavigateToArtist = onNavigateToArtist,
                                         iterations = if (LocalPlayerContentActive.current) 1 else 0,
                                         style =
@@ -1747,7 +1727,7 @@ internal fun LandscapePlayerContent(
                                         },
                                         onShowPlayerMenu = {
                                             hapticManager.perform(HapticEvent.PRESS)
-                                            onShowTitleMenu()
+                                            onShowPlayerMenu()
                                         },
                                         buttonColor = playerInactiveControlContainerColor(),
                                         onButtonColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -2005,7 +1985,7 @@ internal fun LandscapePlayerContent(
                         buttonGroup(Modifier.padding(start = 16.dp))
                     }
                     Spacer(Modifier.width(8.dp))
-                    overflowButton(onShowPlayerMenu)
+                    overflowButton()
                 }
             }
         }
@@ -2189,13 +2169,7 @@ internal fun LyricsViewWithPosition(
     val displayedProvider = if (isLocalLyricsProvider(provider)) stringResource(Res.string.local) else provider
     val providedByText = displayedProvider?.let { stringResource(Res.string.lyrics_provided_by, it) }
 
-    val songId = uiState.currentSong?.id
-    val session = LocalPlayerSession.current
-    val motion = rememberAutomixMotion(viewModel.automixArtworkState, songId, LocalPlayerPositionActive.current && !isCasting)
-    val incoming = if (motion != null) viewModel.incomingLyrics.collectAsState().value else null
     LyricsView(
-        automixMotion = motion,
-        incomingLyrics = incoming,
         noLyricsText = stringResource(Res.string.lyrics_not_found),
         textSizeMultiplier = if (LocalCompactPlayerLyrics.current) 0.9f else 1f,
         translationProgress = uiState.lyricsTranslationProgress,
@@ -2216,9 +2190,7 @@ internal fun LyricsViewWithPosition(
         lyricsRetimed = uiState.mvLyricsRetimed,
         isPlaying = uiState.isPlaying,
         isVisible = LocalPlayerPositionActive.current,
-        onSeek = { position, source ->
-            if (session == null || session.currentSong.value?.id == songId) onSeek(position, source)
-        },
+        onSeek = onSeek,
         isLoading = isLoading,
         textColor = textColor,
         songId = uiState.currentSong?.id,

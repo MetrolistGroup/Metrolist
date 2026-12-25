@@ -7,12 +7,11 @@ import com.metrolist.shared.playback.MixingPair
 import com.metrolist.shared.playback.MixingTransitionChanges
 import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.playback.MusicQueue
+import com.metrolist.shared.playback.PlaybackCrossfadeController
 import com.metrolist.shared.playback.PlaybackCrossfadeSkip
+import com.metrolist.shared.playback.PlaybackCrossfadeState
 import com.metrolist.shared.playback.automix.AUTOMIX_REPLACE_LEAD_MS
 import com.metrolist.shared.playback.automix.Automix
-import com.metrolist.shared.playback.automix.AutomixArtworkState
-import com.metrolist.shared.playback.automix.AutomixArtworkTracker
-import com.metrolist.shared.playback.automix.AutomixPlayback
 import com.metrolist.shared.playback.automix.AutomixSources
 import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.normalizationGain
@@ -73,21 +72,15 @@ internal class DesktopQueueTransitions(
     private var preloadResource: PlaybackResource? = null
     private var preloadInstanceId = 0L
     private var retiredPlaybackInstanceId: Long? = null
-    private val artwork =
-        AutomixArtworkTracker {
-            AutomixPlayback(
-                instanceId = player.currentPlaybackInstanceId,
-                song = player.currentSong.value,
-                queue = queue.state.value,
-                positionMs = player.currentPosition.value,
-                durationMs = player.duration.value,
-                nextDurationMs = player.nextPlaybackDurationMs,
-                isPlaying = player.isPlaying.value,
-                speed = player.playbackSpeed.value,
-            )
-        }
-    val automixArtwork: StateFlow<AutomixArtworkState?> = artwork.state
+    private val mixBlend = PlaybackCrossfadeController<SongItem>()
+
+    /** Set while a blend is audible, for the artwork. */
+    val mix: StateFlow<PlaybackCrossfadeState<SongItem>?> = mixBlend.state
     private var armedAutomix: AutomixTransition? = null
+        set(value) {
+            field = value
+            if (value == null) mixBlend.cancel()
+        }
     private var armedMixStale = false
 
     /** The transition being rendered while the plain preload stands by. */
@@ -101,15 +94,18 @@ internal class DesktopQueueTransitions(
 
     init {
         scope.launch {
-            combine(
-                player.currentPosition,
-                player.currentSong,
-                player.isPlaying,
-                player.playbackSpeed,
-                queue.state,
-            ) { _, _, _, _, _ -> }.collect {
-                if (armedAutomix != null && preloadToken?.let(player::isPreloadedNextActive) == false) artwork.disarm()
-                artwork.update()
+            player.currentPosition.collect { position ->
+                val transition =
+                    armedAutomix?.takeIf {
+                        preloadToken?.let(player::isPreloadedNextActive) == true && position >= it.fadeStartMs
+                    }
+                val next = preloadSong
+                if (transition == null || next == null) {
+                    mixBlend.cancel()
+                } else {
+                    if (mixBlend.state.value == null) mixBlend.start(next, player.currentSong.value, isMix = true)
+                    mixBlend.update(transition.progressAt(position))
+                }
             }
         }
     }
@@ -133,7 +129,6 @@ internal class DesktopQueueTransitions(
         preloadResource = null
         preloadInstanceId = 0L
         armedAutomix = null
-        artwork.disarm()
         player.cancelNext()
         resetCrossfade()
         pendingEof = false
@@ -208,8 +203,6 @@ internal class DesktopQueueTransitions(
             preloadJob = null
             mixJob = null
             val previousSongId = player.currentSong.value?.id
-            // Sample the outgoing song's last moment before the swap replaces it.
-            artwork.update()
             player.setNextVolume(100f)
             if (
                 player.swapToNext(
@@ -226,11 +219,9 @@ internal class DesktopQueueTransitions(
                 targetSongId = null
                 if (armedAutomix != null) Logger.d("Automix", "Handed over to ${song.id}")
                 armedAutomix = null
-                artwork.complete()
                 onSongChanged(song, resource, previousSongId)
                 return true
             }
-            artwork.disarm()
             player.cancelNext()
         }
         return false
@@ -348,7 +339,6 @@ internal class DesktopQueueTransitions(
                                 if ((armed != null && !gainChange) || preloadToken == null) {
                                     if (!player.releaseOutputHandoff(preserveStartedMix = true)) return@mix
                                     armedAutomix = null
-                                    artwork.disarm()
                                     preloadToken = null
                                     preloadToken = prepare(0L)?.also { player.allowContinuousTransition(it) } ?: return@mix
                                 }
@@ -362,7 +352,6 @@ internal class DesktopQueueTransitions(
                                     return@mix
                                 }
                                 armedAutomix = null
-                                artwork.disarm()
                                 preloadToken = null
                                 var mixToken = prepare(transition.nextStartMs)
                                 if (mixToken != null && allowed() && hasCurrentTarget() && mixingOriginFor(next) == mixingOrigin &&
@@ -371,7 +360,6 @@ internal class DesktopQueueTransitions(
                                     armedAutomix = transition
                                     armedRequest = request
                                     armedMixStale = false
-                                    artwork.arm(transition, next, mixingOrigin, instanceId)
                                     Logger.d("Automix", "Armed $videoId -> ${next.id}, blend at ${transition.fadeStartMs}")
                                 } else {
                                     mixToken = prepare(0L)

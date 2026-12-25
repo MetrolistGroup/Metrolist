@@ -77,6 +77,7 @@ import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.playback.PLAYBACK_FORWARD_PRE_CACHE_COUNT
 import com.metrolist.shared.playback.PLAYBACK_PRE_CACHE_DELAY_MS
+import com.metrolist.shared.playback.PlaybackCrossfadeState
 import com.metrolist.shared.playback.PlaybackErrorContext
 import com.metrolist.shared.playback.PlaybackFailure
 import com.metrolist.shared.playback.PlaybackFailureCategory
@@ -156,6 +157,7 @@ import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
@@ -872,11 +874,9 @@ object PlayerState {
         private set
     var currentTrackOccurrenceId: String? by mutableStateOf(null)
         private set
-    private val artwork = DesktopAnimatedArtwork(scope) { automixArtwork.value }
+    private val artwork = DesktopAnimatedArtwork(scope)
     val animatedCoverSongId: String? get() = artwork.animatedCoverSongId
     val animatedCoverUrl: String? get() = artwork.animatedCoverUrl
-
-    internal suspend fun preloadAnimatedCover(song: SongItem): String? = artwork.preloadAnimatedCover(song)
 
     val currentArtworkUrl: String? get() = currentTrack?.previewThumbnailUrl
     internal var artworkPreview by mutableStateOf(PlayerArtworkPreview())
@@ -901,7 +901,7 @@ object PlayerState {
     var crossfadeEnabled by Settings.shared::crossfadeEnabled
     var crossfadeDuration by Settings.shared::crossfadeDuration
     val isCrossfading: Boolean get() = transitions.isCrossfading
-    val automixArtwork get() = transitions.automixArtwork
+    val mix: StateFlow<PlaybackCrossfadeState<SongItem>?> get() = transitions.mix
     private val transitions by lazy {
         DesktopQueueTransitions(
             scope,
@@ -918,10 +918,6 @@ object PlayerState {
                     scrobbleManager.onPlayerStateChanged(player.isPlaying.value, song, newPlayback = true)
                 }
                 updateCurrentTrack(song, startArtworkFetch = true)
-                val lyricsOpen = UiState.showLyricsDrawer || (UiState.showVideoFullscreen && UiState.showVideoFullscreenLyrics)
-                if (lyricsOpen && LyricsState.currentLyricsSongId != song.id && LyricsState.automixLyrics.ready(song.id) != null) {
-                    LyricsState.fetchLyrics(song)
-                }
                 if (!resource.hasVideo) attachBackgroundVideoResource(song, playbackTransitionGeneration)
             },
             onUnconsumedEof = { skipNext(fromEOF = true) },
@@ -931,9 +927,7 @@ object PlayerState {
             mixingPair = { from, to ->
                 mixingOrigin?.let { database.dao().mixingPair(it, from, to) }
             },
-        ).also { controller ->
-            scope.launch { LyricsState.automixLyrics.follow(controller.automixArtwork) }
-        }
+        )
     }
 
     val isExpanded: Boolean get() = UiState.playerPresentation.isExpanded

@@ -262,11 +262,6 @@ internal class LyricsScrollShifter {
 
     private fun nowMs(): Float = origin.elapsedNow().inWholeNanoseconds / 1_000_000f
 
-    fun clearBackgroundMeasurements() {
-        measuredBgHeights.clear()
-        reportedBgHeights.clear()
-    }
-
     fun updateBgHeight(
         index: Int,
         measuredHeight: Int,

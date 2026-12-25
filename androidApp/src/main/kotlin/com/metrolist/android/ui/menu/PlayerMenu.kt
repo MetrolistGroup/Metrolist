@@ -94,9 +94,7 @@ import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.generated.resources.unknown_artist
 import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
-import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.previewAspectRatio
-import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.Settings
@@ -159,13 +157,12 @@ fun PlayerMenu(
     onNavigateToListenTogether: () -> Unit = {},
     onShowSongDetails: () -> Unit = onDismiss,
     extraActions: List<PlayerMenuAction> = emptyList(),
-    menuSong: SongItem? = null,
 ) {
     val appColorScheme = LocalPlayerAppColorScheme.current ?: MaterialTheme.colorScheme
     val suggestedToHostText = stringResource(Res.string.suggested_to_host)
 
     val uiState by playerViewModel.uiState.collectAsState()
-    val currentSong = menuSong ?: uiState.currentSong?.toSongItem()
+    val currentSong = uiState.currentSong
     val songTitle = currentSong?.title ?: stringResource(Res.string.unknown)
     val artistName =
         currentSong
@@ -173,8 +170,7 @@ fun PlayerMenu(
             .orEmpty()
             .displayNames()
             .ifBlank { stringResource(Res.string.unknown_artist) }
-    val thumbnail = currentSong?.previewThumbnailUrl
-    val albumId = if (menuSong == null) uiState.currentSong?.albumId else menuSong.album?.id
+    val thumbnail = currentSong?.displayThumbnail
     val firstArtistId = currentSong?.artists?.firstOrNull()?.id
     val blockedArtistText = pluralStringResource(Res.plurals.blocked_artists_count, 1, 1)
     val dislikedText = stringResource(Res.string.disliked_song)
@@ -182,7 +178,7 @@ fun PlayerMenu(
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val database: MusicDatabase = koinInject()
-    val deleteUploadAction = currentSong?.let { rememberDeleteUploadAction(it, database, onDismiss) }
+    val deleteUploadAction = currentSong?.toSongItem()?.let { rememberDeleteUploadAction(it, database, onDismiss) }
     val downloadManager: SongDownloadManager = koinInject()
     val audioCacheManager: AudioCacheManager = koinInject()
     val requireDownloadNotifications = rememberDownloadPermissionGate()
@@ -329,7 +325,7 @@ fun PlayerMenu(
                                     title = songTitle,
                                     subtitle = artistName,
                                     thumbnail = thumbnail,
-                                    thumbnailAspectRatio = currentSong?.previewAspectRatio ?: 1f,
+                                    thumbnailAspectRatio = currentSong?.toSongItem()?.previewAspectRatio ?: 1f,
                                     subtitleLinks =
                                         artistLinksText(currentSong?.artists.orEmpty()) {
                                             onNavigateToArtist(it)
@@ -411,15 +407,15 @@ fun PlayerMenu(
                                         songPrimaryActions(
                                             onDismiss = onDismiss,
                                             isGuest = isGuest,
-                                            onStartRadio = currentSong?.let { song -> { playerViewModel.startRadio(song) } },
+                                            onStartRadio = currentSong?.let { song -> { playerViewModel.startRadio(song.toSongItem()) } },
                                             onAddToPlaylist = {
-                                                currentSong?.let { song ->
+                                                currentSong?.toSongItem()?.let { song ->
                                                     addToPlaylist(listOf(song))
                                                     onDismiss()
                                                 }
                                             },
-                                            onShare = { currentSong?.let { playerViewModel.shareSong(it) } },
-                                            onAltShare = { currentSong?.let { playerViewModel.copySongLink(it) } },
+                                            onShare = playerViewModel::shareSong,
+                                            onAltShare = { playerViewModel.copySongLink() },
                                         ),
                                 )
                             }
@@ -430,7 +426,7 @@ fun PlayerMenu(
                                         actions =
                                             listOf(
                                                 suggestToHostMenuAction(onDismiss) {
-                                                    currentSong?.let { AndroidListenTogetherManager.suggestTrack(it) }
+                                                    currentSong?.toSongItem()?.let { AndroidListenTogetherManager.suggestTrack(it) }
                                                     Toast.makeText(context, suggestedToHostText, Toast.LENGTH_SHORT).show()
                                                 },
                                             ),
@@ -449,8 +445,8 @@ fun PlayerMenu(
                                             artistAction?.let(::add)
                                             albumNavigationMenuAction(
                                                 onDismiss,
-                                                albumId?.let { { onNavigateToAlbum(it) } },
-                                                currentSong?.album?.name?.takeIf { it.isNotBlank() },
+                                                currentSong?.albumId?.let { albumId -> { onNavigateToAlbum(albumId) } },
+                                                currentSong?.album?.takeIf { it.isNotBlank() },
                                             )?.let(::add)
                                             add(
                                                 PlayerMenuAction(
@@ -496,7 +492,7 @@ fun PlayerMenu(
                                                             if (isDownloaded) Res.string.remove_download else Res.string.action_download,
                                                         ),
                                                     onClick = {
-                                                        val song = currentSong
+                                                        val song = currentSong?.toSongItem()
                                                         if (song != null) {
                                                             if (isDownloaded) {
                                                                 coroutineScope.launch {
@@ -546,7 +542,7 @@ fun PlayerMenu(
                                                 isDisliked,
                                                 onDismiss,
                                                 onDislike = {
-                                                    playerViewModel.toggleDislike(menuSong)
+                                                    playerViewModel.toggleDislikeCurrentSong()
                                                     Toast
                                                         .makeText(
                                                             context,
@@ -560,7 +556,7 @@ fun PlayerMenu(
                                                 onBlockArtist =
                                                     firstArtistId?.let {
                                                         {
-                                                            playerViewModel.blockArtist(menuSong)
+                                                            playerViewModel.blockCurrentArtist()
                                                             Toast.makeText(context, blockedArtistText, Toast.LENGTH_SHORT).show()
                                                         }
                                                     },

@@ -12,7 +12,6 @@ import android.database.sqlite.SQLiteFullException
 import android.media.MediaExtractor
 import android.media.MediaFormat
 import android.media.MediaScannerConnection
-import android.net.Uri
 import android.os.Build
 import android.os.Environment
 import android.provider.DocumentsContract

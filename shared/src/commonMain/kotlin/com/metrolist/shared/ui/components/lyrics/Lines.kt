@@ -801,10 +801,6 @@ internal fun InlineLyricsLine(
     isPlusLighter: Boolean = false,
     translationShimmer: State<Float>? = null,
     backgroundTranslationShimmer: State<Float>? = null,
-    slideFrom: TextAlign = alignment,
-    slide: ((Int) -> Float)? = null,
-    sourceIndex: Int = 0,
-    mixRow: MixLyricsRow? = null,
 ) {
     val animStyle =
         remember(Settings.shared.lyricsAnimationStyle) {
@@ -925,7 +921,7 @@ internal fun InlineLyricsLine(
             visibility = if (alwaysShowBackgroundLines || isActive || isSelectionMode) 1f else 0f,
             scale = targetScale,
         )
-    val lineLook = remember(mixRow?.source ?: entry) { LineLookState(lineLookTarget) }
+    val lineLook = remember(entry) { LineLookState(lineLookTarget) }
     LaunchedEffect(lineLook, lineLookTarget) {
         lineLook.animateTo(lineLookTarget, staggerDurationMs, scaleStaggerDurationMs)
     }
@@ -951,7 +947,21 @@ internal fun InlineLyricsLine(
     val hasJoiningScript = remember(displayedMainText) { isJoiningScript(displayedMainText) }
 
     val layoutDirection = LocalLayoutDirection.current
-    val visualAlignment = visualLyricsAlignment(alignment, layoutDirection, isRtlContent)
+    val isVisuallyRightAligned =
+        when (alignment) {
+            TextAlign.Right -> true
+            TextAlign.Left -> false
+            TextAlign.Center, TextAlign.Justify -> false
+            TextAlign.End -> if (isRtlContent) false else layoutDirection != LayoutDirection.Rtl
+            else -> if (isRtlContent) true else layoutDirection == LayoutDirection.Rtl
+        }
+
+    val visualAlignment =
+        when {
+            alignment == TextAlign.Center || alignment == TextAlign.Justify -> TextAlign.Center
+            isVisuallyRightAligned -> TextAlign.Right
+            else -> TextAlign.Left
+        }
 
     val bodyStyle = MaterialTheme.typography.bodyLarge
     val mainStyle =
@@ -1012,34 +1022,12 @@ internal fun InlineLyricsLine(
             else -> if (layoutDirection == LayoutDirection.Rtl) Alignment.End else Alignment.Start
         }
 
-    fun pivot(align: TextAlign) =
-        when (align) {
+    val pivotX =
+        when (visualAlignment) {
             TextAlign.Center -> 0.5f
             TextAlign.Right -> 1f
             else -> 0f
         }
-    val pivotX = pivot(visualAlignment)
-    val from = if (slide == null) pivotX else pivot(visualLyricsAlignment(slideFrom, layoutDirection, isRtlContent))
-
-    val keepWrapping = mixRow != null && !hasMultipleSingers
-    val singerPadding = hasMultipleSingers || mixRow != null
-
-    fun Modifier.settleFromMix(
-        text: String,
-        style: TextStyle,
-    ): Modifier {
-        if (slide == null && !keepWrapping) return this
-        return mixTextPlacement(
-            text,
-            style,
-            textMeasurer,
-            if (singerPadding) MULTI_SINGER_PADDING_RATIO else 0f,
-            keepWrapping,
-            from,
-            pivotX,
-            slide?.let { fraction -> { fraction(sourceIndex) } },
-        )
-    }
 
     val innerFlipEnabled = !isSelectionMode
     val innerFlip = if (flipShifter != null) remember(flipShifter, flipIndex) { LyricsItemFlip() } else null
@@ -1085,10 +1073,9 @@ internal fun InlineLyricsLine(
                         val s = lineLook.scale
                         scaleX = s
                         scaleY = s
-                        val origin = if (slide == null) pivotX else pivotX + (from - pivotX) * slide(sourceIndex)
-                        transformOrigin = TransformOrigin(origin, 0.5f)
+                        transformOrigin = TransformOrigin(pivotX, 0.5f)
                     }.then(
-                        if (singerPadding) {
+                        if (hasMultipleSingers) {
                             Modifier.layout { measurable, constraints ->
                                 val totalW = constraints.maxWidth
                                 val sidePx = (totalW * MULTI_SINGER_PADDING_RATIO).roundToInt()
@@ -1187,9 +1174,7 @@ internal fun InlineLyricsLine(
             val showRomanBg = !romanizeAsMainSetting && roman != null && romanBgText.isNotBlank()
 
             val mainContent: @Composable () -> Unit = {
-                Box(
-                    Modifier.settleFromMix(displayedMainText, mainStyle).lyricsTranslationShimmer(translationShimmer, colorScheme.primary),
-                ) {
+                Box(Modifier.lyricsTranslationShimmer(translationShimmer, colorScheme.primary)) {
                     if (isWordAnimEnabled && !mainWords.isNullOrEmpty()) {
                         WordLevelLyrics(
                             mainText = mainText,
@@ -1265,13 +1250,7 @@ internal fun InlineLyricsLine(
                                     },
                         ) {
                             if (hasBg && bgText.isNotBlank()) {
-                                Box(
-                                    Modifier
-                                        .settleFromMix(
-                                            bgText,
-                                            bgDisplayStyle,
-                                        ).lyricsTranslationShimmer(backgroundTranslationShimmer, colorScheme.primary),
-                                ) {
+                                Box(Modifier.lyricsTranslationShimmer(backgroundTranslationShimmer, colorScheme.primary)) {
                                     if (isWordAnimEnabled && !bgWords.isNullOrEmpty()) {
                                         WordLevelLyrics(
                                             mainText = bgText,
@@ -1304,7 +1283,6 @@ internal fun InlineLyricsLine(
                                     modifier =
                                         Modifier
                                             .fillMaxWidth()
-                                            .settleFromMix(romanBgText, romanBgDisplayStyle)
                                             .padding(top = if (hasBg && bgText.isNotBlank()) 4.dp else 0.dp),
                                 ) {
                                     if (isWordAnimEnabled && !romanBgWords.isNullOrEmpty()) {
@@ -1339,13 +1317,7 @@ internal fun InlineLyricsLine(
                                     text = backgroundTranslated,
                                     style = backgroundTranslationStyle ?: romanBgStyle,
                                     color = translationColor,
-                                    modifier =
-                                        Modifier
-                                            .fillMaxWidth()
-                                            .settleFromMix(
-                                                backgroundTranslated,
-                                                backgroundTranslationStyle ?: romanBgStyle,
-                                            ).padding(top = 4.dp),
+                                    modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
                                 )
                             }
                         }
@@ -1359,7 +1331,6 @@ internal fun InlineLyricsLine(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .settleFromMix(entry.text, origDisplayStyle)
                                     .padding(top = 4.dp),
                         ) {
                             if (isWordAnimEnabled && !origWords.isNullOrEmpty()) {
@@ -1402,7 +1373,6 @@ internal fun InlineLyricsLine(
                             modifier =
                                 Modifier
                                     .fillMaxWidth()
-                                    .settleFromMix(romanMainText, romanMainStyle)
                                     .padding(top = 4.dp),
                         ) {
                             if (isWordAnimEnabled && !romanMainWords.isNullOrEmpty()) {
@@ -1456,7 +1426,6 @@ internal fun InlineLyricsLine(
                         modifier =
                             Modifier
                                 .fillMaxWidth()
-                                .settleFromMix(translated, translatedStyle ?: bgStyle)
                                 .padding(top = 4.dp),
                     )
                 }

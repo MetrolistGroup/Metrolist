@@ -69,8 +69,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -79,9 +80,6 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
-import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -130,6 +128,7 @@ import com.metrolist.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import com.metrolist.shared.ui.components.LiveBadge
 import com.metrolist.shared.ui.components.PlayerLikeShareButtons
 import com.metrolist.shared.ui.components.PlayerPrimaryControls
+import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
 import com.metrolist.shared.ui.components.isLikedAsState
@@ -137,17 +136,22 @@ import com.metrolist.shared.ui.components.rememberTrackMarquee
 import com.metrolist.shared.ui.components.sliders.MetroProgressTransitionState
 import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.menu.CursorContextMenuState
 import com.metrolist.shared.ui.menu.SongDetailsContent
 import com.metrolist.shared.ui.menu.cursorContextMenu
+import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.player.AutomixMotion
-import com.metrolist.shared.ui.player.AutomixTime
-import com.metrolist.shared.ui.player.rememberAutomixSong
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.core.context.GlobalContext
+import kotlin.math.abs
+import kotlin.time.Duration.Companion.milliseconds
 import com.metrolist.shared.ui.components.SleepTimerDialog as SharedSleepTimerDialog
 
 @Composable
@@ -204,6 +208,11 @@ fun LyricsDrawer(
         onClose = { UiState.showLyricsDrawer = false },
         isVisible = !PlayerState.isExpanded && !UiState.videoFullscreenObscuresPlayer,
     )
+}
+
+private fun openCurrentTrackCollection() {
+    val song = PlayerState.currentTrack ?: return
+    PlaylistAlbumState.openSongAlbum(song)
 }
 
 @Composable
@@ -352,42 +361,30 @@ fun PlayerSlider(
     bufferedValueProvider: () -> Float = { bufferedValue },
     songId: String? = null,
     metroTransitionState: MetroProgressTransitionState = remember { MetroProgressTransitionState() },
-    automix: AutomixMotion? = null,
-    durationMs: Long? = null,
 ) {
-    val focusRequester = remember { FocusRequester() }
-    var focused by remember { mutableStateOf(false) }
-    // Replacing the slider cancels a drag on the previous track. Capture focus before it detaches.
-    key(songId, durationMs) {
-        val restoreFocus = remember { focused && enabled }
-        PlaybackProgressSlider(
-            automix = automix,
-            value = value,
-            valueProvider = valueProvider,
-            onValueChange = onValueChange,
-            onValueChangeFinished = onValueChangeFinished,
-            style = style,
-            isPlaying = isPlaying,
-            enabled = enabled,
-            showThumb = showThumb,
-            colors =
-                SliderDefaults.colors(
-                    activeTrackColor = color,
-                    thumbColor = if (showThumb) color else Color.Transparent,
-                    disabledActiveTrackColor = color,
-                    disabledThumbColor = if (showThumb) color else Color.Transparent,
-                    inactiveTrackColor = color.copy(alpha = 0.24f),
-                    disabledInactiveTrackColor = color.copy(alpha = 0.24f),
-                ),
-            bufferedFractionProvider = bufferedValueProvider,
-            modifier = modifier.focusRequester(focusRequester).onFocusChanged { focused = it.isFocused },
-            metroTransitionState = metroTransitionState,
-            songId = songId,
-        )
-        if (restoreFocus) {
-            LaunchedEffect(Unit) { focusRequester.requestFocus() }
-        }
-    }
+    PlaybackProgressSlider(
+        value = value,
+        valueProvider = valueProvider,
+        onValueChange = onValueChange,
+        onValueChangeFinished = onValueChangeFinished,
+        style = style,
+        isPlaying = isPlaying,
+        enabled = enabled,
+        showThumb = showThumb,
+        colors =
+            SliderDefaults.colors(
+                activeTrackColor = color,
+                thumbColor = if (showThumb) color else Color.Transparent,
+                disabledActiveTrackColor = color,
+                disabledThumbColor = if (showThumb) color else Color.Transparent,
+                inactiveTrackColor = color.copy(alpha = 0.24f),
+                disabledInactiveTrackColor = color.copy(alpha = 0.24f),
+            ),
+        bufferedFractionProvider = bufferedValueProvider,
+        modifier = modifier,
+        metroTransitionState = metroTransitionState,
+        songId = songId,
+    )
 }
 
 @Composable
@@ -419,13 +416,42 @@ fun LiveProgressBar(
 @Composable
 private fun StandardPlayerProgress(colorScheme: ColorScheme) {
     if (UiState.videoFullscreenObscuresPlayer) return
+    val playerBufferedPosition = PlayerState.playbackBufferedPosition.collectAsSecondsState()
     val playerDuration by PlayerState.playbackDuration.collectAsState()
+    val isPlaying = PlayerState.isPlaying
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
 
     val isLive = playerIsLiveStream()
+    val currentSongId = PlayerState.currentTrackOccurrenceId
     val metroTransitionState = remember { MetroProgressTransitionState() }
     var sliderWidthPx by remember { mutableIntStateOf(0) }
     val smoothPosition = rememberPlayerProgressPosition(playerDuration, sliderWidthPx, isLive)
+    // Read the initial slider value without subscribing this row to position samples.
+    val sampledProgress = if (playerDuration > 0L) PlayerState.playbackPosition.value.toFloat() / playerDuration else 0f
+    val maxProgress = if (PlayerState.isCrossfading) 0.995f else 1f
+
+    val isDragging = remember { mutableStateOf(false) }
+    var pendingSeekTargetMs by remember { mutableStateOf<Long?>(null) }
+    var dragStartPosMs by remember { mutableLongStateOf(-1L) }
+    val sliderValue = remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(pendingSeekTargetMs) {
+        val targetMs = pendingSeekTargetMs ?: return@LaunchedEffect
+        val timeout =
+            launch {
+                delay(1200.milliseconds)
+                pendingSeekTargetMs = null
+            }
+        try {
+            PlayerState.playbackPosition.collect { sample ->
+                if (!isDragging.value && sample != dragStartPosMs && abs(sample - targetMs) < 2000L) {
+                    pendingSeekTargetMs = null
+                }
+            }
+        } finally {
+            timeout.cancel()
+        }
+    }
+
     val canSeek = !isListenTogetherGuest && !isLive
 
     Row(
@@ -439,6 +465,7 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
             LiveProgressBar(
                 modifier = Modifier.weight(1f),
                 color = colorScheme.primary,
+                songId = currentSongId,
                 metroTransitionState = metroTransitionState,
             )
             PlayerProgressTime(
@@ -449,25 +476,62 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
                 textAlign = TextAlign.Center,
             )
         } else {
+            val displayPosition = {
+                when {
+                    isDragging.value || pendingSeekTargetMs != null -> (sliderValue.floatValue * playerDuration).toLong()
+                    else -> smoothPosition.longValue
+                }
+            }
             PlayerProgressTime(
-                positionProvider = { smoothPosition.displayedMs },
-                automix = smoothPosition.automix,
+                positionProvider = displayPosition,
                 style = MaterialTheme.typography.labelMedium,
                 color = colorScheme.onSurfaceVariant,
                 modifier = Modifier.widthIn(min = 52.dp),
                 textAlign = TextAlign.Center,
             )
-            PlayerSeekSlider(
-                position = smoothPosition,
-                durationMs = playerDuration,
-                enabled = canSeek,
-                color = colorScheme.primary,
+            PlayerSlider(
+                value = sampledProgress.coerceIn(0f, maxProgress),
+                songId = currentSongId,
                 metroTransitionState = metroTransitionState,
+                valueProvider = {
+                    when {
+                        isDragging.value || pendingSeekTargetMs != null -> sliderValue.floatValue
+                        playerDuration > 0L -> (smoothPosition.longValue.toFloat() / playerDuration.toFloat()).coerceIn(0f, maxProgress)
+                        else -> 0f
+                    }
+                },
+                onValueChange = {
+                    if (canSeek) {
+                        if (!isDragging.value) {
+                            isDragging.value = true
+                            dragStartPosMs = PlayerState.playbackPosition.value
+                        }
+                        pendingSeekTargetMs = null
+                        sliderValue.floatValue = it
+                    }
+                },
+                onValueChangeFinished = {
+                    if (canSeek) {
+                        val targetMs = (sliderValue.floatValue * playerDuration).toLong()
+                        PlayerState.seekTo(sliderValue.floatValue)
+                        isDragging.value = false
+                        pendingSeekTargetMs = targetMs
+                    }
+                },
+                style = Settings.shared.sliderStyle,
+                isPlaying = isPlaying,
+                color = colorScheme.primary,
                 modifier = Modifier.weight(1f).onSizeChanged { sliderWidthPx = it.width },
+                bufferedValueProvider = {
+                    if (playerDuration > 0L) {
+                        (playerBufferedPosition.value.toFloat() / playerDuration.toFloat()).coerceIn(0f, 1f)
+                    } else {
+                        0f
+                    }
+                },
+                enabled = canSeek,
             )
-            AutomixTime(
-                motion = smoothPosition.automix,
-                duration = true,
+            Text(
                 text = formatDuration(playerDuration),
                 style = MaterialTheme.typography.labelMedium,
                 color = colorScheme.onSurfaceVariant,
@@ -484,14 +548,20 @@ fun StandardBottomPlayer(
     colorScheme: ColorScheme,
     toggleWindowFullscreen: () -> Unit,
 ) {
-    val isCasting = playerIsCasting()
-    val incoming = rememberAutomixSong(PlayerState.automixArtwork, PlayerState.currentTrack?.id, !isCasting)
-    val shownTrack = incoming ?: PlayerState.currentTrack
+    val castConnection =
+        remember {
+            PlayerState.castManager.state
+                .map { it.isConnected }
+                .distinctUntilChanged()
+        }
+    val isCasting by castConnection.collectAsState(PlayerState.castManager.state.value.isConnected)
     val deviceConnectState by DesktopDeviceConnect.manager.remote.state
         .collectAsState()
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
-    val dialogs = remember { PlayerDialogState() }
-    val playerMenu = dialogs.menu
+    val playerMenu = rememberCursorContextMenuState()
+    var showSleepDialog by remember { mutableStateOf(false) }
+    var showDetailsDialog by remember { mutableStateOf(false) }
+    var showCastDialog by remember { mutableStateOf(false) }
 
     // Switch during composition so open popups dispose before Compose measures their owners.
     val windowWidth = LocalWindowInfo.current.containerSize.width
@@ -515,7 +585,7 @@ fun StandardBottomPlayer(
                 )
             }
 
-            val isLiked = shownTrack?.let { SongLikeState.isLikedAsState(it.id) } == true
+            val isLiked = PlayerState.currentTrack?.let { SongLikeState.isLikedAsState(it.id) } == true
 
             // Component fit: the labeled controls and like and share buttons need 960 dp beside the track info.
             val isCompact = width < 600.dp
@@ -546,9 +616,6 @@ fun StandardBottomPlayer(
                         Spacer(Modifier.width(8.dp))
 
                         PlayerBarTrackText(
-                            track = shownTrack,
-                            incoming = incoming,
-                            dialogs = dialogs,
                             titleStyle = MaterialTheme.typography.bodyMedium,
                             artistStyle = MaterialTheme.typography.bodySmall,
                             colorScheme = colorScheme,
@@ -562,7 +629,7 @@ fun StandardBottomPlayer(
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.End,
                     ) {
-                        PlayerBarLikeShareButtons(shownTrack, isLiked)
+                        PlayerBarLikeShareButtons(isLiked)
 
                         if (!isListenTogetherGuest) {
                             Spacer(Modifier.width(8.dp))
@@ -571,7 +638,7 @@ fun StandardBottomPlayer(
 
                         Spacer(Modifier.width(8.dp))
 
-                        PlayerMoreMenu(dialogs) {
+                        Box {
                             val arrowRotation by animateFloatAsState(
                                 targetValue = if (playerMenu.expanded) 180f else 0f,
                                 animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
@@ -591,7 +658,7 @@ fun StandardBottomPlayer(
                                 modifier = Modifier.size(36.dp),
                             ) {
                                 IconButton(
-                                    onClick = { dialogs.openTitleMenu(incoming) },
+                                    onClick = playerMenu::openAnchored,
                                     modifier = Modifier.fillMaxSize().navigationPopupSource(),
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
@@ -606,6 +673,12 @@ fun StandardBottomPlayer(
                                     )
                                 }
                             }
+
+                            PlayerBarMenu(
+                                menu = playerMenu,
+                                onShowDetails = { showDetailsDialog = true },
+                                onShowSleepTimer = { showSleepDialog = true },
+                            )
                         }
                     }
                 }
@@ -628,9 +701,6 @@ fun StandardBottomPlayer(
                             Spacer(Modifier.width(8.dp))
 
                             PlayerBarTrackText(
-                                track = shownTrack,
-                                incoming = incoming,
-                                dialogs = dialogs,
                                 titleStyle = MaterialTheme.typography.titleMedium,
                                 artistStyle = MaterialTheme.typography.bodyMedium,
                                 colorScheme = colorScheme,
@@ -640,12 +710,17 @@ fun StandardBottomPlayer(
                             if (isWide) {
                                 Spacer(Modifier.width(12.dp))
 
-                                PlayerMoreMenu(dialogs) {
+                                Box {
                                     PlayerBarLikeShareButtons(
-                                        track = shownTrack,
                                         isLiked = isLiked,
-                                        onMoreClick = { dialogs.openTitleMenu(incoming) },
+                                        onMoreClick = playerMenu::openAnchored,
                                         isMoreActive = playerMenu.expanded,
+                                    )
+
+                                    PlayerBarMenu(
+                                        menu = playerMenu,
+                                        onShowDetails = { showDetailsDialog = true },
+                                        onShowSleepTimer = { showSleepDialog = true },
                                     )
                                 }
                             }
@@ -727,7 +802,7 @@ fun StandardBottomPlayer(
                             isVideoActive = UiState.showVideoViewer,
                             onCastClick =
                                 if (!isListenTogetherGuest) {
-                                    { dialogs.showCast = true }
+                                    { showCastDialog = true }
                                 } else {
                                     null
                                 },
@@ -742,7 +817,20 @@ fun StandardBottomPlayer(
         }
     }
 
-    PlayerDialogs(dialogs)
+    PopupVisibility(visible = showCastDialog) {
+        DesktopCastDialog(onDismiss = { showCastDialog = false })
+    }
+
+    PopupVisibility(visible = showSleepDialog) {
+        SleepTimerDialog(onDismiss = { showSleepDialog = false })
+    }
+
+    PopupVisibility(visible = showDetailsDialog) {
+        MediaDetailsDialog(
+            song = PlayerState.currentTrack,
+            onDismiss = { showDetailsDialog = false },
+        )
+    }
 }
 
 @Composable
@@ -793,38 +881,34 @@ private fun PlayerBarCover(size: Dp) {
 
 @Composable
 private fun PlayerBarTrackText(
-    track: SongItem?,
-    incoming: SongItem?,
-    dialogs: PlayerDialogState,
     titleStyle: TextStyle,
     artistStyle: TextStyle,
     colorScheme: ColorScheme,
     modifier: Modifier = Modifier,
 ) {
-    val artists = track?.artists.orEmpty()
-    Column(modifier.playerTitleMenu(incoming, dialogs)) {
+    val artists = PlayerState.currentTrack?.artists.orEmpty()
+    Column(modifier) {
         val trackMarquee =
             rememberTrackMarquee(
-                track?.id.orEmpty(),
+                PlayerState.currentTrack?.id.orEmpty(),
                 !UiState.videoFullscreenObscuresPlayer,
                 10_000L,
             )
         Text(
-            track?.title ?: stringResource(Res.string.not_playing),
+            PlayerState.currentTrack?.title ?: stringResource(Res.string.not_playing),
             style = titleStyle,
             fontWeight = FontWeight.SemiBold,
             maxLines = 1,
             color = colorScheme.onSurface,
             modifier =
                 Modifier
-                    .desktopAutomixTitle(incoming != null && !PlayerState.isExpanded)
                     .wrapContentWidth(Alignment.Start)
                     .then(trackMarquee)
                     .clickable(
-                        enabled = track != null,
+                        enabled = PlayerState.currentTrack != null,
                         indication = null,
                         interactionSource = remember { MutableInteractionSource() },
-                    ) { track?.let(PlaylistAlbumState::openSongAlbum) },
+                    ) { openCurrentTrackCollection() },
         )
 
         Row(
@@ -832,7 +916,7 @@ private fun PlayerBarTrackText(
             trackMarquee,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            if (track?.isExplicit == true) {
+            if (PlayerState.currentTrack?.isExplicit == true) {
                 ExplicitBadge()
                 Spacer(Modifier.width(4.dp))
             }
@@ -865,28 +949,54 @@ private fun PlayerBarTrackText(
 
 @Composable
 private fun PlayerBarLikeShareButtons(
-    track: SongItem?,
     isLiked: Boolean,
     onMoreClick: (() -> Unit)? = null,
     isMoreActive: Boolean = false,
 ) {
     PlayerLikeShareButtons(
         isLiked = isLiked,
-        onLikeClick = { track?.let { PlayerState.toggleLike(it) } },
+        onLikeClick = { PlayerState.currentTrack?.let { PlayerState.toggleLike(it) } },
         onShareClick = {
-            track?.let {
-                AppState.shareLink(ShareUrls.song(it.id), it.title)
+            PlayerState.currentTrack?.let { track ->
+                AppState.shareLink(ShareUrls.song(track.id), track.title)
             }
         },
         onAltShareClick = { onCopied ->
-            track?.let {
-                AppState.shareLink(ShareUrls.song(it.id), it.title, onCopied)
+            PlayerState.currentTrack?.let { track ->
+                AppState.shareLink(ShareUrls.song(track.id), track.title, onCopied)
             }
         },
         onMoreClick = onMoreClick,
         isMoreActive = isMoreActive,
         groupHeight = 36.dp,
         iconSize = 18.dp,
+    )
+}
+
+@Composable
+private fun PlayerBarMenu(
+    menu: CursorContextMenuState,
+    onShowDetails: () -> Unit,
+    onShowSleepTimer: () -> Unit,
+) {
+    PlayerMenuPanel(
+        expanded = menu.expanded,
+        offset = menu.offset,
+        onDismiss = menu::dismiss,
+        onShowAddToPlaylistDialog = {
+            menu.dismiss()
+            PlayerState.currentTrack?.let { song ->
+                PlayerState.showAddToPlaylistSong = song
+            }
+        },
+        onShowDetailsDialog = {
+            menu.dismiss()
+            onShowDetails()
+        },
+        onShowSleepTimerDialog = {
+            menu.dismiss()
+            onShowSleepTimer()
+        },
     )
 }
 

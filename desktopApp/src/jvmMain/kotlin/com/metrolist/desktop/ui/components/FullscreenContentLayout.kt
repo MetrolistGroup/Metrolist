@@ -75,7 +75,6 @@ import com.metrolist.shared.ui.components.lyrics.LyricsSelectionState
 import com.metrolist.shared.ui.components.lyrics.LyricsShareDialog
 import com.metrolist.shared.ui.components.lyrics.LyricsView
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.player.rememberAutomixMotion
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
@@ -358,12 +357,8 @@ internal fun DesktopLyricsContent(
     }
     val lyricsProvidedByFmt = stringResource(Res.string.lyrics_provided_by)
 
-    val motion = rememberAutomixMotion(PlayerState.automixArtwork, currentSongId, isVisible && !castStatus.first)
-    val incoming = if (motion != null) LyricsState.incomingLyrics.collectAsState().value else null
     Box(modifier = Modifier.fillMaxSize()) {
         LyricsView(
-            automixMotion = motion,
-            incomingLyrics = incoming,
             noLyricsText = stringResource(Res.string.no_lyrics_for_this_track),
             translationProgress = if (isMatchingTrack) LyricsState.translationProgress else LyricsTranslationProgress(),
             autoScrollText = stringResource(Res.string.lyrics_auto_scroll_btn),
@@ -409,11 +404,7 @@ internal fun DesktopLyricsContent(
             isPlaying = PlayerState.isPlaying,
             isVisible = isVisible,
             lyricsRetimed = isMatchingTrack && LyricsState.mvLyricsRetimed,
-            onSeek = { pos, source ->
-                if (Settings.shared.lyricsClickToSeek && PlayerState.currentTrack?.id == currentSongId) {
-                    PlayerState.seekToPosition(pos, source)
-                }
-            },
+            onSeek = { pos, source -> if (Settings.shared.lyricsClickToSeek) PlayerState.seekToPosition(pos, source) },
             isLoading = LyricsState.isLyricsLoading || (currentSongId != null && currentSongId != LyricsState.currentLyricsSongId),
             onLyricsClosed = { SkiaCacheCleaner.schedulePurge() },
             textSizeMultiplier = textSizeMultiplier,

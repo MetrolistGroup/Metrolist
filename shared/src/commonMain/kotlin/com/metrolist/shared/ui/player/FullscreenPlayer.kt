@@ -133,7 +133,6 @@ import kotlin.time.Duration.Companion.milliseconds
 fun FullscreenPlayerContent(
     viewModel: PlayerViewModel,
     currentSong: PlayerViewModel.SongUiModel?,
-    titleSong: PlayerViewModel.SongUiModel?,
     isPlaying: Boolean,
     duration: Long,
     isLiked: Boolean,
@@ -245,7 +244,6 @@ fun FullscreenPlayerContent(
                 }
                 FullscreenControlsOverlay(
                     currentSong = currentSong,
-                    titleSong = titleSong,
                     isPlaying = isPlaying,
                     duration = duration,
                     isLiked = isLiked,
@@ -340,7 +338,6 @@ fun FullscreenPlayerContent(
 @Composable
 private fun FullscreenControlsOverlay(
     currentSong: PlayerViewModel.SongUiModel?,
-    titleSong: PlayerViewModel.SongUiModel?,
     isPlaying: Boolean,
     duration: Long,
     isLiked: Boolean,
@@ -392,12 +389,6 @@ private fun FullscreenControlsOverlay(
         }
     }
 
-    val automix =
-        rememberAutomixMotion(
-            viewModel.automixArtworkState,
-            currentSong?.id,
-            contentActive && visible && !isCasting && !uiState.isLive && duration > 0L,
-        )
     val currentSecond by viewModel.currentPosition.collectPlaybackDisplayState(contentActive && visible) {
         it.coerceAtLeast(0L) / 1_000L
     }
@@ -479,15 +470,14 @@ private fun FullscreenControlsOverlay(
 
                     Column {
                         Text(
-                            modifier = Modifier.automixTitle(titleSong?.id != currentSong?.id),
-                            text = titleSong?.title ?: stringResource(Res.string.unknown),
+                            text = currentSong?.title ?: stringResource(Res.string.unknown),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
                             maxLines = 1,
                         )
                         PlayerArtistLine(
-                            artists = titleSong?.artists,
+                            artists = currentSong?.artists,
                             onNavigateToArtist = onNavigateToArtist,
                             style = MaterialTheme.typography.titleMedium,
                             color = Color.White.copy(alpha = 0.7f),
@@ -530,9 +520,7 @@ private fun FullscreenControlsOverlay(
                         horizontalArrangement = Arrangement.SpaceBetween,
                         verticalAlignment = Alignment.Bottom,
                     ) {
-                        AutomixTime(
-                            motion = automix,
-                            combined = true,
+                        Text(
                             text = "${formatDuration(currentSecond * 1_000L)} /\u00a0${formatDuration(duration)}",
                             style = MaterialTheme.typography.labelLarge.copy(textDirection = TextDirection.Ltr),
                             color = Color.White.copy(alpha = 0.8f),
@@ -567,7 +555,6 @@ private fun FullscreenControlsOverlay(
                         isCasting = isCasting,
                         songId = currentSong?.id,
                         showTimers = false,
-                        automix = automix,
                         isLive = viewModel.uiState.value.isLive,
                     )
 

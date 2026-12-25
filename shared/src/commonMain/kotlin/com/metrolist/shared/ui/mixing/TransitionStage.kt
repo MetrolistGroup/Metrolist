@@ -1,15 +1,14 @@
 package com.metrolist.shared.ui.mixing
 
-import androidx.compose.animation.core.AnimationState
-import androidx.compose.animation.core.animateDecay
 import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.exponentialDecay
 import androidx.compose.animation.core.snap
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
-import androidx.compose.foundation.gestures.calculateZoom
+import androidx.compose.foundation.gestures.awaitHorizontalTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.awaitTouchSlopOrCancellation
+import androidx.compose.foundation.gestures.drag
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -34,10 +33,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -62,14 +59,10 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.AwaitPointerEventScope
-import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerInputScope
-import androidx.compose.ui.input.pointer.isCtrlPressed
-import androidx.compose.ui.input.pointer.isOutOfBounds
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.input.pointer.positionChange
-import androidx.compose.ui.input.pointer.util.VelocityTracker
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.CustomAccessibilityAction
@@ -80,7 +73,6 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.mixing_bars
 import com.metrolist.shared.generated.resources.mixing_move_back_bar
@@ -92,10 +84,8 @@ import com.metrolist.shared.generated.resources.mixing_stop_preview
 import com.metrolist.shared.generated.resources.mixing_time_position
 import com.metrolist.shared.playback.BEATS_PER_BAR
 import com.metrolist.shared.playback.MIXING_WAVEFORM_PER_SECOND
-import com.metrolist.shared.playback.automix.MIXING_PEAKS_PER_SECOND
 import com.metrolist.shared.playback.automix.MixPreviewPlayhead
 import com.metrolist.shared.playback.automix.MixPreviewStatus
-import com.metrolist.shared.playback.automix.MixPreviewWaveforms
 import com.metrolist.shared.playback.mix.Curve
 import com.metrolist.shared.playback.mix.CurvePoint
 import com.metrolist.shared.playback.mix.toCurve
@@ -107,9 +97,6 @@ import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Job
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
@@ -123,11 +110,8 @@ import kotlin.math.roundToInt
 internal class StageAudio(
     val status: State<MixPreviewStatus>,
     val playhead: State<MixPreviewPlayhead?>,
-    val waveforms: State<MixPreviewWaveforms>,
     val matched: State<Boolean>,
     val toggle: () -> Unit,
-    val playSong: (incoming: Boolean, fromSeconds: Double) -> Unit,
-    val stop: () -> Unit,
 )
 
 private val LANE_HEIGHT = 84.dp
@@ -145,12 +129,6 @@ private val CURVE_INSET = 10.dp
 
 // Each side of the blend shows this share of its length.
 private const val MARGIN_SHARE = 0.18
-private const val MIN_ZOOM = 0.5f
-private const val MAX_ZOOM = 4f
-
-// One notch of Ctrl + scroll.
-private const val SCROLL_ZOOM = 1.1f
-private val MIN_FLING = 200.dp
 private const val UNHEARD_ALPHA = 0.2f
 private const val GAIN_STEPS = 256
 
@@ -167,35 +145,19 @@ private class Axis(
     fun seconds(x: Float) = overlap / 2 + (x - width / 2) / perSecond
 }
 
-/** A song's loudness as the stage draws it: [perSecond] values a second, [shape] giving each byte's height. */
-private class Peaks(
-    val values: ByteArray,
-    val perSecond: Int,
-    val shape: FloatArray,
-)
-
-private val LINEAR_SHAPE = FloatArray(256) { it / 255f }
-
-// The stored envelope holds peaks, so it gets the curve the decoded one already has.
-private val STORED_SHAPE = FloatArray(256) { (it / 255f).pow(1.5f) }
-
-private fun peaksOf(
-    decoded: ByteArray?,
-    analysis: SongAnalysisEntity?,
-): Peaks? =
-    decoded?.let { Peaks(it, MIXING_PEAKS_PER_SECOND, LINEAR_SHAPE) }
-        ?: analysis?.waveform?.let { Peaks(it, MIXING_WAVEFORM_PER_SECOND, STORED_SHAPE) }
+// The stored envelope holds peaks. Drawn like this, single hits stand out.
+private val WAVE_SHAPE = FloatArray(256) { (it / 255f).pow(1.5f) }
 
 /** One lane's loudness per column, reused between frames. */
 private class LaneShapes {
     private var levels = FloatArray(0)
-    private var cached: Peaks? = null
+    private var cached: ByteArray? = null
     private var cachedPerSecond = 0f
     private var cachedFirst = 0L
 
     /** How loud each column from [first] on is, between its average and its peak so single hits stay visible, at [perSecond] columns a second; -1 outside the song. */
     fun levels(
-        peaks: Peaks,
+        peaks: ByteArray,
         perSecond: Float,
         first: Long,
         count: Int,
@@ -205,19 +167,19 @@ private class LaneShapes {
         cached = peaks
         cachedPerSecond = perSecond
         cachedFirst = first
-        val perColumn = peaks.perSecond / perSecond.toDouble()
+        val perColumn = MIXING_WAVEFORM_PER_SECOND / perSecond.toDouble()
         for (i in 0 until count) {
             val column = first + i
             val from = floor(column * perColumn).toInt()
-            if (column < 0 || from >= peaks.values.size) {
+            if (column < 0 || from >= peaks.size) {
                 levels[i] = -1f
                 continue
             }
             var loudest = 0f
             var sum = 0f
-            val to = max(from + 1, floor((column + 1) * perColumn).toInt()).coerceAtMost(peaks.values.size)
+            val to = max(from + 1, floor((column + 1) * perColumn).toInt()).coerceAtMost(peaks.size)
             for (index in from until to) {
-                val level = peaks.shape[peaks.values[index].toInt() and 0xFF]
+                val level = WAVE_SHAPE[peaks[index].toInt() and 0xFF]
                 loudest = max(loudest, level)
                 sum += level
             }
@@ -238,7 +200,7 @@ private class Lane(
 /**
  * Both songs on one time axis around the blend: the outgoing song above, the incoming one below, each standing on its
  * lane's floor at the height its volume gives it, so a volume curve runs along the tops. What isn't heard is faint. A drag
- * slides a song under the blend box, a handle changes the blend's length, a pinch zooms and a long press plays one song alone.
+ * slides a song under the blend box and a handle changes the blend's length.
  */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -251,24 +213,18 @@ internal fun TransitionStage(
     val motion = MaterialTheme.motionScheme
     val density = LocalDensity.current
     val haptics = rememberMetrolistHaptics()
-    val scope = rememberCoroutineScope()
-    var zoom by remember(state) { mutableFloatStateOf(1f) }
     // The axis holds still while a handle is dragged, so the box can be seen growing under the finger.
     var heldSpan by remember(state) { mutableStateOf<Double?>(null) }
     var dragged by remember(state) { mutableStateOf<Boolean?>(null) }
-    var pinching by remember(state) { mutableStateOf(false) }
 
-    val span = heldSpan ?: (state.overlapSeconds * (1 + 2 * MARGIN_SHARE) / zoom)
-    val shownSpan by animateFloatAsState(span.toFloat(), if (pinching) snap() else motion.fastSpatialSpec())
+    val span = heldSpan ?: (state.overlapSeconds * (1 + 2 * MARGIN_SHARE))
+    val shownSpan by animateFloatAsState(span.toFloat(), motion.fastSpatialSpec())
     val shownOverlap by animateFloatAsState(state.overlapSeconds.toFloat(), motion.fastSpatialSpec())
     val follow = if (state.isInteracting) snap<Float>() else motion.fastSpatialSpec()
     val outgoingStart by animateFloatAsState(state.outgoingStart.toFloat(), follow)
     val incomingStart by animateFloatAsState(state.incomingStart.toFloat(), follow)
 
     val lanes = remember { listOf(Lane(incoming = false), Lane(incoming = true)) }
-    val waveforms = audio?.waveforms?.value
-    val outgoingPeaks = remember(waveforms?.outgoing, state.outgoing) { peaksOf(waveforms?.outgoing, state.outgoing) }
-    val incomingPeaks = remember(waveforms?.incoming, state.incoming) { peaksOf(waveforms?.incoming, state.incoming) }
     val spec = state.toSpec()
     val automation = remember(spec) { spec.automation() }
     // Without a blend the songs change over gaplessly, at full volume.
@@ -286,31 +242,21 @@ internal fun TransitionStage(
                 rememberUpdatedState(
                     StageGestures(
                         state = state,
-                        audio = audio,
                         // Gestures act on where things are going, not on where the animation is.
                         axis = Axis(width, state.overlapSeconds, span),
                         editing = editing != null,
                         lanes = lanes,
                         haptics = haptics,
-                        scope = scope,
-                        zoomBy = { factor -> zoom = (zoom * factor).coerceIn(MIN_ZOOM, MAX_ZOOM) },
-                        resetZoom = { zoom = 1f },
                         holdSpan = { heldSpan = it },
                         onDragged = { dragged = it },
-                        onPinching = { pinching = it },
                     ),
                 )
-            Box(
-                Modifier
-                    .fillMaxSize()
-                    .pointerInput(state) { stageGestures { gestures.value } }
-                    .pointerInput(state) { scrollZoom { gestures.value.zoomBy(it) } },
-            ) {
+            Box(Modifier.fillMaxSize().pointerInput(state) { stageGestures { gestures.value } }) {
                 Canvas(Modifier.fillMaxSize()) {
                     drawBlendBox(axis, colors.surfaceContainerHighest)
                     drawSong(
                         lanes[0].shapes,
-                        outgoingPeaks,
+                        state.outgoing?.waveform,
                         axis,
                         outgoingStart.toDouble(),
                         curvePlot(axis, incoming = false),
@@ -321,7 +267,7 @@ internal fun TransitionStage(
                     )
                     drawSong(
                         lanes[1].shapes,
-                        incomingPeaks,
+                        state.incoming?.waveform,
                         axis,
                         incomingStart.toDouble(),
                         curvePlot(axis, incoming = true),
@@ -381,17 +327,12 @@ internal fun TransitionStage(
 /** What a touch on the stage reads and changes, as of the last composition. */
 private class StageGestures(
     val state: TransitionEditorState,
-    val audio: StageAudio?,
     val axis: Axis,
     val editing: Boolean,
     val lanes: List<Lane>,
     val haptics: MetrolistHaptics,
-    val scope: CoroutineScope,
-    val zoomBy: (Float) -> Unit,
-    val resetZoom: () -> Unit,
     val holdSpan: (Double?) -> Unit,
     val onDragged: (incoming: Boolean?) -> Unit,
-    val onPinching: (Boolean) -> Unit,
 )
 
 /** The index of the bar line at or before a song's blend start. */
@@ -412,34 +353,14 @@ private fun StageGestures.slide(
     if (state.barAt(incoming) != bar) haptics.perform(HapticEvent.SEGMENT_TICK)
 }
 
-private suspend fun PointerInputScope.scrollZoom(zoomBy: (Float) -> Unit) =
-    awaitPointerEventScope {
-        while (true) {
-            val event = awaitPointerEvent()
-            if (event.type != PointerEventType.Scroll || !event.keyboardModifiers.isCtrlPressed) continue
-            zoomBy(
-                SCROLL_ZOOM.pow(
-                    -event.changes
-                        .first()
-                        .scrollDelta.y,
-                ),
-            )
-            event.changes.forEach(PointerInputChange::consume)
-        }
-    }
-
-private suspend fun PointerInputScope.stageGestures(current: () -> StageGestures) {
-    var fling: Job? = null
-    var tappedAt = 0L
+private suspend fun PointerInputScope.stageGestures(current: () -> StageGestures) =
     awaitEachGesture {
         val down = awaitFirstDown()
-        fling?.cancel()
         val stage = current()
         val state = stage.state
         val position = down.position
-        val handleTop = LANE_HEIGHT.toPx()
         val onHandle =
-            position.y in handleTop..handleTop + MIDDLE_HEIGHT.toPx() &&
+            position.y in LANE_HEIGHT.toPx()..INCOMING_TOP.toPx() &&
                 minOf(abs(position.x - stage.axis.x(0.0)), abs(position.x - stage.axis.x(state.overlapSeconds))) <=
                 HANDLE_REACH.toPx()
         if (onHandle) {
@@ -450,150 +371,60 @@ private suspend fun PointerInputScope.stageGestures(current: () -> StageGestures
             when {
                 position.y < LANE_HEIGHT.toPx() -> false
                 position.y >= INCOMING_TOP.toPx() -> true
-                else -> null
+                else -> return@awaitEachGesture
             }
-        val plot = incoming?.let { curvePlot(stage.axis, it) }
-        val points = incoming?.takeIf { stage.editing }?.let(state::points).orEmpty()
-        val point =
-            points.indices
-                .map { it to (plot!!.offset(points[it]) - position).getDistance() }
-                .filter { it.second <= HANDLE_REACH.toPx() }
-                .minByOrNull { it.second }
-                ?.first
-        if (incoming != null) stage.lanes[if (incoming) 1 else 0].focus.requestFocus()
+        stage.lanes[if (incoming) 1 else 0].focus.requestFocus()
+        val plot = curvePlot(stage.axis, incoming)
+        val points = if (stage.editing) state.points(incoming) else emptyList()
 
-        var travel = Offset.Zero
-        var released = false
-        // Null once the finger moved or lifted, or a second one came down; a timeout is a long press.
-        val settled =
-            withTimeoutOrNull(viewConfiguration.longPressTimeoutMillis) {
-                while (true) {
-                    val event = awaitPointerEvent()
-                    if (event.changes.count { it.pressed } > 1) break
-                    val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                    if (change.isConsumed) break
-                    if (!change.pressed) {
-                        released = !change.isOutOfBounds(size, extendedTouchPadding)
-                        break
-                    }
-                    travel += change.positionChange()
-                    if (travel.getDistance() > viewConfiguration.touchSlop) break
-                }
+        fun distance(index: Int) = (plot.offset(points[index]) - position).getDistance()
+        val point = points.indices.minByOrNull(::distance)?.takeIf { distance(it) <= HANDLE_REACH.toPx() }
+
+        // A mostly vertical drag belongs to the editor's scroll, unless it starts on a point.
+        val moved =
+            if (point != null) {
+                awaitTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
+            } else {
+                awaitHorizontalTouchSlopOrCancellation(down.id) { change, _ -> change.consume() }
             }
-        val pinch = currentEvent.changes.count { it.pressed } > 1
-        val audio = stage.audio
-        when {
-            pinch -> {
-                pinch(current)
+        if (moved == null) {
+            val up = currentEvent.changes.firstOrNull { it.id == down.id } ?: return@awaitEachGesture
+            if (up.pressed || up.isConsumed) return@awaitEachGesture
+            val x = position.x
+            if (point != null) {
+                state.removePoint(incoming, point)
+            } else if (points.isNotEmpty() && x in plot.x(0.0)..plot.x(1.0) &&
+                abs(plot.y(points.toCurve().at(plot.u(x))) - position.y) <= HANDLE_REACH.toPx()
+            ) {
+                // Only a tap on the curve itself adds a point there.
+                state.addPoint(incoming, plot.u(x), plot.value(position.y))
             }
+            return@awaitEachGesture
+        }
 
-            settled == null && incoming != null && point == null && audio != null -> {
-                val second = state.start(incoming) + stage.axis.seconds(position.x)
-                audio.playSong(incoming, second.coerceAtLeast(0.0))
-                stage.haptics.perform(HapticEvent.LONG_PRESS)
-                try {
-                    do {
-                        val event = awaitPointerEvent()
-                        event.changes.forEach(PointerInputChange::consume)
-                    } while (event.changes.any { it.pressed })
-                } finally {
-                    audio.stop()
-                }
-            }
-
-            released -> {
-                val x = position.x
-                when {
-                    point != null -> {
-                        state.removePoint(incoming!!, point)
-                    }
-
-                    points.isNotEmpty() && x in plot!!.x(0.0)..plot.x(1.0) &&
-                        abs(plot.y(points.toCurve().at(plot.u(x))) - position.y) <= HANDLE_REACH.toPx() -> {
-                        // Only a tap on the curve itself adds a point there.
-                        state.addPoint(incoming, plot.u(x), plot.value(position.y))
-                    }
-
-                    down.uptimeMillis - tappedAt < viewConfiguration.doubleTapTimeoutMillis -> {
-                        stage.resetZoom()
-                    }
-
-                    else -> {
-                        tappedAt = down.uptimeMillis
-                    }
-                }
-            }
-
-            // A point held past the long press before it moves is still being dragged.
-            incoming != null && (travel != Offset.Zero || (point != null && settled == null)) -> {
-                // A mostly vertical drag belongs to the editor's scroll.
-                if (point == null && abs(travel.y) > abs(travel.x)) return@awaitEachGesture
-                val velocity = VelocityTracker()
-                state.isInteracting = true
-                var dragging = true
-                try {
-                    if (point == null) {
-                        stage.onDragged(incoming)
-                        current().slide(incoming, travel.x)
-                    }
-                    // A point owns the movement that crossed touch slop, before the parent scroll sees it.
-                    var event = if (point != null && settled != null) currentEvent else awaitPointerEvent()
-                    while (true) {
-                        val change = event.changes.firstOrNull { it.id == down.id } ?: break
-                        if (change.isConsumed || !change.pressed) break
-                        velocity.addPosition(change.uptimeMillis, change.position)
-                        val delta = change.positionChange()
-                        change.consume()
-                        if (point != null) {
-                            val live = curvePlot(current().axis, incoming)
-                            state.movePoint(incoming, point, live.u(change.position.x), live.value(change.position.y))
-                        } else {
-                            current().slide(incoming, delta.x)
-                        }
-                        event = awaitPointerEvent()
-                    }
-                    dragging = false
-                } finally {
-                    // Cancelled mid-drag, the stage is gone or rebuilt; nothing is left to settle.
-                    if (dragging || point != null) {
-                        state.isInteracting = false
-                        stage.onDragged(null)
-                    }
-                }
-                if (point == null) {
-                    val speed = velocity.calculateVelocity().x
-                    fling = stage.scope.launch { flingSong(current, incoming, speed.takeIf { abs(it) > MIN_FLING.toPx() } ?: 0f) }
-                }
+        fun follow(
+            change: PointerInputChange,
+            deltaX: Float,
+        ) {
+            change.consume()
+            if (point != null) {
+                val live = curvePlot(current().axis, incoming)
+                state.movePoint(incoming, point, live.u(change.position.x), live.value(change.position.y))
+            } else {
+                current().slide(incoming, deltaX)
             }
         }
-    }
-}
-
-/** A flicked song keeps going and slows down, then settles on a beat; a new touch stops it where it is. */
-private suspend fun flingSong(
-    current: () -> StageGestures,
-    incoming: Boolean,
-    velocity: Float,
-) {
-    val state = current().state
-    try {
-        var last = 0f
-        if (velocity != 0f) {
-            AnimationState(0f, velocity).animateDecay(exponentialDecay()) {
-                val before = state.start(incoming)
-                val delta = value - last
-                last = value
-                current().slide(incoming, delta)
-                // At the start's limit there is nowhere left to go.
-                if (delta != 0f && state.start(incoming) == before) cancelAnimation()
-            }
+        state.isInteracting = true
+        if (point == null) stage.onDragged(incoming)
+        try {
+            follow(moved, moved.position.x - position.x)
+            drag(moved.id) { follow(it, it.positionChange().x) }
+        } finally {
+            if (point == null) state.moveStart(incoming, 0.0, snap = true, toBar = true)
+            state.isInteracting = false
+            stage.onDragged(null)
         }
-    } finally {
-        state.moveStart(incoming, 0.0, snap = true, toBar = true)
-        state.isInteracting = false
-        current().onDragged(null)
     }
-}
 
 /** Either handle changes the blend's length to the offered bar count nearest to where it is dragged. */
 private suspend fun AwaitPointerEventScope.dragHandle(
@@ -622,20 +453,6 @@ private suspend fun AwaitPointerEventScope.dragHandle(
     } finally {
         state.isInteracting = false
         current().holdSpan(null)
-    }
-}
-
-private suspend fun AwaitPointerEventScope.pinch(current: () -> StageGestures) {
-    current().onPinching(true)
-    try {
-        do {
-            val event = awaitPointerEvent()
-            val zoom = event.calculateZoom()
-            if (zoom != 1f) current().zoomBy(zoom)
-            event.changes.forEach(PointerInputChange::consume)
-        } while (event.changes.any { it.pressed })
-    } finally {
-        current().onPinching(false)
     }
 }
 
@@ -835,7 +652,7 @@ private fun DrawScope.drawBlendBox(
  */
 private fun DrawScope.drawSong(
     shapes: LaneShapes,
-    peaks: Peaks?,
+    peaks: ByteArray?,
     axis: Axis,
     songStart: Double,
     plot: CurvePlot,

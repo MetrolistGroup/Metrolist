@@ -1,19 +1,13 @@
 package com.metrolist.shared.playback.automix
 
-import org.metrolist.beatweave.StereoPcm
-import java.io.BufferedOutputStream
-import java.io.Closeable
 import java.io.File
 import java.io.IOException
-import java.nio.ByteBuffer
-import java.nio.ByteOrder
 import java.nio.channels.FileChannel
 import java.util.WeakHashMap
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 const val AUTOMIX_ANALYSIS_SAMPLE_RATE = 22050
-private const val BYTES_PER_STEREO_FRAME = 8
 
 /** Coordinate publication, player attachment and removal of evictable Mix audio. */
 object AutomixCache {
@@ -70,19 +64,16 @@ object AutomixCache {
         return false
     }
 
-    private val sources = listOf("automix-sources", "mixing-analysis", "automix/analysis", "automix/preview")
+    private val sources = listOf("automix-sources", "mixing-analysis")
     private val renders = listOf("automix")
 
     // Desktop download folders can overlap any of these. Only reclaim names written by Mix.
     private const val VIDEO_ID = "[A-Za-z0-9_-]{11}"
-    private const val SAFE_ID = "[A-Za-z0-9._-]+"
     private val audioNames =
         mapOf(
             "automix-sources" to Regex("""$VIDEO_ID(?:\.\d+(?:\.tmp)?)?"""),
             "mixing-analysis" to Regex("""$VIDEO_ID(?:\.\d+\.tmp)?"""),
-            "analysis" to Regex("""$SAFE_ID\.mono(?:\.tmp)?"""),
-            "preview" to Regex("""-?\d+\.f32"""),
-            "automix" to Regex("""mix--?\d+\.pcm|$SAFE_ID\.decoding|$SAFE_ID\.(head|tail|blend|eof)@\d+@\d+\.(f32|mono)"""),
+            "automix" to Regex("""mix--?\d+\.pcm"""),
         )
 
     internal fun audioFiles(directory: File): List<File> {
@@ -149,78 +140,33 @@ object AutomixCache {
 
 internal fun safeFileName(id: String) = id.replace(Regex("[^A-Za-z0-9._-]"), "_")
 
-/** Interleaved little-endian float32 stereo PCM on disk. Positional reads are thread-safe. */
-class FileStereoPcm(
-    val file: File,
+/** A decoded part of a song in memory: interleaved 16-bit stereo on the song's own frames, silent outside the part. */
+internal class SongPcm(
     val sampleRate: Int,
-) : StereoPcm,
-    Closeable {
-    private val channel = AutomixCache.openPcm(file)
-    val frameCount: Long = channel.size() / BYTES_PER_STEREO_FRAME
-    override val durationSeconds: Double = frameCount.toDouble() / sampleRate
+    startSeconds: Double,
+) {
+    val startFrame = (startSeconds * sampleRate).roundToLong()
+    private var samples = ShortArray(sampleRate * 2 * 60)
+    private var size = 0
+    val endFrame get() = startFrame + size / 2
 
-    override fun read(
-        startSeconds: Double,
-        frames: Int,
-        outputSampleRate: Int,
-    ): FloatArray = readFrames((startSeconds * outputSampleRate).roundToLong(), frames, outputSampleRate)
+    fun add(block: ShortArray) {
+        if (size + block.size > samples.size) samples = samples.copyOf(maxOf(samples.size * 3 / 2, size + block.size))
+        block.copyInto(samples, size)
+        size += block.size
+    }
 
-    override fun readFrames(
-        startFrame: Long,
-        frames: Int,
-        outputSampleRate: Int,
+    fun read(
+        frame: Long,
+        count: Int,
     ): FloatArray {
-        require(outputSampleRate == sampleRate) { "Automix PCM is decoded at the mix rate" }
-        val output = FloatArray(frames * 2)
-        val first = startFrame.coerceAtLeast(0L)
-        val last = (startFrame + frames).coerceAtMost(frameCount)
-        if (last <= first) return output
-        val buffer = ByteBuffer.allocate(((last - first) * BYTES_PER_STEREO_FRAME).toInt()).order(ByteOrder.LITTLE_ENDIAN)
-        var position = first * BYTES_PER_STEREO_FRAME
-        while (buffer.hasRemaining()) {
-            val read = channel.read(buffer, position)
-            if (read < 0) break
-            position += read
-        }
-        buffer.flip()
-        val offset = ((first - startFrame) * 2).toInt()
-        buffer.asFloatBuffer().get(output, offset, buffer.remaining() / 4)
+        val output = FloatArray(count * 2)
+        val from = ((frame - startFrame) * 2).coerceIn(-output.size.toLong(), size.toLong()).toInt()
+        for (i in maxOf(0, -from) until minOf(output.size, size - from)) output[i] = samples[from + i] / 32768f
         return output
     }
 
-    override fun close() = channel.close()
-}
-
-/** Streams decoded PCM into a [FileStereoPcm] file. */
-class AutomixPcmWriter(
-    file: File,
-) : Closeable {
-    private val output = BufferedOutputStream(file.outputStream(), 1 shl 16)
-    private val scratch = ByteBuffer.allocate(1 shl 16).order(ByteOrder.LITTLE_ENDIAN)
-    var frames = 0L
-        private set
-
-    fun writeStereo(interleaved: FloatArray) {
-        frames += interleaved.size / 2
-        var offset = 0
-        while (offset < interleaved.size) {
-            if (scratch.remaining() < 4) flushScratch()
-            val count = minOf(interleaved.size - offset, scratch.remaining() / 4)
-            scratch.asFloatBuffer().put(interleaved, offset, count)
-            scratch.position(scratch.position() + count * 4)
-            offset += count
-        }
-    }
-
-    private fun flushScratch() {
-        val bytes = scratch.position()
-        scratch.clear()
-        output.write(scratch.array(), 0, bytes)
-    }
-
-    override fun close() {
-        output.use { flushScratch() }
-    }
+    fun mono() = FloatArray(size / 2) { (samples[2 * it] + samples[2 * it + 1]) / 65536f }
 }
 
 /** Growable mono float buffer for analysis audio. */

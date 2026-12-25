@@ -68,8 +68,6 @@ import com.metrolist.shared.generated.resources.share_song_to_story
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
-import com.metrolist.shared.playback.automix.AutomixArtworkState
-import com.metrolist.shared.playback.automix.visibleAutomixArtwork
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerMenuAction
@@ -83,8 +81,6 @@ import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.viewmodels.LyricsUiState
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.youtube.playback.PlaybackResource
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
@@ -140,7 +136,8 @@ class AndroidPlayerPlatform(
                 if (transition.progress >= 1f) {
                     null
                 } else if (transition.nextSong.id == currentSongId) {
-                    transition.outgoingSong?.thumbnail
+                    // A blend ends on the incoming cover, so nothing is left to fade out.
+                    transition.outgoingSong?.thumbnail.takeUnless { transition.isMix }
                 } else {
                     transition.nextSong.thumbnail
                 }
@@ -149,6 +146,7 @@ class AndroidPlayerPlatform(
         return remember(nextArtwork, crossfade) {
             PlayerArtworkCrossfade(
                 nextArtworkUrl = nextArtwork,
+                isMix = nextArtwork != null && crossfade.value?.isMix == true,
                 progressProvider = {
                     val transition = crossfade.value
                     transition?.let {
@@ -157,18 +155,6 @@ class AndroidPlayerPlatform(
                 },
             )
         }
-    }
-
-    @Composable
-    override fun automixArtwork(): AutomixArtworkState? {
-        val visibleArtwork =
-            remember(playerConnection) {
-                playerConnection.automixArtworkState.map(::visibleAutomixArtwork).distinctUntilChanged()
-            }
-        val initialArtwork = remember(playerConnection) { visibleAutomixArtwork(playerConnection.automixArtworkState.value) }
-        val artwork by visibleArtwork.collectAsState(initial = initialArtwork)
-        val castState by playerConnection.castState.collectAsState()
-        return artwork.takeUnless { castState.isConnected }
     }
 
     @Composable
@@ -295,7 +281,6 @@ class AndroidPlayerPlatform(
     @Composable
     override fun PlayerMenu(
         viewModel: PlayerViewModel,
-        menuSong: SongItem?,
         hasSleepTimerButton: Boolean,
         onDismiss: () -> Unit,
         onNavigateToAlbum: (String) -> Unit,
@@ -309,7 +294,6 @@ class AndroidPlayerPlatform(
         val playbackPitch by playerConnection.playbackPitchFlow.collectAsState()
         AndroidPlayerMenu(
             playerViewModel = viewModel,
-            menuSong = menuSong,
             hasSleepTimerButton = hasSleepTimerButton,
             volume = volume,
             onVolumeChange = playerConnection::setVolume,
@@ -329,14 +313,13 @@ class AndroidPlayerPlatform(
     @Composable
     override fun SongDetailsSheet(
         viewModel: PlayerViewModel,
-        menuSong: SongItem?,
         onDismiss: () -> Unit,
     ) {
         val uiState by viewModel.uiState.collectAsState()
         val detailSong by playerConnection.currentSong.collectAsState()
         val volume by playerConnection.volume.collectAsState()
         AndroidSongDetailsSheet(
-            song = menuSong ?: detailSong?.let { it.copy(thumbnail = uiState.currentSong?.displayThumbnail ?: it.thumbnail) },
+            song = detailSong?.let { it.copy(thumbnail = uiState.currentSong?.displayThumbnail ?: it.thumbnail) },
             playbackResource = playerConnection.getCurrentPlaybackResource(),
             volume = volume,
             onDismiss = onDismiss,
@@ -449,7 +432,9 @@ class AndroidPlayerPlatform(
                 currentSong.let { song -> viewModel.selectLyricsProviderResult(song.id, result) }
             },
             onShowLyricsOffset = onShowLyricsOffset,
-            onLyricsChanged = viewModel::refreshEditedLyrics,
+            onLyricsChanged = {
+                currentSong.let { song -> viewModel.refreshEditedLyrics(song.id) }
+            },
         )
     }
 

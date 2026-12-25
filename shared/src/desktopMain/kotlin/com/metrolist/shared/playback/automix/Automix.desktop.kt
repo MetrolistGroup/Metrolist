@@ -16,36 +16,18 @@ internal actual fun automixPlatform(): AutomixPlatform? {
 internal actual fun decodeAutomixTrack(
     source: File,
     sampleRate: Int?,
-    stereoOut: File,
-    withAnalysisAudio: Boolean,
     window: AutomixWindow,
     isCancelled: () -> Boolean,
-): DecodedAutomixTrack {
-    val startUs =
-        if (window.fromEnd) {
-            val durationUs = probeDurationUs(source)
-            check(durationUs > 0) { "Unknown duration" }
-            (durationUs - (window.seconds * 1_000_000).toLong()).coerceAtLeast(0L)
-        } else {
-            (window.startSeconds * 1_000_000).toLong()
-        }
-    val endUs = if (window.fromEnd) Long.MAX_VALUE else saturatingEndUs(startUs, window.seconds)
-    val writer = AutomixPcmWriter(stereoOut)
-    val rate =
-        writer.use {
-            decodeFloat(source, sampleRate, channels = 2, startUs, endUs, isCancelled) { samples ->
-                val chunk = FloatArray(samples.remaining())
-                samples.get(chunk)
-                writer.writeStereo(chunk)
-            }
-        }
-    val mono =
-        if (withAnalysisAudio) {
-            decodeMono(source, startUs, endUs, isCancelled).toAnalysisArray(writer.frames, rate)
-        } else {
-            null
-        }
-    return DecodedAutomixTrack(FileStereoPcm(stereoOut, rate), mono, startUs / 1_000_000.0)
+): SongPcm {
+    val start = window.startSeconds ?: (songSeconds(source) - window.seconds).coerceAtLeast(0.0)
+    val startUs = (start * 1_000_000).toLong()
+    val endUs = if (window.fromEnd) Long.MAX_VALUE else startUs + (window.seconds * 1_000_000).toLong()
+    var pcm: SongPcm? = null
+    decodeFloat(source, sampleRate, channels = 2, startUs, endUs, isCancelled) { samples, rate ->
+        val target = pcm ?: SongPcm(rate, start).also { pcm = it }
+        target.add(ShortArray(samples.remaining()) { s16(samples.get()) })
+    }
+    return checkNotNull(pcm) { "No decoded audio" }
 }
 
 internal actual fun decodeAutomixMono(
@@ -53,29 +35,21 @@ internal actual fun decodeAutomixMono(
     urgent: Boolean,
     isCancelled: () -> Boolean,
 ): FloatArray {
-    val mono = decodeMono(source, 0L, Long.MAX_VALUE, isCancelled)
+    val mono = MonoPcmBuffer()
+    decodeFloat(source, AUTOMIX_ANALYSIS_SAMPLE_RATE, channels = 1, 0L, Long.MAX_VALUE, isCancelled) { samples, _ ->
+        while (samples.hasRemaining()) mono.add(samples.get())
+    }
     return mono.toAnalysisArray(mono.size.toLong(), AUTOMIX_ANALYSIS_SAMPLE_RATE)
 }
 
-private fun decodeMono(
-    source: File,
-    startUs: Long,
-    endUs: Long,
-    isCancelled: () -> Boolean,
-): MonoPcmBuffer {
-    val buffer = MonoPcmBuffer()
-    decodeFloat(source, AUTOMIX_ANALYSIS_SAMPLE_RATE, channels = 1, startUs, endUs, isCancelled) { samples ->
-        while (samples.hasRemaining()) buffer.add(samples.get())
-    }
-    return buffer
-}
-
-private fun probeDurationUs(source: File): Long {
+private fun songSeconds(source: File): Double {
     val grabber = FFmpegFrameGrabber(source.absolutePath)
     return try {
         grabber.videoStream = -2
         grabber.start()
-        grabber.getLengthInTime()
+        val length = grabber.getLengthInTime()
+        check(length > 0) { "Unknown duration" }
+        length / 1_000_000.0
     } finally {
         runCatching { grabber.stop() }
         runCatching { grabber.release() }
@@ -90,8 +64,8 @@ private fun decodeFloat(
     startUs: Long,
     endUs: Long,
     isCancelled: () -> Boolean,
-    onSamples: (FloatBuffer) -> Unit,
-): Int {
+    onSamples: (FloatBuffer, rate: Int) -> Unit,
+) {
     val grabber = FFmpegFrameGrabber(source.absolutePath)
     try {
         grabber.videoStream = -2
@@ -109,9 +83,7 @@ private fun decodeFloat(
             // Seeking lands on an earlier packet; trim to the exact window.
             val first = ((startUs - frame.timestamp) * rate / 1_000_000).coerceIn(0L, allFrames.toLong()).toInt()
             val last =
-                if (endUs ==
-                    Long.MAX_VALUE
-                ) {
+                if (endUs == Long.MAX_VALUE) {
                     allFrames
                 } else {
                     ((endUs - frame.timestamp) * rate / 1_000_000).coerceIn(0L, allFrames.toLong()).toInt()
@@ -119,11 +91,10 @@ private fun decodeFloat(
             if (last > first) {
                 samples.position(samples.position() + first * channels)
                 samples.limit(samples.position() + (last - first) * channels)
-                onSamples(samples)
+                onSamples(samples, rate)
             }
             if (last < allFrames) break
         }
-        return grabber.sampleRate
     } finally {
         runCatching { grabber.stop() }
         runCatching { grabber.release() }

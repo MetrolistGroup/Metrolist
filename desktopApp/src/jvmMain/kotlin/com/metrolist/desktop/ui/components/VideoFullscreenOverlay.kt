@@ -124,7 +124,6 @@ import com.metrolist.shared.ui.menu.CursorDropdownMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.widthBreakpoint
-import com.metrolist.shared.ui.player.AutomixTime
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
@@ -567,19 +566,15 @@ private fun FullscreenVideoControls(
     onShowDetailsDialog: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val duration by PlayerState.playbackDuration.collectAsState()
+    val isDraggingState = remember { mutableStateOf(false) }
+    val dragProgressState = remember { mutableFloatStateOf(0f) }
+    val duration by PlayerState.player.duration.collectAsState(0L)
     val isLive = playerIsLiveStream()
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
     var sliderWidthPx by remember { mutableIntStateOf(0) }
     val smoothPosition = rememberPlayerProgressPosition(duration, sliderWidthPx, isLive)
-    val seek = smoothPosition.seek
-    val dragProgressState = remember(seek) { mutableFloatStateOf(0f) }
-    DisposableEffect(seek) {
-        onDispose { if (seek.isDragging) onDraggingChange(false) }
-    }
-    val currentOccurrenceId = PlayerState.currentTrackOccurrenceId
     var pendingSeek by rememberPendingSeekPosition(
-        songId = currentOccurrenceId,
+        songId = PlayerState.currentTrack?.id,
         durationMs = duration,
         enabled = !isListenTogetherGuest && !isLive && duration > 0L,
         position = { PlayerState.playbackPosition.value },
@@ -621,6 +616,7 @@ private fun FullscreenVideoControls(
             ) {
                 val canSeek = !isListenTogetherGuest && !isLive
                 val metroTransitionState = remember { MetroProgressTransitionState() }
+                val currentOccurrenceId = PlayerState.currentTrackOccurrenceId
 
                 if (isLive) {
                     LiveBadge()
@@ -648,9 +644,8 @@ private fun FullscreenVideoControls(
                     )
                 } else {
                     PlayerProgressTime(
-                        automix = smoothPosition.automix,
                         positionProvider = {
-                            if (seek.isDragging) {
+                            if (isDraggingState.value) {
                                 (dragProgressState.floatValue * duration).toLong()
                             } else {
                                 pendingSeek?.targetMs ?: smoothPosition.longValue
@@ -660,14 +655,12 @@ private fun FullscreenVideoControls(
                         color = Color.White.copy(alpha = 0.9f),
                     )
                     PlayerSlider(
-                        durationMs = duration,
-                        automix = smoothPosition.automix,
                         songId = currentOccurrenceId,
                         metroTransitionState = metroTransitionState,
                         value = remember { sampledProgress.coerceIn(0f, 1f) },
                         valueProvider = {
                             when {
-                                seek.isDragging -> dragProgressState.floatValue
+                                isDraggingState.value -> dragProgressState.floatValue
                                 pendingSeek != null -> pendingSeek!!.targetMs.toFloat() / duration
                                 duration > 0L -> (smoothPosition.longValue.toFloat() / duration).coerceIn(0f, 1f)
                                 else -> 0f
@@ -675,18 +668,19 @@ private fun FullscreenVideoControls(
                         },
                         onValueChange = {
                             if (canSeek) {
-                                if (!seek.isDragging) seek.start()
                                 pendingSeek = null
+                                isDraggingState.value = true
                                 onDraggingChange(true)
                                 dragProgressState.floatValue = it
                                 onUserInteract()
                             }
                         },
                         onValueChangeFinished = {
-                            onDraggingChange(false)
-                            if (seek.finish() && canSeek) {
+                            if (canSeek) {
                                 val targetProgress = dragProgressState.floatValue
                                 pendingSeek = PendingSeekPosition((targetProgress * duration).toLong(), PlayerState.playbackPosition.value)
+                                isDraggingState.value = false
+                                onDraggingChange(false)
                                 PlayerState.seekTo(targetProgress)
                                 onUserInteract()
                             }
@@ -698,9 +692,7 @@ private fun FullscreenVideoControls(
                         enabled = canSeek,
                         modifier = Modifier.weight(1f).onSizeChanged { sliderWidthPx = it.width },
                     )
-                    AutomixTime(
-                        motion = smoothPosition.automix,
-                        duration = true,
+                    Text(
                         text = formatDuration(duration),
                         style = MaterialTheme.typography.labelMedium,
                         color = Color.White.copy(alpha = 0.9f),

@@ -21,9 +21,6 @@ import com.metrolist.shared.playback.SleepTimerController
 import com.metrolist.shared.playback.audioQualityOf
 import com.metrolist.shared.playback.automix.AUTOMIX_ARM_LEAD_MS
 import com.metrolist.shared.playback.automix.Automix
-import com.metrolist.shared.playback.automix.AutomixArtworkState
-import com.metrolist.shared.playback.automix.AutomixArtworkTracker
-import com.metrolist.shared.playback.automix.AutomixPlayback
 import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.isMixingTransition
@@ -139,20 +136,6 @@ internal class AndroidQueueTransitions(
     private var crossfadeFramesActive = false
     private var crossfadeSkip: PlaybackCrossfadeSkip? = null
     val crossfadeState: StateFlow<AndroidCrossfadeState?> = crossfadeController.state
-    private val automixArtwork =
-        AutomixArtworkTracker {
-            AutomixPlayback(
-                instanceId = player.currentPlaybackInstanceId,
-                song = player.currentSong.value,
-                queue = player.queueState.value,
-                positionMs = player.currentPosition.value,
-                durationMs = player.duration.value,
-                nextDurationMs = player.nextPlaybackDurationMs,
-                isPlaying = player.isPlaying.value,
-                speed = player.playbackSpeed.value,
-            )
-        }
-    val automixArtworkState: StateFlow<AutomixArtworkState?> = automixArtwork.state
     private var armedAutomix: ArmedAutomix? = null
 
     val unclippedDurationMs: Long get() = armedAutomix?.originalDurationMs ?: player.duration.value
@@ -235,16 +218,6 @@ internal class AndroidQueueTransitions(
         scope.launch {
             combine(
                 player.currentPosition,
-                player.currentSong,
-                player.isPlaying,
-                player.playbackSpeed,
-                player.queueState,
-            ) { _, _, _, _, _ -> }.collect { automixArtwork.update() }
-        }
-
-        scope.launch {
-            combine(
-                player.currentPosition,
                 player.duration,
                 player.isPlaying,
             ) { position, duration, isPlaying ->
@@ -256,9 +229,9 @@ internal class AndroidQueueTransitions(
                         cancelNextTrackPreload(reason = "the player dropped the splice")
                     } else if (position >= transition.fadeStartMs) {
                         if (crossfadeController.state.value == null) {
-                            crossfadeController.start(automix.nextSong, player.currentSong.value)
+                            crossfadeController.start(automix.nextSong, player.currentSong.value, isMix = true)
                         }
-                        crossfadeController.update(playbackCrossfadeProgress(transition.fadeStartMs, transition.fadeEndMs, position))
+                        crossfadeController.update(transition.progressAt(position))
                     } else {
                         crossfadeController.cancel()
                     }
@@ -685,7 +658,6 @@ internal class AndroidQueueTransitions(
                 if (mixToken != null && isCurrentMix() && player.armAutomixSplice(mixToken, transition)) {
                     nextTrackPreloadToken = mixToken
                     armedAutomix = ArmedAutomix(mixToken, transition, playbackSong, originalDurationMs)
-                    automixArtwork.arm(transition, playbackSong, origin, trigger.currentPlaybackInstanceId)
                     Timber.tag(AUTOMIX_TAG).d("Armed %s -> %s, blend at %d", currentVideoId, nextSong.id, transition.fadeStartMs)
                 } else {
                     nextTrackPreloadToken = null
@@ -711,7 +683,6 @@ internal class AndroidQueueTransitions(
 
     /** Forgets the armed splice; the player drops the splice itself with its preload. */
     private fun endAutomix(disarmReason: String? = null) {
-        automixArtwork.disarm()
         if (armedAutomix == null) return
         disarmReason?.let { Timber.tag(AUTOMIX_TAG).d("Disarmed: %s", it) }
         armedAutomix = null
@@ -1120,10 +1091,7 @@ internal class AndroidQueueTransitions(
             cancelNextTrackPreload()
             return false
         }
-        // Sample the outgoing song's last moment before the swap replaces it.
-        automixArtwork.update(completedPlaybackInstanceId)
         val swapped = player.swapToPreloadedQueueNext(token, resource, preloadedQueueSongForPromotion())
-        if (swapped) automixArtwork.complete()
         endAutomix("the handover failed".takeUnless { swapped })
         // A render still running is for a change that has now happened.
         nextTrackPreloadJob?.cancel()

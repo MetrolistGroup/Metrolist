@@ -199,12 +199,7 @@ internal fun DesktopLyricsContent(
                         ) {
                             Box {
                                 IconButton(
-                                    onClick = {
-                                        PlayerState.automixArtwork.value
-                                            ?.interaction
-                                            ?.dismissLyrics()
-                                        showLyricsMenu = !showLyricsMenu
-                                    },
+                                    onClick = { showLyricsMenu = !showLyricsMenu },
                                     modifier = Modifier.size(36.dp).navigationPopupSource(),
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {

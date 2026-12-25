@@ -550,24 +550,20 @@ fun DesktopWindowScope.TopBarWithPlayer(
                                             modifier = Modifier.weight(1f),
                                             verticalArrangement = Arrangement.Center,
                                         ) {
-                                            val incoming = rememberDesktopAutomixSong()
-                                            val shownTrack = incoming ?: currentTrack
                                             Text(
-                                                shownTrack.title,
+                                                currentTrack.title,
                                                 style = MaterialTheme.typography.bodySmall,
                                                 fontWeight = FontWeight.SemiBold,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
                                                 color = colorScheme.onPrimaryContainer,
                                                 modifier =
-                                                    Modifier
-                                                        .desktopAutomixTitle(incoming != null && !PlayerState.isExpanded)
-                                                        .playbackMarquee(
-                                                            iterations = if (UiState.videoFullscreenObscuresPlayer) 0 else 1,
-                                                        ),
+                                                    Modifier.playbackMarquee(
+                                                        iterations = if (UiState.videoFullscreenObscuresPlayer) 0 else 1,
+                                                    ),
                                             )
                                             Text(
-                                                shownTrack.artists.displayNames(),
+                                                currentTrack.artists.displayNames(),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
@@ -1527,7 +1523,7 @@ private fun TopBarPlaybackProgress(color: Color) {
     // Throttled to one step per pixel instead of redrawing the window on every position sample.
     val position = rememberPlayerProgressPosition(duration.value, widthPx, isLive = false)
     Canvas(Modifier.fillMaxWidth().height(3.dp).onSizeChanged { widthPx = it.width }) {
-        val fraction = position.automix?.fraction ?: if (duration.value > 0L) position.longValue.toFloat() / duration.value else 0f
+        val fraction = if (duration.value > 0L) position.longValue.toFloat() / duration.value else 0f
         val progress = fraction.coerceIn(0f, if (PlayerState.isCrossfading) 0.995f else 1f)
         drawRect(color.copy(alpha = 0.2f))
         drawRect(

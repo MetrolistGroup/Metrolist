@@ -39,10 +39,10 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.Saver
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -94,7 +94,6 @@ import com.metrolist.shared.playback.MixingPresets
 import com.metrolist.shared.playback.MixingTransitionChanges
 import com.metrolist.shared.playback.automix.MixPreviewSource
 import com.metrolist.shared.playback.automix.MixPreviewStatus
-import com.metrolist.shared.playback.automix.MixingLivePreview
 import com.metrolist.shared.playback.automix.mixingLivePreview
 import com.metrolist.shared.playback.fadesWithoutAnalysis
 import com.metrolist.shared.playback.mixingPlaylistKey
@@ -339,76 +338,43 @@ private fun rememberEditorPreview(
     host: TransitionPreviewHost?,
 ): StageAudio? {
     if (host == null) return null
-    var session by remember(state.from.id, state.to.id, host) { mutableStateOf(mixingLivePreview(host::suspendPreview)) }
-    val engine = session
-    // The decoded audio outlives a state that is replaced when better beats arrive.
-    val latest by rememberUpdatedState(state)
-    var failed by remember(engine) { mutableStateOf(false) }
-    var pending by remember(state.from.id, state.to.id, host) { mutableStateOf<(MixingLivePreview.() -> Unit)?>(null) }
+    val engine = remember(state.from.id, state.to.id, host) { mixingLivePreview(host::suspendPreview) }
+    // Null while the audio is being decoded.
+    var loaded by remember(engine) { mutableStateOf<Boolean?>(null) }
+    var attempt by remember(engine) { mutableIntStateOf(0) }
+    // The bars to play before the blend, once everything is ready.
+    var pending by remember(engine) { mutableStateOf<Int?>(null) }
 
     fun stop() {
         pending = null
-        session.stop()
+        engine.stop()
     }
 
     fun request(
+        leadBars: Int,
         automatic: Boolean = false,
-        start: MixingLivePreview.() -> Unit,
     ) {
-        if (automatic && (!host.allowAutomatic || failed)) return
-        if (failed) session = mixingLivePreview(host::suspendPreview)
-        pending = start
+        if (automatic && (!host.allowAutomatic || loaded == false)) return
+        if (loaded == false) attempt++
+        pending = leadBars
     }
 
     DisposableEffect(engine) {
         host.onSuspend = {
             pending = null
-            engine.releaseFocus()
+            engine.close()
         }
         onDispose {
             host.onSuspend = null
             engine.close()
         }
     }
-    var playback by remember(engine) { mutableStateOf(engine.status.value) }
-    LaunchedEffect(engine) { engine.status.collect { playback = it } }
-    val status = remember(engine) { derivedStateOf { if (pending != null) MixPreviewStatus.LOADING else playback } }
+    val playback = engine.status.collectAsState()
+    val status = remember(engine) { derivedStateOf { if (pending != null) MixPreviewStatus.LOADING else playback.value } }
     val playhead = engine.playhead.collectAsState()
-    val waveforms = engine.waveforms.collectAsState()
     val matched = engine.matched.collectAsState()
     LaunchedEffect(engine) { host.volume.collect { engine.volume = it } }
     LaunchedEffect(host) { host.playbackStarts.collect { host.suspendPreview() } }
-    LaunchedEffect(engine, pending) {
-        val start = pending ?: return@LaunchedEffect
-        engine.ready.first { it }
-        if (pending !== start || !engine.ready.value) return@LaunchedEffect
-        val paused = host.pausePlayback()
-        if (pending !== start) return@LaunchedEffect
-        if (paused && engine.ready.value) {
-            host.allowAutomatic = true
-            engine.update(latest.toSpec())
-            engine.start()
-            // Don't expose a stopped preview between the request and the first status emission.
-            playback = engine.status.value
-        }
-        pending = null
-    }
-    LaunchedEffect(engine) {
-        val sources =
-            try {
-                host.source(latest.from)?.let { from -> host.source(latest.to)?.let { from to it } }
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                Logger.w("TransitionEditor", "No audio to preview", error)
-                null
-            }
-        if (sources == null || !engine.load(sources.first, sources.second, latest.outgoing, latest.incoming, latest.toSpec())) {
-            failed = true
-            pending = null
-            engine.releaseFocus()
-        }
-    }
     LaunchedEffect(engine, state) {
         var heard = state.toSpec()
         engine.retime(state.outgoing, state.incoming, heard)
@@ -426,26 +392,43 @@ private fun rememberEditorPreview(
                 } else {
                     engine.update(spec)
                     if (engine.status.value == MixPreviewStatus.STOPPED && pending == null) {
-                        request(automatic = true) { play(leadBars = 1) }
+                        request(leadBars = 1, automatic = true)
                     }
                 }
             }
     }
 
+    LaunchedEffect(engine, attempt) {
+        loaded = null
+        val ready =
+            try {
+                val from = host.source(state.from)
+                val to = from?.let { host.source(state.to) }
+                to != null && engine.load(from, to)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: Exception) {
+                Logger.w("TransitionEditor", "No audio to preview", error)
+                false
+            }
+        if (!ready) pending = null
+        loaded = ready
+    }
+    LaunchedEffect(engine, pending, loaded) {
+        val leadBars = pending ?: return@LaunchedEffect
+        if (loaded != true) return@LaunchedEffect
+        if (host.pausePlayback()) {
+            host.allowAutomatic = true
+            engine.play(leadBars)
+        }
+        pending = null
+    }
+
     return StageAudio(
         status = status,
         playhead = playhead,
-        waveforms = waveforms,
         matched = matched,
-        toggle = {
-            if (status.value == MixPreviewStatus.STOPPED) {
-                request { play(leadBars = 2) }
-            } else {
-                stop()
-            }
-        },
-        playSong = { incoming, fromSeconds -> request { playSong(incoming, fromSeconds) } },
-        stop = ::stop,
+        toggle = { if (status.value == MixPreviewStatus.STOPPED) request(leadBars = 2) else stop() },
     )
 }
 

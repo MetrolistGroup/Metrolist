@@ -94,17 +94,9 @@ private const val PACKETS_PER_BUFFER = 32
 internal actual fun decodeAutomixTrack(
     source: File,
     sampleRate: Int?,
-    stereoOut: File,
-    withAnalysisAudio: Boolean,
     window: AutomixWindow,
     isCancelled: () -> Boolean,
-): DecodedAutomixTrack =
-    withDecoderFallback { batch ->
-        val mono = if (withAnalysisAudio) MonoResampler() else null
-        val writer = AutomixPcmWriter(stereoOut)
-        val (outputRate, startSeconds) = decode(source, sampleRate, writer, mono, window, true, batch, isCancelled)
-        DecodedAutomixTrack(FileStereoPcm(stereoOut, outputRate), mono?.toArray(outputRate, writer.frames), startSeconds)
-    }
+): SongPcm = withDecoderFallback { batch -> checkNotNull(decode(source, sampleRate, null, window, true, batch, isCancelled)) }
 
 internal actual fun decodeAutomixMono(
     source: File,
@@ -113,8 +105,8 @@ internal actual fun decodeAutomixMono(
 ): FloatArray =
     withDecoderFallback { batch ->
         val mono = MonoResampler()
-        val (rate, _) = decode(source, null, null, mono, AutomixWindow.WHOLE, urgent, batch, isCancelled)
-        mono.toArray(rate)
+        decode(source, null, mono, AutomixWindow(0.0, Double.MAX_VALUE), urgent, batch, isCancelled)
+        mono.toArray()
     }
 
 // Some vendor codecs reject large buffers at configure time or on the first batch. Restart with fresh PCM sinks.
@@ -134,16 +126,16 @@ private inline fun <T> withDecoderFallback(decode: (Boolean) -> T): T {
     return decode(false)
 }
 
+/** Feeds [mono], or returns the stereo PCM when that is null. */
 private fun decode(
     source: File,
     sampleRate: Int?,
-    writer: AutomixPcmWriter?,
     mono: MonoResampler?,
     window: AutomixWindow,
     urgent: Boolean,
     batch: Boolean,
     isCancelled: () -> Boolean,
-): Pair<Int, Double> {
+): SongPcm? {
     val extractor = MediaExtractor()
     val callbacks = HandlerThread("AutomixDecoder")
     var codec: MediaCodec? = null
@@ -157,22 +149,20 @@ private fun decode(
         val format = extractor.getTrackFormat(track)
         val durationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else 0L
         check(!window.fromEnd || durationUs > 0) { "Unknown duration" }
-        val windowUs = (window.seconds * 1_000_000).toLong()
-        val wantedUs = if (window.fromEnd) (durationUs - windowUs).coerceAtLeast(0L) else (window.startSeconds * 1_000_000).toLong()
-        // A cached window is found again by its start in milliseconds.
-        val startUs = wantedUs - wantedUs % 1_000
-        val endUs = if (window.fromEnd) Long.MAX_VALUE else saturatingEndUs(startUs, window.seconds)
+        val start = window.startSeconds ?: (durationUs / 1_000_000.0 - window.seconds).coerceAtLeast(0.0)
+        val startUs = (start * 1_000_000).toLong()
+        val endUs = if (window.fromEnd || mono != null) Long.MAX_VALUE else startUs + (window.seconds * 1_000_000).toLong()
         // The seek can land a packet late, and the first packets only prime the decoder. The sink drops what is early.
         if (startUs > SEEK_PRE_ROLL_US) extractor.seekTo(startUs - SEEK_PRE_ROLL_US, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
         val mime = format.getString(MediaFormat.KEY_MIME)!!
-        val pcm = PcmSink(sampleRate, writer, mono, startUs, endUs)
+        val pcm = PcmSink(sampleRate, mono, start, startUs, endUs)
         val header =
             (0..2).mapNotNull { format.getByteBuffer("csd-$it") }.map { data ->
                 ByteArray(data.remaining()).also { data.duplicate().get(it) }
             }
         if (mime == MediaFormat.MIMETYPE_AUDIO_OPUS && OpusPcmDecoder.supports(header)) {
-            OpusPcmDecoder(header, writer == null).use { decodeOpus(extractor, format, it, pcm, isCancelled) }
-            return pcm.finish() to startUs / 1_000_000.0
+            OpusPcmDecoder(header, mono != null).use { decodeOpus(extractor, format, it, pcm, isCancelled) }
+            return pcm.finish()
         }
         codec = MediaCodec.createDecoderByType(mime)
         format.setInteger(MediaFormat.KEY_PRIORITY, if (urgent) 0 else 1)
@@ -223,12 +213,11 @@ private fun decode(
             codec.releaseOutputBuffer(index, false)
             if (done) break
         }
-        return pcm.finish() to startUs / 1_000_000.0
+        return pcm.finish()
     } finally {
         runCatching { codec?.release() }
         callbacks.quit()
         extractor.release()
-        writer?.close()
     }
 }
 
@@ -271,15 +260,15 @@ private fun decodeOpus(
     }
 }
 
-/** Cuts decoded PCM16 to the window and passes it to the analysis and the render. */
+/** Cuts decoded PCM16 to the window and passes it to the analysis or the render. */
 private class PcmSink(
     private val sampleRate: Int?,
-    private val writer: AutomixPcmWriter?,
     private val mono: MonoResampler?,
+    private val startSeconds: Double,
     private val startUs: Long,
     private val endUs: Long,
 ) {
-    private var outputRate = 0
+    private var stereo: SongPcm? = null
     private var resampler: PcmResampler? = null
     private var samples = ShortArray(0)
 
@@ -290,13 +279,7 @@ private class PcmSink(
         rate: Int,
         timeUs: Long,
     ): Boolean {
-        if (outputRate == 0) {
-            require(rate > 0 && channels > 0)
-            outputRate = sampleRate ?: rate
-            if (writer != null && rate != outputRate) {
-                resampler = PcmResampler(rate, 2, outputRate) { writer.writeStereo(it.toFloats()) }
-            }
-        }
+        require(rate > 0 && channels > 0)
         // A seek can land before the window, and priming samples can have negative times.
         val frames = pcm.remaining() / channels
 
@@ -308,26 +291,34 @@ private class PcmSink(
             if (samples.size != count) samples = ShortArray(count)
             pcm.position(pcm.position() + first * channels)
             pcm.get(samples)
-            mono?.append(samples, channels, rate)
-            if (writer != null) {
-                val stereo =
-                    if (channels == 2) {
-                        samples
-                    } else {
-                        ShortArray((last - first) * 2) { samples[(it / 2) * channels + if (channels > 1) it % 2 else 0] }
-                    }
-                resampler?.queue(stereo.toByteBuffer())
-                    ?: writer.writeStereo(FloatArray(stereo.size) { stereo[it] / 32768f })
-            }
+            if (mono != null) mono.append(samples, channels, rate) else store(samples, channels, rate)
         }
         return last < frames
     }
 
-    /** Flushes the resampler and returns the rate of the written PCM. */
-    fun finish(): Int {
+    private fun store(
+        samples: ShortArray,
+        channels: Int,
+        rate: Int,
+    ) {
+        val target =
+            stereo ?: SongPcm(sampleRate ?: rate, startSeconds).also {
+                stereo = it
+                if (rate != it.sampleRate) resampler = PcmResampler(rate, it.sampleRate, it::add)
+            }
+        val block =
+            if (channels == 2) {
+                samples
+            } else {
+                ShortArray(samples.size / channels * 2) { samples[(it / 2) * channels + if (channels > 1) it % 2 else 0] }
+            }
+        resampler?.queue(block) ?: target.add(block)
+    }
+
+    fun finish(): SongPcm? {
         resampler?.end()
-        check(outputRate > 0) { "No decoded audio" }
-        return outputRate
+        check(mono != null || stereo != null) { "No decoded audio" }
+        return stereo
     }
 }
 
@@ -414,13 +405,11 @@ private fun feed(
 private class MonoResampler {
     private val mono = MonoPcmBuffer()
     private var frames = 0L
+    private var rate = 0
     private var phase = 0
     private var previous = 0
 
-    fun toArray(
-        rate: Int,
-        frameCount: Long = frames,
-    ): FloatArray = mono.toAnalysisArray(frameCount, rate)
+    fun toArray(): FloatArray = mono.toAnalysisArray(frames, rate)
 
     fun append(
         samples: ShortArray,
@@ -428,15 +417,16 @@ private class MonoResampler {
         inputRate: Int,
     ) {
         frames += samples.size / channels
-        val rate = AUTOMIX_ANALYSIS_SAMPLE_RATE
+        rate = inputRate
+        val step = AUTOMIX_ANALYSIS_SAMPLE_RATE
         for (i in samples.indices step channels) {
             val current = if (channels == 1) samples[i].toInt() else (samples[i] + samples[i + 1]) / 2
             while (phase <= 0) {
-                val sample = (current * (rate + phase) - previous * phase) / rate
+                val sample = (current * (step + phase) - previous * phase) / step
                 mono.add(sample / 32768f)
                 phase += inputRate
             }
-            phase -= rate
+            phase -= step
             previous = current
         }
     }
@@ -446,26 +436,24 @@ private class MonoResampler {
 // streams, swap in a windowed-sinc resampler if mixed-rate transitions sound dull.
 private class PcmResampler(
     inputRate: Int,
-    channels: Int,
     outputRate: Int,
-    private val sink: (ByteBuffer) -> Unit,
+    private val sink: (ShortArray) -> Unit,
 ) {
     private val sonic =
         SonicAudioProcessor().apply {
             setOutputSampleRateHz(outputRate)
-            configure(AudioProcessor.AudioFormat(inputRate, channels, C.ENCODING_PCM_16BIT))
+            configure(AudioProcessor.AudioFormat(inputRate, 2, C.ENCODING_PCM_16BIT))
             flush(AudioProcessor.StreamMetadata.DEFAULT)
         }
-    private val passthrough = !sonic.isActive
 
-    fun queue(input: ByteBuffer) {
-        if (passthrough) return sink(input)
+    fun queue(samples: ShortArray) {
+        val input = ByteBuffer.allocateDirect(samples.size * 2).order(ByteOrder.nativeOrder())
+        input.asShortBuffer().put(samples)
         sonic.queueInput(input)
         drain()
     }
 
     fun end() {
-        if (passthrough) return
         sonic.queueEndOfStream()
         drain()
     }
@@ -474,17 +462,10 @@ private class PcmResampler(
         while (true) {
             val output = sonic.output
             if (!output.hasRemaining()) return
-            sink(output.order(ByteOrder.LITTLE_ENDIAN))
+            val samples = ShortArray(output.remaining() / 2)
+            output.asShortBuffer().get(samples)
+            output.position(output.limit())
+            sink(samples)
         }
     }
-}
-
-private fun ShortArray.toByteBuffer(): ByteBuffer =
-    ByteBuffer.allocate(size * 2).order(ByteOrder.LITTLE_ENDIAN).also { it.asShortBuffer().put(this) }
-
-private fun ByteBuffer.toFloats(): FloatArray {
-    val samples = ShortArray(remaining() / 2)
-    asShortBuffer().get(samples)
-    position(limit())
-    return FloatArray(samples.size) { samples[it] / 32768f }
 }

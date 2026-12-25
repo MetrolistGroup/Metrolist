@@ -16,18 +16,6 @@ data class MixPreviewPlayhead(
     val incomingSeconds: Double?,
 )
 
-/** Values per second in [MixPreviewWaveforms]. */
-const val MIXING_PEAKS_PER_SECOND = 400
-
-/**
- * Each song's loudness, [MIXING_PEAKS_PER_SECOND] values of 0–255 per second, shaped so single hits stand out; null until
- * that song is decoded whole.
- */
-class MixPreviewWaveforms(
-    val outgoing: ByteArray? = null,
-    val incoming: ByteArray? = null,
-)
-
 /** [LOADING] is a requested playback waiting for the audio it needs to be decoded. */
 enum class MixPreviewStatus { STOPPED, LOADING, PLAYING }
 
@@ -38,21 +26,16 @@ enum class MixPreviewStatus { STOPPED, LOADING, PLAYING }
 interface MixingLivePreview {
     /** The local master volume, separate from both songs' normalization. */
     var volume: Float
-    val ready: StateFlow<Boolean>
     val status: StateFlow<MixPreviewStatus>
     val playhead: StateFlow<MixPreviewPlayhead?>
-    val waveforms: StateFlow<MixPreviewWaveforms>
 
     /** Whether the current spec plays beat to beat, and not as a plain fade. */
     val matched: StateFlow<Boolean>
 
-    /** Decodes both songs, first around the points of [spec]; returns false if decoding failed. Call once. */
+    /** Takes both songs and decodes them around the current spec's blend; returns false if that failed. */
     suspend fun load(
         outgoing: MixPreviewSource,
         incoming: MixPreviewSource,
-        outgoingAnalysis: SongAnalysisEntity?,
-        incomingAnalysis: SongAnalysisEntity?,
-        spec: MixingTransitionSpec,
     ): Boolean
 
     /**
@@ -71,17 +54,9 @@ interface MixingLivePreview {
     /** Loops the blend with two bars either side, starting [leadBars] bars before it. */
     fun play(leadBars: Int = 2)
 
-    /** Plays one song alone, from [fromSeconds] on its own clock. */
-    fun playSong(
-        incoming: Boolean,
-        fromSeconds: Double,
-    )
-
     fun stop()
 
-    fun releaseFocus()
-
-    /** Stops, gives up audio focus and deletes the decoded audio. */
+    /** Stops and gives up audio focus. */
     fun close()
 }
 

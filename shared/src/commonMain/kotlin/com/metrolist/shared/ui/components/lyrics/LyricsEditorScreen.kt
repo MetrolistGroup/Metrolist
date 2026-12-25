@@ -61,7 +61,6 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.metrolist.shared.api.lyrics.LyricsEditor
-import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.cancel
@@ -114,7 +113,7 @@ fun LyricsEditorScreen(
     val repository = remember { KoinPlatform.getKoin().get<LyricsRepository>() }
     val scope = remember(songId) { CoroutineScope(SupervisorJob() + Dispatchers.Main) }
     val latestChanged by rememberUpdatedState(onChanged)
-    var editor by remember(songId) { mutableStateOf(LyricsEditor("")) }
+    val editor = remember(songId) { runCatching { LyricsEditor(rawLyrics) }.getOrElse { LyricsEditor("").apply { edit(rawLyrics, 0) } } }
     val autosave = remember(songId) { LyricsEditorAutosave(songId, repository, scope) { latestChanged() } }
     var revision by remember(songId) { mutableIntStateOf(0) }
     var ready by remember(songId) { mutableStateOf(false) }
@@ -126,7 +125,7 @@ fun LyricsEditorScreen(
     val importText = remember { TextFieldState() }
     var rejectedImportText by remember { mutableStateOf<String?>(null) }
     val importError = rejectedImportText != null
-    var textState by remember(songId) { mutableStateOf(LyricsEditorTextState(editor)) }
+    val textState = remember(songId) { LyricsEditorTextState(editor) }
     val textFieldState = textState.field
     val failed by autosave.failed.collectAsState()
     val playback = LocalPlaybackController.current
@@ -147,15 +146,9 @@ fun LyricsEditorScreen(
     }
 
     LaunchedEffect(songId) {
-        // The player may still be showing the previous document when the editor reopens.
-        val saved = repository.getLyricsForEditing(songId)
-        val source =
-            saved?.userLyrics?.takeUnless { it == rawLyrics }?.let {
-                LyricsUtils.lyricsForEditing(it, LyricsUtils.parseLyrics(rawLyrics))
-            } ?: rawLyrics
-        editor = runCatching { LyricsEditor(source) }.getOrElse { LyricsEditor("").apply { edit(source, 0) } }
-        saved?.userLyricsDraft?.let { editor.edit(it, 0) }
-        textState = LyricsEditorTextState(editor)
+        repository.getUserLyricsDraft(songId)?.let { editor.edit(it, 0) }
+        textState.resetInput()
+        revision++
         ready = true
     }
     DisposableEffect(songId, lifecycle) {
@@ -312,7 +305,7 @@ fun LyricsEditorScreen(
                             }, enabled = current.isValid, onClick = {
                                 more =
                                     false
-                                ; update { editor.shift(-500, all = true) }
+                                update { editor.shift(-500, all = true) }
                             })
                             DropdownMenuItem(text = {
                                 Text(
@@ -321,7 +314,7 @@ fun LyricsEditorScreen(
                             }, enabled = current.isValid, onClick = {
                                 more =
                                     false
-                                ; update { editor.shift(500, all = true) }
+                                update { editor.shift(500, all = true) }
                             })
                             DropdownMenuItem(text = { Text(stringResource(Res.string.lyrics_editor_sync)) }, onClick = {
                                 more = false
@@ -339,7 +332,7 @@ fun LyricsEditorScreen(
                             }, enabled = current.isValid, onClick = {
                                 more =
                                     false
-                                ; syncInput()
+                                syncInput()
                                 exporting = true
                             })
                             DropdownMenuItem(text = { Text(stringResource(Res.string.lyrics_editor_import)) }, onClick = {
