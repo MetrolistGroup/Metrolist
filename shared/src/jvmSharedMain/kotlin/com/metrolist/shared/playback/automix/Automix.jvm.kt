@@ -193,6 +193,7 @@ actual object Automix {
         val outgoingAnalysis: Long?,
         val incomingAnalysis: Long?,
         val gain: Float,
+        val outputSampleRate: Int?,
         val spec: MixingTransitionSpec,
     )
 
@@ -353,6 +354,8 @@ actual object Automix {
         positionMs: () -> Long,
         isCurrent: () -> Boolean = { true },
         lead: Long = AUTOMIX_REPLACE_LEAD_MS,
+        outputSampleRate: Int? = null,
+        incomingGain: Float = next.normalizationGain() / current.normalizationGain(),
     ): AutomixTransition? {
         try {
             val (planned, timing) =
@@ -366,7 +369,6 @@ actual object Automix {
                     spec to spec?.let { timingOf(it, pair?.outgoing?.tempo, pair?.incoming?.tempo) }
                 }
             val deadline = timing?.let { (it.fadeStart * 1000).roundToLong() - lead } ?: Long.MAX_VALUE
-            val incomingGain = next.normalizationGain() / current.normalizationGain()
 
             suspend fun render(): AutomixTransition? =
                 withContext(Dispatchers.Default) {
@@ -380,6 +382,7 @@ actual object Automix {
                                 next.videoId,
                                 incomingFile,
                                 incomingGain,
+                                outputSampleRate,
                                 { !job.isActive },
                                 pair,
                                 planned,
@@ -411,6 +414,7 @@ actual object Automix {
         incomingId: String,
         incomingFile: File,
         incomingGain: Float,
+        outputSampleRate: Int?,
         isCancelled: () -> Boolean,
         pair: MixingPair?,
         planned: MixingTransitionSpec?,
@@ -425,7 +429,15 @@ actual object Automix {
                         incomingStartMs = (timing.incomingStart * 1000).roundToLong(),
                         beatMatch = timing.plan != null,
                     )
-                RenderKey(outgoingFile, incomingFile, pair?.outgoing?.analyzedAt, pair?.incoming?.analyzedAt, incomingGain, effective)
+                RenderKey(
+                    outgoingFile,
+                    incomingFile,
+                    pair?.outgoing?.analyzedAt,
+                    pair?.incoming?.analyzedAt,
+                    incomingGain,
+                    outputSampleRate,
+                    effective,
+                )
             } else {
                 null
             }
@@ -443,9 +455,11 @@ actual object Automix {
         val incomingWindow = timing?.let { it.incomingStart..it.incomingSeconds(it.handoff) }
         val mixFile = File(directory, "mix-${System.nanoTime()}.pcm")
         try {
-            val outgoing = windowTrack(directory, outgoingId, outgoingFile, null, outgoingWindow, isCancelled)
+            val outgoing =
+                windowTrack(directory, outgoingId, outgoingFile, outputSampleRate, AutomixWindow.TAIL, outgoingWindow, isCancelled)
             outgoing.pcm.use { a ->
-                val incoming = windowTrack(directory, incomingId, incomingFile, a.sampleRate, incomingWindow, isCancelled)
+                val incoming =
+                    windowTrack(directory, incomingId, incomingFile, a.sampleRate, AutomixWindow.HEAD, incomingWindow, isCancelled)
                 incoming.pcm.use { b ->
                     trimWorkDirectory(directory, setOf(a.file, b.file))
                     val spec = planned ?: autoMixSpec(outgoing.mixSong(pair?.outgoing), incoming.mixSong(pair?.incoming))
@@ -738,6 +752,7 @@ actual object Automix {
         id: String,
         source: File,
         rate: Int?,
+        unplanned: AutomixWindow,
         span: ClosedFloatingPointRange<Double>?,
         isCancelled: () -> Boolean,
     ): DecodedAutomixTrack {
@@ -761,7 +776,6 @@ actual object Automix {
             }
         }
 
-        val unplanned = if (rate == null) AutomixWindow.TAIL else AutomixWindow.HEAD
         for (file in workDirectory.listFiles().orEmpty()) {
             if (file.extension != "f32" || !file.name.startsWith("$song.")) continue
             val parts = file.nameWithoutExtension.split('@')

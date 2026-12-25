@@ -548,11 +548,10 @@ class AudioPlayer(
                     val idle = renderer
                     val startMs = idle?.getMeasuredPlayedPositionMs() ?: pendingRendererPositionMs ?: 0L
                     output.setVolume(effectiveVolume())
-                    output.normalizationGain = normalizationGain
                     output.setPreferredDevice(preferredDevice)
                     output.setPlaybackSpeed(currentPlaybackSpeed)
                     output.setPlaybackPitch(currentPlaybackPitch)
-                    if (!output.continueStream(startMs)) return false
+                    if (!output.continueStream(startMs, normalizationGain)) return false
                     pendingRendererPositionMs = null
                     renderer = output
                     adoptedOutput = true
@@ -829,11 +828,13 @@ class AudioPlayer(
 
     internal val isAutomixArmed: Boolean get() = synchronized(preparationLock) { renderer?.isAutomixArmed == true }
 
-    fun armAutomix(transition: AutomixTransition): Boolean = synchronized(preparationLock) { renderer?.armAutomix(transition) == true }
+    fun armAutomix(
+        transition: AutomixTransition,
+        incomingGain: Float,
+    ): Boolean = synchronized(preparationLock) { renderer?.armAutomix(transition, incomingGain) == true }
 
-    fun disarmAutomix() {
-        synchronized(preparationLock) { renderer?.disarmAutomix() }
-    }
+    fun disarmAutomix(onlyIfPending: Boolean = false): Boolean =
+        synchronized(preparationLock) { renderer?.disarmAutomix(onlyIfPending) != false }
 
     fun setNormalizationGain(gain: Float) {
         synchronized(preparationLock) {
