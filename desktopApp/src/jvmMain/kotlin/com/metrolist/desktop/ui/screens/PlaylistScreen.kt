@@ -238,7 +238,7 @@ fun PlaylistScreen(
     if (mixedPlaylistId != null) {
         LaunchedEffect(mixedPlaylistId, songs) { MixingAnalysis.enqueue(mixedPlaylistId, songs) }
     }
-    // ponytail: switching chips while the editor has unsaved edits replaces it without asking.
+    // Switching chips while the editor has unsaved edits replaces it without asking.
     DisposableEffect(mixedPlaylistId) {
         onDispose { UiState.transitionGuard.request { UiState.transitionEditor = null } }
     }
