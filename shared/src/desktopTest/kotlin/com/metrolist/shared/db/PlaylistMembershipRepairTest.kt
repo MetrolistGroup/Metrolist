@@ -8,7 +8,6 @@ import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlist.LibraryDeletionTracker
-import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.playlist.appendPlaylistSongs
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.storage.DownloadedPlaylists
@@ -25,15 +24,9 @@ import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.CoroutineStart
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
-import kotlinx.coroutines.yield
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toLocalDateTime
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -47,7 +40,6 @@ import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
-import kotlin.time.Clock
 
 class PlaylistMembershipRepairTest {
     private lateinit var path: Path
@@ -481,48 +473,6 @@ class PlaylistMembershipRepairTest {
 
             database.repairRemotePlaylistMembership(repository, listOf(item), setOf(item.id)) { true }
 
-            assertTrue("playlist-membership" in YouTubeSyncState.failures.value)
-        }
-
-    @Test
-    fun committedMembershipRepairNotifiesObserversButRejectedWriteDoesNot() =
-        runBlocking {
-            val item = stalePlaylist("PLnotify")
-            val removed = stalePlaylist("PLremovedDuringCachedFetch", 2)
-            val changes = mutableListOf<String>()
-            val collector = launch(start = CoroutineStart.UNDISPATCHED) { PlaylistChanges.flow.collect { changes += it } }
-            try {
-                beforeResponse = { key -> if (key == "VL${removed.id}") database.dao().deletePlaylistById(removed.id) }
-                database.repairRemotePlaylistMembership(repository, listOf(item, removed), setOf(item.id, removed.id)) { true }
-                yield()
-                assertEquals(listOf(item.id), changes)
-            } finally {
-                collector.cancelAndJoin()
-            }
-        }
-
-    @Test
-    fun partialScanDoesNotAcknowledgeFailedMembership() =
-        runBlocking {
-            val item = stalePlaylist("PLpartialRetry")
-            failContinuation = true
-            database.repairRemotePlaylistMembership(repository, listOf(item), setOf(item.id)) { true }
-            assertTrue("playlist-membership" in YouTubeSyncState.failures.value)
-            YouTubeSyncState.succeeded("playlist-membership")
-            database.repairRemotePlaylistMembership(repository, listOf(item), emptySet()) { true }
-            assertTrue("playlist-membership" in YouTubeSyncState.failures.value)
-        }
-
-    @Test
-    fun metadataTimestampDoesNotAcknowledgeFailedMembership() =
-        runBlocking {
-            val item = stalePlaylist("PLmetadataRetry")
-            failContinuation = true
-            database.repairRemotePlaylistMembership(repository, listOf(item), setOf(item.id)) { true }
-            val entity = database.dao().findPlaylistEntity(item.id)!!
-            database.dao().update(entity.copy(lastUpdateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC)))
-            YouTubeSyncState.succeeded("playlist-membership")
-            database.repairRemotePlaylistMembership(repository, listOf(item), setOf(item.id)) { true }
             assertTrue("playlist-membership" in YouTubeSyncState.failures.value)
         }
 

@@ -244,13 +244,19 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
             if (!isCurrent()) return MembershipRepairResult.SKIPPED
             if (page.isOffline) return MembershipRepairResult.FAILED
             val header = page.sections["header"]?.firstOrNull() as? PlaylistItem ?: return MembershipRepairResult.FAILED
+            var membershipChanged = false
             val replaced =
                 withDatabaseTransaction {
+                    suspend fun occurrences() = dao.playlistSongMaps(entity.id, Int.MIN_VALUE).map { it.songId to it.setVideoId }
                     val current = dao.findPlaylistEntity(entity.id)
-                    isCurrent() && current == entity && cacheRemotePlaylist(entity.id, header, page.songs)
+                    val before = occurrences()
+                    val written = isCurrent() && current == entity && cacheRemotePlaylist(entity.id, header, page.songs)
+                    membershipChanged = written && occurrences() != before
+                    written
                 }
             if (replaced) {
-                PlaylistChanges.notifyChanged(browseId)
+                // Observers reload the open playlist, which would drop an unfinished reorder for nothing.
+                if (membershipChanged) PlaylistChanges.notifyChanged(browseId)
                 MembershipRepairResult.REPAIRED
             } else {
                 MembershipRepairResult.SKIPPED
