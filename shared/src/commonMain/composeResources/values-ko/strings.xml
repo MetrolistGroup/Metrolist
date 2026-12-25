@@ -1215,8 +1215,6 @@
     <string name="remove_recent_search_item_action">최근 검색에서 삭제</string>
     <string name="remove_selected_count">제거 (%1$d)</string>
     <string name="rename">이름 변경</string>
-    <string name="rename_playlist">재생목록 이름 변경</string>
-    <string name="rename_playlist_description">재생목록 이름 바꾸기</string>
     <string name="replace">교체</string>
     <string name="required">필수</string>
     <string name="saved">저장됨</string>
@@ -2063,9 +2061,7 @@
     <string name="artist_actions">아티스트 작업</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">재생목록 만들기</string>
-    <string name="rename_playlist_dialog_title">재생목록 이름 변경</string>
     <string name="playlist_create_action">만들기</string>
-    <string name="playlist_rename_action">이름 변경</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_title">좋아요 표시한 노래</string>
     <string name="liked_songs_subtitle">내가 좋아하는 노래</string>
