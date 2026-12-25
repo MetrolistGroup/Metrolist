@@ -47,7 +47,7 @@ internal class MobilePlaylistWorkflow(
     var selectedPlaylists by mutableStateOf<List<PlaylistEntity>>(emptyList())
         private set
 
-    // Local playlists that already contain a single chosen song. They show as checked, and unchecking one removes the song.
+    // Editable playlists that already contain a single chosen song. They show as checked, and unchecking one removes the song.
     private var removable by mutableStateOf<List<PlaylistEntity>>(emptyList())
     private var deselectedIds by mutableStateOf<Set<String>>(emptySet())
 
@@ -100,7 +100,11 @@ internal class MobilePlaylistWorkflow(
         if (busy || songs.size != 1) return
         // Membership reloads start empty and fill in, so a known playlist leaves only when its removal succeeds.
         val known = removableIds
-        removable = removable + playlists.filter { (it.isLocal || it.browseId == null) && it.isEditable && it.id !in known }
+        // A YouTube Music playlist can only lose the song while the account can still edit it.
+        val remoteEditable = canCreateRemote()
+        removable =
+            removable +
+            playlists.filter { it.isEditable && (it.isLocal || it.browseId == null || remoteEditable) && it.id !in known }
         val ids = removableIds
         selectedPlaylists = selectedPlaylists.filterNot { it.id in ids }
     }

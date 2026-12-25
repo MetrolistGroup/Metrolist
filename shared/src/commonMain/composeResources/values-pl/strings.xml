@@ -506,6 +506,7 @@
     <string name="app_icon_gradient_light">Gradient Light</string>
     <string name="app_icon_train_black">Train Black</string>
     <string name="app_icon_train_white">Train White</string>
+    <string name="app_icon_christmas">Christmas</string>
     <string name="app_icon_palestine">Palestine</string>
     <string name="app_icon_palestine_keffiyeh_soft">Keffiyeh Soft</string>
     <string name="app_icon_palestine_keffiyeh_gray">Keffiyeh Gray</string>
@@ -1296,7 +1297,7 @@
     <string name="search_recognized_songs">Wyszukaj utwory</string>
     <string name="search_songs">Wyszukaj utwory</string>
     <string name="search_episodes">Wyszukaj odcinki</string>
-    <string name="search_songs_artists_podcasts">Szukaj utworów, wykonawców i podcastów</string>
+    <string name="search_songs_artists_podcasts">Wyszukaj…</string>
     <string name="see_all">Pokaż wszystko</string>
     <string name="select_all">Zaznacz wszystko</string>
     <string name="select_track_by_artist">Zaznacz %1$s w wykonaniu %2$s</string>
@@ -1361,7 +1362,7 @@
     <string name="tracks">Utwory</string>
     <string name="theme_mode_dark">Ciemny</string>
     <string name="theme_mode_light">Jasny</string>
-    <string name="tv_sign_in_warning">Logowanie do konta Google za pomocą pilota może być trudne. Jeśli przyciskami kierunkowymi nie można wybrać danego pola, podłącz klawiaturę lub mysz.</string>
+    <string name="tv_sign_in_warning">Logowanie do konta Google pilotem bywa niewygodne. Jeśli nie możesz dotrzeć przyciskami kierunkowymi do jakiegoś pola, podłącz klawiaturę lub mysz.</string>
     <string name="unable_to_load_podcast">Nie udało się wczytać podcastu</string>
     <string name="unable_to_update_podcast">Nie udało się zaktualizować podcastu</string>
     <string name="unavailable">Niedostępne</string>
@@ -1647,6 +1648,8 @@
     <string name="cast_playback_failed">Urządzenie do przesyłania muzyki nie mogło wykonać tej czynności odtwarzania.</string>
     <string name="cast_stream_port_unavailable">Nie udało się otworzyć lokalnego portu do przesyłania dźwięku. Sprawdź, czy sieć jest dostępna.</string>
     <string name="cast_stream_unreachable">Głośnik nie zażądał strumienia audio. Sprawdź, czy zapora sieciowa zezwala na połączenia przychodzące z głośnika w celu przesyłania dźwięku i czy oba urządzenia są w tej samej sieci.</string>
+    <string name="cast_sonos_upnp_disabled">Sonos blokuje aplikację Metrolist. W aplikacji Sonos otwórz Konto > Prywatność i bezpieczeństwo > Bezpieczeństwo połączenia i włącz UPnP.</string>
+    <string name="cast_receiver_taken_over">Przesyłanie zostało zakończone, ponieważ na tym głośniku zaczęło odtwarzać się coś innego.</string>
     <string name="lyrics_romanize_as_main">Romanizowane teksty jako główne</string>
     <string name="lyrics_romanization_syllable_title">Romanizacja sylab pod słowami</string>
     <string name="lyrics_romanization_syllable_description">Wyświetla romanizację pod każdym słowem w tekstach synchronizowanych co do słowa (styl Apple Music)</string>
@@ -1783,30 +1786,30 @@
     <string name="uploading">Przesyłanie…</string>
     <string name="upload_failed">Błąd przesyłania</string>
     <!-- Temporary onboarding design lab -->
-    <string name="onboarding_welcome_description">Dostosuj ustawienia prywatności oraz uprawnienia systemowe przed pierwszym odtworzeniem muzyki.</string>
-    <string name="onboarding_welcome_privacy_description">Ustaw preferencje prywatności, zanim zaczniesz słuchać.</string>
-    <string name="onboarding_migration_title">Twoja biblioteka v13 jest tutaj</string>
+    <string name="onboarding_welcome_description">Ustawmy prywatność i uprawnienia systemowe, zanim zaczniesz słuchać.</string>
+    <string name="onboarding_welcome_privacy_description">Dostosujmy Twoje ustawienia prywatności, zanim zaczniesz słuchać.</string>
+    <string name="onboarding_migration_title">Twoja biblioteka z v13 już tu czeka</string>
     <string name="onboarding_migration_description">Znaleziono niezależną bazę danych Metrolist. Przenieś playlisty, historię, polubienia i dane biblioteki bezpośrednio w aplikacji. W razie niepowodzenia migracji możesz odzyskać oryginalną bazę danych.</string>
     <string name="onboarding_migration_complete_title">Twoje konto zostało przeniesione</string>
-    <string name="onboarding_migration_complete_description">Twoje konto, playlisty, historia, polubienia i dane biblioteki są gotowe w tej wersji Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Pomóż ulepszyć Metrolist</string>
-    <string name="onboarding_crash_reports_description">Udostępnij opcjonalne dane diagnostyczne przez Sentry, aby pomóc nam znaleźć i naprawić problemy. Możesz to zmienić w dowolnym momencie w Ustawieniach.</string>
+    <string name="onboarding_migration_complete_description">Twoje konto, playlisty, historia, polubienia i dane biblioteki czekają już na Ciebie w tej wersji Metrolist.</string>
+    <string name="onboarding_crash_reports_title">Pomóż nam ulepszać Metrolist</string>
+    <string name="onboarding_crash_reports_description">Możesz udostępniać dane diagnostyczne przez Sentry, żeby pomóc nam wyłapywać i naprawiać błędy. Zawsze możesz to zmienić w ustawieniach.</string>
     <string name="onboarding_notifications_title">Zezwól na powiadomienia</string>
     <string name="onboarding_notifications_description">Włącz powiadomienia o odtwarzaniu i pobieraniu.</string>
     <string name="onboarding_begin_setup">Rozpocznij konfigurację</string>
     <string name="onboarding_migrate_library">Przenieś moją bibliotekę</string>
-    <string name="onboarding_sentry_opt_in">Raportowanie Sentry jest opcjonalne i włącza się tylko wtedy, gdy wybierzesz Tak.</string>
-    <string name="onboarding_sentry_diagnostics">Raporty pomagają nam diagnozować awarie, błędy aplikacji i niepowodzenia odtwarzania.</string>
-    <string name="onboarding_sentry_private">Dane uwierzytelniające, tokeny, pliki cookie oraz podpisane adresy URL są wyłączone z raportów.</string>
-    <string name="onboarding_privacy_policy">Zapoznaj się z naszą polityką prywatności</string>
+    <string name="onboarding_sentry_opt_in">Raportowanie w Sentry jest w pełni opcjonalne i włączy się tylko wtedy, gdy wybierzesz „Tak”.</string>
+    <string name="onboarding_sentry_diagnostics">Raporty pomagają nam szybciej namierzać awarie, błędy aplikacji i problemy z odtwarzaniem.</string>
+    <string name="onboarding_sentry_private">Twoje dane logowania, tokeny, pliki cookie i podpisane adresy URL nigdy nie trafiają do raportów.</string>
+    <string name="onboarding_privacy_policy">Przeczytaj naszą politykę prywatności</string>
     <string name="onboarding_notification_downloads">Postęp pobierania</string>
     <string name="onboarding_notification_playback">Niezawodne odtwarzanie w tle</string>
     <string name="onboarding_step_of">Krok %1$d z %2$d</string>
     <string name="onboarding_finish_title">Wszystko gotowe</string>
-    <string name="onboarding_finish_description">Konfiguracja zakończona. Zacznij słuchać lub najpierw przenieś swoje konto i dane.</string>
+    <string name="onboarding_finish_description">Wszystko ustawione. Możesz od razu zacząć słuchać albo najpierw przenieść swoje konto i dane.</string>
     <string name="finish">Zakończ</string>
     <string name="onboarding_restore_backup">Przywróć z kopii zapasowej</string>
-    <string name="onboarding_settings_hint">Otwórz Ustawienia z poziomu menu w prawym górnym rogu, aby dostosować Metrolist.</string>
+    <string name="onboarding_settings_hint">Chcesz dostosować Metrolist pod siebie? Zajrzyj do Ustawień w menu w prawym górnym rogu.</string>
     <string name="onboarding_no_saved_accounts">Nie znaleziono powiązanych kont.</string>
     <string name="onboarding_account_picture">Zdjęcie profilowe: %1$s</string>
     <string name="migrated">Przeniesiono</string>
@@ -2130,7 +2133,6 @@
     <string name="shortcut_toggle_shortcuts">Przełącz panel skrótów</string>
     <string name="shortcut_developer_log">Podgląd dzienników deweloperskich</string>
     <string name="shortcut_dismiss_dialogs">Zamknij okna dialogowe / wyjdź z trybu pełnoekranowego</string>
-    <string name="shortcut_reload_app">Przeładuj aplikację</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Dodaj romanizację pod tekstem</string>
     <string name="allow_song_to_be_liked_again">Zezwól na ponowne polubienie utworu</string>
@@ -2538,7 +2540,7 @@
     <string name="show_player_cast_button">Przycisk przesyłania</string>
     <string name="show_player_video_button">Przełącznik dźwięku i wideo</string>
     <string name="onboarding_language_lyrics_description">Wybierz język aplikacji i sposób wyświetlania tekstów utworów.</string>
-    <string name="onboarding_playback_description">Wybierz, czy odtwarzać muzykę na telewizorach i głośnikach.</string>
+    <string name="onboarding_playback_description">Wybierz, czy chcesz odtwarzać muzykę także na telewizorach i głośnikach.</string>
     <string name="play_music_videos_description">Wyświetla teledyski do utworów, które je mają (zużywa więcej danych)</string>
     <string name="cast_description">Pozwala odtwarzać muzykę na telewizorze, Chromecaście lub głośnikach Sonos w tej samej sieci Wi-Fi</string>
     <string name="settings_cast_title">Przesyłanie</string>
@@ -2726,10 +2728,10 @@
     <string name="listen_together_pending_approvals">Oczekujące na zatwierdzenie</string>
     <string name="onboarding_library_migrated_title">Twoja biblioteka została przeniesiona.</string>
     <string name="onboarding_continue_without_migration">Kontynuuj z pustą biblioteką</string>
-    <string name="onboarding_migration_recovery_description">Możesz spróbować ponownie lub kontynuować z pustą biblioteką. Kopia oryginalnej bazy danych umożliwiająca jej odzyskanie pozostanie na tym urządzeniu. Po zakończeniu konfiguracji możesz przywrócić kopię zapasową.</string>
+    <string name="onboarding_migration_recovery_description">Możesz spróbować jeszcze raz albo zacząć z pustą biblioteką. Kopia zapasowa Twojej oryginalnej bazy zostanie bezpiecznie na tym urządzeniu — przywrócisz ją w dowolnym momencie po konfiguracji.</string>
     <string name="onboarding_migration_failed">Nie udało się przygotować biblioteki. Oryginalne dane zostały zachowane.</string>
     <string name="onboarding_library_migrated_description">Twoje playlisty, historia, polubienia i dane biblioteki są gotowe do użycia w tej wersji Metrolist.</string>
-    <string name="onboarding_notifications_denied">Powiadomienia są wyłączone. Możesz je włączyć później w ustawieniach aplikacji w systemie Android lub wybrać Nie, aby kontynuować.</string>
+    <string name="onboarding_notifications_denied">Powiadomienia są wyłączone. Zawsze możesz je włączyć później w ustawieniach aplikacji w systemie Android albo wybrać „Nie”, żeby przejść dalej.</string>
     <string name="mini_player_video_prerequisite">Najpierw włącz Odtwarzaj teledyski w ustawieniach odtwarzania</string>
     <string name="download_folder_access_failed">Nie udało się zachować uprawnień dostępu do tego folderu. Wybierz folder z prawem do odczytu i zapisu.</string>
     <string name="download_migration_failed">Niektórych pobranych plików nie udało się przenieść i pozostały w poprzednim miejscu. Sprawdź dostęp do pamięci i wolne miejsce, a następnie spróbuj ponownie.</string>
@@ -2786,6 +2788,7 @@
     </plurals>
     <string name="queue_youtube_history_paused_desc">Wznów historię słuchania, aby zapisywać odtworzenia offline w kolejce do synchronizacji</string>
     <string name="search_online_failed">Nie udało się wyszukać online. Sprawdź połączenie i spróbuj ponownie.</string>
+    <string name="music_link_failed">Nie udało się otworzyć tego linku ze Spotify lub Apple Music. Sprawdź link i połączenie, a następnie spróbuj ponownie.</string>
     <string name="youtube_request_failed">Nie udało się wczytać treści z YouTube Music. Spróbuj ponownie.</string>
     <string name="youtube_request_failed_http">YouTube Music nie może zrealizować żądania (HTTP %1$d). Spróbuj ponownie później.</string>
     <string name="search_load_more_failed">Nie udało się wczytać kolejnych wyników.</string>

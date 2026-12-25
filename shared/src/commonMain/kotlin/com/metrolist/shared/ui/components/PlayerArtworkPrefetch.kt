@@ -19,7 +19,7 @@ internal val LocalPlayerArtworkPrefetchUrls = compositionLocalOf { emptyList<Str
 
 internal fun PlayerUiState.adjacentArtworkUrls(): List<String> = listOfNotNull(nextArtworkUrl(), previousArtworkUrl()).distinct()
 
-private fun PlayerUiState.nextQueueIndex(): Int? {
+internal fun PlayerUiState.nextQueueIndex(): Int? {
     if (currentQueueIndex !in 0 until playbackQueueSize) return null
     // A continuation loads before repeat-all wrapping.
     if (currentQueueIndex == playbackQueueSize - 1 && hasQueueContinuation) return null
@@ -27,7 +27,7 @@ private fun PlayerUiState.nextQueueIndex(): Int? {
     return nextIndex.takeIf { it != currentQueueIndex && it in queueItems.indices }
 }
 
-private fun PlayerUiState.previousQueueIndex(): Int? {
+internal fun PlayerUiState.previousQueueIndex(): Int? {
     if (currentQueueIndex !in 0 until playbackQueueSize) return null
     val previousIndex = if (currentQueueIndex == 0 && repeatMode == 2) playbackQueueSize - 1 else currentQueueIndex - 1
     return previousIndex.takeIf { it != currentQueueIndex && it in queueItems.indices }
@@ -51,6 +51,10 @@ internal fun PlayerUiState.nextArtworkUrl(): String? = nextQueueIndex()?.let { q
 
 internal fun PlayerUiState.previousArtworkUrl(): String? =
     previousQueueIndex()?.let { queueItems[it].thumbnail?.takeIf(String::isNotBlank) }
+
+internal fun PlayerUiState.nextQueueItem(): PlayerViewModel.QueueItemUiModel? = nextQueueIndex()?.let { queueItems[it] }
+
+internal fun PlayerUiState.previousQueueItem(): PlayerViewModel.QueueItemUiModel? = previousQueueIndex()?.let { queueItems[it] }
 
 internal fun artworkPrefetchRequests(
     request: ImageRequest,

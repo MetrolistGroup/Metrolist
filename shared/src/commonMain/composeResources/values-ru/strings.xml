@@ -994,6 +994,7 @@
     <string name="device_connect_pair_code_accessibility">Код сопряжения: %1$s</string>
     <string name="device_connect_waiting_peer">Ожидание другого устройства…</string>
     <string name="device_connect_forget">Забыть</string>
+    <string name="device_connect_forget_failed">Не удалось сохранить удаление устройства. Перезапустите Metrolist и проверьте, что оно больше не сопряжено.</string>
     <string name="device_connect_forget_message">Перед повторным подключением это устройство нужно будет снова сопрячь.</string>
     <string name="device_connect_offline">Офлайн</string>
     <string name="device_connect_device_type_android_phone">Android телефон</string>
@@ -1030,6 +1031,9 @@
     <string name="ai_openrouter_oauth_active">Вы вошли через OpenRouter. Приложение игнорирует ключ API ниже, пока вы авторизованы.</string>
     <string name="ai_model_same_as_translation">Та же, что и модель для перевода</string>
     <string name="ai_model_search">Поиск по моделям</string>
+    <string name="ai_model_recommended">Рекомендуемые для текстов песен</string>
+    <string name="ai_model_others">Другие модели, не проверенные для текстов песен</string>
+    <string name="ai_model_show_all">Показать все модели</string>
     <string name="ai_model_custom_id">Указать свой ID модели</string>
     <string name="ai_model_price">%1$s вход / %2$s выход за 1 млн токенов</string>
     <string name="ai_model_free">Бесплатно</string>
@@ -1058,6 +1062,7 @@
     <string name="ai_api_key_optional">Необязательно. Бесплатные модели работают без ключа</string>
     <string name="ai_system_prompt_label">Системный промпт</string>
     <string name="ai_translation_enable">Переводить тексты песен</string>
+    <string name="ai_translation_enable_online_description">Показывать перевод на ваш язык под строками оригинала. Metrolist отправляет текст песни в онлайн-сервис ИИ.</string>
     <string name="ai_translation_mode_literal">Перевод</string>
     <string name="ai_translation_mode_transcribed">Транскрипция</string>
     <string name="device_language">Язык устройства</string>
@@ -1610,6 +1615,15 @@
     <string name="crossfade_gapless_desc">Не применять кроссфейд, если альбом без пауз между треками</string>
     <!-- Romanization Settings -->
     <string name="lyrics_show_translations">Переводы</string>
+    <string name="lyrics_translation_ai_running">Перевод с помощью ИИ…</string>
+    <string name="lyrics_translation_ai_shown">Переведено с помощью ИИ</string>
+    <string name="lyrics_translation_ai_available">Включите, чтобы перевести с помощью ИИ</string>
+    <string name="lyrics_translation_ai_set_up">Настройте ИИ, чтобы читать тексты песен на вашем языке</string>
+    <string name="lyrics_translation_source_shown">Предоставлено вместе с текстом</string>
+    <string name="lyrics_translation_hidden">Перевод готов. Включите, чтобы показать его.</string>
+    <string name="lyrics_translation_none">Для этой песни перевод не нужен</string>
+    <string name="lyrics_translation_again">Перевести заново</string>
+    <string name="lyrics_translation_again_description">Запросить новый перевод у ИИ</string>
     <string name="lyrics_romanize_title">Романизация</string>
     <!-- Lyrics Offset Settings -->
     <string name="lyrics_offset">Смещение текста песен</string>
@@ -1633,6 +1647,8 @@
     <string name="cast_playback_failed">Устройство для трансляции не смогло завершить это действие воспроизведения.</string>
     <string name="cast_stream_port_unavailable">Не удалось открыть локальный порт для потоковой трансляции. Убедитесь, что эта сеть доступна.</string>
     <string name="cast_stream_unreachable">Колонка не запросила аудиопоток. Убедитесь, что брандмауэр разрешает входящие потоковые подключения от колонки и оба устройства находятся в одной сети.</string>
+    <string name="cast_sonos_upnp_disabled">Sonos блокирует Metrolist. В приложении Sonos откройте раздел «Учетная запись» &gt; «Конфиденциальность и безопасность» &gt; «Безопасность подключения» и включите UPnP.</string>
+    <string name="cast_receiver_taken_over">Трансляция завершена, так как на этой колонке началось воспроизведение другого контента.</string>
     <string name="lyrics_romanize_as_main">Романизированный текст как основной</string>
     <string name="lyrics_romanization_syllable_title">Романизация по слогам под словами</string>
     <string name="lyrics_romanization_syllable_description">Показывать романизацию под каждым словом в тексте с пословной синхронизацией (как Apple Music)</string>
@@ -1817,6 +1833,8 @@
     <string name="account_logout_confirm">Вы уверены?</string>
     <string name="account_logout_message">Вы выйдете из аккаунта YouTube Music на этом устройстве. Скачанный и локальный контент останется доступным.</string>
     <string name="account_sign_in">Войти</string>
+    <string name="account_keyring_required">Разблокируйте системную связку ключей, чтобы восстановить аккаунт.</string>
+    <string name="account_linux_keyring_required">Чтобы восстановить аккаунт, установите secret-tool (libsecret) и разблокируйте связку ключей.</string>
     <string name="account_logout_webview_failed">Выход выполнен, но профиль входа WebView не удалось удалить.</string>
     <string name="account_webview_remove_failed">Не удалось удалить профиль входа WebView.</string>
     <string name="account_retry_cleanup">Повторить очистку</string>
@@ -2114,7 +2132,6 @@
     <string name="shortcut_toggle_shortcuts">Переключить список сочетаний клавиш</string>
     <string name="shortcut_developer_log">Просмотр лога разработчика</string>
     <string name="shortcut_dismiss_dialogs">Закрыть диалоговые окна или выйти из полноэкранного режима</string>
-    <string name="shortcut_reload_app">Перезагрузить приложение</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Добавить романизацию под текстом</string>
     <string name="allow_song_to_be_liked_again">Разрешить снова ставить этому треку отметку «Нравится»</string>
@@ -2770,9 +2787,11 @@
     </plurals>
     <string name="queue_youtube_history_paused_desc">Возобновите запись истории, чтобы в офлайн-режиме ставить прослушивания в очередь на отправку</string>
     <string name="search_online_failed">Не удалось выполнить поиск в интернете. Проверьте соединение и повторите попытку.</string>
+    <string name="music_link_failed">Не удалось открыть эту ссылку Spotify или Apple Music. Проверьте ссылку и подключение к сети, затем повторите попытку.</string>
     <string name="youtube_request_failed">Не удалось загрузить контент из YouTube Music. Повторите попытку.</string>
     <string name="youtube_request_failed_http">YouTube Music не удалось выполнить запрос (HTTP %1$d). Повторите попытку позже.</string>
     <string name="search_load_more_failed">Не удалось загрузить больше результатов.</string>
+    <string name="discord_error_activity_rejected">Discord не смог прочитать эту активность. Измените настройки Rich Presence и обновите.</string>
     <string name="discord_error_gateway_configuration">Discord отклонил настройки подключения. Обновите Metrolist перед повторной попыткой.</string>
     <string name="discord_preview_buttons_adjusted">Discord сокращает длинные подписи кнопок и пропускает кнопки со слишком длинными ссылками. Здесь показаны кнопки, которые будут отправлены.</string>
     <string name="discord_presence_status_warning">При включении функция Rich Presence отправляет в Discord статус «В сети». Она может перекрыть статус «Невидимый» или «Не беспокоить», даже когда воспроизведение остановлено.</string>
@@ -3007,6 +3026,33 @@
     <string name="ai_translation_failed_empty">ИИ-перевод не удался: пустой ответ от сервера</string>
     <string name="ai_translation_failed_invalid">ИИ-перевод не удался: недопустимый ответ от сервера</string>
     <string name="ai_translation_failed_incomplete">ИИ-перевод не удался: неполный ответ от сервера</string>
+    <string name="ai_setup_summary">Читайте тексты песен на вашем языке. Бесплатно и без аккаунта.</string>
+    <string name="ai_setup_intro">Metrolist может показывать перевод под каждой строкой песни. ИИ создаёт его во время прослушивания.</string>
+    <string name="ai_setup_language">Переводить на</string>
+    <string name="ai_setup_free_facts">Это бесплатно, и аккаунт не нужен. Metrolist отправляет текст песни в онлайн-сервис ИИ %1$s, который может его хранить.</string>
+    <string name="ai_setup_openrouter_facts">Вы вошли в OpenRouter. В бесплатном аккаунте доступно около %1$d запросов в день, и на длинную песню может уйти несколько. Metrolist отправляет текст песни в OpenRouter, который передаёт его ИИ-компании, а та может его хранить.</string>
+    <string name="ai_setup_turn_on">Включить перевод</string>
+    <string name="ai_setup_checking">Проверка работы…</string>
+    <string name="ai_setup_use_openrouter">Использовать аккаунт OpenRouter</string>
+    <string name="ai_setup_use_free">Использовать бесплатный сервис без аккаунта</string>
+    <string name="ai_setup_openrouter_intro">OpenRouter — это сайт, который даёт приложениям доступ к ИИ. Чтобы подключить его к Metrolist:</string>
+    <string name="ai_setup_openrouter_step_open">1. Откройте OpenRouter в браузере и войдите или создайте бесплатный аккаунт.</string>
+    <string name="ai_setup_openrouter_step_copy">2. Разрешите доступ для Metrolist. После этого OpenRouter покажет код. Скопируйте его.</string>
+    <string name="ai_setup_openrouter_step_paste">3. Вернитесь сюда и вставьте код.</string>
+    <string name="ai_setup_openrouter_open">Открыть OpenRouter</string>
+    <string name="ai_setup_openrouter_open_again">Открыть OpenRouter снова</string>
+    <string name="ai_setup_openrouter_code">Код от OpenRouter</string>
+    <string name="ai_setup_openrouter_failed">Не удалось подключиться к OpenRouter. Откройте сайт снова, чтобы получить новый код.</string>
+    <string name="ai_setup_finished_headline">Перевод включён</string>
+    <string name="ai_setup_finished_description">Откройте текст песни на другом языке, чтобы увидеть перевод. Чтобы скрыть его, откройте меню текста и выключите «%1$s».</string>
+    <string name="ai_setup_error_busy">Сервис перевода сейчас занят. Подождите несколько минут и повторите попытку.</string>
+    <string name="ai_setup_error_rate">Слишком много переводов за короткое время. Подождите несколько минут и повторите попытку.</string>
+    <string name="ai_setup_error_network">Сервис перевода не ответил. Проверьте подключение к интернету и повторите попытку.</string>
+    <string name="ai_setup_error_daily">В вашем аккаунте OpenRouter закончились бесплатные переводы на сегодня. Повторите попытку завтра или используйте бесплатный сервис без аккаунта.</string>
+    <string name="ai_setup_error_privacy">Настройки конфиденциальности OpenRouter блокируют бесплатные модели ИИ. Разрешите бесплатные модели и повторите попытку.</string>
+    <string name="ai_setup_error_sign_in">Авторизация в OpenRouter больше не действительна. Войдите снова, чтобы продолжить.</string>
+    <string name="ai_setup_error_credit">Ваш аккаунт или ключ OpenRouter достиг лимита расходов. Проверьте лимит и повторите попытку.</string>
+    <string name="ai_setup_error_other">Проверка перевода не удалась. Подождите несколько минут и повторите попытку.</string>
     <string name="ai_setup_title">Настройка ИИ-перевода текста песни</string>
     <string name="ai_setup_browser_failed">Не удалось открыть браузер. Повторите попытку.</string>
     <string name="ai_setup_privacy_settings">Открыть настройки конфиденциальности</string>

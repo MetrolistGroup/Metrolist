@@ -409,6 +409,14 @@ fun FullscreenPlayerView(
                         }
                     }
                 }
+                if (PlayerState.isReconnecting) {
+                    Text(
+                        stringResource(Res.string.playback_reconnecting),
+                        style = MaterialTheme.typography.labelLarge,
+                        color = artworkIconTint.copy(alpha = 1f),
+                        modifier = Modifier.align(Alignment.TopCenter).padding(8.dp),
+                    )
+                }
             }
             if (queueDrawerOpen && !dockQueue) {
                 Box(
@@ -451,13 +459,6 @@ fun FullscreenPlayerView(
                     )
                 }
             }
-        }
-        if (PlayerState.isReconnecting) {
-            Text(
-                stringResource(Res.string.playback_reconnecting),
-                style = MaterialTheme.typography.labelLarge,
-                modifier = Modifier.align(Alignment.TopCenter).padding(8.dp),
-            )
         }
     }
 }
@@ -507,6 +508,7 @@ private fun BlurredArtworkBackdrop(modifier: Modifier = Modifier) {
         artworkPreview = PlayerState.artworkPreview,
         modifier = modifier.fillMaxSize(),
         contentScale = ContentScale.Crop,
+        maxDecodeWidth = 256,
         saturation = 1.25f,
         blur =
             ArtworkBlurStyle(

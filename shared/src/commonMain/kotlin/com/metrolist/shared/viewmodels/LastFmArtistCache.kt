@@ -57,6 +57,7 @@ class LastFmArtistCache internal constructor(
         artistName: String,
         catalogTitles: List<String>,
         client: HttpClient = GlobalInnerTube.client,
+        force: Boolean = false,
     ) = withContext(dispatcher) {
         refreshLock.withLock {
             val cached = entries.value[artistId]
@@ -64,7 +65,7 @@ class LastFmArtistCache internal constructor(
             val isRecent =
                 cached != null && cached.data.photos.isNotEmpty() && cached.fetchedAtMillis > 0 &&
                     now() - cached.fetchedAtMillis < REFRESH_INTERVAL.inWholeMilliseconds
-            if (isRecent && cached.language == language) return@withLock
+            if (!force && isRecent && cached.language == language) return@withLock
             val matched = LastFM.getMatchedArtist(client, artistName, catalogTitles, language) ?: return@withLock
             val audience = LastFM.parseArtistAudience(matched.info, matched.page)
             val fallbackPhotos = listOfNotNull(LastFM.parseArtistImage(matched.info), matched.page?.avatarUrl)

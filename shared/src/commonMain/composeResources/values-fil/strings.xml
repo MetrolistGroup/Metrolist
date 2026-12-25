@@ -1347,7 +1347,6 @@
     <string name="shortcut_toggle_shortcuts">I-toggle ang sheet ng mga shortcut</string>
     <string name="shortcut_developer_log">Viewer ng developer log</string>
     <string name="shortcut_dismiss_dialogs">Isara ang mga dialog o fullscreen</string>
-    <string name="shortcut_reload_app">I-reload ang aplikasyon</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Magdagdag ng romanisasyon sa ibaba ng mga liriko</string>
     <string name="allow_song_to_be_liked_again">Payagang ma-like muli ang kantang ito</string>

@@ -114,6 +114,30 @@ class PlaylistImportManager(
         }.mapIndexed { index, review -> review.copy(source = tracks[index]) }
     }
 
+    internal suspend fun existingRecordingIds(review: ReviewPlaylist): Set<String> {
+        val destination = review.destination as Destination.EXISTING
+        check(isCurrentReviewAccount(review.account))
+        val playlist = currentDestination(destination.playlist)
+        val ids =
+            if (playlist.isLocal) {
+                database.dao().playlistMembersByIds(listOf(playlist.id)).mapTo(mutableSetOf()) { it.songId }
+            } else {
+                check(repository.canManagePlaylists())
+                repository.playlistSongIds(
+                    checkNotNull(playlist.browseId).removePrefix("VL"),
+                    allowOfflineFallback = false,
+                    refresh = true,
+                )
+            }
+        check(isCurrentReviewAccount(review.account))
+        return ids
+    }
+
+    private suspend fun currentDestination(playlist: PlaylistEntity): PlaylistEntity =
+        database.dao().findPlaylistEntity(playlist.id)?.takeIf {
+            it.id == playlist.id && it.isEditable && it.isLocal == playlist.isLocal && it.browseId == playlist.browseId
+        } ?: throw ImportException(ImportErrorKey.Generic)
+
     private suspend fun <T : Any> resolveRows(
         tracks: List<CsvTrack>,
         destination: Destination?,
@@ -406,11 +430,6 @@ class PlaylistImportManager(
                     }
                 }
 
-            suspend fun currentDestination(): PlaylistEntity =
-                database.dao().findPlaylistEntity(playlist.id)?.takeIf {
-                    it.id == playlist.id && it.isEditable && it.isLocal == playlist.isLocal && it.browseId == playlist.browseId
-                } ?: throw ImportException(ImportErrorKey.Generic)
-
             val remoteId = playlist.browseId?.removePrefix("VL")?.takeUnless { playlist.isLocal }
             if (destination !is Destination.EXISTING) recovery?.onPlaylistCreated?.invoke(playlist)
             resumablePlaylist = playlist.takeIf { remoteId != null || destination is Destination.EXISTING }
@@ -432,7 +451,7 @@ class PlaylistImportManager(
                         connection.immediateTransaction {
                             // Matching can outlive a rename or deletion. Never write the original destination back.
                             if (destination is Destination.EXISTING) {
-                                playlist = currentDestination()
+                                playlist = currentDestination(playlist)
                             } else if (batchIndex == 0) {
                                 database.dao().upsert(playlist)
                             }
@@ -451,7 +470,7 @@ class PlaylistImportManager(
                 }
             } else {
                 if (destination is Destination.EXISTING) {
-                    playlist = currentDestination()
+                    playlist = currentDestination(playlist)
                 } else {
                     database.dao().upsert(playlist)
                     recovery?.onRemotePlaylistStored?.invoke()
@@ -502,7 +521,7 @@ class PlaylistImportManager(
                     val persisted =
                         database.useWriterConnection { connection ->
                             connection.immediateTransaction {
-                                if (destination is Destination.EXISTING) playlist = currentDestination()
+                                if (destination is Destination.EXISTING) playlist = currentDestination(playlist)
                                 persistSong(
                                     playlist,
                                     song,
