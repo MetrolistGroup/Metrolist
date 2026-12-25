@@ -274,7 +274,7 @@ fun AboutScreen(
             )
 
             CollaboratorsList(
-                contributors = listOf(AboutContributors.claude),
+                contributors = listOf(AboutContributors.claude, AboutContributors.antigravity),
                 text = text,
                 title = "Dibantu oleh",
                 avatarSize = 64.dp,

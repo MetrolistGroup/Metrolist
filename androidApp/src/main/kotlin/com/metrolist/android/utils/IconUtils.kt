@@ -11,29 +11,34 @@ import android.content.pm.PackageManager
 import androidx.annotation.DrawableRes
 import com.metrolist.android.R
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.app_icon_aurum_dark
-import com.metrolist.shared.generated.resources.app_icon_aurum_light
-import com.metrolist.shared.generated.resources.app_icon_donny_eye
-import com.metrolist.shared.generated.resources.app_icon_gradient_dark
-import com.metrolist.shared.generated.resources.app_icon_gradient_light
-import com.metrolist.shared.generated.resources.app_icon_haze_dark
-import com.metrolist.shared.generated.resources.app_icon_haze_light
-import com.metrolist.shared.generated.resources.app_icon_leap_dark
-import com.metrolist.shared.generated.resources.app_icon_leap_light
-import com.metrolist.shared.generated.resources.app_icon_metromallow
 import com.metrolist.shared.generated.resources.app_icon_original
-import com.metrolist.shared.generated.resources.app_icon_pride_aurora
-import com.metrolist.shared.generated.resources.app_icon_pride_spectrum
-import com.metrolist.shared.generated.resources.app_icon_static
-import com.metrolist.shared.generated.resources.app_icon_train_black
-import com.metrolist.shared.generated.resources.app_icon_train_white
-import com.metrolist.shared.generated.resources.app_icon_zenith_dark
-import com.metrolist.shared.generated.resources.app_icon_zenith_light
 import com.metrolist.shared.settings.Settings
 import org.jetbrains.compose.resources.StringResource
 
 private const val MANIFEST_PACKAGE = "com.metrolist.android"
-private val LEGACY_ALIAS_NAMES = listOf("MainActivityDefault", "MainActivityDynamic", "MainActivityDynamicBg")
+private val LEGACY_ALIAS_NAMES =
+    listOf(
+        "MainActivityDefault",
+        "MainActivityDynamic",
+        "MainActivityDynamicBg",
+        "MainActivityAurumDark",
+        "MainActivityAurumLight",
+        "MainActivityHazeDark",
+        "MainActivityArcticHaze",
+        "MainActivityLeapDark",
+        "MainActivityLavenderLeap",
+        "MainActivityMetromallow",
+        "MainActivityPrideSpecial",
+        "MainActivityPrideSpectrum",
+        "MainActivityKayeStatic",
+        "MainActivityZenithWhite",
+        "MainActivityZenithBlack",
+        "MainActivityGradient",
+        "MainActivityGradientLight",
+        "MainActivityTrainBlack",
+        "MainActivityTrainWhite",
+        "MainActivityDonnyEye",
+    )
 
 enum class AppIcon(
     val aliasName: String,
@@ -45,106 +50,8 @@ enum class AppIcon(
     ORIGINAL(
         aliasName = "MainActivityOriginal",
         labelRes = Res.string.app_icon_original,
-        previewRes = R.drawable.ic_launcher_foreground,
-        previewBackgroundRes = R.drawable.app_icon_original_background,
+        previewRes = R.drawable.app_icon_donnify_full,
         enabledByDefault = true,
-    ),
-    AURUM_DARK(
-        aliasName = "MainActivityAurumDark",
-        labelRes = Res.string.app_icon_aurum_dark,
-        previewRes = R.drawable.app_icon_aurum_dark_foreground,
-        previewBackgroundRes = R.drawable.app_icon_aurum_dark_background,
-    ),
-    AURUM_LIGHT(
-        aliasName = "MainActivityAurumLight",
-        labelRes = Res.string.app_icon_aurum_light,
-        previewRes = R.drawable.app_icon_aurum_light_foreground,
-        previewBackgroundRes = R.drawable.app_icon_aurum_light_background,
-    ),
-    HAZE_DARK(
-        aliasName = "MainActivityHazeDark",
-        labelRes = Res.string.app_icon_haze_dark,
-        previewRes = R.drawable.app_icon_haze_dark_foreground,
-        previewBackgroundRes = R.drawable.app_icon_haze_dark_background,
-    ),
-    ARCTIC_HAZE(
-        aliasName = "MainActivityArcticHaze",
-        labelRes = Res.string.app_icon_haze_light,
-        previewRes = R.drawable.app_icon_arctic_haze_foreground,
-        previewBackgroundRes = R.drawable.app_icon_arctic_haze_background,
-    ),
-    LEAP_DARK(
-        aliasName = "MainActivityLeapDark",
-        labelRes = Res.string.app_icon_leap_dark,
-        previewRes = R.drawable.app_icon_leap_dark_foreground,
-        previewBackgroundRes = R.drawable.app_icon_leap_dark_background,
-    ),
-    LAVENDER_LEAP(
-        aliasName = "MainActivityLavenderLeap",
-        labelRes = Res.string.app_icon_leap_light,
-        previewRes = R.drawable.app_icon_lavender_leap_foreground,
-        previewBackgroundRes = R.drawable.app_icon_lavender_leap_background,
-    ),
-    METROMALLOW(
-        aliasName = "MainActivityMetromallow",
-        labelRes = Res.string.app_icon_metromallow,
-        previewRes = R.drawable.app_icon_metromallow_foreground,
-        previewBackgroundRes = R.drawable.app_icon_metromallow_background,
-    ),
-    PRIDE_SPECIAL(
-        aliasName = "MainActivityPrideSpecial",
-        labelRes = Res.string.app_icon_pride_aurora,
-        previewRes = R.drawable.app_icon_pride_special_foreground,
-        previewBackgroundRes = R.drawable.app_icon_pride_special_background,
-    ),
-    PRIDE_SPECTRUM(
-        aliasName = "MainActivityPrideSpectrum",
-        labelRes = Res.string.app_icon_pride_spectrum,
-        previewRes = R.drawable.app_icon_pride_spectrum_foreground,
-        previewBackgroundRes = R.drawable.app_icon_pride_spectrum_background,
-    ),
-    STATIC(
-        aliasName = "MainActivityKayeStatic",
-        labelRes = Res.string.app_icon_static,
-        previewRes = R.drawable.app_icon_static_foreground,
-        previewBackgroundRes = R.drawable.app_icon_static_background,
-    ),
-    ZENITH_WHITE(
-        aliasName = "MainActivityZenithWhite",
-        labelRes = Res.string.app_icon_zenith_dark,
-        previewRes = R.drawable.app_icon_zenith_white_foreground,
-        previewBackgroundRes = R.drawable.app_icon_zenith_white_background,
-    ),
-    ZENITH_BLACK(
-        aliasName = "MainActivityZenithBlack",
-        labelRes = Res.string.app_icon_zenith_light,
-        previewRes = R.drawable.app_icon_zenith_black_foreground,
-        previewBackgroundRes = R.drawable.app_icon_zenith_black_background,
-    ),
-    GRADIENT(
-        aliasName = "MainActivityGradient",
-        labelRes = Res.string.app_icon_gradient_dark,
-        previewRes = R.drawable.app_icon_gradient_full,
-    ),
-    GRADIENT_LIGHT(
-        aliasName = "MainActivityGradientLight",
-        labelRes = Res.string.app_icon_gradient_light,
-        previewRes = R.drawable.app_icon_gradient_light_full,
-    ),
-    TRAIN_BLACK(
-        aliasName = "MainActivityTrainBlack",
-        labelRes = Res.string.app_icon_train_black,
-        previewRes = R.drawable.app_icon_train_black_full,
-    ),
-    TRAIN_WHITE(
-        aliasName = "MainActivityTrainWhite",
-        labelRes = Res.string.app_icon_train_white,
-        previewRes = R.drawable.app_icon_train_white_full,
-    ),
-    DONNY_EYE(
-        aliasName = "MainActivityDonnyEye",
-        labelRes = Res.string.app_icon_donny_eye,
-        previewRes = R.drawable.app_icon_donny_eye_full,
     ),
     ;
 

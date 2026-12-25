@@ -49,7 +49,6 @@ import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.spotifyimport.SpotifyLoginScreen
 import com.metrolist.android.spotifyimport.androidSpotifyImportManager
 import com.metrolist.android.ui.component.rememberMetroEqProfilePicker
-import com.metrolist.android.ui.components.AppIconSelectorDialog
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.player.CanvasCache
 import com.metrolist.android.ui.screens.settings.AndroidAboutScreen
@@ -63,8 +62,6 @@ import com.metrolist.android.ui.screens.settings.UpdatesScreen
 import com.metrolist.android.update.AppUpdateManager
 import com.metrolist.android.update.AppUpdateState
 import com.metrolist.android.utils.AppFontManager
-import com.metrolist.android.utils.AppIcon
-import com.metrolist.android.utils.IconUtils
 import com.metrolist.android.utils.QuickFontManager
 import com.metrolist.android.utils.SentryManager
 import com.metrolist.android.utils.launchSafely
@@ -178,28 +175,6 @@ fun SettingsScreen(
             listOf(SettingsChoice("device", deviceLanguageLabel)) + contentLanguageChoices.drop(1)
         }
 
-    fun applyAppIcon(icon: AppIcon) {
-        SharedPreferences.shared.appIcon = icon.name
-        IconUtils.setIcon(context, icon)
-    }
-    var showAppIconDialog by remember { mutableStateOf(false) }
-    if (showAppIconDialog) {
-        AppIconSelectorDialog(
-            currentIcon = AppIcon.fromPreference(SharedPreferences.shared.appIcon),
-            onDismiss = { showAppIconDialog = false },
-            onApply = { icon ->
-                applyAppIcon(icon)
-                showAppIconDialog = false
-            },
-        )
-    }
-    val appIconChoices =
-        AppIcon.entries.map { icon ->
-            SettingsChoice(
-                id = icon.name,
-                label = stringResource(icon.labelRes),
-            )
-        }
     val customFontFile = SharedPreferences.shared.androidCustomFontFile
     val hasCustomFont = AppFontManager.hasImportedFont(context, customFontFile)
     var downloadingFontId by remember { mutableStateOf<String?>(null) }
@@ -456,9 +431,7 @@ fun SettingsScreen(
                             SettingsHostChoice.CONTENT_COUNTRY to contentCountryChoices,
                             SettingsHostChoice.APP_LANGUAGE to contentLanguageChoices,
                             SettingsHostChoice.LYRICS_TARGET_LANGUAGE to lyricsTargetLanguageChoices,
-                            SettingsHostChoice.APP_ICON to appIconChoices,
                         ),
-                    onAppIconClick = { showAppIconDialog = true },
                     onHostChoiceSelected = { choice, selected ->
                         when (choice) {
                             SettingsHostChoice.CONTENT_LANGUAGE -> {
@@ -481,10 +454,7 @@ fun SettingsScreen(
                                 SharedPreferences.shared.lyricsAiTargetLanguage = selected
                             }
 
-                            SettingsHostChoice.APP_ICON -> {
-                                applyAppIcon(AppIcon.fromPreference(selected))
-                            }
-
+                            SettingsHostChoice.APP_ICON,
                             SettingsHostChoice.ARTIST_ICON_SOURCE,
                             SettingsHostChoice.ARTIST_BANNER_SOURCE,
                             -> {

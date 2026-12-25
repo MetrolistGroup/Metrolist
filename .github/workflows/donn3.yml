@@ -1,5 +1,21 @@
 name: Donnify
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Bagian versi yang dinaikkan (MAJOR.MINOR.PATCH)'
+        type: choice
+        required: false
+        default: patch
+        options:
+          - patch
+          - minor
+          - major
+      version:
+        description: 'Isi manual jika ingin versi tertentu (misal 34.1.0), kosongkan untuk otomatis'
+        type: string
+        required: false
+        default: ''
 permissions:
   contents: write
 jobs:
@@ -11,6 +27,33 @@ jobs:
         with:
           submodules: recursive
           fetch-depth: 0
+      - name: Hitung versi MAJOR.MINOR.PATCH
+        id: ver
+        shell: bash
+        env:
+          INPUT_BUMP: ${{ inputs.bump || 'patch' }}
+          INPUT_VERSION: ${{ inputs.version }}
+        run: |
+          if [ -n "$INPUT_VERSION" ]; then
+            NEXT="${INPUT_VERSION#v}"
+          else
+            PREV_TAG=$(git tag -l 'v[0-9]*.[0-9]*.[0-9]*' | sort -V | tail -n 1 || true)
+            PREV="${PREV_TAG#v}"
+            if [ -z "$PREV" ]; then
+              NEXT="1.0.0"
+            else
+              IFS='.' read -r MAJ MIN PAT <<< "$PREV"
+              MAJ=${MAJ:-0}; MIN=${MIN:-0}; PAT=${PAT:-0}
+              case "$INPUT_BUMP" in
+                major) NEXT="$((MAJ + 1)).0.0" ;;
+                minor) NEXT="${MAJ}.$((MIN + 1)).0" ;;
+                *)     NEXT="${MAJ}.${MIN}.$((PAT + 1))" ;;
+              esac
+            fi
+          fi
+          echo "version=$NEXT" >> "$GITHUB_OUTPUT"
+          echo "tag=v$NEXT" >> "$GITHUB_OUTPUT"
+          echo "Versi rilis berikutnya: v$NEXT"
       - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880
         with:
           distribution: temurin
@@ -40,11 +83,13 @@ jobs:
           bash gradlew :androidApp:testStandardDebugUnitTest --no-daemon -PdonnifyBuild="$GITHUB_RUN_NUMBER" -Dorg.gradle.jvmargs=-Xmx8g
       - shell: bash
         run: |
-          bash gradlew :androidApp:assembleStandardBenchmark --no-daemon -PappVersion="$GITHUB_RUN_NUMBER.0.0" -PdonnifyBuild="$GITHUB_RUN_NUMBER" -Dorg.gradle.jvmargs=-Xmx8g
+          bash gradlew :androidApp:assembleStandardBenchmark --no-daemon -PappVersion="${{ steps.ver.outputs.version }}" -PdonnifyBuild="$GITHUB_RUN_NUMBER" -Dorg.gradle.jvmargs=-Xmx8g
       - name: Terbitkan APK ke Releases
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          VERSION: ${{ steps.ver.outputs.version }}
+          TAG: ${{ steps.ver.outputs.tag }}
         run: |
           cp "$(ls androidApp/build/outputs/apk/standard/benchmark/*.apk | head -1)" Donnify.apk
           PREV=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName -q '.[0].tagName' || true)
@@ -58,7 +103,7 @@ jobs:
             if [ -n "$items" ]; then printf '### %s\n%s\n\n' "$1" "$items"; fi
           }
           {
-            printf '## ✨ Donnify v%s\n\n' "$GITHUB_RUN_NUMBER"
+            printf '## ✨ Donnify %s\n\n' "$TAG"
             section "🪟 Tampilan" "tampilan|ui|widget"
             section "🎧 Pemutar" "pemutar|player"
             section "🆕 Fitur" "fitur|baru"
@@ -67,8 +112,8 @@ jobs:
             if [ -n "$others" ]; then printf '### 🔧 Lainnya\n%s\n\n' "$others"; fi
             printf '### 📲 Cara pasang\nUnduh **Donnify.apk**, buka, lalu tap Install.\n'
           } > notes.md
-          gh release create "v$GITHUB_RUN_NUMBER.0.0" Donnify.apk \
+          gh release create "$TAG" Donnify.apk \
             --repo "$GITHUB_REPOSITORY" \
-            --title "Donnify #$GITHUB_RUN_NUMBER" \
+            --title "Donnify $TAG" \
             --notes-file notes.md \
             --latest

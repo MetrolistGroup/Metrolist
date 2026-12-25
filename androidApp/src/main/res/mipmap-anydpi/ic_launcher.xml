@@ -1,6 +1,5 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Launchers before API 26 cannot mask adaptive icons, so stack the same layers. -->
+<!-- Launchers before API 26 cannot mask adaptive icons, so use the full square icon directly. -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:drawable="@drawable/app_icon_original_background" />
-    <item android:drawable="@drawable/ic_launcher_foreground" />
+    <item android:drawable="@drawable/app_icon_donnify_full" />
 </layer-list>

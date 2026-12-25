@@ -43,6 +43,7 @@ import com.metrolist.shared.generated.resources.about_bias_2
 import com.metrolist.shared.generated.resources.about_bias_3
 import com.metrolist.shared.generated.resources.about_bias_4
 import com.metrolist.shared.generated.resources.about_bias_5
+import com.metrolist.shared.generated.resources.about_antigravity
 import com.metrolist.shared.generated.resources.about_claude
 import com.metrolist.shared.generated.resources.about_dony
 import com.metrolist.shared.generated.resources.about_mahira
@@ -181,6 +182,16 @@ object AboutContributors {
             extraLinkLabel = "Lihat percakapan dengan Claude",
         )
 
+    val antigravity: AboutContributor =
+        AboutContributor(
+            name = "Antigravity",
+            role = AboutContributorRole.AI_ASSISTANT,
+            avatarShape = AboutAvatarShape.COOKIE_9_SIDED,
+            avatarRes = Res.drawable.about_antigravity,
+            extraLinkUrl = ANTIGRAVITY_URL.ifBlank { "https://antigravity.google" },
+            extraLinkLabel = "Dibantu oleh Antigravity",
+        )
+
     val leads: List<AboutContributor> =
         listOf(
             AboutContributor(
@@ -276,6 +287,9 @@ const val DONNIFY_DISCORD_USER_ID = "804693731403497492"
 
 // Isi dengan link share percakapan Claude (claude.ai/share/...). Kalau kosong, buka claude.ai.
 const val CLAUDE_CHAT_URL = ""
+
+// Isi dengan link tambahan untuk Antigravity jika ada. Kalau kosong, buka antigravity.google.
+const val ANTIGRAVITY_URL = ""
 
 enum class AboutCommunityLinkKind {
     DISCORD,
