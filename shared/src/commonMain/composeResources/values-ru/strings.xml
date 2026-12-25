@@ -2392,7 +2392,6 @@
     <string name="import_notification_channel_desc">Показывает прогресс и результат импортов плейлиста</string>
     <string name="import_notification_in_progress">Импорт "%1$s"</string>
     <string name="import_notification_success">Импортировано %1$d песен в "%2$s"</string>
-    <string name="import_notification_partial">Импортировано %1$d песен в "%2$s" (%3$d не найдено)</string>
     <string name="import_notification_failed">Не удалось импортировать "%1$s": %2$s</string>
     <string name="import_error_unsupported_link">Эта ссылка не распознана или не поддерживается.</string>
     <string name="import_error_empty_playlist">В плейлисте нет импортируемых песен.</string>
@@ -2489,7 +2488,6 @@
     <string name="csv_column_label">Столбец %1$d</string>
     <string name="csv_named_column">Столбец %1$d: %2$s</string>
     <string name="csv_url_column">Ссылка или ID YouTube</string>
-    <string name="csv_mapping_hint">Выберите столбец для названия или ссылки на YouTube. Поля «Исполнитель» и «Альбом» необязательны. Используйте отдельный столбец для каждого поля.</string>
     <string name="display_settings">Экран</string>
     <string name="display_density">Плотность отображения</string>
     <string name="refresh_rate_title">Предпочитаемая частота обновления</string>
