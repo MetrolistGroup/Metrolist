@@ -47,6 +47,7 @@ import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.CornerSize
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -77,7 +78,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -108,6 +109,7 @@ import androidx.compose.ui.input.nestedscroll.NestedScrollConnection
 import androidx.compose.ui.input.nestedscroll.NestedScrollSource
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.contentDescription
@@ -393,6 +395,12 @@ data class QueueScreenState(
     val currentDuration: Long? = null,
 )
 
+/** A lower bound for the scrolled distance, because a lazy list does not measure the rows above the viewport. */
+private fun LazyListState.minDistanceFromTop(headingCount: Int): Int {
+    val smallestRow = layoutInfo.visibleItemsInfo.minOfOrNull { it.size } ?: return 0
+    return (firstVisibleItemIndex - headingCount).coerceAtLeast(0) * smallestRow + firstVisibleItemScrollOffset
+}
+
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 fun QueueScreen(
@@ -543,35 +551,40 @@ fun QueueScreen(
         }
     }
 
-    val scrollBarsThresholdPx = with(LocalDensity.current) { 32.dp.toPx() }
+    val barsHideOnScroll = hideBarsOnScroll && !isTv
+    val chipScrollState = rememberScrollState()
+    val barsScrollThresholdPx = with(LocalDensity.current) { 32.dp.toPx() }
+    var headerHeightPx by remember { mutableIntStateOf(0) }
     var scrolledDown by remember { mutableStateOf(false) }
-    var accumulatedScrollDelta by remember { mutableFloatStateOf(0f) }
     val isAtListTop by remember(lazyListState) {
         derivedStateOf { !lazyListState.canScrollBackward }
     }
-    val barsVisible = !hideBarsOnScroll || isTv || !scrolledDown || isAtListTop || hasSelection
+    // Flings and shrinking queues reach the top without a drag that would clear this.
+    LaunchedEffect(isAtListTop, scrolledDown) {
+        if (isAtListTop) scrolledDown = false
+    }
+    val barsVisible = !barsHideOnScroll || !scrolledDown || hasSelection
     val barsScrollConnection =
-        remember(hideBarsOnScroll, isTv, scrollBarsThresholdPx) {
+        remember(lazyListState, barsScrollThresholdPx, queueHeadingCount) {
             object : NestedScrollConnection {
+                private var accumulatedDelta = 0f
+
                 override fun onPreScroll(
                     available: Offset,
                     source: NestedScrollSource,
                 ): Offset {
-                    if (hideBarsOnScroll && !isTv && source == NestedScrollSource.UserInput && available.y != 0f) {
-                        val delta = -available.y
-                        if ((accumulatedScrollDelta > 0f && delta < 0f) ||
-                            (accumulatedScrollDelta < 0f && delta > 0f)
-                        ) {
-                            accumulatedScrollDelta = 0f
-                        }
-                        accumulatedScrollDelta += delta
-                        if (accumulatedScrollDelta > scrollBarsThresholdPx) {
-                            scrolledDown = true
-                            accumulatedScrollDelta = 0f
-                        } else if (accumulatedScrollDelta < -scrollBarsThresholdPx) {
-                            scrolledDown = false
-                            accumulatedScrollDelta = 0f
-                        }
+                    if (source != NestedScrollSource.UserInput || available.y == 0f) return Offset.Zero
+                    val delta = -available.y
+                    if (accumulatedDelta * delta < 0f) accumulatedDelta = 0f
+                    accumulatedDelta += delta
+                    if (accumulatedDelta < -barsScrollThresholdPx) {
+                        scrolledDown = false
+                    } else if (
+                        accumulatedDelta > barsScrollThresholdPx &&
+                        // The list grows by the header height, so a shorter distance could snap it to the top and bring the bars back.
+                        lazyListState.minDistanceFromTop(queueHeadingCount) > headerHeightPx
+                    ) {
+                        scrolledDown = true
                     }
                     return Offset.Zero
                 }
@@ -603,7 +616,7 @@ fun QueueScreen(
                     enter = expandVertically(tween(220)) + fadeIn(tween(220)),
                     exit = shrinkVertically(tween(220)) + fadeOut(tween(160)),
                 ) {
-                    Column {
+                    Column(Modifier.onSizeChanged { headerHeightPx = it.height }) {
                         Spacer(modifier = Modifier.height(4.dp))
 
                         PlaylistHeader(
@@ -662,6 +675,7 @@ fun QueueScreen(
                                 onSelectionChange = { chip -> chip?.let { onEvent(QueueEvent.SelectChip(it.id)) } },
                                 label = { chip -> chip.title },
                                 selectionRequired = true,
+                                scrollState = chipScrollState,
                             )
                         }
 
@@ -714,8 +728,11 @@ fun QueueScreen(
                     val baseListModifier =
                         // Scrolling to a focused row reaches the sheet as a drag, so on TV moving down could close the queue.
                         if (nestedScrollConnection != null && !isTv) {
-                            Modifier.fillMaxSize().nestedScroll(barsScrollConnection).nestedScroll(nestedScrollConnection)
-                        } else if (hideBarsOnScroll && !isTv) {
+                            Modifier
+                                .fillMaxSize()
+                                .then(if (barsHideOnScroll) Modifier.nestedScroll(barsScrollConnection) else Modifier)
+                                .nestedScroll(nestedScrollConnection)
+                        } else if (barsHideOnScroll) {
                             Modifier.fillMaxSize().nestedScroll(barsScrollConnection)
                         } else {
                             Modifier.fillMaxSize()
