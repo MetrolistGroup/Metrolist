@@ -359,17 +359,23 @@ class Settings(
         }
     }
 
-    private val sleepTimerDefaultMinutes by preference(SleepTimerDefaultMinutesKey, 15)
-    private val sleepTimerDefaultFinishCurrentSong by preference(SleepTimerDefaultFinishCurrentSongKey, false)
-    private val sleepTimerDefaultFadeOut by preference(SleepTimerDefaultFadeOutKey, false)
+    private var sleepTimerDefaultMinutes by preference(SleepTimerDefaultMinutesKey, 15)
+    private var sleepTimerDefaultFinishCurrentSong by preference(SleepTimerDefaultFinishCurrentSongKey, false)
+    private var sleepTimerDefaultFadeOut by preference(SleepTimerDefaultFadeOutKey, false)
 
-    val sleepTimerDefaults: SleepTimerDefaults
+    var sleepTimerDefaults: SleepTimerDefaults
         get() =
             SleepTimerDefaults(
                 durationMinutes = sleepTimerDefaultMinutes.takeIf { it in 1..1439 } ?: SleepTimerDefaults().durationMinutes,
                 finishCurrentSong = sleepTimerDefaultFinishCurrentSong,
                 fadeOut = sleepTimerDefaultFadeOut,
             )
+        set(value) {
+            require(value.durationMinutes in 1..1439)
+            sleepTimerDefaultMinutes = value.durationMinutes
+            sleepTimerDefaultFinishCurrentSong = value.finishCurrentSong
+            sleepTimerDefaultFadeOut = value.fadeOut
+        }
 
     var automaticSleepTimerEnabled by preference(SleepTimerEnabledKey, false)
     private var sleepTimerRepeat by preference(SleepTimerRepeatKey, SleepTimerRepeat.DAILY.storageValue)

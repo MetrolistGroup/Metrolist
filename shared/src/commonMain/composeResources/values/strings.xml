@@ -361,6 +361,8 @@
     <string name="sleep_timer_fade">Fade out</string>
     <!-- Translators: Description of the sleep timer option "Fade out". -->
     <string name="sleep_timer_fade_description">Lower the volume over the last minute</string>
+    <!-- Translators: Action that saves the selected sleep timer duration and options as the default. -->
+    <string name="sleep_timer_set_default">Set as default</string>
     <!-- Translators: Content description of the sleep timer button while the timer stops at the end of the playlist. -->
     <string name="sleep_timer_end_of_playlist_description">Sleep timer: end of playlist</string>
     <!-- Translators: Label for enabling the automatic sleep timer setting. -->
