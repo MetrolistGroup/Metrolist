@@ -529,6 +529,50 @@ class SpotifyUrlPlaylistImporterTest {
         }
 
     @Test
+    fun retriesTransientPathfinderFailureWithoutSkippingTracks() =
+        runBlocking {
+            val mockHtml = createEmbedHtml(trackCount = 100, hasAccessToken = true)
+            val offsets = mutableListOf<String>()
+            val client =
+                HttpClient(
+                    MockEngine { request ->
+                        when {
+                            request.url.toString().contains("/embed/playlist/") -> {
+                                respondHtml(mockHtml)
+                            }
+
+                            request.url.toString().contains("clienttoken") -> {
+                                respondJson("""{"granted_token":{"token":"mock-token","expires_after_seconds":3600}}""")
+                            }
+
+                            request.url.toString().contains("pathfinder") -> {
+                                offsets += Regex(""""offset":(\d+)""").find((request.body as TextContent).text)!!.groupValues[1]
+                                if (offsets.size == 1) {
+                                    respondJson("{}", HttpStatusCode.ServiceUnavailable)
+                                } else {
+                                    respondJson(
+                                        """{"data":{"playlistV2":{"content":{"totalCount":101,"items":[{"itemV2":{"data":{"name":"Track 101"}}}]}}}}""",
+                                    )
+                                }
+                            }
+
+                            else -> {
+                                error("Unexpected request: ${request.url}")
+                            }
+                        }
+                    },
+                )
+            SpotifyUrlPlaylistImporter.resetClientForTests(client)
+            try {
+                val result = SpotifyUrlPlaylistImporter.loadPlaylist("spotify:playlist:test").getOrThrow()
+                assertEquals((1..101).map { "Track $it" }, result.tracks.map { it.title })
+                assertEquals(listOf("100", "100"), offsets)
+            } finally {
+                client.close()
+            }
+        }
+
+    @Test
     fun reportsIncompleteSourceIfPathfinderFails() =
         runBlocking {
             val mockHtml =
@@ -537,6 +581,7 @@ class SpotifyUrlPlaylistImporterTest {
                     hasAccessToken = true,
                 )
 
+            var calls = 0
             val engine =
                 MockEngine { request ->
                     val urlStr = request.url.toString()
@@ -550,6 +595,7 @@ class SpotifyUrlPlaylistImporterTest {
                         }
 
                         urlStr.contains("pathfinder") -> {
+                            calls++
                             respondJson("{}", HttpStatusCode.InternalServerError)
                         }
 
@@ -563,6 +609,7 @@ class SpotifyUrlPlaylistImporterTest {
 
             val result = SpotifyUrlPlaylistImporter.loadPlaylist("https://open.spotify.com/playlist/test123456789012345678")
             assertEquals(ImportErrorKey.IncompleteSource, (result.exceptionOrNull() as ImportException).errorKey)
+            assertEquals(3, calls)
         }
 
     @Test

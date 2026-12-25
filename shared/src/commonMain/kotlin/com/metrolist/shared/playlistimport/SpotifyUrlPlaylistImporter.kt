@@ -46,6 +46,7 @@ object SpotifyUrlPlaylistImporter {
     private const val WEB_CLIENT_ID = "d8a5ed958d274c2e8ee717e6a4b0971d"
     private const val APP_VERSION = "1.2.96.390.gd46a85db"
     private const val PAGE_SIZE = 50
+    private val TRANSIENT_PAGE_STATUSES = setOf(429, 500, 502, 503, 504)
     private const val PLAYLIST_CONTENTS_HASH = "e4b2953f160e58e38ac025d79b5a9b3aceee5c4c716598e9830bfceb69faff5f"
 
     private val defaultHttpClient: HttpClient by lazy { createHttpClient() }
@@ -292,7 +293,7 @@ object SpotifyUrlPlaylistImporter {
     ) {
         val clientToken = getClientToken() ?: throw ImportException(ImportErrorKey.IncompleteSource)
         var offset = initialOffset
-        var rateLimitRetries = 0
+        var pageRetries = 0
 
         while (tracks.size < PlaylistImportManager.MAX_PLAYLIST_TRACKS) {
             val variables =
@@ -325,7 +326,7 @@ object SpotifyUrlPlaylistImporter {
                 try {
                     withTimeoutOrNull(15_000.milliseconds) {
                         httpClient.post(PATHFINDER_URL) {
-                            attributes.put(ExpectedHttpFailureStatusCodes, setOf(429))
+                            attributes.put(ExpectedHttpFailureStatusCodes, TRANSIENT_PAGE_STATUSES)
                             header(HttpHeaders.Authorization, "Bearer $accessToken")
                             header("client-token", clientToken)
                             header(HttpHeaders.Accept, "application/json")
@@ -344,22 +345,22 @@ object SpotifyUrlPlaylistImporter {
                     throw ImportException(ImportErrorKey.IncompleteSource, error)
                 }
 
-            if (response.status.value == 429) {
+            if (response.status.value in TRANSIENT_PAGE_STATUSES) {
                 val retryAfter = response.headers[HttpHeaders.RetryAfter]?.toLongOrNull() ?: 2L
-                if (retryAfter in 1..5 && rateLimitRetries++ < 2) {
+                if (retryAfter in 1..5 && pageRetries++ < 2) {
                     delay((retryAfter * 1000L).milliseconds)
                     continue
                 } else {
                     PlaybackEventLog.error(
                         PlaybackEventKind.IMPORT,
                         "SpotifyPlaylistImport",
-                        "Spotify playlist request remained rate limited",
+                        "Spotify playlist request failed (HTTP ${response.status.value})",
                         ImportException(ImportErrorKey.IncompleteSource),
                     )
                     throw ImportException(ImportErrorKey.IncompleteSource)
                 }
             }
-            rateLimitRetries = 0
+            pageRetries = 0
 
             if (!response.status.isSuccess()) throw ImportException(ImportErrorKey.IncompleteSource)
 
