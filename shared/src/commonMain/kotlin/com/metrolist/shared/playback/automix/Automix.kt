@@ -23,7 +23,7 @@ expect object Automix {
     /** The size of the one-time component download. */
     val downloadBytes: Long
 
-    /** Cellular approval applies only to the component download confirmed in the menu. */
+    /** Only for a download the user just confirmed. [allowCellular] applies to that download alone. */
     fun installComponents(allowCellular: Boolean)
 }
 

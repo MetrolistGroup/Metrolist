@@ -119,7 +119,10 @@ abstract class VerifyComposeResourcesTask : DefaultTask() {
     abstract val apkDirectory: DirectoryProperty
 
     @get:Input
-    abstract val resourcePath: Property<String>
+    abstract val resourceRoot: Property<String>
+
+    @get:InputDirectory
+    abstract val beatweaveLicenses: DirectoryProperty
 
     @TaskAction
     fun verify() {
@@ -130,10 +133,16 @@ abstract class VerifyComposeResourcesTask : DefaultTask() {
                 .listFiles { file -> file.extension == "apk" }
                 .orEmpty()
         require(apks.isNotEmpty()) { "No APKs found" }
+        val root = resourceRoot.get()
+        val licenses = beatweaveLicenses.get().asFile
         apks.forEach { file ->
             ZipFile(file).use { apk ->
-                require(apk.getEntry(resourcePath.get()) != null) {
+                require(apk.getEntry("$root/values/strings.commonMain.cvr") != null) {
                     "Compose string resources are missing from ${file.name}"
+                }
+                licenses.walkTopDown().filter { it.isFile }.forEach {
+                    val path = "$root/files/licenses/beatweave/${it.relativeTo(licenses).invariantSeparatorsPath}"
+                    require(apk.getEntry(path) != null) { "$path is missing from ${file.name}" }
                 }
             }
         }
@@ -452,9 +461,6 @@ val generateAndroidStrings =
         outputDirectory.set(layout.buildDirectory.dir("generated/androidStrings/res"))
     }
 
-val composeStringsResource =
-    "assets/composeResources/com.metrolist.shared.generated.resources/values/strings.commonMain.cvr"
-
 androidComponents {
     beforeVariants { variantBuilder ->
         // The foss flavor is distributed as one release APK. Its debug and benchmark variants stay
@@ -483,7 +489,10 @@ androidComponents {
                         "outputs/apk/" + listOfNotNull(variant.flavorName, variant.buildType).joinToString("/"),
                     ),
                 )
-                resourcePath.set(composeStringsResource)
+                resourceRoot.set("assets/composeResources/com.metrolist.shared.generated.resources")
+                beatweaveLicenses.set(
+                    rootProject.layout.projectDirectory.dir("shared/src/commonMain/composeResources/files/licenses/beatweave"),
+                )
             }
         tasks.configureEach {
             if (name == "assemble$variantName") finalizedBy(verification)

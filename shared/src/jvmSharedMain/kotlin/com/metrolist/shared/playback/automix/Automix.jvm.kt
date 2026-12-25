@@ -70,8 +70,7 @@ const val AUTOMIX_REPLACE_LEAD_MS = 1_500L
 const val AUTOMIX_HANDOFF_TOLERANCE_MS = 500L
 private const val PLAYBACK_YIELD_POLL_MS = 100L
 
-// The int8 build of final0: BeatWeave's evaluation finds fewer wrong bars with it than with small0,
-// which decide where a blend lands, at about a quarter of final0's size.
+// BeatWeave evaluated full-precision final0. The smaller int8 model's accuracy has not been measured.
 internal val modelArtifact =
     AutomixArtifact(
         url = "https://github.com/adrielGGmotion/BeatWeave/releases/download/model-final0-int8/beat-this-final0-int8.onnx",
@@ -94,6 +93,7 @@ internal class AutomixPlatform(
     val urgentAffinity: String = "",
     /** Lowers the calling thread's priority; the returned function restores it. */
     val enterBackground: () -> () -> Unit = { {} },
+    val consentDirectory: File = storageDirectory,
 )
 
 /** Null where the ONNX Runtime native is unavailable. */
@@ -242,19 +242,35 @@ actual object Automix {
     actual val componentsState: StateFlow<AutomixComponentsState> get() = state.asStateFlow()
     actual val downloadBytes: Long get() = platform?.let { modelArtifact.bytes + it.runtimeArtifact.bytes } ?: 0L
 
-    actual fun installComponents(allowCellular: Boolean) = installMissing(allowCellular, retry = true)
+    actual fun installComponents(allowCellular: Boolean) = installMissing(allowCellular, confirmed = true)
 
     private var waitingForNetwork = false
+    private var approved = false
 
     @Synchronized
     private fun installMissing(
         allowCellular: Boolean = false,
-        retry: Boolean = false,
+        confirmed: Boolean = false,
     ) {
         val platform = platform ?: return
         val installer = installer ?: return
-        if (retry) state.compareAndSet(AutomixComponentsState.FAILED, AutomixComponentsState.NOT_INSTALLED)
+        if (confirmed) state.compareAndSet(AutomixComponentsState.FAILED, AutomixComponentsState.NOT_INSTALLED)
         if (state.value != AutomixComponentsState.NOT_INSTALLED) return
+        val consent = File(platform.consentDirectory, ".approved-${modelArtifact.sha256}-${platform.runtimeArtifact.sha256}")
+        // Background callers need an earlier approval of these exact files on this device.
+        if (!confirmed && !approved && !consent.isFile) return
+        approved = true
+        if (confirmed) {
+            scope.launch {
+                try {
+                    platform.consentDirectory.mkdirs()
+                    consent.createNewFile()
+                } catch (error: IOException) {
+                    // This download was approved. Without the marker the next launch asks again.
+                    Logger.w(TAG, "Could not save component download approval", error)
+                }
+            }
+        }
         if (!PlaybackNetworkStateStore.current.allowsComponents(allowCellular)) {
             if (waitingForNetwork) return
             waitingForNetwork = true
@@ -323,8 +339,8 @@ actual object Automix {
     }
 
     /**
-     * Why playback can't render a transition now, or null when it can. Starts the missing download, but only off mobile
-     * data and only once: after a failure it waits for the user to retry from the setting.
+     * Why playback can't render a transition now, or null when it can. Starts an approved download off mobile
+     * data and waits for a retry from the playlist menu after a failure.
      */
     fun unavailableReason(): String? =
         when {
