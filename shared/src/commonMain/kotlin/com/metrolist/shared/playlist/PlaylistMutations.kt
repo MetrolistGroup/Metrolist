@@ -10,6 +10,7 @@ import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canEdit
+import com.metrolist.shared.network.isHttpTransportException
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
@@ -186,20 +187,30 @@ suspend fun removeSongFromStoredPlaylist(
         if (entity != null) check(entity.isEditable)
         check(repository.canManagePlaylists()) { "YouTube Music sign-in is required" }
         try {
+            var attemptedIds = emptySet<String>()
             val result =
                 removeRemoteOccurrences(database, repository, remoteId, entity, song.id, session) {
-                    if (readEveryPage) {
-                        remotePlaylistItemIds(repository, remoteId, song.id)
-                    } else {
-                        cachedRemoteOccurrences(database, repository, remoteId, entity, song.id)
-                            ?: loadRemoteOccurrences(repository, remoteId, song.id)
-                    }
+                    val occurrences =
+                        if (readEveryPage) {
+                            remotePlaylistItemIds(repository, remoteId, song.id)
+                        } else {
+                            cachedRemoteOccurrences(database, repository, remoteId, entity, song.id)
+                                ?: loadRemoteOccurrences(repository, remoteId, song.id)
+                        }
+                    occurrences.also { attemptedIds = it.itemIds.toSet() }
                 }
             // Any IDs can be stale by the time YouTube applies them, so a rejected removal is retried once with IDs read now.
-            if (result.isFailure) {
+            val firstError = result.exceptionOrNull()
+            if (firstError != null) {
+                // YouTube may have applied the first attempt although its answer was lost.
+                val uncertain = firstError.isHttpTransportException()
                 try {
                     removeRemoteOccurrences(database, repository, remoteId, entity, song.id, session) {
-                        if (readEveryPage) {
+                        if (uncertain) {
+                            // Another ID can be a copy that was added after the first attempt, so it must stay.
+                            remotePlaylistItemIds(repository, remoteId, song.id)
+                                .also { if (!attemptedIds.containsAll(it.itemIds)) throw firstError }
+                        } else if (readEveryPage) {
                             remotePlaylistItemIds(repository, remoteId, song.id)
                         } else {
                             loadRemoteOccurrences(repository, remoteId, song.id)
@@ -207,9 +218,11 @@ suspend fun removeSongFromStoredPlaylist(
                     }.getOrThrow()
                 } catch (_: NoSuchElementException) {
                     // The first attempt found the song, so it is gone now although that attempt reported a failure.
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    throw if (uncertain) firstError else e
                 }
-            } else {
-                result.getOrThrow()
             }
         } finally {
             repository.invalidatePlaylistMembership(remoteId)
@@ -278,6 +291,7 @@ private suspend fun removeRemoteOccurrences(
     session: YouTubeRepository.PlaybackTrackingSession,
     read: suspend () -> RemoteOccurrences,
 ): Result<Unit> {
+    repository.checkPlaylistSession(session)
     // Taken before YouTube is read: a row a save commits later may be missing from the read, yet it exists on YouTube.
     val known = storedOccurrences(database, entity, songId)
     val knownIds = known.mapTo(mutableSetOf()) { it.id }
@@ -315,6 +329,8 @@ private suspend fun removeRemoteOccurrences(
                 .mapTo(mutableSetOf()) { it.id }
         // Earlier rows left over, resent ones included, may or may not still exist on YouTube, so the count is unknown.
         val countKnown = earlier.all { it.id in gone }
+        // The read used the current session, and pending rows go without a request that would check it.
+        repository.checkPlaylistSession(session)
         if (itemIds.isEmpty() && gone.isEmpty()) throw NoSuchElementException("Song is not in the playlist")
         if (itemIds.isNotEmpty()) {
             val result = repository.removePlaylistSongs(remoteId, itemIds.map { it to songId }, session)

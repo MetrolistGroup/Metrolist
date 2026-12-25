@@ -83,6 +83,7 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import java.util.IdentityHashMap
+import kotlin.time.TimeSource
 
 class PlaylistViewModel(
     playlistId: String? = null,
@@ -101,6 +102,7 @@ class PlaylistViewModel(
     val playlistId: State<String?> = _playlistId
 
     private val _playlistInfo = mutableStateOf<PlaylistItem?>(null)
+    private var infoReadStarted = TimeSource.Monotonic.markNow()
     val playlistInfo: State<PlaylistItem?> = _playlistInfo
 
     private val _songs = mutableStateOf<List<SongItem>>(emptyList())
@@ -330,13 +332,14 @@ class PlaylistViewModel(
                             _isLoading.value = true
                         }
 
+                        val readStarted = TimeSource.Monotonic.markNow()
                         val page = fetchPlaylistPage(remoteId, complete = hasAllStoredTracks && stored?.remoteHeader == null)
                         if (page.sections.isEmpty()) {
                             if (!hadCachedPlaylist) _errorMessage.value = getString(Res.string.playlist_unavailable)
                             return@launch
                         }
 
-                        publishRemotePlaylist(id, page)
+                        publishRemotePlaylist(id, page, readStarted)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (t: Throwable) {
@@ -369,6 +372,7 @@ class PlaylistViewModel(
         val originalSongs = _songs.value
         val originalTracks = _durationSongs.value
         try {
+            val readStarted = TimeSource.Monotonic.markNow()
             val page = fetchPlaylistPage(remoteId, complete = true)
             mutationMutex.withLock {
                 if (_playlistId.value != id || _durationSongs.value !== originalTracks) return
@@ -376,7 +380,7 @@ class PlaylistViewModel(
                     _errorMessage.value = getString(Res.string.error_unknown)
                     return
                 }
-                publishRemotePlaylist(id, page, originalSongs)
+                publishRemotePlaylist(id, page, readStarted, originalSongs)
             }
         } catch (e: CancellationException) {
             throw e
@@ -391,6 +395,7 @@ class PlaylistViewModel(
     private suspend fun publishRemotePlaylist(
         id: String,
         page: PlaylistPage,
+        readStarted: TimeSource.Monotonic.ValueTimeMark,
         expectedSongs: List<SongItem>? = null,
     ) {
         val data = page.sections
@@ -402,9 +407,10 @@ class PlaylistViewModel(
                 ?.withNavigationThumbnail(thumbnailHint)
                 ?.copy(customThumbnail = customCover)
         val songs = page.songs.preservePlaylistOccurrenceMappings(expectedSongs ?: _songs.value)
-        if (!page.hasMore && !page.isOffline) cachePlaylist(id, playlistInfo, songs)
+        if (!page.hasMore && !page.isOffline) cachePlaylist(id, playlistInfo, songs, readStarted)
         publishLoadedSongs(songs, data.playlistSuggestions(), page.hasMore, expectedSongs) {
             _playlistInfo.value = playlistInfo
+            infoReadStarted = readStarted
             _page.value = page
             _playlistTrackCount.intValue = songs.size
         }
@@ -459,7 +465,7 @@ class PlaylistViewModel(
                             _page.value = next
                             _playlistTrackCount.intValue = next.songs.size
                         }
-                        if (!next.hasMore) cachePlaylist(_playlistId.value ?: return@withLock, _playlistInfo.value, songs)
+                        if (!next.hasMore) cachePlaylist(_playlistId.value ?: return@withLock, _playlistInfo.value, songs, infoReadStarted)
                     }
                 } catch (e: CancellationException) {
                     throw e
@@ -479,7 +485,7 @@ class PlaylistViewModel(
                 repositoryProvider().completePlaylistPage(initial, applyContentFilters = false)
             }
         val songs = page.songs.preservePlaylistOccurrenceMappings(_songs.value)
-        cachePlaylist(_playlistId.value ?: return _songs.value, _playlistInfo.value, songs)
+        cachePlaylist(_playlistId.value ?: return _songs.value, _playlistInfo.value, songs, infoReadStarted)
         publishLoadedSongs(songs, page.sections.playlistSuggestions()) {
             _page.value = page
             _playlistTrackCount.intValue = page.songs.size
@@ -1135,8 +1141,10 @@ class PlaylistViewModel(
         requestedId: String,
         playlistInfo: PlaylistItem?,
         songs: List<SongItem>,
+        readStarted: TimeSource.Monotonic.ValueTimeMark,
     ) {
-        if (playlistInfo != null) withContext(Dispatchers.IO) { database.cacheRemotePlaylist(requestedId, playlistInfo, songs) }
+        if (playlistInfo == null) return
+        withContext(Dispatchers.IO) { database.cacheRemotePlaylist(requestedId, playlistInfo, songs, readStarted) }
     }
 }
 

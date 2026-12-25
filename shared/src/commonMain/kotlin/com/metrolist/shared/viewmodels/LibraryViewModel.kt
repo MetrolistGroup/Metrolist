@@ -87,6 +87,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 const val LIBRARY_REFRESH_TTL_MILLIS = 5 * 60 * 1000L
 const val LIBRARY_SEARCH_DEBOUNCE_MILLIS = 300L
@@ -578,6 +579,7 @@ class LibraryViewModel(
         countResolutionJob?.cancel()
         val deletionVersion = playlistDeletionVersion
         val scanStartedAt = Clock.System.now().toEpochMilliseconds()
+        val readStarted = TimeSource.Monotonic.markNow()
         val bookmarkSnapshot = LibraryBookmarkMutations.capture()
         scope.launch {
             _uiState.update { it.copy(isLoading = it.items.isEmpty(), isRefreshing = it.items.isNotEmpty(), error = false) }
@@ -627,6 +629,7 @@ class LibraryViewModel(
                         podcasts,
                         episodes,
                         reconcile = canReconcile && completeRefresh,
+                        readStarted = readStarted,
                         uploadedSongs = musicResult.uploadedSongs.takeIf { canReconcile },
                         bookmarkSnapshot = bookmarkSnapshot,
                     )
@@ -646,7 +649,7 @@ class LibraryViewModel(
                     } else {
                         val retained = LibraryBookmarkMutations.filterRemoved(cachedRemoteItems, cachedBookmarkSnapshot)
                         mergeLibraryItems(retained, hydratedRemote)
-                    }.let(LibraryDeletionTracker::filterDeleted).map(PlaylistRenames::withCurrentName)
+                    }.let(LibraryDeletionTracker::filterDeleted).map { PlaylistRenames.withCurrentName(it, readStarted) }
                 cachedRemoteAccountKey = accountKey
                 cachedBookmarkSnapshot = bookmarkSnapshot
                 cachedRemoteRevision++
@@ -1281,6 +1284,7 @@ class LibraryViewModel(
         podcasts: List<PodcastItem>,
         episodes: List<EpisodeItem>,
         reconcile: Boolean,
+        readStarted: TimeSource.Monotonic.ValueTimeMark,
         uploadedSongs: List<SongItem>? = null,
         bookmarkSnapshot: LibraryBookmarkSnapshot = LibraryBookmarkMutations.capture(),
     ): Unit =
@@ -1293,7 +1297,7 @@ class LibraryViewModel(
             val dao = database.dao()
             val now = Clock.System.now().toLocalDateTime(TimeZone.UTC)
             PodcastLibrary.synchronize(database, podcasts, episodes)
-            database.syncRemotePlaylists(items.filterIsInstance<PlaylistItem>(), newerChoices.keys)
+            database.syncRemotePlaylists(items.filterIsInstance<PlaylistItem>(), newerChoices.keys, readStarted)
             database.syncRemoteLibraryItems(items, now, newerChoices.keys)
             uploadedSongs?.let { database.synchronizeUploadedSongs(it) }
             if (reconcile) {

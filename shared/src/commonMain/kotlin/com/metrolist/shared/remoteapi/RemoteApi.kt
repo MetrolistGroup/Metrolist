@@ -421,7 +421,7 @@ class RemoteApi(
         videoId: String,
     ): Boolean = database.dao().playlistSongMaps(playlist.id, Int.MIN_VALUE).any { it.songId == videoId }
 
-    // A rename skips YouTube Music when the name is already right, so each one has to read the name the previous one left.
+    // Overlapping renames of one playlist must reach YouTube Music and the database in the same order.
     private val renameMutex = Mutex()
 
     private suspend fun renamePlaylist(arguments: JsonObject): JsonElement =
@@ -435,7 +435,8 @@ class RemoteApi(
                     database = database,
                     repository = repository,
                     id = playlist.id,
-                    currentName = playlist.name,
+                    // The stored name can be older than the one on YouTube Music, so a synced rename is always sent.
+                    currentName = "",
                     currentDescription = playlist.description,
                     name = name,
                     description = playlist.description.orEmpty(),
