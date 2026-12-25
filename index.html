@@ -19,7 +19,7 @@
   <link rel="apple-touch-icon" href="assets/donnify/logo.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script>
     tailwind.config = {
@@ -27,7 +27,8 @@
       theme: {
         extend: {
           fontFamily: {
-            sans: ['Inter', 'system-ui', '-apple-system', 'BlinkMacSystemFont', 'Segoe UI', 'sans-serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'ui-monospace', 'SFMono-Regular', 'monospace'],
           }
         }
       }
@@ -37,7 +38,7 @@
     :root {
       color-scheme: dark;
       --bg-base: #000000;
-      --glass-border: rgba(255, 255, 255, 0.20);
+      --glass-border: rgba(255, 255, 255, 0.19);
       --glass-highlight: rgba(255, 255, 255, 0.34);
     }
 
@@ -45,49 +46,50 @@
       box-sizing: border-box;
     }
 
-    /* Static background gradient directly on body — zero full-screen fixed repaint during scroll */
+    /* Static obsidian bg + ultra-subtle editorial grain (zero fixed repaint during scroll) */
     body {
       margin: 0;
       background-color: var(--bg-base);
       background-image:
-        radial-gradient(640px 420px at 18% 8%, rgba(255, 255, 255, 0.07), transparent 70%),
-        radial-gradient(560px 400px at 84% 30%, rgba(161, 161, 170, 0.055), transparent 72%),
-        radial-gradient(700px 520px at 50% 92%, rgba(255, 255, 255, 0.04), transparent 75%);
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120' viewBox='0 0 120 120'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)' opacity='0.035'/%3E%3C/svg%3E"),
+        radial-gradient(640px 420px at 16% 6%, rgba(255, 255, 255, 0.068), transparent 70%),
+        radial-gradient(560px 400px at 86% 28%, rgba(161, 161, 170, 0.055), transparent 72%),
+        radial-gradient(700px 520px at 50% 92%, rgba(255, 255, 255, 0.038), transparent 75%);
       color: #f4f4f5;
-      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       overflow-x: hidden;
       -webkit-font-smoothing: antialiased;
     }
 
-    /* GPU-light sticky navbar: keeps real frosted Liquid Glass blur where content actually scrolls underneath */
+    /* GPU-light sticky navbar: real blur only where content scrolls underneath */
     .glass-nav {
-      background: rgba(12, 12, 14, 0.78);
+      background: rgba(10, 10, 12, 0.80);
       backdrop-filter: blur(12px);
       -webkit-backdrop-filter: blur(12px);
-      border-bottom: 1px solid rgba(255, 255, 255, 0.16);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.15);
       transform: translateZ(0);
       will-change: transform;
     }
 
-    /* High-FPS Liquid Glass look for scrolling cards: identical monochrome rim & top specular highlight without 15+ stacked live GPU blurs */
+    /* High-FPS Liquid Glass cards — crisp monochrome rim & top specular highlight, zero stacked GPU blur */
     .glass-card {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.088) 0%, rgba(255, 255, 255, 0.045) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.088) 0%, rgba(255, 255, 255, 0.042) 100%);
       border: 1px solid var(--glass-border);
       box-shadow:
         inset 0 1px 0 rgba(255, 255, 255, 0.22),
-        0 10px 24px -18px rgba(0, 0, 0, 0.85);
+        0 10px 24px -18px rgba(0, 0, 0, 0.88);
       transition: background-color 0.16s ease, border-color 0.16s ease, transform 0.16s ease;
     }
 
     .glass-card-interactive:hover {
-      background: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.075) 100%);
+      background: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.072) 100%);
       border-color: var(--glass-highlight);
       transform: translateY(-2px);
     }
 
     .glass-pill {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.20);
+      background: rgba(255, 255, 255, 0.078);
+      border: 1px solid rgba(255, 255, 255, 0.19);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
     }
 
@@ -117,28 +119,42 @@
       background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.14), transparent);
     }
 
-    /* Monochrome Liquid Glass callout boxes (no live blur needed on dark static bg) */
+    /* Callout boxes */
     .callout-note,
     .callout-warning,
     .callout-important {
       background: linear-gradient(180deg, rgba(255, 255, 255, 0.08) 0%, rgba(255, 255, 255, 0.04) 100%);
-      border: 1px solid rgba(255, 255, 255, 0.20);
+      border: 1px solid rgba(255, 255, 255, 0.19);
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
     }
+    .callout-note { border-left: 3px solid rgba(255, 255, 255, 0.68); }
+    .callout-warning { border-left: 3px solid rgba(212, 212, 216, 0.9); }
+    .callout-important { border-left: 3px solid rgba(161, 161, 170, 0.85); }
 
-    .callout-note {
-      border-left: 3px solid rgba(255, 255, 255, 0.65);
+    /* Horizontal snap carousel */
+    .snap-carousel {
+      display: flex;
+      gap: 0.625rem;
+      overflow-x: auto;
+      scroll-snap-type: x mandatory;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+      padding-bottom: 0.25rem;
+    }
+    .snap-carousel::-webkit-scrollbar {
+      display: none;
+    }
+    .snap-card {
+      scroll-snap-align: start;
+      flex: 0 0 38%;
+    }
+    @media (min-width: 640px) {
+      .snap-card { flex: 0 0 24%; }
+    }
+    @media (min-width: 1024px) {
+      .snap-card { flex: 0 0 19%; }
     }
 
-    .callout-warning {
-      border-left: 3px solid rgba(212, 212, 216, 0.9);
-    }
-
-    .callout-important {
-      border-left: 3px solid rgba(161, 161, 170, 0.85);
-    }
-
-    /* Phone frame */
     .phone-frame {
       aspect-ratio: 9 / 19;
       background: #0a0a0c;
@@ -146,6 +162,33 @@
       box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
       position: relative;
       overflow: hidden;
+    }
+
+    /* Interactive Mini Player waveform bars (GPU transform-only, super light) */
+    .eq-bar {
+      width: 3px;
+      height: 18px;
+      border-radius: 9999px;
+      background: rgba(255, 255, 255, 0.82);
+      transform-origin: bottom;
+      transform: scaleY(0.28);
+      transition: transform 0.2s ease;
+    }
+    .eq-playing .eq-bar {
+      animation: eqPulse var(--eq-dur, 0.75s) ease-in-out infinite alternate;
+    }
+    @keyframes eqPulse {
+      0% { transform: scaleY(0.22); }
+      100% { transform: scaleY(var(--eq-max, 0.95)); }
+    }
+
+    /* Live indicator dot */
+    @keyframes livePulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .live-dot {
+      animation: livePulse 2s ease-in-out infinite;
     }
 
     /* Accordion smooth transition */
@@ -166,25 +209,179 @@
       transition: opacity 0.2s ease, transform 0.2s ease;
     }
 
-    /* Modal (uses light blur only while open) */
+    /* Scroll Progress Bar */
+    #scroll-progress {
+      position: absolute;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 2px;
+      background: linear-gradient(90deg, rgba(255, 255, 255, 0.25), rgba(255, 255, 255, 0.92));
+      transform-origin: left center;
+      transform: scaleX(0);
+      pointer-events: none;
+      will-change: transform;
+    }
+
+    /* Active nav link highlight */
+    .nav-link {
+      position: relative;
+      transition: color 0.18s ease, background-color 0.18s ease;
+    }
+    .nav-link::after {
+      content: '';
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 4px;
+      height: 1.5px;
+      border-radius: 9999px;
+      background: #ffffff;
+      transform: scaleX(0);
+      transform-origin: center;
+      transition: transform 0.22s cubic-bezier(0.22, 1, 0.36, 1);
+      opacity: 0.9;
+    }
+    .nav-link.active-nav {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+    .nav-link.active-nav::after {
+      transform: scaleX(1);
+    }
+    .mobile-nav-link {
+      transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+    }
+    .mobile-nav-link.active-nav {
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+    }
+
+    /* Smooth Mobile Dropdown Drawer */
+    .mobile-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      pointer-events: none;
+    }
+    .mobile-drawer.open {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    .mobile-drawer-inner {
+      overflow: hidden;
+    }
+
+    /* Hero instant entrance */
+    @keyframes heroFadeUp {
+      from { opacity: 0; transform: translateY(14px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+    .hero-enter {
+      animation: heroFadeUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Bidirectional scroll reveal (replays scrolling down AND scrolling back up) */
+    .reveal {
+      opacity: 0;
+      transform: translateY(22px) scale(0.985);
+      transition:
+        opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+      transition-delay: var(--reveal-delay, 0ms);
+      will-change: opacity, transform;
+    }
+    .reveal.from-top {
+      transform: translateY(-22px) scale(0.985);
+    }
+    .reveal.is-visible {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+    }
+
+    /* Staggered card animation on filter/tab change */
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(12px) scale(0.985); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    .card-enter {
+      animation: cardIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Track / mode / EQ switch subtle text pulse */
+    @keyframes trackSwap {
+      0% { opacity: 0.25; transform: translateY(4px); }
+      100% { opacity: 1; transform: translateY(0); }
+    }
+    .track-swap {
+      animation: trackSwap 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    /* Brief glow pulse on section header when jumped to via nav */
+    @keyframes sectionPulse {
+      0% { transform: scale(1); border-color: rgba(255, 255, 255, 0.2); }
+      40% { transform: scale(1.08); border-color: rgba(255, 255, 255, 0.72); box-shadow: 0 0 18px rgba(255, 255, 255, 0.16); }
+      100% { transform: scale(1); border-color: rgba(255, 255, 255, 0.2); }
+    }
+    .section-pulse {
+      animation: sectionPulse 0.6s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Modal smooth fade + scale */
     #screen-modal {
+      display: flex;
       background: rgba(0, 0, 0, 0.82);
       backdrop-filter: blur(8px);
       -webkit-backdrop-filter: blur(8px);
-      transition: opacity 0.18s ease;
-    }
-    #screen-modal.hidden {
-      display: none;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.22s ease;
     }
     #screen-modal.active {
-      display: flex;
+      opacity: 1;
+      pointer-events: auto;
+    }
+    #screen-modal .modal-panel {
+      transform: translateY(14px) scale(0.96);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+    #screen-modal.active .modal-panel {
+      transform: translateY(0) scale(1);
     }
 
-    /* Filter tab active */
-    .filter-tab.active {
+    /* Filter tab, EQ preset & mode pills */
+    .filter-tab,
+    .eq-preset,
+    .mode-pill {
+      transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s ease;
+    }
+    .filter-tab:active,
+    .eq-preset:active,
+    .mode-pill:active {
+      transform: scale(0.95);
+    }
+    .filter-tab.active,
+    .eq-preset.active,
+    .mode-pill.active {
       background: #f4f4f5;
       border-color: #ffffff;
       color: #09090b;
+    }
+
+    /* Respect reduced motion */
+    @media (prefers-reduced-motion: reduce) {
+      html { scroll-behavior: auto !important; }
+      .reveal, .hero-enter, .card-enter, .track-swap, .section-pulse {
+        opacity: 1 !important;
+        transform: none !important;
+        animation: none !important;
+        transition: none !important;
+      }
+      .mobile-drawer, #screen-modal, #screen-modal .modal-panel {
+        transition: none !important;
+      }
     }
   </style>
 </head>
@@ -197,15 +394,17 @@
           <img src="assets/donnify/logo.png" alt="Logo Donnify" width="28" height="28" decoding="async" class="w-full h-full object-cover" />
         </span>
         <span class="font-bold tracking-tight text-white text-base">Donnify</span>
-        <span id="nav-version-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[11px] font-semibold bg-white/[0.09] text-neutral-300 border border-white/20">v34.0.0</span>
+        <span id="nav-version-badge" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full font-mono text-[10px] font-semibold bg-white/[0.09] text-neutral-300 border border-white/20">v34.0.0</span>
       </a>
 
       <nav class="hidden md:flex items-center gap-1 text-sm text-neutral-300" aria-label="Navigasi utama">
-        <a href="#sekilas" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/[0.06] transition-colors">Sekilas</a>
-        <a href="#tampilan" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/[0.06] transition-colors">Tampilan</a>
-        <a href="#fitur" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/[0.06] transition-colors">Perbedaan</a>
-        <a href="#pasang" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/[0.06] transition-colors">Pasang</a>
-        <a href="#kredit" class="px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/[0.06] transition-colors">Kredit</a>
+        <a href="#sekilas" data-nav="sekilas" class="nav-link px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/[0.06]">Sekilas</a>
+        <a href="#tampilan" data-nav="tampilan" class="nav-link px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/[0.06]">Tampilan</a>
+        <a href="#fitur" data-nav="fitur" class="nav-link px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/[0.06]">Perbedaan</a>
+        <a href="#rilis" data-nav="rilis" class="nav-link px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/[0.06]">Pasang</a>
+        <a href="#catatan" data-nav="catatan" class="nav-link px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/[0.06]">Catatan</a>
+        <a href="#faq" data-nav="faq" class="nav-link px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/[0.06]">FAQ</a>
+        <a href="#kredit" data-nav="kredit" class="nav-link px-3 py-1.5 rounded-lg hover:text-white hover:bg-white/[0.06]">Kredit</a>
       </nav>
 
       <div class="flex items-center gap-2 shrink-0">
@@ -224,27 +423,30 @@
     </div>
 
     <!-- Mobile Dropdown -->
-    <div id="mobile-menu" class="hidden md:hidden border-t border-white/12 bg-[#0c0c0e]/95 px-4 py-3">
-      <div class="flex flex-col gap-1 text-sm text-neutral-200">
-        <a href="#sekilas" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]">01 · Sekilas</a>
-        <a href="#tampilan" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]">02 · Tampilan</a>
-        <a href="#fitur" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]">03 · Yang beda dari Metrolist</a>
-        <a href="#pasang" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]">04 · Pasang</a>
-        <a href="#baca-dulu" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]">05 · Baca dulu</a>
-        <a href="#kredit" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]">06 · Kredit</a>
+    <div id="mobile-menu" class="mobile-drawer md:hidden bg-[#0c0c0e]/95">
+      <div class="mobile-drawer-inner">
+        <div class="border-t border-white/12 px-4 py-3 flex flex-col gap-1 text-sm text-neutral-200">
+          <a href="#sekilas" data-nav="sekilas" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]"><span class="font-mono text-xs text-neutral-400 mr-2">01</span>Sekilas</a>
+          <a href="#tampilan" data-nav="tampilan" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]"><span class="font-mono text-xs text-neutral-400 mr-2">02</span>Tampilan</a>
+          <a href="#fitur" data-nav="fitur" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]"><span class="font-mono text-xs text-neutral-400 mr-2">03</span>Yang beda dari Metrolist</a>
+          <a href="#rilis" data-nav="rilis" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]"><span class="font-mono text-xs text-neutral-400 mr-2">04</span>Riwayat Rilis & Pasang</a>
+          <a href="#catatan" data-nav="catatan" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]"><span class="font-mono text-xs text-neutral-400 mr-2">05</span>Catatan Pembuat</a>
+          <a href="#faq" data-nav="faq" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]"><span class="font-mono text-xs text-neutral-400 mr-2">06</span>FAQ</a>
+          <a href="#kredit" data-nav="kredit" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]"><span class="font-mono text-xs text-neutral-400 mr-2">07</span>Kredit</a>
+        </div>
       </div>
     </div>
+    <div id="scroll-progress" aria-hidden="true"></div>
   </header>
 
-  <main id="top" class="relative z-10 max-w-4xl mx-auto px-3 sm:px-5 pb-10">
+  <main id="top" class="relative z-10 max-w-4xl mx-auto px-3 sm:px-5 pb-12">
     <!-- Hero -->
-    <section class="section-block pt-4 sm:pt-6 pb-6">
+    <section class="section-block hero-enter pt-4 sm:pt-6 pb-6">
       <div class="glass-card rounded-2xl overflow-hidden relative">
         <div class="relative w-full bg-[#08080a] border-b border-white/20 aspect-[16/9]">
           <img src="assets/donnify/hero.png" alt="DONNIFY — Pemutar YouTube Music bergaya kaca untuk Android" width="1344" height="756" loading="eager" decoding="async" class="w-full h-full object-cover block" />
         </div>
 
-        <!-- Action bar below banner -->
         <div class="p-3.5 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div class="flex flex-wrap items-center gap-2.5">
             <a id="hero-download-btn" href="https://github.com/donnn67/Donnify/releases/latest" target="_blank" rel="noopener noreferrer" class="btn-primary inline-flex items-center gap-2 font-bold text-xs sm:text-sm px-4 py-2 rounded-xl">
@@ -261,17 +463,17 @@
             </a>
           </div>
 
-          <div class="flex flex-wrap items-center gap-2 text-[10px] font-semibold tracking-wider uppercase">
-            <span class="glass-pill rounded-lg overflow-hidden inline-flex">
+          <div class="flex flex-wrap items-center gap-1.5 font-mono text-[10px] font-semibold tracking-wide uppercase">
+            <span class="glass-pill rounded-lg overflow-hidden inline-flex items-center">
               <span class="px-2 py-0.5 text-neutral-400 bg-black/40">Rilis</span>
               <span id="hero-version-badge" class="px-2 py-0.5 text-neutral-100">v34.0.0</span>
             </span>
-            <span class="glass-pill rounded-lg overflow-hidden inline-flex">
-              <span class="px-2 py-0.5 text-neutral-400 bg-black/40">Lisensi</span>
-              <span class="px-2 py-0.5 text-neutral-100">GPL-3.0</span>
+            <span class="glass-pill rounded-lg overflow-hidden inline-flex items-center">
+              <span class="px-2 py-0.5 text-neutral-400 bg-black/40">Unduhan</span>
+              <span id="total-downloads-badge" class="px-2 py-0.5 text-neutral-100">—</span>
             </span>
+            <span class="glass-pill rounded-md px-2 py-0.5 text-neutral-300">GPL-3.0</span>
             <span class="glass-pill rounded-md px-2 py-0.5 text-neutral-300">Android 7+</span>
-            <span class="glass-pill rounded-md px-2 py-0.5 text-neutral-300">Tanpa Iklan</span>
           </div>
         </div>
       </div>
@@ -279,30 +481,87 @@
 
     <div class="section-divider"></div>
 
-    <!-- 01 · Sekilas -->
-    <section id="sekilas" class="section-block py-6 sm:py-8 scroll-mt-16">
+    <!-- 01 · Sekilas + Interactive Mini Player Preview -->
+    <section id="sekilas" class="section-block reveal py-6 sm:py-8 scroll-mt-16">
       <div class="flex items-center gap-2.5 mb-3.5">
-        <span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/[0.09] border border-white/20 text-xs font-bold text-white shrink-0">01</span>
+        <span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/[0.09] border border-white/20 font-mono text-xs font-bold text-white shrink-0">01</span>
         <h2 class="text-lg sm:text-xl font-bold tracking-tight text-white">Sekilas</h2>
       </div>
 
-      <div class="glass-card rounded-2xl p-4 sm:p-5">
-        <p class="text-neutral-200 text-xs sm:text-sm leading-relaxed max-w-3xl">
-          Donnify adalah fork dari <a href="https://github.com/MetrolistGroup/Metrolist" target="_blank" rel="noopener noreferrer" class="text-white font-semibold underline decoration-white/30 underline-offset-2 hover:decoration-white">Metrolist</a>, klien YouTube Music yang bebas iklan. Mesin pemutarnya tetap Metrolist. Yang berubah adalah tampilannya: semuanya dibuat berlapis kaca, dan halaman profil serta pemutarnya dirombak.
-        </p>
+      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
+        <!-- Intro card -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 md:col-span-7 flex flex-col justify-between">
+          <div>
+            <p class="text-neutral-200 text-xs sm:text-sm leading-relaxed">
+              Donnify adalah fork dari <a href="https://github.com/MetrolistGroup/Metrolist" target="_blank" rel="noopener noreferrer" class="text-white font-semibold underline decoration-white/30 underline-offset-2 hover:decoration-white">Metrolist</a>, klien YouTube Music yang bebas iklan. Mesin pemutarnya tetap Metrolist. Yang berubah adalah tampilannya: semuanya dibuat berlapis kaca, dan halaman profil serta pemutarnya dirombak.
+            </p>
+          </div>
+          <div class="mt-4 grid grid-cols-3 gap-2">
+            <div class="rounded-xl bg-white/[0.055] border border-white/15 p-2.5">
+              <p class="text-sm sm:text-base font-bold text-white leading-tight">7 Widget</p>
+              <p class="text-[10px] text-neutral-400 mt-0.5 leading-snug">Awalan <code class="font-mono text-neutral-200">Glass:</code></p>
+            </div>
+            <div class="rounded-xl bg-white/[0.055] border border-white/15 p-2.5">
+              <p class="text-sm sm:text-base font-bold text-white leading-tight">18 Preset</p>
+              <p class="text-[10px] text-neutral-400 mt-0.5 leading-snug">Bentuk suara siap pakai</p>
+            </div>
+            <div class="rounded-xl bg-white/[0.055] border border-white/15 p-2.5">
+              <p class="text-sm sm:text-base font-bold text-white leading-tight">Auto Build</p>
+              <p class="text-[10px] text-neutral-400 mt-0.5 leading-snug">GitHub Actions</p>
+            </div>
+          </div>
+        </div>
 
-        <div class="mt-3.5 grid grid-cols-3 gap-2 sm:gap-3">
-          <div class="rounded-xl bg-white/[0.055] border border-white/15 p-2.5 sm:p-3">
-            <p class="text-sm sm:text-lg font-bold text-white leading-tight">7 Widget</p>
-            <p class="text-[10px] sm:text-xs text-neutral-400 mt-0.5 leading-snug">Widget kaca gelap (awalan <code class="text-neutral-200">Glass:</code>) untuk layar utama.</p>
+        <!-- Tactile Interactive Mini Player Demo Card -->
+        <div id="mini-player-card" class="glass-card rounded-2xl p-4 md:col-span-5 flex flex-col justify-between gap-3">
+          <div class="flex items-center justify-between gap-2">
+            <span class="font-mono text-[10px] uppercase tracking-wider text-neutral-400">Simulasi UI Pemutar</span>
+            <div class="inline-flex rounded-full glass-pill p-0.5 text-[10px] font-semibold" role="group" aria-label="Mode pemutar">
+              <button type="button" data-mode="audio" class="mode-pill active px-2 py-0.5 rounded-full transition-colors">Audio</button>
+              <button type="button" data-mode="video" class="mode-pill px-2 py-0.5 rounded-full text-neutral-300 transition-colors">Video</button>
+            </div>
           </div>
-          <div class="rounded-xl bg-white/[0.055] border border-white/15 p-2.5 sm:p-3">
-            <p class="text-sm sm:text-lg font-bold text-white leading-tight">18 Preset</p>
-            <p class="text-[10px] sm:text-xs text-neutral-400 mt-0.5 leading-snug">Bentuk suara siap pakai (Bass tebal, Lo-fi, Pelan + gema).</p>
+
+          <div class="flex items-center gap-3">
+            <div class="w-11 h-11 rounded-xl bg-white/[0.08] border border-white/20 flex items-center justify-center shrink-0">
+              <div id="eq-bars" class="flex items-end gap-[3px] h-5" aria-hidden="true">
+                <span class="eq-bar" style="--eq-dur:0.62s;--eq-max:0.9"></span>
+                <span class="eq-bar" style="--eq-dur:0.48s;--eq-max:1"></span>
+                <span class="eq-bar" style="--eq-dur:0.74s;--eq-max:0.75"></span>
+                <span class="eq-bar" style="--eq-dur:0.55s;--eq-max:0.88"></span>
+              </div>
+            </div>
+            <div class="min-w-0 flex-1">
+              <p id="demo-track-title" class="text-xs sm:text-sm font-bold text-white truncate">Midnight Glass</p>
+              <p id="demo-track-meta" class="font-mono text-[10px] text-neutral-400 truncate">Preset: Bass tebal · Audio</p>
+            </div>
+            <div class="flex items-center gap-1 shrink-0">
+              <button id="demo-prev-btn" type="button" aria-label="Lagu sebelumnya" class="w-7 h-7 rounded-full glass-pill flex items-center justify-center text-neutral-200 hover:text-white text-xs">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
+              </button>
+              <button id="demo-play-btn" type="button" aria-label="Putar atau jeda simulasi" class="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center hover:bg-neutral-200 transition-colors">
+                <svg id="demo-icon-play" class="w-3.5 h-3.5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+                <svg id="demo-icon-pause" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
+              </button>
+              <button id="demo-next-btn" type="button" aria-label="Lagu berikutnya" class="w-7 h-7 rounded-full glass-pill flex items-center justify-center text-neutral-200 hover:text-white text-xs">
+                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+              </button>
+            </div>
           </div>
-          <div class="rounded-xl bg-white/[0.055] border border-white/15 p-2.5 sm:p-3">
-            <p class="text-sm sm:text-lg font-bold text-white leading-tight">Auto Build</p>
-            <p class="text-[10px] sm:text-xs text-neutral-400 mt-0.5 leading-snug">Rilis dibuat otomatis lewat GitHub Actions di tiap pembaruan.</p>
+
+          <div class="space-y-2">
+            <div class="flex items-center gap-2 font-mono text-[10px] text-neutral-400">
+              <span id="demo-time-cur">0:24</span>
+              <div class="flex-1 h-1 rounded-full bg-white/15 overflow-hidden">
+                <div id="demo-progress-bar" class="h-full bg-white rounded-full transition-all duration-300" style="width: 24%;"></div>
+              </div>
+              <span id="demo-time-dur">3:12</span>
+            </div>
+            <div class="flex flex-wrap gap-1.5" aria-label="Preset equalizer">
+              <button type="button" data-preset="Bass tebal" class="eq-preset active glass-pill text-[10px] font-semibold px-2 py-0.5 rounded-full transition-colors">Bass tebal</button>
+              <button type="button" data-preset="Lo-fi" class="eq-preset glass-pill text-[10px] font-semibold px-2 py-0.5 rounded-full text-neutral-300 transition-colors">Lo-fi</button>
+              <button type="button" data-preset="Pelan + gema" class="eq-preset glass-pill text-[10px] font-semibold px-2 py-0.5 rounded-full text-neutral-300 transition-colors">Pelan + gema</button>
+            </div>
           </div>
         </div>
       </div>
@@ -310,26 +569,32 @@
 
     <div class="section-divider"></div>
 
-    <!-- 02 · Tampilan -->
-    <section id="tampilan" class="section-block py-6 sm:py-8 scroll-mt-16">
-      <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-1.5 mb-3.5">
+    <!-- 02 · Tampilan (Horizontal Snap Carousel) -->
+    <section id="tampilan" class="section-block reveal py-6 sm:py-8 scroll-mt-16">
+      <div class="flex items-center justify-between gap-2 mb-3.5">
         <div class="flex items-center gap-2.5">
-          <span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/[0.09] border border-white/20 text-xs font-bold text-white shrink-0">02</span>
-          <h2 class="text-lg sm:text-xl font-bold tracking-tight text-white">Tampilan</h2>
+          <span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/[0.09] border border-white/20 font-mono text-xs font-bold text-white shrink-0">02</span>
+          <div>
+            <h2 class="text-lg sm:text-xl font-bold tracking-tight text-white leading-tight">Tampilan</h2>
+          </div>
         </div>
-        <p class="text-xs sm:text-sm text-neutral-400">Ketuk kartu layar untuk melihat pratinjau lebih besar.</p>
+        <div class="flex items-center gap-2">
+          <span class="font-mono text-[10px] text-neutral-400">Geser · ketuk perbesar</span>
+          <button id="carousel-prev" type="button" aria-label="Geser kiri" class="hidden sm:inline-flex w-7 h-7 rounded-lg glass-pill items-center justify-center text-neutral-200 hover:text-white">‹</button>
+          <button id="carousel-next" type="button" aria-label="Geser kanan" class="hidden sm:inline-flex w-7 h-7 rounded-lg glass-pill items-center justify-center text-neutral-200 hover:text-white">›</button>
+        </div>
       </div>
 
-      <div id="gallery-grid" class="grid grid-cols-3 lg:grid-cols-6 gap-2 sm:gap-2.5"></div>
+      <div id="gallery-grid" class="snap-carousel"></div>
     </section>
 
     <div class="section-divider"></div>
 
-    <!-- 03 · Yang beda dari Metrolist -->
-    <section id="fitur" class="section-block py-6 sm:py-8 scroll-mt-16">
+    <!-- 03 · Yang beda dari Metrolist (Asymmetric Bento Grid) -->
+    <section id="fitur" class="section-block reveal py-6 sm:py-8 scroll-mt-16">
       <div class="flex flex-col md:flex-row md:items-center justify-between gap-2.5 mb-3.5">
         <div class="flex items-center gap-2.5">
-          <span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/[0.09] border border-white/20 text-xs font-bold text-white shrink-0">03</span>
+          <span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/[0.09] border border-white/20 font-mono text-xs font-bold text-white shrink-0">03</span>
           <h2 class="text-lg sm:text-xl font-bold tracking-tight text-white">Yang beda dari Metrolist</h2>
         </div>
 
@@ -341,7 +606,7 @@
         </div>
       </div>
 
-      <div id="features-grid" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3"></div>
+      <div id="features-grid" class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3"></div>
 
       <p class="mt-3 text-xs text-neutral-400 leading-snug">
         Semua fitur bawaan Metrolist tetap ada: login atau tanpa login, scrobbling, Listen Together, casting, pengenal lagu, filter konten, dan lainnya. Daftar lengkapnya ada di <a href="https://github.com/MetrolistGroup/Metrolist#features" target="_blank" rel="noopener noreferrer" class="text-neutral-200 underline decoration-white/30 underline-offset-2 hover:text-white">README Metrolist</a>.
@@ -350,45 +615,58 @@
 
     <div class="section-divider"></div>
 
-    <!-- 04 · Pasang -->
-    <section id="pasang" class="section-block py-6 sm:py-8 scroll-mt-16">
-      <div class="flex items-center gap-2.5 mb-3.5">
-        <span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/[0.09] border border-white/20 text-xs font-bold text-white shrink-0">04</span>
-        <h2 class="text-lg sm:text-xl font-bold tracking-tight text-white">Pasang</h2>
+    <!-- 04 · Riwayat Rilis & Pasang -->
+    <section id="rilis" class="section-block reveal py-6 sm:py-8 scroll-mt-16">
+      <div id="pasang" class="scroll-mt-16"></div>
+      <div class="flex items-center justify-between gap-2 mb-3.5">
+        <div class="flex items-center gap-2.5">
+          <span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/[0.09] border border-white/20 font-mono text-xs font-bold text-white shrink-0">04</span>
+          <h2 class="text-lg sm:text-xl font-bold tracking-tight text-white">Pasang & Rilis Terbaru</h2>
+        </div>
+        <span id="last-updated-label" class="inline-flex items-center gap-1.5 font-mono text-[10px] text-neutral-400">
+          <span class="w-1.5 h-1.5 rounded-full bg-white live-dot"></span>
+          <span>Live GitHub</span>
+        </span>
       </div>
 
+      <!-- 3-step install cards -->
       <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-3">
         <div class="glass-card rounded-xl p-3.5">
-          <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-white/[0.12] border border-white/25 text-white text-[11px] font-bold mb-2">1</span>
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-white/[0.12] border border-white/25 font-mono text-white text-[11px] font-bold mb-2">1</span>
           <h3 class="font-semibold text-white text-xs sm:text-sm mb-1">Unduh APK</h3>
-          <p class="text-xs sm:text-[13px] text-neutral-300 leading-snug">Buka halaman <a id="install-releases-link" href="https://github.com/donnn67/Donnify/releases/latest" target="_blank" rel="noopener noreferrer" class="text-white font-medium underline decoration-white/30 underline-offset-2 hover:decoration-white">Releases</a> lalu unduh file <code class="px-1.5 py-0.5 rounded bg-white/[0.08] text-neutral-100 text-[11px]">Donnify.apk</code>.</p>
+          <p class="text-xs sm:text-[13px] text-neutral-300 leading-snug">Buka halaman <a id="install-releases-link" href="https://github.com/donnn67/Donnify/releases/latest" target="_blank" rel="noopener noreferrer" class="text-white font-medium underline decoration-white/30 underline-offset-2 hover:decoration-white">Releases</a> lalu unduh file <code class="font-mono px-1 py-0.5 rounded bg-white/[0.08] text-neutral-100 text-[11px]">Donnify.apk</code>.</p>
         </div>
         <div class="glass-card rounded-xl p-3.5">
-          <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-white/[0.12] border border-white/25 text-white text-[11px] font-bold mb-2">2</span>
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-white/[0.12] border border-white/25 font-mono text-white text-[11px] font-bold mb-2">2</span>
           <h3 class="font-semibold text-white text-xs sm:text-sm mb-1">Izinkan Instalasi</h3>
           <p class="text-xs sm:text-[13px] text-neutral-300 leading-snug">Ketuk file APK yang sudah diunduh dan izinkan <span class="text-white font-medium">pasang dari sumber ini</span> kalau diminta.</p>
         </div>
         <div class="glass-card rounded-xl p-3.5">
-          <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-white/[0.12] border border-white/25 text-white text-[11px] font-bold mb-2">3</span>
+          <span class="inline-flex items-center justify-center w-6 h-6 rounded-md bg-white/[0.12] border border-white/25 font-mono text-white text-[11px] font-bold mb-2">3</span>
           <h3 class="font-semibold text-white text-xs sm:text-sm mb-1">Update Tanpa Hapus Data</h3>
           <p class="text-xs sm:text-[13px] text-neutral-300 leading-snug">Unduh APK terbaru dan pasang langsung di atas yang lama. Data tetap aman selama tanda tangannya sama.</p>
         </div>
       </div>
 
-      <div class="callout-note rounded-xl p-3.5 mb-3">
-        <p class="text-xs font-bold uppercase tracking-wider text-neutral-200 mb-1 flex items-center gap-2">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <circle cx="12" cy="12" r="10" /><path d="M12 16v-4M12 8h.01" />
-          </svg>
-          Note
-        </p>
-        <p class="text-xs sm:text-sm text-neutral-200 leading-snug">
-          Rilis dibuat otomatis oleh GitHub Actions setiap ada build baru. Nomor build sama dengan nomor rilisnya (<code class="px-1.5 py-0.5 rounded bg-white/[0.08] text-xs text-white">v&lt;nomor&gt;.0.0</code>).
-        </p>
+      <!-- Live 3 latest releases feed -->
+      <div class="glass-card rounded-xl overflow-hidden mb-3">
+        <div class="px-3.5 py-2 border-b border-white/15 bg-white/[0.04] flex items-center justify-between">
+          <span class="font-mono text-[10px] uppercase tracking-wider text-neutral-400">3 Rilis Terakhir</span>
+          <a href="https://github.com/donnn67/Donnify/releases" target="_blank" rel="noopener noreferrer" class="font-mono text-[10px] text-neutral-300 hover:text-white underline underline-offset-2">Lihat semua →</a>
+        </div>
+        <div id="release-feed" class="divide-y divide-white/[0.08] text-xs">
+          <div class="px-3.5 py-2.5 flex items-center justify-between gap-3">
+            <div class="min-w-0">
+              <span class="font-mono font-semibold text-white">v34.0.0</span>
+              <span class="text-neutral-400 ml-2">Donnify #34 · rilis terbaru</span>
+            </div>
+            <span class="font-mono text-[10px] text-neutral-400 shrink-0">GitHub Actions</span>
+          </div>
+        </div>
       </div>
 
       <!-- Collapsible Build Sendiri -->
-      <div class="glass-card rounded-xl overflow-hidden">
+      <div class="glass-card rounded-xl overflow-hidden mb-3">
         <button id="accordion-btn" type="button" aria-expanded="false" class="w-full px-4 py-3 flex items-center justify-between text-left hover:bg-white/[0.04] transition-colors">
           <span class="font-semibold text-sm text-white flex items-center gap-2.5">
             <svg id="accordion-chevron" class="w-4 h-4 text-neutral-400 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
@@ -396,7 +674,7 @@
             </svg>
             Build sendiri
           </span>
-          <span class="text-xs text-neutral-400">Opsional</span>
+          <span class="font-mono text-[10px] text-neutral-400">Opsional</span>
         </button>
         <div id="accordion-panel" class="accordion-content">
           <div class="accordion-inner">
@@ -408,7 +686,100 @@
                   Salin
                 </button>
               </div>
-              <p class="text-[11px] text-neutral-400 mt-2">APK keluar di <code class="text-neutral-200">androidApp/build/outputs/apk/standard/benchmark/</code>.</p>
+              <p class="text-[11px] text-neutral-400 mt-2">APK keluar di <code class="font-mono text-neutral-200">androidApp/build/outputs/apk/standard/benchmark/</code>.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Warning -->
+      <div class="callout-warning rounded-xl p-3.5 space-y-1.5">
+        <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-200 flex items-center gap-2">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
+          </svg>
+          Baca dulu
+        </p>
+        <p class="text-xs text-neutral-200 leading-snug">
+          Memakai Donnify untuk mengakses YouTube Music bisa melanggar Ketentuan Layanan YouTube. Risikonya ada di kamu sendiri, dan para pengembang tidak bertanggung jawab atas tindakan terhadap akunmu. Sampai sekarang belum ada laporan akun terkena pembatasan, tapi itu bukan jaminan. Jika layanan dibatasi di wilayahmu, pakai <a href="https://one.one.one.one/" target="_blank" rel="noopener noreferrer" class="text-white underline decoration-white/30 underline-offset-2 hover:decoration-white">VPN atau proxy</a>.
+        </p>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- 05 · Catatan Pembuat -->
+    <section id="catatan" class="section-block reveal py-6 sm:py-8 scroll-mt-16">
+      <div class="flex items-center gap-2.5 mb-3.5">
+        <span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/[0.09] border border-white/20 font-mono text-xs font-bold text-white shrink-0">05</span>
+        <h2 class="text-lg sm:text-xl font-bold tracking-tight text-white">Catatan Pembuat</h2>
+      </div>
+
+      <div class="glass-card rounded-2xl p-4 sm:p-5">
+        <p class="text-xs sm:text-sm text-neutral-200 leading-relaxed">
+          Donnify berawal dari rasa penasaran sederhana untuk merancang ulang tampilan pemutar musik dengan gaya kaca gelap (<em>Liquid Glass</em>) yang lebih bersih dan nyaman dilihat. Sebagai pelajar jurusan Teknik Komputer dan Jaringan (TKJ) yang gemar mengulik dunia pemrograman—tentu dengan bantuan alat AI dalam proses belajarnya—proyek ini menjadi ruang eksperimen di waktu luang sekaligus sarana untuk mengasah kemampuan ngoding saya. Apabila aplikasi ini bermanfaat untuk penggunaan sehari-hari, hal tersebut menjadi bonus tersendiri.
+        </p>
+        <div class="mt-3.5 flex flex-wrap items-center justify-between gap-2 pt-3 border-t border-white/12">
+          <span class="font-mono text-[10px] text-neutral-400">TKJ · Dibangun di waktu luang</span>
+          <a href="https://github.com/donnn67" target="_blank" rel="noopener noreferrer" class="font-mono text-xs font-semibold text-white hover:underline underline-offset-4">— donnn67</a>
+        </div>
+      </div>
+    </section>
+
+    <div class="section-divider"></div>
+
+    <!-- 06 · FAQ -->
+    <section id="faq" class="section-block reveal py-6 sm:py-8 scroll-mt-16">
+      <div class="flex items-center gap-2.5 mb-3.5">
+        <span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/[0.09] border border-white/20 font-mono text-xs font-bold text-white shrink-0">06</span>
+        <h2 class="text-lg sm:text-xl font-bold tracking-tight text-white">FAQ</h2>
+      </div>
+
+      <div class="space-y-2.5">
+        <div class="glass-card rounded-xl overflow-hidden">
+          <button type="button" aria-expanded="false" class="faq-btn w-full px-4 py-3 flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-semibold text-white hover:bg-white/[0.04] transition-colors">
+            <span>Aman nggak buat login akun YouTube Music?</span>
+            <svg class="faq-chevron w-4 h-4 text-neutral-400 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner">
+              <p class="px-4 pb-3.5 pt-2 border-t border-white/12 text-xs text-neutral-300 leading-relaxed">
+                Kode sumber Donnify terbuka (GPL-3.0) dan dibangun di atas Metrolist. Meski sampai sekarang belum ada laporan akun terkena pembatasan, akses lewat aplikasi tidak resmi tetap bisa melanggar Ketentuan Layanan YouTube—jadi gunakan dengan bijak atau pakai akun cadangan jika ingin lebih tenang.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-xl overflow-hidden">
+          <button type="button" aria-expanded="false" class="faq-btn w-full px-4 py-3 flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-semibold text-white hover:bg-white/[0.04] transition-colors">
+            <span>Cara update tanpa hapus aplikasi lama?</span>
+            <svg class="faq-chevron w-4 h-4 text-neutral-400 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner">
+              <p class="px-4 pb-3.5 pt-2 border-t border-white/12 text-xs text-neutral-300 leading-relaxed">
+                Cukup unduh file <code class="font-mono text-neutral-200">Donnify.apk</code> terbaru dari halaman rilis GitHub lalu instal langsung menimpa versi sebelumnya. Karena tanda tangan APK tetap konsisten, playlist lokal, pengaturan, dan streak tetap tersimpan.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <div class="glass-card rounded-xl overflow-hidden">
+          <button type="button" aria-expanded="false" class="faq-btn w-full px-4 py-3 flex items-center justify-between gap-3 text-left text-xs sm:text-sm font-semibold text-white hover:bg-white/[0.04] transition-colors">
+            <span>Kenapa Android minta izin &ldquo;Sumber tidak dikenal&rdquo;?</span>
+            <svg class="faq-chevron w-4 h-4 text-neutral-400 shrink-0 transition-transform duration-200" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 18l6-6-6-6" />
+            </svg>
+          </button>
+          <div class="accordion-content">
+            <div class="accordion-inner">
+              <p class="px-4 pb-3.5 pt-2 border-t border-white/12 text-xs text-neutral-300 leading-relaxed">
+                Itu peringatan standar Android untuk semua file APK yang diunduh di luar Google Play Store (sideload). Aktifkan izin sementara untuk browser atau pengelola file yang kamu pakai, instal, lalu izinnya boleh dimatikan lagi.
+              </p>
             </div>
           </div>
         </div>
@@ -417,35 +788,10 @@
 
     <div class="section-divider"></div>
 
-    <!-- 05 · Baca dulu -->
-    <section id="baca-dulu" class="section-block py-6 sm:py-8 scroll-mt-16">
+    <!-- 07 · Kredit -->
+    <section id="kredit" class="section-block reveal py-6 sm:py-8 scroll-mt-16">
       <div class="flex items-center gap-2.5 mb-3.5">
-        <span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/[0.09] border border-white/20 text-xs font-bold text-white shrink-0">05</span>
-        <h2 class="text-lg sm:text-xl font-bold tracking-tight text-white">Baca dulu</h2>
-      </div>
-
-      <div class="callout-warning rounded-xl p-4 space-y-2">
-        <p class="text-xs font-bold uppercase tracking-wider text-neutral-200 flex items-center gap-2">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-            <path d="M12 9v4m0 4h.01M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z" />
-          </svg>
-          Warning
-        </p>
-        <p class="text-xs sm:text-sm text-neutral-200 leading-snug">
-          Memakai Donnify untuk mengakses YouTube Music bisa melanggar Ketentuan Layanan YouTube. Risikonya ada di kamu sendiri, dan para pengembang tidak bertanggung jawab atas tindakan terhadap akunmu. Sampai sekarang belum ada laporan akun terkena pembatasan, tapi itu bukan jaminan.
-        </p>
-        <p class="text-xs sm:text-sm text-neutral-300 leading-snug">
-          YouTube Music dibatasi per wilayah. Kalau layanannya tidak tersedia di tempatmu, pakai <a href="https://one.one.one.one/" target="_blank" rel="noopener noreferrer" class="text-white underline decoration-white/30 underline-offset-2 hover:decoration-white">VPN atau proxy</a> ke wilayah yang didukung.
-        </p>
-      </div>
-    </section>
-
-    <div class="section-divider"></div>
-
-    <!-- 06 · Kredit -->
-    <section id="kredit" class="section-block py-6 sm:py-8 scroll-mt-16">
-      <div class="flex items-center gap-2.5 mb-3.5">
-        <span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/[0.09] border border-white/20 text-xs font-bold text-white shrink-0">06</span>
+        <span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/[0.09] border border-white/20 font-mono text-xs font-bold text-white shrink-0">07</span>
         <h2 class="text-lg sm:text-xl font-bold tracking-tight text-white">Kredit</h2>
       </div>
 
@@ -457,7 +803,7 @@
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs sm:text-[13px]">
             <thead>
-              <tr class="border-b border-white/20 bg-white/[0.055] text-xs uppercase tracking-wider text-neutral-400">
+              <tr class="border-b border-white/20 bg-white/[0.055] font-mono text-[10px] uppercase tracking-wider text-neutral-400">
                 <th class="px-3.5 py-2 font-semibold">Proyek</th>
                 <th class="px-3.5 py-2 font-semibold">Peran</th>
               </tr>
@@ -492,14 +838,14 @@
         Terjemahan aplikasi dikelola Metrolist lewat <a href="https://hosted.weblate.org/projects/metrolist/" target="_blank" rel="noopener noreferrer" class="text-neutral-200 underline decoration-white/30 underline-offset-2 hover:text-white">Weblate</a>. Mau menyumbang kode atau donasi ke proyek aslinya? Lihat <a href="https://github.com/MetrolistGroup/Metrolist" target="_blank" rel="noopener noreferrer" class="text-neutral-200 underline decoration-white/30 underline-offset-2 hover:text-white">repo Metrolist</a>.
       </p>
 
-      <div class="callout-important rounded-xl p-3.5 sm:p-4">
-        <p class="text-xs font-bold uppercase tracking-wider text-neutral-200 mb-1 flex items-center gap-2">
-          <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+      <div class="callout-important rounded-xl p-3.5">
+        <p class="font-mono text-[11px] font-bold uppercase tracking-wider text-neutral-200 mb-1 flex items-center gap-2">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
             <path d="M21 15a2 2 0 01-2 2H7l-4 4V5a2 2 0 012-2h14a2 2 0 012 2z" />
           </svg>
           Important
         </p>
-        <p class="text-xs sm:text-sm text-neutral-200 leading-snug">
+        <p class="text-xs text-neutral-200 leading-snug">
           Proyek ini tidak berafiliasi, didanai, diizinkan, atau didukung oleh YouTube, Google LLC, MetroList MLS, maupun afiliasi dan anak perusahaannya. Semua merek dagang dan hak kekayaan intelektual yang disebut adalah milik pemiliknya masing-masing.
         </p>
       </div>
@@ -512,25 +858,27 @@
       <div class="w-9 h-9 rounded-full bg-black border border-white/20 overflow-hidden shadow-lg flex items-center justify-center">
         <img src="assets/donnify/logo.png" alt="Logo Donnify" width="36" height="36" loading="lazy" decoding="async" class="w-full h-full object-cover" />
       </div>
-      <div class="flex flex-wrap items-center justify-center gap-2 text-xs text-neutral-400">
+      <div class="flex flex-wrap items-center justify-center gap-2 font-mono text-[11px] text-neutral-400">
         <span class="px-2 py-0.5 rounded bg-white/[0.09] text-neutral-200 font-semibold tracking-wider">DONNIFY</span>
         <span>·</span>
         <span>dibuat oleh <a href="https://github.com/donnn67" target="_blank" rel="noopener noreferrer" class="text-neutral-200 hover:text-white underline underline-offset-4 transition-colors">donnn67</a></span>
         <span>·</span>
         <span>GPL-3.0</span>
+        <span>·</span>
+        <button id="copy-site-btn" type="button" class="text-neutral-300 hover:text-white underline underline-offset-4 transition-colors">Salin link</button>
       </div>
     </div>
   </footer>
 
-  <!-- Lightbox Modal for Gallery -->
-  <div id="screen-modal" class="hidden fixed inset-0 z-50 p-4 items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="modal-title">
-    <div class="glass-card rounded-3xl max-w-md w-full p-5 sm:p-6 relative border-white/25 bg-[#111114]/95">
+  <!-- Lightbox Modal -->
+  <div id="screen-modal" class="fixed inset-0 z-50 p-4 items-center justify-center" role="dialog" aria-modal="true" aria-labelledby="modal-title" aria-hidden="true">
+    <div class="modal-panel glass-card rounded-3xl max-w-md w-full p-5 sm:p-6 relative border-white/25 bg-[#111114]/95">
       <button id="modal-close-btn" type="button" aria-label="Tutup pratinjau" class="absolute top-4 right-4 w-9 h-9 rounded-full bg-white/[0.1] hover:bg-white/[0.18] border border-white/20 flex items-center justify-center text-white transition-colors">
         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round">
           <path d="M6 6l12 12M18 6L6 18" />
         </svg>
       </button>
-      <p id="modal-code" class="text-xs font-semibold tracking-widest uppercase text-neutral-300 mb-1">01</p>
+      <p id="modal-code" class="font-mono text-xs font-semibold tracking-widest uppercase text-neutral-300 mb-1">01</p>
       <h3 id="modal-title" class="text-xl font-bold text-white mb-4">Beranda</h3>
       <div id="modal-preview" class="max-w-[260px] mx-auto mb-4"></div>
       <p id="modal-desc" class="text-sm text-neutral-300 leading-relaxed text-center"></p>
@@ -548,127 +896,213 @@
       repo: 'Donnify',
       fallbackVersion: 'v34.0.0',
       repoUrl: 'https://github.com/donnn67/Donnify',
-      releaseUrl: 'https://github.com/donnn67/Donnify/releases/latest',
-      profileUrl: 'https://github.com/donnn67'
+      releaseUrl: 'https://github.com/donnn67/Donnify/releases/latest'
     };
 
     const SCREENS = [
-      {
-        code: '01',
-        name: 'Beranda',
-        desc: 'Tampilan Beranda gelap dengan kartu Wrapped 2026, Speed dial, mini player kaca, dan bar navigasi melayang.',
-        img: 'assets/donnify/home.webp'
-      },
-      {
-        code: '02',
-        name: 'Library',
-        desc: 'Koleksi playlist, album, artis, dan podcast tersusun rapi dengan lapisan kaca transparan yang ringan.',
-        img: 'assets/donnify/library.webp'
-      },
-      {
-        code: '03',
-        name: 'Profil',
-        desc: 'Profil dirombak dengan chip streak berapi (4/7), bubble mood, lagu favorit di atas, statistik putar, dan podium top artist.',
-        img: 'assets/donnify/profile.webp'
-      },
-      {
-        code: '04',
-        name: 'Pemutar',
-        desc: 'Mode ambient layar penuh dengan pill Audio / Video bergaya kaca, tombol kontrol bersih, dan akses equalizer suara.',
-        img: 'assets/donnify/player.webp'
-      },
-      {
-        code: '05',
-        name: 'Lirik',
-        desc: 'Tampilan lirik tersinkronisasi lengkap dengan romanisasi dan terjemahan yang mudah dibaca di atas latar blur.',
-        img: 'assets/donnify/lyrics.webp'
-      },
-      {
-        code: '06',
-        name: 'Pengaturan',
-        desc: 'Atur tampilan lewat menu Appearance, efek kaca lewat Glass & widgets, serta batasi efek visual di Performance.',
-        img: 'assets/donnify/settings.webp'
-      }
+      { code: '01', name: 'Beranda', desc: 'Tampilan Beranda gelap dengan kartu Wrapped 2026, Speed dial, mini player kaca, dan bar navigasi melayang.', img: 'assets/donnify/home.webp' },
+      { code: '02', name: 'Library', desc: 'Koleksi playlist, album, artis, dan podcast tersusun rapi dengan lapisan kaca transparan yang ringan.', img: 'assets/donnify/library.webp' },
+      { code: '03', name: 'Profil', desc: 'Profil dirombak dengan chip streak berapi (4/7), bubble mood, lagu favorit di atas, statistik putar, dan podium top artist.', img: 'assets/donnify/profile.webp' },
+      { code: '04', name: 'Pemutar', desc: 'Mode ambient layar penuh dengan pill Audio / Video bergaya kaca, tombol kontrol bersih, dan akses equalizer suara.', img: 'assets/donnify/player.webp' },
+      { code: '05', name: 'Lirik', desc: 'Tampilan lirik tersinkronisasi lengkap dengan romanisasi dan terjemahan yang mudah dibaca di atas latar blur.', img: 'assets/donnify/lyrics.webp' },
+      { code: '06', name: 'Pengaturan', desc: 'Atur tampilan lewat menu Appearance, efek kaca lewat Glass & widgets, serta batasi efek visual di Performance.', img: 'assets/donnify/settings.webp' }
     ];
 
+    // Bento spans when filter === 'all' for asymmetric rhythm (6 cards = 3 balanced rows on desktop)
     const FEATURES = [
       {
         category: 'tampilan',
         title: 'Kaca',
         badge: 'UI',
+        span: 'sm:col-span-2',
         body: 'Bar navigasi dan mini player melayang bergaya kaca. Pill Audio / Video di pemutar ikut bergaya kaca. Tingkat efeknya diatur di Glass & widgets, dan Performance membatasi efek visual untuk HP yang lebih lemah.'
+      },
+      {
+        category: 'tampilan',
+        title: 'Wrapped',
+        badge: 'Beranda',
+        span: 'sm:col-span-1',
+        body: 'Kartu Wrapped tahunan muncul di Beranda untuk merangkum riwayat dengar musikmu sepanjang tahun.'
       },
       {
         category: 'pemutar',
         title: 'Pemutar',
         badge: 'Audio',
+        span: 'sm:col-span-2',
         body: 'Mode ambient layar penuh. Bentuk suara punya 18 preset (Bass tebal, Lo-fi, Pelan + gema, dan lainnya), bisa disesuaikan dan disimpan sendiri. Lirik tampil dengan romanisasi dan terjemahan.'
+      },
+      {
+        category: 'pemutar',
+        title: 'Latar belakang',
+        badge: 'Playback',
+        span: 'sm:col-span-1',
+        body: 'Ada opsi tetap putar bersama aplikasi lain. Lagu tidak terjeda saat membuka video status WhatsApp (Pengaturan → Playback → While playing).'
       },
       {
         category: 'profil',
         title: 'Profil',
         badge: 'Profil',
+        span: 'sm:col-span-2',
         body: 'Nama dengan chip streak berapi yang bergerak dan menunjukkan progres (misalnya 4/7). Bubble mood, lagu favorit di atas, dan podium top artist dengan juara 1 di tengah. Putaran berulang tetap dihitung.'
       },
       {
         category: 'profil',
         title: 'Streak',
         badge: 'Profil',
-        body: 'Streak yang padam bisa dipulihkan: maksimal 5× per bulan, dengan syarat sudah mendengarkan minimal 10 menit hari itu. Best streak dan strip minggu ada di sheet streak.'
-      },
-      {
-        category: 'pemutar',
-        title: 'Latar belakang',
-        badge: 'Playback',
-        body: 'Ada opsi tetap putar bersama aplikasi lain. Lagu tidak terjeda saat kamu membuka video status WhatsApp. Letaknya di Pengaturan → Playback → While playing.'
-      },
-      {
-        category: 'tampilan',
-        title: 'Wrapped',
-        badge: 'Beranda',
-        body: 'Kartu Wrapped tahunan muncul di Beranda untuk merangkum riwayat dengar musikmu sepanjang tahun.'
+        span: 'sm:col-span-1',
+        body: 'Streak padam bisa dipulihkan maksimal 5× per bulan (syarat dengar minimal 10 menit hari itu). Best streak dan strip minggu ada di sheet streak.'
       }
     ];
 
-    async function fetchLatestRelease() {
+    const DEMO_TRACKS = [
+      { title: 'Midnight Glass', dur: 192, cur: 24 },
+      { title: 'Obsidian Echo', dur: 215, cur: 48 },
+      { title: 'Static Rain', dur: 178, cur: 15 }
+    ];
+    let trackIdx = 0;
+    let isPlaying = false;
+    let currentMode = 'Audio';
+    let currentPreset = 'Bass tebal';
+    let demoTimer = null;
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return `${m}:${String(s).padStart(2, '0')}`;
+    }
+
+    function pulseElement(el, cls = 'track-swap') {
+      if (!el) return;
+      el.classList.remove(cls);
+      void el.offsetWidth;
+      el.classList.add(cls);
+    }
+
+    function updateDemoPlayer(animate = false) {
+      const t = DEMO_TRACKS[trackIdx];
+      const titleEl = document.getElementById('demo-track-title');
+      const metaEl = document.getElementById('demo-track-meta');
+      titleEl.textContent = t.title;
+      metaEl.textContent = `Preset: ${currentPreset} · ${currentMode}`;
+      if (animate) {
+        pulseElement(titleEl);
+        pulseElement(metaEl);
+      }
+      document.getElementById('demo-time-cur').textContent = formatTime(t.cur);
+      document.getElementById('demo-time-dur').textContent = formatTime(t.dur);
+      document.getElementById('demo-progress-bar').style.width = `${Math.min(100, (t.cur / t.dur) * 100).toFixed(1)}%`;
+
+      const eq = document.getElementById('eq-bars');
+      eq.classList.toggle('eq-playing', isPlaying);
+      document.getElementById('demo-icon-play').classList.toggle('hidden', isPlaying);
+      document.getElementById('demo-icon-pause').classList.toggle('hidden', !isPlaying);
+    }
+
+    function toggleDemoPlay() {
+      isPlaying = !isPlaying;
+      if (demoTimer) {
+        clearInterval(demoTimer);
+        demoTimer = null;
+      }
+      if (isPlaying) {
+        demoTimer = setInterval(() => {
+          const t = DEMO_TRACKS[trackIdx];
+          t.cur += 1;
+          if (t.cur >= t.dur) t.cur = 0;
+          updateDemoPlayer();
+        }, 1000);
+      }
+      updateDemoPlayer();
+    }
+
+    function formatRelativeDate(iso) {
+      const diffSec = Math.max(0, Math.floor((Date.now() - new Date(iso).getTime()) / 1000));
+      if (diffSec < 3600) return `${Math.max(1, Math.floor(diffSec / 60))} mnt lalu`;
+      if (diffSec < 86400) return `${Math.floor(diffSec / 3600)} jam lalu`;
+      return `${Math.floor(diffSec / 86400)} hari lalu`;
+    }
+
+    function formatShortDate(iso) {
       try {
-        const res = await fetch(`https://api.github.com/repos/${DONNIFY_CONFIG.owner}/${DONNIFY_CONFIG.repo}/releases/latest`, {
+        return new Date(iso).toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' });
+      } catch {
+        return '';
+      }
+    }
+
+    async function fetchReleases() {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${DONNIFY_CONFIG.owner}/${DONNIFY_CONFIG.repo}/releases?per_page=10`, {
           headers: { Accept: 'application/vnd.github+json' }
         });
         if (!res.ok) return;
-        const data = await res.json();
-        const tag = data.tag_name;
-        if (tag) {
-          const navBadge = document.getElementById('nav-version-badge');
-          const heroBadge = document.getElementById('hero-version-badge');
-          if (navBadge) navBadge.textContent = tag;
-          if (heroBadge) heroBadge.textContent = tag;
+        const releases = await res.json();
+        if (!Array.isArray(releases) || releases.length === 0) return;
+
+        const latest = releases[0];
+        if (latest.tag_name) {
+          document.getElementById('nav-version-badge').textContent = latest.tag_name;
+          document.getElementById('hero-version-badge').textContent = latest.tag_name;
         }
-        const apkAsset = Array.isArray(data.assets)
-          ? data.assets.find((a) => typeof a.name === 'string' && a.name.toLowerCase().endsWith('.apk'))
+
+        const apkAsset = Array.isArray(latest.assets)
+          ? latest.assets.find((a) => typeof a.name === 'string' && a.name.toLowerCase().endsWith('.apk'))
           : null;
-        const targetUrl = (apkAsset && apkAsset.browser_download_url) || data.html_url;
-        if (targetUrl) {
-          document.getElementById('hero-download-btn').href = targetUrl;
-          document.getElementById('nav-download-btn').href = targetUrl;
+        const dlUrl = (apkAsset && apkAsset.browser_download_url) || latest.html_url;
+        if (dlUrl) {
+          document.getElementById('hero-download-btn').href = dlUrl;
+          document.getElementById('nav-download-btn').href = dlUrl;
         }
-        if (data.html_url) {
-          document.getElementById('install-releases-link').href = data.html_url;
+        if (latest.html_url) {
+          document.getElementById('install-releases-link').href = latest.html_url;
         }
+
+        let totalDownloads = 0;
+        releases.forEach((rel) => {
+          if (Array.isArray(rel.assets)) {
+            rel.assets.forEach((a) => {
+              if (typeof a.download_count === 'number') totalDownloads += a.download_count;
+            });
+          }
+        });
+        if (totalDownloads > 0) {
+          document.getElementById('total-downloads-badge').textContent = totalDownloads.toLocaleString('id-ID');
+        }
+
+        if (latest.published_at) {
+          document.getElementById('last-updated-label').innerHTML =
+            `<span class="w-1.5 h-1.5 rounded-full bg-white live-dot"></span><span>Update ${formatRelativeDate(latest.published_at)}</span>`;
+        }
+
+        const feedEl = document.getElementById('release-feed');
+        feedEl.innerHTML = releases.slice(0, 3).map((rel, idx) => {
+          const title = (rel.name && rel.name !== rel.tag_name) ? rel.name : (idx === 0 ? 'Rilis terbaru' : 'Pembaruan otomatis');
+          const relDl = Array.isArray(rel.assets)
+            ? rel.assets.reduce((sum, a) => sum + (a.download_count || 0), 0)
+            : 0;
+          return `
+            <a href="${rel.html_url}" target="_blank" rel="noopener noreferrer" class="px-3.5 py-2.5 flex items-center justify-between gap-3 hover:bg-white/[0.04] transition-colors">
+              <div class="min-w-0">
+                <span class="font-mono font-semibold text-white">${rel.tag_name}</span>
+                <span class="text-neutral-400 ml-2 truncate">${title}</span>
+              </div>
+              <span class="font-mono text-[10px] text-neutral-400 shrink-0">${relDl > 0 ? `${relDl} unduh · ` : ''}${formatShortDate(rel.published_at)}</span>
+            </a>`;
+        }).join('');
       } catch (err) {
-        // Silently keep fallback v34.0.0 & /releases/latest URL
+        // Keep graceful fallback
       }
     }
 
     function renderGallery() {
       const grid = document.getElementById('gallery-grid');
-      grid.innerHTML = SCREENS.map((s) => `
-        <button type="button" data-screen="${s.code}" class="screen-card group text-left glass-card glass-card-interactive rounded-xl p-1.5 flex flex-col gap-1.5 focus:outline-none focus:ring-2 focus:ring-white/40">
+      grid.innerHTML = SCREENS.map((s, idx) => `
+        <button type="button" data-screen="${s.code}" style="animation-delay:${idx * 55}ms" class="snap-card screen-card card-enter group text-left glass-card glass-card-interactive rounded-xl p-1.5 flex flex-col gap-1.5 focus:outline-none focus:ring-2 focus:ring-white/40">
           <div class="phone-frame rounded-lg w-full bg-[#08080a]">
             <img src="${s.img}" alt="${s.code} ${s.name} — Donnify" loading="lazy" decoding="async" class="w-full h-full object-cover object-top block" />
           </div>
           <div class="flex items-center gap-1.5 px-0.5">
-            <span class="text-[9px] sm:text-[10px] font-bold text-neutral-300">${s.code}</span>
+            <span class="font-mono text-[9px] sm:text-[10px] font-bold text-neutral-400">${s.code}</span>
             <span class="text-[9px] sm:text-[10px] font-semibold uppercase tracking-wider text-neutral-200 group-hover:text-white truncate">${s.name}</span>
           </div>
         </button>
@@ -685,11 +1119,14 @@
     function renderFeatures(filter = 'all') {
       const grid = document.getElementById('features-grid');
       const items = filter === 'all' ? FEATURES : FEATURES.filter((f) => f.category === filter);
-      grid.innerHTML = items.map((f) => `
-        <article class="glass-card rounded-xl p-3.5 sm:p-4">
+      grid.className = filter === 'all'
+        ? 'grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3'
+        : 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 sm:gap-3';
+      grid.innerHTML = items.map((f, idx) => `
+        <article style="animation-delay:${idx * 55}ms" class="glass-card glass-card-interactive card-enter rounded-xl p-3.5 sm:p-4 ${filter === 'all' ? f.span : ''}">
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <h3 class="text-sm font-bold text-white">${f.title}</h3>
-            <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold uppercase tracking-wider bg-white/[0.09] border border-white/20 text-neutral-300">${f.badge}</span>
+            <span class="font-mono px-2 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-wider bg-white/[0.09] border border-white/20 text-neutral-300">${f.badge}</span>
           </div>
           <p class="text-xs sm:text-[13px] text-neutral-300 leading-snug">${f.body}</p>
         </article>
@@ -705,13 +1142,13 @@
         <div class="rounded-2xl overflow-hidden border border-white/20 bg-[#08080a] shadow-2xl">
           <img src="${item.img}" alt="${item.code} ${item.name} — Donnify" decoding="async" class="w-full h-auto max-h-[62vh] object-contain mx-auto block" />
         </div>`;
-      modal.classList.remove('hidden');
       modal.classList.add('active');
+      modal.setAttribute('aria-hidden', 'false');
     }
 
     function closeModal() {
       modal.classList.remove('active');
-      modal.classList.add('hidden');
+      modal.setAttribute('aria-hidden', 'true');
     }
 
     let toastTimer = null;
@@ -727,15 +1164,15 @@
       }, 2200);
     }
 
-    function copyText(text) {
+    function copyText(text, msg = 'Berhasil disalin') {
       if (navigator.clipboard && navigator.clipboard.writeText) {
-        navigator.clipboard.writeText(text).then(() => showToast('Perintah berhasil disalin')).catch(() => fallbackCopy(text));
+        navigator.clipboard.writeText(text).then(() => showToast(msg)).catch(() => fallbackCopy(text, msg));
       } else {
-        fallbackCopy(text);
+        fallbackCopy(text, msg);
       }
     }
 
-    function fallbackCopy(text) {
+    function fallbackCopy(text, msg = 'Berhasil disalin') {
       const ta = document.createElement('textarea');
       ta.value = text;
       ta.style.position = 'fixed';
@@ -744,9 +1181,9 @@
       ta.select();
       try {
         document.execCommand('copy');
-        showToast('Perintah berhasil disalin');
+        showToast(msg);
       } catch (err) {
-        showToast('Gagal menyalin perintah');
+        showToast('Gagal menyalin');
       }
       document.body.removeChild(ta);
     }
@@ -758,7 +1195,40 @@
 
       renderGallery();
       renderFeatures('all');
-      fetchLatestRelease();
+      updateDemoPlayer();
+      fetchReleases();
+
+      // Carousel arrows
+      const carousel = document.getElementById('gallery-grid');
+      document.getElementById('carousel-prev').addEventListener('click', () => carousel.scrollBy({ left: -240, behavior: 'smooth' }));
+      document.getElementById('carousel-next').addEventListener('click', () => carousel.scrollBy({ left: 240, behavior: 'smooth' }));
+
+      // Interactive mini player controls
+      document.getElementById('demo-play-btn').addEventListener('click', toggleDemoPlay);
+      document.getElementById('demo-prev-btn').addEventListener('click', () => {
+        trackIdx = (trackIdx - 1 + DEMO_TRACKS.length) % DEMO_TRACKS.length;
+        updateDemoPlayer(true);
+      });
+      document.getElementById('demo-next-btn').addEventListener('click', () => {
+        trackIdx = (trackIdx + 1) % DEMO_TRACKS.length;
+        updateDemoPlayer(true);
+      });
+      document.querySelectorAll('.mode-pill').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.mode-pill').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentMode = btn.dataset.mode === 'video' ? 'Video' : 'Audio';
+          updateDemoPlayer(true);
+        });
+      });
+      document.querySelectorAll('.eq-preset').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          document.querySelectorAll('.eq-preset').forEach((b) => b.classList.remove('active'));
+          btn.classList.add('active');
+          currentPreset = btn.dataset.preset;
+          updateDemoPlayer(true);
+        });
+      });
 
       // Filter tabs
       document.querySelectorAll('.filter-tab').forEach((tab) => {
@@ -779,28 +1249,154 @@
         accChevron.style.transform = isOpen ? 'rotate(90deg)' : 'rotate(0deg)';
       });
 
-      // Copy command
+      // FAQ accordions
+      document.querySelectorAll('.faq-btn').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const panel = btn.nextElementSibling;
+          const chevron = btn.querySelector('.faq-chevron');
+          const isOpen = panel.classList.toggle('open');
+          btn.setAttribute('aria-expanded', String(isOpen));
+          if (chevron) chevron.style.transform = isOpen ? 'rotate(90deg)' : 'rotate(0deg)';
+        });
+      });
+
+      // Copy command & site URL
       document.getElementById('copy-cmd-btn').addEventListener('click', () => {
         copyText(document.getElementById('build-cmd').textContent.trim());
       });
+      const copySiteBtn = document.getElementById('copy-site-btn');
+      if (copySiteBtn) {
+        copySiteBtn.addEventListener('click', () => {
+          copyText('https://donnn67.github.io/Donnify/');
+        });
+      }
 
-      // Mobile menu
+      // Mobile menu smooth drawer
       const menuBtn = document.getElementById('mobile-menu-btn');
       const mobileMenu = document.getElementById('mobile-menu');
       const iconOpen = document.getElementById('menu-icon-open');
       const iconClose = document.getElementById('menu-icon-close');
+      function setMobileMenu(open) {
+        mobileMenu.classList.toggle('open', open);
+        menuBtn.setAttribute('aria-expanded', String(open));
+        iconOpen.classList.toggle('hidden', open);
+        iconClose.classList.toggle('hidden', !open);
+      }
       menuBtn.addEventListener('click', () => {
-        const isHidden = mobileMenu.classList.toggle('hidden');
-        menuBtn.setAttribute('aria-expanded', String(!isHidden));
-        iconOpen.classList.toggle('hidden', !isHidden);
-        iconClose.classList.toggle('hidden', isHidden);
+        setMobileMenu(!mobileMenu.classList.contains('open'));
       });
       document.querySelectorAll('.mobile-nav-link').forEach((link) => {
+        link.addEventListener('click', () => setMobileMenu(false));
+      });
+
+      // Scroll progress bar (GPU scaleX via rAF)
+      const progressEl = document.getElementById('scroll-progress');
+      let progressTicking = false;
+      function updateScrollProgress() {
+        const maxScroll = Math.max(1, document.documentElement.scrollHeight - window.innerHeight);
+        const ratio = Math.min(1, Math.max(0, window.scrollY / maxScroll));
+        progressEl.style.transform = `scaleX(${ratio.toFixed(4)})`;
+        progressTicking = false;
+      }
+      window.addEventListener('scroll', () => {
+        if (!progressTicking) {
+          progressTicking = true;
+          requestAnimationFrame(updateScrollProgress);
+        }
+      }, { passive: true });
+      updateScrollProgress();
+
+      // Bidirectional scroll reveal observer (animates every time items enter from bottom OR top)
+      const revealTargets = [];
+      document.querySelectorAll('main > section, footer').forEach((sec) => {
+        if (sec.classList.contains('hero-enter')) return;
+        // Remove wrapper reveal so individual elements stagger smoothly instead of whole section popping
+        sec.classList.remove('reveal');
+        const children = sec.querySelectorAll(
+          ':scope > div, :scope > p, :scope > article, :scope > ul > li, #release-feed > a, tbody > tr, .glass-card, .callout-warning, .callout-note, .callout-important'
+        );
+        const list = children.length ? Array.from(children) : [sec];
+        const unique = list.filter((el) => !list.some((other) => other !== el && other.contains(el)));
+        unique.forEach((el, idx) => {
+          el.classList.add('reveal');
+          el.style.setProperty('--reveal-delay', `${Math.min(idx * 65, 260)}ms`);
+          revealTargets.push(el);
+        });
+      });
+
+      let lastScrollY = window.scrollY;
+      let scrollingUp = false;
+      window.addEventListener('scroll', () => {
+        const curY = window.scrollY;
+        if (Math.abs(curY - lastScrollY) > 2) {
+          scrollingUp = curY < lastScrollY;
+          lastScrollY = curY;
+        }
+      }, { passive: true });
+
+      if ('IntersectionObserver' in window) {
+        const revealObserver = new IntersectionObserver((entries) => {
+          entries.forEach((entry) => {
+            const el = entry.target;
+            if (entry.isIntersecting) {
+              el.classList.add('is-visible');
+            } else {
+              el.classList.remove('is-visible');
+              // Reset offset direction based on which edge the element left from
+              const rect = entry.boundingClientRect;
+              if (rect.top < 0 || scrollingUp) {
+                el.classList.add('from-top');
+              } else {
+                el.classList.remove('from-top');
+              }
+            }
+          });
+        }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+        revealTargets.forEach((el) => revealObserver.observe(el));
+
+        // Also re-observe hero so scrolling back to very top feels alive
+        const heroEl = document.querySelector('.hero-enter');
+        if (heroEl) {
+          heroEl.classList.remove('hero-enter');
+          heroEl.classList.add('reveal', 'from-top', 'is-visible');
+          revealObserver.observe(heroEl);
+        }
+      } else {
+        revealTargets.forEach((el) => el.classList.add('is-visible'));
+      }
+
+      // Scroll spy for active nav links
+      const navLinks = document.querySelectorAll('[data-nav]');
+      const spySections = ['sekilas', 'tampilan', 'fitur', 'rilis', 'catatan', 'faq', 'kredit']
+        .map((id) => document.getElementById(id))
+        .filter(Boolean);
+      function setActiveNav(id) {
+        navLinks.forEach((link) => {
+          link.classList.toggle('active-nav', link.dataset.nav === id);
+        });
+      }
+      if ('IntersectionObserver' in window && spySections.length) {
+        const spyObserver = new IntersectionObserver((entries) => {
+          const visible = entries
+            .filter((e) => e.isIntersecting)
+            .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
+          if (visible.length) setActiveNav(visible[0].target.id);
+        }, { rootMargin: '-28% 0px -58% 0px', threshold: [0.05, 0.25, 0.5] });
+        spySections.forEach((sec) => spyObserver.observe(sec));
+      }
+
+      // Pulse target section badge when clicking nav links
+      navLinks.forEach((link) => {
         link.addEventListener('click', () => {
-          mobileMenu.classList.add('hidden');
-          menuBtn.setAttribute('aria-expanded', 'false');
-          iconOpen.classList.remove('hidden');
-          iconClose.classList.add('hidden');
+          const targetId = link.dataset.nav;
+          const targetSec = document.getElementById(targetId);
+          if (!targetSec) return;
+          targetSec.classList.add('is-visible');
+          setActiveNav(targetId);
+          const badge = targetSec.querySelector('span.inline-flex');
+          if (badge) {
+            setTimeout(() => pulseElement(badge, 'section-pulse'), 280);
+          }
         });
       });
 
