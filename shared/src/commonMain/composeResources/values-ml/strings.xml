@@ -83,7 +83,6 @@
     <string name="search_lyrics">വരികൾ തിരയുക</string>
     <string name="edit_song">ഗാനം എഡിറ്റ് ചെയ്യുക</string>
     <string name="song_title">പാട്ടിന്റെ പേര്</string>
-    <string name="song_artists">പാട്ടുകാരൻ</string>
     <string name="save">സേവ്</string>
     <string name="edit_playlist">പ്ലേലിസ്റ്റ് എഡിറ്റ് ചെയ്യുക</string>
     <string name="create_playlist">പ്ലേലിസ്റ്റ് സൃഷ്ടിക്കുക</string>
@@ -235,8 +234,6 @@
     <string name="artist">ആർട്ടിസ്റ്റ്</string>
     <string name="artist_latest_release">ഏറ്റവും പുതിയ റിലീസ്</string>
     <string name="error_occurred">ഒരു പിശക് സംഭവിച്ചു</string>
-    <string name="lyrics_romanization_enable">വരികൾ ലാറ്റിൻ അക്ഷരങ്ങളിൽ</string>
-    <string name="lyrics_romanization_enable_description">ജാപ്പനീസ്, കൊറിയൻ, റഷ്യൻ തുടങ്ങിയ ഭാഷകളിലെ വരികൾ എങ്ങനെ ഉച്ചരിക്കണമെന്ന് ലാറ്റിൻ അക്ഷരങ്ങളിൽ കാണിക്കുക</string>
     <string name="remove_from_favorites">പ്രിയപ്പെട്ടവയിൽ നിന്ന് നീക്കം ചെയ്യുക</string>
     <string name="start_typing_to_search_music">YouTube Music-ൽ തിരയാൻ ടൈപ്പ് ചെയ്യാൻ തുടങ്ങുക</string>
     <string name="subscribers">വരിക്കാർ</string>
@@ -354,7 +351,6 @@
     <string name="imported_playlist">കൊണ്ടുവന്ന പ്ലേലിസ്റ്റ്</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">പ്ലേലിസ്റ്റ് ഇറക്കുമതിയുടെ പുരോഗതി</string>
-    <string name="startup_error_title">Metrolist ആരംഭിക്കുന്നതിൽ പിശക്</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
