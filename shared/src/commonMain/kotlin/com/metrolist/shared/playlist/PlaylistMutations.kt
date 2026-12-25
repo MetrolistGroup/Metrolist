@@ -368,7 +368,8 @@ private suspend fun removeRemoteOccurrences(
                     database,
                     entity.id,
                     select = { gone },
-                    // Adding a pending row raised the count, so removing one lowers it. YouTube can also hold copies that were never stored.
+                    // Adding a pending row raised the count, so removing one lowers it.
+                    // YouTube can also hold copies that were never stored.
                     remoteSongCount = { current, removed ->
                         if (countKnown) current?.let { (it - maxOf(itemIds.size, removed)).coerceAtLeast(0) } else null
                     },

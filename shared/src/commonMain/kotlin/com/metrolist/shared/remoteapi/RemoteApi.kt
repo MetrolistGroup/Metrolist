@@ -411,8 +411,10 @@ class RemoteApi(
             unconfirmedEdit("The YouTube Music session changed")
         }
 
-    private fun unconfirmedEdit(cause: String): Result<Unit> =
-        Result.failure(ApiException("$cause during the edit. Check the playlist before trying again.", unconfirmed = true))
+    private fun unconfirmedEdit(cause: String): Result<Unit> {
+        val message = "$cause during the edit. YouTube Music may have applied the change, so check the playlist before trying again."
+        return Result.failure(ApiException(message, unconfirmed = true))
+    }
 
     private suspend fun isStoredIn(
         playlist: PlaylistEntity,
