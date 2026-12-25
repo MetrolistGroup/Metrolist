@@ -80,6 +80,8 @@ private fun AutomixArtworkState?.startedBlend(
 fun AutomixArtworkState?.automixSong(songId: String?): SongItem? {
     val state = startedBlend(songId) ?: return null
     if (songId != state.outgoingSongId || (state.isComplete && songId == state.incomingSongId)) return null
+    // Touching the seek bar moves it back to the playing song, which is the one that seeks.
+    if (state.interaction.progressDismissed) return null
     // Disabling Mix can leave an already audible splice running until the handoff.
     return state.incomingSong.takeIf { MixedPlaylists.isMixed(state.mixingOrigin) }
 }

@@ -54,7 +54,7 @@ Only the playing song's lines support seeking and selection. Selecting a line re
 
 ## Mix track titles
 
-When a Mix blend starts, the player shows the incoming song’s title, artists and explicit badge. Likes, sharing and links in that row follow the displayed song. The title stays in place at handoff. Seeking back before the blend, cancelling it or turning Mix off restores the playing song’s details. The seek bar and times also follow the displayed song. The queue, playback controls, system media information and listening history follow actual playback throughout.
+When a Mix blend starts, the player shows the incoming song’s title, artists and explicit badge. Likes, sharing and links in that row follow the displayed song. The title stays in place at handoff. Touching the seek bar, seeking back before the blend, cancelling it or turning Mix off restores the playing song’s details. The seek bar and times also follow the displayed song. The queue, playback controls, system media information and listening history follow actual playback throughout.
 
 ## Android track transitions
 
