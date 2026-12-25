@@ -463,9 +463,14 @@ kotlin {
                     implementation(libs.ktor.client.logging)
                     implementation(libs.ktor.client.cio)
                     implementation(libs.beatweave.analysis)
-                    implementation(libs.beatweave.learned.beats)
-                    // BeatWeave brings ONNX Runtime at run time; each app decides which of its natives ship.
-                    compileOnly(libs.onnxruntime)
+                    // Metrolist runs its own model, so BeatWeave's ONNX Runtime and its 28 MB of natives stay out.
+                    implementation(
+                        libs.beatweave.learned.beats
+                            .get()
+                            .toString(),
+                    ) {
+                        exclude(group = "com.microsoft.onnxruntime")
+                    }
                     implementation(libs.okhttp)
                 }
             }

@@ -54,11 +54,11 @@ Only the playing song's lines support seeking and selection. Selecting a line re
 
 ## Mix track titles
 
-When a Mix blend starts, the player shows the incoming song’s title, artists and explicit badge. Likes, sharing and links in that row follow the displayed song. The title stays in place at handoff. Seeking back before the blend, cancelling it or turning Mix off restores the playing song’s details. The queue, playback controls, system media information and listening history follow actual playback throughout.
+When a Mix blend starts, the player shows the incoming song’s title, artists and explicit badge. Likes, sharing and links in that row follow the displayed song. The title stays in place at handoff. Seeking back before the blend, cancelling it or turning Mix off restores the playing song’s details. The seek bar and times also follow the displayed song. The queue, playback controls, system media information and listening history follow actual playback throughout.
 
 ## Android track transitions
 
-An eligible Mix pair uses the same player's playlist even with ordinary crossfade enabled. The next song starts at zero if no blend is ready. Otherwise Android replaces the outgoing tail with the rendered blend and sets the incoming window's default position to the first unplayed part of that song. The full song remains seekable. Promotion clears the entry point so repeat starts at zero. Switching Mix on or off during a song can briefly rebuffer at the current position while Media3 selects the renderer again.
+An eligible Mix pair uses the same player's playlist even with ordinary crossfade enabled. The next song starts at zero if no blend is ready. Otherwise Android replaces the outgoing tail with the rendered blend and sets the incoming window's default position to the first unplayed part of that song. The full song remains seekable. Promotion clears the entry point so repeat starts at zero. Switching Mix on during a song applies from the next song that loads, because the playing source has no splice.
 
 For a nonzero Mix entry, the [Mix sink](audio-processing.md#android-mix) uses the incoming renderer start and offset supplied together at the stream change. The output offset can still refer to the outgoing song. The sink drops decoded preroll and trims a buffer that straddles the entry to the nearest frame. The splice supplies missing frames or skips duplicates, then blends into decoded PCM. In debug logs, check for `Incoming PCM ready` with the dropped preroll in milliseconds and `outgoing pending=true`, followed by `Handed over to` with the frame correction. A skipped join logs its reason. A decoder change is expected across codecs. An AudioTrack stop, release or underrun at the boundary indicates a problem.
 

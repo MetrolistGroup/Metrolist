@@ -46,7 +46,7 @@ internal fun transitionEditorSideSheetWidth(
     primaryPaneWidth: Dp,
 ): Dp = (windowWidth * 0.4f).coerceIn(360.dp, 720.dp).coerceAtMost(windowWidth - primaryPaneWidth).coerceAtLeast(300.dp)
 
-/** The transition editor as a right-hand panel, like Spotify's "Edit transition" sidebar. */
+/** The transition editor as a right-hand panel. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
 fun TransitionEditorSideSheet(

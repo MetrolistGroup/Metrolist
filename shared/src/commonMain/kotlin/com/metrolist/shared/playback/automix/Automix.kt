@@ -8,26 +8,16 @@ import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 
-enum class AutomixComponentsState { NOT_INSTALLED, DOWNLOADING, READY, FAILED }
-
-/** Beat-matched song transitions; the analysis model and inference runtime are downloaded on demand. */
+/** Beat-matched song transitions. */
 expect object Automix {
     val isSupported: Boolean
-    val componentsState: StateFlow<AutomixComponentsState>
-
-    /** The size of the one-time component download. */
-    val downloadBytes: Long
-
-    /** Only for a download the user just confirmed. [allowCellular] applies to that download alone. */
-    fun installComponents(allowCellular: Boolean)
 }
 
-internal enum class AnalysisWait { WIFI, HEAT, BATTERY, FAILED }
+internal enum class AnalysisWait { WIFI, HEAT, FAILED }
 
 internal object AnalysisStatus {
     val waiting = mutableStateMapOf<String, AnalysisWait>()

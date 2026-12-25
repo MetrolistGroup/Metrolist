@@ -1484,8 +1484,10 @@ class ExoPlaybackPlayer(
         val reselect =
             splice != null && splice.mixing != mixing && mixingOrigin != null && activeMediaSource is AutomixMediaSource &&
                 !queueTrackChangePending && (exo.playbackState == Player.STATE_READY || exo.playbackState == Player.STATE_BUFFERING)
+        // Mix turned on during a song starts with the next one, because only a mixed queue opens sources that can be spliced.
+        val unprepared = mixing && activeMediaSource !is AutomixMediaSource
         // A removed download or offline stream may only exist in the current buffered period.
-        val deferMode = inBlend || (reselect && !canReopenCurrentSource())
+        val deferMode = unprepared || inBlend || (reselect && !canReopenCurrentSource())
         val restart = reselect && !deferMode
         if (!deferMode) splice?.mixing = mixing
         if (restart) exo.stop()
@@ -2081,6 +2083,8 @@ class ExoPlaybackPlayer(
             val gapless =
                 startPaused && positionMs == 0L && !resource.hasVideo && !resource.isLive &&
                     currentResource?.hasVideo == false && currentResource?.isLive == false &&
+                    // The next song cannot join a player whose renderers were chosen for the other mode.
+                    spliceProcessors[exo]?.mixing == mixing &&
                     (
                         !Settings.shared.crossfadeEnabled || mixPair ||
                             (Settings.shared.crossfadeGapless && songsShareAlbum(queue.currentSong(), queue.peekNext()))
@@ -2525,7 +2529,8 @@ class ExoPlaybackPlayer(
         if (player === exo || (player === nextPlayer && nextStarted)) tracker.waitingForStart = false
     }
 
-    override val automixSpliceSampleRate: Int? get() = spliceProcessors[exo]?.spliceSampleRate
+    override val automixSpliceSampleRate: Int?
+        get() = if (activeMediaSource is AutomixMediaSource) spliceProcessors[exo]?.spliceSampleRate else null
 
     override fun armAutomixSplice(
         token: AndroidPlaybackPlayer.PlaybackPreloadToken,
@@ -3834,7 +3839,7 @@ class ExoPlaybackPlayer(
             deferAudioStart = deferAudioStart,
             initialPositionMs = initialPositionMs,
         ).let { source ->
-            if (source is ProgressiveMediaSource && !resource.isLive && !resource.hasVideo && mixingOrigin != null) {
+            if (source is ProgressiveMediaSource && !resource.isLive && !resource.hasVideo && isMixQueue()) {
                 AutomixMediaSource(source, 0L)
             } else {
                 source

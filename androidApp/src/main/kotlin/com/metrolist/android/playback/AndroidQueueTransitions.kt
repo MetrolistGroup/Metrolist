@@ -11,6 +11,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canSwitchToAudioTrack
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
+import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playback.MixingPair
 import com.metrolist.shared.playback.MixingTransitionChanges
 import com.metrolist.shared.playback.PLAYBACK_FORWARD_PRE_CACHE_COUNT
@@ -691,7 +692,7 @@ internal class AndroidQueueTransitions(
         val playlistSong = player.songQueue.value.getOrNull(player.currentMediaItemIndex.value) ?: current
         val pair = playlistSong?.let { song -> queue.mixingOrigin?.let { mixingPair(it, song, nextSong) } }
         if (!isMixing(current, nextSong)) return skip("mix disabled")
-        Automix.unavailableReason()?.let { return skip(it) }
+        if (!Automix.isSupported) return skip("unsupported device")
         if (pair?.spec?.preset?.isNone == true) return skip("no transition set for this pair")
         val outgoingFile =
             audioCacheManager.automixSourceFile(current ?: return skip("nothing playing"), currentResource, use = MixSourceUse.OUTGOING)
@@ -745,7 +746,7 @@ internal class AndroidQueueTransitions(
                 transitionId = "$playbackInstanceId:${incoming.key}:${nextSong.id}",
                 outgoingSongId = currentSong.id,
                 incomingSong = nextSong,
-                outgoingArtworkUrl = currentSong.thumbnail,
+                outgoingArtworkUrl = currentSong.previewThumbnailUrl,
                 outgoingDurationMs = player.duration.value,
                 incomingDurationMs = player.nextPlaybackDurationMs.takeIf { it > 0L } ?: nextSong.duration?.times(1_000L) ?: 0L,
                 timeline = transition.timeline,

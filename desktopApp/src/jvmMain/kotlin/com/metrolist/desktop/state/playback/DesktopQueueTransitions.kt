@@ -3,6 +3,7 @@ package com.metrolist.desktop.state.playback
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
+import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playback.MixingPair
 import com.metrolist.shared.playback.MixingTransitionChanges
 import com.metrolist.shared.playback.MusicPlayer
@@ -402,7 +403,7 @@ internal class DesktopQueueTransitions(
         fun isCurrent() = allowed() && hasCurrentTarget() && player.currentPlaybackInstanceId == instanceId
         val current = player.currentPlaybackResource.value ?: return skip("nothing playing")
         if (current.hasVideo || current.isLive || nextResource.hasVideo || nextResource.isLive) return skip("video or live playback")
-        Automix.unavailableReason()?.let { return skip(it) }
+        if (!Automix.isSupported) return skip("unsupported device")
         // The queue keeps the playlist's own song; playback may have swapped it for an audio counterpart with another id.
         val playlistSong = queue.currentItem() ?: player.currentSong.value
         val pair = playlistSong?.let { mixingPair(it.id, next.id) }
@@ -440,7 +441,7 @@ internal class DesktopQueueTransitions(
                 transitionId = "$instanceId:${incoming.key}:${next.id}",
                 outgoingSongId = current.id,
                 incomingSong = next,
-                outgoingArtworkUrl = current.thumbnail,
+                outgoingArtworkUrl = current.previewThumbnailUrl,
                 outgoingDurationMs = player.duration.value,
                 incomingDurationMs = player.nextPlaybackDurationMs.takeIf { it > 0L } ?: next.duration?.times(1_000L) ?: 0L,
                 timeline = transition.timeline,

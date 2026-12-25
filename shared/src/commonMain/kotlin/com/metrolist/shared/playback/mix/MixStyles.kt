@@ -206,7 +206,7 @@ private fun eqCurves(
             listOf(exchange(tiny, tiny, NEUTRAL, 0.0), neutral, neutral, inFromCut, neutral, neutral)
         }
 
-        14, 15 -> {
+        15 -> {
             listOf(
                 curveOf(bezier(0.0, 0.5, 0.75, 0.75, NEUTRAL, 0.0), line(0.5, 1.0, 0.0, 0.0)),
                 neutral,

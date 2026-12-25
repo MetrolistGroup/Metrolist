@@ -1,7 +1,7 @@
 package com.metrolist.shared.playback.automix
 
-import ai.onnxruntime.OrtException
 import com.metrolist.shared.db.entities.SONG_ANALYSIS_KEY_SUFFIX
+import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.playback.BEATS_PER_BAR
 import com.metrolist.shared.playback.MAX_BEATMATCH_STRETCH
 import com.metrolist.shared.playback.MixTempo
@@ -12,20 +12,21 @@ import com.metrolist.shared.playback.crossfadeSeconds
 import com.metrolist.shared.playback.fitTempo
 import com.metrolist.shared.playback.nearestIndex
 import com.metrolist.shared.playback.pulseRatio
-import kotlinx.coroutines.suspendCancellableCoroutine
 import org.metrolist.beatweave.BeatGrid
 import org.metrolist.beatweave.MixCancelledException
 import org.metrolist.beatweave.MixPlan
 import org.metrolist.beatweave.WarpQuality
 import org.metrolist.beatweave.WarpQualityLimits
-import org.metrolist.beatweave.learned.BeatThisLogits
 import org.metrolist.beatweave.learned.LocalSongAnalyzer
-import java.io.Closeable
 import java.io.File
-import java.nio.ByteBuffer
 import kotlin.math.abs
 import kotlin.math.roundToLong
 import kotlin.math.sqrt
+
+private const val MODEL_FILE = "files/mix/beats.bin"
+
+// Stored with every analysis. Change it with the file.
+private const val MODEL_ID = "metrolist-beats-1"
 
 /**
  * A rendered transition on the outgoing track's own timeline: the outgoing player plays [mixFile]
@@ -49,77 +50,31 @@ data class AutomixTransition(
     val nextStartMs get() = timeline.nextStartMs
 }
 
-/** The installed model can't be opened, so it has to be downloaded again. */
-internal class UnreadableModelException(
-    cause: Throwable,
-) : Exception(cause)
+class AutomixEngine {
+    private var model: MixBeatModel? = null
 
-private val damagedModelCodes =
-    setOf(
-        OrtException.OrtErrorCode.ORT_NO_SUCHFILE,
-        OrtException.OrtErrorCode.ORT_NO_MODEL,
-        OrtException.OrtErrorCode.ORT_INVALID_PROTOBUF,
-        OrtException.OrtErrorCode.ORT_INVALID_GRAPH,
-    )
-
-class AutomixEngine(
-    private val modelFile: File,
-) : Closeable {
-    // ORT fixes the thread pool at session creation. Keep just one session and reuse logits across profiles.
-    private val chunks = LinkedHashMap<ByteBuffer, BeatThisLogits>(32, 0.75f, true)
-    private var backend: OnnxBeatThisBackend? = null
-    internal val modelBlocks get() = backend?.blocks ?: 0
-
-    private fun model(
-        threads: Int,
-        affinity: String,
-    ): OnnxBeatThisBackend {
-        backend?.let {
-            if (it.threads == threads && it.affinity == affinity) return it
-            it.close()
-            backend = null
-        }
-        return try {
-            OnnxBeatThisBackend(modelFile, threads, affinity, chunks).also { backend = it }
-        } catch (error: OrtException) {
-            // Running out of memory says nothing about the file.
-            throw if (error.code in damagedModelCodes) UnreadableModelException(error) else error
-        }
-    }
-
-    /** Called by the single analysis worker. A skip can interrupt native inference between operators. */
+    /** Called by the single analysis worker. */
     internal suspend fun analyze(
         mono: FloatArray,
         quick: Boolean,
-        threads: Int = MODEL_THREADS,
-        affinity: String = "",
         isCancelled: () -> Boolean,
-    ): TransitionPulse =
-        suspendCancellableCoroutine { continuation ->
-            val model = model(threads, affinity)
-            model.terminate(false)
-            continuation.invokeOnCancellation { model.terminate(true) }
+    ): TransitionPulse {
+        val model = model ?: MixBeatModel(Res.readBytes(MODEL_FILE), MODEL_ID).also { model = it }
 
-            fun checkCancelled() {
-                if (isCancelled()) throw MixCancelledException()
-            }
-            continuation.resumeWith(
-                runCatching {
-                    val early = if (quick) model.transitionPulse(mono, ::checkCancelled) else null
-                    early ?: run {
-                        val audio = LocalSongAnalyzer(model).analyze(mono, cancellationCheck = ::checkCancelled).audio
-                        val beats = audio.beats.map { it.seconds }
-                        TransitionPulse(
-                            fitTempo(beats.toDoubleArray(), audio.bpm)?.bpm,
-                            audio.tempoConfidence,
-                            beats,
-                            audio.downbeatSeconds,
-                            audio.detectorId + SONG_ANALYSIS_KEY_SUFFIX,
-                        )
-                    }
-                },
-            )
+        fun checkCancelled() {
+            if (isCancelled()) throw MixCancelledException()
         }
+        if (quick) model.transitionPulse(mono, ::checkCancelled)?.let { return it }
+        val audio = LocalSongAnalyzer(model).analyze(mono, cancellationCheck = ::checkCancelled).audio
+        val beats = audio.beats.map { it.seconds }
+        return TransitionPulse(
+            fitTempo(beats.toDoubleArray(), audio.bpm)?.bpm,
+            audio.tempoConfidence,
+            beats,
+            audio.downbeatSeconds,
+            audio.detectorId + SONG_ANALYSIS_KEY_SUFFIX,
+        )
+    }
 
     /**
      * Blends at [spec]'s points, beat-matched when it asks for that and both tempos allow it, else as a timed crossfade,
@@ -183,10 +138,6 @@ class AutomixEngine(
             )
         writeAutomatedMix(mix, blend, outgoing, incomingGain.coerceAtMost(1f), output, isCancelled)
         return transition
-    }
-
-    override fun close() {
-        backend?.close()
     }
 }
 

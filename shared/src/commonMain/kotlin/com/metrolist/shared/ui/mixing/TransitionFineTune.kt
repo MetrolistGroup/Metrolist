@@ -37,7 +37,6 @@ import com.metrolist.shared.generated.resources.mixing_style_eq_10
 import com.metrolist.shared.generated.resources.mixing_style_eq_11
 import com.metrolist.shared.generated.resources.mixing_style_eq_12
 import com.metrolist.shared.generated.resources.mixing_style_eq_13
-import com.metrolist.shared.generated.resources.mixing_style_eq_14
 import com.metrolist.shared.generated.resources.mixing_style_eq_15
 import com.metrolist.shared.generated.resources.mixing_style_eq_4
 import com.metrolist.shared.generated.resources.mixing_style_filter_10
@@ -106,7 +105,6 @@ private val eqNames: Map<Int, StringResource> =
         1 to Res.string.mixing_style_eq_1,
         12 to Res.string.mixing_style_eq_12,
         13 to Res.string.mixing_style_eq_13,
-        14 to Res.string.mixing_style_eq_14,
         15 to Res.string.mixing_style_eq_15,
         0 to Res.string.mixing_style_none,
     )

@@ -54,7 +54,7 @@ Build tasks run their integrity checks automatically, except gated release packa
 
 - Android string generation rejects referenced keys missing from the shared catalog. APK verification requires the Compose `strings.commonMain.cvr` asset and the [Mix notices](../shared/src/commonMain/composeResources/files/licenses/beatweave/NOTICE.md).
 - Desktop checks require compiled application classes, readable JARs, the target platform's natives and the Java 25 runtime with its CDS archive and launcher options. They reject QuickJS, reflection and pinyin dependencies. See [desktop.md](desktop.md) and [kotlin-reflect.md](kotlin-reflect.md).
-- `:shared:verifyDesktopJarIntegrity` checks the shared desktop JAR for retired romanization assets and bundled licenses, including [glyphmind](romanization.md) and BeatWeave. `:desktopApp:verifyReleaseDistributableJars` checks the final packaged JARs. The native backend smoke test checks the Mix notices inside the executable.
+- `:shared:verifyDesktopJarIntegrity` checks the shared desktop JAR for retired romanization assets and bundled licenses, including [glyphmind](romanization.md) and BeatWeave. `:desktopApp:verifyReleaseDistributableJars` checks the final packaged JARs. The native backend smoke test checks the Mix model and notices inside the executable.
 
 ## Desktop smoke test
 

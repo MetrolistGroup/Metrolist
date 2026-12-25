@@ -61,9 +61,6 @@ def platform_natives(work, target):
     javacpp = JAVACPP_PLATFORMS[target]
     globs = [f'nucleus/native/{NUCLEUS_NATIVE_DIRECTORIES[target]}/*',
              f'org/{javacpp}/*', f'org/{javacpp}-gpl/*', f'{javacpp}/*', f'{javacpp}-gpl/*', JAVACPP_INDEX]
-    if target == 'linux-x64':
-        # ONNX Runtime probes for shared providers before extracting the bundled JNI bridge.
-        globs.append('ai/onnxruntime/native/linux-x64/*')
     (directory / 'reachability-metadata.json').write_text(json.dumps({'resources': [{'glob': g} for g in globs]}, indent=2) + '\n')
     return directory
 

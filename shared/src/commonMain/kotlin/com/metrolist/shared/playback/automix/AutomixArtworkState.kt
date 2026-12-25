@@ -1,6 +1,7 @@
 package com.metrolist.shared.playback.automix
 
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playback.MusicQueueState
 import com.metrolist.shared.playback.mix.Curve
 
@@ -40,7 +41,7 @@ data class AutomixArtworkState(
     internal val settlingArtwork: AutomixArtworkState? = null,
 ) {
     val incomingSongId get() = incomingSong.id
-    val incomingArtworkUrl get() = incomingSong.thumbnail
+    val incomingArtworkUrl get() = incomingSong.previewThumbnailUrl
     val handoffMs get() = timeline.handoffMs
     val nextStartMs get() = timeline.nextStartMs
     val incomingPositionMs get() = incomingPositionAt(positionMs)

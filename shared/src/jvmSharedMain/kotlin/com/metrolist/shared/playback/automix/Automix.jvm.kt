@@ -16,10 +16,8 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.loudnessEnvelope
 import com.metrolist.shared.playback.normalizationGain
 import com.metrolist.shared.playback.toMixSong
-import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.state.keepLastOnDatabaseFailure
 import com.metrolist.shared.utils.Logger
-import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -28,9 +26,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
-import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
@@ -70,33 +66,18 @@ const val AUTOMIX_REPLACE_LEAD_MS = 1_500L
 const val AUTOMIX_HANDOFF_TOLERANCE_MS = 500L
 private const val PLAYBACK_YIELD_POLL_MS = 100L
 
-// BeatWeave evaluated full-precision final0. The smaller int8 model's accuracy has not been measured.
-internal val modelArtifact =
-    AutomixArtifact(
-        url = "https://github.com/adrielGGmotion/BeatWeave/releases/download/model-final0-int8/beat-this-final0-int8.onnx",
-        sha256 = "6ac6b5f0321abfcac4a62d73253d95c883894409c36aef145d5eb7fd31a4bb9f",
-        bytes = 22_742_176,
-        maxBytes = 30L * 1024 * 1024,
-        format = AutomixArtifactFormat.FILE,
-        fileName = "beat-this-final0-int8.onnx",
-    )
-
-/** Platform storage, the ONNX Runtime native for this process, and how to load it before first use. */
+/** What analysis and rendering need from the platform. */
 internal class AutomixPlatform(
-    val storageDirectory: File,
     val workDirectory: File,
-    val runtimeArtifact: AutomixArtifact,
-    val loadRuntime: (File) -> Unit,
-    /** Why background analysis should wait now, or null. */
+    /** Why the pair that plays next, or a background song, should wait now; null when it can run. */
     val pauseReason: (urgent: Boolean) -> Flow<AnalysisWait?> = { flowOf(null) },
-    val urgentThreads: Int = MODEL_THREADS,
-    val urgentAffinity: String = "",
+    /** Whether to analyze songs that nothing is waiting for yet. */
+    val analyzeAhead: Flow<Boolean> = flowOf(true),
     /** Lowers the calling thread's priority; the returned function restores it. */
     val enterBackground: () -> () -> Unit = { {} },
-    val consentDirectory: File = storageDirectory,
 )
 
-/** Null where the ONNX Runtime native is unavailable. */
+/** Null where Mix is unavailable. */
 internal expect fun automixPlatform(): AutomixPlatform?
 
 /** The part of a song Automix works on: the transition only uses its outro and its intro. */
@@ -163,12 +144,8 @@ internal expect fun decodeAutomixMono(
 
 actual object Automix {
     private val platform by lazy { automixPlatform() }
-    private val installer by lazy { platform?.let { AutomixArtifactInstaller(it.storageDirectory) } }
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-    private val state by lazy {
-        MutableStateFlow(if (installedFiles() != null) AutomixComponentsState.READY else AutomixComponentsState.NOT_INSTALLED)
-    }
-    private var engine: AutomixEngine? = null
+    private val engine = AutomixEngine()
 
     /** Held by whoever uses the work directory, so no two runs write one file or trim each other's. */
     private val workLock = Mutex()
@@ -239,125 +216,6 @@ actual object Automix {
     }
 
     actual val isSupported: Boolean get() = platform != null
-    actual val componentsState: StateFlow<AutomixComponentsState> get() = state.asStateFlow()
-    actual val downloadBytes: Long get() = platform?.let { modelArtifact.bytes + it.runtimeArtifact.bytes } ?: 0L
-
-    actual fun installComponents(allowCellular: Boolean) = installMissing(allowCellular, confirmed = true)
-
-    @Volatile private var waitingForNetwork = false
-    private var approved = false
-
-    @Synchronized
-    private fun installMissing(
-        allowCellular: Boolean = false,
-        confirmed: Boolean = false,
-    ) {
-        val platform = platform ?: return
-        val installer = installer ?: return
-        if (confirmed) state.compareAndSet(AutomixComponentsState.FAILED, AutomixComponentsState.NOT_INSTALLED)
-        if (state.value != AutomixComponentsState.NOT_INSTALLED) return
-        val consent = File(platform.consentDirectory, ".approved-${modelArtifact.sha256}-${platform.runtimeArtifact.sha256}")
-        // Background callers need an earlier approval of these exact files on this device.
-        if (!confirmed && !approved && !consent.isFile) return
-        approved = true
-        if (confirmed) {
-            scope.launch {
-                try {
-                    platform.consentDirectory.mkdirs()
-                    consent.createNewFile()
-                } catch (error: IOException) {
-                    // This download was approved. Without the marker the next launch asks again.
-                    Logger.w(TAG, "Could not save component download approval", error)
-                }
-            }
-        }
-        if (!PlaybackNetworkStateStore.current.allowsComponents(allowCellular)) {
-            if (waitingForNetwork) return
-            waitingForNetwork = true
-            scope.launch {
-                PlaybackNetworkStateStore.state.first { it.allowsComponents(allowCellular = false) }
-                synchronized(this@Automix) { waitingForNetwork = false }
-                if (MixedPlaylists.hasAny()) installMissing()
-            }
-            return
-        }
-        state.value = AutomixComponentsState.DOWNLOADING
-        scope.launch {
-            try {
-                val ready =
-                    installer.install(modelArtifact, allowCellular) != null &&
-                        installer.install(platform.runtimeArtifact, allowCellular) != null
-                state.value = if (ready) AutomixComponentsState.READY else AutomixComponentsState.FAILED
-            } catch (_: ComponentDownloadDeferred) {
-                state.value = AutomixComponentsState.NOT_INSTALLED
-                if (MixedPlaylists.hasAny()) installMissing()
-            } catch (error: SecurityException) {
-                state.value = AutomixComponentsState.FAILED
-                Logger.w(TAG, "Cannot install Mix components", error)
-            }
-        }
-    }
-
-    private fun installedFiles(): Pair<File, File>? {
-        val platform = platform ?: return null
-        val installer = installer ?: return null
-        val model = installer.installedFile(modelArtifact) ?: return null
-        val runtime = installer.installedFile(platform.runtimeArtifact) ?: return null
-        return model to runtime
-    }
-
-    /** Null until the components are installed; never waits for a download. */
-    @Synchronized
-    private fun engine(): AutomixEngine? {
-        if (state.value != AutomixComponentsState.READY) return null
-        engine?.let { return it }
-        val platform = platform ?: return null
-        val (model, runtime) =
-            installedFiles() ?: run {
-                state.value = AutomixComponentsState.FAILED
-                return null
-            }
-        return try {
-            platform.loadRuntime(runtime)
-            AutomixEngine(model).also { engine = it }
-        } catch (error: Throwable) {
-            if (error !is LinkageError && error !is SecurityException && error !is IllegalStateException) throw error
-            componentFailed(platform, error)
-            null
-        }
-    }
-
-    @Synchronized
-    private fun componentFailed(
-        platform: AutomixPlatform,
-        error: Throwable,
-        artifact: AutomixArtifact = platform.runtimeArtifact,
-    ) {
-        engine = null
-        runCatching { installer?.invalidate(artifact) }
-        state.value = AutomixComponentsState.FAILED
-        Logger.w(TAG, "Cannot load ${artifact.fileName}", error)
-    }
-
-    /**
-     * Why playback can't render a transition now, or null when it can. Starts an approved download off mobile
-     * data and waits for a retry from the playlist menu after a failure.
-     */
-    fun unavailableReason(): String? =
-        when {
-            !isSupported -> {
-                "unsupported device"
-            }
-
-            state.value != AutomixComponentsState.READY -> {
-                installMissing()
-                "components not ready (${state.value})"
-            }
-
-            else -> {
-                null
-            }
-        }
 
     /** Seeking back can make a late blend playable again. Keep the ordinary preload until the mix is ready. */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -466,7 +324,6 @@ actual object Automix {
                 return mix
             }
         }
-        val engine = engine() ?: return null
         val directory = platform!!.workDirectory.apply { mkdirs() }
         val outgoingWindow = timing?.let { it.fadeStart..it.handoff }
         val incomingWindow = timing?.let { it.incomingStart..it.incomingSeconds(it.handoff) }
@@ -588,7 +445,8 @@ actual object Automix {
                         ?.id
                 }
             },
-        retry = merge(componentsState.filter { it == AutomixComponentsState.READY }, automixDownloadsAvailable()),
+        retry = automixDownloadsAvailable(),
+        analyzeAhead = platform?.analyzeAhead ?: flowOf(false),
     )
 
     private suspend fun analyzeSong(
@@ -617,26 +475,7 @@ actual object Automix {
                 return !job.isActive
             }
 
-            fun defer(): Nothing {
-                val components = componentsState.value
-                when {
-                    components == AutomixComponentsState.FAILED -> {
-                        AnalysisStatus.waiting[songId] = AnalysisWait.FAILED
-                    }
-
-                    // Without approval the user must start the download from the playlist menu.
-                    (components == AutomixComponentsState.NOT_INSTALLED && waitingForNetwork) ||
-                        (components == AutomixComponentsState.READY && !automixCanDownload()) -> {
-                        AnalysisStatus.waiting[songId] = AnalysisWait.WIFI
-                    }
-                }
-                throw AnalysisDeferredException()
-            }
-
             if (cancelled()) throw CancellationException()
-            if (componentsState.value == AutomixComponentsState.NOT_INSTALLED) installMissing()
-            if (componentsState.value != AutomixComponentsState.READY) defer()
-            val engine = engine() ?: defer()
             val generation = AutomixCache.generation
             val directory = File(platform.workDirectory, "analysis").apply { mkdirs() }
             val saved = File(directory, songId.replace(Regex("[^A-Za-z0-9._-]"), "_") + ".mono")
@@ -644,12 +483,13 @@ actual object Automix {
             val sourceStart = activeTime()
             val file = if (resumed) null else source()
             if (!resumed && file == null) {
-                if (!automixCanDownload()) defer()
-                return@withContext null
+                // Songs nothing is waiting for are never downloaded, only analyzed once they are cached.
+                if (!urgent) throw AnalysisDeferredException()
+                if (automixCanDownload()) return@withContext null
+                AnalysisStatus.waiting[songId] = AnalysisWait.WIFI
+                throw AnalysisDeferredException()
             }
             val previous = partial?.takeIf { resumed }
-            val threads = if (urgent) platform.urgentThreads else MODEL_THREADS
-            val affinity = if (urgent) platform.urgentAffinity else ""
             val restore = if (urgent) null else platform.enterBackground()
             try {
                 val started = activeTime()
@@ -663,17 +503,7 @@ actual object Automix {
                 // Save only interrupted or unfinished work. A completed full pass needs no PCM on disk.
                 var finished = false
                 try {
-                    val pulse =
-                        try {
-                            engine.analyze(mono, quick = !full, threads, affinity, ::cancelled)
-                        } catch (error: LinkageError) {
-                            // On desktop the native library is loaded on the first inference.
-                            componentFailed(platform, error)
-                            defer()
-                        } catch (error: UnreadableModelException) {
-                            componentFailed(platform, error, modelArtifact)
-                            defer()
-                        }
+                    val pulse = engine.analyze(mono, quick = !full, ::cancelled)
                     val analyzed = activeTime()
                     val row =
                         SongAnalysisEntity(
@@ -704,8 +534,7 @@ actual object Automix {
                     val step = if (finished) "full" else "edges"
                     Logger.d(
                         TAG,
-                        "Analyzed $songId $step urgent=$urgent resumed=$resumed threads=$threads blocks=${engine.modelBlocks} " +
-                            "priority=${if (urgent) "normal" else "background"} affinity=${affinity.ifEmpty { "os" }} " +
+                        "Analyzed $songId $step urgent=$urgent resumed=$resumed " +
                             "source ${(started - sourceStart) / 1_000_000} ms, decode ${(decoded - started) / 1_000_000} ms, " +
                             "model ${(analyzed - decoded) / 1_000_000} ms, " +
                             "ready ${(ready - started) / 1_000_000} ms, key ${(keyed - ready) / 1_000_000} ms, playbackWait=${waited / 1_000_000} ms, waitedFor=$waits",

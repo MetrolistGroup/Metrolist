@@ -171,26 +171,6 @@ val platformSqliteJdbc =
         }
     }
 
-val onnxRuntimeSource = configurations.create("onnxRuntimeSource") { isTransitive = false }
-dependencies.add(onnxRuntimeSource.name, libs.onnxruntime)
-val onnxRuntimeSourceJar = onnxRuntimeSource.elements.map { files -> files.single().asFile }
-
-// Automix downloads libonnxruntime at runtime; ship only ONNX Runtime's classes and its tiny JNI glue
-// for linux-x64, the target of the runtime download.
-val onnxRuntimeJniOnly =
-    tasks.register<Jar>("onnxRuntimeJniOnly") {
-        archiveFileName.set("onnxruntime-${libs.versions.onnxruntime.get()}-jni.jar")
-        destinationDirectory.set(layout.buildDirectory.dir("platform-libs"))
-        isPreserveFileTimestamps = false
-        isReproducibleFileOrder = true
-        from(onnxRuntimeSourceJar.map(archiveOps::zipTree)) {
-            exclude("META-INF/MANIFEST.MF", "META-INF/*.SF", "META-INF/*.RSA", "META-INF/*.DSA", "ai/onnxruntime/native/**")
-        }
-        from(onnxRuntimeSourceJar.map(archiveOps::zipTree)) {
-            include("ai/onnxruntime/native/linux-x64/libonnxruntime4j_jni.so")
-        }
-    }
-
 val jnaPlatform =
     when (platform) {
         "win" -> if (isArm64) "win32-aarch64" else "win32-x86-64"
@@ -335,7 +315,6 @@ kotlin {
             dependencies {
                 implementation(project(":shared")) {
                     exclude(group = "org.xerial", module = "sqlite-jdbc")
-                    exclude(group = "com.microsoft.onnxruntime", module = "onnxruntime")
                 }
                 implementation(libs.compose.desktop)
                 implementation("io.coil-kt.coil3:coil-compose:${libs.versions.coil.get()}") {
@@ -350,7 +329,6 @@ kotlin {
 
                 implementation(libs.compose.reorderable)
                 implementation(files(platformSqliteJdbc))
-                implementation(files(onnxRuntimeJniOnly))
                 implementation(libs.datastore)
                 implementation(libs.jna)
                 implementation(libs.jna.platform)

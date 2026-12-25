@@ -789,7 +789,6 @@
     <string name="brand_telegram" translatable="false">Telegram</string>
     <!-- Translators: Brand name for the source repository host in the About screen. -->
     <string name="brand_github" translatable="false">GitHub</string>
-    <string name="brand_maven_central" translatable="false">Maven Central</string>
     <!-- Translators: Imperative action label for credits view repo in the About screen. -->
     <!-- Translators: Label for credits license name in the About screen. -->
     <string name="credits_license_name">License</string>
@@ -3259,18 +3258,6 @@
     <string name="beta_tag">[BETA]</string>
     <!-- Translators: Option or section label for crossfade in the settings. -->
     <string name="crossfade">Crossfade</string>
-    <!-- Translators: Line under the Mix option of a playlist before its files are downloaded. %1$s is the download size, such as 48.9 MB. -->
-    <string name="automix_desc_download">Needs a %1$s download</string>
-    <!-- Translators: Playlist menu action for Mix when its library and model are missing from this device. -->
-    <string name="automix_download_components">Download Mix components</string>
-    <!-- Translators: Line under the Mix option while its files download. %1$s is the download size. -->
-    <string name="automix_downloading">Downloading %1$s…</string>
-    <!-- Translators: Line under the Mix option when its download failed. %1$s is the download size. -->
-    <string name="automix_download_failed">Download of %1$s failed</string>
-    <!-- Translators: %1$s is the source of the program library, Maven Central or GitHub. -->
-    <string name="automix_download_disclosure">Mix will download and run the ONNX Runtime program library from %1$s. It will also download the Beat This! model from BeatWeave on GitHub.</string>
-    <!-- Translators: Dialog message shown when turning Mix on while on mobile data. %1$s is the download size. -->
-    <string name="automix_download_confirm">You are on mobile data. Mix needs a %1$s download.</string>
     <!-- Translators: Switch and dialog title allowing Mix to download songs over mobile data. "Mix" is the name of the feature that blends a playlist's songs. -->
     <string name="automix_mobile_data">Use mobile data for Mix</string>
     <!-- Translators: Dialog message shown when allowing Mix to use mobile data. -->
@@ -3297,7 +3284,10 @@
     <string name="mixing_discard">Discard</string>
     <string name="mixing_save_failed">Couldn't save the transition. Try again.</string>
     <!-- Translators: Length of a transition in musical bars, e.g. "8 bars". -->
-    <string name="mixing_bars">%1$d bars</string>
+    <plurals name="mixing_bars">
+        <item quantity="one">%1$d bar</item>
+        <item quantity="other">%1$d bars</item>
+    </plurals>
     <!-- Translators: Button in the transition editor that plays the transition between the two songs. -->
     <string name="mixing_preview">Preview</string>
     <!-- Translators: Button in the transition editor that stops the transition playing; playing it again starts over. -->
@@ -3361,8 +3351,6 @@
     <!-- Translators: Menu choice in the transition editor; the last song loses its bass at once, and the next song's bass returns at the end. -->
     <string name="mixing_style_eq_13">Long bass cut</string>
     <!-- Translators: Menu choice in the transition editor; the last song's bass fades out over the first half of the blend. -->
-    <string name="mixing_style_eq_14">Start fade out</string>
-    <!-- Translators: Menu choice in the transition editor; the last song's bass fades out over the first half of the blend. -->
     <string name="mixing_style_eq_15">Bass fade out</string>
     <!-- Translators: Menu choice in the transition editor; the last song gets duller until it is gone. -->
     <string name="mixing_style_filter_10">Low pass filter out</string>
@@ -3381,7 +3369,7 @@
     <!-- Translators: Menu choice in the transition editor; the next song fills out while the last song gets duller. -->
     <string name="mixing_style_filter_12">High pass filter in low pass filter out</string>
     <!-- Translators: Menu choice in the transition editor; the last song thins out during the second half. -->
-    <string name="mixing_style_filter_14">High-pass filter half out</string>
+    <string name="mixing_style_filter_14">High pass filter half out</string>
     <!-- Translators: Menu choice in the transition editor; noise washes over the last song near the end. -->
     <string name="mixing_style_filter_15">Noise out end</string>
     <!-- Translators: Menu choice in the transition editor; reverb builds on the last song and stays until it is gone. -->
@@ -3408,15 +3396,14 @@
     <string name="mixing_style_fx_11">Echo 1 out end</string>
     <!-- Translators: Switch in the transition editor that keeps both songs on the same beat (time-stretching the next song). -->
     <string name="mixing_beat_match">Beat matching</string>
-    <!-- Translators: Explanation shown when two songs' tempos are too far apart to keep them on the same beat. -->
     <string name="mixing_finding_beats">Still finding the beats. Matching starts once they are known</string>
     <string name="mixing_no_match_here">No beat match here. Try another starting point</string>
+    <!-- Translators: Explanation shown when two songs' tempos are too far apart to keep them on the same beat. -->
     <string name="mixing_not_beat_matchable">Beat matching not possible between these tracks</string>
     <!-- Translators: Shown in the transition editor while a song's tempo and waveform are still being analyzed. -->
     <string name="mixing_analyzing">Analyzing…</string>
     <string name="mixing_wait_wifi">Waiting for Wi-Fi</string>
     <string name="mixing_wait_cool">Waiting to cool down</string>
-    <string name="mixing_wait_battery">Battery saver on</string>
     <!-- Translators: Title of the sheet that edits how one song of a mixed playlist blends into the next. -->
     <string name="mixing_transition_title">Transition</string>
     <!-- Translators: Where a transition starts in a song, shown while dragging it. %1$s is a time such as 3:07.1, %2$d a bar number and %3$d the beat in that bar. -->

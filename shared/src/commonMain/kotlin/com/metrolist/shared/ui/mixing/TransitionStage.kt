@@ -110,6 +110,7 @@ import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
 import kotlin.math.ceil
@@ -781,7 +782,11 @@ internal fun TransitionControls(
                 shapes = ButtonDefaults.shapes(),
                 modifier = Modifier.fillMaxWidth().height(CONTROL_HEIGHT),
             ) {
-                Text(stringResource(Res.string.mixing_bars, state.bars), style = MaterialTheme.typography.titleMedium, maxLines = 1)
+                Text(
+                    pluralStringResource(Res.plurals.mixing_bars, state.bars, state.bars),
+                    style = MaterialTheme.typography.titleMedium,
+                    maxLines = 1,
+                )
                 Icon(MetrolistIcons.Outlined.KeyboardArrowDown, contentDescription = null, modifier = Modifier.padding(start = 4.dp))
             }
             ExpressiveSelectionMenu(
@@ -790,7 +795,7 @@ internal fun TransitionControls(
                 options = state.barOptions,
                 selectedOption = state.bars,
                 onOptionSelected = state::selectBars,
-                optionLabel = { stringResource(Res.string.mixing_bars, it) },
+                optionLabel = { pluralStringResource(Res.plurals.mixing_bars, it, it) },
             )
         }
         if (audio != null) {

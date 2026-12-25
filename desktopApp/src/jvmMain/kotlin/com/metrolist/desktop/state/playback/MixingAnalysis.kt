@@ -24,7 +24,12 @@ object MixingAnalysis {
             PlayerState.queue.state,
             SongCacheManager.mixLocalAudio,
         ) { song, urgent ->
-            resourceOf(song)?.let { if (urgent) AutomixSources.file(it) else AutomixSources.file(it, AutomixSources.analysisDirectory) }
+            // Only songs about to play or open in the editor are worth a download.
+            if (urgent) {
+                resourceOf(song)?.let { AutomixSources.file(it) }
+            } else {
+                localResourceOf(song)?.let { AutomixSources.file(it, AutomixSources.analysisDirectory) }
+            }
         }
     }
 
@@ -44,10 +49,13 @@ object MixingAnalysis {
         songs: List<SongItem>,
     ) = queue.focus(playlistId, songs)
 
-    private suspend fun resourceOf(song: SongItem) =
+    private suspend fun localResourceOf(song: SongItem) =
         DownloadManager.getLocalPlaybackResource(song.id, song)
             ?: runCatching { SongCacheManager.getCachedPlaybackResource(song.id, song) }.getOrNull()
             ?: SongCacheManager.mixCapture(song.id)
+
+    private suspend fun resourceOf(song: SongItem) =
+        localResourceOf(song)
             ?: PlayerState.fetchPlaybackResource(song.id, song.toContentHints().copy(wantVideo = false), song = song)
 
     /** A complete local copy of [song] with its loudness gain, for the transition editor's live preview. */

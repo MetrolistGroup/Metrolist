@@ -30,7 +30,6 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.platform.LocalDensity
@@ -44,7 +43,6 @@ import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.mixing_analyzing
 import com.metrolist.shared.generated.resources.mixing_bpm
-import com.metrolist.shared.generated.resources.mixing_wait_battery
 import com.metrolist.shared.generated.resources.mixing_wait_cool
 import com.metrolist.shared.generated.resources.mixing_wait_wifi
 import com.metrolist.shared.generated.resources.queued
@@ -81,17 +79,6 @@ fun camelotKey(keyName: String?): String? {
     return "${(majorPitch * 7 + 7) % 12 + 1}$letter"
 }
 
-/** Pastel per wheel position, as Spotify colors its key pills; the B (major) ring is a little deeper. */
-private fun camelotColor(code: String): Color {
-    val number = code.dropLast(1).toInt()
-    val major = code.last() == 'B'
-    return Color.hsl(
-        hue = ((172f - (number - 1) * 30f) % 360f + 360f) % 360f,
-        saturation = 0.9f,
-        lightness = if (major) 0.74f else 0.82f,
-    )
-}
-
 /** The stored analyses of [songIds], keyed by song id; empty while [enabled] is false. */
 @Composable
 fun rememberSongAnalyses(
@@ -117,9 +104,6 @@ fun rememberSongAnalyses(
     return analyses
 }
 
-/** Spotify's amber for a tempo that can't be beat-matched with its neighbour. */
-private val NotBeatMatchableColor = Color(0xFFFFA42B)
-
 @Composable
 internal fun analysisMessage(song: SongItem): String = stringResource(analysisLabel(song))
 
@@ -129,19 +113,17 @@ private fun analysisLabel(song: SongItem): StringResource {
         !song.canAnalyzeMix || reason == AnalysisWait.FAILED -> Res.string.unavailable
         reason == AnalysisWait.WIFI -> Res.string.mixing_wait_wifi
         reason == AnalysisWait.HEAT -> Res.string.mixing_wait_cool
-        reason == AnalysisWait.BATTERY -> Res.string.mixing_wait_battery
         AnalysisStatus.active == song.id -> Res.string.mixing_analyzing
         else -> Res.string.queued
     }
 }
 
-/** "128 [8A]" for a mixed playlist row. [warn] marks a BPM that can't be beat-matched. */
+/** "128 [8A]" for a mixed playlist row, blank until its song is analyzed. */
 @Composable
 fun MixingAnalysisLabel(
     song: SongItem,
     analysis: SongAnalysisEntity?,
     modifier: Modifier = Modifier,
-    warn: Boolean = false,
 ) {
     if (analysis == null && !song.canAnalyzeMix) return
     val bpm =
@@ -161,7 +143,9 @@ fun MixingAnalysisLabel(
             null
         }
     val processing = label == Res.string.mixing_analyzing
-    val status = if (label != null && (processing || analysis == null)) stringResource(label) else null
+    // Most songs wait until they are about to play, so a screen reader would say "queued" on every row.
+    val waiting = label == Res.string.queued
+    val status = if (label != null && !waiting && (processing || analysis == null)) stringResource(label) else null
 
     // Leave room for a three-digit tempo and the widest Camelot codes, including at larger font scales.
     val density = LocalDensity.current
@@ -207,28 +191,22 @@ fun MixingAnalysisLabel(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         if (analysis == null && !processing) {
-            val color = LocalContentColor.current
             if (label == Res.string.unavailable) {
                 Icon(
                     MetrolistIcons.Outlined.Info,
                     contentDescription = null,
-                    tint = color.copy(alpha = 0.5f),
+                    tint = LocalContentColor.current.copy(alpha = 0.5f),
                     modifier = Modifier.size(18.dp),
                 )
-            } else {
-                Spacer(Modifier.size(44.dp, 20.dp).background(color.copy(alpha = 0.08f), CircleShape))
             }
             return@Row
-        }
-        if (warn && bpm != null) {
-            Icon(MetrolistIcons.Outlined.Info, contentDescription = null, tint = NotBeatMatchableColor, modifier = Modifier.size(14.dp))
         }
         if (bpm != null) {
             val bpmDescription = stringResource(Res.string.mixing_bpm, bpm)
             Text(
                 text = bpm.toString(),
                 style = MaterialTheme.typography.labelLarge,
-                color = if (warn) NotBeatMatchableColor else MaterialTheme.colorScheme.onSurfaceVariant,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = resultFade(fadingTempo, animate) { revealTempo = false }.semantics { contentDescription = bpmDescription },
             )
         } else if (processing && missingTempo) {
@@ -237,8 +215,8 @@ fun MixingAnalysisLabel(
         if (key != null) {
             Surface(
                 modifier = resultFade(fadingKey, animate) { revealKey = false }.widthIn(min = keyWidth),
-                color = camelotColor(key),
-                contentColor = Color(0xFF121212),
+                color = MaterialTheme.colorScheme.secondaryContainer,
+                contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
                 shape = CircleShape,
             ) {
                 Text(
@@ -289,7 +267,6 @@ internal fun analysisSummary(): String? {
     val label =
         when {
             reason == AnalysisWait.HEAT -> Res.string.mixing_wait_cool
-            reason == AnalysisWait.BATTERY -> Res.string.mixing_wait_battery
             AnalysisStatus.active != null -> Res.string.mixing_analyzing
             reason == AnalysisWait.WIFI -> Res.string.mixing_wait_wifi
             else -> return null

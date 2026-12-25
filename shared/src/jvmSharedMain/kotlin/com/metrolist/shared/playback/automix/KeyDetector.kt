@@ -47,18 +47,22 @@ fun detectKey(
     var tuningImaginary = 0.0
     val pitches = DoubleArray(highBin - lowBin)
     val weights = DoubleArray(highBin - lowBin)
-    for (start in 0..mono.size - FRAME step HOP) {
-        if (isCancelled()) throw MixCancelledException()
-        for (i in 0 until FRAME) {
-            real[i] = mono[start + i] * window[i]
-            imaginary[i] = 0.0
+    val frameCount = if (mono.size < FRAME) 0 else (mono.size - FRAME) / HOP + 1
+    for (frame in 0 until frameCount) {
+        // One complex transform carries two real frames, which halves the work.
+        val second = frame % 2 == 1
+        if (!second) {
+            if (isCancelled()) throw MixCancelledException()
+            val start = frame * HOP
+            for (i in 0 until FRAME) real[i] = mono[start + i] * window[i]
+            if (frame + 1 < frameCount) {
+                for (i in 0 until FRAME) imaginary[i] = mono[start + HOP + i] * window[i]
+            } else {
+                imaginary.fill(0.0)
+            }
+            fft(real, imaginary, cosines, sines)
         }
-        fft(real, imaginary, cosines, sines)
-        var loudest = 0.0
-        for (i in magnitudes.indices) {
-            magnitudes[i] = sqrt(real[i] * real[i] + imaginary[i] * imaginary[i])
-            loudest = max(loudest, magnitudes[i])
-        }
+        val loudest = splitMagnitudes(real, imaginary, second, magnitudes)
         if (!loudest.isFinite()) continue
         var count = 0
         for (bin in lowBin until highBin) {
@@ -127,6 +131,27 @@ private fun correlation(
         secondSquares += y * y
     }
     return product / sqrt(firstSquares * secondSquares + 1e-12)
+}
+
+/**
+ * The spectrum of the real or, for [second], the imaginary half of a transformed pair of real frames. Returns its loudest bin.
+ */
+private fun splitMagnitudes(
+    real: DoubleArray,
+    imaginary: DoubleArray,
+    second: Boolean,
+    magnitudes: DoubleArray,
+): Double {
+    val sign = if (second) -1 else 1
+    var loudest = 0.0
+    for (i in magnitudes.indices) {
+        val mirror = (FRAME - i) % FRAME
+        val x = real[i] + sign * real[mirror]
+        val y = imaginary[i] - sign * imaginary[mirror]
+        magnitudes[i] = sqrt(x * x + y * y) / 2
+        loudest = max(loudest, magnitudes[i])
+    }
+    return loudest
 }
 
 /** In-place radix-2 FFT; the size is a power of two and [cosines] / [sines] hold its first half of twiddles. */

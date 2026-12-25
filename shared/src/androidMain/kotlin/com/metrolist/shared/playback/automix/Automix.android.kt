@@ -8,6 +8,7 @@ import android.media.MediaCodec
 import android.media.MediaCodecInfo
 import android.media.MediaExtractor
 import android.media.MediaFormat
+import android.os.BatteryManager
 import android.os.Build
 import android.os.Handler
 import android.os.HandlerThread
@@ -19,8 +20,8 @@ import androidx.media3.common.audio.SonicAudioProcessor
 import com.metrolist.shared.youtube.playback.AndroidContextProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 import org.metrolist.beatweave.MixCancelledException
 import java.io.File
 import java.nio.ByteBuffer
@@ -30,80 +31,59 @@ import java.util.concurrent.CancellationException
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 
-private const val URGENT_MODEL_THREADS = 4
-
-// Empty lets Android schedule the workers. ORT accepts one CPU set per worker, excluding the caller.
-private const val URGENT_MODEL_AFFINITY = ""
-
 internal actual fun automixPlatform(): AutomixPlatform? {
     // BeatWeave's minimum.
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
-    val abi = (if (Process.is64Bit()) Build.SUPPORTED_64_BIT_ABIS else Build.SUPPORTED_32_BIT_ABIS).firstOrNull()
-    if (abi !in setOf("arm64-v8a", "armeabi-v7a", "x86_64")) return null
     val context = AndroidContextProvider.applicationContext
     return AutomixPlatform(
-        storageDirectory = File(context.noBackupFilesDir, "automix"),
         workDirectory = File(context.cacheDir, "automix"),
-        runtimeArtifact =
-            AutomixArtifact(
-                url = "https://repo1.maven.org/maven2/com/microsoft/onnxruntime/onnxruntime-android/1.22.0/onnxruntime-android-1.22.0.aar",
-                sha256 = "04a4617a9c797cf49225595e45b5546081cb34c86ac817581141577d3b7dbfe2",
-                bytes = 28_515_295,
-                maxBytes = 40L * 1024 * 1024,
-                format = AutomixArtifactFormat.ZIP,
-                fileName = "libonnxruntime.so",
-                entryPath = "jni/$abi/libonnxruntime.so",
-            ),
-        // The APK keeps ONNX Runtime's JNI glue only. Its later System.loadLibrary("onnxruntime")
-        // resolves to this already-loaded library by soname.
-        // API 37 refuses to load a native library that the app can still write to.
-        loadRuntime = {
-            check(it.setReadOnly()) { "Could not make ${it.name} read-only" }
-            System.load(it.absolutePath)
-        },
-        pauseReason = watchDeviceStrain(context),
-        urgentThreads = minOf(URGENT_MODEL_THREADS, Runtime.getRuntime().availableProcessors()),
-        urgentAffinity = URGENT_MODEL_AFFINITY,
+        pauseReason = watchHeat(context),
+        analyzeAhead = watchCharging(context),
         enterBackground = {
             val thread = Process.myTid()
             val priority = Process.getThreadPriority(thread)
-            Process.setThreadPriority(Process.THREAD_PRIORITY_LESS_FAVORABLE)
+            Process.setThreadPriority(Process.THREAD_PRIORITY_BACKGROUND)
             val restore = { Process.setThreadPriority(thread, priority) }
             restore
         },
     )
 }
 
-/** Keep only the current pair running at moderate heat or on battery saver. */
-private fun watchDeviceStrain(context: Context): (Boolean) -> Flow<AnalysisWait?> {
-    val power = context.getSystemService(PowerManager::class.java) ?: return { flowOf(null) }
-    val thermal = MutableStateFlow(0)
-    val saving = MutableStateFlow(power.isPowerSaveMode)
-    context.registerReceiver(
+/** Keep only the current pair running at moderate heat. */
+private fun watchHeat(context: Context): (Boolean) -> Flow<AnalysisWait?> {
+    val power = context.getSystemService(PowerManager::class.java)
+    if (power == null || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return { flowOf(null) }
+    val thermal = MutableStateFlow(power.currentThermalStatus)
+    power.addThermalStatusListener(Runnable::run) { thermal.value = it }
+    return { urgent ->
+        val limit = if (urgent) PowerManager.THERMAL_STATUS_SEVERE else PowerManager.THERMAL_STATUS_MODERATE
+        thermal.map { if (it >= limit) AnalysisWait.HEAT else null }
+    }
+}
+
+/** On battery, only the songs about to play are analyzed. The rest of the playlist waits for a charger. */
+private fun watchCharging(context: Context): Flow<Boolean> {
+    val charging = MutableStateFlow(false)
+    val receiver =
         object : BroadcastReceiver() {
             override fun onReceive(
                 context: Context,
                 intent: Intent,
             ) {
-                saving.value = power.isPowerSaveMode
-            }
-        },
-        IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
-    )
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
-        thermal.value = power.currentThermalStatus
-        power.addThermalStatusListener(Runnable::run) { thermal.value = it }
-    }
-    return { urgent ->
-        combine(thermal, saving) { status, saver ->
-            val limit = if (urgent) PowerManager.THERMAL_STATUS_SEVERE else PowerManager.THERMAL_STATUS_MODERATE
-            when {
-                status >= limit -> AnalysisWait.HEAT
-                !urgent && saver -> AnalysisWait.BATTERY
-                else -> null
+                charging.value = intent.action == Intent.ACTION_POWER_CONNECTED
             }
         }
-    }
+    context.registerReceiver(
+        receiver,
+        IntentFilter().apply {
+            addAction(Intent.ACTION_POWER_CONNECTED)
+            addAction(Intent.ACTION_POWER_DISCONNECTED)
+        },
+    )
+    // Sticky, so a null receiver returns the current state without registering anything.
+    val battery = context.registerReceiver(null, IntentFilter(Intent.ACTION_BATTERY_CHANGED))
+    charging.value = (battery?.getIntExtra(BatteryManager.EXTRA_PLUGGED, 0) ?: 0) != 0
+    return charging
 }
 
 private const val PACKETS_PER_BUFFER = 32

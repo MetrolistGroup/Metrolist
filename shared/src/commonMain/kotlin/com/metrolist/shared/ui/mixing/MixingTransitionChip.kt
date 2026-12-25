@@ -101,7 +101,7 @@ fun MixingTransitionChip(
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 Icon(
-                    imageVector = if (custom) MetrolistIcons.Outlined.Equalizer else MetrolistIcons.Outlined.AutoAwesome,
+                    imageVector = if (custom) MetrolistIcons.Outlined.Equalizer else MetrolistIcons.Outlined.Tune,
                     contentDescription = null,
                     modifier = Modifier.size(ICON_SIZE),
                 )

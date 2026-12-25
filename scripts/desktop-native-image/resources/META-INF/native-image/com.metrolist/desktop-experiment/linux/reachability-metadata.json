@@ -1,47 +1,6 @@
 {
   "reflection": [
     {
-      "type": "ai.onnxruntime.OnnxTensor",
-      "jniAccessible": true,
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": [
-            "long",
-            "long",
-            "ai.onnxruntime.TensorInfo"
-          ]
-        }
-      ]
-    },
-    {
-      "type": "ai.onnxruntime.OrtException",
-      "jniAccessible": true,
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": [
-            "int",
-            "java.lang.String"
-          ]
-        }
-      ]
-    },
-    {
-      "type": "ai.onnxruntime.TensorInfo",
-      "jniAccessible": true,
-      "methods": [
-        {
-          "name": "<init>",
-          "parameterTypes": [
-            "long[]",
-            "java.lang.String[]",
-            "int"
-          ]
-        }
-      ]
-    },
-    {
       "type": "com.metrolist.shared.playback.ffmpeg.PipeWireLibrary",
       "allDeclaredMethods": true
     },

@@ -360,7 +360,10 @@ class AudioCacheManager(
             audioAvailable(entry.filePath, readSpanProbe = readSpanProbe)
         }
 
-    /** Share complete sources between analysis, playback and preview, even when the song cache is off. */
+    /**
+     * Share complete sources between analysis, playback and preview, even when the song cache is off. Only an [urgent] song is
+     * worth a download.
+     */
     internal suspend fun automixSourceFile(
         song: SongItem,
         resource: PlaybackResource? = null,
@@ -415,7 +418,7 @@ class AudioCacheManager(
             val tempFile = File.createTempFile("$safeId.".padEnd(3, '_'), ".tmp", directory)
             allocated = tempFile
             if (!copyMixAudio(song, playback, if (indirect) entry else preload, tempFile)) {
-                if (!automixCanDownload() || song.isLocal || song.isPodcast) return null
+                if (!urgent || !automixCanDownload() || song.isLocal || song.isPodcast) return null
                 if (!downloadMixAudio(song, playback, tempFile)) return null
             }
             currentCoroutineContext().ensureActive()

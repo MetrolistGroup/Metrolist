@@ -25,5 +25,5 @@
     private static rikka.shizuku.ShizukuRemoteProcess newProcess(java.lang.String[], java.lang.String[], java.lang.String);
 }
 
-# ONNX Runtime's JNI code looks up its Java classes by name.
--keep class ai.onnxruntime.** { *; }
+# BeatWeave's own ONNX backend stays unused; Mix runs MixBeatModel instead.
+-dontwarn ai.onnxruntime.**

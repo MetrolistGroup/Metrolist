@@ -8,27 +8,9 @@ import java.io.File
 import java.nio.FloatBuffer
 
 internal actual fun automixPlatform(): AutomixPlatform? {
-    val os = System.getProperty("os.name").lowercase()
-    val arch = System.getProperty("os.arch").lowercase()
-    if (!os.contains("linux") || arch !in setOf("amd64", "x86_64")) return null
-    return AutomixPlatform(
-        storageDirectory = File(XdgUtils.getXdgDataHome(), "metrolist/automix"),
-        // Consent must stay on this machine even when the install moves with a portable copy.
-        consentDirectory = File(XdgUtils.getSystemXdgStateHome(), "metrolist/automix"),
-        workDirectory = File(XdgUtils.getXdgCacheHome(), "metrolist/automix"),
-        runtimeArtifact =
-            AutomixArtifact(
-                url = "https://github.com/microsoft/onnxruntime/releases/download/v1.22.0/onnxruntime-linux-x64-1.22.0.tgz",
-                sha256 = "8344d55f93d5bc5021ce342db50f62079daf39aaafb5d311a451846228be49b3",
-                bytes = 7_798_730,
-                maxBytes = 16L * 1024 * 1024,
-                format = AutomixArtifactFormat.TAR_GZ,
-                fileName = "libonnxruntime.so",
-                entryPath = "onnxruntime-linux-x64-1.22.0/lib/libonnxruntime.so.1.22.0",
-            ),
-        // The packaged ONNX Runtime JAR keeps only its JNI glue, which links libonnxruntime.so.1 by soname.
-        loadRuntime = { System.setProperty("onnxruntime.native.onnxruntime.path", it.absolutePath) },
-    )
+    // Nobody has tested the transitions on the other desktop systems yet.
+    if (!System.getProperty("os.name").lowercase().contains("linux")) return null
+    return AutomixPlatform(workDirectory = File(XdgUtils.getXdgCacheHome(), "metrolist/automix"))
 }
 
 internal actual fun decodeAutomixTrack(

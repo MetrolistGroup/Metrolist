@@ -136,15 +136,14 @@ internal fun nativeBackendSmoke() {
     // The packaged executable must pass the same platform gate as the app, including the Windows build check.
     check(isDesktopPlatformSupported()) { "Desktop platform check rejected this system, Windows build $windowsBuildNumber" }
     serializationSmoke()
-    val notices = "composeResources/com.metrolist.shared.generated.resources/files/licenses/beatweave"
+    val resources = "composeResources/com.metrolist.shared.generated.resources/files"
     for (file in listOf(
-        "NOTICE.md",
-        "LICENSE",
-        "licenses/beat-this-MIT.txt",
-        "licenses/onnxruntime-MIT.txt",
-        "final0-int8-provenance.json",
+        "mix/beats.bin",
+        "licenses/beatweave/NOTICE.md",
+        "licenses/beatweave/LICENSE",
+        "licenses/beatweave/licenses/beat-this-MIT.txt",
     )) {
-        checkNotNull(Thread.currentThread().contextClassLoader.getResource("$notices/$file")) { "Missing BeatWeave resource: $file" }
+        checkNotNull(Thread.currentThread().contextClassLoader.getResource("$resources/$file")) { "Missing Mix resource: $file" }
     }
     check(GraphicsEnvironment.getLocalGraphicsEnvironment().allFonts.isNotEmpty())
     check(FontMgr.default.familiesCount > 0)

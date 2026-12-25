@@ -105,7 +105,6 @@
 # FileKit opens Linux portal file dialogs through dbus-java, which is reflection-backed.
 -keep class org.freedesktop.dbus.** { *; }
 -keep class org.sqlite.** { *; }
--keep class ai.onnxruntime.** { *; }
 -keep class org.jetbrains.skiko.** { *; }
 -keep interface org.jetbrains.skiko.** { *; }
 -keep class androidx.compose.ui.awt.** { *; }
@@ -171,5 +170,7 @@
 -dontwarn com.charleskorn.kaml.**
 -dontwarn org.jetbrains.compose.devtools.**
 -dontwarn org.jetbrains.compose.reload.**
+# BeatWeave's own ONNX backend stays unused; Mix runs MixBeatModel instead.
+-dontwarn ai.onnxruntime.**
 
 -keepattributes Exceptions,InnerClasses,Signature,EnclosingMethod,*Annotation*

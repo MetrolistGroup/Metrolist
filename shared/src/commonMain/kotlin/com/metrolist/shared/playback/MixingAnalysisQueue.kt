@@ -20,6 +20,7 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
@@ -40,7 +41,10 @@ class AnalysisDeferredException : Exception()
 
 class UnsupportedMixSongException : Exception()
 
-/** One analysis at a time. The playing song, the next one and an edited pair preempt work in playlist order. */
+/**
+ * One analysis at a time: the playing song, the next one and an edited pair. While [analyzeAhead] allows it, the rest of the
+ * playlist follows in order.
+ */
 class MixingAnalysisQueue(
     scope: CoroutineScope,
     private val isAnalyzed: suspend (String) -> Boolean,
@@ -59,6 +63,7 @@ class MixingAnalysisQueue(
     private val onFailed: (SongItem) -> Unit = {},
     private val onAbandoned: (SongItem) -> Unit = {},
     localSources: Flow<Set<String>> = emptyFlow(),
+    analyzeAhead: Flow<Boolean> = flowOf(true),
 ) {
     private class Entry(
         val song: SongItem,
@@ -100,6 +105,7 @@ class MixingAnalysisQueue(
     private val unavailable = mutableSetOf<String>()
     private var priority = emptyList<String>()
     private var focused = emptyList<String>()
+    private var ahead = false
 
     init {
         scope.launch {
@@ -112,7 +118,16 @@ class MixingAnalysisQueue(
             snapshotFlow { Settings.shared.mixedPlaylistsJson }.collect { requests.send { prune() } }
         }
         scope.launch {
-            upNext.map { it.take(2) }.distinctUntilChanged().collect { ids -> requests.send { priority = ids } }
+            upNext.map { it.take(2) }.distinctUntilChanged().collect { ids ->
+                requests.send {
+                    priority = ids
+                    // Now worth a download, which it was not while it only waited in the playlist.
+                    ids.forEach { pending[it]?.retry() }
+                }
+            }
+        }
+        scope.launch {
+            analyzeAhead.distinctUntilChanged().collect { requests.send { ahead = it } }
         }
     }
 
@@ -132,16 +147,17 @@ class MixingAnalysisQueue(
     // A Custom blend can start anywhere, so an edited pair needs the beats of the whole song and not only of its ends.
     private fun edited() = focused.firstNotNullOfOrNull { id -> pending[id]?.takeIf { it.runnable && it.partial } }
 
+    // Finish the pair first, while its decoded audio is still cached.
+    private fun nextAhead() =
+        priority.firstNotNullOfOrNull { id -> pending[id]?.takeIf { it.runnable } } ?: pending.values.firstOrNull { it.runnable }
+
     private val worker =
         scope.launch {
             while (isActive) {
                 while (true) (requests.tryReceive().getOrNull() ?: break).invoke()
                 val quick = urgent()
                 val first = quick ?: edited()
-                // Finish the pair while its PCM and model chunks are still cached.
-                val entry =
-                    first ?: priority.firstNotNullOfOrNull { pending[it]?.takeIf { it.runnable } }
-                        ?: pending.values.firstOrNull { it.runnable }
+                val entry = first ?: if (ahead) nextAhead() else null
                 if (entry == null) {
                     requests.receive().invoke()
                     continue
@@ -158,9 +174,10 @@ class MixingAnalysisQueue(
                         task.onJoin {}
                         requests.onReceive { it() }
                     }
-                    if (pending[id] !== entry || (urgent() ?: edited()) !== first) task.cancelAndJoin()
+                    if (pending[id] !== entry || (urgent() ?: edited()) !== first || (first == null && !ahead)) task.cancelAndJoin()
                 }
-                if (pending[id] !== entry || (task.isCancelled && (urgent() ?: edited()) !== first)) continue
+                if (pending[id] !== entry) continue
+                if (task.isCancelled && ((urgent() ?: edited()) !== first || (first == null && !ahead))) continue
                 val outcome = if (task.isCancelled) Outcome.FAILED else task.await()
                 when (outcome) {
                     Outcome.DONE -> {
