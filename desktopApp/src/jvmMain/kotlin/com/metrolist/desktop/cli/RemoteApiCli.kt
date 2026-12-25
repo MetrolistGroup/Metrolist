@@ -82,15 +82,13 @@ internal object RemoteApiCli {
         val operation =
             operations.firstOrNull { it.text("name") == name }
                 ?: throw CliException("Unknown operation: $name. Run without an operation to list them.")
-        val confirmed = CONFIRM_OPTION in arguments
-        val options = arguments.drop(1) - CONFIRM_OPTION
-        if (options.any { it in HELP_OPTIONS }) {
+        val options = parseOptions(arguments.drop(1), operation.properties())
+        if (options.help) {
             output.println(operationHelp(operation))
             return EXIT_OK
         }
-        val body = parseOptions(options, operation.properties())
-        if (operation.isDestructive() && !confirmed) throw CliException("$name cannot be undone. Add $CONFIRM_OPTION to run it.")
-        output.println(request(name, body))
+        if (operation.isDestructive() && !options.confirmed) throw CliException("$name cannot be undone. Add $CONFIRM_OPTION to run it.")
+        output.println(request(name, options.body))
         return EXIT_OK
     }
 
@@ -187,17 +185,30 @@ Turn on Integrations > Remote API in Metrolist and add a client to get a token.
     private val HELP_OPTIONS = setOf("--help", "-h")
     private val JSON_MEDIA_TYPE = "application/json".toMediaType()
 
+    private class Options(
+        val body: JsonObject,
+        val confirmed: Boolean,
+        val help: Boolean = false,
+    )
+
+    // Reads the flags in the same pass as the values, so a value such as "--help" stays text.
     private fun parseOptions(
         options: List<String>,
         properties: Map<String, JsonObject>,
-    ): JsonObject {
+    ): Options {
         val result = mutableMapOf<String, JsonElement>()
+        var confirmed = false
         var index = 0
 
         fun value(option: String): String = options.getOrNull(index++) ?: throw CliException("$option needs a value.")
 
         while (index < options.size) {
             val option = options[index++]
+            if (option in HELP_OPTIONS) return Options(JsonObject(result), confirmed, help = true)
+            if (option == CONFIRM_OPTION) {
+                confirmed = true
+                continue
+            }
             if (option == JSON_OPTION) {
                 val text = value(option).let { if (it == "-") System.`in`.readBytes().decodeToString() else it }
                 result += parseJson(option, text) as? JsonObject ?: throw CliException("$option needs a JSON object.")
@@ -233,7 +244,7 @@ Turn on Integrations > Remote API in Metrolist and add a client to get a token.
                 }
             }
         }
-        return JsonObject(result)
+        return Options(JsonObject(result), confirmed)
     }
 
     private fun parseJson(
