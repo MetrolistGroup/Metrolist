@@ -2,6 +2,7 @@ package com.metrolist.desktop.playlistimport
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
@@ -34,7 +35,6 @@ import com.metrolist.desktop.ui.DesktopDensityProvider
 import com.metrolist.desktop.window.ClearWindowContentOnDispose
 import com.metrolist.desktop.window.DesktopDialogWindow
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.all
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.edit
 import com.metrolist.shared.generated.resources.favorites
@@ -43,13 +43,10 @@ import com.metrolist.shared.generated.resources.import_review_choose
 import com.metrolist.shared.generated.resources.import_review_desc
 import com.metrolist.shared.generated.resources.import_review_empty
 import com.metrolist.shared.generated.resources.import_review_existing
-import com.metrolist.shared.generated.resources.import_review_filter
 import com.metrolist.shared.generated.resources.import_review_group
 import com.metrolist.shared.generated.resources.import_review_leave_pending
 import com.metrolist.shared.generated.resources.import_review_match
 import com.metrolist.shared.generated.resources.import_review_new_local
-import com.metrolist.shared.generated.resources.import_review_no_pending
-import com.metrolist.shared.generated.resources.import_review_no_skipped
 import com.metrolist.shared.generated.resources.import_review_retry
 import com.metrolist.shared.generated.resources.import_review_skipped
 import com.metrolist.shared.generated.resources.import_review_summary
@@ -70,6 +67,8 @@ import com.metrolist.shared.playlistimport.ReviewRow
 import com.metrolist.shared.playlistimport.ReviewSession
 import com.metrolist.shared.playlistimport.ReviewStep
 import com.metrolist.shared.playlistimport.ReviewWriter
+import com.metrolist.shared.ui.components.ReviewCheckbox
+import com.metrolist.shared.ui.components.ReviewSelectionActions
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -175,19 +174,13 @@ private fun ReviewChoices(
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 6.dp),
         )
-        Row(
+        FlowRow(
             modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
-            verticalAlignment = Alignment.CenterVertically,
+            itemVerticalAlignment = Alignment.CenterVertically,
         ) {
             ReviewFilter.entries.forEach { option ->
-                val label =
-                    when (option) {
-                        ReviewFilter.ALL -> Res.string.all
-                        ReviewFilter.NEEDS_REVIEW -> Res.string.import_review_filter
-                        ReviewFilter.SKIPPED -> Res.string.import_review_skipped
-                    }
-                FilterChip(filter == option, { filter = option }, { Text(stringResource(label)) })
+                FilterChip(filter == option, { filter = option }, { Text(stringResource(option.label)) })
             }
             Text(
                 stringResource(Res.string.import_review_summary, selected, pending, skipped),
@@ -207,7 +200,12 @@ private fun ReviewChoices(
                     val indices = group.indicesFor(filter)
                     if (indices != null && indices.isEmpty()) return@forEachIndexed
                     hasVisibleGroup = true
-                    item(key = groupIndex) { ReviewGroupTitle(group) }
+                    item(key = groupIndex) {
+                        ReviewGroupTitle(group)
+                        if (filter == ReviewFilter.ALL) {
+                            ReviewSelectionActions(group, ready) { scope.launch { group.selectNew(session.manager) } }
+                        }
+                    }
                     items(
                         count = indices?.size ?: group.rows.size,
                         key = { position -> "$groupIndex-${indices?.get(position) ?: position}" },
@@ -217,22 +215,14 @@ private fun ReviewChoices(
                         ReviewTrack(
                             row = row,
                             index = index,
-                            enabled = ready,
+                            enabled = ready && !group.checkingDestination && !row.retrying,
                             onChoose = { picking = row },
                             onRetry = { scope.launch { row.retry(session.manager, group.playlist) } },
                         )
                     }
                 }
                 if (!hasVisibleGroup) {
-                    item {
-                        val message =
-                            if (filter == ReviewFilter.SKIPPED) {
-                                Res.string.import_review_no_skipped
-                            } else {
-                                Res.string.import_review_no_pending
-                            }
-                        Text(stringResource(message))
-                    }
+                    item { Text(stringResource(filter.emptyMessage)) }
                 }
             }
         }
@@ -315,6 +305,7 @@ private fun ReviewTrack(
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
+            ReviewCheckbox(row, enabled)
             Text((index + 1).toString(), style = MaterialTheme.typography.labelMedium)
             Column(Modifier.weight(1f)) {
                 Text(
