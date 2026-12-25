@@ -7,6 +7,7 @@ import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_LIVE
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_OMV
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.isLive
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -635,6 +636,60 @@ class YouTubeItemParserTest {
         val song = assertIs<SongItem>(YouTubeItemParser.parseItem(renderer))
 
         assertNull(song.musicVideoType)
+    }
+
+    @Test
+    fun liveBadgeWithoutPositiveDurationOverridesExplicitVideoType() {
+        val activeLiveQueueItem =
+            renderer(
+                """
+                {"playlistPanelVideoRenderer": {
+                  "videoId": "live-radio",
+                  "title": {"runs": [{"text": "Lo-Fi Radio"}]},
+                  "longBylineText": {"runs": [{"text": "Channel"}]},
+                  "thumbnail": {"thumbnails": [{"url": "https://example.com/art.jpg", "width": 480, "height": 270}]},
+                  "badges": [{"liveBadge": {"label": {"runs": [{"text": "Live"}]}}}],
+                  "navigationEndpoint": {"watchEndpoint": {"watchEndpointMusicSupportedConfigs": {"watchEndpointMusicConfig": {"musicVideoType": "MUSIC_VIDEO_TYPE_UGC"}}}}
+                }}
+                """,
+            )
+        val liveSong = assertIs<SongItem>(YouTubeRadioParser.parsePlaylistPanelItem(activeLiveQueueItem))
+        assertEquals(MUSIC_VIDEO_TYPE_LIVE, liveSong.musicVideoType)
+        assertEquals(true, liveSong.isLive)
+
+        val browseLiveItem =
+            renderer(
+                """
+                {"musicTwoRowItemRenderer": {
+                  "title": {"runs": [{"text": "Lo-Fi Radio"}]},
+                  "subtitle": {"runs": [{"text": "Channel"}]},
+                  "thumbnailRenderer": {"musicThumbnailRenderer": {"thumbnail": {"thumbnails": [{"url": "https://example.com/art.jpg", "width": 480, "height": 270}]}}},
+                  "badges": [{"liveBadge": {"label": {"runs": [{"text": "Live"}]}}}],
+                  "navigationEndpoint": {"watchEndpoint": {"videoId": "live-radio", "watchEndpointMusicSupportedConfigs": {"watchEndpointMusicConfig": {"musicVideoType": "MUSIC_VIDEO_TYPE_UGC"}}}}
+                }}
+                """,
+            )
+        val browseLiveSong = assertIs<SongItem>(YouTubeItemParser.parseItem(browseLiveItem))
+        assertEquals(MUSIC_VIDEO_TYPE_LIVE, browseLiveSong.musicVideoType)
+        assertEquals(true, browseLiveSong.isLive)
+
+        val positiveDurationWithBadge =
+            renderer(
+                """
+                {"playlistPanelVideoRenderer": {
+                  "videoId": "archived-radio",
+                  "title": {"runs": [{"text": "Lo-Fi Radio"}]},
+                  "longBylineText": {"runs": [{"text": "Channel"}]},
+                  "lengthText": {"runs": [{"text": "3:00"}]},
+                  "thumbnail": {"thumbnails": [{"url": "https://example.com/art.jpg", "width": 480, "height": 270}]},
+                  "badges": [{"liveBadge": {"label": {"runs": [{"text": "Live"}]}}}],
+                  "navigationEndpoint": {"watchEndpoint": {"watchEndpointMusicSupportedConfigs": {"watchEndpointMusicConfig": {"musicVideoType": "MUSIC_VIDEO_TYPE_UGC"}}}}
+                }}
+                """,
+            )
+        val archivedSong = assertIs<SongItem>(YouTubeRadioParser.parsePlaylistPanelItem(positiveDurationWithBadge))
+        assertEquals("MUSIC_VIDEO_TYPE_UGC", archivedSong.musicVideoType)
+        assertEquals(false, archivedSong.isLive)
     }
 
     @Test

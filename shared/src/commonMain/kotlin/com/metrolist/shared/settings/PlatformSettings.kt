@@ -15,6 +15,9 @@ internal expect fun defaultMinimizeToTrayOnClose(): Boolean
 
 internal expect fun isDesktopMac(): Boolean
 
+/** Preference value of the launcher icon a fresh install shows; the manifest enables that alias. */
+internal expect fun defaultAppIconKey(): String
+
 internal val largeSettingKeys =
     setOf(
         "aiSlopBlocklistCache",
@@ -32,6 +35,12 @@ internal interface FlushableSettings {
 
 internal interface DeferredSecretMigrationSettings {
     val secretRecoveryPending: Boolean
+}
+
+/** Settings that accept a secret in memory when secure storage rejects it. */
+internal interface DeferredSecretWriteSettings {
+    /** Throws while a secret change is not saved, for callers that must not report success before it is durable. */
+    fun checkSecretsSaved()
 }
 
 internal fun migrateLargeSetting(

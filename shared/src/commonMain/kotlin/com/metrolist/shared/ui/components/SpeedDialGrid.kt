@@ -10,7 +10,6 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.combinedClickable
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.snapping.SnapPosition
 import androidx.compose.foundation.gestures.snapping.rememberSnapFlingBehavior
@@ -47,6 +46,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.toPath
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
@@ -184,6 +184,13 @@ fun SpeedDialGrid(
     var diceFace by remember { mutableStateOf(5) }
     val playbackController = LocalPlaybackController.current
 
+    // Fresh shortcuts replace the cached ones after launch. An untouched grid stays at the start instead of following
+    // its old first item.
+    DisposableEffect(items) {
+        if (gridState.firstVisibleItemIndex == 0 && gridState.firstVisibleItemScrollOffset == 0) gridState.requestScrollToItem(0)
+        onDispose { }
+    }
+
     LaunchedEffect(rootActive, isLandscape, pendingRoll) {
         val request = pendingRoll ?: return@LaunchedEffect
         try {
@@ -296,7 +303,6 @@ fun SpeedDialGrid(
                         .fillMaxWidth()
                         .height(gridHeight)
                         .clipToBounds()
-                        .focusGroup()
                         .carouselScroll(gridState, flingBehavior),
                 contentPadding = contentPadding,
                 horizontalArrangement = Arrangement.spacedBy(itemGap),
@@ -354,7 +360,7 @@ fun SpeedDialGrid(
                     key = { page -> contentKey(page * itemsPerPage, surpriseIndex) },
                     pageSpacing = 16.dp,
                     flingBehavior = flingBehavior,
-                    modifier = Modifier.clipToBounds().focusGroup().carouselScroll(pagerState, flingBehavior),
+                    modifier = Modifier.clipToBounds().carouselScroll(pagerState, flingBehavior),
                 ) { page ->
                     Column(
                         modifier =

@@ -15,6 +15,7 @@ import com.metrolist.shared.network.PublicArtworkDns
 import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.storage.ResizableImageDiskCache
+import com.metrolist.shared.ui.utils.FilteredSkiaImageDecoder
 import com.metrolist.shared.utils.ArtworkSizingInterceptor
 import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
@@ -23,7 +24,7 @@ import kotlinx.coroutines.Dispatchers
 import okio.Path.Companion.toPath
 import java.io.File
 
-private const val MEMORY_CACHE_BYTES = 16L * 1024 * 1024
+private const val MEMORY_CACHE_BYTES = 8L * 1024 * 1024
 private const val MAX_CONCURRENT_IMAGE_DECODES = 2
 private const val MAX_CONCURRENT_IMAGE_FETCHES = 4
 
@@ -50,6 +51,7 @@ object DesktopImageLoader {
                     // Custom covers keep absolute paths; follow a moved portable directory.
                     add(Mapper<String, String> { data, _ -> PortableMode.rebase(data).takeIf { it != data } })
                     add(ArtworkSizingInterceptor { loader })
+                    add(FilteredSkiaImageDecoder.Factory())
                     add(
                         OkHttpNetworkFetcherFactory(
                             concurrentRequestStrategy = { DeDupeConcurrentRequestStrategy() },
@@ -81,6 +83,11 @@ object DesktopImageLoader {
     @Synchronized
     fun evictArtwork(url: String?) {
         imageLoader?.evictArtworkCache(url)
+    }
+
+    @Synchronized
+    fun trimMemory() {
+        imageLoader?.memoryCache?.clear()
     }
 
     @Synchronized

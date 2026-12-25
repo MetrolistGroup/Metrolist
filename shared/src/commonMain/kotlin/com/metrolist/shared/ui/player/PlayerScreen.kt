@@ -271,8 +271,10 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.blockInput
+import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.theme.ComponentShapes
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
+import com.metrolist.shared.ui.tv.requestFocusWhenReady
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.viewmodels.PlayerViewModel
@@ -962,7 +964,7 @@ fun PlayerScreen(
     onNavigateToArtist: (String) -> Unit = {},
     onNavigateToListenTogether: () -> Unit = {},
     onNavigateToIntegrations: () -> Unit = {},
-    onOpenLyricsSettings: () -> Unit = {},
+    onOpenLyricsSettings: (SettingsPageId) -> Unit = {},
     modifier: Modifier = Modifier,
     requestPlayPauseFocus: Boolean = false,
     onPlayPauseFocusRequested: () -> Unit = {},
@@ -972,6 +974,7 @@ fun PlayerScreen(
     supportsLandscapeOverlayControls: Boolean = false,
     useTwoPanesOnLargePortrait: Boolean = false,
     showCollapseButton: Boolean = true,
+    showTopCollapseButton: Boolean = Settings.shared.showPlayerCollapseButton,
 ) {
     val isPlayerContentVisible by remember(bottomSheetState) {
         derivedStateOf { bottomSheetState.value > bottomSheetState.collapsedBound && !bottomSheetState.isCollapsed }
@@ -1168,6 +1171,7 @@ fun PlayerScreen(
 
     val playerType = Settings.shared.playerType
     val onCollapse = onClose.takeIf { showCollapseButton }
+    val onTopCollapse = onClose.takeIf { showTopCollapseButton }
     // Opt-in layout that moves the top bar actions into the bottom controls.
     val playerActionsAtBottom = Settings.shared.playerActionsAtBottom && playerType != PlayerType.CLASSIC
     val usesFullscreenThumbnail = playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN
@@ -1303,9 +1307,7 @@ fun PlayerScreen(
         currentSong?.id,
         shouldLoadLyrics,
         shouldFetchLyrics,
-        Settings.shared.lyricsProviderOrder,
-        Settings.shared.lyricsEnabledProviders,
-        Settings.shared.lyricsYoutubeCaptionsEnabled,
+        Settings.shared.lyricsFetchProviders,
         Settings.shared.preferWordSyncedLyrics,
     ) {
         if (shouldLoadLyrics && currentSong != null) {
@@ -1450,12 +1452,6 @@ fun PlayerScreen(
                 animationSpec = if (!playerContentState.isActive) snap() else spring(),
                 label = "TextBackgroundColor",
             )
-            platform.PlayerWindowEffects(
-                hideSystemBars = shouldHideSystemBars,
-                lockLandscape =
-                    !isTv && isFullscreen && !bottomSheetState.isCollapsed && !bottomSheetState.isDismissed,
-                lightStatusBars = (textBackgroundColor.luminance() < 0.5f).takeIf { playerContentState.isVisible },
-            )
 
             val useTabletLayout = isTv && useLandscapeLayout && minOf(screenWidth, maxHeight) >= 600.dp
             val compactPortraitHeight = !useLandscapeLayout && maxHeight < 560.dp
@@ -1494,6 +1490,21 @@ fun PlayerScreen(
                     expandedBound = if (useLandscapeLayout) maxHeight else maxHeight - queueSheetTopPadding,
                     initialAnchor = COLLAPSED_ANCHOR,
                 )
+            val queueCoversStatusBar by remember(queueSheetState, useLandscapeLayout) {
+                derivedStateOf { !useLandscapeLayout && queueSheetState.progress >= 0.5f }
+            }
+            val lightStatusBars =
+                if (queueCoversStatusBar && !canvasMinimalUi) {
+                    playerAppColorScheme.surfaceContainerLow.luminance() >= 0.5f
+                } else {
+                    textBackgroundColor.luminance() < 0.5f
+                }
+            platform.PlayerWindowEffects(
+                hideSystemBars = shouldHideSystemBars,
+                lockLandscape =
+                    !isTv && isFullscreen && !bottomSheetState.isCollapsed && !bottomSheetState.isDismissed,
+                lightStatusBars = lightStatusBars.takeIf { playerContentState.isVisible },
+            )
 
             fun openQueueSheet() {
                 if (!useLandscapeLayout && uiState.isLyricsExpanded) {
@@ -1508,7 +1519,8 @@ fun PlayerScreen(
                 }
             }
 
-            val landscapeQueueVisible = useLandscapeLayout && !queueSheetState.isCollapsed && !queueSheetState.isDismissed
+            val queueClosed = queueSheetState.isCollapsed || queueSheetState.isDismissed
+            val landscapeQueueVisible = useLandscapeLayout && !queueClosed
             val controlsBesideArtwork = useLandscapeLayout && !useTabletLayout && !landscapeQueueVisible
             val fullscreenSwipeState = remember { FullscreenArtworkSwipeState() }
             val swipesFullscreenBackground =
@@ -1537,16 +1549,14 @@ fun PlayerScreen(
             val queueFocusRequester = remember { FocusRequester() }
             val queueFocusModifier = if (isTv) Modifier.focusRequester(queueFocusRequester).focusGroup() else Modifier
             var restorePlayerFocusAfterQueue by remember { mutableStateOf(false) }
-            LaunchedEffect(isTv, queueSheetState.isSettledExpanded, queueSheetState.isCollapsed) {
+            LaunchedEffect(isTv, queueSheetState.isSettledExpanded, queueClosed) {
                 if (!isTv) return@LaunchedEffect
                 if (queueSheetState.isSettledExpanded) {
-                    withFrameNanos { }
-                    queueFocusRequester.requestFocus()
                     restorePlayerFocusAfterQueue = true
-                } else if (queueSheetState.isCollapsed && restorePlayerFocusAfterQueue) {
-                    withFrameNanos { }
-                    if (bottomSheetState.isExpanded && controlsVisible) playPauseFocusRequester.requestFocus()
+                    queueFocusRequester.requestFocusWhenReady()
+                } else if (queueClosed && restorePlayerFocusAfterQueue) {
                     restorePlayerFocusAfterQueue = false
+                    if (bottomSheetState.isExpanded && controlsVisible) playPauseFocusRequester.requestFocusWhenReady()
                 }
             }
             val queueOpen by remember(queueSheetState, useLandscapeLayout) {
@@ -2030,7 +2040,8 @@ fun PlayerScreen(
                                     showVideoSurface = showVideoSurface,
                                     prepareVideoSurface = prepareVideoSurface,
                                     onOpenCast = openCastDialog,
-                                    onClose = onCollapse,
+                                    onClose = onTopCollapse,
+                                    showTopCollapseButton = showTopCollapseButton,
                                     castState = castState,
                                     showVideoButton = showVideoButton,
                                     isVideoModeActive = isVideoModeActive,
@@ -2087,7 +2098,8 @@ fun PlayerScreen(
                                     usesFullscreenThumbnail = showFullscreenThumbnailBackground,
                                     usesCanvasThumbnail = usesCanvasThumbnail,
                                     fullscreenSwipeState = activeFullscreenSwipeState,
-                                    onClose = onCollapse?.takeIf { useTwoPanesOnLargePortrait && screenWidth <= maxHeight },
+                                    onClose = onTopCollapse,
+                                    showTopCollapseButton = showTopCollapseButton,
                                     overlayControls = landscapeOverlayControls,
                                 )
                             }
@@ -2437,17 +2449,29 @@ fun PlayerScreen(
                                                         }
                                                     }
 
-                                                    if (onCollapse != null) {
+                                                    if (onTopCollapse != null && !isTv) {
                                                         FilledIconButton(
                                                             onClick = {
                                                                 hapticManager.perform(HapticEvent.PRESS)
-                                                                onCollapse()
+                                                                onTopCollapse()
                                                             },
                                                             shapes = IconButtonDefaults.shapes(shape = CircleShape),
                                                             colors =
                                                                 IconButtonDefaults.filledIconButtonColors(
-                                                                    containerColor = topActionContainerColor,
-                                                                    contentColor = topActionContentColor,
+                                                                    containerColor =
+                                                                        if (playerType != PlayerType.CLASSIC && castState.isConnected) {
+                                                                            playerAccentContainerColor().copy(
+                                                                                alpha = topActionContainerColor.alpha,
+                                                                            )
+                                                                        } else {
+                                                                            topActionContainerColor
+                                                                        },
+                                                                    contentColor =
+                                                                        if (playerType != PlayerType.CLASSIC && castState.isConnected) {
+                                                                            playerOnAccentContentColor()
+                                                                        } else {
+                                                                            topActionContentColor
+                                                                        },
                                                                 ),
                                                             modifier =
                                                                 Modifier
@@ -3264,9 +3288,20 @@ fun PlayerScreen(
                                         Modifier
                                             .fillMaxSize()
                                             .drawBehind {
+                                                val queueProgress = queueSheetState.progress.coerceIn(0f, 1f)
                                                 drawRect(
-                                                    Color.Black.copy(alpha = 0.5f * queueSheetState.progress.coerceIn(0f, 1f)),
+                                                    Color.Black.copy(alpha = 0.5f * queueProgress),
                                                 )
+                                                if (queueSheetTopPadding > 0.dp) {
+                                                    // Fills the gaps beside the sheet's rounded corners as it reaches the inset.
+                                                    val cornerFill =
+                                                        (QueueSheetCornerRadius - (queueSheetState.expandedBound - queueSheetState.value))
+                                                            .coerceIn(0.dp, QueueSheetCornerRadius)
+                                                    drawRect(
+                                                        color = playerAppColorScheme.surfaceContainerLow.copy(alpha = queueProgress),
+                                                        size = size.copy(height = (queueSheetTopPadding + cornerFill).toPx()),
+                                                    )
+                                                }
                                             }.focusProperties { canFocus = false }
                                             .clickable(
                                                 interactionSource = remember { MutableInteractionSource() },
@@ -3372,11 +3407,16 @@ fun PlayerScreen(
                                 },
                             ) {
                                 MaterialTheme(colorScheme = playerAppColorScheme) {
-                                    CompositionLocalProvider(LocalPlayerAppColorScheme provides playerAppColorScheme) {
+                                    val queueBackdropIsDark =
+                                        rememberUpdatedState(playerAppColorScheme.surfaceContainerLow.luminance() < 0.5f)
+                                    CompositionLocalProvider(
+                                        LocalPlayerAppColorScheme provides playerAppColorScheme,
+                                        LocalPlayerBackdropIsDark provides queueBackdropIsDark,
+                                    ) {
                                         Surface(
                                             modifier =
                                                 Modifier.fillMaxSize().blockInput(!queueSheetState.acceptsInput),
-                                            shape = TopRoundedSurfaceShape(28.dp),
+                                            shape = TopRoundedSurfaceShape(QueueSheetCornerRadius),
                                             color = MaterialTheme.colorScheme.surfaceContainerLow,
                                         ) {
                                             Column(modifier = Modifier.fillMaxSize().sheetBackContent()) {
@@ -3446,18 +3486,6 @@ fun PlayerScreen(
                         )
                     ) {
                         LoadingScreen()
-                    }
-
-                    if (showDeviceConnectSheet) {
-                        PlayerControlColors {
-                            platform.DeviceConnectSheet(
-                                onDismiss = { showDeviceConnectSheet = false },
-                                onNavigateToIntegrations = {
-                                    showDeviceConnectSheet = false
-                                    onNavigateToIntegrations()
-                                },
-                            )
-                        }
                     }
 
                     if (useLandscapeLayout) {
@@ -3551,6 +3579,18 @@ fun PlayerScreen(
                                 )
                             }
 
+                            if (showDeviceConnectSheet) {
+                                PlayerControlColors {
+                                    platform.DeviceConnectSheet(
+                                        onDismiss = { showDeviceConnectSheet = false },
+                                        onNavigateToIntegrations = {
+                                            showDeviceConnectSheet = false
+                                            onNavigateToIntegrations()
+                                        },
+                                    )
+                                }
+                            }
+
                             PopupVisibility(visible = showLyricsMenu) {
                                 platform.LyricsMenu(
                                     viewModel = viewModel,
@@ -3580,3 +3620,4 @@ private fun FullscreenBackgroundBounds(
 
 private val MinPortraitPlayerHeight = 420.dp
 private val ArtworkBesideTitleMaxHeight = 600.dp
+private val QueueSheetCornerRadius = 28.dp

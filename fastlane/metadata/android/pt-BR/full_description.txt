@@ -1,23 +1,16 @@
-Cliente do YouTube Music em Material 3 para Android
-
-Recursos:
-
-- Toque qualquer música ou vídeo do YT Music
-- Reprodução em segundo plano
-- Escolhas rápidas personalizadas
-- Gerenciamento da biblioteca
-- Download e cache de músicas para reprodução off-line
+- Reprodução extremamente rápida e sem interrupções de mídia do YouTube Music
+- Suporte a login com a conta do YouTube Music, mas usuários desconectados também podem aprovietar o app
+- Design baseado em Material 3 Expressive
+- Presença Rica do Discord, Scrobbling através de Last.fm e Listenbrainz
+- Sem anúncios
+- Ouça em Conjunto com outras pessoas online em tempo real
+- Transmissão para Google Cast, F-Cast, dispositivos SONOS e sobre DLNA
+- Importe backups/playlists de 30+ clientes e 6 serviços diferentes
+- Reconhecimento de música via Shazam
+- Provedor de letras personalizado e rápido, tradução de letras, e romanização
+- Traduções em mais de 15 línguas
+- Suporte a reprodução de vídeo
+- Catálogo extenso de filtragem de conteúdo
 - Pesquise por músicas, álbuns, artistas, vídeos e playlists
-- Letras em tempo real
-- Suporte a login com a conta do YouTube Music
-- Sincronização de músicas, artistas, álbuns, e playlists, de e para a sua conta
-- Pular silêncio
-- Importar playlists
-- Normalização de áudio
-- Ajuste da velocidade e tonalidade do áudio
-- Gerenciamento de playlists locais
-- Reordene as músicas em uma playlist ou fila
-- Temas claro, escuro, preto, e dinâmico
-- Temporizador para soneca
-- Material 3
-- entre outros.
+- Vários estilos de plano de fundo, reprodutores, miniaturas e mini-players para escolher
+... e muito mais!

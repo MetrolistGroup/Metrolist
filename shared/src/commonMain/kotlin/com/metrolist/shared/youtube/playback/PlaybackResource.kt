@@ -47,6 +47,8 @@ data class PlaybackResource(
     val allowPlaybackTrackingFallback: Boolean = false,
     val sabrTokenSupplier: (suspend () -> ByteArray?)? = null,
     val onSabrAttestationPending: (() -> Unit)? = null,
+    val sabrVideoTokenSupplier: (suspend () -> ByteArray?)? = null,
+    val onSabrVideoAttestationPending: (() -> Unit)? = null,
     val isLive: Boolean = false,
     val playbackTrackingSessionFingerprint: String? = null,
     val videoHeaders: Map<String, String>? = null,

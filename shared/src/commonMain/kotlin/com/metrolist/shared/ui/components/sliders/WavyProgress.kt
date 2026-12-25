@@ -128,7 +128,7 @@ internal fun WavyProgress(
     val scale = strokeDp / MaterialWavyStrokeWidth
     val wavelength = WavyProgressIndicatorDefaults.LinearDeterminateWavelength * scale
     val containerHeight = WavyProgressIndicatorDefaults.LinearContainerHeight * scale
-    val phase by rememberWavePhase(moving, cycleMillis = 1_000L)
+    val phase = rememberWavePhase(moving, cycleMillis = 1_000L)
     val fullPath = remember { Path() }
     val progressPath = remember { Path() }
     val pathMeasure = remember { PathMeasure() }
@@ -168,7 +168,7 @@ internal fun WavyProgress(
 
                 scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
                     if (played > 0f) {
-                        val shift = if (waveAmplitude > 0f) phase * wavelengthPx else 0f
+                        val shift = if (waveAmplitude > 0f) phase.value * wavelengthPx else 0f
                         progressPath.rewind()
                         pathMeasure.getSegment(
                             distanceAtX(capWidth + shift, pathMeasure.length) { pathMeasure.getPosition(it).x },

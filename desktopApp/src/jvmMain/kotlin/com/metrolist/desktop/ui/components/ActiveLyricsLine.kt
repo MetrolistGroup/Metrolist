@@ -64,9 +64,7 @@ fun ActiveLyricsLine(
         showLyricsOnPlayer,
         PlayerState.isSubtitleActive,
         currentTrack?.id,
-        Settings.shared.lyricsProviderOrder,
-        Settings.shared.lyricsEnabledProviders,
-        Settings.shared.lyricsYoutubeCaptionsEnabled,
+        Settings.shared.lyricsFetchProviders,
     ) {
         if (showLyricsOnPlayer && currentTrack != null) {
             LyricsState.fetchLyrics(currentTrack)

@@ -121,7 +121,7 @@ private class FullscreenBleed(
 // Only touched from the main thread, so a plain map is enough.
 private val bleedCache = LinkedHashMap<BleedKey, FullscreenBleed>()
 
-internal fun clearFullscreenArtworkBleedCache() {
+fun clearFullscreenArtworkBleedCache() {
     bleedCache.clear()
 }
 

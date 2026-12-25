@@ -1,6 +1,5 @@
 package com.metrolist.desktop.backup
 
-import androidx.datastore.preferences.core.PreferenceDataStoreFactory
 import androidx.room3.Room
 import com.metrolist.desktop.history.HistoryRepository
 import com.metrolist.desktop.utils.desktopRestartCommand
@@ -15,18 +14,20 @@ import com.metrolist.shared.backup.BackupPlatform
 import com.metrolist.shared.backup.LEGACY_SETTINGS_ENTRY
 import com.metrolist.shared.backup.checkpointBackupDatabase
 import com.metrolist.shared.backup.copyLegacyBackupTables
-import com.metrolist.shared.backup.invalidateRestoredDataRepairs
+import com.metrolist.shared.backup.copyLimited
+import com.metrolist.shared.backup.discard
+import com.metrolist.shared.backup.prepareRestoredDatabase
+import com.metrolist.shared.backup.readBackupDatabaseInfo
+import com.metrolist.shared.backup.readLegacySettings
+import com.metrolist.shared.backup.readLimited
 import com.metrolist.shared.backup.requireBackupSize
 import com.metrolist.shared.backup.requireSupportedBackupDatabaseVersion
 import com.metrolist.shared.backup.requireSupportedFormat
-import com.metrolist.shared.backup.shouldConvertRestoredDatabase
-import com.metrolist.shared.backup.validateAndMigrateBackupDatabase
-import com.metrolist.shared.backup.validateBackupDatabaseTriggers
+import com.metrolist.shared.backup.verifyRestoredDatabaseOpens
 import com.metrolist.shared.backup.withLegacyArtistNameAliases
 import com.metrolist.shared.db.DATABASE_VERSION
 import com.metrolist.shared.db.JdbcSQLiteDriver
 import com.metrolist.shared.db.MusicDatabase
-import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.backup_create_failed
@@ -36,10 +37,6 @@ import com.metrolist.shared.settings.PortableSettings
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.restoreDatabaseLikes
 import com.metrolist.shared.utils.XdgUtils
-import kotlinx.coroutines.CoroutineScope
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.SupervisorJob
-import kotlinx.coroutines.cancel
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.SerializationException
@@ -47,11 +44,8 @@ import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
 import org.jetbrains.compose.resources.getString
 import org.sqlite.SQLiteConfig
-import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.FileOutputStream
-import java.io.InputStream
-import java.io.OutputStream
 import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.FileAlreadyExistsException
 import java.nio.file.Files
@@ -117,7 +111,7 @@ object DesktopBackupRestoreManager {
                         )
                         zip.closeEntry()
                         zip.putNextEntry(ZipEntry(BACKUP_DATABASE_ENTRY))
-                        snapshot.inputStream().buffered().use { it.copyTo(zip, BackupArchiveLimits.DATABASE_BYTES) }
+                        snapshot.inputStream().buffered().use { it.copyLimited(zip, BackupArchiveLimits.DATABASE_BYTES) }
                         zip.closeEntry()
                     }
                     atomicMove(archive, destination)
@@ -166,7 +160,7 @@ object DesktopBackupRestoreManager {
                             } else {
                                 BackupArchiveLimits.SETTINGS_BYTES
                             }
-                        extractedBytes += destination.outputStream().buffered().use { zip.copyTo(it, limit) }
+                        extractedBytes += destination.outputStream().buffered().use { zip.copyLimited(it, limit) }
                         restrictToOwner(destination, directory = false)
                         foundData = true
                     } else if (entry.name == "$BACKUP_DATABASE_ENTRY-shm") {
@@ -187,7 +181,7 @@ object DesktopBackupRestoreManager {
                 json.decodeFromString(PortableSettings.serializer(), it.readText()).also(Settings.shared::validatePortableSettings)
             }
             if (foundLegacySettings && portableSettings == null) {
-                val portable = readLegacySettings(File(restoreDir, LEGACY_SETTINGS_ENTRY))
+                val portable = runBlocking { readLegacySettings(File(restoreDir, LEGACY_SETTINGS_ENTRY)) }
                 File(restoreDir, BACKUP_SETTINGS_ENTRY).writeText(json.encodeToString(PortableSettings.serializer(), portable))
                 restrictToOwner(File(restoreDir, BACKUP_SETTINGS_ENTRY), directory = false)
             }
@@ -208,32 +202,15 @@ object DesktopBackupRestoreManager {
                     JdbcSQLiteDriver().open(staged.absolutePath).use(::checkpointBackupDatabase)
                     requireBackupSize(staged.length(), BackupArchiveLimits.DATABASE_BYTES)
                 }
-                val version = validateDatabase(staged)
-                JdbcSQLiteDriver().open(staged.absolutePath).use(::validateBackupDatabaseTriggers)
-                manifest?.databaseVersion?.let { declared ->
-                    check(declared == version) { "Backup database version does not match its manifest" }
-                }
+                validateDatabase(staged)
                 ensureCurrentDatabaseExists()
-                val requiresConversion =
-                    shouldConvertRestoredDatabase(
-                        backupVersion = version,
-                        backupIdentityHash = databaseIdentityHash(staged),
-                        currentVersion = DATABASE_VERSION,
-                        currentIdentityHash = databaseIdentityHash(databaseFile),
-                    )
-                if (requiresConversion) convertLegacyDatabase(staged)
-                validateRestoredDatabase(staged)
-                DriverManager.getConnection("jdbc:sqlite:${staged.absolutePath}").use { connection ->
-                    connection.createStatement().use {
-                        it.execute("INSERT OR REPLACE INTO history_import_policy (id, enabled) VALUES (1, 0)")
-                    }
-                }
-                JdbcSQLiteDriver().open(staged.absolutePath).use(::invalidateRestoredDataRepairs)
+                prepareStagedDatabase(staged, manifest)
             }
             if (arm) markRestoreReady()
         }.onFailure { restoreDir.deleteRecursively() }
 
-    fun applyPendingRestore(settings: Settings): Boolean = applyPendingRestore(settings, ::verifyRestoredDatabaseOpens)
+    fun applyPendingRestore(settings: Settings): Boolean =
+        applyPendingRestore(settings) { verifyRestoredDatabaseOpens(getDatabaseBuilder(databaseFile)) }
 
     internal fun applyPendingRestore(
         settings: Settings,
@@ -451,13 +428,23 @@ object DesktopBackupRestoreManager {
         validateDatabase(destinationPath)
     }
 
-    private fun validateRestoredDatabase(file: File) {
+    private fun prepareStagedDatabase(
+        file: File,
+        manifest: BackupManifest?,
+    ) {
         val reference = File.createTempFile("restore-schema-", ".db", restoreDir)
         try {
             runBlocking {
-                validateAndMigrateBackupDatabase(file.absolutePath, reference.absolutePath, JdbcSQLiteDriver()) { path ->
-                    Room.databaseBuilder<MusicDatabase>(name = path)
-                }
+                val driver = JdbcSQLiteDriver()
+                prepareRestoredDatabase(
+                    path = file.absolutePath,
+                    referencePath = reference.absolutePath,
+                    driver = driver,
+                    backup = driver.open(file.absolutePath).use(::readBackupDatabaseInfo),
+                    manifest = manifest,
+                    currentIdentityHash = databaseIdentityHash(databaseFile),
+                    convertLegacy = { version -> convertLegacyDatabase(file, version) },
+                ) { Room.databaseBuilder<MusicDatabase>(name = it) }
             }
         } finally {
             reference.delete()
@@ -518,47 +505,16 @@ object DesktopBackupRestoreManager {
         }
     }
 
-    private fun convertLegacyDatabase(legacy: File) {
-        val legacyVersion = validateDatabase(legacy)
+    private fun convertLegacyDatabase(
+        legacy: File,
+        legacyVersion: Int,
+    ) {
         ensureCurrentDatabaseExists()
         val converted = File(restoreDir, "converted-$BACKUP_DATABASE_ENTRY")
         snapshotDatabase(databaseFile, converted)
         JdbcSQLiteDriver().open(converted.absolutePath).use { copyLegacyBackupTables(it, legacy.absolutePath, legacyVersion) }
         check(validateDatabase(converted) == DATABASE_VERSION) { "Legacy database conversion failed" }
         Files.move(converted.toPath(), legacy.toPath(), StandardCopyOption.REPLACE_EXISTING)
-    }
-
-    private fun readLegacySettings(file: File): PortableSettings {
-        val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
-        return try {
-            val store = PreferenceDataStoreFactory.create(scope = scope) { file }
-            val values =
-                runBlocking {
-                    store.data
-                        .first()
-                        .asMap()
-                        .mapKeys { it.key.name }
-                }
-            Settings.shared.portableSettingsFromLegacy(values).also(Settings.shared::validatePortableSettings)
-        } finally {
-            scope.cancel()
-        }
-    }
-
-    private fun verifyRestoredDatabaseOpens(): List<SongItem> {
-        val database = getDatabaseBuilder(databaseFile).build()
-        return try {
-            runBlocking {
-                database.dao().eventCount().first()
-                database
-                    .dao()
-                    .likedSongsByCreateDateAsc()
-                    .first()
-                    .map { it.toSongItem() }
-            }
-        } finally {
-            database.close()
-        }
     }
 
     private fun restoreDatabaseFiles(
@@ -600,36 +556,6 @@ object DesktopBackupRestoreManager {
             Files.move(source.toPath(), destination.toPath(), StandardCopyOption.REPLACE_EXISTING)
         }
     }
-
-    private fun InputStream.copyTo(
-        output: OutputStream,
-        limit: Long,
-    ): Long {
-        val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-        var total = 0L
-        while (true) {
-            val read = read(buffer)
-            if (read < 0) break
-            total += read
-            check(total <= limit) { "Backup entry is too large" }
-            output.write(buffer, 0, read)
-        }
-        return total
-    }
-
-    private fun InputStream.readLimited(limit: Long): ByteArray =
-        ByteArrayOutputStream().use { output ->
-            copyTo(output, limit)
-            output.toByteArray()
-        }
-
-    private fun InputStream.discard(limit: Long): Long =
-        copyTo(
-            object : OutputStream() {
-                override fun write(value: Int) = Unit
-            },
-            limit,
-        )
 
     private fun atomicMove(
         source: File,

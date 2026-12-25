@@ -2,7 +2,6 @@ package com.metrolist.shared.youtube.playback
 
 import com.metrolist.innertubex.InnerTubeHttpException
 import com.metrolist.innertubex.extraction.StreamResolveException
-import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.plugins.api.Send
 import io.ktor.client.plugins.api.createClientPlugin
 import io.ktor.client.statement.bodyAsChannel
@@ -10,12 +9,10 @@ import io.ktor.http.HttpHeaders
 import io.ktor.http.encodedPath
 import io.ktor.http.fromHttpToGmtDate
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
-import kotlinx.io.IOException
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Clock
@@ -104,8 +101,6 @@ internal class ExtractionCooldown(
         }
     }
 
-    suspend fun transportFailure(client: String?) = mutex.withLock { transientFailure(client) }
-
     private fun transientFailure(client: String?) {
         if (client == null) return
         val now = elapsedMs()
@@ -156,15 +151,7 @@ internal val ExtractionHttpCooldown =
             cooldown.beforeRequest()
             val playerClient =
                 request.headers["X-YouTube-Client-Name"].takeIf { request.url.encodedPath.endsWith("/player") }
-            val call =
-                try {
-                    proceed(request)
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (error: Exception) {
-                    if (error is IOException || error is HttpRequestTimeoutException) cooldown.transportFailure(playerClient)
-                    throw error
-                }
+            val call = proceed(request)
             try {
                 cooldown.response(call.response.status.value, call.response.headers[HttpHeaders.RetryAfter], playerClient)
             } catch (error: ExtractionDeferred) {
@@ -186,11 +173,10 @@ internal fun retryAfterDelayMs(
     return runCatching { (text.fromHttpToGmtDate().timestamp - nowMs).coerceAtLeast(0L) }.getOrNull()
 }
 
+// Only an answer from YouTube says that it is overloaded. A request that never got one points at the connection, and
+// backing off then refuses the retries that would work once the connection returns.
 private fun Throwable.isTransientExtractionFailure(): Boolean {
     if (this is InnerTubeHttpException) return status.value in setOf(408, 429, 500, 502, 503, 504)
-    if (this is IOException || this is HttpRequestTimeoutException) return true
-    if (this is StreamResolveException && reason == StreamResolveException.Reason.NETWORK) {
-        return cause?.let { it is TimeoutCancellationException || it.isTransientExtractionFailure() } ?: true
-    }
-    return false
+    return this is StreamResolveException && reason == StreamResolveException.Reason.NETWORK &&
+        cause?.isTransientExtractionFailure() == true
 }

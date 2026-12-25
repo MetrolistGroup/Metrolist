@@ -14,6 +14,9 @@ data class PlaybackNetworkState(
         require(scope.length <= 128) { "Network scope is too long" }
         require(scope.none { it.isWhitespace() }) { "Network scope must be normalized" }
     }
+
+    /** Separates stored state per network and by whether that network was validated. */
+    internal val connectivityScope: String get() = "$scope:${if (connected) "validated" else "offline"}"
 }
 
 object PlaybackNetworkStateStore {

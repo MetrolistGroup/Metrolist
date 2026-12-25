@@ -13,7 +13,6 @@ import java.io.BufferedInputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
-import java.io.OutputStream
 import java.io.RandomAccessFile
 import java.nio.channels.FileLock
 import java.nio.channels.OverlappingFileLockException
@@ -173,7 +172,7 @@ internal fun stageForeignDatabases(
             val isSidecar = name.endsWith("-wal") || name.endsWith("-shm")
             val target = File(directory, name)
             if (entry.isDirectory || name.isBlank() || name.startsWith(".") || target.exists() || "exoplayer" in name.lowercase()) {
-                total += zip.copyLimited(DiscardingOutputStream, BackupArchiveLimits.UNKNOWN_ENTRY_BYTES)
+                total += zip.discard(BackupArchiveLimits.UNKNOWN_ENTRY_BYTES)
             } else {
                 total += target.outputStream().buffered().use { zip.copyLimited(it, BackupArchiveLimits.DATABASE_BYTES) }
                 val isDatabase = !isSidecar && target.inputStream().use { it.readHeader() }.contentEquals(SQLITE_HEADER)
@@ -190,16 +189,6 @@ internal fun stageForeignDatabases(
     return databases
 }
 
-private object DiscardingOutputStream : OutputStream() {
-    override fun write(value: Int) = Unit
-
-    override fun write(
-        bytes: ByteArray,
-        offset: Int,
-        length: Int,
-    ) = Unit
-}
-
 private fun InputStream.readHeader(): ByteArray {
     val header = ByteArray(SQLITE_HEADER.size)
     var read = 0
@@ -209,19 +198,4 @@ private fun InputStream.readHeader(): ByteArray {
         read += count
     }
     return header.copyOf(read)
-}
-
-private fun InputStream.copyLimited(
-    output: OutputStream,
-    maxBytes: Long,
-): Long {
-    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-    var total = 0L
-    while (true) {
-        val read = read(buffer)
-        if (read < 0) return total
-        total += read
-        check(total <= maxBytes) { "Backup entry is too large" }
-        output.write(buffer, 0, read)
-    }
 }

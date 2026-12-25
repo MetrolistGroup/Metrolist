@@ -97,7 +97,10 @@ import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.applyContentRegion
 import com.metrolist.shared.state.contentCountryCodes
 import com.metrolist.shared.ui.components.Dialog
+import com.metrolist.shared.ui.navigation.AdaptiveFormFactor
 import com.metrolist.shared.ui.navigation.Screen
+import com.metrolist.shared.ui.navigation.currentAdaptiveLayout
+import com.metrolist.shared.ui.navigation.isNavigationBar
 import com.metrolist.shared.ui.settings.LyricsSettingsPreview
 import com.metrolist.shared.ui.settings.SettingsChangeEffect
 import com.metrolist.shared.ui.settings.SettingsChoice
@@ -124,6 +127,7 @@ import java.util.Locale
 
 @Composable
 fun SettingsOverlay(colorScheme: ColorScheme) {
+    val adaptiveLayout = currentAdaptiveLayout(AdaptiveFormFactor.DESKTOP, Settings.shared.forceBottomNavBar)
     val formatFileSize = rememberFileSizeFormatter()
     var devtoolsUnlocked by remember { mutableStateOf(Settings.shared.devtoolsUnlocked) }
     val openDevtoolsOnLaunch = remember { UiState.openDevtoolsSettingsRequested }
@@ -406,9 +410,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                             LaunchedEffect(
                                 song?.id,
                                 PlayerState.isPlaying,
-                                Settings.shared.lyricsProviderOrder,
-                                Settings.shared.lyricsEnabledProviders,
-                                Settings.shared.lyricsYoutubeCaptionsEnabled,
+                                Settings.shared.lyricsFetchProviders,
                                 Settings.shared.preferWordSyncedLyrics,
                             ) {
                                 if (PlayerState.isPlaying) song?.let { LyricsState.fetchLyrics(it) }
@@ -440,6 +442,12 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                             UiState.showSettings = false
                             UiState.openDevtoolsSettingsRequested = false
                             UiState.openPlaylistImportRequested = false
+                        },
+                        editSidebarEnabled = !adaptiveLayout.navigationSuiteType.isNavigationBar,
+                        onEditSidebar = {
+                            UiState.showSettings = false
+                            PlayerState.closeFullscreenPlayer()
+                            LibraryState.isEditingSidebar = true
                         },
                         onOpenArtist = { artistId ->
                             UiState.showSettings = false

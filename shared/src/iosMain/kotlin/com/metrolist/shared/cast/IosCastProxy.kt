@@ -2,8 +2,7 @@
 
 package com.metrolist.shared.cast
 
-import com.metrolist.innertubex.extraction.AudioQuality
-import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -43,7 +42,7 @@ internal fun validatedIosGoogleVideoUrl(value: String): Url =
 
 internal class IosCastProxy(
     private val scope: CoroutineScope,
-    private val receiver: String,
+    receiver: String,
     private val protocol: CastProtocol,
     private val onFailure: () -> Unit,
 ) {
@@ -56,6 +55,7 @@ internal class IosCastProxy(
         var refreshCount = 0
     }
 
+    private val receivers = atomic(setOf(receiver))
     private val current = atomic<Stream?>(null)
     private val lock = SynchronizedObject()
     private val clients = mutableMapOf<CastSocket, Job>()
@@ -68,12 +68,12 @@ internal class IosCastProxy(
 
     suspend fun start() {
         val network = checkNotNull(IosCastNetwork.provider)
-        local = withContext(Dispatchers.IO) { network.localAddress(receiver) }
+        local = withContext(Dispatchers.IO) { network.localAddress(receivers.value.first()) }
         require(local?.let(::isIosCastAddress) == true)
         listener =
             network.listen(0, { native, peer ->
                 val socket = IosCastSocket(native)
-                if (peer != receiver || closed.value) {
+                if (peer !in receivers.value || closed.value) {
                     socket.close()
                 } else {
                     synchronized(lock) {
@@ -105,6 +105,11 @@ internal class IosCastProxy(
             error("Cast stream port unavailable")
         }
         port = (withTimeoutOrNull(8_000L) { ready.await() } ?: error("Cast stream port unavailable")).also { require(it in 1..65535) }
+    }
+
+    /** Any speaker of a Sonos group can take over as its coordinator, which then fetches the stream itself. */
+    fun allowReceivers(hosts: Set<String>) {
+        if (hosts.isNotEmpty()) receivers.value = hosts
     }
 
     fun replace(media: CastMedia): String {
@@ -274,7 +279,7 @@ internal class IosCastProxy(
             val resolver = checkNotNull(GlobalYouTubeRepository.streamResolver)
             val quality =
                 castAudioQuality(protocol)
-                    ?: runCatching { AudioQuality.valueOf(Settings.shared.audioQuality) }.getOrDefault(AudioQuality.AUTO)
+                    ?: playbackAudioQuality()
             val fresh =
                 resolver.resolveRemote(
                     song.id,
