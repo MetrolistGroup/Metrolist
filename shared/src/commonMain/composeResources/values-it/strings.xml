@@ -2346,7 +2346,6 @@
     <string name="import_notification_channel_desc">Mostra l'avanzamento e i risultati dell'importazione delle playlist</string>
     <string name="import_notification_in_progress">Importazione di “%1$s”</string>
     <string name="import_notification_success">Importati %1$d brani in “%2$s”</string>
-    <string name="import_notification_partial">Importati %1$d brani in “%2$s” (%3$d non sono stati trovati)</string>
     <string name="import_notification_failed">Impossibile importare “%1$s”: %2$s</string>
     <string name="import_error_unsupported_link">Questo link non è riconosciuto o supportato.</string>
     <string name="import_error_empty_playlist">La playlist non ha brani importabili.</string>
@@ -2443,7 +2442,6 @@
     <string name="csv_column_label">Colonna %1$d</string>
     <string name="csv_named_column">Colonna %1$d: %2$s</string>
     <string name="csv_url_column">URL o ID YouTube</string>
-    <string name="csv_mapping_hint">Scegli una colonna di titoli o URL YouTube. Artista e album sono opzionali. Usa una colonna diversa per ciascun campo.</string>
     <string name="display_settings">Schermo</string>
     <string name="display_density">Densità display</string>
     <string name="refresh_rate_title">Frequenza di aggiornamento preferita</string>
