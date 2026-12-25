@@ -38,6 +38,7 @@ import com.metrolist.shared.network.isHttpTransportException
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.LibraryBookmarkSnapshot
 import com.metrolist.shared.playlist.LibraryDeletionTracker
+import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -406,8 +407,20 @@ class LibraryViewModel(
         }
     }
 
+    // The cached YouTube title wins over the stored one, so a rename from outside the Library must reach the cache too.
+    private suspend fun onPlaylistChanged(id: String) {
+        val name = database?.dao()?.findPlaylistEntity(id)?.name ?: return
+
+        fun YTItem.isRenamed() = this is PlaylistItem && this.id.removePrefix("VL") == id && title != name
+        if (cachedRemoteItems.none { it.isRenamed() }) return
+        cachedRemoteItems = cachedRemoteItems.map { if (it is PlaylistItem && it.isRenamed()) it.copy(title = name) else it }
+        cachedRemoteRevision++
+        markLocalDirty(setOf(LocalLibraryCollection.PLAYLISTS))
+    }
+
     // Track changes while inactive without running database queries until the Library screen opens.
     private fun startInvalidationObservers() {
+        scope.launch { PlaylistChanges.flow.collect(::onPlaylistChanged) }
         scope.launch {
             PodcastLibrary.libraryChanges.collect {
                 markLocalDirty(setOf(LocalLibraryCollection.PODCASTS, LocalLibraryCollection.EPISODES))
