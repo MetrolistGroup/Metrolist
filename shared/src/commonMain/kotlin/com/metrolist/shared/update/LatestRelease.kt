@@ -6,7 +6,7 @@ import kotlinx.serialization.json.Json
 
 /** The repository's latest stable release; GitHub excludes drafts and prereleases from `releases/latest`. */
 /** GitHub "owner/repo" that app updates are read from. Change it here if the repository is renamed. */
-const val UPDATE_REPOSITORY = "donnn67/Metrolist"
+const val UPDATE_REPOSITORY = "donnn67/Donnify"
 
 const val LATEST_RELEASE_URL = "https://api.github.com/repos/$UPDATE_REPOSITORY/releases/latest"
 

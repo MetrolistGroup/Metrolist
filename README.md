@@ -4,9 +4,9 @@
 
 <br>
 
-<a href="https://github.com/donnn67/Metrolist/releases/latest/download/Donnify.apk"><img src="https://img.shields.io/badge/UNDUH_APK-2b2b30?style=for-the-badge&labelColor=0a0a0c" alt="Unduh APK terbaru" height="38" /></a>
+<a href="https://github.com/donnn67/Donnify/releases/latest/download/Donnify.apk"><img src="https://img.shields.io/badge/UNDUH_APK-2b2b30?style=for-the-badge&labelColor=0a0a0c" alt="Unduh APK terbaru" height="38" /></a>
 &nbsp;
-<a href="https://github.com/donnn67/Metrolist/releases"><img src="https://img.shields.io/github/v/release/donnn67/Metrolist?style=for-the-badge&label=RILIS&labelColor=0a0a0c&color=2b2b30" alt="Rilis terbaru" height="38" /></a>
+<a href="https://github.com/donnn67/Donnify/releases"><img src="https://img.shields.io/github/v/release/donnn67/Donnify?style=for-the-badge&label=RILIS&labelColor=0a0a0c&color=2b2b30" alt="Rilis terbaru" height="38" /></a>
 &nbsp;
 <a href="LICENSE"><img src="https://img.shields.io/badge/LISENSI-GPL--3.0-2b2b30?style=for-the-badge&labelColor=0a0a0c" alt="Lisensi GPL-3.0" height="38" /></a>
 
@@ -66,7 +66,7 @@ Semua fitur bawaan Metrolist tetap ada: login atau tanpa login, scrobbling, List
 
 ## `04` &nbsp; Pasang
 
-1. Buka **[Releases](https://github.com/donnn67/Metrolist/releases/latest)** dan unduh `Donnify.apk`.
+1. Buka **[Releases](https://github.com/donnn67/Donnify/releases/latest)** dan unduh `Donnify.apk`.
 2. Ketuk file-nya dan izinkan **pasang dari sumber ini** kalau diminta.
 3. **Update**: unduh APK terbaru dan pasang di atas yang lama. Data tetap aman selama tanda tangannya sama.
 

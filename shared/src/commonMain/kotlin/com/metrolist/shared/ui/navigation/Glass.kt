@@ -83,7 +83,8 @@ fun Modifier.glass(
     val blurLayer = rememberGraphicsLayer()
     var position by remember { mutableStateOf(Offset.Zero) }
     val radiusPx = with(LocalDensity.current) { blurRadius.toPx() }
-    val canBlur = backdrop != null && renderEffectBlurSupported && Settings.shared.perfGlassBlur && !PowerSaver.reduceEffects
+    val blurEffect = remember(radiusPx) { if (radiusPx > 0f) BlurEffect(radiusPx, radiusPx, TileMode.Clamp) else null }
+    val canBlur = backdrop != null && renderEffectBlurSupported && Settings.shared.perfGlassBlur && !PowerSaver.reduceEffects && blurEffect != null
     if (!Settings.shared.liquidGlass) {
         return this.clip(shape).background(MaterialTheme.colorScheme.surfaceContainer)
     }
@@ -91,9 +92,11 @@ fun Modifier.glass(
         .onGloballyPositioned { position = it.positionInRoot() }
         .clip(shape)
         .drawWithContent {
-            if (canBlur && backdrop != null) {
-                blurLayer.renderEffect = BlurEffect(radiusPx, radiusPx, TileMode.Clamp)
-                blurLayer.record(size = IntSize(size.width.toInt(), size.height.toInt())) {
+            val width = size.width.toInt()
+            val height = size.height.toInt()
+            if (canBlur && backdrop != null && blurEffect != null && width > 0 && height > 0) {
+                blurLayer.renderEffect = blurEffect
+                blurLayer.record(size = IntSize(width, height)) {
                     translate(left = backdrop.origin.x - position.x, top = backdrop.origin.y - position.y) {
                         drawLayer(backdrop.layer)
                     }
@@ -141,14 +144,17 @@ fun Modifier.glassPanel(
     val blurLayer = rememberGraphicsLayer()
     var position by remember { mutableStateOf(Offset.Zero) }
     val radiusPx = with(LocalDensity.current) { blurRadius.toPx() }
-    val canBlur = backdrop != null && renderEffectBlurSupported
+    val blurEffect = remember(radiusPx) { if (radiusPx > 0f) BlurEffect(radiusPx, radiusPx, TileMode.Clamp) else null }
+    val canBlur = backdrop != null && renderEffectBlurSupported && blurEffect != null
     return this
         .onGloballyPositioned { position = it.positionInRoot() }
         .clip(shape)
         .drawWithContent {
-            if (canBlur && backdrop != null) {
-                blurLayer.renderEffect = BlurEffect(radiusPx, radiusPx, TileMode.Clamp)
-                blurLayer.record(size = IntSize(size.width.toInt(), size.height.toInt())) {
+            val width = size.width.toInt()
+            val height = size.height.toInt()
+            if (canBlur && backdrop != null && blurEffect != null && width > 0 && height > 0) {
+                blurLayer.renderEffect = blurEffect
+                blurLayer.record(size = IntSize(width, height)) {
                     translate(left = backdrop.origin.x - position.x, top = backdrop.origin.y - position.y) {
                         drawLayer(backdrop.layer)
                     }
@@ -190,7 +196,8 @@ fun Modifier.glassLens(
     val lensLayer = rememberGraphicsLayer()
     var position by remember { mutableStateOf(Offset.Zero) }
     val radiusPx = with(LocalDensity.current) { blurRadius.toPx() }
-    val canMagnify = backdrop != null && renderEffectBlurSupported && Settings.shared.perfGlassLens && !PowerSaver.reduceEffects
+    val blurEffect = remember(radiusPx) { if (radiusPx > 0f) BlurEffect(radiusPx, radiusPx, TileMode.Clamp) else null }
+    val canMagnify = backdrop != null && renderEffectBlurSupported && Settings.shared.perfGlassLens && !PowerSaver.reduceEffects && blurEffect != null
     if (!Settings.shared.liquidGlass) {
         return this.clip(shape).background(MaterialTheme.colorScheme.secondaryContainer)
     }
@@ -198,9 +205,11 @@ fun Modifier.glassLens(
         .onGloballyPositioned { position = it.positionInRoot() }
         .clip(shape)
         .drawWithContent {
-            if (canMagnify && backdrop != null) {
-                lensLayer.renderEffect = BlurEffect(radiusPx, radiusPx, TileMode.Clamp)
-                lensLayer.record(size = IntSize(size.width.toInt(), size.height.toInt())) {
+            val width = size.width.toInt()
+            val height = size.height.toInt()
+            if (canMagnify && backdrop != null && blurEffect != null && width > 0 && height > 0) {
+                lensLayer.renderEffect = blurEffect
+                lensLayer.record(size = IntSize(width, height)) {
                     scale(magnification, pivot = Offset(size.width / 2f, size.height / 2f)) {
                         translate(left = backdrop.origin.x - position.x, top = backdrop.origin.y - position.y) {
                             drawLayer(backdrop.layer)

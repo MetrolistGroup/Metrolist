@@ -33,9 +33,13 @@ jobs:
           fi
           mkdir -p ~/.android
           echo "$DEBUG_KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
-      - shell: bash
+      - name: Jalankan unit test
+        shell: bash
         run: |
           sed -i '/^org.gradle.java.home=/d' gradle.properties
+          bash gradlew :androidApp:testStandardDebugUnitTest --no-daemon -PdonnifyBuild="$GITHUB_RUN_NUMBER" -Dorg.gradle.jvmargs=-Xmx8g
+      - shell: bash
+        run: |
           bash gradlew :androidApp:assembleStandardBenchmark --no-daemon -PappVersion="$GITHUB_RUN_NUMBER.0.0" -PdonnifyBuild="$GITHUB_RUN_NUMBER" -Dorg.gradle.jvmargs=-Xmx8g
       - name: Terbitkan APK ke Releases
         shell: bash
