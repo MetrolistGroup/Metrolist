@@ -1148,13 +1148,15 @@ object DownloadManager {
     }
 
     fun retryAllFailedDownloads() {
-        // Same path as retryFailedDownload, so the session's completed count is kept.
-        synchronized(metadataLock) {
-            pendingSongs
-                .filterKeys { _downloadStates.value[it] == DownloadState.FAILED }
-                .values
-                .toList()
-                .forEach(::download)
+        // Off the UI thread: download() saves the queue once per song. It also keeps the completed count.
+        scope.launch {
+            synchronized(metadataLock) {
+                pendingSongs
+                    .filterKeys { _downloadStates.value[it] == DownloadState.FAILED }
+                    .values
+                    .toList()
+                    .forEach(::download)
+            }
         }
     }
 
