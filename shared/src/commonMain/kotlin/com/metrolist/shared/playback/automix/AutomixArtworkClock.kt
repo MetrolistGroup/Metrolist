@@ -35,7 +35,7 @@ class AutomixArtworkClock(
             sampleTimeNanos = frameTimeNanos
         }
 
-        if (previousFrame == null || seeked) {
+        if (previousFrame == null || seeked || (!isPlaying && !wasPlaying && sampleChanged)) {
             displayedPositionMs = positionMs.toFloat()
         } else if (isPlaying && wasPlaying) {
             val elapsedMs = (frameTimeNanos - sampleTimeNanos).coerceAtLeast(0L) / 1_000_000f

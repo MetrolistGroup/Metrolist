@@ -871,9 +871,12 @@ object PlayerState {
         private set
     var currentTrackOccurrenceId: String? by mutableStateOf(null)
         private set
-    private val artwork = DesktopAnimatedArtwork(scope)
+    private val artwork = DesktopAnimatedArtwork(scope) { automixArtwork.value }
     val animatedCoverSongId: String? get() = artwork.animatedCoverSongId
     val animatedCoverUrl: String? get() = artwork.animatedCoverUrl
+
+    internal suspend fun preloadAnimatedCover(song: SongItem): String? = artwork.preloadAnimatedCover(song)
+
     val currentArtworkUrl: String? get() = currentTrack?.previewThumbnailUrl
     internal var artworkPreview by mutableStateOf(PlayerArtworkPreview())
         private set
@@ -947,6 +950,8 @@ object PlayerState {
     private val mixedPlaylist by derivedStateOf {
         mixingOrigin?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
     }
+
+    internal val isMixingPlaylist get() = mixedPlaylist != null
 
     private fun mixingOriginFor(next: SongItem): String? =
         mixingOrigin?.takeIf { origin ->

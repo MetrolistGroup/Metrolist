@@ -131,6 +131,7 @@ import com.metrolist.shared.ui.player.AutomixTime
 import com.metrolist.shared.ui.player.PlayerArtistLine
 import com.metrolist.shared.ui.player.PlayerArtworkCornerRadius
 import com.metrolist.shared.ui.player.PlayerArtworkShape
+import com.metrolist.shared.ui.player.rememberArtworkOverlay
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.delay
@@ -235,15 +236,35 @@ fun FullscreenArtwork(
             } else {
                 false
             }
+        val motion = if (automixArtwork != null && Settings.shared.enableAnimatedCovers) rememberDesktopArtworkMotion() else null
+        val incomingCanvas = rememberIncomingCanvas(motion)
+        val animatedCoverUrl = PlayerState.animatedCoverUrl
+        var hasAnimatedFrame by remember(animatedCoverUrl) { mutableStateOf(false) }
+        val video =
+            if (animatedCoverUrl != null || incomingCanvas != null) {
+                rememberArtworkOverlay(motion, currentTrack?.id) { preview, videoModifier ->
+                    val url = (if (preview) incomingCanvas else animatedCoverUrl) ?: return@rememberArtworkOverlay
+                    AnimatedCover(
+                        playerCanvas = true,
+                        url = url,
+                        active = PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer,
+                        modifier = videoModifier,
+                        contentScale = ContentScale.Crop,
+                        onFrameAvailabilityChanged = { if (!preview) hasAnimatedFrame = it },
+                    )
+                }
+            } else {
+                null
+            }
         AutomixArtwork(
             currentSongId = currentTrack?.id,
             currentUrl = PlayerState.currentArtworkUrl,
             transition = automixArtwork.takeUnless { isCasting },
+            video = video,
             contentDescription = currentTrack?.title,
             cornerRadius = PlayerArtworkCornerRadius,
             modifier = Modifier.fillMaxSize(),
-        ) {
-            var hasAnimatedFrame by remember(PlayerState.animatedCoverUrl) { mutableStateOf(false) }
+        ) { normal ->
             AsyncImage(
                 url = PlayerState.currentArtworkUrl ?: "",
                 artworkPreview = PlayerState.artworkPreview,
@@ -255,13 +276,7 @@ fun FullscreenArtwork(
                         .clip(shape),
                 contentScale = if (Settings.shared.cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
             )
-            AnimatedCover(
-                url = PlayerState.animatedCoverUrl,
-                active = PlayerState.isPlaying && !UiState.videoFullscreenObscuresPlayer,
-                modifier = Modifier.fillMaxSize().clip(shape),
-                contentScale = ContentScale.Crop,
-                onFrameAvailabilityChanged = { hasAnimatedFrame = it },
-            )
+            if (normal) video?.invoke(currentTrack?.id, Modifier.fillMaxSize().clip(shape))
             Box(Modifier.fillMaxSize().clip(shape), content = overlay)
         }
     }
