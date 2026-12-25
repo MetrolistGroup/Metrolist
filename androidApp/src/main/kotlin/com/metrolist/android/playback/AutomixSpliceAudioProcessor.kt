@@ -1,6 +1,9 @@
 package com.metrolist.android.playback
 
 import androidx.annotation.OptIn
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.BaseAudioProcessor
@@ -11,27 +14,37 @@ import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import timber.log.Timber
 import java.nio.ByteBuffer
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.math.abs
 import kotlin.math.roundToLong
 
 /** The stream clock resets on a seek. Between flushes count frames, not rounded packet timestamps. */
 @OptIn(UnstableApi::class)
-internal class AutomixSpliceAudioProcessor(
-    private val mixing: () -> Boolean,
-) : BaseAudioProcessor() {
+internal class AutomixSpliceAudioProcessor : BaseAudioProcessor() {
+    var mixing by mutableStateOf(false)
+
     private class Armed(
         val splicer: AutomixSplicer,
         val outgoingPeriod: Any,
         val next: PlaybackResource,
     ) {
         var writtenUntil = 0L
+        var firstPositionUs = C.TIME_UNSET
+        val reported = AtomicBoolean()
+
+        fun skipped(reason: String) {
+            if (reported.compareAndSet(false, true)) {
+                Timber.tag("Automix").d("Handed over to %s PCM join skipped: %s", next.videoId, reason)
+            }
+        }
     }
 
     @Volatile private var armed: Armed? = null
 
     @Volatile private var configuredFormat: AudioProcessor.AudioFormat? = null
     private var periodUid: Any? = null
-    private var frame = 0L
+
+    @Volatile private var frame = 0L
     private var incomingStream: Armed? = null
     private var join: AutomixJoin? = null
 
@@ -41,8 +54,14 @@ internal class AutomixSpliceAudioProcessor(
 
     val isArmed: Boolean get() = armed != null
 
+    fun incomingPcm(positionUs: Long) {
+        // TrimmingAudioProcessor subtracts end padding from StreamMetadata even at a mid-track entry.
+        armed?.firstPositionUs = positionUs
+    }
+
     fun accepts(transition: AutomixTransition): Boolean =
-        configuredFormat?.let { it.channelCount == 2 && it.sampleRate == transition.sampleRate } == true
+        mixing && configuredFormat?.let { it.channelCount == 2 && it.sampleRate == transition.sampleRate } == true &&
+            frame < transition.startFrame
 
     fun arm(
         transition: AutomixTransition,
@@ -54,16 +73,16 @@ internal class AutomixSpliceAudioProcessor(
             AutomixSplicer(transition) { original, mix ->
                 Timber.tag("MusicService").d("Automix splice entry level: played %.1f dB, mix %.1f dB", original, mix)
             }
-        val previous = armed
+        disarm()
         armed = Armed(splicer, outgoingPeriod, next)
-        previous?.splicer?.close()
         return true
     }
 
-    fun disarm() {
-        val previous = armed
+    fun disarm(reason: String = "preload cancelled") {
+        val previous = armed ?: return
         armed = null
-        previous?.splicer?.close()
+        previous.skipped(reason)
+        previous.splicer.close()
     }
 
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {
@@ -71,7 +90,7 @@ internal class AutomixSpliceAudioProcessor(
             configuredFormat = null
             return AudioProcessor.AudioFormat.NOT_SET
         }
-        if (!mixing()) {
+        if (!mixing) {
             outputRate = SonicAudioProcessor.SAMPLE_RATE_NO_CHANGE
         } else if (outputRate == SonicAudioProcessor.SAMPLE_RATE_NO_CHANGE) {
             outputRate = inputAudioFormat.sampleRate
@@ -81,14 +100,23 @@ internal class AutomixSpliceAudioProcessor(
         return inputAudioFormat
     }
 
+    override fun onReset() {
+        configuredFormat = null
+        outputRate = SonicAudioProcessor.SAMPLE_RATE_NO_CHANGE
+        incomingStream = null
+        join = null
+    }
+
     override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
         periodUid = streamMetadata.periodUid
         val rate = inputAudioFormat.sampleRate
         frame = (streamMetadata.positionOffsetUs * rate / 1_000_000.0).roundToLong()
         join = null
-        val active = armed
-        if (active != null && periodUid == active.outgoingPeriod) active.writtenUntil = 0
-        incomingStream = active?.takeIf { streamMetadata.playbackResource() === it.next && inputAudioFormat.channelCount == 2 }
+        // The sink can flush twice before the first buffer, or flush the old period during reset.
+        incomingStream =
+            armed?.takeIf { periodUid != null && periodUid != it.outgoingPeriod && !it.reported.get() }?.also {
+                if (streamMetadata.playbackResource() !== it.next) it.skipped("unexpected stream tag")
+            }
     }
 
     private fun startIncoming(
@@ -98,9 +126,14 @@ internal class AutomixSpliceAudioProcessor(
         val rate = inputAudioFormat.sampleRate
         val transition = active.splicer.transition
         val shortfall = transition.endFrame - active.writtenUntil
-        if (shortfall !in 0L..transition.sampleRate / 10L) return
+        if (inputAudioFormat.channelCount != 2) return active.skipped("channels=${inputAudioFormat.channelCount}")
+        if (shortfall !in 0L..transition.sampleRate / 10L) return active.skipped("outgoing shortfall=$shortfall frames")
+        if (active.firstPositionUs != C.TIME_UNSET) {
+            frame = (active.firstPositionUs * rate / 1_000_000.0).roundToLong()
+        }
         val resume = (transition.nextStartMs * rate / 1000.0).roundToLong()
-        if (abs(frame - resume) > rate / 20) return // An explicit skip or seek.
+        if (abs(frame - resume) > rate / 20) return active.skipped("seek or skip, offset=${frame - resume} frames")
+        if (!active.reported.compareAndSet(false, true)) return
         val actual = if (rate == transition.sampleRate) transition.alignPacket(input, frame - resume) else frame - resume
         frame = resume + actual
         val joiner = AutomixJoin(transition, rate, shortfall, frame)
@@ -113,11 +146,11 @@ internal class AutomixSpliceAudioProcessor(
     override fun queueInput(inputBuffer: ByteBuffer) {
         val size = inputBuffer.remaining()
         if (size == 0) return
-        incomingStream?.let { startIncoming(it, inputBuffer) }
+        val active = armed
+        if (active != null && incomingStream === active && !active.reported.get()) startIncoming(active, inputBuffer)
         incomingStream = null
         val start = frame
         frame += size / inputAudioFormat.bytesPerFrame
-        val active = armed
         val incoming = join
         if (incoming != null) {
             val output = replaceOutputBuffer(size + incoming.prefixFrames(start) * 4)
@@ -127,6 +160,11 @@ internal class AutomixSpliceAudioProcessor(
         } else if (active != null && periodUid == active.outgoingPeriod && inputAudioFormat.channelCount == 2 &&
             inputAudioFormat.sampleRate == active.splicer.transition.sampleRate && frame > active.splicer.transition.startFrame
         ) {
+            // A seek back can discard a join already queued ahead of the playback head.
+            if (active.reported.get()) {
+                active.firstPositionUs = C.TIME_UNSET
+                active.reported.set(false)
+            }
             val pcm = ByteArray(size)
             inputBuffer.get(pcm)
             val written = active.splicer.apply(start, pcm)

@@ -15,7 +15,14 @@ import androidx.media3.exoplayer.source.WrappingMediaSource
 internal class AutomixMediaSource(
     source: ProgressiveMediaSource,
     private var entryUs: Long,
-) : WrappingMediaSource(ClippingMediaSource.Builder(source).setEnableClippingInMediaPeriod(true).build()) {
+) : WrappingMediaSource(
+        ClippingMediaSource
+            .Builder(source)
+            // A discontinuity here finalizes even a shared renderer. AutomixAudioSink drops decoded preroll.
+            .setEnableInitialDiscontinuity(entryUs == 0L)
+            .setEnableClippingInMediaPeriod(true)
+            .build(),
+    ) {
     private var child: Timeline? = null
 
     override fun onChildSourceInfoRefreshed(timeline: Timeline) {

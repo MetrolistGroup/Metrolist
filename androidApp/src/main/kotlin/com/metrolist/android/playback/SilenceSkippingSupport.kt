@@ -55,9 +55,11 @@ internal class SilenceSkippingSupport(
     onAudioOutputEvent: ((String, Map<String, String>) -> Unit)? = null,
     onOutputSignal: (AudioOutputSignal) -> Unit = {},
     /** Runs first, so the equalizer and normalization apply to the mix it splices in. */
-    splice: AutomixSpliceAudioProcessor? = null,
+    private val splice: AutomixSpliceAudioProcessor? = null,
 ) {
     @Volatile var audioOffloadPreferences: AudioOffloadPreferences = AudioOffloadPreferences.DEFAULT
+    private val mixing get() = splice?.mixing == true
+    private val skipSilence get() = !mixing && Settings.shared.skipSilence
 
     private val scope = CoroutineScope(Dispatchers.Main.immediate + SupervisorJob())
     private val detector = SilenceDetectorAudioProcessor()
@@ -96,9 +98,10 @@ internal class SilenceSkippingSupport(
                             ),
                         ),
                         outputProvider = {
+                            val provider = AudioTrackAudioOutputProvider.Builder(context).build()
                             playoutTracker.wrap(
                                 audioPositionDiagnostics.wrap(
-                                    AudioTrackAudioOutputProvider.Builder(context).build(),
+                                    if (splice != null) AutomixOutputProvider(provider, splice) else provider,
                                     onOutputSignal = onOutputSignal,
                                     onOutputEvent =
                                         onAudioOutputEvent?.let { callback ->
@@ -111,7 +114,7 @@ internal class SilenceSkippingSupport(
                             )
                         },
                     )
-                return sink
+                return if (splice != null) AutomixAudioSink(sink, splice) else sink
             }
 
             override fun buildAudioRenderers(
@@ -143,14 +146,15 @@ internal class SilenceSkippingSupport(
                         eventListener = eventListener,
                         audioSink = audioSink,
                         offloadPreferences = { this@SilenceSkippingSupport.audioOffloadPreferences },
+                        mixing = { mixing },
                     ),
                 )
             }
         }
 
     fun attach(player: ExoPlayer) {
-        player.skipSilenceEnabled = Settings.shared.skipSilence
-        detector.enabled = Settings.shared.skipSilence && Settings.shared.skipSilenceInstant
+        player.skipSilenceEnabled = skipSilence
+        detector.enabled = skipSilence && Settings.shared.skipSilenceInstant
         val playing = MutableStateFlow(player.isPlaying)
         val listener =
             object : Player.Listener {
@@ -178,7 +182,7 @@ internal class SilenceSkippingSupport(
         player.addListener(listener)
         scope.launch {
             try {
-                snapshotFlow { Settings.shared.skipSilence to Settings.shared.skipSilenceInstant }
+                snapshotFlow { skipSilence to Settings.shared.skipSilenceInstant }
                     .combine(playing) { settings, isPlaying -> Triple(settings.first, settings.second, isPlaying) }
                     .collectLatest { (enabled, instant, isPlaying) ->
                         player.skipSilenceEnabled = enabled
@@ -368,8 +372,11 @@ private class OffloadDeferringLibopusAudioRenderer(
     eventListener: AudioRendererEventListener,
     private val audioSink: AudioSink,
     private val offloadPreferences: () -> AudioOffloadPreferences,
+    private val mixing: () -> Boolean,
 ) : LibopusAudioRenderer(eventHandler, eventListener, audioSink) {
     override fun supportsFormatInternal(format: Format): Int {
+        // Both items must select MediaCodecAudioRenderer or Media3 finalizes the outgoing stream.
+        if (mixing()) return C.FORMAT_UNSUPPORTED_TYPE
         val preferences = offloadPreferences()
         if (
             preferences.audioOffloadMode != AudioOffloadPreferences.AUDIO_OFFLOAD_MODE_DISABLED &&
