@@ -115,8 +115,10 @@ internal fun runLinuxCredentialCommand(
     val payload = if (operation == "store") input else null
     val deadline = credentialDeadlineNanos()
     if (!isStartupCredentialLoad()) return executeLinuxCredentialCommand(attributes, payload, deadline, LinuxKeyringAccess.ASK)
+    // Startup abandons a stalled call, and an abandoned save could later overwrite a newer one, so recovery does all saving.
+    if (payload != null) return CredentialCommandResult(1, "", "Credentials are saved after startup")
     // libsecret can ignore cancellation, and startup has no window or log yet, so only a worker may wait for it.
-    val task = FutureTask { executeLinuxCredentialCommand(attributes, payload, deadline, LinuxKeyringAccess.SILENT) }
+    val task = FutureTask { executeLinuxCredentialCommand(attributes, null, deadline, LinuxKeyringAccess.SILENT) }
     Thread(task, "DesktopCredentialStartup").apply { isDaemon = true }.start()
     return try {
         task.get((deadline - System.nanoTime()).coerceAtLeast(0L), TimeUnit.NANOSECONDS)
@@ -140,7 +142,7 @@ private fun executeLinuxCredentialCommand(
     }
 
 private enum class LinuxKeyringAccess {
-    /** Fails instead of opening a password prompt. */
+    /** Only reads, and fails instead of opening a password prompt. */
     SILENT,
 
     /** Leaves a needed password prompt to [LinuxKeyringPrompts]. */
@@ -601,10 +603,7 @@ private object LinuxSecretServiceWriter {
             if (access != LinuxKeyringAccess.PROMPT) {
                 // An answered prompt would write its older payload over this one.
                 if (LinuxKeyringPrompts.isSaving) return CredentialCommandResult(1, "", "Credential item is being created")
-                if (record == null) {
-                    if (access == LinuxKeyringAccess.SILENT) return CredentialCommandResult(1, "", "Credential item is missing")
-                    return createItem(attributes, payload, deadline)
-                }
+                if (record == null) return createItem(attributes, payload, deadline)
             }
             val encoded = encodeLinuxCredentialPayload(payload)
             val replacement = secret.secret_value_new(encoded, NativeLong(-1), "text/plain")

@@ -53,7 +53,7 @@ object LinuxSecretServiceProbe {
 
             "recovered" -> {
                 assertFalse(store.isPending)
-                // Startup leaves the first save to recovery because it may need a prompt.
+                // Startup only reads, so recovery saves the pending changes.
                 assertTrue(store.recover())
                 args.drop(1).forEach { entry ->
                     assertEquals(entry.substringAfter('='), settings.getStringOrNull(entry.substringBefore('=')))
@@ -251,8 +251,8 @@ object LinuxSecretServiceProbe {
                 val result =
                     withStartupCredentialDeadline(1_000L) {
                         runLinuxCredentialCommand(
-                            listOf("secret-tool", "store", "--label=Metrolist Desktop Secrets", "service", "test-timeout"),
-                            "fake-timeout",
+                            listOf("secret-tool", "lookup", "service", "test-timeout"),
+                            "",
                         )
                     }
                 assertEquals(1, result.exit)
@@ -275,7 +275,12 @@ object LinuxSecretServiceProbe {
 
         fun answer(name: String) {
             File(root, name).createNewFile()
-            runBlocking { awaitDesktopCredentialRetry(if (name == "unlock-elsewhere") 500L else 5_000L) }
+            if (name == "unlock-elsewhere") {
+                val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5L)
+                while (File(root, name).exists() && System.nanoTime() < deadline) Thread.sleep(20L)
+            } else {
+                runBlocking { awaitDesktopCredentialRetry(5_000L) }
+            }
             assertFalse(File(root, name).exists())
         }
 
