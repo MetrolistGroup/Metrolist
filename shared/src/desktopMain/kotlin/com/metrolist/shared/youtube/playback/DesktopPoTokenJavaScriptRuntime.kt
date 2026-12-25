@@ -1,5 +1,7 @@
 package com.metrolist.shared.youtube.playback
 
+import com.metrolist.innertubex.extraction.potoken.PageBoundPoTokenJavaScriptRuntime
+
 typealias DesktopPoTokenJavaScriptRuntime = PageBoundPoTokenJavaScriptRuntime
 
 /**

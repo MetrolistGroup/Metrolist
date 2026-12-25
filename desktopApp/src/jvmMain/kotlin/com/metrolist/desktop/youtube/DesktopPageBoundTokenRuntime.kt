@@ -16,11 +16,11 @@ import com.metrolist.desktop.utils.isLinuxWebKitInstalled
 import com.metrolist.desktop.utils.prepareDesktopWebViewDataDirectory
 import com.metrolist.desktop.web.DesktopWebView
 import com.metrolist.desktop.web.DesktopWebViewAvailability
+import com.metrolist.innertubex.extraction.potoken.PAGE_BOUND_PO_TOKEN_ORIGIN_URL
+import com.metrolist.innertubex.extraction.potoken.PAGE_BOUND_PO_TOKEN_SCRIPT
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.youtube.playback.DesktopPoTokenJavaScriptRuntime
 import com.metrolist.shared.youtube.playback.PAGE_BOUND_PO_TOKEN_USER_AGENT
-import com.metrolist.shared.youtube.playback.PAGE_BOUND_TOKEN_ORIGIN_URL
-import com.metrolist.shared.youtube.playback.PAGE_BOUND_TOKEN_SCRIPT
 import io.github.kdroidfilter.webview.web.WebContent
 import io.github.kdroidfilter.webview.web.WebViewState
 import io.github.kdroidfilter.webview.web.rememberWebViewNavigator
@@ -159,7 +159,7 @@ class DesktopPageBoundTokenRuntime(
     private suspend fun loadPage(view: TokenWebView) {
         val page = LoadedPage(view, session)
         if (loadedPage == page) return
-        val url = "$PAGE_BOUND_TOKEN_ORIGIN_URL?metrolistSession=$session"
+        val url = "$PAGE_BOUND_PO_TOKEN_ORIGIN_URL?metrolistSession=$session"
         while (!view.isReady()) awaitPagePoll(view)
         view.navigateTokenPage(url)
         // wry exposes page loads only through polling, as its Compose wrapper does.
@@ -263,7 +263,7 @@ private fun DesktopPageBoundTokenView(runtime: DesktopPageBoundTokenRuntime) {
                 webSettings.desktopWebSettings.dataDirectory = webViewDataDirectory.getOrNull()
                 webSettings.desktopWebSettings.incognito = true
                 webSettings.desktopWebSettings.focused = false
-                webSettings.desktopWebSettings.initScript = PAGE_BOUND_TOKEN_SCRIPT
+                webSettings.desktopWebSettings.initScript = PAGE_BOUND_PO_TOKEN_SCRIPT
             }
         }
     val panel = state.webView?.nativeWebView

@@ -89,6 +89,8 @@ internal class AndroidQueueTransitions(
         private const val TAG = "MusicService"
         private const val NEXT_RENDER_WAIT_TIMEOUT_MS = 5_000L
         private const val AUTOMIX_TAG = "Automix"
+        private const val NEXT_TRACK_PRELOAD_MAX_ATTEMPTS = 3
+        private const val NEXT_TRACK_PRELOAD_RETRY_DELAY_MS = 5_000L
     }
 
     private data class ForwardPreCacheKey(
@@ -122,6 +124,8 @@ internal class AndroidQueueTransitions(
 
     /** An attempt whose blend went wrong mid-swap, so preparing it again keeps to the plain preload. */
     private var plainOnlyAttempt: NextTrackPreloadAttempt? = null
+    private var lostPreload: NextTrackPreloadAttempt? = null
+    private var lostPreloadCount = 0
     private val nextTrackPreloadInvalidation = MutableStateFlow(0L)
     private var crossfadeJob: Job? = null
     var isCrossfading = false
@@ -186,10 +190,12 @@ internal class AndroidQueueTransitions(
                 } else if (trigger.shouldPreload && trigger.nextVideoId != null) {
                     if (!trigger.hasValidPreload) {
                         while (isCrossfading) delay(CROSSFADE_UPDATE_INTERVAL_MS.milliseconds)
-                        // A lost blend is prepared again; a lost plain preload is not retried.
+                        // A lost blend is prepared again. A lost plain preload gets a bounded number of retries.
                         nextTrackPreloadToken?.let { token ->
                             if (player.isPreloadedPlaybackActive(token)) return@collectLatest
-                            cancelNextTrackPreload(resetAttempt = armedAutomix != null, reason = "the preload was lost")
+                            val lostMix = armedAutomix != null
+                            cancelNextTrackPreload(resetAttempt = lostMix, reason = "the preload was lost")
+                            if (!lostMix && allowLostPreloadRetry(trigger)) delay(NEXT_TRACK_PRELOAD_RETRY_DELAY_MS.milliseconds)
                         }
                         delay(NEXT_TRACK_PRELOAD_SETTLE_DELAY_MS.milliseconds)
                         scheduleNextTrackPreload(trigger)
@@ -261,7 +267,7 @@ internal class AndroidQueueTransitions(
                         sameAlbum = isGapless,
                         configuredDurationMs = (Settings.shared.crossfadeDuration * 1_000f).toLong().coerceAtLeast(1_000L),
                         outgoingDurationMs = duration,
-                        incomingDurationMs = next.duration?.times(1_000L) ?: duration,
+                        incomingDurationMs = next.duration?.takeIf { it > 0L }?.times(1_000L) ?: duration,
                     )
                 if (
                     shouldStartAndroidCrossfade(
@@ -455,10 +461,22 @@ internal class AndroidQueueTransitions(
         }
     }
 
+    /** Allows a bounded number of new attempts after the player dropped a prepared track, for example when its stream failed. */
+    private fun allowLostPreloadRetry(trigger: NextTrackPreloadTrigger): Boolean {
+        val lost = nextTrackPreloadAttempt ?: return false
+        // Another song or playback instance gets its own attempt.
+        if (lost.currentPlaybackInstanceId != trigger.currentPlaybackInstanceId || lost.nextVideoId != trigger.nextVideoId) return false
+        lostPreloadCount = if (lostPreload == lost) lostPreloadCount + 1 else 1
+        lostPreload = lost
+        if (lostPreloadCount > NEXT_TRACK_PRELOAD_MAX_ATTEMPTS) return false
+        nextTrackPreloadAttempt = null
+        return true
+    }
+
     fun scheduleNextTrackPreload(trigger: NextTrackPreloadTrigger) {
         if (trigger.invalidationGeneration != nextTrackPreloadInvalidation.value) return
         if (isCasting() && player.mixingOrigin?.let(MixedPlaylists::isMixed) == true) return
-        if (AndroidDeviceConnect.manager.remote.isActive || AndroidListenTogetherManager.isGuestPlaybackLocked) return
+        if (AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestPlaybackLocked) return
         val nextVideoId = trigger.nextVideoId ?: return
         val preloadToken = nextTrackPreloadToken
         if (
@@ -488,150 +506,172 @@ internal class AndroidQueueTransitions(
         if (nextTrackPreloadAttempt == attempt) return
         cancelNextTrackPreload(resetAttempt = false)
         nextTrackPreloadAttempt = attempt
-        val preloadAudioQuality = Settings.shared.audioQuality
         nextTrackPreloadJob =
             scope.launch {
-                if (!isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)) return@launch
-                val cachedAudio =
-                    if (!wantNextVideo && sourceSong.canSwitchToAudioTrack) {
-                        audioCacheManager.getCachedPlaybackResource(sourceSong)
-                    } else {
-                        null
-                    }
-                val selection =
-                    resolveAndroidAudioTrackSelection(
-                        sourceSong = sourceSong,
-                        positionMs = 0L,
-                        wantVideo = wantNextVideo,
-                        cachedAudio = cachedAudio,
-                        allowCounterpartLookup =
-                            canSwapToAudioCounterpart(
-                                videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
-                                networkConnected = PlaybackNetworkStateStore.current.connected,
-                                remotePlaybackActive = AndroidDeviceConnect.manager.remote.isActive,
-                                guestPlaybackLocked = AndroidListenTogetherManager.isGuestPlaybackLocked,
-                            ),
-                        isCounterpartAllowed = { !BlockedContent.isBlocked(it) && !SoundProof.matches(it) },
-                        resolveMusicTrack = musicVideoResolver::resolveMusicTrack,
-                    )
-                var playbackSong = selection.song
-                var playbackPositionMs = selection.positionMs
-                var resource = selection.cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false)
-                if (resource == null && playbackSong.id != nextSong.id) {
-                    playbackSong = sourceSong
-                    playbackPositionMs = 0L
-                    resource = cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false)
-                }
-                if (resource == null || !isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)) {
-                    return@launch
-                }
-                if (playbackSong.isPodcast && episodeResumePosition(playbackSong, resource.durationSeconds?.times(1000L) ?: 0L) > 0L) {
-                    return@launch
-                }
-
-                suspend fun prepare(
-                    prepared: PlaybackResource,
-                    positionMs: Long,
-                    mixSource: File? = null,
-                ) = player.prepareNextTrack(
-                    resource = prepared,
-                    expectedCurrentPlaybackInstanceId = trigger.currentPlaybackInstanceId,
-                    expectedCurrentVideoId = currentVideoId,
-                    startPaused = true,
-                    queueSongId = nextSong.id,
-                    positionMs = positionMs,
-                    playbackSong = playbackSong,
-                    sourceSong = sourceSong,
-                    mixSource = mixSource,
-                    onFailure = preloadFailureHandler(prepared, playbackSong, wantNextVideo),
-                )
-
-                var token = prepare(resource, playbackPositionMs)
-                if (token == null && playbackSong.id != nextSong.id) {
-                    playbackSong = sourceSong
-                    playbackPositionMs = 0L
-                    resource = cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false) ?: return@launch
-                    token = prepare(resource, playbackPositionMs)
-                }
-                val preparedToken = token ?: return@launch
-                if (!isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)) {
-                    if (player.isPreloadedPlaybackActive(preparedToken)) player.cancelNext()
-                    return@launch
-                }
-                nextTrackPreloadToken = preparedToken
-                nextTrackPreloadResource = resource
-                nextTrackPreloadSong = playbackSong
-                nextTrackPreloadSourceSong = sourceSong
-                nextTrackPreloadExpectedInstanceId = trigger.currentPlaybackInstanceId
-                nextTrackPreloadAudioQuality = preloadAudioQuality.takeIf { it == Settings.shared.audioQuality }
-                if (wantNextVideo || playbackPositionMs != 0L || !isMixing(player.currentSong.value, nextSong)) return@launch
-                val origin = queue.mixingOrigin ?: return@launch
-                val from = player.songQueue.value.getOrNull(player.currentMediaItemIndex.value) ?: return@launch
-                // Never apply playlist edits or beat times to a different recording.
-                if (currentVideoId != (from.originalQueueItemId ?: from.id) ||
-                    resource.videoId != (nextSong.originalQueueItemId ?: nextSong.id)
-                ) {
-                    return@launch
-                }
-                val edits = MixingTransitionChanges.forPair(origin, from.id, nextSong.id, includeCurrent = attempt != plainOnlyAttempt)
-
-                fun gainRatio() = resource.normalizationGain() / player.currentPlaybackResource.value.normalizationGain()
-
-                val gains =
-                    snapshotFlow { Settings.shared.audioNormalization to Settings.shared.loudnessLevel }
-                        .combine(player.currentPlaybackResource) { _, _ -> gainRatio() }
-                        .distinctUntilChanged()
-                edits.combine(gains) { _, gain -> gain }.collectLatest { gain ->
-                    fun isCurrentMix() =
-                        isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo) &&
-                            isMixing(player.currentSong.value, nextSong) && origin == player.mixingOrigin && gain == gainRatio()
-
-                    try {
-                        // The sink can already have written the mix ahead of the playback head.
-                        armedAutomix?.let { armed ->
-                            player.currentPosition.first { player.canArmAutomixSplice(armed.transition, AUTOMIX_ARM_LEAD_MS) }
-                        }
-                        if (!isCurrentMix()) return@collectLatest
-                        // The ordinary preload is still a valid gapless fallback.
-                        if (armedAutomix != null || nextTrackPreloadToken == null) {
-                            endAutomix("the transition or normalization changed")
-                            nextTrackPreloadToken = null
-                            nextTrackPreloadToken = prepare(resource, playbackPositionMs) ?: return@collectLatest
-                        }
-                        prepareAutomix(
-                            resource,
-                            nextSong,
-                            isCurrent = ::isCurrentMix,
-                        ) { transition, file ->
-                            if (!isCurrentMix() || !player.canArmAutomixSplice(transition, AUTOMIX_ARM_LEAD_MS)) return@prepareAutomix
-                            val mixToken = prepare(resource, transition.nextStartMs, file)
-                            val originalDurationMs = player.duration.value
-                            if (mixToken != null && isCurrentMix() && player.armAutomixSplice(mixToken, transition)) {
-                                nextTrackPreloadToken = mixToken
-                                armedAutomix = ArmedAutomix(mixToken, transition, playbackSong, originalDurationMs)
-                                armAutomixArtwork(trigger.currentPlaybackInstanceId, transition, playbackSong)
-                                Timber.tag(AUTOMIX_TAG).d(
-                                    "Armed %s -> %s, blend at %d",
-                                    currentVideoId,
-                                    nextSong.id,
-                                    transition.fadeStartMs,
-                                )
-                            } else {
-                                nextTrackPreloadToken = null
-                                nextTrackPreloadToken = prepare(resource, playbackPositionMs)
-                            }
-                        }
-                    } finally {
-                        // Failed with nothing preloaded: let a new trigger prepare the plain preload again.
-                        if (nextTrackPreloadToken == null && currentCoroutineContext().isActive && nextTrackPreloadAttempt == attempt) {
-                            plainOnlyAttempt = attempt
-                            nextTrackPreloadAttempt = null
-                            nextTrackPreloadInvalidation.value++
-                            nextTrackPreloadJob?.cancel()
-                        }
-                    }
+                var attempts = 0
+                while (isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)) {
+                    if (prepareNextTrack(sessionId, trigger, currentVideoId, nextSong, sourceSong, wantNextVideo, attempt)) return@launch
+                    if (++attempts == NEXT_TRACK_PRELOAD_MAX_ATTEMPTS) return@launch
+                    delay(NEXT_TRACK_PRELOAD_RETRY_DELAY_MS.milliseconds)
+                    PlaybackNetworkStateStore.state.first { it.connected }
                 }
             }
+    }
+
+    /**
+     * Returns whether the attempt is settled; false means that preparing the track failed and can be retried.
+     * For a Mix pair it stays active to replace the preload with the blend and to follow later edits.
+     */
+    private suspend fun prepareNextTrack(
+        sessionId: Long,
+        trigger: NextTrackPreloadTrigger,
+        currentVideoId: String,
+        nextSong: SongItem,
+        sourceSong: SongItem,
+        wantNextVideo: Boolean,
+        attempt: NextTrackPreloadAttempt,
+    ): Boolean {
+        val preloadAudioQuality = Settings.shared.audioQuality
+        val cachedAudio =
+            if (!wantNextVideo && sourceSong.canSwitchToAudioTrack) {
+                audioCacheManager.getCachedPlaybackResource(sourceSong)
+            } else {
+                null
+            }
+        val selection =
+            resolveAndroidAudioTrackSelection(
+                sourceSong = sourceSong,
+                positionMs = 0L,
+                wantVideo = wantNextVideo,
+                cachedAudio = cachedAudio,
+                allowCounterpartLookup =
+                    canSwapToAudioCounterpart(
+                        videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
+                        networkConnected = PlaybackNetworkStateStore.current.connected,
+                        // The shared queue must keep its track IDs, so a session target plays each entry as queued.
+                        remotePlaybackActive = AndroidDeviceConnect.manager.remote.isActive,
+                        guestPlaybackLocked = AndroidListenTogetherManager.isGuestPlaybackLocked,
+                    ),
+                isCounterpartAllowed = { !BlockedContent.isBlocked(it) && !SoundProof.matches(it) },
+                resolveMusicTrack = musicVideoResolver::resolveMusicTrack,
+            )
+        var playbackSong = selection.song
+        var playbackPositionMs = selection.positionMs
+        var resource = selection.cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false)
+        if (resource == null && playbackSong.id != nextSong.id) {
+            playbackSong = sourceSong
+            playbackPositionMs = 0L
+            resource = cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false)
+        }
+        if (resource == null) return false
+        if (!isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)) return true
+        if (playbackSong.isPodcast && episodeResumePosition(playbackSong, resource.durationSeconds?.times(1000L) ?: 0L) > 0L) {
+            return true
+        }
+
+        suspend fun prepare(
+            prepared: PlaybackResource,
+            positionMs: Long,
+            mixSource: File? = null,
+        ) = player.prepareNextTrack(
+            resource = prepared,
+            expectedCurrentPlaybackInstanceId = trigger.currentPlaybackInstanceId,
+            expectedCurrentVideoId = currentVideoId,
+            startPaused = true,
+            queueSongId = nextSong.id,
+            positionMs = positionMs,
+            playbackSong = playbackSong,
+            sourceSong = sourceSong,
+            mixSource = mixSource,
+            onFailure = preloadFailureHandler(prepared, playbackSong, wantNextVideo),
+        )
+
+        var token = prepare(resource, playbackPositionMs)
+        if (token == null && playbackSong.id != nextSong.id) {
+            playbackSong = sourceSong
+            playbackPositionMs = 0L
+            resource = cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false) ?: return false
+            token = prepare(resource, playbackPositionMs)
+        }
+        val preparedToken = token ?: return false
+        if (!isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)) {
+            if (player.isPreloadedPlaybackActive(preparedToken)) player.cancelNext()
+            return true
+        }
+        nextTrackPreloadToken = preparedToken
+        nextTrackPreloadResource = resource
+        nextTrackPreloadSong = playbackSong
+        nextTrackPreloadSourceSong = sourceSong
+        nextTrackPreloadExpectedInstanceId = trigger.currentPlaybackInstanceId
+        nextTrackPreloadAudioQuality = preloadAudioQuality.takeIf { it == Settings.shared.audioQuality }
+        if (wantNextVideo || playbackPositionMs != 0L || !isMixing(player.currentSong.value, nextSong)) return true
+        val origin = queue.mixingOrigin ?: return true
+        val from = player.songQueue.value.getOrNull(player.currentMediaItemIndex.value) ?: return true
+        // Never apply playlist edits or beat times to a different recording.
+        if (currentVideoId != (from.originalQueueItemId ?: from.id) ||
+            resource.videoId != (nextSong.originalQueueItemId ?: nextSong.id)
+        ) {
+            return true
+        }
+        val edits = MixingTransitionChanges.forPair(origin, from.id, nextSong.id, includeCurrent = attempt != plainOnlyAttempt)
+
+        fun gainRatio() = resource.normalizationGain() / player.currentPlaybackResource.value.normalizationGain()
+
+        val gains =
+            snapshotFlow { Settings.shared.audioNormalization to Settings.shared.loudnessLevel }
+                .combine(player.currentPlaybackResource) { _, _ -> gainRatio() }
+                .distinctUntilChanged()
+        edits.combine(gains) { _, gain -> gain }.collectLatest { gain ->
+            fun isCurrentMix() =
+                isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo) &&
+                    isMixing(player.currentSong.value, nextSong) && origin == player.mixingOrigin && gain == gainRatio()
+
+            try {
+                // The sink can already have written the mix ahead of the playback head.
+                armedAutomix?.let { armed ->
+                    player.currentPosition.first { player.canArmAutomixSplice(armed.transition, AUTOMIX_ARM_LEAD_MS) }
+                }
+                if (!isCurrentMix()) return@collectLatest
+                // The ordinary preload is still a valid gapless fallback.
+                if (armedAutomix != null || nextTrackPreloadToken == null) {
+                    endAutomix("the transition or normalization changed")
+                    nextTrackPreloadToken = null
+                    nextTrackPreloadToken = prepare(resource, playbackPositionMs) ?: return@collectLatest
+                }
+                prepareAutomix(
+                    resource,
+                    nextSong,
+                    isCurrent = ::isCurrentMix,
+                ) { transition, file ->
+                    if (!isCurrentMix() || !player.canArmAutomixSplice(transition, AUTOMIX_ARM_LEAD_MS)) return@prepareAutomix
+                    val mixToken = prepare(resource, transition.nextStartMs, file)
+                    val originalDurationMs = player.duration.value
+                    if (mixToken != null && isCurrentMix() && player.armAutomixSplice(mixToken, transition)) {
+                        nextTrackPreloadToken = mixToken
+                        armedAutomix = ArmedAutomix(mixToken, transition, playbackSong, originalDurationMs)
+                        armAutomixArtwork(trigger.currentPlaybackInstanceId, transition, playbackSong)
+                        Timber.tag(AUTOMIX_TAG).d(
+                            "Armed %s -> %s, blend at %d",
+                            currentVideoId,
+                            nextSong.id,
+                            transition.fadeStartMs,
+                        )
+                    } else {
+                        nextTrackPreloadToken = null
+                        nextTrackPreloadToken = prepare(resource, playbackPositionMs)
+                    }
+                }
+            } finally {
+                // Failed with nothing preloaded: let a new trigger prepare the plain preload again.
+                if (nextTrackPreloadToken == null && currentCoroutineContext().isActive && nextTrackPreloadAttempt == attempt) {
+                    plainOnlyAttempt = attempt
+                    nextTrackPreloadAttempt = null
+                    nextTrackPreloadInvalidation.value++
+                    nextTrackPreloadJob?.cancel()
+                }
+            }
+        }
+        return true
     }
 
     /** Keep the gapless preload until the replacement PCM is ready. */
@@ -744,7 +784,7 @@ internal class AndroidQueueTransitions(
         ) {
             return
         }
-        if (AndroidDeviceConnect.manager.remote.isActive || AndroidListenTogetherManager.isGuestPlaybackLocked) return
+        if (AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestPlaybackLocked) return
         val upcoming =
             upcomingPreCacheSongs(
                 queue = player.songQueue.value,
@@ -828,7 +868,7 @@ internal class AndroidQueueTransitions(
     }
 
     fun startAndroidCrossfade() {
-        if (AndroidDeviceConnect.manager.remote.isActive || AndroidListenTogetherManager.isGuestPlaybackLocked) return
+        if (AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestPlaybackLocked) return
         val token = nextTrackPreloadToken ?: return
         val resource = nextTrackPreloadResource ?: return
         val expectedInstanceId = nextTrackPreloadExpectedInstanceId
@@ -914,7 +954,7 @@ internal class AndroidQueueTransitions(
                     }
                 crossfadeFramesActive = true
                 runCrossfadeFrames(playbackActive) {
-                    if (AndroidDeviceConnect.manager.remote.isActive || AndroidListenTogetherManager.isGuestPlaybackLocked) {
+                    if (AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestPlaybackLocked) {
                         cancelAndroidCrossfade()
                         cancelNextTrackPreload()
                         return@launch
@@ -1127,7 +1167,7 @@ internal class AndroidQueueTransitions(
         val token = nextTrackPreloadToken ?: return false
         val resource = nextTrackPreloadResource ?: return false
         if (!isPreloadedPlaybackModeCurrent() || nextTrackPreloadExpectedInstanceId != completedPlaybackInstanceId ||
-            AndroidDeviceConnect.manager.remote.isActive || AndroidListenTogetherManager.isGuestPlaybackLocked
+            AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestPlaybackLocked
         ) {
             cancelNextTrackPreload()
             return false
@@ -1189,7 +1229,7 @@ internal class AndroidQueueTransitions(
         nextSong: SongItem,
         wantVideo: Boolean,
     ): Boolean =
-        !AndroidDeviceConnect.manager.remote.isActive &&
+        !AndroidDeviceConnect.manager.remote.isFollowing &&
             !AndroidListenTogetherManager.isGuestPlaybackLocked &&
             sessionId == queue.queueSessionId &&
             trigger.invalidationGeneration == nextTrackPreloadInvalidation.value &&
