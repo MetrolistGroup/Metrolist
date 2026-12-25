@@ -23,8 +23,8 @@ expect object Automix {
     /** The size of the one-time component download. */
     val downloadBytes: Long
 
-    /** Starts the one-time component download when it is not installed yet. */
-    fun installComponents()
+    /** Cellular approval applies only to the component download confirmed in the menu. */
+    fun installComponents(allowCellular: Boolean)
 }
 
 internal enum class AnalysisWait { WIFI, HEAT, BATTERY, FAILED }
@@ -41,8 +41,10 @@ fun automixMayDownloadSongs(): Boolean = Settings.shared.automixMobileData || !P
 /** Whether background work can start a download now: connected, and allowed on this network. */
 fun automixCanDownload(): Boolean = PlaybackNetworkStateStore.current.connected && automixMayDownloadSongs()
 
+fun automixDownloadPermission(): Flow<Boolean> =
+    combine(PlaybackNetworkStateStore.state, snapshotFlow { Settings.shared.automixMobileData }) { network, mobileData ->
+        network.connected && (!network.isCellular || mobileData)
+    }.distinctUntilChanged()
+
 /** Emits each time [automixCanDownload] turns true, so work that was waiting for the network can run. */
-fun automixDownloadsAvailable(): Flow<Boolean> =
-    combine(PlaybackNetworkStateStore.state, snapshotFlow { Settings.shared.automixMobileData }) { _, _ -> automixCanDownload() }
-        .distinctUntilChanged()
-        .filter { it }
+fun automixDownloadsAvailable(): Flow<Boolean> = automixDownloadPermission().filter { it }

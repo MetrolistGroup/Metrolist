@@ -14,6 +14,7 @@ import com.metrolist.shared.playback.automix.AutomixArtworkTracker
 import com.metrolist.shared.playback.automix.AutomixSources
 import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.playbackCrossfadeGains
+import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -314,6 +315,7 @@ internal class DesktopQueueTransitions(
                                     preloadToken = prepare(0L)?.also { player.allowContinuousTransition(it) } ?: return@mix
                                 }
                                 MixingAnalysis.awaitPair(mixingOrigin, from, next)
+                                if (!MixedPlaylists.isMixed(mixingOrigin)) return@mix
                                 val transition = prepareAutomix(resource, next, instanceId) ?: return@mix
                                 // Keep the plain preload if it is too late to replace it.
                                 if (player.currentPosition.value >= transition.fadeStartMs - AUTOMIX_REPLACE_LEAD_MS) return@mix
@@ -359,12 +361,12 @@ internal class DesktopQueueTransitions(
         val current = player.currentPlaybackResource.value ?: return skip("nothing playing")
         if (current.hasVideo || current.isLive || nextResource.hasVideo || nextResource.isLive) return skip("video or live playback")
         Automix.unavailableReason()?.let { return skip(it) }
-        val outgoingFile = AutomixSources.file(current) ?: return skip("no local audio for current song")
-        val incomingFile = AutomixSources.file(nextResource) ?: return skip("no local audio for next song")
         // The queue keeps the playlist's own song; playback may have swapped it for an audio counterpart with another id.
         val playlistSong = queue.currentItem() ?: player.currentSong.value
         val pair = playlistSong?.let { mixingPair(it.id, next.id) }
         if (pair?.spec?.preset?.isNone == true) return skip("no transition set for this pair")
+        val outgoingFile = AutomixSources.file(current) ?: return skip("no local audio for current song")
+        val incomingFile = AutomixSources.file(nextResource) ?: return skip("no local audio for next song")
         if (!isCurrent()) return skip("queue changed")
         return Automix.renderForQueue(
             current = current,

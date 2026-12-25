@@ -647,6 +647,7 @@ internal class AndroidQueueTransitions(
         if (currentResource.hasVideo || currentResource.isLive || nextResource.isLive) return skip("video or live playback")
         val playlistSong = player.songQueue.value.getOrNull(player.currentMediaItemIndex.value) ?: current
         val pair = playlistSong?.let { song -> queue.mixingOrigin?.let { mixingPair(it, song, nextSong) } }
+        if (!isMixing(current, nextSong)) return skip("mix disabled")
         Automix.unavailableReason()?.let { return skip(it) }
         if (pair?.spec?.preset?.isNone == true) return skip("no transition set for this pair")
         val outgoingFile =

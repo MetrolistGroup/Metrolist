@@ -1,18 +1,29 @@
 package com.metrolist.shared.playback.automix
 
+import com.metrolist.shared.network.sharedOkHttpClient
+import com.metrolist.shared.playback.ffmpeg.executeCancellable
+import com.metrolist.shared.youtube.playback.PlaybackNetworkState
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+import okhttp3.Request
 import java.io.DataInputStream
 import java.io.File
-import java.io.FilterInputStream
 import java.io.IOException
 import java.io.InputStream
-import java.net.URI
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.UUID
+import java.util.concurrent.TimeUnit
 import java.util.zip.GZIPInputStream
 import java.util.zip.ZipFile
-import javax.net.ssl.HttpsURLConnection
 
 internal enum class AutomixArtifactFormat { FILE, ZIP, TAR_GZ }
 
@@ -31,23 +42,48 @@ internal data class AutomixArtifact(
 private const val MAX_DOWNLOAD_MILLIS = 300_000L
 private const val READY_MARKER = ".ready"
 
+internal class ComponentDownloadDeferred : CancellationException()
+
+internal fun PlaybackNetworkState.allowsComponents(allowCellular: Boolean) = connected && (!isCellular || allowCellular)
+
 internal class AutomixArtifactInstaller(
     private val storageDirectory: File,
-    private val openArtifact: (String) -> InputStream = ::openHttpsArtifact,
 ) {
     fun installedFile(artifact: AutomixArtifact): File? {
         val directory = targetDirectory(artifact)
-        return File(directory, artifact.fileName).takeIf { it.isFile && File(directory, READY_MARKER).isFile }
+        return try {
+            File(directory, artifact.fileName).takeIf { it.isFile && File(directory, READY_MARKER).isFile }
+        } catch (_: SecurityException) {
+            null
+        }
     }
 
-    fun install(artifact: AutomixArtifact): File? =
-        synchronized(installLock) {
-            installedFile(artifact) ?: installInStaging(artifact)
+    fun invalidate(artifact: AutomixArtifact) {
+        File(targetDirectory(artifact), READY_MARKER).delete()
+    }
+
+    suspend fun install(
+        artifact: AutomixArtifact,
+        allowCellular: Boolean,
+    ): File? =
+        installLock.withLock {
+            installedFile(artifact) ?: installInStaging(artifact, allowCellular)
         }
 
-    private fun targetDirectory(artifact: AutomixArtifact) = File(storageDirectory, "${artifact.fileName}-${artifact.sha256.take(12)}")
+    private fun targetDirectory(artifact: AutomixArtifact): File {
+        // A single Android archive contains a different runtime for each process ABI.
+        val entry =
+            artifact.entryPath
+                ?.takeIf { it.startsWith("jni/") }
+                ?.let { "-" + it.replace('/', '-') }
+                .orEmpty()
+        return File(storageDirectory, "${artifact.fileName}-${artifact.sha256.take(12)}$entry")
+    }
 
-    private fun installInStaging(artifact: AutomixArtifact): File? {
+    private suspend fun installInStaging(
+        artifact: AutomixArtifact,
+        allowCellular: Boolean,
+    ): File? {
         if (!storageDirectory.isDirectory && !storageDirectory.mkdirs()) return null
         val target = targetDirectory(artifact)
         val staging = File(storageDirectory, ".automix-${UUID.randomUUID()}.tmp")
@@ -55,7 +91,7 @@ internal class AutomixArtifactInstaller(
             target.deleteRecursively()
             if (!staging.mkdir()) throw IOException("Cannot create staging directory")
             val download = File(staging, "download")
-            download(artifact, download)
+            download(artifact, download, allowCellular)
             val file = File(staging, artifact.fileName)
             when (artifact.format) {
                 AutomixArtifactFormat.FILE -> Files.move(download.toPath(), file.toPath())
@@ -66,6 +102,8 @@ internal class AutomixArtifactInstaller(
             File(staging, READY_MARKER).writeText("")
             Files.move(staging.toPath(), target.toPath(), StandardCopyOption.ATOMIC_MOVE)
             installedFile(artifact)
+        } catch (error: CancellationException) {
+            throw error
         } catch (_: Exception) {
             null
         } finally {
@@ -73,32 +111,63 @@ internal class AutomixArtifactInstaller(
         }
     }
 
-    private fun download(
+    private suspend fun download(
         artifact: AutomixArtifact,
         destination: File,
+        allowCellular: Boolean,
+    ) = coroutineScope {
+        val watcher =
+            launch(start = CoroutineStart.UNDISPATCHED) {
+                PlaybackNetworkStateStore.state.first { !it.allowsComponents(allowCellular) }
+                this@coroutineScope.cancel(ComponentDownloadDeferred())
+            }
+        try {
+            val call = client.newCall(Request.Builder().url(artifact.url).build())
+            if (!PlaybackNetworkStateStore.current.allowsComponents(allowCellular)) throw ComponentDownloadDeferred()
+            call.executeCancellable { response ->
+                if (response.code != 200) throw IOException("Download failed with HTTP ${response.code}")
+                copyArtifact(artifact, destination, response.body.byteStream(), allowCellular)
+            }
+        } finally {
+            watcher.cancel()
+        }
+    }
+
+    private fun copyArtifact(
+        artifact: AutomixArtifact,
+        destination: File,
+        input: InputStream,
+        allowCellular: Boolean,
     ) {
         val digest = MessageDigest.getInstance("SHA-256")
         var total = 0L
         val startedAt = System.nanoTime()
-        openArtifact(artifact.url).use { input ->
-            destination.outputStream().buffered().use { output ->
-                val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-                while (true) {
-                    val read = input.read(buffer)
-                    if (read < 0) break
-                    if ((System.nanoTime() - startedAt) / 1_000_000 > MAX_DOWNLOAD_MILLIS) throw IOException("Download timed out")
-                    total += read
-                    if (total > artifact.maxBytes) throw IOException("Artifact exceeds size limit")
-                    digest.update(buffer, 0, read)
-                    output.write(buffer, 0, read)
-                }
+        destination.outputStream().buffered().use { output ->
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            while (true) {
+                if (!PlaybackNetworkStateStore.current.allowsComponents(allowCellular)) throw ComponentDownloadDeferred()
+                val read = input.read(buffer)
+                if (read < 0) break
+                if ((System.nanoTime() - startedAt) / 1_000_000 > MAX_DOWNLOAD_MILLIS) throw IOException("Download timed out")
+                total += read
+                if (total > artifact.maxBytes) throw IOException("Artifact exceeds size limit")
+                digest.update(buffer, 0, read)
+                output.write(buffer, 0, read)
             }
         }
         if (digest.digest().toHexString() != artifact.sha256) throw IOException("Artifact checksum mismatch")
     }
 
     private companion object {
-        val installLock = Object()
+        val installLock = Mutex()
+        val client by lazy {
+            sharedOkHttpClient
+                .newBuilder()
+                .followSslRedirects(false)
+                .connectTimeout(15, TimeUnit.SECONDS)
+                .readTimeout(30, TimeUnit.SECONDS)
+                .build()
+        }
     }
 }
 
@@ -156,35 +225,6 @@ internal fun extractTarGzEntry(
                     if (input.read() < 0) throw IOException("Truncated archive")
                     skip--
                 }
-            }
-        }
-    }
-}
-
-private fun openHttpsArtifact(url: String): InputStream {
-    val connection = URI(url).toURL().openConnection() as HttpsURLConnection
-    connection.connectTimeout = 15_000
-    connection.readTimeout = 30_000
-    // GitHub release assets redirect to their CDN; HttpsURLConnection never follows a downgrade to http.
-    connection.instanceFollowRedirects = true
-    connection.connect()
-    if (connection.responseCode != HttpsURLConnection.HTTP_OK) {
-        connection.disconnect()
-        throw IOException("Download failed with HTTP ${connection.responseCode}")
-    }
-    val stream =
-        try {
-            connection.inputStream
-        } catch (error: Exception) {
-            connection.disconnect()
-            throw error
-        }
-    return object : FilterInputStream(stream) {
-        override fun close() {
-            try {
-                super.close()
-            } finally {
-                connection.disconnect()
             }
         }
     }

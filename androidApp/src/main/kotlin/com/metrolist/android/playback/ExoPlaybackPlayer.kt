@@ -85,6 +85,7 @@ import com.metrolist.shared.playback.TokenlessStreamRenewal
 import com.metrolist.shared.playback.YouTubePlaybackReporter
 import com.metrolist.shared.playback.asManuallyAddedQueueItem
 import com.metrolist.shared.playback.automix.AUTOMIX_ARM_LEAD_MS
+import com.metrolist.shared.playback.automix.AutomixCache
 import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
@@ -2079,7 +2080,8 @@ class ExoPlaybackPlayer(
                                         FileDataSource.Factory(),
                                         resource.audioExtractorsFactory(),
                                     ).createMediaSource(item)
-                            AutomixMediaSource(source, positionMs * 1000)
+                            val mix = AutomixMediaSource(source, positionMs * 1000)
+                            mix.takeIf { AutomixCache.retain(mixSource, it) } ?: return@withContext null
                         } else {
                             buildSource(
                                 resource,

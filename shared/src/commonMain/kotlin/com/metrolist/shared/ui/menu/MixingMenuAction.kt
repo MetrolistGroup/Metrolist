@@ -39,13 +39,14 @@ fun mixingMenuActions(playlistId: String): List<PlayerMenuAction> {
     var confirmed by remember { mutableStateOf<(() -> Unit)?>(null) }
 
     fun download(then: () -> Unit) {
-        val start = {
-            then()
-            Automix.installComponents()
-        }
         val current = Automix.componentsState.value
         val needsDownload = current == AutomixComponentsState.NOT_INSTALLED || current == AutomixComponentsState.FAILED
-        if (needsDownload && PlaybackNetworkStateStore.current.isCellular) confirmed = start else start()
+        val ask = needsDownload && PlaybackNetworkStateStore.current.isCellular
+        val start = {
+            then()
+            if (needsDownload) Automix.installComponents(allowCellular = ask)
+        }
+        if (ask) confirmed = start else start()
     }
     confirmed?.let { start ->
         SettingsConfirmDialog(
