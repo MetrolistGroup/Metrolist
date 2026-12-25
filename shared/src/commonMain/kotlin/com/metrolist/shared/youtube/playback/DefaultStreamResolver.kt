@@ -140,6 +140,8 @@ class DefaultStreamResolver(
         val excludedProfiles: Set<String>,
         val sourceDurationSeconds: Long?,
         val sourceIsLive: Boolean,
+        // An upgrade to Premium must not reuse streams of the anonymous client.
+        val freeAccount: Boolean,
     )
 
     private data class FailureKey(
@@ -458,6 +460,7 @@ class DefaultStreamResolver(
                 excludedProfiles,
                 sourceSong?.duration?.takeIf { it > 0L },
                 sourceSong?.isLive == true,
+                freeAccount = session.musicMembership() == MusicMembership.FREE,
             )
         val nowMs = Clock.System.now().toEpochMilliseconds()
         var flightMap = if (refresh) refreshFlights else normalFlights
@@ -1141,8 +1144,6 @@ class DefaultStreamResolver(
                 session.authUser,
                 session.locale.hl,
                 session.locale.gl,
-                // An upgrade must not reuse streams of the anonymous client.
-                (session.musicMembership() == MusicMembership.FREE).toString(),
             )
         return values.joinToString("|") { "${it.length}:$it" }.fingerprint()
     }
