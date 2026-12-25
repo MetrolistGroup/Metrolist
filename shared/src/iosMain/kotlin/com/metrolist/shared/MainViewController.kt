@@ -107,6 +107,7 @@ import com.metrolist.shared.ui.mobile.rememberVoiceOverEnabled
 import com.metrolist.shared.ui.onboarding.IosOnboarding
 import com.metrolist.shared.ui.settings.BackupRestorePage
 import com.metrolist.shared.ui.settings.BackupRestoreStatus
+import com.metrolist.shared.ui.settings.IosAppIconSyncEffect
 import com.metrolist.shared.ui.settings.IosAppearanceProvider
 import com.metrolist.shared.ui.settings.IosNativeFiles
 import com.metrolist.shared.ui.settings.IosPlaylistImportSettings
@@ -118,6 +119,7 @@ import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.theme.IosDensityProvider
 import com.metrolist.shared.ui.theme.MetrolistTheme
 import com.metrolist.shared.ui.theme.parseThemeSeedColor
+import com.metrolist.shared.ui.utils.FilteredSkiaImageDecoder
 import com.metrolist.shared.update.IosUpdateNotice
 import com.metrolist.shared.utils.ArtworkSizingInterceptor
 import com.metrolist.shared.utils.Logger
@@ -570,6 +572,7 @@ private fun MetrolistIOSContent() {
                 }
             }
         } else if (showMobileApp) {
+            IosAppIconSyncEffect()
             LifecycleResumeEffect(player) {
                 player.setUiObserving(true)
                 appScope.launch {
@@ -821,6 +824,7 @@ internal fun configureIosImageLoader() {
                 .components {
                     add(IosPlaylistCoverMapper())
                     add(ArtworkSizingInterceptor { imageLoader })
+                    add(FilteredSkiaImageDecoder.Factory())
                     add(KtorNetworkFetcherFactory(concurrentRequestStrategy = { DeDupeConcurrentRequestStrategy() }))
                 }.memoryCache {
                     MemoryCache

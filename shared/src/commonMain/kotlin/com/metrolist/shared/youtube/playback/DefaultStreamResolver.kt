@@ -14,6 +14,7 @@ import com.metrolist.innertubex.extraction.strategy.ClientFailureKind
 import com.metrolist.innertubex.extraction.strategy.ClientHealthScope
 import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.metrolist.innertubex.extraction.strategy.PlaybackTransport
+import com.metrolist.innertubex.extraction.streamingTokenSupplier
 import com.metrolist.innertubex.models.YouTubeClient
 import com.metrolist.shared.api.PLAYER_NEXT_RESPONSE_LIMIT
 import com.metrolist.shared.api.YouTubeResponseParser.asObject
@@ -670,12 +671,13 @@ class DefaultStreamResolver(
     ): PlaybackResource {
         val startTime = Clock.System.now().toEpochMilliseconds()
         val failureKey = FailureKey(videoId, sessionFingerprint, networkState().connectivityScope)
-        val excludedClients =
+        val recordedFailures =
             stateMutex.withLock {
                 val active = failedProfiles[failureKey].orEmpty().filterValues { it > startTime }
                 if (active.isEmpty()) failedProfiles.remove(failureKey) else failedProfiles[failureKey] = active.toMutableMap()
-                active.keys + excludedProfiles
+                active.keys
             }
+        val excludedClients = recordedFailures + excludedProfiles
         YtLogger.d(TAG, "resolve start hints=${hints.diagnosticSummary()} quality=$audioQuality")
         PlaybackEventLog.info(
             PlaybackEventKind.RESOLVE,
@@ -891,7 +893,13 @@ class DefaultStreamResolver(
                 buildList {
                     add(WebPoTokenHealth.TOKENLESS_AUDIO_CLIENT)
                     // The other web clients carry the same rejected token, so this song needs a stream without one.
-                    if (extractHints.allowProgressive && excludedClients.any { it.endsWith("__po") }) {
+                    if (
+                        extractHints.allowProgressive &&
+                        (
+                            excludedClients.any { it.endsWith("__po") } ||
+                                recordedFailures.any { it.contains("_SABR__") }
+                        )
+                    ) {
                         add(WebPoTokenHealth.TOKENLESS_PROGRESSIVE_CLIENT)
                     }
                 }.filterNot { it in excludedClients || "${it}__nopo" in excludedClients }
@@ -1239,7 +1247,7 @@ class DefaultStreamResolver(
         val tokenSupplier =
             (audioBootstrap ?: videoBootstrap)
                 ?.takeIf { audioBootstrap?.poToken == null || videoBootstrap?.poToken == null }
-                ?.let { sabrStreamingTokenSupplier(it, profileId, innerTube, tokenProvider) }
+                ?.let { streamingTokenSupplier(it, profileId, innerTube, tokenProvider) }
         val durationSeconds = finiteDurationSeconds ?: sourceDurationSeconds?.takeIf { it > 0L }
         val isHls =
             mimeType.orEmpty().contains("mpegurl", ignoreCase = true) ||
