@@ -47,20 +47,21 @@ fun mixingMenuActions(playlistId: String): List<PlayerMenuAction> {
         val current = Automix.componentsState.value
         val needsDownload = current == AutomixComponentsState.NOT_INSTALLED || current == AutomixComponentsState.FAILED
         if (!needsDownload) return then()
-        confirmed = {
-            then()
-            Automix.installComponents(allowCellular = PlaybackNetworkStateStore.current.isCellular)
-        }
+        confirmed = then
     }
     confirmed?.let { start ->
+        val network by PlaybackNetworkStateStore.state.collectAsState()
+        val cellular = network.isCellular
         val source = stringResource(if (isDesktop) Res.string.brand_github else Res.string.brand_maven_central)
-        val sizeMessage =
-            if (PlaybackNetworkStateStore.current.isCellular) Res.string.automix_download_confirm else Res.string.automix_desc_download
+        val sizeMessage = if (cellular) Res.string.automix_download_confirm else Res.string.automix_desc_download
         SettingsConfirmDialog(
             title = stringResource(Res.string.mixing_enable),
             message = stringResource(Res.string.automix_download_disclosure, source) + "\n\n" + stringResource(sizeMessage, downloadSize),
             confirmLabel = stringResource(Res.string.action_download),
-            onConfirm = start,
+            onConfirm = {
+                start()
+                Automix.installComponents(allowCellular = cellular)
+            },
             onDismiss = { confirmed = null },
         )
     }

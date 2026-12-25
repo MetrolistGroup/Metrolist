@@ -90,9 +90,8 @@ object AutomixSources {
                 }
                 coroutineContext.ensureActive()
                 if (temp.length() < MINIMUM_AUDIO_BYTES || !AutomixCache.publish(temp, target, generation)) return@withContext null
-                directory
-                    .listFiles()
-                    .orEmpty()
+                AutomixCache
+                    .audioFiles(directory)
                     // Temporary files belong to running downloads; ones a killed process left behind expire.
                     .filter { !it.name.endsWith(".tmp") || System.currentTimeMillis() - it.lastModified() > STALE_DOWNLOAD_MS }
                     .sortedByDescending(File::lastModified)

@@ -17,6 +17,8 @@ import java.io.DataInputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
@@ -50,16 +52,39 @@ internal class AutomixArtifactInstaller(
     private val storageDirectory: File,
 ) {
     fun installedFile(artifact: AutomixArtifact): File? {
-        val directory = targetDirectory(artifact)
+        fun readyFile(directory: File) = File(directory, artifact.fileName).takeIf { it.isFile && File(directory, READY_MARKER).isFile }
+
         return try {
-            File(directory, artifact.fileName).takeIf { it.isFile && File(directory, READY_MARKER).isFile }
+            readyFile(targetDirectory(artifact))?.let { return it }
+            // Earlier Android installs keyed the whole archive by checksum, without the process ABI.
+            val entry = artifact.entryPath?.takeIf { it.startsWith("jni/") } ?: return null
+            readyFile(targetDirectory(artifact.copy(entryPath = null)))?.takeIf {
+                it.matchesAndroidAbi(entry.removePrefix("jni/").substringBefore('/'))
+            }
+        } catch (_: IOException) {
+            null
         } catch (_: SecurityException) {
             null
         }
     }
 
+    private fun File.matchesAndroidAbi(abi: String): Boolean {
+        val header = ByteArray(20)
+        DataInputStream(inputStream()).use { it.readFully(header) }
+        val elf = ByteBuffer.wrap(header)
+        if (elf.int != 0x7f454c46 || header[5].toInt() != 1) return false // Little-endian ELF
+        val elfClass = header[4].toInt()
+        val machine = elf.order(ByteOrder.LITTLE_ENDIAN).getShort(18).toInt()
+        return when (abi) {
+            "arm64-v8a" -> elfClass == 2 && machine == 183
+            "armeabi-v7a" -> elfClass == 1 && machine == 40
+            "x86_64" -> elfClass == 2 && machine == 62
+            else -> false
+        }
+    }
+
     fun invalidate(artifact: AutomixArtifact) {
-        File(targetDirectory(artifact), READY_MARKER).delete()
+        installedFile(artifact)?.parentFile?.resolve(READY_MARKER)?.delete()
     }
 
     suspend fun install(
@@ -84,7 +109,7 @@ internal class AutomixArtifactInstaller(
         artifact: AutomixArtifact,
         allowCellular: Boolean,
     ): File? {
-        if (!storageDirectory.isDirectory && !storageDirectory.mkdirs()) return null
+        if (!storageDirectory.mkdirs() && !storageDirectory.isDirectory) return null
         val target = targetDirectory(artifact)
         val staging = File(storageDirectory, ".automix-${UUID.randomUUID()}.tmp")
         return try {

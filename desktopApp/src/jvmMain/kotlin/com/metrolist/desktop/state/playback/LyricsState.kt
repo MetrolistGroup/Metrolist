@@ -325,8 +325,9 @@ open class DesktopLyricsState internal constructor(
                         publishEntries(prepared)
                         return document
                     }
+                    val prepared = handoff?.takeIf { cacheOnly || !it.cacheOnly }
                     val result =
-                        handoff?.source ?: withContext(Dispatchers.IO) {
+                        prepared?.source ?: withContext(Dispatchers.IO) {
                             if (cacheOnly) {
                                 lyricsRepository.getCachedLyrics(song.id, preferred, isVideoContext)
                             } else {
@@ -356,7 +357,7 @@ open class DesktopLyricsState internal constructor(
                         return@launch
                     }
 
-                    val document = handoff?.document ?: publishLyrics(result)
+                    val document = prepared?.document ?: publishLyrics(result)
                     if (cacheOnly) return@launch
                     val parsed = document?.lines ?: withContext(Dispatchers.Default) { LyricsUtils.parseLyrics(result.lyrics) }
                     val mlxSongwriters = document?.song?.songwriters.orEmpty()
@@ -373,7 +374,7 @@ open class DesktopLyricsState internal constructor(
 
                     val enriched = enrichLyrics(song.id, parsed, requestId)
                     if (currentTrack()?.id != song.id || requestId != lyricsRequestId) return@launch
-                    if (enriched != (handoff?.state?.lyrics ?: parsed) && !mvLyricsRetimed) currentLyricsEntries = enriched
+                    if (enriched != (prepared?.state?.lyrics ?: parsed) && !mvLyricsRetimed) currentLyricsEntries = enriched
                     Logger.i(
                         "LyricsRetimer",
                         "fetchLyrics loaded lyrics for songId=${song.id}: isVideoContext=$isVideoContext " +
@@ -542,6 +543,7 @@ open class DesktopLyricsState internal constructor(
     }
 
     fun refreshEditedLyrics(song: SongItem) {
+        automixLyrics.invalidate(song.id)
         if (currentTrack()?.id != song.id) return
         lyricsRequestKey = null
         fetchLyrics(song)

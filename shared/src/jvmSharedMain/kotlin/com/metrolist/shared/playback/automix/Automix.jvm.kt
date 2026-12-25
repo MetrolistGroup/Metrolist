@@ -244,7 +244,7 @@ actual object Automix {
 
     actual fun installComponents(allowCellular: Boolean) = installMissing(allowCellular, confirmed = true)
 
-    private var waitingForNetwork = false
+    @Volatile private var waitingForNetwork = false
     private var approved = false
 
     @Synchronized
@@ -460,7 +460,7 @@ actual object Automix {
         val previous = latestMix
         if (key != null && previous?.first == key) {
             val mix = previous.second
-            if (mix.mixFile.length() == (mix.endFrame - mix.startFrame) * 4) {
+            if (AutomixCache.available(mix.mixFile) && mix.mixFile.length() == (mix.endFrame - mix.startFrame) * 4) {
                 Logger.d(TAG, "Ready in ${(System.nanoTime() - started) / 1_000_000} ms: decode 0 ms, level 0 ms, mix 0 ms (reused)")
                 return mix
             }
@@ -616,12 +616,15 @@ actual object Automix {
             }
 
             fun defer(): Nothing {
+                val components = componentsState.value
                 when {
-                    componentsState.value == AutomixComponentsState.FAILED -> {
+                    components == AutomixComponentsState.FAILED -> {
                         AnalysisStatus.waiting[songId] = AnalysisWait.FAILED
                     }
 
-                    componentsState.value == AutomixComponentsState.NOT_INSTALLED || !automixCanDownload() -> {
+                    // Without approval the user must start the download from the playlist menu.
+                    (components == AutomixComponentsState.NOT_INSTALLED && waitingForNetwork) ||
+                        (components == AutomixComponentsState.READY && !automixCanDownload()) -> {
                         AnalysisStatus.waiting[songId] = AnalysisWait.WIFI
                     }
                 }
@@ -736,9 +739,8 @@ actual object Automix {
         try {
             writeMono(temp, mono)
             if (AutomixCache.publish(temp, file, generation)) {
-                file.parentFile
-                    ?.listFiles()
-                    .orEmpty()
+                AutomixCache
+                    .audioFiles(file.parentFile ?: return)
                     .sortedByDescending(File::lastModified)
                     .drop(3)
                     .forEach(File::delete)
@@ -848,7 +850,7 @@ actual object Automix {
         workDirectory: File,
         keep: Set<File>,
     ) {
-        val files = workDirectory.listFiles().orEmpty()
+        val files = AutomixCache.audioFiles(workDirectory)
         files
             .filter {
                 ((it.name.startsWith("mix-") && it.extension == "pcm") || it.name.endsWith(".decoding")) && it !in keep &&

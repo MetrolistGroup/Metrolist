@@ -103,6 +103,8 @@ import kotlin.time.Instant
 private val UNSAFE_FILE_NAME_CHARACTER = Regex("""[\\/:*?\"<>|\p{Cc}]""")
 private val UNSAFE_FILE_ID_CHARACTER = Regex("[^A-Za-z0-9._-]")
 
+internal enum class MixSourceUse { READ, OUTGOING, INCOMING }
+
 internal fun shouldSkipManuallyRemovedCache(
     wasManuallyRemoved: Boolean,
     removedAtPlaybackInstanceId: Long?,
@@ -359,15 +361,16 @@ class AudioCacheManager(
         }
 
     /** Share complete sources between analysis, playback and preview, even when the song cache is off. */
-    suspend fun automixSourceFile(
+    internal suspend fun automixSourceFile(
         song: SongItem,
         resource: PlaybackResource? = null,
         urgent: Boolean = resource != null,
         localOnly: Boolean = false,
+        use: MixSourceUse = MixSourceUse.READ,
     ): File? =
         withContext(Dispatchers.IO) {
             val id = resource?.videoId ?: song.id
-            automixLock.song(id) { prepareMixSource(if (song.id == id) song else song.copy(id = id), resource, urgent, localOnly) }
+            automixLock.song(id) { prepareMixSource(if (song.id == id) song else song.copy(id = id), resource, urgent, localOnly, use) }
         }
 
     private suspend fun prepareMixSource(
@@ -375,6 +378,7 @@ class AudioCacheManager(
         playback: PlaybackResource?,
         urgent: Boolean,
         localOnly: Boolean,
+        use: MixSourceUse,
     ): File? {
         // A file: playback URL can point straight back to a rejected cache entry.
         val entry =
@@ -387,25 +391,30 @@ class AudioCacheManager(
         var allocated: File? = null
         try {
             val path = entry?.filePath
-            val copy = path != null && (isContentUri(path) || LegacyAudioFile.fromPath(context, path) != null)
-            if (entry != null && !copy) {
+            val indirect = path != null && (isContentUri(path) || LegacyAudioFile.fromPath(context, path) != null)
+            var preload: CachedAudioEntity? = null
+            if (entry != null && !indirect) {
                 val file = File(entry.filePath)
-                if (file.extension != "tmp" && file.extension != "part" && file.isMixAudio(entry.fileSize)) return file
+                if (file.extension != "tmp" && file.extension != "part" && file.isMixAudio(entry.fileSize)) {
+                    // Media3 can reopen a preload after the user removes or moves the indexed original.
+                    if (use != MixSourceUse.INCOMING) return file
+                    preload = entry
+                }
             }
             val directory = File(context.cacheDir, "automix-sources").apply { mkdirs() }
             val safeId = song.id.replace(UNSAFE_FILE_ID_CHARACTER, "_")
             val local =
                 directory.listFiles().orEmpty().firstOrNull {
                     if (it.nameWithoutExtension != safeId || it.extension.toLongOrNull() != it.length()) return@firstOrNull false
-                    if (!AutomixCache.available(it)) return null
-                    it.isMixAudio()
+                    if (!AutomixCache.available(it, allowRetained = use == MixSourceUse.OUTGOING)) return@firstOrNull false
+                    it.isMixAudio(preload?.fileSize)
                 }
             if (local != null) return keepMixSource(local, urgent)
             if (localOnly) return null
 
             val tempFile = File.createTempFile("$safeId.".padEnd(3, '_'), ".tmp", directory)
             allocated = tempFile
-            if (!copyMixAudio(song, playback, entry?.takeIf { copy }, tempFile)) {
+            if (!copyMixAudio(song, playback, if (indirect) entry else preload, tempFile)) {
                 if (!automixCanDownload() || song.isLocal || song.isPodcast) return null
                 if (!downloadMixAudio(song, playback, tempFile)) return null
             }
@@ -1990,7 +1999,7 @@ class AudioCacheManager(
                 }
             } else {
                 val file = File(path)
-                !file.exists() || AutomixCache.deleteIfIdle(file)
+                !file.exists() || file.delete()
             }
         }.getOrDefault(false) || audioAbsent(path)
 

@@ -446,9 +446,7 @@ class AndroidPlayerPlatform(
                 currentSong.let { song -> viewModel.selectLyricsProviderResult(song.id, result) }
             },
             onShowLyricsOffset = onShowLyricsOffset,
-            onLyricsChanged = {
-                currentSong.let { song -> viewModel.refreshEditedLyrics(song.id) }
-            },
+            onLyricsChanged = viewModel::refreshEditedLyrics,
         )
     }
 

@@ -118,7 +118,7 @@ actual class MixingLivePreview actual constructor(
                 val directory = checkNotNull(Automix.previewDirectory) { "Automix is unsupported" }
                 // Only one editor previews at a time. Drop the previous session, including any abandoned files.
                 directory.mkdirs()
-                directory.listFiles().orEmpty().forEach(File::delete)
+                AutomixCache.audioFiles(directory).forEach(File::delete)
                 val outgoingFile = File(outgoing.path)
                 val incomingFile = File(incoming.path)
                 val outgoingPart = AutomixWindow.around(current.outgoingStartMs / 1000.0)
