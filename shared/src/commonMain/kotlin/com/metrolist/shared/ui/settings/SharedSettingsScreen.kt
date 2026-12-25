@@ -82,6 +82,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -239,6 +240,8 @@ internal fun SharedSettingsRegistryScreen(
                 .onSizeChanged { containerWidth = it.width }
                 .then(hingeSplit.modifier),
     ) {
+        // Guessing the layout before the first measure would compose a page and discard it along with any work it started.
+        if (!host.singlePane && containerWidth == 0) return@Box
         val previousPageId = pageStack.dropLast(1).lastOrNull()?.let { runCatching { SettingsPageId.valueOf(it) }.getOrNull() }
         if (expanded) {
             val detailPageId = selectedPageId ?: registry.pages.firstOrNull { !it.custom }?.id
@@ -431,7 +434,7 @@ private fun CompactSettingsHome(
             )
         },
     ) { padding ->
-        Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier) {
+        Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier) {
             SettingsHomeList(
                 registry = registry,
                 listState = listState,
@@ -515,7 +518,7 @@ private fun CompactSettingsDetail(
             )
         },
     ) { padding ->
-        Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier) {
+        Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier) {
             if (page.custom) {
                 Box(
                     modifier =
@@ -1037,7 +1040,7 @@ internal fun SettingsNavigationRow(
                 .clip(shape)
                 .background(containerColor)
                 .focusOutline(shape)
-                .clickable(interactionSource = interactionSource, indication = ripple(), onClick = onClick)
+                .clickable(interactionSource = interactionSource, indication = ripple(enableFocusIndication = false), onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -1212,7 +1215,7 @@ private fun SettingsItemRow(
                                 enabled = interactive,
                                 role = Role.Switch,
                                 interactionSource = interactionSource,
-                                indication = ripple(),
+                                indication = ripple(enableFocusIndication = false),
                                 onValueChange = {
                                     haptics.toggle(it)
                                     item.onCheckedChange?.invoke(it)
@@ -1223,7 +1226,7 @@ private fun SettingsItemRow(
                             Modifier.clickable(
                                 enabled = interactive,
                                 interactionSource = interactionSource,
-                                indication = ripple(),
+                                indication = ripple(enableFocusIndication = false),
                                 onClick =
                                     if (item.control == SettingsControl.CHOICE) {
                                         { choiceMenuExpanded = true }

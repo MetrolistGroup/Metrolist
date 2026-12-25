@@ -272,7 +272,7 @@ private fun Modifier.playerMenuActionClickable(
     shape: Shape,
 ): Modifier =
     semantics { role = Role.Button }
-        .tvFocusHighlight(shape)
+        .tvFocusHighlight(shape, outlined = true)
         .navigationPopupSource(shape)
         .clip(shape)
         .then(

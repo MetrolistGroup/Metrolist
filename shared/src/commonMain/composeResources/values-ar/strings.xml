@@ -365,7 +365,6 @@
     <string name="openrouter_auth_instruction">ألصق رمز التفويض الذي يعرضه OpenRouter في متصفحك.</string>
     <string name="openrouter_auth_code">رمز التفويض</string>
     <string name="ai_translation_enable">ترجمة كلمات الأغاني</string>
-    <string name="ai_translation_enable_description">اعرض كلمات الأغاني بلغتك أسفل الكلمات الأصلية</string>
     <string name="artist">الفنان</string>
     <string name="artist_latest_release">أحدث إصدار</string>
     <string name="error_occurred">حدث خطأ</string>

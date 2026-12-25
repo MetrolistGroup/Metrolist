@@ -1039,10 +1039,6 @@
     <string name="ai_api_key_optional">Opcional, os modelos gratuitos funcionam sem chave</string>
     <string name="ai_system_prompt_label">Prompt de sistema</string>
     <string name="ai_translation_enable">Traduzir letras</string>
-    <string name="ai_translation_enable_description">Mostra as letras no seu idioma abaixo das palavras originais</string>
-    <string name="ai_translation_for_track">Tradução por IA para esta faixa</string>
-    <string name="ai_translation_new_title">Nova tradução de letras por IA</string>
-    <string name="ai_translation_new_desc">Criar uma nova tradução</string>
     <string name="ai_translation_mode_literal">Tradução</string>
     <string name="ai_translation_mode_transcribed">Transcrição</string>
     <string name="device_language">Idioma do dispositivo</string>
@@ -1726,7 +1722,6 @@
     <string name="playback_error">Erro de reprodução</string>
     <string name="spotify_login_title">Entrar no Spotify</string>
     <string name="spotify_login_unavailable">Login do Spotify indisponível</string>
-    <string name="spotify_webview_not_writable">Login do Spotify não pode começar porque o perfil WebView não é gravável.</string>
     <string name="spotify_session_read_failed">Não foi possível ler a sessão do Spotify.</string>
     <string name="spotify_session_sign_in">Entre no Spotify para continuar</string>
     <string name="spotify_login_sign_in">Login do Spotify</string>
@@ -1993,16 +1988,13 @@
     <string name="shortcut_reload_app">Recarregar aplicativo</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Adicionar romanização abaixo das letras</string>
-    <string name="ai_translation">Tradução de IA</string>
     <string name="allow_song_to_be_liked_again">Permitir que esta música seja curtida novamente</string>
-    <string name="automatic_mode">Modo automático</string>
     <string name="display_gaps_between_sections">Exibir espaços entre seções da letra</string>
     <string name="downloading_percent">Baixando... %1$d%2$s</string>
     <string name="follow_agent_positioning_hints">Seguir as dicas das posições do agente</string>
     <string name="hide_lyrics">Esconder letras</string>
     <string name="hide_queue">Esconder a fila</string>
     <string name="lyrics_menu">Menu de letras</string>
-    <string name="manual_translate_this_track">Manual: traduzir esta faixa</string>
     <string name="make_available_offline">Disponibilizar para reprodução offline</string>
     <string name="media_details">Detalhes da mídia</string>
     <string name="no_provider_results_found">Nenhum resultado do provedor foi encontrado</string>
@@ -2164,7 +2156,6 @@
     <string name="failed_to_load_logs">Falhou em carregar os registros: %1$s</string>
     <string name="logs_exported_to">Registros exportados para: %1$s</string>
     <string name="failed_to_export_logs">Falhou em exportar os registros</string>
-    <string name="expand_sidebar">Expandir a sidebar</string>
     <string name="imported_playlist">Playlist importada</string>
     <string name="song_type">Música</string>
     <!-- Playlist Imports -->

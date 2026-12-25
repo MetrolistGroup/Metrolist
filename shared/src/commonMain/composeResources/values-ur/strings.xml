@@ -79,7 +79,6 @@
     <string name="openrouter_auth_instruction">اپنے براؤزر میں OpenRouter کا دکھایا ہوا اجازت نامے کا کوڈ چسپاں کریں۔</string>
     <string name="openrouter_auth_code">اجازت نامے کا کوڈ</string>
     <string name="ai_translation_enable">گیت کے بول ترجمہ کریں</string>
-    <string name="ai_translation_enable_description">اصل بول کے نیچے اپنی زبان میں گیت کے بول دکھائیں۔</string>
     <string name="artist_latest_release">تازہ ترین ریلیز</string>
     <string name="error_occurred">ایک خرابی پیش آئی</string>
     <string name="lyrics_romanization_enable">بول لاطینی حروف میں دکھائیں</string>

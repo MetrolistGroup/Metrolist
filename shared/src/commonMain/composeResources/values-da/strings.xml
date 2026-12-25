@@ -82,7 +82,6 @@
     <string name="openrouter_auth_instruction">Indsæt godkendelseskoden, som OpenRouter viser i din browser.</string>
     <string name="openrouter_auth_code">Godkendelseskode</string>
     <string name="ai_translation_enable">Oversæt sangtekster</string>
-    <string name="ai_translation_enable_description">Vis sangtekster på dit sprog under de oprindelige ord</string>
     <string name="artist_latest_release">Seneste udgivelse</string>
     <string name="error_occurred">Der opstod en fejl</string>
     <string name="lyrics_romanization_enable">Sangtekster med latinske bogstaver</string>

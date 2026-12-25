@@ -25,7 +25,7 @@ import com.metrolist.shared.remoteapi.remoteApiNetworkAddresses
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.datetime.LocalDateTime
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.format.char
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.stringResource
@@ -176,7 +176,7 @@ internal fun SettingsUiRegistryBuilder.remoteApiPage(
                             stringResource(
                                 Res.string.remote_api_client_last_used,
                                 LAST_USED_FORMAT.format(
-                                    Instant.fromEpochMilliseconds(used).toLocalDateTime(TimeZone.currentSystemDefault()),
+                                    Instant.fromEpochMilliseconds(used).toLocalDateTime(TimeZoneContext.System.currentTimeZone()),
                                 ),
                             )
                         } ?: neverUsed,

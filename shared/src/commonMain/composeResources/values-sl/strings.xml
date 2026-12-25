@@ -355,7 +355,6 @@
     <string name="openrouter_auth_instruction">Prilepite avtorizacijsko kodo, ki jo OpenRouter prikaže v brskalniku.</string>
     <string name="openrouter_auth_code">Avtorizacijska koda</string>
     <string name="ai_translation_enable">Prevedi besedila pesmi</string>
-    <string name="ai_translation_enable_description">Prikaži besedilo pesmi v svojem jeziku pod izvirnimi besedami</string>
     <string name="artist">Izvajalec</string>
     <string name="artist_latest_release">Najnovejša izdaja</string>
     <string name="error_occurred">Prišlo je do napake</string>

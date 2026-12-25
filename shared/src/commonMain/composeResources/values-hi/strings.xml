@@ -739,10 +739,6 @@
     <string name="ai_api_key_label">AI API key</string>
     <string name="ai_system_prompt_label">सिस्टम प्रॉम्प्ट</string>
     <string name="ai_translation_enable">गाने के बोल का अनुवाद करें</string>
-    <string name="ai_translation_enable_description">मूल बोल के नीचे अपनी भाषा में गाने के बोल देखें</string>
-    <string name="ai_translation_for_track">इस ट्रैक के लिए AI अनुवाद</string>
-    <string name="ai_translation_new_title">नई एआई बोल अनुवाद</string>
-    <string name="ai_translation_new_desc">नया अनुवाद बनाएं</string>
     <string name="ai_translation_mode_literal">अनुवाद</string>
     <string name="ai_translation_mode_transcribed">लेखन</string>
     <string name="device_language">डिवाइस की भाषा</string>
