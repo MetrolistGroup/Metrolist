@@ -1168,8 +1168,6 @@
     <string name="remove_recent_search_item_action">Xóa khỏi tìm kiếm gần đây</string>
     <string name="remove_selected_count">Xóa (%1$d)</string>
     <string name="rename">Đổi tên</string>
-    <string name="rename_playlist">Đổi tên danh sách phát</string>
-    <string name="rename_playlist_description">Thay đổi tên danh sách phát</string>
     <string name="replace">Thay thế</string>
     <string name="required">Bắt buộc</string>
     <string name="saved">Đã lưu</string>
@@ -1948,9 +1946,7 @@
     <string name="artist_actions">Hành động với nghệ sĩ</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">Tạo danh sách phát</string>
-    <string name="rename_playlist_dialog_title">Đổi tên danh sách phát</string>
     <string name="playlist_create_action">Tạo</string>
-    <string name="playlist_rename_action">Đổi tên</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_title">Bài hát đã thích</string>
     <string name="liked_songs_subtitle">Những bài hát yêu thích của bạn</string>
