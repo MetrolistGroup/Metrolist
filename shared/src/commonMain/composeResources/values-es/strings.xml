@@ -2228,7 +2228,6 @@
     <string name="import_notification_channel_desc">Muestra el progreso y resultado de las importaciones de listas</string>
     <string name="import_notification_in_progress">Importando %1$s</string>
     <string name="import_notification_success">Se importaron %1$d canciones en %2$s</string>
-    <string name="import_notification_partial">Se importaron %1$d canciones en %2$s (%3$d no encontradas)</string>
     <string name="import_notification_failed">Error al importar %1$s: %2$s</string>
     <string name="import_error_unsupported_link">Enlace no reconocido o no compatible.</string>
     <string name="import_error_empty_playlist">La lista no contiene canciones importables.</string>
@@ -2319,7 +2318,6 @@
     <string name="csv_column_label">Columna %1$d</string>
     <string name="csv_named_column">Columna %1$d: %2$s</string>
     <string name="csv_url_column">URL o ID de YouTube</string>
-    <string name="csv_mapping_hint">Selecciona una columna para el título o la URL de YouTube. Los campos de artista y álbum son opcionales. Usa una columna diferente para cada campo.</string>
     <string name="display_density">Densidad de pantalla</string>
     <string name="enable_landscape_scaling">Escalado en horizontal</string>
     <string name="enable_landscape_scaling_desc">Ajusta el tamaño de la interfaz para pantallas más grandes en modo horizontal</string>
