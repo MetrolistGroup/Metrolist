@@ -55,7 +55,6 @@ import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.playlist.deleteStoredPlaylist
 import com.metrolist.shared.playlist.removeSongsFromStoredPlaylist
 import com.metrolist.shared.playlist.removeStoredPlaylistCover
-import com.metrolist.shared.playlist.renameStoredPlaylist
 import com.metrolist.shared.playlist.setStoredPlaylistBookmarked
 import com.metrolist.shared.playlist.setStoredPlaylistCover
 import com.metrolist.shared.playlist.updateStoredPlaylist
@@ -975,21 +974,6 @@ class PlaylistViewModel(
 
     override fun onCleared() {
         commitPendingReorder()
-    }
-
-    fun renamePlaylist(
-        name: String,
-        onResult: (Result<Unit>) -> Unit,
-    ) {
-        val id = _playlistId.value
-        launchMutation(onResult) {
-            if (id == null) {
-                return@launchMutation Result.failure(IllegalStateException(getString(Res.string.playlist_unavailable)))
-            }
-            val result = renameStoredPlaylist(database, repositoryProvider(), id, name)
-            result.onSuccess { _playlistInfo.value = _playlistInfo.value?.copy(title = name.trim()) }
-            result
-        }
     }
 
     fun updatePlaylist(

@@ -263,7 +263,6 @@ fun YTListItem(
     colorScheme: ColorScheme,
     modifier: Modifier = Modifier,
     trailingContent: @Composable (() -> Unit)? = null,
-    onRenamePlaylist: ((PlaylistItem) -> Unit)? = null,
     onDeletePlaylist: ((PlaylistItem) -> Unit)? = null,
     onClick: () -> Unit,
 ) {
@@ -507,7 +506,6 @@ fun YTListItem(
                     expanded = contextMenu.expanded,
                     offset = contextMenu.offset,
                     onDismiss = contextMenu::dismiss,
-                    onRename = onRenamePlaylist?.let { action -> { action(item) } },
                     onDelete = onDeletePlaylist?.let { action -> { action(item) } },
                 )
             }

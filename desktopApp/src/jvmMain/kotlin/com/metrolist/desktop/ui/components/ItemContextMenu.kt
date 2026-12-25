@@ -125,7 +125,6 @@ import com.metrolist.shared.generated.resources.remove_download
 import com.metrolist.shared.generated.resources.remove_from_playlist
 import com.metrolist.shared.generated.resources.remove_from_saved_episodes
 import com.metrolist.shared.generated.resources.remove_from_saved_podcasts
-import com.metrolist.shared.generated.resources.rename
 import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.save_episode
 import com.metrolist.shared.generated.resources.save_podcast
@@ -497,7 +496,7 @@ fun PlaylistContextMenu(
     isFavorite: Boolean = false,
     onFavorite: (() -> Unit)? = null,
     onSelect: (() -> Unit)? = null,
-    onRename: (() -> Unit)? = null,
+    onEdit: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
     onHideFromLibrary: (() -> Unit)? = null,
     hideFromLibraryLabel: String? = null,
@@ -628,7 +627,7 @@ fun PlaylistContextMenu(
             hideFromLibraryLabel = hideFromLibraryLabel,
             onExport = { showExportDialog = true },
             onSelect = onSelect,
-            onRename = onRename,
+            onEdit = onEdit,
             onDelete = onDelete,
             additionalActions = additionalActions,
         )
@@ -893,19 +892,12 @@ fun LibraryItemContextMenu(
     offset: DpOffset,
     onDismiss: () -> Unit,
     onHide: () -> Unit,
-    onRename: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
     pinnedId: String? = null,
 ) {
     CursorDropdownMenu(expanded, offset, onDismiss) {
         val actions =
             listOfNotNull(
-                onRename?.takeIf { playlist?.isEditable == true }?.let { action ->
-                    PlayerMenuAction(MetrolistIcons.Outlined.Edit, stringResource(Res.string.rename)) {
-                        action()
-                        onDismiss()
-                    }
-                },
                 onDelete?.takeIf { playlist?.isEditable == true }?.let { action ->
                     PlayerMenuAction(MetrolistIcons.Outlined.Delete, stringResource(Res.string.delete_playlist)) {
                         action()

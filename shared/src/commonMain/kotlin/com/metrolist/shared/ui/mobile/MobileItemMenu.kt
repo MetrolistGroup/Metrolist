@@ -98,7 +98,7 @@ internal fun MobileItemMenu(
     queuePlaylistId: String?,
     removeFromPlaylist: (() -> Unit)?,
     removeLabel: String?,
-    onRenamePlaylist: (PlaylistItem) -> Unit,
+    onEditPlaylist: (PlaylistItem) -> Unit,
     onDeletePlaylist: (PlaylistItem) -> Unit,
     database: MusicDatabase,
     playbackController: PlaybackController,
@@ -265,9 +265,9 @@ internal fun MobileItemMenu(
                         playlist = item,
                         isFavorite = bookmark.isBookmarked,
                         onFavorite = bookmark.toggle.takeUnless { item.id.startsWith("auto:") },
-                        onRename =
+                        onEdit =
                             if (canEditPlaylist) {
-                                ({ onRenamePlaylist(item) })
+                                ({ onEditPlaylist(item) })
                             } else {
                                 null
                             },
@@ -309,7 +309,7 @@ internal fun MobileItemMenu(
                                         MetrolistIcons.Outlined.Edit,
                                         stringResource(Res.string.edit_playlist_cover),
                                         onDismiss,
-                                        { onRenamePlaylist(item) },
+                                        { onEditPlaylist(item) },
                                     ),
                                 )
                             } else {

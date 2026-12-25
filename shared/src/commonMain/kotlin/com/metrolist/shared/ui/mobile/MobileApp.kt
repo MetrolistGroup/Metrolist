@@ -193,7 +193,7 @@ import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.playlist.deleteStoredPlaylist
-import com.metrolist.shared.playlist.renameStoredPlaylist
+import com.metrolist.shared.playlist.loadPlaylistDescription
 import com.metrolist.shared.playlist.updateStoredPlaylist
 import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
 import com.metrolist.shared.repository.LyricsRepository
@@ -224,6 +224,8 @@ import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.HomeTitle
 import com.metrolist.shared.ui.components.MiniPlayer
+import com.metrolist.shared.ui.components.PlaylistEditDialog
+import com.metrolist.shared.ui.components.PlaylistEditor
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
 import com.metrolist.shared.ui.components.PlaylistSnackbarHost
 import com.metrolist.shared.ui.components.PopupContent
@@ -572,8 +574,9 @@ fun MobileApp(
     val coverUpdatedMessage = rememberUpdatedState(stringResource(Res.string.playlist_cover_updated))
     val playlistEditor =
         remember(database, scope) {
-            MobilePlaylistEditor(
+            PlaylistEditor(
                 scope = scope,
+                loadDescription = { loadPlaylistDescription(database, GlobalYouTubeRepository.instance, it) },
                 canEditRemote = { GlobalYouTubeRepository.instance.canManagePlaylists() },
                 pickCover = { pickPlaylistCover.value() },
                 saveCover = { playlist, bytes, uploadToYouTube ->
@@ -585,19 +588,15 @@ fun MobileApp(
                 update = { playlist, name, description ->
                     val id = playlist.id
                     val result =
-                        if (playlist.isLocal) {
-                            renameStoredPlaylist(database, GlobalYouTubeRepository.instance, id, name)
-                        } else {
-                            updateStoredPlaylist(
-                                database,
-                                GlobalYouTubeRepository.instance,
-                                id,
-                                playlist.title,
-                                playlist.description,
-                                name,
-                                description,
-                            )
-                        }
+                        updateStoredPlaylist(
+                            database,
+                            GlobalYouTubeRepository.instance,
+                            id,
+                            playlist.title,
+                            playlist.description,
+                            name,
+                            description,
+                        )
                     result.also {
                         val updatedName =
                             if (result.isSuccess) name else (result.exceptionOrNull() as? PlaylistPartiallyUpdatedException)?.updatedName
@@ -1953,7 +1952,7 @@ fun MobileApp(
                                         onBack = ::back,
                                         onArtistClick = { open(MobileRoute.Artist(it, "")) },
                                         onMoreOptions = { menuItem = MobileMenuSelection(it) },
-                                        onEdit = { playlistEditor.show(it, deleting = false) },
+                                        onEdit = { playlistEditor.show(it) },
                                         onSongMenu = { menuItem = MobileMenuSelection(it, queuePlaylistId = route.id) },
                                         modifier = Modifier.fillMaxSize().padding(routePadding),
                                     )
@@ -2011,7 +2010,7 @@ fun MobileApp(
                     onError = onSwipeFeedback,
                     removeFromPlaylist = selection.removeFromPlaylist,
                     removeLabel = selection.removeLabel,
-                    onRenamePlaylist = { playlistEditor.show(it, deleting = false) },
+                    onEditPlaylist = { playlistEditor.show(it) },
                     onDeletePlaylist = { playlistEditor.show(it, deleting = true) },
                     database = database,
                     playbackController = playbackController,
@@ -2045,7 +2044,7 @@ fun MobileApp(
                     onDismiss = { detailsSong = null },
                 )
             }
-            MobilePlaylistEditDialog(playlistEditor)
+            PlaylistEditDialog(playlistEditor)
 
             PopupContent(videoLookup.failedVideoId) { videoId ->
                 AlertDialog(
