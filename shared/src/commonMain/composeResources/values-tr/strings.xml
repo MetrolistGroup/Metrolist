@@ -1065,8 +1065,6 @@
     <string name="remove_recent_search_item_action">Son aramalardan kaldır</string>
     <string name="remove_selected_count">Kaldır (%1$d)</string>
     <string name="rename">Yeniden adlandır</string>
-    <string name="rename_playlist">Çalma listesini yeniden adlandır</string>
-    <string name="rename_playlist_description">Çalma listesi adını değiştirin</string>
     <string name="replace">Değiştir</string>
     <string name="required">Gerekli</string>
     <string name="saved">Kaydedildi</string>
@@ -1858,9 +1856,7 @@
     <string name="artist_actions">Sanatçı işlemleri</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">Çalma listesi oluştur</string>
-    <string name="rename_playlist_dialog_title">Çalma listesini yeniden adlandır</string>
     <string name="playlist_create_action">Oluştur</string>
-    <string name="playlist_rename_action">Yeniden adlandır</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_title">Beğenilen şarkılar</string>
     <string name="liked_songs_subtitle">Favori şarkılarınız</string>
