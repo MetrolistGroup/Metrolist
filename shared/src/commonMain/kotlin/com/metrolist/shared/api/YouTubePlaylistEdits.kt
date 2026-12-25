@@ -493,9 +493,10 @@ internal class YouTubePlaylistEdits(
         playlistId: String,
         setVideoId: String,
         successorSetVideoId: String?,
+        session: InnerTube.SessionSnapshot = innerTube.sessionSnapshot(),
     ): Result<Unit> =
         try {
-            runSessionPlaylistEdit(playlistId) { requestTube, id, _ ->
+            runSessionPlaylistEdit(playlistId, session = session) { requestTube, id, _ ->
                 val response = requestTube.movePlaylistSong(YouTubeClient.WEB_REMIX, id, setVideoId, successorSetVideoId)
                 if (response.status.value == 404) throw PlaylistNotFoundException(id)
                 if (!response.status.isSuccess()) {

@@ -8,42 +8,47 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlist.PlaylistChanges
 import kotlinx.coroutines.CancellationException
 
-// A song ID alone cannot distinguish repeated recordings. Trust only stable, adjacent occurrences.
+internal enum class ReviewPlacement { COMPLETE, KEEP_POSITION, RETRY }
+
+// Each gap can contain earlier successful moves from this batch, but never an unrelated edit.
 private class PlacementIndex<K : Any>(
     before: List<Pair<K?, String>>,
     after: List<Pair<K?, String>>,
     private val key: (SavedOccurrence) -> K?,
 ) {
-    private val old = before.mapIndexed { index, pair -> pair to index }.toMap()
-    private val current = after.mapIndexed { index, pair -> pair to index }.toMap()
+    private val old = before.withIndex().associate { it.value to it.index }
+    private val current = after.withIndex().associate { it.value to it.index }
 
-    fun alreadyPlaced(
-        added: SavedOccurrence,
+    // A null successor means already placed. Missing entries have no safe move.
+    fun plan(
         previous: SavedOccurrence?,
         next: SavedOccurrence,
-    ): Boolean {
-        val source = current[(key(added) ?: return false) to added.songId] ?: return false
-        val successor = current[(key(next) ?: return false) to next.songId] ?: return false
-        if (source >= successor) return false
-        if (previous == null) return true
-        val predecessor = current[(key(previous) ?: return false) to previous.songId] ?: return false
-        return predecessor < source
-    }
+        additions: List<SavedOccurrence>,
+    ): Map<Int, SavedOccurrence?> {
+        fun identity(row: SavedOccurrence) = key(row) to row.songId
+        if (key(next) == null || (previous != null && key(previous) == null)) return emptyMap()
+        val right = current[identity(next)] ?: return emptyMap()
+        val left = if (previous == null) -1 else current[identity(previous)] ?: return emptyMap()
+        val oldLeft = if (previous == null) -1 else old[identity(previous)] ?: return emptyMap()
+        if (old[identity(next)] != oldLeft + 1 || right <= left) return emptyMap()
 
-    fun canMove(
-        added: SavedOccurrence,
-        previous: SavedOccurrence?,
-        next: SavedOccurrence,
-    ): Boolean {
-        val source = (key(added) ?: return false) to added.songId
-        val successor = (key(next) ?: return false) to next.songId
-        if (source in old || successor !in old) return false
-        val position = current[source] ?: return false
-        val target = current[successor] ?: return false
-        if (position < target) return false
-        if (previous == null) return target == 0
-        val predecessor = (key(previous) ?: return false) to previous.songId
-        return old[predecessor] == old.getValue(successor) - 1 && current[predecessor] == target - 1
+        val plan = mutableMapOf<Int, SavedOccurrence?>()
+        var successor = next
+        var boundary = right
+        for (row in additions.asReversed()) {
+            if (key(row) == null) continue
+            val id = identity(row)
+            val position = current[id] ?: continue
+            if (id in old) continue
+            if (position > right) {
+                plan[row.index] = successor
+            } else if (position > left && position == boundary - 1) {
+                plan[row.index] = null
+                boundary = position
+                successor = row
+            }
+        }
+        return if (boundary == left + 1) plan else emptyMap()
     }
 }
 
@@ -74,9 +79,10 @@ internal suspend fun restorePlacement(
     after: List<PlaylistSongMap>,
     serverBefore: List<SongItem>?,
     serverAfter: List<SongItem>?,
-): Boolean {
+    session: YouTubeRepository.PlaybackTrackingSession? = null,
+): ReviewPlacement {
     val playlistId = checkNotNull(review.playlistId)
-    if (review.remote && serverAfter == null) return false
+    if (review.remote && (serverBefore == null || serverAfter == null)) return ReviewPlacement.RETRY
     val aligned = serverAfter?.let { alignedRows(after, it, saved) } ?: after
     val originalIds = before.mapTo(mutableSetOf()) { it.id }
     val original = if (aligned == after) before else aligned.filter { it.id in originalIds }
@@ -92,35 +98,42 @@ internal suspend fun restorePlacement(
         }
     val anchors = review.saved.sortedBy { it.index }
     val moves = mutableListOf<Pair<Int, Int>>()
-    var complete = true
+    var result = ReviewPlacement.COMPLETE
     var remoteMoved = false
-    for (added in saved.drop(review.saved.size)) {
-        val gap = anchors.binarySearchBy(added.index) { it.index }.inv()
+    val gaps =
+        saved.drop(review.saved.size).sortedBy { it.index }.groupBy { row ->
+            anchors.binarySearchBy(row.index) { it.index }.inv()
+        }
+    for ((gap, additions) in gaps) {
         val next = anchors.getOrNull(gap) ?: continue
         val previous = anchors.getOrNull(gap - 1)
-        val localDone = local.alreadyPlaced(added, previous, next)
-        if (!localDone && !local.canMove(added, previous, next)) {
-            complete = false
-            continue
-        }
-        if (remote != null && !remote.alreadyPlaced(added, previous, next)) {
-            if (!remote.canMove(added, previous, next) || review.account != reviewAccount()) {
-                complete = false
+        val localPlan = local.plan(previous, next, additions)
+        val remotePlan = remote?.plan(previous, next, additions)
+        for (added in additions) {
+            val index = added.index
+            if (index !in localPlan || (remotePlan != null && index !in remotePlan)) {
+                // The recording was saved, but a removed anchor or another editor makes moving it unsafe.
+                if (result == ReviewPlacement.COMPLETE) result = ReviewPlacement.KEEP_POSITION
                 continue
             }
-            val moved =
-                repository.movePlaylistSong(
-                    checkNotNull(review.browseId).removePrefix("VL"),
-                    checkNotNull(added.setVideoId),
-                    checkNotNull(next.setVideoId),
-                )
-            if (moved.isFailure) {
-                complete = false
-                continue
+            val successor = remotePlan?.get(index)
+            if (successor != null) {
+                check(review.account == reviewAccount())
+                val moved =
+                    repository.movePlaylistSong(
+                        checkNotNull(review.browseId).removePrefix("VL"),
+                        checkNotNull(added.setVideoId),
+                        checkNotNull(successor.setVideoId),
+                        checkNotNull(session),
+                    )
+                if (moved.isFailure) {
+                    result = ReviewPlacement.RETRY
+                    break
+                }
+                remoteMoved = true
             }
-            remoteMoved = true
+            localPlan[index]?.let { moves += checkNotNull(added.mappingId) to checkNotNull(it.mappingId) }
         }
-        if (!localDone) moves += checkNotNull(added.mappingId) to checkNotNull(next.mappingId)
     }
     val updateLocal = moves.isNotEmpty() || aligned != after
     if (updateLocal) {
@@ -141,11 +154,11 @@ internal suspend fun restorePlacement(
         } catch (e: CancellationException) {
             throw e
         } catch (_: Exception) {
-            complete = false
+            result = ReviewPlacement.RETRY
         }
     }
     if (updateLocal || remoteMoved) {
         PlaylistChanges.notifyChanged(if (review.remote) checkNotNull(review.browseId) else playlistId)
     }
-    return complete
+    return result
 }

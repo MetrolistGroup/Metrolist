@@ -134,10 +134,13 @@ import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
+private val LocalImportProgress = compositionLocalOf<@Composable () -> Unit> { { PlaylistImportProgressIndicator() } }
+
 @Composable
 fun SharedSettingsScreen(
     host: SharedSettingsHost,
     modifier: Modifier = Modifier,
+    importProgress: @Composable () -> Unit = { PlaylistImportProgressIndicator() },
 ) {
     val openedForAiSetup = rememberSaveable { host.initialPage == SettingsPageId.LYRICS_AI_SETUP }
     val settingsHost =
@@ -159,8 +162,10 @@ fun SharedSettingsScreen(
                 }
             },
         )
-    SharedSettingsRegistryScreen(settingsHost, modifier) { settingsRevision ->
-        rememberMetrolistSettingsRegistry(settingsHost, settingsRevision)
+    CompositionLocalProvider(LocalImportProgress provides importProgress) {
+        SharedSettingsRegistryScreen(settingsHost, modifier) { settingsRevision ->
+            rememberMetrolistSettingsRegistry(settingsHost, settingsRevision)
+        }
     }
 }
 
@@ -292,7 +297,7 @@ internal fun SharedSettingsRegistryScreen(
                                 )
                             }
                             if (host.platform == SettingsPlatform.DESKTOP) {
-                                PlaylistImportProgressIndicator()
+                                LocalImportProgress.current()
                             }
                             IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
                                 Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
@@ -419,7 +424,7 @@ private fun CompactSettingsHome(
                 },
                 actions = {
                     if (host.platform == SettingsPlatform.DESKTOP) {
-                        PlaylistImportProgressIndicator()
+                        LocalImportProgress.current()
                         IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
                             Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
                         }
@@ -506,7 +511,7 @@ private fun CompactSettingsDetail(
                 },
                 actions = {
                     if (platform == SettingsPlatform.DESKTOP) {
-                        PlaylistImportProgressIndicator()
+                        LocalImportProgress.current()
                     }
                 },
                 colors =

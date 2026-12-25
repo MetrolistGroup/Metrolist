@@ -44,6 +44,7 @@ internal data class PendingImport(
     val beforeRemote: Set<String>? = null,
     val sourceYouTubePlaylistId: String? = null,
     val placing: List<SavedOccurrence> = emptyList(),
+    val remoteReceipts: Map<Int, String> = emptyMap(),
 ) {
     val creationUncertain get() = writing && creatingRemote && remote && playlistId == null && browseId == null
 
@@ -75,6 +76,7 @@ internal data class PendingImport(
 
     fun forReview(current: PlaylistEntity?): ReviewPlaylist {
         val destination = destination(current)
+        val committed = placing.mapTo(mutableSetOf()) { it.index } + remoteReceipts.keys
         return ReviewPlaylist(
             name = current?.name ?: name,
             tracks = songs.map { it.source },
@@ -87,6 +89,7 @@ internal data class PendingImport(
             account = account,
             selectedIds = songs.map { it.selectedId },
             selectedLabels = songs.map { it.selectedLabel },
+            committedIndices = songs.mapIndexedNotNull { i, song -> i.takeIf { song.index in committed } }.toSet(),
             sourceYouTubePlaylistId = sourceYouTubePlaylistId,
         )
     }

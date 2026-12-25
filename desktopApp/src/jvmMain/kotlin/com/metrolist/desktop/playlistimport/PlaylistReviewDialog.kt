@@ -332,10 +332,12 @@ private fun ReviewTrack(
                     Text(stringResource(Res.string.import_review_retry))
                 }
             }
-            TextButton(onClick = onChoose, enabled = enabled) {
-                Text(stringResource(if (selected == null) Res.string.import_review_choose else Res.string.edit))
+            if (!row.committed) {
+                TextButton(onClick = onChoose, enabled = enabled) {
+                    Text(stringResource(if (selected == null) Res.string.import_review_choose else Res.string.edit))
+                }
             }
-            if (selected != null) {
+            if (selected != null && !row.committed) {
                 TextButton(onClick = { row.choose(ReviewChoice()) }, enabled = enabled) {
                     Text(stringResource(Res.string.import_review_leave_pending))
                 }

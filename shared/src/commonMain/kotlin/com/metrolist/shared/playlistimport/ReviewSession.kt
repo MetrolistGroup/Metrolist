@@ -68,6 +68,7 @@ class ReviewRow(
     resumed: Boolean,
     private val selectedId: String? = null,
     private val selectedLabel: String? = null,
+    val committed: Boolean = false,
 ) {
     var review by mutableStateOf(review)
         private set
@@ -265,6 +266,7 @@ class ReviewSession(
                                             playlist.pendingId != null,
                                             playlist.selectedIds.getOrNull(index),
                                             playlist.selectedLabels.getOrNull(index),
+                                            index in playlist.committedIndices,
                                         )
                                     }
                             }

@@ -19,7 +19,7 @@ object PendingPlaylistImport {
     }
 
     /** Consume only the queue observed by this screen. A changed queue will retrigger its effect. */
-    fun take(observed: Request? = queue.value): String? {
+    fun take(observed: Request?): String? {
         val links = observed?.links ?: return null
         val remaining = if (links.size == 1) null else Request(links.drop(1))
         return links.first().takeIf { queue.compareAndSet(observed, remaining) }

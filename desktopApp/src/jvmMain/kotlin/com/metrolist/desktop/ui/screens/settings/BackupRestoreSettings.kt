@@ -357,8 +357,10 @@ fun BackupRestoreSettingsScreen(
     var pendingReviews by remember(account, review, refreshPending, saving != null) { mutableStateOf<List<ReviewPlaylist>>(emptyList()) }
     var pendingLoadFailed by remember(account, review, refreshPending, saving != null) { mutableStateOf(false) }
     var checkCreation by remember(pendingReviews) { mutableStateOf(false) }
+    val playlists by database.dao().allPlaylists().collectAsState(emptyList())
+    val editablePlaylists = remember(playlists) { playlists.filter { it.isEditable } }
     if (checkCreation) {
-        PendingReviewDialog(pendingReviews, onDismiss = { checkCreation = false }, onReview = { review = it })
+        PendingReviewDialog(pendingReviews, editablePlaylists, onDismiss = { checkCreation = false }, onReview = { review = it })
     }
     LaunchedEffect(account, review, refreshPending, saving != null) {
         if (review == null && saving == null) {
@@ -385,9 +387,6 @@ fun BackupRestoreSettingsScreen(
             },
         )
     }
-
-    val playlists by database.dao().allPlaylists().collectAsState(emptyList())
-    val editablePlaylists = remember(playlists) { playlists.filter { it.isEditable } }
 
     var showBackupWarning by remember { mutableStateOf(false) }
     var warningSeconds by remember { mutableIntStateOf(5) }
@@ -564,7 +563,7 @@ fun BackupRestoreSettingsScreen(
     val activeImport by PlaylistImportStatusManager.activeImport.collectAsState()
     // A link opened from search must wait for the current destination, review or background save.
     val canLoadPlaylist =
-        canImport && activeImport?.isRunning != true && duplicateWarning == null && review == null &&
+        canImport && !checkCreation && activeImport?.isRunning != true && duplicateWarning == null && review == null &&
             !showDestinationPicker && pendingImportData?.csv == null && inputDialogTitle == null &&
             !showSpotifyAccountFlow && !showAppleMusicAccountFlow && !showDeezerAccountFlow &&
             !showTidalAccountFlow && !showAmazonAccountFlow &&

@@ -38,6 +38,7 @@ import androidx.compose.ui.semantics.paneTitle
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
+import com.metrolist.desktop.playlistimport.ReviewImportIndicator
 import com.metrolist.desktop.spotifyimport.SpotifyLoginDialog
 import com.metrolist.desktop.state.DesktopLocaleManager
 import com.metrolist.desktop.state.app.DesktopNavigation
@@ -399,6 +400,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
         ) {
             SharedSettingsScreen(
+                importProgress = { ReviewImportIndicator() },
                 host =
                     SharedSettingsHost(
                         platform = SettingsPlatform.DESKTOP,

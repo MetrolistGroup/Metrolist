@@ -51,15 +51,17 @@ Creating or editing a synced playlist requires YouTube Music sign-in. Local play
 
 `create_playlist` and `add_to_playlist` accept a `tracks` array, playlist `text` (`Artist - Title` lines, CSV, M3U, JSON), or both. Supply a `video_id` to request a particular YouTube recording. For a search, give the `title` and include `artist`, `album` and `duration_seconds` when available. Duration is a non-negative integer in seconds. Zero, null and an omitted duration all mean unknown. The legacy sentinel `-1` also means unknown. The optional `custom_title` sets a display name after matching.
 
-An unsupported provider link or malformed optional ID can be searched only when the playlist supplies both a title and an artist. Valid video IDs remain exact requests. A filename alone cannot start a search. Such entries carry `search_allowed: false` on retry without exposing the original path or URL. Supply a valid `video_id` to resolve one directly.
+In the `tracks` array, a malformed optional ID that is neither a path nor a link is ignored when an explicit title is present. For JSON inside `text`, remove an invalid ID before submitting the entry. An unsupported provider link needs both a title and an artist. Valid video IDs remain exact requests. A filename alone cannot start a search. Such entries carry `search_allowed: false` on retry without exposing the original path or URL.
 
 Check the import response for outstanding tracks and retry information. These arrays preserve recording details, including custom titles.
 
 - `unmatched_tracks` lists entries without a confident match. Review the metadata or provide an exact video ID before retrying.
-- `failed_tracks` lists lookups that could not finish after retries. Any such failure returns an HTTP error or MCP `isError: true`, even if other songs were saved.
+- `failed_tracks` lists lookups that could not finish after retries. Any such failure returns an HTTP error or MCP `isError: true`. A failed lookup stops `create_playlist` before creation. Retry the original request. For `add_to_playlist`, some songs may already have been added.
 - For an incomplete import, `retry_tracks` contains the full list in source order with exact video IDs for matched recordings. When a playlist is returned, pass this array as `tracks` to `add_to_playlist` with the returned `playlist.playlist_id`. Preserve duplicate entries. The importer compares recording counts with the copies already present. Replaying the original search text can select different recordings.
 
-If no songs matched, the error includes the track arrays and no new playlist is created. Retry the original operation with the outstanding entries. If writing a playlist stops partway, the error includes `playlist`, `added_songs` and `failed_songs`. The latter counts write failures separately from lookup failures.
+If no songs matched, no new playlist is created. If writing stops partway, the error includes `playlist`, `added_songs` and `failed_songs`. The latter counts write failures separately from lookup failures.
+
+The recovery list stores matched rows as video IDs and optional custom titles. Metrolist checks the encoded size before writing, reserving 4 KiB of the 4 MiB request limit for the request envelope. If the list is still too large, no songs are added. Shorten metadata or split the original request into smaller groups. Keep all occurrences of a recording together so the importer can count them correctly.
 
 ## MCP adapter
 

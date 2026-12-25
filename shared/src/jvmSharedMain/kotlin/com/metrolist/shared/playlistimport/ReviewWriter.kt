@@ -87,14 +87,18 @@ class ReviewWriter(
                         val remote = if (item.remote) loadRemote(item) else null
                         val recovered = reconcile(item, local, remote, false)
                         when {
-                            item.saved.isEmpty() || recovered.saved.size == item.saved.size -> {
-                                recovered
+                            item.remote && item.saved.isNotEmpty() -> {
+                                // A crash can occur after the remote add but before its local mapping. Keep
+                                // the original baseline and wait for confirmation before any remote move.
+                                item.copy(
+                                    writing = false,
+                                    revision = UUID.randomUUID().toString(),
+                                    placing = recovered.saved.drop(item.saved.size).ifEmpty { item.placing },
+                                )
                             }
 
-                            item.remote -> {
-                                // A position change on YouTube needs explicit confirmation. Keep the
-                                // choices and original anchors. The next save reuses existing copies.
-                                item.copy(writing = false, revision = UUID.randomUUID().toString())
+                            item.saved.isEmpty() || recovered.saved.size == item.saved.size -> {
+                                recovered
                             }
 
                             else -> {
@@ -104,7 +108,9 @@ class ReviewWriter(
                                         .mapNotNull { it.mappingId }
                                         .toSet()
                                 val before = local.filter { row -> item.beforeMappings?.contains(row.id) ?: (row.id !in inserted) }
-                                if (restorePlacement(database, repository, item, recovered.saved, before, local, null, null)) {
+                                if (restorePlacement(database, repository, item, recovered.saved, before, local, null, null) !=
+                                    ReviewPlacement.RETRY
+                                ) {
                                     recovered
                                 } else {
                                     item.copy(writing = false, revision = UUID.randomUUID().toString())
@@ -147,14 +153,36 @@ class ReviewWriter(
                     if (old != null) {
                         check(old.account == account || old.account in provisional)
                         if (old.writing) {
-                            check(old.creationUncertain && playlist.creationUncertain && playlist.destination == Destination.NewSynced)
+                            check(old.creationUncertain && playlist.creationUncertain)
+                            when (val target = playlist.destination) {
+                                Destination.NewSynced -> {
+                                    Unit
+                                }
+
+                                is Destination.EXISTING -> {
+                                    val verified = database.dao().findPlaylistEntity(target.playlist.id)
+                                    check(
+                                        verified != null && verified.isEditable && !verified.isLocal &&
+                                            verified.id == target.playlist.id && !verified.browseId.isNullOrBlank() &&
+                                            verified.browseId == target.playlist.browseId,
+                                    )
+                                }
+
+                                else -> {
+                                    error("Invalid recovery destination")
+                                }
+                            }
                         }
                     }
+                    val committed = old?.placing.orEmpty().associateBy { it.index }
                     val songs =
                         playlist.tracks.mapIndexedNotNull { index, track ->
                             val choice = decisions[index]
                             if (choice.skipped) return@mapIndexedNotNull null
                             val position = old?.songs?.get(index)?.index ?: index
+                            if (position in committed || old?.remoteReceipts?.containsKey(position) == true) {
+                                check(choice.selectedId == old?.songs?.get(index)?.selectedId)
+                            }
                             // Link imports may include temporary or signed URLs. Persist metadata and local paths only.
                             val source =
                                 if (track.isResolvedLocalReference) {
@@ -183,6 +211,8 @@ class ReviewWriter(
                             PendingSong(position, source, choice.selectedId, attempted = choice.song != null, selectedLabel = label)
                         }
                     val existing = (playlist.destination as? Destination.EXISTING)?.playlist
+                    val retained = songs.mapTo(mutableSetOf()) { it.index }
+                    val (placing, accepted) = committed.values.partition { it.index in retained }
                     val snapshot =
                         PendingImport(
                             id = old?.id ?: UUID.randomUUID().toString(),
@@ -195,10 +225,11 @@ class ReviewWriter(
                             playlistId = existing?.id,
                             browseId = existing?.browseId,
                             songs = songs,
-                            saved = old?.saved.orEmpty(),
+                            saved = old?.saved.orEmpty() + accepted,
                             beforeMappings = old?.beforeMappings,
                             beforeRemote = old?.beforeRemote,
-                            placing = old?.placing.orEmpty(),
+                            placing = placing,
+                            remoteReceipts = old?.remoteReceipts.orEmpty().filterKeys { it in retained },
                             sourceYouTubePlaylistId =
                                 playlist.sourceYouTubePlaylistId?.takeIf {
                                     old?.saved.isNullOrEmpty() && songs.size == playlist.tracks.size &&
@@ -261,8 +292,8 @@ class ReviewWriter(
                 if (restoring) {
                     snapshot =
                         snapshot.copy(
-                            beforeMappings = before.mapTo(mutableSetOf()) { it.id },
-                            beforeRemote = serverBefore?.mapNotNullTo(mutableSetOf()) { it.playlistSetVideoId },
+                            beforeMappings = snapshot.beforeMappings ?: before.mapTo(mutableSetOf()) { it.id },
+                            beforeRemote = snapshot.beforeRemote ?: serverBefore?.mapNotNullTo(mutableSetOf()) { it.playlistSetVideoId },
                         )
                 }
                 check(account == reviewAccount())
@@ -285,6 +316,15 @@ class ReviewWriter(
                         onRemoteAddFailed = { index ->
                             checkpoint(snapshot.copy(failedIndices = snapshot.failedIndices + positions[index]))
                         },
+                        knownReceipt = { index -> snapshot.remoteReceipts[positions[index]] },
+                        onRemoteAdded = { index, receipt ->
+                            // Save the server identity before a placement-sensitive local write can fail.
+                            if (restoring) {
+                                checkpoint(
+                                    snapshot.copy(remoteReceipts = snapshot.remoteReceipts + (positions[index] to receipt)),
+                                )
+                            }
+                        },
                         completedOccurrences = snapshot.saved.groupingBy { it.songId }.eachCount(),
                         onRemoteCreateStarted = {
                             checkpoint(snapshot.copy(writing = true, creatingRemote = true))
@@ -306,7 +346,7 @@ class ReviewWriter(
                         resolution = Resolution(selected, session),
                         destination = destination,
                         provider = playlist.provider,
-                        // The manager re-reads the source and compares every ID in order before using a bulk copy.
+                        // A full reviewed source can use explicit batches of the approved video IDs.
                         sourceYouTubePlaylistId = snapshot.sourceYouTubePlaylistId,
                         coverUrl = playlist.coverUrl,
                         recovery = recovery,
@@ -360,17 +400,31 @@ class ReviewWriter(
                 check(account == reviewAccount())
                 val remaining = reconcile(snapshot, after, serverAfter, result.isSuccess, committedFavorites)
                 pending = remaining.songs.size
+                var keptPosition = false
                 if (restoring && remaining.saved.size > snapshot.saved.size) {
                     // Persist source-to-occurrence identity before any move changes the order.
                     checkpoint(snapshot.copy(placing = remaining.saved.drop(snapshot.saved.size)))
-                    if (!restorePlacement(database, repository, snapshot, remaining.saved, before, after, serverBefore, serverAfter)) {
+                    val placement =
+                        restorePlacement(
+                            database,
+                            repository,
+                            snapshot,
+                            remaining.saved,
+                            before,
+                            localRows(snapshot),
+                            serverBefore,
+                            serverAfter,
+                            session,
+                        )
+                    keptPosition = placement == ReviewPlacement.KEEP_POSITION
+                    if (placement == ReviewPlacement.RETRY) {
                         val retry = snapshot.copy(writing = false, revision = UUID.randomUUID().toString())
                         checkpoint(retry)
                         return@locked ReviewOutcome(imported, retry.songs.size, result.exceptionOrNull(), placementFailed = true)
                     }
                 }
                 checkpoint(remaining)
-                ReviewOutcome(imported, pending, result.exceptionOrNull())
+                ReviewOutcome(imported, pending, result.exceptionOrNull(), placementFailed = keptPosition)
             }
         } catch (e: CancellationException) {
             if (e is PlaylistImportManager.CancelledImportException) throw e
@@ -402,9 +456,29 @@ class ReviewWriter(
                 .dao()
                 .getSongsByIds(
                     needsTitle,
-                ).filterNot { it.song.customTitle.isNullOrBlank() }
-                .mapTo(mutableSetOf()) { it.id }
-        return item.reconcileRows(local, server, success, committedFavorites, titled)
+                ).associate { it.id to it.song.customTitle }
+        val reconciled = item.reconcileRows(local, server, success, committedFavorites, titled)
+        if (item.remote && server != null) {
+            val mappings = local.associateBy { it.id }
+            val updates =
+                reconciled.saved.drop(item.saved.size).filter { row ->
+                    row.setVideoId != null && row.mappingId != null && mappings[row.mappingId]?.setVideoId.isNullOrBlank()
+                }
+            if (updates.isNotEmpty()) {
+                database.withDatabaseTransaction {
+                    check(item.account == reviewAccount())
+                    for (row in updates) {
+                        database.dao().recordImportedOccurrence(
+                            checkNotNull(item.playlistId),
+                            checkNotNull(row.mappingId),
+                            row.songId,
+                            checkNotNull(row.setVideoId),
+                        )
+                    }
+                }
+            }
+        }
+        return reconciled
     }
 
     private suspend fun recoverCreatedPlaylist(item: PendingImport): PlaylistEntity {
@@ -462,7 +536,7 @@ private fun PendingImport.reconcileRows(
     server: List<SongItem>?,
     success: Boolean,
     committedFavorites: Set<String>,
-    titled: Set<String>,
+    titled: Map<String, String?>,
 ): PendingImport {
     val placed = placing.associateBy { it.index }
     val reservedLocal = (saved + placing).mapNotNullTo(mutableSetOf()) { it.mappingId }
@@ -471,13 +545,27 @@ private fun PendingImport.reconcileRows(
     val localByMapping = local.associateBy { it.id }
     val remoteBySet = server.orEmpty().associateBy { it.playlistSetVideoId }
     val remoteById = server.orEmpty().filterNot { it.playlistSetVideoId in reservedRemote }.groupBy { it.id }
+    // A missing acknowledgement may be recovered only from a single new, unclaimed
+    // occurrence of this recording. Never choose between simultaneous copies by ordinal.
+    val unclaimed =
+        if (beforeRemote == null) {
+            emptyMap()
+        } else {
+            val known = reservedRemote + remoteReceipts.values + local.mapNotNull { it.setVideoId }
+            server
+                .orEmpty()
+                .filter { song ->
+                    val token = song.playlistSetVideoId
+                    !token.isNullOrBlank() && token !in beforeRemote && token !in known
+                }.groupBy { it.id }
+        }
     val counts = mutableMapOf<String, Int>()
     val completed = saved.toMutableList()
     val remaining =
         songs.filter { row ->
             if (!row.attempted || row.index in failedIndices) return@filter true
             val id = row.selectedId ?: return@filter true
-            if (!success && !favorites && row.source.reviewTitle() != null && id !in titled) return@filter true
+            if (!success && !favorites && row.source.reviewTitle()?.let { it != titled[id] } == true) return@filter true
             val recorded = placed[row.index]?.takeIf { it.songId == id }
             val occurrence = counts[id] ?: 0
             if (recorded == null) counts[id] = occurrence + 1
@@ -487,7 +575,7 @@ private fun PendingImport.reconcileRows(
                 } else {
                     localById[id]?.getOrNull(occurrence)
                 }
-            val acknowledged = recorded?.setVideoId ?: localRow?.setVideoId
+            val acknowledged = recorded?.setVideoId ?: remoteReceipts[row.index] ?: localRow?.setVideoId?.takeIf(String::isNotBlank)
             val remoteRow =
                 if (acknowledged != null) {
                     remoteBySet[acknowledged]?.takeIf { it.id == id }
@@ -506,8 +594,10 @@ private fun PendingImport.reconcileRows(
                     else -> localRow != null
                 }
             if (present && !favorites) {
-                // A newly added remote copy can only be moved using its own acknowledgement.
-                val remoteId = acknowledged ?: remoteRow?.playlistSetVideoId?.takeIf { beforeRemote == null || it in beforeRemote }
+                val remoteId =
+                    acknowledged ?: remoteRow?.playlistSetVideoId?.takeIf { token ->
+                        beforeRemote == null || token in beforeRemote || unclaimed[id]?.singleOrNull()?.playlistSetVideoId == token
+                    }
                 completed += SavedOccurrence(row.index, id, localRow?.id, remoteId, row.source)
             }
             !present
@@ -523,6 +613,7 @@ private fun PendingImport.reconcileRows(
         beforeMappings = null,
         beforeRemote = null,
         placing = emptyList(),
+        remoteReceipts = emptyMap(),
         sourceYouTubePlaylistId = null,
     )
 }

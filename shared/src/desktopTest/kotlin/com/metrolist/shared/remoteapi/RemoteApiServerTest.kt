@@ -112,7 +112,8 @@ class RemoteApiServerTest {
             val playlist = PlaylistEntity(id = "destination", name = "Test", isLocal = true)
             val incomplete =
                 assertFailsWith<ApiException> {
-                    playlistImportResponse(playlist, 2, listOf(resolved, TrackResolution.Failed(retry), resolved))
+                    val outcomes = listOf(resolved, TrackResolution.Failed(retry), resolved)
+                    playlistImportResponse(playlist, 2, outcomes, retryTracks(outcomes))
                 }
             val details = checkNotNull(incomplete.details)
             assertEquals(JsonPrimitive(2), details["added_songs"])
@@ -122,6 +123,11 @@ class RemoteApiServerTest {
             assertEquals(listOf("abcdefghijk", null, "abcdefghijk"), replay.map { it.videoId })
             assertEquals(retry, replay[1])
             assertEquals(retry.customTitle, replay[0].customTitle)
+            val large = TrackResolution.Failed(retry.copy(title = "界".repeat(1500)))
+            assertFailsWith<ApiException> { retryTracks(List(1000) { large }) }
+            val malformed = Json.parseToJsonElement("""{"title":"Signal","video_id":"invalid-id"}""").jsonObject.toPlaylistTrack()
+            assertTrue(malformed.canSearchByMetadata)
+            assertTrue(malformed.toUnmatchedTrack().toPlaylistTrack().canSearchByMetadata)
             val noSearch = direct.toPlaylistTrack().copy(searchAllowed = false)
             assertFalse(noSearch.toUnmatchedTrack().toPlaylistTrack().searchAllowed)
             for (placeholder in listOf("-1", "0", "null")) {

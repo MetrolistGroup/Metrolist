@@ -19,6 +19,7 @@ data class ReviewPlaylist(
     val account: String = reviewAccount(),
     val selectedIds: List<String?> = emptyList(),
     val selectedLabels: List<String?> = emptyList(),
+    val committedIndices: Set<Int> = emptySet(),
     val sourceYouTubePlaylistId: String? = null,
 )
 

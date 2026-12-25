@@ -44,6 +44,7 @@ import com.metrolist.shared.generated.resources.import_review_saved
 import com.metrolist.shared.generated.resources.import_review_saving
 import com.metrolist.shared.generated.resources.import_status_saving_tracks
 import com.metrolist.shared.playlistimport.PlaylistImportProgressIndicator
+import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
 import com.metrolist.shared.playlistimport.PlaylistResult
 import com.metrolist.shared.playlistimport.ReviewImportStatus
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -55,8 +56,9 @@ import kotlin.time.Duration.Companion.seconds
 internal fun ReviewImportIndicator(modifier: Modifier = Modifier) {
     val imports = ReviewImports.shared
     val current by imports.status.collectAsState()
+    val active by PlaylistImportStatusManager.activeImport.collectAsState()
     val status = current
-    if (status == null) {
+    if (status == null || (status is ReviewImportStatus.Finished && active?.isRunning == true)) {
         PlaylistImportProgressIndicator(modifier)
         return
     }
