@@ -54,7 +54,7 @@ For Android or iOS, you can verify the APK or IPA on a computer before transferr
 
 ## Before updating or uninstalling
 
-Export a backup from Metrolist's settings and keep it outside the installation directory or mobile app storage. Keep downloaded music separately if you need it. Do not assume a backup includes every downloaded audio file.
+Export a backup from Metrolist's settings and keep it outside the installation directory or mobile app storage. Keep downloaded music separately if you need it. Do not assume a backup includes every downloaded audio file. Backups do not include locally selected playlist or collection cover image files. Keep the original images separately so you can reuse them after reinstalling or restoring on another device.
 
 Use the same platform, architecture and installation method for updates. Avoid downgrading a database created by a newer version; see [downgrade safety](../crash-recovery.md). Uninstalling a mobile app deletes its local data. Removing a desktop application can leave settings, credentials, caches and downloaded music behind.
 
