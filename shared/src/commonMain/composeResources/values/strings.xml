@@ -5078,6 +5078,7 @@
     <!-- Translators: Progress or status message for matching tracks in the playlist import. %1$d is the current track number; %2$d is the total track count; %3$s is the track title. -->
     <!-- Translators: Progress or status message for matching tracks short in the playlist import. %1$d is the current track number; %2$d is the total track count. -->
     <string name="import_status_matching_tracks_short">Matching %1$d of %2$d…</string>
+    <string name="import_status_search_paused">YouTube Music is limiting searches. Checked %1$d of %2$d, waiting to continue…</string>
     <!-- Translators: Progress or status message for saving tracks in the playlist import. %1$d is the saved track count; %2$d is the total track count. -->
     <string name="import_status_saving_tracks">Saving to library: %1$d / %2$d…</string>
     <!-- Translators: Confirmation message about completed in the playlist import. -->
@@ -5620,6 +5621,7 @@
     <string name="listen_together_suggestion_waiting">Waiting for the host to review your suggestion</string>
     <string name="playlist_update_partially_failed">Playlist renamed, but the description could not be saved. Try editing the description again.</string>
     <string name="import_error_resolution_failed">Could not search for songs. Check your connection and try the import again.</string>
+    <string name="import_error_search_limited">YouTube Music is temporarily limiting searches from your network. Wait a while, then try the import again.</string>
     <string name="import_api_partial">Import incomplete. Use add_to_playlist with the returned playlist ID and retry_tracks to finish.</string>
     <string name="import_api_lookup_failed">No songs were added. Retry failed_tracks when YouTube Music is available.</string>
     <string name="import_api_no_matches">None of the tracks matched a song on YouTube Music.</string>
