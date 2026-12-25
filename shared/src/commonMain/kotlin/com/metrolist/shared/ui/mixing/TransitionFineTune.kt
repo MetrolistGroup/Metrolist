@@ -151,7 +151,7 @@ internal fun TransitionFineTune(
     matched: Boolean,
     modifier: Modifier = Modifier,
 ) {
-    Column(modifier.clip(RoundedCornerShape(24.dp)), verticalArrangement = Arrangement.spacedBy(2.dp)) {
+    Column(modifier.clip(RoundedCornerShape(CARD_CORNER)), verticalArrangement = Arrangement.spacedBy(2.dp)) {
         FineTuneItem(
             title = stringResource(Res.string.mixing_beat_match),
             description =
@@ -219,7 +219,7 @@ private fun FineTuneItem(
     modifier: Modifier,
     trailing: @Composable () -> Unit,
 ) {
-    val shape = MaterialTheme.shapes.extraSmall
+    val shape = RoundedCornerShape(INNER_CORNER)
     Surface(color = MaterialTheme.colorScheme.surfaceContainer, shape = shape, modifier = modifier) {
         Row(
             modifier =

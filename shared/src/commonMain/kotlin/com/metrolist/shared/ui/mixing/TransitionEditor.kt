@@ -16,7 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -58,6 +58,7 @@ import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.MixingTransitionEntity
@@ -503,14 +504,28 @@ private fun EditorHeader(
     }
 }
 
-@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+// The app theme's shapes are much rounder than Material's, too round for groups this dense.
+internal val CARD_CORNER = 12.dp
+internal val INNER_CORNER = 4.dp
+internal val CHIP_CORNER = 8.dp
+
+private fun chipShape(
+    start: Dp = CHIP_CORNER,
+    end: Dp = CHIP_CORNER,
+) = RoundedCornerShape(topStart = start, topEnd = end, bottomEnd = end, bottomStart = start)
+
 @Composable
 private fun EditorCard(
     index: Int,
     content: @Composable () -> Unit,
 ) {
     Surface(
-        shape = ListItemDefaults.segmentedShapes(index, count = 3).shape,
+        shape =
+            when (index) {
+                0 -> RoundedCornerShape(CARD_CORNER, CARD_CORNER, INNER_CORNER, INNER_CORNER)
+                2 -> RoundedCornerShape(INNER_CORNER, INNER_CORNER, CARD_CORNER, CARD_CORNER)
+                else -> RoundedCornerShape(INNER_CORNER)
+            },
         color = MaterialTheme.colorScheme.surfaceContainer,
         content = content,
     )
@@ -585,12 +600,12 @@ private fun AnalysisChip(
             val description = stringResource(Res.string.mixing_bpm, bpm)
             Segment(
                 text = bpm.toString(),
-                shape = if (key == null) CircleShape else ButtonGroupDefaults.connectedLeadingButtonShape,
+                shape = chipShape(end = if (key == null) CHIP_CORNER else INNER_CORNER),
                 modifier = Modifier.semantics { contentDescription = description },
             )
         }
         if (key != null) {
-            Segment(key, if (bpm == null) CircleShape else ButtonGroupDefaults.connectedTrailingButtonShape)
+            Segment(key, chipShape(start = if (bpm == null) CHIP_CORNER else INNER_CORNER))
         }
     }
 }
