@@ -1812,7 +1812,6 @@ fun PlayerScreen(
             var playerRootCoordinates by remember { mutableStateOf<LayoutCoordinates?>(null) }
             var playerRootHeightPx by remember { mutableFloatStateOf(0f) }
             var fullscreenTextBounds by remember { mutableStateOf<Rect?>(null) }
-            var fullscreenFavoriteBounds by remember { mutableStateOf<Rect?>(null) }
             val staticFullscreenArtwork =
                 usesFullscreenThumbnail && currentSong?.displayThumbnail != null && !uiState.isLyricsVisible &&
                     !showVideoSurface && !(renderAnimatedCover && isArtworkCover) && !usesCanvasThumbnail
@@ -1950,7 +1949,6 @@ fun PlayerScreen(
                                                     artworkCrossfade = artworkCrossfade,
                                                     snapTransition = fullscreenSwipeState.holdSide != 0,
                                                     textBounds = fullscreenTextBounds,
-                                                    favoriteBounds = fullscreenFavoriteBounds.takeIf { playerType == PlayerType.CLASSIC },
                                                     canvasContent =
                                                         if (renderAnimatedCover && !uiState.isLyricsVisible && isArtworkCover) {
                                                             { modifier, onFrame ->
@@ -2070,10 +2068,6 @@ fun PlayerScreen(
                                                                 controlsBesideArtwork = controlsBesideArtwork,
                                                                 snapTransition = true,
                                                                 textBounds = fullscreenTextBounds,
-                                                                favoriteBounds =
-                                                                    fullscreenFavoriteBounds.takeIf {
-                                                                        playerType == PlayerType.CLASSIC
-                                                                    },
                                                             )
                                                         }
                                                     }
@@ -3288,14 +3282,6 @@ fun PlayerScreen(
                                                             textBackgroundColor.takeIf {
                                                                 usesAdaptiveMonochromePlayerControls() && whiteOverArtwork
                                                             },
-                                                        favoriteModifier =
-                                                            Modifier
-                                                                .onGloballyPositioned { coordinates ->
-                                                                    playerRootCoordinates?.let { root ->
-                                                                        fullscreenFavoriteBounds =
-                                                                            root.localBoundingBoxOf(coordinates, clipBounds = false)
-                                                                    }
-                                                                },
                                                         contentColor = playerAccentContentColor(),
                                                         buttonColor = playerAccentContainerColor(),
                                                         onButtonColor = playerOnAccentContentColor(),
