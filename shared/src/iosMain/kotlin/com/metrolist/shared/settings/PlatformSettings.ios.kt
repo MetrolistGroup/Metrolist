@@ -21,5 +21,3 @@ internal fun recoverIosCredentials(): Boolean {
 internal actual fun defaultMinimizeToTrayOnClose(): Boolean = false
 
 internal actual fun isDesktopMac(): Boolean = false
-
-internal actual fun defaultAppIconKey(): String = if (isSeasonalIconDefault()) "CHRISTMAS" else "ORIGINAL"
