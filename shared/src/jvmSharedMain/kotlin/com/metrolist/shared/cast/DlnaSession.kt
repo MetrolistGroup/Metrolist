@@ -116,6 +116,7 @@ internal class DlnaSession(
 
     private val pollingLock = Any()
     private val seekLock = Any()
+    private val volumeLock = Any()
     private val seekGeneration = AtomicLong(0L)
 
     private var restartPending = false
@@ -416,10 +417,13 @@ internal class DlnaSession(
                     )
                 }
             }.onSuccess {
-                val actualVolume = readVolume(logFailure = false) ?: requestedVolume / 100f
-                synchronized(seekLock) {
-                    _state.value = _state.value.copy(volume = actualVolume)
-                    lastVolumePoll = TimeSource.Monotonic.markNow()
+                // Readbacks run in order so that an older one cannot replace a newer volume.
+                synchronized(volumeLock) {
+                    val actualVolume = readVolume(logFailure = false) ?: requestedVolume / 100f
+                    synchronized(seekLock) {
+                        _state.value = _state.value.copy(volume = actualVolume)
+                        lastVolumePoll = TimeSource.Monotonic.markNow()
+                    }
                 }
             }.onFailure {
                 Logger.w("DlnaSession", "Volume control failed: ${it::class.simpleName}")
@@ -461,7 +465,7 @@ internal class DlnaSession(
         val volumeDue = volumePoll?.elapsedNow()?.inWholeMilliseconds?.let { it >= VOLUME_POLL_INTERVAL_MS } != false
         val polledVolume = if (volumeDue) readVolume(logFailure = false) else null
         synchronized(seekLock) {
-            if (pollGeneration != mediaGeneration || pollSeekGeneration != seekGeneration.get()) return
+            if (closed || pollGeneration != mediaGeneration || pollSeekGeneration != seekGeneration.get()) return
             val current = _state.value
             val trackUri = position.text("TrackURI")
             if (descriptor.isSonos && isForeignSonosTrack(trackUri)) return
@@ -506,7 +510,7 @@ internal class DlnaSession(
             }
             val isPlaying = transportState == "PLAYING" || transportState == "TRANSITIONING"
             val isBuffering = transportState == "TRANSITIONING"
-            if (pollGeneration != mediaGeneration || pollSeekGeneration != seekGeneration.get()) return
+            if (closed || pollGeneration != mediaGeneration || pollSeekGeneration != seekGeneration.get()) return
             if (!trackUri.isNullOrEmpty() && lastPlayingTrackUri != null && trackUri != lastPlayingTrackUri) {
                 restartPending = false
                 lastPlayingPositionMs = null
