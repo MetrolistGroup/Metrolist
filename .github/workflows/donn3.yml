@@ -84,6 +84,44 @@ jobs:
       - shell: bash
         run: |
           bash gradlew :androidApp:assembleStandardBenchmark --no-daemon -PappVersion="${{ steps.ver.outputs.version }}" -PdonnifyBuild="$GITHUB_RUN_NUMBER" -Dorg.gradle.jvmargs=-Xmx8g
+      - name: Cocokkan sertifikat APK dengan rilis sebelumnya
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          APK=$(ls androidApp/build/outputs/apk/standard/benchmark/*.apk | head -n 1)
+          SDK="${ANDROID_HOME:-$ANDROID_SDK_ROOT}"
+          APKSIGNER=$(find "$SDK" -type f -path '*/build-tools/*/apksigner' 2>/dev/null | sort -V | tail -n 1)
+          if [ -z "$APKSIGNER" ]; then
+            echo "::error::apksigner tidak ditemukan di SDK Android"
+            exit 1
+          fi
+          NEW=$(bash "$APKSIGNER" verify --print-certs "$APK" | awk -F': ' '/certificate SHA-256 digest/ {print $2; exit}')
+          if [ -z "$NEW" ]; then
+            echo "::error::Sertifikat APK baru tidak bisa dibaca"
+            exit 1
+          fi
+          echo "Sertifikat APK baru: $NEW"
+          PREV=$(gh release list --repo "$GITHUB_REPOSITORY" --limit 1 --json tagName -q '.[0].tagName' || true)
+          if [ -z "$PREV" ]; then
+            echo "Belum ada rilis sebelumnya, sertifikat ini akan jadi acuan update."
+            exit 0
+          fi
+          mkdir -p previous-apk
+          if ! gh release download "$PREV" --repo "$GITHUB_REPOSITORY" --pattern Donnify.apk --dir previous-apk --clobber; then
+            echo "::warning::Rilis $PREV tidak punya Donnify.apk, pembandingan sertifikat dilewati"
+            exit 0
+          fi
+          OLD=$(bash "$APKSIGNER" verify --print-certs previous-apk/Donnify.apk | awk -F': ' '/certificate SHA-256 digest/ {print $2; exit}')
+          if [ -z "$OLD" ]; then
+            echo "::warning::Sertifikat APK rilis $PREV tidak bisa dibaca, pembandingan dilewati"
+            exit 0
+          fi
+          if [ "$OLD" != "$NEW" ]; then
+            echo "::error::Sertifikat APK berbeda dari rilis $PREV ($OLD). Update di atas versi lama akan gagal; pastikan secret DEBUG_KEYSTORE_B64 masih memakai keystore yang sama."
+            exit 1
+          fi
+          echo "Sertifikat sama dengan rilis $PREV, update di atas versi lama aman."
       - name: Terbitkan APK ke Releases
         shell: bash
         env:

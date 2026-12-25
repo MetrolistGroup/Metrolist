@@ -16,11 +16,14 @@ import android.graphics.RadialGradient
 import android.graphics.RectF
 import android.graphics.Shader
 import android.graphics.Typeface
+import android.os.PowerManager
 import android.text.Layout
 import android.text.StaticLayout
 import android.text.TextPaint
 import android.text.TextUtils
 import androidx.core.graphics.ColorUtils
+import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.utils.PowerSaver
 import kotlin.math.max
 import kotlin.math.min
 import kotlin.math.roundToInt
@@ -46,7 +49,19 @@ internal class GlassEnv(
     val screenWidthDp: Float,
     val screenHeightDp: Float,
     val wallpaper: Bitmap?,
+    val reduceEffects: Boolean,
 )
+
+/** True when Battery Saver or the low-battery threshold asks widgets to skip heavy drawing. */
+internal fun powerSaverActive(context: Context): Boolean {
+    val systemSaver =
+        try {
+            context.getSystemService(PowerManager::class.java)?.isPowerSaveMode == true
+        } catch (error: Exception) {
+            false
+        }
+    return (systemSaver || PowerSaver.deviceLow) && Settings.shared.autoSaverOnPowerSave
+}
 
 internal fun glassEnv(
     context: Context,
@@ -58,6 +73,7 @@ internal fun glassEnv(
         metrics.widthPixels / metrics.density,
         metrics.heightPixels / metrics.density,
         if (style.background == GlassBackground.FROSTED) GlassPrefs.wallpaper(context) else null,
+        powerSaverActive(context),
     )
 }
 
@@ -71,7 +87,9 @@ internal class GlassCanvas(
     val canvas: Canvas
 
     init {
-        val scale = min(env.density, sqrt(PIXEL_BUDGET / (width * height))).coerceAtLeast(1f)
+        val budget = if (env.reduceEffects) 260_000f else PIXEL_BUDGET
+        val minScale = if (env.reduceEffects) 0.75f else 1f
+        val scale = min(env.density, sqrt(budget / (width * height))).coerceAtLeast(minScale)
         bitmap =
             Bitmap.createBitmap(
                 (width * scale).roundToInt().coerceAtLeast(1),
@@ -205,8 +223,12 @@ internal fun GlassCanvas.drawGlassBase(
     corner: Float = style.corner.toFloat(),
     rim: Boolean = true,
 ) {
+    val resolvedAccent = style.accentColor(accent)
     val rect = RectF(0f, 0f, width, height)
     val clip = Path().apply { addRoundRect(rect, corner, corner, Path.Direction.CW) }
+    val layerAlpha = ((100 - style.transparency.coerceIn(0, 100)) * 255 / 100).coerceIn(0, 255)
+    val layered = layerAlpha < 255
+    if (layered) canvas.saveLayerAlpha(0f, 0f, width, height, layerAlpha)
     canvas.save()
     canvas.clipPath(clip)
 
@@ -223,12 +245,12 @@ internal fun GlassCanvas.drawGlassBase(
                     0f,
                     width,
                     height,
-                    ColorUtils.blendARGB(accent, 0xFF0A0A0D.toInt(), 0.80f),
+                    ColorUtils.blendARGB(resolvedAccent, 0xFF0A0A0D.toInt(), 0.80f),
                     0xFF08080A.toInt(),
                     Shader.TileMode.CLAMP,
                 )
             canvas.drawRect(rect, base)
-            val soft = art?.let { softCover(it) }
+            val soft = if (env.reduceEffects) null else art?.let { softCover(it) }
             if (soft != null) {
                 val blurPaint = Paint(Paint.ANTI_ALIAS_FLAG or Paint.FILTER_BITMAP_FLAG)
                 blurPaint.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(1.4f) })
@@ -253,8 +275,8 @@ internal fun GlassCanvas.drawGlassBase(
 
         GlassBackground.TINT -> {
             val body = Paint(Paint.ANTI_ALIAS_FLAG)
-            val strong = ColorUtils.setAlphaComponent(accent, (30 + strength * 0.9f).toInt().coerceAtMost(200))
-            val weak = ColorUtils.setAlphaComponent(accent, (10 + strength * 0.3f).toInt())
+            val strong = ColorUtils.setAlphaComponent(resolvedAccent, (30 + strength * 0.9f).toInt().coerceAtMost(200))
+            val weak = ColorUtils.setAlphaComponent(resolvedAccent, (10 + strength * 0.3f).toInt())
             body.shader = LinearGradient(width, height, 0f, 0f, strong, weak, Shader.TileMode.CLAMP)
             canvas.drawRect(rect, body)
             val veil = Paint()
@@ -315,7 +337,7 @@ internal fun GlassCanvas.drawGlassBase(
                 width * 0.92f,
                 height,
                 width * 0.65f,
-                ColorUtils.setAlphaComponent(accent, 70),
+                ColorUtils.setAlphaComponent(resolvedAccent, 70),
                 Color.TRANSPARENT,
                 Shader.TileMode.CLAMP,
             )
@@ -324,6 +346,7 @@ internal fun GlassCanvas.drawGlassBase(
 
     canvas.restore()
     if (rim) drawGlassRim(corner)
+    if (layered) canvas.restore()
 }
 
 /** Cuts the part of the wallpaper that sits behind this widget and blurs it. */
@@ -342,9 +365,9 @@ private fun GlassCanvas.frostedPiece(wallpaper: Bitmap): Bitmap? =
         val srcT = ((top - offY) / factor).coerceIn(0f, wallpaper.height - srcH)
         val cut = Bitmap.createBitmap(wallpaper, srcL.toInt(), srcT.toInt(), srcW.toInt().coerceAtLeast(1), srcH.toInt().coerceAtLeast(1))
         val blur = style.blur.coerceIn(0, 100)
-        val target = (120 - blur).coerceAtLeast(14)
+        val target = if (env.reduceEffects) 36 else (120 - blur).coerceAtLeast(14)
         val small = Bitmap.createScaledBitmap(cut, target, (target * srcH / srcW).toInt().coerceAtLeast(2), true)
-        if (blur > 0) boxBlur(small, 2, 2) else small
+        if (blur > 0 && !env.reduceEffects) boxBlur(small, 2, 2) else small
     } catch (error: Exception) {
         null
     }
@@ -498,6 +521,7 @@ internal fun GlassCanvas.roundImage(
     accent: Int,
     placeholder: String = "\u266A",
 ) {
+    val resolvedAccent = style.accentColor(accent)
     if (bitmap == null || bitmap.isRecycled || bitmap.width <= 0 || bitmap.height <= 0) {
         val fill = Paint(Paint.ANTI_ALIAS_FLAG)
         fill.shader =
@@ -506,8 +530,8 @@ internal fun GlassCanvas.roundImage(
                 rect.top,
                 rect.right,
                 rect.bottom,
-                ColorUtils.setAlphaComponent(accent, 150),
-                ColorUtils.setAlphaComponent(accent, 60),
+                ColorUtils.setAlphaComponent(resolvedAccent, 150),
+                ColorUtils.setAlphaComponent(resolvedAccent, 60),
                 Shader.TileMode.CLAMP,
             )
         canvas.drawRoundRect(rect, radius, radius, fill)

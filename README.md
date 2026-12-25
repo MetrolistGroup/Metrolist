@@ -51,7 +51,7 @@ Donnify adalah fork dari [Metrolist](https://github.com/MetrolistGroup/Metrolist
 
 | | |
 |---|---|
-| **Kaca** | Bar navigasi dan mini player melayang bergaya kaca. Pill **Audio / Video** di pemutar ikut bergaya kaca. Tingkat efeknya diatur di **Glass & widgets**, dan **Performance** membatasi efek visual untuk HP yang lebih lemah. |
+| **Kaca** | Bar navigasi dan mini player melayang bergaya kaca. Pill **Audio / Video** di pemutar ikut bergaya kaca. Tingkat efeknya diatur di **Glass & widgets**, dan **Performance** membatasi efek visual untuk HP yang lebih lemah. Tiap widget kaca punya pengaturan sendiri: latar, warna aksen, transparansi, dan font. Saat Hemat Baterai aktif, blur berat dimatikan otomatis. |
 | **Pemutar** | Mode *ambient* layar penuh. **Bentuk suara** punya 18 preset (Bass tebal, Lo-fi, Pelan + gema, dan lainnya), bisa disesuaikan dan disimpan sendiri. Lirik tampil dengan **romanisasi dan terjemahan**. |
 | **Profil** | Nama dengan **chip streak** berapi yang bergerak dan menunjukkan progres (misalnya `4/7`). Bubble mood, lagu favorit di atas, dan **podium top artist** dengan juara 1 di tengah. Putaran berulang tetap dihitung. |
 | **Streak** | Streak yang padam bisa **dipulihkan**: maksimal **5× per bulan**, dengan syarat sudah mendengarkan **minimal 10 menit** hari itu. Best streak dan strip minggu ada di sheet streak. |
@@ -71,7 +71,7 @@ Semua fitur bawaan Metrolist tetap ada: login atau tanpa login, scrobbling, List
 3. **Update**: unduh APK terbaru dan pasang di atas yang lama. Data tetap aman selama tanda tangannya sama.
 
 > [!NOTE]
-> Rilis dibuat otomatis oleh GitHub Actions setiap ada build baru. Nomor build sama dengan nomor rilisnya (`v<nomor>.0.0`).
+> Rilis dibuat otomatis oleh GitHub Actions setiap ada build baru. Nomor build sama dengan nomor rilisnya (`v<nomor>.0.0`). Sebelum diterbitkan, sertifikat APK dicocokkan dengan rilis sebelumnya supaya update di atas versi lama tetap bisa dipasang.
 
 <details>
 <summary><b>Build sendiri</b></summary>

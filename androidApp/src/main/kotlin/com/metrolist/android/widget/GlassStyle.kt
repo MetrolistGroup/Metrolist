@@ -72,13 +72,28 @@ internal enum class GlassFont(
         }
 }
 
+internal enum class GlassAccent(
+    val color: Int?,
+) {
+    AUTO(null),
+    SKY(0xFF8AB4FF.toInt()),
+    ROSE(0xFFFF8FB8.toInt()),
+    MINT(0xFF7FE3C4.toInt()),
+    VIOLET(0xFFC5A3FF.toInt()),
+    AMBER(0xFFFFC56B.toInt()),
+    CORAL(0xFFFF8A6B.toInt()),
+}
+
 internal data class GlassStyle(
     val background: GlassBackground = GlassBackground.CLEAR,
     val tone: GlassTone = GlassTone.LIGHT,
     val font: GlassFont = GlassFont.CLEAN,
+    val accent: GlassAccent = GlassAccent.AUTO,
     val corner: Int = 28,
     /** 0..100: how much the glass fills or tints. */
     val strength: Int = 40,
+    /** 0..100: makes the glass background more see-through without fading the text and controls. */
+    val transparency: Int = 0,
     /** 0..100: blur of the Frosted wallpaper. */
     val blur: Int = 60,
     /** 0..100: where the widget sits on the screen, used to cut the right piece of the wallpaper. */
@@ -91,6 +106,8 @@ internal data class GlassStyle(
     val tertiary: Int get() = if (light) Color.argb(128, 255, 255, 255) else Color.argb(132, 14, 14, 18)
     val hairline: Int get() = if (light) Color.argb(48, 255, 255, 255) else Color.argb(46, 14, 14, 18)
     val seeThrough: Boolean get() = background != GlassBackground.DARK
+
+    fun accentColor(fallback: Int): Int = accent.color ?: fallback
 }
 
 private inline fun <reified E : Enum<E>> enumOr(
@@ -121,8 +138,10 @@ internal object GlassPrefs {
             background = enumOr(p.getString("$id.background", null), d.background),
             tone = enumOr(p.getString("$id.tone", null), d.tone),
             font = enumOr(p.getString("$id.font", null), d.font),
+            accent = enumOr(p.getString("$id.accent", null), d.accent),
             corner = p.getInt("$id.corner", d.corner),
             strength = p.getInt("$id.strength", d.strength),
+            transparency = p.getInt("$id.transparency", d.transparency),
             blur = p.getInt("$id.blur", d.blur),
             posX = p.getInt("$id.posX", d.posX),
             posY = p.getInt("$id.posY", d.posY),
@@ -139,8 +158,10 @@ internal object GlassPrefs {
             .putString("$id.background", style.background.name)
             .putString("$id.tone", style.tone.name)
             .putString("$id.font", style.font.name)
+            .putString("$id.accent", style.accent.name)
             .putInt("$id.corner", style.corner)
             .putInt("$id.strength", style.strength)
+            .putInt("$id.transparency", style.transparency)
             .putInt("$id.blur", style.blur)
             .putInt("$id.posX", style.posX)
             .putInt("$id.posY", style.posY)
