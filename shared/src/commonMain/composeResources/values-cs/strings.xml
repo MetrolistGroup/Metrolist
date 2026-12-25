@@ -504,6 +504,7 @@
     <string name="app_icon_gradient_light">Přechod světlý</string>
     <string name="app_icon_train_black">Vlak černý</string>
     <string name="app_icon_train_white">Vlak bílý</string>
+    <string name="app_icon_christmas">Vánoční</string>
     <string name="app_icon_palestine">Palestina</string>
     <string name="app_icon_plus">Plus</string>
     <string name="app_icon_pink_sass">Drzá růžová</string>
@@ -586,6 +587,9 @@
     <string name="lyrics_provider_kugou_description">Texty ve formátu LRC synchonizované po řádcích s odpovídající délkou skladeb, vhodné zejména pro čínskou a asijskou hudbu</string>
     <string name="lyrics_provider_paxsenix_description">Paxsenix vyhledává na Apple Music a stahuje texty skladeb synchronizované po slovech, doprovodné vokály a přepisy</string>
     <string name="lyrics_provider_lyrics_plus_description">Vícezdrojový poskytovatel s časováním slov či řádků, rolemi zpěváků, doprovodnými vokály a přepisy</string>
+    <string name="lyrics_provider_youtube_captions_description">Titulky z konkrétního videa na YouTube, s časováním slov, pokud je k dispozici</string>
+    <string name="lyrics_provider_youtube_music_description">Texty skladeb synchronizované po řádcích nebo prosté texty z YouTube Music</string>
+    <string name="lyrics_provider_simpmusic_description">Komunitní texty přiřazené podle ID na YouTube. Automatické vyhledávání používá tento zdroj pouze pro hudební videa.</string>
     <string name="lyrics_provider_unknown_description">Další zdroj textů skladeb</string>
     <string name="lyrics_text_position_left">Vlevo</string>
     <string name="lyrics_text_position_center">Uprostřed</string>
@@ -777,6 +781,7 @@
     <string name="listenbrainz_invalid_server_url">Zadejte adresu http nebo https</string>
     <string name="scrobble_create_account">Vytvořit účet</string>
     <string name="scrobbling">Scrobbling</string>
+    <string name="scrobbling_description">Odesílat přehrané skladby do všech zapnutých služeb</string>
     <string name="scrobble_connected_as">Připojeno jako %1$s</string>
     <string name="sonosphere_enable_description">Odesílat přehrané skladby do Sonosphere</string>
     <string name="sonosphere_now_playing_description">Zobrazovat aktuálně přehrávanou skladbu na Sonosphere</string>
@@ -918,6 +923,7 @@
     <string name="updates_changelogs">Seznamy změn</string>
     <string name="updates_last_check">Poslední úspěšná kontrola aktualizací</string>
     <string name="updates_pending_title">Čekající aktualizace</string>
+    <string name="updates_downloading_title">Stahování aktualizace</string>
     <string name="updates_installing_title">Aktualizace se instaluje</string>
     <string name="updates_installing_description">Aktualizace se stahuje a instaluje</string>
     <string name="updates_installing_prompt_description">Pokud se zobrazí systémová výzva k aktualizaci, potvrďte ji. Během instalace v systému Android se Metrolist na chvíli zavře.</string>
@@ -981,6 +987,7 @@
     <string name="device_connect_pair_code_accessibility">Párovací kód: %1$s</string>
     <string name="device_connect_waiting_peer">Čekání na druhé zařízení…</string>
     <string name="device_connect_forget">Zapomenout</string>
+    <string name="device_connect_forget_failed">Nepodařilo se uložit, že bylo zařízení odebráno. Znovu otevřete Metrolist a ověřte, že již není spárované.</string>
     <string name="device_connect_forget_message">Toto zařízení musí být spárováno znovu, před tím než se může znovu připojit.</string>
     <string name="device_connect_offline">Offline</string>
     <string name="device_connect_device_type_android_phone">Android telefon</string>
@@ -1017,6 +1024,9 @@
     <string name="ai_openrouter_oauth_active">Přihlášeno přes OpenRouter. Aplikace ignoruje níže uvedený API klíč, dokud jste přihlášeni.</string>
     <string name="ai_model_same_as_translation">Stejný jako překladový model</string>
     <string name="ai_model_search">Vyhledávání modelů</string>
+    <string name="ai_model_recommended">Doporučeno pro texty skladeb</string>
+    <string name="ai_model_others">Ostatní modely, které nebyly vyzkoušeny pro texty skladeb</string>
+    <string name="ai_model_show_all">Zobrazit všechny modely</string>
     <string name="ai_model_custom_id">Použít vlastní ID modelu</string>
     <string name="ai_model_price">%1$s vstup / %2$s výstup za 1M tokenů</string>
     <string name="ai_model_free">Bezplatný</string>
@@ -1045,6 +1055,7 @@
     <string name="ai_api_key_optional">Volitelné, bezplatné modely fungují bez klíče</string>
     <string name="ai_system_prompt_label">Systémový prompt</string>
     <string name="ai_translation_enable">Překládat texty skladeb</string>
+    <string name="ai_translation_enable_online_description">Zobrazovat texty skladeb ve vašem jazyce pod původním textem. Metrolist odesílá slova skladby online AI službě.</string>
     <string name="ai_translation_mode_literal">Překlad</string>
     <string name="ai_translation_mode_transcribed">Přepis</string>
     <string name="device_language">Jazyk zařízení</string>
@@ -1579,6 +1590,15 @@
     <string name="crossfade_gapless_desc">Neprolínat, pokud je album bez mezer</string>
     <!-- Romanization Settings -->
     <string name="lyrics_show_translations">Zobrazit překlady</string>
+    <string name="lyrics_translation_ai_running">Překládání pomocí AI…</string>
+    <string name="lyrics_translation_ai_shown">Přeloženo pomocí AI</string>
+    <string name="lyrics_translation_ai_available">Zapněte pro překlad pomocí AI</string>
+    <string name="lyrics_translation_ai_set_up">Nastavte AI pro čtení textů skladeb ve vašem jazyce</string>
+    <string name="lyrics_translation_source_shown">Dodáno s textem skladby</string>
+    <string name="lyrics_translation_hidden">Překlad je připraven. Zapněte pro jeho zobrazení.</string>
+    <string name="lyrics_translation_none">Tato skladba nepotřebuje překlad</string>
+    <string name="lyrics_translation_again">Přeložit znovu</string>
+    <string name="lyrics_translation_again_description">Požádat AI o nový překlad</string>
     <string name="lyrics_romanize_title">Přepis do latinky</string>
     <!-- Lyrics Offset Settings -->
     <string name="lyrics_offset">Posun textu skladby</string>
@@ -1602,6 +1622,8 @@
     <string name="cast_playback_failed">Zařízení pro přehrávání nemohlo provést tuto akci.</string>
     <string name="cast_stream_port_unavailable">Nepodařilo se otevřít místní port pro odesílání obsahu. Zkontrolujte, zda je tato síť dostupná.</string>
     <string name="cast_stream_unreachable">Reproduktor si nevyžádal zvukový stream. Zkontrolujte, zda brána firewall povoluje příchozí streamovací připojení z reproduktoru a zda jsou obě zařízení ve stejné síti.</string>
+    <string name="cast_sonos_upnp_disabled">Sonos blokuje aplikaci Metrolist. V aplikaci Sonos přejděte na Účet &gt; Soukromí a zabezpečení &gt; Zabezpečení připojení a zapněte možnost UPnP.</string>
+    <string name="cast_receiver_taken_over">Odesílání bylo ukončeno, protože se na tomto reproduktoru začalo přehrávat něco jiného.</string>
     <string name="lyrics_romanization_syllable_title">Přepis slabik v latince pod slovy</string>
     <string name="lyrics_romanization_syllable_description">Zobrazit přepis v latince pod každým slovem u textů synchronizovaných po slovech (ve stylu Apple Music)</string>
     <string name="username">Uživatelské jméno</string>
@@ -1785,6 +1807,10 @@
     <string name="account_logout_confirm">Opravdu se chcete odhlásit?</string>
     <string name="account_logout_message">Budete odhlášeni ze svého účtu YouTube Music v tomto zařízení. Stažený a místní obsah zůstane dostupný.</string>
     <string name="account_sign_in">Přihlásit se</string>
+    <string name="account_keyring_required">Pro obnovení účtu odemkněte systémovou klíčenku.</string>
+    <string name="account_linux_keyring_required">Pro obnovení účtu nainstalujte nástroj secret-tool (libsecret) a odemkněte klíčenku.</string>
+    <string name="account_keyring_save_required">Pro bezpečné uložení údajů k účtu odemkněte nebo vytvořte systémovou klíčenku.</string>
+    <string name="account_unlock_keyring">Odemknout klíčenku</string>
     <string name="account_logout_webview_failed">Odhlášení bylo úspěšné, ale přihlašovací data prohlížeče WebView se nepodařilo odstranit.</string>
     <string name="account_webview_remove_failed">Přihlašovací data prohlížeče WebView se nepodařilo odstranit.</string>
     <string name="account_retry_cleanup">Zkusit znovu odebrat</string>
@@ -2016,6 +2042,7 @@
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
     <string name="edit_sidebar">Upravit postranní panel</string>
+    <string name="edit_sidebar_summary">Zobrazit, skrýt nebo změnit pořadí položek v postranním panelu</string>
     <string name="exit_fullscreen">Opustit režim celé obrazovky</string>
     <string name="fullscreen">Celá obrazovka</string>
     <string name="go_back">Zpět</string>
@@ -2328,14 +2355,22 @@
     <string name="import_status_fetching_metadata">Načítání metadat playlistu…</string>
     <string name="import_status_fetching_tracks">Načítání skladeb: %1$d/%2$s…</string>
     <string name="import_status_matching_tracks_short">Párování %1$d z %2$d…</string>
+    <string name="import_status_search_paused">YouTube Music omezuje vyhledávání. Zkontrolováno %1$d z %2$d, čekání na pokračování…</string>
     <string name="import_status_saving_tracks">Ukládání do knihovny: %1$d/%2$d…</string>
     <string name="import_status_completed">Import úspěšně dokončen</string>
+    <plurals name="import_unresolved_songs">
+        <item quantity="one">%1$d skladbu se nepodařilo načíst ani spárovat.</item>
+        <item quantity="few">%1$d skladby se nepodařilo načíst ani spárovat.</item>
+        <item quantity="many">%1$d skladby se nepodařilo načíst ani spárovat.</item>
+        <item quantity="other">%1$d skladeb se nepodařilo načíst ani spárovat.</item>
+    </plurals>
     <string name="import_status_failed">Import selhal</string>
     <string name="import_notification_progress_channel_name">Průběh importu playlistu</string>
     <string name="import_notification_channel_name">Import playlistů</string>
     <string name="import_notification_channel_desc">Zobrazit průběh a výsledky importů playlistů</string>
     <string name="import_notification_in_progress">Importování %1$s</string>
     <string name="import_notification_success">Úspěšně importováno %1$d skladeb do %2$s</string>
+    <string name="import_notification_partial">Importováno %1$d skladeb do "%2$s" (%3$d se nepodařilo načíst ani spárovat)</string>
     <string name="import_notification_failed">Nepodařilo se importovat %1$s: %2$s</string>
     <string name="import_error_unsupported_link">Tento odkaz nebyl rozpoznán nebo není podporován.</string>
     <string name="import_error_empty_playlist">Playlist nemá žádné importovatelné skladby.</string>
@@ -2431,6 +2466,7 @@
     <string name="csv_column_label">Sloupec %1$d</string>
     <string name="csv_named_column">Sloupec %1$d: %2$s</string>
     <string name="csv_url_column">YouTube URL nebo ID</string>
+    <string name="csv_mapping_hint">Vyberte sloupec s názvem nebo adresou URL na YouTube. Bez umělce se importují pouze jedinečné shody názvů. Pro každé pole použijte jiný sloupec.</string>
     <string name="display_settings">Zobrazení</string>
     <string name="display_density">Hustota zobrazení</string>
     <string name="refresh_rate_title">Preferovaná obnovovací frekvence</string>
@@ -2476,6 +2512,7 @@
     <string name="no_compatible_devices">Nebylo nalezeno zařízení kompatibilní s Google Cast, FCast, DLNA nebo Metrolist.</string>
     <string name="playlist_order_original">Pořadí skladeb v playlistu</string>
     <string name="album_order_original">Pořadí alb</string>
+    <string name="show_player_collapse_button">Zobrazit tlačítko pro sbalení přehrávače</string>
     <string name="show_player_cast_button">Zobrazit tlačítko odesílání</string>
     <string name="show_player_video_button">Zobrazit přepínač zvuku a videa</string>
     <string name="onboarding_language_lyrics_description">Vyberte jazyk aplikace a způsob zobrazení textů skladeb.</string>
@@ -2678,6 +2715,8 @@
     <string name="learn_more">Zjistit více</string>
     <string name="shortcut_toggle_expanded">Přepnout rozbalení přehrávače</string>
     <string name="desktop_display_unavailable">Metrolist se nemohl připojit k displeji X této relace. Spusťte jej z prostředí plochy s nastavenou proměnnou DISPLAY.</string>
+    <string name="desktop_wayland_unavailable">Metrolist nemohl otevřít okno na Waylandu a X11 není k dispozici jako záloha. Aktualizujte grafické ovladače nebo se přihlaste do relace X11.</string>
+    <string name="desktop_wayland_unavailable_flatpak">Metrolist nemohl otevřít okno na Waylandu a tento Flatpak nemůže použít X11 jako zálohu. Pro povolení X11 spusťte v terminálu tento příkaz a znovu spusťte Metrolist:\n\n%1$s</string>
     <string name="webkit_install_hint">Vestavěné přihlašování vyžaduje WebKitGTK 4.1 (%1$s). Nainstalujte jej pomocí správce balíčků systému.</string>
     <string name="webkit_install_command">Nainstalujte jej příkazem:\n%1$s</string>
     <string name="webkit_appimage_hint">Sestavení AppImage také používají pro přihlášení systémové knihovny WebKitGTK.</string>
@@ -2705,9 +2744,11 @@
     </plurals>
     <string name="queue_youtube_history_paused_desc">Obnovte zaznamenávání historie poslechu, aby se přehrání v režimu offline ukládala k pozdějšímu odeslání</string>
     <string name="search_online_failed">Online vyhledávání selhalo. Zkontrolujte připojení a zkuste to znovu.</string>
+    <string name="music_link_failed">Tento odkaz ze Spotify nebo Apple Music se nepodařilo otevřít. Zkontrolujte odkaz a připojení k internetu a zkuste to znovu.</string>
     <string name="youtube_request_failed">Obsah z YouTube Music se nepodařilo načíst. Zkuste to znovu.</string>
     <string name="youtube_request_failed_http">Chyba při zpracování požadavku YouTube Music (HTTP %1$d). Zkuste to znovu později.</string>
     <string name="search_load_more_failed">Nepodařilo se načíst další výsledky.</string>
+    <string name="discord_error_activity_rejected">Discord nemohl tuto aktivitu přečíst. Změňte nastavení Rich Presence a obnovte.</string>
     <string name="discord_error_gateway_configuration">Discord odmítl nastavení připojení. Před dalším pokusem aktualizujte Metrolist.</string>
     <string name="discord_preview_buttons_adjusted">Discord zkracuje dlouhé popisky tlačítek a vynechává tlačítka s příliš dlouhými odkazy. Tento náhled ukazuje tlačítka, která budou odeslána.</string>
     <string name="discord_presence_status_warning">Rich Presence odešle do služby Discord stav Online. Může přepsat stav Neviditelný nebo Nerušit, i po zastavení přehrávání.</string>
@@ -2727,6 +2768,13 @@
     <string name="listen_together_suggestion_waiting">Čeká se, až hostitel posoudí váš návrh</string>
     <string name="playlist_update_partially_failed">Playlist byl přejmenován, ale popis se nepodařilo uložit. Zkuste popis upravit znovu.</string>
     <string name="import_error_resolution_failed">Nepodařilo se vyhledat skladby. Zkontrolujte připojení a zkuste import znovu.</string>
+    <string name="import_error_search_limited">YouTube Music dočasně omezuje vyhledávání z vaší sítě. Chvíli počkejte a zkuste import znovu.</string>
+    <string name="import_api_partial">Import je neúplný. Pro dokončení použijte add_to_playlist s vráceným ID playlistu a parametrem retry_tracks.</string>
+    <string name="import_api_lookup_failed">Nebyly přidány žádné skladby. Až bude YouTube Music dostupný, zopakujte akci s parametrem failed_tracks.</string>
+    <string name="import_api_no_matches">Žádná ze stop neodpovídá žádné skladbě na YouTube Music.</string>
+    <string name="import_api_missing_track">Každá stopa musí mít název nebo platné ID videa.</string>
+    <string name="import_api_invalid_search">Očekávána hodnota boolean pro search_allowed.</string>
+    <string name="import_api_invalid_duration">Očekávány celé sekundy nebo hodnota -1 pro neznámou délku.</string>
     <string name="import_error_incomplete_source">Nepodařilo se načíst celý playlist. Zkuste to znovu.</string>
     <string name="ios_screen_privacy">Skrýt náhledy a záznamy obrazovky</string>
     <string name="ios_screen_privacy_description">Skryje obsah aplikace v přepínači aplikací a při nahrávání nebo zrcadlení obrazovky. iOS nadále umožňuje pořizovat snímky obrazovky.</string>
@@ -2940,6 +2988,33 @@
     <string name="ai_translation_failed_empty">AI překlad selhal: prázdná odpověď</string>
     <string name="ai_translation_failed_invalid">AI překlad selhal: neplatná odpověď</string>
     <string name="ai_translation_failed_incomplete">AI překlad selhal: neúplná odpověď</string>
+    <string name="ai_setup_summary">Texty skladeb ve vašem jazyce. Zdarma a bez účtu.</string>
+    <string name="ai_setup_intro">Metrolist dokáže zobrazit překlad pod každým řádkem skladby. AI jej vytvoří během poslechu.</string>
+    <string name="ai_setup_language">Přeložit do</string>
+    <string name="ai_setup_free_facts">Služba je zdarma a bez účtu. Metrolist odešle slova skladby online AI službě %1$s, která si je může uložit.</string>
+    <string name="ai_setup_openrouter_facts">Jste přihlášeni ke službě OpenRouter. Bezplatný účet umožňuje přibližně %1$d požadavků denně a delší skladba jich může spotřebovat více. Metrolist odesílá slova skladby službě OpenRouter, která je předá společnosti poskytující AI, která si je může uložit.</string>
+    <string name="ai_setup_turn_on">Zapnout překlad</string>
+    <string name="ai_setup_checking">Ověřování funkčnosti…</string>
+    <string name="ai_setup_use_openrouter">Použít raději OpenRouter účet</string>
+    <string name="ai_setup_use_free">Použít bezplatnou službu bez účtu</string>
+    <string name="ai_setup_openrouter_intro">OpenRouter je webová stránka, která aplikacím poskytuje přístup k AI. Pro propojení s Metrolistem:</string>
+    <string name="ai_setup_openrouter_step_open">1. Otevřete OpenRouter v prohlížeči a přihlaste se, nebo si vytvořte bezplatný účet.</string>
+    <string name="ai_setup_openrouter_step_copy">2. Povolte přístup pro aplikaci Metrolist. OpenRouter vám poté zobrazí kód. Zkopírujte ho.</string>
+    <string name="ai_setup_openrouter_step_paste">3. Vraťte se sem a vložte kód.</string>
+    <string name="ai_setup_openrouter_open">Otevřít OpenRouter</string>
+    <string name="ai_setup_openrouter_open_again">Otevřít OpenRouter znovu</string>
+    <string name="ai_setup_openrouter_code">Kód ze služby OpenRouter</string>
+    <string name="ai_setup_openrouter_failed">Nepodařilo se připojit ke službě OpenRouter. Otevřete ji znovu a získejte nový kód.</string>
+    <string name="ai_setup_finished_headline">Překlad je zapnutý</string>
+    <string name="ai_setup_finished_description">Pro zobrazení překladu otevřete text skladby v cizím jazyce. Pro jeho skrytí otevřete nabídku textu skladby a vypněte položku „%1$s“.</string>
+    <string name="ai_setup_error_busy">Překladatelská služba je zaneprázdněná. Počkejte několik minut a zkuste to znovu.</string>
+    <string name="ai_setup_error_rate">Příliš mnoho překladů v krátkém čase. Počkejte několik minut a zkuste to znovu.</string>
+    <string name="ai_setup_error_network">Překladatelská služba neodpovídá. Zkontrolujte připojení k internetu a zkuste to znovu.</string>
+    <string name="ai_setup_error_daily">Váš účet OpenRouter vyčerpal dnešní bezplatné překlady. Zkuste to znovu zítra, nebo použijte bezplatnou službu bez účtu.</string>
+    <string name="ai_setup_error_privacy">Vaše nastavení soukromí v OpenRouteru blokuje bezplatné modely AI. Povolte bezplatné modely a zkuste to znovu.</string>
+    <string name="ai_setup_error_sign_in">Vaše přihlášení k OpenRouteru již není platné. Pro pokračování se přihlaste znovu.</string>
+    <string name="ai_setup_error_credit">Váš účet nebo klíč OpenRouter dosáhl limitu útraty. Zkontrolujte limit a zkuste to znovu.</string>
+    <string name="ai_setup_error_other">Test překladu se nezdařil. Počkejte několik minut a zkuste to znovu.</string>
     <string name="ai_setup_title">Nastavit AI překlad textů skladeb</string>
     <string name="ai_setup_browser_failed">Nepodařilo se otevřít prohlížeč. Zkuste to znovu.</string>
     <string name="ai_setup_privacy_settings">Otevřít nastavení soukromí</string>
