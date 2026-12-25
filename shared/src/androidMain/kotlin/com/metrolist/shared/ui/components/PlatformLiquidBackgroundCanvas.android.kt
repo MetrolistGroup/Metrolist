@@ -396,6 +396,22 @@ private class AndroidLiquidRenderer {
     private var cache: AndroidLiquidBlurCache? = null
     private val shader = if (Build.VERSION.SDK_INT >= 33) ArtworkShaderRenderer() else null
 
+    val textureVersion: Int
+        get() = if (Build.VERSION.SDK_INT >= 33) shader?.textureVersion ?: 0 else 0
+
+    suspend fun prepareTexture(bitmap: Bitmap) {
+        if (Build.VERSION.SDK_INT < 33) return
+        val shaderRenderer = shader ?: return
+        if (!shaderRenderer.available || bitmap.isRecycled || bitmap.width <= 0 || bitmap.height <= 0) return
+        if (shaderRenderer.hasTexture(bitmap, LIQUID_SHADER_BLUR_RADIUS, liquid = true)) return
+        val built =
+            withContext(Dispatchers.Default) {
+                val software = toSoftwareBitmap(bitmap)
+                buildBlurredShader(software, LIQUID_SHADER_BLUR_RADIUS, liquid = true)
+            }
+        shaderRenderer.putTexture(bitmap, LIQUID_SHADER_BLUR_RADIUS, liquid = true, bitmapShader = built)
+    }
+
     fun draw(
         scope: DrawScope,
         activeBitmap: Bitmap,
@@ -496,6 +512,13 @@ internal actual fun PlatformLiquidBackgroundCanvas(
     val activeBitmap = remember(activeArt) { layerArtToBitmap(activeArt) }
     val previousBitmap = remember(previousArt) { previousArt?.let { layerArtToBitmap(it) } }
 
+    LaunchedEffect(renderer, activeBitmap) {
+        renderer.prepareTexture(activeBitmap)
+    }
+    LaunchedEffect(renderer, previousBitmap) {
+        previousBitmap?.let { renderer.prepareTexture(it) }
+    }
+
     Canvas(
         modifier =
             modifier.fillMaxSize().drawWithContent {
@@ -503,6 +526,8 @@ internal actual fun PlatformLiquidBackgroundCanvas(
                 if (isLightTheme) drawRect(Color.White.copy(alpha = 0.6f))
             },
     ) {
+        // Read version so Canvas switches to the AGSL shader as soon as the texture is ready.
+        renderer.textureVersion
         renderer.draw(
             scope = this,
             activeBitmap = activeBitmap,
@@ -512,6 +537,8 @@ internal actual fun PlatformLiquidBackgroundCanvas(
         )
     }
 }
+
+private const val LIQUID_SHADER_BLUR_RADIUS = 7
 
 private data class TextureKey(
     val image: Bitmap,
@@ -640,7 +667,7 @@ private class ArtworkShaderRenderer {
             val h = scope.size.height
             val ratio = active.width.toFloat() / active.height
             val crop = artworkCrop(w, h, ratio, style ?: ArtworkBackdropStyle(0f))
-            val radius = if (style == null) 7 else artworkBlurBucket(style.blurRadiusPx, crop[3])
+            val radius = if (style == null) LIQUID_SHADER_BLUR_RADIUS else artworkBlurBucket(style.blurRadiusPx, crop[3])
             val cached = cachedTexture(active, radius, style == null)
             val activeTexture = cached ?: lastTexture ?: return false
             val activeRatio = if (cached != null) ratio else lastRatio

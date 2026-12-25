@@ -26,8 +26,10 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.ProgressBarRangeInfo
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.progressBarRangeInfo
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
@@ -115,7 +117,10 @@ fun WavyCircularProgressIndicator(
 
     Spacer(
         modifier
-            .size(WavyProgressIndicatorDefaults.CircularContainerSize)
+            .semantics(mergeDescendants = true) {
+                val coerced = progress().takeIf { it.isFinite() }?.coerceIn(0f, 1f) ?: 0f
+                progressBarRangeInfo = ProgressBarRangeInfo(coerced, 0f..1f)
+            }.size(WavyProgressIndicatorDefaults.CircularContainerSize)
             .drawWithCache {
                 val strokeWidth = CircularWavyStrokeWidth.toPx()
                 val stroke = Stroke(width = strokeWidth, cap = StrokeCap.Round)
