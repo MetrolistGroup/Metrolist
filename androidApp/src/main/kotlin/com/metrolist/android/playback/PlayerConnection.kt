@@ -1304,6 +1304,10 @@ class PlayerConnection(
         musicService?.mixingAnalysis?.focus(playlistId, songs)
     }
 
+    fun stopAnalyzingMixingFirst(songs: List<SongItem>) {
+        musicService?.mixingAnalysis?.unfocus(songs)
+    }
+
     /** A local copy of [song] for the transition editor's live preview. */
     suspend fun mixPreviewSource(song: SongItem): MixPreviewSource? = awaitMixingService()?.mixPreviewSource(song)
 

@@ -164,6 +164,8 @@ class TransitionPreviewHost(
     val volume: Flow<Float>,
     /** Moves the pair to the front of the analysis queue. */
     val analyzeFirst: suspend (playlistId: String, songs: List<SongItem>) -> Unit,
+    /** Takes back [analyzeFirst] when the pair has no Custom transition, which is the only one that needs whole songs. */
+    val stopAnalyzingFirst: (songs: List<SongItem>) -> Unit,
 ) {
     internal var allowAutomatic = true
     internal var onSuspend: (() -> Unit)? = null
@@ -211,10 +213,16 @@ fun TransitionEditor(
     val dao = remember { KoinPlatform.getKoin().get<MusicDatabase>().dao() }
     val playlistKey = mixingPlaylistKey(playlistId)
     val analyses = rememberSongAnalyses(remember(from.id, to.id) { listOf(from.id, to.id) }, enabled = true, withWaveform = true)
+    var isCustom by remember(playlistKey, from.id, to.id) { mutableStateOf(false) }
     val saved by produceState<SavedTransition?>(null, playlistKey, from.id, to.id) {
-        value = SavedTransition(dao.mixingTransition(playlistKey, from.id, to.id))
+        val row = dao.mixingTransition(playlistKey, from.id, to.id)
+        isCustom = row != null
+        value = SavedTransition(row)
     }
     LaunchedEffect(previewHost, playlistId, from.id, to.id) { previewHost?.analyzeFirst?.invoke(playlistId, listOf(from, to)) }
+    DisposableEffect(previewHost, playlistKey, from.id, to.id) {
+        onDispose { if (!isCustom) previewHost?.stopAnalyzingFirst?.invoke(listOf(from, to)) }
+    }
     val outgoing = analyses[from.id]
     val incoming = analyses[to.id]
     val loaded = saved ?: return
@@ -264,6 +272,7 @@ fun TransitionEditor(
                     try {
                         val row = state.toEntity(playlistKey, Clock.System.now().toEpochMilliseconds())
                         if (row != null) dao.upsert(row) else loaded.row?.let { dao.delete(it) }
+                        isCustom = row != null
                     } catch (error: CancellationException) {
                         throw error
                     } catch (error: Exception) {

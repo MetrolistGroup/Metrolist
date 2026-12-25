@@ -273,7 +273,7 @@ class MixingAnalysisQueue(
         requests.trySend { add(playlistId, songs) }
     }
 
-    /** Analyzes the pair open in the transition editor first, and to the end. */
+    /** Analyzes the pair open in the transition editor first, and to the end unless [unfocus] is called. */
     fun focus(
         playlistId: String,
         songs: List<SongItem>,
@@ -282,6 +282,13 @@ class MixingAnalysisQueue(
             add(playlistId, songs)
             focused = songs.map { it.id }
         }
+    }
+
+    /** The editor closed without a Custom transition, so its pair is an ordinary one again. */
+    fun unfocus(songs: List<SongItem>) {
+        val ids = songs.map { it.id }
+        // Another pair may already be open.
+        requests.trySend { if (focused == ids) focused = emptyList() }
     }
 
     /** Keep the gapless preload while waiting for usable rows, including across network changes. Cancelling playback leaves the playlist request intact. */

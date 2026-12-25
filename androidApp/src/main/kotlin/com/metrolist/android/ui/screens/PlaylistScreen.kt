@@ -1132,6 +1132,7 @@ fun PlaylistScreen(
                             },
                             playbackStarts = connection.mixPreviewPlaybackStarts,
                             analyzeFirst = connection::analyzeMixingFirst,
+                            stopAnalyzingFirst = connection::stopAnalyzingMixingFirst,
                         )
                     }
                 }
