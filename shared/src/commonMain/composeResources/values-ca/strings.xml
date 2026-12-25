@@ -2008,7 +2008,6 @@
     <string name="import_notification_channel_desc">Mostra l’avanç i els resultats de les importacions de llistes de reproducció</string>
     <string name="import_notification_in_progress">S’està important "%1$s"</string>
     <string name="import_notification_success">S’han importat %1$d cançons a "%2$s"</string>
-    <string name="import_notification_partial">S’han importat %1$d cançons a "%2$s" (%3$d no es van trobar)</string>
     <string name="import_notification_failed">No s’ha pogut importar "%1$s": %2$s</string>
     <string name="import_error_unsupported_link">Aquest enllaç no s’ha reconegut o no és compatible.</string>
     <string name="import_error_empty_playlist">La llista de reproducció no té cap cançó importable.</string>
@@ -2099,7 +2098,6 @@
     <string name="csv_column_label">Columna %1$d</string>
     <string name="csv_named_column">Columna %1$d: %2$s</string>
     <string name="csv_url_column">URL o ID de YouTube</string>
-    <string name="csv_mapping_hint">Tria una columna per al títol o l’URL de YouTube. L’artista i l’àlbum són opcionals. Fes servir una columna diferent per a cada camp.</string>
     <string name="display_density">Densitat de pantalla</string>
     <string name="enable_landscape_scaling">Escala en paisatge</string>
     <string name="enable_landscape_scaling_desc">Escala la interfície en mode paisatge per a pantalles més grans</string>
