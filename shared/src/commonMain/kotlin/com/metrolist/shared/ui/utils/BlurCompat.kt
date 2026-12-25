@@ -41,23 +41,30 @@ float getIntensity(float y) {
     return fraction * fraction * (3.0 - 2.0 * fraction);
 }
 
+float4 tapH(float2 coord, float dx, float weight) {
+    return (content.eval(clamp(coord - float2(dx, 0.0), crop.xy, crop.zw)) +
+        content.eval(clamp(coord + float2(dx, 0.0), crop.xy, crop.zw))) * weight;
+}
+
 float4 blurH(float2 coord, float radius) {
     if (radius <= 0.001) {
         return content.eval(coord);
     }
 
     float4 result = content.eval(coord);
-    float stepDist = radius / 10.0;
+    float s = radius * 0.1;
+    result += tapH(coord, s * 1.0, 0.9659666);
+    result += tapH(coord, s * 2.0, 0.8706600);
+    result += tapH(coord, s * 3.0, 0.7322481);
+    result += tapH(coord, s * 4.0, 0.5746368);
+    result += tapH(coord, s * 5.0, 0.4207764);
+    result += tapH(coord, s * 6.0, 0.2874969);
+    result += tapH(coord, s * 7.0, 0.1832919);
+    result += tapH(coord, s * 8.0, 0.1090364);
+    result += tapH(coord, s * 9.0, 0.0605249);
+    result += tapH(coord, s * 10.0, 0.0313479);
 
-    for (float k = 1.0; k <= 10.0; k += 1.0) {
-        float weight = exp(-k * k * 0.03462604);
-        float2 offset = float2(k * stepDist, 0.0);
-        float2 coord1 = clamp(coord - offset, crop.xy, crop.zw);
-        float2 coord2 = clamp(coord + offset, crop.xy, crop.zw);
-        result += (content.eval(coord1) + content.eval(coord2)) * weight;
-    }
-
-    return result / 9.47198;
+    return result * 0.10557455;
 }
 
 half4 main(float2 coord) {
@@ -78,23 +85,30 @@ float getIntensity(float y) {
     return fraction * fraction * (3.0 - 2.0 * fraction);
 }
 
+float4 tapV(float2 coord, float dy, float weight) {
+    return (content.eval(clamp(coord - float2(0.0, dy), crop.xy, crop.zw)) +
+        content.eval(clamp(coord + float2(0.0, dy), crop.xy, crop.zw))) * weight;
+}
+
 float4 blurV(float2 coord, float radius) {
     if (radius <= 0.001) {
         return content.eval(coord);
     }
 
     float4 result = content.eval(coord);
-    float stepDist = radius / 10.0;
+    float s = radius * 0.1;
+    result += tapV(coord, s * 1.0, 0.9659666);
+    result += tapV(coord, s * 2.0, 0.8706600);
+    result += tapV(coord, s * 3.0, 0.7322481);
+    result += tapV(coord, s * 4.0, 0.5746368);
+    result += tapV(coord, s * 5.0, 0.4207764);
+    result += tapV(coord, s * 6.0, 0.2874969);
+    result += tapV(coord, s * 7.0, 0.1832919);
+    result += tapV(coord, s * 8.0, 0.1090364);
+    result += tapV(coord, s * 9.0, 0.0605249);
+    result += tapV(coord, s * 10.0, 0.0313479);
 
-    for (float k = 1.0; k <= 10.0; k += 1.0) {
-        float weight = exp(-k * k * 0.03462604);
-        float2 offset = float2(0.0, k * stepDist);
-        float2 coord1 = clamp(coord - offset, crop.xy, crop.zw);
-        float2 coord2 = clamp(coord + offset, crop.xy, crop.zw);
-        result += (content.eval(coord1) + content.eval(coord2)) * weight;
-    }
-
-    return result / 9.47198;
+    return result * 0.10557455;
 }
 
 half4 main(float2 coord) {
@@ -126,23 +140,30 @@ float getIntensity(float x) {
     return max(left, right);
 }
 
+float4 tapH(float2 coord, float dx, float weight) {
+    return (content.eval(clamp(coord - float2(dx, 0.0), crop.xy, crop.zw)) +
+        content.eval(clamp(coord + float2(dx, 0.0), crop.xy, crop.zw))) * weight;
+}
+
 float4 blurH(float2 coord, float radius) {
     if (radius <= 0.001) {
         return content.eval(coord);
     }
 
     float4 result = content.eval(coord);
-    float stepDist = radius / 10.0;
+    float s = radius * 0.1;
+    result += tapH(coord, s * 1.0, 0.9659666);
+    result += tapH(coord, s * 2.0, 0.8706600);
+    result += tapH(coord, s * 3.0, 0.7322481);
+    result += tapH(coord, s * 4.0, 0.5746368);
+    result += tapH(coord, s * 5.0, 0.4207764);
+    result += tapH(coord, s * 6.0, 0.2874969);
+    result += tapH(coord, s * 7.0, 0.1832919);
+    result += tapH(coord, s * 8.0, 0.1090364);
+    result += tapH(coord, s * 9.0, 0.0605249);
+    result += tapH(coord, s * 10.0, 0.0313479);
 
-    for (float k = 1.0; k <= 10.0; k += 1.0) {
-        float weight = exp(-k * k * 0.03462604);
-        float2 offset = float2(k * stepDist, 0.0);
-        float2 coord1 = clamp(coord - offset, crop.xy, crop.zw);
-        float2 coord2 = clamp(coord + offset, crop.xy, crop.zw);
-        result += (content.eval(coord1) + content.eval(coord2)) * weight;
-    }
-
-    return result / 9.47198;
+    return result * 0.10557455;
 }
 
 half4 main(float2 coord) {
@@ -174,23 +195,30 @@ float getIntensity(float x) {
     return max(left, right);
 }
 
+float4 tapV(float2 coord, float dy, float weight) {
+    return (content.eval(clamp(coord - float2(0.0, dy), crop.xy, crop.zw)) +
+        content.eval(clamp(coord + float2(0.0, dy), crop.xy, crop.zw))) * weight;
+}
+
 float4 blurV(float2 coord, float radius) {
     if (radius <= 0.001) {
         return content.eval(coord);
     }
 
     float4 result = content.eval(coord);
-    float stepDist = radius / 10.0;
+    float s = radius * 0.1;
+    result += tapV(coord, s * 1.0, 0.9659666);
+    result += tapV(coord, s * 2.0, 0.8706600);
+    result += tapV(coord, s * 3.0, 0.7322481);
+    result += tapV(coord, s * 4.0, 0.5746368);
+    result += tapV(coord, s * 5.0, 0.4207764);
+    result += tapV(coord, s * 6.0, 0.2874969);
+    result += tapV(coord, s * 7.0, 0.1832919);
+    result += tapV(coord, s * 8.0, 0.1090364);
+    result += tapV(coord, s * 9.0, 0.0605249);
+    result += tapV(coord, s * 10.0, 0.0313479);
 
-    for (float k = 1.0; k <= 10.0; k += 1.0) {
-        float weight = exp(-k * k * 0.03462604);
-        float2 offset = float2(0.0, k * stepDist);
-        float2 coord1 = clamp(coord - offset, crop.xy, crop.zw);
-        float2 coord2 = clamp(coord + offset, crop.xy, crop.zw);
-        result += (content.eval(coord1) + content.eval(coord2)) * weight;
-    }
-
-    return result / 9.47198;
+    return result * 0.10557455;
 }
 
 half4 main(float2 coord) {
@@ -222,23 +250,30 @@ float getIntensity(float y) {
     return max(top, bottom);
 }
 
+float4 tapH(float2 coord, float dx, float weight) {
+    return (content.eval(clamp(coord - float2(dx, 0.0), crop.xy, crop.zw)) +
+        content.eval(clamp(coord + float2(dx, 0.0), crop.xy, crop.zw))) * weight;
+}
+
 float4 blurH(float2 coord, float radius) {
     if (radius <= 0.001) {
         return content.eval(coord);
     }
 
     float4 result = content.eval(coord);
-    float stepDist = radius / 10.0;
+    float s = radius * 0.1;
+    result += tapH(coord, s * 1.0, 0.9659666);
+    result += tapH(coord, s * 2.0, 0.8706600);
+    result += tapH(coord, s * 3.0, 0.7322481);
+    result += tapH(coord, s * 4.0, 0.5746368);
+    result += tapH(coord, s * 5.0, 0.4207764);
+    result += tapH(coord, s * 6.0, 0.2874969);
+    result += tapH(coord, s * 7.0, 0.1832919);
+    result += tapH(coord, s * 8.0, 0.1090364);
+    result += tapH(coord, s * 9.0, 0.0605249);
+    result += tapH(coord, s * 10.0, 0.0313479);
 
-    for (float k = 1.0; k <= 10.0; k += 1.0) {
-        float weight = exp(-k * k * 0.03462604);
-        float2 offset = float2(k * stepDist, 0.0);
-        float2 coord1 = clamp(coord - offset, crop.xy, crop.zw);
-        float2 coord2 = clamp(coord + offset, crop.xy, crop.zw);
-        result += (content.eval(coord1) + content.eval(coord2)) * weight;
-    }
-
-    return result / 9.47198;
+    return result * 0.10557455;
 }
 
 half4 main(float2 coord) {
@@ -270,23 +305,30 @@ float getIntensity(float y) {
     return max(top, bottom);
 }
 
+float4 tapV(float2 coord, float dy, float weight) {
+    return (content.eval(clamp(coord - float2(0.0, dy), crop.xy, crop.zw)) +
+        content.eval(clamp(coord + float2(0.0, dy), crop.xy, crop.zw))) * weight;
+}
+
 float4 blurV(float2 coord, float radius) {
     if (radius <= 0.001) {
         return content.eval(coord);
     }
 
     float4 result = content.eval(coord);
-    float stepDist = radius / 10.0;
+    float s = radius * 0.1;
+    result += tapV(coord, s * 1.0, 0.9659666);
+    result += tapV(coord, s * 2.0, 0.8706600);
+    result += tapV(coord, s * 3.0, 0.7322481);
+    result += tapV(coord, s * 4.0, 0.5746368);
+    result += tapV(coord, s * 5.0, 0.4207764);
+    result += tapV(coord, s * 6.0, 0.2874969);
+    result += tapV(coord, s * 7.0, 0.1832919);
+    result += tapV(coord, s * 8.0, 0.1090364);
+    result += tapV(coord, s * 9.0, 0.0605249);
+    result += tapV(coord, s * 10.0, 0.0313479);
 
-    for (float k = 1.0; k <= 10.0; k += 1.0) {
-        float weight = exp(-k * k * 0.03462604);
-        float2 offset = float2(0.0, k * stepDist);
-        float2 coord1 = clamp(coord - offset, crop.xy, crop.zw);
-        float2 coord2 = clamp(coord + offset, crop.xy, crop.zw);
-        result += (content.eval(coord1) + content.eval(coord2)) * weight;
-    }
-
-    return result / 9.47198;
+    return result * 0.10557455;
 }
 
 half4 main(float2 coord) {

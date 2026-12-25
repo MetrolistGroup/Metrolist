@@ -149,8 +149,15 @@ if [[ "$mode" == "ipa" ]]; then
   mkdir -p "$payload_dir"
   cp -R "$app_bundle" "$payload_dir/"
   
-  (cd "$build_dir" && zip -qr "$dist_dir/Metrolist.ipa" Payload)
+  # ESign 5.0.2 extracted only the entries in the first 32 KiB of the central directory (#6727). -X leaves out timestamps
+  # and owner IDs to stay below that.
+  (cd "$build_dir" && zip -qrX "$dist_dir/Metrolist.ipa" Payload)
   unzip -tq "$dist_dir/Metrolist.ipa"
+  central_directory_size="$(tail -c 22 "$dist_dir/Metrolist.ipa" | od -An -tu4 -j12 -N4 | tr -d '[:space:]')"
+  if (( central_directory_size > 32768 )); then
+    echo "Error: the IPA's central directory is $central_directory_size bytes. Above 32768, ESign extracts an incomplete app." >&2
+    exit 1
+  fi
   echo "IPA package created: $dist_dir/Metrolist.ipa"
   echo "You can install this IPA using AltStore, SideStore, TrollStore, or Sideloadly."
 

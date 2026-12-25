@@ -429,7 +429,7 @@ class AudioPlayer(
                         if (frame.data.isNotEmpty()) {
                             if (frame.ptsMs != null) {
                                 synchronized(ptsLock) {
-                                    val played = r.getPlayedPositionMs()
+                                    val played = r.getFastPlayedPositionMs()
                                     val currentAnchorPts = anchorAudioPtsMs
                                     val currentAnchorPlayed = anchorPlayedMs
                                     if (currentAnchorPts == null ||

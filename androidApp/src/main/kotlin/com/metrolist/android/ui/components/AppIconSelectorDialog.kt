@@ -104,7 +104,7 @@ fun AppIconSelectorDialog(
     onApply: (AppIcon) -> Unit,
 ) {
     var selectedIcon by remember(currentIcon, availableIcons) {
-        mutableStateOf(if (currentIcon in availableIcons) currentIcon else AppIcon.ORIGINAL)
+        mutableStateOf(if (currentIcon in availableIcons) currentIcon else AppIcon.DEFAULT)
     }
     var hasExplicitSelection by remember(currentIcon, availableIcons) {
         mutableStateOf(currentIcon in availableIcons)
