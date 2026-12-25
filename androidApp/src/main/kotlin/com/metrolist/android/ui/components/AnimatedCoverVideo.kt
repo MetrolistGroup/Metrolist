@@ -173,6 +173,7 @@ fun AnimatedCoverVideo(
             onAspectRatio = { videoAspectRatio = it },
             onError = {
                 hasRenderedFrame = false
+                frameSampler.reset()
                 currentOnFrame.value?.invoke(null)
                 currentOnReadyChanged.value?.invoke(false)
                 currentOnError.value?.invoke()
@@ -237,6 +238,7 @@ fun AnimatedCoverVideo(
     DisposableEffect(session) {
         onDispose {
             hasRenderedFrame = false
+            frameSampler.reset()
             currentOnReadyChanged.value?.invoke(false)
             currentOnFrame.value?.invoke(null)
             session.release()
@@ -253,7 +255,7 @@ fun AnimatedCoverVideo(
                             isOpaque = false
                             var currentZoom = 1f
                             var activeSurface: Surface? = null
-                            var copyInFlight = false
+                            var inFlightGeneration = -1
                             val mainHandler = Handler(Looper.getMainLooper())
                             surfaceTextureListener =
                                 object : TextureView.SurfaceTextureListener {
@@ -263,6 +265,7 @@ fun AnimatedCoverVideo(
                                         height: Int,
                                     ) {
                                         currentZoom = 1f
+                                        inFlightGeneration = -1
                                         frameSampler.reset()
                                         val surface = Surface(texture)
                                         activeSurface = surface
@@ -278,76 +281,103 @@ fun AnimatedCoverVideo(
                                     override fun onSurfaceTextureUpdated(texture: SurfaceTexture) {
                                         session.onFrameRendered()
                                         if (!active || !hasRenderedFrame) return
+                                        val nowMs = SystemClock.elapsedRealtime()
                                         val callback = currentOnFrame.value
-                                        val needsLetterbox = !frameSampler.isLetterboxSettled
+                                        val needsLetterbox =
+                                            frameSampler.shouldAnalyzeLetterbox(
+                                                nowMs,
+                                                allowPeriodicRevalidate =
+                                                    callback != null,
+                                            )
                                         if (callback == null && !needsLetterbox) return
-                                        if (copyInFlight) return
+                                        val requestGeneration = frameSampler.generation
+                                        if (inFlightGeneration == requestGeneration) return
                                         val (sampleWidth, sampleHeight) =
-                                            frameSampler.sampleSize(SystemClock.elapsedRealtime(), width, height) ?: return
+                                            frameSampler.sampleSize(nowMs, width, height) ?: return
                                         val surface = activeSurface
                                         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.N && surface != null && surface.isValid) {
-                                            copyInFlight = true
-                                            val bitmap = Bitmap.createBitmap(sampleWidth, sampleHeight, Bitmap.Config.ARGB_8888)
+                                            inFlightGeneration = requestGeneration
                                             val viewW = width
                                             val viewH = height
-                                            val requested =
-                                                runCatching {
-                                                    PixelCopy.request(
-                                                        surface,
-                                                        bitmap,
-                                                        { copyResult ->
-                                                            if (copyResult == PixelCopy.SUCCESS) {
-                                                                val analysis =
-                                                                    if (needsLetterbox) {
-                                                                        frameSampler.analyzeLetterbox(bitmap)
-                                                                    } else {
-                                                                        null
-                                                                    }
-                                                                val imageBitmap = if (callback != null) bitmap.asImageBitmap() else null
-                                                                mainHandler.post {
-                                                                    copyInFlight = false
-                                                                    if (activeSurface === surface) {
-                                                                        if (analysis != null) {
-                                                                            val (targetZoom, isNonBlack) = analysis
-                                                                            frameSampler.recordLetterboxResult(targetZoom, isNonBlack)
-                                                                            if (abs(targetZoom - currentZoom) > 0.03f) {
-                                                                                currentZoom = targetZoom
-                                                                                val matrix = Matrix()
-                                                                                matrix.setScale(
-                                                                                    currentZoom,
-                                                                                    currentZoom,
-                                                                                    viewW / 2f,
-                                                                                    viewH / 2f,
-                                                                                )
-                                                                                setTransform(matrix)
-                                                                            }
+                                            val wantsFrame = callback != null
+                                            // Dispatch PixelCopy.request on the worker thread so its readback stays off Main.
+                                            CanvasPixelCopyThread.handler.post {
+                                                if (!surface.isValid) {
+                                                    mainHandler.post {
+                                                        if (inFlightGeneration == requestGeneration) inFlightGeneration = -1
+                                                    }
+                                                    return@post
+                                                }
+                                                val bitmap = Bitmap.createBitmap(sampleWidth, sampleHeight, Bitmap.Config.ARGB_8888)
+                                                val requested =
+                                                    runCatching {
+                                                        PixelCopy.request(
+                                                            surface,
+                                                            bitmap,
+                                                            { copyResult ->
+                                                                if (copyResult == PixelCopy.SUCCESS) {
+                                                                    val analysis =
+                                                                        if (needsLetterbox) {
+                                                                            frameSampler.analyzeLetterbox(bitmap)
+                                                                        } else {
+                                                                            null
                                                                         }
-                                                                        if (imageBitmap != null) {
-                                                                            currentOnFrame.value?.invoke(imageBitmap)
+                                                                    val imageBitmap = if (wantsFrame) bitmap.asImageBitmap() else null
+                                                                    mainHandler.post {
+                                                                        if (inFlightGeneration == requestGeneration) {
+                                                                            inFlightGeneration = -1
+                                                                        }
+                                                                        if (activeSurface === surface &&
+                                                                            frameSampler.generation == requestGeneration
+                                                                        ) {
+                                                                            if (analysis != null) {
+                                                                                val (targetZoom, isNonBlack) = analysis
+                                                                                frameSampler.recordLetterboxResult(isNonBlack, nowMs)
+                                                                                if (abs(targetZoom - currentZoom) > 0.03f) {
+                                                                                    currentZoom = targetZoom
+                                                                                    val matrix = Matrix()
+                                                                                    matrix.setScale(
+                                                                                        currentZoom,
+                                                                                        currentZoom,
+                                                                                        viewW / 2f,
+                                                                                        viewH / 2f,
+                                                                                    )
+                                                                                    setTransform(matrix)
+                                                                                }
+                                                                            }
+                                                                            if (imageBitmap != null) {
+                                                                                currentOnFrame.value?.invoke(imageBitmap)
+                                                                            } else {
+                                                                                bitmap.recycle()
+                                                                            }
                                                                         } else {
                                                                             bitmap.recycle()
                                                                         }
-                                                                    } else {
-                                                                        bitmap.recycle()
+                                                                    }
+                                                                } else {
+                                                                    bitmap.recycle()
+                                                                    mainHandler.post {
+                                                                        if (inFlightGeneration == requestGeneration) {
+                                                                            inFlightGeneration = -1
+                                                                        }
                                                                     }
                                                                 }
-                                                            } else {
-                                                                bitmap.recycle()
-                                                                mainHandler.post { copyInFlight = false }
-                                                            }
-                                                        },
-                                                        CanvasPixelCopyThread.handler,
-                                                    )
-                                                }.isSuccess
-                                            if (!requested) {
-                                                copyInFlight = false
-                                                bitmap.recycle()
+                                                            },
+                                                            CanvasPixelCopyThread.handler,
+                                                        )
+                                                    }.isSuccess
+                                                if (!requested) {
+                                                    bitmap.recycle()
+                                                    mainHandler.post {
+                                                        if (inFlightGeneration == requestGeneration) inFlightGeneration = -1
+                                                    }
+                                                }
                                             }
                                             return
                                         }
                                         val bitmap = runCatching { getBitmap(sampleWidth, sampleHeight) }.getOrNull() ?: return
                                         val targetZoom =
-                                            if (needsLetterbox) frameSampler.detectLetterboxZoom(bitmap) else currentZoom
+                                            if (needsLetterbox) frameSampler.detectLetterboxZoom(bitmap, nowMs) else currentZoom
                                         if (abs(targetZoom - currentZoom) > 0.03f) {
                                             currentZoom = targetZoom
                                             val matrix = Matrix()
@@ -364,7 +394,7 @@ fun AnimatedCoverVideo(
                                     override fun onSurfaceTextureDestroyed(texture: SurfaceTexture): Boolean {
                                         currentZoom = 1f
                                         activeSurface = null
-                                        copyInFlight = false
+                                        inFlightGeneration = -1
                                         frameSampler.reset()
                                         currentOnFrame.value?.invoke(null)
                                         // Keep the texture alive until the decoder has detached on its own looper.

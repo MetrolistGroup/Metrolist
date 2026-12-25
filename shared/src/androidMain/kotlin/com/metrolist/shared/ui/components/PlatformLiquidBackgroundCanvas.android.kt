@@ -423,7 +423,14 @@ private class AndroidLiquidRenderer {
         val height = scope.size.height
         if (width <= 0f || height <= 0f) return
 
-        if (Build.VERSION.SDK_INT >= 33 && shader?.draw(scope, activeBitmap, previousBitmap, crossfadeAlpha, rotationTimeMs) == true) return
+        if (Build.VERSION.SDK_INT >= 33 && shader?.available == true) {
+            if (shader.draw(scope, activeBitmap, previousBitmap, crossfadeAlpha, rotationTimeMs)) return
+            // Shader is still available while its first background texture prepares; avoid UI-thread CPU blur.
+            if (shader.available) {
+                scope.drawRect(Color(SCRIM_COLOR_1))
+                return
+            }
+        }
 
         val maxTargetDim = 128f
         val aspect = width / height

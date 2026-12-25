@@ -6,21 +6,37 @@ internal class CanvasFrameSampler(
     private val intervalMs: Long = 100L,
     private val maxSide: Int = 48,
     private val maxLetterboxChecks: Int = 4,
+    private val revalidateIntervalMs: Long = 2_000L,
 ) {
     private var lastSampleMs: Long? = null
+    private var lastLetterboxCheckMs: Long = 0L
     private var pixelBuffer = IntArray(0)
     private var letterboxSamplesChecked = 0
+    private var resetGeneration = 0
 
     @Volatile
     private var letterboxSettled = false
+
+    val generation: Int
+        get() = resetGeneration
 
     val isLetterboxSettled: Boolean
         get() = letterboxSettled
 
     fun reset() {
+        resetGeneration++
         lastSampleMs = null
+        lastLetterboxCheckMs = 0L
         letterboxSamplesChecked = 0
         letterboxSettled = false
+    }
+
+    fun shouldAnalyzeLetterbox(
+        nowMs: Long,
+        allowPeriodicRevalidate: Boolean,
+    ): Boolean {
+        if (!letterboxSettled) return true
+        return allowPeriodicRevalidate && nowMs - lastLetterboxCheckMs >= revalidateIntervalMs
     }
 
     fun sampleSize(
@@ -37,9 +53,12 @@ internal class CanvasFrameSampler(
             (sampleSide * height / longestSide).toInt().coerceAtLeast(1)
     }
 
-    fun detectLetterboxZoom(bitmap: Bitmap): Float {
+    fun detectLetterboxZoom(
+        bitmap: Bitmap,
+        nowMs: Long = 0L,
+    ): Float {
         val (zoom, isNonBlack) = analyzeLetterbox(bitmap)
-        recordLetterboxResult(zoom, isNonBlack)
+        recordLetterboxResult(isNonBlack, nowMs)
         return zoom
     }
 
@@ -56,12 +75,13 @@ internal class CanvasFrameSampler(
 
     /** Records a letterbox sample on the main thread so state updates never race with [reset]. */
     fun recordLetterboxResult(
-        zoom: Float,
         isNonBlack: Boolean,
+        nowMs: Long = 0L,
     ) {
         if (isNonBlack) {
+            lastLetterboxCheckMs = nowMs
             letterboxSamplesChecked++
-            if (zoom > 1.03f || letterboxSamplesChecked >= maxLetterboxChecks) {
+            if (letterboxSamplesChecked >= maxLetterboxChecks) {
                 letterboxSettled = true
             }
         }
