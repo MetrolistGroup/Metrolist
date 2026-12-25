@@ -212,6 +212,7 @@ import com.metrolist.android.ui.screens.RecognitionHistoryScreen
 import com.metrolist.android.ui.screens.RecognitionScreen
 import com.metrolist.android.ui.screens.SearchScreen
 import com.metrolist.android.ui.screens.SettingsScreen
+import com.metrolist.android.ui.screens.openRecognition
 import com.metrolist.android.ui.screens.settings.AndroidAboutScreen
 import com.metrolist.android.ui.screens.settings.AndroidAutoScreen
 import com.metrolist.android.ui.screens.settings.AndroidWrappedScreen
@@ -263,7 +264,6 @@ import com.metrolist.shared.generated.resources.devtools_title
 import com.metrolist.shared.generated.resources.downloads
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.filter_library
-import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.lastfm_session_expired_description
 import com.metrolist.shared.generated.resources.lastfm_session_expired_title
 import com.metrolist.shared.generated.resources.listen_together
@@ -318,6 +318,7 @@ import com.metrolist.shared.ui.components.BottomSheet
 import com.metrolist.shared.ui.components.DISMISSED_ANCHOR
 import com.metrolist.shared.ui.components.DynamicNotificationPill
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
+import com.metrolist.shared.ui.components.HomeTitle
 import com.metrolist.shared.ui.components.LocalDownloadedSongIds
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
 import com.metrolist.shared.ui.components.PlaylistSnackbarHost
@@ -340,6 +341,7 @@ import com.metrolist.shared.ui.menu.settingsPage
 import com.metrolist.shared.ui.mobile.rememberSongsPlaylistAdder
 import com.metrolist.shared.ui.navigation.AdaptiveFormFactor
 import com.metrolist.shared.ui.navigation.AdaptiveHeightBreakpoint
+import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.DesktopContentMaxWidth
 import com.metrolist.shared.ui.navigation.LocalAlbumArtworkSource
 import com.metrolist.shared.ui.navigation.LocalContentObscured
@@ -1430,7 +1432,7 @@ fun MetrolistApp(
                                 navigationSuiteType = navigationSuiteType,
                                 navigationVisible = shouldShowNavigationBar,
                                 containerColor = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface,
-                                onSearchLongClick = { navigator.navigate(Screen.Recognition) },
+                                onSearchLongClick = { navigator.openRecognition() },
                                 floatingNavigation = useFloatingNavBar,
                                 onFloatingNavigationOccupiedHeightChanged = {
                                     floatingNavBarHeight = it
@@ -1538,37 +1540,40 @@ fun MetrolistApp(
                                                 enter = if (navigationMotion.enabled) fadeIn(topBarEffectsSpec) else EnterTransition.None,
                                                 exit = if (navigationMotion.enabled) fadeOut(topBarEffectsSpec) else ExitTransition.None,
                                             ) {
+                                                val isOffline = !playbackNetworkState.connected
+                                                // Offline the update cannot be fetched anyway, and the account badge still shows it.
+                                                val showUpdateWarning =
+                                                    hasPendingUpdate && displayedTopBarRoute == Screen.Home && !isOffline
+                                                // On phones the status text needs the space the app name would take.
+                                                val showAppName =
+                                                    adaptiveLayout.widthBreakpoint != AdaptiveWidthBreakpoint.COMPACT ||
+                                                        !(showUpdateWarning || (isOffline && useFloatingTopBar))
                                                 val topBarTitle: @Composable () -> Unit = {
                                                     AppTitleWithUpdateWarning(
-                                                        title =
+                                                        title = {
                                                             when (displayedTopBarRoute) {
                                                                 Screen.Home -> {
-                                                                    stringResource(Res.string.home)
+                                                                    HomeTitle(showName = showAppName)
                                                                 }
 
                                                                 Screen.Library -> {
-                                                                    stringResource(Res.string.filter_library)
+                                                                    TopBarTitle(stringResource(Res.string.filter_library))
                                                                 }
 
                                                                 Screen.EasterEgg -> {
-                                                                    stringResource(Res.string.mysterious_fourth_tab)
+                                                                    TopBarTitle(
+                                                                        stringResource(Res.string.mysterious_fourth_tab),
+                                                                    )
                                                                 }
 
-                                                                else -> {
-                                                                    ""
-                                                                }
-                                                            },
-                                                        // Offline the update cannot be fetched anyway, and the account badge still shows it.
-                                                        showWarning =
-                                                            hasPendingUpdate &&
-                                                                displayedTopBarRoute == Screen.Home &&
-                                                                playbackNetworkState.connected,
+                                                                else -> {}
+                                                            }
+                                                        },
+                                                        showWarning = showUpdateWarning,
                                                     )
                                                 }
                                                 val topBarSubtitle: @Composable () -> Unit = {
-                                                    if (displayedTopBarRoute == Screen.Home &&
-                                                        !playbackNetworkState.connected
-                                                    ) {
+                                                    if (displayedTopBarRoute == Screen.Home && isOffline) {
                                                         Text(
                                                             stringResource(Res.string.offline_mode),
                                                             maxLines = 1,
@@ -2271,17 +2276,22 @@ private fun TopBarProfileAvatar(
 }
 
 @Composable
+private fun TopBarTitle(text: String) {
+    Text(
+        text = text,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        style = MaterialTheme.typography.titleLargeEmphasized,
+    )
+}
+
+@Composable
 private fun AppTitleWithUpdateWarning(
-    title: String,
+    title: @Composable () -> Unit,
     showWarning: Boolean,
 ) {
     Row(verticalAlignment = Alignment.CenterVertically) {
-        Text(
-            text = title,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis,
-            style = MaterialTheme.typography.titleLargeEmphasized,
-        )
+        title()
         if (showWarning) {
             Text(
                 text = stringResource(Res.string.updates_pending_parenthetical),
@@ -2610,7 +2620,7 @@ fun getEntryProvider(
                 onNavigateToArtist = { artistId -> navigator.navigate(Screen.Artist(artistId)) },
                 onNavigateToPlaylist = { id, thumbnail -> navigator.navigate(Screen.Playlist(id, thumbnailHint = thumbnail)) },
                 onNavigateToPodcast = { podcastId -> navigator.navigate(Screen.Podcast(podcastId)) },
-                onNavigateToRecognition = { navigator.navigate(Screen.Recognition) },
+                onNavigateToRecognition = { navigator.openRecognition() },
                 onNavigateToWrapped = { navigator.navigate(Screen.Wrapped) },
                 onNavigateToLibrary = { filter ->
                     filter?.let { Settings.shared.libraryFilter = it }

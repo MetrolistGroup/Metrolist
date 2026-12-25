@@ -3,6 +3,7 @@ package com.metrolist.shared.ui.settings
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.app_icon_aurum_dark
 import com.metrolist.shared.generated.resources.app_icon_aurum_light
+import com.metrolist.shared.generated.resources.app_icon_christmas
 import com.metrolist.shared.generated.resources.app_icon_deep_teal
 import com.metrolist.shared.generated.resources.app_icon_electric_lime
 import com.metrolist.shared.generated.resources.app_icon_ember
@@ -35,6 +36,7 @@ import com.metrolist.shared.generated.resources.app_icon_train_black
 import com.metrolist.shared.generated.resources.app_icon_train_white
 import com.metrolist.shared.generated.resources.app_icon_zenith_dark
 import com.metrolist.shared.generated.resources.app_icon_zenith_light
+import com.metrolist.shared.settings.defaultAppIconKey
 import org.jetbrains.compose.resources.StringResource
 
 /** Launcher icons on Android and iOS. Names are saved as the preference value and match the iOS asset names. */
@@ -76,10 +78,21 @@ enum class AppIcon(
     GRADIENT_LIGHT(Res.string.app_icon_gradient_light),
     TRAIN_BLACK(Res.string.app_icon_train_black),
     TRAIN_WHITE(Res.string.app_icon_train_white),
+    CHRISTMAS(Res.string.app_icon_christmas),
     ;
 
     companion object {
-        fun fromPreference(value: String): AppIcon = entries.firstOrNull { it.name == value } ?: ORIGINAL
+        /**
+         * The alias AndroidManifest.xml ships enabled. IconUtils needs it to tell an alias nobody
+         * touched apart from one the user disabled, so keep it in step with the manifest flags.
+         */
+        val MANIFEST_DEFAULT = CHRISTMAS
+
+        /** The icon Settings and the picker start on; seasonal, see isSeasonalIconDefault(). */
+        val DEFAULT: AppIcon
+            get() = entries.firstOrNull { it.name == defaultAppIconKey() } ?: ORIGINAL
+
+        fun fromPreference(value: String): AppIcon = entries.firstOrNull { it.name == value } ?: DEFAULT
 
         fun available(regionRestricted: Boolean): List<AppIcon> =
             if (regionRestricted) entries - setOf(PRIDE_SPECIAL, PRIDE_SPECTRUM) else entries

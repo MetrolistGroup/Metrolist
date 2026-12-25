@@ -50,6 +50,7 @@ import com.metrolist.desktop.ui.components.CollectionCoverEditor
 import com.metrolist.desktop.ui.components.PlaylistContextMenu
 import com.metrolist.desktop.ui.components.SongContextMenu
 import com.metrolist.desktop.ui.components.SongSwipeActions
+import com.metrolist.desktop.ui.layouts.LayoutUtils
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.utils.pickDesktopFiles
 import com.metrolist.shared.api.YouTubeRepository
@@ -319,8 +320,9 @@ private fun UploadedPlaylistScreen() {
         }
     }
 
+    val initialRefreshKey = remember { LayoutUtils.contentRefreshKey }
+    LaunchedEffect(LayoutUtils.contentRefreshKey) { refresh(force = LayoutUtils.contentRefreshKey != initialRefreshKey) }
     LaunchedEffect(Unit) {
-        launch { refresh(force = false) }
         database.dao().uploadedSongsByNameAsc().collect { stored ->
             songs = stored.map { it.toSongItem() }
             if (stored.isNotEmpty()) isLoading = false

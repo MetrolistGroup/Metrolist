@@ -1076,6 +1076,7 @@
     <string name="app_icon_gradient_light">Gradient Light</string>
     <string name="app_icon_train_black">Train Black</string>
     <string name="app_icon_train_white">Train White</string>
+    <string name="app_icon_christmas">Christmas</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_palestine">Palestine</string>
     <string name="app_icon_palestine_keffiyeh_soft">Keffiyeh Soft</string>
@@ -1930,6 +1931,7 @@
     <string name="updates_last_check">Last successful update check</string>
     <!-- Translators: Heading for pending in the update settings. -->
     <string name="updates_pending_title">Pending update</string>
+    <string name="updates_downloading_title">Downloading the update</string>
     <string name="updates_installing_title">Installing the update</string>
     <string name="updates_installing_description">Downloading and installing the update</string>
     <string name="updates_installing_prompt_description">Confirm the system update prompt if shown. Metrolist will close briefly while Android applies the update.</string>
@@ -4451,8 +4453,6 @@
     <string name="shortcut_developer_log">Developer log viewer</string>
     <!-- Translators: Imperative action label for dismiss dialogs in the desktop keyboard shortcuts. -->
     <string name="shortcut_dismiss_dialogs">Dismiss / close dialogs or fullscreen</string>
-    <!-- Translators: Label for reload app in the desktop keyboard shortcuts. -->
-    <string name="shortcut_reload_app">Reload application</string>
 
     <!-- Desktop player & lyrics menu -->
     <!-- Translators: Imperative action label for add romanization below lyrics in the player menu. -->
@@ -5090,6 +5090,10 @@
     <string name="import_review_title">Review import</string>
     <string name="import_review_summary">%1$d selected    ·    %2$d pending    ·    %3$d skipped</string>
     <string name="import_review_filter">Needs review</string>
+    <string name="import_review_select_new">Select only new songs</string>
+    <string name="import_review_check_failed">Could not check the destination playlist. Your choices are unchanged.</string>
+    <string name="import_review_include">Include %1$s</string>
+    <string name="import_review_no_selected">No songs selected</string>
     <string name="import_review_group">%1$s  ·  %2$d of %3$d selected</string>
     <string name="import_review_synced">Synced playlist</string>
     <string name="import_review_match">Matching tracks · %1$d of %2$d</string>
@@ -5117,7 +5121,7 @@
     <string name="import_review_result">%1$d added    ·    %2$d pending</string>
     <string name="import_review_placement">Added at the end because the original position was unavailable.</string>
     <string name="import_review_save_error">Could not save all choices. Check pending reviews before retrying.</string>
-    <string name="import_review_desc">Only selected songs will be added. Undecided songs stay in Pending reviews.</string>
+    <string name="import_review_desc">Checked songs will be added. A dash means pending. Unchecked songs will be skipped.</string>
     <string name="import_review_later">Saved for later</string>
     <string name="import_review_leave_pending">Later</string>
     <string name="import_review_retry">Retry search</string>
@@ -5833,6 +5837,7 @@
     <string name="crash_updates_install_status_invalid" translatable="false">The downloaded APK is invalid or corrupted.</string>
     <string name="crash_updates_install_status_storage" translatable="false">Not enough storage space to install the update.</string>
     <string name="crash_updates_installer_failed" translatable="false">Android\u0027s package installer is unavailable or app installation is restricted on this device.</string>
+    <string name="crash_updates_downloading_title" translatable="false">Downloading the update</string>
     <string name="crash_updates_installing_description" translatable="false">Downloading and installing the update</string>
     <string name="crash_updates_installing_prompt_description" translatable="false">Confirm the system update prompt if shown. Metrolist will close briefly while Android applies the update.</string>
     <string name="crash_updates_installing_title" translatable="false">Installing the update</string>

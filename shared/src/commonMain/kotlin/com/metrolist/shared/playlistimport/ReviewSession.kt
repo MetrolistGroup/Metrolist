@@ -6,6 +6,7 @@ import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.all
 import com.metrolist.shared.generated.resources.import_review_all_skipped
 import com.metrolist.shared.generated.resources.import_review_ambiguous
 import com.metrolist.shared.generated.resources.import_review_apply
@@ -13,10 +14,15 @@ import com.metrolist.shared.generated.resources.import_review_chosen
 import com.metrolist.shared.generated.resources.import_review_confirm
 import com.metrolist.shared.generated.resources.import_review_defer
 import com.metrolist.shared.generated.resources.import_review_direct
+import com.metrolist.shared.generated.resources.import_review_empty
 import com.metrolist.shared.generated.resources.import_review_exact
 import com.metrolist.shared.generated.resources.import_review_failed
+import com.metrolist.shared.generated.resources.import_review_filter
 import com.metrolist.shared.generated.resources.import_review_later
 import com.metrolist.shared.generated.resources.import_review_missing
+import com.metrolist.shared.generated.resources.import_review_no_pending
+import com.metrolist.shared.generated.resources.import_review_no_selected
+import com.metrolist.shared.generated.resources.import_review_no_skipped
 import com.metrolist.shared.generated.resources.import_review_skipped
 import com.metrolist.shared.generated.resources.import_review_stage_error
 import com.metrolist.shared.generated.resources.import_review_uncertain
@@ -31,15 +37,21 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 
-enum class ReviewFilter {
-    ALL,
-    NEEDS_REVIEW,
-    SKIPPED,
+enum class ReviewFilter(
+    val label: StringResource,
+    val emptyMessage: StringResource,
+) {
+    ALL(Res.string.all, Res.string.import_review_empty),
+    SELECTED(Res.string.import_review_chosen, Res.string.import_review_no_selected),
+    NEEDS_REVIEW(Res.string.import_review_filter, Res.string.import_review_no_pending),
+    SKIPPED(Res.string.import_review_skipped, Res.string.import_review_no_skipped),
     ;
 
     fun includes(row: ReviewRow): Boolean =
         when (this) {
             ALL -> true
+
+            SELECTED -> row.choice.song != null
 
             // Skipping a pending row must leave it in place so the user can undo it.
             NEEDS_REVIEW -> row.choiceIfIncluded.song == null
@@ -108,7 +120,6 @@ class ReviewRow(
     val choiceIfIncluded get() = if (choice.skipped) beforeSkip else choice
 
     fun toggleSkip() {
-        edited = true
         if (choice.skipped) {
             choice = beforeSkip
         } else {
@@ -135,7 +146,7 @@ class ReviewRow(
                 }
             review = result
             // Search may finish after the user picked a recording or explicitly skipped the row.
-            if (!edited) choice = restoredChoice(result)
+            if (!edited && !choice.skipped) choice = restoredChoice(result)
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {
@@ -151,6 +162,39 @@ class ReviewGroup(
     val rows: List<ReviewRow>,
 ) {
     val selectedCount by derivedStateOf { rows.count { it.choice.song != null } }
+    var checkingDestination by mutableStateOf(false)
+        private set
+    var checkFailed by mutableStateOf(false)
+        private set
+    val busy by derivedStateOf { checkingDestination || rows.any { it.retrying } }
+    val canCheckDestination = playlist.destination is PlaylistImportManager.Destination.EXISTING && playlist.pendingId == null
+
+    fun setAllIncluded(included: Boolean) {
+        if (busy) return
+        checkFailed = false
+        for (row in rows) {
+            if (row.choice.skipped == included) row.toggleSkip()
+        }
+    }
+
+    suspend fun selectNew(manager: PlaylistImportManager) {
+        if (busy || !canCheckDestination) return
+        checkingDestination = true
+        checkFailed = false
+        try {
+            val existing = withContext(Dispatchers.Default) { manager.existingRecordingIds(playlist) }
+            for (row in rows) {
+                // Unknown and deferred recordings cannot be compared with the destination.
+                val song = row.choiceIfIncluded.song ?: continue
+                if (row.choice.skipped != (song.id in existing)) row.toggleSkip()
+            }
+        } catch (_: Exception) {
+            currentCoroutineContext().ensureActive()
+            checkFailed = true
+        } finally {
+            checkingDestination = false
+        }
+    }
 
     // A null index list lets lazy lists show the entire group without allocating a second list.
     fun indicesFor(filter: ReviewFilter): List<Int>? =
@@ -179,7 +223,7 @@ class ReviewSession(
     val pendingCount by derivedStateOf { groups.sumOf { group -> group.rows.count { it.undecided } } }
     val skippedCount get() = if (step == ReviewStep.MATCHING) 0 else totalTracks - selectedCount - pendingCount
     val canConfirm by derivedStateOf {
-        step == ReviewStep.READY && totalTracks > 0 && groups.none { group -> group.rows.any { it.retrying } }
+        step == ReviewStep.READY && totalTracks > 0 && groups.none { it.busy }
     }
 
     val confirmLabel: StringResource

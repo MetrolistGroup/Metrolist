@@ -4,6 +4,10 @@ Open **Settings → Backup &amp; import → Playlist imports** and choose a sour
 
 Metrolist selects confident matches. **Needs review** shows songs with an uncertain match, no result or a failed search. You can also change a selected recording. For example, two recordings may share the same title and artist but have different lengths.
 
+In **All**, use the checkboxes to choose songs. To import a few songs from a large playlist, choose **Deselect all** for that playlist and check the songs you want. **Select all** restores skipped choices, including recordings you picked yourself. A dash means the song still needs a decision. Open **Selected** to check what will be added before confirming.
+
+When adding to an existing playlist, **Select only new songs** compares the chosen recordings with the destination. It skips recordings already there and selects missing recordings. Songs without a chosen recording keep their current status. Synced playlists need a fresh check on YouTube Music. If the check fails, your selection stays unchanged.
+
 Choose a song to compare suggestions, search YouTube Music or paste a link to an individual song on YouTube or YouTube Music. Preview a recording before choosing it. A preview pauses local playback and resumes it when the preview ends if playback has not changed.
 
 | Choice | What happens when you confirm |

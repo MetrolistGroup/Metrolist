@@ -60,6 +60,8 @@ internal class AndroidQueueTransitions(
     companion object {
         private const val TAG = "MusicService"
         private const val NEXT_RENDER_WAIT_TIMEOUT_MS = 5_000L
+        private const val NEXT_TRACK_PRELOAD_MAX_ATTEMPTS = 3
+        private const val NEXT_TRACK_PRELOAD_RETRY_DELAY_MS = 5_000L
     }
 
     private data class ForwardPreCacheKey(
@@ -90,6 +92,8 @@ internal class AndroidQueueTransitions(
     private var nextTrackPreloadExpectedInstanceId = 0L
     private var nextTrackPreloadAudioQuality: String? = null
     private var nextTrackPreloadAttempt: NextTrackPreloadAttempt? = null
+    private var lostPreload: NextTrackPreloadAttempt? = null
+    private var lostPreloadCount = 0
     private val nextTrackPreloadInvalidation = MutableStateFlow(0L)
     private var crossfadeJob: Job? = null
     var isCrossfading = false
@@ -130,7 +134,10 @@ internal class AndroidQueueTransitions(
                 if (trigger.shouldPreload && trigger.nextVideoId != null) {
                     if (!trigger.hasValidPreload) {
                         while (isCrossfading) delay(CROSSFADE_UPDATE_INTERVAL_MS.milliseconds)
-                        if (nextTrackPreloadToken != null) cancelNextTrackPreload(resetAttempt = false)
+                        if (nextTrackPreloadToken != null) {
+                            cancelNextTrackPreload(resetAttempt = false)
+                            if (allowLostPreloadRetry(trigger)) delay(NEXT_TRACK_PRELOAD_RETRY_DELAY_MS.milliseconds)
+                        }
                         delay(NEXT_TRACK_PRELOAD_SETTLE_DELAY_MS.milliseconds)
                         scheduleNextTrackPreload(trigger)
                     }
@@ -167,7 +174,7 @@ internal class AndroidQueueTransitions(
                         sameAlbum = isGapless,
                         configuredDurationMs = (Settings.shared.crossfadeDuration * 1_000f).toLong().coerceAtLeast(1_000L),
                         outgoingDurationMs = duration,
-                        incomingDurationMs = next.duration?.times(1_000L) ?: duration,
+                        incomingDurationMs = next.duration?.takeIf { it > 0L }?.times(1_000L) ?: duration,
                     )
                 if (
                     shouldStartAndroidCrossfade(
@@ -329,9 +336,21 @@ internal class AndroidQueueTransitions(
         }
     }
 
+    /** Allows a bounded number of new attempts after the player dropped a prepared track, for example when its stream failed. */
+    private fun allowLostPreloadRetry(trigger: NextTrackPreloadTrigger): Boolean {
+        val lost = nextTrackPreloadAttempt ?: return false
+        // Another song or playback instance gets its own attempt.
+        if (lost.currentPlaybackInstanceId != trigger.currentPlaybackInstanceId || lost.nextVideoId != trigger.nextVideoId) return false
+        lostPreloadCount = if (lostPreload == lost) lostPreloadCount + 1 else 1
+        lostPreload = lost
+        if (lostPreloadCount > NEXT_TRACK_PRELOAD_MAX_ATTEMPTS) return false
+        nextTrackPreloadAttempt = null
+        return true
+    }
+
     fun scheduleNextTrackPreload(trigger: NextTrackPreloadTrigger) {
         if (trigger.invalidationGeneration != nextTrackPreloadInvalidation.value) return
-        if (AndroidDeviceConnect.manager.remote.isActive || AndroidListenTogetherManager.isGuestPlaybackLocked) return
+        if (AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestPlaybackLocked) return
         val nextVideoId = trigger.nextVideoId ?: return
         val preloadToken = nextTrackPreloadToken
         if (
@@ -361,91 +380,109 @@ internal class AndroidQueueTransitions(
         if (nextTrackPreloadAttempt == attempt) return
         cancelNextTrackPreload(resetAttempt = false)
         nextTrackPreloadAttempt = attempt
-        val preloadAudioQuality = Settings.shared.audioQuality
         nextTrackPreloadJob =
             scope.launch {
-                if (!isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)) return@launch
-                val cachedAudio =
-                    if (!wantNextVideo && sourceSong.canSwitchToAudioTrack) {
-                        audioCacheManager.getCachedPlaybackResource(sourceSong)
-                    } else {
-                        null
-                    }
-                val selection =
-                    resolveAndroidAudioTrackSelection(
-                        sourceSong = sourceSong,
-                        positionMs = 0L,
-                        wantVideo = wantNextVideo,
-                        cachedAudio = cachedAudio,
-                        allowCounterpartLookup =
-                            canSwapToAudioCounterpart(
-                                videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
-                                networkConnected = PlaybackNetworkStateStore.current.connected,
-                                remotePlaybackActive = AndroidDeviceConnect.manager.remote.isActive,
-                                guestPlaybackLocked = AndroidListenTogetherManager.isGuestPlaybackLocked,
-                            ),
-                        isCounterpartAllowed = { !BlockedContent.isBlocked(it) && !SoundProof.matches(it) },
-                        resolveMusicTrack = musicVideoResolver::resolveMusicTrack,
-                    )
-                var playbackSong = selection.song
-                var playbackPositionMs = selection.positionMs
-                var resource = selection.cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false)
-                if (resource == null && playbackSong.id != nextSong.id) {
-                    playbackSong = sourceSong
-                    playbackPositionMs = 0L
-                    resource = cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false)
+                var attempts = 0
+                while (isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)) {
+                    if (prepareNextTrack(sessionId, trigger, currentVideoId, nextSong, sourceSong, wantNextVideo)) return@launch
+                    if (++attempts == NEXT_TRACK_PRELOAD_MAX_ATTEMPTS) return@launch
+                    delay(NEXT_TRACK_PRELOAD_RETRY_DELAY_MS.milliseconds)
+                    PlaybackNetworkStateStore.state.first { it.connected }
                 }
-                if (resource == null || !isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)) {
-                    return@launch
-                }
-                if (playbackSong.isPodcast && episodeResumePosition(playbackSong, resource.durationSeconds?.times(1000L) ?: 0L) > 0L) {
-                    return@launch
-                }
-                var token =
-                    withContext(Dispatchers.IO) {
-                        player.prepareNextTrack(
-                            resource = resource,
-                            expectedCurrentPlaybackInstanceId = trigger.currentPlaybackInstanceId,
-                            expectedCurrentVideoId = currentVideoId,
-                            startPaused = true,
-                            queueSongId = nextSong.id,
-                            positionMs = playbackPositionMs,
-                            playbackSong = playbackSong,
-                            sourceSong = sourceSong,
-                            onFailure = preloadFailureHandler(resource, playbackSong, wantNextVideo),
-                        )
-                    }
-                if (token == null && playbackSong.id != nextSong.id) {
-                    playbackSong = sourceSong
-                    playbackPositionMs = 0L
-                    resource = cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false) ?: return@launch
-                    token =
-                        withContext(Dispatchers.IO) {
-                            player.prepareNextTrack(
-                                resource = resource,
-                                expectedCurrentPlaybackInstanceId = trigger.currentPlaybackInstanceId,
-                                expectedCurrentVideoId = currentVideoId,
-                                startPaused = true,
-                                queueSongId = nextSong.id,
-                                positionMs = playbackPositionMs,
-                                playbackSong = playbackSong,
-                                sourceSong = sourceSong,
-                                onFailure = preloadFailureHandler(resource, playbackSong, wantNextVideo),
-                            )
-                        }
-                }
-                val preparedToken = token ?: return@launch
-                if (!isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)) {
-                    if (player.isPreloadedPlaybackActive(preparedToken)) player.cancelNext()
-                    return@launch
-                }
-                nextTrackPreloadToken = preparedToken
-                nextTrackPreloadResource = resource
-                nextTrackPreloadSong = playbackSong
-                nextTrackPreloadSourceSong = sourceSong
-                nextTrackPreloadExpectedInstanceId = trigger.currentPlaybackInstanceId
-                nextTrackPreloadAudioQuality = preloadAudioQuality.takeIf { it == Settings.shared.audioQuality }
             }
+    }
+
+    /** Returns whether the attempt is settled; false means that preparing the track failed and can be retried. */
+    private suspend fun prepareNextTrack(
+        sessionId: Long,
+        trigger: NextTrackPreloadTrigger,
+        currentVideoId: String,
+        nextSong: SongItem,
+        sourceSong: SongItem,
+        wantNextVideo: Boolean,
+    ): Boolean {
+        val preloadAudioQuality = Settings.shared.audioQuality
+        val cachedAudio =
+            if (!wantNextVideo && sourceSong.canSwitchToAudioTrack) {
+                audioCacheManager.getCachedPlaybackResource(sourceSong)
+            } else {
+                null
+            }
+        val selection =
+            resolveAndroidAudioTrackSelection(
+                sourceSong = sourceSong,
+                positionMs = 0L,
+                wantVideo = wantNextVideo,
+                cachedAudio = cachedAudio,
+                allowCounterpartLookup =
+                    canSwapToAudioCounterpart(
+                        videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
+                        networkConnected = PlaybackNetworkStateStore.current.connected,
+                        // The shared queue must keep its track IDs, so a session target plays each entry as queued.
+                        remotePlaybackActive = AndroidDeviceConnect.manager.remote.isActive,
+                        guestPlaybackLocked = AndroidListenTogetherManager.isGuestPlaybackLocked,
+                    ),
+                isCounterpartAllowed = { !BlockedContent.isBlocked(it) && !SoundProof.matches(it) },
+                resolveMusicTrack = musicVideoResolver::resolveMusicTrack,
+            )
+        var playbackSong = selection.song
+        var playbackPositionMs = selection.positionMs
+        var resource = selection.cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false)
+        if (resource == null && playbackSong.id != nextSong.id) {
+            playbackSong = sourceSong
+            playbackPositionMs = 0L
+            resource = cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false)
+        }
+        if (resource == null) return false
+        if (!isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)) return true
+        if (playbackSong.isPodcast && episodeResumePosition(playbackSong, resource.durationSeconds?.times(1000L) ?: 0L) > 0L) {
+            return true
+        }
+        var token =
+            withContext(Dispatchers.IO) {
+                player.prepareNextTrack(
+                    resource = resource,
+                    expectedCurrentPlaybackInstanceId = trigger.currentPlaybackInstanceId,
+                    expectedCurrentVideoId = currentVideoId,
+                    startPaused = true,
+                    queueSongId = nextSong.id,
+                    positionMs = playbackPositionMs,
+                    playbackSong = playbackSong,
+                    sourceSong = sourceSong,
+                    onFailure = preloadFailureHandler(resource, playbackSong, wantNextVideo),
+                )
+            }
+        if (token == null && playbackSong.id != nextSong.id) {
+            playbackSong = sourceSong
+            playbackPositionMs = 0L
+            resource = cachedAudio ?: fetchPlaybackResource(playbackSong, wantNextVideo, false) ?: return false
+            token =
+                withContext(Dispatchers.IO) {
+                    player.prepareNextTrack(
+                        resource = resource,
+                        expectedCurrentPlaybackInstanceId = trigger.currentPlaybackInstanceId,
+                        expectedCurrentVideoId = currentVideoId,
+                        startPaused = true,
+                        queueSongId = nextSong.id,
+                        positionMs = playbackPositionMs,
+                        playbackSong = playbackSong,
+                        sourceSong = sourceSong,
+                        onFailure = preloadFailureHandler(resource, playbackSong, wantNextVideo),
+                    )
+                }
+        }
+        val preparedToken = token ?: return false
+        if (!isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo)) {
+            if (player.isPreloadedPlaybackActive(preparedToken)) player.cancelNext()
+            return true
+        }
+        nextTrackPreloadToken = preparedToken
+        nextTrackPreloadResource = resource
+        nextTrackPreloadSong = playbackSong
+        nextTrackPreloadSourceSong = sourceSong
+        nextTrackPreloadExpectedInstanceId = trigger.currentPlaybackInstanceId
+        nextTrackPreloadAudioQuality = preloadAudioQuality.takeIf { it == Settings.shared.audioQuality }
+        return true
     }
 
     private fun scheduleForwardPreCache(
@@ -462,7 +499,7 @@ internal class AndroidQueueTransitions(
         ) {
             return
         }
-        if (AndroidDeviceConnect.manager.remote.isActive || AndroidListenTogetherManager.isGuestPlaybackLocked) return
+        if (AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestPlaybackLocked) return
         val upcoming =
             upcomingPreCacheSongs(
                 queue = player.songQueue.value,
@@ -535,7 +572,7 @@ internal class AndroidQueueTransitions(
     }
 
     fun startAndroidCrossfade() {
-        if (AndroidDeviceConnect.manager.remote.isActive || AndroidListenTogetherManager.isGuestPlaybackLocked) return
+        if (AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestPlaybackLocked) return
         val token = nextTrackPreloadToken ?: return
         val resource = nextTrackPreloadResource ?: return
         val expectedInstanceId = nextTrackPreloadExpectedInstanceId
@@ -620,7 +657,7 @@ internal class AndroidQueueTransitions(
                     }
                 crossfadeFramesActive = true
                 runCrossfadeFrames(playbackActive) {
-                    if (AndroidDeviceConnect.manager.remote.isActive || AndroidListenTogetherManager.isGuestPlaybackLocked) {
+                    if (AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestPlaybackLocked) {
                         cancelAndroidCrossfade()
                         cancelNextTrackPreload()
                         return@launch
@@ -832,7 +869,7 @@ internal class AndroidQueueTransitions(
         val token = nextTrackPreloadToken ?: return false
         val resource = nextTrackPreloadResource ?: return false
         if (!isPreloadedPlaybackModeCurrent() || nextTrackPreloadExpectedInstanceId != completedPlaybackInstanceId ||
-            AndroidDeviceConnect.manager.remote.isActive || AndroidListenTogetherManager.isGuestPlaybackLocked
+            AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestPlaybackLocked
         ) {
             cancelNextTrackPreload()
             return false
@@ -880,7 +917,7 @@ internal class AndroidQueueTransitions(
         nextSong: SongItem,
         wantVideo: Boolean,
     ): Boolean =
-        !AndroidDeviceConnect.manager.remote.isActive &&
+        !AndroidDeviceConnect.manager.remote.isFollowing &&
             !AndroidListenTogetherManager.isGuestPlaybackLocked &&
             sessionId == queue.queueSessionId &&
             trigger.invalidationGeneration == nextTrackPreloadInvalidation.value &&
