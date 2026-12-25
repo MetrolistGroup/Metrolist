@@ -30,7 +30,7 @@ suspend fun savePlaylistCover(
                 var created: File? = File(directory, "${playlist.id}_${System.currentTimeMillis()}.jpg")
                 try {
                     created!!.writeBytes(image)
-                    setStoredPlaylistCover(database, repository, playlist.id, created.absolutePath, playlist).getOrThrow()
+                    setStoredPlaylistCover(database, playlist.id, created.absolutePath, playlist).getOrThrow()
                     created = null
                 } finally {
                     created?.delete()

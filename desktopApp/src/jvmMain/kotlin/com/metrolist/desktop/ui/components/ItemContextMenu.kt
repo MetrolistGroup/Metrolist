@@ -399,7 +399,6 @@ fun AlbumContextMenu(
     isFavorite: Boolean = false,
     onFavorite: (() -> Unit)? = null,
     onHideFromLibrary: (() -> Unit)? = null,
-    pinnedId: String? = null,
     additionalActions: List<PlayerMenuAction> = emptyList(),
 ) {
     MediaContextMenu(expanded = expanded, offset = offset, onDismiss = onDismiss) {
@@ -442,7 +441,6 @@ fun ArtistContextMenu(
     offset: DpOffset = DpOffset.Zero,
     onDismiss: () -> Unit,
     onHideFromLibrary: (() -> Unit)? = null,
-    pinnedId: String? = null,
     isSubscribed: Boolean? = null,
     onToggleSubscription: (() -> Unit)? = null,
     additionalActions: List<PlayerMenuAction> = emptyList(),
@@ -500,7 +498,6 @@ fun PlaylistContextMenu(
     onDelete: (() -> Unit)? = null,
     onHideFromLibrary: (() -> Unit)? = null,
     hideFromLibraryLabel: String? = null,
-    pinnedId: String? = null,
     fallbackIcon: ImageVector? = null,
     additionalActions: List<PlayerMenuAction> = emptyList(),
     downloadSongs: List<SongItem> = songs,
@@ -731,7 +728,6 @@ fun PodcastContextMenu(
     offset: DpOffset = DpOffset.Zero,
     onDismiss: () -> Unit,
     onRemoveFromLibrary: (() -> Unit)? = null,
-    pinnedId: String? = null,
     isSaved: Boolean? = null,
     onToggleSaved: (() -> Unit)? = null,
     additionalActions: List<PlayerMenuAction> = emptyList(),
@@ -901,7 +897,6 @@ fun LibraryItemContextMenu(
     onDismiss: () -> Unit,
     onHide: () -> Unit,
     onDelete: (() -> Unit)? = null,
-    pinnedId: String? = null,
 ) {
     CursorDropdownMenu(expanded, offset, onDismiss) {
         val actions =

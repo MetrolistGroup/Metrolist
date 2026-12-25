@@ -246,12 +246,9 @@ fun MiniplayerWindow() {
                 WindowVisibility(this@DesktopWindow, windowState) {
                     val composeFrameScope = asComposeFrameWindowScope()
                     if (OsUtil.isWindows && composeFrameScope != null) {
-                        val areWeInDarkMode = remember { mutableStateOf(false) }
                         composeFrameScope.WindowsMiniPlayerWindowFrame(
-                            onCloseRequest = { PlayerState.showMiniplayer = false },
                             content = {
                                 val colorScheme = MaterialTheme.colorScheme
-                                areWeInDarkMode.value = !MaterialTheme.colorScheme.background.isLight()
                                 composeFrameScope.WindowDraggableArea {
                                     if (isFocusMode) {
                                         FocusModeMiniplayer(colorScheme, isNightMode, transparentWindow)
@@ -261,7 +258,6 @@ fun MiniplayerWindow() {
                                 }
                             },
                             state = windowState,
-                            darkTheme = areWeInDarkMode.value,
                         )
                     } else {
                         val colorScheme = MaterialTheme.colorScheme

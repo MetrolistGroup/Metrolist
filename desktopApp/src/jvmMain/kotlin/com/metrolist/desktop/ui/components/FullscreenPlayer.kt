@@ -138,7 +138,6 @@ import kotlin.time.Duration.Companion.milliseconds
 fun FullscreenPlayerView(
     seedColor: Color,
     toggleFullscreen: () -> Unit,
-    onFocus: (() -> Unit)? = null,
     onBackgroundFocusChanged: (Boolean) -> Unit = {},
 ) {
     val playerBackgroundStyle = Settings.shared.playerBackgroundStyle

@@ -627,7 +627,7 @@ private fun MetrolistIOSContent() {
                                                 removeFromYouTube = false,
                                             ).getOrThrow()
                                     } else {
-                                        setStoredPlaylistCover(database, repository, playlist.id, path, playlist).getOrThrow()
+                                        setStoredPlaylistCover(database, playlist.id, path, playlist).getOrThrow()
                                     }
                                 }
                             }

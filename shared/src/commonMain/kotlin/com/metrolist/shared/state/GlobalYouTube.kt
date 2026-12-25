@@ -64,7 +64,6 @@ object GlobalYouTube {
     val repository: YouTubeRepository =
         YouTubeRepository(
             innerTube,
-            ::currentStreamResolver,
             databaseProvider = { KoinPlatform.getKoinOrNull()?.getOrNull<MusicDatabase>() },
             offlineSongAvailabilityProvider = { KoinPlatform.getKoinOrNull()?.getOrNull<OfflineSongAvailability>() },
         )

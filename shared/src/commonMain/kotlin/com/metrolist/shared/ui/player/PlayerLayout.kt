@@ -242,7 +242,6 @@ internal fun TabletPlayerContent(
     onNavigateToAlbum: (String) -> Unit,
     sleepTimerState: SleepTimerState,
     onShowSleepTimer: () -> Unit,
-    onShowLyricsMenu: () -> Unit,
     onOpenQueue: () -> Unit,
     onShowPlayerMenu: () -> Unit,
     onIsLyricsVisibleChange: (Boolean) -> Unit,
@@ -266,8 +265,6 @@ internal fun TabletPlayerContent(
     showVideoButton: Boolean,
     isVideoModeActive: Boolean,
     isVideoModeResolving: Boolean,
-    usesFullscreenThumbnail: Boolean = false,
-    usesCanvasThumbnail: Boolean = false,
 ) {
     val repeatMode = uiState.repeatMode
     val isShuffleOn = uiState.isShuffleOn
@@ -739,10 +736,8 @@ internal fun TabletPlayerContent(
                         onShowPlayerMenu = onShowPlayerMenu,
                         isLyricsVisible = uiState.isLyricsVisible,
                         onIsLyricsVisibleChange = onIsLyricsVisibleChange,
-                        isVideoAvailable = uiState.isVideoAvailable,
                         modifier = Modifier.widthIn(max = 360.dp).fillMaxWidth(),
                         isListenTogetherGuest = isListenTogetherGuest,
-                        controlHeight = if (compactHeight) 48.dp else 56.dp,
                         touchTarget = if (compactWidth) 40.dp else 48.dp,
                     )
                 }
@@ -1196,8 +1191,6 @@ internal fun LandscapePlayerContent(
                 isQueueActive = false,
                 modifier = modifier,
                 compact = compactHeight,
-                volume = volume,
-                onVolumeChange = { newVolume -> playerConnection?.setVolume(newVolume) },
                 onShuffleClick =
                     if (!isListenTogetherGuest) {
                         {
@@ -2461,7 +2454,6 @@ internal fun ActiveLyricsLine(
                             lineEndTimeMs = displayedLineEndTime,
                             isPlaying = isPlaying,
                             textColor = lyricColor,
-                            useFixedTone = false,
                             lyricStyle = style,
                             textMeasurer = rememberTextMeasurer(),
                             maxLines = 2,

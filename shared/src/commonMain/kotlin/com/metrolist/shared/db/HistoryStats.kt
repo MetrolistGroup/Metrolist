@@ -1155,7 +1155,6 @@ suspend fun MusicDatabase.visibleHistoryPage(
 suspend fun MusicDatabase.visibleHistoryIds(
     query: String,
     catalogArtistIds: Boolean = false,
-    preserveUnicodeOrder: Boolean = false,
 ): Set<Long> =
     withContext(Dispatchers.Default) {
         withHistoryStatExclusions {

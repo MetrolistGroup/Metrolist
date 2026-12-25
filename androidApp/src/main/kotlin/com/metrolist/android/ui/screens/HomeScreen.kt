@@ -81,7 +81,6 @@ import com.metrolist.shared.generated.resources.refreshing
 import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.try_again
 import com.metrolist.shared.generated.resources.unpin_from_speed_dial
-import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
@@ -305,10 +304,6 @@ fun HomeScreen(
         remember {
             { songs -> currentPlayerConnection?.playQueue(songs, queueTitle = currentSharedText.quickPicks) }
         }
-    val onPlayAlbum: (AlbumItem) -> Unit =
-        remember {
-            { album -> currentPlayerConnection?.playAlbum(album.id, album.title) }
-        }
     val onShowSurpriseMenu: () -> Unit = remember { { showSpeedDialSurpriseMenu = true } }
     val currentSongId = remember(currentSong) { derivedStateOf { currentSong.value?.id } }
 
@@ -333,7 +328,6 @@ fun HomeScreen(
             onLibraryClick = onNavigateToLibrary,
             onLocalShelfClick = onNavigateToHomeSection,
             onArtistClick = onNavigateToArtist,
-            onPlayAlbum = onPlayAlbum,
             isItemEnabled = isHomeItemEnabled,
             onShowSurpriseMenu = onShowSurpriseMenu,
             currentSongId = currentSongId,

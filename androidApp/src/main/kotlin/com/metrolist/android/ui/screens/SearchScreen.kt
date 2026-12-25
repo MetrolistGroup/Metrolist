@@ -550,10 +550,6 @@ fun SearchScreen(
                             dismissKeyboardAndFocus()
                             navigator.navigate(Screen.Artist(artistId))
                         },
-                        onAlbumClick = { albumId ->
-                            dismissKeyboardAndFocus()
-                            navigator.navigate(Screen.Album(albumId))
-                        },
                         onShuffleClick = { item ->
                             dismissKeyboardAndFocus()
                             if (item is ArtistItem) {

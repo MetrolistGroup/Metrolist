@@ -28,8 +28,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.viewmodel.compose.viewModel
 import com.metrolist.android.LocalMiniPlayerBottomInset
@@ -81,15 +79,10 @@ fun HomeSectionScreen(
 ) {
     val homeState by homeViewModel.shared.uiState.collectAsState()
     val text = homeContentText()
-    val width =
-        with(LocalDensity.current) {
-            LocalWindowInfo.current.containerSize.width
-                .toDp()
-        }
     // Match Home's own build: it numbers shelves after dropping hidden ones, and hidden shelves cannot be opened.
     val initialSection =
         section ?: HomeShelfBuilder
-            .build(homeState, text, width)
+            .build(homeState, text)
             .firstOrNull { it.pageKey == sectionKey }
             ?.toHomeSection()
     if (initialSection == null) {
@@ -179,8 +172,6 @@ fun HomeSectionScreen(
         currentSongId = remember(currentSong) { derivedStateOf { currentSong.value?.id } },
         isPlaying = isPlaying,
         onArtistClick = onNavigateToArtist,
-        onAlbumClick = onNavigateToAlbum,
-        onAlbumPlay = { playerConnection?.playAlbum(it.id, it.title) },
         isItemEnabled = isItemEnabled,
         headerContent =
             if (showSongActions) {

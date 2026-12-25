@@ -280,7 +280,6 @@ fun LibraryContent(
     contentSearchHasMore: Boolean = false,
     onLoadMoreContentMatches: () -> Unit = {},
     onSearchDescendingChange: (Boolean) -> Unit = {},
-    onPlayAlbum: ((AlbumItem) -> Unit)? = null,
     presentation: LibraryPresentation = remember { LibraryPresentation() },
     albumItems: List<AlbumItem>? = null,
     downloadedItems: List<SongItem> = emptyList(),
@@ -736,10 +735,6 @@ fun LibraryContent(
                                             artworkModifier = sharedArtwork(item.libraryReorderKey),
                                             isCurrent = item is SongItem && playback.isCurrent,
                                             isPlaying = playback.isPlaying,
-                                            onAlbumPlay =
-                                                (item as? AlbumItem)?.let { album ->
-                                                    onPlayAlbum?.let { play -> { play(album) } }
-                                                },
                                             reorderHandle =
                                                 if (reorderEnabled && searchedItems.size > 1) {
                                                     { modifier ->
@@ -1079,7 +1074,6 @@ private fun LibraryItem(
     isGridView: Boolean,
     artworkModifier: Modifier,
     reorderHandle: (@Composable (Modifier) -> Unit)? = null,
-    onAlbumPlay: (() -> Unit)? = null,
     isCurrent: Boolean,
     isPlaying: Boolean,
 ) {
