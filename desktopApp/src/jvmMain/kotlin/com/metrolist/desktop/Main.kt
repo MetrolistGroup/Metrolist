@@ -89,6 +89,7 @@ import com.materialkolor.ktx.isLight
 import com.materialkolor.utils.ColorUtils
 import com.metrolist.desktop.backup.DesktopAutomaticBackupScheduler
 import com.metrolist.desktop.backup.DesktopBackupRestoreManager
+import com.metrolist.desktop.cli.RemoteApiCli
 import com.metrolist.desktop.crash.DesktopCrashRecovery
 import com.metrolist.desktop.crash.WaylandFailure
 import com.metrolist.desktop.deviceconnect.DesktopDeviceConnect
@@ -980,6 +981,8 @@ private fun explainWaylandFailure(error: Throwable) {
 }
 
 fun main(args: Array<String>) {
+    // Runs before any window, crash or single-instance setup, because it only talks to the Metrolist that is already open.
+    if (RemoteApiCli.handles(args)) exitProcess(RemoteApiCli.run(args.asList()))
     if (WaylandFailure.ARGUMENT in args) {
         WaylandFailure.showDialog()
         exitProcess(1)

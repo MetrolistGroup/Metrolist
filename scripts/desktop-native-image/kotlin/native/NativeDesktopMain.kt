@@ -1,5 +1,6 @@
 package com.metrolist.desktop.nativeimage
 
+import com.metrolist.desktop.cli.RemoteApiCli
 import com.metrolist.desktop.utils.configureDesktopJvmErrorFile
 import java.nio.file.Path
 import com.metrolist.desktop.main as desktopMain
@@ -27,7 +28,8 @@ fun main(args: Array<String>) {
                 home.resolve("resources")
             }
         System.setProperty("compose.application.resources.dir", resources.normalize().toString())
-        configureDesktopJvmErrorFile()
+        // This sends standard error to a log file, but terminal commands need it.
+        if (!RemoteApiCli.handles(args)) configureDesktopJvmErrorFile()
         // Native executables have no jstack; this writes every Java stack to native_err_pid*.log for hang reports.
         System.getenv("METROLIST_NATIVE_THREAD_DUMP_SECONDS")?.toLongOrNull()?.let { seconds ->
             Thread.ofPlatform().daemon().name("native-thread-dump").start {

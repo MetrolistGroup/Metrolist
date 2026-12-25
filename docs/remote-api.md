@@ -61,6 +61,24 @@ Check the import response for outstanding tracks and retry information. These ar
 
 If no songs matched, the error includes the track arrays and no new playlist is created. Retry the original operation with the outstanding entries. If writing a playlist stops partway, the error includes `playlist`, `added_songs` and `failed_songs`. The latter counts write failures separately from lookup failures.
 
+## Command line
+
+`metrolist api` calls the same endpoints from a terminal or script. It connects to a Metrolist that is already running and prints the JSON answer, so an assistant with a shell can filter a large result before reading it.
+
+```sh
+export METROLIST_API_TOKEN=<token>
+metrolist api
+metrolist api search_songs --query "Daft Punk One More Time" --limit 3
+metrolist api list_playlists | jq -r '.[] | select(.song_count < 10) | .name'
+echo '{"name":"Test","text":"Daft Punk - One More Time"}' | metrolist api create_playlist --json -
+```
+
+`metrolist api --help` explains the setup and lists the operations, and `--help` after an operation lists its options. Both lists come from `/api/v1/operations`, so a new operation needs no CLI change. Option names are the argument names with hyphens. Repeat an array option for each item. Set `METROLIST_API_URL` for a port other than 8765 or another device.
+
+An operation that the API marks as destructive needs `--yes`.
+
+Errors go to standard error. The exit code is `1` when the API cannot be reached or rejects the request, and `2` when the command is wrong. Use the path of the executable or AppImage if `metrolist` is not on your `PATH`. The Windows app has no console, so redirect or pipe its output there and start it with `Start-Process -Wait` if you need the exit code.
+
 ## MCP adapter
 
 With the adapter on, `POST /mcp` speaks Streamable HTTP: each JSON-RPC request gets a JSON body, notifications get `202 Accepted`, and other methods get `405`. Supported protocol versions are `2025-06-18`, `2025-03-26` and `2024-11-05`. An unsupported `MCP-Protocol-Version` header returns `400` before the server runs the operation. The tools are the operations above. Clients use the same tokens.
