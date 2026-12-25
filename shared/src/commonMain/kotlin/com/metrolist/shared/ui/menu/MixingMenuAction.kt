@@ -48,8 +48,8 @@ fun mixingMenuActions(playlistId: String): List<PlayerMenuAction> {
         val needsDownload = current == AutomixComponentsState.NOT_INSTALLED || current == AutomixComponentsState.FAILED
         if (!needsDownload) return then()
         confirmed = {
-            Automix.installComponents(confirmed = true)
             then()
+            Automix.installComponents(allowCellular = PlaybackNetworkStateStore.current.isCellular)
         }
     }
     confirmed?.let { start ->

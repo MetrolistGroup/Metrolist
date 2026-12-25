@@ -1,10 +1,12 @@
 package com.metrolist.shared.playback
 
+import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.db.entities.isPartial
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.settings.MixedPlaylists
+import com.metrolist.shared.settings.Settings
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CompletableJob
 import kotlinx.coroutines.CoroutineScope
@@ -17,69 +19,106 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
+import kotlin.concurrent.Volatile
 
 // Whole-song analysis holds the decoded audio in memory. Skip longer or unknown-length songs.
 private const val MAX_ANALYZED_SECONDS = 10 * 60L
 
-internal val SongItem.canAnalyzeMix get() = !isLocal && !isPodcast && (duration ?: Long.MAX_VALUE) <= MAX_ANALYZED_SECONDS
+internal val SongItem.canAnalyzeMix get() = !isLocal && !isPodcast && (duration ?: 0L) in 3L..MAX_ANALYZED_SECONDS
 
 /** A song that can be analyzed later, once what it is waiting for is there. */
 class AnalysisDeferredException : Exception()
+
+class UnsupportedMixSongException : Exception()
 
 /** One analysis at a time. The playing song and the next one preempt work in playlist order. */
 class MixingAnalysisQueue(
     scope: CoroutineScope,
     private val isAnalyzed: suspend (String) -> Boolean,
-    private val analyze: suspend (song: SongItem, urgent: Boolean, publish: suspend (SongAnalysisEntity) -> Unit) -> SongAnalysisEntity?,
+    private val analyze: suspend (
+        song: SongItem,
+        urgent: Boolean,
+        isWanted: () -> Boolean,
+        publish: suspend (SongAnalysisEntity) -> Unit,
+    ) -> SongAnalysisEntity?,
     private val store: suspend (SongAnalysisEntity) -> Unit,
     retry: Flow<*>,
     upNext: Flow<List<String>>,
     private val isWanted: (playlistId: String) -> Boolean = MixedPlaylists::isMixed,
     private val onError: (SongItem, Throwable) -> Unit = { _, _ -> },
     private val onFailed: (SongItem) -> Unit = {},
+    private val onAbandoned: (SongItem) -> Unit = {},
+    localSources: Flow<Set<String>> = emptyFlow(),
 ) {
     private class Entry(
         val song: SongItem,
     ) {
-        val playlists = mutableSetOf<String>()
+        // The analysis task rechecks the current owners when a paused download resumes.
+        @Volatile var playlists = emptySet<String>()
         var partial = false
         var deferred = false
+        var retryGeneration = 0
         var backingOff = false
         var failures = 0
-        var ready: CompletableJob? = null
+        val waiters = mutableMapOf<String, CompletableJob>()
         val runnable get() = !deferred && !backingOff
 
-        fun waiter(parent: Job): Job? {
-            if (partial) return null
-            return ready ?: Job(parent).also { ready = it }
+        fun retry() {
+            retryGeneration++
+            deferred = false
+        }
+
+        fun waiter(
+            playlistId: String,
+            parent: Job,
+        ): Job? {
+            if (partial || playlistId !in playlists) return null
+            return waiters.getOrPut(playlistId) { Job(parent) }
+        }
+
+        fun complete() {
+            waiters.values.forEach { it.complete() }
         }
     }
 
-    private enum class Outcome { DONE, PARTIAL, DEFERRED, FAILED }
+    private enum class Outcome { DONE, PARTIAL, DEFERRED, FAILED, UNSUPPORTED }
 
     // Only the worker mutates the queue, even while the decoder runs or a download waits.
     private val requests = Channel<() -> Unit>(Channel.UNLIMITED)
     private val pending = linkedMapOf<String, Entry>()
     private val done = mutableSetOf<String>()
+    private val unavailable = mutableSetOf<String>()
     private var priority = emptyList<String>()
-    private var retryGeneration = 0
 
     init {
         scope.launch {
-            retry.collect {
-                requests.send {
-                    retryGeneration++
-                    pending.values.forEach { it.deferred = false }
-                }
-            }
+            retry.collect { requests.send { pending.values.forEach { it.retry() } } }
+        }
+        scope.launch {
+            localSources.collect { ids -> requests.send { ids.forEach { pending[it]?.retry() } } }
+        }
+        scope.launch {
+            snapshotFlow { Settings.shared.mixedPlaylistsJson }.collect { requests.send { prune() } }
         }
         scope.launch {
             upNext.map { it.take(2) }.distinctUntilChanged().collect { ids -> requests.send { priority = ids } }
+        }
+    }
+
+    private fun prune() {
+        val removed = pending.values.flatMapTo(mutableSetOf()) { it.playlists }.filterNot(isWanted)
+        if (removed.isEmpty()) return
+        pending.values.removeAll { entry ->
+            entry.playlists -= removed
+            removed.forEach { entry.waiters.remove(it)?.complete() }
+            if (entry.playlists.isEmpty()) onAbandoned(entry.song)
+            entry.playlists.isEmpty()
         }
     }
 
@@ -100,21 +139,21 @@ class MixingAnalysisQueue(
                 }
                 val id = entry.song.id
                 if (entry.playlists.none(isWanted)) {
-                    pending.remove(id)
-                    entry.ready?.complete()
+                    prune()
                     continue
                 }
-                val generation = retryGeneration
-                val task = async { runAnalysis(entry.song, first != null) }
+                val generation = entry.retryGeneration
+                val task = async { runAnalysis(entry, first != null) }
                 while (!task.isCompleted) {
                     select<Unit> {
                         task.onJoin {}
                         requests.onReceive { it() }
                     }
-                    if (urgent() !== first) task.cancelAndJoin()
+                    if (pending[id] !== entry || urgent() !== first) task.cancelAndJoin()
                 }
-                if (task.isCancelled) continue
-                when (task.await()) {
+                if (pending[id] !== entry || (task.isCancelled && urgent() !== first)) continue
+                val outcome = if (task.isCancelled) Outcome.FAILED else task.await()
+                when (outcome) {
                     Outcome.DONE -> {
                         done += id
                     }
@@ -125,14 +164,14 @@ class MixingAnalysisQueue(
                     }
 
                     Outcome.DEFERRED -> {
-                        // The network or model may already have become available during this attempt.
-                        if (generation != retryGeneration) continue
+                        // A local copy, network or model may have arrived during this attempt.
+                        if (generation != entry.retryGeneration) continue
                         entry.deferred = true
                         continue
                     }
 
-                    Outcome.FAILED -> {
-                        if (++entry.failures < 3) {
+                    Outcome.FAILED, Outcome.UNSUPPORTED -> {
+                        if (outcome == Outcome.FAILED && ++entry.failures < 3) {
                             entry.backingOff = true
                             launch {
                                 delay(if (entry.failures == 1) 2_000L else 8_000L)
@@ -140,32 +179,41 @@ class MixingAnalysisQueue(
                             }
                             continue
                         }
-                        done += id
+                        unavailable += id
+                        if (outcome == Outcome.FAILED) {
+                            launch {
+                                delay(30_000L)
+                                requests.send { unavailable -= id }
+                            }
+                        }
                         onFailed(entry.song)
                     }
                 }
-                if (id in done) pending.remove(id)
-                entry.ready?.complete()
-                entry.ready = null
+                if (outcome != Outcome.PARTIAL) pending.remove(id)
+                entry.complete()
+                entry.waiters.clear()
             }
         }
 
     private suspend fun runAnalysis(
-        song: SongItem,
+        entry: Entry,
         urgent: Boolean,
     ): Outcome {
+        val song = entry.song
         try {
             if (isAnalyzed(song.id)) return Outcome.DONE
             val analysis =
-                analyze(song, urgent) { pulse ->
+                analyze(song, urgent, { entry.playlists.any(isWanted) }) { pulse ->
                     store(pulse)
                     // Let playback render as soon as both grids exist, even if key detection is still running.
-                    requests.send { pending[song.id]?.ready?.complete() }
+                    requests.send { entry.complete() }
                 } ?: return Outcome.FAILED
             store(analysis)
             return if (urgent && analysis.isPartial) Outcome.PARTIAL else Outcome.DONE
         } catch (_: AnalysisDeferredException) {
             return Outcome.DEFERRED
+        } catch (_: UnsupportedMixSongException) {
+            return Outcome.UNSUPPORTED
         } catch (error: Exception) {
             currentCoroutineContext().ensureActive()
             onError(song, error)
@@ -177,9 +225,12 @@ class MixingAnalysisQueue(
         playlistId: String,
         songs: List<SongItem>,
     ) {
+        if (!isWanted(playlistId)) return
         for (song in songs) {
-            if (song.id in done || !song.canAnalyzeMix) continue
-            pending.getOrPut(song.id) { Entry(song) }.playlists += playlistId
+            if (song.id in done || song.id in unavailable || !song.canAnalyzeMix) continue
+            val entry = pending.getOrPut(song.id) { Entry(song) }
+            entry.playlists += playlistId
+            entry.retry()
         }
     }
 
@@ -198,7 +249,7 @@ class MixingAnalysisQueue(
         val added = CompletableDeferred<List<Job>>(worker)
         requests.send {
             add(playlistId, songs)
-            added.complete(songs.mapNotNull { pending[it.id]?.waiter(worker) })
+            added.complete(songs.mapNotNull { pending[it.id]?.waiter(playlistId, worker) })
         }
         added.await().joinAll()
     }

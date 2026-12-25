@@ -9,5 +9,5 @@ actual object Automix {
 
     actual val downloadBytes = 0L
 
-    actual fun installComponents(confirmed: Boolean) = Unit
+    actual fun installComponents(allowCellular: Boolean) = Unit
 }

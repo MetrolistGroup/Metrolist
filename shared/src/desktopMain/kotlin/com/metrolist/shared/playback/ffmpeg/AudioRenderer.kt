@@ -14,6 +14,7 @@ import com.metrolist.shared.playback.normalizationBoostPcm16
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
+import java.io.IOException
 import java.util.ArrayDeque
 import java.util.concurrent.Executors
 import javax.sound.sampled.AudioFormat
@@ -123,6 +124,7 @@ class AudioRenderer internal constructor(
 
     @Volatile
     private var automixSplicer: AutomixSplicer? = null
+    private var automixGainRatio = 1f
 
     // Media frame of the next input chunk, kept so an Automix mix lands on the track's own timeline.
     private var sourceFrame = 0L
@@ -243,11 +245,19 @@ class AudioRenderer internal constructor(
     val isAutomixArmed: Boolean get() = automixSplicer != null
 
     /** Splices [transition] into the current stream; false when its format does not match the mix. */
-    fun armAutomix(transition: AutomixTransition): Boolean =
+    fun armAutomix(
+        transition: AutomixTransition,
+        incomingGain: Float,
+    ): Boolean =
         synchronized(safeLock) {
             if (closed || channelCount != 2 || sampleRate != transition.sampleRate || sourceFrame > transition.startFrame) return false
             disarmAutomix()
-            automixSplicer = AutomixSplicer(transition)
+            try {
+                automixSplicer = AutomixSplicer(transition)
+                automixGainRatio = incomingGain
+            } catch (_: IOException) {
+                return false
+            }
             true
         }
 
@@ -259,11 +269,15 @@ class AudioRenderer internal constructor(
                 transition.endFrame * 1000 / transition.sampleRate < durationMs - AUTOMIX_HANDOFF_TOLERANCE_MS
         }
 
-    fun disarmAutomix() {
-        val previous = automixSplicer
-        automixSplicer = null
-        previous?.close()
-    }
+    fun disarmAutomix(onlyIfPending: Boolean = false): Boolean =
+        synchronized(safeLock) {
+            val previous = automixSplicer ?: return true
+            // PCM already written into the device buffer can be ahead of the reported position.
+            if (onlyIfPending && sourceFrame > previous.transition.startFrame) return false
+            automixSplicer = null
+            previous.close()
+            true
+        }
 
     private fun writeOutput(
         data: ByteArray,
@@ -1062,13 +1076,19 @@ class AudioRenderer internal constructor(
      * Starts a new stream directly after the audio already queued. Its position reads [mediaMs] until the device
      * reaches the first new frame, then advances from there.
      */
-    internal fun continueStream(mediaMs: Long): Boolean =
+    internal fun continueStream(
+        mediaMs: Long,
+        nextNormalizationGain: Float,
+    ): Boolean =
         synchronized(safeLock) {
             if (closed) return false
             streamStartFrame = writtenFrameCount
             positionSpeed = playbackSpeed
             positionClock.reset(mediaMs, streamStartFrame, playbackSpeed)
             silenceSkipper.reset()
+            // Continue at the level already heard in the splice. The ramp carries any pending volume or gain change.
+            if (automixSplicer != null) appliedVolume *= automixGainRatio * normalizationGain / nextNormalizationGain
+            normalizationGain = nextNormalizationGain
             // The splice belongs to the stream that just ended; the next one counts from where it starts.
             disarmAutomix()
             sourceFrame = mediaMs * sampleRate / 1000

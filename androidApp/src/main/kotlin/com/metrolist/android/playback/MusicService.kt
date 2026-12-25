@@ -154,6 +154,7 @@ import com.metrolist.shared.playback.mixingPair
 import com.metrolist.shared.playback.normalizationGain
 import com.metrolist.shared.playback.observePlaybackCheckpoints
 import com.metrolist.shared.playback.playbackAudioQuality
+import com.metrolist.shared.playback.playbackNormalizationGain
 import com.metrolist.shared.playback.shouldSkipAfterPlaybackFailure
 import com.metrolist.shared.playback.sponsorblock.observeSponsorBlockSkipping
 import com.metrolist.shared.scrobble.ScrobbleManager
@@ -414,6 +415,7 @@ class MusicService :
     lateinit var castManager: JvmCastManager
         private set
     private val castSelectionGeneration = AtomicLong(0L)
+    private var pendingCastHandoffs = 0
     private var castWakeLock: PowerManager.WakeLock? = null
     private var castWifiLock: WifiManager.WifiLock? = null
     var media3Player: Player? = null
@@ -740,6 +742,7 @@ class MusicService :
                 audioCacheManager = audioCacheManager,
                 musicVideoResolver = musicVideoResolver,
                 queue = queueCoordinator,
+                isCasting = { pendingCastHandoffs > 0 || castManager.state.value.status != CastConnectionStatus.DISCONNECTED },
                 mixingPair = { playlistId, from, to ->
                     mixingAnalysis.enqueueAndAwait(playlistId, listOf(from, to))
                     database.dao().mixingPair(playlistId, from.id, to.id)
@@ -1247,6 +1250,10 @@ class MusicService :
                     castManager.showError(CastError.UNSUPPORTED_STREAM)
                     return@launch
                 }
+                val durationMs = transitions.unclippedDurationMs
+                transitions.invalidateMixForCast()
+                // Cancelling a native handoff can promote the next occurrence.
+                if (!isCurrentHandoff()) return@launch
                 val previousCastState = castManager.state.value.takeIf { it.isConnected }
                 val queue = player.queueState.value
                 val entry = queue.entries.getOrNull(queue.currentIndex)
@@ -1262,6 +1269,7 @@ class MusicService :
                 if (previousCastState == null && playing) player.pause()
                 previousCastState?.let { castDisconnectSuppression.beginReplacement() }
                 handedOff = true
+                pendingCastHandoffs++
                 val connected =
                     try {
                         castManager.cast(
@@ -1271,7 +1279,7 @@ class MusicService :
                                     song,
                                     song.previewThumbnailUrl,
                                     resource,
-                                    player.duration.value,
+                                    durationMs,
                                     entry,
                                 ),
                             positionMs = position,
@@ -1290,7 +1298,15 @@ class MusicService :
                     restoreLocalPlaybackAfterCast(position, playing)
                 }
             } finally {
-                if (!handedOff) resource?.discardCastTemporaryFile()
+                if (handedOff) {
+                    pendingCastHandoffs--
+                    // A newer local request may have reached its preload delay during the old transfer.
+                    if (pendingCastHandoffs == 0 && castManager.state.value.status == CastConnectionStatus.DISCONNECTED) {
+                        transitions.invalidateMixForCast()
+                    }
+                } else {
+                    resource?.discardCastTemporaryFile()
+                }
             }
         }
     }
@@ -1491,6 +1507,7 @@ class MusicService :
     ) {
         // Returning from Cast while the TV app is in the background must not undo its pause-on-background rule.
         val resume = resumePlayback && !shouldPauseLocalPlaybackInBackground()
+        if (pendingCastHandoffs == 0) transitions.invalidateMixForCast()
         if (player.retryPendingQueuePlayback(positionMs, resume)) {
             // Reloading the Cast song locally continues the same play in listening history.
             listeningHistory.continueSessionOnRequest(player.latestQueuePlaybackRequestId)
@@ -3490,8 +3507,9 @@ class MusicService :
                 .collect { position -> if (position != null) savePlaybackState() }
         }
         serviceScope.launch {
-            combine(player.queueSnapshots, repeatMode) { queue, repeat -> queue to repeat }
-                .distinctUntilChanged()
+            combine(player.queueSnapshots, repeatMode, snapshotFlow { player.mixingOrigin }) { queue, repeat, origin ->
+                Triple(queue, repeat, origin)
+            }.distinctUntilChanged()
                 .collect { savePlaybackState() }
         }
         serviceScope.launch {
@@ -3776,9 +3794,24 @@ class MusicService :
 
     /** A complete local copy of [song] with its loudness gain, for the transition editor's live preview. */
     suspend fun mixPreviewSource(song: SongItem): MixPreviewSource? {
-        val resource = fetchPlaybackResource(song, wantVideo = false).resource ?: return null
-        val file = audioCacheManager.automixSourceFile(song, resource) ?: return null
-        return MixPreviewSource(file.path, resource.normalizationGain())
+        val resource = fetchPlaybackResource(song, wantVideo = false).resource
+        // Analysis may have kept verified audio even when the regular player has no offline source.
+        val file = audioCacheManager.automixSourceFile(song, resource, urgent = true, localOnly = resource == null) ?: return null
+        if (resource != null) return MixPreviewSource(file.path, resource.normalizationGain())
+        return withContext(Dispatchers.IO) {
+            val stored = database.dao().format(song.id).first()
+            val bytes = file.length()
+            if (bytes == 0L) return@withContext null
+            val format = stored?.takeIf { it.contentLength == bytes }
+            val gain =
+                playbackNormalizationGain(
+                    loudnessDb = format?.loudnessDb,
+                    enabled = Settings.shared.audioNormalization,
+                    level = Settings.shared.loudnessLevel,
+                    perceptualLoudnessDb = format?.perceptualLoudnessDb,
+                )
+            MixPreviewSource(file.path, gain)
+        }
     }
 
     private suspend fun fetchPlaybackResource(

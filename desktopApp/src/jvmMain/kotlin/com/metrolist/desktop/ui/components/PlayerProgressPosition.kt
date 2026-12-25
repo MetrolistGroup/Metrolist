@@ -8,8 +8,10 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
@@ -42,14 +44,23 @@ internal fun progressFrameInterval(
 }
 
 /** A mouse drag can outlive the Mix and even the song it started on. */
-internal class MixSeek {
-    private var occurrence: String? = null
+internal class MixSeek(
+    private val occurrence: String?,
+    private val durationMs: Long,
+) {
+    var isDragging by mutableStateOf(false)
+        private set
 
-    fun start(motion: AutomixMotion?) {
-        occurrence = if (motion != null && !motion.isComplete) PlayerState.currentTrackOccurrenceId else null
+    fun start() {
+        isDragging = true
     }
 
-    fun canFinish(): Boolean = occurrence == null || occurrence == PlayerState.currentTrackOccurrenceId
+    fun finish(): Boolean {
+        if (!isDragging) return false
+        isDragging = false
+        return occurrence != null && occurrence == PlayerState.currentTrackOccurrenceId &&
+            durationMs > 0L && durationMs == PlayerState.playbackDuration.value
+    }
 }
 
 internal class PlayerProgressPosition(
@@ -86,8 +97,9 @@ internal fun rememberPlayerProgressPosition(
             enabled = !isLive,
             compensateDisplayLatency = false,
         )
-    val seek = remember { MixSeek() }
-    return remember(position, automix) { PlayerProgressPosition(position, automix, seek) }
+    val occurrence = PlayerState.currentTrackOccurrenceId
+    val seek = remember(occurrence, durationMs, isLive) { MixSeek(occurrence, durationMs) }
+    return remember(position, automix, seek) { PlayerProgressPosition(position, automix, seek) }
 }
 
 /** Collects milliseconds rounded down to whole seconds, so readers recompose once a second instead of on every 50 ms sample. */

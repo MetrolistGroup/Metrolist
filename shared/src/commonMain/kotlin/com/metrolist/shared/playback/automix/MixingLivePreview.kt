@@ -35,19 +35,24 @@ enum class MixPreviewStatus { STOPPED, LOADING, PLAYING }
  * Plays a transition between two songs live, mixing their decoded audio block by block with the current spec through the
  * same DSP as the offline render, so edits are heard at once. It has its own audio output and never touches the player.
  */
-expect class MixingLivePreview() {
+expect class MixingLivePreview(
+    onFocusLost: () -> Unit,
+) {
+    /** The local master volume, separate from both songs' normalization. */
+    var volume: Float
+    val ready: StateFlow<Boolean>
     val status: StateFlow<MixPreviewStatus>
     val playhead: StateFlow<MixPreviewPlayhead?>
     val waveforms: StateFlow<MixPreviewWaveforms>
 
-    /** Decodes both songs, first around the points of [spec]; returns once both are decoded whole. Call once. */
+    /** Decodes both songs, first around the points of [spec]; returns false if decoding failed. Call once. */
     suspend fun load(
         outgoing: MixPreviewSource,
         incoming: MixPreviewSource,
         outgoingAnalysis: SongAnalysisEntity?,
         incomingAnalysis: SongAnalysisEntity?,
         spec: MixingTransitionSpec,
-    )
+    ): Boolean
 
     /**
      * Takes over an edited [spec]. A playing blend changes in place, or restarts a bar before the blend when the edit moved
@@ -65,6 +70,8 @@ expect class MixingLivePreview() {
     )
 
     fun stop()
+
+    fun releaseFocus()
 
     /** Stops, gives up audio focus and deletes the decoded audio. */
     fun close()

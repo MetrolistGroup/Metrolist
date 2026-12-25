@@ -1161,9 +1161,12 @@ class PlayerViewModel(
         progress: Float,
         durationMs: Long,
         songId: String?,
+        occurrenceId: String?,
     ): Boolean {
+        val entry = playerConnection.currentQueueEntry()
         if (!progress.isFinite() || durationMs <= 0L || durationMs != playerConnection.duration.value ||
-            songId != playerConnection.currentSong.value?.id
+            songId != playerConnection.currentSong.value?.id || occurrenceId != entry?.key?.toString() ||
+            (entry != null && entry.song.id != songId)
         ) {
             return false
         }
@@ -2075,6 +2078,7 @@ class PlayerViewModel(
     }
 
     fun refreshEditedLyrics(songId: String) {
+        automixLyrics.invalidate(songId)
         val song = _uiState.value.currentSong?.takeIf { it.id == songId } ?: return
         lyricsRequestKey = null
         loadLyrics(song)

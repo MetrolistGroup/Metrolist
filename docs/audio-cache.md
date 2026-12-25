@@ -18,6 +18,8 @@ While the song cache is enabled, Android fetches the missing ranges of the curre
 
 Android Mix shares verified audio between analysis, transition playback and the editor. It checks the byte count, container and first audio sample, and uses session captures only through a complete lease. If local audio fails these checks, Mix can fetch a fresh copy when network settings allow. It publishes the file in `automix-sources` only after validation. An unfinished analysis can resume from cached mono audio.
 
+On Android and desktop, the song cache total includes Mix source copies, analysis audio, previews and renders. Clearing the song cache discards pending publications and leaves files in use until a later cleanup. Installed components, saved transitions and song analyses stay intact. Mix activation and mobile data permission stay on the device when restoring a backup.
+
 ## Downloads
 
 Restore download queues before accepting mutations or draining work. Retain completed files when a later transfer or metadata write fails. Preserve existing destinations during replacement and migration. Reconcile missing files without replacing complete remote playlist membership with an offline snapshot.

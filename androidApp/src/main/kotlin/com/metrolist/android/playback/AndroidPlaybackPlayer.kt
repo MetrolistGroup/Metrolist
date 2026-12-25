@@ -32,6 +32,7 @@ interface AndroidPlaybackPlayer {
     /** Media3's suppression reason for the current player, such as a transient audio focus loss. */
     val playbackSuppressionReason: StateFlow<Int>
     val volume: StateFlow<Float>
+    val localVolume: StateFlow<Float> get() = volume
     val playbackSpeed: StateFlow<Float>
     val playbackPitch: StateFlow<Float>
     val currentPosition: StateFlow<Long>

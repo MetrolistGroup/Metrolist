@@ -59,8 +59,10 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.cancel
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -70,7 +72,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flowOf
@@ -183,8 +187,6 @@ internal fun queueEntryIndices(
         }
     return indices.takeIf { it.size == entryKeys.size }
 }
-
-private const val SERVICE_WAIT_POLL_MS = 500L
 
 class PlayerConnection(
     private val context: Context,
@@ -928,7 +930,7 @@ class PlayerConnection(
         val targetIndex = if (index < currentIndex) currentIndex else (currentIndex + 1).coerceAtMost(state.entries.lastIndex)
         val updatedSong = state.promotedSuggestion(index)
         if (index == targetIndex && updatedSong == null) return
-        moveQueueEntry(entryKey, state.entries[targetIndex].key, updatedSong)
+        moveQueueEntry(entryKey, state.entries[targetIndex].key, updatedSong ?: state.entries[index].song)
     }
 
     fun playPlaylist(
@@ -1269,23 +1271,48 @@ class PlayerConnection(
 
     fun resumePlayback() = setPlayback(true)
 
+    private suspend fun awaitMixingService(): MusicService? {
+        repeat(2) {
+            try {
+                awaitConnected()
+                return musicService
+            } catch (_: TimeoutCancellationException) {
+                currentCoroutineContext().ensureActive()
+            }
+        }
+        return null
+    }
+
     /** Queues the songs of a mixed playlist for background BPM/key analysis, waiting for the service at a cold start. */
     suspend fun enqueueMixingAnalysis(
         playlistId: String,
         songs: List<SongItem>,
     ) {
-        while (true) {
-            musicService?.let { return it.mixingAnalysis.enqueue(playlistId, songs) }
-            delay(SERVICE_WAIT_POLL_MS)
-        }
+        if (songs.isEmpty()) return
+        awaitMixingService()?.mixingAnalysis?.enqueue(playlistId, songs)
     }
 
     /** A local copy of [song] for the transition editor's live preview. */
-    suspend fun mixPreviewSource(song: SongItem): MixPreviewSource? = musicService?.mixPreviewSource(song)
+    suspend fun mixPreviewSource(song: SongItem): MixPreviewSource? = awaitMixingService()?.mixPreviewSource(song)
 
-    /** Stops normal playback before the transition editor's preview plays. */
-    fun pauseForMixPreview() {
-        musicService?.player?.pause()
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val mixPreviewVolume: Flow<Float> get() = isConnected.flatMapLatest { musicService?.player?.localVolume ?: flowOf(0f) }
+
+    @OptIn(ExperimentalCoroutinesApi::class)
+    val mixPreviewPlaybackStarts: Flow<Boolean>
+        get() =
+            isConnected
+                .flatMapLatest { musicService?.player?.isPlaying ?: flowOf(false) }
+                .distinctUntilChanged()
+                .drop(1)
+                .filter { it && musicService?.player?.isPlaying?.value == true && !AndroidDeviceConnect.manager.remote.isFollowing }
+
+    fun pauseForMixPreview(): Boolean {
+        val player = musicService?.player ?: return false
+        if (AndroidListenTogetherManager.isGuestPlaybackLocked) return false
+        if (AndroidDeviceConnect.manager.remote.isFollowing || castState.value.isConnected) return true
+        player.pause()
+        return !player.wantsPlayback
     }
 
     override fun togglePlayPause() = setPlayback(null)
@@ -1885,7 +1912,7 @@ class PlayerConnection(
         if (AndroidDeviceConnect.intercept(
                 DcPlaybackCommand(
                     DcPlaybackAction.MOVE,
-                    songs = listOfNotNull(updatedItem),
+                    songs = listOfNotNull(updatedItem?.takeUnless { it === state.entries[from].song }),
                     index = from,
                     toIndex = to,
                 ),

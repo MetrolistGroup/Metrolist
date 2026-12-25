@@ -2,6 +2,7 @@ package com.metrolist.shared.playback.automix
 
 import com.metrolist.shared.network.sharedHttpEngine
 import com.metrolist.shared.playback.downloadSabrAudio
+import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.storage.MINIMUM_AUDIO_BYTES
 import com.metrolist.shared.storage.downloadAudioWithRanges
 import com.metrolist.shared.storage.isTrustedAudioDownloadUrl
@@ -11,6 +12,7 @@ import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.RandomAccessFile
@@ -37,7 +39,9 @@ object AutomixSources {
     /** Where Mixing's background analysis downloads songs, apart from the playing ones. */
     val analysisDirectory by lazy { directory("mixing-analysis") }
 
-    private fun directory(name: String) = File(XdgUtils.getXdgCacheHome(), "metrolist/$name").apply { mkdirs() }
+    private fun directory(name: String) = File(XdgUtils.getXdgCacheHome(), "metrolist/$name")
+
+    private fun File.readableAudio() = isFile && canRead() && length() >= MINIMUM_AUDIO_BYTES
 
     /** Null when the resource cannot be fetched as a whole file. */
     suspend fun file(
@@ -45,20 +49,31 @@ object AutomixSources {
         directory: File = playbackDirectory,
     ): File? =
         withContext(Dispatchers.IO) {
-            if (resource.url.startsWith("file:")) return@withContext File(URI(resource.url)).takeIf { it.length() >= MINIMUM_AUDIO_BYTES }
-            File(resource.url).takeIf { !resource.url.contains("://") && it.length() >= MINIMUM_AUDIO_BYTES }?.let { return@withContext it }
-            val target = File(directory, resource.videoId.replace(Regex("[^A-Za-z0-9._-]"), "_"))
-            if (target.length() >= MINIMUM_AUDIO_BYTES) {
-                // Newest, so the trim below another download runs keeps it.
-                target.setLastModified(System.currentTimeMillis())
-                return@withContext target
-            }
-            if (!automixMayDownloadSongs()) return@withContext null
-            directory.mkdirs()
-            // A cancelled download of the same song may still be writing, so each gets its own file.
-            val temp = File.createTempFile("${target.name}.", ".tmp", directory)
+            val generation = AutomixCache.generation
+            var allocated: File? = null
             try {
-                if (resource.isSabr) {
+                if (resource.url.startsWith("file:")) return@withContext File(URI(resource.url)).takeIf { it.readableAudio() }
+                if (!resource.url.contains("://")) {
+                    File(resource.url).takeIf { it.readableAudio() }?.let { return@withContext it }
+                }
+                val target = File(directory, resource.videoId.replace(Regex("[^A-Za-z0-9._-]"), "_"))
+                if (target.readableAudio()) {
+                    // Newest, so the trim below another download runs keeps it.
+                    target.setLastModified(System.currentTimeMillis())
+                    return@withContext target
+                }
+                if (!automixCanDownload() && !DirectPlaybackCache.hasComplete(resource)) return@withContext null
+                directory.mkdirs()
+                // A cancelled download of the same song may still be writing, so each gets its own file.
+                val temp = File.createTempFile("${target.name}.".padEnd(3, '_'), ".tmp", directory)
+                allocated = temp
+                val capture = DirectPlaybackCache.openComplete(resource)
+                if (capture != null) {
+                    capture.use { input -> temp.outputStream().use { input.copyTo(it) } }
+                    if (temp.length() != capture.mediaSize) return@withContext null
+                } else if (!automixCanDownload()) {
+                    return@withContext null
+                } else if (resource.isSabr) {
                     downloadSabrAudio(resource, temp)
                 } else if (resource.isDirectFile && isTrustedAudioDownloadUrl(resource.url)) {
                     RandomAccessFile(temp, "rw").use { file ->
@@ -73,22 +88,25 @@ object AutomixSources {
                 } else {
                     return@withContext null
                 }
-                if (temp.length() < MINIMUM_AUDIO_BYTES || !temp.renameTo(target)) return@withContext null
+                coroutineContext.ensureActive()
+                if (temp.length() < MINIMUM_AUDIO_BYTES || !AutomixCache.publish(temp, target, generation)) return@withContext null
+                directory
+                    .listFiles()
+                    .orEmpty()
+                    // Temporary files belong to running downloads; ones a killed process left behind expire.
+                    .filter { !it.name.endsWith(".tmp") || System.currentTimeMillis() - it.lastModified() > STALE_DOWNLOAD_MS }
+                    .sortedByDescending(File::lastModified)
+                    .drop(KEPT_SOURCES)
+                    .filter { it != target }
+                    .forEach(File::delete)
+                target
             } catch (error: CancellationException) {
                 throw error
             } catch (_: Exception) {
-                return@withContext null
+                coroutineContext.ensureActive()
+                null
             } finally {
-                temp.delete()
+                runCatching { allocated?.delete() }
             }
-            directory
-                .listFiles()
-                .orEmpty()
-                // Temporary files belong to running downloads; ones a killed process left behind expire.
-                .filter { !it.name.endsWith(".tmp") || System.currentTimeMillis() - it.lastModified() > STALE_DOWNLOAD_MS }
-                .sortedByDescending(File::lastModified)
-                .drop(KEPT_SOURCES)
-                .forEach(File::delete)
-            target
         }
 }

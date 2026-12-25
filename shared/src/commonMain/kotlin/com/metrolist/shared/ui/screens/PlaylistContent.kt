@@ -320,14 +320,22 @@ fun PlaylistContent(
     val showPlayback = displayedSongs.isNotEmpty()
     val onAddToLibrary = onFavorite.takeUnless { playlist?.isEditable == true || playlist?.isLocal == true }
     val isMixed = Automix.isSupported && playlist?.id?.let(MixedPlaylists::isMixed) == true
-    val songIds = remember(songs) { songs.map(SongItem::id) }
-    val transitions = rememberMixingTransitions(playlist?.id, enabled = isMixed && onEditTransition != null)
-    val analyses = rememberSongAnalyses(songIds, enabled = isMixed)
+    val transitions = if (isMixed && onEditTransition != null) rememberMixingTransitions(playlist?.id, enabled = true) else emptyMap()
+    val analyses =
+        if (isMixed) {
+            val songIds = remember(songs) { songs.map(SongItem::id) }
+            rememberSongAnalyses(songIds, enabled = true)
+        } else {
+            emptyMap()
+        }
 
     fun transitionChip(index: Int): (@Composable () -> Unit)? {
         val edit = onEditTransition?.takeIf { isMixed && !reorderMode } ?: return null
         val song = displayedSongs[index]
-        val next = displayedSongs.getOrNull(index + 1) ?: return null
+        if (song.isUnavailable) return null
+        var nextIndex = index + 1
+        while (nextIndex < displayedSongs.size && displayedSongs[nextIndex].isUnavailable) nextIndex++
+        val next = displayedSongs.getOrNull(nextIndex) ?: return null
         return {
             MixingTransitionChip(
                 from = song,

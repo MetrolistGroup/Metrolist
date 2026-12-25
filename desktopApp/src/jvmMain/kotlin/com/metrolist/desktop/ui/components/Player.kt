@@ -67,6 +67,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableLongStateOf
@@ -358,7 +359,8 @@ fun PlayerSlider(
     songId: String? = null,
     metroTransitionState: MetroProgressTransitionState = remember { MetroProgressTransitionState() },
     automix: AutomixMotion? = null,
-) {
+    durationMs: Long? = null,
+) = key(songId, durationMs) {
     PlaybackProgressSlider(
         automix = automix,
         value = value,
@@ -428,11 +430,11 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
     val sampledProgress = if (playerDuration > 0L) PlayerState.playbackPosition.value.toFloat() / playerDuration else 0f
     val maxProgress = if (PlayerState.isCrossfading) 0.995f else 1f
 
-    val isDragging = remember { mutableStateOf(false) }
-    var pendingSeekTargetMs by remember { mutableStateOf<Long?>(null) }
-    var dragStartPosMs by remember { mutableLongStateOf(-1L) }
-    val sliderValue = remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(pendingSeekTargetMs) {
+    val seek = smoothPosition.seek
+    var pendingSeekTargetMs by remember(seek) { mutableStateOf<Long?>(null) }
+    var dragStartPosMs by remember(seek) { mutableLongStateOf(-1L) }
+    val sliderValue = remember(seek) { mutableFloatStateOf(0f) }
+    LaunchedEffect(seek, pendingSeekTargetMs) {
         val targetMs = pendingSeekTargetMs ?: return@LaunchedEffect
         val timeout =
             launch {
@@ -441,7 +443,7 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
             }
         try {
             PlayerState.playbackPosition.collect { sample ->
-                if (!isDragging.value && sample != dragStartPosMs && abs(sample - targetMs) < 2000L) {
+                if (!seek.isDragging && sample != dragStartPosMs && abs(sample - targetMs) < 2000L) {
                     pendingSeekTargetMs = null
                 }
             }
@@ -476,7 +478,7 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
         } else {
             val displayPosition = {
                 when {
-                    isDragging.value || pendingSeekTargetMs != null -> (sliderValue.floatValue * playerDuration).toLong()
+                    seek.isDragging || pendingSeekTargetMs != null -> (sliderValue.floatValue * playerDuration).toLong()
                     else -> smoothPosition.longValue
                 }
             }
@@ -489,22 +491,22 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
                 textAlign = TextAlign.Center,
             )
             PlayerSlider(
+                durationMs = playerDuration,
                 automix = smoothPosition.automix,
                 value = sampledProgress.coerceIn(0f, maxProgress),
                 songId = currentSongId,
                 metroTransitionState = metroTransitionState,
                 valueProvider = {
                     when {
-                        isDragging.value || pendingSeekTargetMs != null -> sliderValue.floatValue
+                        seek.isDragging || pendingSeekTargetMs != null -> sliderValue.floatValue
                         playerDuration > 0L -> (smoothPosition.longValue.toFloat() / playerDuration.toFloat()).coerceIn(0f, maxProgress)
                         else -> 0f
                     }
                 },
                 onValueChange = {
                     if (canSeek) {
-                        if (!isDragging.value) {
-                            smoothPosition.seek.start(smoothPosition.automix)
-                            isDragging.value = true
+                        if (!seek.isDragging) {
+                            seek.start()
                             dragStartPosMs = PlayerState.playbackPosition.value
                         }
                         pendingSeekTargetMs = null
@@ -512,12 +514,9 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
                     }
                 },
                 onValueChangeFinished = {
-                    if (!smoothPosition.seek.canFinish()) {
-                        isDragging.value = false
-                    } else if (canSeek) {
+                    if (seek.finish() && canSeek) {
                         val targetMs = (sliderValue.floatValue * playerDuration).toLong()
                         PlayerState.seekTo(sliderValue.floatValue)
-                        isDragging.value = false
                         pendingSeekTargetMs = targetMs
                     }
                 },

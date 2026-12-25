@@ -5,6 +5,7 @@
 
 package com.metrolist.desktop.state.playback
 
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -66,6 +67,7 @@ import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.moveSelection
+import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
 import com.metrolist.shared.playback.DESKTOP_PRELOAD_MIN_POSITION_MS
@@ -111,6 +113,7 @@ import com.metrolist.shared.playback.sponsorblock.observeSponsorBlockSkipping
 import com.metrolist.shared.playlist.PlaylistSave
 import com.metrolist.shared.scrobble.ScrobbleManager
 import com.metrolist.shared.settings.BlockedContent
+import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
@@ -157,7 +160,6 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -556,6 +558,7 @@ object PlayerState {
                 recommendationsLocked = write.recommendationsLocked,
                 title = write.title,
                 wasPlaying = write.wasPlaying,
+                mixingOrigin = write.mixingOrigin,
                 force = write.force,
             )
         })
@@ -652,6 +655,7 @@ object PlayerState {
                     val trackRevision = deviceConnect.trackRevision
                     val queueReplaced = previousQueue != playback.queue
                     if (queueReplaced) {
+                        checkDeviceMixingOrigin(playback)
                         queue.restore(playback.queue)
                         shuffleEnabled = playback.queue.isShuffled
                         queueChanged(persist = false)
@@ -919,6 +923,7 @@ object PlayerState {
             onUnconsumedEof = { skipNext(fromEOF = true) },
             episodeResumePosition = { song, duration -> podcastResumePosition(song, duration) ?: 0L },
             allowed = { !sleepTimerStopAfterCurrentSong && repeatMode != RepeatMode.ONE && !deviceConnect.isActive },
+            mixingOriginFor = ::mixingOriginFor,
             mixingPair = { from, to ->
                 mixingOrigin?.let { database.dao().mixingPair(it, from, to) }
             },
@@ -936,8 +941,18 @@ object PlayerState {
     var shuffleEnabled by Settings.shared::shuffleEnabled
 
     /** The playlist the queue started from when it was played in the playlist's own order; see [isMixingTransition]. */
-    var mixingOrigin: String? = null
+    var mixingOrigin: String? by mutableStateOf(null)
         private set
+
+    private val mixedPlaylist by derivedStateOf {
+        mixingOrigin?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
+    }
+
+    private fun mixingOriginFor(next: SongItem): String? =
+        mixingOrigin?.takeIf { origin ->
+            !ListenTogetherState.listenTogetherManager.isInRoom.value &&
+                isMixingTransition(origin, queue.shuffleEnabled.value, currentTrack, next) { it == mixedPlaylist }
+        }
 
     private var localRepeatMode by mutableStateOf(RepeatMode.OFF)
     var repeatMode: RepeatMode
@@ -2522,20 +2537,15 @@ object PlayerState {
             }
         }
 
-        // A preload prepared under the other setting starts the next song in the wrong place or misses its blend.
-        scope.launch {
-            snapshotFlow { Settings.shared.mixedPlaylistsJson }.drop(1).collect { if (!transitions.isCrossfading) transitions.cancel() }
-        }
-
         scope.launch {
             combine(
                 player.duration,
-                queue.state,
+                combine(queue.state, queue.shuffleEnabled, ListenTogetherState.listenTogetherManager.isInRoom) { _, _, _ -> },
                 player.playbackSpeed,
                 player.playbackStateChanges,
                 snapshotFlow {
                     Triple(
-                        Triple(crossfadeEnabled, crossfadeDuration, Settings.shared.mixedPlaylistsJson),
+                        Triple(crossfadeEnabled, crossfadeDuration, mixedPlaylist),
                         Settings.shared.crossfadeGapless to repeatMode,
                         Triple(sleepTimerStopAfterCurrentSong, sleepTimerFadeOut, deviceConnect.isActive),
                     )
@@ -2559,10 +2569,9 @@ object PlayerState {
                     }
                     val gapless =
                         Settings.shared.crossfadeGapless && songsShareAlbum(currentTrack, next)
-                    val mixing =
-                        Automix.isSupported && isMixingTransition(mixingOrigin, queue.shuffleEnabled.value, currentTrack, next)
+                    val origin = mixingOriginFor(next)
                     val threshold =
-                        if (crossfadeEnabled && !mixing) {
+                        if (crossfadeEnabled && origin == null) {
                             playbackCrossfadeDurationMs(
                                 enabled = true,
                                 preserveSameAlbumGapless = Settings.shared.crossfadeGapless,
@@ -2577,14 +2586,14 @@ object PlayerState {
                     player.setTransitionSampling(player.currentPlaybackInstanceId, threshold, threshold + TRANSITION_PREPARATION_LEAD_MS)
                     // A mix renders ahead, so it takes the next song as soon as this one is underway.
                     val leadThreshold =
-                        if (mixing) Long.MAX_VALUE else threshold + TRANSITION_PREPARATION_LEAD_MS
+                        if (origin != null) Long.MAX_VALUE else threshold + TRANSITION_PREPARATION_LEAD_MS
                     player.currentPosition.collect { pos ->
                         if (transitions.isCrossfading) return@collect
                         val remaining = desktopRemainingOutputMs(pos, dur, speed)
                         if (remaining in 1L..leadThreshold &&
                             pos > DESKTOP_PRELOAD_MIN_POSITION_MS && repeatMode != RepeatMode.ONE
                         ) {
-                            transitions.nearEnd(next, gapless, threshold, mixingOrigin.takeIf { mixing })
+                            transitions.nearEnd(next, gapless, threshold, origin)
                         }
                     }
                 }
@@ -2690,6 +2699,7 @@ object PlayerState {
                 recommendationsLocked = syncSession.recommendationsLocked,
                 title = syncSession.title,
                 wasPlaying = persistedWasPlaying(),
+                mixingOrigin = mixingOrigin,
             ),
         )
     }
@@ -2733,6 +2743,7 @@ object PlayerState {
                 recommendationsLocked = syncSession.recommendationsLocked,
                 title = syncSession.title,
                 wasPlaying = persistedWasPlaying(),
+                mixingOrigin = mixingOrigin,
                 force = true,
             ),
         )
@@ -2745,6 +2756,7 @@ object PlayerState {
         if (!isCurrentPlaybackTransition(generation) || queue.items.value.isNotEmpty()) return
         val restoreQueue = state.queue
         queue.restore(restoreQueue)
+        mixingOrigin = state.mixingOrigin
         shuffleEnabled = restoreQueue.isShuffled
         localRepeatMode = state.repeatMode
         syncSession.setPersistedQueueFlags(state.finite, state.explicitRadioQueue, state.recommendationsLocked, state.title)
@@ -2840,6 +2852,25 @@ object PlayerState {
         queueChanged()
     }
 
+    // Device Connect drops transient playlist ids. Keep the origin only for the same ordered occurrences.
+    private fun checkDeviceMixingOrigin(playback: DcLocalPlaybackState) {
+        if (mixingOrigin == null) return
+        val local = queue.snapshots.value
+        val incoming = playback.queue
+        if (playback.explicitRadioQueue || local.isShuffled != incoming.isShuffled || local.originalIndices != incoming.originalIndices ||
+            local.displayedItems.size != incoming.displayedItems.size ||
+            local.displayedItems.indices.any {
+                val before = local.displayedItems[it]
+                val after = incoming.displayedItems[it]
+                before.id != after.id || before.queueSourceTitle != after.queueSourceTitle ||
+                    before.playlistOccurrenceIdentity() != after.playlistOccurrenceIdentity()
+            }
+        ) {
+            mixingOrigin = null
+            transitions.cancel()
+        }
+    }
+
     private suspend fun applyDeviceConnectSnapshot(
         snapshot: DcPlaybackSnapshot,
         positionMs: Long,
@@ -2886,6 +2917,7 @@ object PlayerState {
         syncSession.apply(snapshot)
         localRepeatMode = RepeatMode.valueOf(state.repeatMode.name)
         if (appliedDeviceQueue != queueIdentity) {
+            checkDeviceMixingOrigin(state)
             if (!queue.snapshots.value.hasSameStructure(state.queue)) queue.restore(state.queue)
             appliedDeviceQueue = queueIdentity
             radio.syncQueue()
@@ -3062,8 +3094,15 @@ object PlayerState {
         if (deviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.SHUFFLE, enabled = !shuffleEnabled))) return
         if (isListenTogetherGuest()) return
         invalidatePersistedRestore()
+        val legacy = Settings.shared.useLegacyShuffle
+        if (mixingOrigin != null && queue.isShuffled && !legacy) {
+            // Unshuffling keeps the played prefix, even if it is no longer in playlist order.
+            val snapshot = queue.snapshots.value
+            if ((0..snapshot.currentIndex).any { snapshot.originalIndices[it] != it }) mixingOrigin = null
+        }
         shuffleEnabled = !shuffleEnabled
-        queue.toggleShuffle(legacyShuffle = Settings.shared.useLegacyShuffle)
+        queue.toggleShuffle(legacyShuffle = legacy)
+        transitions.queueChanged()
         persistPlaybackState()
     }
 
@@ -3180,6 +3219,7 @@ object PlayerState {
     }
 
     internal fun replaceUpcomingQueueFromListenTogether(songs: List<SongItem>) {
+        mixingOrigin = null
         if (player.currentSong.value == null) {
             queue.setQueue(songs, startIndex = -1)
         } else {
@@ -3189,6 +3229,7 @@ object PlayerState {
     }
 
     internal fun addToQueueFromListenTogether(song: SongItem) {
+        mixingOrigin = null
         queue.addToQueue(song, Settings.shared.preventDuplicateTracksInQueue)
         queueChanged()
     }
@@ -4719,6 +4760,7 @@ object PlayerState {
         ) {
             return true
         }
+        if (mixingOrigin != null && order.indices.any { order[it] != it }) mixingOrigin = null
         queue.reorder(order)
         queueChanged()
         return true
@@ -4776,6 +4818,7 @@ object PlayerState {
             return
         }
         if (isListenTogetherGuest()) return
+        if (from != to && from in queue.items.value.indices && to in queue.items.value.indices) mixingOrigin = null
         queue.move(from, to)
         queueChanged()
     }
@@ -5318,7 +5361,7 @@ object PlayerState {
             return
         }
         if (!player.releaseOutputHandoff()) return
-        cancelCrossfadeForManualAction()
+        if (playbackDuration.value <= 0L) cancelCrossfadeForManualAction()
         invalidatePersistedRestore()
         val dur = player.duration.value
         if (dur > 0) {

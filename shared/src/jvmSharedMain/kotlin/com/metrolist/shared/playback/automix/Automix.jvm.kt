@@ -10,10 +10,14 @@ import com.metrolist.shared.playback.MixingAnalysisQueue
 import com.metrolist.shared.playback.MixingPair
 import com.metrolist.shared.playback.MixingTransitionSpec
 import com.metrolist.shared.playback.MusicQueueState
+import com.metrolist.shared.playback.UnsupportedMixSongException
 import com.metrolist.shared.playback.autoMixSpec
+import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.loudnessEnvelope
 import com.metrolist.shared.playback.normalizationGain
 import com.metrolist.shared.playback.toMixSong
+import com.metrolist.shared.settings.MixedPlaylists
+import com.metrolist.shared.state.keepLastOnDatabaseFailure
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -31,6 +35,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filter
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -168,12 +173,27 @@ actual object Automix {
     /** Held by whoever uses the work directory, so no two runs write one file or trim each other's. */
     private val workLock = Mutex()
 
+    /** A render already running owns its staging files until it exits. */
+    fun clearAudioCache(root: File): Boolean {
+        val cleared = AutomixCache.clear(root)
+        if (!workLock.tryLock()) {
+            scope.launch { workLock.withLock { AutomixCache.clearRenders(root) } }
+            return cleared
+        }
+        return try {
+            AutomixCache.clearRenders(root) && cleared
+        } finally {
+            workLock.unlock()
+        }
+    }
+
     private data class RenderKey(
         val outgoing: File,
         val incoming: File,
         val outgoingAnalysis: Long?,
         val incomingAnalysis: Long?,
         val gain: Float,
+        val outputSampleRate: Int?,
         val spec: MixingTransitionSpec,
     )
 
@@ -222,27 +242,59 @@ actual object Automix {
     actual val componentsState: StateFlow<AutomixComponentsState> get() = state.asStateFlow()
     actual val downloadBytes: Long get() = platform?.let { modelArtifact.bytes + it.runtimeArtifact.bytes } ?: 0L
 
-    actual fun installComponents(confirmed: Boolean) {
+    actual fun installComponents(allowCellular: Boolean) = installMissing(allowCellular, confirmed = true)
+
+    private var waitingForNetwork = false
+    private var approved = false
+
+    @Synchronized
+    private fun installMissing(
+        allowCellular: Boolean = false,
+        confirmed: Boolean = false,
+    ) {
         val platform = platform ?: return
         val installer = installer ?: return
+        if (confirmed) state.compareAndSet(AutomixComponentsState.FAILED, AutomixComponentsState.NOT_INSTALLED)
+        if (state.value != AutomixComponentsState.NOT_INSTALLED) return
         val consent = File(platform.consentDirectory, ".approved-${modelArtifact.sha256}-${platform.runtimeArtifact.sha256}")
-        synchronized(this) {
-            if (state.value == AutomixComponentsState.DOWNLOADING || state.value == AutomixComponentsState.READY) return
-            if (!confirmed && (state.value != AutomixComponentsState.NOT_INSTALLED || !consent.isFile)) return
-            state.value = AutomixComponentsState.DOWNLOADING
-        }
-        scope.launch {
-            if (confirmed) {
+        // Background callers need an earlier approval of these exact files on this device.
+        if (!confirmed && !approved && !consent.isFile) return
+        approved = true
+        if (confirmed) {
+            scope.launch {
                 try {
                     platform.consentDirectory.mkdirs()
                     consent.createNewFile()
                 } catch (error: IOException) {
-                    // This download was approved. Without the marker a later launch must ask again.
+                    // This download was approved. Without the marker the next launch asks again.
                     Logger.w(TAG, "Could not save component download approval", error)
                 }
             }
-            val ready = installer.install(modelArtifact) != null && installer.install(platform.runtimeArtifact) != null
-            state.value = if (ready) AutomixComponentsState.READY else AutomixComponentsState.FAILED
+        }
+        if (!PlaybackNetworkStateStore.current.allowsComponents(allowCellular)) {
+            if (waitingForNetwork) return
+            waitingForNetwork = true
+            scope.launch {
+                PlaybackNetworkStateStore.state.first { it.allowsComponents(allowCellular = false) }
+                synchronized(this@Automix) { waitingForNetwork = false }
+                if (MixedPlaylists.hasAny()) installMissing()
+            }
+            return
+        }
+        state.value = AutomixComponentsState.DOWNLOADING
+        scope.launch {
+            try {
+                val ready =
+                    installer.install(modelArtifact, allowCellular) != null &&
+                        installer.install(platform.runtimeArtifact, allowCellular) != null
+                state.value = if (ready) AutomixComponentsState.READY else AutomixComponentsState.FAILED
+            } catch (_: ComponentDownloadDeferred) {
+                state.value = AutomixComponentsState.NOT_INSTALLED
+                if (MixedPlaylists.hasAny()) installMissing()
+            } catch (error: SecurityException) {
+                state.value = AutomixComponentsState.FAILED
+                Logger.w(TAG, "Cannot install Mix components", error)
+            }
         }
     }
 
@@ -257,11 +309,33 @@ actual object Automix {
     /** Null until the components are installed; never waits for a download. */
     @Synchronized
     private fun engine(): AutomixEngine? {
+        if (state.value != AutomixComponentsState.READY) return null
         engine?.let { return it }
         val platform = platform ?: return null
-        val (model, runtime) = installedFiles() ?: return null
-        platform.loadRuntime(runtime)
-        return AutomixEngine(model).also { engine = it }
+        val (model, runtime) =
+            installedFiles() ?: run {
+                state.value = AutomixComponentsState.FAILED
+                return null
+            }
+        return try {
+            platform.loadRuntime(runtime)
+            AutomixEngine(model).also { engine = it }
+        } catch (error: Throwable) {
+            if (error !is LinkageError && error !is SecurityException && error !is IllegalStateException) throw error
+            runtimeFailed(platform, error)
+            null
+        }
+    }
+
+    @Synchronized
+    private fun runtimeFailed(
+        platform: AutomixPlatform,
+        error: Throwable,
+    ) {
+        engine = null
+        runCatching { installer?.invalidate(platform.runtimeArtifact) }
+        state.value = AutomixComponentsState.FAILED
+        Logger.w(TAG, "Cannot load Mix runtime", error)
     }
 
     /**
@@ -275,10 +349,7 @@ actual object Automix {
             }
 
             state.value != AutomixComponentsState.READY -> {
-                val network = PlaybackNetworkStateStore.current
-                if (state.value == AutomixComponentsState.NOT_INSTALLED && network.connected && !network.isCellular) {
-                    installComponents()
-                }
+                installMissing()
                 "components not ready (${state.value})"
             }
 
@@ -299,6 +370,8 @@ actual object Automix {
         positionMs: () -> Long,
         isCurrent: () -> Boolean = { true },
         lead: Long = AUTOMIX_REPLACE_LEAD_MS,
+        outputSampleRate: Int? = null,
+        incomingGain: Float = next.normalizationGain() / current.normalizationGain(),
     ): AutomixTransition? {
         try {
             val (planned, timing) =
@@ -312,7 +385,6 @@ actual object Automix {
                     spec to spec?.let { timingOf(it, pair?.outgoing?.tempo, pair?.incoming?.tempo) }
                 }
             val deadline = timing?.let { (it.fadeStart * 1000).roundToLong() - lead } ?: Long.MAX_VALUE
-            val incomingGain = next.normalizationGain() / current.normalizationGain()
 
             suspend fun render(): AutomixTransition? =
                 withContext(Dispatchers.Default) {
@@ -326,6 +398,7 @@ actual object Automix {
                                 next.videoId,
                                 incomingFile,
                                 incomingGain,
+                                outputSampleRate,
                                 { !job.isActive },
                                 pair,
                                 planned,
@@ -357,6 +430,7 @@ actual object Automix {
         incomingId: String,
         incomingFile: File,
         incomingGain: Float,
+        outputSampleRate: Int?,
         isCancelled: () -> Boolean,
         pair: MixingPair?,
         planned: MixingTransitionSpec?,
@@ -371,7 +445,15 @@ actual object Automix {
                         incomingStartMs = (timing.incomingStart * 1000).roundToLong(),
                         beatMatch = timing.plan != null,
                     )
-                RenderKey(outgoingFile, incomingFile, pair?.outgoing?.analyzedAt, pair?.incoming?.analyzedAt, incomingGain, effective)
+                RenderKey(
+                    outgoingFile,
+                    incomingFile,
+                    pair?.outgoing?.analyzedAt,
+                    pair?.incoming?.analyzedAt,
+                    incomingGain,
+                    outputSampleRate,
+                    effective,
+                )
             } else {
                 null
             }
@@ -389,9 +471,11 @@ actual object Automix {
         val incomingWindow = timing?.let { it.incomingStart..it.incomingSeconds(it.handoff) }
         val mixFile = File(directory, "mix-${System.nanoTime()}.pcm")
         try {
-            val outgoing = windowTrack(directory, outgoingId, outgoingFile, null, outgoingWindow, isCancelled)
+            val outgoing =
+                windowTrack(directory, outgoingId, outgoingFile, outputSampleRate, AutomixWindow.TAIL, outgoingWindow, isCancelled)
             outgoing.pcm.use { a ->
-                val incoming = windowTrack(directory, incomingId, incomingFile, a.sampleRate, incomingWindow, isCancelled)
+                val incoming =
+                    windowTrack(directory, incomingId, incomingFile, a.sampleRate, AutomixWindow.HEAD, incomingWindow, isCancelled)
                 incoming.pcm.use { b ->
                     trimWorkDirectory(directory, setOf(a.file, b.file))
                     val spec = planned ?: autoMixSpec(outgoing.mixSong(pair?.outgoing), incoming.mixSong(pair?.incoming))
@@ -437,11 +521,12 @@ actual object Automix {
         scope: CoroutineScope,
         dao: DatabaseDao,
         queue: StateFlow<MusicQueueState>,
+        localAudio: Flow<Collection<String>> = dao.cachedAudioIds().keepLastOnDatabaseFailure(),
         source: suspend (SongItem, Boolean) -> File?,
     ) = MixingAnalysisQueue(
         scope = scope,
         isAnalyzed = dao::hasSongAnalysis,
-        analyze = analyze@{ song, urgent, publish ->
+        analyze = analyze@{ song, urgent, isWanted, publish ->
             val device = platform ?: return@analyze null
             val partial = dao.songAnalysis(song.id)?.takeIf { it.isPartial }
             if (urgent && partial != null) {
@@ -460,7 +545,13 @@ actual object Automix {
                             if (reason != null) {
                                 waits += reason.name
                             } else {
-                                emit(analyzeSong(song.id, urgent, partial, waits, publish) { source(song, urgent) })
+                                if (!isWanted()) throw AnalysisDeferredException()
+                                val result =
+                                    analyzeSong(song.id, urgent, partial, waits, publish) {
+                                        if (!isWanted()) throw AnalysisDeferredException()
+                                        source(song, urgent)
+                                    }
+                                emit(result)
                             }
                         }.first()
                 } finally {
@@ -472,6 +563,19 @@ actual object Automix {
         store = { dao.upsert(it) },
         onError = { song, error -> Logger.w(TAG, "Analysis of ${song.id} failed", error) },
         onFailed = { AnalysisStatus.waiting[it.id] = AnalysisWait.FAILED },
+        onAbandoned = { AnalysisStatus.waiting.remove(it.id) },
+        localSources =
+            merge(
+                DirectPlaybackCache.completions.map { setOf(it) },
+                flow {
+                    var previous = emptySet<String>()
+                    localAudio.collect { ids ->
+                        val current = ids.toSet()
+                        if (current != previous) emit(current - previous)
+                        previous = current
+                    }
+                },
+            ),
         upNext =
             queue.map { state ->
                 val index = state.currentIndex
@@ -513,16 +617,22 @@ actual object Automix {
 
             fun defer(): Nothing {
                 when {
-                    !automixCanDownload() -> AnalysisStatus.waiting[songId] = AnalysisWait.WIFI
-                    componentsState.value == AutomixComponentsState.FAILED -> AnalysisStatus.waiting[songId] = AnalysisWait.FAILED
+                    componentsState.value == AutomixComponentsState.FAILED -> {
+                        AnalysisStatus.waiting[songId] = AnalysisWait.FAILED
+                    }
+
+                    componentsState.value == AutomixComponentsState.NOT_INSTALLED || !automixCanDownload() -> {
+                        AnalysisStatus.waiting[songId] = AnalysisWait.WIFI
+                    }
                 }
                 throw AnalysisDeferredException()
             }
 
             if (cancelled()) throw CancellationException()
-            if (componentsState.value == AutomixComponentsState.NOT_INSTALLED && automixCanDownload()) installComponents()
+            if (componentsState.value == AutomixComponentsState.NOT_INSTALLED) installMissing()
             if (componentsState.value != AutomixComponentsState.READY) defer()
-            val engine = engine() ?: return@withContext null
+            val engine = engine() ?: defer()
+            val generation = AutomixCache.generation
             val directory = File(platform.workDirectory, "analysis").apply { mkdirs() }
             val saved = File(directory, songId.replace(Regex("[^A-Za-z0-9._-]"), "_") + ".mono")
             val resumed = saved.isFile
@@ -539,11 +649,23 @@ actual object Automix {
             try {
                 val started = activeTime()
                 val mono = if (file == null) readMono(saved) else decodeAutomixMono(file, urgent, ::cancelled)
+                if (mono.size < 3 * AUTOMIX_ANALYSIS_SAMPLE_RATE) {
+                    // A truncated checkpoint says nothing about the original song.
+                    if (resumed) throw IOException("Incomplete analysis audio")
+                    throw UnsupportedMixSongException()
+                }
                 val decoded = activeTime()
                 // Save only interrupted or unfinished work. A completed full pass needs no PCM on disk.
                 var finished = false
                 try {
-                    val pulse = engine.analyze(mono, urgent, threads, affinity, ::cancelled)
+                    val pulse =
+                        try {
+                            engine.analyze(mono, urgent, threads, affinity, ::cancelled)
+                        } catch (error: LinkageError) {
+                            // On desktop the native library is loaded on the first inference.
+                            runtimeFailed(platform, error)
+                            defer()
+                        }
                     val analyzed = activeTime()
                     val row =
                         SongAnalysisEntity(
@@ -585,12 +707,16 @@ actual object Automix {
                     if (finished) {
                         saved.delete()
                     } else if (!resumed) {
-                        saveAnalysisAudio(saved, mono)
+                        saveAnalysisAudio(saved, mono, generation)
                     }
                 }
+            } catch (error: UnsupportedMixSongException) {
+                throw error
             } catch (error: MixCancelledException) {
                 throw CancellationException("Song analysis cancelled", error)
             } catch (error: CancellationException) {
+                throw error
+            } catch (error: AnalysisDeferredException) {
                 throw error
             } catch (error: Throwable) {
                 saved.delete()
@@ -604,11 +730,12 @@ actual object Automix {
     private fun saveAnalysisAudio(
         file: File,
         mono: FloatArray,
+        generation: Long,
     ) {
         val temp = File(file.path + ".tmp")
         try {
             writeMono(temp, mono)
-            if (temp.renameTo(file)) {
+            if (AutomixCache.publish(temp, file, generation)) {
                 file.parentFile
                     ?.listFiles()
                     .orEmpty()
@@ -641,6 +768,7 @@ actual object Automix {
         id: String,
         source: File,
         rate: Int?,
+        unplanned: AutomixWindow,
         span: ClosedFloatingPointRange<Double>?,
         isCancelled: () -> Boolean,
     ): DecodedAutomixTrack {
@@ -664,7 +792,6 @@ actual object Automix {
             }
         }
 
-        val unplanned = if (rate == null) AutomixWindow.TAIL else AutomixWindow.HEAD
         for (file in workDirectory.listFiles().orEmpty()) {
             if (file.extension != "f32" || !file.name.startsWith("$song.")) continue
             val parts = file.nameWithoutExtension.split('@')
@@ -726,7 +853,7 @@ actual object Automix {
             .filter {
                 ((it.name.startsWith("mix-") && it.extension == "pcm") || it.name.endsWith(".decoding")) && it !in keep &&
                     it != latestMix?.second?.mixFile
-            }.forEach(File::delete)
+            }.forEach { AutomixCache.deleteIfIdle(it) }
         files
             .filter { it.name.endsWith(".f32") && it !in keep }
             .sortedByDescending(File::lastModified)

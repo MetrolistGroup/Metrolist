@@ -88,7 +88,7 @@ Android keeps silent preloads out of system audio-effect session registration. A
 
 Separate-player next-track preloads that share the current session are skipped while offload is requested or active, so their PCM output cannot take effects away from the playing track. Queue advancement then prepares the next source normally. Shared-session secondary players also prevent the primary from switching to offload while they exist. Outside Mix, native gapless playlist preloads keep their offload support.
 
-Seek-bar release requires a changed value and the same song and duration as the gesture. Track/duration changes cancel pending gestures. Unknown-duration and live tracks cannot use the shared scrubber.
+The desktop and shared player seek bars apply a changed value only if the queue occurrence and duration still match the start of the gesture. This also applies to consecutive copies of the same song. Unknown-duration and live tracks cannot use the shared scrubber.
 
 ## SponsorBlock
 

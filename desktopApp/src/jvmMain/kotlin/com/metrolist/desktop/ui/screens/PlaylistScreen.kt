@@ -224,10 +224,19 @@ fun PlaylistScreen(
         }
 
     val mixingOrigin =
-        playlistInfo?.id?.let { mixingQueueOrigin(it, sortMode, sortDirection, searchQuery.isNotBlank(), shuffled = false) }
+        playlistInfo?.id?.let {
+            mixingQueueOrigin(
+                it,
+                sortMode,
+                sortDirection,
+                searchQuery.isNotBlank(),
+                shuffled = false,
+                matchesPlaylistOrder = remember(displayedSongs, songs) { displayedSongs == songs },
+            )
+        }
     val mixedPlaylistId = playlistInfo?.id?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
-    LaunchedEffect(mixedPlaylistId, songs) {
-        mixedPlaylistId?.let { MixingAnalysis.enqueue(it, songs) }
+    if (mixedPlaylistId != null) {
+        LaunchedEffect(mixedPlaylistId, songs) { MixingAnalysis.enqueue(mixedPlaylistId, songs) }
     }
     // ponytail: switching chips while the editor has unsaved edits replaces it without asking.
     DisposableEffect(mixedPlaylistId) {
@@ -486,6 +495,11 @@ fun PlaylistScreen(
         }
     }
 
+    fun playAll(tracks: List<SongItem>) {
+        val queue = tracks.fromPlaylist(route.id)
+        queue.firstOrNull { !it.isUnavailable }?.let { PlayerState.playTrack(it, queue, mixingOrigin = mixingOrigin) }
+    }
+
     Box(
         Modifier
             .fillMaxSize()
@@ -546,12 +560,7 @@ fun PlaylistScreen(
             },
             onEdit = null,
             text = playlistContentText(),
-            onPlayAll = {
-                withCompletePlaylistPlayback { all ->
-                    val queue = all.filterForPlaylistSearch(searchQuery).fromPlaylist(route.id)
-                    queue.firstOrNull { !it.isUnavailable }?.let { PlayerState.playTrack(it, queue, mixingOrigin = mixingOrigin) }
-                }
-            },
+            onPlayAll = { withCompletePlaylistPlayback { all -> playAll(all.filterForPlaylistSearch(searchQuery)) } },
             onShuffle = {
                 withCompletePlaylistPlayback { all ->
                     PlayerState.shuffleQueue(all.filterForPlaylistSearch(searchQuery).fromPlaylist(route.id))
@@ -737,6 +746,12 @@ fun PlaylistScreen(
                 isFavorite = PlaylistAlbumState.isPlaylistBookmarked,
                 onFavorite = PlaylistAlbumState::toggleSelectedPlaylistBookmark.takeUnless { isLocal || isEditable || playlist.id == "LM" },
                 songs = songs.takeUnless { PlaylistAlbumState.playlistHasMore }.orEmpty(),
+                onPlay =
+                    if (mixedPlaylistId != null && mixingOrigin != null && !selection.active) {
+                        { withCompletePlaylistPlayback(::playAll) }
+                    } else {
+                        null
+                    },
                 expanded = playlistActionsMenu.expanded,
                 offset = playlistActionsMenu.offset,
                 onRename = if (canEditMetadata) ::openDesktopEdit else null,

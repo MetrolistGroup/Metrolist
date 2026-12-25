@@ -5,7 +5,11 @@ import com.metrolist.shared.playback.MixingTransitionSpec
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 
-actual class MixingLivePreview actual constructor() {
+actual class MixingLivePreview actual constructor(
+    onFocusLost: () -> Unit,
+) {
+    actual var volume: Float = 0f
+    actual val ready: StateFlow<Boolean> = MutableStateFlow(false)
     actual val status: StateFlow<MixPreviewStatus> = MutableStateFlow(MixPreviewStatus.STOPPED)
     actual val playhead: StateFlow<MixPreviewPlayhead?> = MutableStateFlow(null)
     actual val waveforms: StateFlow<MixPreviewWaveforms> = MutableStateFlow(MixPreviewWaveforms())
@@ -16,7 +20,7 @@ actual class MixingLivePreview actual constructor() {
         outgoingAnalysis: SongAnalysisEntity?,
         incomingAnalysis: SongAnalysisEntity?,
         spec: MixingTransitionSpec,
-    ) = Unit
+    ): Boolean = false
 
     actual fun update(spec: MixingTransitionSpec) = Unit
 
@@ -28,6 +32,8 @@ actual class MixingLivePreview actual constructor() {
     ) = Unit
 
     actual fun stop() = Unit
+
+    actual fun releaseFocus() = Unit
 
     actual fun close() = Unit
 }

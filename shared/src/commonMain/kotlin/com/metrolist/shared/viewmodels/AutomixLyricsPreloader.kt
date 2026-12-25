@@ -8,6 +8,8 @@ import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.lyricsProviderLabel
 import com.metrolist.shared.playback.automix.AutomixArtworkState
 import com.metrolist.shared.playback.automix.AutomixInteraction
+import com.metrolist.shared.playback.automix.automixCanDownload
+import com.metrolist.shared.playback.automix.automixDownloadPermission
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.settings.Settings
 import kotlinx.coroutines.CancellationException
@@ -17,6 +19,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.withContext
 
 /** One prepared document per armed pair. The current song's loader adopts the same entries at handoff. */
@@ -32,10 +35,18 @@ class AutomixLyricsPreloader(
     )
 
     private var prepared: Prepared? = null
+    private var revision = 0L
     private var transition: AutomixInteraction? = null
     private var artwork: StateFlow<AutomixArtworkState?>? = null
     private val incoming = MutableStateFlow<LyricsUiState?>(null)
     val incomingLyrics = incoming.asStateFlow()
+
+    internal fun invalidate(songId: String) {
+        if (artwork?.value?.incomingSong?.id != songId) return
+        revision++
+        prepared = null
+        incoming.value = null
+    }
 
     fun ready(songId: String?): Prepared? =
         prepared?.takeIf {
@@ -56,29 +67,39 @@ class AutomixLyricsPreloader(
                     finished = false
                 }
                 if (mix == null || mix.isComplete || finished) return@collectLatest
-                // Crossing the start cancels outstanding provider searches. Late collectors only read local data.
-                try {
-                    prepared = withContext(Dispatchers.Default) { repository().prepare(mix) }
-                    incoming.value = prepared?.state
-                } catch (error: CancellationException) {
-                    throw error
-                } catch (_: Exception) {
-                    // A missed preload leaves the regular song change and its normal retry path intact.
+                // Cancel provider searches at blend start or on loss of download permission.
+                val permission = if (mix.beforeBlend) automixDownloadPermission() else flowOf(false)
+                permission.collectLatest preload@{ allowed ->
+                    if (finished) return@preload
+                    try {
+                        val request = revision
+                        val result = withContext(Dispatchers.Default) { repository().prepare(mix, allowed) }
+                        if (revision != request) return@preload
+                        prepared = result
+                        incoming.value = prepared?.state
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (_: Exception) {
+                        // A missed preload leaves the regular song change and its normal retry path intact.
+                    }
+                    finished = allowed || prepared != null
                 }
-                finished = mix.beforeBlend || prepared != null
             }
     }
 
     private val AutomixArtworkState.beforeBlend: Boolean get() = !isComplete && positionMs < startMs
 
-    private suspend fun LyricsRepository.prepare(mix: AutomixArtworkState): Prepared? {
+    private suspend fun LyricsRepository.prepare(
+        mix: AutomixArtworkState,
+        allowed: Boolean,
+    ): Prepared? {
         val song = mix.incomingSong
         val artist = song.artists.joinToString { it.name }
         val providers = Settings.shared.lyricsFetchProviders
         val preferWords = Settings.shared.preferWordSyncedLyrics
         val current = artwork?.value?.takeIf { it.interaction === mix.interaction && !it.isComplete } ?: return null
         val source =
-            if (mix.beforeBlend && current.beforeBlend) {
+            if (allowed && current.beforeBlend && automixCanDownload()) {
                 getLyrics(
                     videoId = song.id,
                     title = song.title,
@@ -98,7 +119,7 @@ class AutomixLyricsPreloader(
                 song.id,
                 document.lines,
                 allowRemoteTranslation = false,
-                allowDictionaryDownload = mix.beforeBlend && artwork?.value?.beforeBlend == true,
+                allowDictionaryDownload = allowed && artwork?.value?.beforeBlend == true && automixCanDownload(),
             )
         return Prepared(
             source,

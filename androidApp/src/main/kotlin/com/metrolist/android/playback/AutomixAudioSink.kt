@@ -43,7 +43,9 @@ internal class AutomixAudioSink(
         if (uid != null && !timeline.isEmpty) {
             val period = timeline.getPeriodByUid(uid, Timeline.Period())
             val window = timeline.getWindow(period.windowIndex, Timeline.Window())
-            if (!window.isLive && window.defaultPositionUs > 0) entryUs = window.defaultPositionUs - period.positionInWindowUs
+            if (!window.isLive && window.defaultPositionUs > 0 && splice.hasPendingEntry(uid, window.mediaItem.localConfiguration?.tag)) {
+                entryUs = window.defaultPositionUs - period.positionInWindowUs
+            }
         }
         // A mid-song entry has already passed encoder priming. Keep end padding for natural EOF.
         val pcm = if (entryUs > 0) format.buildUpon().setEncoderDelay(0).build() else format
@@ -80,6 +82,7 @@ internal class AutomixAudioSink(
 
     override fun flush() {
         entryUs = 0L
+        splice.onSinkFlush()
         super.flush()
     }
 }

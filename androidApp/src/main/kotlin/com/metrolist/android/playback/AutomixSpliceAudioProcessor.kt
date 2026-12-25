@@ -54,6 +54,19 @@ internal class AutomixSpliceAudioProcessor : BaseAudioProcessor() {
 
     val isArmed: Boolean get() = armed != null
 
+    private fun pendingEntry(uid: Any?): Armed? =
+        armed?.takeIf { uid != null && uid != it.outgoingPeriod && it.writtenUntil > 0L && !it.reported.get() }
+
+    fun hasPendingEntry(
+        uid: Any,
+        tag: Any?,
+    ): Boolean = tag != null && tag === pendingEntry(uid)?.next
+
+    fun onSinkFlush() {
+        // A seek discards queued audio. A gapless period change only flushes the processors.
+        armed?.writtenUntil = 0L
+    }
+
     fun incomingPcm(positionUs: Long) {
         // TrimmingAudioProcessor subtracts end padding from StreamMetadata even at a mid-track entry.
         armed?.firstPositionUs = positionUs
@@ -70,9 +83,9 @@ internal class AutomixSpliceAudioProcessor : BaseAudioProcessor() {
     ): Boolean {
         if (!accepts(transition)) return false
         val splicer =
-            AutomixSplicer(transition) { original, mix ->
+            AutomixSplicer.open(transition) { original, mix ->
                 Timber.tag("MusicService").d("Automix splice entry level: played %.1f dB, mix %.1f dB", original, mix)
-            }
+            } ?: return false
         disarm()
         armed = Armed(splicer, outgoingPeriod, next)
         return true
@@ -114,7 +127,7 @@ internal class AutomixSpliceAudioProcessor : BaseAudioProcessor() {
         join = null
         // The sink can flush twice before the first buffer, or flush the old period during reset.
         incomingStream =
-            armed?.takeIf { periodUid != null && periodUid != it.outgoingPeriod && !it.reported.get() }?.also {
+            pendingEntry(periodUid)?.also {
                 if (streamMetadata.playbackResource() !== it.next) it.skipped("unexpected stream tag")
             }
     }
