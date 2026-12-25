@@ -632,7 +632,6 @@
     <string name="remove_from_speed_dial">Ukloni iz brzog pristupa</string>
     <string name="remove_selected_count">Ukloni (%1$d)</string>
     <string name="rename">Preimenuj</string>
-    <string name="rename_playlist">Preimenuj plejlistu</string>
     <string name="replace">Zameni</string>
     <string name="required">Obavezno</string>
     <string name="saved">Sačuvano</string>
@@ -976,7 +975,6 @@
     <string name="top_tracks">Најпопуларније нумере</string>
     <!-- Desktop: library screen -->
     <string name="playlist_create_action">Napravi</string>
-    <string name="playlist_rename_action">Preimenuj</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_empty">Nema lajkovanih pesama</string>
     <string name="downloaded_songs_title">Preuzete pesme</string>
