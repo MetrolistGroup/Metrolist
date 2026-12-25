@@ -44,9 +44,7 @@ import androidx.compose.ui.graphics.PathMeasure
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
-import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.unit.Dp
-import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import kotlin.math.max
 
@@ -133,46 +131,44 @@ internal fun SquigglyProgress(
         val startDistance = distanceAtX(inset, length) { pathMeasure.getPosition(it).x }
         pathMeasure.getSegment(startDistance, length, visiblePath, true)
 
-        scale(scaleX = if (layoutDirection == LayoutDirection.Rtl) -1f else 1f, scaleY = 1f) {
-            val stroke = Stroke(width = strokeWidth, cap = StrokeCap.Round)
+        val stroke = Stroke(width = strokeWidth, cap = StrokeCap.Round)
 
-            fun drawWave(
-                start: Float,
-                end: Float,
-                segmentColor: Color,
-            ) {
-                if (end <= start) return
-                val left = if (start <= inset) 0f else start
-                clipRect(left = left, top = center.y - clipHeight, right = end, bottom = center.y + clipHeight) {
-                    drawPath(visiblePath, segmentColor, style = stroke)
-                }
+        fun drawWave(
+            start: Float,
+            end: Float,
+            segmentColor: Color,
+        ) {
+            if (end <= start) return
+            val left = if (start <= inset) 0f else start
+            clipRect(left = left, top = center.y - clipHeight, right = end, bottom = center.y + clipHeight) {
+                drawPath(visiblePath, segmentColor, style = stroke)
             }
+        }
 
-            fun drawFlat(
-                start: Float,
-                end: Float,
-                segmentColor: Color,
-            ) {
-                if (end > start) drawLine(segmentColor, Offset(start, center.y), Offset(end, center.y), strokeWidth, StrokeCap.Round)
-            }
-            drawWave(inset, playedX, color)
-            if (transitionEnabled) {
-                drawWave(playedX, size.width, inactiveColor)
-                if (bufferedX > playedX) drawWave(playedX, bufferedX, color.copy(alpha = color.alpha * 0.38f))
-            } else {
-                drawFlat(playedX, size.width - inset, inactiveColor)
-                if (bufferedX > playedX) drawFlat(playedX, bufferedX, color.copy(alpha = color.alpha * 0.38f))
-            }
-            if (showThumb) {
-                val thumbWidth = max(ThumbWidth.toPx(), strokeWidth)
-                val thumbHeight = max(ThumbHeight.toPx(), 2f * (lineAmplitude + strokeWidth))
-                drawRoundRect(
-                    color = color,
-                    topLeft = Offset(playedX - thumbWidth / 2f, center.y - thumbHeight / 2f),
-                    size = Size(thumbWidth, thumbHeight),
-                    cornerRadius = CornerRadius(thumbWidth / 2f),
-                )
-            }
+        fun drawFlat(
+            start: Float,
+            end: Float,
+            segmentColor: Color,
+        ) {
+            if (end > start) drawLine(segmentColor, Offset(start, center.y), Offset(end, center.y), strokeWidth, StrokeCap.Round)
+        }
+        drawWave(inset, playedX, color)
+        if (transitionEnabled) {
+            drawWave(playedX, size.width, inactiveColor)
+            if (bufferedX > playedX) drawWave(playedX, bufferedX, color.copy(alpha = color.alpha * 0.38f))
+        } else {
+            drawFlat(playedX, size.width - inset, inactiveColor)
+            if (bufferedX > playedX) drawFlat(playedX, bufferedX, color.copy(alpha = color.alpha * 0.38f))
+        }
+        if (showThumb) {
+            val thumbWidth = max(ThumbWidth.toPx(), strokeWidth)
+            val thumbHeight = max(ThumbHeight.toPx(), 2f * (lineAmplitude + strokeWidth))
+            drawRoundRect(
+                color = color,
+                topLeft = Offset(playedX - thumbWidth / 2f, center.y - thumbHeight / 2f),
+                size = Size(thumbWidth, thumbHeight),
+                cornerRadius = CornerRadius(thumbWidth / 2f),
+            )
         }
     }
 }

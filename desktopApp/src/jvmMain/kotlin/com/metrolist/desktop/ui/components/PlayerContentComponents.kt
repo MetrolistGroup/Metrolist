@@ -993,7 +993,7 @@ fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMe
             )
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.Absolute.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 LiveBadge()
@@ -1060,7 +1060,7 @@ fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMe
             )
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.SpaceBetween,
+                horizontalArrangement = Arrangement.Absolute.SpaceBetween,
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 PlayerProgressTime(

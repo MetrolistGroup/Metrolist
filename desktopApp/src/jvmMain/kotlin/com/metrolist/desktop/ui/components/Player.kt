@@ -451,7 +451,7 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(start = 24.dp, end = 24.dp, top = 2.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        horizontalArrangement = Arrangement.Absolute.spacedBy(14.dp),
     ) {
         if (isLive) {
             val playerPosition = rememberPlaybackSecondPosition()

@@ -808,7 +808,7 @@ private fun FocusModeMiniplayer(
 
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                                horizontalArrangement = Arrangement.Absolute.spacedBy(20.dp),
                             ) {
                                 IconButton(
                                     onClick = { PlayerState.skipPrevious() },
@@ -961,6 +961,7 @@ private fun PlaybackControls(colorScheme: ColorScheme) {
 
     Row(
         modifier = Modifier.width(180.dp).height(40.dp),
+        horizontalArrangement = Arrangement.Absolute.Left,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FilledIconButton(
