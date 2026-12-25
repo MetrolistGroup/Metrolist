@@ -2234,7 +2234,6 @@
     <string name="import_notification_channel_desc">재생목록 가져오기의 진행 상황과 결과를 표시합니다</string>
     <string name="import_notification_in_progress">“%1$s” 가져오는 중</string>
     <string name="import_notification_success">“%2$s”에 %1$d곡을 가져왔습니다</string>
-    <string name="import_notification_partial">“%2$s”에 %1$d곡을 가져왔습니다(%3$d곡은 찾을 수 없음)</string>
     <string name="import_notification_failed">“%1$s” 가져오기 실패: %2$s</string>
     <string name="import_error_unsupported_link">인식할 수 없거나 지원하지 않는 링크입니다.</string>
     <string name="import_error_empty_playlist">재생목록에 가져올 수 있는 노래가 없습니다.</string>
@@ -2331,7 +2330,6 @@
     <string name="csv_column_label">%1$d열</string>
     <string name="csv_named_column">%1$d열: %2$s</string>
     <string name="csv_url_column">YouTube URL 또는 ID</string>
-    <string name="csv_mapping_hint">제목 열이나 YouTube URL 열을 선택하세요. 아티스트와 앨범은 선택 사항입니다. 항목마다 다른 열을 사용하세요.</string>
     <string name="display_settings">화면</string>
     <string name="display_density">화면 밀도</string>
     <string name="refresh_rate_title">선호 화면 주사율</string>
