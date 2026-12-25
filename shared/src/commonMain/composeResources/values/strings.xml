@@ -6102,4 +6102,23 @@
     <string name="remote_api_revoke">Revoke</string>
     <!-- Translators: %1$s is the name of a client. -->
     <string name="remote_api_revoke_message">%1$s is disconnected and can no longer connect. This cannot be undone.</string>
+    <string name="remote_api_cli_unreachable">Cannot reach the remote API at %1$s. Start Metrolist and turn on Integrations &gt; Remote API.</string>
+    <string name="remote_api_cli_app_usage">Usage:\n  metrolist [--minimized]                Start Metrolist\n  metrolist api &lt;operation&gt; [options]    Control a running Metrolist, see metrolist api --help</string>
+    <string name="remote_api_cli_operations">Operations:</string>
+    <string name="remote_api_cli_unknown_operation">Unknown operation: %1$s. Run without an operation to list them.</string>
+    <string name="remote_api_cli_confirm">%1$s cannot be undone. Add %2$s to run it.</string>
+    <string name="remote_api_cli_wrong_server">%1$s does not point to the remote API of Metrolist.</string>
+    <string name="remote_api_cli_no_token">Set %1$s to a client token from Integrations &gt; Remote API.</string>
+    <string name="remote_api_cli_invalid_setting">%1$s or %2$s is not valid.</string>
+    <string name="remote_api_cli_rejected_token">The remote API rejected the token in %1$s.</string>
+    <string name="remote_api_cli_status">The remote API answered with status %1$d.</string>
+    <string name="remote_api_cli_required">required</string>
+    <string name="remote_api_cli_json_help">All arguments as one JSON object, or - to read it from standard input.</string>
+    <string name="remote_api_cli_confirm_help">Required, because this cannot be undone.</string>
+    <string name="remote_api_cli_needs_value">%1$s needs a value.</string>
+    <string name="remote_api_cli_needs_object">%1$s needs a JSON object.</string>
+    <string name="remote_api_cli_unknown_option">Unknown option: %1$s</string>
+    <string name="remote_api_cli_needs_number">%1$s needs a whole number.</string>
+    <string name="remote_api_cli_needs_json">%1$s needs valid JSON.</string>
+    <string name="remote_api_cli_api_usage">Usage: metrolist api &lt;operation&gt; [--option value]…\n\nControls a running Metrolist through its remote API and prints JSON.\nAdd --help after an operation to see its options.\n\nTurn on Integrations &gt; Remote API in Metrolist and add a client to get a token.\n  %1$s  Client token (required)\n  %2$s    Address of the API, %3$s by default</string>
 </resources>

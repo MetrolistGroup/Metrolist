@@ -5,9 +5,30 @@
 
 package com.metrolist.desktop.cli
 
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.remote_api_cli_api_usage
+import com.metrolist.shared.generated.resources.remote_api_cli_app_usage
+import com.metrolist.shared.generated.resources.remote_api_cli_confirm
+import com.metrolist.shared.generated.resources.remote_api_cli_confirm_help
+import com.metrolist.shared.generated.resources.remote_api_cli_invalid_setting
+import com.metrolist.shared.generated.resources.remote_api_cli_json_help
+import com.metrolist.shared.generated.resources.remote_api_cli_needs_json
+import com.metrolist.shared.generated.resources.remote_api_cli_needs_number
+import com.metrolist.shared.generated.resources.remote_api_cli_needs_object
+import com.metrolist.shared.generated.resources.remote_api_cli_needs_value
+import com.metrolist.shared.generated.resources.remote_api_cli_no_token
+import com.metrolist.shared.generated.resources.remote_api_cli_operations
+import com.metrolist.shared.generated.resources.remote_api_cli_rejected_token
+import com.metrolist.shared.generated.resources.remote_api_cli_required
+import com.metrolist.shared.generated.resources.remote_api_cli_status
+import com.metrolist.shared.generated.resources.remote_api_cli_unknown_operation
+import com.metrolist.shared.generated.resources.remote_api_cli_unknown_option
+import com.metrolist.shared.generated.resources.remote_api_cli_unreachable
+import com.metrolist.shared.generated.resources.remote_api_cli_wrong_server
 import com.metrolist.shared.remoteapi.ApiClientStore
 import com.metrolist.shared.remoteapi.DEFAULT_REMOTE_API_PORT
 import com.metrolist.shared.remoteapi.REMOTE_API_BASE_PATH
+import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -19,6 +40,8 @@ import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.RequestBody.Companion.toRequestBody
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 import java.io.FileDescriptor
 import java.io.FileOutputStream
 import java.io.IOException
@@ -28,6 +51,7 @@ import java.util.concurrent.TimeUnit
 
 private const val TOKEN_VARIABLE = "METROLIST_API_TOKEN"
 private const val URL_VARIABLE = "METROLIST_API_URL"
+private const val DEFAULT_URL = "http://127.0.0.1:$DEFAULT_REMOTE_API_PORT"
 
 private const val EXIT_OK = 0
 private const val EXIT_FAILED = 1
@@ -40,7 +64,7 @@ private class CliException(
 
 /**
  * `metrolist api`, a client for the remote API of a running Metrolist. Operations and their options come from the
- * server, so new ones need no change here. Its text is protocol text like that of the API and is not localized.
+ * server, so new ones need no change here.
  */
 internal object RemoteApiCli {
     private const val COMMAND = "api"
@@ -58,36 +82,38 @@ internal object RemoteApiCli {
             if (arguments.first() == COMMAND) {
                 execute(arguments.drop(1))
             } else {
-                output.println(APP_USAGE)
+                output.println(message(Res.string.remote_api_cli_app_usage))
                 EXIT_OK
             }
         } catch (error: CliException) {
             errors.println(error.message)
             error.exitCode
         } catch (_: IOException) {
-            errors.println("Cannot reach the remote API at ${baseUrl()}. Start Metrolist and turn on Integrations > Remote API.")
+            errors.println(message(Res.string.remote_api_cli_unreachable, baseUrl()))
             EXIT_FAILED
         }
 
     private fun execute(arguments: List<String>): Int {
         val name = arguments.firstOrNull()?.takeUnless { it in HELP_OPTIONS }
         // Printed first, because listing the operations needs the running app and a token, which this explains.
-        if (name == null) output.println(API_USAGE)
+        if (name == null) output.println(apiUsage())
         val operations = operations()
         if (name == null) {
-            output.println("\nOperations:")
+            output.println("\n" + message(Res.string.remote_api_cli_operations))
             operations.forEach { output.println("  ${it.text("name")}\n      ${it.text("description")}") }
             return EXIT_OK
         }
         val operation =
             operations.firstOrNull { it.text("name") == name }
-                ?: throw CliException("Unknown operation: $name. Run without an operation to list them.")
+                ?: throw usageError(Res.string.remote_api_cli_unknown_operation, name)
         val options = parseOptions(arguments.drop(1), operation.properties())
         if (options.help) {
             output.println(operationHelp(operation))
             return EXIT_OK
         }
-        if (operation.isDestructive() && !options.confirmed) throw CliException("$name cannot be undone. Add $CONFIRM_OPTION to run it.")
+        if (operation.isDestructive() && !options.confirmed) {
+            throw usageError(Res.string.remote_api_cli_confirm, name, CONFIRM_OPTION)
+        }
         output.println(request(name, options.body))
         return EXIT_OK
     }
@@ -96,7 +122,7 @@ internal object RemoteApiCli {
         val answer = request("operations", body = null)
         val operations = runCatching { Json.parseToJsonElement(answer) }.getOrNull() as? JsonArray
         return operations?.filterIsInstance<JsonObject>()
-            ?: throw CliException("$URL_VARIABLE does not point to the remote API of Metrolist.", EXIT_FAILED)
+            ?: throw CliException(message(Res.string.remote_api_cli_wrong_server, URL_VARIABLE), EXIT_FAILED)
     }
 
     private fun request(
@@ -105,7 +131,7 @@ internal object RemoteApiCli {
     ): String {
         val token =
             System.getenv(TOKEN_VARIABLE)?.trim()?.takeIf(String::isNotEmpty)
-                ?: throw CliException("Set $TOKEN_VARIABLE to a client token from Integrations > Remote API.")
+                ?: throw usageError(Res.string.remote_api_cli_no_token, TOKEN_VARIABLE)
         val request =
             try {
                 Request
@@ -116,16 +142,16 @@ internal object RemoteApiCli {
                     .build()
             } catch (_: IllegalArgumentException) {
                 // The cause can quote the header value, which holds the token.
-                throw CliException("$URL_VARIABLE or $TOKEN_VARIABLE is not valid.")
+                throw usageError(Res.string.remote_api_cli_invalid_setting, URL_VARIABLE, TOKEN_VARIABLE)
             }
         client.newCall(request).execute().use { response ->
             val text = response.body.string()
             if (response.isSuccessful) return text
             throw CliException(
                 when {
-                    response.code == UNAUTHORIZED -> "The remote API rejected the token in $TOKEN_VARIABLE."
+                    response.code == UNAUTHORIZED -> message(Res.string.remote_api_cli_rejected_token, TOKEN_VARIABLE)
                     text.startsWith("{") -> text
-                    else -> "The remote API answered with status ${response.code}."
+                    else -> message(Res.string.remote_api_cli_status, response.code)
                 },
                 EXIT_FAILED,
             )
@@ -138,7 +164,7 @@ internal object RemoteApiCli {
             ?.trim()
             ?.trimEnd('/')
             ?.takeIf(String::isNotEmpty)
-            ?: "http://127.0.0.1:$DEFAULT_REMOTE_API_PORT"
+            ?: DEFAULT_URL
 
     private val client by lazy {
         OkHttpClient
@@ -146,6 +172,8 @@ internal object RemoteApiCli {
             // The token must not pass through a proxy set for other traffic.
             .proxy(Proxy.NO_PROXY)
             .followRedirects(false)
+            // A repeated request could create a playlist twice.
+            .retryOnConnectionFailure(false)
             // An import can look up thousands of songs before it answers.
             .readTimeout(0, TimeUnit.SECONDS)
             .build()
@@ -157,30 +185,29 @@ internal object RemoteApiCli {
             val required = (operation.schema()["required"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
             operation.properties().forEach { (name, schema) ->
                 append("  --${name.replace('_', '-')} <${schema.text("type")}>")
-                if (name in required) append(" (required)")
+                if (name in required) append(" (${message(Res.string.remote_api_cli_required)})")
                 schema.text("description").takeIf(String::isNotEmpty)?.let { append("  $it") }
                 appendLine()
             }
-            append("  $JSON_OPTION <object>  All arguments as one JSON object, or - to read it from standard input.")
-            if (operation.isDestructive()) append("\n  $CONFIRM_OPTION  Required, because this cannot be undone.")
+            append("  $JSON_OPTION <object>  " + message(Res.string.remote_api_cli_json_help))
+            if (operation.isDestructive()) append("\n  $CONFIRM_OPTION  " + message(Res.string.remote_api_cli_confirm_help))
         }
 
     private const val JSON_OPTION = "--json"
     private const val CONFIRM_OPTION = "--yes"
     private const val UNAUTHORIZED = 401
 
-    private const val APP_USAGE = """Usage:
-  metrolist [--minimized]                Start Metrolist
-  metrolist $COMMAND <operation> [options]    Control a running Metrolist, see metrolist $COMMAND --help"""
+    private fun apiUsage(): String = message(Res.string.remote_api_cli_api_usage, TOKEN_VARIABLE, URL_VARIABLE, DEFAULT_URL)
 
-    private const val API_USAGE = """Usage: metrolist $COMMAND <operation> [--option value]...
+    private fun usageError(
+        resource: StringResource,
+        vararg arguments: Any,
+    ) = CliException(message(resource, *arguments))
 
-Controls a running Metrolist through its remote API and prints JSON.
-Add --help after an operation to see its options.
-
-Turn on Integrations > Remote API in Metrolist and add a client to get a token.
-  $TOKEN_VARIABLE  Client token (required)
-  $URL_VARIABLE    Address of the API, http://127.0.0.1:$DEFAULT_REMOTE_API_PORT by default"""
+    private fun message(
+        resource: StringResource,
+        vararg arguments: Any,
+    ): String = runBlocking { getString(resource, *arguments) }
 
     private val HELP_OPTIONS = setOf("--help", "-h")
     private val JSON_MEDIA_TYPE = "application/json".toMediaType()
@@ -200,7 +227,7 @@ Turn on Integrations > Remote API in Metrolist and add a client to get a token.
         var confirmed = false
         var index = 0
 
-        fun value(option: String): String = options.getOrNull(index++) ?: throw CliException("$option needs a value.")
+        fun value(option: String): String = options.getOrNull(index++) ?: throw usageError(Res.string.remote_api_cli_needs_value, option)
 
         while (index < options.size) {
             val option = options[index++]
@@ -211,11 +238,13 @@ Turn on Integrations > Remote API in Metrolist and add a client to get a token.
             }
             if (option == JSON_OPTION) {
                 val text = value(option).let { if (it == "-") System.`in`.readBytes().decodeToString() else it }
-                result += parseJson(option, text) as? JsonObject ?: throw CliException("$option needs a JSON object.")
+                result += parseJson(option, text) as? JsonObject ?: throw usageError(Res.string.remote_api_cli_needs_object, option)
                 continue
             }
             val name = option.removePrefix("--").replace('-', '_')
-            val schema = properties[name]?.takeIf { option.startsWith("--") } ?: throw CliException("Unknown option: $option")
+            val schema =
+                properties[name]?.takeIf { option.startsWith("--") }
+                    ?: throw usageError(Res.string.remote_api_cli_unknown_option, option)
             when (schema.text("type")) {
                 "boolean" -> {
                     val explicit = options.getOrNull(index)?.toBooleanStrictOrNull()
@@ -224,7 +253,8 @@ Turn on Integrations > Remote API in Metrolist and add a client to get a token.
                 }
 
                 "integer" -> {
-                    result[name] = JsonPrimitive(value(option).toLongOrNull() ?: throw CliException("$option needs a whole number."))
+                    val number = value(option).toLongOrNull() ?: throw usageError(Res.string.remote_api_cli_needs_number, option)
+                    result[name] = JsonPrimitive(number)
                 }
 
                 "array" -> {
@@ -254,7 +284,7 @@ Turn on Integrations > Remote API in Metrolist and add a client to get a token.
         try {
             Json.parseToJsonElement(text)
         } catch (_: IllegalArgumentException) {
-            throw CliException("$option needs valid JSON.")
+            throw usageError(Res.string.remote_api_cli_needs_json, option)
         }
 
     private fun JsonObject.isDestructive(): Boolean = (this["destructive"] as? JsonPrimitive)?.booleanOrNull == true
