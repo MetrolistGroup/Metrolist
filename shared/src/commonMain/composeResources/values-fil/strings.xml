@@ -1555,7 +1555,6 @@
     <string name="import_notification_channel_desc">Ipinapakita ang progreso at mga resulta ng mga pag-import ng playlist</string>
     <string name="import_notification_in_progress">Ini-import ang "%1$s"</string>
     <string name="import_notification_success">Na-import ang %1$d na kanta sa "%2$s"</string>
-    <string name="import_notification_partial">Nag-import ng %1$d na kanta sa "%2$s" (hindi mahanap ang %3$d)</string>
     <string name="import_notification_failed">Nabigong i-import ang "%1$s": %2$s</string>
     <string name="import_error_unsupported_link">Hindi kinikilala o hindi sinusuportahan ang link na ito.</string>
     <string name="import_error_empty_playlist">Walang mga kantang maaaring i-import sa playlist.</string>
