@@ -1905,7 +1905,6 @@
     <string name="import_notification_channel_desc">Tampilkan progres dan hasil impor playlist</string>
     <string name="import_notification_in_progress">Mengimpor "%1$s"</string>
     <string name="import_notification_success">Berhasil mengimpor %1$d lagu ke "%2$s"</string>
-    <string name="import_notification_partial">Mengimpor %1$d lagu ke "%2$s" (%3$d tidak dapat ditemukan)</string>
     <string name="import_notification_failed">Gagal mengimpor "%1$s": %2$s</string>
     <string name="import_error_unsupported_link">Tautan ini tidak dikenali atau tidak didukung.</string>
     <string name="import_error_empty_playlist">Playlist tidak memiliki lagu yang dapat diimpor.</string>
@@ -1991,7 +1990,6 @@
     <string name="csv_column_label">Kolom %1$d</string>
     <string name="csv_named_column">Kolom %1$d: %2$s</string>
     <string name="csv_url_column">URL YouTube atau ID</string>
-    <string name="csv_mapping_hint">Pilih kolom judul atau URL YouTube. Artis dan album bersifat opsional. Gunakan kolom yang berbeda untuk setiap bidang.</string>
     <string name="display_density">Kepadatan tampilan</string>
     <string name="enable_landscape_scaling">Skala lanskap</string>
     <string name="enable_landscape_scaling_desc">Sesuaikan skala antarmuka untuk layar besar dalam mode lanskap</string>
