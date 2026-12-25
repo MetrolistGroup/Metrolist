@@ -1148,14 +1148,14 @@ object DownloadManager {
     }
 
     fun retryAllFailedDownloads() {
-        val failed =
-            synchronized(metadataLock) {
-                pendingSongs
-                    .filterKeys { _downloadStates.value[it] == DownloadState.FAILED }
-                    .values
-                    .toList()
-            }
-        if (failed.isNotEmpty()) downloadAll(failed)
+        // Same path as retryFailedDownload, so the session's completed count is kept.
+        synchronized(metadataLock) {
+            pendingSongs
+                .filterKeys { _downloadStates.value[it] == DownloadState.FAILED }
+                .values
+                .toList()
+                .forEach(::download)
+        }
     }
 
     fun dismissFailedDownload(songId: String) {
