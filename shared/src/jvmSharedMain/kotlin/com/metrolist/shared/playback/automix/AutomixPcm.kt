@@ -10,6 +10,9 @@ const val AUTOMIX_ANALYSIS_SAMPLE_RATE = 22050
 private const val KEPT_SONGS = 4
 private const val STALE_DOWNLOAD_MS = 60 * 60 * 1_000L
 
+/** Timestamp of a cleared file that a player still reads. */
+private const val CLEARED = 0L
+
 /** Complete songs for analysis and blends, for when the song cache has none. */
 object AutomixCache {
     // Media3 can reopen a source's file on seek, even after promotion. Keep it for the source's entire lifetime.
@@ -37,16 +40,19 @@ object AutomixCache {
         songs(root)
             .filter { !it.name.endsWith(".tmp") || it.lastModified() < stale }
             .sortedByDescending(File::lastModified)
-            .drop(KEPT_SONGS)
+            .filterIndexed { index, file -> index >= KEPT_SONGS || file.lastModified() == CLEARED }
             .filter { it !in readers.values }
             .forEach(::delete)
     }
 
     fun size(root: File): Long = songs(root).sumOf(File::length)
 
-    /** False when a file could not be deleted. One that a player still reads goes with a later [trim]. */
+    /** False when a file could not be deleted. One that a player still reads goes with a later [trim], unless a mix uses it again. */
     @Synchronized
-    fun clear(root: File): Boolean = songs(root).filter { it !in readers.values }.map(::delete).all { it }
+    fun clear(root: File): Boolean =
+        songs(root)
+            .map { if (it in readers.values) it.setLastModified(CLEARED) else delete(it) }
+            .all { it }
 }
 
 internal fun safeFileName(id: String) = id.replace(Regex("[^A-Za-z0-9._-]"), "_")
