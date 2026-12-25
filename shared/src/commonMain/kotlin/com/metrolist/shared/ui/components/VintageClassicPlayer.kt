@@ -101,7 +101,6 @@ fun VintageClassicControls(
     buttonSize: Dp = 72.dp,
     playPauseFocusRequester: FocusRequester? = null,
     favoriteContentColor: Color? = null,
-    favoriteModifier: Modifier = Modifier,
 ) {
     val haptics = rememberMetrolistHaptics()
     val playPauseRoundness by animateDpAsState(
@@ -219,7 +218,7 @@ fun VintageClassicControls(
                     IconButtonDefaults.iconButtonColors(
                         contentColor = favoriteContentColor ?: if (isLiked) MaterialTheme.colorScheme.error else contentColor,
                     ),
-                modifier = favoriteModifier.size(48.dp).tvFocusHighlight(CircleShape),
+                modifier = Modifier.size(48.dp).tvFocusHighlight(CircleShape),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(

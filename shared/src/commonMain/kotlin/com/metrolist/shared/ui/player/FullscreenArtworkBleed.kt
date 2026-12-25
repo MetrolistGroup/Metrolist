@@ -140,13 +140,16 @@ private class BleedLayout(
     artWidth: Int,
     artHeight: Int,
 ) {
+    // Wide covers such as video thumbnails are cropped to a centered square; tall ones keep their shape.
+    val cropSize = IntSize(min(artWidth, artHeight), artHeight)
+    val cropOffset = IntOffset((artWidth - cropSize.width) / 2, 0)
     val inset = topInset.coerceIn(0, viewport.height / 4)
-    private val coverHeight = viewport.width * artHeight / artWidth.toFloat()
+    private val coverHeight = viewport.width * artHeight / cropSize.width.toFloat()
 
     // The cover's bottom stays where it was without the inset, so moving it down zooms and crops it less.
     private val zoom = ((viewport.height * COVER_HEIGHT_FRACTION - inset) / coverHeight).coerceIn(1f, MAX_COVER_ZOOM)
     val displayWidth = (viewport.width * zoom).roundToInt()
-    val displayArtHeight = (displayWidth * artHeight / artWidth.toFloat()).roundToInt().coerceAtLeast(1)
+    val displayArtHeight = (displayWidth * artHeight / cropSize.width.toFloat()).roundToInt().coerceAtLeast(1)
 
     // Bound every intermediate canvas, including tall covers, independently of display density.
     val renderScale = min(1f, REFERENCE_WIDTH / maxOf(displayWidth, viewport.height, displayArtHeight))
@@ -166,7 +169,7 @@ private class BleedLayout(
 
 /**
  * Where [FullscreenArtworkBleed] draws a [artWidth] x [artHeight] cover, so an animated cover can play over it exactly.
- * The rect is centered and can be wider than [viewport].
+ * The rect covers the square crop of a wide cover, is centered and can be wider than [viewport].
  */
 internal fun fullscreenCoverRect(
     viewport: IntSize,
@@ -189,7 +192,7 @@ internal fun fullscreenTextTop(
  * Static artwork for the portrait Full screen style: the cover starts [topInset] below the top and is zoomed so it fills
  * most of the player, continuing below into a stretched copy of its bottom rows under a progressive blur, so no sharp
  * layer ghosts over the blur. Above it a mirrored copy of its top rows blurs out under the status bar and top buttons.
- * The bleed is built at the zoomed width and centered, which crops the cover's sides.
+ * Wide covers are cropped to a square first. The bleed is built at the zoomed width and centered, which crops the sides.
  * Text and controls over it stay white, so a scrim in the cover's shadow colour darkens the area from just above
  * [textBounds] down to the bottom, and a lighter one sits under the status bar.
  * [coverAlpha] hides the sharp cover while an animated cover plays over it.
@@ -227,13 +230,13 @@ internal fun FullscreenArtworkBleed(
         if (container.height <= detailTop || (current?.detail != null && current.sourceWidth >= artwork.width)) return@LaunchedEffect
         val coarse =
             current ?: withContext(Dispatchers.Default) {
-                bleedRenderMutex.withLock { renderCoarseBleed(artwork, container, artHeight, detailTop, topRows) }
+                bleedRenderMutex.withLock { renderCoarseBleed(artwork, layout, container, artHeight, detailTop, topRows) }
             }
         bleed = coarse
         bleed =
             withContext(Dispatchers.Default) {
                 bleedRenderMutex.withLock {
-                    val art = artwork.downscaled(container.width, artHeight)
+                    val art = artwork.downscaled(layout, container.width, artHeight)
                     renderBleedBitmaps(art, container, artHeight, detailTop, softTop, topRows, coarse, artwork.width)
                 }
             }.also {
@@ -251,6 +254,8 @@ internal fun FullscreenArtworkBleed(
             translate(top = coverTop) {
                 drawImage(
                     artwork,
+                    srcOffset = layout.cropOffset,
+                    srcSize = layout.cropSize,
                     dstSize = IntSize(displayWidth, displayArtHeight),
                     alpha = coverAlpha(),
                     filterQuality = FilterQuality.High,
@@ -323,7 +328,7 @@ internal fun fullscreenArtworkDetailTop(
     width: Int,
     artHeight: Int,
 ): Int {
-    // Wide video thumbnails can end before the usual blur start; overlap the fade with their bottom edge.
+    // The blur has to start inside the cover, so its fade overlaps the bottom edge.
     val start = min(BLUR_START * width, (artHeight - CROSSFADE_ROWS).coerceAtLeast(0).toFloat())
     return (start / SOFT_DIVISOR).toInt() * SOFT_DIVISOR
 }
@@ -396,6 +401,7 @@ private suspend fun renderBleedBitmaps(
 // while the detailed version is still being generated.
 private suspend fun renderCoarseBleed(
     artwork: ImageBitmap,
+    layout: BleedLayout,
     container: IntSize,
     artHeight: Int,
     detailTop: Int,
@@ -404,7 +410,7 @@ private suspend fun renderCoarseBleed(
     val width = (container.width + SOFT_DIVISOR - 1) / SOFT_DIVISOR
     val artRows = (artHeight + SOFT_DIVISOR - 1) / SOFT_DIVISOR
     val height = (container.height + SOFT_DIVISOR - 1) / SOFT_DIVISOR
-    val small = artwork.downscaled(width, artRows)
+    val small = artwork.downscaled(layout, width, artRows)
     val tone = bleedTone(small)
     val canvas = bleedCanvas(small, width, artRows, height)
     val preview = softBitmap(canvas, width, height, container.width, detailTop / SOFT_DIVISOR, tone, CROSSFADE_ROWS / SOFT_DIVISOR)
@@ -473,12 +479,19 @@ private fun fadeInTopRows(
 }
 
 private fun ImageBitmap.downscaled(
+    layout: BleedLayout,
     width: Int,
     height: Int,
 ): IntArray {
     val target = ImageBitmap(width, height)
     CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, GraphicsCanvas(target), Size(width.toFloat(), height.toFloat())) {
-        drawImage(this@downscaled, dstSize = IntSize(width, height), filterQuality = FilterQuality.High)
+        drawImage(
+            this@downscaled,
+            srcOffset = layout.cropOffset,
+            srcSize = layout.cropSize,
+            dstSize = IntSize(width, height),
+            filterQuality = FilterQuality.High,
+        )
     }
     return IntArray(width * height).also { target.readPixels(it) }
 }
