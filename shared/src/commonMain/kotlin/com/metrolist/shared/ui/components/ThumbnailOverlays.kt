@@ -63,10 +63,6 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.math.ceil
 import kotlin.time.Duration.Companion.milliseconds
 
-internal const val OVERLAY_SCRIM_ALPHA = 0.6f
-
-internal const val ACTIVE_THUMBNAIL_SCRIM_ALPHA = 0.6f
-
 private val ZeroFloatState: State<Float> = mutableFloatStateOf(0f)
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

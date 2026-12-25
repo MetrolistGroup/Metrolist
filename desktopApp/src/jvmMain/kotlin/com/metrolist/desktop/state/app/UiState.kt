@@ -14,6 +14,8 @@ import com.metrolist.desktop.update.GitHubDesktopRelease
 import com.metrolist.desktop.utils.MatugenColors
 import com.metrolist.desktop.utils.resolveDesktopSeedColor
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.mixing.TransitionDiscardGuard
+import com.metrolist.shared.ui.mixing.TransitionEditorTarget
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.theme.resolveThemeSeedColor
 
@@ -80,6 +82,10 @@ object UiState {
             playerPanels.showLyrics = value
         }
     var showDeviceConnectPanel by mutableStateOf(false)
+
+    /** The mixed playlist pair whose transition is being edited, or null when the editor is closed. */
+    var transitionEditor by mutableStateOf<TransitionEditorTarget?>(null)
+    val transitionGuard = TransitionDiscardGuard()
     var isDeviceConnectPanelModal by mutableStateOf(false)
     var showVideoViewer by mutableStateOf(false)
     internal val playerPresentation = PlayerPresentationState()

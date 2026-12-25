@@ -32,8 +32,6 @@ object WinUserConst {
 
     internal val HTTRANSPANRENT = -1
 
-    internal val HTNOWHERE = 0
-
     internal val HTCLIENT = 1
 
     internal val HTCAPTION = 2

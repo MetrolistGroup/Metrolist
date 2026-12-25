@@ -160,7 +160,6 @@ import com.metrolist.shared.generated.resources.mysterious_fourth_tab
 import com.metrolist.shared.generated.resources.mysterious_fourth_tab_description
 import com.metrolist.shared.generated.resources.offline_mode
 import com.metrolist.shared.generated.resources.play
-import com.metrolist.shared.generated.resources.playback_error_no_playable_stream
 import com.metrolist.shared.generated.resources.playback_error_unable_to_play_link
 import com.metrolist.shared.generated.resources.playlist_cover_updated
 import com.metrolist.shared.generated.resources.queue
@@ -310,6 +309,7 @@ import com.metrolist.shared.ui.wrapped.WrappedScreen
 import com.metrolist.shared.utils.BlockScreenshots
 import com.metrolist.shared.utils.openUrl
 import com.metrolist.shared.utils.parseYouTubeUrl
+import com.metrolist.shared.utils.runCatchingCancellable
 import com.metrolist.shared.utils.tryOpenUrl
 import com.metrolist.shared.viewmodels.HomeViewModel
 import com.metrolist.shared.viewmodels.LibraryViewModel
@@ -561,8 +561,12 @@ fun MobileApp(
     fun playAlbum(album: AlbumItem) {
         val generation = playbackController.reserveExplicitPlaybackGeneration()
         scope.launch {
-            val songs = runCatching { GlobalYouTubeRepository.instance.getAlbum(album.id)?.songs }.getOrNull().orEmpty()
-            if (songs.isNotEmpty()) playbackController.playAtGeneration(generation, songs.first(), songs)
+            val songs = runCatchingCancellable { GlobalYouTubeRepository.instance.getAlbum(album.id)?.songs }.getOrNull().orEmpty()
+            if (songs.isNotEmpty()) {
+                playbackController.playAtGeneration(generation, songs.first(), songs)
+            } else if (generation == playbackController.explicitPlaybackGeneration) {
+                PlaybackSnackbarEvents.emit(Res.string.error_occurred)
+            }
         }
     }
     var showAccountMenu by remember { mutableStateOf(false) }
@@ -1223,8 +1227,6 @@ fun MobileApp(
                                                     selectTab(MobileRoute.Library)
                                                 },
                                                 onArtistClick = { open(MobileRoute.Artist(it, "")) },
-                                                onAlbumClick = { open(MobileRoute.Album(it, "")) },
-                                                onPlayAlbum = ::playAlbum,
                                                 currentSongId =
                                                     remember(
                                                         playbackController,
@@ -1418,7 +1420,6 @@ fun MobileApp(
                                     onItemLongClick = { menuItem = MobileMenuSelection(it) },
                                     onAutoPlaylistClick = { type, title -> open(MobileRoute.SongCollection(type, title)) },
                                     onCreatePlaylist = playlistWorkflow::showCreate,
-                                    onPlayAlbum = ::playAlbum,
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
                                 )
                             }
@@ -1824,8 +1825,6 @@ fun MobileApp(
                                     isPlaying = remember(playbackController) { derivedStateOf { playerState.isPlaying } },
                                     isItemEnabled = isHomeItemEnabled,
                                     onArtistClick = { open(MobileRoute.Artist(it, "")) },
-                                    onAlbumClick = { open(MobileRoute.Album(it, "")) },
-                                    onAlbumPlay = ::playAlbum,
                                     onBack = ::back,
                                     onItemClick = { item, queue ->
                                         when (item) {
@@ -1868,7 +1867,6 @@ fun MobileApp(
                                     onDownload = downloadSongs,
                                     onAddToPlaylist = playlistWorkflow::select,
                                     albumId = route.id,
-                                    fallbackTitle = route.title,
                                     playbackController = playbackController,
                                     onBack = ::back,
                                     onArtistClick = { open(MobileRoute.Artist(it, "")) },
@@ -1910,7 +1908,6 @@ fun MobileApp(
                                     MobilePodcastScreen(
                                         bottomContentPadding = playerContentPadding,
                                         podcastId = route.id,
-                                        fallbackTitle = route.title,
                                         database = database,
                                         playbackController = playbackController,
                                         onSaveError = onSwipeFeedback,
@@ -1963,7 +1960,6 @@ fun MobileApp(
                                 MobilePodcastScreen(
                                     bottomContentPadding = playerContentPadding,
                                     podcastId = route.id,
-                                    fallbackTitle = route.title,
                                     database = database,
                                     playbackController = playbackController,
                                     onSaveError = onSwipeFeedback,
@@ -2331,12 +2327,6 @@ fun MobileApp(
                                         canSkipNext = !isListenTogetherGuest && playbackController.canSkipNext,
                                         canSkipPrevious = !isListenTogetherGuest && playbackController.canSkipPrevious,
                                         playbackEnabled = !isListenTogetherGuest,
-                                        error =
-                                            playbackState.error?.let {
-                                                stringResource(
-                                                    Res.string.playback_error_no_playable_stream,
-                                                )
-                                            },
                                         onExpand = { setPlayerVisible(true) },
                                     )
                                 }

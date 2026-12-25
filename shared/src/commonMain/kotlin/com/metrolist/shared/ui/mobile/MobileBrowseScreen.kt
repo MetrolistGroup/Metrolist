@@ -96,8 +96,6 @@ internal fun MobileLocalShelfScreen(
     isPlaying: State<Boolean>,
     isItemEnabled: (YTItem) -> Boolean,
     onArtistClick: (String) -> Unit,
-    onAlbumClick: (String) -> Unit,
-    onAlbumPlay: (AlbumItem) -> Unit,
     onBack: () -> Unit,
     onItemClick: (YTItem, List<SongItem>) -> Unit,
     onSongMenu: ((YTItem) -> Unit)?,
@@ -125,8 +123,6 @@ internal fun MobileLocalShelfScreen(
         isPlaying = isPlaying,
         isItemEnabled = isItemEnabled,
         onArtistClick = onArtistClick,
-        onAlbumClick = onAlbumClick,
-        onAlbumPlay = onAlbumPlay,
         contentPadding = PaddingValues(bottom = bottomContentPadding),
         modifier = modifier,
     )

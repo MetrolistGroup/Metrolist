@@ -560,11 +560,6 @@ fun LibraryScreen(
                         if (it == "uploaded") UploadNotificationState.markSeen()
                         onNavigateToAutoPlaylist?.invoke(it)
                     },
-                    onPlayAlbum = { album ->
-                        withSongs(album) { songs ->
-                            playerConnection?.playQueue(songs, queueTitle = album.title, finite = true)
-                        }
-                    },
                     searchQuery = searchQuery,
                     isSearchOpen = isSearchOpen,
                     onSearchQueryChange = {
@@ -717,7 +712,9 @@ fun LibraryScreen(
                     onDismiss = { menuItem = null },
                     onPlay = {
                         if (item.isLocal) {
-                            withSongs(item) { playerConnection?.playQueue(it, queueTitle = item.title, finite = true) }
+                            withSongs(item) { songs ->
+                                playerConnection?.playQueue(songs, queueTitle = item.title, finite = true, mixingOrigin = item.id)
+                            }
                         } else {
                             playerConnection?.playPlaylist(item.id, item.title)
                         }

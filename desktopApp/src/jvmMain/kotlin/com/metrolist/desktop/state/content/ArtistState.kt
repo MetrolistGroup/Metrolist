@@ -444,12 +444,11 @@ object ArtistState {
     fun startArtistRadio() {
         val artistInfo = artistData["header"]?.firstOrNull() as? ArtistItem ?: return
         AppState.scope.launch {
-            try {
-                val radioSongs = withContext(Dispatchers.IO) { GlobalYouTubeRepository.instance.startArtistRadio(artistInfo.id) }
-                if (radioSongs.isNotEmpty()) {
-                    PlayerState.playTrack(radioSongs[0], radioSongs)
-                }
-            } catch (_: Exception) {
+            val radioSongs = withContext(Dispatchers.IO) { GlobalYouTubeRepository.instance.startArtistRadio(artistInfo.id) }
+            if (radioSongs.isEmpty()) {
+                AppState.snackbarHostState.showSnackbar(getString(Res.string.error_occurred))
+            } else {
+                PlayerState.playTrack(radioSongs[0], radioSongs)
             }
         }
     }

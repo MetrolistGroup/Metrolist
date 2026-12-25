@@ -688,9 +688,6 @@ private fun DesktopWindowScope.AppContent(
                             seedColor = UiState.seedColor,
                             toggleFullscreen = { toggleWindowFullscreen() },
                             onBackgroundFocusChanged = { isPlayerBackgroundFocused = it },
-                            onFocus = {
-                                requestFocus()
-                            },
                         )
                     }
                 }

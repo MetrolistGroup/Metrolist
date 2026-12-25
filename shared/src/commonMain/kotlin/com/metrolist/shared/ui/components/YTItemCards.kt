@@ -528,7 +528,6 @@ fun YTGridItem(
     onLongClick: (() -> Unit)? = null,
     onShowMenu: ((YTItem) -> Unit)? = null,
     onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
     imageSize: Dp = currentGridThumbnailHeight(),
     imageShape: Shape? = null,
     artworkModifier: Modifier = Modifier,
@@ -543,7 +542,6 @@ fun YTGridItem(
     largeText: Boolean = false,
     clickableMetadata: Boolean = true,
     enabled: Boolean = !item.isUnavailable,
-    onAlbumPlay: (() -> Unit)? = null,
     menuActionLabel: String = stringResource(Res.string.more_options),
     showAlbumYear: Boolean = false,
     artwork: AlbumArtworkSource? = null,
@@ -837,7 +835,6 @@ fun YTListItem(
     onLongClick: (() -> Unit)? = null,
     onShowMenu: (() -> Unit)? = null,
     onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
     trailingContent: @Composable (() -> Unit)? = null,
@@ -845,7 +842,6 @@ fun YTListItem(
     enabled: Boolean = !item.isUnavailable,
     compactSongSubtitle: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-    onAlbumPlay: (() -> Unit)? = null,
 ) {
     val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }
     val pageArtwork = rememberAlbumArtworkSource(item, onClick)

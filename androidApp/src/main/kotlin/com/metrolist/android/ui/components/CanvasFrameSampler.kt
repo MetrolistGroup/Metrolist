@@ -21,9 +21,6 @@ internal class CanvasFrameSampler(
     val generation: Int
         get() = resetGeneration
 
-    val isLetterboxSettled: Boolean
-        get() = letterboxSettled
-
     fun reset() {
         resetGeneration++
         lastSampleMs = null

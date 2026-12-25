@@ -129,7 +129,6 @@ fun MiniPlayer(
     onAddToPlaylist: (() -> Unit)? = null,
     canSkipNext: Boolean = true,
     canSkipPrevious: Boolean = true,
-    error: String? = null,
     isActive: Boolean = true,
     playbackEnabled: Boolean = true,
 ) {

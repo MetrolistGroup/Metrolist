@@ -46,10 +46,12 @@ import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.AppState
+import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.HomeState
 import com.metrolist.desktop.state.content.LibraryState
 import com.metrolist.desktop.state.content.PlaylistAlbumState
+import com.metrolist.desktop.state.playback.MixingAnalysis
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.storage.DownloadManager
 import com.metrolist.desktop.storage.DownloadState
@@ -104,10 +106,13 @@ import com.metrolist.shared.model.isReordering
 import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.sortedForPlaylist
+import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.fromPlaylist
+import com.metrolist.shared.playback.mixingQueueOrigin
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenLibraryItems
+import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.settings.SavedPlaylistSongSorting
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -126,7 +131,9 @@ import com.metrolist.shared.ui.components.withoutAiLabeled
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.contextMenuAnchor
 import com.metrolist.shared.ui.menu.cursorContextMenu
+import com.metrolist.shared.ui.menu.mixingMenuActions
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
+import com.metrolist.shared.ui.mixing.TransitionEditorTarget
 import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.navigation.navigationPopupSource
@@ -215,6 +222,26 @@ fun PlaylistScreen(
                 }
             ordered.filterForPlaylistSearch(searchQuery)
         }
+
+    val mixingOrigin =
+        playlistInfo?.id?.let {
+            mixingQueueOrigin(
+                it,
+                sortMode,
+                sortDirection,
+                searchQuery.isNotBlank(),
+                shuffled = false,
+                matchesPlaylistOrder = remember(displayedSongs, songs) { displayedSongs == songs },
+            )
+        }
+    val mixedPlaylistId = playlistInfo?.id?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
+    if (mixedPlaylistId != null) {
+        LaunchedEffect(mixedPlaylistId, songs) { MixingAnalysis.enqueue(mixedPlaylistId, songs) }
+    }
+    // Switching chips while the editor has unsaved edits replaces it without asking.
+    DisposableEffect(mixedPlaylistId) {
+        onDispose { UiState.transitionGuard.request { UiState.transitionEditor = null } }
+    }
 
     val occurrenceKeys =
         remember(songs) {
@@ -468,6 +495,27 @@ fun PlaylistScreen(
         }
     }
 
+    // The list on screen can still miss pages, so the order counts only once the whole playlist is there.
+    fun completeOrigin(
+        tracks: List<SongItem>,
+        searchActive: Boolean,
+    ) = playlistInfo?.id?.let {
+        mixingQueueOrigin(
+            it,
+            sortMode,
+            sortDirection,
+            searchActive,
+            shuffled = false,
+            matchesPlaylistOrder = tracks == PlaylistAlbumState.playlistData.playlistSongs(),
+        )
+    }
+
+    fun playAll(tracks: List<SongItem>) {
+        val origin = completeOrigin(tracks, searchActive = searchQuery.isNotBlank())
+        val queue = tracks.fromPlaylist(route.id)
+        queue.firstOrNull { !it.isUnavailable }?.let { PlayerState.playTrack(it, queue, mixingOrigin = origin) }
+    }
+
     Box(
         Modifier
             .fillMaxSize()
@@ -528,12 +576,7 @@ fun PlaylistScreen(
             },
             onEdit = null,
             text = playlistContentText(),
-            onPlayAll = {
-                withCompletePlaylistPlayback { all ->
-                    val queue = all.filterForPlaylistSearch(searchQuery).fromPlaylist(route.id)
-                    queue.firstOrNull { !it.isUnavailable }?.let { PlayerState.playTrack(it, queue) }
-                }
-            },
+            onPlayAll = { withCompletePlaylistPlayback { all -> playAll(all.filterForPlaylistSearch(searchQuery)) } },
             onShuffle = {
                 withCompletePlaylistPlayback { all ->
                     PlayerState.shuffleQueue(all.filterForPlaylistSearch(searchQuery).fromPlaylist(route.id))
@@ -555,11 +598,24 @@ fun PlaylistScreen(
                         val target = all.indexOfPlaylistOccurrence(song)
                         if (target >= 0) {
                             val queue = all.fromPlaylist(route.id)
-                            PlayerState.playTrack(queue[target], queue, startIndex = target)
+                            // A click in a filtered list plays the unfiltered one, so the search box doesn't count here.
+                            val origin = completeOrigin(all, searchActive = false)
+                            PlayerState.playTrack(queue[target], queue, startIndex = target, mixingOrigin = origin)
                         }
                     }
                 }
             },
+            onEditTransition =
+                mixingOrigin?.takeIf { !selection.active }?.let { origin ->
+                    { from, to ->
+                        val target = TransitionEditorTarget(origin, from, to)
+                        if (target != UiState.transitionEditor) {
+                            UiState.transitionGuard.request {
+                                UiState.transitionEditor = target
+                            }
+                        }
+                    }
+                },
             onTrackLongClick = { song ->
                 if (!reorderMode) selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))
             },
@@ -708,21 +764,28 @@ fun PlaylistScreen(
                 isFavorite = PlaylistAlbumState.isPlaylistBookmarked,
                 onFavorite = PlaylistAlbumState::toggleSelectedPlaylistBookmark.takeUnless { isLocal || isEditable || playlist.id == "LM" },
                 songs = songs.takeUnless { PlaylistAlbumState.playlistHasMore }.orEmpty(),
+                onPlay =
+                    if (mixingOrigin != null && !selection.active) {
+                        { withCompletePlaylistPlayback(::playAll) }
+                    } else {
+                        null
+                    },
                 expanded = playlistActionsMenu.expanded,
                 offset = playlistActionsMenu.offset,
                 onEdit = if (canEditMetadata) ::openDesktopEdit else null,
                 additionalActions =
-                    if (!canEditMetadata) {
-                        listOf(
-                            PlayerMenuAction(
-                                icon = MetrolistIcons.Outlined.Edit,
-                                title = editCoverLabel,
-                                onClick = { openDesktopEdit() },
-                            ),
-                        )
-                    } else {
-                        emptyList()
-                    },
+                    mixingMenuActions(playlist.id) +
+                        if (!canEditMetadata) {
+                            listOf(
+                                PlayerMenuAction(
+                                    icon = MetrolistIcons.Outlined.Edit,
+                                    title = editCoverLabel,
+                                    onClick = { openDesktopEdit() },
+                                ),
+                            )
+                        } else {
+                            emptyList()
+                        },
                 onDelete =
                     if ((isEditable && isLocal) || canRemoveFromLibrary) {
                         {

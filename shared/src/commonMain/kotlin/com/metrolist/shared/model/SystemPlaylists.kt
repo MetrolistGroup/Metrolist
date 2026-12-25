@@ -1,7 +1,5 @@
 package com.metrolist.shared.model
 
-internal fun PlaylistItem.isLikedMusicPlaylist(): Boolean = id.isLikedMusicPlaylistId()
-
 internal fun PlaylistItem.isSystemPlaylist(): Boolean = id.isSystemPlaylistId()
 
 // Stored playlist entities keep these IDs in browseId without the VL prefix, so both forms match.

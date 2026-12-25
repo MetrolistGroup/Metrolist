@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- BeatWeave needs API 26; automixPlatform() keeps its code from loading below that. -->
+    <uses-sdk tools:overrideLibrary="org.metrolist.beatweave.analysis,org.metrolist.beatweave.learned" />
+
     <uses-feature
         android:name="android.software.leanback"
         android:required="false" />

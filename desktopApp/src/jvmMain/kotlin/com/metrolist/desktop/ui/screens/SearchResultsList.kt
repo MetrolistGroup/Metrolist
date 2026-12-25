@@ -8,7 +8,6 @@ package com.metrolist.desktop.ui.screens
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -56,7 +55,6 @@ import kotlinx.coroutines.launch
 @Composable
 fun SearchResultsList(
     requestBackgroundFocus: () -> Unit,
-    colorScheme: ColorScheme,
     onBack: () -> Unit,
 ) {
     val uiState = SearchState.uiState
@@ -109,9 +107,6 @@ fun SearchResultsList(
             },
             onArtistClick = { artistId ->
                 ArtistState.fetchArtistData(artistId)
-            },
-            onAlbumClick = { albumId ->
-                PlaylistAlbumState.fetchAlbumData(albumId)
             },
             onShuffleClick = { item ->
                 if (item is ArtistItem) {

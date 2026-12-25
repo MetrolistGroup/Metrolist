@@ -21,18 +21,21 @@ import com.metrolist.shared.network.sharedHttpEngine
 import com.metrolist.shared.network.sharedHttpTransportHandlesFailures
 import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
 import com.metrolist.shared.playback.PlaybackPreCache
+import com.metrolist.shared.playback.automix.AutomixCache
 import com.metrolist.shared.playback.canReuseCachedAudio
 import com.metrolist.shared.playback.downloadSabrAudio
 import com.metrolist.shared.playback.ffmpeg.CapturedPlaybackStream
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.storage.audioCacheBudget
 import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackResource
+import com.metrolist.shared.youtube.playback.playbackSessionIdentityFingerprint
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.header
@@ -51,6 +54,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -173,11 +177,9 @@ object SongCacheManager {
         ).also { check(it.mkdirs() || it.isDirectory) }
     }
     private val cacheSettingsFile by lazy { File(settingsDir, "cache.properties") }
+    private val cacheRoot by lazy { File(XdgUtils.getXdgCacheHome(), "metrolist") }
     val cacheDir: File by lazy {
-        File(
-            XdgUtils.getXdgCacheHome(),
-            "metrolist/cache",
-        ).also { check(it.mkdirs() || it.isDirectory) }
+        File(cacheRoot, "cache").also { check(it.mkdirs() || it.isDirectory) }
     }
     private val indexFile by lazy { File(cacheDir, CACHE_INDEX_FILE_NAME) }
 
@@ -364,7 +366,7 @@ object SongCacheManager {
         return entry.toPlaybackResource(storedAudioReportingSong(song, database))
     }
 
-    fun getCacheSizeBytes(): Long = _cacheSizeBytes.value
+    fun getCacheSizeBytes(): Long = _cacheSizeBytes.value + AutomixCache.size(cacheRoot)
 
     fun getCacheSizeMB(): Long = getCacheSizeBytes() / (1024 * 1024)
 
@@ -505,6 +507,17 @@ object SongCacheManager {
         if (!sessionCachingAllowed()) return null
         return DirectPlaybackCache.openComplete(resource)
     }
+
+    internal val mixLocalAudio get() =
+        combine(cachedSongIds, DownloadManager.downloadedFiles) { cached, downloads ->
+            cached + downloads.map { it.songId }
+        }
+
+    internal fun mixCapture(songId: String) =
+        getSessionPreCachedResource(
+            songId,
+            sessionFingerprint = GlobalYouTube.innerTube.sessionSnapshot().playbackSessionIdentityFingerprint(),
+        )
 
     fun getSessionPreCachedResource(
         songId: String,
@@ -683,7 +696,7 @@ object SongCacheManager {
                                 if (maximumCacheBytes < 0L) {
                                     MAX_THUMBNAIL_BYTES
                                 } else {
-                                    (maximumCacheBytes - getCacheSizeBytes() - audio.length()).coerceAtLeast(0L)
+                                    (maximumCacheBytes - _cacheSizeBytes.value - audio.length()).coerceAtLeast(0L)
                                 }
                             thumbnail =
                                 targetSong.thumbnail?.takeIf { it.isNotBlank() }?.let {
@@ -776,12 +789,14 @@ object SongCacheManager {
     }
 
     fun clearCache() {
+        val mixCleared = AutomixCache.clear(cacheRoot)
         synchronized(indexLock) {
             DirectPlaybackCache.clear(playbackCaptureDirectory())
             jobs.values.forEach { it.cancel() }
             jobs.clear()
             removeSongsFromCache(_cachedSongs.value.mapTo(mutableSetOf()) { it.songId })
         }
+        if (!mixCleared) throw IOException("Could not delete the Mix audio cache")
     }
 
     private fun reserveCacheBytes(

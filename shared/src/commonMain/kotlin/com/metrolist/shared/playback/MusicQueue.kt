@@ -266,9 +266,9 @@ class MusicQueue {
         from: Int,
         to: Int,
         updatedItem: SongItem? = null,
-    ) {
-        if (from !in displayedEntries.indices || to !in displayedEntries.indices) return
-        if (from == to && updatedItem == null) return
+    ): Boolean {
+        if (from !in displayedEntries.indices || to !in displayedEntries.indices) return false
+        if (from == to && updatedItem == null) return false
         val current = displayedEntries.getOrNull(_currentIndex.value)
         val moved = displayedEntries[from]
         if (updatedItem != null) moved.song = updatedItem
@@ -284,6 +284,7 @@ class MusicQueue {
             originalEntries = originalOthers.toMutableList().apply { add(originalTo, moved) }
         }
         publishItems(currentIndex)
+        return from != to
     }
 
     // Legacy shuffle restores the original order as is, so stay behind the current song and everything queued before insertAt.
@@ -298,12 +299,14 @@ class MusicQueue {
         return original.indexOfLast { it in preceding } + 1
     }
 
-    fun reorder(order: List<Int>) {
-        if (order.size != displayedEntries.size || order.toSet() != displayedEntries.indices.toSet()) return
+    fun reorder(order: List<Int>): Boolean {
+        if (order.size != displayedEntries.size || order.toSet() != displayedEntries.indices.toSet()) return false
+        if (order.indices.all { order[it] == it }) return false
         val current = displayedEntries.getOrNull(_currentIndex.value)
         displayedEntries = order.map(displayedEntries::get)
         if (!isShuffled) originalEntries = displayedEntries
         publishItems(displayedEntries.indexOf(current))
+        return true
     }
 
     fun updateItems(updates: Map<Int, SongItem>) {

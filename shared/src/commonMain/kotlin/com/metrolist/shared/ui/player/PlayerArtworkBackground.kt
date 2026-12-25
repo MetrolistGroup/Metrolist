@@ -165,7 +165,6 @@ internal fun LyricsPlayerBackground(
                 PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade) { currentUrl ->
                     PlayerBlurredArtworkBackground(
                         thumbnailUrl = currentUrl,
-                        alpha = alpha,
                     )
                 }
             } else {
@@ -222,7 +221,6 @@ internal fun LyricsPlayerBackground(
                     artworkUrl = thumbnailUrl,
                     modifier = Modifier.fillMaxSize().alpha(alpha),
                     animate = LocalPlayerBackgroundAnimating.current,
-                    isLyricsVisible = true,
                 )
             } else {
                 Box(
@@ -240,7 +238,6 @@ internal fun LyricsPlayerBackground(
 @Composable
 internal fun PlayerBlurredArtworkBackground(
     thumbnailUrl: String,
-    alpha: Float,
     isLyricsVisible: Boolean = true,
 ) {
     val density = LocalDensity.current

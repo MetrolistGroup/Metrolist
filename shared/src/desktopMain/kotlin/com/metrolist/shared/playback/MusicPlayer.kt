@@ -10,6 +10,8 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.playback.PlaybackFailureCategory
 import com.metrolist.shared.playback.PlaybackFailureClassifier
+import com.metrolist.shared.playback.automix.AUTOMIX_ARM_LEAD_MS
+import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.ffmpeg.AudioOutputFormat
 import com.metrolist.shared.playback.ffmpeg.AudioPlayer
 import com.metrolist.shared.playback.ffmpeg.AudioPlayerFailureSource
@@ -173,6 +175,8 @@ class MusicPlayer(
 
     @Volatile
     private var audioPlayer: AudioPlayer
+    private var automixToken: PlaybackPreloadToken? = null
+    private var automixGains: Pair<Float, Float>? = null
     private var nextPlayer: AudioPlayer? = null
 
     // The previous main player while it fades out under the promoted incoming track.
@@ -303,6 +307,9 @@ class MusicPlayer(
 
     val nextPlayerFailed: Boolean
         get() = synchronized(playerLock) { reportedNextPlayerFailure || nextPlayer == null || nextPlayer?.hasFailed == true }
+
+    val nextPlaybackDurationMs: Long
+        get() = synchronized(playerLock) { nextPlayer?.getDuration() ?: 0L }
 
     @Volatile private var controllerClock: DeviceConnectControllerClock? = null
 
@@ -1596,36 +1603,44 @@ class MusicPlayer(
         }
     }
 
+    val outputSampleRate: Int? get() = audioPlayer.outputFormat?.sampleRate
+
     val outputVolume: Float
-        get() = synchronized(playerLock) { outputGain(_currentPlaybackResource.value, transitionGain) }
+        get() =
+            synchronized(playerLock) {
+                outputGain(automixGains?.first ?: _currentPlaybackResource.value.normalizationGain(), transitionGain)
+            }
 
     private fun outputGain(
-        resource: PlaybackResource?,
+        normalization: Float,
         transition: Float,
     ): Float =
         playbackOutputGain(
             currentVolume,
             sleepTimerGain,
             transition,
-            resource.normalizationGain().coerceAtMost(1f),
-        )
-
-    private fun PlaybackResource?.normalizationGain(): Float =
-        playbackNormalizationGain(
-            this?.loudnessDb,
-            Settings.shared.audioNormalization,
-            Settings.shared.loudnessLevel,
-            this?.perceptualLoudnessDb,
+            normalization.coerceAtMost(1f),
         )
 
     private fun applyPlaybackGains() {
-        audioPlayer.setNormalizationGain(_currentPlaybackResource.value.normalizationGain())
-        nextPlayer?.setNormalizationGain(nextPlaybackResource.normalizationGain())
-        audioPlayer.setVolume(outputGain(_currentPlaybackResource.value, transitionGain))
-        nextPlayer?.setVolume(outputGain(nextPlaybackResource, nextTransitionGain))
+        var currentGain = _currentPlaybackResource.value.normalizationGain()
+        val nextGain = nextPlaybackResource?.normalizationGain() ?: 1f
+        automixGains?.let { (outgoing, incoming) ->
+            // The splice contains this ratio. Hold the outgoing gain until replacement or handoff if it changed.
+            if (nextGain / currentGain != incoming / outgoing) {
+                currentGain = outgoing
+            } else if (currentGain != outgoing) {
+                automixGains = currentGain to nextGain
+            }
+        }
+        audioPlayer.setNormalizationGain(currentGain)
+        nextPlayer?.setNormalizationGain(nextGain)
+        audioPlayer.setVolume(outputGain(currentGain, transitionGain))
+        nextPlayer?.setVolume(outputGain(nextGain, nextTransitionGain))
         fadingOut?.let { tail ->
-            tail.player.setNormalizationGain(tail.resource.normalizationGain())
-            tail.player.setVolume(outputGain(tail.resource, tail.gain), endOfFade = tail.gain == 0f)
+            val gain = tail.resource.normalizationGain()
+            tail.player.setNormalizationGain(gain)
+            tail.player.setVolume(outputGain(gain, tail.gain), endOfFade = tail.gain == 0f)
         }
     }
 
@@ -1829,6 +1844,7 @@ class MusicPlayer(
         shouldCommit: () -> Boolean = { true },
         song: SongItem? = null,
         continuous: Boolean = false,
+        startPositionMs: Long = 0L,
     ): PlaybackPreloadToken? {
         val preloadPlayer =
             createAudioPlayer().also {
@@ -1847,6 +1863,7 @@ class MusicPlayer(
                 ) {
                     return null
                 }
+                disarmAutomixSplice()
                 nextGeneration++
                 previousPlayer = nextPlayer
                 previousReporter = nextPlaybackReporter
@@ -1882,7 +1899,11 @@ class MusicPlayer(
                 discardPreparedNext(preloadPlayer, generation)
                 return null
             }
-            if (!preloadPlayer.prebuffer()) {
+            if (startPositionMs > 0L && !preloadPlayer.seekToAwait(startPositionMs, PRELOAD_SEEK_TIMEOUT_MS)) {
+                discardPreparedNext(preloadPlayer, generation)
+                return null
+            }
+            if (!preloadPlayer.prebuffer(startPositionMs = startPositionMs)) {
                 discardPreparedNext(preloadPlayer, generation)
                 return null
             }
@@ -1919,6 +1940,44 @@ class MusicPlayer(
         }
     }
 
+    /** Splices [transition] into the current track, ahead of the preload [token] that starts where it hands over. */
+    fun armAutomixSplice(
+        token: PlaybackPreloadToken,
+        transition: AutomixTransition,
+        incomingGain: Float,
+    ): Boolean =
+        synchronized(playerLock) {
+            val outgoing = _currentPlaybackResource.value.normalizationGain()
+            val incoming = nextPlaybackResource.normalizationGain()
+            if (incoming / outgoing != incomingGain) return false
+            // A splice armed late would jump into the middle of the mix.
+            val armed =
+                isPreloadedNextActive(token) &&
+                    audioPlayer.getMeasuredCurrentPosition() < transition.fadeStartMs - AUTOMIX_ARM_LEAD_MS &&
+                    audioPlayer.armAutomix(transition, incomingGain)
+            if (armed) {
+                automixToken = token
+                automixGains = outgoing to incoming
+                applyPlaybackGains()
+            }
+            armed
+        }
+
+    private fun disarmAutomixSplice() {
+        synchronized(playerLock) {
+            automixToken = null
+            automixGains = null
+            audioPlayer.disarmAutomix()
+        }
+    }
+
+    /**
+     * The current song lost its splice without playing it, so the preload would start the next song past a mix nobody
+     * heard. A handed-over output means the mix played.
+     */
+    private fun isAutomixSpliceLost(token: PlaybackPreloadToken): Boolean =
+        token == automixToken && !audioPlayer.isAutomixArmed && nextPlayer?.adoptedOutput != true
+
     private fun discardPreparedNext(
         player: AudioPlayer,
         generation: Long,
@@ -1927,6 +1986,7 @@ class MusicPlayer(
         var playbackInstanceId = 0L
         synchronized(playerLock) {
             if (nextPlayer === player && nextGeneration == generation) {
+                disarmAutomixSplice()
                 reporter = nextPlaybackReporter
                 playbackInstanceId = nextPlaybackInstanceId
                 nextGeneration++
@@ -1961,17 +2021,19 @@ class MusicPlayer(
     fun isPreloadedNextActive(token: PlaybackPreloadToken): Boolean =
         synchronized(playerLock) {
             val next = nextPlayer ?: return false
-            !next.hasFailed && token.generation == nextGeneration && token.playerInstanceId == nextPlaybackInstanceId &&
+            !next.hasFailed && !isAutomixSpliceLost(token) && token.generation == nextGeneration &&
+                token.playerInstanceId == nextPlaybackInstanceId &&
                 currentPlaybackInstanceId == nextExpectedCurrentInstanceId && primaryVideoId == nextExpectedCurrentVideoId
         }
 
     /**
-     * Stops the prepared next song from taking over the output before a seek cancels it. Returns false when the current
-     * song has already ended into the next song's output, which its pending EOF promotes, so the seek must not apply.
+     * Revoke the successor before a seek or preload change. Leave an adopted output for EOF to promote.
+     * With [preserveStartedMix], disarm only if the renderer has yet to write the first mixed frame.
      */
-    fun releaseOutputHandoff(): Boolean =
+    fun releaseOutputHandoff(preserveStartedMix: Boolean = false): Boolean =
         synchronized(playerLock) {
             val next = nextPlayer ?: return true
+            if (preserveStartedMix && automixToken != null && !audioPlayer.disarmAutomix(onlyIfPending = true)) return false
             // Revoking takes the successor's seekLock, so adoptedOutput is final once it returns.
             next.setOutputAdoptionAllowed(false)
             nextContinuous = false
@@ -2015,7 +2077,7 @@ class MusicPlayer(
         var resumePromotedPlayer = false
         synchronized(playerLock) {
             val next = nextPlayer ?: return false
-            if (next.hasFailed) return false
+            if (next.hasFailed || isAutomixSpliceLost(token)) return false
             if (
                 token.generation != nextGeneration || token.playerInstanceId != nextPlaybackInstanceId ||
                 currentPlaybackInstanceId != nextExpectedCurrentInstanceId ||
@@ -2027,6 +2089,7 @@ class MusicPlayer(
             val activeResource = renewedResources.remove(next) ?: requestedResource
             val promotedReporter = nextPlaybackReporter ?: return false
             stoppedPlayback = currentPlaybackInstanceId.takeIf { it > 0L }?.let { it to audioPlayer.getMeasuredCurrentPosition() }
+            disarmAutomixSplice()
             previousPlayer = audioPlayer
             previousReporter = playbackReporter
             previousResource = _currentPlaybackResource.value
@@ -2195,6 +2258,7 @@ class MusicPlayer(
         var cancelledPlaybackInstanceId = 0L
         val cancelledPlayer =
             synchronized(playerLock) {
+                disarmAutomixSplice()
                 val player = nextPlayer
                 cancelledReporter = nextPlaybackReporter
                 cancelledPlaybackInstanceId = nextPlaybackInstanceId
@@ -2425,13 +2489,14 @@ class MusicPlayer(
 
     // Cut-off cached audio goes to recovery instead of handing its output to the next song.
     private fun endsCachedAudioEarly(player: AudioPlayer): Boolean =
-        currentPlaybackResource.value?.profileId == CACHED_AUDIO_PROFILE_ID &&
+        !player.endedAtAutomixHandoff && currentPlaybackResource.value?.profileId == CACHED_AUDIO_PROFILE_ID &&
             cachedAudioEndedEarly(player.getCurrentPosition(), player.getDuration(), _currentSong.value?.duration?.times(1000L))
 
     // Recovery drops the cache entry and continues from the network where the cached file ran out.
     private fun incompleteCachedAudioFailure(completedPlayer: AudioPlayer): PlaybackFailure? {
         val videoId = primaryVideoId
-        if (controllerClock != null || isCrossfading || currentPlaybackInstanceId == 0L || videoId == null ||
+        if (completedPlayer.endedAtAutomixHandoff || controllerClock != null || isCrossfading || currentPlaybackInstanceId == 0L ||
+            videoId == null ||
             _streamFailure.subscriptionCount.value == 0 || currentPlaybackResource.value?.profileId != CACHED_AUDIO_PROFILE_ID
         ) {
             return null
@@ -2996,6 +3061,7 @@ class MusicPlayer(
         private const val HTTP_AUDIO_READ_AHEAD_CHUNK_BYTES = 524_288L
         private const val RELEASE_STATS_TIMEOUT_MS = 1_000L
         private const val RECOVERY_SEEK_TIMEOUT_MS = 15_000L
+        private const val PRELOAD_SEEK_TIMEOUT_MS = 15_000L
         private const val PAUSED_HANDOFF_TIMEOUT_MS = 3_000L
         private const val WARM_REPLACEMENT_INITIAL_LEAD_MS = 1_000L
         private const val WARM_REPLACEMENT_MAX_LEAD_MS = 4_000L
