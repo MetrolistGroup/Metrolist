@@ -529,6 +529,11 @@ suspend fun setStoredPlaylistCover(
                         ?: unsavedRemotePlaylistEntity(id, playlist)
                 current
                     .copy(
+                        thumbnailUrl =
+                            current.thumbnailUrl.takeUnless {
+                                remotePlaylistId(current, id) == null &&
+                                    it == current.customThumbnailUrl
+                            },
                         customThumbnailUrl = normalized,
                         lastUpdateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC),
                     ).also { database.dao().upsert(it) }
@@ -602,13 +607,16 @@ suspend fun removeStoredPlaylistCover(
             } else {
                 null
             }
-        // Upload can store the same custom image in both thumbnail fields.
+        // Upload, local import, and legacy recovery can store the same custom image in both thumbnail fields.
         val removedCover = entity.customThumbnailUrl.takeIf { removeRemoteCover }
         val fallback =
             database.withDatabaseTransaction {
                 val current =
                     database.dao().findPlaylistEntity(entity.id) ?: entity.takeIf { stored == null } ?: throw NoSuchElementException()
-                val thumbnail = remoteFallback ?: current.thumbnailUrl.takeUnless { it == removedCover }
+                val thumbnail =
+                    remoteFallback ?: current.thumbnailUrl.takeUnless {
+                        it == removedCover || (remoteId == null && it == current.customThumbnailUrl)
+                    }
                 database.dao().upsert(
                     current.copy(
                         customThumbnailUrl = null,
