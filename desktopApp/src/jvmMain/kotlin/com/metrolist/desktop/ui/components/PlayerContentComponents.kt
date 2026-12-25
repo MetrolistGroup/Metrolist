@@ -52,9 +52,11 @@ import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.LayoutBoundsHolder
 import androidx.compose.ui.layout.LayoutCoordinates
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.onVisibilityChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
@@ -246,6 +248,10 @@ fun FullscreenArtwork(
     }
 }
 
+// The title keeps scrolling while any part of it shows (the check needs more than this fraction), so it only stops once
+// scrolled fully out of view.
+private const val TITLE_MIN_FRACTION_VISIBLE = 0f
+
 @Composable
 fun PlayerTrackHeader(
     currentTrack: SongItem?,
@@ -254,7 +260,10 @@ fun PlayerTrackHeader(
     titleStyle: TextStyle = MaterialTheme.typography.headlineMedium.copy(fontSize = 24.sp, lineHeight = 32.sp),
     artistStyle: TextStyle = MaterialTheme.typography.titleMedium.copy(fontSize = 12.sp, lineHeight = 16.sp),
     actions: (@Composable () -> Unit)? = null,
+    titleViewport: LayoutBoundsHolder? = null,
 ) {
+    // The stacked layout scrolls the title out of view for the lyrics, where the repeating marquee would keep repainting it.
+    var titleVisible by remember { mutableStateOf(false) }
     val fullscreenTextColor = LocalFullscreenArtworkTextColor.current
     val metadataColor by animateColorAsState(fullscreenTextColor ?: textColor, label = "PlayerMetadataColor")
     val onMetadataPlaced = LocalPlayerMetadataPlaced.current
@@ -276,9 +285,13 @@ fun PlayerTrackHeader(
                 modifier =
                     Modifier
                         .fillMaxWidth()
+                        .onVisibilityChanged(
+                            minFractionVisible = TITLE_MIN_FRACTION_VISIBLE,
+                            viewportBounds = titleViewport,
+                        ) { titleVisible = it }
                         .openAlbumOnClick(currentTrack)
                         .playbackMarquee(
-                            iterations = if (UiState.videoFullscreenObscuresPlayer) 0 else 1,
+                            iterations = if (titleVisible && !UiState.videoFullscreenObscuresPlayer) Int.MAX_VALUE else 0,
                             initialDelayMillis = 2000,
                             velocity = 30.dp,
                         ),
@@ -314,7 +327,9 @@ private fun PlayerDisplayHeader(
     scale: Float,
     buttonHeight: Dp,
     actions: (@Composable () -> Unit)?,
+    titleViewport: LayoutBoundsHolder?,
 ) {
+    var titleVisible by remember { mutableStateOf(false) }
     val titleStyle = MaterialTheme.typography.displayLargeEmphasized
     val artistStyle = MaterialTheme.typography.headlineSmall
     val artistScale = scale.coerceIn(0.75f, 1.5f)
@@ -336,9 +351,13 @@ private fun PlayerDisplayHeader(
                 Modifier
                     .playerControlAlpha()
                     .fillMaxWidth()
+                    .onVisibilityChanged(
+                        minFractionVisible = TITLE_MIN_FRACTION_VISIBLE,
+                        viewportBounds = titleViewport,
+                    ) { titleVisible = it }
                     .openAlbumOnClick(currentTrack)
                     .playbackMarquee(
-                        iterations = if (UiState.videoFullscreenObscuresPlayer) 0 else 1,
+                        iterations = if (titleVisible && !UiState.videoFullscreenObscuresPlayer) Int.MAX_VALUE else 0,
                         initialDelayMillis = 2000,
                         // Larger text needs more speed to scroll by in a similar time.
                         velocity = (60.dp * scale).coerceAtLeast(30.dp),
@@ -700,6 +719,8 @@ fun PlayerCoreContent(
     bleedsArtwork: Boolean = false,
     toggleWindowFullscreen: () -> Unit,
     lyrics: (@Composable () -> Unit)? = null,
+    // The scrolling area that can hide the title; null means the window.
+    titleViewport: LayoutBoundsHolder? = null,
 ) {
     val playerMenu = rememberCursorContextMenuState()
     val dialogs = remember { PlayerDialogState() }
@@ -788,9 +809,9 @@ fun PlayerCoreContent(
                             null
                         }
                     if (wideControls) {
-                        PlayerDisplayHeader(currentTrack, textColor, wideScale, buttonHeight, headerActions)
+                        PlayerDisplayHeader(currentTrack, textColor, wideScale, buttonHeight, headerActions, titleViewport)
                     } else {
-                        PlayerTrackHeader(currentTrack, textColor, actions = headerActions)
+                        PlayerTrackHeader(currentTrack, textColor, actions = headerActions, titleViewport = titleViewport)
                     }
 
                     Spacer(Modifier.height(if (wideControls) 28.dp * wideScale else 8.dp * scale))

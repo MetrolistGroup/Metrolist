@@ -2,6 +2,7 @@ package meow.nyx.spotlib
 
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.jsonPrimitive
 
 internal object Queries {
@@ -114,13 +115,6 @@ internal fun parseTrackItem(
     val wrapper = entry.obj("itemV2") ?: entry.obj("track") ?: entry
     val node = wrapper.obj("data") ?: wrapper
     val albumNode = node.obj("albumOfTrack")
-    val durationRaw = node["duration"]
-    val durationMs =
-        when (durationRaw) {
-            is JsonObject -> durationRaw["totalMilliseconds"]?.jsonPrimitive?.content?.toLongOrNull()
-            null -> node.obj("trackDuration")?.string("totalMilliseconds")?.toLongOrNull()
-            else -> durationRaw.jsonPrimitive.content.toLongOrNull()
-        }
     val playable =
         node
             .obj("playability")
@@ -140,7 +134,7 @@ internal fun parseTrackItem(
                 ?.objects("items")
                 ?.mapNotNull { it.obj("profile")?.string("name") }
                 .orEmpty(),
-        album = albumNode?.string("name"),
+        album = (albumNode?.get("name") as? JsonPrimitive)?.takeIf { it.isString }?.content,
         albumUri = albumNode?.string("uri"),
         albumArtists =
             albumNode
@@ -149,7 +143,7 @@ internal fun parseTrackItem(
                 ?.mapNotNull { it.obj("profile")?.string("name") }
                 .orEmpty(),
         releaseDate = albumNode?.obj("date")?.string("isoString"),
-        durationMs = durationMs,
+        durationMs = node.spotifyDurationMs(),
         trackNumber = node["trackNumber"]?.jsonPrimitive?.content?.toIntOrNull(),
         discNumber = node["discNumber"]?.jsonPrimitive?.content?.toIntOrNull(),
         explicit = node.obj("contentRating")?.string("label") == "EXPLICIT",

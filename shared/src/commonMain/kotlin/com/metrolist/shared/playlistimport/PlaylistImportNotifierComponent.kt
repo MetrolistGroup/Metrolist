@@ -45,6 +45,7 @@ import com.metrolist.shared.generated.resources.import_error_resolution_failed
 import com.metrolist.shared.generated.resources.import_error_track_limit
 import com.metrolist.shared.generated.resources.import_error_unsupported_playlist_entries
 import com.metrolist.shared.generated.resources.import_error_youtube_dedicated_flow
+import com.metrolist.shared.generated.resources.import_notification_partial
 import com.metrolist.shared.generated.resources.import_status_completed
 import com.metrolist.shared.generated.resources.import_status_failed
 import com.metrolist.shared.generated.resources.import_status_fetching_metadata
@@ -230,7 +231,11 @@ private fun ImportProgressState.statusText(): String =
         }
 
         is ImportProgressState.Completed -> {
-            stringResource(Res.string.import_status_completed)
+            if (unresolvedTracks.isNotEmpty()) {
+                stringResource(Res.string.import_notification_partial, importedTracks, destinationName, unresolvedTracks.size)
+            } else {
+                stringResource(Res.string.import_status_completed)
+            }
         }
 
         is ImportProgressState.Failed -> {

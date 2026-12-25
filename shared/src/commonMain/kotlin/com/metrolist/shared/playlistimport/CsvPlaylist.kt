@@ -1,5 +1,48 @@
 package com.metrolist.shared.playlistimport
 
+import com.metrolist.shared.api.parseDurationSeconds
+
+internal enum class PlaylistDurationFormat {
+    MILLISECONDS,
+    SECONDS,
+    CLOCK,
+    ;
+
+    fun parse(value: String): Long? {
+        val seconds =
+            when (this) {
+                MILLISECONDS -> value.toLongOrNull()?.div(1000)
+
+                SECONDS -> value.takeIf { decimalSeconds.matches(it) }?.substringBefore('.')?.toLongOrNull()
+
+                // A decimal with no unit is ambiguous. Only accept a colon-delimited clock.
+                CLOCK -> value.takeIf { clock.matches(it) }?.let(::parseDurationSeconds)
+            }
+        return seconds?.takeIf { it in 1L..Int.MAX_VALUE.toLong() }
+    }
+
+    private companion object {
+        val decimalSeconds = Regex("""[0-9]{1,10}(?:\.[0-9]+)?""")
+        val clock = Regex("""[0-9]{1,10}:[0-9]{2}(?::[0-9]{2})?""")
+    }
+}
+
+private val durationHeaderSeparators = Regex("""[_\s()]+""")
+
+private fun durationFormat(header: String): PlaylistDurationFormat? =
+    when (
+        header
+            .lowercase()
+            .replace(durationHeaderSeparators, " ")
+            .trim()
+            .removePrefix("track ")
+    ) {
+        "duration ms", "durationms", "duration milliseconds", "length ms" -> PlaylistDurationFormat.MILLISECONDS
+        "duration s", "duration sec", "duration seconds", "durationseconds", "length seconds" -> PlaylistDurationFormat.SECONDS
+        "duration", "length", "duration m:ss", "duration mm:ss", "duration h:mm:ss", "duration hh:mm:ss" -> PlaylistDurationFormat.CLOCK
+        else -> null
+    }
+
 data class CsvColumnMapping(
     val hasHeader: Boolean,
     val title: Int,
@@ -43,6 +86,15 @@ class CsvPlaylist(
     ): List<PlaylistImportManager.CsvTrack> {
         if (!mapping.isValid(columnCount)) throw ImportException(ImportErrorKey.NoTracksRecognized)
         val trackLimit = PlaylistImportManager.MAX_PLAYLIST_TRACKS
+        val durationColumns =
+            if (mapping.hasHeader) {
+                val mapped = setOf(mapping.title, mapping.artist, mapping.album, mapping.url)
+                rows.firstOrNull().orEmpty().mapIndexedNotNull { index, header ->
+                    if (index in mapped) null else durationFormat(header)?.let { index to it }
+                }
+            } else {
+                emptyList()
+            }
         return rows
             .asSequence()
             .drop(if (mapping.hasHeader) 1 else 0)
@@ -61,6 +113,11 @@ class CsvPlaylist(
                     directReference = resolvedLocal ?: reference,
                     isResolvedLocalReference = resolvedLocal != null,
                     album = cell(mapping.album),
+                    durationSeconds =
+                        durationColumns
+                            .asSequence()
+                            .takeWhile { (index, _) -> index < row.size }
+                            .firstNotNullOfOrNull { (index, format) -> format.parse(cell(index)) },
                     customTitle = title.takeIf(String::isNotBlank),
                 )
             }.take(trackLimit + 1)
