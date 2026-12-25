@@ -82,8 +82,6 @@
     <string name="ai_translation_enable">ගී පද පරිවර්තනය කරන්න</string>
     <string name="artist_latest_release">නවතම නිකුතුව</string>
     <string name="error_occurred">දෝෂයක් ඇති විය</string>
-    <string name="lyrics_romanization_enable">ගී පද ලතින් අකුරින් පෙන්වන්න</string>
-    <string name="lyrics_romanization_enable_description">ජපන්, කොරියානු හෝ රුසියානු වැනි භාෂාවල ගී පද උච්චාරණය කරන ආකාරය ලතින් අකුරින් පෙන්වන්න</string>
     <string name="remove_from_favorites">ප්‍රියතමයන්ගෙන් ඉවත් කරන්න</string>
     <string name="start_typing_to_search_music">YouTube Music තුළ සෙවීමට ටයිප් කිරීම අරඹන්න</string>
     <string name="subscribers">ග්‍රාහකයන්</string>
@@ -195,7 +193,6 @@
     <!-- Desktop state / cache / update / sidebar / logs -->
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">ධාවන ලැයිස්තු ආයාතයේ ප්‍රගතිය</string>
-    <string name="startup_error_title">Metrolist ආරම්භ කිරීමේ දෝෂය</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
