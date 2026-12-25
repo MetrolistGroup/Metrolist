@@ -725,6 +725,7 @@ class UniversalPlaylistParserTest {
                     listOf("No Scrubs" to "TLC", "Don't Let Go (Love)" to "En Vogue & Friends"),
                     playlist.tracks.map { it.title to it.artist },
                 )
+                assertEquals(listOf(true, null), playlist.tracks.map { it.isExplicit })
                 assertEquals("https://music.amazon.com/embed/c7620e5f5d2a45b69af35dff06e3ef4dc2a0", requests.single())
 
                 val curated = "https://music.amazon.de/playlists/B0DH4YKZRJ?musicTerritory=US"
@@ -755,7 +756,7 @@ class UniversalPlaylistParserTest {
               <div class="trackContent container truncate">
                 <div class="trackListTitle truncate">
                   <a href="https://music.amazon.com/albums/B0?trackAsin&#x3D;B0&amp;ref&#x3D;x" target="_blank" class="refLink white" aria-label="song">
-                    No Scrubs
+                    No Scrubs [Explicit]
                   </a>
                 </div>
                 <div class="trackListArtist truncate">

@@ -276,7 +276,7 @@ object UnifiedPlaylistImporter {
                     tracks,
                     destination,
                     provider,
-                    onSearchPaused = { onStateUpdate(matching.copy(searchPaused = true)) },
+                    onSearchPaused = { onStateUpdate(matching.copy(searchPaused = it)) },
                 ) { completed, total, currentTrack ->
                     matching =
                         ImportProgressState.ResolvingTracks(

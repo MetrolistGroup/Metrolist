@@ -181,6 +181,7 @@ private class Recording(
             label.detail.isEmpty() && labels.any { it.kind == label.kind && it.detail.isNotEmpty() }
         }
     val live = versions.any { it.kind == "live" }
+    val isRemaster = versions.any { it.kind == "remaster" }
 
     // Only interpret a bare final word as a label when the other title marks it explicitly.
     private fun hasBareLabelOf(other: Recording): Boolean =
@@ -399,7 +400,7 @@ internal suspend fun matchPlaylistTrack(
         if (selected.id != cachedOnly) return selected
     }
     // YouTube Music often leaves out a remaster label that the source has. The length must then identify the recording.
-    if (titleOnly || source.durationSeconds == null || candidates.isNotEmpty()) return null
+    if (titleOnly || source.durationSeconds == null || candidates.isNotEmpty() || !recording.isRemaster) return null
     val sameLength =
         found.filter { song -> song.duration?.let { abs(source.durationSeconds - it) <= DUPLICATE_DURATION_SPREAD_SECONDS } == true }
     return bestTrackMatch(source, sameLength, allowMissingRemaster = true)

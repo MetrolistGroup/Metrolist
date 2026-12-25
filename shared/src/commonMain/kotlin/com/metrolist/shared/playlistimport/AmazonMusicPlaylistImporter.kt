@@ -161,11 +161,13 @@ object AmazonMusicPlaylistImporter {
         val name = contentTitle.textIn(html)
         val tracks =
             items.map { item ->
+                val title = trackTitle.textIn(item) ?: throw ImportException(ImportErrorKey.IncompleteSource)
                 PlaylistImportManager.CsvTrack(
-                    title = trackTitle.textIn(item) ?: throw ImportException(ImportErrorKey.IncompleteSource),
+                    title = title.withoutRating(),
                     artist = trackArtist.textIn(item).orEmpty(),
                     videoId = null,
-                    album = name.takeIf { isAlbum }.orEmpty(),
+                    album = name.takeIf { isAlbum }.orEmpty().withoutRating(),
+                    isExplicit = title.amazonRating(),
                 )
             }
         onProgress(tracks.size, total)
@@ -222,6 +224,17 @@ object AmazonMusicPlaylistImporter {
         find(html)?.let { parseXml("<text>${it.groupValues[1].trim()}</text>").textContent.trim() }?.takeIf(String::isNotEmpty)
 }
 
+private val ratingLabel = Regex("""\s*\[(Explicit|Clean)\]$""", RegexOption.IGNORE_CASE)
+
+private fun String.withoutRating(): String = replace(ratingLabel, "").ifEmpty { this }
+
+private fun String.amazonRating(): Boolean? =
+    ratingLabel
+        .find(this)
+        ?.groupValues
+        ?.get(1)
+        ?.equals("Explicit", ignoreCase = true)
+
 internal fun JsonObject.amazonTrack(
     albumName: String? = null,
     albumArtist: String? = null,
@@ -230,11 +243,14 @@ internal fun JsonObject.amazonTrack(
         (this["durationSeconds"] as? JsonPrimitive)?.longOrNull
             ?: (this["durationMs"] as? JsonPrimitive)?.longOrNull?.div(1000)
             ?: trackText("duration")?.let { Duration.parseIsoStringOrNull(it) }?.takeIf { it.isFinite() }?.inWholeSeconds
+    val title = trackText("title") ?: trackText("name") ?: return null
+    val album = (this["inAlbum"] as? JsonObject)?.trackText("name") ?: trackText("albumName") ?: trackText("album") ?: albumName.orEmpty()
     return PlaylistImportManager.CsvTrack(
-        title = trackText("title") ?: trackText("name") ?: return null,
+        title = title.withoutRating(),
         artist = (this["byArtist"] as? JsonObject)?.trackText("name") ?: trackText("artist") ?: albumArtist.orEmpty(),
         videoId = null,
-        album = (this["inAlbum"] as? JsonObject)?.trackText("name") ?: trackText("albumName") ?: trackText("album") ?: albumName.orEmpty(),
+        album = album.withoutRating(),
         durationSeconds = seconds?.takeIf { it > 0 },
+        isExplicit = title.amazonRating(),
     )
 }

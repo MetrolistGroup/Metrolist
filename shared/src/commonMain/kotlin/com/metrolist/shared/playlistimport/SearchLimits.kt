@@ -19,7 +19,8 @@ import kotlin.time.TimeSource
 
 /**
  * YouTube refuses every search from a network address for several minutes after a burst of them. Searching on only
- * prolongs that, so one refusal pauses all workers, and later imports remember it.
+ * prolongs that, so one refusal pauses all workers, and later imports remember it. Song lookups by ID have their own
+ * instance, because they keep working during a search block and say nothing about its end.
  */
 internal class SearchLimits(
     private val pauses: List<Duration> = listOf(30.seconds, 1.minutes, 2.minutes, 3.minutes, 4.minutes, 5.minutes),
@@ -36,29 +37,31 @@ internal class SearchLimits(
     @Volatile
     private var opensAt: TimeMark? = null
     private var revision = 0
-    private val recentlyRefused: Boolean get() = lastRefusal?.let { it.elapsedNow() < REFUSAL_MEMORY } == true
+    val recentlyRefused: Boolean get() = lastRefusal?.let { it.elapsedNow() < REFUSAL_MEMORY } == true
 
     val paused: Boolean get() = opensAt?.hasPassedNow() == false
 
-    fun forImport(onPaused: () -> Unit) = SearchLimiter(this, onPaused)
+    fun forImport(onPaused: (Boolean) -> Unit) = SearchLimiter(this, onPaused)
 
     /**
      * Waits out a pause and returns the state that the next request starts from. The pause outlives the import that
      * caused it, so cancelling that one does not let the others search too early.
      */
-    suspend fun awaitOpen(onPaused: () -> Unit): Int {
+    suspend fun awaitOpen(onPaused: (Boolean) -> Unit): Int {
         var waitedFor: Int? = null
         while (true) {
             val (current, remaining) = gate.withLock { revision to (opensAt?.let { -it.elapsedNow() } ?: Duration.ZERO) }
             if (current == waitedFor || remaining <= Duration.ZERO) return current
-            onPaused()
+            onPaused(true)
             delay(remaining)
+            onPaused(false)
             waitedFor = current
         }
     }
 
     /** After a refusal, searches go out one at a time. Each one waits for the pause that the previous one caused. */
-    suspend fun <T> inTurn(attempt: suspend () -> T): T = if (recentlyRefused) single.withLock { attempt() } else attempt()
+    suspend fun <T> inTurn(attempt: suspend (alone: Boolean) -> T): T =
+        if (recentlyRefused) single.withLock { attempt(true) } else attempt(false)
 
     fun answered() {
         refusals = 0
@@ -86,7 +89,7 @@ internal class SearchLimits(
 /** Sends the lookups of one import. */
 internal class SearchLimiter(
     private val limits: SearchLimits,
-    private val onPaused: () -> Unit,
+    private val onPaused: (Boolean) -> Unit,
 ) {
     @Volatile
     private var refused: ImportException? = null
@@ -97,7 +100,7 @@ internal class SearchLimiter(
         var attempt = 0
         while (true) {
             try {
-                limits.inTurn { sendOnce(request) }?.let { return it.value }
+                limits.inTurn { alone -> sendOnce(alone, request) }?.let { return it.value }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
@@ -107,10 +110,14 @@ internal class SearchLimiter(
         }
     }
 
-    /** Returns null after a refusal, which the next attempt waits out. */
-    private suspend fun <T> sendOnce(request: suspend () -> T): Answer<T>? {
+    /** Returns null when the request must be repeated, after a refusal or to take its turn. */
+    private suspend fun <T> sendOnce(
+        alone: Boolean,
+        request: suspend () -> T,
+    ): Answer<T>? {
         val startedAt = limits.awaitOpen(onPaused)
         refused?.let { throw it }
+        if (!alone && limits.recentlyRefused) return null
         return try {
             Answer(request()).also { limits.answered() }
         } catch (error: InnerTubeHttpException) {

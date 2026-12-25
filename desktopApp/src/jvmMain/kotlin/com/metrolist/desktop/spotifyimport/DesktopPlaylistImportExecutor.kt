@@ -9,6 +9,7 @@ import com.metrolist.shared.generated.resources.import_error_search_limited
 import com.metrolist.shared.generated.resources.import_notification_partial
 import com.metrolist.shared.generated.resources.import_unresolved_songs
 import com.metrolist.shared.generated.resources.playlist_import_success
+import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportProgressState
 import com.metrolist.shared.playlistimport.ImportSourceType
@@ -85,6 +86,7 @@ internal class DesktopPlaylistImportExecutor(
                             ImportProgressState.Failed(importFailureMessage(error)),
                         )
                         failedPlaylists++
+                        searchLimited = searchLimited || (error as? ImportException)?.errorKey == ImportErrorKey.SearchLimited
                     }
                 }
                 if (importedPlaylists > 0 || importedSongs > 0) LibraryContentState.fetchLibraryData(force = true)
@@ -210,7 +212,7 @@ internal class DesktopPlaylistImportExecutor(
                 tracks,
                 destination,
                 provider,
-                onSearchPaused = { PlaylistImportStatusManager.updateProgress(statusId, matching.copy(searchPaused = true)) },
+                onSearchPaused = { PlaylistImportStatusManager.updateProgress(statusId, matching.copy(searchPaused = it)) },
             ) { resolved, total, _ ->
                 matching =
                     ImportProgressState.ResolvingTracks(
