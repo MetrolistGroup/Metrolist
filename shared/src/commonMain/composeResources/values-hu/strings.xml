@@ -83,7 +83,6 @@
     <string name="search_lyrics">Dalszöveg keresése</string>
     <string name="edit_song">Dal szerkesztése</string>
     <string name="song_title">Dal címe</string>
-    <string name="song_artists">Dal előadói</string>
     <string name="save">Mentés</string>
     <string name="edit_playlist">Lejátszási lista szerkesztése</string>
     <string name="create_playlist">Lejátszási lista létrehozása</string>
@@ -233,8 +232,6 @@
     <string name="artist">Előadó</string>
     <string name="artist_latest_release">Legújabb kiadvány</string>
     <string name="error_occurred">Hiba történt</string>
-    <string name="lyrics_romanization_enable">Dalszövegek latin betűkkel</string>
-    <string name="lyrics_romanization_enable_description">Latin betűkkel mutatja meg például a japán, koreai vagy orosz dalszövegek kiejtését</string>
     <string name="remove_from_favorites">Eltávolítás a kedvencek közül</string>
     <string name="start_typing_to_search_music">Kezdj gépelni a YouTube Musicban való kereséshez</string>
     <string name="subscribers">Feliratkozók</string>
@@ -361,7 +358,6 @@
     <string name="imported_playlist">Importált lejátszási lista</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Lejátszásilisták importálásának állapota</string>
-    <string name="startup_error_title">Hiba a Metrolist indításakor</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -536,7 +532,6 @@
     <string name="settings_devtools_overview">Lejátszási kliensek és diagnosztikai naplók</string>
     <string name="settings_discord_overview">Profiltevékenység, sablonok és hivatkozásgombok</string>
     <string name="settings_lastfm_overview">Hallgatási jelentések, lejátszási állapot és időzítés</string>
-    <string name="settings_listenbrainz_overview">Hallgatási jelentések és lejátszási állapot</string>
     <string name="settings_listen_together_overview">Kiszolgáló, csatlakozási kérelmek és daljavaslatok</string>
     <string name="settings_device_connect_overview">Közeli eszközök, párosítás és távoli lejátszás</string>
     <string name="settings_release_overview">Kiadási megjegyzések és telepítési lehetőségek</string>
@@ -567,7 +562,6 @@
     <string name="settings_translation_formality_summary">Válassz formális vagy kötetlen nyelvezetet a DeepL-fordításokhoz</string>
     <string name="settings_discord_advanced_summary">Jelenjenek meg a tevékenységsablonok és az egyéni hivatkozásgombok</string>
     <string name="settings_discord_activity_type_summary">Válaszd ki, hogyan nevezze meg a Discord a zenei tevékenységedet</string>
-    <string name="settings_discord_activity_name_summary">A tevékenységtípus mellett megjelenő név a Discordon</string>
     <string name="settings_discord_link_button_summary">Jelenjen meg egy hivatkozásgomb a Discord-profilodon</string>
     <string name="settings_quick_add_summary">Lejátszási lista az Android Auto Hozzáadás a listához gombjához</string>
     <string name="settings_room_server_summary">Válaszd ki a szoba tagjait összekötő kiszolgálót</string>
