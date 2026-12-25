@@ -1286,8 +1286,6 @@
     <string name="remove_recent_search_item_action">Удалить из недавних запросов</string>
     <string name="remove_selected_count">Удалить (%1$d)</string>
     <string name="rename">Переименовать</string>
-    <string name="rename_playlist">Переименовать плейлист</string>
-    <string name="rename_playlist_description">Изменить название плейлиста</string>
     <string name="replace">Заменить</string>
     <string name="required">Обязательно</string>
     <string name="saved">Сохранено</string>
@@ -2215,9 +2213,7 @@
     <string name="artist_actions">Действия исполнителя</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">Создать плейлист</string>
-    <string name="rename_playlist_dialog_title">Переименовать плейлист</string>
     <string name="playlist_create_action">Создать</string>
-    <string name="playlist_rename_action">Переименовать</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_title">Понравившиеся треки</string>
     <string name="liked_songs_subtitle">Ваши любимые треки</string>
