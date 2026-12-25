@@ -140,12 +140,12 @@ object DesktopCrashRecovery {
 
     /**
      * Shows the report in a window that uses no database, settings or dependency injection. When Compose cannot
-     * open it, X11, Windows and macOS fall back to Swing. Swing needs X11, so native Wayland uses [retryWithXWayland],
-     * which only returns when it cannot relaunch.
+     * open it, X11, Windows and macOS fall back to Swing. Swing needs X11, so native Wayland uses [recoverFromWaylandFailure],
+     * which only returns when it cannot relaunch or explain the failure.
      */
     fun show(
         id: String,
-        retryWithXWayland: (Throwable) -> Unit,
+        recoverFromWaylandFailure: (Throwable) -> Unit,
     ) {
         val report = store.list().firstOrNull { it.id == id }
         val text = report?.text ?: crashLabel(Res.string.crash_no_log)
@@ -154,7 +154,7 @@ object DesktopCrashRecovery {
             try {
                 showCrashWindow(report, onShown = { store.acknowledge(id) }, onFailure = { throw it })
             } catch (error: Throwable) {
-                retryWithXWayland(error)
+                recoverFromWaylandFailure(error)
                 store.acknowledge(id)
                 System.err.println(text)
                 throw error

@@ -5571,6 +5571,9 @@
     <string name="learn_more">Learn more</string>
     <string name="shortcut_toggle_expanded">Toggle expanded player</string>
     <string name="desktop_display_unavailable">Metrolist could not connect to this session’s X display. Launch it from your desktop session with DISPLAY set.</string>
+    <string name="desktop_wayland_unavailable">Metrolist could not open its window on Wayland, and X11 is not available as a fallback. Update your graphics drivers, or sign in to an X11 session.</string>
+    <!-- Translators: %1$s is a terminal command. -->
+    <string name="desktop_wayland_unavailable_flatpak">Metrolist could not open its window on Wayland, and this Flatpak cannot use X11 as a fallback. To allow X11, run this command in a terminal and start Metrolist again:\n\n%1$s</string>
     <string name="webkit_install_hint">Embedded sign-in requires WebKitGTK 4.1 (%1$s). Install it using your system package manager.</string>
     <string name="webkit_install_command">Install it with:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage builds also use the system WebKitGTK libraries for sign-in.</string>
