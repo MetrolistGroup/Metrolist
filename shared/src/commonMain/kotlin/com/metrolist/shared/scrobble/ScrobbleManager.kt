@@ -116,6 +116,7 @@ class ScrobbleManager internal constructor(
                     with(settings) {
                         listOf(
                             pendingScrobblesJson,
+                            scrobblingEnabled,
                             lastFmUsername,
                             lastFmSession,
                             listenBrainzUsername,
@@ -767,6 +768,7 @@ class ScrobbleManager internal constructor(
 
     private fun currentAccounts(nowPlaying: Boolean = false): List<ScrobbleAccount> =
         accountsOverride?.invoke(nowPlaying) ?: buildList {
+            if (!Settings.shared.scrobblingEnabled) return@buildList
             if (Settings.shared.lastFmEnabled &&
                 Settings.shared.lastFmActivityEnabled &&
                 (!nowPlaying || (Settings.shared.lastFmUseNowPlaying && !Settings.shared.lastFmSessionExpired))
