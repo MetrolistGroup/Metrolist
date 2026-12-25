@@ -48,6 +48,7 @@ import com.metrolist.shared.auth.isExpiredYouTubeSessionResponse
 import com.metrolist.shared.auth.isVisitorPublicationOf
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.OfflineSongAvailability
+import com.metrolist.shared.db.cachedRemotePlaylistSections
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.isAvailableOffline
 import com.metrolist.shared.db.loadCachedAlbum
@@ -904,15 +905,18 @@ class YouTubeRepository(
         playlistId: String,
         applyContentFilters: Boolean = true,
         allowOfflineFallback: Boolean = true,
-    ): Map<String, List<YTItem>> = getPlaylistResult(playlistId, applyContentFilters, allowOfflineFallback).getOrDefault(emptyMap())
+        useLocalCache: Boolean = false,
+    ): Map<String, List<YTItem>> =
+        getPlaylistResult(playlistId, applyContentFilters, allowOfflineFallback, useLocalCache).getOrDefault(emptyMap())
 
     suspend fun getPlaylistResult(
         playlistId: String,
         applyContentFilters: Boolean = true,
         allowOfflineFallback: Boolean = true,
+        useLocalCache: Boolean = false,
     ): Result<Map<String, List<YTItem>>> =
         try {
-            val initial = getPlaylistPageData(playlistId, applyContentFilters)
+            val initial = getPlaylistPageData(playlistId, applyContentFilters, useLocalCache)
             check(!initial.isOffline || allowOfflineFallback) { "Playlist is only available offline" }
             Result.success(completePlaylistPage(initial, applyContentFilters).sections)
         } catch (e: CancellationException) {
@@ -925,6 +929,7 @@ class YouTubeRepository(
     suspend fun getPlaylistPageData(
         playlistId: String,
         applyContentFilters: Boolean = true,
+        useLocalCache: Boolean = false,
         removeUnavailablePlaylistOnNotFound: Boolean = true,
     ): PlaylistPage {
         val id = playlistId.toPlaylistBrowseId()
@@ -946,6 +951,20 @@ class YouTubeRepository(
         }
         return try {
             requireCurrentSession(requestSession)
+            if (useLocalCache && PlaybackNetworkStateStore.current.connected) {
+                databaseProvider()
+                    ?.cachedRemotePlaylistSections(playlistId)
+                    ?.let { sections ->
+                        requireCurrentSession(requestSession)
+                        return PlaylistPage(
+                            if (applyContentFilters) BlockedContent.filterItemSections(sections) else sections,
+                            emptyList(),
+                            emptySet(),
+                            requestSession,
+                            isOffline = false,
+                        )
+                    }
+            }
             val httpResponse =
                 innerTube
                     .browse(
@@ -980,7 +999,7 @@ class YouTubeRepository(
             )
         } catch (e: CancellationException) {
             if (canRetrySessionRead(requestSession)) {
-                return getPlaylistPageData(playlistId, applyContentFilters, removeUnavailablePlaylistOnNotFound)
+                return getPlaylistPageData(playlistId, applyContentFilters, useLocalCache, removeUnavailablePlaylistOnNotFound)
             }
             throw e
         } catch (e: Exception) {
@@ -2981,8 +3000,30 @@ class YouTubeRepository(
 
     suspend fun getSongMetadata(videoId: String): SongItem? = getSongsMetadata(listOf(videoId)).firstOrNull()
 
-    suspend fun getSongsMetadata(videoIds: List<String>): List<SongItem> {
-        if (!PlaybackNetworkStateStore.current.connected) return offlineSongMetadata(videoIds)
+    internal suspend fun getOfflineSongForImport(videoId: String): SongItem? =
+        try {
+            offlineSongMetadata(listOf(videoId)).singleOrNull()?.takeIf { it.id == videoId && !it.isUnavailable }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            YtLogger.w(TAG, "Offline import metadata failed type=${error::class.simpleName}")
+            null
+        }
+
+    internal suspend fun getSongMetadataForImport(videoId: String): SongItem? =
+        getSongsMetadata(listOf(videoId), throwOnFailure = true).firstOrNull()
+
+    suspend fun getSongsMetadata(videoIds: List<String>): List<SongItem> = getSongsMetadata(videoIds, throwOnFailure = false)
+
+    private suspend fun getSongsMetadata(
+        videoIds: List<String>,
+        throwOnFailure: Boolean,
+    ): List<SongItem> {
+        if (!PlaybackNetworkStateStore.current.connected) {
+            val offline = offlineSongMetadata(videoIds)
+            check(!throwOnFailure || offline.size == videoIds.size) { "Network unavailable for track resolution" }
+            return offline
+        }
         val session = innerTube.sessionSnapshot()
         return try {
             videoIds.distinct().chunked(50).flatMap { ids ->
@@ -3004,12 +3045,13 @@ class YouTubeRepository(
                     throw e
                 } catch (error: Exception) {
                     YtLogger.e(TAG, "Song queue metadata failed type=${error::class.simpleName}")
+                    if (throwOnFailure) throw error
                     offlineSongMetadata(ids)
                 }
             }
         } catch (error: CancellationException) {
             if (!canRetrySessionRead(session)) throw error
-            getSongsMetadata(videoIds)
+            getSongsMetadata(videoIds, throwOnFailure)
         }
     }
 

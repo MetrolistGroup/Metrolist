@@ -1,6 +1,7 @@
 package com.metrolist.shared.api
 
 import com.metrolist.innertubex.InnerTube
+import com.metrolist.shared.db.OfflineSongAvailability
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.model.SongItem
@@ -8,6 +9,8 @@ import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.PlaylistImportFallbackTitles
 import com.metrolist.shared.playlistimport.PlaylistImportManager
+import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
+import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.settings.Settings
 import com.russhwolf.settings.MapSettings
 import io.ktor.client.HttpClient
@@ -15,22 +18,153 @@ import io.ktor.client.engine.mock.MockEngine
 import io.ktor.client.engine.mock.respond
 import io.ktor.client.plugins.contentnegotiation.ContentNegotiation
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Test
 import java.nio.file.Files
+import java.util.concurrent.atomic.AtomicBoolean
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class PlaylistCopyImportTest {
+    @Test
+    fun importKeepsExplicitRecordingsAndLocalFilesWithoutSubstitutingLookalikes() =
+        runTest {
+            val path = Files.createTempFile("playlist-ids", ".db")
+            Files.deleteIfExists(path)
+            val database = getDatabaseBuilder(path.toFile()).build()
+            val queue =
+                """{"queueDatas":[{"content":{"playlistPanelVideoRenderer":{
+                    "videoId":"abcdefghijk","title":{"runs":[{"text":"Recording"}]}
+                }}}]}"""
+            val truncated = AtomicBoolean(true)
+            val outage = AtomicBoolean(true)
+            val client =
+                HttpClient(
+                    MockEngine { request ->
+                        val body = (request.body as TextContent).text
+                        val payload =
+                            when {
+                                "cdefghijklm" in body && outage.get() -> return@MockEngine respond("", HttpStatusCode.BadGateway)
+                                "cdefghijklm" in body -> queue.replace("abcdefghijk", "cdefghijklm")
+                                "abcdefghijk" in body && truncated.getAndSet(false) -> "{"
+                                else -> queue
+                            }
+                        respond(payload, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                    },
+                ) { install(ContentNegotiation) { json() } }
+            val tube = InnerTube(client, retryDelay = {})
+            Settings.replaceSharedForTest(Settings(MapSettings()))
+            try {
+                val manager = PlaylistImportManager(database, YouTubeRepository(tube))
+                val direct = CsvTrack("Recording", "Artist", "abcdefghijk", customTitle = "Local name")
+                val missing = direct.copy(videoId = "bcdefghijkl")
+                val file = CsvTrack("Recording", "Artist", null, directReference = "file:///song.flac")
+                val local = file.copy(isResolvedLocalReference = true)
+                val resolution =
+                    manager.resolveImportTracks(
+                        listOf(direct, missing, local, file, direct),
+                        PlaylistImportManager.Destination.NewLocal,
+                        provider = null,
+                    )
+                assertEquals(listOf(missing, file), resolution.unmatched)
+                val matches = resolution.matches
+                assertEquals(listOf(direct, local, direct), matches.map { it.first })
+                assertEquals(listOf("abcdefghijk", "file:///song.flac", "abcdefghijk"), matches.map { it.second.id })
+                assertEquals("Local name", matches.first().second.title)
+                assertEquals("Recording", matches.first().second.canonicalTitle)
+                assertTrue(matches[1].second.isLocal)
+
+                val unreachable = direct.copy(videoId = "cdefghijklm")
+                val destination = PlaylistImportManager.Destination.NewLocal
+                val tracks = listOf(direct, unreachable, missing, direct)
+                val partial = manager.resolveImportTracks(tracks, destination, provider = null)
+                assertEquals(tracks, partial.outcomes.map { it.track })
+                assertEquals(listOf(direct, direct), partial.matches.map { it.first })
+                assertEquals(listOf(unreachable, missing), partial.unresolved)
+                assertEquals(listOf(unreachable), partial.failed)
+                assertEquals(listOf(missing), partial.unmatched)
+                val saved = manager.importResolvedTracks("Partial", partial, destination, null).getOrThrow()
+                assertEquals(2, saved.importedSongCount)
+
+                val failed = UnifiedPlaylistImporter.executeImport(manager, "Outage", partial.failed, destination) {}
+                assertEquals(ImportErrorKey.ResolutionFailed, assertIs<ImportException>(failed.exceptionOrNull()).errorKey)
+                assertNull(database.dao().findPlaylistByName("Outage"))
+                val unmatched = UnifiedPlaylistImporter.executeImport(manager, "Missing", partial.unmatched, destination) {}
+                assertEquals(ImportErrorKey.NoLibraryMatches, assertIs<ImportException>(unmatched.exceptionOrNull()).errorKey)
+                assertNull(database.dao().findPlaylistByName("Missing"))
+
+                outage.set(false)
+                val existing = PlaylistImportManager.Destination.EXISTING(saved.playlist)
+                val retry = UnifiedPlaylistImporter.executeImport(manager, "Partial", partial.failed, existing) {}.getOrThrow()
+                assertEquals(1, retry.importedTracks)
+                assertEquals(
+                    listOf(direct.videoId, direct.videoId, unreachable.videoId),
+                    database.dao().playlistSongMaps(saved.playlist.id, 0).map { it.songId },
+                )
+                val repeated = UnifiedPlaylistImporter.executeImport(manager, "Partial", tracks + unreachable, existing) {}.getOrThrow()
+                assertEquals(1, repeated.importedTracks)
+                assertEquals(2, database.dao().checkInPlaylist(saved.playlist.id, "cdefghijklm"))
+                outage.set(true)
+                val unavailableCache =
+                    YouTubeRepository(
+                        tube,
+                        databaseProvider = { database },
+                        offlineSongAvailabilityProvider = { OfflineSongAvailability { error("Offline index unavailable") } },
+                    )
+                val isolated = PlaylistImportManager(database, unavailableCache).resolveImportTracks(tracks, destination, null)
+                assertEquals(listOf(unreachable), isolated.failed)
+                assertEquals(listOf(direct, direct), isolated.matches.map { it.first })
+                val offline =
+                    YouTubeRepository(
+                        tube,
+                        databaseProvider = { database },
+                        offlineSongAvailabilityProvider = { OfflineSongAvailability { setOf("cdefghijklm") } },
+                    )
+                val recovered = PlaylistImportManager(database, offline).resolveImportTracks(partial.failed, destination, null)
+                assertEquals(
+                    unreachable.videoId,
+                    recovered.matches
+                        .single()
+                        .second.id,
+                )
+
+                assertFailsWith<CancellationException> {
+                    manager.resolveImportTracks(listOf(direct), destination, null) { _, _, _ -> throw CancellationException() }
+                }
+                tube.cookie = "SAPISID=other-account"
+                assertFailsWith<CancellationException> { manager.importResolvedTracks("Stale", partial, destination, null) }
+                assertFailsWith<CancellationException> {
+                    manager
+                        .importVerbose(
+                            "Stale",
+                            partial.matches.map { it.second },
+                            PlaylistImportManager.Destination.NewSynced,
+                            session = partial.session,
+                        ).getOrThrow()
+                }
+                assertNull(database.dao().findPlaylistByName("Stale"))
+            } finally {
+                Settings.replaceSharedForTest(null)
+                tube.close()
+                client.close()
+                database.close()
+                Files.deleteIfExists(path)
+            }
+        }
+
     @Test
     fun pastedYouTubePlaylistsPreserveOccurrencesAndRejectInvalidOrEmptySources() =
         runBlocking {

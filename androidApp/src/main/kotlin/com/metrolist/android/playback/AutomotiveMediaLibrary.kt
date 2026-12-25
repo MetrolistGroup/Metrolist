@@ -2014,7 +2014,7 @@ internal class AutomotiveMediaLibrary(
             ) {
                 val next =
                     state.page?.let { repository.continuePlaylistPage(it, applyContentFilters = false) }
-                        ?: repository.getPlaylistPageData(playlistId, applyContentFilters = false)
+                        ?: repository.getPlaylistPageData(playlistId, applyContentFilters = false, useLocalCache = !refresh)
                 if (identity != currentHomeIdentity()) return@withLock emptyList()
                 state.page = next
                 requests += 1

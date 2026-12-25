@@ -221,8 +221,16 @@ class MusicQueue {
         val newSongs = if (preventDuplicates) playableSongs.distinctBy { it.id }.filterNot { it.id == currentId } else playableSongs
         if (newSongs.isEmpty()) return
         val entries = newSongs.map { Entry(nextEntryKey++, it) }
+        val originalInsertAt =
+            if (!isShuffled) {
+                insertAt
+            } else if (insertAt == displayedEntries.size) {
+                originalEntries.size
+            } else {
+                originalInsertIndex(originalEntries, displayedEntries, insertAt, _currentIndex.value)
+            }
         displayedEntries = displayedEntries.toMutableList().apply { addAll(insertAt, entries) }
-        originalEntries = originalEntries.toMutableList().apply { addAll(if (isShuffled) size else insertAt, entries) }
+        originalEntries = originalEntries.toMutableList().apply { addAll(originalInsertAt, entries) }
         publishItems(_currentIndex.value + if (insertAt <= _currentIndex.value) entries.size else 0)
     }
 
@@ -264,9 +272,30 @@ class MusicQueue {
         val current = displayedEntries.getOrNull(_currentIndex.value)
         val moved = displayedEntries[from]
         if (updatedItem != null) moved.song = updatedItem
-        displayedEntries = displayedEntries.toMutableList().apply { add(to, removeAt(from)) }
-        if (!isShuffled) originalEntries = displayedEntries
-        publishItems(displayedEntries.indexOf(current))
+        val others = displayedEntries - moved
+        displayedEntries = others.toMutableList().apply { add(to, moved) }
+        val currentIndex = displayedEntries.indexOf(current)
+        if (!isShuffled) {
+            originalEntries = displayedEntries
+        } else if (moved !== current && (updatedItem != null || to == currentIndex + 1)) {
+            // Promoted suggestions and songs played next keep their place when shuffle is turned off.
+            val originalOthers = originalEntries - moved
+            val originalTo = originalInsertIndex(originalOthers, others, to, others.indexOf(current))
+            originalEntries = originalOthers.toMutableList().apply { add(originalTo, moved) }
+        }
+        publishItems(currentIndex)
+    }
+
+    // Legacy shuffle restores the original order as is, so stay behind the current song and everything queued before insertAt.
+    private fun originalInsertIndex(
+        original: List<Entry>,
+        displayed: List<Entry>,
+        insertAt: Int,
+        currentIndex: Int,
+    ): Int {
+        val firstPreceding = minOf(currentIndex, insertAt - 1).coerceAtLeast(0)
+        val preceding = displayed.subList(firstPreceding, insertAt).toSet()
+        return original.indexOfLast { it in preceding } + 1
     }
 
     fun reorder(order: List<Int>) {

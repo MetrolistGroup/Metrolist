@@ -19,10 +19,12 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import meow.nyx.spotlib.PlaylistMeta
 import org.jetbrains.compose.resources.getString
 import kotlin.io.encoding.Base64
@@ -308,8 +310,9 @@ object AppleMusicPlaylistImporter {
                 ?: return Result.failure(IllegalStateException("Apple Music album data empty"))
 
         val attrs = albumItem["attributes"]?.jsonObject
-        val title = attrs?.get("name")?.jsonPrimitive?.content ?: fallbackTitles?.album ?: getString(Res.string.album)
-        val albumArtist = attrs?.get("artistName")?.jsonPrimitive?.content ?: ""
+        val albumName = attrs?.trackText("name")
+        val title = albumName ?: fallbackTitles?.album ?: getString(Res.string.album)
+        val albumArtist = attrs?.trackText("artistName")
 
         val expectedCount =
             attrs
@@ -333,18 +336,8 @@ object AppleMusicPlaylistImporter {
                 throw ImportException(ImportErrorKey.IncompleteSource)
             }
             for (trackItem in items) {
-                val trackAttrs =
-                    trackItem.jsonObject["attributes"]?.jsonObject
-                        ?: throw ImportException(ImportErrorKey.IncompleteSource)
-                val trackName =
-                    trackAttrs["name"]
-                        ?.jsonPrimitive
-                        ?.contentOrNull
-                        ?.trim()
-                        ?.takeIf(String::isNotEmpty)
-                        ?: throw ImportException(ImportErrorKey.IncompleteSource)
-                val trackArtist = trackAttrs["artistName"]?.jsonPrimitive?.contentOrNull?.trim() ?: albumArtist
-                tracks += PlaylistImportManager.CsvTrack(trackName, trackArtist, null)
+                tracks += trackItem.jsonObject.libraryTrack(albumName, albumArtist)
+                    ?: throw ImportException(ImportErrorKey.IncompleteSource)
             }
             if (expectedCount != null && tracks.size > expectedCount) throw ImportException(ImportErrorKey.IncompleteSource)
             onProgress(tracks.size, expectedCount ?: tracks.size.takeIf { next == null })
@@ -388,13 +381,17 @@ object AppleMusicPlaylistImporter {
         return importJson.parseToJsonElement(body).jsonObject
     }
 
-    private fun JsonObject.libraryTrack(): PlaylistImportManager.CsvTrack? {
+    private fun JsonObject.libraryTrack(
+        albumName: String? = null,
+        albumArtist: String? = null,
+    ): PlaylistImportManager.CsvTrack? {
         val attrs = this["attributes"]?.jsonObject ?: return null
-        val name = attrs["name"]?.jsonPrimitive?.content?.trim() ?: return null
         return PlaylistImportManager.CsvTrack(
-            title = name,
-            artist = attrs["artistName"]?.jsonPrimitive?.content?.trim() ?: "",
+            title = attrs.trackText("name") ?: return null,
+            artist = attrs.trackText("artistName") ?: albumArtist.orEmpty(),
             videoId = null,
+            album = attrs.trackText("albumName") ?: albumName.orEmpty(),
+            durationSeconds = (attrs["durationInMillis"] as? JsonPrimitive)?.longOrNull?.div(1000)?.takeIf { it > 0 },
         )
     }
 

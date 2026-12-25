@@ -1,6 +1,7 @@
 package com.metrolist.shared.musiclink
 
 import com.metrolist.shared.model.AlbumItem
+import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlistimport.importJson
@@ -92,7 +93,14 @@ class ExternalMusicLinkTest {
         assertEquals("clean", explicit.matchSong(listOf(clean))?.id)
 
         val localized = MusicLinkMetadata(MusicLinkType.SONG, "First Love", "宇多田ヒカル", durationSeconds = 258)
-        assertEquals("top", localized.matchSong(listOf(song("top", "First Love", "Hikaru Utada", 257)))?.id)
+        val top = song("top", "First Love", "Hikaru Utada", 257).copy(album = AlbumTiny(null, "First Love"))
+        val alternate = song("other", "First Love", "Another Artist", 258)
+        assertEquals(top, localized.matchSong(listOf(top)))
+        assertEquals(top, localized.matchSong(listOf(live, top)))
+        assertNull(localized.matchSong(listOf(top, alternate)))
+        assertNull(localized.matchSong(listOf(alternate, top)))
+        assertEquals(top, localized.matchSong(listOf(top, top.copy(id = "reissue", duration = 256))))
+        assertNull(localized.matchSong(listOf(top, top.copy(id = "explicit", isExplicit = true))))
         assertNull(localized.copy(artist = "Someone Else").matchSong(listOf(song("top", "First Love", "Hikaru Utada", 257))))
         assertNull(remaster.matchSong(listOf(studio.copy(duration = null))))
 
@@ -110,7 +118,30 @@ class ExternalMusicLinkTest {
             )
         assertEquals("Hurricane Justice", score.searchQueries.last())
         assertEquals("song", score.matchSong(listOf(song("song", "Hurricane (feat. SZA)", "Justice", 200)))?.id)
+        assertNull(score.matchSong(listOf(song("other", "Hurricane (feat. Mira)", "Justice", 200))))
         assertEquals("Iron Man", MusicLinkMetadata(MusicLinkType.SONG, "Iron Man - 2012 - Remaster").searchQuery)
+    }
+
+    @Test
+    fun linkRetriesKeepGuestsAndConflictingVersionDetails() {
+        val score =
+            MusicLinkMetadata(
+                MusicLinkType.SONG,
+                "Hurricane [From GTAVI: Original Score] (feat. SZA)",
+                "Justice, SZA",
+                durationSeconds = 200,
+            )
+        val duet = song("duet", "Hurricane (feat. SZA)", "Justice", 200)
+        assertEquals(duet, score.matchSong(listOf(duet)))
+        assertNull(score.matchSong(listOf(duet.copy(title = "Hurricane (feat. Mira)"))))
+        val link = score.copy(title = "Song (2011 Remaster)", artist = "Mira", album = "Album (2011 Remaster)")
+        val studio = song("studio", "Song", "Mira", 200)
+        assertEquals(studio, link.matchSong(listOf(studio)))
+        assertNull(link.matchSong(listOf(studio.copy(title = "Song (2015 Remaster)"))))
+        assertNull(link.matchSong(listOf(studio.copy(album = AlbumTiny(null, "Album (2015 Remaster)")))))
+        val localized = link.copy(title = "First Love", artist = "宇多田ヒカル", album = "First Love (Live)")
+        assertNull(localized.matchSong(listOf(song("other", "First Love", "Hikaru Utada", 200))))
+        assertNull(link.copy(durationSeconds = 0).matchSong(listOf(studio.copy(duration = 0))))
     }
 
     @Test

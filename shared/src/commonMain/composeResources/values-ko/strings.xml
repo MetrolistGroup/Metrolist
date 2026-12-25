@@ -923,6 +923,7 @@
     <string name="device_connect_pair_code_accessibility">페어링 코드: %1$s</string>
     <string name="device_connect_waiting_peer">상대 기기를 기다리는 중…</string>
     <string name="device_connect_forget">등록 해제</string>
+    <string name="device_connect_forget_failed">기기 등록 해제를 저장하지 못했습니다. Metrolist를 다시 열고 페어링이 해제되었는지 확인하세요.</string>
     <string name="device_connect_forget_message">다시 연결하려면 이 기기를 다시 페어링해야 합니다.</string>
     <string name="device_connect_offline">오프라인</string>
     <string name="device_connect_device_type_android_phone">Android 휴대전화</string>
@@ -959,6 +960,9 @@
     <string name="ai_openrouter_oauth_active">OpenRouter로 로그인되어 있습니다. 로그인한 동안에는 아래 API 키를 사용하지 않습니다.</string>
     <string name="ai_model_same_as_translation">번역 모델과 동일</string>
     <string name="ai_model_search">모델 검색</string>
+    <string name="ai_model_recommended">가사용 추천 모델</string>
+    <string name="ai_model_others">기타 모델(가사로 테스트하지 않음)</string>
+    <string name="ai_model_show_all">모든 모델 표시</string>
     <string name="ai_model_custom_id">사용자 지정 모델 ID 사용</string>
     <string name="ai_model_price">100만 토큰당 입력 %1$s / 출력 %2$s</string>
     <string name="ai_model_free">무료</string>
@@ -987,6 +991,7 @@
     <string name="ai_api_key_optional">선택 사항이며, 무료 모델은 키 없이 사용할 수 있습니다</string>
     <string name="ai_system_prompt_label">시스템 프롬프트</string>
     <string name="ai_translation_enable">가사 번역</string>
+    <string name="ai_translation_enable_online_description">원문 가사 아래에 내 언어로 번역한 가사를 표시합니다. Metrolist가 노래 가사를 온라인 AI 서비스로 보냅니다.</string>
     <string name="ai_translation_mode_literal">번역</string>
     <string name="ai_translation_mode_transcribed">발음 표기</string>
     <string name="device_language">기기 언어</string>
@@ -1473,6 +1478,15 @@
     <string name="crossfade_gapless_desc">갭리스 앨범에서는 크로스페이드하지 않음</string>
     <!-- Romanization Settings -->
     <string name="lyrics_show_translations">번역 표시</string>
+    <string name="lyrics_translation_ai_running">AI로 번역 중…</string>
+    <string name="lyrics_translation_ai_shown">AI로 번역됨</string>
+    <string name="lyrics_translation_ai_available">켜면 AI로 번역합니다</string>
+    <string name="lyrics_translation_ai_set_up">내 언어로 가사를 보려면 AI를 설정하세요</string>
+    <string name="lyrics_translation_source_shown">가사와 함께 제공된 번역</string>
+    <string name="lyrics_translation_hidden">번역이 준비되었습니다. 표시하려면 켜세요.</string>
+    <string name="lyrics_translation_none">번역이 필요 없는 노래입니다</string>
+    <string name="lyrics_translation_again">다시 번역</string>
+    <string name="lyrics_translation_again_description">AI에 새 번역 요청</string>
     <string name="lyrics_romanize_title">로마자 표기</string>
     <!-- Lyrics Offset Settings -->
     <string name="lyrics_offset">가사 타이밍 조정</string>
@@ -1496,6 +1510,8 @@
     <string name="cast_playback_failed">전송 기기에서 해당 재생 동작을 완료하지 못했습니다.</string>
     <string name="cast_stream_port_unavailable">전송에 필요한 로컬 스트리밍 포트를 열지 못했습니다. 이 네트워크를 사용할 수 있는지 확인하세요.</string>
     <string name="cast_stream_unreachable">스피커가 오디오 스트림을 요청하지 않았습니다. 방화벽이 스피커에서 들어오는 스트리밍 연결을 허용하는지, 두 기기가 같은 네트워크에 있는지 확인하세요.</string>
+    <string name="cast_sonos_upnp_disabled">Sonos가 Metrolist를 차단하고 있습니다. Sonos 앱에서 계정 &gt; 개인정보 보호 및 보안 &gt; 연결 보안을 열고 UPnP를 켜세요.</string>
+    <string name="cast_receiver_taken_over">이 스피커에서 다른 재생이 시작되어 전송이 끝났습니다.</string>
     <string name="lyrics_romanize_as_main">로마자 가사를 기본 가사로 표시</string>
     <string name="lyrics_romanization_syllable_title">단어 아래에 음절별 로마자 표기</string>
     <string name="lyrics_romanization_syllable_description">단어 단위로 동기화된 가사에서 각 단어 아래에 로마자 표기 표시(Apple Music 스타일)</string>
@@ -1677,6 +1693,8 @@
     <string name="account_logout_confirm">로그아웃할까요?</string>
     <string name="account_logout_message">이 기기에서 YouTube Music 계정이 로그아웃됩니다. 다운로드한 콘텐츠와 로컬 콘텐츠는 계속 사용할 수 있습니다.</string>
     <string name="account_sign_in">로그인</string>
+    <string name="account_keyring_required">계정을 복원하려면 시스템 키링의 잠금을 해제하세요.</string>
+    <string name="account_linux_keyring_required">계정을 복원하려면 secret-tool(libsecret)을 설치하고 키링의 잠금을 해제하세요.</string>
     <string name="account_logout_webview_failed">로그아웃했지만 WebView 로그인 프로필을 제거하지 못했습니다.</string>
     <string name="account_webview_remove_failed">WebView 로그인 프로필을 제거하지 못했습니다.</string>
     <string name="account_retry_cleanup">정리 다시 시도</string>
@@ -1968,7 +1986,6 @@
     <string name="shortcut_toggle_shortcuts">단축키 창 열기/닫기</string>
     <string name="shortcut_developer_log">개발자 로그 뷰어</string>
     <string name="shortcut_dismiss_dialogs">대화상자 또는 전체 화면 닫기</string>
-    <string name="shortcut_reload_app">앱 다시 불러오기</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">가사 아래에 로마자 표기 추가</string>
     <string name="allow_song_to_be_liked_again">이 노래에 다시 좋아요를 표시할 수 있게 합니다</string>
@@ -2600,9 +2617,11 @@
     </plurals>
     <string name="queue_youtube_history_paused_desc">오프라인 재생을 저장해 두려면 재생 기록 일시중지를 끄세요</string>
     <string name="search_online_failed">온라인 검색에 실패했습니다. 연결 상태를 확인하고 다시 시도하세요.</string>
+    <string name="music_link_failed">이 Spotify 또는 Apple Music 링크를 열지 못했습니다. 링크와 연결 상태를 확인한 뒤 다시 시도하세요.</string>
     <string name="youtube_request_failed">YouTube Music에서 콘텐츠를 불러오지 못했습니다. 다시 시도하세요.</string>
     <string name="youtube_request_failed_http">YouTube Music이 요청을 처리하지 못했습니다(HTTP %1$d). 나중에 다시 시도하세요.</string>
     <string name="search_load_more_failed">추가 결과를 불러오지 못했습니다.</string>
+    <string name="discord_error_activity_rejected">Discord가 이 활동을 읽지 못했습니다. 리치 프레즌스 설정을 변경한 뒤 새로고침하세요.</string>
     <string name="discord_error_gateway_configuration">Discord가 연결 구성을 거부했습니다. Metrolist를 업데이트한 후 다시 시도하세요.</string>
     <string name="discord_preview_buttons_adjusted">Discord는 긴 버튼 이름을 줄이고 링크가 너무 긴 버튼은 제외합니다. 이 미리보기에는 전송될 버튼이 표시됩니다.</string>
     <string name="discord_presence_status_warning">리치 프레즌스를 켜면 Discord에 온라인 상태를 전송합니다. 재생이 멈춘 경우에도 오프라인 표시나 방해 금지 상태를 덮어쓸 수 있습니다.</string>
@@ -2837,6 +2856,33 @@
     <string name="ai_translation_failed_empty">AI 번역 실패: 빈 응답</string>
     <string name="ai_translation_failed_invalid">AI 번역 실패: 잘못된 응답</string>
     <string name="ai_translation_failed_incomplete">AI 번역 실패: 불완전한 응답</string>
+    <string name="ai_setup_summary">가사를 내 언어로 볼 수 있습니다. 무료이며 계정이 필요 없습니다.</string>
+    <string name="ai_setup_intro">Metrolist에서 노래 가사의 각 줄 아래에 번역을 표시할 수 있습니다. 노래를 듣는 동안 AI가 번역합니다.</string>
+    <string name="ai_setup_language">대상 언어</string>
+    <string name="ai_setup_free_facts">무료이며 계정이 필요 없습니다. Metrolist가 온라인 AI 서비스인 %1$s에 노래 가사를 보내며, 이 서비스가 가사를 보관할 수도 있습니다.</string>
+    <string name="ai_setup_openrouter_facts">OpenRouter에 로그인되어 있습니다. 무료 계정은 하루에 약 %1$d회 요청할 수 있으며, 긴 노래는 한 곡에 요청이 여러 번 쓰일 수 있습니다. Metrolist가 노래 가사를 OpenRouter로 보내면 OpenRouter가 AI 회사에 전달하며, 그 회사가 가사를 보관할 수도 있습니다.</string>
+    <string name="ai_setup_turn_on">번역 켜기</string>
+    <string name="ai_setup_checking">작동 여부 확인 중…</string>
+    <string name="ai_setup_use_openrouter">대신 OpenRouter 계정 사용</string>
+    <string name="ai_setup_use_free">계정 없이 무료 서비스 사용</string>
+    <string name="ai_setup_openrouter_intro">OpenRouter는 앱에서 AI를 사용할 수 있게 해 주는 웹사이트입니다. Metrolist와 연결하는 방법:</string>
+    <string name="ai_setup_openrouter_step_open">1. 브라우저에서 OpenRouter를 열고 로그인하거나 무료 계정을 만드세요.</string>
+    <string name="ai_setup_openrouter_step_copy">2. Metrolist의 접근을 허용하세요. 그러면 OpenRouter에 코드가 표시됩니다. 그 코드를 복사하세요.</string>
+    <string name="ai_setup_openrouter_step_paste">3. 이 화면으로 돌아와 코드를 붙여넣으세요.</string>
+    <string name="ai_setup_openrouter_open">OpenRouter 열기</string>
+    <string name="ai_setup_openrouter_open_again">OpenRouter 다시 열기</string>
+    <string name="ai_setup_openrouter_code">OpenRouter에서 받은 코드</string>
+    <string name="ai_setup_openrouter_failed">OpenRouter에 연결하지 못했습니다. OpenRouter를 다시 열어 새 코드를 받으세요.</string>
+    <string name="ai_setup_finished_headline">번역이 켜졌습니다</string>
+    <string name="ai_setup_finished_description">다른 언어로 된 노래의 가사를 열면 번역이 표시됩니다. 번역을 숨기려면 가사 메뉴를 열고 “%1$s” 옵션을 끄세요.</string>
+    <string name="ai_setup_error_busy">번역 서비스가 혼잡합니다. 몇 분 후 다시 시도하세요.</string>
+    <string name="ai_setup_error_rate">짧은 시간에 번역 요청이 너무 많았습니다. 몇 분 후 다시 시도하세요.</string>
+    <string name="ai_setup_error_network">번역 서비스가 응답하지 않았습니다. 인터넷 연결을 확인하고 다시 시도하세요.</string>
+    <string name="ai_setup_error_daily">OpenRouter 계정의 오늘 무료 번역을 모두 사용했습니다. 내일 다시 시도하거나 계정 없이 무료 서비스를 사용하세요.</string>
+    <string name="ai_setup_error_privacy">OpenRouter 개인정보 설정에서 무료 AI 모델이 차단되어 있습니다. 그 설정에서 무료 모델을 허용한 뒤 다시 시도하세요.</string>
+    <string name="ai_setup_error_sign_in">OpenRouter 로그인이 더 이상 유효하지 않습니다. 계속하려면 다시 로그인하세요.</string>
+    <string name="ai_setup_error_credit">OpenRouter 계정 또는 키가 지출 한도에 도달했습니다. 한도를 확인한 뒤 다시 시도하세요.</string>
+    <string name="ai_setup_error_other">번역 테스트에 실패했습니다. 몇 분 후 다시 시도하세요.</string>
     <string name="ai_setup_title">AI 가사 번역 설정</string>
     <string name="ai_setup_browser_failed">브라우저를 열지 못했습니다. 다시 시도하세요.</string>
     <string name="ai_setup_privacy_settings">개인정보 설정 열기</string>

@@ -203,6 +203,9 @@ class MainActivity : ComponentActivity() {
         val pendingIntent =
             if (savedInstanceState?.containsKey("incomingIntent") == true) {
                 savedInstanceState.getParcelable<Intent>("incomingIntent")
+            } else if (intent.isRecognitionRelaunchedFromHistory()) {
+                // Recents replays the intent that first opened the task, which would turn the microphone on again.
+                null
             } else {
                 intent
             }
@@ -424,3 +427,6 @@ class MainActivity : ComponentActivity() {
         }
     }
 }
+
+private fun Intent.isRecognitionRelaunchedFromHistory(): Boolean =
+    action == MainActivity.ACTION_RECOGNITION && (flags and Intent.FLAG_ACTIVITY_LAUNCHED_FROM_HISTORY) != 0
