@@ -32,9 +32,13 @@ internal class SearchLimits(
 
     @Volatile
     private var lastRefusal: TimeMark? = null
+
+    @Volatile
     private var opensAt: TimeMark? = null
     private var revision = 0
     private val recentlyRefused: Boolean get() = lastRefusal?.let { it.elapsedNow() < REFUSAL_MEMORY } == true
+
+    val paused: Boolean get() = opensAt?.hasPassedNow() == false
 
     fun forImport(onPaused: () -> Unit) = SearchLimiter(this, onPaused)
 
@@ -86,6 +90,8 @@ internal class SearchLimiter(
 ) {
     @Volatile
     private var refused: ImportException? = null
+
+    val paused: Boolean get() = limits.paused
 
     suspend fun <T> run(request: suspend () -> T): T {
         var attempt = 0

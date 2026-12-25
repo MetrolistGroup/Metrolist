@@ -131,6 +131,8 @@ class PlaylistImportManager(
                         progressMutex.withLock {
                             completed++
                             onProgress(completed, tracks.size, track)
+                            // A lookup that was already on its way can finish during a pause.
+                            if (limiter.paused) onSearchPaused()
                         }
                     }
                 }
