@@ -1240,8 +1240,6 @@
     <string name="remove_recent_search_item_action">Remoov frum recent serches</string>
     <string name="remove_selected_count">Remoov (%1$d)</string>
     <string name="rename">Renaem</string>
-    <string name="rename_playlist">Renaem playlist</string>
-    <string name="rename_playlist_description">Change playlist naem</string>
     <string name="replace">Replace</string>
     <string name="required">Needed</string>
     <string name="saved">Saevd</string>
@@ -2096,9 +2094,7 @@
     <string name="artist_actions">Artist actionz</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">Maek playlist</string>
-    <string name="rename_playlist_dialog_title">Renaem playlist</string>
     <string name="playlist_create_action">Maek</string>
-    <string name="playlist_rename_action">Renaem</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_title">Liekd songz</string>
     <string name="liked_songs_subtitle">Ur favrit songz</string>
