@@ -14,6 +14,7 @@ import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.AudioProcessorChain
 import androidx.media3.common.audio.BaseAudioProcessor
 import androidx.media3.common.audio.SonicAudioProcessor
+import androidx.media3.decoder.DecoderInputBuffer
 import androidx.media3.decoder.opus.LibopusAudioRenderer
 import androidx.media3.exoplayer.DefaultRenderersFactory
 import androidx.media3.exoplayer.ExoPlayer
@@ -25,8 +26,10 @@ import androidx.media3.exoplayer.audio.AudioTrackAudioOutputProvider
 import androidx.media3.exoplayer.audio.DefaultAudioSink
 import androidx.media3.exoplayer.audio.ForwardingAudioOutputProvider
 import androidx.media3.exoplayer.audio.ForwardingAudioSink
+import androidx.media3.exoplayer.audio.MediaCodecAudioRenderer
 import androidx.media3.exoplayer.audio.SilenceSkippingAudioProcessor
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
+import androidx.media3.exoplayer.source.MediaSource
 import com.metrolist.shared.playback.InstantSilenceDetector
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.instantSilenceSeekTarget
@@ -129,15 +132,45 @@ internal class SilenceSkippingSupport(
             ) {
                 // Keep MediaCodecAudioRenderer available for Opus hardware offload, while preferring in-process libopus for PCM decoding.
                 val startIndex = out.size
-                super.buildAudioRenderers(
-                    context,
-                    EXTENSION_RENDERER_MODE_OFF,
-                    mediaCodecSelector,
-                    enableDecoderFallback,
-                    audioSink,
-                    eventHandler,
-                    eventListener,
-                    out,
+                val mixSink = audioSink as? AutomixAudioSink
+                out.add(
+                    object : MediaCodecAudioRenderer(
+                        context,
+                        codecAdapterFactory,
+                        mediaCodecSelector,
+                        enableDecoderFallback,
+                        eventHandler,
+                        eventListener,
+                        audioSink,
+                    ) {
+                        override fun onStreamChanged(
+                            formats: Array<out Format>,
+                            startPositionUs: Long,
+                            offsetUs: Long,
+                            mediaPeriodId: MediaSource.MediaPeriodId,
+                        ) {
+                            super.onStreamChanged(formats, startPositionUs, offsetUs, mediaPeriodId)
+                            mixSink?.onStreamChanged(
+                                timeline,
+                                mediaPeriodId.periodUid,
+                                startPositionUs,
+                                offsetUs,
+                                formats.firstOrNull()?.sampleMimeType,
+                            )
+                        }
+
+                        override fun resetCodecStateForFlush() {
+                            // At decoder drain the final output PTS can fall short of the last queued input.
+                            // Finish that stream before rc02 clears the timestamps, including on AAC reuse.
+                            if (mixSink?.awaitingEntry == true && largestQueuedPresentationTimeUs > lastProcessedOutputBufferTimeUs) {
+                                super.onProcessedOutputBuffer(largestQueuedPresentationTimeUs)
+                            }
+                            super.resetCodecStateForFlush()
+                        }
+
+                        override fun shouldSkipDecoderInputBuffer(buffer: DecoderInputBuffer): Boolean =
+                            mixSink?.skipPreroll(buffer.timeUs) == true || super.shouldSkipDecoderInputBuffer(buffer)
+                    },
                 )
                 out.add(
                     startIndex,

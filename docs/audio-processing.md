@@ -22,7 +22,7 @@ A PCM preload on an offloaded session can move its effect chain away from the pl
 
 Mix queues use `MediaCodecAudioRenderer` for both Opus and AAC. They disable offload, encoded passthrough and both silence skipping modes. Media3 trims the decoded audio, duplicates mono into stereo and converts high-resolution PCM to PCM16. The splice applies per-song normalization at the decoder's output rate. A separate Sonic resampler holds the AudioTrack at the first stream's rate before EQ and playback speed processing.
 
-The sink requests at least one second of stereo PCM buffer space so queued audio can play while Media3 replaces the decoder. The buffer contains ordinary playback audio. Its capacity does not guarantee that the next decoder will finish in time. See [Android track transitions](playback.md#android-track-transitions).
+The sink requests at least one second of stereo PCM buffer space so queued audio can play while Media3 replaces the decoder. At a nonzero Mix entry, the renderer discards Opus and AAC packets starting more than 200 ms before the entry. This leaves room for 80 ms of decoder history even if a 120 ms Opus packet crosses the cutoff. Buffer capacity alone does not guarantee that the next decoder will finish in time. See [Android track transitions](playback.md#android-track-transitions).
 
 ## Tempo and pitch
 
