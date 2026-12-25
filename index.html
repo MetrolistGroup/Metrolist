@@ -244,18 +244,23 @@
       color: #ffffff;
     }
 
-    /* Smooth Mobile Dropdown Drawer */
+    /* Smooth Mobile Dropdown Drawer (absolute overlay: NEVER shifts page height or scroll offset) */
     .mobile-drawer {
+      position: absolute;
+      top: 100%;
+      left: 0;
+      right: 0;
+      z-index: 45;
       display: grid;
       grid-template-rows: 0fr;
       opacity: 0;
       background: rgba(9, 9, 11, 0.98);
       border-bottom: 1px solid transparent;
-      box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.92);
+      box-shadow: 0 22px 48px -16px rgba(0, 0, 0, 0.95);
       transition:
-        grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1),
-        opacity 0.2s ease,
-        border-color 0.2s ease;
+        grid-template-rows 0.24s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.18s ease,
+        border-color 0.18s ease;
       pointer-events: none;
     }
     .mobile-drawer.open {
@@ -280,10 +285,10 @@
     /* Bidirectional scroll reveal (replays scrolling down AND scrolling back up) */
     .reveal {
       opacity: 0;
-      transform: translateY(22px) scale(0.985);
+      transform: translateY(18px) scale(0.985);
       transition:
-        opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1),
-        transform 0.48s cubic-bezier(0.22, 1, 0.36, 1);
+        opacity 0.36s cubic-bezier(0.22, 1, 0.36, 1),
+        transform 0.36s cubic-bezier(0.22, 1, 0.36, 1);
       transition-delay: var(--reveal-delay, 0ms);
       will-change: opacity, transform;
     }
@@ -1161,7 +1166,7 @@
         const unique = list.filter((el) => !list.some((other) => other !== el && other.contains(el)));
         unique.forEach((el, idx) => {
           el.classList.add('reveal');
-          el.style.setProperty('--reveal-delay', `${Math.min(idx * 65, 260)}ms`);
+          el.style.setProperty('--reveal-delay', `${Math.min(idx * 45, 180)}ms`);
           revealTargets.push(el);
         });
       });
@@ -1193,7 +1198,7 @@
               }
             }
           });
-        }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
+        }, { threshold: 0.02, rootMargin: '0px 0px -8px 0px' });
         revealTargets.forEach((el) => revealObserver.observe(el));
 
         // Also re-observe hero so scrolling back to very top feels alive
@@ -1227,17 +1232,42 @@
         spySections.forEach((sec) => spyObserver.observe(sec));
       }
 
-      // Pulse target section badge when clicking nav links
+      // Close mobile drawer when clicking outside header
+      document.addEventListener('click', (e) => {
+        if (mobileMenu.classList.contains('open') && !e.target.closest('header')) {
+          setMobileMenu(false);
+        }
+      });
+
+      // Exact pixel-perfect smooth jump for every menu item (fixes offset & hidden card flash)
+      const headerEl = document.querySelector('header.glass-nav');
       navLinks.forEach((link) => {
-        link.addEventListener('click', () => {
+        link.addEventListener('click', (e) => {
           const targetId = link.dataset.nav;
           const targetSec = document.getElementById(targetId);
           if (!targetSec) return;
+          e.preventDefault();
+
+          // Close mobile drawer first (overlay won't shift layout)
+          setMobileMenu(false);
+
+          // Immediately reveal section & all nested .reveal elements so nothing flashes blank
           targetSec.classList.add('is-visible');
+          targetSec.querySelectorAll('.reveal').forEach((el) => {
+            el.classList.remove('from-top');
+            el.classList.add('is-visible');
+          });
           setActiveNav(targetId);
+
+          // Measure only the fixed top bar height (never the open dropdown)
+          const topBar = headerEl ? headerEl.firstElementChild : null;
+          const navH = topBar ? topBar.getBoundingClientRect().height : 52;
+          const y = Math.max(0, targetSec.getBoundingClientRect().top + window.scrollY - navH - 6);
+          window.scrollTo({ top: y, behavior: 'smooth' });
+
           const badge = targetSec.querySelector('span.inline-flex');
           if (badge) {
-            setTimeout(() => pulseElement(badge, 'section-pulse'), 280);
+            setTimeout(() => pulseElement(badge, 'section-pulse'), 320);
           }
         });
       });
