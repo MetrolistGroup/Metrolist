@@ -1717,7 +1717,6 @@
     <string name="import_notification_channel_desc">显示播放列表导入的进度和结果</string>
     <string name="import_notification_in_progress">正在导入“%1$s”</string>
     <string name="import_notification_success">已将 %1$d 首歌曲导入到“%2$s”</string>
-    <string name="import_notification_partial">已将 %1$d 首歌曲导入到“%2$s”（%3$d 首未找到）</string>
     <string name="import_notification_failed">无法导入“%1$s”：%2$s</string>
     <string name="import_error_unsupported_link">此链接无法识别或不受支持。</string>
     <string name="import_error_empty_playlist">播放列表没有可导入的歌曲。</string>
@@ -1799,7 +1798,6 @@
     <string name="csv_column_label">第 %1$d 列</string>
     <string name="csv_named_column">第 %1$d 列：%2$s</string>
     <string name="csv_url_column">YouTube URL 或 ID</string>
-    <string name="csv_mapping_hint">选择标题或 YouTube URL 列。艺人和专辑可选。每个字段使用不同的列。</string>
     <string name="multiline_song_titles">多行歌曲标题</string>
     <string name="multiline_song_titles_description">允许列表中的长歌曲标题换行显示最多 3 行，而不是截断</string>
     <string name="force_bottom_navbar">强制显示底部导航栏</string>
