@@ -481,7 +481,13 @@ data class SearchResultPage(
 data class SearchSuggestions(
     val queries: List<String>,
     val recommendedItems: List<YTItem>,
-)
+) {
+    /** YouTube returns the typed text as a suggestion, usually the first one. */
+    fun queriesOtherThan(typedText: String): List<String> {
+        val typedQuery = typedText.trim()
+        return queries.filterNot { it.trim().equals(typedQuery, ignoreCase = true) }
+    }
+}
 
 const val MUSIC_VIDEO_TYPE_OMV = "MUSIC_VIDEO_TYPE_OMV"
 const val MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO = "MUSIC_VIDEO_TYPE_UNSPECIFIED_VIDEO"

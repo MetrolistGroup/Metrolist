@@ -133,7 +133,7 @@ fun LyricsProviderDialog(
                                         modifier =
                                             Modifier
                                                 .fillMaxWidth()
-                                                .tvFocusHighlight()
+                                                .tvFocusHighlight(outlined = true)
                                                 .clickable { search.toggle(group.provider) }
                                                 .padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
                                         verticalAlignment = Alignment.CenterVertically,
@@ -196,7 +196,7 @@ private fun LyricsResultCard(
             Modifier
                 .fillMaxWidth()
                 .animateContentSize()
-                .tvFocusHighlight()
+                .tvFocusHighlight(outlined = true)
                 .clickable(onClick = onSelect)
                 .padding(12.dp),
         ) {

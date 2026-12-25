@@ -57,10 +57,8 @@ runs:
 
     - name: Set up Java for JNI probes
       if: steps.cache.outputs.cache-hit != 'true'
-      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      uses: ./.github/actions/setup-jdk
       with:
-        distribution: ${{ inputs.platform == 'windows-arm64' && 'microsoft' || 'temurin' }}
-        java-version: '25'
         architecture: ${{ endsWith(inputs.platform, '-arm64') && 'aarch64' || 'x64' }}
 
     - name: Build Linux FFmpeg in the pinned baseline container

@@ -25,7 +25,7 @@ class AppRunTest(unittest.TestCase):
         (self.app / 'bin/Metrolist').chmod(0o755)
         (self.app / 'com.metrolist.desktop.desktop').write_text(
             '[Desktop Entry]\nType=Application\nName=Metrolist\nExec=Metrolist %u\n'
-            'Icon=Metrolist\nStartupWMClass=Metrolist\nTerminal=false\n'
+            'Icon=Metrolist\nStartupWMClass=com.metrolist.desktop\nTerminal=false\n'
             'MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;\n'
         )
         (self.app / 'Metrolist.png').write_bytes(b'icon')
@@ -48,11 +48,11 @@ class AppRunTest(unittest.TestCase):
 
     def test_pin_relaunches_after_mount_is_removed_and_keeps_uri_arguments(self):
         self.launch()
-        entry = self.data / 'applications/Metrolist.desktop'
+        entry = self.data / 'applications/com.metrolist.desktop.desktop'
         self.assertTrue(entry.is_file())
         self.assertEqual(b'icon', (self.data / 'icons/hicolor/512x512/apps/Metrolist.png').read_bytes())
         self.assertNotIn(str(self.app), entry.read_text())
-        self.assertIn('StartupWMClass=Metrolist\n', entry.read_text())
+        self.assertIn('StartupWMClass=com.metrolist.desktop\n', entry.read_text())
         shutil.rmtree(self.app)
         self.log.unlink()
         if not shutil.which('gio'):
@@ -68,9 +68,33 @@ class AppRunTest(unittest.TestCase):
     def test_respects_system_package_desktop_entry(self):
         directory = Path(self.env['XDG_DATA_DIRS']) / 'applications'
         directory.mkdir(parents=True)
-        (directory / 'Metrolist.desktop').write_text('system entry')
+        (directory / 'com.metrolist.desktop.desktop').write_text('system entry')
         self.launch()
         self.assertFalse(self.data.exists())
+
+    def test_replaces_only_its_own_legacy_entry(self):
+        applications = self.data / 'applications'
+        applications.mkdir(parents=True)
+        legacy = applications / 'Metrolist.desktop'
+        stable = applications / 'com.metrolist.desktop.desktop'
+        nightly = applications / 'com.metrolist.desktop.nightly.desktop'
+        other = 'Exec=env "/opt/stable.AppImage" %u\nX-Metrolist-AppImage=true\n'
+
+        legacy.write_text('user entry')
+        self.launch()
+        self.assertEqual('user entry', legacy.read_text())
+        self.assertFalse(stable.exists())
+        legacy.write_text(other)
+        self.launch()
+        self.assertFalse(legacy.exists())
+        legacy.write_text(other)
+        (self.app / 'com.metrolist.desktop.desktop').rename(self.app / nightly.name)
+        self.launch()
+        self.assertTrue(legacy.exists())
+        self.assertTrue(stable.exists())
+        legacy.write_text(nightly.read_text())
+        self.launch()
+        self.assertFalse(legacy.exists())
 
     def test_extracted_packages_do_not_install_an_appimage_entry(self):
         del self.env['APPIMAGE']
@@ -80,7 +104,7 @@ class AppRunTest(unittest.TestCase):
     def test_relative_data_home_uses_home_and_relaunch_updates_moved_image(self):
         self.env['XDG_DATA_HOME'] = 'relative'
         self.launch()
-        entry = Path(self.env['HOME']) / '.local/share/applications/Metrolist.desktop'
+        entry = Path(self.env['HOME']) / '.local/share/applications/com.metrolist.desktop.desktop'
         self.assertTrue(entry.is_file())
         moved = self.root / 'moved.AppImage'
         self.image.rename(moved)
@@ -132,7 +156,7 @@ class AppRunTest(unittest.TestCase):
     def test_opt_out_does_not_remove_existing_metrolist_entry(self):
         applications = self.data / 'applications'
         applications.mkdir(parents=True)
-        existing = applications / 'Metrolist.desktop'
+        existing = applications / 'com.metrolist.desktop.desktop'
         content = b'X-Metrolist-AppImage=true\n'
         existing.write_bytes(content)
 
