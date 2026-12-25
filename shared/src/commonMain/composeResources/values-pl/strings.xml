@@ -1288,8 +1288,6 @@
     <string name="remove_recent_search_item_action">Usuń z ostatnich wyszukiwań</string>
     <string name="remove_selected_count">Usuń (%1$d)</string>
     <string name="rename">Zmień nazwę</string>
-    <string name="rename_playlist">Zmień nazwę playlisty</string>
-    <string name="rename_playlist_description">Zmienia nazwę, okładkę i opis playlisty</string>
     <string name="replace">Zastąp</string>
     <string name="required">Wymagane</string>
     <string name="saved">Zapisano</string>
@@ -2217,9 +2215,7 @@
     <string name="artist_actions">Opcje wykonawcy</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">Utwórz playlistę</string>
-    <string name="rename_playlist_dialog_title">Zmień nazwę playlisty</string>
     <string name="playlist_create_action">Utwórz</string>
-    <string name="playlist_rename_action">Edytuj playlistę</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_title">Polubione utwory</string>
     <string name="liked_songs_subtitle">Twoje ulubione utwory</string>
