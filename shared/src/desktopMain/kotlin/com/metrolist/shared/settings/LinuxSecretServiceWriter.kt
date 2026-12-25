@@ -9,6 +9,7 @@ import com.sun.jna.NativeLibrary
 import com.sun.jna.NativeLong
 import com.sun.jna.Pointer
 import com.sun.jna.ptr.PointerByReference
+import kotlinx.coroutines.channels.Channel
 import java.lang.ref.Reference
 import java.nio.charset.StandardCharsets
 import java.util.Base64
@@ -16,6 +17,7 @@ import java.util.Properties
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.Executors
 import java.util.concurrent.Future
+import java.util.concurrent.FutureTask
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.TimeoutException
 
@@ -107,14 +109,99 @@ internal fun runLinuxCredentialCommand(
     val operation = command.getOrNull(1)
     if (operation != "store" && operation != "lookup") return runCredentialCommand(command, input)
     // secret-tool accepts at most 8192 stdin bytes, even when it reports a successful store.
+    val attributes = command.drop(if (operation == "store") 3 else 2)
+    val payload = if (operation == "store") input else null
+    val deadline = credentialDeadlineNanos()
+    if (!isStartupCredentialLoad()) return executeLinuxCredentialCommand(attributes, payload, deadline, LinuxKeyringAccess.ASK)
+    // libsecret can ignore cancellation, and startup has no window or log yet, so only a worker may wait for it.
+    val task = FutureTask { executeLinuxCredentialCommand(attributes, payload, deadline, LinuxKeyringAccess.SILENT) }
+    Thread(task, "DesktopCredentialStartup").apply { isDaemon = true }.start()
     return try {
-        LinuxSecretServiceWriter.execute(command.drop(if (operation == "store") 3 else 2), if (operation == "store") input else null)
-    } catch (error: LinkageError) {
-        throw IllegalStateException("libsecret is unavailable", error)
+        task.get((deadline - System.nanoTime()).coerceAtLeast(0L), TimeUnit.NANOSECONDS)
+    } catch (_: TimeoutException) {
+        CredentialCommandResult(1, "", "Credential service timed out")
+    } catch (error: ExecutionException) {
+        throw error.cause ?: error
     }
 }
 
+private fun executeLinuxCredentialCommand(
+    attributes: List<String>,
+    payload: String?,
+    deadline: Long,
+    access: LinuxKeyringAccess,
+): CredentialCommandResult =
+    try {
+        LinuxSecretServiceWriter.execute(attributes, payload, deadline, access)
+    } catch (error: LinkageError) {
+        throw IllegalStateException("libsecret is unavailable", error)
+    }
+
+private enum class LinuxKeyringAccess {
+    /** Fails instead of opening a password prompt. */
+    SILENT,
+
+    /** Leaves a needed password prompt to [LinuxKeyringPrompts]. */
+    ASK,
+
+    /** Shows the password prompt and waits until the user answers it. */
+    PROMPT,
+}
+
+/**
+ * Runs keyring operations that open a password prompt on their own thread, without a time limit.
+ * A provider may never report that its prompt closed, so callers must not depend on the operation finishing.
+ */
+internal object LinuxKeyringPrompts {
+    private val finished = Channel<Unit>(Channel.CONFLATED)
+    private var asked = false
+    private var isRunning = false
+
+    @get:Synchronized
+    var isSaving = false
+        private set
+
+    /** Returns null while a prompt is open, and after one closed until [allowAgain] or [reset]. */
+    @Synchronized
+    fun open(
+        saving: Boolean,
+        operation: () -> CredentialCommandResult,
+    ): Future<CredentialCommandResult>? {
+        if (asked || isRunning) return null
+        val task =
+            FutureTask {
+                try {
+                    operation()
+                } finally {
+                    synchronized(this) {
+                        isRunning = false
+                        isSaving = false
+                    }
+                    finished.trySend(Unit)
+                }
+            }
+        Thread(task, "DesktopKeyringPrompt").apply { isDaemon = true }.start()
+        asked = true
+        isRunning = true
+        isSaving = saving
+        return task
+    }
+
+    @Synchronized
+    fun reset() {
+        asked = false
+    }
+
+    fun allowAgain() {
+        reset()
+        finished.trySend(Unit)
+    }
+
+    suspend fun awaitFinished() = finished.receive()
+}
+
 private object LinuxSecretServiceWriter {
+    private const val OPEN_SESSION = 1 shl 1
     private const val SEARCH_ALL = 1 shl 1
     private const val SEARCH_UNLOCK = 1 shl 2
     private const val SEARCH_LOAD_SECRETS = 1 shl 3
@@ -162,6 +249,13 @@ private object LinuxSecretServiceWriter {
             cancellable: Pointer,
             error: PointerByReference,
         ): Int
+
+        fun secret_service_read_alias_dbus_path_sync(
+            service: Pointer,
+            alias: String,
+            cancellable: Pointer,
+            error: PointerByReference,
+        ): Pointer?
 
         fun secret_password_lookupv_sync(
             schema: Pointer?,
@@ -311,8 +405,9 @@ private object LinuxSecretServiceWriter {
     fun execute(
         attributes: List<String>,
         payload: String?,
+        deadline: Long,
+        access: LinuxKeyringAccess,
     ): CredentialCommandResult {
-        val deadline = credentialDeadlineNanos()
         check(deadline > System.nanoTime()) { "Credential service timed out" }
         val table =
             glib.g_hash_table_new_full(
@@ -325,11 +420,16 @@ private object LinuxSecretServiceWriter {
         val cancellationLock = Any()
         var finished = false
         val timeout =
-            timeouts.schedule(
-                { synchronized(cancellationLock) { if (!finished) gio.g_cancellable_cancel(cancellable) } },
-                (deadline - System.nanoTime()).coerceAtLeast(0L),
-                TimeUnit.NANOSECONDS,
-            )
+            if (access == LinuxKeyringAccess.PROMPT) {
+                // Cancelling closes the prompt while the user is still typing.
+                null
+            } else {
+                timeouts.schedule(
+                    { synchronized(cancellationLock) { if (!finished) gio.g_cancellable_cancel(cancellable) } },
+                    (deadline - System.nanoTime()).coerceAtLeast(0L),
+                    TimeUnit.NANOSECONDS,
+                )
+            }
         val error = PointerByReference()
         var items: Pointer? = null
         val itemPointers = mutableListOf<Pointer>()
@@ -347,8 +447,9 @@ private object LinuxSecretServiceWriter {
                 return executePassword(table, payload, cancellable, error)
             }
             // A fresh proxy avoids keeping a session from a keyring daemon that has restarted.
+            // The search would open the session itself, but libsecret crashes there when the provider refuses encryption.
             val currentService =
-                secret.secret_service_open_sync(secret.secret_service_get_type(), null, 0, cancellable, error)
+                secret.secret_service_open_sync(secret.secret_service_get_type(), null, OPEN_SESSION, cancellable, error)
                     ?: return CredentialCommandResult(1, "", "Credential service is unavailable")
             service = currentService
             serviceOwner =
@@ -361,7 +462,12 @@ private object LinuxSecretServiceWriter {
                 }
             var readable = emptyMap<LinuxCredentialRecord, Pointer>()
             var selection: LinuxCredentialSelection = LinuxCredentialSelection.Unreadable
-            for (flags in listOf(SEARCH_ALL or SEARCH_LOAD_SECRETS, SEARCH_ALL or SEARCH_UNLOCK or SEARCH_LOAD_SECRETS)) {
+            val searches =
+                listOfNotNull(
+                    SEARCH_ALL or SEARCH_LOAD_SECRETS,
+                    (SEARCH_ALL or SEARCH_UNLOCK or SEARCH_LOAD_SECRETS).takeIf { access == LinuxKeyringAccess.PROMPT },
+                )
+            for (flags in searches) {
                 itemPointers.forEach(gobject::g_object_unref)
                 itemPointers.clear()
                 items?.let(glib::g_list_free)
@@ -408,10 +514,34 @@ private object LinuxSecretServiceWriter {
             }
             val record =
                 when (val resolved = selection) {
-                    is LinuxCredentialSelection.Ready -> resolved.record
-                    else -> return CredentialCommandResult(1, "", "Credential items are unreadable")
+                    is LinuxCredentialSelection.Ready -> {
+                        resolved.record
+                    }
+
+                    LinuxCredentialSelection.Unlock -> {
+                        if (access == LinuxKeyringAccess.ASK) {
+                            // Only the unlock belongs to the prompt; the payload may be outdated once the user answers.
+                            LinuxKeyringPrompts.open(saving = false) {
+                                executeLinuxCredentialCommand(attributes, null, credentialDeadlineNanos(), LinuxKeyringAccess.PROMPT)
+                            }
+                        }
+                        return CredentialCommandResult(1, "", "Credential items are locked")
+                    }
+
+                    LinuxCredentialSelection.Unreadable -> {
+                        return CredentialCommandResult(1, "", "Credential items are unreadable")
+                    }
                 }
+            if (record != null && access == LinuxKeyringAccess.ASK) LinuxKeyringPrompts.reset()
             if (payload == null) return CredentialCommandResult(if (record == null) 1 else 0, record?.payload.orEmpty(), "")
+            if (access != LinuxKeyringAccess.PROMPT) {
+                // An answered prompt would write its older payload over this one.
+                if (LinuxKeyringPrompts.isSaving) return CredentialCommandResult(1, "", "Credential keyring is being created")
+                if (record == null && !hasDefaultCollection(currentService, cancellable)) {
+                    if (access == LinuxKeyringAccess.SILENT) return CredentialCommandResult(1, "", "Credential keyring is missing")
+                    return createKeyring(attributes, payload, deadline)
+                }
+            }
             val encoded = encodeLinuxCredentialPayload(payload)
             val replacement = secret.secret_value_new(encoded, NativeLong(-1), "text/plain")
             value = replacement
@@ -438,7 +568,7 @@ private object LinuxSecretServiceWriter {
             error.value?.let(glib::g_error_free)
             synchronized(cancellationLock) {
                 finished = true
-                timeout.cancel(false)
+                timeout?.cancel(false)
                 gobject.g_object_unref(cancellable)
             }
             glib.g_hash_table_unref(table)
@@ -450,6 +580,36 @@ private object LinuxSecretServiceWriter {
                 }
             }
         }
+    }
+
+    private fun hasDefaultCollection(
+        service: Pointer,
+        cancellable: Pointer,
+    ): Boolean {
+        val error = PointerByReference()
+        val path = secret.secret_service_read_alias_dbus_path_sync(service, "default", cancellable, error)
+        path?.let(glib::g_free)
+        error.value?.let(glib::g_error_free)
+        return path != null
+    }
+
+    /** Saving without a default keyring makes the provider ask for the password of a new one. */
+    private fun createKeyring(
+        attributes: List<String>,
+        payload: String,
+        deadline: Long,
+    ): CredentialCommandResult {
+        val creation =
+            LinuxKeyringPrompts.open(saving = true) {
+                executeLinuxCredentialCommand(attributes, payload, credentialDeadlineNanos(), LinuxKeyringAccess.PROMPT)
+            }
+        return try {
+            creation?.get((deadline - System.nanoTime()).coerceAtLeast(0L), TimeUnit.NANOSECONDS)
+        } catch (_: TimeoutException) {
+            null
+        } catch (error: ExecutionException) {
+            throw error.cause ?: error
+        } ?: CredentialCommandResult(1, "", "Credential keyring is missing")
     }
 
     private fun loadBackend(

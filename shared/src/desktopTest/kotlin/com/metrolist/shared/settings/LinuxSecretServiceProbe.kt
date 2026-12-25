@@ -1,5 +1,6 @@
 package com.metrolist.shared.settings
 
+import kotlinx.coroutines.runBlocking
 import java.io.File
 import java.nio.file.Files
 import java.util.Properties
@@ -23,7 +24,9 @@ object LinuxSecretServiceProbe {
                 setProperty("desktopLegacyPreferencesMigrated", "true")
                 setProperty("desktopAutoCacheDefaultEnabledV1", "true")
             }
+        val started = System.nanoTime()
         val store = withStartupCredentialDeadline { LinuxSecretServiceStore(file) }
+        val startupNanos = System.nanoTime() - started
         val settings = DesktopFileSettings(File(root, "profile/settings.properties"), public, store)
         when (args[0]) {
             "seed" -> {
@@ -216,6 +219,14 @@ object LinuxSecretServiceProbe {
                 assertFalse(file.exists())
             }
 
+            "keyring-prompt" -> {
+                assertTrue(store.isPending)
+                assertTrue(startupNanos < TimeUnit.SECONDS.toNanos(3L))
+                keyringPrompt(root, store)
+                assertFalse(store.isPending)
+                assertEquals("SAPISID=fake-cookie", store.get("innerTubeCookie"))
+            }
+
             "native-timeout" -> {
                 val started = System.nanoTime()
                 val result =
@@ -234,6 +245,40 @@ object LinuxSecretServiceProbe {
             }
         }
         println("PASS ${args[0]}")
+    }
+
+    private fun keyringPrompt(
+        root: File,
+        store: LinuxSecretServiceStore,
+    ) {
+        val events = File(root, "prompt-events")
+
+        fun answer(name: String) {
+            File(root, name).createNewFile()
+            runBlocking { awaitDesktopCredentialRetry(5_000L) }
+            assertFalse(File(root, name).exists())
+        }
+
+        fun awaitEvents(expected: List<String>) {
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5L)
+            while (events.readLines() != expected && System.nanoTime() < deadline) Thread.sleep(20L)
+            assertEquals(expected, events.readLines())
+        }
+
+        assertEquals(emptyList(), events.readLines(), "Startup must not open a prompt it cannot wait for")
+        assertFalse(store.recover())
+        awaitEvents(listOf("Prompt"))
+        assertFalse(store.recover(), "An unanswered prompt must not block recovery")
+        answer("close-prompt")
+        assertFalse(store.recover())
+        assertEquals(listOf("Prompt"), events.readLines(), "A closed prompt must not reopen by itself")
+        requestDesktopKeyringPrompt()
+        assertFalse(store.recover())
+        awaitEvents(listOf("Prompt", "Prompt"))
+        runBlocking { awaitDesktopCredentialRetry(100L) }
+        answer("answer-prompt")
+        assertTrue(store.recover())
+        assertEquals(listOf("Prompt", "Prompt"), events.readLines())
     }
 
     private fun race(

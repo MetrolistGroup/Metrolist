@@ -223,6 +223,7 @@ import com.metrolist.shared.settings.LibraryFilterType
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.awaitDesktopCredentialChanges
+import com.metrolist.shared.settings.awaitDesktopCredentialRetry
 import com.metrolist.shared.settings.defaultOpenTabRoot
 import com.metrolist.shared.settings.defaultOpenTabScreen
 import com.metrolist.shared.settings.desktopDefaultOpenTab
@@ -277,7 +278,6 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -1368,7 +1368,7 @@ private fun runDesktopApp(args: Array<String>) {
 
                         false -> {
                             retryDelayMs = (retryDelayMs * 2).coerceAtMost(30_000L)
-                            delay(retryDelayMs)
+                            awaitDesktopCredentialRetry(retryDelayMs)
                         }
                     }
                 }
