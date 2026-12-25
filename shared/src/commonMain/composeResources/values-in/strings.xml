@@ -1669,7 +1669,6 @@
     <string name="shortcut_toggle_shortcuts">Buka/tutup pintasan</string>
     <string name="shortcut_developer_log">Penampil log pengembang</string>
     <string name="shortcut_dismiss_dialogs">Tutup / keluar dari dialog atau layar penuh</string>
-    <string name="shortcut_reload_app">Muat ulang aplikasi</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Tambahkan romanisasi di bawah lirik</string>
     <string name="allow_song_to_be_liked_again">Izinkan lagu ini disukai lagi</string>

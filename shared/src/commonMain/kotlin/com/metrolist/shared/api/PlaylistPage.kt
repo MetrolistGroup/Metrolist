@@ -26,6 +26,8 @@ data class PlaylistPage internal constructor(
     val isOffline: Boolean = false,
     internal val continuation: PlaylistContinuation = PlaylistContinuation(),
     internal val membershipSnapshot: YouTubePlaylistMembership.Snapshot? = null,
+    // Set only for a browse whose response carried a playlist header, unlike the display header in sections.
+    internal val hasPlaylistHeader: Boolean = false,
 ) {
     val hasMore: Boolean get() = pending.isNotEmpty()
     val songs: List<SongItem> = sections.playlistSongs()

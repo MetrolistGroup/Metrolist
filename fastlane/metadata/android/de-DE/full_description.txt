@@ -1,11 +1,11 @@
 - Songs und Videos von YT Music abspielen
 - unterstützt YouTube Music-Kontoanmeldung
 - Material 3
-- Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz
-- No ads
-- Listen Together with other people online in real-time
-- Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA
-- Importing backups/playlists from 30+ other clients and 6 different services
+Discord Rich Presence, Scrobbling über Last.fm und Listenbrainz
+- Keine Werbung
+- Gemeinsam Hören mit anderen Leuten online in Echtzeit
+- Casting an Google Cast, F-Cast, Lautsprecher von Sonos und über DLNA
+- Importieren von Backups/Playlist aus über 30 anderen Clients und 6 verschiedenen Diensten
 - Musikerkennung mit Shazam
 - Schneller Anbieter von benutzerdefinierten Liedtexten, Liedtextübersetzungen und Transkriptionen
 - Übersetzungen in über 15 Sprachen

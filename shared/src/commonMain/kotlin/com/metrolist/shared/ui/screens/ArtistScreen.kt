@@ -367,7 +367,7 @@ private fun ArtistScreenLayout(
             }
         }
 
-        if (isPullToRefreshSupported) {
+        if (isPullToRefreshSupported && !LocalIsTv.current) {
             var userRefreshing by remember { mutableStateOf(false) }
             val isLoadingNow by rememberUpdatedState(isLoading && hasContent)
             LaunchedEffect(userRefreshing) {
@@ -2036,7 +2036,7 @@ private fun ArtistCompactSongColumn(
                 val row: @Composable () -> Unit = {
                     val colors = animateCurrentSongColors(isCurrent)
                     val artworkShape = animatedCurrentSongArtworkShape(isCurrent, RoundedCornerShape(6.dp))
-                    val artworkRotation by rememberCurrentSongArtworkRotation(isCurrent, isSongPlaying)
+                    val artworkRotation = rememberCurrentSongArtworkRotation(isCurrent, isSongPlaying)
                     Row(
                         modifier =
                             Modifier
@@ -2054,7 +2054,7 @@ private fun ArtistCompactSongColumn(
                         Box(
                             Modifier
                                 .squareArtworkSlot(44.dp, if (isCurrent) 1f else song.previewAspectRatio)
-                                .turn { artworkRotation }
+                                .turn { artworkRotation.value }
                                 .clip(artworkShape),
                             contentAlignment = Alignment.Center,
                         ) {
@@ -2062,7 +2062,7 @@ private fun ArtistCompactSongColumn(
                                 modifier =
                                     Modifier
                                         .fillMaxSize()
-                                        .graphicsLayer { rotationZ = -artworkRotation },
+                                        .graphicsLayer { rotationZ = -artworkRotation.value },
                             ) {
                                 AsyncImage(
                                     url = song.previewThumbnailUrl,
@@ -2210,7 +2210,7 @@ private fun ArtistSongListItem(
     val contentColor = colors.content
     val subtitleColor = colors.subtitle
     val artworkShape = animatedCurrentSongArtworkShape(isCurrent, RoundedCornerShape(4.dp))
-    val artworkRotation by rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
+    val artworkRotation = rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
     Row(
         modifier =
             Modifier
@@ -2228,7 +2228,7 @@ private fun ArtistSongListItem(
         Box(
             Modifier
                 .squareArtworkSlot(40.dp, if (isCurrent) 1f else song.previewAspectRatio)
-                .turn { artworkRotation }
+                .turn { artworkRotation.value }
                 .clip(artworkShape),
             contentAlignment = Alignment.Center,
         ) {
@@ -2236,7 +2236,7 @@ private fun ArtistSongListItem(
                 modifier =
                     Modifier
                         .fillMaxSize()
-                        .graphicsLayer { rotationZ = -artworkRotation },
+                        .graphicsLayer { rotationZ = -artworkRotation.value },
             ) {
                 AsyncImage(url = song.previewThumbnailUrl, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             }

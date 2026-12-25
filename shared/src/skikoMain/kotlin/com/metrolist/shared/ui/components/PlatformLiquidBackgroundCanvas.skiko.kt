@@ -36,6 +36,7 @@ import org.jetbrains.skia.Rect
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
 import org.jetbrains.skia.SamplingMode
+import org.jetbrains.skia.Shader
 import org.jetbrains.skia.Surface
 import org.jetbrains.skia.impl.use
 import kotlin.math.ceil
@@ -51,6 +52,8 @@ import org.jetbrains.skia.ColorMatrix as SkiaColorMatrix
 
 private const val SCRIM_COLOR_1 = 0x80000000.toInt()
 private const val SCRIM_COLOR_2 = 0x0DFFFFFF
+private const val LIQUID_SHADER_MAX_SIDE = 160f
+private const val STATIC_BLUR_SHADER_MAX_SIDE = 512f
 
 private class ArtImageSlot : AutoCloseable {
     private var art: LayerArt? = null
@@ -373,11 +376,20 @@ private class ArtworkShaderRenderer : RememberObserver {
     private val builder = effect?.let { RuntimeShaderBuilder(it) }
     private val paint = Paint()
     private val textures = mutableListOf<Pair<TextureKey, BlurredTexture>>()
+    private var rasterSurface: Surface? = null
+    private var rasterSurfaceW: Int = 0
+    private var rasterSurfaceH: Int = 0
     private var snapshot: Image? = null
     private var picture: Picture? = null
+    private var pictureShader: Shader? = null
     private var snapshotSource: Image? = null
     private var snapshotPrevious: Image? = null
-    private var snapshotKey: List<Any?>? = null
+    private var snapshotW: Float = Float.NaN
+    private var snapshotH: Float = Float.NaN
+    private var snapshotStyle: ArtworkBackdropStyle? = null
+    private var snapshotAlpha: Float = Float.NaN
+    private var snapshotTime: Long = Long.MIN_VALUE
+    private var snapshotSoftware: Boolean = false
     var available by mutableStateOf(builder != null)
         private set
 
@@ -464,37 +476,86 @@ private class ArtworkShaderRenderer : RememberObserver {
         val w = scope.size.width
         val h = scope.size.height
         if (!isDesktop) {
-            return drawShader(w, h, active, previous, alpha, time, style) { shaderPaint ->
+            return drawShader(w, h, w, h, active, previous, alpha, time, style) { shaderPaint ->
                 scope.drawIntoCanvas { it.skiaCanvas.drawRect(Rect.makeWH(w, h), shaderPaint) }
             }
         }
-        // Window repaints such as seek bar ticks replay the last snapshot; the shader reruns only when this key changes.
-        val key = listOf(w, h, style, alpha, time, softwareRendering)
-        if (snapshotSource !== active || snapshotPrevious !== previous || snapshotKey != key) {
+        // Window repaints such as seek bar ticks replay the last snapshot; the shader reruns only when inputs change.
+        val keyMatches =
+            snapshotSource === active &&
+                snapshotPrevious === previous &&
+                snapshotW == w &&
+                snapshotH == h &&
+                snapshotStyle == style &&
+                snapshotAlpha == alpha &&
+                snapshotTime == time &&
+                snapshotSoftware == softwareRendering
+        if (!keyMatches) {
             releaseSnapshot()
-            if (softwareRendering) {
-                Surface.makeRasterN32Premul(ceil(w).toInt(), ceil(h).toInt()).use { surface ->
-                    val drawn = drawShader(w, h, active, previous, alpha, time, style) { surface.canvas.drawRect(Rect.makeWH(w, h), it) }
-                    if (!drawn) return false
-                    snapshot = surface.makeImageSnapshot()
-                }
+            // Liquid and static blurred backdrops sample a 128 px preblurred texture. Rasterizing into a small
+            // target image avoids SkPictureShader re-expanding localMatrix back to full viewport GPU textures and
+            // stops 20 Hz Liquid ticks from churning the 32 MiB Skiko GPU cache.
+            val (renderW, renderH, useDownscaledRaster) = desktopRenderTarget(w, h, style)
+            if (softwareRendering || useDownscaledRaster) {
+                val surface = obtainRasterSurface(renderW, renderH)
+                surface.canvas.clear(0)
+                val drawn =
+                    drawShader(
+                        w = renderW.toFloat(),
+                        h = renderH.toFloat(),
+                        fullW = w,
+                        fullH = h,
+                        active = active,
+                        previous = previous,
+                        alpha = alpha,
+                        time = time,
+                        style = style,
+                    ) { surface.canvas.drawRect(Rect.makeWH(renderW.toFloat(), renderH.toFloat()), it) }
+                if (!drawn) return false
+                snapshot = surface.makeImageSnapshot()
             } else {
-                // Skia's GPU backend renders a picture shader into a texture once and reuses it by picture ID.
-                // shortcut: Skia caps that texture at 4 MP, so larger windows get a bilinear upscale of the blurred output.
+                // Full-resolution static backdrops (mirror seam / custom crop) stay in a GPU PictureShader.
                 PictureRecorder().use { recorder ->
-                    val canvas = recorder.beginRecording(Rect.makeWH(w, h))
-                    val drawn = drawShader(w, h, active, previous, alpha, time, style) { canvas.drawRect(Rect.makeWH(w, h), it) }
+                    val canvas = recorder.beginRecording(Rect.makeWH(renderW.toFloat(), renderH.toFloat()))
+                    val drawn =
+                        drawShader(
+                            w = renderW.toFloat(),
+                            h = renderH.toFloat(),
+                            fullW = w,
+                            fullH = h,
+                            active = active,
+                            previous = previous,
+                            alpha = alpha,
+                            time = time,
+                            style = style,
+                        ) { canvas.drawRect(Rect.makeWH(renderW.toFloat(), renderH.toFloat()), it) }
                     if (!drawn) return false
-                    picture = recorder.finishRecordingAsPicture()
+                    val recorded = recorder.finishRecordingAsPicture()
+                    picture = recorded
+                    pictureShader = recorded.makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, FilterMode.LINEAR)
                 }
             }
             snapshotSource = active
             snapshotPrevious = previous
-            snapshotKey = key
+            snapshotW = w
+            snapshotH = h
+            snapshotStyle = style
+            snapshotAlpha = alpha
+            snapshotTime = time
+            snapshotSoftware = softwareRendering
         }
         scope.drawIntoCanvas { canvas ->
-            snapshot?.let { canvas.skiaCanvas.drawImage(it, 0f, 0f) }
-            picture?.makeShader(FilterTileMode.CLAMP, FilterTileMode.CLAMP, FilterMode.LINEAR)?.use { shader ->
+            snapshot?.let { image ->
+                canvas.skiaCanvas.drawImageRect(
+                    image,
+                    Rect.makeWH(image.width.toFloat(), image.height.toFloat()),
+                    Rect.makeWH(w, h),
+                    SamplingMode.LINEAR,
+                    null,
+                    true,
+                )
+            }
+            pictureShader?.let { shader ->
                 paint.shader = shader
                 canvas.skiaCanvas.drawRect(Rect.makeWH(w, h), paint)
                 paint.shader = null
@@ -503,19 +564,71 @@ private class ArtworkShaderRenderer : RememberObserver {
         return true
     }
 
+    private fun obtainRasterSurface(
+        width: Int,
+        height: Int,
+    ): Surface {
+        val current = rasterSurface
+        if (current != null && rasterSurfaceW == width && rasterSurfaceH == height) {
+            return current
+        }
+        current?.close()
+        return Surface.makeRasterN32Premul(width, height).also {
+            rasterSurface = it
+            rasterSurfaceW = width
+            rasterSurfaceH = height
+        }
+    }
+
+    private fun desktopRenderTarget(
+        w: Float,
+        h: Float,
+        style: ArtworkBackdropStyle?,
+    ): Triple<Int, Int, Boolean> {
+        val maxSide = max(w, h)
+        val (scale, downscaledRaster) =
+            when {
+                style == null -> {
+                    val s = if (maxSide > LIQUID_SHADER_MAX_SIDE) LIQUID_SHADER_MAX_SIDE / maxSide else 1f
+                    s to true
+                }
+
+                style.mirrorSeam <= 0f && style.cropOverride == null -> {
+                    val blurScale = 1f / (style.blurRadiusPx / 16f).coerceIn(1f, 4f)
+                    val capScale = if (maxSide > STATIC_BLUR_SHADER_MAX_SIDE) STATIC_BLUR_SHADER_MAX_SIDE / maxSide else 1f
+                    minOf(blurScale, capScale) to true
+                }
+
+                else -> {
+                    1f to false
+                }
+            }
+        val rw = ceil(w * scale).toInt().coerceAtLeast(1)
+        val rh = ceil(h * scale).toInt().coerceAtLeast(1)
+        return Triple(rw, rh, downscaledRaster)
+    }
+
     private fun releaseSnapshot() {
         snapshot?.close()
         snapshot = null
+        pictureShader?.close()
+        pictureShader = null
         picture?.close()
         picture = null
         snapshotSource = null
         snapshotPrevious = null
-        snapshotKey = null
+        snapshotW = Float.NaN
+        snapshotH = Float.NaN
+        snapshotStyle = null
+        snapshotAlpha = Float.NaN
+        snapshotTime = Long.MIN_VALUE
     }
 
     private inline fun drawShader(
         w: Float,
         h: Float,
+        fullW: Float,
+        fullH: Float,
         active: Image,
         previous: Image?,
         alpha: Float,
@@ -527,7 +640,8 @@ private class ArtworkShaderRenderer : RememberObserver {
         return try {
             val ratio = active.width.toFloat() / active.height
             val crop = artworkCrop(w, h, ratio, style ?: ArtworkBackdropStyle(0f))
-            val radius = if (style == null) 11 else artworkBlurBucket(style.blurRadiusPx, crop[3])
+            val radiusScale = if (fullH > 0f) h / fullH else 1f
+            val radius = if (style == null) 11 else artworkBlurBucket(style.blurRadiusPx * radiusScale, crop[3])
             val activeTexture = texture(active, radius, style == null)
             val previousTexture =
                 previous?.let { texture(it, radius, style == null) } ?: activeTexture
@@ -563,6 +677,10 @@ private class ArtworkShaderRenderer : RememberObserver {
 
     private fun close() {
         releaseSnapshot()
+        rasterSurface?.close()
+        rasterSurface = null
+        rasterSurfaceW = 0
+        rasterSurfaceH = 0
         textures.forEach { it.second.close() }
         textures.clear()
         paint.close()

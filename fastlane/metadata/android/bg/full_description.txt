@@ -1,6 +1,6 @@
 - Blazingly fast interruption-free YouTube Music playback
 - YouTube Music login support, logged-out users can also enjoy the app
-- Material 3 Expressive design
+- Дизайн в стил Material 3 Expressive
 - Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz
 - No ads
 - Listen Together with other people online in real-time

@@ -12,7 +12,7 @@ FLATPAK_REPO_DIR ?= build/flatpak-repo
 .PHONY: help
 help:
 	@echo "Available targets:"
-	@echo "  deps                 Install Java 21 (SDKMAN) and Android SDK"
+	@echo "  deps                 Install Java 25 (SDKMAN) and Android SDK (Linux/macOS)"
 	@echo "  build                Build desktop app"
 	@echo "  build-clean           Clean and build desktop app"
 	@echo "  run                   Run desktop app"
