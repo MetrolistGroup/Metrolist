@@ -77,7 +77,6 @@
     <string name="search_lyrics">গানের কথা অনুসন্ধান</string>
     <string name="edit_song">গান সম্পাদনা করুন</string>
     <string name="song_title">শিরোনাম</string>
-    <string name="song_artists">শিল্পী</string>
     <string name="save">সংরক্ষণ</string>
     <string name="edit_playlist">প্লেলিস্ট সম্পাদনা করুন</string>
     <string name="create_playlist">প্লেলিস্ট তৈরি করুন</string>
@@ -209,8 +208,6 @@
     <string name="artist">শিল্পী</string>
     <string name="artist_latest_release">সর্বশেষ প্রকাশনা</string>
     <string name="error_occurred">একটি ত্রুটি ঘটেছে</string>
-    <string name="lyrics_romanization_enable">লাতিন অক্ষরে গানের কথা</string>
-    <string name="lyrics_romanization_enable_description">জাপানি, কোরীয় বা রুশের মতো ভাষায় গানের কথা কীভাবে উচ্চারণ করতে হয় তা লাতিন অক্ষরে দেখান</string>
     <string name="remove_from_favorites">প্রিয় তালিকা থেকে সরান</string>
     <string name="start_typing_to_search_music">YouTube Music-এ খুঁজতে টাইপ করা শুরু করুন</string>
     <string name="subscribers">সাবস্ক্রাইবার</string>
@@ -327,7 +324,6 @@
     <string name="imported_playlist">আমদানি করা প্লেলিস্ট</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">প্লেলিস্ট আমদানির অগ্রগতি</string>
-    <string name="startup_error_title">Metrolist চালু করতে ত্রুটি</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
