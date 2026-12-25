@@ -138,7 +138,6 @@
     <string name="select_songs">పాటలు ని ఎంచుకోండి</string>
     <string name="edit_song">పాటని సవరించండి</string>
     <string name="song_title">పాట పేరు</string>
-    <string name="song_artists">పాట పాడినవారు</string>
     <string name="save">భద్రపరుచుకోండి</string>
     <string name="edit_playlist">ప్లేలిస్ట్‌ను మార్చండి</string>
     <string name="edit_playlist_cover">ప్లేలిస్ట్ ముఖచిత్రాన్ని మార్చండి</string>
@@ -146,7 +145,6 @@
     <string name="playlist_cover_local_description">YouTube Musicలో మార్చకుండా ఈ డివైస్‌లో ముఖచిత్రాన్ని మార్చండి.</string>
     <string name="playlist_cover_youtube">యూట్యూబ్ మ్యూజిక్ తో సమకాలీకరించండి</string>
     <string name="edit_playlist_cover_note">ప్లేలిస్ట్ చిత్రాన్ని మార్చడానిుకి మీ ఖాతా మోబైల్ నంబర్‌తో లింక్ చేయబడి ఉండాలి, మరియు యుట్యుబ్ మ్యుజిక్ మిద ధృవీకరించబడి ఉండాలి</string>
-    <string name="edit_playlist_cover_note_wait">చిత్రాన్ని ఎంచుకున్న తర్వాత, మీ ప్లేలిస్ట్‌లో కొత్త ముఖచిత్రంగా కనిపించడానికి కొంచెం సేపు ఆగండి</string>
     <string name="choose_from_library">గ్రంథాలయం నుండి ఎంచుకోండి</string>
     <string name="remove_custom_image">అనుకూలీకరించిన చిత్రం తొలగించండి</string>
     <string name="playlist_cover_update_failed">ప్లేలిస్ట్ ముఖచిత్రాన్ని మార్చలేక బడింది</string>
@@ -708,7 +706,6 @@
     <string name="legacy_recovery_export_failed">పాత గ్రంథాలయం ఎగుమతి చేయలేకపోయాము</string>
     <string name="foreign_import_success">%1$d పాటలు, %2$d నచ్చినవి, %3$d ప్లేలిస్ట్‌లు మరియు %4$d విన్న పాటలు దిగుమతి అయ్యాయి</string>
     <string name="foreign_import_unsupported">ఈ ఫైల్ మద్దతు ఉన్న పాట యాప్ నుండి బ్యాకప్ కాదు</string>
-    <string name="foreign_import_failed">దిగుమతి అవ్వలేకపోయింది : %1$s</string>
     <string name="foreign_import_error_generic">బ్యాకప్ దిగుమతి అవ్వలేకపోయింది</string>
     <string name="backup_sensitive_title">రహస్యమైన బ్యాకప్</string>
     <string name="backup_sensitive_message">బ్యాకప్‌లలో మీ ఎ.పి.ఐ (API) తాళాలు, ఖాతా వివరాలు, అనుమతించే కుకీలు, సెషన్ టోకేన్ లు, మరియు ఇంకా రహస్యమైన వివరాలు ఉంటాయి. ఈ ఫైల్ ఉంటే ఎవ్వరైనా మీ ఖాతాలు వాడగలరు. సురక్షితంగా దాచుకోండి. ఎవరికీ ఇవ్వవద్దు.</string>
@@ -752,7 +749,6 @@
     <string name="listenbrainz_invalid_server_url">Http లేదా https అడ్రస్ రాయండి</string>
     <string name="scrobble_create_account">ఖాతాని సృష్టించండి</string>
     <string name="scrobbling">స్క్రోబ్లింగ్ (Scrobbling)</string>
-    <string name="scrobble_service">కార్యం</string>
     <string name="scrobble_connected_as">%1$s లాగా జోడఇంచాము</string>
     <string name="sonosphere_enable_description">విన్న పాటలు Sonosphereకు పంపించండి</string>
     <string name="sonosphere_now_playing_description">ప్రస్తుతం వినటున్న పాట Sonosphere మీద చూపించండి</string>
@@ -953,7 +949,6 @@
     <string name="album">ఆల్బమ్</string>
     <string name="album_no_songs">ఈ ఆల్బమ్‌లో పాటలు లేవు</string>
     <string name="already_in_playlist">ఇప్పటికే అక్కడ ఉన్నాము</string>
-    <string name="already_in_playlist_name">ఇప్పటికే %1$s లో ఉంది</string>
     <string name="artist">కళాకారుడు</string>
     <string name="artist_latest_release">తాజా విడుదల</string>
     <string name="artist_link">కళాకారుడి లింక్</string>
@@ -1054,11 +1049,8 @@
     <string name="local_file">స్థానిక ఫైల</string>
     <string name="lock_queue">క్యుకు బీగమువేయండి</string>
     <string name="login_failed_with_error">అనుమతి అవ్వలేకపోయింది: %1$s</string>
-    <string name="lyrics_romanization_enable">సాహిత్యాన్ని లాటిన్ అక్షరాల్లో చూపించండి</string>
-    <string name="lyrics_romanization_enable_description">జపనీస్, కొరియన్ లేదా రష్యన్ వంటి భాషల్లోని సాహిత్యాన్ని ఎలా పలకాలో లాటిన్ అక్షరాల్లో చూపించండి</string>
     <string name="playlist_unavailable">ప్లేలిస్ట్ అందుబాటులో లేదు</string>
     <string name="playlist_update_failed">ప్లేలిస్థ నవీకరణ అవ్వలేకపోయింది</string>
-    <string name="play_playlist">ప్లేలిస్ట్ వినండి</string>
     <string name="play_track_by_artist">%2$s పాడిన %1$sను వినండి</string>
     <string name="podcast">పాడ్‌కాస్ట్‌</string>
     <string name="queued_song">%1$s క్యూలో పెట్టారు</string>
@@ -1225,7 +1217,6 @@
     <string name="imported_playlist">ప్లేజాబితా దిగుమతి చేయబడింది</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">ప్లేలిస్ట్ దిగుమతి పురోగతి</string>
-    <string name="startup_error_title">Metrolist ప్రారంభ లోపం</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
