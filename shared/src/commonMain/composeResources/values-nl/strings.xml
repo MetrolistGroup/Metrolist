@@ -735,8 +735,6 @@
     <string name="remove_recent_search_item_action">Verwijder van recente zoekopdrachten</string>
     <string name="remove_selected_count">Verwijder (%1$d)</string>
     <string name="rename">Naam wijzigen</string>
-    <string name="rename_playlist">Naam van afspeellijst wijzigen</string>
-    <string name="rename_playlist_description">Verander naam van afspeellijst</string>
     <string name="replace">Vervangen</string>
     <string name="required">Verplicht</string>
     <string name="saved">Opgeslagen</string>
