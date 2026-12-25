@@ -363,16 +363,18 @@ class AudioCacheManager(
         song: SongItem,
         resource: PlaybackResource? = null,
         urgent: Boolean = resource != null,
+        localOnly: Boolean = false,
     ): File? =
         withContext(Dispatchers.IO) {
             val id = resource?.videoId ?: song.id
-            automixLock.song(id) { prepareMixSource(if (song.id == id) song else song.copy(id = id), resource, urgent) }
+            automixLock.song(id) { prepareMixSource(if (song.id == id) song else song.copy(id = id), resource, urgent, localOnly) }
         }
 
     private suspend fun prepareMixSource(
         song: SongItem,
         playback: PlaybackResource?,
         urgent: Boolean,
+        localOnly: Boolean,
     ): File? {
         // A file: playback URL can point straight back to a rejected cache entry.
         val entry =
@@ -399,6 +401,7 @@ class AudioCacheManager(
                     it.isMixAudio()
                 }
             if (local != null) return keepMixSource(local, urgent)
+            if (localOnly) return null
 
             val tempFile = File.createTempFile("$safeId.".padEnd(3, '_'), ".tmp", directory)
             allocated = tempFile
@@ -515,8 +518,10 @@ class AudioCacheManager(
     private fun keepMixSource(
         file: File,
         urgent: Boolean,
-    ): File =
+    ): File? =
         synchronized(recentMixFiles) {
+            // Another song's trim may have removed this file during validation.
+            if (!file.isFile) return@synchronized null
             if (urgent) {
                 recentMixFiles.remove(file)
                 recentMixFiles.add(file)

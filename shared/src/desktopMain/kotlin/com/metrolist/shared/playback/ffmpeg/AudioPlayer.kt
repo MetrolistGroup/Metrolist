@@ -450,7 +450,7 @@ class AudioPlayer(
                         }
 
                         // A Custom transition can end mid-song; the track then ends there instead of at the decoder's end.
-                        val atAutomixHandoff = frame.data != null && r.automixHandoffReached(getDuration())
+                        val atAutomixHandoff = frame.data != null && r.isAutomixArmed && r.automixHandoffReached(getDuration())
                         if (frame.data == null || atAutomixHandoff) {
                             endedAtAutomixHandoff = atAutomixHandoff
                             val completionSeekVersion = frame.seekVersion

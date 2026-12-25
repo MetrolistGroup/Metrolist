@@ -154,6 +154,7 @@ import com.metrolist.shared.playback.mixingPair
 import com.metrolist.shared.playback.normalizationGain
 import com.metrolist.shared.playback.observePlaybackCheckpoints
 import com.metrolist.shared.playback.playbackAudioQuality
+import com.metrolist.shared.playback.playbackNormalizationGain
 import com.metrolist.shared.playback.shouldSkipAfterPlaybackFailure
 import com.metrolist.shared.playback.sponsorblock.observeSponsorBlockSkipping
 import com.metrolist.shared.scrobble.ScrobbleManager
@@ -3793,9 +3794,24 @@ class MusicService :
 
     /** A complete local copy of [song] with its loudness gain, for the transition editor's live preview. */
     suspend fun mixPreviewSource(song: SongItem): MixPreviewSource? {
-        val resource = fetchPlaybackResource(song, wantVideo = false).resource ?: return null
-        val file = audioCacheManager.automixSourceFile(song, resource) ?: return null
-        return MixPreviewSource(file.path, resource.normalizationGain())
+        val resource = fetchPlaybackResource(song, wantVideo = false).resource
+        // Analysis may have kept verified audio even when the regular player has no offline source.
+        val file = audioCacheManager.automixSourceFile(song, resource, urgent = true, localOnly = resource == null) ?: return null
+        if (resource != null) return MixPreviewSource(file.path, resource.normalizationGain())
+        return withContext(Dispatchers.IO) {
+            val stored = database.dao().format(song.id).first()
+            val bytes = file.length()
+            if (bytes == 0L) return@withContext null
+            val format = stored?.takeIf { it.contentLength == bytes }
+            val gain =
+                playbackNormalizationGain(
+                    loudnessDb = format?.loudnessDb,
+                    enabled = Settings.shared.audioNormalization,
+                    level = Settings.shared.loudnessLevel,
+                    perceptualLoudnessDb = format?.perceptualLoudnessDb,
+                )
+            MixPreviewSource(file.path, gain)
+        }
     }
 
     private suspend fun fetchPlaybackResource(

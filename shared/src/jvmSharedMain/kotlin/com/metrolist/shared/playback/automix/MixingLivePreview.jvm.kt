@@ -63,7 +63,12 @@ private class PreviewTrack(
     ) = pcm.readFrames(frame - offsetFrames, count, pcm.sampleRate)
 }
 
-actual class MixingLivePreview actual constructor() {
+actual class MixingLivePreview actual constructor(
+    private val onFocusLost: () -> Unit,
+) {
+    @Volatile actual var volume: Float = 0f
+    private val readyState = MutableStateFlow(false)
+    actual val ready: StateFlow<Boolean> = readyState.asStateFlow()
     private val statusState = MutableStateFlow(MixPreviewStatus.STOPPED)
     private val playheadState = MutableStateFlow<MixPreviewPlayhead?>(null)
     actual val status: StateFlow<MixPreviewStatus> = statusState.asStateFlow()
@@ -98,7 +103,7 @@ actual class MixingLivePreview actual constructor() {
         outgoingAnalysis: SongAnalysisEntity?,
         incomingAnalysis: SongAnalysisEntity?,
         spec: MixingTransitionSpec,
-    ) {
+    ): Boolean {
         outgoingTempo = outgoingAnalysis?.tempo
         incomingTempo = incomingAnalysis?.tempo
         outgoingGain = outgoing.gain
@@ -121,6 +126,7 @@ actual class MixingLivePreview actual constructor() {
                 val rate = first.pcm.sampleRate
                 this@MixingLivePreview.outgoing = first
                 this@MixingLivePreview.incoming = decode(directory, incomingFile, rate, incomingPart, isCancelled)
+                readyState.value = true
                 val wholeOutgoing = decode(directory, outgoingFile, rate, AutomixWindow.WHOLE, isCancelled)
                 this@MixingLivePreview.outgoing = wholeOutgoing
                 waveformState.value = MixPreviewWaveforms(outgoing = loudnessPeaks(wholeOutgoing.pcm, isCancelled))
@@ -135,8 +141,10 @@ actual class MixingLivePreview actual constructor() {
             } catch (error: Throwable) {
                 Logger.w(TAG, "Couldn't decode the preview", error)
                 loadFailed = true
+                readyState.value = false
             }
         }
+        return !loadFailed
     }
 
     private fun decode(
@@ -219,6 +227,13 @@ actual class MixingLivePreview actual constructor() {
 
     @Synchronized
     private fun loseFocus() {
+        if (closed || abandonFocus == null) return
+        releaseFocus()
+        onFocusLost()
+    }
+
+    @Synchronized
+    actual fun releaseFocus() {
         stop()
         abandonFocus?.invoke()
         abandonFocus = null
@@ -237,7 +252,7 @@ actual class MixingLivePreview actual constructor() {
         val last =
             synchronized(this) {
                 val running = session
-                loseFocus()
+                releaseFocus()
                 running
             }
         // The thread reads the files being closed.
@@ -414,6 +429,7 @@ actual class MixingLivePreview actual constructor() {
             private val pending = ArrayDeque<Pair<Long, (Long) -> MixPreviewPlayhead>>()
             private val samples = ShortArray(PREVIEW_BLOCK_FRAMES * 2)
             private var written = 0L
+            private var level = volume
 
             fun write(
                 audio: FloatArray,
@@ -421,9 +437,21 @@ actual class MixingLivePreview actual constructor() {
                 gain: Float,
                 head: (Long) -> MixPreviewPlayhead,
             ) {
-                for (i in 0 until frames * 2) samples[i] = s16(audio[i] * gain)
-                pending.addLast(written to head)
+                val target = volume
+                val ramp = if (level == target) 0 else minOf(frames, rate / 100)
+                for (frame in 0 until ramp) {
+                    val scale = gain * (level + (target - level) * (frame + 1) / ramp)
+                    val i = frame * 2
+                    samples[i] = s16(audio[i] * scale)
+                    samples[i + 1] = s16(audio[i + 1] * scale)
+                }
+                level = target
+                val scale = gain * level
+                for (i in ramp * 2 until frames * 2) samples[i] = s16(audio[i] * scale)
                 output.write(samples, frames)
+                // A stalled output clock must not retain an unbounded number of blend callbacks.
+                check(pending.size < 128) { "Preview output stalled" }
+                pending.addLast(written to head)
                 written += frames
                 report()
             }

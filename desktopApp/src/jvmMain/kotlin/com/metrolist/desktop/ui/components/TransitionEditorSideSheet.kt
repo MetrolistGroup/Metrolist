@@ -18,21 +18,22 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.dp
+import com.metrolist.desktop.deviceconnect.DesktopDeviceConnect
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.playback.MixingAnalysis
 import com.metrolist.desktop.state.playback.PlayerState
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.mixing.TransitionEditor
 import com.metrolist.shared.ui.mixing.TransitionEditorTarget
 import com.metrolist.shared.ui.mixing.TransitionPreviewHost
-import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.map
 
 /**
  * Wide enough for the waveforms, and for the editor's side-by-side layout on large windows, while leaving [primaryPaneWidth]
@@ -83,9 +84,15 @@ fun TransitionEditorSideSheet(
                             remember {
                                 TransitionPreviewHost(
                                     source = MixingAnalysis::previewSource,
-                                    pausePlayback = PlayerState::pause,
+                                    volume =
+                                        PlayerState.player.volume.map {
+                                            if (DesktopDeviceConnect.manager.remote.isFollowing) Settings.shared.volume else it
+                                        },
+                                    pausePlayback = ::pauseForMixPreview,
                                     playbackStarts =
-                                        snapshotFlow { PlayerState.isPlaying }.distinctUntilChanged().drop(1).filter { it },
+                                        PlayerState.player.isPlaying.drop(1).filter {
+                                            it && PlayerState.player.isPlaying.value && !DesktopDeviceConnect.manager.remote.isFollowing
+                                        },
                                 )
                             },
                     )
@@ -93,4 +100,12 @@ fun TransitionEditorSideSheet(
             }
         }
     }
+}
+
+private fun pauseForMixPreview(): Boolean {
+    if (PlayerState.isListenTogetherGuest()) return false
+    val remote = DesktopDeviceConnect.manager.remote
+    if (remote.isFollowing || PlayerState.castManager.state.value.isConnected) return true
+    if (!remote.hasActiveOrPendingSession) PlayerState.pause()
+    return !PlayerState.player.wantsPlayback && !PlayerState.player.isPlaying.value
 }

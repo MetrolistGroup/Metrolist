@@ -32,19 +32,22 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.listSaver
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
@@ -69,6 +72,7 @@ import com.metrolist.shared.generated.resources.mixing_preset_rise
 import com.metrolist.shared.generated.resources.mixing_preset_slam
 import com.metrolist.shared.generated.resources.mixing_preset_surge
 import com.metrolist.shared.generated.resources.mixing_preset_wave
+import com.metrolist.shared.generated.resources.mixing_save_failed
 import com.metrolist.shared.generated.resources.mixing_transition_auto
 import com.metrolist.shared.generated.resources.mixing_transition_custom
 import com.metrolist.shared.generated.resources.mixing_transition_title
@@ -92,6 +96,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -118,8 +123,17 @@ private val presetNames: Map<String, StringResource> =
 class TransitionDiscardGuard {
     internal var draft by mutableStateOf<TransitionEditorState?>(null)
     internal var pending by mutableStateOf<(() -> Unit)?>(null)
+    internal var restored: List<Any?> = emptyList()
 
-    val hasUnsavedEdits: Boolean get() = draft?.isDirty == true
+    val hasUnsavedEdits: Boolean get() = draft?.isDirty ?: restored.isNotEmpty()
+
+    companion object {
+        val Saver =
+            listSaver<TransitionDiscardGuard, Any?>(
+                save = { it.draft?.saveEdits() ?: it.restored },
+                restore = { fields -> TransitionDiscardGuard().apply { restored = fields } },
+            )
+    }
 
     /** Runs [leave] now, or once the user has agreed to discard the edits. */
     fun request(leave: () -> Unit) {
@@ -131,11 +145,25 @@ class TransitionDiscardGuard {
 class TransitionPreviewHost(
     /** A complete local copy of a song's audio, or null when it can't be had. */
     val source: suspend (SongItem) -> MixPreviewSource?,
-    /** Pauses normal playback before the preview plays. */
-    val pausePlayback: () -> Unit,
-    /** Emits when normal playback starts, where no audio focus tells the preview to stop. */
-    val playbackStarts: Flow<*>? = null,
-)
+    /** Returns false if local playback cannot be paused. */
+    val pausePlayback: () -> Boolean,
+    val playbackStarts: Flow<*>,
+    val volume: Flow<Float>,
+) {
+    internal var allowAutomatic = true
+    internal var onSuspend: (() -> Unit)? = null
+
+    /** Focus, route or visibility loss requires an explicit restart. */
+    fun suspendPreview() {
+        allowAutomatic = false
+        onSuspend?.invoke()
+    }
+}
+
+// Room can emit the same grid with a new waveform array, or fill in the key without changing analyzedAt.
+private fun SongAnalysisEntity?.matches(other: SongAnalysisEntity): Boolean =
+    this != null && detectorId == other.detectorId && keyName == other.keyName && bpm == other.bpm &&
+        beatsJson == other.beatsJson && downbeatsJson == other.downbeatsJson && waveform.contentEquals(other.waveform)
 
 /** One saved-or-Auto transition, loaded once; null while loading. */
 private class SavedTransition(
@@ -160,6 +188,8 @@ fun TransitionEditor(
     /** Shared with a host that can also close the editor or switch its pair. */
     guard: TransitionDiscardGuard = remember { TransitionDiscardGuard() },
 ) {
+    TransitionDiscardDialog(guard)
+    val requestClose = { guard.request(onClose) }
     val dao = remember { KoinPlatform.getKoin().get<MusicDatabase>().dao() }
     val playlistKey = mixingPlaylistKey(playlistId)
     val analyses = rememberSongAnalyses(remember(from.id, to.id) { listOf(from.id, to.id) }, enabled = true, withWaveform = true)
@@ -171,37 +201,66 @@ fun TransitionEditor(
     val loaded = saved ?: return
     // Editing waits for both analyses, so their arrival can't reset a draft.
     if (outgoing == null || incoming == null) {
-        AnalyzingPlaceholder(if (outgoing == null) from else to, onClose.takeIf { showClose }, modifier)
+        AnalyzingPlaceholder(if (outgoing == null) from else to, requestClose.takeIf { showClose }, modifier)
         return
     }
-    val state = remember(loaded) { TransitionEditorState(from, to, outgoing, incoming, loaded.row) }
+    val state =
+        remember(loaded, outgoing, incoming) {
+            val previous = guard.draft?.takeIf { it.from.id == from.id && it.to.id == to.id }
+            if (previous != null && previous.outgoing.matches(outgoing) && previous.incoming.matches(incoming)) {
+                previous
+            } else {
+                TransitionEditorState(from, to, outgoing, incoming, loaded.row).apply {
+                    restoreEdits(previous?.saveEdits() ?: guard.restored)
+                }
+            }
+        }
     val scope = rememberCoroutineScope()
+    var saving by remember(loaded) { mutableStateOf(false) }
+    var saveFailed by remember(loaded) { mutableStateOf(false) }
     DisposableEffect(state) {
         guard.draft = state
+        guard.restored = emptyList()
         onDispose {
             guard.draft = null
             guard.pending = null
         }
     }
-    val requestClose = { guard.request(onClose) }
-
     val audio = rememberEditorPreview(state, previewHost)
 
     TransitionEditorContent(
         state = state,
+        saving = saving,
+        saveFailed = saveFailed,
         onSave = {
-            scope.launch {
-                val row = state.toEntity(playlistKey, Clock.System.now().toEpochMilliseconds())
-                if (row != null) dao.upsert(row) else loaded.row?.let { dao.delete(it) }
-                MixingTransitionChanges.notifyChanged(playlistKey, from.id, to.id)
-                onClose()
+            if (!saving) {
+                saving = true
+                saveFailed = false
+                scope.launch {
+                    try {
+                        val row = state.toEntity(playlistKey, Clock.System.now().toEpochMilliseconds())
+                        if (row != null) dao.upsert(row) else loaded.row?.let { dao.delete(it) }
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (error: Exception) {
+                        Logger.w("TransitionEditor", "Couldn't save transition", error)
+                        saveFailed = true
+                        saving = false
+                        return@launch
+                    }
+                    MixingTransitionChanges.notifyChanged(playlistKey, from.id, to.id)
+                    onClose()
+                }
             }
         },
         onClose = requestClose.takeIf { showClose },
         audio = audio,
         modifier = modifier,
     )
+}
 
+@Composable
+private fun TransitionDiscardDialog(guard: TransitionDiscardGuard) {
     guard.pending?.let { leave ->
         AlertDialog(
             onDismissRequest = { guard.pending = null },
@@ -210,6 +269,7 @@ fun TransitionEditor(
             confirmButton = {
                 TextButton(onClick = {
                     guard.draft = null
+                    guard.restored = emptyList()
                     guard.pending = null
                     leave()
                 }) { Text(stringResource(Res.string.mixing_discard)) }
@@ -231,36 +291,67 @@ private fun rememberEditorPreview(
     host: TransitionPreviewHost?,
 ): StageAudio? {
     if (host == null) return null
-    val currentHost by rememberUpdatedState(host)
-    val engine = remember(state) { MixingLivePreview() }
-    var unavailable by remember(state) { mutableStateOf(false) }
+    var session by remember(state, host) { mutableStateOf(MixingLivePreview(host::suspendPreview)) }
+    val engine = session
+    var failed by remember(engine) { mutableStateOf(false) }
+    var pending by remember(state, host) { mutableStateOf<(MixingLivePreview.() -> Unit)?>(null) }
 
-    fun play(leadBars: Int) {
-        if (state.isNone || unavailable) return
-        currentHost.pausePlayback()
-        engine.play(leadBars)
+    fun stop() {
+        pending = null
+        session.stop()
     }
 
-    DisposableEffect(engine) { onDispose { engine.close() } }
-    val status = engine.status.collectAsState()
+    fun request(
+        automatic: Boolean = false,
+        start: MixingLivePreview.() -> Unit,
+    ) {
+        if (automatic && (!host.allowAutomatic || failed)) return
+        if (failed) session = MixingLivePreview(host::suspendPreview)
+        pending = start
+    }
+
+    DisposableEffect(engine) {
+        host.onSuspend = {
+            pending = null
+            engine.releaseFocus()
+        }
+        onDispose {
+            host.onSuspend = null
+            engine.close()
+        }
+    }
+    val playback = engine.status.collectAsState()
+    val status = remember(engine) { derivedStateOf { if (pending != null) MixPreviewStatus.LOADING else playback.value } }
     val playhead = engine.playhead.collectAsState()
     val waveforms = engine.waveforms.collectAsState()
+    LaunchedEffect(engine) { host.volume.collect { engine.volume = it } }
+    LaunchedEffect(host) { host.playbackStarts.collect { host.suspendPreview() } }
+    LaunchedEffect(engine, pending) {
+        val start = pending ?: return@LaunchedEffect
+        engine.ready.first { it }
+        if (pending !== start || !engine.ready.value) return@LaunchedEffect
+        pending = null
+        if (host.pausePlayback()) {
+            host.allowAutomatic = true
+            engine.update(state.toSpec())
+            engine.start()
+        }
+    }
     LaunchedEffect(engine) {
         val sources =
             try {
-                currentHost.source(state.from)?.let { from -> currentHost.source(state.to)?.let { from to it } }
+                host.source(state.from)?.let { from -> host.source(state.to)?.let { from to it } }
             } catch (error: CancellationException) {
                 throw error
             } catch (error: Exception) {
                 Logger.w("TransitionEditor", "No audio to preview", error)
                 null
             }
-        if (sources == null) {
-            unavailable = true
-            engine.stop()
-            return@LaunchedEffect
+        if (sources == null || !engine.load(sources.first, sources.second, state.outgoing, state.incoming, state.toSpec())) {
+            failed = true
+            pending = null
+            engine.releaseFocus()
         }
-        engine.load(sources.first, sources.second, state.outgoing, state.incoming, state.toSpec())
     }
     LaunchedEffect(engine) {
         var heard = state.toSpec()
@@ -274,35 +365,29 @@ private fun rememberEditorPreview(
                 if (dragging && moved) delay(DRAG_REST_MS)
                 heard = spec
                 if (state.isNone) {
-                    engine.stop()
+                    stop()
                 } else {
                     engine.update(spec)
-                    if (engine.status.value == MixPreviewStatus.STOPPED) play(leadBars = 1)
+                    if (engine.status.value == MixPreviewStatus.STOPPED && pending == null) {
+                        request(automatic = true) { play(leadBars = 1) }
+                    }
                 }
             }
     }
-    LaunchedEffect(engine) { currentHost.playbackStarts?.collect { engine.stop() } }
 
     return StageAudio(
         status = status,
         playhead = playhead,
         waveforms = waveforms,
         toggle = {
-            if (engine.status.value == MixPreviewStatus.STOPPED) {
-                engine.update(state.toSpec())
-                play(leadBars = 2)
+            if (status.value == MixPreviewStatus.STOPPED) {
+                request { play(leadBars = 2) }
             } else {
-                engine.stop()
+                stop()
             }
         },
-        playSong = { incoming, fromSeconds ->
-            if (!unavailable) {
-                currentHost.pausePlayback()
-                engine.update(state.toSpec())
-                engine.playSong(incoming, fromSeconds)
-            }
-        },
-        stop = engine::stop,
+        playSong = { incoming, fromSeconds -> request { playSong(incoming, fromSeconds) } },
+        stop = ::stop,
     )
 }
 
@@ -310,6 +395,8 @@ private fun rememberEditorPreview(
 @Composable
 internal fun TransitionEditorContent(
     state: TransitionEditorState,
+    saving: Boolean,
+    saveFailed: Boolean,
     onSave: () -> Unit,
     /** Null where the editor is swiped away instead. */
     onClose: (() -> Unit)?,
@@ -343,9 +430,16 @@ internal fun TransitionEditorContent(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             EditorHeader(onClose) {
-                Button(onClick = onSave, enabled = state.isDirty, modifier = Modifier.height(48.dp)) {
+                Button(onClick = onSave, enabled = !saving && state.isDirty, modifier = Modifier.height(48.dp)) {
                     Text(stringResource(Res.string.save))
                 }
+            }
+            if (saveFailed) {
+                Text(
+                    text = stringResource(Res.string.mixing_save_failed),
+                    color = MaterialTheme.colorScheme.error,
+                    modifier = Modifier.padding(horizontal = 16.dp).semantics { liveRegion = LiveRegionMode.Polite },
+                )
             }
             if (wide) {
                 // Tablets and wide panels: the songs get the larger pane, the recipe sits beside them.

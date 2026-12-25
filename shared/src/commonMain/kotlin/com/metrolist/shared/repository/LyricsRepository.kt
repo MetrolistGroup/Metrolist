@@ -1706,7 +1706,7 @@ class LyricsRepository(
 
     suspend fun getUserLyrics(videoId: String): String? = databaseDao?.cachedLyrics(videoId)?.userLyrics
 
-    suspend fun getUserLyricsDraft(videoId: String): String? = databaseDao?.cachedLyrics(videoId)?.userLyricsDraft
+    internal suspend fun getLyricsForEditing(videoId: String): LyricsEntity? = databaseDao?.cachedLyrics(videoId)
 
     suspend fun saveCustomLyrics(
         videoId: String,

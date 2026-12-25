@@ -35,10 +35,18 @@ class AutomixLyricsPreloader(
     )
 
     private var prepared: Prepared? = null
+    private var revision = 0L
     private var transition: AutomixInteraction? = null
     private var artwork: StateFlow<AutomixArtworkState?>? = null
     private val incoming = MutableStateFlow<LyricsUiState?>(null)
     val incomingLyrics = incoming.asStateFlow()
+
+    internal fun invalidate(songId: String) {
+        if (artwork?.value?.incomingSong?.id != songId) return
+        revision++
+        prepared = null
+        incoming.value = null
+    }
 
     fun ready(songId: String?): Prepared? =
         prepared?.takeIf {
@@ -64,7 +72,10 @@ class AutomixLyricsPreloader(
                 permission.collectLatest preload@{ allowed ->
                     if (finished) return@preload
                     try {
-                        prepared = withContext(Dispatchers.Default) { repository().prepare(mix, allowed) }
+                        val request = revision
+                        val result = withContext(Dispatchers.Default) { repository().prepare(mix, allowed) }
+                        if (revision != request) return@preload
+                        prepared = result
                         incoming.value = prepared?.state
                     } catch (error: CancellationException) {
                         throw error

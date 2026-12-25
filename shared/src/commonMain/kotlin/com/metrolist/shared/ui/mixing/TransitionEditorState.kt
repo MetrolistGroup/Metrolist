@@ -31,6 +31,7 @@ import com.metrolist.shared.playback.toMixSong
 import com.metrolist.shared.playback.toSpec
 import com.metrolist.shared.playback.transitionStartLimits
 import kotlin.math.abs
+import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 /** The editor's preset for "no saved transition": playback picks one. */
@@ -132,7 +133,7 @@ class TransitionEditorState(
     /** The curves the blend automates, for drawing over the songs. */
     val automation: MixAutomation get() = toSpec().automation()
 
-    private val initial: MixingTransitionSpec
+    private var initial: MixingTransitionSpec
 
     init {
         outgoingStart = (saved?.outgoingStartMs ?: auto.outgoingStartMs) / 1000.0
@@ -142,7 +143,37 @@ class TransitionEditorState(
         initial = draft()
     }
 
-    val isDirty: Boolean get() = draft() != initial
+    val isDirty: Boolean get() = if (isAuto) initial.presetId != AUTO_PRESET_ID else draft() != initial
+
+    // Save only on recreation or a new analysis, never while a point is moving.
+    internal fun saveEdits(): List<Any?> {
+        if (!isDirty) return emptyList()
+        return listOf(editing?.name) + initial.fields() + draft().fields()
+    }
+
+    internal fun restoreEdits(fields: List<Any?>) {
+        if (fields.isEmpty()) return
+        val values = fields.iterator()
+        val ingredient = (values.next() as String?)?.let(CustomIngredient::valueOf)
+        initial = values.readSpec()
+        val edited = values.readSpec()
+        if (edited.presetId == AUTO_PRESET_ID) {
+            selectPreset(AUTO_PRESET_ID)
+            return
+        }
+        presetId = edited.presetId
+        bars = edited.bars
+        beatMatch = edited.beatMatch
+        timedSeconds = edited.timedSeconds
+        outgoingStart = edited.outgoingStartMs / 1000.0
+        incomingStart = edited.incomingStartMs / 1000.0
+        volumeStyle = edited.volumeStyle
+        eqStyle = edited.eqStyle
+        filterStyle = edited.filterStyle
+        fxStyle = edited.fxStyle
+        customCurves = edited.customCurves ?: CustomCurves()
+        editing = ingredient
+    }
 
     /**
      * Moves the outgoing song's blend start by [deltaSeconds]; [snap] puts it on the nearest beat once the move ends, and
@@ -380,6 +411,59 @@ class TransitionEditorState(
 
     // The raw preset id, so Auto stays distinct from the recipe it plays.
     private fun draft() = toSpec().copy(presetId = presetId)
+}
+
+// The editor places points in thousandths. Two shorts per point keep even six full curves under 25 KiB.
+private fun List<CurvePoint>.coordinates() =
+    ShortArray(size * 2) { i ->
+        val point = this[i / 2]
+        ((if (i % 2 == 0) point.u else point.value) * 1000).roundToInt().toShort()
+    }
+
+private fun MixingTransitionSpec.fields(): List<Any?> =
+    listOf(
+        outgoingStartMs,
+        incomingStartMs,
+        bars,
+        presetId,
+        beatMatch,
+        volumeStyle,
+        eqStyle,
+        filterStyle,
+        fxStyle,
+        timedSeconds,
+        customCurves?.volume?.outgoing?.coordinates(),
+        customCurves?.volume?.incoming?.coordinates(),
+        customCurves?.eq?.outgoing?.coordinates(),
+        customCurves?.eq?.incoming?.coordinates(),
+        customCurves?.filter?.outgoing?.coordinates(),
+        customCurves?.filter?.incoming?.coordinates(),
+    )
+
+private fun Iterator<Any?>.readSpec(): MixingTransitionSpec {
+    fun points() =
+        (next() as ShortArray?)?.let { data ->
+            List(data.size / 2) { i -> CurvePoint(data[i * 2] / 1000.0, data[i * 2 + 1] / 1000.0) }
+        }
+
+    fun curve(): CustomCurve? {
+        val outgoing = points()
+        val incoming = points()
+        return if (outgoing != null && incoming != null) CustomCurve(outgoing, incoming) else null
+    }
+    return MixingTransitionSpec(
+        outgoingStartMs = next() as Long,
+        incomingStartMs = next() as Long,
+        bars = next() as Int,
+        presetId = next() as String,
+        beatMatch = next() as Boolean,
+        volumeStyle = next() as Int?,
+        eqStyle = next() as Int?,
+        filterStyle = next() as Int?,
+        fxStyle = next() as Int?,
+        timedSeconds = next() as Double?,
+        customCurves = CustomCurves(curve(), curve(), curve()).takeUnless { it.isEmpty },
+    )
 }
 
 private val NO_DOWNBEATS = DoubleArray(0)

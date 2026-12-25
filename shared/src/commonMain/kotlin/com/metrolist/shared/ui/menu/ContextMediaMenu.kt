@@ -79,6 +79,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
@@ -97,6 +99,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.ui.components.AutoPlaylistThumbnail
 import com.metrolist.shared.ui.components.DropdownMenu
+import com.metrolist.shared.ui.components.ExpressiveSwitch
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PlayerMenuActionIcon
 import com.metrolist.shared.ui.components.Popup
@@ -449,9 +452,16 @@ fun MediaContextMenu(
         thumbnailAspectRatio = model.thumbnailAspectRatio,
         isExplicit = model.isExplicit,
         primaryActions = if (topActions.size <= 3) topActions else model.primaryActions,
-        actionGroups = if (topActions.size <= 3) model.actionGroups else listOf(model.headerActions) + model.actionGroups,
+        actionGroups = model.contextGroups(topActions.size),
         subtitleLinks = model.subtitleLinks,
     )
+}
+
+private fun MediaMenuModel.contextGroups(topActionCount: Int): List<List<PlayerMenuAction>> {
+    if (topActionCount <= 3) return actionGroups
+    // Header toggles already change their icon and label (Like / Unlike) when shown as rows.
+    val rows = headerActions.map { if (it.selected == null) it else it.copy(selected = null) }
+    return listOf(rows) + actionGroups
 }
 
 @Composable
@@ -464,16 +474,7 @@ fun MediaContextMenu(
     CursorDropdownMenu(expanded, offset, onDismiss) {
         val menu = model()
         val topActions = menu.headerActions + menu.primaryActions
-        val groups =
-            (
-                if (topActions.size <=
-                    3
-                ) {
-                    menu.actionGroups
-                } else {
-                    listOf(menu.headerActions) + menu.actionGroups
-                }
-            ).filter { it.isNotEmpty() }
+        val groups = menu.contextGroups(topActions.size).filter { it.isNotEmpty() }
         Column(Modifier.width(360.dp).padding(horizontal = 8.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
             MediaContextMenuHeader(
                 menu.title,
@@ -666,7 +667,15 @@ fun ExpressiveMenuActionGroup(
         actions.forEachIndexed { index, action ->
             DropdownMenuItem(
                 onClick = action.onClick,
-                modifier = Modifier.fillMaxWidth().navigationPopupSource(),
+                modifier =
+                    Modifier.fillMaxWidth().navigationPopupSource().then(
+                        action.selected?.let {
+                            Modifier.semantics {
+                                role = Role.Switch
+                                toggleableState = ToggleableState(it)
+                            }
+                        } ?: Modifier,
+                    ),
                 text = {
                     Text(action.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 },
@@ -689,6 +698,10 @@ fun ExpressiveMenuActionGroup(
                 leadingIcon = {
                     PlayerMenuActionIcon(action, Modifier.size(22.dp))
                 },
+                trailingContent =
+                    action.selected?.let { selected ->
+                        { ExpressiveSwitch(checked = selected, onCheckedChange = null, enabled = action.enabled) }
+                    },
                 enabled = action.enabled,
             )
         }

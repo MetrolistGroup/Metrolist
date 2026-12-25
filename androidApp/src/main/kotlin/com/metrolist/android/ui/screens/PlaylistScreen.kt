@@ -56,6 +56,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -67,6 +68,9 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleStartEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.util.UnstableApi
 import coil3.ImageLoader
 import coil3.request.ImageRequest
@@ -239,7 +243,6 @@ fun PlaylistScreen(
     var showMenu by remember { mutableStateOf(false) }
     val addToPlaylist = LocalPlaylistAdder.current
     var exportSongs by remember { mutableStateOf<List<SongItem>?>(null) }
-    var editingTransition by remember(playlistId) { mutableStateOf<TransitionEditorTarget?>(null) }
     var selectedSongForMenu by remember { mutableStateOf<Pair<SongItem, String?>?>(null) }
     var showAddSongSheet by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
@@ -543,8 +546,12 @@ fun PlaylistScreen(
             )
         }
     val mixedPlaylistId = playlistInfo?.id?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
-    LaunchedEffect(mixedPlaylistId, songs, playerConnection) {
-        mixedPlaylistId?.let { playerConnection?.enqueueMixingAnalysis(it, songs) }
+    val editingTransition =
+        if (mixedPlaylistId != null) rememberSaveable(playlistId) { mutableStateOf<List<String>?>(null) } else null
+    if (mixedPlaylistId != null) {
+        LaunchedEffect(mixedPlaylistId, songs, playerConnection) {
+            playerConnection?.enqueueMixingAnalysis(mixedPlaylistId, songs)
+        }
     }
 
     fun playPlaylist(index: Int? = null) {
@@ -947,7 +954,12 @@ fun PlaylistScreen(
                     onSearchQueryChange = { searchQuery = it },
                     onEditTransition =
                         mixingOrigin?.takeIf { !selection.active }?.let { origin ->
-                            { from, to -> editingTransition = TransitionEditorTarget(origin, from, to) }
+                            {
+                                from,
+                                to,
+                                ->
+                                editingTransition?.value = listOf(origin, from.id, to.id, occurrenceKey(from), occurrenceKey(to))
+                            }
                         },
                     reorderMode = reorderMode,
                     onArtistClick = onArtistClick,
@@ -1064,11 +1076,25 @@ fun PlaylistScreen(
             }
         }
 
-        editingTransition?.let { target ->
+        editingTransition?.value?.let { ids ->
+            val guard = rememberSaveable(ids, saver = TransitionDiscardGuard.Saver) { TransitionDiscardGuard() }
+            // Restore only the same adjacent playable occurrences once the playlist has loaded.
+            val target =
+                remember(ids, mixingOrigin, displayedSongs) {
+                    val (origin, fromId, toId, fromKey, toKey) = ids
+                    if (origin != mixingOrigin) return@remember null
+                    val index = displayedSongs.indexOfFirst { it.id == fromId && !it.isUnavailable && occurrenceKey(it) == fromKey }
+                    if (index < 0) return@remember null
+                    var next = index + 1
+                    while (next < displayedSongs.size && displayedSongs[next].isUnavailable) next++
+                    val to = displayedSongs.getOrNull(next) ?: return@remember null
+                    if (to.id != toId || occurrenceKey(to) != toKey) return@remember null
+                    TransitionEditorTarget(origin, displayedSongs[index], to)
+                } ?: return@let
+
             fun close() {
-                editingTransition = null
+                editingTransition.value = null
             }
-            val guard = remember(target) { TransitionDiscardGuard() }
             // A swipe, Back or the scrim would hide the sheet before asking, so unsaved edits keep it open.
             val sheetState =
                 rememberModalSheetState(SheetValue.Hidden) { value ->
@@ -1076,6 +1102,23 @@ fun PlaylistScreen(
                     if (keepOpen) guard.request(::close)
                     !keepOpen
                 }
+            val lifecycle = LocalLifecycleOwner.current.lifecycle
+            val previewHost =
+                remember(playerConnection, lifecycle) {
+                    playerConnection?.let { connection ->
+                        TransitionPreviewHost(
+                            source = connection::mixPreviewSource,
+                            volume = connection.mixPreviewVolume,
+                            pausePlayback = {
+                                lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && connection.pauseForMixPreview()
+                            },
+                            playbackStarts = connection.mixPreviewPlaybackStarts,
+                        )
+                    }
+                }
+            LifecycleStartEffect(previewHost) {
+                onStopOrDispose { previewHost?.suspendPreview() }
+            }
             // Wider than a default sheet so tablets get the editor's side-by-side layout.
             AdaptiveModalBottomSheet(
                 onDismissRequest = { guard.request(::close) },
@@ -1088,10 +1131,7 @@ fun PlaylistScreen(
                     to = target.to,
                     guard = guard,
                     onClose = ::close,
-                    previewHost =
-                        playerConnection?.let { connection ->
-                            TransitionPreviewHost(connection::mixPreviewSource, connection::pauseForMixPreview)
-                        },
+                    previewHost = previewHost,
                 )
             }
         }

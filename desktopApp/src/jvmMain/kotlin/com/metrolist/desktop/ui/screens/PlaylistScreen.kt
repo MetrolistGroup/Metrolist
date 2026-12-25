@@ -226,8 +226,8 @@ fun PlaylistScreen(
     val mixingOrigin =
         playlistInfo?.id?.let { mixingQueueOrigin(it, sortMode, sortDirection, searchQuery.isNotBlank(), shuffled = false) }
     val mixedPlaylistId = playlistInfo?.id?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
-    LaunchedEffect(mixedPlaylistId, songs) {
-        mixedPlaylistId?.let { MixingAnalysis.enqueue(it, songs) }
+    if (mixedPlaylistId != null) {
+        LaunchedEffect(mixedPlaylistId, songs) { MixingAnalysis.enqueue(mixedPlaylistId, songs) }
     }
     // ponytail: switching chips while the editor has unsaved edits replaces it without asking.
     DisposableEffect(mixedPlaylistId) {
