@@ -1076,8 +1076,6 @@
     <string name="remove_from_favorites">ఇష్టమైనవాటి నుండి తొలగించండి</string>
     <string name="remove_selected_count">(%1$d) తొలగించండి</string>
     <string name="rename">పేరు మార్చండి</string>
-    <string name="rename_playlist">ప్లేలిస్ట పేరు మార్చండి</string>
-    <string name="rename_playlist_description">ప్లేలిస్ట పేరు మార్చండి</string>
     <string name="search_songs">పాటలు వెతకండి</string>
     <string name="see_all">అన్ని చుడండి</string>
     <string name="song_liked">మీకు ఈ పాట నచ్చింది</string>
