@@ -1116,8 +1116,6 @@
     <string name="remove_recent_search_item_action">Poista viimeaikaisista hauistasi</string>
     <string name="remove_selected_count">Poista (%1$d)</string>
     <string name="rename">Nimeä uudelleen</string>
-    <string name="rename_playlist">Nimeä soittolista uudelleen</string>
-    <string name="rename_playlist_description">Muuta soittolistan nimeä</string>
     <string name="replace">Korvaa</string>
     <string name="required">Vaaditaan</string>
     <string name="saved">Tallennettu</string>
@@ -1878,9 +1876,7 @@
     <string name="artist_actions">Artistin toiminnot</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">Luo soittolista</string>
-    <string name="rename_playlist_dialog_title">Nimeä soittolista uudelleen</string>
     <string name="playlist_create_action">Luo</string>
-    <string name="playlist_rename_action">Nimeä uudelleen</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_title">Tykätyt kappaleet</string>
     <string name="liked_songs_subtitle">Suosikkikappaleesi</string>
