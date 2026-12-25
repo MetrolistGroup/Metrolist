@@ -2113,7 +2113,6 @@
     <string name="import_notification_channel_desc">Hiển thị tiến trình và kết quả nhập danh sách phát</string>
     <string name="import_notification_in_progress">Đang nhập "%1$s"</string>
     <string name="import_notification_success">Đã nhập %1$d bài hát vào "%2$s"</string>
-    <string name="import_notification_partial">Đã nhập %1$d bài hát vào "%2$s" (không tìm thấy %3$d bài)</string>
     <string name="import_notification_failed">Không thể nhập "%1$s": %2$s</string>
     <string name="import_error_unsupported_link">Liên kết này không được nhận diện hoặc không được hỗ trợ.</string>
     <string name="import_error_empty_playlist">Danh sách phát không có bài hát nào nhập được.</string>
@@ -2202,7 +2201,6 @@
     <string name="csv_column_label">Cột %1$d</string>
     <string name="csv_named_column">Cột %1$d: %2$s</string>
     <string name="csv_url_column">URL hoặc ID YouTube</string>
-    <string name="csv_mapping_hint">Hãy chọn cột tiêu đề hoặc URL YouTube. Nghệ sĩ và album là tùy chọn. Mỗi trường dùng một cột khác nhau.</string>
     <string name="display_density">Mật độ hiển thị</string>
     <string name="enable_landscape_scaling">Co giãn khi xoay ngang</string>
     <string name="enable_landscape_scaling_desc">Co giãn giao diện cho màn hình lớn ở chế độ ngang</string>
