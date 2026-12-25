@@ -2302,7 +2302,6 @@
     <string name="import_notification_channel_desc">Zeigt den Fortschritt und die Ergebnisse von Playlist-Importen</string>
     <string name="import_notification_in_progress">Importiere "%1$s"</string>
     <string name="import_notification_success">%1$d Songs in "%2$s" importiert</string>
-    <string name="import_notification_partial">%1$d Songs in "%2$s" importiert (%3$d konnten nicht gefunden werden)</string>
     <string name="import_notification_failed">Import von "%1$s" fehlgeschlagen: %2$s</string>
     <string name="import_error_unsupported_link">Dieser Link wird nicht erkannt oder nicht unterstützt.</string>
     <string name="import_error_empty_playlist">Diese Playlist hat keine importierbaren Songs.</string>
@@ -2399,7 +2398,6 @@
     <string name="csv_column_label">Spalte %1$d</string>
     <string name="csv_named_column">Spalte %1$d : %2$s</string>
     <string name="csv_url_column">YouTube-URL oder ID</string>
-    <string name="csv_mapping_hint">Wähle eine Spalte für Titel oder YouTube-URL. Künstler und Album sind optional. Verwende für jedes Feld eine andere Spalte.</string>
     <string name="display_settings">Bildschirm</string>
     <string name="display_density">Anzeigedichte</string>
     <string name="refresh_rate_title">Bevorzugte Bildwiederholfrequenz</string>
