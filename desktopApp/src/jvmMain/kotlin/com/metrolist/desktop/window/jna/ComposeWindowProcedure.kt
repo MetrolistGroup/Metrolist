@@ -179,6 +179,12 @@ internal class ComposeWindowProcedure(
     }
 
     var isFullscreen: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                windowInfoDirty = true
+            }
+        }
 
     override fun callback(
         hWnd: HWND,
@@ -187,6 +193,18 @@ internal class ComposeWindowProcedure(
         lParam: LPARAM,
     ): LRESULT {
         if (uMsg == WM_NCDESTROY) isDestroyed = true
+        if (uMsg == WM_SIZE || uMsg == WM_MOVE || uMsg == WM_WINDOWPOSCHANGED || uMsg == WM_DPICHANGED) {
+            windowInfoDirty = true
+        }
+        if (uMsg == WM_SETTINGCHANGE) {
+            val changedKey = lParam.toLong().takeIf { it != 0L }?.let { Pointer(it).getWideString(0) }
+            if (changedKey == "ImmersiveColorSet") {
+                invalidateDesktopAccentColorCache()
+                windowTheme = currentSystemTheme
+                windowFrameColor = currentAccentColor()
+                isWindowFrameAccentColorEnabled = isAccentColorWindowFrame()
+            }
+        }
         if (taskbarButtonCreatedMessage != 0 && uMsg == taskbarButtonCreatedMessage) {
             EventQueue.invokeLater { if (!isDestroyed) taskbarGeneration++ }
         }
@@ -278,7 +296,6 @@ internal class ComposeWindowProcedure(
             }
 
             WM_SIZE -> {
-                windowInfoDirty = true
                 width = lParam.toInt() and 0xFFFF
                 height = (lParam.toInt() shr 16) and 0xFFFF
                 val minimized = wParam.toInt() == SIZE_MINIMIZED
@@ -346,20 +363,10 @@ internal class ComposeWindowProcedure(
             }
 
             WM_SETTINGCHANGE -> {
-                val changedKey = lParam.toLong().takeIf { it != 0L }?.let { Pointer(it).getWideString(0) }
-                if (changedKey == "ImmersiveColorSet") {
-                    invalidateDesktopAccentColorCache()
-                    windowTheme = currentSystemTheme
-                    windowFrameColor = currentAccentColor()
-                    isWindowFrameAccentColorEnabled = isAccentColorWindowFrame()
-                }
                 User32Extend.instance?.CallWindowProc(defaultWindowProcedure, hWnd, uMsg, wParam, lParam) ?: LRESULT(0)
             }
 
             else -> {
-                if (uMsg == WM_MOVE || uMsg == WM_WINDOWPOSCHANGED || uMsg == WM_DPICHANGED) {
-                    windowInfoDirty = true
-                }
                 if (uMsg == WM_ACTIVATE) {
                     isWindowActive = wParam.toInt() != WA_INACTIVE
                 }

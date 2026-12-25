@@ -5,27 +5,28 @@ import com.metrolist.shared.utils.OsUtil
 import com.sun.jna.platform.win32.Advapi32Util
 import com.sun.jna.platform.win32.WinReg
 
-@Volatile
+private val accentCacheLock = Any()
 private var accentCachePopulated = false
-
-@Volatile
 private var cachedAccentArgb: Int? = null
 
 internal fun invalidateDesktopAccentColorCache() {
-    accentCachePopulated = false
-    cachedAccentArgb = null
+    synchronized(accentCacheLock) {
+        accentCachePopulated = false
+        cachedAccentArgb = null
+    }
 }
 
-private fun readCachedWindowsAccentColor(): Int? {
-    if (accentCachePopulated) return cachedAccentArgb
-    val value =
-        runCatching {
-            Advapi32Util.registryGetIntValue(WinReg.HKEY_CURRENT_USER, "SOFTWARE\\Microsoft\\Windows\\DWM", "AccentColor")
-        }.getOrNull()
-    cachedAccentArgb = value
-    accentCachePopulated = true
-    return value
-}
+private fun readCachedWindowsAccentColor(): Int? =
+    synchronized(accentCacheLock) {
+        if (accentCachePopulated) return cachedAccentArgb
+        val value =
+            runCatching {
+                Advapi32Util.registryGetIntValue(WinReg.HKEY_CURRENT_USER, "SOFTWARE\\Microsoft\\Windows\\DWM", "AccentColor")
+            }.getOrNull()
+        cachedAccentArgb = value
+        accentCachePopulated = true
+        value
+    }
 
 internal fun resolveDesktopSeedColor(
     configured: Color,

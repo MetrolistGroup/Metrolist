@@ -28,7 +28,9 @@ internal class MacOsPhysicalKeyCapture : PlatformPhysicalKeyCapture {
 
     @Volatile private var tap: Pointer? = null
 
-    @Volatile private var activeRunLoop: Pointer? = null
+    private var activeRunLoop: Pointer? = null
+
+    private var activeSource: Pointer? = null
 
     private var restartOnExit = false
 
@@ -47,7 +49,7 @@ internal class MacOsPhysicalKeyCapture : PlatformPhysicalKeyCapture {
             return
         }
 
-        val (currentWorker, stopRunLoop) =
+        val currentWorker =
             lifecycleLock.withLock {
                 requested = false
                 restartOnExit = false
@@ -56,11 +58,21 @@ internal class MacOsPhysicalKeyCapture : PlatformPhysicalKeyCapture {
                 available = false
                 tap = null
                 val loop = activeRunLoop
+                val source = activeSource
                 activeRunLoop = null
+                activeSource = null
                 pending.clear()
-                worker to loop
+                if (loop != null) {
+                    // Remove the sole run-loop source and stop while holding lifecycleLock: the worker cannot exit
+                    // and free its borrowed CFRunLoopRef before this returns, and an empty mode causes a racing
+                    // CFRunLoopRunInMode entry to return immediately instead of sleeping.
+                    if (source != null) {
+                        val _ = runCatching { MacCoreFoundation.INSTANCE.CFRunLoopRemoveSource(loop, source, COMMON_RUN_LOOP_MODES) }
+                    }
+                    val _ = runCatching { MacCoreFoundation.INSTANCE.CFRunLoopStop(loop) }
+                }
+                worker
             }
-        stopRunLoop?.let { val _ = runCatching { MacCoreFoundation.INSTANCE.CFRunLoopStop(it) } }
         currentWorker?.join(1_000)
         lifecycleLock.withLock {
             if (worker === currentWorker && currentWorker?.isAlive != true) worker = null
@@ -118,17 +130,18 @@ internal class MacOsPhysicalKeyCapture : PlatformPhysicalKeyCapture {
             eventTap = activeTap
             val currentRunLoop = coreFoundation.CFRunLoopGetCurrent()
             runLoop = currentRunLoop
-            val activeSource = coreFoundation.CFMachPortCreateRunLoopSource(null, activeTap, 0L) ?: return
-            source = activeSource
+            val activeRunLoopSource = coreFoundation.CFMachPortCreateRunLoopSource(null, activeTap, 0L) ?: return
+            source = activeRunLoopSource
             val activated =
                 lifecycleLock.withLock {
                     if (!requested || workerGeneration != generation) {
                         false
                     } else {
-                        coreFoundation.CFRunLoopAddSource(currentRunLoop, activeSource, COMMON_RUN_LOOP_MODES)
+                        coreFoundation.CFRunLoopAddSource(currentRunLoop, activeRunLoopSource, COMMON_RUN_LOOP_MODES)
                         coreGraphics.CGEventTapEnable(activeTap, true)
                         tap = activeTap
                         activeRunLoop = currentRunLoop
+                        activeSource = activeRunLoopSource
                         activeGeneration = generation
                         available = true
                         true
@@ -144,20 +157,24 @@ internal class MacOsPhysicalKeyCapture : PlatformPhysicalKeyCapture {
             available = false
         } finally {
             ready.countDown()
-            lifecycleLock.withLock {
-                available = false
-                if (tap === eventTap) {
-                    tap = null
-                    activeGeneration = 0L
+            val shouldRemoveSource =
+                lifecycleLock.withLock {
+                    available = false
+                    if (tap === eventTap) {
+                        tap = null
+                        activeGeneration = 0L
+                    }
+                    val stillRegistered = activeRunLoop === runLoop && activeSource === source && runLoop != null && source != null
+                    if (activeRunLoop === runLoop) {
+                        activeRunLoop = null
+                        activeSource = null
+                    }
+                    stillRegistered
                 }
-                if (activeRunLoop === runLoop) {
-                    activeRunLoop = null
-                }
-            }
             // Releasing alone leaves the tap registered while the run loop retains its source. WindowServer keeps
             // queueing key events for the unserviced port and replays them into the focused app when the process exits.
             eventTap?.let { MacCoreGraphics.INSTANCE.CGEventTapEnable(it, false) }
-            if (runLoop != null && source != null) {
+            if (shouldRemoveSource && runLoop != null && source != null) {
                 MacCoreFoundation.INSTANCE.CFRunLoopRemoveSource(runLoop, source, COMMON_RUN_LOOP_MODES)
             }
             eventTap?.let(MacCoreFoundation.INSTANCE::CFMachPortInvalidate)
@@ -202,7 +219,7 @@ internal class MacOsPhysicalKeyCapture : PlatformPhysicalKeyCapture {
         const val EVENT_TAP_DISABLED_BY_TIMEOUT = -2
         const val EVENT_TAP_DISABLED_BY_USER_INPUT = -1
         const val KEY_DOWN_EVENT_MASK = 1L shl KEY_DOWN_EVENT_TYPE
-        const val RUN_LOOP_POLL_SECONDS = 2.0
+        const val RUN_LOOP_POLL_SECONDS = 60.0
         val COMMON_RUN_LOOP_MODES: Pointer =
             NativeLibrary
                 .getInstance("CoreFoundation")
