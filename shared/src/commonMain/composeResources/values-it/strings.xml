@@ -496,6 +496,7 @@
     <string name="app_icon_gradient_light">Gradiente Chiaro</string>
     <string name="app_icon_train_black">Train Nero</string>
     <string name="app_icon_train_white">Train Bianco</string>
+    <string name="app_icon_christmas">Natale</string>
     <string name="app_icon_palestine">Palestina</string>
     <string name="app_icon_palestine_keffiyeh_soft">Keffiyeh Tenue</string>
     <string name="app_icon_palestine_keffiyeh_gray">Keffiyeh Grigio</string>
@@ -915,6 +916,7 @@
     <string name="updates_changelogs">Registri delle modifiche</string>
     <string name="updates_last_check">Ultimo controllo</string>
     <string name="updates_pending_title">Aggiornamento in attesa</string>
+    <string name="updates_downloading_title">Download dell'aggiornamento in corso</string>
     <string name="updates_installing_title">Installazione dell'aggiornamento</string>
     <string name="updates_installing_description">Download e installazione dell'aggiornamento</string>
     <string name="updates_installing_prompt_description">Conferma il messaggio di aggiornamento di sistema, se visualizzato. Metrolist si chiuderà brevemente mentre Android applica l'aggiornamento.</string>
@@ -2025,6 +2027,7 @@
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
     <string name="edit_sidebar">Modifica barra laterale</string>
+    <string name="edit_sidebar_summary">Mostra, nascondi o riordina gli elementi della barra laterale</string>
     <string name="exit_fullscreen">Esci da schermo intero</string>
     <string name="fullscreen">Schermo intero</string>
     <string name="go_back">Vai indietro</string>
@@ -2340,12 +2343,18 @@
     <string name="import_status_matching_tracks_short">Abbinamento: %1$d di %2$d…</string>
     <string name="import_status_saving_tracks">Salvataggio nella libreria: %1$d / %2$d…</string>
     <string name="import_status_completed">Importazione completata</string>
+    <plurals name="import_unresolved_songs">
+        <item quantity="one">Impossibile caricare o associare %1$d brano.</item>
+        <item quantity="many">Impossibile caricare o associare %1$d brani.</item>
+        <item quantity="other">Impossibile caricare o associare %1$d brani.</item>
+    </plurals>
     <string name="import_status_failed">Importazione non riuscita</string>
     <string name="import_notification_progress_channel_name">Avanzamento importazione playlist</string>
     <string name="import_notification_channel_name">Importazione playlist</string>
     <string name="import_notification_channel_desc">Mostra l'avanzamento e i risultati dell'importazione delle playlist</string>
     <string name="import_notification_in_progress">Importazione di “%1$s”</string>
     <string name="import_notification_success">Importati %1$d brani in “%2$s”</string>
+    <string name="import_notification_partial">%1$d brani importati in "%2$s" (%3$d non è stato possibile caricarli o associarli)</string>
     <string name="import_notification_failed">Impossibile importare “%1$s”: %2$s</string>
     <string name="import_error_unsupported_link">Questo link non è riconosciuto o supportato.</string>
     <string name="import_error_empty_playlist">La playlist non ha brani importabili.</string>
@@ -2442,6 +2451,7 @@
     <string name="csv_column_label">Colonna %1$d</string>
     <string name="csv_named_column">Colonna %1$d: %2$s</string>
     <string name="csv_url_column">URL o ID YouTube</string>
+    <string name="csv_mapping_hint">Scegli una colonna per il titolo o per l'URL di YouTube. Senza artista, verranno importate solo le corrispondenze univoche del titolo. Usa una colonna diversa per ciascun campo.</string>
     <string name="display_settings">Schermo</string>
     <string name="display_density">Densità display</string>
     <string name="refresh_rate_title">Frequenza di aggiornamento preferita</string>
@@ -2735,9 +2745,11 @@
     </plurals>
     <string name="queue_youtube_history_paused_desc">Riprendi la cronologia di ascolto per mettere in coda le riproduzioni quando sei offline</string>
     <string name="search_online_failed">Impossibile cercare online. Controlla la connessione e riprova.</string>
+    <string name="music_link_failed">Impossibile aprire questo link di Spotify o Apple Music. Controlla il link e la tua connessione, quindi riprova.</string>
     <string name="youtube_request_failed">Impossibile caricare il contenuto da YouTube Music. Riprova.</string>
     <string name="youtube_request_failed_http">YouTube Music non ha potuto completare la richiesta (HTTP %1$d). Riprova più tardi.</string>
     <string name="search_load_more_failed">Impossibile caricare altri risultati.</string>
+    <string name="discord_error_activity_rejected">Discord non è riuscito a leggere questa attività. Modifica le impostazioni di Rich Presence, poi aggiorna.</string>
     <string name="discord_error_gateway_configuration">Discord ha rifiutato la configurazione della connessione. Aggiorna Metrolist prima di riprovare.</string>
     <string name="discord_preview_buttons_adjusted">Discord abbrevia le etichette lunghe dei pulsanti e omette i pulsanti con link troppo lunghi. Questa anteprima mostra i pulsanti che verranno inviati.</string>
     <string name="discord_presence_status_warning">Rich Presence invia lo stato Online a Discord. Può sostituire Invisibile o Non disturbare, anche quando la riproduzione si interrompe.</string>
@@ -2972,6 +2984,11 @@
     <string name="ai_translation_failed_empty">Traduzione con IA non riuscita: risposta vuota</string>
     <string name="ai_translation_failed_invalid">Traduzione con IA non riuscita: risposta non valida</string>
     <string name="ai_translation_failed_incomplete">Traduzione con IA non riuscita: risposta incompleta</string>
+    <string name="ai_setup_intro">Metrolist può mostrare una traduzione sotto ciascun verso di un brano. L'IA la scrive mentre l'ascolti.</string>
+    <string name="ai_setup_language">Traduci in</string>
+    <string name="ai_setup_turn_on">Attiva la traduzione</string>
+    <string name="ai_setup_checking">Verifica del funzionamento in corso…</string>
+    <string name="ai_setup_use_free">Usa il servizio gratuito senza un account</string>
     <string name="ai_setup_title">Imposta la traduzione testi con IA</string>
     <string name="ai_setup_browser_failed">Impossibile aprire il browser. Riprova.</string>
     <string name="ai_setup_privacy_settings">Apri le impostazioni di privacy</string>
