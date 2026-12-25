@@ -180,8 +180,12 @@ internal object LinuxKeyringPrompts {
         val task =
             FutureTask {
                 var declined = false
+                var succeeded = false
                 try {
-                    operation().also { declined = it == keyringPromptDeclined }
+                    operation().also {
+                        declined = it == keyringPromptDeclined
+                        succeeded = it.exit == 0
+                    }
                 } finally {
                     synchronized(this) {
                         isRunning = false
@@ -190,7 +194,8 @@ internal object LinuxKeyringPrompts {
                         if (!declined) asked = false
                         closed.value = asked
                     }
-                    finished.trySend(Unit)
+                    // A provider failure waits for the retry delay, or a failing save would repeat without pause.
+                    if (succeeded || declined) finished.trySend(Unit)
                 }
             }
         Thread(task, "DesktopKeyringPrompt").apply { isDaemon = true }.start()
@@ -572,7 +577,11 @@ private object LinuxSecretServiceWriter {
                 // A locked default keyring without an item still blocks the first save.
                 if (access == LinuxKeyringAccess.PROMPT) {
                     val state = defaultKeyringState(currentService, cancellable, unlock = true)
-                    return if (state == DefaultKeyring.LOCKED) keyringPromptDeclined else CredentialCommandResult(1, "", "")
+                    return when (state) {
+                        DefaultKeyring.LOCKED -> keyringPromptDeclined
+                        DefaultKeyring.UNLOCKED -> CredentialCommandResult(0, "", "")
+                        else -> CredentialCommandResult(1, "", "")
+                    }
                 }
                 LinuxKeyringPrompts.open(saving = false) {
                     executeLinuxCredentialCommand(attributes, null, credentialDeadlineNanos(), LinuxKeyringAccess.PROMPT)

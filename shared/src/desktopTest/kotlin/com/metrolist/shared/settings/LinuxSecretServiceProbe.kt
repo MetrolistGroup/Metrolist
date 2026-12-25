@@ -236,6 +236,12 @@ object LinuxSecretServiceProbe {
                 settings.putString("innerTubeCookie", "SAPISID=fake-first-save")
                 assertFalse(store.recover(), "The service fails the first save")
                 assertFalse(desktopKeyringPromptClosed.value, "A provider failure is not a closed prompt")
+                val failed = System.nanoTime()
+                runBlocking { awaitDesktopCredentialRetry(300L) }
+                assertTrue(
+                    System.nanoTime() - failed >= TimeUnit.MILLISECONDS.toNanos(300L),
+                    "A provider failure must keep the retry delay",
+                )
                 assertTrue(store.recover())
                 assertFalse(file.exists())
             }
