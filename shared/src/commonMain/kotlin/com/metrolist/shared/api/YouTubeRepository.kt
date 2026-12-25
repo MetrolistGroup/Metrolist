@@ -995,6 +995,7 @@ class YouTubeRepository(
                 requestSession,
                 continuation = PlaylistContinuation(response.responseContext?.get("visitorData").primitiveText()),
                 membershipSnapshot = membershipSnapshot,
+                hasPlaylistHeader = YouTubePlaylistParser.hasPlaylistHeader(response),
             )
         } catch (e: CancellationException) {
             if (canRetrySessionRead(requestSession)) return getPlaylistPageData(playlistId, applyContentFilters, useLocalCache)
@@ -1247,6 +1248,17 @@ class YouTubeRepository(
         session: PlaybackTrackingSession,
     ): PlaylistMembership? = playlistMembership.cached(currentPageSession(session.snapshot), playlistId)
 
+    internal fun cachedPlaylistMembership(playlistId: String): PlaylistMembership? =
+        playlistMembership.cached(innerTube.sessionSnapshot(), playlistId)
+
+    // Online only: a removal needs YouTube's current item IDs.
+    internal suspend fun onlinePlaylistMembership(
+        playlistId: String,
+        videoId: String,
+    ): PlaylistMembership = loadPlaylistMembership(playlistId, videoId, allowOfflineFallback = false)
+
+    internal fun invalidatePlaylistMembership(playlistId: String) = playlistMembership.invalidate(innerTube.sessionSnapshot(), playlistId)
+
     internal fun checkPlaylistSession(session: PlaybackTrackingSession) {
         currentPageSession(session.snapshot)
     }
@@ -1274,8 +1286,8 @@ class YouTubeRepository(
         applyContentFilters: Boolean,
     ) {
         val snapshot = page.membershipSnapshot ?: return
-        if (applyContentFilters || page.isOffline || page.hasMore || page.sections["header"]?.firstOrNull() !is PlaylistItem) return
-        playlistMembership.remember(snapshot, PlaylistMembership(page.songs.groupingBy { it.id }.eachCount(), true, true))
+        if (applyContentFilters || page.isOffline || page.hasMore || !page.hasPlaylistHeader) return
+        playlistMembership.remember(snapshot, page.songs.toPlaylistMembership(complete = true, online = true))
     }
 
     private suspend fun loadPlaylistMembership(
@@ -1291,18 +1303,21 @@ class YouTubeRepository(
                     val hasHeader = initial.sections["header"]?.firstOrNull() is PlaylistItem
                     check(videoId != null || hasHeader) { "Playlist is unavailable" }
                     check(!initial.isOffline || allowOfflineFallback) { "Playlist is only available offline" }
-                    val namedIds = mutableMapOf<String, Int>()
-                    val fallbackIds = mutableMapOf<String, Int>()
+                    val namedSongs = mutableListOf<SongItem>()
+                    val fallbackSongs = mutableListOf<SongItem>()
                     var complete = false
                     playlistPages(initial, applyContentFilters = false).firstOrNull { page ->
                         val named = page.sections.filterKeys { it == "Tracks" || it == "Continuation" }.playlistSongs()
-                        named.groupingBy { it.id }.eachCountTo(namedIds)
-                        if (namedIds.isEmpty()) page.songs.groupingBy { it.id }.eachCountTo(fallbackIds)
+                        namedSongs += named
+                        if (namedSongs.isEmpty()) fallbackSongs += page.songs
                         complete = !page.hasMore
-                        videoId != null && videoId in namedIds.ifEmpty { fallbackIds }
+                        videoId != null && namedSongs.ifEmpty { fallbackSongs }.any { it.id == videoId }
                     }
                     requireCurrentSession(session)
-                    PlaylistMembership(namedIds.ifEmpty { fallbackIds }, complete, online = !initial.isOffline && hasHeader)
+                    namedSongs.ifEmpty { fallbackSongs }.toPlaylistMembership(
+                        complete,
+                        online = !initial.isOffline && initial.hasPlaylistHeader,
+                    )
                 }
             requireCurrentSession(session)
             membership

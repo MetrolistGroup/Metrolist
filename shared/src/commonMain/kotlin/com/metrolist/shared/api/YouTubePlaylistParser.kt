@@ -29,6 +29,19 @@ internal object YouTubePlaylistParser {
             ?.get("thumbnail")
             .thumbnailUrl()
 
+    // Whether YouTube sent a playlist header. parsePlaylistSections adds a display header whenever anything parsed, so an
+    // alert-only response would look like a playlist there.
+    fun hasPlaylistHeader(response: BrowseResponse): Boolean {
+        val header = response.header
+        return header?.musicEditablePlaylistDetailHeaderRenderer != null ||
+            header?.musicDetailHeaderRenderer != null ||
+            header?.musicResponsiveHeaderRenderer != null ||
+            listOfNotNull(
+                response.contents?.singleColumnBrowseResultsRenderer,
+                response.contents?.twoColumnBrowseResultsRenderer,
+            ).any { it.findAllObjects("musicResponsiveHeaderRenderer").isNotEmpty() }
+    }
+
     fun parsePlaylistSections(
         response: BrowseResponse,
         parsed: YouTubeResponseParser.ParsedBrowse,
