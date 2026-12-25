@@ -73,7 +73,7 @@ metrolist api list_playlists | jq -r '.[] | select(.song_count < 10) | .name'
 echo '{"name":"Test","text":"Daft Punk - One More Time"}' | metrolist api create_playlist --json -
 ```
 
-`metrolist api --help` explains the setup and lists the operations, and `--help` after an operation lists its options. Both lists come from `/api/v1/operations`, so a new operation needs no CLI change. Option names are the argument names with hyphens. Repeat an array option for each item. Set `METROLIST_API_URL` for a port other than 8765 or another device. For another device, the token crosses the network in clear text, so follow [Network access](#network-access).
+`metrolist api --help` explains the setup and lists the operations, and `--help` after an operation lists its options. Both lists come from `/api/v1/operations`, so a new operation needs no CLI change. Option names are the argument names with hyphens. Repeat an array option for each item. Set `METROLIST_API_URL` for a port other than 8765 or another device. The CLI refuses to send the token to another device over HTTP, because others on the network could read it. Use an SSH tunnel, or set `METROLIST_API_ALLOW_HTTP=1` if the connection runs through a VPN. See [Network access](#network-access).
 
 An operation that the API marks as destructive needs `--yes`.
 

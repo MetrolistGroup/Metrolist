@@ -23,6 +23,7 @@ import com.metrolist.shared.generated.resources.remote_api_cli_required
 import com.metrolist.shared.generated.resources.remote_api_cli_status
 import com.metrolist.shared.generated.resources.remote_api_cli_unknown_operation
 import com.metrolist.shared.generated.resources.remote_api_cli_unknown_option
+import com.metrolist.shared.generated.resources.remote_api_cli_unprotected
 import com.metrolist.shared.generated.resources.remote_api_cli_unreachable
 import com.metrolist.shared.generated.resources.remote_api_cli_wrong_server
 import com.metrolist.shared.remoteapi.ApiClientStore
@@ -36,6 +37,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
+import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -51,6 +53,7 @@ import java.util.concurrent.TimeUnit
 
 private const val TOKEN_VARIABLE = "METROLIST_API_TOKEN"
 private const val URL_VARIABLE = "METROLIST_API_URL"
+private const val ALLOW_HTTP_VARIABLE = "METROLIST_API_ALLOW_HTTP"
 private const val DEFAULT_URL = "http://127.0.0.1:$DEFAULT_REMOTE_API_PORT"
 
 private const val EXIT_OK = 0
@@ -132,6 +135,7 @@ internal object RemoteApiCli {
         val token =
             System.getenv(TOKEN_VARIABLE)?.trim()?.takeIf(String::isNotEmpty)
                 ?: throw usageError(Res.string.remote_api_cli_no_token, TOKEN_VARIABLE)
+        requireProtectedConnection()
         val request =
             try {
                 Request
@@ -156,6 +160,14 @@ internal object RemoteApiCli {
                 EXIT_FAILED,
             )
         }
+    }
+
+    /** HTTP shows the token to everyone on the way, so it needs the user's consent unless it stays on this device. */
+    private fun requireProtectedConnection() {
+        val url = baseUrl().toHttpUrlOrNull() ?: throw usageError(Res.string.remote_api_cli_invalid_setting, URL_VARIABLE, TOKEN_VARIABLE)
+        val staysOnDevice = url.host == "localhost" || url.host == "::1" || url.host.matches(LOOPBACK_ADDRESS)
+        if (url.isHttps || staysOnDevice || System.getenv(ALLOW_HTTP_VARIABLE) == "1") return
+        throw usageError(Res.string.remote_api_cli_unprotected, baseUrl(), ALLOW_HTTP_VARIABLE)
     }
 
     private fun baseUrl(): String =
@@ -196,6 +208,7 @@ internal object RemoteApiCli {
     private const val JSON_OPTION = "--json"
     private const val CONFIRM_OPTION = "--yes"
     private const val UNAUTHORIZED = 401
+    private val LOOPBACK_ADDRESS = Regex("""127(\.\d{1,3}){3}""")
 
     private fun apiUsage(): String = message(Res.string.remote_api_cli_api_usage, TOKEN_VARIABLE, URL_VARIABLE, DEFAULT_URL)
 
