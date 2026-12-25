@@ -2575,7 +2575,8 @@ object PlayerState {
             dependenciesReady.await()
             sessionReady.await()
             PlaybackNetworkStateStore.state.first { it.connected }
-            GlobalYouTubeRepository.streamResolver?.prewarm()
+            // Signed-out audio starts without a PO token, so the token browser would only take memory.
+            GlobalYouTubeRepository.streamResolver?.prewarm(mintPoToken = GlobalYouTube.innerTube.hasSapCookieAuth())
         }
         scope.launch {
             restoration.await()
