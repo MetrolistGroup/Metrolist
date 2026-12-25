@@ -3447,12 +3447,14 @@ fun PlayerScreen(
                                     playerBackground == PlayerBackgroundStyle.GRADIENT ||
                                         playerBackground == PlayerBackgroundStyle.ANIMATED_GRADIENT
                                 )
+                        // Fullscreen shows only faint artwork behind the player, so the label needs the app color unless a video fills it.
                         val hasPlayerBackdrop =
-                            currentSong?.displayThumbnail != null ||
-                                if (isFullscreen) shouldPresentMusicVideo else isCanvasBackdropVisible || hasGradientLyrics
-                        // Beside fullscreen lyrics or queue, the label sits on the padding, which is close to the app background.
-                        val isFullscreenSplit = isFullscreen && (uiState.isLyricsVisible || uiState.isQueueVisible)
-                        val isOnAppSurface = queueCoversPlayer || !hasPlayerBackdrop || isFullscreenSplit
+                            if (isFullscreen) {
+                                shouldPresentMusicVideo && !uiState.isLyricsVisible && !uiState.isQueueVisible
+                            } else {
+                                currentSong?.displayThumbnail != null || isCanvasBackdropVisible || hasGradientLyrics
+                            }
+                        val isOnAppSurface = queueCoversPlayer || !hasPlayerBackdrop
                         Text(
                             text = stringResource(Res.string.playback_reconnecting),
                             style = MaterialTheme.typography.labelLarge,
