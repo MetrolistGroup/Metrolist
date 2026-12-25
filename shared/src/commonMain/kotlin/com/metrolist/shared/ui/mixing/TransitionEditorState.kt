@@ -17,6 +17,7 @@ import com.metrolist.shared.playback.MixingTransitionSpec
 import com.metrolist.shared.playback.autoMixSpec
 import com.metrolist.shared.playback.availableBars
 import com.metrolist.shared.playback.barAlignedBeat
+import com.metrolist.shared.playback.coversBeat
 import com.metrolist.shared.playback.crossfadeSeconds
 import com.metrolist.shared.playback.encodeCustomCurves
 import com.metrolist.shared.playback.isBeatMatchable
@@ -97,7 +98,7 @@ class TransitionEditorState(
 
     /** The grid, including the end of the blend, follows the outgoing song's local beat intervals. */
     fun beatOffset(index: Int): Double {
-        if (beatMatched) {
+        if (beatMatched && outgoingBeats.coversBeat(outgoingStart)) {
             val first = nearestIndex(outgoingBeats, outgoingStart)
             if (first >= 0 && first + bars * BEATS_PER_BAR < outgoingBeats.size) {
                 outgoingBeats.getOrNull(first + index)?.let { return it - outgoingBeats[first] }
@@ -356,6 +357,8 @@ class TransitionEditorState(
      */
     private fun alignBars() {
         if (!beatMatched) return
+        // Until the whole song is analyzed, a chosen start can lie where no beats are known. Leave it there.
+        if (!outgoingBeats.coversBeat(outgoingStart) || !incomingBeats.coversBeat(incomingStart)) return
         val pulse = pulseRatio(outgoing?.tempo?.bpm, incoming?.tempo?.bpm) ?: return
         val firstBeat = nearestIndex(outgoingBeats, outgoingStart).takeIf { it >= 0 } ?: return
         outgoingStart = outgoingBeats[firstBeat]

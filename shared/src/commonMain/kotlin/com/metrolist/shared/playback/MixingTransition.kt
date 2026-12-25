@@ -271,6 +271,12 @@ fun nearestIndex(
     return if (next == 0 || times[next] - seconds < seconds - times[next - 1]) next else next - 1
 }
 
+/** Whether [seconds] lies on this grid. The quick analysis only knows the ends of a song, so its nearest beat can be far away. */
+internal fun DoubleArray.coversBeat(seconds: Double): Boolean {
+    if (size < 2) return false
+    return abs(this[nearestIndex(this, seconds)] - seconds) <= (last() - first()) / lastIndex
+}
+
 /** Where the incoming song continues after a timed (not beat-matched) crossfade that aligned [incomingStart] with [outgoingStart]. */
 fun crossfadeNextStartSeconds(
     outgoingStart: Double,
@@ -369,7 +375,7 @@ fun transitionStartLimits(
     return TransitionStartLimits(outgoingEarliest..outgoingLatest, 0.0..incomingLatest)
 }
 
-/** A start point the editor can use: on a beat (a nearby downbeat first) when beat-matched, else in 100 ms steps. */
+/** A start the editor can use: on a beat (a nearby downbeat first) when beat-matched and beats are known there, else in 100 ms steps. */
 fun snapStartSeconds(
     seconds: Double,
     beats: DoubleArray,
@@ -379,7 +385,7 @@ fun snapStartSeconds(
     reachBeats: Double = BEATS_PER_BAR / 2.0,
 ): Double {
     val clamped = seconds.coerceIn(limits)
-    if (beatMatched && beats.isNotEmpty()) {
+    if (beatMatched && beats.coversBeat(clamped)) {
         val snapped = beats[snapBeat(beats, downbeats, clamped, reachBeats)]
         if (snapped in limits) return snapped
     }
