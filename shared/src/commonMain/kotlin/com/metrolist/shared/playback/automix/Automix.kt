@@ -23,8 +23,8 @@ expect object Automix {
     /** The size of the one-time component download. */
     val downloadBytes: Long
 
-    /** Starts the one-time component download when it is not installed yet. */
-    fun installComponents()
+    /** Only the download dialog passes [confirmed]. Background callers need prior approval on this device. */
+    fun installComponents(confirmed: Boolean = false)
 }
 
 internal enum class AnalysisWait { WIFI, HEAT, BATTERY, FAILED }

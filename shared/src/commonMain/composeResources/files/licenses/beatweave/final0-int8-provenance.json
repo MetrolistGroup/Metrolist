@@ -1,0 +1,15 @@
+{
+  "model": "CPJKU/beat_this final0, int8",
+  "variant": "smaller download of final0",
+  "license": "MIT (code and published model weights)",
+  "license_source": "https://github.com/CPJKU/beat_this/blob/b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c/README.md#license",
+  "upstream_repository": "https://github.com/CPJKU/beat_this",
+  "upstream_commit": "b95c8ab0c58c2d9fcfd40508ae8dffbc05ac4f5c",
+  "checkpoint_sha256": "8c328b45f59d8dd3dff219253ff6a8d6482be57d0133a29140e2febbf8eb8331",
+  "source_onnx_sha256": "c8293b7b787e73b40ad5e899624dbe08763268031543ef7ebcab53f8e78da66f",
+  "onnx_sha256": "6ac6b5f0321abfcac4a62d73253d95c883894409c36aef145d5eb7fd31a4bb9f",
+  "onnx_bytes": 22742176,
+  "download_url": "https://github.com/adrielGGmotion/BeatWeave/releases/download/model-final0-int8/beat-this-final0-int8.onnx",
+  "quantization": "ONNX Runtime dynamic int8 quantization (graph producer onnx.quantize 0.1.0; DynamicQuantizeLinear and MatMulInteger)",
+  "accuracy_note": "Not measured against final0 in this repository. Its logits are not expected to match final0."
+}

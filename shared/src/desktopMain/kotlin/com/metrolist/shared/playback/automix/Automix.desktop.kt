@@ -13,6 +13,8 @@ internal actual fun automixPlatform(): AutomixPlatform? {
     if (!os.contains("linux") || arch !in setOf("amd64", "x86_64")) return null
     return AutomixPlatform(
         storageDirectory = File(XdgUtils.getXdgDataHome(), "metrolist/automix"),
+        // Consent must stay on this machine even when the install moves with a portable copy.
+        consentDirectory = File(XdgUtils.getSystemXdgStateHome(), "metrolist/automix"),
         workDirectory = File(XdgUtils.getXdgCacheHome(), "metrolist/automix"),
         runtimeArtifact =
             AutomixArtifact(

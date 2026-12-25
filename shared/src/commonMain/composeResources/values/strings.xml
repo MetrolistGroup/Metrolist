@@ -789,6 +789,7 @@
     <string name="brand_telegram" translatable="false">Telegram</string>
     <!-- Translators: Brand name for the source repository host in the About screen. -->
     <string name="brand_github" translatable="false">GitHub</string>
+    <string name="brand_maven_central" translatable="false">Maven Central</string>
     <!-- Translators: Imperative action label for credits view repo in the About screen. -->
     <!-- Translators: Label for credits license name in the About screen. -->
     <string name="credits_license_name">License</string>
@@ -3258,10 +3259,14 @@
     <string name="crossfade">Crossfade</string>
     <!-- Translators: Line under the Mix option of a playlist before its files are downloaded. %1$s is the download size, such as 48.9 MB. -->
     <string name="automix_desc_download">Needs a %1$s download</string>
+    <!-- Translators: Playlist menu action for Mix when its library and model are missing from this device. -->
+    <string name="automix_download_components">Download Mix components</string>
     <!-- Translators: Line under the Mix option while its files download. %1$s is the download size. -->
     <string name="automix_downloading">Downloading %1$s…</string>
     <!-- Translators: Line under the Mix option when its download failed. %1$s is the download size. -->
     <string name="automix_download_failed">Download of %1$s failed</string>
+    <!-- Translators: %1$s is the source of the program library, Maven Central or GitHub. -->
+    <string name="automix_download_disclosure">Mix will download and run the ONNX Runtime program library from %1$s. It will also download the Beat This! model from BeatWeave on GitHub.</string>
     <!-- Translators: Dialog message shown when turning Mix on while on mobile data. %1$s is the download size. -->
     <string name="automix_download_confirm">You are on mobile data. Mix needs a %1$s download.</string>
     <!-- Translators: Switch and dialog title allowing Mix to download songs over mobile data. "Mix" is the name of the feature that blends a playlist's songs. -->

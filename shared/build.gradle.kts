@@ -1220,8 +1220,8 @@ tasks.register("verifyDesktopJarIntegrity") {
     dependsOn(desktopJar)
     inputs.file(desktopJar.flatMap { it.archiveFile })
     inputs.dir(desktopClasses)
-    val licenseDirectory = layout.projectDirectory.dir("src/commonMain/composeResources/files/licenses/glyphmind").asFile
-    inputs.dir(licenseDirectory)
+    val licenseRoot = layout.projectDirectory.dir("src/commonMain/composeResources/files/licenses").asFile
+    inputs.dir(licenseRoot)
 
     doLast {
         val jarFile = inputs.files.files.single { it.isFile && it.extension == "jar" }
@@ -1242,18 +1242,22 @@ tasks.register("verifyDesktopJarIntegrity") {
             check(entryNames.none { it == "romanization/mandarin.bin" || it.startsWith("com/atilika/kuromoji/") }) {
                 "Shared desktop JAR contains retired romanization assets"
             }
-            val notice = licenseDirectory.resolve("NOTICE.md").readText()
-            val referencedLicenses = Regex("`(licenses/[^`]+)`").findAll(notice).map { it.groupValues[1] }.toList() + "LICENSE"
-            check(referencedLicenses.all { licenseDirectory.resolve(it).isFile }) { "Glyphmind NOTICE references missing license files" }
-            val resourcePrefix = "composeResources/com.metrolist.shared.generated.resources/files/licenses/glyphmind/"
+            val licenseNames = listOf("glyphmind", "beatweave")
+            for (name in licenseNames) {
+                val directory = licenseRoot.resolve(name)
+                val notice = directory.resolve("NOTICE.md").readText()
+                val referencedLicenses = Regex("`(licenses/[^`]+)`").findAll(notice).map { it.groupValues[1] }.toList() + "LICENSE"
+                check(referencedLicenses.all { directory.resolve(it).isFile }) { "$name NOTICE references missing license files" }
+            }
+            val resourcePrefix = "composeResources/com.metrolist.shared.generated.resources/files/licenses/"
             val missingLicenses =
-                licenseDirectory
-                    .walkTopDown()
+                licenseNames
+                    .flatMap { licenseRoot.resolve(it).walkTopDown() }
                     .filter { it.isFile }
-                    .map { it.relativeTo(licenseDirectory).invariantSeparatorsPath }
+                    .map { it.relativeTo(licenseRoot).invariantSeparatorsPath }
                     .filter { "$resourcePrefix$it" !in entryNames }
                     .toList()
-            check(missingLicenses.isEmpty()) { "Shared desktop JAR is missing glyphmind license resources: $missingLicenses" }
+            check(missingLicenses.isEmpty()) { "Shared desktop JAR is missing license resources: $missingLicenses" }
             val missingClasses = compiledClasses - entryNames
             if (missingClasses.isNotEmpty()) {
                 throw GradleException(
