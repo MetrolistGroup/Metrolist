@@ -79,7 +79,6 @@ import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.LibraryState
 import com.metrolist.desktop.state.content.SearchState
 import com.metrolist.desktop.state.playback.PlayerState
-import com.metrolist.desktop.ui.components.AccountMenuButton
 import com.metrolist.desktop.ui.components.AddToPlaylistDialog
 import com.metrolist.desktop.ui.components.CustomTitleBar
 import com.metrolist.desktop.ui.components.DesktopLyricsContent
@@ -94,7 +93,6 @@ import com.metrolist.desktop.ui.components.TopBarWithPlayer
 import com.metrolist.desktop.ui.components.VideoMiniViewer
 import com.metrolist.desktop.ui.components.deviceConnectSideSheetWidth
 import com.metrolist.desktop.window.DesktopWindowScope
-import com.metrolist.shared.constants.WideNavigationRailCollapsedWidth
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.desktop_navigation_together
 import com.metrolist.shared.generated.resources.done
@@ -103,6 +101,7 @@ import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.menu_history
 import com.metrolist.shared.generated.resources.statistics
+import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.settings.NavItem
 import com.metrolist.shared.settings.NavigationId
 import com.metrolist.shared.settings.Settings
@@ -228,13 +227,6 @@ private fun DesktopNavigationScaffold(
                 Modifier
             }
         },
-        railFooter = {
-            AccountMenuButton(
-                modifier = Modifier.padding(top = 8.dp, bottom = (WideNavigationRailCollapsedWidth - RailAccountButtonSize) / 2),
-                size = RailAccountButtonSize,
-                avatarSize = 32.dp,
-            )
-        },
         railEditingHeader = {
             Row(
                 modifier = Modifier.fillMaxWidth().padding(start = 20.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
@@ -336,6 +328,13 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
         if ((routeNavigationId != null) && (route != Screen.Search)) searchText = ""
     }
 
+    val musicLinkReplacement = SearchState.musicLinkReplacement
+    LaunchedEffect(musicLinkReplacement) {
+        if (musicLinkReplacement == null) return@LaunchedEffect
+        if (parseExternalMusicLink(searchText) != null) searchText = musicLinkReplacement
+        SearchState.musicLinkReplacement = null
+    }
+
     val layoutState =
         LayoutState(
             searchText = searchText,
@@ -365,7 +364,6 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
                 onMaximized = onMaximized,
                 toggleWindowFullscreen = toggleWindowFullscreen,
                 showSearchInTopBar = true,
-                showAccountButton = !isNavigationRail,
                 canGoBack = navigator.canGoBack,
                 canGoForward = navigator.canGoForward,
                 onBack = { navigator.goBack() },
@@ -382,7 +380,6 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
                 onMaximize = onMaximized,
                 selectedNavIndex = layoutState.selectedNavIndex,
                 hideSearch = adaptiveLayout.widthBreakpoint < AdaptiveWidthBreakpoint.MEDIUM,
-                showAccountButton = !isNavigationRail,
                 canGoBack = navigator.canGoBack,
                 canGoForward = navigator.canGoForward,
                 onBack = { navigator.goBack() },
@@ -423,7 +420,6 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
 }
 
 private val MainContentPadding = 8.dp
-private val RailAccountButtonSize = 48.dp
 private val ResizeHandleWidth = 12.dp
 private val MinimumPlayerPaneWidth = 280.dp
 

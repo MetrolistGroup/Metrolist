@@ -946,10 +946,6 @@
     <string name="ai_api_key_optional">Tùy chọn, mô hình miễn phí hoạt động không cần khóa</string>
     <string name="ai_system_prompt_label">Lời nhắc hệ thống</string>
     <string name="ai_translation_enable">Dịch lời bài hát</string>
-    <string name="ai_translation_enable_description">Hiện lời bài hát bằng ngôn ngữ của bạn bên dưới lời gốc</string>
-    <string name="ai_translation_for_track">Bản dịch AI cho bài hát này</string>
-    <string name="ai_translation_new_title">Bản dịch lời bài hát AI mới</string>
-    <string name="ai_translation_new_desc">Tạo bản dịch mới</string>
     <string name="ai_translation_mode_literal">Bản dịch</string>
     <string name="ai_translation_mode_transcribed">Phiên âm</string>
     <string name="device_language">Ngôn ngữ thiết bị</string>
@@ -1602,8 +1598,6 @@
     <string name="account_user_icon">Người dùng</string>
     <string name="account_logout_confirm">Đăng xuất?</string>
     <string name="account_sign_in">Đăng nhập</string>
-    <string name="account_keyring_required">Metrolist cần quyền truy cập vào chuỗi khóa của hệ thống để khôi phục tài khoản của bạn. Hãy mở khóa chuỗi khóa. Metrolist sẽ tự động thử lại.</string>
-    <string name="account_linux_keyring_required">Metrolist cần chuỗi khóa của hệ thống để khôi phục tài khoản của bạn. Hãy cài libsecret-tools hoặc gói của bản phân phối cung cấp secret-tool, và đảm bảo chuỗi khóa đang chạy và đã được mở khóa. Metrolist sẽ tự động thử lại.</string>
     <string name="account_logout_webview_failed">Đã đăng xuất, nhưng không thể xóa hồ sơ đăng nhập WebView.</string>
     <string name="account_webview_remove_failed">Không thể xóa hồ sơ đăng nhập WebView.</string>
     <string name="account_retry_cleanup">Thử dọn dẹp lại</string>
@@ -1616,7 +1610,6 @@
     <string name="playback_error">Lỗi phát nhạc</string>
     <string name="spotify_login_title">Đăng nhập Spotify</string>
     <string name="spotify_login_unavailable">Đăng nhập Spotify không khả dụng</string>
-    <string name="spotify_webview_not_writable">Không thể bắt đầu đăng nhập Spotify vì hồ sơ WebView không thể ghi.</string>
     <string name="spotify_session_read_failed">Không thể đọc phiên Spotify.</string>
     <string name="spotify_session_sign_in">Đăng nhập Spotify để tiếp tục</string>
     <string name="spotify_login_sign_in">Đăng nhập Spotify</string>
@@ -1885,16 +1878,13 @@
     <string name="shortcut_reload_app">Tải lại ứng dụng</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Thêm chữ Latinh dưới lời bài hát</string>
-    <string name="ai_translation">Dịch bằng AI</string>
     <string name="allow_song_to_be_liked_again">Cho phép thích lại bài hát này</string>
-    <string name="automatic_mode">Chế độ tự động</string>
     <string name="display_gaps_between_sections">Hiện khoảng cách giữa các đoạn lời bài hát</string>
     <string name="downloading_percent">Đang tải xuống… %1$d%2$s</string>
     <string name="follow_agent_positioning_hints">Theo gợi ý căn vị trí theo ca sĩ</string>
     <string name="hide_lyrics">Ẩn lời bài hát</string>
     <string name="hide_queue">Ẩn hàng đợi</string>
     <string name="lyrics_menu">Menu lời bài hát</string>
-    <string name="manual_translate_this_track">Thủ công: dịch bài hát này</string>
     <string name="make_available_offline">Cho phép phát ngoại tuyến</string>
     <string name="media_details">Chi tiết phương tiện</string>
     <string name="no_provider_results_found">Không tìm thấy kết quả từ nhà cung cấp</string>
@@ -2069,7 +2059,6 @@
     <string name="failed_to_load_logs">Không thể tải nhật ký: %1$s</string>
     <string name="logs_exported_to">Đã xuất nhật ký tới: %1$s</string>
     <string name="failed_to_export_logs">Không thể xuất nhật ký</string>
-    <string name="expand_sidebar">Mở rộng thanh bên</string>
     <string name="imported_playlist">Đã nhập danh sách phát</string>
     <string name="song_type">Bài hát</string>
     <!-- Playlist Imports -->
@@ -2681,29 +2670,7 @@
     <string name="ai_translation_failed_invalid">Dịch bằng AI thất bại: phản hồi không hợp lệ</string>
     <string name="ai_translation_failed_incomplete">Dịch bằng AI thất bại: phản hồi chưa đầy đủ</string>
     <string name="ai_setup_title">Thiết lập dịch lời bài hát bằng AI</string>
-    <string name="ai_setup_description">Tạo tài khoản OpenRouter, đăng nhập và chọn một mô hình miễn phí.</string>
-    <string name="ai_setup_step">Bước %1$d/%2$d</string>
-    <string name="ai_setup_account">Tạo tài khoản OpenRouter</string>
-    <string name="ai_setup_account_description">OpenRouter kết nối Metrolist với các mô hình AI dịch lời bài hát.</string>
-    <string name="ai_setup_limits">Mô hình miễn phí cho phép tối đa %1$d yêu cầu mỗi phút và %2$d mỗi ngày, hoặc %4$d mỗi ngày sau khi mua ít nhất %3$d tín dụng.</string>
-    <string name="ai_setup_create_account">Tạo tài khoản</string>
-    <string name="ai_setup_view_limits">Xem giới hạn hiện tại</string>
     <string name="ai_setup_browser_failed">Không thể mở trình duyệt. Hãy thử lại.</string>
-    <string name="ai_setup_sign_in">Đăng nhập OpenRouter</string>
-    <string name="ai_setup_configure">Chọn mô hình và ngôn ngữ của bạn</string>
-    <string name="ai_setup_model_description">Mô hình này dịch lời bài hát của bạn miễn phí trong giới hạn của OpenRouter. Một bài hát có thể dùng nhiều hơn một yêu cầu. Bạn có thể chọn mô hình trả phí và nhà cung cấp khác trong cài đặt nâng cao.</string>
-    <string name="ai_setup_verify_description">Nhấn Xong sẽ gửi một đoạn mẫu ngắn đến mô hình miễn phí bạn đã chọn. Tính năng dịch chỉ bật sau khi thử nghiệm thành công.</string>
-    <string name="ai_setup_verifying">Đang thử nghiệm bản dịch…</string>
-    <string name="ai_setup_privacy_hint">Chính sách dữ liệu OpenRouter của bạn loại trừ các điểm cuối của mô hình này. Hãy xem lại tùy chọn mô hình miễn phí và nhà cung cấp trong cài đặt quyền riêng tư của OpenRouter, rồi thử lại.</string>
-    <string name="ai_setup_key_hint">Hãy đăng nhập lại OpenRouter để thay khóa không hợp lệ hoặc đã hết hạn, rồi thử lại.</string>
-    <string name="ai_setup_credit_hint">Hãy kiểm tra số dư tài khoản và giới hạn tín dụng trên khóa OpenRouter của bạn. Khóa OAuth có thể có giới hạn riêng. Hãy thử lại sau khi xử lý giới hạn.</string>
-    <string name="ai_setup_rate_hint">Hãy đợi rồi thử lại, hoặc chọn mô hình miễn phí khác. OpenRouter giới hạn yêu cầu miễn phí theo phút và theo ngày. Đổi mô hình có thể không vượt được giới hạn của tài khoản.</string>
-    <string name="ai_setup_daily_hint">Hãy thử lại vào ngày mai hoặc thêm tín dụng trong OpenRouter để nâng giới hạn miễn phí hằng ngày. Đổi mô hình sẽ không vượt được giới hạn này.</string>
-    <string name="ai_setup_minute_hint">Hãy đợi giới hạn theo phút của OpenRouter đặt lại rồi thử lại. Đổi mô hình sẽ không vượt được giới hạn này.</string>
-    <string name="ai_setup_busy_hint">Các mô hình miễn phí hiện có đang tạm thời bận. Hãy thử lại sau.</string>
-    <string name="ai_setup_model_hint">Hãy chọn mô hình miễn phí khác, hoặc thử lại khi mô hình này khả dụng.</string>
-    <string name="ai_setup_network_hint">Hãy kiểm tra kết nối internet rồi thử lại.</string>
-    <string name="ai_setup_response_hint">Mô hình không trả về bản dịch dùng được. Hãy thử lại hoặc chọn mô hình miễn phí khác.</string>
     <string name="ai_setup_privacy_settings">Mở cài đặt quyền riêng tư</string>
     <string name="ai_setup_sign_in_again">Đăng nhập lại</string>
     <string name="ai_setup_key_limits">Xem lại giới hạn khóa</string>

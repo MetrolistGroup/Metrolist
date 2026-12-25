@@ -23,7 +23,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -51,6 +50,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
+import com.metrolist.shared.ui.tv.PointerSelectionContainer
 import com.metrolist.shared.utils.highResolutionArtworkUrl
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
@@ -217,7 +217,7 @@ private fun PlaylistTitleAndDescription(
         ) {
             Column {
                 Spacer(Modifier.height(8.dp))
-                SelectionContainer(modifier = Modifier.retainPlaybackKeyFocus()) {
+                PointerSelectionContainer(modifier = Modifier.retainPlaybackKeyFocus()) {
                     Text(
                         description.orEmpty(),
                         style = MaterialTheme.typography.bodyMedium,

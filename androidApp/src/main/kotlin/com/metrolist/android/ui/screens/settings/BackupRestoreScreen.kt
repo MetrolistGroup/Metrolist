@@ -193,6 +193,7 @@ import com.metrolist.shared.generated.resources.restore_stage_verifying_database
 import com.metrolist.shared.generated.resources.spotify_import_skipped_playlists
 import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.generated.resources.youtube_music
+import com.metrolist.shared.musiclink.PendingPlaylistImport
 import com.metrolist.shared.playlistimport.AppleMusicPlaylistImporter
 import com.metrolist.shared.playlistimport.CsvColumnMapping
 import com.metrolist.shared.playlistimport.ImportErrorKey
@@ -694,6 +695,11 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                     }.getOrThrow()
             },
         )
+    }
+
+    val pendingPlaylistLink by PendingPlaylistImport.url.collectAsState()
+    LaunchedEffect(pendingPlaylistLink, controlsEnabled) {
+        if (pendingPlaylistLink != null && controlsEnabled) PendingPlaylistImport.take()?.let(::handleLinkOrTextSubmitted)
     }
 
     LaunchedEffect(Unit) {
@@ -1855,11 +1861,12 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             description = stringResource(Res.string.automatic_backup_location),
             items =
                 listOf(
-                    SettingsSubScreenItem(
+                    switchSettingsItem(
                         title = stringResource(Res.string.automatic_backup),
                         description = stringResource(Res.string.automatic_backup_description),
                         checked = appSettings.autoBackupEnabled,
-                        onClick = { appSettings.autoBackupEnabled = !appSettings.autoBackupEnabled },
+                        currentChecked = { appSettings.autoBackupEnabled },
+                        onCheckedChange = { appSettings.autoBackupEnabled = it },
                     ),
                     listChooserSettingsItem(
                         title = stringResource(Res.string.automatic_backup_frequency),

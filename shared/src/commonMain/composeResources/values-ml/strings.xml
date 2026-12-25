@@ -232,7 +232,6 @@
     <string name="openrouter_auth_instruction">നിങ്ങളുടെ ബ്രൗസറിൽ OpenRouter കാണിക്കുന്ന അംഗീകാര കോഡ് ഒട്ടിക്കുക.</string>
     <string name="openrouter_auth_code">അംഗീകാര കോഡ്</string>
     <string name="ai_translation_enable">വരികൾ വിവർത്തനം ചെയ്യുക</string>
-    <string name="ai_translation_enable_description">യഥാർഥ വരികൾക്ക് താഴെ നിങ്ങളുടെ ഭാഷയിൽ വരികൾ കാണിക്കുക</string>
     <string name="artist">ആർട്ടിസ്റ്റ്</string>
     <string name="artist_latest_release">ഏറ്റവും പുതിയ റിലീസ്</string>
     <string name="error_occurred">ഒരു പിശക് സംഭവിച്ചു</string>

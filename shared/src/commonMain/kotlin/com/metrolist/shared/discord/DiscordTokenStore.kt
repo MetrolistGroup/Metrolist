@@ -13,9 +13,5 @@ expect object DiscordTokenStore {
 
     fun getExpiresAt(): Long
 
-    fun getDeviceVendorId(): String?
-
-    fun getClientUuid(): String?
-
     fun clear()
 }

@@ -5,8 +5,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.window.WindowState
 import com.metrolist.shared.ui.components.LocalDecorativeAnimationInterval
@@ -78,7 +80,8 @@ internal fun WindowVisibility(
         return
     }
     val taoWindow = scope.taoWindow
-    val focused = taoWindow?.isFocused ?: LocalWindowInfo.current.isWindowFocused
+    var taoFocused by remember(taoWindow) { mutableStateOf(taoWindow?.isFocused ?: true) }
+    val focused = if (taoWindow != null) taoFocused else LocalWindowInfo.current.isWindowFocused
     val visibility = remember(taoWindow) { WindowVisibilityState() }
     val currentWindowShown by rememberUpdatedState(windowShown)
     LaunchedEffect(taoWindow, windowShown, state.isMinimized) {
@@ -87,6 +90,7 @@ internal fun WindowVisibility(
     DisposableEffect(taoWindow, visibility) {
         // Only register multi-cast listeners; onShown/onWillHide are single-slot hooks owned by Tao's EGL host.
         taoWindow?.onMinimizedChanged { minimized -> visibility.updateWindow(shown = currentWindowShown, minimized = minimized) }
+        taoWindow?.onFocusChanged { isFocused -> taoFocused = isFocused }
         onDispose {
             visibility.updateWindow(shown = false, minimized = false)
             if (taoWindow != null) setTaoWindowVisible(taoWindow.handle, false)

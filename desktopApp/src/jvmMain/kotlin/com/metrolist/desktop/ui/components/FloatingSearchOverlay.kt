@@ -151,7 +151,7 @@ fun FloatingSearchOverlay(
             val remote: List<Pair<String, Boolean>> =
                 if (presentation == SearchPresentation.SUGGESTIONS) {
                     remoteSuggestions
-                        ?.queries
+                        ?.queriesOtherThan(query)
                         .orEmpty()
                         .filterNot { suggestion -> history.any { it.first.equals(suggestion, ignoreCase = true) } }
                         .map { it to false }

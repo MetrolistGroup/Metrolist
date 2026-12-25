@@ -81,6 +81,7 @@
 - Listen Together for shared playback online
 - Casting to Google Cast, F-Cast and SONOS devices, and over DLNA (Android and desktop)
 - Backup and playlist imports from 30+ clients and 6 services
+- Spotify and Apple Music links that open the same music from search
 - Music recognition through Shazam
 - Lyrics with translation and romanization
 - Translations in over 15 languages

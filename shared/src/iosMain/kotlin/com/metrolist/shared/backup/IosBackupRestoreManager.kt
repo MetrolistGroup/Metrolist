@@ -308,6 +308,7 @@ class IosBackupRestoreManager(
         val archivePath = "$destinationPath.${NSUUID().UUIDString}.tmp"
         val previousPath = "$destinationPath.${NSUUID().UUIDString}.previous"
         return try {
+            check(!settings.credentialsPending) { "Credentials are still locked" }
             check(!FileSystem.SYSTEM.exists(recoveryPath)) { "An interrupted restore still needs recovery" }
             val destination = resolveFilePath(destinationPath)
             val protectedPaths =
@@ -382,6 +383,9 @@ class IosBackupRestoreManager(
     ): Result<Unit> {
         var databaseClosed = false
         return try {
+            check(!settings.credentialsPending) { "Credentials are still locked" }
+            // A secret that is already waiting would fail the check that follows the import.
+            settings.checkSecretsSaved()
             check(!FileSystem.SYSTEM.exists(recoveryPath)) { "An interrupted restore still needs recovery" }
             val stagedDatabase = temporaryPath("restore-staged")
             val fileManager = NSFileManager.defaultManager
@@ -432,6 +436,8 @@ class IosBackupRestoreManager(
                             settings.restoreDatabaseLikes(likes, restored.settings?.entries?.mapTo(mutableSetOf()) { it.key })
                         }
                     }
+                    // Rollback skips this check, because a rejected secret must not keep the recovery record and replace the database again.
+                    settings.checkSecretsSaved()
                     finishRestoreRecovery()
                     Result.success(Unit)
                 } catch (error: Throwable) {

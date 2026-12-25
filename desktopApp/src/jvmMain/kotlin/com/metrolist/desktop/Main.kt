@@ -81,7 +81,6 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.unit.DpSize
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.window.WindowPlacement
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.rememberWindowState
@@ -235,9 +234,9 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.state.applyContentRegion
 import com.metrolist.shared.state.coreModule
+import com.metrolist.shared.storage.DesktopAnimatedArtworkCache
 import com.metrolist.shared.ui.YouTubeSyncSnackbar
 import com.metrolist.shared.ui.components.AlertDialog
-import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.LocalDownloadedSongIds
@@ -245,7 +244,6 @@ import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
 import com.metrolist.shared.ui.components.PlaylistSnackbarHost
 import com.metrolist.shared.ui.components.PopupVisibility
-import com.metrolist.shared.ui.crash.CrashLogsScreen
 import com.metrolist.shared.ui.navigation.LocalNavigationContainerState
 import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.NavigationContentProvider
@@ -265,6 +263,7 @@ import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.isCrashReportingAvailable
 import com.metrolist.shared.youtube.di.sharedModule
+import dev.nucleusframework.core.runtime.NucleusApp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -462,24 +461,6 @@ private fun DesktopWindowScope.AppContent(
             PopupVisibility(visible = UiState.showLogViewer) {
                 ApplicationLogsDialog(onDismiss = { UiState.showLogViewer = false })
             }
-            if (UiState.showCrashLogs) {
-                LaunchedEffect(Unit) {
-                    recoveryReportId?.let { id -> val _ = runCatching { DesktopCrashRecovery.store.acknowledge(id) } }
-                    recoveryReportId = null
-                }
-                Dialog(
-                    onDismissRequest = { UiState.showCrashLogs = false },
-                    properties = DialogProperties(usePlatformDefaultWidth = false),
-                ) {
-                    Surface(Modifier.fillMaxSize(), color = colorScheme.surface) {
-                        CrashLogsScreen(
-                            DesktopCrashRecovery.store,
-                            onClose = { UiState.showCrashLogs = false },
-                            onShare = DesktopCrashRecovery::share,
-                        )
-                    }
-                }
-            }
             PopupVisibility(visible = UiState.showTokenLogin) {
                 TokenLoginDialog(
                     onDismiss = { UiState.showTokenLogin = false },
@@ -645,7 +626,8 @@ private fun DesktopWindowScope.AppContent(
                 isPlaybackBackgroundFocused = {
                     isRootFocused || (isExpandedPlayerVisible && isPlayerBackgroundFocused)
                 },
-                onRefresh = { LayoutUtils.refreshCurrentPage(navigator.state.currentRoute) },
+                // Reloading a page closes the expanded player, which covers that page.
+                onRefresh = { if (!isExpandedPlayerVisible) LayoutUtils.refreshAction(navigator.state.currentRoute)?.invoke() },
                 toggleWindowFullscreen = toggleWindowFullscreen,
             ) {
                 // Inside the layer so Compose shortcuts on native Wayland reach it while it holds focus.
@@ -760,7 +742,7 @@ private fun DesktopWindowScope.ThemeWindowBackground(color: Color) {
     // macOS needs the same layer background so a clipped corner never reveals the stock light layer.
     if (!OsUtil.isWindows && !OsUtil.isMac) return
     val window = awtWindow as? ComposeWindow ?: return
-    SideEffect {
+    LaunchedEffect(window, color) {
         val background = color.toAwtColor()
         window.background = background
         window.contentPane.background = background
@@ -828,7 +810,8 @@ private suspend fun startupRuntimeAvailable(): Boolean {
 
 private fun configureLinuxWindowIdentity() {
     if (!OsUtil.isLinux) return
-    System.setProperty("awt.app.id", "Metrolist")
+    val appId = NucleusApp.linuxDesktopEntryId ?: return
+    System.setProperty("awt.app.id", appId)
     if (WaylandScale.isNativeWaylandActive()) return
     val _ =
         runCatching {
@@ -837,7 +820,7 @@ private fun configureLinuxWindowIdentity() {
             if (toolkit.javaClass.name != "sun.awt.X11.XToolkit") return@runCatching
             toolkit.javaClass.getDeclaredField("awtAppClassName").apply {
                 isAccessible = true
-                set(null, "Metrolist")
+                set(null, appId)
             }
         }
 }
@@ -868,6 +851,7 @@ private fun shutdownApp(onComplete: () -> Unit) {
                 val _ = runCatching { AppState.release() }
                 val _ = runCatching { PlayerState.player.release() }
                 val _ = runCatching { DesktopImageLoader.release() }
+                val _ = runCatching { DesktopAnimatedArtworkCache.shutdownIfInitialized() }
                 val _ = runCatching { SentryManager.shutdown() }
                 deviceConnectRelease.join()
             }
@@ -926,21 +910,29 @@ private fun installGracefulShutdownSignals() {
     val _ = runCatching { Signal.handle(Signal("INT"), handler) }
 }
 
-@Volatile private var recoveryReportId: String? = null
-
 fun main() {
     main(emptyArray())
 }
 
 private val waylandFallbackAttempted = AtomicBoolean(false)
 
-private fun retryWithXWayland(error: Throwable) {
-    synchronized(shutdownRecoveryLock) {
-        if (!OsUtil.isLinux || !WaylandScale.isNativeWaylandActive() || isShuttingDown.get()) return
-        val hasX11Display =
+private fun canRetryWithXWayland(): Boolean =
+    OsUtil.isLinux &&
+        WaylandScale.isNativeWaylandActive() &&
+        (
             !System.getenv("DISPLAY").isNullOrBlank() ||
                 System.getenv("XDG_RUNTIME_DIR")?.let { File(it, "x11-display").isFile } == true
-        if (!hasX11Display || !waylandFallbackAttempted.compareAndSet(false, true)) return
+        )
+
+/** Nucleus blocks on its own error dialog before rethrowing, which would hold up the automatic XWayland retry. */
+private fun allowXWaylandRetry() {
+    if (canRetryWithXWayland()) System.getProperties().putIfAbsent("nucleus.tao.fatalErrorDialog", "false")
+}
+
+private fun retryWithXWayland(error: Throwable) {
+    synchronized(shutdownRecoveryLock) {
+        if (isShuttingDown.get() || !canRetryWithXWayland()) return
+        if (!waylandFallbackAttempted.compareAndSet(false, true)) return
         System.err.println("[Main] Wayland failed, retrying with XWayland: ${error.javaClass.simpleName}")
         val recordedWaylandAttempt = System.getenv("METROLIST_WAYLAND_ATTEMPT_FILE")?.let { File(it).length() > 0 } == true
         if (WaylandScale.hasLauncherSupervisor() && recordedWaylandAttempt) {
@@ -977,16 +969,9 @@ fun main(args: Array<String>) {
         val _ = runCatching { System.getProperty("metrolist.cds.cache")?.let { File(it).mkdirs() } }
         startup.trace("main")
         if (recoveryIndex >= 0 || pendingReport != null) {
-            val reportId = pendingReport ?: args.getOrElse(recoveryIndex + 1) { "" }
-            if (!OsUtil.isLinux || !WaylandScale.configureNativeWaylandBackend()) {
-                DesktopCrashRecovery.show(reportId)
-                return
-            }
-            // Swing cannot open a window under native Wayland, so the app starts with its crash log screen open.
-            // Without the crash handler a second crash exits instead of relaunching in a loop. The report stays
-            // pending until the screen appears, so a crash during startup shows it again on the next launch.
-            recoveryReportId = reportId
-            UiState.showCrashLogs = true
+            allowXWaylandRetry()
+            DesktopCrashRecovery.show(pendingReport ?: args.getOrElse(recoveryIndex + 1) { "" }, ::retryWithXWayland)
+            return
         }
         configureDesktopJvmErrorFile()
         NativeMemoryTrimmer.limitArenasByReexec()
@@ -1397,6 +1382,8 @@ private fun runDesktopApp(args: Array<String>) {
 
     applicationScope.launch(Dispatchers.IO) { ThemeUtils.observeSystemTheme() }
     startupJob = applicationScope.launch { initializeBackend() }
+
+    allowXWaylandRetry()
 
     desktopApplication {
         if (!uiVisible) {

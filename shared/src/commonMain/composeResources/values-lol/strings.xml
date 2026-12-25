@@ -1017,10 +1017,6 @@
     <string name="ai_api_key_optional">Optional, free modelz work without a key</string>
     <string name="ai_system_prompt_label">System prompt</string>
     <string name="ai_translation_enable">Translate lyricz</string>
-    <string name="ai_translation_enable_description">Show lyricz in ur langwidge below teh original wordz</string>
-    <string name="ai_translation_for_track">AI translation fer dis track</string>
-    <string name="ai_translation_new_title">Noo AI lyricz translation</string>
-    <string name="ai_translation_new_desc">Maek a noo translation</string>
     <string name="ai_translation_mode_literal">Translation</string>
     <string name="ai_translation_mode_transcribed">Transcription</string>
     <string name="device_language">Device langwidge</string>
@@ -1732,8 +1728,6 @@
     <string name="account_logout_confirm">Log out?</string>
     <string name="account_logout_message">U will be signed outta ur YouTube Music akkount on dis device. Downloded an local stuff will stay available.</string>
     <string name="account_sign_in">Sign in</string>
-    <string name="account_keyring_required">Metrolist needz access to ur system keyring to restore ur akkount. Unlock teh keyring. Metrolist will try agin on its own.</string>
-    <string name="account_linux_keyring_required">Metrolist needz a system keyring to restore ur akkount. Instawl libsecret-tools or teh package in ur distro dat providez secret-tool. Maek sure ur keyring iz runnin an unlocked. Metrolist will try agin on its own.</string>
     <string name="account_logout_webview_failed">Signed out, but couldnt remoov teh WebView login profile.</string>
     <string name="account_webview_remove_failed">Cant remoov teh WebView login profile.</string>
     <string name="account_retry_cleanup">Try cleanup agin</string>
@@ -1748,7 +1742,6 @@
     <string name="playback_error">Playback error</string>
     <string name="spotify_login_title">Sign in to Spotify</string>
     <string name="spotify_login_unavailable">Spotify sign-in aint available</string>
-    <string name="spotify_webview_not_writable">Spotify sign-in cant start cuz its WebView profile aint writable.</string>
     <string name="webview_runtime_unavailable">Teh embedded browser couldnt start. Instawl or repair Microsoft Edge WebView2 Runtime, den restart Metrolist.</string>
     <string name="spotify_session_read_failed">Cant read teh Spotify session.</string>
     <string name="spotify_session_sign_in">Sign in to Spotify to keep goin</string>
@@ -2027,16 +2020,13 @@
     <string name="shortcut_reload_app">Reload app</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Add romanization below lyricz</string>
-    <string name="ai_translation">AI translation</string>
     <string name="allow_song_to_be_liked_again">Let dis song be liekd agin</string>
-    <string name="automatic_mode">Auto moed</string>
     <string name="display_gaps_between_sections">Show gapz between lyric sectionz</string>
     <string name="downloading_percent">Downlodin… %1$d%2$s</string>
     <string name="follow_agent_positioning_hints">Follow agent positionin hintz</string>
     <string name="hide_lyrics">Hide lyricz</string>
     <string name="hide_queue">Hide kyoo</string>
     <string name="lyrics_menu">Lyricz menu</string>
-    <string name="manual_translate_this_track">Manual: translate dis track</string>
     <string name="make_available_offline">Maek available fer offline playback</string>
     <string name="media_details">Media detailz</string>
     <string name="no_provider_results_found">No resultz frum providerz</string>
@@ -2225,7 +2215,6 @@
     <string name="failed_to_load_logs">Cant load logz: %1$s</string>
     <string name="logs_exported_to">Logz exported to: %1$s</string>
     <string name="failed_to_export_logs">Cant export logz</string>
-    <string name="expand_sidebar">Expand sidebar</string>
     <string name="imported_playlist">Imported playlist</string>
     <string name="song_type">Song</string>
     <!-- Playlist Imports -->
@@ -2905,29 +2894,7 @@
     <string name="ai_translation_failed_invalid">AI translation faild: invalid response</string>
     <string name="ai_translation_failed_incomplete">AI translation faild: incomplete response</string>
     <string name="ai_setup_title">Set up AI lyricz translation</string>
-    <string name="ai_setup_description">Maek an OpenRouter akkount, sign in an pick a free model.</string>
-    <string name="ai_setup_step">Step %1$d of %2$d</string>
-    <string name="ai_setup_account">Maek an OpenRouter akkount</string>
-    <string name="ai_setup_account_description">OpenRouter connektz Metrolist to AI modelz dat translate lyricz.</string>
-    <string name="ai_setup_limits">Free modelz allow up to %1$d requestz per minit an %2$d per dai, or %4$d per dai after buyin at least %3$d creditz.</string>
-    <string name="ai_setup_create_account">Maek akkount</string>
-    <string name="ai_setup_view_limits">Check current limitz</string>
     <string name="ai_setup_browser_failed">Cant opun teh browser. Try agin.</string>
-    <string name="ai_setup_sign_in">Sign in to OpenRouter</string>
-    <string name="ai_setup_configure">Pick ur model an langwidge</string>
-    <string name="ai_setup_model_description">Dis model translatez ur lyricz fer free within OpenRouter's limitz. A song can use moar than one request. U can pick paid modelz an othr providerz in advanced settingz.</string>
-    <string name="ai_setup_verify_description">Dun sendz a short sample to teh free model u picked. Translation only turnz on after teh test workz.</string>
-    <string name="ai_setup_verifying">Testin translation…</string>
-    <string name="ai_setup_privacy_hint">Ur OpenRouter data policy excludez dis model's endpointz. Check teh free-model an provider optionz in OpenRouter's privacy settingz, den try agin.</string>
-    <string name="ai_setup_key_hint">Sign in to OpenRouter agin to replace teh invalid or expired key, den retry.</string>
-    <string name="ai_setup_credit_hint">Check ur akkount balance an teh credit limit on ur OpenRouter key. An OAuth key can haz its own limit. Try agin after fixin teh limit.</string>
-    <string name="ai_setup_rate_hint">Wait an retry or pick anothr free model. OpenRouter limitz free requestz per minit an per dai. Switchin modelz may not bypass an akkount limit.</string>
-    <string name="ai_setup_daily_hint">Try tomorro or add creditz in OpenRouter to raise ur free daily limit. Changin modelz wont bypass dis limit.</string>
-    <string name="ai_setup_minute_hint">Wait fer teh OpenRouter per-minit limit to reset, den try agin. Changin modelz wont bypass dis limit.</string>
-    <string name="ai_setup_busy_hint">Teh available free modelz iz busy fer nao. Try agin later.</string>
-    <string name="ai_setup_model_hint">Pick anothr free model or try agin when dis model iz available.</string>
-    <string name="ai_setup_network_hint">Check ur internet connection, den try agin.</string>
-    <string name="ai_setup_response_hint">Teh model didnt return a usable translation. Try agin or pick anothr free model.</string>
     <string name="ai_setup_privacy_settings">Opun privacy settingz</string>
     <string name="ai_setup_sign_in_again">Sign in agin</string>
     <string name="ai_setup_key_limits">Review key limitz</string>

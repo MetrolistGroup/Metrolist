@@ -240,7 +240,6 @@
     <string name="openrouter_auth_instruction">יש להדביק את קוד ההרשאה שמוצג על ידי OpenRouter בדפדפן שלך.</string>
     <string name="openrouter_auth_code">קוד הרשאה</string>
     <string name="ai_translation_enable">תרגום מילות שירים</string>
-    <string name="ai_translation_enable_description">הצגת מילות השיר בשפה שלך מתחת למילים המקוריות</string>
     <string name="artist">אמן</string>
     <string name="artist_latest_release">ההוצאה האחרונה</string>
     <string name="error_occurred">אירעה שגיאה</string>

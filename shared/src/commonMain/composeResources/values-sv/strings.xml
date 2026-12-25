@@ -876,10 +876,6 @@
     <string name="ai_api_key_label">AI-API-nyckel</string>
     <string name="ai_system_prompt_label">Systeminstruktion</string>
     <string name="ai_translation_enable">Översätt låttexter</string>
-    <string name="ai_translation_enable_description">Visa låttexter på ditt språk under de ursprungliga orden</string>
-    <string name="ai_translation_for_track">AI-översättning av detta spår</string>
-    <string name="ai_translation_new_title">Ny AI-översättning av låttext</string>
-    <string name="ai_translation_new_desc">Skapa en ny översättning</string>
     <string name="ai_translation_mode_literal">Översättning</string>
     <string name="ai_translation_mode_transcribed">Transkription</string>
     <string name="device_language">Enhetens språk</string>
@@ -1487,7 +1483,6 @@
     <string name="playback_error">Uppspelningsfel</string>
     <string name="spotify_login_title">Logga in - Spotify</string>
     <string name="spotify_login_unavailable">Spotify-inloggning ej tillgänglig</string>
-    <string name="spotify_webview_not_writable">Spotify-inloggning kan inte startas eftersom dess WebView-profil inte är skrivbar.</string>
     <string name="spotify_session_read_failed">Kunde inte läsa Spotify-sessionen.</string>
     <string name="spotify_session_sign_in">Logga in på Spotify för att fortsätta</string>
     <string name="spotify_login_sign_in">Spotify-inloggning</string>
@@ -1658,8 +1653,6 @@
     <string name="shortcut_open_settings">Öppna inställningar</string>
     <string name="shortcut_reload_app">Ladda om appen</string>
     <!-- Desktop player & lyrics menu -->
-    <string name="ai_translation">AI-översättning</string>
-    <string name="automatic_mode">Automatiskt läge</string>
     <string name="downloading_percent">Ladda ner... %1$d%2$s</string>
     <string name="hide_queue">Göm kö</string>
     <string name="media_details">Mediadetaljer</string>

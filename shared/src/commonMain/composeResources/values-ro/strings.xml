@@ -582,6 +582,9 @@
     <string name="lyrics_provider_kugou_description">LRC sincronizat după rânduri cu potrivirea duratelor, util în special pentru muzica chinezească și asiatică</string>
     <string name="lyrics_provider_paxsenix_description">Paxsenix caută pe Apple Music și preia versuri sincronizate la nivel de cuvânt, voci de fundal și transliterări</string>
     <string name="lyrics_provider_lyrics_plus_description">Sursă multi-backend cu sincronizare după cuvinte sau rânduri, rolurile cântăreților, voci de fundal și transliterări</string>
+    <string name="lyrics_provider_youtube_captions_description">Subtitrări ale videoclipului respectiv de pe YouTube, cu sincronizarea cuvintelor, atunci când este disponibilă</string>
+    <string name="lyrics_provider_youtube_music_description">Versuri sincronizate cu melodia sau simple, de pe YouTube Music</string>
+    <string name="lyrics_provider_simpmusic_description">Versuri din comunitate asociate cu un ID YouTube. Căutarea automată utilizează această sursă numai pentru videoclipuri muzicale.</string>
     <string name="lyrics_provider_unknown_description">Sursă adițională pentru versuri</string>
     <string name="lyrics_text_position_left">Stânga</string>
     <string name="lyrics_text_position_center">Centru</string>
@@ -1037,10 +1040,6 @@
     <string name="ai_api_key_optional">Opțional, modelele gratuite funcționează fără o cheie</string>
     <string name="ai_system_prompt_label">Prompt de sistem</string>
     <string name="ai_translation_enable">Tradu versurile</string>
-    <string name="ai_translation_enable_description">Afișează versurile în limba ta sub cuvintele originale</string>
-    <string name="ai_translation_for_track">Traducere cu AI pentru această piesă</string>
-    <string name="ai_translation_new_title">Traducere nouă a versurilor cu AI</string>
-    <string name="ai_translation_new_desc">Creează o traducere nouă</string>
     <string name="ai_translation_mode_literal">Traducere</string>
     <string name="ai_translation_mode_transcribed">Transcriere</string>
     <string name="device_language">Limba dispozitivului</string>
@@ -1777,8 +1776,6 @@
     <string name="account_logout_confirm">Te deconectezi?</string>
     <string name="account_logout_message">Vei fi deconectat de la contul tău de YouTube Music de pe acest dispozitiv. Conținutul descărcat și local va rămâne disponibil.</string>
     <string name="account_sign_in">Autentifică-te</string>
-    <string name="account_keyring_required">Metrolist are nevoie de acces la keyring-ul sistemului pentru a-ți restaura contul. Deblochează keyring-ul. Metrolist va reîncerca automat.</string>
-    <string name="account_linux_keyring_required">Metrolist are nevoie de un keyring de sistem pentru a-ți restaura contul. Instalează libsecret-tools sau pachetul distribuției tale care furnizează secret-tool și asigură-te că keyring-ul tău rulează și este deblocat. Metrolist va reîncerca automat.</string>
     <string name="account_logout_webview_failed">Deconectat, dar profilul de autentificare WebView nu a putut fi eliminat.</string>
     <string name="account_webview_remove_failed">Profilul de autentificare WebView nu a putut fi eliminat.</string>
     <string name="account_retry_cleanup">Reîncearcă curățarea</string>
@@ -1793,7 +1790,6 @@
     <string name="playback_error">Eroare de redare</string>
     <string name="spotify_login_title">Autentifică-te la Spotify</string>
     <string name="spotify_login_unavailable">Autentificarea la Spotify nu este disponibilă</string>
-    <string name="spotify_webview_not_writable">Autentificarea la Spotify nu poate porni, deoarece profilul WebView nu permite scrierea.</string>
     <string name="webview_runtime_unavailable">Browserul integrat nu a putut porni. Instalează sau repară Microsoft Edge WebView2 Runtime, apoi repornește Metrolist.</string>
     <string name="spotify_session_read_failed">Nu s-a putut citi sesiunea Spotify.</string>
     <string name="spotify_session_sign_in">Autentifică-te la Spotify pentru a continua</string>
@@ -2009,6 +2005,7 @@
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
     <string name="edit_sidebar">Editează bară laterală</string>
+    <string name="edit_sidebar_summary">Afișează, ascunde sau reordonează elementele din bara laterală</string>
     <string name="exit_fullscreen">Ieși din modul ecran complet</string>
     <string name="fullscreen">Ecran complet</string>
     <string name="go_back">Mergi înapoi</string>
@@ -2077,16 +2074,13 @@
     <string name="shortcut_reload_app">Reîncarcă aplicația</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Adaugă romanizarea sub versuri</string>
-    <string name="ai_translation">Traducere cu AI</string>
     <string name="allow_song_to_be_liked_again">Permite aprecierea din nou a acestei melodii</string>
-    <string name="automatic_mode">Mod automat</string>
     <string name="display_gaps_between_sections">Afișează spații între secțiunile versurilor</string>
     <string name="downloading_percent">Se descarcă… %1$d%2$s</string>
     <string name="follow_agent_positioning_hints">Urmează indicațiile de poziționare ale agentului</string>
     <string name="hide_lyrics">Ascunde versurile</string>
     <string name="hide_queue">Ascunde coada</string>
     <string name="lyrics_menu">Meniul versurilor</string>
-    <string name="manual_translate_this_track">Manual: tradu această piesă</string>
     <string name="make_available_offline">Fă disponibil pentru redare offline</string>
     <string name="media_details">Detalii media</string>
     <string name="no_provider_results_found">Nu au fost găsite rezultate de la furnizor</string>
@@ -2279,7 +2273,6 @@
     <string name="failed_to_load_logs">Nu s-au putut încărca jurnalele: %1$s</string>
     <string name="logs_exported_to">Jurnalele au fost exportate în: %1$s</string>
     <string name="failed_to_export_logs">Nu s-a putut exporta jurnalele</string>
-    <string name="expand_sidebar">Extinde bara laterală</string>
     <string name="imported_playlist">Playlist importat</string>
     <string name="song_type">Melodie</string>
     <!-- Playlist Imports -->
@@ -2478,6 +2471,7 @@
     <string name="no_compatible_devices">Nu a fost găsit niciun dispozitiv compatibil cu Google Cast, FCast, DLNA sau Metrolist.</string>
     <string name="playlist_order_original">Ordine playlist</string>
     <string name="album_order_original">Ordinea originală a albumului</string>
+    <string name="show_player_collapse_button">Afișează butonul de ascundere a playerului</string>
     <string name="show_player_cast_button">Buton de difuzare</string>
     <string name="show_player_video_button">Selector audio/video</string>
     <string name="onboarding_language_lyrics_description">Alege limba aplicației și cum sunt afișate versurile.</string>
@@ -2963,29 +2957,7 @@
     <string name="ai_translation_failed_invalid">Traducerea cu AI a eșuat: răspuns nevalid</string>
     <string name="ai_translation_failed_incomplete">Traducerea cu AI a eșuat: răspuns incomplet</string>
     <string name="ai_setup_title">Configurează traducerea versurilor cu AI</string>
-    <string name="ai_setup_description">Creează un cont de OpenRouter, autentifică-te și alege un model gratuit.</string>
-    <string name="ai_setup_step">Pasul %1$d din %2$d</string>
-    <string name="ai_setup_account">Creează un cont de OpenRouter</string>
-    <string name="ai_setup_account_description">OpenRouter conectează aplicația Metrolist la modele AI care traduc versuri.</string>
-    <string name="ai_setup_limits">Modelele gratuite permit până la %1$d (de) cereri pe minut și %2$d pe zi, sau %4$d pe zi după cumpărarea a cel puțin %3$d (de) credite.</string>
-    <string name="ai_setup_create_account">Creează cont</string>
-    <string name="ai_setup_view_limits">Verifică limitele curente</string>
     <string name="ai_setup_browser_failed">Nu s-a putut deschide browserul. Încearcă din nou.</string>
-    <string name="ai_setup_sign_in">Autentifică-te la OpenRouter</string>
-    <string name="ai_setup_configure">Alege modelul și limba</string>
-    <string name="ai_setup_model_description">Acest model îți traduce versurile gratuit în limitele OpenRouter. O melodie poate folosi mai mult de o singură cerere. Poți alege modele plătite și alți furnizori în setările avansate.</string>
-    <string name="ai_setup_verify_description">Butonul Terminat trimite un scurt eșantion modelului tău gratuit ales. Traducerea va fi activată doar după ce testul este finalizat cu succes.</string>
-    <string name="ai_setup_verifying">Se testează traducerea…</string>
-    <string name="ai_setup_privacy_hint">Politica ta de date OpenRouter exclude endpoint-urile acestui model. Reexaminează modelul gratuit și opțiunile furnizorului în setările de confidențialitate ale OpenRouter, apoi încearcă din nou.</string>
-    <string name="ai_setup_key_hint">Autentifică-te la OpenRouter din nou pentru a înlocui cheia nevalidă sau expirată, apoi încearcă din nou.</string>
-    <string name="ai_setup_credit_hint">Verifică-ți balanța contului și limita de credit a cheii tale OpenRouter. O cheie OAuth poate avea propria ei limită. Încearcă din nou după rezolvarea problemei cu limita.</string>
-    <string name="ai_setup_rate_hint">Așteaptă și încearcă din nou sau alege un alt model gratuit. OpenRouter limitează cererile gratuite pe minut și pe zile. Schimbarea modelului nu poate ocoli o limită a contului.</string>
-    <string name="ai_setup_daily_hint">Încearcă mâine sau adaugă credite în OpenRouter pentru a-ți mări limita gratuită zilnică. Schimbarea modelului nu va ocoli această limită.</string>
-    <string name="ai_setup_minute_hint">Așteaptă ca limita OpenRouter pe minut să se reseteze, apoi încearcă din nou. Schimbarea modelului nu va ocoli această limită.</string>
-    <string name="ai_setup_busy_hint">Modelele gratuite disponibile sunt momentan ocupate. Încearcă din nou mai târziu.</string>
-    <string name="ai_setup_model_hint">Alege un alt model gratuit sau încearcă din nou când acest model este disponibil.</string>
-    <string name="ai_setup_network_hint">Verifică-ți conexiunea la internet, apoi încearcă din nou.</string>
-    <string name="ai_setup_response_hint">Modelul nu a returnat o traducere utilizabilă. Încearcă din nou sau alege un alt model gratuit.</string>
     <string name="ai_setup_privacy_settings">Deschide setările de confidențialitate</string>
     <string name="ai_setup_sign_in_again">Autentifică-te din nou</string>
     <string name="ai_setup_key_limits">Reexaminează limitele cheii</string>
