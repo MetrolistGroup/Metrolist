@@ -1,5 +1,6 @@
 package com.metrolist.shared.api
 
+import androidx.room3.useWriterConnection
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.shared.db.OfflineSongAvailability
 import com.metrolist.shared.db.entities.PlaylistEntity
@@ -820,7 +821,7 @@ class PlaylistCopyImportTest {
                 val again = writer.stageBatch(listOf(failed), listOf(pair)).single()
                 assertFalse(writer.save(again, pair).placementFailed)
                 assertEquals(listOf(a.id, c.id, d.id, b.id, a.id), remote)
-                assertEquals(setIds, database.dao().playlistSongMaps(destination.id, 0).map { it.setVideoId })
+                assertEquals(setIds.toList(), database.dao().playlistSongMaps(destination.id, 0).map { it.setVideoId })
                 assertTrue(writer.pending().isEmpty())
 
                 // A user edit occupies the old gap. Do not move that edit or keep asking to add E.
@@ -832,6 +833,62 @@ class PlaylistCopyImportTest {
                 assertEquals(0, fallback.pending)
                 assertEquals(listOf(a.id, c.id, d.id, b.id, a.id, e.id), remote)
                 assertTrue(writer.pending().isEmpty())
+
+                // YouTube acknowledged F, but the local insert rolled back. Reopening must preserve
+                // the acknowledged occurrence and the gap even when no local row exists yet.
+                val f = a.copy(id = "fffffffffff", title = "F")
+                val deferred = deferBetween(c, d, listOf(f))
+                val approve = listOf(ReviewChoice(f))
+                val saveF = writer.stageBatch(listOf(deferred), listOf(approve)).single()
+                database.useWriterConnection { connection ->
+                    connection.usePrepared(
+                        "CREATE TRIGGER reject_mapping BEFORE INSERT ON playlist_song_map BEGIN SELECT RAISE(ABORT, 'test'); END",
+                    ) { it.step() }
+                }
+                try {
+                    assertEquals(1, writer.save(saveF, approve).pending)
+                } finally {
+                    database.useWriterConnection { connection ->
+                        connection.usePrepared("DROP TRIGGER reject_mapping") { it.step() }
+                    }
+                }
+                assertEquals(f.id, remote.last())
+                assertTrue(database.dao().playlistSongMaps(destination.id, 0).none { it.songId == f.id })
+                val reopened = ReviewWriter(database, YouTubeRepository(tube), journal.toFile())
+                val retryF = reopened.pending().single()
+                assertEquals(setOf(0), retryF.committedIndices)
+                val ready = reopened.stageBatch(listOf(retryF), listOf(approve)).single()
+                assertFalse(reopened.save(ready, approve).placementFailed)
+                assertEquals(listOf(a.id, c.id, f.id, d.id, b.id, a.id, e.id), remote)
+                assertEquals(setIds.toList(), database.dao().playlistSongMaps(destination.id, 0).map { it.setVideoId })
+                assertTrue(reopened.pending().isEmpty())
+
+                // The process stopped before receiving a response. Loading pending work is read-only
+                // on the server, and confirmation uses the only new occurrence.
+                val g = a.copy(id = "ggggggggggg", title = "G")
+                val gapG = deferBetween(f, d, listOf(g))
+                val approveG = listOf(ReviewChoice(g))
+                writer.stageBatch(listOf(gapG), listOf(approveG))
+                val baseline =
+                    database
+                        .dao()
+                        .playlistSongMaps(destination.id, 0)
+                        .map { it.id }
+                        .toSet()
+                PendingImportReviewStore(journal.toFile()).locked {
+                    val entry = read().values.single().copy(writing = true, beforeMappings = baseline, beforeRemote = setIds.toSet())
+                    write(mapOf(entry.id to entry))
+                }
+                remote.add(g.id)
+                setIds.add("set-7")
+                val retryG = reopened.pending().single()
+                assertEquals(g.id, remote.last())
+                assertEquals(setOf(0), retryG.committedIndices)
+                val restoreG = reopened.stageBatch(listOf(retryG), listOf(approveG)).single()
+                assertFalse(reopened.save(restoreG, approveG).placementFailed)
+                assertEquals(listOf(a.id, c.id, f.id, g.id, d.id, b.id, a.id, e.id), remote)
+                assertEquals(setIds.toList(), database.dao().playlistSongMaps(destination.id, 0).map { it.setVideoId })
+                assertTrue(reopened.pending().isEmpty())
             } finally {
                 Settings.replaceSharedForTest(null)
                 tube.close()

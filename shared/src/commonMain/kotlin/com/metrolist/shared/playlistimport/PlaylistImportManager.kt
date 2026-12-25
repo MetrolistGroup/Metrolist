@@ -493,7 +493,12 @@ class PlaylistImportManager(
                         }
                         val receipts = result.getOrThrow()
                         if (receipts.size == ids.size) {
-                            receipts.forEachIndexed { i, token -> if (token.isNotBlank()) batchReceipts[offset + i] = token }
+                            receipts.forEachIndexed { i, token ->
+                                if (token.isNotBlank()) {
+                                    batchReceipts[offset + i] = token
+                                    recovery.onRemoteAdded(offset + i, token)
+                                }
+                            }
                         }
                         ids.forEach { remoteCounts[it] = 1 }
                         offset += ids.size

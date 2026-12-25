@@ -93,7 +93,8 @@ class ReviewWriter(
                                 item.copy(
                                     writing = false,
                                     revision = UUID.randomUUID().toString(),
-                                    placing = recovered.saved.drop(item.saved.size).ifEmpty { item.placing },
+                                    placing = (recovered.saved.drop(item.saved.size) + item.placing).distinctBy { it.index },
+                                    remoteReceipts = item.remoteReceipts + recovered.remoteReceipts,
                                 )
                             }
 
@@ -279,13 +280,18 @@ class ReviewWriter(
                 val before =
                     if (restoring) {
                         val earlier = snapshot.beforeMappings
-                        localRows(snapshot).filter { earlier == null || it.id in earlier }
+                        val outstanding = snapshot.placing.mapNotNullTo(mutableSetOf()) { it.mappingId }
+                        localRows(snapshot).filter { earlier?.contains(it.id) ?: (it.id !in outstanding) }
                     } else {
                         emptyList()
                     }
                 val serverBefore =
                     if (restoring && snapshot.remote) {
-                        loadRemote(snapshot).filter { snapshot.beforeRemote?.contains(it.playlistSetVideoId) != false }
+                        // A remote-only add awaiting a local retry is part of this batch, not an anchor.
+                        val outstanding = snapshot.placing.mapNotNullTo(mutableSetOf()) { it.setVideoId } + snapshot.remoteReceipts.values
+                        loadRemote(snapshot).filter { song ->
+                            snapshot.beforeRemote?.contains(song.playlistSetVideoId) ?: (song.playlistSetVideoId !in outstanding)
+                        }
                     } else {
                         null
                     }
@@ -309,6 +315,7 @@ class ReviewWriter(
                     checkpoint(snapshot.copy(writing = true, creatingLocal = destination == Destination.NewLocal))
                 }
                 val committedFavorites = mutableSetOf<String>()
+                val receipts = snapshot.remoteReceipts.toMutableMap()
                 val positions = snapshot.songs.filter { it.attempted }.map { it.index }
                 val recovery =
                     ImportRecovery(
@@ -318,12 +325,9 @@ class ReviewWriter(
                         },
                         knownReceipt = { index -> snapshot.remoteReceipts[positions[index]] },
                         onRemoteAdded = { index, receipt ->
-                            // Save the server identity before a placement-sensitive local write can fail.
-                            if (restoring) {
-                                checkpoint(
-                                    snapshot.copy(remoteReceipts = snapshot.remoteReceipts + (positions[index] to receipt)),
-                                )
-                            }
+                            receipts[positions[index]] = receipt
+                            // Deferred moves need durable identity before the local transaction starts.
+                            if (restoring) checkpoint(snapshot.copy(remoteReceipts = receipts.toMap()))
                         },
                         completedOccurrences = snapshot.saved.groupingBy { it.songId }.eachCount(),
                         onRemoteCreateStarted = {
@@ -381,6 +385,7 @@ class ReviewWriter(
                     checkpoint(snapshot.copy(songs = emptyList()))
                     return@locked ReviewOutcome(imported, 0)
                 }
+                snapshot = snapshot.copy(remoteReceipts = receipts)
                 val after = localRows(snapshot)
                 val serverAfter =
                     if (snapshot.remote) {
@@ -561,6 +566,7 @@ private fun PendingImport.reconcileRows(
         }
     val counts = mutableMapOf<String, Int>()
     val completed = saved.toMutableList()
+    val outstanding = remoteReceipts.toMutableMap()
     val remaining =
         songs.filter { row ->
             if (!row.attempted || row.index in failedIndices) return@filter true
@@ -599,9 +605,15 @@ private fun PendingImport.reconcileRows(
                         beforeRemote == null || token in beforeRemote || unclaimed[id]?.singleOrNull()?.playlistSetVideoId == token
                     }
                 completed += SavedOccurrence(row.index, id, localRow?.id, remoteId, row.source)
+            } else if (remote && localRow == null && acknowledged == null) {
+                // After a crash the network response may never have reached the journal.
+                val candidate = unclaimed[id]?.singleOrNull()
+                val token = candidate?.playlistSetVideoId
+                if (!token.isNullOrBlank() && remoteRow == candidate) outstanding[row.index] = token
             }
             !present
         }
+    val pendingIndices = remaining.mapTo(mutableSetOf()) { it.index }
     return copy(
         revision = UUID.randomUUID().toString(),
         songs = remaining,
@@ -612,8 +624,8 @@ private fun PendingImport.reconcileRows(
         failedIndices = emptySet(),
         beforeMappings = null,
         beforeRemote = null,
-        placing = emptyList(),
-        remoteReceipts = emptyMap(),
+        placing = placing.filter { it.index in pendingIndices },
+        remoteReceipts = outstanding.filterKeys { it in pendingIndices },
         sourceYouTubePlaylistId = null,
     )
 }
