@@ -40,7 +40,6 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
@@ -156,7 +155,7 @@ class TransitionDiscardGuard {
 
     /** Runs [leave] now, or once the user has agreed to discard the edits. */
     fun request(leave: () -> Unit) {
-        if (saving && draft != null) return
+        if (saving) return
         if (hasUnsavedEdits) pending = leave else leave()
     }
 }
@@ -221,10 +220,11 @@ fun TransitionEditor(
     val playlistKey = mixingPlaylistKey(playlistId)
     val analyses = rememberSongAnalyses(remember(from.id, to.id) { listOf(from.id, to.id) }, enabled = true, withWaveform = true)
     var isCustom by remember(playlistKey, from.id, to.id) { mutableStateOf(false) }
-    val saved by produceState<SavedTransition?>(null, playlistKey, from.id, to.id) {
+    var saved by remember(playlistKey, from.id, to.id) { mutableStateOf<SavedTransition?>(null) }
+    LaunchedEffect(playlistKey, from.id, to.id) {
         val row = dao.mixingTransition(playlistKey, from.id, to.id)
         isCustom = row != null
-        value = SavedTransition(row)
+        saved = SavedTransition(row)
     }
     LaunchedEffect(previewHost, playlistId, from.id, to.id) { previewHost?.analyzeFirst?.invoke(playlistId, listOf(from, to)) }
     DisposableEffect(previewHost, playlistKey, from.id, to.id) {
@@ -278,8 +278,8 @@ fun TransitionEditor(
                 guard.saving = true
                 saveFailed = false
                 scope.launch {
+                    val row = state.toEntity(playlistKey, Clock.System.now().toEpochMilliseconds())
                     try {
-                        val row = state.toEntity(playlistKey, Clock.System.now().toEpochMilliseconds())
                         // Closing the editor must not separate a stored edit from the news of it.
                         withContext(NonCancellable) {
                             if (row != null) dao.upsert(row) else loaded.row?.let { dao.delete(it) }
@@ -294,8 +294,8 @@ fun TransitionEditor(
                         guard.saving = false
                         return@launch
                     }
-                    // Nothing is unsaved while the editor animates out.
-                    guard.draft = null
+                    // The same pair can be opened again while the editor animates out.
+                    saved = SavedTransition(row)
                     onClose()
                 }
             }
