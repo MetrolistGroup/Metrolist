@@ -932,6 +932,7 @@
     <string name="updates_changelogs">Listy zmian</string>
     <string name="updates_last_check">Ostatnie udane sprawdzenie dostępności aktualizacji</string>
     <string name="updates_pending_title">Oczekująca aktualizacja</string>
+    <string name="updates_downloading_title">Pobieranie aktualizacji</string>
     <string name="updates_installing_title">Instalowanie aktualizacji</string>
     <string name="updates_installing_description">Pobieranie i instalowanie aktualizacji</string>
     <string name="updates_installing_prompt_description">Potwierdź systemowy monit aktualizacji, jeśli się pojawi. Aplikacja Metrolist zostanie na chwilę zamknięta, gdy Android będzie instalować aktualizację.</string>
@@ -2387,12 +2388,19 @@
     <string name="import_status_matching_tracks_short">Dopasowywanie %1$d z %2$d…</string>
     <string name="import_status_saving_tracks">Zapisywanie do biblioteki: %1$d / %2$d…</string>
     <string name="import_status_completed">Import zakończony pomyślnie</string>
+    <plurals name="import_unresolved_songs">
+        <item quantity="one">Nie udało się wczytać ani dopasować %1$d utworu.</item>
+        <item quantity="few">Nie udało się wczytać ani dopasować %1$d utworów.</item>
+        <item quantity="many">Nie udało się wczytać ani dopasować %1$d utworów.</item>
+        <item quantity="other">Nie udało się wczytać ani dopasować %1$d utworów.</item>
+    </plurals>
     <string name="import_status_failed">Import nie powiódł się</string>
     <string name="import_notification_progress_channel_name">Postęp importowania playlist</string>
     <string name="import_notification_channel_name">Import playlist</string>
     <string name="import_notification_channel_desc">Pokazuje postęp i wyniki importu playlist</string>
     <string name="import_notification_in_progress">Importowanie „%1$s”</string>
     <string name="import_notification_success">Zaimportowano utwory (%1$d) na playlistę „%2$s”</string>
+    <string name="import_notification_partial">Zaimportowano utwory (%1$d) na playlistę „%2$s” (nie udało się wczytać ani dopasować: %3$d)</string>
     <string name="import_notification_failed">Nie udało się zaimportować „%1$s”: %2$s</string>
     <string name="import_error_unsupported_link">Ten link nie jest obsługiwany lub nie został rozpoznany.</string>
     <string name="import_error_empty_playlist">Playlista nie zawiera utworów do zaimportowania.</string>
@@ -2489,6 +2497,7 @@
     <string name="csv_column_label">Kolumna %1$d</string>
     <string name="csv_named_column">Kolumna %1$d: %2$s</string>
     <string name="csv_url_column">URL lub ID YouTube</string>
+    <string name="csv_mapping_hint">Wybierz kolumnę z tytułem lub adresem URL YouTube. Bez wykonawcy importowane są tylko jednoznaczne dopasowania tytułów. Do każdego pola przypisz inną kolumnę.</string>
     <string name="display_settings">Ekran</string>
     <string name="display_density">Gęstość interfejsu</string>
     <string name="refresh_rate_title">Preferowana częstotliwość odświeżania</string>
@@ -2810,6 +2819,12 @@
     <string name="listen_together_suggestion_waiting">Oczekiwanie na rozpatrzenie propozycji przez hosta</string>
     <string name="playlist_update_partially_failed">Nazwa playlisty została zmieniona, ale nie udało się zapisać opisu. Spróbuj ponownie edytować opis.</string>
     <string name="import_error_resolution_failed">Nie udało się wyszukać utworów. Sprawdź połączenie i ponów import.</string>
+    <string name="import_api_partial">Import jest niepełny. Użyj add_to_playlist ze zwróconym identyfikatorem playlisty oraz retry_tracks, aby dokończyć.</string>
+    <string name="import_api_lookup_failed">Nie dodano żadnych utworów. Ponów próbę dla failed_tracks, gdy YouTube Music będzie dostępny.</string>
+    <string name="import_api_no_matches">Żaden z utworów nie pasował do utworu w YouTube Music.</string>
+    <string name="import_api_missing_track">Każdy utwór wymaga tytułu lub prawidłowego identyfikatora filmu.</string>
+    <string name="import_api_invalid_search">Oczekiwano wartości logicznej dla pola search_allowed.</string>
+    <string name="import_api_invalid_duration">Oczekiwano całkowitej liczby sekund lub -1 dla nieznanego czasu trwania.</string>
     <string name="import_error_incomplete_source">Nie udało się wczytać całej playlisty. Spróbuj ponownie.</string>
     <string name="ios_screen_privacy">Ukryj podglądy i nagrania ekranu</string>
     <string name="ios_screen_privacy_description">Ukrywa zawartość aplikacji w przełączniku aplikacji oraz podczas nagrywania lub klonowania ekranu. iOS nadal pozwala robić zrzuty ekranu.</string>
