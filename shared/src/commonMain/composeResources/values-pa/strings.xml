@@ -82,7 +82,6 @@
     <string name="search_lyrics">ਬੋਲ ਖੋਜੋ</string>
     <string name="edit_song">ਗੀਤ ਸੰਪਾਦਿਤ ਕਰੋ</string>
     <string name="song_title">ਗੀਤ ਦਾ ਸਿਰਲੇਖ</string>
-    <string name="song_artists">ਗੀਤ ਕਲਾਕਾਰ</string>
     <string name="save">ਸਾਂਭੋ</string>
     <string name="edit_playlist">ਪਲੇਲਿਸਟ ਸੰਪਾਦਿਤ ਕਰੋ</string>
     <string name="create_playlist">ਪਲੇਲਿਸਟ ਬਣਾਓ</string>
@@ -217,8 +216,6 @@
     <string name="artist">ਕਲਾਕਾਰ</string>
     <string name="artist_latest_release">ਨਵੀਨਤਮ ਰਿਲੀਜ਼</string>
     <string name="error_occurred">ਇੱਕ ਗਲਤੀ ਹੋਈ</string>
-    <string name="lyrics_romanization_enable">ਬੋਲ ਲਾਤੀਨੀ ਅੱਖਰਾਂ ਵਿੱਚ ਦਿਖਾਓ</string>
-    <string name="lyrics_romanization_enable_description">ਜਪਾਨੀ, ਕੋਰੀਆਈ ਜਾਂ ਰੂਸੀ ਵਰਗੀਆਂ ਭਾਸ਼ਾਵਾਂ ਦੇ ਬੋਲ ਕਿਵੇਂ ਉਚਾਰੇ ਜਾਂਦੇ ਹਨ, ਇਹ ਲਾਤੀਨੀ ਅੱਖਰਾਂ ਵਿੱਚ ਦਿਖਾਓ</string>
     <string name="remove_from_favorites">ਮਨਪਸੰਦ ਵਿੱਚੋਂ ਹਟਾਓ</string>
     <string name="start_typing_to_search_music">YouTube Music ਉੱਤੇ ਖੋਜਣ ਲਈ ਟਾਈਪ ਕਰਨਾ ਸ਼ੁਰੂ ਕਰੋ</string>
     <string name="subscribers">ਸਬਸਕ੍ਰਾਈਬਰ</string>
@@ -335,7 +332,6 @@
     <string name="imported_playlist">ਇੰਪੋਰਟ ਕੀਤੀ ਪਲੇਲਿਸਟ</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">ਪਲੇਲਿਸਟ ਇੰਪੋਰਟ ਦੀ ਪ੍ਰਗਤੀ</string>
-    <string name="startup_error_title">Metrolist ਸ਼ੁਰੂ ਕਰਨ ਵਿੱਚ ਗਲਤੀ</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
