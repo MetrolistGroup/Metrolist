@@ -2266,7 +2266,6 @@
     <string name="import_notification_channel_desc">Shows the progress and results of playlist imports</string>
     <string name="import_notification_in_progress">Importing "%1$s"</string>
     <string name="import_notification_success">Imported %1$d songs into "%2$s"</string>
-    <string name="import_notification_partial">Imported %1$d songs into "%2$s" (%3$d could not be found)</string>
     <string name="import_notification_failed">Failed to import "%1$s": %2$s</string>
     <string name="import_error_unsupported_link">This link is not recognized or not supported.</string>
     <string name="import_error_empty_playlist">The playlist has no importable songs.</string>
@@ -2363,7 +2362,6 @@
     <string name="csv_column_label">Column %1$d</string>
     <string name="csv_named_column">Column %1$d: %2$s</string>
     <string name="csv_url_column">YouTube URL or ID</string>
-    <string name="csv_mapping_hint">Choose a title or YouTube URL column. Artist and album are optional. Use a different column for each field.</string>
     <string name="display_settings">Display</string>
     <string name="display_density">Display density</string>
     <string name="refresh_rate_title">Preferred refresh rate</string>
