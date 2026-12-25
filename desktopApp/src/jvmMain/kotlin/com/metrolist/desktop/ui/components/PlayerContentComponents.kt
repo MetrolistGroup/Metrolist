@@ -298,7 +298,7 @@ fun FullscreenArtwork(
         var hasAnimatedFrame by remember(animatedCoverUrl) { mutableStateOf(false) }
         val video =
             if (animatedCoverUrl != null || incomingCanvas != null) {
-                rememberArtworkOverlay(motion, currentTrack?.id) { preview, videoModifier ->
+                rememberArtworkOverlay(motion, currentSongId) { preview, videoModifier ->
                     val url = (if (preview) incomingCanvas else animatedCoverUrl) ?: return@rememberArtworkOverlay
                     AnimatedCover(
                         playerCanvas = true,
@@ -332,7 +332,7 @@ fun FullscreenArtwork(
                         .clip(shape),
                 contentScale = if (Settings.shared.cropAlbumArt) ContentScale.Crop else ContentScale.Fit,
             )
-            if (normal) video?.invoke(currentTrack?.id, Modifier.fillMaxSize().clip(shape))
+            if (normal) video?.invoke(currentSongId, Modifier.fillMaxSize().clip(shape))
             Box(Modifier.fillMaxSize().clip(shape), content = overlay)
         }
     }
