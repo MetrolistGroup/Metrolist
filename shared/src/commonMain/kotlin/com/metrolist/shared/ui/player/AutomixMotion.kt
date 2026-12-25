@@ -81,7 +81,8 @@ fun rememberAutomixMotion(
             source
                 .map { it.activeBlend(songId) }
                 .distinctUntilChanged { a, b ->
-                    a?.clock === b?.clock && a?.isComplete == b?.isComplete && a?.isPlaying == b?.isPlaying
+                    a?.clock === b?.clock && a?.isComplete == b?.isComplete && a?.isPlaying == b?.isPlaying &&
+                        (a?.isPlaying != false || a.positionMs == b?.positionMs)
                 }.collect { value = it }
         }
     }
@@ -90,7 +91,8 @@ fun rememberAutomixMotion(
     val visibility = LocalVisualWorkActive.current
     val clock = state.clock
     if (!complete && !state.isComplete) {
-        LaunchedEffect(source, clock, visibility, state.isPlaying) {
+        // A seek while paused needs one fresh sample even when no artwork is on screen.
+        LaunchedEffect(source, clock, visibility, state.isPlaying, state.positionMs) {
             visibility.collectLatest { visible ->
                 if (!visible) return@collectLatest
                 // Several controls or windows may be visible. Only one needs to advance the artwork clock.

@@ -88,7 +88,6 @@ import kotlin.math.roundToInt
 
 internal val LYRICS_LINE_HORIZONTAL_PADDING = 12.dp
 private const val MULTI_SINGER_PADDING_RATIO = 0.10f
-private const val MIX_LYRICS_PADDING_RATIO = 0.20f
 
 private const val AUTO_SIZE_STEP_SP = 0.25f
 
@@ -805,7 +804,10 @@ internal fun InlineLyricsLine(
     isPlusLighter: Boolean = false,
     translationShimmer: State<Float>? = null,
     backgroundTranslationShimmer: State<Float>? = null,
-    mixLayer: MixLyricsLayer? = null,
+    slideFrom: TextAlign = alignment,
+    slide: ((Int) -> Float)? = null,
+    sourceIndex: Int = 0,
+    mixRow: MixLyricsRow? = null,
 ) {
     val animStyle =
         remember(Settings.shared.lyricsAnimationStyle) {
@@ -926,7 +928,7 @@ internal fun InlineLyricsLine(
             visibility = if (alwaysShowBackgroundLines || isActive || isSelectionMode) 1f else 0f,
             scale = targetScale,
         )
-    val lineLook = remember(entry) { LineLookState(lineLookTarget) }
+    val lineLook = remember(mixRow?.source ?: entry) { LineLookState(lineLookTarget) }
     LaunchedEffect(lineLook, lineLookTarget) {
         lineLook.animateTo(lineLookTarget, staggerDurationMs, scaleStaggerDurationMs)
     }
@@ -952,9 +954,7 @@ internal fun InlineLyricsLine(
     val hasJoiningScript = remember(displayedMainText) { isJoiningScript(displayedMainText) }
 
     val layoutDirection = LocalLayoutDirection.current
-    val split = mixLayer?.split
-    val separated = mixLayer != null && split != null && !mixLayer.settling
-    val visualAlignment = visualLyricsAlignment(alignment, layoutDirection, isRtlContent, if (separated) mixLayer?.incoming else null)
+    val visualAlignment = visualLyricsAlignment(alignment, layoutDirection, isRtlContent)
 
     val bodyStyle = MaterialTheme.typography.bodyLarge
     val mainStyle =
@@ -1015,30 +1015,33 @@ internal fun InlineLyricsLine(
             else -> if (layoutDirection == LayoutDirection.Rtl) Alignment.End else Alignment.Start
         }
 
-    val pivotX =
-        when (visualAlignment) {
+    fun pivot(align: TextAlign) =
+        when (align) {
             TextAlign.Center -> 0.5f
             TextAlign.Right -> 1f
             else -> 0f
         }
+    val pivotX = pivot(visualAlignment)
+    val from = if (slide == null) pivotX else pivot(visualLyricsAlignment(slideFrom, layoutDirection, isRtlContent))
 
-    // Once promoted, typeset in the song's own alignment and slide each text run from the end edge.
+    val keepWrapping = mixRow != null && !hasMultipleSingers
+    val singerPadding = hasMultipleSingers || mixRow != null
+
     fun Modifier.settleFromMix(
         text: String,
         style: TextStyle,
     ): Modifier {
-        if (split == null || separated) return this
-        val from = if (layoutDirection == LayoutDirection.Rtl) 0f else 1f
-        if (from == pivotX) return this
-        return layout { measurable, constraints ->
-            val child = measurable.measure(constraints)
-            val width = if (hasMultipleSingers) child.width / (1f - MULTI_SINGER_PADDING_RATIO) else child.width.toFloat()
-            val runWidth = textMeasurer.measure(text, style, constraints = Constraints(maxWidth = child.width)).size.width
-            val distance = (from - pivotX) * (width - runWidth)
-            layout(child.width, child.height) {
-                child.place((distance * split.value).roundToInt(), 0)
-            }
-        }
+        if (slide == null && !keepWrapping) return this
+        return mixTextPlacement(
+            text,
+            style,
+            textMeasurer,
+            if (singerPadding) MULTI_SINGER_PADDING_RATIO else 0f,
+            keepWrapping,
+            from,
+            pivotX,
+            slide?.let { fraction -> { fraction(sourceIndex) } },
+        )
     }
 
     val innerFlipEnabled = !isSelectionMode
@@ -1085,13 +1088,13 @@ internal fun InlineLyricsLine(
                         val s = lineLook.scale
                         scaleX = s
                         scaleY = s
-                        transformOrigin = TransformOrigin(pivotX, 0.5f)
+                        val origin = if (slide == null) pivotX else pivotX + (from - pivotX) * slide(sourceIndex)
+                        transformOrigin = TransformOrigin(origin, 0.5f)
                     }.then(
-                        if (separated || hasMultipleSingers) {
-                            val paddingRatio = if (separated) MIX_LYRICS_PADDING_RATIO else MULTI_SINGER_PADDING_RATIO
+                        if (singerPadding) {
                             Modifier.layout { measurable, constraints ->
                                 val totalW = constraints.maxWidth
-                                val sidePx = (totalW * paddingRatio).roundToInt()
+                                val sidePx = (totalW * MULTI_SINGER_PADDING_RATIO).roundToInt()
                                 val centerPx = sidePx / 2
                                 val (leftPx, rightPx) =
                                     when (visualAlignment) {
