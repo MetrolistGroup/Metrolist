@@ -4,7 +4,7 @@
 
 <br>
 
-<a href="https://github.com/donnn67/Metrolist/releases/latest/download/Donnify.apk"><img src="https://img.shields.io/badge/UNDUH_APK-d62839?style=for-the-badge&labelColor=0a0a0c" alt="Unduh APK terbaru" height="38" /></a>
+<a href="https://github.com/donnn67/Metrolist/releases/latest/download/Donnify.apk"><img src="https://img.shields.io/badge/UNDUH_APK-2b2b30?style=for-the-badge&labelColor=0a0a0c" alt="Unduh APK terbaru" height="38" /></a>
 &nbsp;
 <a href="https://github.com/donnn67/Metrolist/releases"><img src="https://img.shields.io/github/v/release/donnn67/Metrolist?style=for-the-badge&label=RILIS&labelColor=0a0a0c&color=2b2b30" alt="Rilis terbaru" height="38" /></a>
 &nbsp;
