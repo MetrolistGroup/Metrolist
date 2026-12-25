@@ -1289,7 +1289,9 @@ class PlayerConnection(
         songs: List<SongItem>,
     ) {
         if (songs.isEmpty()) return
-        awaitMixingService()?.mixingAnalysis?.enqueue(playlistId, songs)
+        ensureConnected()
+        isConnected.first { it }
+        musicService?.mixingAnalysis?.enqueue(playlistId, songs)
     }
 
     /** A local copy of [song] for the transition editor's live preview. */

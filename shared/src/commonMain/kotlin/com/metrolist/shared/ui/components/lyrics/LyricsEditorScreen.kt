@@ -61,6 +61,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.metrolist.shared.api.lyrics.LyricsEditor
+import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.cancel
@@ -148,7 +149,10 @@ fun LyricsEditorScreen(
     LaunchedEffect(songId) {
         // The player may still be showing the previous document when the editor reopens.
         val saved = repository.getLyricsForEditing(songId)
-        val source = saved?.userLyrics ?: rawLyrics
+        val source =
+            saved?.userLyrics?.takeUnless { it == rawLyrics }?.let {
+                LyricsUtils.lyricsForEditing(it, LyricsUtils.parseLyrics(rawLyrics))
+            } ?: rawLyrics
         editor = runCatching { LyricsEditor(source) }.getOrElse { LyricsEditor("").apply { edit(source, 0) } }
         saved?.userLyricsDraft?.let { editor.edit(it, 0) }
         textState = LyricsEditorTextState(editor)

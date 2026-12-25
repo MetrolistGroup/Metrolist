@@ -146,7 +146,7 @@ class TransitionPreviewHost(
     /** A complete local copy of a song's audio, or null when it can't be had. */
     val source: suspend (SongItem) -> MixPreviewSource?,
     /** Returns false if local playback cannot be paused. */
-    val pausePlayback: () -> Boolean,
+    val pausePlayback: suspend () -> Boolean,
     val playbackStarts: Flow<*>,
     val volume: Flow<Float>,
 ) {
@@ -204,21 +204,15 @@ fun TransitionEditor(
         AnalyzingPlaceholder(if (outgoing == null) from else to, requestClose.takeIf { showClose }, modifier)
         return
     }
-    val state =
-        remember(loaded, outgoing, incoming) {
-            val previous = guard.draft?.takeIf { it.from.id == from.id && it.to.id == to.id }
-            if (previous != null && previous.outgoing.matches(outgoing) && previous.incoming.matches(incoming)) {
-                previous
-            } else {
-                TransitionEditorState(from, to, outgoing, incoming, loaded.row).apply {
-                    restoreEdits(previous?.saveEdits() ?: guard.restored)
-                }
-            }
+    var current by
+        remember(loaded) {
+            mutableStateOf(TransitionEditorState(from, to, outgoing, incoming, loaded.row).apply { restoreEdits(guard.restored) })
         }
+    val state = current
     val scope = rememberCoroutineScope()
     var saving by remember(loaded) { mutableStateOf(false) }
     var saveFailed by remember(loaded) { mutableStateOf(false) }
-    DisposableEffect(state) {
+    DisposableEffect(loaded, guard) {
         guard.draft = state
         guard.restored = emptyList()
         onDispose {
@@ -227,6 +221,16 @@ fun TransitionEditor(
         }
     }
     val audio = rememberEditorPreview(state, previewHost)
+    LaunchedEffect(state, outgoing, incoming, audio?.status) {
+        if (state.outgoing.matches(outgoing) && state.incoming.matches(incoming)) return@LaunchedEffect
+        // Replacing the grid also replaces the preview engine and gesture handlers.
+        snapshotFlow {
+            guard.draft === state && guard.pending == null && !saving && !state.isInteracting &&
+                (audio == null || audio.status.value == MixPreviewStatus.STOPPED)
+        }.first { it }
+        current = TransitionEditorState(from, to, outgoing, incoming, loaded.row).apply { restoreEdits(state.saveEdits()) }
+        guard.draft = current
+    }
 
     TransitionEditorContent(
         state = state,
@@ -320,8 +324,9 @@ private fun rememberEditorPreview(
             engine.close()
         }
     }
-    val playback = engine.status.collectAsState()
-    val status = remember(engine) { derivedStateOf { if (pending != null) MixPreviewStatus.LOADING else playback.value } }
+    var playback by remember(engine) { mutableStateOf(engine.status.value) }
+    LaunchedEffect(engine) { engine.status.collect { playback = it } }
+    val status = remember(engine) { derivedStateOf { if (pending != null) MixPreviewStatus.LOADING else playback } }
     val playhead = engine.playhead.collectAsState()
     val waveforms = engine.waveforms.collectAsState()
     LaunchedEffect(engine) { host.volume.collect { engine.volume = it } }
@@ -330,12 +335,16 @@ private fun rememberEditorPreview(
         val start = pending ?: return@LaunchedEffect
         engine.ready.first { it }
         if (pending !== start || !engine.ready.value) return@LaunchedEffect
-        pending = null
-        if (host.pausePlayback()) {
+        val paused = host.pausePlayback()
+        if (pending !== start) return@LaunchedEffect
+        if (paused && engine.ready.value) {
             host.allowAutomatic = true
             engine.update(state.toSpec())
             engine.start()
+            // Don't expose a stopped preview between the request and the first status emission.
+            playback = engine.status.value
         }
+        pending = null
     }
     LaunchedEffect(engine) {
         val sources =

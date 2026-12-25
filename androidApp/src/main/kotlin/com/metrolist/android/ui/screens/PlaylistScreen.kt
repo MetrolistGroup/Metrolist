@@ -137,6 +137,7 @@ import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.model.sortedForPlaylist
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.fromPlaylist
+import com.metrolist.shared.playback.mixingPlaylistKey
 import com.metrolist.shared.playback.mixingQueueOrigin
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.settings.HiddenLibraryItems
@@ -546,8 +547,7 @@ fun PlaylistScreen(
             )
         }
     val mixedPlaylistId = playlistInfo?.id?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
-    val editingTransition =
-        if (mixedPlaylistId != null) rememberSaveable(playlistId) { mutableStateOf<List<String>?>(null) } else null
+    var editingTransition by rememberSaveable(playlistId) { mutableStateOf<List<String>?>(null) }
     if (mixedPlaylistId != null) {
         LaunchedEffect(mixedPlaylistId, songs, playerConnection) {
             playerConnection?.enqueueMixingAnalysis(mixedPlaylistId, songs)
@@ -953,13 +953,8 @@ fun PlaylistScreen(
                     searchQuery = searchQuery,
                     onSearchQueryChange = { searchQuery = it },
                     onEditTransition =
-                        mixingOrigin?.takeIf { !selection.active }?.let { origin ->
-                            {
-                                from,
-                                to,
-                                ->
-                                editingTransition?.value = listOf(origin, from.id, to.id, occurrenceKey(from), occurrenceKey(to))
-                            }
+                        mixingOrigin?.takeIf { mixedPlaylistId != null && !selection.active }?.let { origin ->
+                            { from, to -> editingTransition = listOf(origin, from.id, to.id, occurrenceKey(from), occurrenceKey(to)) }
                         },
                     reorderMode = reorderMode,
                     onArtistClick = onArtistClick,
@@ -1076,25 +1071,48 @@ fun PlaylistScreen(
             }
         }
 
-        editingTransition?.value?.let { ids ->
+        editingTransition?.let { ids ->
             val guard = rememberSaveable(ids, saver = TransitionDiscardGuard.Saver) { TransitionDiscardGuard() }
             // Restore only the same adjacent playable occurrences once the playlist has loaded.
-            val target =
-                remember(ids, mixingOrigin, displayedSongs) {
+            val resolved =
+                remember(ids, mixedPlaylistId, mixingOrigin, displayedSongs) {
                     val (origin, fromId, toId, fromKey, toKey) = ids
-                    if (origin != mixingOrigin) return@remember null
-                    val index = displayedSongs.indexOfFirst { it.id == fromId && !it.isUnavailable && occurrenceKey(it) == fromKey }
+                    if (mixedPlaylistId == null || mixingPlaylistKey(origin) != mixingOrigin?.let(::mixingPlaylistKey)) return@remember null
+
+                    fun matches(
+                        song: SongItem,
+                        key: String,
+                    ): Boolean {
+                        if (occurrenceKey(song) == key) return true
+                        // The first cache write gives previously unkeyed songs a local mapping.
+                        val sourceIndex = viewModel.sourceIndices[song] ?: return false
+                        return song.playlistLocalMappingId != null && key == "${song.id}@$sourceIndex" &&
+                            displayedSongs.singleOrNull { it.id == song.id } != null
+                    }
+
+                    val index = displayedSongs.indexOfFirst { it.id == fromId && !it.isUnavailable && matches(it, fromKey) }
                     if (index < 0) return@remember null
                     var next = index + 1
                     while (next < displayedSongs.size && displayedSongs[next].isUnavailable) next++
                     val to = displayedSongs.getOrNull(next) ?: return@remember null
-                    if (to.id != toId || occurrenceKey(to) != toKey) return@remember null
+                    if (to.id != toId || !matches(to, toKey)) return@remember null
                     TransitionEditorTarget(origin, displayedSongs[index], to)
-                } ?: return@let
+                }
 
             fun close() {
-                editingTransition.value = null
+                editingTransition = null
             }
+
+            // A refresh can separate the pair while the sheet has unsaved edits.
+            var retained by remember(ids) { mutableStateOf<TransitionEditorTarget?>(null) }
+            LaunchedEffect(ids, resolved) {
+                if (retained == null) {
+                    retained = resolved
+                } else if (resolved == null) {
+                    guard.request(::close)
+                }
+            }
+            val target = retained ?: return@let
             // A swipe, Back or the scrim would hide the sheet before asking, so unsaved edits keep it open.
             val sheetState =
                 rememberModalSheetState(SheetValue.Hidden) { value ->

@@ -747,7 +747,7 @@ fun PlaylistScreen(
                 onFavorite = PlaylistAlbumState::toggleSelectedPlaylistBookmark.takeUnless { isLocal || isEditable || playlist.id == "LM" },
                 songs = songs.takeUnless { PlaylistAlbumState.playlistHasMore }.orEmpty(),
                 onPlay =
-                    if (mixedPlaylistId != null && mixingOrigin != null && !selection.active) {
+                    if (mixingOrigin != null && !selection.active) {
                         { withCompletePlaylistPlayback(::playAll) }
                     } else {
                         null
