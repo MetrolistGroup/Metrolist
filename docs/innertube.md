@@ -61,11 +61,13 @@ Playlist imports look up YouTube IDs directly. If the requested recording is una
 
 Without an artist, the importer accepts only one distinct exact title match across all searches. An unsupported link needs both a supplied title and artist. The importer skips titles inferred from URLs and paths, including on retry.
 
-The matcher reads version labels in the title and album together. For example, `2011 Remaster` and `2011 Remastered` describe the same edition. A missing or conflicting year, venue or remixer leaves a requested version unmatched.
+The matcher reads version labels in the title and album together. For example, `2011 Remaster` and `2011 Remastered` describe the same edition. A missing or conflicting year, venue or remixer leaves a requested version unmatched. YouTube Music often omits remaster labels, so an unlabeled recording can stand in for a requested remaster when both lengths are known and agree within two seconds.
 
 Each source entry keeps its own outcome. When a lookup exhausts its retries, an offline copy can satisfy an explicit YouTube ID only if the ID matches. Other failed lookups remain separate from searches that completed without a match. The importer saves successful matches in source order and creates no playlist if none matched. Cancellation and account changes stop the import.
 
-An album match takes priority, followed by the closest duration. If several results still tie, the importer checks whether their credits, track numbers, explicit labels and durations are consistent with copies of the same recording. It leaves ambiguous versions unmatched.
+YouTube blocks all searches from a network address for several minutes after a burst of them. It answers with HTTP 429 or a 403 page about automated queries. `SearchLimits` then pauses every search worker, continues with one request at a time and gives up on the remaining songs once its pauses are used up. The import still saves the songs it matched. `RecentMatches` keeps matches in memory, so importing the playlist again only searches for the rest.
+
+An album match takes priority, followed by the explicit label of the source, when it has one, and the closest duration. If several results still tie, the importer checks whether their credits, track numbers, explicit labels and durations are consistent with copies of the same recording. It leaves ambiguous versions unmatched.
 
 Android, desktop and iOS request suggestions while the user types and load results on submit. `SearchSuggestionLoader` starts at most one request every 300 ms, keeps at most two in flight and always requests the latest text. Failures double the interval up to 9.6 seconds. Text already requested since the field was last empty or submitted comes from memory. Only an empty field shows the search start page. Nonempty input keeps the suggestions page, which never lists the typed text itself. Existing suggestions stay visible while their replacement loads or fails. Clearing, submission and edits shorter than two characters discard remote suggestions; cancelled requests cannot publish old suggestions, and a late response never replaces a newer one.
 
@@ -143,11 +145,15 @@ Uploads require authenticated identity propagation through browse and playback. 
 
 Web SABR requires video-bound GVS attestation from the current watch page. Pair its challenge and `EVENT_ID` from that page. Player attestation uses a separate visitor-bound token. Redirects stay disabled; page-bound watch requests use `app=desktop`.
 
-Providers advertise capabilities. Do not substitute a generic sidecar token for webpage attestation. External desktop providers require loopback HTTP plus declared capabilities through `innerTubePoTokenProviderUrl` and `innerTubePoTokenProviderCapabilities` or their environment equivalents.
+Providers advertise capabilities. Do not substitute a token minted outside a real page for webpage attestation, because YouTube's media servers refuse it.
 
 A CDN 403 for an explicitly untokenized `_nopo` profile excludes that profile without discarding unrelated cached attestation. Tokenized or unidentified profiles invalidate attestation. Retain provider cooldowns, bounded mint deadlines and account/visitor validation.
 
-After a web-token rejection, audio requests try tokenless VISIONOS 0.1 first. If a tokenized or SABR profile was already rejected for the same song, they try `IOS_PRODUCER` next, because the remaining web clients carry the same rejected token. A failed probe continues through the normal clients. Video and YouTube canvas requests keep their video requirement and skip this audio-only preference.
+Android and desktop start audio with VISIONOS 0.1, which plays complete songs without a PO token. It is anonymous, so a signed-in account that may have Premium starts with the web clients, where it can get a higher bitrate, unless its audio quality is Low. iOS also starts with the web clients, because YouTube refuses visionOS requests on reused connections and InnerTubeX cannot close them on iOS. `TokenlessStreamRenewal` does not replace a VISIONOS 0.1 stream.
+
+Each account refresh reads the membership from YouTube Music's account menu. An entry that opens `/music_premium` is the "Get Music Premium" offer and means a free account, also for Premium Lite, which does not include music. "Paid memberships" (`SPmemberships`) without any Premium offer means Music Premium. Anything else stays unknown and plays like Premium, because calling a Premium account free would lower its bitrate. The result is saved with the session's fingerprint, so another account or brand page starts as unknown. A new subscription counts from the next account refresh. YouTube served the offer in this form in December 2026. The "Paid memberships" entry comes from other public clients, and nobody has checked it on a Premium account yet. The playback log shows the result as `musicMembership`. Do not pass it to `ContentHints.withPremium`: that hint skips PO tokens, and YouTube cuts the stream short when the account has no Premium after all.
+
+After a web-token rejection, audio requests try tokenless VISIONOS 0.1 first on every platform. If a tokenized or SABR profile was already rejected for the same song, they try `IOS_PRODUCER` next, because the remaining web clients carry the same rejected token. A failed probe continues through the normal clients. Video and YouTube canvas requests keep their video requirement and skip this audio-only preference.
 
 If the preferred clients fail for any reason, including a redirected watch page or a transport error, automatic playback still tries the deferred visionOS clients. They can request a stream without the watch configuration. Rate limits still stop extraction.
 

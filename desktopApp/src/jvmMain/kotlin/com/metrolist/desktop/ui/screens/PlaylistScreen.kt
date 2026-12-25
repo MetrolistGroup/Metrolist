@@ -88,7 +88,6 @@ import com.metrolist.shared.generated.resources.playlist_cover_update_failed
 import com.metrolist.shared.generated.resources.playlist_cover_updated
 import com.metrolist.shared.generated.resources.playlist_name
 import com.metrolist.shared.generated.resources.playlist_removed_from_youtube
-import com.metrolist.shared.generated.resources.playlist_rename_action
 import com.metrolist.shared.generated.resources.playlist_unavailable
 import com.metrolist.shared.generated.resources.playlist_update_failed
 import com.metrolist.shared.generated.resources.playlist_update_partially_failed
@@ -96,6 +95,7 @@ import com.metrolist.shared.generated.resources.remove_custom_image
 import com.metrolist.shared.generated.resources.remove_from_library
 import com.metrolist.shared.generated.resources.remove_from_playlist
 import com.metrolist.shared.generated.resources.retry
+import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.song_already_in_playlist
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
@@ -766,7 +766,7 @@ fun PlaylistScreen(
                     },
                 expanded = playlistActionsMenu.expanded,
                 offset = playlistActionsMenu.offset,
-                onRename = if (canEditMetadata) ::openDesktopEdit else null,
+                onEdit = if (canEditMetadata) ::openDesktopEdit else null,
                 additionalActions =
                     mixingMenuActions(playlist.id) +
                         if (!canEditMetadata) {
@@ -874,7 +874,7 @@ fun PlaylistScreen(
                         enabled = editName.isNotBlank() && !coverLoading && !editSaving,
                         onClick = { saveDesktopEdit() },
                         shapes = ButtonDefaults.shapes(),
-                    ) { Text(stringResource(Res.string.playlist_rename_action)) }
+                    ) { Text(stringResource(Res.string.save)) }
                 } else {
                     TextButton(enabled = !coverLoading, onClick = {
                         saveDesktopEdit()

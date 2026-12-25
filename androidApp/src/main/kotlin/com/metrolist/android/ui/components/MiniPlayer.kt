@@ -214,7 +214,10 @@ fun MiniPlayer(
     val playbackResource by playerConnection.currentPlaybackResource.collectAsState(initial = null)
     val isLive = currentSong?.isLive == true || playbackResource?.isLive == true
     val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    val miniPlayerActive = bottomSheetState?.isCollapsed != false && lifecycleState == Lifecycle.State.RESUMED
+    val isSheetExpanded by remember(bottomSheetState) {
+        derivedStateOf { bottomSheetState?.isExpanded == true }
+    }
+    val miniPlayerActive = !isSheetExpanded && lifecycleState == Lifecycle.State.RESUMED
     val isExpressiveMiniPlayer = Settings.shared.miniPlayerType == MiniPlayerType.EXPRESSIVE && !useDesktopLayout
     val isModern = Settings.shared.miniPlayerType == MiniPlayerType.MODERN && !useDesktopLayout
     val expressiveProgressEnabled = isExpressiveMiniPlayer && Settings.shared.showExpressiveMiniPlayerProgress
@@ -780,24 +783,12 @@ internal fun MiniPlayerCard(
     ) {
         Box(modifier = Modifier.fillMaxSize()) {
             if (useBlurMiniPlayer) {
-                if (!supportsNativeBlur()) {
-                    BlurredArtworkBackground(
-                        url = artworkUrl,
-                        modifier = Modifier.matchParentSize(),
-                        blurRadiusPx = miniPlayerBlurRadiusPx,
-                        crossfade = true,
-                    )
-                } else {
-                    AsyncImage(
-                        url = artworkUrl,
-                        contentDescription = null,
-                        modifier =
-                            Modifier
-                                .matchParentSize()
-                                .nativeBlurCompat(miniPlayerBlurRadiusPx),
-                        contentScale = ContentScale.Crop,
-                    )
-                }
+                BlurredArtworkBackground(
+                    url = artworkUrl,
+                    modifier = Modifier.matchParentSize(),
+                    blurRadiusPx = miniPlayerBlurRadiusPx,
+                    crossfade = true,
+                )
                 Box(
                     modifier =
                         Modifier

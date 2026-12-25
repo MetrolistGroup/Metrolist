@@ -239,40 +239,53 @@ internal fun MetroProgress(
         if (headX > 0f && trainAlpha > 0f && size.width > 0f) {
             val trainTopY = railTop - effectiveTrainHeightPx
             val trainLeftX = headX - effectiveTrainWidthPx
-            if (edgeMaskWidth[0] != size.width || edgeMaskState[0] == null) {
-                val edgeFadePx = minOf(edgeFadeMaxPx, size.width / 2f)
-                val fadeFraction = (edgeFadePx / size.width).coerceIn(0f, 0.5f)
-                edgeMaskState[0] =
-                    Brush.horizontalGradient(
-                        0f to Color.Transparent,
-                        fadeFraction to Color.Black,
-                        1f - fadeFraction to Color.Black,
-                        1f to Color.Transparent,
-                        startX = 0f,
-                        endX = size.width,
-                    )
-                edgeMaskWidth[0] = size.width
-            }
-            val edgeMask = edgeMaskState[0]!!
+            val edgeFadePx = minOf(edgeFadeMaxPx, size.width / 2f)
+            val needsEdgeFade = trainLeftX < edgeFadePx || headX > size.width - edgeFadePx
 
             clipRect(left = 0f, top = 0f, right = size.width, bottom = size.height) {
-                val canvas = drawContext.canvas
-                canvas.saveLayer(
-                    bounds = Rect(0f, 0f, size.width, size.height),
-                    paint = layerPaint,
-                )
-                translate(left = trainLeftX, top = trainTopY) {
-                    with(trainPainter) {
-                        draw(size = Size(effectiveTrainWidthPx, effectiveTrainHeightPx), alpha = trainAlpha)
+                if (!needsEdgeFade) {
+                    translate(left = trainLeftX, top = trainTopY) {
+                        with(trainPainter) {
+                            draw(size = Size(effectiveTrainWidthPx, effectiveTrainHeightPx), alpha = trainAlpha)
+                        }
                     }
+                } else {
+                    if (edgeMaskWidth[0] != size.width || edgeMaskState[0] == null) {
+                        val fadeFraction = (edgeFadePx / size.width).coerceIn(0f, 0.5f)
+                        edgeMaskState[0] =
+                            Brush.horizontalGradient(
+                                0f to Color.Transparent,
+                                fadeFraction to Color.Black,
+                                1f - fadeFraction to Color.Black,
+                                1f to Color.Transparent,
+                                startX = 0f,
+                                endX = size.width,
+                            )
+                        edgeMaskWidth[0] = size.width
+                    }
+                    val edgeMask = edgeMaskState[0]!!
+                    val layerLeft = trainLeftX.coerceIn(0f, size.width)
+                    val layerRight = headX.coerceIn(layerLeft, size.width)
+                    val layerTop = trainTopY.coerceIn(0f, size.height)
+                    val layerBottom = (trainTopY + effectiveTrainHeightPx).coerceIn(layerTop, size.height)
+                    val canvas = drawContext.canvas
+                    canvas.saveLayer(
+                        bounds = Rect(layerLeft, layerTop, layerRight, layerBottom),
+                        paint = layerPaint,
+                    )
+                    translate(left = trainLeftX, top = trainTopY) {
+                        with(trainPainter) {
+                            draw(size = Size(effectiveTrainWidthPx, effectiveTrainHeightPx), alpha = trainAlpha)
+                        }
+                    }
+                    drawRect(
+                        brush = edgeMask,
+                        topLeft = Offset(layerLeft, layerTop),
+                        size = Size(layerRight - layerLeft, layerBottom - layerTop),
+                        blendMode = BlendMode.DstIn,
+                    )
+                    canvas.restore()
                 }
-                drawRect(
-                    brush = edgeMask,
-                    topLeft = Offset.Zero,
-                    size = size,
-                    blendMode = BlendMode.DstIn,
-                )
-                canvas.restore()
             }
         }
     }

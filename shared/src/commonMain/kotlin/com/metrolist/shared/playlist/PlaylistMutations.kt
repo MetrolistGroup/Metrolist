@@ -467,22 +467,6 @@ suspend fun moveSongInLocalPlaylist(
         }
     }
 
-suspend fun renameStoredPlaylist(
-    database: MusicDatabase,
-    repository: YouTubeRepository,
-    id: String,
-    name: String,
-): Result<Unit> =
-    playlistMutation {
-        val entity = database.dao().findPlaylistEntity(id)
-        val remoteId = remotePlaylistId(entity, id)
-        if (remoteId == null && entity == null) throw NoSuchElementException()
-        val normalizedName = name.trim()
-        if (remoteId != null) repository.renamePlaylist(remoteId, normalizedName).getOrThrow()
-        updateLocalPlaylist(database, entity, normalizedName, entity?.description)
-        PlaylistChanges.notifyChanged(remoteId ?: entity?.id ?: id)
-    }
-
 suspend fun updateStoredPlaylist(
     database: MusicDatabase,
     repository: YouTubeRepository,
@@ -513,9 +497,31 @@ suspend fun updateStoredPlaylist(
                 result.getOrThrow()
             }
         }
-        updateLocalPlaylist(database, entity, normalizedName, normalizedDescription.ifEmpty { null })
+        // Callers may not know the stored description, so an untouched one must survive a rename.
+        val storedDescription =
+            if (normalizedDescription == currentDescription.orEmpty().trim()) {
+                entity?.description
+            } else {
+                normalizedDescription.ifEmpty { null }
+            }
+        updateLocalPlaylist(database, entity, normalizedName, storedDescription)
         PlaylistChanges.notifyChanged(remoteId ?: entity?.id ?: id)
     }
+
+/** Library lists carry no description for a playlist that was never opened, so this asks YouTube Music for it. */
+suspend fun loadPlaylistDescription(
+    database: MusicDatabase,
+    repository: YouTubeRepository,
+    playlist: PlaylistItem,
+): String? {
+    val entity = database.dao().findPlaylistEntity(playlist.id)
+    entity?.description?.let { return it }
+    val remoteId = remotePlaylistId(entity, playlist.id) ?: return null
+    val page = repository.getPlaylistPageData(remoteId, applyContentFilters = false, removeUnavailablePlaylistOnNotFound = false)
+    // Without a header the description is unknown, not empty.
+    check(!page.isOffline && page.hasPlaylistHeader) { "Playlist description is unavailable" }
+    return (page.sections["header"]?.firstOrNull() as? PlaylistItem)?.description
+}
 
 suspend fun setStoredPlaylistCover(
     database: MusicDatabase,

@@ -13,6 +13,7 @@ val SupportPromptLaunchesKey = "supportPromptLaunches"
 val SupportPromptLaunchThresholdKey = "supportPromptLaunchThreshold"
 val DelegatedSessionIdKey = "delegatedSessionId"
 val DelegatedSessionDataSyncIdKey = "delegatedSessionDataSyncId"
+val MusicMembershipKey = "musicMembership"
 
 val DiscordPendingAuthSessionKey = "discordPendingAuthSession"
 val DiscordAlbumTemplateKey = "discordAlbumTemplate"

@@ -19,7 +19,15 @@ internal fun preparePlaylistBatch(
             title = playlist.name,
             tracks =
                 playlist.tracks.map {
-                    PlaylistImportManager.CsvTrack(it.title, it.artist, null, album = it.album, durationSeconds = it.durationSeconds)
+                    PlaylistImportManager
+                        .CsvTrack(
+                            it.title,
+                            it.artist,
+                            null,
+                            album = it.album,
+                            durationSeconds = it.durationSeconds,
+                            isExplicit = it.isExplicit,
+                        )
                 },
             source = source,
             provider = provider,

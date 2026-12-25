@@ -117,6 +117,8 @@ import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.openUrl
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import meow.nyx.spotlib.SpotifyClient
@@ -177,21 +179,23 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
             )
         }
     val contentCountryChoices =
-        listOf(SettingsChoice(GlobalYouTube.SYSTEM, systemDefaultLabel)) +
-            contentCountryCodes
-                .asSequence()
-                .map { code ->
-                    SettingsChoice(
-                        code,
-                        Locale
-                            .Builder()
-                            .setRegion(code)
-                            .build()
-                            .getDisplayCountry(systemLocale)
-                            .ifBlank { code },
-                    )
-                }.sortedBy(SettingsChoice::label)
-                .toList()
+        remember(systemLocale, systemDefaultLabel) {
+            listOf(SettingsChoice(GlobalYouTube.SYSTEM, systemDefaultLabel)) +
+                contentCountryCodes
+                    .asSequence()
+                    .map { code ->
+                        SettingsChoice(
+                            code,
+                            Locale
+                                .Builder()
+                                .setRegion(code)
+                                .build()
+                                .getDisplayCountry(systemLocale)
+                                .ifBlank { code },
+                        )
+                    }.sortedBy(SettingsChoice::label)
+                    .toList()
+        }
     val homeSections = settingsHomeSections(HomeState.uiState)
     val scope = rememberCoroutineScope()
     var installedFontOptions by remember { mutableStateOf<Set<FontOption>?>(null) }
@@ -406,7 +410,14 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                         onSwitchYouTubeChannel = if (AuthState.isSignedIn) ({ UiState.showSwitchChannel = true }) else null,
                         lyricsPreview = { modifier ->
                             val song = PlayerState.currentTrack
-                            val castState by PlayerState.castManager.state.collectAsState()
+                            val castFlags =
+                                remember {
+                                    PlayerState.castManager.state
+                                        .map { it.isConnected to it.isBuffering }
+                                        .distinctUntilChanged()
+                                }
+                            val initialCast = PlayerState.castManager.state.value
+                            val castStatus by castFlags.collectAsState(initialCast.isConnected to initialCast.isBuffering)
                             LaunchedEffect(
                                 song?.id,
                                 PlayerState.isPlaying,
@@ -430,8 +441,8 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                                         .value,
                                 timingOffsetMs = LyricsState.currentLyricsOffsetMs,
                                 isPlaying = PlayerState.isPlaying,
-                                isCasting = castState.isConnected,
-                                isBuffering = castState.isBuffering,
+                                isCasting = castStatus.first,
+                                isBuffering = castStatus.second,
                                 lyricsRetimed = LyricsState.mvLyricsRetimed,
                                 onSeek = PlayerState::seekToPosition,
                             )

@@ -46,6 +46,7 @@ import com.metrolist.shared.auth.invalidateYouTubeSessionIfCurrent
 import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.isExpiredYouTubeSessionResponse
 import com.metrolist.shared.auth.isVisitorPublicationOf
+import com.metrolist.shared.auth.saveMusicMembership
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.OfflineSongAvailability
 import com.metrolist.shared.db.cachedRemotePlaylistSections
@@ -404,9 +405,11 @@ class YouTubeRepository(
                 invalidateExpiredSession(requestSession, publishExpiredSessionNotice)
                 return null
             }
-            val info = withContext(responseDecodeDispatcher) { parseAccountInfoResponse(raw) }
+            val (info, membership) = withContext(responseDecodeDispatcher) { parseAccountInfoResponse(raw) to parseMusicMembership(raw) }
             if (innerTube.sessionSnapshot() != requestSession) throw CancellationException("YouTube session changed")
             if (info != null) {
+                YtLogger.w(TAG, "Account menu membership=$membership")
+                requestSession.saveMusicMembership(membership)
                 lastAccountInfo = info
                 if (publishExpiredSessionNotice) YouTubeSyncState.succeeded("account")
             } else {
@@ -3045,8 +3048,10 @@ class YouTubeRepository(
                 try {
                     requireCurrentSession(session)
                     val response = innerTube.getQueue(YouTubeClient.WEB_REMIX, videoIds = ids, playlistId = null)
-                    if (!response.status.isSuccess()) YtLogger.w(TAG, "Song queue metadata status=${response.status.value}")
-                    check(response.status.isSuccess())
+                    if (!response.status.isSuccess()) {
+                        YtLogger.w(TAG, "Song queue metadata status=${response.status.value}")
+                        throw InnerTubeHttpException("song queue metadata", response.status)
+                    }
                     val songs =
                         response
                             .bodyLimited<GetQueueResponse>(PLAYER_NEXT_RESPONSE_LIMIT)

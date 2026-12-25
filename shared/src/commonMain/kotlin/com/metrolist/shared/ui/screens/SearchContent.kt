@@ -1160,26 +1160,24 @@ private fun SearchResultsList(
             }) { _, item ->
                 Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
                     Box(Modifier.widthIn(max = ContentMaxWidth).fillMaxWidth()) {
-                        SearchEnterMotion {
-                            SearchResultGroup(
-                                items = listOf(item),
-                                onItemClick = onItemClick,
-                                onVideoItemClick = onVideoItemClick,
-                                onItemLongClick = onItemLongClick,
-                                onPlaylistPlay = onPlaylistPlay,
-                                onSongSave = onSongSave,
-                                currentSongId = currentSongId,
-                                isPlaying = isPlaying,
-                                text = text,
-                                onArtistClick = onArtistClick,
-                                onAlbumClick = onAlbumClick,
-                                onShuffleClick = onShuffleClick,
-                                onMixClick = onMixClick,
-                                itemContainer = itemContainer,
-                                onAlbumPlay = onAlbumPlay,
-                                isWide = isWide,
-                            )
-                        }
+                        SearchResultGroup(
+                            items = listOf(item),
+                            onItemClick = onItemClick,
+                            onVideoItemClick = onVideoItemClick,
+                            onItemLongClick = onItemLongClick,
+                            onPlaylistPlay = onPlaylistPlay,
+                            onSongSave = onSongSave,
+                            currentSongId = currentSongId,
+                            isPlaying = isPlaying,
+                            text = text,
+                            onArtistClick = onArtistClick,
+                            onAlbumClick = onAlbumClick,
+                            onShuffleClick = onShuffleClick,
+                            onMixClick = onMixClick,
+                            itemContainer = itemContainer,
+                            onAlbumPlay = onAlbumPlay,
+                            isWide = isWide,
+                        )
                     }
                 }
             }

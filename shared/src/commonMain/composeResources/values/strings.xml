@@ -2718,10 +2718,6 @@
     <string name="remove_selected_count">Remove (%1$d)</string>
     <!-- Translators: Imperative action label for rename in the multiple app screens. -->
     <string name="rename">Rename</string>
-    <!-- Translators: Imperative action label for rename playlist in the Library. -->
-    <string name="rename_playlist">Rename playlist</string>
-    <!-- Translators: Supporting text beneath the rename playlist option in the media item menus. -->
-    <string name="rename_playlist_description">Change playlist name</string>
     <!-- Translators: Imperative action label for replace in the Listen Together. -->
     <string name="replace">Replace</string>
     <!-- Translators: Label for required in the multiple app screens. -->
@@ -4850,12 +4846,8 @@
     <!-- Translators: Supporting label for auto playlist uploaded subtitle; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Heading for create playlist dialog in the Library. -->
     <string name="create_playlist_dialog_title">Create playlist</string>
-    <!-- Translators: Heading for rename playlist dialog in the Library and playlist screen. -->
-    <string name="rename_playlist_dialog_title">Rename playlist</string>
     <!-- Translators: Imperative action label for playlist create in the Library. -->
     <string name="playlist_create_action">Create</string>
-    <!-- Translators: Imperative action label for playlist rename in the Library and playlist screen. -->
-    <string name="playlist_rename_action">Rename</string>
 
     <!-- Desktop: local playlist screens -->
     <!-- Translators: Heading for liked songs in the playlist screen. -->
@@ -5236,6 +5228,7 @@
     <!-- Translators: Progress or status message for matching tracks in the playlist import. %1$d is the current track number; %2$d is the total track count; %3$s is the track title. -->
     <!-- Translators: Progress or status message for matching tracks short in the playlist import. %1$d is the current track number; %2$d is the total track count. -->
     <string name="import_status_matching_tracks_short">Matching %1$d of %2$d…</string>
+    <string name="import_status_search_paused">YouTube Music is limiting searches. Checked %1$d of %2$d, waiting to continue…</string>
     <!-- Translators: Progress or status message for saving tracks in the playlist import. %1$d is the saved track count; %2$d is the total track count. -->
     <string name="import_status_saving_tracks">Saving to library: %1$d / %2$d…</string>
     <!-- Translators: Confirmation message about completed in the playlist import. -->
@@ -5728,6 +5721,9 @@
     <string name="learn_more">Learn more</string>
     <string name="shortcut_toggle_expanded">Toggle expanded player</string>
     <string name="desktop_display_unavailable">Metrolist could not connect to this session’s X display. Launch it from your desktop session with DISPLAY set.</string>
+    <string name="desktop_wayland_unavailable">Metrolist could not open its window on Wayland, and X11 is not available as a fallback. Update your graphics drivers, or sign in to an X11 session.</string>
+    <!-- Translators: %1$s is a terminal command. -->
+    <string name="desktop_wayland_unavailable_flatpak">Metrolist could not open its window on Wayland, and this Flatpak cannot use X11 as a fallback. To allow X11, run this command in a terminal and start Metrolist again:\n\n%1$s</string>
     <string name="webkit_install_hint">Embedded sign-in requires WebKitGTK 4.1 (%1$s). Install it using your system package manager.</string>
     <string name="webkit_install_command">Install it with:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage builds also use the system WebKitGTK libraries for sign-in.</string>
@@ -5778,6 +5774,7 @@
     <string name="listen_together_suggestion_waiting">Waiting for the host to review your suggestion</string>
     <string name="playlist_update_partially_failed">Playlist renamed, but the description could not be saved. Try editing the description again.</string>
     <string name="import_error_resolution_failed">Could not search for songs. Check your connection and try the import again.</string>
+    <string name="import_error_search_limited">YouTube Music is temporarily limiting searches from your network. Wait a while, then try the import again.</string>
     <string name="import_api_partial">Import incomplete. Use add_to_playlist with the returned playlist ID and retry_tracks to finish.</string>
     <string name="import_api_lookup_failed">No songs were added. Retry failed_tracks when YouTube Music is available.</string>
     <string name="import_api_no_matches">None of the tracks matched a song on YouTube Music.</string>

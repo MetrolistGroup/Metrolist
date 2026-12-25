@@ -593,7 +593,7 @@ private class ArtworkShaderRenderer : RememberObserver {
                     s to true
                 }
 
-                style.mirrorSeam <= 0f && style.cropOverride == null -> {
+                style.mirrorSeam <= 0f -> {
                     val blurScale = 1f / (style.blurRadiusPx / 16f).coerceIn(1f, 4f)
                     val capScale = if (maxSide > STATIC_BLUR_SHADER_MAX_SIDE) STATIC_BLUR_SHADER_MAX_SIDE / maxSide else 1f
                     minOf(blurScale, capScale) to true
@@ -639,7 +639,7 @@ private class ArtworkShaderRenderer : RememberObserver {
         val builder = builder ?: return false
         return try {
             val ratio = active.width.toFloat() / active.height
-            val crop = artworkCrop(w, h, ratio, style ?: ArtworkBackdropStyle(0f))
+            val crop = artworkCrop(w, h, ratio, style ?: ArtworkBackdropStyle(0f), fullWidth = fullW, fullHeight = fullH)
             val radiusScale = if (fullH > 0f) h / fullH else 1f
             val radius = if (style == null) 11 else artworkBlurBucket(style.blurRadiusPx * radiusScale, crop[3])
             val activeTexture = texture(active, radius, style == null)

@@ -111,6 +111,7 @@ import com.metrolist.shared.generated.resources.import_error_details_summary
 import com.metrolist.shared.generated.resources.import_error_details_title
 import com.metrolist.shared.generated.resources.import_error_empty_playlist
 import com.metrolist.shared.generated.resources.import_error_file_read_failed
+import com.metrolist.shared.generated.resources.import_error_search_limited
 import com.metrolist.shared.generated.resources.import_paste_amazon_hint
 import com.metrolist.shared.generated.resources.import_paste_amazon_prompt
 import com.metrolist.shared.generated.resources.import_paste_apple_music_hint
@@ -449,7 +450,8 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                         Res.string.import_error_details_summary,
                                         completed.unresolvedTracks.size,
                                     )
-                                errorDetails = summary to completed.unresolvedTracks
+                                val reason = if (completed.searchLimited) "\n" + getString(Res.string.import_error_search_limited) else ""
+                                errorDetails = summary + reason to completed.unresolvedTracks
                             }
                         }.onFailure { err ->
                             val failMsg = importErrorMessage(err)

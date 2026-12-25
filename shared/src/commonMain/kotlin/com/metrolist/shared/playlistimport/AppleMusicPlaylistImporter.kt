@@ -214,7 +214,7 @@ object AppleMusicPlaylistImporter {
     ): Result<ImportedPlaylistData> {
         val metaUrl = "https://api.music.apple.com/v1/catalog/$storefront/playlists/$playlistId"
         val metaResponse =
-            withImportRequestTimeout {
+            importRequest {
                 httpClient.get(metaUrl) {
                     header("Authorization", "Bearer $token")
                     header("Origin", "https://music.apple.com")
@@ -292,7 +292,7 @@ object AppleMusicPlaylistImporter {
     ): Result<ImportedPlaylistData> {
         val metaUrl = "https://api.music.apple.com/v1/catalog/$storefront/albums/$albumId"
         val response =
-            withImportRequestTimeout {
+            importRequest {
                 httpClient.get(metaUrl) {
                     header("Authorization", "Bearer $token")
                     header("Origin", "https://music.apple.com")
@@ -368,7 +368,7 @@ object AppleMusicPlaylistImporter {
         userToken: String? = null,
     ): JsonObject {
         val response =
-            withImportRequestTimeout {
+            importRequest {
                 httpClient.get(url) {
                     header("Authorization", "Bearer $token")
                     userToken?.let { header("Music-User-Token", it) }
@@ -392,6 +392,7 @@ object AppleMusicPlaylistImporter {
             videoId = null,
             album = attrs.trackText("albumName") ?: albumName.orEmpty(),
             durationSeconds = (attrs["durationInMillis"] as? JsonPrimitive)?.longOrNull?.div(1000)?.takeIf { it > 0 },
+            isExplicit = attrs.trackText("contentRating")?.let { it == "explicit" },
         )
     }
 
@@ -405,26 +406,22 @@ object AppleMusicPlaylistImporter {
 
         return try {
             val browseHtml =
-                withImportRequestTimeout {
-                    val response =
-                        httpClient.get("https://music.apple.com/browse") {
-                            header("User-Agent", IMPORT_USER_AGENT)
-                            header("Accept", "text/html")
-                        }
-                    response.takeIf { it.status.isSuccess() }?.bodyAsTextLimited(MAX_HTML_RESPONSE_BYTES)
-                } ?: return null
+                importRequest {
+                    httpClient.get("https://music.apple.com/browse") {
+                        header("User-Agent", IMPORT_USER_AGENT)
+                        header("Accept", "text/html")
+                    }
+                }.takeIf { it.status.isSuccess() }?.bodyAsTextLimited(MAX_HTML_RESPONSE_BYTES) ?: return null
 
             val bundlePath = Regex("""/assets/index[^"'\s]*\.js""").find(browseHtml)?.value ?: return null
             val jsUrl = "https://music.apple.com$bundlePath"
 
             val js =
-                withImportRequestTimeout {
-                    val response =
-                        httpClient.get(jsUrl) {
-                            header("User-Agent", IMPORT_USER_AGENT)
-                        }
-                    response.takeIf { it.status.isSuccess() }?.bodyAsTextLimited(MAX_SCRIPT_RESPONSE_BYTES)
-                } ?: return null
+                importRequest {
+                    httpClient.get(jsUrl) {
+                        header("User-Agent", IMPORT_USER_AGENT)
+                    }
+                }.takeIf { it.status.isSuccess() }?.bodyAsTextLimited(MAX_SCRIPT_RESPONSE_BYTES) ?: return null
 
             val jwt = Regex("""eyJ[A-Za-z0-9_-]{20,}\.[A-Za-z0-9_-]+\.[A-Za-z0-9_-]+""").find(js)?.value ?: return null
             var exp = now + 86400
