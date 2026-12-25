@@ -51,6 +51,8 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -92,7 +94,7 @@ import com.metrolist.shared.playback.MixingTransitionChanges
 import com.metrolist.shared.playback.automix.MixPreviewSource
 import com.metrolist.shared.playback.automix.MixPreviewStatus
 import com.metrolist.shared.playback.automix.MixingLivePreview
-import com.metrolist.shared.playback.canAnalyzeMix
+import com.metrolist.shared.playback.fadesWithoutAnalysis
 import com.metrolist.shared.playback.mixingPlaylistKey
 import com.metrolist.shared.ui.components.analysisMessage
 import com.metrolist.shared.ui.components.camelotKey
@@ -214,8 +216,8 @@ fun TransitionEditor(
     val outgoing = analyses[from.id]
     val incoming = analyses[to.id]
     val loaded = saved ?: return
-    // Editing waits for both analyses, so their arrival can't reset a draft. A song too long to analyze never gets one.
-    val awaited = if (outgoing == null && from.canAnalyzeMix) from else to.takeIf { incoming == null && it.canAnalyzeMix }
+    // Editing waits for both analyses, so their arrival can't reset a draft. Some songs never get one.
+    val awaited = if (outgoing == null && !from.fadesWithoutAnalysis) from else to.takeIf { incoming == null && !it.fadesWithoutAnalysis }
     if (awaited != null) {
         AnalyzingPlaceholder(awaited, requestClose.takeIf { showClose }, modifier)
         return
@@ -258,14 +260,8 @@ fun TransitionEditor(
                 saveFailed = false
                 scope.launch {
                     try {
-                        val now = Clock.System.now().toEpochMilliseconds()
-                        var stored = loaded.row
-                        // An edit made during the write is saved too.
-                        do {
-                            val row = state.toEntity(playlistKey, now)
-                            if (row != null) dao.upsert(row) else stored?.let { dao.delete(it) }
-                            stored = row
-                        } while (state.toEntity(playlistKey, now) != row)
+                        val row = state.toEntity(playlistKey, Clock.System.now().toEpochMilliseconds())
+                        if (row != null) dao.upsert(row) else loaded.row?.let { dao.delete(it) }
                     } catch (error: CancellationException) {
                         throw error
                     } catch (error: Exception) {
@@ -455,7 +451,18 @@ internal fun TransitionEditorContent(
         TransitionFineTune(state, audio?.matched?.value != false, Modifier.padding(horizontal = 16.dp))
     }
 
-    BoxWithConstraints(modifier) {
+    // The row being written is the last one, so the editor takes no more edits until it closes or the save fails.
+    val input =
+        if (saving) {
+            Modifier.pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
+                }
+            }
+        } else {
+            Modifier
+        }
+    BoxWithConstraints(modifier.then(input)) {
         val wide = maxWidth >= WIDE_EDITOR_MIN_WIDTH
         Column(
             modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 16.dp),

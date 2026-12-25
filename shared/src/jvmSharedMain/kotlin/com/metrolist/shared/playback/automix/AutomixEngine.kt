@@ -54,6 +54,14 @@ internal class UnreadableModelException(
     cause: Throwable,
 ) : Exception(cause)
 
+private val damagedModelCodes =
+    setOf(
+        OrtException.OrtErrorCode.ORT_NO_SUCHFILE,
+        OrtException.OrtErrorCode.ORT_NO_MODEL,
+        OrtException.OrtErrorCode.ORT_INVALID_PROTOBUF,
+        OrtException.OrtErrorCode.ORT_INVALID_GRAPH,
+    )
+
 class AutomixEngine(
     private val modelFile: File,
 ) : Closeable {
@@ -74,7 +82,8 @@ class AutomixEngine(
         return try {
             OnnxBeatThisBackend(modelFile, threads, affinity, chunks).also { backend = it }
         } catch (error: OrtException) {
-            throw UnreadableModelException(error)
+            // Running out of memory says nothing about the file.
+            throw if (error.code in damagedModelCodes) UnreadableModelException(error) else error
         }
     }
 

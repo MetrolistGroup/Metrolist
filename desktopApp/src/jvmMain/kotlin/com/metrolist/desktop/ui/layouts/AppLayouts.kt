@@ -623,16 +623,17 @@ private fun ColumnScope.MainLayoutContent(
             }
 
             if (playerDrawersOverlayContent) {
-                Row(Modifier.align(Alignment.CenterEnd).fillMaxHeight()) {
+                // The drawers slide over the content, never over the docked editor.
+                Row(Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(end = dockedEditorWidth)) {
                     PersistentPlayerDrawer(
                         colorScheme = colorScheme,
                         preferredWidth = preferredQueueWidth,
-                        availableWidth = overlayWidth,
+                        availableWidth = overlayWidth - dockedEditorWidth,
                     )
                     LyricsDrawer(
                         colorScheme = colorScheme,
                         preferredWidth = preferredLyricsWidth,
-                        availableWidth = overlayWidth,
+                        availableWidth = overlayWidth - dockedEditorWidth,
                     )
                 }
             }

@@ -32,6 +32,9 @@ private const val MAX_ANALYZED_SECONDS = 10 * 60L
 
 internal val SongItem.canAnalyzeMix get() = !isLocal && !isPodcast && (duration ?: 0L) in 3L..MAX_ANALYZED_SECONDS
 
+/** A song that never gets an analysis, but is long enough to fade in and out without one. */
+internal val SongItem.fadesWithoutAnalysis get() = !canAnalyzeMix && (duration ?: 0L) >= 3L
+
 /** A song that can be analyzed later, once what it is waiting for is there. */
 class AnalysisDeferredException : Exception()
 
