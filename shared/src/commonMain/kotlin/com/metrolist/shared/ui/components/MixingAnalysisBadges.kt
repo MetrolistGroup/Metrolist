@@ -107,6 +107,8 @@ fun rememberSongAnalyses(
 @Composable
 internal fun analysisMessage(song: SongItem): String = stringResource(analysisLabel(song))
 
+internal fun analysisFailed(song: SongItem): Boolean = AnalysisStatus.waiting[song.id] == AnalysisWait.FAILED
+
 private fun analysisLabel(song: SongItem): StringResource {
     val reason = AnalysisStatus.waiting[song.id] ?: AnalysisStatus.paused
     return when {

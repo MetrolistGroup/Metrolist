@@ -98,6 +98,7 @@ import com.metrolist.shared.playback.automix.MixPreviewStatus
 import com.metrolist.shared.playback.automix.MixingLivePreview
 import com.metrolist.shared.playback.fadesWithoutAnalysis
 import com.metrolist.shared.playback.mixingPlaylistKey
+import com.metrolist.shared.ui.components.analysisFailed
 import com.metrolist.shared.ui.components.analysisMessage
 import com.metrolist.shared.ui.components.camelotKey
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -105,12 +106,14 @@ import com.metrolist.shared.ui.components.rememberSongAnalyses
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.utils.Logger
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
@@ -226,9 +229,11 @@ fun TransitionEditor(
     val outgoing = analyses[from.id]
     val incoming = analyses[to.id]
     val loaded = saved ?: return
-    // Editing waits for both analyses, so their arrival can't reset a draft. Some songs never get one.
-    val awaited = if (outgoing == null && !from.fadesWithoutAnalysis) from else to.takeIf { incoming == null && !it.fadesWithoutAnalysis }
-    if (awaited != null) {
+    // Editing waits for both analyses unless a song can't get one. Once open, a retry must not hide the draft.
+    var editing by remember(playlistKey, from.id, to.id) { mutableStateOf(false) }
+    val awaited = listOf(from, to).firstOrNull { analyses[it.id] == null && !it.fadesWithoutAnalysis && !analysisFailed(it) }
+    if (awaited == null) editing = true
+    if (awaited != null && !editing) {
         AnalyzingPlaceholder(awaited, requestClose.takeIf { showClose }, modifier)
         return
     }
@@ -271,8 +276,12 @@ fun TransitionEditor(
                 scope.launch {
                     try {
                         val row = state.toEntity(playlistKey, Clock.System.now().toEpochMilliseconds())
-                        if (row != null) dao.upsert(row) else loaded.row?.let { dao.delete(it) }
-                        isCustom = row != null
+                        // Closing the editor must not separate a stored edit from the news of it.
+                        withContext(NonCancellable) {
+                            if (row != null) dao.upsert(row) else loaded.row?.let { dao.delete(it) }
+                            isCustom = row != null
+                            MixingTransitionChanges.notifyChanged(playlistKey, from.id, to.id)
+                        }
                     } catch (error: CancellationException) {
                         throw error
                     } catch (error: Exception) {
@@ -281,7 +290,6 @@ fun TransitionEditor(
                         saving = false
                         return@launch
                     }
-                    MixingTransitionChanges.notifyChanged(playlistKey, from.id, to.id)
                     onClose()
                 }
             }
