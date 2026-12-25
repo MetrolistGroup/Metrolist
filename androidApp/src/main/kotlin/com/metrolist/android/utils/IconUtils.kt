@@ -36,7 +36,7 @@ object IconUtils {
         val pm = context.packageManager
         val selectedComponent = icon.componentName(context)
 
-        if (!pm.isEnabled(selectedComponent, enabledByDefault = icon == AppIcon.ORIGINAL)) {
+        if (!pm.isEnabled(selectedComponent, enabledByDefault = icon == AppIcon.MANIFEST_DEFAULT)) {
             pm.setComponentEnabledSetting(
                 selectedComponent,
                 PackageManager.COMPONENT_ENABLED_STATE_ENABLED,
@@ -46,7 +46,7 @@ object IconUtils {
 
         (AppIcon.entries - icon).forEach { other ->
             val component = other.componentName(context)
-            if (pm.isEnabled(component, enabledByDefault = other == AppIcon.ORIGINAL)) {
+            if (pm.isEnabled(component, enabledByDefault = other == AppIcon.MANIFEST_DEFAULT)) {
                 pm.setComponentEnabledSetting(
                     component,
                     PackageManager.COMPONENT_ENABLED_STATE_DISABLED,

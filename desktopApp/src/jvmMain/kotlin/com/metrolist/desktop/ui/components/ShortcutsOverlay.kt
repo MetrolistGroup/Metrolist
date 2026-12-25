@@ -76,6 +76,7 @@ import com.metrolist.shared.generated.resources.keyboard_shortcuts_sheet
 import com.metrolist.shared.generated.resources.no_shortcuts_matching
 import com.metrolist.shared.generated.resources.or
 import com.metrolist.shared.generated.resources.press_x_or_esc_to_dismiss
+import com.metrolist.shared.generated.resources.refresh
 import com.metrolist.shared.generated.resources.search_shortcuts
 import com.metrolist.shared.generated.resources.shortcut_cycle_repeat
 import com.metrolist.shared.generated.resources.shortcut_developer_log
@@ -87,7 +88,6 @@ import com.metrolist.shared.generated.resources.shortcut_open_search
 import com.metrolist.shared.generated.resources.shortcut_open_settings
 import com.metrolist.shared.generated.resources.shortcut_play_pause
 import com.metrolist.shared.generated.resources.shortcut_previous_track
-import com.metrolist.shared.generated.resources.shortcut_reload_app
 import com.metrolist.shared.generated.resources.shortcut_seek_backward_forward
 import com.metrolist.shared.generated.resources.shortcut_toggle_captions
 import com.metrolist.shared.generated.resources.shortcut_toggle_device_connect
@@ -454,7 +454,7 @@ private fun shortcutCategories(
                     ShortcutItem(stringResource(Res.string.shortcut_toggle_shortcuts), listOf(listOf(modKey, "`"))),
                     ShortcutItem(stringResource(Res.string.shortcut_developer_log), listOf(listOf(modKey, shiftKey, "L"))),
                     ShortcutItem(stringResource(Res.string.shortcut_dismiss_dialogs), listOf(listOf("Esc"))),
-                    ShortcutItem(stringResource(Res.string.shortcut_reload_app), listOf(listOf("F5"))),
+                    ShortcutItem(stringResource(Res.string.refresh), listOf(listOf("F5"))),
                 ),
         ),
     )
