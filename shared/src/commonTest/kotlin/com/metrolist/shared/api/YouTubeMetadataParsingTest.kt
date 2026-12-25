@@ -34,7 +34,7 @@ class YouTubeMetadataParsingTest {
     }
 
     @Test
-    fun twoColumnBrowseKeepsFirstTabTracksAndSecondaryShelves() {
+    fun twoColumnBrowseKeepsSelectedTabTracksAndSecondaryShelves() {
         fun section(id: String) =
             """{"contents":[{"musicPlaylistShelfRenderer":{"title":{"runs":[{"text":"$id"}]},"contents":[
                 {"musicResponsiveListItemRenderer":{"playlistItemData":{"videoId":"$id"},
@@ -54,7 +54,7 @@ class YouTubeMetadataParsingTest {
             }}}""",
             )
         val parsed = YouTubeResponseParser.parseBrowseResponse(response)
-        assertEquals(listOf("album-track", "secondary-track"), parsed.sections.playlistSongs().map { it.id })
+        assertEquals(listOf("selected-track", "secondary-track"), parsed.sections.playlistSongs().map { it.id })
         with(YouTubeResponseParser) {
             assertEquals<JsonElement?>(Json.parseToJsonElement(selected), response.sectionListRenderer())
         }
