@@ -782,7 +782,7 @@
             android:name="com.metrolist.android.widget.GlassWidgetConfigActivity"
             android:exported="true"
             android:excludeFromRecents="true"
-            android:label="Widget settings">
+            android:label="@string/glass_widget_title">
             <intent-filter>
                 <action android:name="android.appwidget.action.APPWIDGET_CONFIGURE" />
             </intent-filter>

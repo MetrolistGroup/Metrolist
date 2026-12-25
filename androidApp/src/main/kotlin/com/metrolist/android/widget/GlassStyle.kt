@@ -10,30 +10,24 @@ import java.io.File
 import kotlin.math.max
 
 /** How the glass is made. CLEAR and TINT are really see-through, so the wallpaper always lines up. */
-internal enum class GlassBackground(
-    val label: String,
-) {
-    CLEAR("Clear glass"),
-    TINT("Tinted glass"),
-    DARK("Dark glass"),
-    FROSTED("Frosted"),
+internal enum class GlassBackground {
+    CLEAR,
+    TINT,
+    DARK,
+    FROSTED,
 }
 
-internal enum class GlassTone(
-    val label: String,
-) {
-    LIGHT("Light text"),
-    DARK("Dark text"),
+internal enum class GlassTone {
+    LIGHT,
+    DARK,
 }
 
-internal enum class GlassFont(
-    val label: String,
-) {
-    CLEAN("Clean"),
-    SOFT("Soft"),
-    SERIF("Serif"),
-    CONDENSED("Condensed"),
-    MONO("Mono"),
+internal enum class GlassFont {
+    CLEAN,
+    SOFT,
+    SERIF,
+    CONDENSED,
+    MONO,
     ;
 
     fun typeface(weight: GlassWeight): Typeface =
