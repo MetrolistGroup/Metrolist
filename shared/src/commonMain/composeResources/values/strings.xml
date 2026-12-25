@@ -1642,8 +1642,8 @@
     <string name="scrobble_create_account">Create account</string>
     <!-- Translators: Title of the settings page that sends played tracks to scrobbling services such as Last.fm. -->
     <string name="scrobbling">Scrobbling</string>
-    <!-- Translators: Label for the selector that picks which scrobbling service the page shows settings for. -->
-    <string name="scrobble_service">Service</string>
+    <!-- Translators: Supporting text beneath the main scrobbling switch. Services are scrobbling services such as Last.fm and ListenBrainz. -->
+    <string name="scrobbling_description">Send played tracks to every service you turn on</string>
     <!-- Translators: Account row in the scrobbling settings. %1$s is the account name or handle. -->
     <string name="scrobble_connected_as">Connected as %1$s</string>
     <!-- Translators: Option or section label for Sonosphere in the scrobbling settings. -->
@@ -3915,6 +3915,10 @@
     <string name="account_sign_in">Sign in</string>
     <string name="account_keyring_required">Unlock your system keyring to restore your account.</string>
     <string name="account_linux_keyring_required">To restore your account, install secret-tool (libsecret) and unlock your keyring.</string>
+    <!-- Translators: Account menu message after the user closed the prompt to unlock or create the system keyring. -->
+    <string name="account_keyring_save_required">Unlock or create a system keyring to store your account details securely.</string>
+    <!-- Translators: Button in the account menu that opens the system keyring password prompt again. -->
+    <string name="account_unlock_keyring">Unlock keyring</string>
     <!-- Translators: Error message about logout WebView in the account menu. -->
     <string name="account_logout_webview_failed">Signed out, but the WebView login profile could not be removed.</string>
     <!-- Translators: Error message about WebView remove in the account menu. -->
