@@ -9,12 +9,15 @@ import com.android.build.api.instrumentation.InstrumentationScope
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
@@ -112,6 +115,66 @@ abstract class GenerateAndroidStringsTask : DefaultTask() {
         }
         logger.lifecycle("Generated Android catalog: ${required.size} keys in ${catalogs.size} resource directories")
     }
+}
+
+/** Writes one disabled launcher alias per picker icon, named after its artwork, so the manifest needs no entry per icon. */
+@CacheableTask
+abstract class GenerateLauncherAliasesTask : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val icons: ConfigurableFileCollection
+
+    @get:Input
+    abstract val retiredAliases: ListProperty<String>
+
+    @get:OutputFile
+    abstract val manifest: RegularFileProperty
+
+    @TaskAction
+    fun generate() {
+        val pickerAliases =
+            icons.files.map { it.nameWithoutExtension }.sorted().map { icon ->
+                val name = icon.removePrefix("ic_launcher_").split('_').joinToString("") { it.replaceFirstChar(Char::uppercaseChar) }
+                alias("MainActivity$name", icon)
+            }
+        val aliases = pickerAliases + retiredAliases.get().map { alias(it, "ic_launcher") }
+        manifest.get().asFile.writeText(
+            """
+            |<?xml version="1.0" encoding="utf-8"?>
+            |<!-- Lint checks each manifest alone; the main one declares the TV banner and features. -->
+            |<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+            |    xmlns:tools="http://schemas.android.com/tools"
+            |    tools:ignore="ImpliedTouchscreenHardware,MissingLeanbackSupport,MissingTvBanner">
+            |    <application>
+            |${aliases.joinToString("\n")}
+            |    </application>
+            |</manifest>
+            |
+            """.trimMargin(),
+        )
+    }
+
+    private fun alias(
+        name: String,
+        icon: String,
+    ) = """
+        <activity-alias
+            android:name="com.metrolist.android.$name"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/$icon"
+            android:label="${'$'}{appLabel}"
+            android:targetActivity="com.metrolist.android.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.APP_MUSIC" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>"""
 }
 
 abstract class VerifyComposeResourcesTask : DefaultTask() {
@@ -462,6 +525,13 @@ val generateAndroidStrings =
         outputDirectory.set(layout.buildDirectory.dir("generated/androidStrings/res"))
     }
 
+val generateLauncherAliases =
+    tasks.register<GenerateLauncherAliasesTask>("generateLauncherAliases") {
+        icons.from(fileTree("src/main/res/mipmap-anydpi") { include("ic_launcher_*.xml") })
+        // Older versions enabled these. Removing one leaves whoever still has it selected without a launcher icon.
+        retiredAliases.addAll("MainActivityDefault", "MainActivityDynamic", "MainActivityDynamicBg")
+    }
+
 androidComponents {
     beforeVariants { variantBuilder ->
         // The foss flavor is distributed as one release APK. Its debug and benchmark variants stay
@@ -473,6 +543,7 @@ androidComponents {
     }
     onVariants { variant ->
         variant.sources.res?.addGeneratedSourceDirectory(generateAndroidStrings, GenerateAndroidStringsTask::outputDirectory)
+        variant.sources.manifests.addGeneratedManifestFile(generateLauncherAliases, GenerateLauncherAliasesTask::manifest)
         variant.instrumentation.transformClassesWith(NavDisplayZIndexFallback::class.java, InstrumentationScope.ALL) {}
         variant.instrumentation.setAsmFramesComputationMode(FramesComputationMode.COMPUTE_FRAMES_FOR_INSTRUMENTED_METHODS)
         // Debug builds and the foss flavor keep the no-op reporters from src/debug/kotlin, so only the

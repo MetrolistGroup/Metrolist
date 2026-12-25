@@ -614,7 +614,8 @@ fun PlayerPrimaryControls(
             layout(space + spacing * 2, height) {
                 var x = 0
                 placeables.forEach {
-                    it.placeRelative(x, (height - it.height) / 2)
+                    // Transport buttons keep their left-to-right order in RTL languages.
+                    it.place(x, (height - it.height) / 2)
                     x += it.width + spacing
                 }
             }

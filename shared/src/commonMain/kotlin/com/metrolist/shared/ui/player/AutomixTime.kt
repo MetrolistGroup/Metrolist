@@ -14,7 +14,6 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.drawText
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
-import androidx.compose.ui.unit.LayoutDirection
 import com.metrolist.shared.utils.formatDuration
 
 /** The underlying Text keeps real playback semantics. Only its painted digits travel. */
@@ -72,7 +71,7 @@ fun AutomixTime(
                         val x =
                             when {
                                 textAlign == TextAlign.Center -> remaining / 2f
-                                duration != (layoutDirection == LayoutDirection.Rtl) -> remaining
+                                duration -> remaining
                                 else -> 0f
                             }
                         drawText(layout, color, Offset(x, (size.height - layout.size.height) / 2f))
