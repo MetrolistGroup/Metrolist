@@ -177,7 +177,7 @@ internal object LinuxKeyringPrompts {
         val task =
             FutureTask {
                 try {
-                    operation()
+                    operation().also { if (it.exit == 0) reset() }
                 } finally {
                     synchronized(this) {
                         isRunning = false
@@ -257,13 +257,6 @@ private object LinuxSecretServiceWriter {
             cancellable: Pointer,
             error: PointerByReference,
         ): Int
-
-        fun secret_service_read_alias_dbus_path_sync(
-            service: Pointer,
-            alias: String,
-            cancellable: Pointer,
-            error: PointerByReference,
-        ): Pointer?
 
         fun secret_password_lookupv_sync(
             schema: Pointer?,
@@ -544,10 +537,10 @@ private object LinuxSecretServiceWriter {
             if (payload == null) return CredentialCommandResult(if (record == null) 1 else 0, record?.payload.orEmpty(), "")
             if (access != LinuxKeyringAccess.PROMPT) {
                 // An answered prompt would write its older payload over this one.
-                if (LinuxKeyringPrompts.isSaving) return CredentialCommandResult(1, "", "Credential keyring is being created")
-                if (record == null && !hasDefaultCollection(currentService, cancellable)) {
-                    if (access == LinuxKeyringAccess.SILENT) return CredentialCommandResult(1, "", "Credential keyring is missing")
-                    return createKeyring(attributes, payload, deadline)
+                if (LinuxKeyringPrompts.isSaving) return CredentialCommandResult(1, "", "Credential item is being created")
+                if (record == null) {
+                    if (access == LinuxKeyringAccess.SILENT) return CredentialCommandResult(1, "", "Credential item is missing")
+                    return createItem(attributes, payload, deadline)
                 }
             }
             val encoded = encodeLinuxCredentialPayload(payload)
@@ -590,19 +583,8 @@ private object LinuxSecretServiceWriter {
         }
     }
 
-    private fun hasDefaultCollection(
-        service: Pointer,
-        cancellable: Pointer,
-    ): Boolean {
-        val error = PointerByReference()
-        val path = secret.secret_service_read_alias_dbus_path_sync(service, "default", cancellable, error)
-        path?.let(glib::g_free)
-        error.value?.let(glib::g_error_free)
-        return path != null
-    }
-
-    /** Saving without a default keyring makes the provider ask for the password of a new one. */
-    private fun createKeyring(
+    /** The provider may ask for a password here, to unlock the default keyring or to create it. */
+    private fun createItem(
         attributes: List<String>,
         payload: String,
         deadline: Long,
@@ -617,7 +599,7 @@ private object LinuxSecretServiceWriter {
             null
         } catch (error: ExecutionException) {
             throw error.cause ?: error
-        } ?: CredentialCommandResult(1, "", "Credential keyring is missing")
+        } ?: CredentialCommandResult(1, "", "Credential item was not created")
     }
 
     private fun loadBackend(

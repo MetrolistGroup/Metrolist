@@ -557,9 +557,14 @@ def main():
         runs = {session: executor.submit(run_isolated, session, classpath_file, java) for session in SESSIONS}
     failed = []
     for session, run in runs.items():
-        result = run.result()
-        print(result.stdout, end="")
-        if result.returncode:
+        try:
+            result = run.result()
+            output, passed = result.stdout, result.returncode == 0
+        except subprocess.TimeoutExpired as error:
+            # The exception holds bytes even when the process runs in text mode.
+            output, passed = (error.output or b"").decode(errors="replace"), False
+        print(output, end="")
+        if not passed:
             failed.append(session)
     if failed:
         sys.exit("FAILED: " + ", ".join(failed))

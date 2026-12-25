@@ -53,6 +53,8 @@ object LinuxSecretServiceProbe {
 
             "recovered" -> {
                 assertFalse(store.isPending)
+                // Startup leaves the first save to recovery because it may need a prompt.
+                assertTrue(store.recover())
                 args.drop(1).forEach { entry ->
                     assertEquals(entry.substringAfter('='), settings.getStringOrNull(entry.substringBefore('=')))
                 }
