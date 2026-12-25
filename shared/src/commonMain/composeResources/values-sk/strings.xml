@@ -924,7 +924,6 @@
     <string name="top_tracks">Najobľúbenejšie skladby</string>
     <string name="radio">Rádio</string>
     <!-- Desktop: library screen -->
-    <string name="playlist_rename_action">Premenovať</string>
     <!-- Desktop: local playlist screens -->
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
