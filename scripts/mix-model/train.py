@@ -202,6 +202,7 @@ def main():
 
     model = BeatModel(**options.config).cuda()
     average = copy.deepcopy(model).eval()
+    compiled = torch.compile(model)
     weights = [p for p in model.parameters() if p.ndim > 1]
     others = [p for p in model.parameters() if p.ndim <= 1]
     groups = [dict(params=weights, weight_decay=0.02), dict(params=others, weight_decay=0)]
@@ -222,7 +223,7 @@ def main():
 
         model.train()
         with torch.autocast("cuda", torch.float16):
-            logits = model(spectrogram)
+            logits = compiled(spectrogram)
         loss = losses(logits.float(), teacher, known, labels, labelled)
         optimizer.zero_grad(set_to_none=True)
         scaler.scale(loss).backward()

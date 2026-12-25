@@ -6,12 +6,12 @@ Mix needs to know where the beats and bars of a song are. A small neural network
 
 ## Layers
 
-SCALE_LINE
+The model has 1,355,682 parameters and needs about 870 million multiplications for a block.
 
 1. Batch norm on each band, folded into a scale and a shift.
 2. A 3x3 convolution, then two pairs of a 3x3 depthwise convolution and a 1x1 convolution. Each step halves the number of bands. The channels go 12, 24, 32.
 3. A dense layer turns each frame into 64 features.
-4. Four frames become one token of 128 numbers. Five transformer blocks with 4 heads and rotary positions run on the 375 tokens. Attention cost grows with the square of the number of tokens, so grouping four frames makes it 16 times cheaper.
+4. Four frames become one token of 160 numbers. Six transformer blocks with 4 heads and rotary positions run on the 375 tokens. Attention cost grows with the square of the number of tokens, so grouping four frames makes it 16 times cheaper.
 5. A dense layer turns tokens back into frames and adds them to the features from step 3.
 6. A depthwise convolution over 7 frames and a dense layer sharpen the timing.
 7. A dense layer gives the two outputs. The beat output is the sum of both, because every downbeat is a beat.
@@ -20,7 +20,13 @@ SCALE_LINE
 
 GTZAN has 999 clips that none of these models saw in training. A beat counts when it is within 70 ms, and the first five seconds are skipped.
 
-SCORES
+| Model | Parameters | Beats (F-measure) | Downbeats (F-measure) | Tempo within 4% |
+| --- | --- | --- | --- | --- |
+| Metrolist | 1.4 million | 88.6 | 73.0 | 81.3 |
+| Beat This! `small0` | 2.1 million | 88.4 | 77.2 | 81.0 |
+| Beat This! `final0` | 20 million | 88.9 | 78.8 | 81.8 |
+
+A song with a wrong downbeat still blends on the beat, but the bars of the two songs may not line up. The transition editor can correct that.
 
 ## Training
 

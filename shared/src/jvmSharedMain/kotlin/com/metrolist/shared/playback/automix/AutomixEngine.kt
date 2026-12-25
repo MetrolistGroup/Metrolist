@@ -51,15 +51,13 @@ data class AutomixTransition(
 }
 
 class AutomixEngine {
-    private var model: MixBeatModel? = null
-
     /** Called by the single analysis worker. */
     internal suspend fun analyze(
         mono: FloatArray,
         quick: Boolean,
         isCancelled: () -> Boolean,
     ): TransitionPulse {
-        val model = model ?: MixBeatModel(Res.readBytes(MODEL_FILE), MODEL_ID).also { model = it }
+        val model = MixBeatModel(Res.readBytes(MODEL_FILE), MODEL_ID)
 
         fun checkCancelled() {
             if (isCancelled()) throw MixCancelledException()

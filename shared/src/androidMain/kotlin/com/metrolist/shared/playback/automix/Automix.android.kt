@@ -17,6 +17,7 @@ import android.os.Process
 import androidx.media3.common.C
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.audio.SonicAudioProcessor
+import androidx.media3.decoder.opus.OpusPcmDecoder
 import com.metrolist.shared.youtube.playback.AndroidContextProvider
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -26,6 +27,7 @@ import org.metrolist.beatweave.MixCancelledException
 import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
+import java.nio.ShortBuffer
 import java.util.ArrayDeque
 import java.util.concurrent.CancellationException
 import java.util.concurrent.LinkedBlockingQueue
@@ -159,6 +161,15 @@ private fun decode(
         val endUs = if (window.fromEnd) Long.MAX_VALUE else saturatingEndUs(startUs, window.seconds)
         if (startUs > 0) extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
         val mime = format.getString(MediaFormat.KEY_MIME)!!
+        val pcm = PcmSink(sampleRate, writer, mono, startUs, endUs)
+        val header =
+            (0..2).mapNotNull { format.getByteBuffer("csd-$it") }.map { data ->
+                ByteArray(data.remaining()).also { data.duplicate().get(it) }
+            }
+        if (mime == MediaFormat.MIMETYPE_AUDIO_OPUS && OpusPcmDecoder.supports(header)) {
+            OpusPcmDecoder(header, writer == null).use { decodeOpus(extractor, format, it, pcm, isCancelled) }
+            return pcm.finish() to startUs / 1_000_000.0
+        }
         codec = MediaCodec.createDecoderByType(mime)
         format.setInteger(MediaFormat.KEY_PRIORITY, if (urgent) 0 else 1)
         if (batch && Build.VERSION.SDK_INT >= 35) {
@@ -177,11 +188,8 @@ private fun decode(
         codec.configure(format, null, null, 0)
         codec.start()
         var inputDone = false
-        var inputRate = 0
         var channels = 0
-        var outputRate = 0
-        var stereoResampler: PcmResampler? = null
-        var samples = ShortArray(0)
+        var rate = 0
         var idle = 0
         while (true) {
             if (isCancelled()) throw MixCancelledException()
@@ -198,57 +206,109 @@ private fun decode(
             }
             var done = info.flags and MediaCodec.BUFFER_FLAG_END_OF_STREAM != 0
             if (info.size > 0) {
-                if (inputRate == 0) {
+                if (rate == 0) {
                     val output = codec.getOutputFormat(index)
                     channels = output.getInteger(MediaFormat.KEY_CHANNEL_COUNT)
-                    inputRate = output.getInteger(MediaFormat.KEY_SAMPLE_RATE)
-                    require(inputRate > 0 && channels > 0)
-                    outputRate = sampleRate ?: inputRate
-                    if (writer != null && inputRate != outputRate) {
-                        stereoResampler = PcmResampler(inputRate, 2, outputRate) { writer.writeStereo(it.toFloats()) }
-                    }
+                    rate = output.getInteger(MediaFormat.KEY_SAMPLE_RATE)
                 }
-                // A seek can land before the window, and priming samples can have negative times.
-                val frames = info.size / (2 * channels)
-
-                fun frameAt(timeUs: Long) =
-                    ((timeUs - info.presentationTimeUs) * inputRate / 1_000_000).coerceIn(0L, frames.toLong()).toInt()
-                val first = frameAt(startUs)
-                val last = if (endUs == Long.MAX_VALUE) frames else frameAt(endUs)
-                if (last < frames) done = true
-                if (last > first) {
-                    val count = (last - first) * channels
-                    if (samples.size != count) samples = ShortArray(count)
-                    val pcm = codec.getOutputBuffer(index)!!.order(ByteOrder.LITTLE_ENDIAN)
-                    pcm.position(info.offset + first * channels * 2)
-                    pcm.asShortBuffer().get(samples)
-                    mono?.append(samples, channels, inputRate)
-                    if (writer != null) {
-                        val stereo =
-                            if (channels == 2) {
-                                samples
-                            } else {
-                                ShortArray((last - first) * 2) { samples[(it / 2) * channels + if (channels > 1) it % 2 else 0] }
-                            }
-                        if (stereoResampler == null) {
-                            writer.writeStereo(FloatArray(stereo.size) { stereo[it] / 32768f })
-                        } else {
-                            stereoResampler.queue(stereo.toByteBuffer())
-                        }
-                    }
-                }
+                val output = codec.getOutputBuffer(index)!!.order(ByteOrder.LITTLE_ENDIAN)
+                output.position(info.offset)
+                output.limit(info.offset + info.size)
+                if (pcm.write(output.asShortBuffer(), channels, rate, info.presentationTimeUs)) done = true
             }
             codec.releaseOutputBuffer(index, false)
             if (done) break
         }
-        stereoResampler?.end()
-        check(outputRate > 0) { "No decoded audio" }
-        return outputRate to startUs / 1_000_000.0
+        return pcm.finish() to startUs / 1_000_000.0
     } finally {
         runCatching { codec?.release() }
         callbacks.quit()
         extractor.release()
         writer?.close()
+    }
+}
+
+/** Decodes on this thread. The platform codec would switch processes several times for every 20 ms packet. */
+private fun decodeOpus(
+    extractor: MediaExtractor,
+    format: MediaFormat,
+    decoder: OpusPcmDecoder,
+    pcm: PcmSink,
+    isCancelled: () -> Boolean,
+) {
+    val longest = if (format.containsKey(MediaFormat.KEY_MAX_INPUT_SIZE)) format.getInteger(MediaFormat.KEY_MAX_INPUT_SIZE) else 0
+    val input = ByteBuffer.allocateDirect(maxOf(16 * 1024, longest))
+    val output =
+        ByteBuffer.allocateDirect(OpusPcmDecoder.MAX_PACKET_FRAMES * decoder.channelCount * 2).order(ByteOrder.nativeOrder())
+    while (true) {
+        if (isCancelled()) throw MixCancelledException()
+        val size = extractor.readSampleData(input, 0)
+        if (size < 0) return
+        val time = extractor.sampleTime
+        extractor.advance()
+        if (size == 0) continue
+        decoder.decode(input, size, output)
+        if (pcm.write(output.asShortBuffer(), decoder.channelCount, OpusPcmDecoder.SAMPLE_RATE, time)) return
+    }
+}
+
+/** Cuts decoded PCM16 to the window and passes it to the analysis and the render. */
+private class PcmSink(
+    private val sampleRate: Int?,
+    private val writer: AutomixPcmWriter?,
+    private val mono: MonoResampler?,
+    private val startUs: Long,
+    private val endUs: Long,
+) {
+    private var outputRate = 0
+    private var resampler: PcmResampler? = null
+    private var samples = ShortArray(0)
+
+    /** Returns true once the window's end has been reached. */
+    fun write(
+        pcm: ShortBuffer,
+        channels: Int,
+        rate: Int,
+        timeUs: Long,
+    ): Boolean {
+        if (outputRate == 0) {
+            require(rate > 0 && channels > 0)
+            outputRate = sampleRate ?: rate
+            if (writer != null && rate != outputRate) {
+                resampler = PcmResampler(rate, 2, outputRate) { writer.writeStereo(it.toFloats()) }
+            }
+        }
+        // A seek can land before the window, and priming samples can have negative times.
+        val frames = pcm.remaining() / channels
+
+        fun frameAt(positionUs: Long) = ((positionUs - timeUs) * rate / 1_000_000).coerceIn(0L, frames.toLong()).toInt()
+        val first = frameAt(startUs)
+        val last = if (endUs == Long.MAX_VALUE) frames else frameAt(endUs)
+        if (last > first) {
+            val count = (last - first) * channels
+            if (samples.size != count) samples = ShortArray(count)
+            pcm.position(pcm.position() + first * channels)
+            pcm.get(samples)
+            mono?.append(samples, channels, rate)
+            if (writer != null) {
+                val stereo =
+                    if (channels == 2) {
+                        samples
+                    } else {
+                        ShortArray((last - first) * 2) { samples[(it / 2) * channels + if (channels > 1) it % 2 else 0] }
+                    }
+                resampler?.queue(stereo.toByteBuffer())
+                    ?: writer.writeStereo(FloatArray(stereo.size) { stereo[it] / 32768f })
+            }
+        }
+        return last < frames
+    }
+
+    /** Flushes the resampler and returns the rate of the written PCM. */
+    fun finish(): Int {
+        resampler?.end()
+        check(outputRate > 0) { "No decoded audio" }
+        return outputRate
     }
 }
 

@@ -136,7 +136,7 @@ internal class SilenceSkippingSupport(
                 out.add(
                     object : MediaCodecAudioRenderer(
                         context,
-                        codecAdapterFactory,
+                        LibopusCodecAdapter.Factory(codecAdapterFactory),
                         mediaCodecSelector,
                         enableDecoderFallback,
                         eventHandler,

@@ -15,6 +15,7 @@ import kotlin.math.sqrt
 
 // Long enough that a bin is narrower than a semitone from the bottom of the range up.
 private const val FRAME = 8192
+
 // Frames sit side by side. Overlapping them doubled the work and gave the same keys.
 private const val HOP = FRAME
 private const val MIN_HZ = 100.0

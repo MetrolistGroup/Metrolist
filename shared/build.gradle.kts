@@ -497,6 +497,7 @@ kotlin {
                 implementation(libs.media3.common)
                 implementation(libs.media3.datasource)
                 implementation(libs.media3.okhttp)
+                implementation(project(":opusDecoder"))
             }
         }
         // Desktop and iOS both render through Skia.

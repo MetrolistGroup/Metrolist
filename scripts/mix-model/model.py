@@ -59,7 +59,7 @@ def convolution(inputs, outputs, kernel=3, stride=(1, 2), groups=1):
 
 
 class BeatModel(nn.Module):
-    def __init__(self, channels=(12, 24, 32), features=64, width=128, heads=4, blocks=5, hidden=256, dropout=0.1):
+    def __init__(self, channels=(12, 24, 32), features=64, width=160, heads=4, blocks=6, hidden=320, dropout=0.1):
         super().__init__()
         self.config = dict(
             channels=channels, features=features, width=width, heads=heads, blocks=blocks, hidden=hidden, dropout=dropout
