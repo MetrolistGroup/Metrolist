@@ -105,7 +105,6 @@
     <string name="select_songs">Gaane chune</string>
     <string name="edit_song">Gaane edit kare</string>
     <string name="song_title">Gaane ka naam</string>
-    <string name="song_artists">Gaana ka kalakar</string>
     <string name="save">Save kare</string>
     <string name="edit_playlist">Geet suchi ko edit kare</string>
     <string name="create_playlist">Geet suchi banaye</string>
@@ -650,8 +649,6 @@
     <string name="ai_translation_enable">Gaane ke bol ka anuvaad karein</string>
     <string name="artist_latest_release">Sabse nayi release</string>
     <string name="error_occurred">Ek gadbadi hui</string>
-    <string name="lyrics_romanization_enable">Bol Latin aksharon mein dikhayein</string>
-    <string name="lyrics_romanization_enable_description">Japani, Koriyai ya Roosi jaisi bhashaon ke bol kaise padhe jaate hain, yeh Latin aksharon mein dikhayein</string>
     <string name="remove_from_favorites">Pasandida se hataye</string>
     <string name="start_typing_to_search_music">YouTube Music par khojne ke liye type karna shuru karein</string>
     <string name="subscribers">Sadasya</string>
@@ -762,7 +759,6 @@
     <!-- Desktop state / cache / update / sidebar / logs -->
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Geet suchi import ki pragati</string>
-    <string name="startup_error_title">Metrolist shuru karne mein gadbadi</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -935,7 +931,6 @@
     <string name="settings_devtools_overview">Playback clients aur jaanch ke logs</string>
     <string name="settings_discord_overview">Profile ki activity, templates aur link wale buttons</string>
     <string name="settings_lastfm_overview">Sunne ki reports, playback ki sthiti aur samay ki settings</string>
-    <string name="settings_listenbrainz_overview">Sunne ki reports aur playback ki sthiti</string>
     <string name="settings_listen_together_overview">Server, judne ki maange aur gaano ke sujhav</string>
     <string name="settings_device_connect_overview">Aas-paas ke devices, pairing aur door se playback</string>
     <string name="settings_release_overview">Release ki jaankari aur install karne ke vikalp</string>
@@ -966,7 +961,6 @@
     <string name="settings_translation_formality_summary">DeepL ke anuvad ke liye aupcharik ya bolchal ki bhasha chune</string>
     <string name="settings_discord_advanced_summary">Activity ke templates aur apne link wale buttons dikhaye</string>
     <string name="settings_discord_activity_type_summary">Chune ki Discord aapki sangeet activity ko kaise batayega</string>
-    <string name="settings_discord_activity_name_summary">Discord par activity ke prakar ke saath dikhne wala naam</string>
     <string name="settings_discord_link_button_summary">Apni Discord profile par link wala button dikhaye</string>
     <string name="settings_quick_add_summary">Android Auto ke playlist me jodne wale button ki playlist</string>
     <string name="settings_room_server_summary">Room ke sadasyo ko jodne wala server chune</string>
