@@ -1141,6 +1141,8 @@ class DefaultStreamResolver(
                 session.authUser,
                 session.locale.hl,
                 session.locale.gl,
+                // An upgrade must not reuse streams of the anonymous client.
+                (session.musicMembership() == MusicMembership.FREE).toString(),
             )
         return values.joinToString("|") { "${it.length}:$it" }.fingerprint()
     }
