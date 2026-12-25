@@ -46,6 +46,12 @@ Metrolist removes matches before choosing the next track for crossfade or gaples
 
 The filtered list uses data from NuclearBlox's SoundProof under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) and [Soul0verAI by xoundbyte](https://github.com/xoundbyte/soul-over-ai) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
+## Lyrics during Mix
+
+When both songs have synced lyrics, the player shows one scrolling list. The current song stays on the left and the next song appears on the right, even with agent positioning turned off. Lines and words follow the transition's tempo map. At handoff the next song returns to its usual singer positions and text alignment.
+
+Only the playing song's lines support seeking and selection. Selecting a line returns to that song's full lyrics for sharing. Scrolling by hand pauses auto-scroll for the whole list.
+
 ## Android track transitions
 
 An eligible Mix pair uses the same player's playlist even with ordinary crossfade enabled. The next song starts at zero if no blend is ready. Otherwise Android replaces the outgoing tail with the rendered blend and sets the incoming window's default position to the first unplayed part of that song. The full song remains seekable. Promotion clears the entry point so repeat starts at zero. Switching Mix on or off during a song can briefly rebuffer at the current position while Media3 selects the renderer again.
