@@ -968,8 +968,6 @@
     <string name="remove_recent_search_item_action">从最近搜索中移除</string>
     <string name="remove_selected_count">移除（%1$d）</string>
     <string name="rename">重命名</string>
-    <string name="rename_playlist">重命名播放列表</string>
-    <string name="rename_playlist_description">更改播放列表名称</string>
     <string name="replace">替换</string>
     <string name="required">需要</string>
     <string name="saved">已保存</string>
@@ -1553,9 +1551,7 @@
     <string name="artist_actions">艺人操作</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">创建播放列表</string>
-    <string name="rename_playlist_dialog_title">重命名播放列表</string>
     <string name="playlist_create_action">创建</string>
-    <string name="playlist_rename_action">重命名</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_title">喜欢的歌曲</string>
     <string name="liked_songs_subtitle">您最喜欢的歌曲</string>
