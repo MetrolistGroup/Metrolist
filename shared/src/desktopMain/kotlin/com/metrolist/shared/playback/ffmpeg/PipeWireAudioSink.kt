@@ -424,7 +424,8 @@ internal class PipeWireAudioSink(
             recordTimeFromBuffer()
         }
         // A deadline preserves the half-queue scheduling margin if the runtime pauses before waiting.
-        val interval = (time.getLong(32).coerceAtLeast(0L) * 1e9 / format.sampleRate / 2).toLong().coerceIn(1L, maximum)
+        val minimum = TimeUnit.MILLISECONDS.toNanos(2)
+        val interval = (time.getLong(32).coerceAtLeast(0L) * 1e9 / format.sampleRate / 2).toLong().coerceIn(minimum, maximum)
         return sampledAtNs + interval
     }
 

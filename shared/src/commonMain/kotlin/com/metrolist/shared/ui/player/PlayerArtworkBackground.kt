@@ -85,6 +85,7 @@ import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.LiquidBackground
+import com.metrolist.shared.ui.components.LocalDecorativeAnimationInterval
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.PrefetchPlayerArtwork
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -873,19 +874,21 @@ internal fun rememberAnimatedGradientStops(
     if (!animate || transitioningStops.size < 2) return { transitioningStops }
     val motionEnabled = LocalPlayerBackgroundAnimating.current && active
     val visibility = LocalVisualWorkActive.current
+    val frameIntervalMs = maxOf(50L, LocalDecorativeAnimationInterval.current.inWholeMilliseconds)
 
     val colors = transitioningStops.map { it.second }
     var gradientPhase by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(colors.size, motionEnabled, visibility) {
+    LaunchedEffect(colors.size, motionEnabled, visibility, frameIntervalMs) {
         if (!motionEnabled) return@LaunchedEffect
         visibility.collectLatest { shown ->
             if (!shown) return@collectLatest
             var lastUpdateTime = playbackAnimationOrigin.elapsedNow().inWholeMilliseconds
+            val maxElapsed = maxOf(100L, frameIntervalMs * 2L)
             while (true) {
                 // Step on the playback clock's grid, like Liquid, so these repaints can share frames with other ticks.
-                delay(playbackAnimationDelayMillis(playbackAnimationOrigin.elapsedNow().inWholeMilliseconds, 50L))
+                delay(playbackAnimationDelayMillis(playbackAnimationOrigin.elapsedNow().inWholeMilliseconds, frameIntervalMs))
                 val updateTime = playbackAnimationOrigin.elapsedNow().inWholeMilliseconds
-                val elapsedMillis = (updateTime - lastUpdateTime).coerceIn(0L, 100L)
+                val elapsedMillis = (updateTime - lastUpdateTime).coerceIn(0L, maxElapsed)
                 gradientPhase = (gradientPhase + elapsedMillis * 0.00025f) % colors.size
                 lastUpdateTime = updateTime
             }
