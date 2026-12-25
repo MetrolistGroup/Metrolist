@@ -479,12 +479,14 @@ private fun ImportProgressMessage(state: ImportProgressState) {
 
             is ImportProgressState.Completed -> {
                 if (state.unresolvedTracks.isNotEmpty()) {
-                    stringResource(
-                        Res.string.import_notification_partial,
-                        state.importedTracks,
-                        state.destinationName,
-                        state.unresolvedTracks.size,
-                    )
+                    val partial =
+                        stringResource(
+                            Res.string.import_notification_partial,
+                            state.importedTracks,
+                            state.destinationName,
+                            state.unresolvedTracks.size,
+                        )
+                    if (state.searchLimited) partial + "\n" + stringResource(Res.string.import_error_search_limited) else partial
                 } else {
                     pluralStringResource(Res.plurals.playlist_import_success, state.importedTracks, state.importedTracks)
                 }

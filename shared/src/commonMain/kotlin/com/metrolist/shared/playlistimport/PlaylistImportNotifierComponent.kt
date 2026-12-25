@@ -100,9 +100,10 @@ fun PlaylistImportProgressCard(
     val importInfo = current ?: return
     val terminal = !importInfo.isRunning
     val failed = importInfo.state is ImportProgressState.Failed
+    val searchLimited = (importInfo.state as? ImportProgressState.Completed)?.searchLimited == true
 
     LaunchedEffect(importInfo.id, importInfo.state) {
-        if (importInfo.state is ImportProgressState.Completed) {
+        if (importInfo.state is ImportProgressState.Completed && !searchLimited) {
             delay(6000.milliseconds)
             PlaylistImportStatusManager.dismiss(importInfo.id)
         }
@@ -141,7 +142,7 @@ fun PlaylistImportProgressCard(
             text = importInfo.state.statusText(),
             style = MaterialTheme.typography.labelSmall,
             color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
-            maxLines = if (importInfo.state is ImportProgressState.Cancelled) Int.MAX_VALUE else 2,
+            maxLines = if (importInfo.state is ImportProgressState.Cancelled || searchLimited) Int.MAX_VALUE else 2,
             overflow = TextOverflow.Ellipsis,
         )
     }
@@ -154,9 +155,10 @@ fun PlaylistImportProgressIndicator(modifier: Modifier = Modifier) {
     val importInfo = current ?: return
     val terminal = !importInfo.isRunning
     val failed = importInfo.state is ImportProgressState.Failed
+    val searchLimited = (importInfo.state as? ImportProgressState.Completed)?.searchLimited == true
 
     LaunchedEffect(importInfo.id, importInfo.state) {
-        if (importInfo.state is ImportProgressState.Completed) {
+        if (importInfo.state is ImportProgressState.Completed && !searchLimited) {
             delay(6000.milliseconds)
             PlaylistImportStatusManager.dismiss(importInfo.id)
         }
@@ -238,7 +240,8 @@ private fun ImportProgressState.statusText(): String =
 
         is ImportProgressState.Completed -> {
             if (unresolvedTracks.isNotEmpty()) {
-                stringResource(Res.string.import_notification_partial, importedTracks, destinationName, unresolvedTracks.size)
+                val partial = stringResource(Res.string.import_notification_partial, importedTracks, destinationName, unresolvedTracks.size)
+                if (searchLimited) partial + "\n" + stringResource(Res.string.import_error_search_limited) else partial
             } else {
                 stringResource(Res.string.import_status_completed)
             }

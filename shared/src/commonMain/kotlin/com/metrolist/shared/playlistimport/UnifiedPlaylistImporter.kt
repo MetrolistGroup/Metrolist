@@ -82,6 +82,7 @@ sealed interface ImportProgressState {
         val importedTracks: Int,
         val destinationName: String,
         val unresolvedTracks: List<PlaylistImportManager.CsvTrack> = emptyList(),
+        val searchLimited: Boolean = false,
     ) : ImportProgressState
 
     data class Failed(
@@ -321,6 +322,7 @@ object UnifiedPlaylistImporter {
                     importedTracks = finalResult.importedSongCount,
                     destinationName = destinationName,
                     unresolvedTracks = resolution.unresolved,
+                    searchLimited = resolution.searchLimited,
                 )
             onStateUpdate(completed)
             Result.success(completed)

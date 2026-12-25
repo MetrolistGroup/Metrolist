@@ -60,7 +60,9 @@ class PlaylistCopyImportTest {
                         val payload =
                             when {
                                 "defghijklmn" in body && refusals.getAndDecrement() > 0 -> {
-                                    return@MockEngine respond("<html>Sorry...</html>", HttpStatusCode.Forbidden)
+                                    val page = "<html>Sorry...</html>"
+                                    val length = headersOf(HttpHeaders.ContentLength, page.length.toString())
+                                    return@MockEngine respond(page, HttpStatusCode.Forbidden, length)
                                 }
 
                                 "defghijklmn" in body -> {

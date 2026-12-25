@@ -106,6 +106,7 @@ object AndroidPlaylistImportNotifier {
         playlistTitle: String,
         importedCount: Int,
         unimportedTracks: List<PlaylistImportManager.CsvTrack>,
+        searchLimited: Boolean,
     ) {
         ensureChannel(context)
         context.getSystemService(NotificationManager::class.java)?.cancel(PROGRESS_NOTIFICATION_ID)
@@ -114,7 +115,8 @@ object AndroidPlaylistImportNotifier {
             if (unimportedTracks.isEmpty()) {
                 context.getString(R.string.import_notification_success, importedCount, playlistTitle)
             } else {
-                context.getString(R.string.import_notification_partial, importedCount, playlistTitle, unimportedTracks.size)
+                val partial = context.getString(R.string.import_notification_partial, importedCount, playlistTitle, unimportedTracks.size)
+                if (searchLimited) partial + "\n" + context.getString(R.string.import_error_search_limited) else partial
             }
 
         val builder =

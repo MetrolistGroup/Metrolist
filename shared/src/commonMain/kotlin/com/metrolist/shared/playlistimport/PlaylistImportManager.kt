@@ -74,16 +74,17 @@ class PlaylistImportManager(
         val failed get() = outcomes.mapNotNull { (it as? TrackResolution.Failed)?.track }
         val hasFailures get() = outcomes.any { it is TrackResolution.Failed }
 
+        /** YouTube refused searches until the pauses ran out, so another import can find more. */
+        val searchLimited get() = outcomes.any { (it as? TrackResolution.Failed)?.errorKey == ImportErrorKey.SearchLimited }
+
         /** Why nothing could be imported, once [matches] is empty. */
         val errorKey: ImportErrorKey
-            get() {
-                val failures = outcomes.mapNotNull { (it as? TrackResolution.Failed)?.errorKey }
-                return when {
-                    failures.isEmpty() -> ImportErrorKey.NoLibraryMatches
-                    ImportErrorKey.SearchLimited in failures -> ImportErrorKey.SearchLimited
-                    else -> ImportErrorKey.ResolutionFailed
+            get() =
+                when {
+                    searchLimited -> ImportErrorKey.SearchLimited
+                    hasFailures -> ImportErrorKey.ResolutionFailed
+                    else -> ImportErrorKey.NoLibraryMatches
                 }
-            }
     }
 
     suspend fun resolveImportTracks(

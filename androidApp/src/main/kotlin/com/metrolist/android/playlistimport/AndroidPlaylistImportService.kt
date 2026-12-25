@@ -228,6 +228,7 @@ object AndroidPlaylistImportTransfer {
                 importedTracks = result.importedTracks,
                 destinationName = title,
                 unresolvedTracks = result.completed.flatMap { it.unresolvedTracks },
+                searchLimited = result.completed.any { it.searchLimited },
             )
         }
     }
@@ -471,6 +472,7 @@ class AndroidPlaylistImportService : Service() {
                             completed.playlistTitle,
                             completed.importedTracks,
                             completed.unresolvedTracks,
+                            completed.searchLimited,
                         )
                     } ?: run {
                         PlaylistImportStatusManager.clear(request.statusId)

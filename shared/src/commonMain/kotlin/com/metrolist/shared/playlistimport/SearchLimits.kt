@@ -32,36 +32,46 @@ internal class SearchLimits(
 
     @Volatile
     private var lastRefusal: TimeMark? = null
+    private var opensAt: TimeMark? = null
     private var revision = 0
     private val recentlyRefused: Boolean get() = lastRefusal?.let { it.elapsedNow() < REFUSAL_MEMORY } == true
 
     fun forImport(onPaused: () -> Unit) = SearchLimiter(this, onPaused)
 
-    /** Waits out a pause and returns the state that the next request starts from. */
-    suspend fun awaitOpen(): Int = gate.withLock { revision }
-
-    /** After a refusal, searches go out one at a time. */
-    suspend fun <T> send(request: suspend () -> T): T {
-        val answer = if (recentlyRefused) single.withLock { request() } else request()
-        refusals = 0
-        return answer
+    /**
+     * Waits out a pause and returns the state that the next request starts from. The pause outlives the import that
+     * caused it, so cancelling that one does not let the others search too early.
+     */
+    suspend fun awaitOpen(onPaused: () -> Unit): Int {
+        var waitedFor: Int? = null
+        while (true) {
+            val (current, remaining) = gate.withLock { revision to (opensAt?.let { -it.elapsedNow() } ?: Duration.ZERO) }
+            if (current == waitedFor || remaining <= Duration.ZERO) return current
+            onPaused()
+            delay(remaining)
+            waitedFor = current
+        }
     }
 
-    /** Returns false when the pauses are used up. Requests that were already on their way share one pause. */
-    suspend fun pause(
-        startedAt: Int,
-        onPaused: () -> Unit,
-    ): Boolean =
+    /** After a refusal, searches go out one at a time. Each one waits for the pause that the previous one caused. */
+    suspend fun <T> inTurn(attempt: suspend () -> T): T = if (recentlyRefused) single.withLock { attempt() } else attempt()
+
+    fun answered() {
+        refusals = 0
+    }
+
+    /** Starts a pause, or returns false when they are used up. Requests that were already on their way share one pause. */
+    suspend fun pause(startedAt: Int): Boolean =
         gate.withLock {
             if (startedAt != revision) return@withLock true
             revision++
             if (!recentlyRefused) refusals = 0
-            lastRefusal = TimeSource.Monotonic.markNow()
-            val pause = pauses.getOrNull(refusals) ?: return@withLock false
+            val now = TimeSource.Monotonic.markNow()
+            lastRefusal = now
+            // Without a pause left, the next import may ask once right away.
+            opensAt = pauses.getOrNull(refusals)?.let { now + it }
             refusals++
-            onPaused()
-            delay(pause)
-            true
+            opensAt != null
         }
 
     private companion object {
@@ -80,23 +90,35 @@ internal class SearchLimiter(
     suspend fun <T> run(request: suspend () -> T): T {
         var attempt = 0
         while (true) {
-            val startedAt = limits.awaitOpen()
-            refused?.let { throw it }
             try {
-                return limits.send(request)
+                limits.inTurn { sendOnce(request) }?.let { return it.value }
             } catch (error: CancellationException) {
                 throw error
-            } catch (error: InnerTubeHttpException) {
-                if (error.status.value !in REFUSED_STATUSES) {
-                    attempt = nextAttempt(attempt, error)
-                } else if (!limits.pause(startedAt, onPaused)) {
-                    throw ImportException(ImportErrorKey.SearchLimited, error).also { refused = it }
-                }
             } catch (error: Exception) {
+                if (error === refused) throw error
                 attempt = nextAttempt(attempt, error)
             }
         }
     }
+
+    /** Returns null after a refusal, which the next attempt waits out. */
+    private suspend fun <T> sendOnce(request: suspend () -> T): Answer<T>? {
+        val startedAt = limits.awaitOpen(onPaused)
+        refused?.let { throw it }
+        return try {
+            Answer(request()).also { limits.answered() }
+        } catch (error: InnerTubeHttpException) {
+            if (error.status.value !in REFUSED_STATUSES) throw error
+            if (!limits.pause(startedAt)) {
+                throw ImportException(ImportErrorKey.SearchLimited, error).also { refused = it }
+            }
+            null
+        }
+    }
+
+    private class Answer<T>(
+        val value: T,
+    )
 
     private suspend fun nextAttempt(
         attempt: Int,
@@ -135,7 +157,12 @@ internal class RecentMatches {
     ): SongItem? {
         // The user can rename a song or block an artist between two attempts.
         val key = Key(track.copy(customTitle = null), previousId, Settings.shared.contentLanguage, Settings.shared.contentCountry)
-        mutex.withLock { songs[key] }?.let { song ->
+        val recent =
+            mutex.withLock {
+                // Saving an import makes its matches the previous IDs of the next one.
+                songs[key] ?: songs[key.copy(previousId = null)]?.takeIf { it.id == previousId }
+            }
+        recent?.let { song ->
             if (BlockedContent.filterItems(listOf(song)).isNotEmpty()) return song
         }
         return find()?.also { song ->
