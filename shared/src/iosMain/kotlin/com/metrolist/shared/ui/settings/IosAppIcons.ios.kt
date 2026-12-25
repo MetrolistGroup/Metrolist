@@ -22,6 +22,9 @@ private val AppIcon.assetName: String? get() = name.takeUnless { this == AppIcon
 private object IosAppIconSelection {
     private var changing = false
 
+    /** The latest change requested while another one was running. */
+    private var pending: (() -> Unit)? = null
+
     fun sync() {
         if (changing) return
         // iOS can report no alternate icon while one is showing, so null does not replace the saved selection.
@@ -55,13 +58,20 @@ private object IosAppIconSelection {
         onComplete: (succeeded: Boolean) -> Unit,
     ) {
         val application = UIApplication.sharedApplication
-        if (changing || !application.supportsAlternateIcons) return
+        if (!application.supportsAlternateIcons) return
+        if (changing) {
+            pending = { apply(icon, onComplete) }
+            return
+        }
         changing = true
         application.setAlternateIconName(icon.assetName) { error ->
             // UIKit may invoke completion away from the main thread.
             NSOperationQueue.mainQueue.addOperationWithBlock {
                 changing = false
                 onComplete(error == null)
+                val next = pending
+                pending = null
+                next?.invoke()
             }
         }
     }
