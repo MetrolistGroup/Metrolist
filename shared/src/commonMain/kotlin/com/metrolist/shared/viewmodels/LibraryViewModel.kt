@@ -39,6 +39,7 @@ import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.LibraryBookmarkSnapshot
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.playlist.PlaylistChanges
+import com.metrolist.shared.playlist.PlaylistRenames
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -415,8 +416,6 @@ class LibraryViewModel(
         if (cachedRemoteItems.none { it.isRenamed() }) return
         cachedRemoteItems = cachedRemoteItems.map { if (it is PlaylistItem && it.isRenamed()) it.copy(title = name) else it }
         cachedRemoteRevision++
-        // A refresh in progress may already have read the old title, so it has to start over, as after a deletion.
-        playlistDeletionVersion++
         markLocalDirty(setOf(LocalLibraryCollection.PLAYLISTS))
     }
 
@@ -647,7 +646,7 @@ class LibraryViewModel(
                     } else {
                         val retained = LibraryBookmarkMutations.filterRemoved(cachedRemoteItems, cachedBookmarkSnapshot)
                         mergeLibraryItems(retained, hydratedRemote)
-                    }.let(LibraryDeletionTracker::filterDeleted)
+                    }.let(LibraryDeletionTracker::filterDeleted).map(PlaylistRenames::withCurrentName)
                 cachedRemoteAccountKey = accountKey
                 cachedBookmarkSnapshot = bookmarkSnapshot
                 cachedRemoteRevision++

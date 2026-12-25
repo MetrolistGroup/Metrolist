@@ -52,7 +52,7 @@ curl -H "Authorization: Bearer <token>" -d '{"query":"Daft Punk One More Time"}'
 
 Creating, editing or deleting a synced playlist requires YouTube Music sign-in and also changes it on YouTube Music. Local playlists work while signed out.
 
-`remove_from_playlist` returns `removed_video_ids`, `missing_video_ids` and `failed_video_ids`. A song that was not in the playlist is missing, not failed. Any failed song returns an error even if others were removed, and a failed removal may still have reached YouTube Music. Check the playlist, then retry only `failed_video_ids`.
+`remove_from_playlist` returns `removed_video_ids`, `missing_video_ids`, `failed_video_ids` and `unconfirmed_video_ids`. A song that was not in the playlist is missing, not failed. Any failed or unconfirmed song returns an error even if others were removed. Failed songs can be retried. An unconfirmed removal lost its connection or session and may have reached YouTube Music, so check the playlist first.
 
 `remove_from_playlist` and `delete_playlist` cannot be undone. `GET /api/v1/operations` marks them with `"destructive": true`, and the MCP adapter sends `destructiveHint` and `readOnlyHint` tool annotations, so clients can ask before running them. Metrolist does not ask itself: any client with a token can run every operation.
 

@@ -2677,7 +2677,8 @@ class YouTubeRepository(
     suspend fun renamePlaylist(
         playlistId: String,
         title: String,
-    ): Result<Unit> = playlistEdits.renamePlaylist(playlistId, title)
+        session: PlaybackTrackingSession = playbackTrackingSession(),
+    ): Result<Unit> = playlistEdits.renamePlaylist(playlistId, title, session.snapshot)
 
     suspend fun setPlaylistDescription(
         playlistId: String,
@@ -2691,8 +2692,11 @@ class YouTubeRepository(
 
     suspend fun removePlaylistThumbnail(playlistId: String): Result<String?> = playlistEdits.removePlaylistThumbnail(playlistId)
 
-    suspend fun deletePlaylist(playlistId: String): Result<Unit> =
-        editPlaylistMembership(playlistId) { playlistEdits.deletePlaylist(playlistId) }
+    suspend fun deletePlaylist(
+        playlistId: String,
+        ownedOnly: Boolean = false,
+        session: PlaybackTrackingSession = playbackTrackingSession(),
+    ): Result<Unit> = editPlaylistMembership(playlistId) { playlistEdits.deletePlaylist(playlistId, ownedOnly, session.snapshot) }
 
     suspend fun addPlaylistToPlaylist(
         playlistId: String,
@@ -2766,7 +2770,8 @@ class YouTubeRepository(
     suspend fun removePlaylistSongs(
         playlistId: String,
         songs: List<Pair<String, String>>,
-    ): Result<Unit> = editPlaylistMembership(playlistId) { playlistEdits.removePlaylistSongs(playlistId, songs) }
+        session: PlaybackTrackingSession = playbackTrackingSession(),
+    ): Result<Unit> = editPlaylistMembership(playlistId) { playlistEdits.removePlaylistSongs(playlistId, songs, session.snapshot) }
 
     private suspend fun editPlaylistMembership(
         playlistId: String,

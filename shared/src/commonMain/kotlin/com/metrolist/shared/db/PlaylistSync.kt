@@ -17,6 +17,7 @@ import com.metrolist.shared.model.isSyncablePlaylistId
 import com.metrolist.shared.model.parseDisplayCount
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.playlist.PlaylistChanges
+import com.metrolist.shared.playlist.PlaylistRenames
 import com.metrolist.shared.youtube.logging.YtLogger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
@@ -57,6 +58,8 @@ suspend fun MusicDatabase.syncRemotePlaylists(
     remotePlaylists.forEach { item ->
         if (LibraryDeletionTracker.isDeleted(item)) return@forEach
         val existingPlaylists = dao.findRemotePlaylistEntities(item.id)
+        // Read inside the transaction, so a rename that finishes meanwhile is stored after this one or is known here.
+        val name = PlaylistRenames.currentName(item.id, item.title)
         for (existing in existingPlaylists.ifEmpty { listOf(null) }) {
             val bookmark =
                 if ("playlist:${item.id.removePrefix("VL")}" in
@@ -68,7 +71,7 @@ suspend fun MusicDatabase.syncRemotePlaylists(
                 }
             dao.upsert(
                 existing?.copy(
-                    name = item.title,
+                    name = name,
                     browseId = item.id.removePrefix("VL"),
                     thumbnailUrl = item.thumbnail ?: existing.thumbnailUrl,
                     remoteSongCount = parseDisplayCount(item.songCount) ?: existing.remoteSongCount,
@@ -78,7 +81,7 @@ suspend fun MusicDatabase.syncRemotePlaylists(
                     description = item.description ?: existing.description,
                     bookmarkedAt = bookmark,
                 ) ?: PlaylistEntity(
-                    name = item.title,
+                    name = name,
                     browseId = item.id.removePrefix("VL"),
                     thumbnailUrl = item.thumbnail,
                     remoteSongCount = parseDisplayCount(item.songCount),
@@ -98,6 +101,7 @@ suspend fun MusicDatabase.cacheRemotePlaylist(
     playlist: PlaylistItem,
     songs: List<SongItem>,
 ) = withDatabaseTransaction {
+    val name = PlaylistRenames.currentName(playlist.id, playlist.title)
     val dao = dao()
     if (LibraryDeletionTracker.isDeleted(playlist) || LibraryDeletionTracker.isDeleted("playlist:${requestedId.removePrefix("VL")}")) {
         return@withDatabaseTransaction false
@@ -105,8 +109,8 @@ suspend fun MusicDatabase.cacheRemotePlaylist(
     val existing = dao.findPlaylistEntity(requestedId)
     if (existing != null && existing.browseId == null) return@withDatabaseTransaction false
     val entity =
-        (existing ?: PlaylistEntity(id = requestedId, name = playlist.title, bookmarkedAt = null)).copy(
-            name = playlist.title,
+        (existing ?: PlaylistEntity(id = requestedId, name = name, bookmarkedAt = null)).copy(
+            name = name,
             browseId = (existing?.browseId ?: requestedId).removePrefix("VL"),
             thumbnailUrl = playlist.thumbnail.takeUnless { it == playlist.customThumbnail } ?: existing?.thumbnailUrl,
             isEditable = playlist.canEdit,
@@ -114,7 +118,7 @@ suspend fun MusicDatabase.cacheRemotePlaylist(
             description = playlist.description,
             playEndpointParams = playlist.playEndpointParams,
             radioEndpointParams = playlist.radioEndpointParams,
-            remoteHeader = playlist,
+            remoteHeader = playlist.copy(title = name),
             lastUpdateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC),
             isAutoSync = true,
         )
