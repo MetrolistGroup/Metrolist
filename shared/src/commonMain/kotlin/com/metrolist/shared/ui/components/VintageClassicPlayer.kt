@@ -116,6 +116,7 @@ fun VintageClassicControls(
         )
 
     Row(
+        horizontalArrangement = Arrangement.Absolute.Left,
         verticalAlignment = Alignment.CenterVertically,
         modifier = modifier.fillMaxWidth(),
     ) {

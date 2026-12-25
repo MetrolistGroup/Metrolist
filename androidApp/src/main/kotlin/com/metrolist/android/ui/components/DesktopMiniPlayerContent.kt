@@ -229,7 +229,7 @@ private fun DesktopMiniPlayerProgress(
         enabled = enabled && !isLive && duration > 0L,
         position = { position.value },
     )
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.Absolute.spacedBy(12.dp)) {
         val preview = if (automix != null) draggedFraction?.let { (it * duration).toLong() } else null
         val elapsed = preview ?: pendingSeek?.targetMs ?: position.value
         AutomixTime(formatDuration(elapsed), automix, color = contentColor, style = MaterialTheme.typography.labelSmall)

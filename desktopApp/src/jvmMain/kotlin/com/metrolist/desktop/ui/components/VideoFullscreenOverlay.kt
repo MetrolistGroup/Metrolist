@@ -629,7 +629,7 @@ private fun FullscreenVideoControls(
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                horizontalArrangement = Arrangement.Absolute.spacedBy(16.dp),
             ) {
                 val canSeek = !isListenTogetherGuest && !isLive
                 val metroTransitionState = remember { MetroProgressTransitionState() }

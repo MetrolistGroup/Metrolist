@@ -111,7 +111,7 @@ extension PlaybackButton where Background == EmptyView {
     }
 }
 
-/// Elapsed progress that keeps moving while the track plays.
+/// Elapsed progress that keeps moving while the track plays. Transport controls and progress stay left to right in RTL languages.
 struct PlaybackProgress: View {
     let snapshot: NowPlayingSnapshot?
     let theme: WidgetTheme
@@ -124,6 +124,7 @@ struct PlaybackProgress: View {
                 ProgressView(value: snapshot?.progress ?? 0)
             }
         }
+        .environment(\.layoutDirection, .leftToRight)
         .tint(theme.primary)
     }
 }
@@ -145,6 +146,7 @@ struct PlaybackTimes: View {
             Spacer(minLength: 4)
             Text(formatPlaybackTime(snapshot.durationMs))
         }
+        .environment(\.layoutDirection, .leftToRight)
         .font(.caption2.monospacedDigit())
         .foregroundStyle(theme.onSurfaceVariant)
     }
@@ -319,6 +321,7 @@ private struct MusicPlayerWidgetView: View {
             PlaybackButton(.next, snapshot, labels, foreground: theme.onSurface)
                 .frame(width: sideSize, height: sideSize)
         }
+        .environment(\.layoutDirection, .leftToRight)
         .frame(maxWidth: .infinity)
     }
 }
@@ -344,6 +347,7 @@ private struct ExpressivePlayerWidgetView: View {
                 skip(.previous)
                 skip(.next)
             }
+            .environment(\.layoutDirection, .leftToRight)
         }
         .widgetURL(WidgetLinks.player)
         .containerBackground(theme.surface, for: .widget)
@@ -376,6 +380,7 @@ private struct TurntableWidgetView: View {
                     PlaybackButton(.previous, snapshot, entry.labels, foreground: theme.onSurface)
                     PlaybackButton(.next, snapshot, entry.labels, foreground: theme.onSurface)
                 }
+                .environment(\.layoutDirection, .leftToRight)
                 .padding(.horizontal, button * 0.12)
                 .frame(width: button * 1.9, height: button * 0.8)
                 .background(Capsule().fill(theme.surfaceContainerHighest))
