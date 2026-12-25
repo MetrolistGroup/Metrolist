@@ -6,12 +6,13 @@ import com.metrolist.shared.api.YouTubeResponseParser.feedbackToken
 import com.metrolist.shared.api.YouTubeResponseParser.findAllObjects
 import com.metrolist.shared.api.YouTubeResponseParser.findFirstObject
 import com.metrolist.shared.api.YouTubeResponseParser.parseItem
+import com.metrolist.shared.api.YouTubeResponseParser.primitiveText
 import com.metrolist.shared.api.YouTubeResponseParser.runText
+import com.metrolist.shared.api.YouTubeResponseParser.searchSections
 import com.metrolist.shared.api.YouTubeSearchParser.parseCardShelfItem
 import com.metrolist.shared.api.YouTubeSearchParser.parseSearchResponse
 import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.isVisitorPublicationOf
-import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistItem
@@ -20,6 +21,7 @@ import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
+import com.metrolist.shared.model.SearchContinuation
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SearchResultPage
 import com.metrolist.shared.model.SearchSuggestions
@@ -35,11 +37,17 @@ import com.metrolist.shared.settings.SongBlockSnapshot
 import com.metrolist.shared.ui.toYouTubeRequestError
 import com.metrolist.shared.utils.Logger
 import io.ktor.client.request.get
+import io.ktor.client.statement.HttpResponse
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
@@ -58,7 +66,14 @@ internal class YouTubeSearchOperations(
     private companion object {
         const val MAX_SEARCH_HISTORY_CLEAR_PAGES = 100
         const val MAX_STALE_SEARCH_HISTORY_READS = 5
+        const val ACCOUNT_FALLBACK_TIMEOUT_MS = 3_000L
         const val TOP_RESULT_ALBUM_TIMEOUT_MS = 3_000L
+    }
+
+    private val pendingHistoryWrites = MutableStateFlow(0)
+
+    suspend fun awaitPendingHistoryWrites() {
+        pendingHistoryWrites.first { it == 0 }
     }
 
     suspend fun search(
@@ -67,12 +82,7 @@ internal class YouTubeSearchOperations(
     ): List<YTItem>? =
         withContext(responseDecodeDispatcher) {
             try {
-                ensureVisitorForAuthenticatedSearch(recordSearchHistory)
-                val response =
-                    innerTube
-                        .search(YouTubeClient.WEB_REMIX, query = query, setLogin = recordSearchHistory)
-                        .also { check(it.status.isSuccess()) { "Search failed with HTTP ${it.status.value}" } }
-                        .bodyLimited<JsonObject>(FEED_RESPONSE_LIMIT)
+                val response = requestSearch(query, recordSearchHistory).body
                 BlockedContent.filterItems(parseSearchResponse(response, ::withTopResultAlbum))
             } catch (e: CancellationException) {
                 throw e
@@ -81,8 +91,83 @@ internal class YouTubeSearchOperations(
             }
         }
 
-    // Authenticated search without a visitor ranks poorly against catalog originals. After a content
-    // country change the previous visitor is cleared; fetch a replacement before the first signed-in query.
+    private class SearchResponse(
+        val body: JsonObject,
+        val authenticated: Boolean,
+    ) {
+        fun continuation(
+            token: String,
+            previous: SearchContinuation?,
+        ): SearchContinuation {
+            val visitor = (body["responseContext"] as? JsonObject)?.get("visitorData").primitiveText()?.takeIf { it.isNotBlank() }
+            return SearchContinuation(token, authenticated, if (authenticated) null else visitor ?: previous?.visitorData)
+        }
+    }
+
+    private suspend fun requestSearch(
+        query: String,
+        recordSearchHistory: Boolean,
+        filter: SearchFilter? = null,
+        continuation: SearchContinuation? = null,
+    ): SearchResponse {
+        suspend fun InnerTube.request(login: Boolean): HttpResponse =
+            search(
+                YouTubeClient.WEB_REMIX,
+                query = query.takeIf { continuation == null },
+                params = filter?.value?.takeIf { continuation == null },
+                continuation = continuation?.token,
+                setLogin = login,
+            ).also { check(it.status.isSuccess()) { "Search failed with HTTP ${it.status.value}" } }
+
+        val session = innerTube.sessionSnapshot()
+        val useAccount = recordSearchHistory && !session.cookie.isNullOrBlank()
+        if ((filter != null && filter != SearchFilter.SONG) || continuation?.authenticated == true) {
+            ensureVisitorForAuthenticatedSearch(recordSearchHistory)
+            return SearchResponse(innerTube.request(recordSearchHistory).bodyLimited(FEED_RESPONSE_LIMIT), useAccount)
+        }
+        if (session.cookie.isNullOrBlank() && continuation == null) {
+            return SearchResponse(innerTube.request(false).bodyLimited(FEED_RESPONSE_LIMIT), authenticated = false)
+        }
+
+        // Signed-in results can omit original recordings even with a fresh account visitor.
+        suspend fun catalog(): SearchResponse {
+            val guest = innerTube.createIsolatedSession(includeAccount = false)
+            try {
+                guest.visitorData = continuation?.visitorData
+                return SearchResponse(guest.request(false).bodyLimited(FEED_RESPONSE_LIMIT), authenticated = false)
+            } finally {
+                guest.close()
+            }
+        }
+
+        if (!useAccount || continuation != null) return catalog()
+        currentCoroutineContext().ensureActive()
+        // Start on this account before suspending. InnerTube cancels the request on session changes.
+        val history =
+            innerTube.httpClient.async(start = CoroutineStart.UNDISPATCHED) {
+                pendingHistoryWrites.update { it + 1 }
+                try {
+                    innerTube.request(true)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    Logger.w("YouTubeSearch", "Search history request failed type=${e::class.simpleName}")
+                    null
+                } finally {
+                    pendingHistoryWrites.update { it - 1 }
+                }
+            }
+        return try {
+            catalog()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            // A slow fallback can stop blocking results while history deletion still waits for the write.
+            val fallback = withTimeoutOrNull(ACCOUNT_FALLBACK_TIMEOUT_MS) { history.await() } ?: throw e
+            SearchResponse(fallback.bodyLimited(FEED_RESPONSE_LIMIT), authenticated = true)
+        }
+    }
+
     private suspend fun ensureVisitorForAuthenticatedSearch(recordSearchHistory: Boolean) {
         if (!recordSearchHistory) return
         val session = innerTube.sessionSnapshot()
@@ -122,39 +207,12 @@ internal class YouTubeSearchOperations(
     ): SearchSummaryPage? =
         withContext(responseDecodeDispatcher) {
             try {
-                ensureVisitorForAuthenticatedSearch(recordSearchHistory)
-                val response =
-                    innerTube
-                        .search(YouTubeClient.WEB_REMIX, query = query, setLogin = recordSearchHistory)
-                        .also { check(it.status.isSuccess()) { "Search failed with HTTP ${it.status.value}" } }
-                        .bodyLimited<JsonObject>(FEED_RESPONSE_LIMIT)
+                val response = requestSearch(query, recordSearchHistory).body
                 // Merge inferred and API shelves by title to avoid duplicate LazyColumn header keys.
                 val blockSnapshot = lazy { BlockedContent.snapshot() }
                 val summaries = LinkedHashMap<String, MutableList<YTItem>>()
 
-                val sectionList =
-                    response["contents"]
-                        ?.jsonObject
-                        ?.get("tabbedSearchResultsRenderer")
-                        ?.jsonObject
-                        ?.get("tabs")
-                        ?.jsonArray
-                        ?.getOrNull(0)
-                        ?.jsonObject
-                        ?.get("tabRenderer")
-                        ?.jsonObject
-                        ?.get("content")
-                        ?.jsonObject
-                        ?.get("sectionListRenderer")
-                        ?.jsonObject
-                        ?.get("contents")
-                        ?.jsonArray
-                        ?: response["contents"]
-                            ?.jsonObject
-                            ?.get("sectionListRenderer")
-                            ?.jsonObject
-                            ?.get("contents")
-                            ?.jsonArray
+                val sectionList = response.searchSections()
 
                 val allItems = mutableListOf<Pair<YTItem, String?>>()
                 val shelfSummaries = mutableListOf<Pair<String, List<YTItem>>>()
@@ -524,6 +582,7 @@ internal class YouTubeSearchOperations(
             }
         }
         try {
+            awaitPendingHistoryWrites()
             val requestOperations = YouTubeSearchOperations(requestTube)
             var tokens = initialFeedbackTokens.filter(String::isNotBlank).distinct()
             val removedTokens = mutableSetOf<String>()
@@ -559,7 +618,7 @@ internal class YouTubeSearchOperations(
     suspend fun searchFiltered(
         query: String,
         filter: SearchFilter,
-        continuation: String?,
+        continuation: SearchContinuation?,
         recordSearchHistory: Boolean,
         throwOnFailure: Boolean = false,
         applyContentFilters: Boolean = true,
@@ -571,33 +630,14 @@ internal class YouTubeSearchOperations(
     private suspend fun searchFilteredOnCaller(
         query: String,
         filter: SearchFilter,
-        continuation: String?,
+        continuation: SearchContinuation?,
         recordSearchHistory: Boolean,
         throwOnFailure: Boolean = false,
         applyContentFilters: Boolean = true,
     ): SearchResultPage? =
         try {
-            ensureVisitorForAuthenticatedSearch(recordSearchHistory)
-            val response =
-                if (continuation != null) {
-                    innerTube
-                        .search(
-                            YouTubeClient.WEB_REMIX,
-                            continuation = continuation,
-                            setLogin = recordSearchHistory,
-                        ).also { check(it.status.isSuccess()) { "Search failed with HTTP ${it.status.value}" } }
-                        .bodyLimited<JsonObject>(FEED_RESPONSE_LIMIT)
-                } else {
-                    innerTube
-                        .search(
-                            YouTubeClient.WEB_REMIX,
-                            query = query,
-                            params = filter.value,
-                            setLogin = recordSearchHistory,
-                        ).also { check(it.status.isSuccess()) { "Search failed with HTTP ${it.status.value}" } }
-                        .bodyLimited<JsonObject>(FEED_RESPONSE_LIMIT)
-                }
-
+            val page = requestSearch(query, recordSearchHistory, filter, continuation)
+            val response = page.body
             val items = mutableListOf<YTItem>()
 
             val continuationShelf = response.searchContinuationShelf()
@@ -605,29 +645,7 @@ internal class YouTubeSearchOperations(
                 parseItem(item)?.let(items::add)
             }
 
-            val contents =
-                response["contents"]
-                    ?.jsonObject
-                    ?.get("tabbedSearchResultsRenderer")
-                    ?.jsonObject
-                    ?.get("tabs")
-                    ?.jsonArray
-                    ?.getOrNull(0)
-                    ?.jsonObject
-                    ?.get("tabRenderer")
-                    ?.jsonObject
-                    ?.get("content")
-                    ?.jsonObject
-                    ?.get("sectionListRenderer")
-                    ?.jsonObject
-                    ?.get("contents")
-                    ?.jsonArray
-                    ?: response["contents"]
-                        ?.jsonObject
-                        ?.get("sectionListRenderer")
-                        ?.jsonObject
-                        ?.get("contents")
-                        ?.jsonArray
+            val contents = response.searchSections()
 
             val shelves =
                 contents
@@ -721,7 +739,7 @@ internal class YouTubeSearchOperations(
             val results = items.distinctBy { it.id }.filterEpisodeSearchResults(filter)
             SearchResultPage(
                 if (applyContentFilters) BlockedContent.filterItems(results) else results,
-                nextContinuation,
+                nextContinuation?.let { page.continuation(it, continuation) },
             )
         } catch (e: CancellationException) {
             throw e

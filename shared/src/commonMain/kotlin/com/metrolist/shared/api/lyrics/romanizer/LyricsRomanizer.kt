@@ -12,8 +12,10 @@ import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.timeout
+import io.ktor.client.request.header
 import io.ktor.client.request.prepareGet
-import io.ktor.http.isSuccess
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -133,16 +135,34 @@ internal fun createGlyphmindDictionaries(
     storageDirectory: String,
     httpClient: HttpClient,
 ): DictionaryPacks =
-    DictionaryPacks(storageDirectory) { pack ->
+    DictionaryPacks(storageDirectory) { pack, range ->
+        // Glyphmind keeps completed ranges, so each request only needs to fit its own timeout on slow connections.
         httpClient
             .prepareGet(pack.url) {
+                header(HttpHeaders.Range, "bytes=${range.first}-${range.last}")
                 timeout {
                     requestTimeoutMillis = 60_000
                     socketTimeoutMillis = 30_000
                 }
             }.execute { response ->
-                check(response.status.isSuccess()) { "Dictionary request failed: ${response.status}" }
-                checkNotNull(response.bodyAsBytesLimited(pack.size.toInt())) { "Dictionary exceeds pinned size" }
+                val wholePack = range.first == 0L && range.last == pack.size - 1
+                val matchesRange =
+                    when (response.status) {
+                        HttpStatusCode.PartialContent -> {
+                            response.headers[HttpHeaders.ContentRange]?.startsWith("bytes ${range.first}-${range.last}/") == true
+                        }
+
+                        HttpStatusCode.OK -> {
+                            wholePack
+                        }
+
+                        else -> {
+                            false
+                        }
+                    }
+                check(matchesRange) { "Dictionary range request failed: ${response.status}" }
+                val length = (range.last - range.first + 1).toInt()
+                checkNotNull(response.bodyAsBytesLimited(length)) { "Dictionary range exceeds its length" }
             }
     }
 

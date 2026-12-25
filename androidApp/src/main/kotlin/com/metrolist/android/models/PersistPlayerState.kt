@@ -9,9 +9,16 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.playback.StoredQueueSnapshotSerializer
 import com.metrolist.shared.playback.hasSameStructure
+import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.readPlaybackState
+import com.metrolist.shared.settings.writePlaybackState
+import kotlinx.serialization.ExperimentalSerializationApi
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.decodeFromStream
+import kotlinx.serialization.json.encodeToStream
 import java.util.UUID
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.atomic.AtomicLong
 
 internal val playbackPersistenceJson =
@@ -60,7 +67,7 @@ data class PersistPlayerState(
 
 internal class PlaybackPersistenceWriter(
     private val writePosition: (String) -> Unit,
-    private val writeStoredValue: (String) -> Unit,
+    private val writeStoredValue: (PersistPlayerState?) -> Unit,
 ) {
     class Request internal constructor(
         internal val revision: Long,
@@ -84,18 +91,19 @@ internal class PlaybackPersistenceWriter(
     fun consumePlayWhenReady(
         expectedWriterRevision: Long,
         expectedStateRevision: String?,
-        readState: () -> String,
+        readState: () -> PersistPlayerState?,
         readPosition: () -> String,
         shouldCommit: () -> Boolean = { true },
     ): Boolean {
         synchronized(lock) {
             if (revision.get() != expectedWriterRevision || !shouldCommit()) return false
-            val rawState = readState()
-            if (rawState.isBlank()) return true
             val state =
-                runCatching {
-                    playbackPersistenceJson.decodeFromString(PersistPlayerState.serializer(), rawState)
-                }.getOrNull() ?: return true
+                try {
+                    readState() ?: return true
+                } catch (error: ExecutionException) {
+                    if (error.cause !is IllegalArgumentException && error.cause !is IndexOutOfBoundsException) throw error
+                    return true
+                }
             if (state.revision != expectedStateRevision) return true
             val checkpoint = state.validCheckpointOrNull(readPosition())
             if (checkpoint != null) {
@@ -106,7 +114,7 @@ internal class PlaybackPersistenceWriter(
                 }
             } else if (state.playWhenReady) {
                 val updated = state.copy(playWhenReady = false, playbackState = 1)
-                writeStoredValue(playbackPersistenceJson.encodeToString(PersistPlayerState.serializer(), updated))
+                writeStoredValue(updated)
                 if (lastState == state) lastState = updated
             }
             return true
@@ -117,7 +125,7 @@ internal class PlaybackPersistenceWriter(
         synchronized(lock) {
             if (request.revision != revision.get()) return
             if (request.clear) {
-                writeStoredValue("")
+                writeStoredValue(null)
                 writePosition("")
                 lastState = null
                 lastCheckpoint = null
@@ -148,7 +156,7 @@ internal class PlaybackPersistenceWriter(
                     checkNotNull(previous)
                 } else {
                     val next = state.copy(revision = UUID.randomUUID().toString())
-                    writeStoredValue(playbackPersistenceJson.encodeToString(PersistPlayerState.serializer(), next))
+                    writeStoredValue(next)
                     lastState = next
                     next
                 }
@@ -193,11 +201,20 @@ private fun PersistPlayerState.validCheckpointOrNull(position: String): PlayerPo
             it.currentIndex in (queueSnapshot?.displayedItems ?: queueSongs).indices
     }
 
-internal fun decodePersistPlayerState(
-    raw: String,
-    position: String,
-): PersistPlayerState {
-    val state = playbackPersistenceJson.decodeFromString(PersistPlayerState.serializer(), raw)
+@OptIn(ExperimentalSerializationApi::class)
+internal fun readPersistPlayerState(): PersistPlayerState? =
+    Settings.shared.readPlaybackState { playbackPersistenceJson.decodeFromStream(PersistPlayerState.serializer(), it) }
+
+@OptIn(ExperimentalSerializationApi::class)
+internal fun writePersistPlayerState(state: PersistPlayerState?) {
+    Settings.shared.writePlaybackState { output ->
+        if (state != null) playbackPersistenceJson.encodeToStream(PersistPlayerState.serializer(), state, output)
+    }
+}
+
+internal fun restorePlayerState(): PersistPlayerState? {
+    val state = readPersistPlayerState() ?: return null
+    val position = Settings.shared.persistentPlaybackPosition
     val checkpoint = state.validCheckpointOrNull(position) ?: return state
     return state.copy(
         currentPosition = checkpoint.positionMs,

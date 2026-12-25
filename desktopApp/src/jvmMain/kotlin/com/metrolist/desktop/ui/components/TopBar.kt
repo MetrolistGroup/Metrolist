@@ -139,6 +139,7 @@ import com.metrolist.desktop.storage.DownloadManager
 import com.metrolist.desktop.storage.DownloadState
 import com.metrolist.desktop.storage.downloadQueueSummary
 import com.metrolist.desktop.ui.layouts.AccountMenu
+import com.metrolist.desktop.ui.layouts.LayoutUtils
 import com.metrolist.desktop.utils.WindowDragHandle
 import com.metrolist.desktop.window.DesktopWindowScope
 import com.metrolist.desktop.window.asComposeWindowScope
@@ -155,7 +156,6 @@ import com.metrolist.shared.generated.resources.download_error_generic
 import com.metrolist.shared.generated.resources.downloading
 import com.metrolist.shared.generated.resources.downloading_count
 import com.metrolist.shared.generated.resources.downloads
-import com.metrolist.shared.generated.resources.edit_sidebar
 import com.metrolist.shared.generated.resources.errors
 import com.metrolist.shared.generated.resources.exit_fullscreen
 import com.metrolist.shared.generated.resources.expand
@@ -194,8 +194,8 @@ import com.metrolist.shared.ui.components.PlayerControlColors
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
+import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.OsUtil
@@ -215,14 +215,11 @@ fun DesktopWindowScope.CustomTitleBar(
     requestBackgroundFocus: () -> Unit,
     selectedNavIndex: Int = 0,
     hideSearch: Boolean = false,
-    onRefresh: (() -> Unit)? = null,
     canGoBack: Boolean,
     canGoForward: Boolean,
     onBack: () -> Unit,
     onForward: () -> Unit,
 ) {
-    var showAccountPanel by remember { mutableStateOf(false) }
-
     val adaptiveInfo = currentWindowAdaptiveInfoV2()
     val isWindowTight = AdaptiveWidthBreakpoint.of(adaptiveInfo.windowSizeClass.minWidthDp.dp) < AdaptiveWidthBreakpoint.LARGE
     val searchWidth =
@@ -233,9 +230,6 @@ fun DesktopWindowScope.CustomTitleBar(
 
     val isMacOS = OsUtil.isMac
 
-    val navItems: @Composable () -> Unit = {
-        TopBarRefreshButton(onRefresh)
-    }
     val titlebarContent: @Composable () -> Unit = {
         TitleBarLayout(
             background = colorScheme.surfaceContainer,
@@ -243,13 +237,13 @@ fun DesktopWindowScope.CustomTitleBar(
                 if (isMacOS) {
                     Spacer(Modifier.width(12.dp))
                 }
+                AccountMenuButton()
                 TopBarNavigationButtons(
                     canGoBack = canGoBack,
                     canGoForward = canGoForward,
                     onBack = onBack,
                     onForward = onForward,
                 )
-                navItems()
                 DevtoolsButton(colorScheme)
             },
             center = {
@@ -277,12 +271,6 @@ fun DesktopWindowScope.CustomTitleBar(
                     PlaylistImportProgressIndicator()
                 }
                 ExpressiveDownloadIndicatorPill(colorScheme)
-                AccountMenuButton(
-                    showAccountMenu = showAccountPanel,
-                    onToggleAccountMenu = { showAccountPanel = !showAccountPanel },
-                    onDismissAccountMenu = { showAccountPanel = false },
-                    colorScheme = colorScheme,
-                )
             },
         )
     }
@@ -310,7 +298,6 @@ fun DesktopWindowScope.TopBarWithPlayer(
     onMaximized: () -> Unit,
     toggleWindowFullscreen: () -> Unit,
     showSearchInTopBar: Boolean = true,
-    onRefresh: (() -> Unit)? = null,
     canGoBack: Boolean,
     canGoForward: Boolean,
     onBack: () -> Unit,
@@ -323,10 +310,6 @@ fun DesktopWindowScope.TopBarWithPlayer(
     val swapControls = PlayerState.swapPlayerControls
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
     val isMacOS = OsUtil.isMac
-    var showAccountPanel by remember { mutableStateOf(false) }
-    val navItems: @Composable () -> Unit = {
-        TopBarRefreshButton(onRefresh)
-    }
     val backInteractionSource = remember { MutableInteractionSource() }
     val nextInteractionSource = remember { MutableInteractionSource() }
     val playPauseInteractionSource = remember { MutableInteractionSource() }
@@ -350,13 +333,13 @@ fun DesktopWindowScope.TopBarWithPlayer(
             background = colorScheme.surfaceContainer,
             startSpacing = 4.dp,
             start = {
+                AccountMenuButton()
                 TopBarNavigationButtons(
                     canGoBack = canGoBack,
                     canGoForward = canGoForward,
                     onBack = onBack,
                     onForward = onForward,
                 )
-                navItems()
                 DevtoolsButton(colorScheme)
                 if (showSearchInTopBar) {
                     IconButton(
@@ -553,7 +536,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
                                                         .songThumbSize(
                                                             currentTrack,
                                                             32.dp,
-                                                        ).clip(RoundedCornerShape(uiEnhanced(4.dp, 8.dp)))
+                                                        ).clip(RoundedCornerShape(8.dp))
                                                         .clickable(role = Role.Button, onClick = PlayerState::enterExpanded)
                                                         .semantics { contentDescription = expandLabel },
                                             ) {
@@ -709,12 +692,6 @@ fun DesktopWindowScope.TopBarWithPlayer(
                     PlaylistImportProgressIndicator()
                 }
                 ExpressiveDownloadIndicatorPill(colorScheme)
-                AccountMenuButton(
-                    showAccountMenu = showAccountPanel,
-                    onToggleAccountMenu = { showAccountPanel = !showAccountPanel },
-                    onDismissAccountMenu = { showAccountPanel = false },
-                    colorScheme = colorScheme,
-                )
             },
         )
     }
@@ -781,15 +758,17 @@ private fun TitleBarLayout(
         val leftInset = trafficLightInset.roundToPx() + edgePadding
         val rightInset = captionInsets.getRight(this, layoutDirection) + edgePadding
         val usableWidth = (width - leftInset - rightInset).coerceAtLeast(0)
-        // Same budget as the old 1:2:1 weights: half the usable width for the center, a quarter per side.
+        // The start buttons cannot shrink, so in a narrow window the center gives up space to them. The end
+        // group keeps up to a quarter of the width and also gets whatever the center leaves unused.
+        val startPlaceable =
+            startMeasurables.first().measure(Constraints(maxWidth = usableWidth / 2, minHeight = height, maxHeight = height))
+        val endReserve = endMeasurables.first().maxIntrinsicWidth(height).coerceAtMost(usableWidth / 4)
+        val centerMaxWidth = (usableWidth - startPlaceable.width - endReserve).coerceAtMost(usableWidth / 2)
         val centerPlaceable =
-            centerMeasurables.first().measure(
-                Constraints(maxWidth = usableWidth / 2, minHeight = height, maxHeight = height),
-            )
-        val sideConstraints =
-            Constraints(maxWidth = (usableWidth - centerPlaceable.width) / 2, minHeight = height, maxHeight = height)
-        val startPlaceable = startMeasurables.first().measure(sideConstraints)
-        val endPlaceable = endMeasurables.first().measure(sideConstraints)
+            centerMeasurables.first().measure(Constraints(maxWidth = centerMaxWidth, minHeight = height, maxHeight = height))
+        val endMaxWidth = usableWidth - startPlaceable.width - centerPlaceable.width
+        val endPlaceable =
+            endMeasurables.first().measure(Constraints(maxWidth = endMaxWidth, minHeight = height, maxHeight = height))
         // Window insets are physical, so place in physical coordinates and swap the groups for RTL.
         val isRtl = layoutDirection == LayoutDirection.Rtl
         val leftPlaceable = if (isRtl) endPlaceable else startPlaceable
@@ -806,19 +785,6 @@ private fun TitleBarLayout(
             rightPlaceable.place(rightEdge, 0)
             centerPlaceable.place(centerX, 0)
         }
-    }
-}
-
-@Composable
-fun TopBarRefreshButton(onRefresh: (() -> Unit)?) {
-    if (onRefresh == null) return
-    IconButton(onClick = onRefresh, modifier = Modifier.size(40.dp), shapes = IconButtonDefaults.shapes()) {
-        Icon(
-            MetrolistIcons.Outlined.Refresh,
-            contentDescription = stringResource(Res.string.refresh),
-            modifier = Modifier.size(20.dp),
-            tint = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
     }
 }
 
@@ -841,6 +807,15 @@ private fun TopBarNavigationButtons(
         enabled = canGoForward,
         onClick = onForward,
     )
+    val route = LocalNavigator.current.state.currentRoute
+    val refresh = LayoutUtils.refreshAction(route)
+    TopBarNavigationButton(
+        icon = MetrolistIcons.Outlined.Refresh,
+        contentDescription = stringResource(Res.string.refresh),
+        enabled = refresh != null,
+        isLoading = refresh != null && LayoutUtils.isPageLoading(route),
+        onClick = { refresh?.invoke() },
+    )
 }
 
 @Composable
@@ -849,6 +824,7 @@ private fun TopBarNavigationButton(
     contentDescription: String,
     enabled: Boolean,
     onClick: () -> Unit,
+    isLoading: Boolean = false,
 ) {
     IconButton(
         onClick = onClick,
@@ -856,6 +832,13 @@ private fun TopBarNavigationButton(
         modifier = Modifier.size(40.dp),
         shapes = IconButtonDefaults.shapes(),
     ) {
+        if (isLoading) {
+            LoadingIndicator(
+                modifier = Modifier.size(24.dp).semantics { this.contentDescription = contentDescription },
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            return@IconButton
+        }
         Icon(
             imageVector = icon,
             contentDescription = contentDescription,
@@ -893,16 +876,13 @@ private fun DevtoolsButton(colorScheme: ColorScheme) {
 }
 
 @Composable
-private fun AccountMenuButton(
-    showAccountMenu: Boolean,
-    onToggleAccountMenu: () -> Unit,
-    onDismissAccountMenu: () -> Unit,
-    colorScheme: ColorScheme,
-) {
+private fun AccountMenuButton() {
+    var showAccountMenu by remember { mutableStateOf(false) }
+    val description = stringResource(Res.string.cd_account_menu)
     Box {
         IconButton(
-            onClick = onToggleAccountMenu,
-            modifier = Modifier.size(40.dp).navigationPopupSource(),
+            onClick = { showAccountMenu = !showAccountMenu },
+            modifier = Modifier.size(40.dp).navigationPopupSource().semantics { contentDescription = description },
             shapes = IconButtonDefaults.shapes(),
         ) {
             val profilePicUrl = AuthState.profilePicUrl
@@ -914,16 +894,14 @@ private fun AccountMenuButton(
             } else {
                 Icon(
                     MetrolistIcons.Outlined.AccountCircle,
-                    contentDescription = stringResource(Res.string.cd_account_menu),
+                    contentDescription = null,
                     modifier = Modifier.size(24.dp),
-                    tint = if (showAccountMenu) colorScheme.primary else colorScheme.onSurfaceVariant,
+                    tint = with(MaterialTheme.colorScheme) { if (showAccountMenu) primary else onSurfaceVariant },
                 )
             }
         }
         if (showAccountMenu) {
-            AccountMenu(
-                onDismiss = onDismissAccountMenu,
-            )
+            AccountMenu(onDismiss = { showAccountMenu = false })
         }
     }
 }
@@ -1003,7 +981,8 @@ fun M3ExpressiveSearchBar(
     LaunchedEffect(searchText, submittedQuery) {
         selectedIndex = -1
         if (searchText == submittedQuery) return@LaunchedEffect
-        SearchState.onQueryChange(searchText)
+        // A query the search already has, such as the title found for a pasted link, must stay submitted.
+        if (searchText != SearchState.currentSearchQuery) SearchState.onQueryChange(searchText)
         if (searchText.isEmpty()) SearchState.reset()
     }
 

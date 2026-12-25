@@ -1001,6 +1001,12 @@ internal fun MobilePodcastScreen(
     var reloadKey by remember(podcastId) { mutableIntStateOf(0) }
 
     val blockedVersion by BlockedContent.version.collectAsState()
+    val signedOutSaved by remember(database, podcastId) {
+        PodcastLibrary.signedOutPodcastSaved(database, podcastId)
+    }.collectAsState(null)
+    val signedOutSavedEpisodeIds by remember(database) {
+        PodcastLibrary.signedOutSavedEpisodeIds(database)
+    }.collectAsState(null)
 
     LaunchedEffect(podcastId, reloadKey) {
         isLoading = true
@@ -1020,10 +1026,17 @@ internal fun MobilePodcastScreen(
     }
 
     val currentPage =
-        remember(page, blockedVersion) {
+        remember(page, blockedVersion, signedOutSaved, signedOutSavedEpisodeIds) {
             val blocked = BlockedContent.snapshot()
             page?.let { loaded ->
-                loaded.copy(episodes = loaded.episodes.filterNot { blocked.isBlocked(it.toSongItem(loaded.podcast.title)) })
+                val savedIds = signedOutSavedEpisodeIds
+                loaded.copy(
+                    saved = signedOutSaved ?: loaded.saved,
+                    episodes =
+                        loaded.episodes
+                            .filterNot { blocked.isBlocked(it.toSongItem(loaded.podcast.title)) }
+                            .map { episode -> if (savedIds == null) episode else episode.copy(saved = episode.id in savedIds) },
+                )
             }
         }
     PodcastContent(

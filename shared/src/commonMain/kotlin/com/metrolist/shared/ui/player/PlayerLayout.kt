@@ -170,6 +170,7 @@ import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
 import com.metrolist.shared.ui.components.classicPlayerControlContainerColor
 import com.metrolist.shared.ui.components.classicPlayerControlContentColor
+import com.metrolist.shared.ui.components.expressiveEntrance
 import com.metrolist.shared.ui.components.formatSleepTimerRemaining
 import com.metrolist.shared.ui.components.hasPreviousTrack
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -190,6 +191,7 @@ import com.metrolist.shared.ui.components.playerControlContentColor
 import com.metrolist.shared.ui.components.playerInactiveControlContainerColor
 import com.metrolist.shared.ui.components.playerOnAccentContentColor
 import com.metrolist.shared.ui.components.previousArtworkUrl
+import com.metrolist.shared.ui.components.previousTrackFromSwipe
 import com.metrolist.shared.ui.components.rememberTrackMarquee
 import com.metrolist.shared.ui.components.usesAdaptiveMonochromePlayerControls
 import com.metrolist.shared.ui.haptics.HapticEvent
@@ -208,6 +210,7 @@ import kotlin.math.max
 // Header, metadata, actions, playback controls, fixed bottom row and outer padding.
 private val TabletPlayerChromeHeight = 574.dp
 private val TabletPlayerCompactChromeHeight = 460.dp
+private val TabletPlayerShortChromeHeight = 416.dp
 
 @Composable
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -251,7 +254,8 @@ internal fun TabletPlayerContent(
     showVideoSurface: Boolean = false,
     prepareVideoSurface: Boolean = false,
     onOpenCast: () -> Unit,
-    onClose: () -> Unit,
+    onClose: (() -> Unit)?,
+    showTopCollapseButton: Boolean = Settings.shared.showPlayerCollapseButton,
     castState: CastState,
     showVideoButton: Boolean,
     isVideoModeActive: Boolean,
@@ -275,8 +279,15 @@ internal fun TabletPlayerContent(
                 .landscapePlayerInsets(),
     ) {
         val compactHeight = maxHeight < 720.dp
+        // Below this the compact chrome and the smallest compact artwork no longer fit, as on a 540dp TV.
+        val shortHeight = maxHeight < 620.dp
         val compactWidth = maxWidth < 600.dp
-        val primaryControlSize = if (compactHeight) 64.dp else 104.dp
+        val primaryControlSize =
+            when {
+                shortHeight -> 56.dp
+                compactHeight -> 64.dp
+                else -> 104.dp
+            }
         val horizontalPadding =
             if (compactWidth) {
                 8.dp
@@ -286,12 +297,22 @@ internal fun TabletPlayerContent(
                 LandscapePlayerHorizontalPadding
             }
         val verticalPadding = if (compactHeight) 8.dp else LandscapePlayerVerticalPadding
-        val sectionGap = if (compactHeight) 12.dp else 28.dp
+        val sectionGap =
+            when {
+                shortHeight -> 8.dp
+                compactHeight -> 12.dp
+                else -> 28.dp
+            }
+        val chromeHeight =
+            when {
+                shortHeight -> TabletPlayerShortChromeHeight
+                compactHeight -> TabletPlayerCompactChromeHeight
+                else -> TabletPlayerChromeHeight
+            }
         val artworkSize =
             minOf(
                 LandscapePlayerArtworkSize,
-                (maxHeight - if (compactHeight) TabletPlayerCompactChromeHeight else TabletPlayerChromeHeight)
-                    .coerceAtLeast(160.dp),
+                (maxHeight - chromeHeight).coerceAtLeast(if (shortHeight) 96.dp else 160.dp),
                 (maxWidth - horizontalPadding * 2).coerceAtLeast(0.dp),
             )
         val topButtonSize = 48.dp
@@ -346,16 +367,21 @@ internal fun TabletPlayerContent(
                                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                LandscapePlayerCollapseButton(
-                                    isClassic = playerType == PlayerType.CLASSIC,
-                                    buttonSize = topButtonSize,
-                                    onClick = {
-                                        hapticManager.perform(HapticEvent.PRESS)
-                                        onClose()
-                                    },
-                                )
-                                // Beside the queue the row spans the player, so close stays at the start and cast
-                                // at the end like the portrait player instead of pairing up in the middle.
+                                val showCastButton =
+                                    !isTv && !isListenTogetherGuest && platform.supportsCasting && Settings.shared.isPlayerCastButtonVisible
+                                if (showTopCollapseButton && isTv && onClose != null) {
+                                    LandscapePlayerCollapseButton(
+                                        isClassic = playerType == PlayerType.CLASSIC,
+                                        buttonSize = topButtonSize,
+                                        onClick = {
+                                            hapticManager.perform(HapticEvent.PRESS)
+                                            onClose()
+                                        },
+                                    )
+                                } else if (showVideoButton && showCastButton) {
+                                    Spacer(Modifier.width(topButtonSize))
+                                }
+                                // Keep the video switch centered when the queue is beside the player.
                                 if (compactWidth) Spacer(Modifier.weight(1f))
                                 if (showVideoButton) {
                                     if (playerType == PlayerType.CLASSIC) {
@@ -391,9 +417,7 @@ internal fun TabletPlayerContent(
                                     }
                                 }
                                 if (compactWidth) Spacer(Modifier.weight(1f))
-                                if (!isTv && !isListenTogetherGuest && platform.supportsCasting &&
-                                    Settings.shared.isPlayerCastButtonVisible
-                                ) {
+                                if (showCastButton) {
                                     LandscapePlayerCastButton(
                                         isCasting = castState.isConnected,
                                         isClassic = playerType == PlayerType.CLASSIC,
@@ -419,7 +443,14 @@ internal fun TabletPlayerContent(
                                     textColor = textBackgroundColor,
                                     isCasting = castState.isConnected,
                                     isBuffering = castState.isBuffering,
-                                    modifier = Modifier.fillMaxWidth().height(artworkSize),
+                                    modifier =
+                                        Modifier.fillMaxWidth().height(artworkSize).let {
+                                            if (uiState.lyrics.isNotEmpty()) {
+                                                it.expressiveEntrance()
+                                            } else {
+                                                it
+                                            }
+                                        },
                                 )
                                 if (showLyricsOffsetEditor) {
                                     LyricsOffsetEditor(
@@ -445,7 +476,7 @@ internal fun TabletPlayerContent(
                                     replacementArtworkReady = replacementArtworkReady,
                                     currentPositionFlow = viewModel.currentPosition,
                                     playbackTrackKey = viewModel::currentTrackKey,
-                                    onPrevious = viewModel::previousTrack,
+                                    onPrevious = viewModel::previousTrackFromSwipe,
                                     onNext = viewModel::nextTrack,
                                     modifier =
                                         Modifier
@@ -503,11 +534,11 @@ internal fun TabletPlayerContent(
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(24.dp))
+                            Spacer(modifier = Modifier.height(if (shortHeight) 12.dp else 24.dp))
 
                             Text(
                                 text = currentSong?.title ?: stringResource(Res.string.unknown),
-                                style = MaterialTheme.typography.headlineMedium,
+                                style = if (shortHeight) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = textBackgroundColor,
                                 maxLines = 1,
@@ -547,7 +578,7 @@ internal fun TabletPlayerContent(
                                         .padding(vertical = 4.dp),
                             )
 
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(if (shortHeight) 8.dp else 12.dp))
                             PlayerLikeShareButtons(
                                 isLiked = isLiked,
                                 onLikeClick = onToggleLike,
@@ -977,6 +1008,7 @@ internal fun LandscapePlayerContent(
     usesCanvasThumbnail: Boolean = false,
     fullscreenSwipeState: FullscreenArtworkSwipeState? = null,
     onClose: (() -> Unit)? = null,
+    showTopCollapseButton: Boolean = true,
     // Overlays compact controls on a fullscreen canvas and on the cover beside fullscreen lyrics.
     overlayControls: Boolean = false,
 ) {
@@ -1355,20 +1387,22 @@ internal fun LandscapePlayerContent(
             }
         }
 
-        onClose?.let { close ->
-            LandscapePlayerCollapseButton(
-                isClassic = isClassic,
-                buttonSize = topButtonSize,
-                onClick = {
-                    hapticManager.perform(HapticEvent.PRESS)
-                    close()
-                },
-                modifier =
-                    Modifier
-                        .align(Alignment.TopStart)
-                        .padding(start = horizontalPadding, top = verticalPadding)
-                        .zIndex(1f),
-            )
+        if (showTopCollapseButton && isTv && onClose != null) {
+            onClose?.let { close ->
+                LandscapePlayerCollapseButton(
+                    isClassic = isClassic,
+                    buttonSize = topButtonSize,
+                    onClick = {
+                        hapticManager.perform(HapticEvent.PRESS)
+                        close()
+                    },
+                    modifier =
+                        Modifier
+                            .align(Alignment.TopStart)
+                            .padding(start = horizontalPadding, top = verticalPadding)
+                            .zIndex(1f),
+                )
+            }
         }
 
         Row(
@@ -1458,7 +1492,7 @@ internal fun LandscapePlayerContent(
                                     replacementArtworkReady = replacementArtworkReady,
                                     currentPositionFlow = viewModel.currentPosition,
                                     playbackTrackKey = viewModel::currentTrackKey,
-                                    onPrevious = viewModel::previousTrack,
+                                    onPrevious = viewModel::previousTrackFromSwipe,
                                     onNext = viewModel::nextTrack,
                                     swipeEdgePadding = artworkSwipeEdgePadding,
                                     fullscreenSwipeState = fullscreenSwipeState,

@@ -14,6 +14,7 @@ import com.metrolist.innertubex.extraction.strategy.ClientFailureKind
 import com.metrolist.innertubex.extraction.strategy.ClientHealthScope
 import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.metrolist.innertubex.extraction.strategy.PlaybackTransport
+import com.metrolist.innertubex.extraction.streamingTokenSupplier
 import com.metrolist.innertubex.models.YouTubeClient
 import com.metrolist.shared.api.PLAYER_NEXT_RESPONSE_LIMIT
 import com.metrolist.shared.api.YouTubeResponseParser.asObject
@@ -155,7 +156,7 @@ class DefaultStreamResolver(
     private var extractionCooldown = ExtractionCooldown(elapsedMs)
     private var networkGeneration = 0L
     private var closed = false
-    private var currentNetworkScope = networkState().cacheScope()
+    private var currentNetworkScope = networkState().connectivityScope
 
     init {
         require(resolveTimeoutMs > 0L) { "Stream resolve timeout must be positive" }
@@ -197,7 +198,7 @@ class DefaultStreamResolver(
 
     override suspend fun invalidateNetworkScope(state: PlaybackNetworkState) {
         stateMutex.withLock {
-            val scope = state.cacheScope()
+            val scope = state.connectivityScope
             if (currentNetworkScope == scope) return
             currentNetworkScope = scope
             networkGeneration++
@@ -309,7 +310,7 @@ class DefaultStreamResolver(
             if (failureKeys.isNotEmpty()) {
                 val expiresAt = Clock.System.now().toEpochMilliseconds() + FAILED_PROFILE_TTL_MS
                 val failures =
-                    failedProfiles.getOrPut(FailureKey(videoId, sessionFingerprint, networkState().cacheScope())) {
+                    failedProfiles.getOrPut(FailureKey(videoId, sessionFingerprint, networkState().connectivityScope)) {
                         mutableMapOf()
                     }
                 failureKeys.forEach { failures[it] = expiresAt }
@@ -435,7 +436,7 @@ class DefaultStreamResolver(
                 hints,
                 audioQuality,
                 sessionFingerprint,
-                scope.cacheScope(),
+                scope.connectivityScope,
                 excludedProfiles,
                 sourceSong?.duration?.takeIf { it > 0L },
                 sourceSong?.isLive == true,
@@ -669,13 +670,14 @@ class DefaultStreamResolver(
         excludedProfiles: Set<String>,
     ): PlaybackResource {
         val startTime = Clock.System.now().toEpochMilliseconds()
-        val failureKey = FailureKey(videoId, sessionFingerprint, networkState().cacheScope())
-        val excludedClients =
+        val failureKey = FailureKey(videoId, sessionFingerprint, networkState().connectivityScope)
+        val recordedFailures =
             stateMutex.withLock {
                 val active = failedProfiles[failureKey].orEmpty().filterValues { it > startTime }
                 if (active.isEmpty()) failedProfiles.remove(failureKey) else failedProfiles[failureKey] = active.toMutableMap()
-                active.keys + excludedProfiles
+                active.keys
             }
+        val excludedClients = recordedFailures + excludedProfiles
         YtLogger.d(TAG, "resolve start hints=${hints.diagnosticSummary()} quality=$audioQuality")
         PlaybackEventLog.info(
             PlaybackEventKind.RESOLVE,
@@ -884,24 +886,36 @@ class DefaultStreamResolver(
             }
         var preferredTimedOut = deferredProfiles.isNotEmpty()
         // Prefer tokenless audio after rejected web tokens without bypassing video-capable clients.
-        val tokenlessStream =
+        val tokenlessClients =
             if (WebPoTokenHealth.tokensRejected() && !extractHints.wantVideo && !isLive && !extractHints.sabrFirst &&
-                extractHints.playbackClientOverrideId == null &&
-                extractHints.isUploaded != true && WebPoTokenHealth.TOKENLESS_AUDIO_PROFILE !in excludedClients
+                extractHints.playbackClientOverrideId == null && extractHints.isUploaded != true
             ) {
+                buildList {
+                    add(WebPoTokenHealth.TOKENLESS_AUDIO_CLIENT)
+                    // The other web clients carry the same rejected token, so this song needs a stream without one.
+                    if (
+                        extractHints.allowProgressive &&
+                        (
+                            excludedClients.any { it.endsWith("__po") } ||
+                                recordedFailures.any { it.contains("_SABR__") }
+                        )
+                    ) {
+                        add(WebPoTokenHealth.TOKENLESS_PROGRESSIVE_CLIENT)
+                    }
+                }.filterNot { it in excludedClients || "${it}__nopo" in excludedClients }
+            } else {
+                emptyList()
+            }
+        val tokenlessStream =
+            tokenlessClients.firstNotNullOfOrNull { client ->
                 try {
                     withTimeoutOrNull(TOKENLESS_AUDIO_TIMEOUT_MS) {
-                        extract(
-                            excludedClients,
-                            extractHints.copy(playbackClientOverrideId = WebPoTokenHealth.TOKENLESS_AUDIO_CLIENT, wantVideo = false),
-                        )
+                        extract(excludedClients, extractHints.copy(playbackClientOverrideId = client))
                     }
                 } catch (error: StreamResolveException) {
-                    YtLogger.w(TAG, "tokenless audio preference failed; trying the remaining clients")
+                    YtLogger.w(TAG, "tokenless audio client $client failed; trying the remaining clients")
                     null
                 }.also { if (it == null) lastSelectionFailure = null }
-            } else {
-                null
             }
         if (tokenlessStream != null) preferredTimedOut = false
         val preferredStream =
@@ -909,15 +923,22 @@ class DefaultStreamResolver(
                 extractPreferred()
             } else {
                 withTimeoutOrNull(PREFERRED_CLIENT_TIMEOUT_MS) {
-                    (
-                        if (!extractHints.wantVideo && !isLive && !extractHints.sabrFirst && extractHints.allowSabr &&
-                            extractHints.playbackClientOverrideId == null
-                        ) {
-                            extractAutomaticAudio()
-                        } else {
-                            extractPreferred()
+                    val result =
+                        try {
+                            if (!extractHints.wantVideo && !isLive && !extractHints.sabrFirst && extractHints.allowSabr &&
+                                extractHints.playbackClientOverrideId == null
+                            ) {
+                                extractAutomaticAudio()
+                            } else {
+                                extractPreferred()
+                            }
+                        } catch (error: StreamResolveException) {
+                            // A redirected watch page or one unreachable client must not keep the deferred clients from trying.
+                            lastSelectionFailure = error
+                            null
                         }
-                    ).also { preferredTimedOut = false }
+                    preferredTimedOut = false
+                    result
                 }
             }
         val preferredFailure = lastSelectionFailure
@@ -1226,7 +1247,7 @@ class DefaultStreamResolver(
         val tokenSupplier =
             (audioBootstrap ?: videoBootstrap)
                 ?.takeIf { audioBootstrap?.poToken == null || videoBootstrap?.poToken == null }
-                ?.let { sabrStreamingTokenSupplier(it, profileId, innerTube, tokenProvider) }
+                ?.let { streamingTokenSupplier(it, profileId, innerTube, tokenProvider) }
         val durationSeconds = finiteDurationSeconds ?: sourceDurationSeconds?.takeIf { it > 0L }
         val isHls =
             mimeType.orEmpty().contains("mpegurl", ignoreCase = true) ||
@@ -1303,6 +1324,7 @@ private fun StreamResolveException.afterPreferredClients(
     return StreamResolveException(
         reason = if (unprovenUnavailable) StreamResolveException.Reason.NO_PLAYABLE_STREAM else (preferred ?: this).reason,
         message = (preferred ?: this).message.takeUnless { unprovenUnavailable } ?: "No playable stream found for this track.",
+        cause = preferred?.cause,
         diagnostics =
             StreamDiagnostics(
                 attempts = preferredAttempts + diagnostics?.attempts.orEmpty(),
@@ -1376,8 +1398,6 @@ private fun readProtoVarint(
     }
     return null
 }
-
-private fun PlaybackNetworkState.cacheScope(): String = "$scope:${if (connected) "validated" else "offline"}"
 
 fun InnerTube.SessionSnapshot.playbackSessionIdentityFingerprint(): String {
     val values =

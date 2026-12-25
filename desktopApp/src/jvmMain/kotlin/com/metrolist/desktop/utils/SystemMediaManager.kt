@@ -47,7 +47,10 @@ object SystemMediaManager {
                 val available =
                     withContext(Dispatchers.IO) {
                         mutex.withLock {
-                            if (!MediaControlService.isAvailable()) return@withLock false
+                            if (!MediaControlService.isAvailable()) {
+                                AppLogger.warning("SystemMediaManager", "The media control library is unavailable")
+                                return@withLock false
+                            }
                             MediaControlService.configure(
                                 dbusName = "org.mpris.MediaPlayer2.metrolist",
                                 displayName = getString(Res.string.app_name),
@@ -55,6 +58,7 @@ object SystemMediaManager {
                             MediaControlService.attach { event ->
                                 scope.launch(Dispatchers.Main) { handle(event) }
                             }
+                            logWindowsMediaControlFailure()
                             true
                         }
                     }

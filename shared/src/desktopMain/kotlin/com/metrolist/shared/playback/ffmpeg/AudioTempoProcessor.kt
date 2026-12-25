@@ -1,5 +1,7 @@
 package com.metrolist.shared.playback.ffmpeg
 
+import com.metrolist.shared.youtube.playback.PlaybackEventKind
+import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import org.bytedeco.ffmpeg.avfilter.AVFilterContext
 import org.bytedeco.ffmpeg.global.avfilter.av_buffersink_get_frame
 import org.bytedeco.ffmpeg.global.avfilter.av_buffersrc_add_frame
@@ -177,6 +179,22 @@ internal class AudioTempoProcessor(
             listOf(stageFactor, stageFactor)
         } else {
             listOf(factor.toFloat())
+        }
+    }
+
+    companion object {
+        // A failed avfilter class initializer cannot be retried by another renderer.
+        val available by lazy {
+            try {
+                avfilter_get_by_name("atempo") != null
+            } catch (error: UnsatisfiedLinkError) {
+                PlaybackEventLog.warn(
+                    PlaybackEventKind.PLAYER,
+                    "FFmpeg filters unavailable. Playing at normal speed and pitch.",
+                    error = error,
+                )
+                false
+            }
         }
     }
 }

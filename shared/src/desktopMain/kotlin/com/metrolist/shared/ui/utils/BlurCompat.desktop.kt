@@ -1,7 +1,10 @@
 package com.metrolist.shared.ui.utils
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.RememberObserver
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.RenderEffect
 import androidx.compose.ui.graphics.asComposeRenderEffect
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.platform.LocalDensity
@@ -10,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import org.jetbrains.skia.ImageFilter
 import org.jetbrains.skia.RuntimeEffect
 import org.jetbrains.skia.RuntimeShaderBuilder
+import org.jetbrains.skia.impl.use
 
 internal actual val renderEffectBlurSupported: Boolean = true
 
@@ -37,6 +41,69 @@ private val desktopProgressiveVerticalEffectV by lazy {
     runCatching { RuntimeEffect.makeForShader(PROGRESSIVE_BLUR_VERTICAL_V_SKSL) }.getOrNull()
 }
 
+/** Caches the chained Skia ImageFilter so unchanged frames skip shader rebuilding and closes replaced filters. */
+private class DesktopProgressiveBlurEffect(
+    private val effectH: RuntimeEffect,
+    private val effectV: RuntimeEffect,
+    private vararg val edgeUniforms: String,
+) : RememberObserver {
+    private val uniforms = FloatArray(3 + edgeUniforms.size) { Float.NaN }
+    private var filter: ImageFilter? = null
+    private var renderEffect: RenderEffect? = null
+
+    fun get(
+        radiusPx: Float,
+        width: Float,
+        height: Float,
+        vararg edges: Float,
+    ): RenderEffect {
+        val current = renderEffect
+        if (current != null &&
+            uniforms[0] == radiusPx &&
+            uniforms[1] == width &&
+            uniforms[2] == height &&
+            edges.indices.all { uniforms[3 + it] == edges[it] }
+        ) {
+            return current
+        }
+        uniforms[0] = radiusPx
+        uniforms[1] = width
+        uniforms[2] = height
+        edges.copyInto(uniforms, destinationOffset = 3)
+
+        val nextFilter =
+            RuntimeShaderBuilder(effectH).use { builderH ->
+                builderH.uniform("blurRadius", radiusPx)
+                builderH.uniform("crop", 0f, 0f, width, height)
+                edgeUniforms.forEachIndexed { index, name -> builderH.uniform(name, edges[index]) }
+                ImageFilter.makeRuntimeShader(builderH, arrayOf("content"), arrayOf(null)).use { filterH ->
+                    RuntimeShaderBuilder(effectV).use { builderV ->
+                        builderV.uniform("blurRadius", radiusPx)
+                        builderV.uniform("crop", 0f, 0f, width, height)
+                        edgeUniforms.forEachIndexed { index, name -> builderV.uniform(name, edges[index]) }
+                        ImageFilter.makeRuntimeShader(builderV, arrayOf("content"), arrayOf(filterH))
+                    }
+                }
+            }
+        filter?.close()
+        filter = nextFilter
+        return nextFilter.asComposeRenderEffect().also { renderEffect = it }
+    }
+
+    private fun release() {
+        renderEffect = null
+        filter?.close()
+        filter = null
+        uniforms.fill(Float.NaN)
+    }
+
+    override fun onRemembered() = Unit
+
+    override fun onForgotten() = release()
+
+    override fun onAbandoned() = release()
+}
+
 @Composable
 actual fun Modifier.queueVerticalBlur(
     blurHeight: Dp,
@@ -47,6 +114,7 @@ actual fun Modifier.queueVerticalBlur(
     val density = LocalDensity.current
     val effectH = desktopProgressiveEffectH ?: return this
     val effectV = desktopProgressiveEffectV ?: return this
+    val cached = remember(effectH, effectV) { DesktopProgressiveBlurEffect(effectH, effectV, "startY", "endY") }
 
     return this.graphicsLayer {
         val w = size.width
@@ -56,38 +124,7 @@ actual fun Modifier.queueVerticalBlur(
             val blurHeightPx = with(density) { blurHeight.toPx() }
             val startY = (h - blurHeightPx).coerceAtLeast(0f)
             val endY = h - with(density) { 6.dp.toPx() }
-
-            val builderH =
-                RuntimeShaderBuilder(effectH).apply {
-                    uniform("blurRadius", maxRadiusPx)
-                    uniform("crop", 0f, 0f, w, h)
-                    uniform("startY", startY)
-                    uniform("endY", endY)
-                }
-
-            val filterH =
-                ImageFilter.makeRuntimeShader(
-                    builderH,
-                    arrayOf("content"),
-                    arrayOf(null),
-                )
-
-            val builderV =
-                RuntimeShaderBuilder(effectV).apply {
-                    uniform("blurRadius", maxRadiusPx)
-                    uniform("crop", 0f, 0f, w, h)
-                    uniform("startY", startY)
-                    uniform("endY", endY)
-                }
-
-            val filterV =
-                ImageFilter.makeRuntimeShader(
-                    builderV,
-                    arrayOf("content"),
-                    arrayOf(filterH),
-                )
-
-            renderEffect = filterV.asComposeRenderEffect()
+            renderEffect = cached.get(maxRadiusPx, w, h, startY, endY)
         }
     }
 }
@@ -105,52 +142,25 @@ actual fun Modifier.artworkHorizontalProgressiveBlur(
     val density = LocalDensity.current
     val effectH = desktopProgressiveHorizontalEffectH ?: return this
     val effectV = desktopProgressiveHorizontalEffectV ?: return this
+    val cached =
+        remember(effectH, effectV) {
+            DesktopProgressiveBlurEffect(effectH, effectV, "leftStartX", "leftEndX", "rightStartX", "rightEndX")
+        }
 
     return this.graphicsLayer {
         val w = size.width
         val h = size.height
         if (w > 0f && h > 0f) {
-            val maxRadiusPx = with(density) { maxRadius.toPx() }
-            val leftStartX = w * leftStartFraction
-            val leftEndX = w * leftEndFraction
-            val rightStartX = w * rightStartFraction
-            val rightEndX = w * rightEndFraction
-
-            val builderH =
-                RuntimeShaderBuilder(effectH).apply {
-                    uniform("blurRadius", maxRadiusPx)
-                    uniform("crop", 0f, 0f, w, h)
-                    uniform("leftStartX", leftStartX)
-                    uniform("leftEndX", leftEndX)
-                    uniform("rightStartX", rightStartX)
-                    uniform("rightEndX", rightEndX)
-                }
-
-            val filterH =
-                ImageFilter.makeRuntimeShader(
-                    builderH,
-                    arrayOf("content"),
-                    arrayOf(null),
+            renderEffect =
+                cached.get(
+                    with(density) { maxRadius.toPx() },
+                    w,
+                    h,
+                    w * leftStartFraction,
+                    w * leftEndFraction,
+                    w * rightStartFraction,
+                    w * rightEndFraction,
                 )
-
-            val builderV =
-                RuntimeShaderBuilder(effectV).apply {
-                    uniform("blurRadius", maxRadiusPx)
-                    uniform("crop", 0f, 0f, w, h)
-                    uniform("leftStartX", leftStartX)
-                    uniform("leftEndX", leftEndX)
-                    uniform("rightStartX", rightStartX)
-                    uniform("rightEndX", rightEndX)
-                }
-
-            val filterV =
-                ImageFilter.makeRuntimeShader(
-                    builderV,
-                    arrayOf("content"),
-                    arrayOf(filterH),
-                )
-
-            renderEffect = filterV.asComposeRenderEffect()
         }
     }
 }
@@ -168,52 +178,25 @@ actual fun Modifier.artworkVerticalProgressiveBlur(
     val density = LocalDensity.current
     val effectH = desktopProgressiveVerticalEffectH ?: return this
     val effectV = desktopProgressiveVerticalEffectV ?: return this
+    val cached =
+        remember(effectH, effectV) {
+            DesktopProgressiveBlurEffect(effectH, effectV, "topStartY", "topEndY", "bottomStartY", "bottomEndY")
+        }
 
     return this.graphicsLayer {
         val w = size.width
         val h = size.height
         if (w > 0f && h > 0f) {
-            val maxRadiusPx = with(density) { maxRadius.toPx() }
-            val topStartY = h * topStartFraction()
-            val topEndY = h * topEndFraction()
-            val bottomStartY = h * bottomStartFraction()
-            val bottomEndY = h * bottomEndFraction()
-
-            val builderH =
-                RuntimeShaderBuilder(effectH).apply {
-                    uniform("blurRadius", maxRadiusPx)
-                    uniform("crop", 0f, 0f, w, h)
-                    uniform("topStartY", topStartY)
-                    uniform("topEndY", topEndY)
-                    uniform("bottomStartY", bottomStartY)
-                    uniform("bottomEndY", bottomEndY)
-                }
-
-            val filterH =
-                ImageFilter.makeRuntimeShader(
-                    builderH,
-                    arrayOf("content"),
-                    arrayOf(null),
+            renderEffect =
+                cached.get(
+                    with(density) { maxRadius.toPx() },
+                    w,
+                    h,
+                    h * topStartFraction(),
+                    h * topEndFraction(),
+                    h * bottomStartFraction(),
+                    h * bottomEndFraction(),
                 )
-
-            val builderV =
-                RuntimeShaderBuilder(effectV).apply {
-                    uniform("blurRadius", maxRadiusPx)
-                    uniform("crop", 0f, 0f, w, h)
-                    uniform("topStartY", topStartY)
-                    uniform("topEndY", topEndY)
-                    uniform("bottomStartY", bottomStartY)
-                    uniform("bottomEndY", bottomEndY)
-                }
-
-            val filterV =
-                ImageFilter.makeRuntimeShader(
-                    builderV,
-                    arrayOf("content"),
-                    arrayOf(filterH),
-                )
-
-            renderEffect = filterV.asComposeRenderEffect()
         }
     }
 }

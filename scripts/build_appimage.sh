@@ -50,13 +50,28 @@ chmod +x "$appimagetool"
 if [[ "${1:-}" == "--native-appdir" ]]; then
     [[ "$#" == 3 ]] || { echo "Usage: --native-appdir APPDIR OUTPUT" >&2; exit 1; }
     test -x "$2/AppRun"
-    env -u SOURCE_DATE_EPOCH "$appimagetool" --appimage-extract-and-run \
-        --comp zstd \
-        --mksquashfs-opt -b --mksquashfs-opt 1048576 \
-        --mksquashfs-opt -Xcompression-level --mksquashfs-opt 19 \
-        "$2" "$3"
-    test -s "$3"
-    chmod +x "$3"
+    update_args=()
+    if [[ -n "${METROLIST_APPIMAGE_UPDATE_INFORMATION:-}" ]]; then
+        update_args=(--updateinformation "$METROLIST_APPIMAGE_UPDATE_INFORMATION")
+    fi
+    app_dir="$(cd -- "$2" && pwd)"
+    output_dir="$(cd -- "$(dirname -- "$3")" && pwd)"
+    output="$output_dir/$(basename -- "$3")"
+    # appimagetool writes its zsync to the working directory, naming the unpublished file.
+    # Releases regenerate it for the published name, so build beside the output and drop it.
+    (
+        cd -- "$output_dir"
+        # appimagetool derives the metainfo name by rewriting ".desktop" inside the ID, so its lookup never matches.
+        env -u SOURCE_DATE_EPOCH "$appimagetool" --appimage-extract-and-run --no-appstream \
+            --comp zstd \
+            --mksquashfs-opt -b --mksquashfs-opt 1048576 \
+            --mksquashfs-opt -Xcompression-level --mksquashfs-opt 19 \
+            "${update_args[@]}" \
+            "$app_dir" "$output"
+    )
+    rm -f -- "$output.zsync"
+    test -s "$output"
+    chmod +x "$output"
     exit 0
 fi
 

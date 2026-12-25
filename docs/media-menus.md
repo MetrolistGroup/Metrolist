@@ -10,6 +10,8 @@ Android and iOS queues open the standard song menu with a Remove from queue acti
 
 Android and iOS use the shared lyrics menu. Android supplies web search, a new AI translation action and copy feedback, and keeps its adaptive TV sheet host. Menu rows share haptics, TV focus and popup anchoring.
 
+Lyrics settings and the manual source picker list the same lyrics providers in the same saved order on Android, iOS and desktop, including YouTube Captions, YouTube Music and SimpMusic. `Settings.lyricsFetchProviders` returns the enabled providers in that order for every automatic lookup, and the picker also searches disabled ones. User edits always come first. SimpMusic lyrics follow the video's timing, so automatic lookup uses them only for music videos.
+
 ## Capabilities
 
 Unavailable episodes remain visible for management and sharing. Disable playback, queue insertion and new downloads while keeping removal of existing downloads.

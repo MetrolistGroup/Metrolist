@@ -243,7 +243,7 @@ class JvmCastManager(
                     _state.value =
                         _state.value.copy(
                             status = CastConnectionStatus.CONNECTED,
-                            device = device,
+                            device = nextSession.state.value.movedTo ?: device,
                             isPlaying = autoplay,
                             isBuffering = nextSession.state.value.isBuffering,
                             positionMs = positionMs.coerceAtLeast(0L),
@@ -280,7 +280,7 @@ class JvmCastManager(
                                         ) {
                                             CastError.STREAM_PORT_UNAVAILABLE
                                         } else {
-                                            CastError.CONNECTION_FAILED
+                                            error.castErrorOr(CastError.CONNECTION_FAILED)
                                         }
                                     ).takeIf { shouldCommit() },
                                 mediaGeneration = nextMediaGeneration,
@@ -407,6 +407,7 @@ class JvmCastManager(
                         _state.value =
                             _state.value.copy(
                                 status = CastConnectionStatus.CONNECTED,
+                                device = activeSession.state.value.movedTo ?: device,
                                 isPlaying = autoplay,
                                 isBuffering = activeSession.state.value.isBuffering,
                                 positionMs = positionMs.coerceAtLeast(0L),
@@ -447,7 +448,7 @@ class JvmCastManager(
                     val lastState = _state.value
                     disconnectLocked(
                         stopRemote = false,
-                        finalState = lastState.afterDisconnect(CastError.PLAYBACK_FAILED, mediaGeneration),
+                        finalState = lastState.afterDisconnect(error.castErrorOr(CastError.PLAYBACK_FAILED), mediaGeneration),
                     )
                     false
                 }
@@ -562,6 +563,9 @@ class JvmCastManager(
                         isBuffering = false,
                         hasEnded = false,
                         mediaGeneration = observedGeneration,
+                        // The abandoned load may have changed what the receiver is playing.
+                        queueEntry = null,
+                        mediaVideoId = null,
                     )
             }
             observeSessionState(activeSession, device, observedGeneration)
@@ -595,7 +599,7 @@ class JvmCastManager(
                                 }
                                 disconnectLocked(
                                     stopRemote = false,
-                                    finalState = lastState.afterDisconnect(CastError.PLAYBACK_FAILED),
+                                    finalState = lastState.afterDisconnect(playback.failure ?: CastError.PLAYBACK_FAILED),
                                 )
                             }
                         }
@@ -604,7 +608,7 @@ class JvmCastManager(
                     _state.value =
                         _state.value.copy(
                             status = CastConnectionStatus.CONNECTED,
-                            device = device,
+                            device = playback.movedTo ?: device,
                             isPlaying = playback.isPlaying,
                             isBuffering = playback.isBuffering,
                             positionMs = playback.positionMs,
@@ -634,7 +638,7 @@ class JvmCastManager(
             val lastState = _state.value
             disconnectLocked(
                 stopRemote = false,
-                finalState = lastState.afterDisconnect(CastError.PLAYBACK_FAILED),
+                finalState = lastState.afterDisconnect(error.castErrorOr(CastError.PLAYBACK_FAILED)),
             )
         }
     }
@@ -808,7 +812,7 @@ class JvmCastManager(
         failedLocations: MutableSet<String>,
     ): List<CastDevice> {
         // Each source is capped separately. Failed descriptions must not cost the other source a slot.
-        val locations = (sonosLocations + ssdpLocations).distinct()
+        val locations = (sonosLocations.filterNot(::isOwnLocation) + ssdpLocations).distinct()
         val requests = Semaphore(MAX_DLNA_DEVICES)
         val discovered =
             coroutineScope {
@@ -844,9 +848,7 @@ class JvmCastManager(
                     .distinctBy { it.id }
             }
         val sonos = discovered.filter { it.protocol == CastProtocol.SONOS }
-        if (sonos.isEmpty()) return discovered
-        val groups = sonosGroupDevices(sonos) ?: return discovered
-        return discovered.filterNot { it.protocol == CastProtocol.SONOS } + groups
+        return discovered - sonos.toSet() + sonosGroupDevices(sonos)
     }
 
     private fun searchSsdp(localAddress: Inet4Address): List<String> {
@@ -879,7 +881,10 @@ class JvmCastManager(
                     break
                 }
                 if (!isLocalNetworkAddress(packet.address)) continue
-                parseSsdpLocation(packet.data.copyOf(packet.length).toString(Charsets.UTF_8))?.let(locations::add)
+                val location = parseSsdpLocation(packet.data.copyOf(packet.length).toString(Charsets.UTF_8)) ?: continue
+                // Only a renderer running on this device may send requests back to it.
+                if (isOwnLocation(location) && !isOwnAddress(packet.address)) continue
+                locations.add(location)
             }
         }
         return locations.toList()
@@ -922,6 +927,8 @@ internal fun CastState.afterDisconnect(
     copy(
         status = CastConnectionStatus.DISCONNECTED,
         device = null,
+        // The app resumes a playing track locally, which must not answer someone else starting music on the speaker.
+        isPlaying = isPlaying && error != CastError.RECEIVER_TAKEN_OVER,
         isBuffering = false,
         error = error,
         mediaGeneration = mediaGeneration,
@@ -986,4 +993,5 @@ internal fun parseSsdpLocation(response: String): String? {
             if (separator <= 0 || !line.substring(0, separator).trim().equals("location", true)) return@mapNotNull null
             line.substring(separator + 1).trim().takeIf(String::isNotEmpty)
         }.firstOrNull()
+        ?.takeIf(::isLanRendererLocation)
 }

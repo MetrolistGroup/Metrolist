@@ -1060,7 +1060,7 @@ internal fun InlineLyricsLine(
                     } else {
                         Modifier
                     },
-                ).padding(horizontal = LYRICS_LINE_HORIZONTAL_PADDING, vertical = if (compactLines) 2.dp else 12.dp),
+                ).padding(horizontal = LYRICS_LINE_HORIZONTAL_PADDING, vertical = 12.dp),
         contentAlignment =
             when (visualAlignment) {
                 TextAlign.Center -> Alignment.Center

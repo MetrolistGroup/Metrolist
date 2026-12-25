@@ -252,15 +252,16 @@ internal class CastProxyServer(
                     writeRangeNotSatisfiable(it, stream.contentLength)
                     return
                 }
+                val responseHeaders = mediaHeaders(stream, range, requestedRange != null, headers["getmediainfo.sec"] == "1")
                 if (method == "HEAD") {
-                    writeHeaders(downstreamSink(it), if (requestedRange == null) 200 else 206, range, requestedRange != null, stream)
+                    downstreamSink(it).write(responseHeaders).flush()
                     return
                 }
                 val file = stream.localFile
                 if (file != null) {
-                    serveFile(it, file, range, requestedRange != null, stream)
+                    serveFile(it, file, range, responseHeaders, stream)
                 } else {
-                    proxyRange(it, range, requestedRange != null, stream)
+                    proxyRange(it, range, responseHeaders, stream)
                 }
             } finally {
                 stream.sockets.remove(it)
@@ -272,14 +273,14 @@ internal class CastProxyServer(
         socket: Socket,
         file: File,
         range: ByteRange,
-        partialResponse: Boolean,
+        responseHeaders: ByteArray,
         stream: Stream,
     ) {
         RandomAccessFile(file, "r").use { source ->
             source.seek(range.start)
             socket.soTimeout = 0
             val output = downstreamSink(socket)
-            writeHeaders(output, if (partialResponse) 206 else 200, range, partialResponse, stream)
+            output.write(responseHeaders).flush()
             val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
             var remaining = range.length
             while (remaining > 0L && stream.active) {
@@ -295,7 +296,7 @@ internal class CastProxyServer(
     private fun proxyRange(
         socket: Socket,
         range: ByteRange,
-        partialResponse: Boolean,
+        responseHeaders: ByteArray,
         stream: Stream,
     ) {
         var output: BufferedSink? = null
@@ -369,7 +370,7 @@ internal class CastProxyServer(
                         val sink =
                             output ?: downstreamSink(socket).also { sink ->
                                 socket.soTimeout = 0
-                                writeHeaders(sink, if (partialResponse) 206 else 200, range, partialResponse, stream)
+                                sink.write(responseHeaders).flush()
                                 output = sink
                             }
                         sink.write(buffer, 0, count)
@@ -458,30 +459,22 @@ internal class CastProxyServer(
     private fun downstreamSink(socket: Socket): BufferedSink =
         socket.sink().apply { timeout().timeout(writeTimeoutMillis, TimeUnit.MILLISECONDS) }.buffer()
 
-    private fun writeHeaders(
-        output: BufferedSink,
-        status: Int,
+    private fun mediaHeaders(
+        stream: Stream,
         range: ByteRange,
         partial: Boolean,
-        stream: Stream,
-    ) {
-        val contentLength = stream.contentLength
-        val reason = if (status == 206) "Partial Content" else "OK"
-        val headers =
-            buildString {
-                append("HTTP/1.1 $status $reason\r\n")
-                append("Content-Type: ${stream.contentType}\r\n")
-                append("Content-Length: ${range.length}\r\n")
-                append("Accept-Ranges: bytes\r\n")
-                append("Connection: close\r\n")
-                append("transferMode.dlna.org: Streaming\r\n")
-                append("contentFeatures.dlna.org: $DLNA_CONTENT_FEATURES\r\n")
-                if (partial) append("Content-Range: bytes ${range.start}-${range.endInclusive}/$contentLength\r\n")
-                append("\r\n")
-            }
-        output.write(headers.toByteArray(Charsets.US_ASCII))
-        output.flush()
-    }
+        mediaInfoRequested: Boolean,
+    ): ByteArray =
+        buildString {
+            append(if (partial) "HTTP/1.1 206 Partial Content\r\n" else "HTTP/1.1 200 OK\r\n")
+            append("Content-Type: ${stream.contentType}\r\n")
+            append("Content-Length: ${range.length}\r\n")
+            append("Accept-Ranges: bytes\r\n")
+            append("Connection: close\r\n")
+            appendDlnaHeaders(stream.media.durationMs, mediaInfoRequested)
+            if (partial) append("Content-Range: bytes ${range.start}-${range.endInclusive}/${stream.contentLength}\r\n")
+            append("\r\n")
+        }.toByteArray(Charsets.US_ASCII)
 
     private fun writeRangeNotSatisfiable(
         socket: Socket,

@@ -2,8 +2,8 @@ package com.metrolist.desktop.youtube
 
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.web.DesktopWebViewAvailability
+import com.metrolist.innertubex.extraction.potoken.PAGE_BOUND_PO_TOKEN_SCRIPT
 import com.metrolist.shared.youtube.playback.PAGE_BOUND_PO_TOKEN_USER_AGENT
-import com.metrolist.shared.youtube.playback.PAGE_BOUND_TOKEN_SCRIPT
 import com.sun.jna.Native
 import com.sun.jna.Pointer
 import com.sun.jna.platform.win32.User32
@@ -21,6 +21,7 @@ import io.github.kdroidfilter.webview.wry.pumpWindowsEvents
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 
@@ -39,10 +40,13 @@ internal suspend fun DesktopPageBoundTokenRuntime.runWindowsTokenWebView(dataDir
         try {
             view = WindowsTokenWebView(Pointer.nativeValue(parent.pointer).toULong(), dataDirectory)
             attach(view)
-            // Wry normally pumps WebView2 messages on a 16 ms Swing timer.
-            while (isActive) {
-                pumpWindowsEvents()
-                delay(16)
+            // Pump WebView2 messages only while an evaluation or blank-page unload is active, not continuously when idle.
+            windowsEventPumpActive.collectLatest { active ->
+                if (!active) return@collectLatest
+                while (isActive) {
+                    pumpWindowsEvents()
+                    delay(16)
+                }
             }
         } catch (error: CancellationException) {
             throw error
@@ -82,7 +86,7 @@ private class WindowsTokenWebView(
             zoom = false,
             transparent = false,
             backgroundColor = Rgba(0u, 0u, 0u, 255u),
-            initScript = PAGE_BOUND_TOKEN_SCRIPT,
+            initScript = PAGE_BOUND_PO_TOKEN_SCRIPT,
             clipboard = false,
             devTools = false,
             navigationGestures = false,

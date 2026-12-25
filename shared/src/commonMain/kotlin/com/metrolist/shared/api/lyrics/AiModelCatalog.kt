@@ -15,8 +15,10 @@ import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -74,12 +76,13 @@ class AiModelCatalog(
                 if (result.isNullOrEmpty() && (preset.id != "OpenRouter" || fromApi?.isSuccess != true)) {
                     result = dev?.let(::parseModelsDevModels)?.let { priceFromModelsDev(it, dev, preset) }
                 }
-                if (result.isNullOrEmpty() && preset.id == "OpenRouter" && fromApi?.isSuccess != true) {
-                    result = filterAndSort(AiProviderPresets.openRouterOfflineModels)
-                }
-                if (result == null) {
+                if (result.isNullOrEmpty() && fromApi?.isSuccess != true) {
+                    // Not cached, so the next load asks the provider again.
+                    val curated = preset.curatedModels.map { it.info }
+                    if (curated.isNotEmpty()) return@withLock Result.success(curated)
                     return@withLock Result.failure(fromApi?.exceptionOrNull() ?: IllegalStateException("No model list available"))
                 }
+                if (result == null) return@withLock Result.failure(IllegalStateException("No model list available"))
                 lock.withLock { cache[cacheKey] = result }
                 Result.success(result)
             } catch (e: CancellationException) {
@@ -105,22 +108,18 @@ class AiModelCatalog(
         savedModel: String,
         freeOnly: Boolean = false,
     ): String {
-        val effectiveBaseUrl =
-            if (preset.id == "Gemini" && baseUrl == AiProviderPresets.LEGACY_GEMINI_ENDPOINT) {
-                preset.endpoint
-            } else {
-                baseUrl
-            }
-        if (!preset.isAi || preset.editableEndpoint || effectiveBaseUrl != preset.endpoint) return savedModel
-        val models = models(preset, apiKey, effectiveBaseUrl).getOrNull() ?: return savedModel
+        if (!preset.isAi || preset.editableEndpoint || baseUrl != preset.endpoint) return savedModel
+        val models = models(preset, apiKey, baseUrl).getOrNull() ?: return savedModel
         // Only a successful provider response can prove a saved model has disappeared.
-        val ids = lock.withLock { availableIds[cacheKey(preset, apiKey, effectiveBaseUrl)] } ?: return savedModel
+        val ids = lock.withLock { availableIds[cacheKey(preset, apiKey, baseUrl)] } ?: return savedModel
         if (ids.isEmpty()) return savedModel
         val candidates = models.filter { it.id in ids }
         val savedAllowedForFreeOnly =
             candidates.firstOrNull { it.id == savedModel }?.let { preset.allowsFreeModel(it) } == true
-        if (savedModel in ids && (!freeOnly || savedAllowedForFreeOnly)) return savedModel
-        return defaultModel(preset, candidates, freeOnly = freeOnly || savedModel.endsWith(":free")) ?: savedModel
+        // A model picked because it is free must not turn into a paid one when its offer ends.
+        val staysFree = freeOnly || preset.curatedModel(savedModel)?.let { preset.allowsFreeModel(it.info) } == true
+        if (savedModel in ids && (!staysFree || savedAllowedForFreeOnly)) return savedModel
+        return defaultModel(preset, candidates, freeOnly = staysFree || savedModel.endsWith(":free")) ?: savedModel
     }
 
     /** Median output speed over the last 30 minutes for the fastest OpenRouter endpoint; null when unknown. */
@@ -233,7 +232,9 @@ class AiModelCatalog(
                 if (!response.status.isSuccess()) return null
                 val text = response.body ?: return null
                 // Decode only model metadata, without retaining the full catalog's JSON tree.
-                modelsDevJson.decodeFromString<Map<String, ModelsDevProvider>>(text).also { modelsDev = it }
+                withContext(Dispatchers.Default) {
+                    modelsDevJson.decodeFromString<Map<String, ModelsDevProvider>>(text)
+                }.also { modelsDev = it }
             } catch (e: CancellationException) {
                 throw e
             } catch (_: Exception) {
@@ -250,14 +251,15 @@ class AiModelCatalog(
         val entries = dev?.models
         val sorted =
             models.filter { keep(it, entries, preset) }.map { model ->
-                if (model.inputUsdPerMTok != null || entries == null) return@map model
-                val cost = entries[model.id]?.cost ?: return@map model
+                if (model.inputUsdPerMTok != null) return@map model
+                val cost = entries?.get(model.id)?.cost
+                val curated = preset.curatedModel(model.id)?.info
                 model.copy(
-                    inputUsdPerMTok = cost.input,
-                    outputUsdPerMTok = cost.output,
+                    inputUsdPerMTok = cost?.input ?: curated?.inputUsdPerMTok,
+                    outputUsdPerMTok = cost?.output ?: curated?.outputUsdPerMTok,
                 )
             }
-        return filterAndSort(sorted)
+        return filterAndSort(preset, sorted)
     }
 
     private fun keep(
@@ -265,7 +267,7 @@ class AiModelCatalog(
         known: Map<String, ModelsDevModel>?,
         preset: AiProviderPreset,
     ): Boolean {
-        if (known == null) return true
+        if (known == null || preset.curatedModel(model.id) != null) return true
         val entry = known[model.id]
         if (entry != null && !modelsDevTextModel(entry)) return false
         return when {
@@ -377,33 +379,31 @@ class AiModelCatalog(
             models: List<AiModelInfo>,
             freeOnly: Boolean = false,
         ): String? {
-            val candidates =
-                filterAndSort(models).filter { model ->
-                    !freeOnly || preset.allowsFreeModel(model)
-                }
-            val preferred =
-                if (freeOnly && preset.id == "OpenRouter") {
-                    AiProviderPresets.FREE_LYRICS_AI_MODEL
-                } else {
-                    preset.defaultModel
-                }
-            return candidates.firstOrNull { it.id == preferred }?.id ?: candidates.firstOrNull()?.id
+            // The hand-picked models come first, in the order they were picked.
+            return filterAndSort(preset, models).firstOrNull { !freeOnly || preset.allowsFreeModel(it) }?.id
         }
 
-        fun filterAndSort(models: List<AiModelInfo>): List<AiModelInfo> =
-            models
+        private fun filterAndSort(
+            preset: AiProviderPreset,
+            models: List<AiModelInfo>,
+        ): List<AiModelInfo> {
+            val rank = preset.curatedModels.withIndex().associate { (index, model) -> model.info.id to index }
+            return models
                 .filter { model ->
                     val input = model.inputUsdPerMTok
                     val output = model.outputUsdPerMTok
+                    if (model.id in rank) return@filter true
                     !excludedId.containsMatchIn(model.id) &&
                         (input == null || (input.isFinite() && input in 0.0..1.0)) &&
                         (output == null || (output.isFinite() && output in 0.0..5.0))
                 }.distinctBy { it.id }
                 .sortedWith(
-                    compareByDescending<AiModelInfo> { it.free }
+                    compareBy<AiModelInfo> { rank[it.id] ?: Int.MAX_VALUE }
+                        .thenByDescending { it.free }
                         .thenBy { (it.inputUsdPerMTok ?: Double.MAX_VALUE) + (it.outputUsdPerMTok ?: Double.MAX_VALUE) }
                         .thenBy { it.id },
                 )
+        }
 
         private val excludedId =
             Regex(

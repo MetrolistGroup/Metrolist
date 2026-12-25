@@ -42,13 +42,15 @@ internal actual fun ModalSheetDialog(
             onBack = { onDismiss.value() },
         )
         val view = LocalView.current
+        val lightSheetBars = contentColor.luminance() < 0.5f
+        val lightStatusBars = LocalPlayerBackdropIsDark.current?.value?.not() ?: lightSheetBars
         SideEffect {
             val window = (view.parent as? DialogWindowProvider)?.window ?: return@SideEffect
             window.setDimAmount(0f)
             window.setWindowAnimations(0)
             WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = contentColor.luminance() < 0.5f
-                isAppearanceLightNavigationBars = contentColor.luminance() < 0.5f
+                isAppearanceLightStatusBars = lightStatusBars
+                isAppearanceLightNavigationBars = lightSheetBars
             }
         }
         content(progress)

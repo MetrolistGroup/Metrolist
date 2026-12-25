@@ -42,6 +42,8 @@ import com.metrolist.shared.ui.playback.LocalPlaybackKeyFocus
 import com.metrolist.shared.ui.playback.PlaybackKeyFocus
 import com.metrolist.shared.ui.utils.desktopScrollEvent
 import com.metrolist.shared.utils.OsUtil
+import dev.nucleusframework.window.ExperimentalNucleusApi
+import dev.nucleusframework.window.tao.isRepeat
 import java.awt.AWTEvent
 import java.awt.Component
 import java.awt.Dialog
@@ -80,6 +82,7 @@ internal sealed interface ShortcutKeyCode {
     ) : ShortcutKeyCode
 }
 
+@OptIn(ExperimentalNucleusApi::class)
 @Composable
 fun DesktopShortcutLayer(
     isPlaybackBackgroundFocused: () -> Boolean,
@@ -171,6 +174,8 @@ fun DesktopShortcutLayer(
                     val editableInputActive = keyFocus.textInputActive || UiState.isTextInputFocused || UiState.isSearchFocused
                     val modalActive = isComposeModalActive()
                     if (event.key == Key.F5 && modalActive) return@onPreviewKeyEvent false
+                    // AWT drops repeats in ShortcutPressTracker; here a held F5 would restart the load on every repeat.
+                    if (event.key == Key.F5 && event.isRepeat) return@onPreviewKeyEvent true
                     val pairingApprovalPending =
                         DesktopDeviceConnect.manager.state.value.pairingRequests
                             .any { it.requiresApproval }
@@ -279,7 +284,9 @@ private fun installGlobalShortcutDispatcher(
                 if (event is MouseEvent && event.id == MouseEvent.MOUSE_PRESSED && event.button == MouseEvent.BUTTON1) {
                     keyFocus.keyboardNavigation = false
                 }
-                if (event is MouseEvent) {
+                // AWT's LightweightDispatcher assumes every drag has a component, but tray icons don't.
+                if (event is MouseEvent && event.id == MouseEvent.MOUSE_DRAGGED && event.component?.isShowing != true) return
+                if (event is MouseEvent && event.component != null) {
                     val scrollEvent = desktopScrollEvent(event, toolkit.javaClass.name) ?: return
                     if (scrollEvent !== event) {
                         super.dispatchEvent(scrollEvent)

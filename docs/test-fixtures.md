@@ -86,7 +86,7 @@ The file names identify the request pairs. They cover en/US, de/DE, fr/FR, es/ES
 
 ## Glyphmind dictionary downloads
 
-`shared/src/jvmSharedTest/resources/glyphmind/` contains the unmodified packs pinned by glyphmind 0.2.0:
+`shared/src/jvmSharedTest/resources/glyphmind/` contains the unmodified packs pinned by glyphmind 0.3.0:
 
 | Fixture | Release | Bytes | SHA-256 |
 | --- | --- | ---: | --- |

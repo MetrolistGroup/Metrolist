@@ -7,6 +7,7 @@ import com.metrolist.shared.api.scrobbleStatusDisposition
 import com.metrolist.shared.network.readTextLimited
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.utils.md5Hex
+import com.metrolist.shared.utils.runCatchingCancellable
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.request.forms.submitForm
@@ -34,6 +35,11 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+
+private val imageSizeRegex = Regex("i/u/[a-zA-Z0-9]+/")
+private val bracketedSuffixRegex = Regex("""\s*[(\[][^)\]]*[)\]]""")
+private val dashSuffixRegex = Regex("""\s+-\s+.*$""")
+private val htmlTagRegex = Regex("<[^>]+>")
 
 internal enum class LastFmLoginFailure { INVALID_CREDENTIALS, CONNECTION, SERVICE }
 
@@ -141,7 +147,7 @@ fun List<LastFmUserImage>.largest(): String? =
 
 const val LASTFM_PLACEHOLDER_HASH = "2a96cbd8b46e442fc41c2b86b821562f"
 
-fun toFullResolution(url: String): String = url.replace(Regex("i/u/[a-zA-Z0-9]+/"), "i/u/ar0/")
+fun toFullResolution(url: String): String = url.replace(imageSizeRegex, "i/u/ar0/")
 
 object LastFM {
     private const val MAX_SCRAPED_HTML_BYTES = 2 * 1_024 * 1_024
@@ -174,7 +180,7 @@ object LastFM {
         username: String,
         apiKey: String,
     ): Result<LastFmUserInfo> =
-        catchingApi {
+        runCatchingCancellable {
             val response =
                 httpClient.get("https://ws.audioscrobbler.com/2.0/") {
                     parameter("method", "user.getinfo")
@@ -196,7 +202,7 @@ object LastFM {
         username: String,
         password: String,
     ): Result<LastFmAuthResponse> =
-        catchingApi {
+        runCatchingCancellable {
             if (apiKey.isBlank() || secret.isBlank()) {
                 throw ScrobbleApiException(
                     "Last.fm API key or secret is missing. Please configure LASTFM_API_KEY and LASTFM_SECRET in local.properties or gradle.properties.",
@@ -245,7 +251,7 @@ object LastFM {
         duration: Long? = null,
         session: String? = sessionKey,
     ): Result<Unit> =
-        catchingApi {
+        runCatchingCancellable {
             val sk = session ?: throw ScrobbleApiException("No Last.fm session", ScrobbleFailureDisposition.AUTHENTICATION)
             val params =
                 mutableMapOf(
@@ -273,7 +279,7 @@ object LastFM {
         duration: Long? = null,
         session: String? = sessionKey,
     ): Result<Unit> =
-        catchingApi {
+        runCatchingCancellable {
             val sk = session ?: throw ScrobbleApiException("No Last.fm session", ScrobbleFailureDisposition.AUTHENTICATION)
             val params =
                 mutableMapOf(
@@ -312,7 +318,7 @@ object LastFM {
         love: Boolean = true,
         session: String? = sessionKey,
     ): Result<Unit> =
-        catchingApi {
+        runCatchingCancellable {
             val sk = session ?: throw ScrobbleApiException("No Last.fm session", ScrobbleFailureDisposition.AUTHENTICATION)
             val params =
                 mutableMapOf(
@@ -396,15 +402,6 @@ object LastFM {
             }
         }
 
-    private suspend inline fun <T> catchingApi(crossinline block: suspend () -> T): Result<T> =
-        try {
-            Result.success(block())
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Throwable) {
-            Result.failure(error)
-        }
-
     suspend fun getRecentTracks(
         httpClient: HttpClient,
         user: String,
@@ -435,7 +432,7 @@ object LastFM {
         sinceMs: Long,
         untilMs: Long,
     ): Result<List<LastFmListen>> =
-        catchingApi {
+        runCatchingCancellable {
             check(apiKeyConfigured() && user.isNotBlank() && sinceMs <= untilMs)
             val listens = mutableListOf<LastFmListen>()
             var page = 1
@@ -612,8 +609,8 @@ object LastFM {
     internal fun normalizeCatalogTitle(title: String): String =
         title
             .lowercase()
-            .replace(Regex("""\s*[(\[][^)\]]*[)\]]"""), "")
-            .replace(Regex("""\s+-\s+.*$"""), "")
+            .replace(bracketedSuffixRegex, "")
+            .replace(dashSuffixRegex, "")
             .filter(Char::isLetterOrDigit)
 
     /** Last.fm merges same-name artists; require shared chart titles to verify the YouTube Music match. */
@@ -834,7 +831,7 @@ object LastFM {
     ): String? =
         ((info?.get("bio") as? JsonObject)?.get("summary") as? JsonPrimitive)
             ?.contentOrNull
-            ?.replace(Regex("<[^>]+>"), "")
+            ?.replace(htmlTagRegex, "")
             ?.replace(Regex("\\s*Read more on Last\\.fm\\s*$"), "")
             ?.trim()
             ?.ifBlank { null }
@@ -858,7 +855,7 @@ object LastFM {
                             ?.get(1)
                     }?.let { raw ->
                         raw
-                            .replace(Regex("<[^>]+>"), "")
+                            .replace(htmlTagRegex, "")
                             .replace(Regex("\\s*read more\\s*$", RegexOption.IGNORE_CASE), "")
                             .replace(Regex("\\s*…\\s*$"), "")
                             .replace("&amp;", "&")

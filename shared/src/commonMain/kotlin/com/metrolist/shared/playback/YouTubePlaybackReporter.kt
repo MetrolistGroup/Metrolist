@@ -186,7 +186,6 @@ class YouTubePlaybackReporter internal constructor(
                 newSession.lastRenderingPositionMs = positionMs
                 newSession.lastRenderingSampleAtMs = monotonicTimeMs()
                 session = newSession
-                requestDelegatedSessionResolution()
                 replaced?.takeIf { it.accountKey == newSession.accountKey }?.let {
                     newSession.replacedPendingIds += it.replacedPendingIds
                     it.pendingId()?.let(newSession.replacedPendingIds::add)
@@ -449,6 +448,7 @@ class YouTubePlaybackReporter internal constructor(
 
     private suspend fun consume(active: Session) {
         try {
+            requestDelegatedSessionResolution()
             // A Start sent before the brand page is known lands on the personal account and cannot be retracted.
             // With offline queuing the pings go to disk and the drain replays them once the lookup settles.
             val queueForLookup =

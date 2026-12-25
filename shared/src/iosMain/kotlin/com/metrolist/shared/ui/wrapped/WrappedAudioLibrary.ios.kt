@@ -4,12 +4,11 @@ package com.metrolist.shared.ui.wrapped
 
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.fetchSabrAudio
-import com.metrolist.shared.playback.iosPlaybackAudioQuality
 import com.metrolist.shared.playback.isWebmOpus
 import com.metrolist.shared.playback.opus.OpusMp4Remuxer
+import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.playback.resolveIosAudioResource
 import com.metrolist.shared.playback.withIosAudioCapabilities
-import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.storage.clearFragmentedMp4MovieDurations
@@ -85,7 +84,7 @@ private class IosWrappedAudioLibrary(
             check(!closed.value)
             val resolver = checkNotNull(GlobalYouTubeRepository.streamResolver)
             val resource =
-                resolveIosAudioResource(iosPlaybackAudioQuality(Settings.shared.audioQuality), forDownload = true) { quality, refresh, _ ->
+                resolveIosAudioResource(playbackAudioQuality(), forDownload = true) { quality, refresh, _ ->
                     val hints = song.toContentHints(wantVideo = false).withIosAudioCapabilities()
                     if (refresh) resolver.refresh(song.id, hints, quality, song) else resolver.resolve(song.id, hints, quality, song)
                 }

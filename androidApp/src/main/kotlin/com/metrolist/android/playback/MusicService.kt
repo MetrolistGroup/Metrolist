@@ -1,12 +1,13 @@
 package com.metrolist.android.playback
 
 import android.annotation.SuppressLint
-import android.app.KeyguardManager
 import android.app.PendingIntent
 import android.content.ComponentName
 import android.content.Intent
 import android.content.res.Configuration
 import android.database.ContentObserver
+import android.graphics.BitmapFactory
+import android.graphics.ColorSpace
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioManager
@@ -69,7 +70,9 @@ import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.models.PersistPlayerState
 import com.metrolist.android.models.PlaybackPersistenceWriter
-import com.metrolist.android.models.decodePersistPlayerState
+import com.metrolist.android.models.readPersistPlayerState
+import com.metrolist.android.models.restorePlayerState
+import com.metrolist.android.models.writePersistPlayerState
 import com.metrolist.android.utils.isAndroidTv
 import com.metrolist.android.widget.EXTRA_WIDGET_COMMAND_TOKEN
 import com.metrolist.android.widget.MetrolistWidgetManager
@@ -122,6 +125,7 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.previewThumbnailUrl
+import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.playback.PauseOnMuteController
 import com.metrolist.shared.playback.PlaybackErrorContext
@@ -139,10 +143,12 @@ import com.metrolist.shared.playback.SleepTimerController
 import com.metrolist.shared.playback.TokenlessStreamRenewal
 import com.metrolist.shared.playback.asManuallyAddedQueueItem
 import com.metrolist.shared.playback.enqueueOrStartQueue
+import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.isMediaTransportFailure
 import com.metrolist.shared.playback.observePlaybackCheckpoints
+import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.playback.shouldSkipAfterPlaybackFailure
 import com.metrolist.shared.playback.sponsorblock.observeSponsorBlockSkipping
 import com.metrolist.shared.scrobble.ScrobbleManager
@@ -205,8 +211,8 @@ import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.guava.await
 import kotlinx.coroutines.guava.future
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.getString
@@ -229,6 +235,9 @@ import com.metrolist.shared.generated.resources.start_radio as sharedStartRadio
 
 private const val QUEUE_RESOLVE_RETRY_DELAY_MS = 350L
 private const val CONTENT_METADATA_TIMEOUT_MS = 2_000L
+
+// How long a start command that arrives during a cold start waits for startup before the service gives it up.
+private const val STARTUP_START_TIMEOUT_MS = 10_000L
 private const val MAX_CAST_STAGED_BYTES = 512L * 1024 * 1024
 private const val MIN_CAST_FREE_BYTES = 16L * 1024 * 1024
 
@@ -318,9 +327,10 @@ class MusicService :
         private val playbackPersistenceWriter =
             PlaybackPersistenceWriter(
                 writePosition = { Settings.shared.persistentPlaybackPosition = it },
-                writeStoredValue = { Settings.shared.persistentPlaybackState = it },
+                writeStoredValue = ::writePersistPlayerState,
             )
         private var finalPlaybackPersistence: Job? = null
+        private var finalPodcastWrite: Job? = null
         private val sessionIds = AtomicLong()
         private const val TAG = "MusicService"
         private const val MUSIC_VIDEO_TAG = "MusicVideo"
@@ -340,6 +350,23 @@ class MusicService :
         var isRunning: Boolean = false
             private set
 
+        internal suspend fun awaitFinalPlaybackState() {
+            finalPlaybackPersistence?.join()
+        }
+
+        internal fun clearPlaybackPreview() {
+            launchFinalPersistence(playbackPersistenceWriter.requestClear())
+        }
+
+        private fun launchFinalPersistence(request: PlaybackPersistenceWriter.Request): Job? {
+            finalPlaybackPersistence =
+                CoroutineScope(Dispatchers.IO).launch {
+                    runCatching { playbackPersistenceWriter.write(request) }
+                        .onFailure { Timber.e(it, "Failed to persist playback") }
+                }
+            return finalPlaybackPersistence
+        }
+
         internal fun playbackPersistenceRevision(): Long = playbackPersistenceWriter.currentRevision()
 
         internal fun consumePersistedPlayWhenReady(
@@ -350,7 +377,7 @@ class MusicService :
             playbackPersistenceWriter.consumePlayWhenReady(
                 expectedWriterRevision = expectedWriterRevision,
                 expectedStateRevision = expectedStateRevision,
-                readState = { Settings.shared.persistentPlaybackState },
+                readState = ::readPersistPlayerState,
                 readPosition = { Settings.shared.persistentPlaybackPosition },
                 shouldCommit = { !isRunning && !running.value && shouldCommit() },
             )
@@ -529,11 +556,12 @@ class MusicService :
 
     private var pendingRadioJob: Job? = null
 
-    private lateinit var audioManager: AudioManager
     private val connectedAudioOutputs = mutableSetOf<Int>()
-    private val audioDeviceCallback =
+
+    private fun audioDeviceCallback(observer: Job) =
         object : AudioDeviceCallback() {
             override fun onAudioDevicesAdded(addedDevices: Array<out AudioDeviceInfo>) {
+                if (!observer.isActive) return
                 val newOutputs =
                     addedDevices.filter { it.isSink && connectedAudioOutputs.add(it.id) }.filter { device ->
                         device.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP ||
@@ -557,6 +585,7 @@ class MusicService :
             }
 
             override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) {
+                if (!observer.isActive) return
                 removedDevices.forEach { connectedAudioOutputs.remove(it.id) }
                 if (pendingBluetoothResume?.outputs?.none { it in connectedAudioOutputs } == true) pendingBluetoothResume = null
             }
@@ -614,21 +643,13 @@ class MusicService :
     }
 
     private val pauseOnMute = PauseOnMuteController()
-    private val volumeMuteObserver =
-        object : ContentObserver(Handler(Looper.getMainLooper())) {
-            override fun onChange(
-                selfChange: Boolean,
-                uri: Uri?,
-            ) {
-                handleDeviceVolumeChanged()
-            }
-        }
 
     inner class MusicBinder : Binder() {
         fun getService(): MusicService = this@MusicService
     }
 
     override fun onBind(intent: Intent?): IBinder? {
+        if (!(application as App).ensureBoundServiceInfrastructure()) return null
         initializePlaybackIfNeeded()
         if (!::player.isInitialized) return null
         return if (intent?.getBooleanExtra("internal_bind", false) == true) binder else super.onBind(intent)
@@ -781,7 +802,7 @@ class MusicService :
                 mediaItemResolver = automotiveLibrary::resolveCachedSong,
                 queueTitle = queueCoordinator.queueTitle,
                 automotivePlaybackRequestGate = automotivePlaybackRequestGate,
-                deviceConnectInterceptor = AndroidDeviceConnect::intercept,
+                deviceConnectInterceptor = { command, queue -> AndroidDeviceConnect.intercept(command, queue) },
                 isDeviceConnectFollowing = { AndroidDeviceConnect.manager.remote.isFollowing },
                 scope = serviceScope,
                 awaitLikes = { (application as App).startup.await() },
@@ -832,7 +853,6 @@ class MusicService :
         ScrobbleSessions
             .restorePersistedAccounts()
 
-        registerVolumeMuteObserver()
         observeAndroidAutoConnection()
         setupMediaSession()
         observePlaybackEvents()
@@ -855,9 +875,6 @@ class MusicService :
         running.value = true
         observeServiceLifetime()
         observeListenTogetherForegroundDemand()
-        // Registration reports existing devices too; only a later connection should resume playback.
-        audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).mapTo(connectedAudioOutputs) { it.id }
-        audioManager.registerAudioDeviceCallback(audioDeviceCallback, mainHandler)
         Timber.tag(TAG).d("MusicService created backend=Media3")
     }
 
@@ -1028,25 +1045,53 @@ class MusicService :
         pauseOnMute.cancelResume()
     }
 
-    private fun registerVolumeMuteObserver() {
-        audioManager = getSystemService(AudioManager::class.java)
-        contentResolver.registerContentObserver(
-            AndroidSettings.System.CONTENT_URI,
-            true,
-            volumeMuteObserver,
-        )
-        handleDeviceVolumeChanged()
-    }
+    private suspend fun observeBluetoothOutputs(): Unit =
+        withContext(Dispatchers.IO) {
+            val audioManager = getSystemService(AudioManager::class.java)
+            // Registration reports existing devices too. Only a later connection should resume playback.
+            val outputs = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+            withContext(Dispatchers.Main) {
+                outputs.mapTo(connectedAudioOutputs) { it.id }
+            }
+            val callback = audioDeviceCallback(coroutineContext.job)
+            audioManager.registerAudioDeviceCallback(callback, mainHandler)
+            try {
+                awaitCancellation()
+            } finally {
+                audioManager.unregisterAudioDeviceCallback(callback)
+            }
+        }
 
-    private fun handleDeviceVolumeChanged() {
+    private suspend fun observeDeviceMute() =
+        withContext(Dispatchers.IO) {
+            val audioManager = getSystemService(AudioManager::class.java)
+            val changes = Channel<Unit>(Channel.CONFLATED)
+            val observer =
+                object : ContentObserver(null) {
+                    override fun onChange(selfChange: Boolean) {
+                        changes.trySend(Unit)
+                    }
+                }
+            contentResolver.registerContentObserver(AndroidSettings.System.CONTENT_URI, true, observer)
+            try {
+                changes.trySend(Unit)
+                for (change in changes) {
+                    val muted =
+                        audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 ||
+                            audioManager.isStreamMute(AudioManager.STREAM_MUSIC)
+                    withContext(Dispatchers.Main) { handleDeviceVolumeChanged(muted) }
+                }
+            } finally {
+                contentResolver.unregisterContentObserver(observer)
+            }
+        }
+
+    private fun handleDeviceVolumeChanged(muted: Boolean) {
         fun ownsLocalPlayback() =
             !castManager.state.value.isConnected &&
                 !AndroidDeviceConnect.manager.remote.isFollowing &&
                 !AndroidListenTogetherManager.isGuestPlaybackLocked
 
-        val muted =
-            audioManager.getStreamVolume(AudioManager.STREAM_MUSIC) == 0 ||
-                audioManager.isStreamMute(AudioManager.STREAM_MUSIC)
         pauseOnMute.onVolumeChanged(
             muted = muted,
             enabled = Settings.shared.pauseOnMute,
@@ -1191,9 +1236,16 @@ class MusicService :
                     return@launch
                 }
                 val previousCastState = castManager.state.value.takeIf { it.isConnected }
-                val position = previousCastState?.positionMs ?: player.getRealtimePositionMs()
+                val queue = player.queueState.value
+                val entry = queue.entries.getOrNull(queue.currentIndex)
+                // Removing a duplicate can change the queue key without starting a new playback request.
+                val currentCast =
+                    previousCastState?.takeIf {
+                        entry != null && !player.queueRequestPending.value &&
+                            (it.forQueueEntry(queue) != null || it.queueEntry?.song === entry.song)
+                    }
+                val position = currentCast?.positionMs ?: player.getRealtimePositionMs()
                 val playing = previousCastState?.isPlaying ?: player.isPlaying.value
-                val duration = previousCastState?.durationMs?.takeIf { it > 0L } ?: player.duration.value
                 val volume = previousCastState?.volume ?: player.volume.value
                 if (previousCastState == null && playing) player.pause()
                 previousCastState?.let { castDisconnectSuppression.beginReplacement() }
@@ -1207,10 +1259,8 @@ class MusicService :
                                     song,
                                     song.previewThumbnailUrl,
                                     resource,
-                                    duration,
-                                    player.queueState.value.let {
-                                        it.entries.getOrNull(it.currentIndex)
-                                    },
+                                    player.duration.value,
+                                    entry,
                                 ),
                             positionMs = position,
                             autoplay = playing,
@@ -1474,9 +1524,16 @@ class MusicService :
 
     private fun observeSettingsChanges() {
         serviceScope.launch {
-            snapshotFlow { Settings.shared.pauseOnMute }.collect {
+            snapshotFlow { Settings.shared.resumeOnBluetoothConnect }.collectLatest { enabled ->
+                connectedAudioOutputs.clear()
+                pendingBluetoothResume = null
+                if (enabled) observeBluetoothOutputs()
+            }
+        }
+        serviceScope.launch {
+            snapshotFlow { Settings.shared.pauseOnMute }.collectLatest { enabled ->
                 pauseOnMute.reset()
-                handleDeviceVolumeChanged()
+                if (enabled) observeDeviceMute()
             }
         }
         serviceScope.launch {
@@ -1546,6 +1603,12 @@ class MusicService :
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
 
+        val artworkOptions =
+            BitmapFactory.Options().apply {
+                // System UI crashes on bitmaps whose embedded ICC profile has no Android ColorSpace.
+                if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) inPreferredColorSpace = ColorSpace.get(ColorSpace.Named.SRGB)
+            }
+
         mediaSession =
             MediaLibrarySession
                 .Builder(this, media3Player!!, AutomotiveSessionCallback())
@@ -1557,6 +1620,7 @@ class MusicService :
                         SizeLimitedBitmapLoader(
                             DataSourceBitmapLoader
                                 .Builder(this)
+                                .setBitmapFactoryOptions(artworkOptions)
                                 .setMaximumOutputDimension(bitmapLimit * 2 - 1)
                                 .build(),
                             bitmapLimit,
@@ -1905,6 +1969,40 @@ class MusicService :
         advanceQueueAfterCurrent()
     }
 
+    /** Rebuilding the decoder would read the same bad samples from a saved file again, so its song is streamed instead. */
+    private fun savedAudioRecoveryCategory(
+        category: PlaybackFailureCategory,
+        song: SongItem,
+        resource: PlaybackResource?,
+    ): PlaybackFailureCategory =
+        if (category == PlaybackFailureCategory.DECODER && PlaybackNetworkStateStore.current.connected &&
+            !song.isLocal && resource?.profileId == CACHED_AUDIO_PROFILE_ID
+        ) {
+            PlaybackFailureCategory.UNKNOWN
+        } else {
+            category
+        }
+
+    /** Drops saved audio the player could not parse, and returns whether [resource] was such a file. */
+    private suspend fun dropCorruptAudio(
+        videoId: String,
+        resource: PlaybackResource?,
+        error: Throwable?,
+    ): Boolean {
+        if (!isMalformedAudioFailure(error)) return false
+        DirectPlaybackCache.discard(resource?.videoId ?: videoId)
+        if (!isCorruptCachedAudioFailure(resource, error)) return false
+        val removed = audioCacheManager.removeCorruptCache(videoId)
+        PlaybackEventLog.warn(
+            PlaybackEventKind.RECOVERY,
+            "Android cached audio was corrupt or incomplete.",
+            videoId = videoId,
+            details = mapOf("cacheRemoved" to removed.toString()),
+            error = error,
+        )
+        return true
+    }
+
     private suspend fun handleStreamFailure(
         failure: PlaybackFailure,
         freshAudioSession: Boolean = false,
@@ -1964,19 +2062,13 @@ class MusicService :
             )
             return
         }
-        if (isCorruptCachedAudioFailure(player.currentPlaybackResource.value, failure.cause)) {
-            val removed = audioCacheManager.removeCorruptCache(videoId)
-            PlaybackEventLog.warn(
-                PlaybackEventKind.RECOVERY,
-                "Android cached audio was corrupt or incomplete.",
-                videoId = videoId,
-                details = mapOf("cacheRemoved" to removed.toString()),
-                error = failure.cause,
-            )
-        }
+        val connected = PlaybackNetworkStateStore.current.connected
+        val corruptSavedAudio = dropCorruptAudio(videoId, player.currentPlaybackResource.value, failure.cause)
+        // Without a connection nothing can replace a corrupt file, so the queue moves on instead of waiting.
+        val canRecover = PlaybackRecoveryPolicy.canRecover(failure) && (connected || !corruptSavedAudio)
         transitions.cancelAndroidCrossfade()
         transitions.cancelNextTrackPreload()
-        if (!PlaybackRecoveryPolicy.canRecover(failure)) {
+        if (!canRecover) {
             failure.cause?.let { cause ->
                 PlaybackErrorReporter.report(
                     cause,
@@ -1987,7 +2079,7 @@ class MusicService :
             if (shouldAdvanceAfterPlaybackFailure(
                     player.wantsPlayback,
                     failure.category,
-                    PlaybackNetworkStateStore.current.connected,
+                    networkConnected = connected || corruptSavedAudio,
                     repeatMode = repeatMode.value,
                     autoSkipNextOnError = Settings.shared.autoSkipNextOnError,
                 )
@@ -2013,6 +2105,7 @@ class MusicService :
             failure.category.takeUnless { it == PlaybackFailureCategory.UNKNOWN }
                 ?: lastHttpStatusCode?.let(PlaybackFailureClassifier::fromHttpStatus)
                 ?: lastFailure.media3PlaybackFailureCategory()
+        failureCategory = savedAudioRecoveryCategory(failureCategory, song, failedResource)
         val excludedProfiles = mutableSetOf<String>()
         var budget =
             (streamRecoveryBudget ?: PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime()))
@@ -2044,8 +2137,6 @@ class MusicService :
                 )
             budget = decision.budget
             if (decision.action == PlaybackRecoveryAction.NONE) break
-            excludedProfiles +=
-                PlaybackRecoveryPolicy.recoveryExclusions(failureCategory, failedResource, failure.playbackPositionMs, decision.action)
             PlaybackEventLog.info(
                 kind = PlaybackEventKind.RECOVERY,
                 message = "Trying Android playback recovery action ${decision.action}.",
@@ -2079,8 +2170,13 @@ class MusicService :
                         hints = hints,
                         category = failureCategory,
                     )
+                    if (failureCategory != PlaybackFailureCategory.URL_EXPIRED) {
+                        excludedProfiles += resource.profileId
+                    }
                 }
 
+            // Music video streams fail in ways their audio does not, so the last request asks for the audio alone.
+            if (budget.requestsRemaining <= 1 && hints.wantVideo) hints = song.toAndroidContentHints(wantVideo = false)
             val recoveryResource =
                 recoverPlaybackResource(
                     streamResolver = streamResolver,
@@ -2320,6 +2416,7 @@ class MusicService :
                             )
                     )
             }
+        if (request.song.isPodcast) finalPodcastWrite?.join()
         podcastProgress.flush()?.join()
         if (stagedShouldCommit == null && !isCurrentRequest()) return false
         val requestedPosition =
@@ -2404,8 +2501,11 @@ class MusicService :
         if (!PlaybackNetworkStateStore.current.connected && !request.song.isLocal &&
             !request.song.id.startsWith("local_") && audioCacheManager.getCachedPlaybackResource(request.song, touch = false) == null
         ) {
-            if (stagedShouldCommit == null) skipUnavailableOfflineSong(sessionId, request)
-            return false
+            if (stagedShouldCommit != null) return false
+            if (!player.wantsPlayback || followsRemoteQueue() || offlineQueueTarget(request) != null) {
+                skipUnavailableOfflineSong(sessionId, request)
+                return false
+            }
         }
         val wantVideo =
             shouldRequestQueueVideo(
@@ -2448,270 +2548,308 @@ class MusicService :
         var errorReason: String? = null
         var playbackFailure: Throwable? = null
         var urlRecoveryBudget: PlaybackRecoveryBudget? = null
-        val started =
-            withQueueLoading(isPlaybackLoading = true) {
-                val cachedAudio =
-                    if (!wantVideo && sourceSong.canSwitchToAudioTrack) {
-                        audioCacheManager.getCachedPlaybackResource(sourceSong)
-                    } else {
-                        null
-                    }
-                val selection =
-                    resolveAndroidAudioTrackSelection(
-                        sourceSong = sourceSong,
-                        positionMs = targetPosition,
-                        wantVideo = wantVideo,
-                        cachedAudio = cachedAudio,
-                        allowCounterpartLookup =
-                            canSwapToAudioCounterpart(
-                                videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
-                                networkConnected = PlaybackNetworkStateStore.current.connected,
-                                guestPlaybackLocked = AndroidListenTogetherManager.isGuestPlaybackLocked,
-                            ),
-                        isCounterpartAllowed = { !BlockedContent.isBlocked(it) && !SoundProof.matches(it) },
-                        resolveMusicTrack = musicVideoResolver::resolveMusicTrack,
-                    )
-                playbackSong =
-                    if (selection.song.id == sourceSong.id) {
-                        selection.song
-                    } else {
-                        selection.song.copy(
-                            originalQueueItemId = sourceSong.originalQueueItemId ?: sourceSong.id,
-                            playlistOccurrenceId = sourceSong.playlistOccurrenceIdentity(),
-                        )
-                    }
-                playbackPosition = selection.positionMs
-                if (!isCurrentRequest(expectedWantVideo = wantVideo)) return@withQueueLoading false
-                if (sync.isActive && playbackSong.id != sourceSong.id) {
-                    requestHandledBySync = true
-                    return@withQueueLoading sync.intercept(
-                        DcPlaybackCommand(
-                            DcPlaybackAction.REPLACE_CURRENT,
-                            songs = listOf(playbackSong),
-                            positionMs = playbackPosition,
-                            expectedTrackRevision = syncTrackRevision,
+
+        suspend fun startOnce(): Boolean {
+            val cachedAudio =
+                if (!wantVideo && sourceSong.canSwitchToAudioTrack) {
+                    audioCacheManager.getCachedPlaybackResource(sourceSong)
+                } else {
+                    null
+                }
+            val selection =
+                resolveAndroidAudioTrackSelection(
+                    sourceSong = sourceSong,
+                    positionMs = targetPosition,
+                    wantVideo = wantVideo,
+                    cachedAudio = cachedAudio,
+                    allowCounterpartLookup =
+                        canSwapToAudioCounterpart(
+                            videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
+                            networkConnected = PlaybackNetworkStateStore.current.connected,
+                            guestPlaybackLocked = AndroidListenTogetherManager.isGuestPlaybackLocked,
                         ),
-                        expectedQueueRevision = syncQueueRevision,
-                        expectedSessionId = syncSessionId,
+                    isCounterpartAllowed = { !BlockedContent.isBlocked(it) && !SoundProof.matches(it) },
+                    resolveMusicTrack = musicVideoResolver::resolveMusicTrack,
+                )
+            playbackSong =
+                if (selection.song.id == sourceSong.id) {
+                    selection.song
+                } else {
+                    selection.song.copy(
+                        originalQueueItemId = sourceSong.originalQueueItemId ?: sourceSong.id,
+                        playlistOccurrenceId = sourceSong.playlistOccurrenceIdentity(),
                     )
                 }
-                var hints = playbackSong.toAndroidContentHints(wantVideo = wantVideo)
-                var resolveBudget = queuePlaybackResolveBudget(SystemClock.elapsedRealtime(), hints.playbackClientOverrideId)
-                val resolveTimeoutMessage = getString(Res.string.playback_unable_to_play_queued_track)
-
-                suspend fun resolveWithinBudget(video: Boolean = wantVideo): PlaybackFetchResult =
-                    withQueuePlaybackResolveDeadline(resolveBudget.deadlineAtMs, SystemClock::elapsedRealtime) {
-                        fetchPlaybackResource(playbackSong, wantVideo = video)
-                    } ?: PlaybackFetchResult(
-                        errorReason = resolveTimeoutMessage,
-                        failure = TimeoutException("Queue stream resolution exceeded its 30000ms deadline"),
-                    )
-                var result =
-                    selection.cachedAudio?.let { PlaybackFetchResult(resource = it) }
-                        ?: resolveWithinBudget()
-                while (
-                    result.resource == null &&
-                    result.failure != null &&
-                    PlaybackNetworkStateStore.current.connected &&
-                    resolveBudget.canStart(SystemClock.elapsedRealtime())
-                ) {
-                    if (!canCommitSelection()) return@withQueueLoading false
-                    val category = PlaybackFailureClassifier.fromThrowable(result.failure)
-                    val decision =
-                        PlaybackRecoveryPolicy.decide(
-                            category = category,
-                            budget = resolveBudget,
-                            nowMs = SystemClock.elapsedRealtime(),
-                        )
-                    resolveBudget = decision.budget
-                    if (decision.action == PlaybackRecoveryAction.NONE) break
-
-                    delay(QUEUE_RESOLVE_RETRY_DELAY_MS.milliseconds)
-                    if (!canCommitSelection()) return@withQueueLoading false
-                    result =
-                        if (decision.action == PlaybackRecoveryAction.RETRY_SAME_URL ||
-                            decision.action == PlaybackRecoveryAction.REBUILD_RENDERER
-                        ) {
-                            resolveWithinBudget()
-                        } else {
-                            val recovery =
-                                withQueuePlaybackResolveDeadline(resolveBudget.deadlineAtMs, SystemClock::elapsedRealtime) {
-                                    recoverPlaybackResource(
-                                        streamResolver = streamResolver,
-                                        retryNetworkResource = false,
-                                        now = Clock.System.now(),
-                                        action = decision.action,
-                                        currentResource = null,
-                                        videoId = playbackSong.id,
-                                        hints = hints,
-                                        sourceSong = playbackSong,
-                                        budget = resolveBudget,
-                                        category = category,
-                                    )
-                                } ?: RecoveryResourceResult(
-                                    resource = null,
-                                    budget = resolveBudget.consumeRequest(),
-                                    failure =
-                                        TimeoutException(
-                                            "Queue stream recovery exceeded its 30000ms deadline during ${decision.action}",
-                                        ).apply { initCause(result.failure) },
-                                )
-                            resolveBudget = recovery.budget
-                            PlaybackFetchResult(
-                                resource = recovery.resource,
-                                failure = recovery.failure,
-                                errorReason =
-                                    recovery.failure?.let {
-                                        getString(
-                                            it.playbackErrorResource(Settings.shared.innerTubeCookie.isNotBlank()),
-                                        )
-                                    }
-                                        ?: resolveTimeoutMessage,
-                            )
-                        }
-                }
-                if (result.resource == null) {
-                    fallbackToOriginalAudioSelection(sourceSong, playbackSong, targetPosition, cachedAudio)?.let { fallback ->
-                        playbackSong = fallback.song
-                        playbackPosition = fallback.positionMs
-                        hints = playbackSong.toAndroidContentHints(wantVideo = false)
-                        result = fallback.cachedAudio?.let { PlaybackFetchResult(resource = it) } ?: resolveWithinBudget(video = false)
-                    }
-                }
-                errorReason = result.errorReason
-                playbackFailure = result.failure
-                var resource = result.resource ?: return@withQueueLoading false
-                if (playbackSong.isPodcast && playbackSong.duration == null) {
-                    playbackPosition =
-                        withContext(Dispatchers.IO) {
-                            PodcastLibrary.resumePosition(
-                                database,
-                                playbackSong,
-                                requestedPosition.takeIf { it > 0L || AndroidListenTogetherManager.isGuestPlaybackLocked || sync.isActive },
-                                durationMs = resource.durationSeconds?.times(1000L) ?: 0L,
-                            )
-                        }
-                }
-                var budget = PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime())
-                // Prepare the resolved replacement even when it consumed the final recovery request.
-                while (canCommitSelection()) {
-                    val currentQueueSong =
-                        selectionQueueSong(stagedQueueReplacement = stagedShouldCommit != null, sourceSong = sourceSong) {
-                            player.songQueue.value
-                                .getOrNull(player.currentMediaItemIndex.value)
-                                ?.let(SongMetadataState::apply)
-                        } ?: return@withQueueLoading false
-                    val mergedSong = mergeSelectedQueueSong(playbackSong, sourceSong, currentQueueSong)
-                    playbackSong = mergedSong.matchingLiveState(resource)
-                    var prepareFailure: Throwable? = null
-                    if (wantVideo && resource.hasVideo) {
-                        videoMode.markQueueTarget(playbackSong.id)
-                    }
-                    if (
-                        player.prepareAndPlay(
-                            song = playbackSong,
-                            resource = resource,
-                            positionMs = playbackPosition,
-                            resumePlayback = request.resumePlayback,
-                            shouldCommit = ::canCommitSelection,
-                            playWhenReadyProvider = { if (stagedShouldCommit == null) player.wantsPlayback else false },
-                            positionMsProvider = if (stagedShouldCommit == null) null else ({ playbackPosition }),
-                            stageQueueReplacement = stagedShouldCommit != null,
-                            onPrepareFailure = { prepareFailure = it },
-                            replaceCurrentQueueItem = playbackSong.id != request.song.id,
-                        )
-                    ) {
-                        if (budget.urlRefreshesRemaining < 2) {
-                            urlRecoveryBudget =
-                                PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime()).copy(
-                                    urlRefreshesRemaining = budget.urlRefreshesRemaining,
-                                    playerConfigReloaded = budget.playerConfigReloaded,
-                                )
-                        }
-                        return@withQueueLoading true
-                    }
-                    if (!canCommitSelection()) return@withQueueLoading false
-
-                    val currentFailure = prepareFailure ?: IllegalStateException("Prepared stream could not start")
-                    val fallback = fallbackToOriginalAudioSelection(sourceSong, playbackSong, targetPosition, cachedAudio)
-                    if (fallback != null) {
-                        playbackSong = fallback.song
-                        playbackPosition = fallback.positionMs
-                        hints = playbackSong.toAndroidContentHints(wantVideo = false)
-                        val originalAudio =
-                            fallback.cachedAudio?.let { PlaybackFetchResult(resource = it) } ?: resolveWithinBudget(video = false)
-                        errorReason = originalAudio.errorReason
-                        playbackFailure = originalAudio.failure ?: currentFailure
-                        resource = originalAudio.resource ?: break
-                        continue
-                    }
-                    playbackFailure = currentFailure
-                    val httpStatusCode =
-                        currentFailure.findMedia3HttpStatusCode() ?: currentFailure.findPlaybackHttpStatusCode()
-                    val category =
-                        httpStatusCode?.let(PlaybackFailureClassifier::fromHttpStatus)
-                            ?: currentFailure.media3PlaybackFailureCategory()
-                    if (PlaybackRecoveryPolicy.requiresFreshUrl(category)) {
-                        budget = budget.forPlaybackFailure(playbackPosition, SystemClock.elapsedRealtime(), category)
-                    }
-                    val decision =
-                        PlaybackRecoveryPolicy.decide(
-                            category = category,
-                            budget = budget,
-                            nowMs = SystemClock.elapsedRealtime(),
-                            resource = resource,
-                            positionMs = playbackPosition,
-                        )
-                    budget = decision.budget
-                    val action = decision.action
-                    if (action == PlaybackRecoveryAction.NONE) break
-
-                    if (
-                        action != PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG && (
-                            action == PlaybackRecoveryAction.RETRY_CLIENT ||
-                                (
-                                    currentFailure.isMediaTransportFailure() &&
-                                        (
-                                            category == PlaybackFailureCategory.CDN_FORBIDDEN ||
-                                                category == PlaybackFailureCategory.SABR_PROTOCOL ||
-                                                category == PlaybackFailureCategory.SABR_ATTESTATION
-                                        )
-                                )
-                        )
-                    ) {
-                        streamResolver.reportPlaybackFailure(
-                            videoId = playbackSong.id,
-                            clientName = resource.clientName,
-                            responseCode = httpStatusCode,
-                            profileId = resource.profileId,
-                            hints = hints,
-                            category = category,
-                        )
-                    }
-                    val recovery =
-                        recoverPlaybackResource(
-                            streamResolver = streamResolver,
-                            retryNetworkResource = false,
-                            now = Clock.System.now(),
-                            action = action,
-                            currentResource = resource,
-                            failure = currentFailure,
-                            videoId = playbackSong.id,
-                            hints = hints,
-                            sourceSong = playbackSong,
-                            budget = budget,
-                            category = category,
-                        )
-                    budget = recovery.budget
-                    resource = recovery.resource ?: run {
-                        playbackFailure = recovery.failure ?: currentFailure
-                        errorReason =
-                            recovery.failure?.let { getString(it.playbackErrorResource(Settings.shared.innerTubeCookie.isNotBlank())) }
-                        return@withQueueLoading false
-                    }
-                }
-                false
+            playbackPosition = selection.positionMs
+            if (!isCurrentRequest(expectedWantVideo = wantVideo)) return false
+            if (sync.isActive && playbackSong.id != sourceSong.id) {
+                requestHandledBySync = true
+                return sync.intercept(
+                    DcPlaybackCommand(
+                        DcPlaybackAction.REPLACE_CURRENT,
+                        songs = listOf(playbackSong),
+                        positionMs = playbackPosition,
+                        expectedTrackRevision = syncTrackRevision,
+                    ),
+                    expectedQueueRevision = syncQueueRevision,
+                    expectedSessionId = syncSessionId,
+                )
             }
+            var hints = playbackSong.toAndroidContentHints(wantVideo = wantVideo)
+            var resolveBudget = PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime())
+            val resolveTimeoutMessage = getString(Res.string.playback_unable_to_play_queued_track)
+
+            suspend fun resolveWithinBudget(video: Boolean = wantVideo): PlaybackFetchResult =
+                withQueuePlaybackResolveDeadline(resolveBudget.deadlineAtMs, SystemClock::elapsedRealtime) {
+                    fetchPlaybackResource(playbackSong, wantVideo = video)
+                } ?: PlaybackFetchResult(
+                    errorReason = resolveTimeoutMessage,
+                    failure = TimeoutException("Queue stream resolution exceeded its deadline"),
+                )
+            var result =
+                selection.cachedAudio?.let { PlaybackFetchResult(resource = it) }
+                    ?: resolveWithinBudget()
+            while (
+                result.resource == null &&
+                result.failure != null &&
+                PlaybackNetworkStateStore.current.connected &&
+                resolveBudget.canStart(SystemClock.elapsedRealtime())
+            ) {
+                if (!canCommitSelection()) return false
+                val category = PlaybackFailureClassifier.fromThrowable(result.failure)
+                val decision =
+                    PlaybackRecoveryPolicy.decide(
+                        category = category,
+                        budget = resolveBudget,
+                        nowMs = SystemClock.elapsedRealtime(),
+                    )
+                resolveBudget = decision.budget
+                if (decision.action == PlaybackRecoveryAction.NONE) break
+
+                delay(QUEUE_RESOLVE_RETRY_DELAY_MS.milliseconds)
+                if (!canCommitSelection()) return false
+                result =
+                    if (decision.action == PlaybackRecoveryAction.RETRY_SAME_URL ||
+                        decision.action == PlaybackRecoveryAction.REBUILD_RENDERER
+                    ) {
+                        resolveWithinBudget()
+                    } else {
+                        val recovery =
+                            withQueuePlaybackResolveDeadline(resolveBudget.deadlineAtMs, SystemClock::elapsedRealtime) {
+                                recoverPlaybackResource(
+                                    streamResolver = streamResolver,
+                                    retryNetworkResource = false,
+                                    now = Clock.System.now(),
+                                    action = decision.action,
+                                    currentResource = null,
+                                    videoId = playbackSong.id,
+                                    hints = hints,
+                                    sourceSong = playbackSong,
+                                    budget = resolveBudget,
+                                    category = category,
+                                )
+                            } ?: RecoveryResourceResult(
+                                resource = null,
+                                budget = resolveBudget.consumeRequest(),
+                                failure =
+                                    TimeoutException(
+                                        "Queue stream recovery exceeded its deadline during ${decision.action}",
+                                    ).apply { initCause(result.failure) },
+                            )
+                        resolveBudget = recovery.budget
+                        PlaybackFetchResult(
+                            resource = recovery.resource,
+                            failure = recovery.failure,
+                            errorReason =
+                                recovery.failure?.let {
+                                    getString(
+                                        it.playbackErrorResource(Settings.shared.innerTubeCookie.isNotBlank()),
+                                    )
+                                }
+                                    ?: resolveTimeoutMessage,
+                        )
+                    }
+            }
+            if (result.resource == null) {
+                fallbackToOriginalAudioSelection(sourceSong, playbackSong, targetPosition, cachedAudio)?.let { fallback ->
+                    playbackSong = fallback.song
+                    playbackPosition = fallback.positionMs
+                    hints = playbackSong.toAndroidContentHints(wantVideo = false)
+                    result = fallback.cachedAudio?.let { PlaybackFetchResult(resource = it) } ?: resolveWithinBudget(video = false)
+                }
+            }
+            errorReason = result.errorReason
+            playbackFailure = result.failure
+            var resource = result.resource ?: return false
+            if (playbackSong.isPodcast && playbackSong.duration == null) {
+                playbackPosition =
+                    withContext(Dispatchers.IO) {
+                        PodcastLibrary.resumePosition(
+                            database,
+                            playbackSong,
+                            requestedPosition.takeIf { it > 0L || AndroidListenTogetherManager.isGuestPlaybackLocked || sync.isActive },
+                            durationMs = resource.durationSeconds?.times(1000L) ?: 0L,
+                        )
+                    }
+            }
+            var budget = PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime())
+            // Prepare the resolved replacement even when it consumed the final recovery request.
+            while (canCommitSelection()) {
+                val currentQueueSong =
+                    selectionQueueSong(stagedQueueReplacement = stagedShouldCommit != null, sourceSong = sourceSong) {
+                        player.songQueue.value
+                            .getOrNull(player.currentMediaItemIndex.value)
+                            ?.let(SongMetadataState::apply)
+                    } ?: return false
+                val mergedSong = mergeSelectedQueueSong(playbackSong, sourceSong, currentQueueSong)
+                playbackSong = mergedSong.matchingLiveState(resource)
+                var prepareFailure: Throwable? = null
+                if (wantVideo && resource.hasVideo) {
+                    videoMode.markQueueTarget(playbackSong.id)
+                }
+                if (
+                    player.prepareAndPlay(
+                        song = playbackSong,
+                        resource = resource,
+                        positionMs = playbackPosition,
+                        resumePlayback = request.resumePlayback,
+                        shouldCommit = ::canCommitSelection,
+                        playWhenReadyProvider = { if (stagedShouldCommit == null) player.wantsPlayback else false },
+                        positionMsProvider = if (stagedShouldCommit == null) null else ({ playbackPosition }),
+                        stageQueueReplacement = stagedShouldCommit != null,
+                        onPrepareFailure = { prepareFailure = it },
+                        replaceCurrentQueueItem = playbackSong.id != request.song.id,
+                    )
+                ) {
+                    if (budget.urlRefreshesRemaining < PlaybackRecoveryBudget.URL_REFRESHES) {
+                        urlRecoveryBudget =
+                            PlaybackRecoveryBudget.starting(SystemClock.elapsedRealtime()).copy(
+                                urlRefreshesRemaining = budget.urlRefreshesRemaining,
+                                playerConfigReloaded = budget.playerConfigReloaded,
+                            )
+                    }
+                    return true
+                }
+                if (!canCommitSelection()) return false
+
+                val currentFailure = prepareFailure ?: IllegalStateException("Prepared stream could not start")
+                dropCorruptAudio(playbackSong.id, resource, currentFailure)
+                val fallback = fallbackToOriginalAudioSelection(sourceSong, playbackSong, targetPosition, cachedAudio)
+                if (fallback != null) {
+                    playbackSong = fallback.song
+                    playbackPosition = fallback.positionMs
+                    hints = playbackSong.toAndroidContentHints(wantVideo = false)
+                    val originalAudio =
+                        fallback.cachedAudio?.let { PlaybackFetchResult(resource = it) } ?: resolveWithinBudget(video = false)
+                    errorReason = originalAudio.errorReason
+                    playbackFailure = originalAudio.failure ?: currentFailure
+                    resource = originalAudio.resource ?: break
+                    continue
+                }
+                playbackFailure = currentFailure
+                val httpStatusCode =
+                    currentFailure.findMedia3HttpStatusCode() ?: currentFailure.findPlaybackHttpStatusCode()
+                val category =
+                    savedAudioRecoveryCategory(
+                        httpStatusCode?.let(PlaybackFailureClassifier::fromHttpStatus)
+                            ?: currentFailure.media3PlaybackFailureCategory(),
+                        playbackSong,
+                        resource,
+                    )
+                if (PlaybackRecoveryPolicy.requiresFreshUrl(category)) {
+                    budget = budget.forPlaybackFailure(playbackPosition, SystemClock.elapsedRealtime(), category)
+                }
+                val decision =
+                    PlaybackRecoveryPolicy.decide(
+                        category = category,
+                        budget = budget,
+                        nowMs = SystemClock.elapsedRealtime(),
+                        resource = resource,
+                        positionMs = playbackPosition,
+                    )
+                budget = decision.budget
+                val action = decision.action
+                if (action == PlaybackRecoveryAction.NONE) break
+
+                if (
+                    action != PlaybackRecoveryAction.RELOAD_PLAYER_CONFIG && (
+                        action == PlaybackRecoveryAction.RETRY_CLIENT ||
+                            (
+                                currentFailure.isMediaTransportFailure() &&
+                                    (
+                                        category == PlaybackFailureCategory.CDN_FORBIDDEN ||
+                                            category == PlaybackFailureCategory.SABR_PROTOCOL ||
+                                            category == PlaybackFailureCategory.SABR_ATTESTATION
+                                    )
+                            )
+                    )
+                ) {
+                    streamResolver.reportPlaybackFailure(
+                        videoId = playbackSong.id,
+                        clientName = resource.clientName,
+                        responseCode = httpStatusCode,
+                        profileId = resource.profileId,
+                        hints = hints,
+                        category = category,
+                    )
+                }
+                val recovery =
+                    recoverPlaybackResource(
+                        streamResolver = streamResolver,
+                        retryNetworkResource = false,
+                        now = Clock.System.now(),
+                        action = action,
+                        currentResource = resource,
+                        failure = currentFailure,
+                        videoId = playbackSong.id,
+                        hints = hints,
+                        sourceSong = playbackSong,
+                        budget = budget,
+                        category = category,
+                    )
+                budget = recovery.budget
+                resource = recovery.resource ?: run {
+                    playbackFailure = recovery.failure ?: currentFailure
+                    errorReason =
+                        recovery.failure?.let { getString(it.playbackErrorResource(Settings.shared.innerTubeCookie.isNotBlank())) }
+                    return false
+                }
+            }
+            return false
+        }
+
+        fun failedForNetwork(): Boolean =
+            !PlaybackNetworkStateStore.current.connected ||
+                playbackFailure?.let { PlaybackNetworkRecovery.handles(it.media3PlaybackFailureCategory()) } == true
+
+        // A song that could not start for lack of a usable connection waits for one, as an interrupted song does.
+        suspend fun startWhenReachable(): Boolean {
+            if (stagedShouldCommit != null || requestHandledBySync || !canCommitSelection() || !player.wantsPlayback) return false
+            if (!failedForNetwork()) return false
+            if (!PlaybackNetworkStateStore.current.connected && offlineQueueTarget(request) != null) return false
+            var retryable = true
+            return PlaybackNetworkRecovery.recover(
+                isCurrent = { retryable && !requestHandledBySync && player.wantsPlayback && canCommitSelection() },
+                connected = { PlaybackNetworkStateStore.current.connected },
+                wantsPlayback = { player.wantsPlayback },
+                positionMs = { playbackPosition },
+                onReconnecting = { isReconnecting.value = it },
+                stateChanges = merge(player.wantsPlaybackState.map { Unit }, PlaybackNetworkStateStore.state.map { Unit }),
+                stallLimitMs = PlaybackNetworkRecovery.START_STALL_LIMIT_MS,
+                attemptTimeoutMs = PlaybackNetworkRecovery.START_STALL_LIMIT_MS,
+            ) {
+                streamResolver.invalidateNetworkScope(PlaybackNetworkStateStore.current)
+                try {
+                    startOnce()
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (error: Exception) {
+                    playbackFailure = error
+                    false
+                }.also { if (!it) retryable = failedForNetwork() }
+            }
+        }
+        val started = withQueueLoading(isPlaybackLoading = true) { startOnce() || startWhenReachable() }
 
         if (requestHandledBySync) return false
         if (!isCurrentRequest(playbackSong.id, expectedWantVideo = wantVideo)) return false
@@ -2789,10 +2927,11 @@ class MusicService :
         return { it in ids }
     }
 
-    private suspend fun skipUnavailableOfflineSong(
-        sessionId: Long,
-        request: QueuePlaybackRequest,
-    ) {
+    private fun followsRemoteQueue(): Boolean =
+        AndroidListenTogetherManager.isGuestPlaybackLocked || AndroidDeviceConnect.manager.remote.isActive
+
+    /** The queue index of the next song that plays offline, and whether it lies backwards. */
+    private suspend fun offlineQueueTarget(request: QueuePlaybackRequest): Pair<Int, Boolean>? {
         val available = audioCacheManager.cachedSongIds(player.songQueue.value.mapTo(mutableSetOf()) { it.id }, readSpanProbe = true)
         // Read the queue after the lookup suspends, so a queue move meanwhile cannot shift the chosen index.
         val songs = player.songQueue.value
@@ -2802,22 +2941,20 @@ class MusicService :
             song.isLocal || song.id.startsWith("local_") || song.id in available
         }
         // Previous keeps moving backwards; without an earlier playable track it returns forwards as before.
-        val backwardIndex =
-            if (request.backward) {
-                nextOfflineQueueIndex(songs, currentIndex, repeatAll, backward = true, isPlayable = isPlayable)
-            } else {
-                null
-            }
-        val forwardIndex =
-            if (backwardIndex == null) {
-                nextOfflineQueueIndex(songs, currentIndex, repeatAll, backward = false, isPlayable = isPlayable)
-            } else {
-                null
-            }
-        val next = backwardIndex ?: forwardIndex
+        if (request.backward) {
+            nextOfflineQueueIndex(songs, currentIndex, repeatAll, backward = true, isPlayable = isPlayable)?.let { return it to true }
+        }
+        return nextOfflineQueueIndex(songs, currentIndex, repeatAll, backward = false, isPlayable = isPlayable)?.let { it to false }
+    }
+
+    private suspend fun skipUnavailableOfflineSong(
+        sessionId: Long,
+        request: QueuePlaybackRequest,
+    ) {
+        val target = offlineQueueTarget(request)
         if (!isCurrentQueueRequest(sessionId, request)) return
-        if (next != null && !AndroidListenTogetherManager.isGuestPlaybackLocked && !AndroidDeviceConnect.manager.remote.isActive) {
-            player.skipToQueueItem(next, resumePlayback = player.wantsPlayback, backward = backwardIndex != null)
+        if (target != null && !followsRemoteQueue()) {
+            player.skipToQueueItem(target.first, resumePlayback = player.wantsPlayback, backward = target.second)
         } else {
             player.pause()
         }
@@ -2992,15 +3129,19 @@ class MusicService :
         }
     }
 
+    // super.onStartCommand runs in handleStartCommand, which waits for startup when the process starts cold.
+    @SuppressLint("MissingSuperCall")
     override fun onStartCommand(
         intent: Intent?,
         flags: Int,
         startId: Int,
     ): Int {
         val foregroundStart = requiresPlaybackForegroundStart(intent)
-        if (foregroundStart) {
+        // Media3 promotes synchronously before Android delivers its actionless self-start.
+        val alreadyPromoted = foregroundStart && intent?.action == null && ::player.isInitialized && isPlaybackOngoing
+        if (foregroundStart && !alreadyPromoted) {
             try {
-                setupNotificationChannel()
+                if (!::player.isInitialized) setupNotificationChannel()
                 // Media buttons and paused notification actions can arrive before a queue is restored.
                 promotePlaybackServiceStart(mediaNotificationProvider?.latestNotification)
             } catch (error: RuntimeException) {
@@ -3009,11 +3150,43 @@ class MusicService :
                 return START_NOT_STICKY
             }
         }
+        val app = application as App
+        if (!app.startup.isReady && !app.restoringBackup && !app.recovery.isRecovering) {
+            serviceScope.launch(start = CoroutineStart.UNDISPATCHED) {
+                val ready =
+                    try {
+                        withTimeoutOrNull(STARTUP_START_TIMEOUT_MS) { app.startup.await() } != null
+                    } catch (error: CancellationException) {
+                        if (!isActive) throw error
+                        false
+                    }
+                if (ready) {
+                    handleStartCommand(intent, flags, startId, foregroundStart)
+                } else {
+                    // Do not stay foreground for a command that startup will never let us handle.
+                    if (foregroundStart && !::player.isInitialized) {
+                        ServiceCompat.stopForeground(this@MusicService, ServiceCompat.STOP_FOREGROUND_REMOVE)
+                    }
+                    stopSelf(startId)
+                }
+            }
+        } else {
+            handleStartCommand(intent, flags, startId, foregroundStart)
+        }
+        return START_NOT_STICKY
+    }
+
+    private fun handleStartCommand(
+        intent: Intent?,
+        flags: Int,
+        startId: Int,
+        foregroundStart: Boolean,
+    ) {
         initializePlaybackIfNeeded(notificationChannelReady = foregroundStart)
         if (!::player.isInitialized) {
             if (foregroundStart) ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
             stopSelf(startId)
-            return START_NOT_STICKY
+            return
         }
         if (foregroundStart) {
             foregroundStartCleanupJob?.cancel()
@@ -3070,7 +3243,6 @@ class MusicService :
                 }
             }
         }
-        return START_NOT_STICKY
     }
 
     private fun toggleFavorite() {
@@ -3223,9 +3395,7 @@ class MusicService :
     }
 
     private suspend fun updateWidgetProgress() {
-        val power = requireNotNull(getSystemService(PowerManager::class.java))
-        val keyguard = requireNotNull(getSystemService(KeyguardManager::class.java))
-        if (!power.isInteractive || keyguard.isKeyguardLocked || !widgetManager.hasProgressWidgets.value) return
+        if (!widgetManager.hasProgressWidgets.value) return
         val song = player.currentSong.value ?: return
         val duration = widgetDuration()
         if (duration <= 0) return
@@ -3382,15 +3552,6 @@ class MusicService :
         return launchFinalPersistence(playbackPersistenceWriter.requestClear())
     }
 
-    private fun launchFinalPersistence(request: PlaybackPersistenceWriter.Request): Job? {
-        finalPlaybackPersistence =
-            CoroutineScope(Dispatchers.IO).launch {
-                runCatching { playbackPersistenceWriter.write(request) }
-                    .onFailure { Timber.e(it, "Failed to persist playback") }
-            }
-        return finalPlaybackPersistence
-    }
-
     internal suspend fun awaitPlaybackRestore() = playbackRestoreJob.join()
 
     private suspend fun restorePersistedPlayback() {
@@ -3401,18 +3562,17 @@ class MusicService :
         }
         val expectedQueueSessionId = queueCoordinator.queueSessionId
         try {
-            finalPlaybackPersistence?.join()
-            val raw = withContext(Dispatchers.IO) { Settings.shared.persistentPlaybackState }
-            if (raw.isBlank()) {
+            awaitFinalPlaybackState()
+            val saved = withContext(Dispatchers.IO) { restorePlayerState() }
+            if (saved == null) {
                 Settings.shared.pendingContinuePlayback = false
                 return
             }
             val restoreModes = Settings.shared.rememberShuffleAndRepeat
             val blocked = queueBlockFilter()
-            val position = withContext(Dispatchers.IO) { Settings.shared.persistentPlaybackPosition }
             val (state, restoredQueue) =
                 withContext(Dispatchers.Default) {
-                    decodePersistPlayerState(raw, position).restoredPlaybackState(restoreModes, blocked)
+                    saved.restoredPlaybackState(restoreModes, blocked)
                 }
             val restoredSongs = restoredQueue.displayedItems
             if (restoredSongs.isEmpty()) {
@@ -3794,7 +3954,6 @@ class MusicService :
     override fun onConfigurationChanged(newConfig: Configuration) {
         super.onConfigurationChanged(newConfig)
         if (::player.isInitialized) {
-            widgetManager.refreshProgressDemand()
             updateWidgetsNow()
         }
     }
@@ -3818,7 +3977,6 @@ class MusicService :
             return
         }
         try {
-            if (::audioManager.isInitialized) audioManager.unregisterAudioDeviceCallback(audioDeviceCallback)
             playbackBenchmark.cancel()
             releasePlaybackState()
         } finally {
@@ -3833,16 +3991,14 @@ class MusicService :
     }
 
     private fun releasePlaybackState() {
-        val checkpoint = saveFinalPlaybackState()
-        updatePodcastProgress()
-        val podcastWrite = podcastProgress.flush()
+        // These writers outlive serviceScope. Only readers need to wait for their writes.
+        saveFinalPlaybackState()
+        val podcastWrite = flushPodcastProgress()
+        if (podcastWrite != null) finalPodcastWrite = podcastWrite
         if (podcastWrite == null) podcastWriterScope.cancel() else podcastWrite.invokeOnCompletion { podcastWriterScope.cancel() }
         // A fading-out song's scrobble is queued before the scope that would finish it is cancelled.
         scrobbleManager.finishFadingOutSession()
-        val historyWrite = listeningHistory.flush()
-        runBlocking {
-            awaitFinalPlaybackCheckpoints(checkpoint, historyWrite, podcastWrite)
-        }
+        listeningHistory.flush()
         isRunning = false
         running.value = false
         if (Settings.shared.enableDiscordIntegration) {
@@ -3852,7 +4008,6 @@ class MusicService :
         AndroidDeviceConnect.manager.remote.detach(syncPlayback.port)
         castManager.closeImmediately()
         serviceScope.cancel()
-        contentResolver.unregisterContentObserver(volumeMuteObserver)
     }
 
     private data class PlaybackFetchResult(

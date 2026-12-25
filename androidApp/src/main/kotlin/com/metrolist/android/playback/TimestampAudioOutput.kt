@@ -19,7 +19,8 @@ internal class TimestampAudioOutput(
     private var stopped = false
     private var pausedPositionUs: Long? = null
 
-    // Serialized on AudioTrack's main-looper routing callback; polled on the playback thread without touching routedDevice.
+    val lastTimestamp: AudioTimestamp? get() = clock.lastTimestamp
+
     @Volatile private var routeGeneration = 0L
     private var observedRouteGeneration = 0L
     private var lastPositionUs = 0L
@@ -118,6 +119,10 @@ internal class AudioTimestampClock(
     private val nanoTime: () -> Long,
 ) {
     private val timestamp = AudioTimestamp()
+
+    // Diagnostics read this only on the playback thread, without another native timestamp query.
+    val lastTimestamp: AudioTimestamp? get() = timestamp.takeIf { previousFrames >= 0L }
+
     private var validFromNs = nanoTime()
     private var lastPollNs = Long.MIN_VALUE
     private var previousFrames = -1L

@@ -1,6 +1,7 @@
 package com.metrolist.android.playback
 
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.utils.WHITESPACE_REGEX
 import com.metrolist.shared.utils.normalizeForSearch
 
 internal object VoiceSearchMatcher {
@@ -96,8 +97,6 @@ internal object VoiceSearchMatcher {
     }
 
     private fun normalizedLowercase(text: String): String = text.normalizeForSearch()
-
-    private val WHITESPACE_REGEX = Regex("\\s+")
 
     private fun tokenize(text: String): List<String> =
         PUNCTUATION_REGEX

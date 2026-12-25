@@ -6,14 +6,9 @@
 package com.metrolist.shared.api.lyrics
 
 import com.metrolist.shared.model.LyricsProvider
-import com.metrolist.shared.model.LyricsTimingKind
 import com.metrolist.shared.model.LyricsWithProvider
 import com.metrolist.shared.network.QuietHttpFailures
-import com.metrolist.shared.repository.prefersLyrics
-import com.metrolist.shared.repository.usableProviderLyrics
-import com.metrolist.shared.settings.Settings
 import io.ktor.client.HttpClient
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.withContext
 
 interface LyricsFetcher {
@@ -23,7 +18,7 @@ interface LyricsFetcher {
         duration: Long?,
         album: String? = null,
         videoId: String? = null,
-        provider: LyricsProvider = LyricsProvider.AUTO,
+        provider: LyricsProvider,
         isVideoContext: Boolean = false,
         singleAttempt: Boolean = false,
     ): LyricsWithProvider?
@@ -34,7 +29,7 @@ interface LyricsFetcher {
         duration: Long?,
         album: String? = null,
         videoId: String? = null,
-        provider: LyricsProvider = LyricsProvider.AUTO,
+        provider: LyricsProvider,
         isVideoContext: Boolean = false,
     ): List<LyricsWithProvider> = listOfNotNull(getLyrics(title, artist, duration, album, videoId, provider, isVideoContext))
 }
@@ -81,7 +76,7 @@ class LyricsClient(
         val durationMs = duration ?: 0L
         val durationSec = durationMs / 1000
         return when (provider) {
-            LyricsProvider.USER -> {
+            LyricsProvider.AUTO, LyricsProvider.USER -> {
                 null
             }
 
@@ -128,52 +123,6 @@ class LyricsClient(
 
             LyricsProvider.YOUTUBE -> {
                 result("YouTube Music") { videoId?.let { youtubeLyricsProvider.getLyrics(it) } }
-            }
-
-            LyricsProvider.AUTO -> {
-                var failure: Exception? = null
-                var lyrics: LyricsWithProvider? = null
-                val providers =
-                    LyricsProvider.automaticFetchOrder(
-                        LyricsProvider.preferredProvidersForFetch(
-                            LyricsProvider.parseUserOrderFromStoredCsv(Settings.shared.lyricsProviderOrder),
-                            LyricsProvider.parseEnabledFromStoredCsv(Settings.shared.lyricsEnabledProviders),
-                            Settings.shared.lyricsYoutubeCaptionsEnabled,
-                        ),
-                    )
-                val preferWords = Settings.shared.preferWordSyncedLyrics
-                val preferredTiming = if (preferWords) LyricsTimingKind.WORD_SYNCED else LyricsTimingKind.LINE_SYNCED
-                for (candidate in providers) {
-                    try {
-                        val result =
-                            getLyrics(
-                                title,
-                                artist,
-                                duration,
-                                album,
-                                videoId,
-                                candidate,
-                                isVideoContext,
-                                singleAttempt = candidate in LyricsProvider.lyprioFallbacks,
-                            )
-                        if (result != null) {
-                            val parsed = LyricsUtils.parseLyrics(result.lyrics)
-                            if (usableProviderLyrics(parsed) &&
-                                lyrics?.let { !prefersLyrics(result, it, providers, preferWords) } != true
-                            ) {
-                                lyrics = result
-                            }
-                        }
-                        if (lyrics?.let { lyricsTimingKind(LyricsUtils.parseLyrics(it.lyrics)) >= preferredTiming } == true) break
-                    } catch (error: CancellationException) {
-                        throw error
-                    } catch (error: Exception) {
-                        failure = error
-                    }
-                }
-
-                if (lyrics == null) failure?.let { throw it }
-                lyrics
             }
         }
     }

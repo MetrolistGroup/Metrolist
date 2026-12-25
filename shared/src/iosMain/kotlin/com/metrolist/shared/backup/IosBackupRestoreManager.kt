@@ -308,6 +308,7 @@ class IosBackupRestoreManager(
         val archivePath = "$destinationPath.${NSUUID().UUIDString}.tmp"
         val previousPath = "$destinationPath.${NSUUID().UUIDString}.previous"
         return try {
+            check(!settings.credentialsPending) { "Credentials are still locked" }
             check(!FileSystem.SYSTEM.exists(recoveryPath)) { "An interrupted restore still needs recovery" }
             val destination = resolveFilePath(destinationPath)
             val protectedPaths =
@@ -382,6 +383,9 @@ class IosBackupRestoreManager(
     ): Result<Unit> {
         var databaseClosed = false
         return try {
+            check(!settings.credentialsPending) { "Credentials are still locked" }
+            // A secret that is already waiting would fail the check that follows the import.
+            settings.checkSecretsSaved()
             check(!FileSystem.SYSTEM.exists(recoveryPath)) { "An interrupted restore still needs recovery" }
             val stagedDatabase = temporaryPath("restore-staged")
             val fileManager = NSFileManager.defaultManager
@@ -432,6 +436,8 @@ class IosBackupRestoreManager(
                             settings.restoreDatabaseLikes(likes, restored.settings?.entries?.mapTo(mutableSetOf()) { it.key })
                         }
                     }
+                    // Rollback skips this check, because a rejected secret must not keep the recovery record and replace the database again.
+                    settings.checkSecretsSaved()
                     finishRestoreRecovery()
                     Result.success(Unit)
                 } catch (error: Throwable) {
@@ -557,26 +563,18 @@ class IosBackupRestoreManager(
         path: String,
         manifest: BackupManifest?,
     ) {
-        withConnection(path, ::validateBackupDatabaseIntegrity)
-        withConnection(path, ::validateBackupDatabaseTriggers)
-        val version = databaseVersion(path)
-        check(version > 0) { "Backup database version is missing or invalid" }
-        requireSupportedBackupDatabaseVersion(version, DATABASE_VERSION)
-        manifest?.databaseVersion?.let { check(it == version) { "Backup database version does not match its manifest" } }
-        if (shouldConvertRestoredDatabase(version, databaseIdentityHash(path), DATABASE_VERSION, databaseIdentityHash(databasePath))) {
-            convertLegacyDatabase(path, version)
-        }
-        validateRoomSchema(path)
-        withConnection(path, ::invalidateRestoredDataRepairs)
-    }
-
-    private suspend fun validateRoomSchema(path: String) {
         val referencePath = temporaryPath("schema-reference")
         val fileManager = NSFileManager.defaultManager
         try {
-            validateAndMigrateBackupDatabase(path, referencePath, BundledSQLiteDriver()) { databasePath ->
-                Room.databaseBuilder<MusicDatabase>(name = databasePath)
-            }
+            prepareRestoredDatabase(
+                path = path,
+                referencePath = referencePath,
+                driver = BundledSQLiteDriver(),
+                backup = withConnection(path, ::readBackupDatabaseInfo),
+                manifest = manifest,
+                currentIdentityHash = runCatching { withConnection(databasePath, ::readRoomIdentityHash) }.getOrNull(),
+                convertLegacy = { version -> convertLegacyDatabase(path, version) },
+            ) { Room.databaseBuilder<MusicDatabase>(name = it) }
         } finally {
             listOf(referencePath, "$referencePath-wal", "$referencePath-shm").forEach {
                 fileManager.removeItemAtPath(it, error = null)
@@ -662,15 +660,6 @@ class IosBackupRestoreManager(
         }
         check(databaseVersion(destination) == DATABASE_VERSION) { "Could not create a current database snapshot" }
     }
-
-    private fun databaseIdentityHash(path: String): String? =
-        runCatching {
-            withConnection(path) { connection ->
-                connection.prepare("SELECT identity_hash FROM room_master_table WHERE id = 42").use {
-                    if (it.step()) it.getText(0) else null
-                }
-            }
-        }.getOrNull()
 
     private fun databaseVersion(path: String): Int =
         withConnection(path) { connection ->
