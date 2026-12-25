@@ -83,6 +83,8 @@ internal fun shouldUseDesktopMiniPlayer(
 @Composable
 internal fun DesktopMiniPlayerContent(
     song: SongItem,
+    playingSongId: String,
+    isLive: Boolean,
     isPlaying: Boolean,
     isLoading: Boolean,
     isGuest: Boolean,
@@ -90,6 +92,7 @@ internal fun DesktopMiniPlayerContent(
     active: Boolean,
     onTogglePlayPause: () -> Unit,
     modifier: Modifier = Modifier,
+    titleModifier: Modifier,
     marqueeModifier: Modifier,
     contentColor: Color,
     secondaryContentColor: Color,
@@ -103,10 +106,8 @@ internal fun DesktopMiniPlayerContent(
     val repeatMode by player.repeatMode.collectAsState()
     val volume by player.volume.collectAsState()
     val volumeLabel = stringResource(Res.string.volume)
-    val playbackResource by player.currentPlaybackResource.collectAsState()
-    val isLive = song.isLive || playbackResource?.isLive == true
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        DesktopMiniPlayerProgress(player, song.id, isPlaying, active, enabled = !isGuest, contentColor)
+        DesktopMiniPlayerProgress(player, playingSongId, isPlaying, active, enabled = !isGuest, contentColor)
         Row(
             modifier = Modifier.fillMaxWidth().weight(1f),
             verticalAlignment = Alignment.CenterVertically,
@@ -126,7 +127,7 @@ internal fun DesktopMiniPlayerContent(
                         if (isLive) {
                             LiveBadge(compact = true)
                         }
-                        Text(song.title, modifier = marqueeModifier, color = contentColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(song.title, modifier = titleModifier, color = contentColor, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     }
                     Text(
                         song.artists.displayNames(),

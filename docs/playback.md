@@ -46,6 +46,10 @@ Metrolist removes matches before choosing the next track for crossfade or gaples
 
 The filtered list uses data from NuclearBlox's SoundProof under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) and [Soul0verAI by xoundbyte](https://github.com/xoundbyte/soul-over-ai) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
+## Mix track titles
+
+When a Mix blend starts, the player shows the incoming song’s title, artists and explicit badge. Likes, sharing and links in that row follow the displayed song. The title stays in place at handoff. Seeking back before the blend, cancelling it or turning Mix off restores the playing song’s details. The queue, playback controls, system media information and listening history follow actual playback throughout.
+
 ## Android track transitions
 
 An eligible Mix pair uses the same player's playlist even with ordinary crossfade enabled. The next song starts at zero if no blend is ready. Otherwise Android replaces the outgoing tail with the rendered blend and sets the incoming window's default position to the first unplayed part of that song. The full song remains seekable. Promotion clears the entry point so repeat starts at zero. Switching Mix on or off during a song can briefly rebuffer at the current position while Media3 selects the renderer again.

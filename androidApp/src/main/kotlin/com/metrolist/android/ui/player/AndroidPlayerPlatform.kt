@@ -295,6 +295,7 @@ class AndroidPlayerPlatform(
     @Composable
     override fun PlayerMenu(
         viewModel: PlayerViewModel,
+        menuSong: SongItem?,
         hasSleepTimerButton: Boolean,
         onDismiss: () -> Unit,
         onNavigateToAlbum: (String) -> Unit,
@@ -308,6 +309,7 @@ class AndroidPlayerPlatform(
         val playbackPitch by playerConnection.playbackPitchFlow.collectAsState()
         AndroidPlayerMenu(
             playerViewModel = viewModel,
+            menuSong = menuSong,
             hasSleepTimerButton = hasSleepTimerButton,
             volume = volume,
             onVolumeChange = playerConnection::setVolume,
@@ -327,13 +329,14 @@ class AndroidPlayerPlatform(
     @Composable
     override fun SongDetailsSheet(
         viewModel: PlayerViewModel,
+        menuSong: SongItem?,
         onDismiss: () -> Unit,
     ) {
         val uiState by viewModel.uiState.collectAsState()
         val detailSong by playerConnection.currentSong.collectAsState()
         val volume by playerConnection.volume.collectAsState()
         AndroidSongDetailsSheet(
-            song = detailSong?.let { it.copy(thumbnail = uiState.currentSong?.displayThumbnail ?: it.thumbnail) },
+            song = menuSong ?: detailSong?.let { it.copy(thumbnail = uiState.currentSong?.displayThumbnail ?: it.thumbnail) },
             playbackResource = playerConnection.getCurrentPlaybackResource(),
             volume = volume,
             onDismiss = onDismiss,

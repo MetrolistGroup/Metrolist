@@ -87,6 +87,7 @@ interface PlayerPlatform {
     @Composable
     fun PlayerMenu(
         viewModel: PlayerViewModel,
+        menuSong: SongItem?,
         hasSleepTimerButton: Boolean,
         onDismiss: () -> Unit,
         onNavigateToAlbum: (String) -> Unit,
@@ -99,6 +100,7 @@ interface PlayerPlatform {
     @Composable
     fun SongDetailsSheet(
         viewModel: PlayerViewModel,
+        menuSong: SongItem?,
         onDismiss: () -> Unit,
     )
 

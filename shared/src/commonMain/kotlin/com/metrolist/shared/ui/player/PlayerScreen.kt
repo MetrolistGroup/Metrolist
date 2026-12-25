@@ -203,12 +203,15 @@ import com.metrolist.shared.generated.resources.switch_to_video
 import com.metrolist.shared.generated.resources.unknown
 import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.generated.resources.video
+import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerThumbnailStyle
 import com.metrolist.shared.settings.PlayerType
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.LocalPlayerImmersiveMode
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
@@ -247,6 +250,7 @@ import com.metrolist.shared.ui.components.formatSleepTimerRemaining
 import com.metrolist.shared.ui.components.hasPreviousTrack
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isLightPlayerAppTheme
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.lyrics.LocalCompactPlayerLyrics
 import com.metrolist.shared.ui.components.lyrics.LyricsContrastScrim
 import com.metrolist.shared.ui.components.lyrics.LyricsOffsetEditor
@@ -1006,14 +1010,6 @@ fun PlayerScreen(
     val duration = if (currentSong?.id == uiState.currentSong?.id) uiState.duration else currentSong?.duration ?: 0L
     val queueItems = uiState.queueItems
     val currentQueueIndex = uiState.currentQueueIndex
-    val isLiked = currentSong?.isLiked == true
-    // While the previous track stays on screen during an artwork load, song actions would target the next track.
-    val displaysPlayingSong = currentSong?.id == uiState.currentSong?.id
-    val toggleDisplayedLike = { if (displaysPlayingSong) viewModel.toggleLike() }
-    val shareDisplayedSong = { if (displaysPlayingSong) viewModel.shareSong() }
-    val copyDisplayedSongLink: (() -> Unit) -> Unit = { onCopied ->
-        if (displaysPlayingSong && viewModel.copySongLink() != null) onCopied()
-    }
     SideEffect { onLyricsVisibleChange(uiState.isLyricsVisible) }
 
     val platform = LocalPlayerPlatform.current
@@ -1088,6 +1084,7 @@ fun PlayerScreen(
             )
 
     var showPlayerMenu by remember { mutableStateOf(false) }
+    var menuSong by remember { mutableStateOf<SongItem?>(null) }
     var showSongDetails by remember { mutableStateOf(false) }
     var showSleepTimerDialog by remember { mutableStateOf(false) }
     var showLyricsMenu by remember { mutableStateOf(false) }
@@ -1610,6 +1607,50 @@ fun PlayerScreen(
             val automixArtwork = if (contentActive) platform.automixArtwork() else null
             val artworkCrossfadeProgress = artworkCrossfade.progressProvider
 
+            // After a Mix handoff or skip, don't restore the old title while its cover is retained.
+            var showedIncoming by remember(currentSong?.id) { mutableStateOf(false) }
+            val waitingForCover = currentSong?.id != uiState.currentSong?.id
+            val titleBase = if (waitingForCover && showedIncoming) uiState.currentSong else currentSong
+            val incomingSong =
+                if (!contentActive && playerContentState.isPositionActive && !queueCoversPlayer) {
+                    // The artwork collector sleeps while dragging the player sheet.
+                    rememberAutomixSong(viewModel.automixArtworkState, titleBase?.id, !castState.isConnected)
+                } else {
+                    automixArtwork.automixSong(titleBase?.id)?.let { SongMetadataState.displayed(it) }
+                }
+            if (!waitingForCover && showedIncoming != (incomingSong != null)) {
+                SideEffect { showedIncoming = incomingSong != null }
+            }
+            val titleSong =
+                if (incomingSong == null) {
+                    titleBase
+                } else {
+                    remember(incomingSong) {
+                        PlayerViewModel.SongUiModel(
+                            id = incomingSong.id,
+                            title = incomingSong.title,
+                            artists = incomingSong.artists,
+                            thumbnail = incomingSong.thumbnail,
+                            duration = incomingSong.duration?.coerceAtLeast(0L)?.times(1000L),
+                            albumId = incomingSong.album?.id,
+                            isExplicit = incomingSong.isExplicit,
+                        )
+                    }
+                }
+            val isLiked = incomingSong?.let { SongLikeState.isLikedAsState(it.id) } ?: (titleSong?.isLiked == true)
+            // A normal song change can retain the previous title while loading its replacement cover.
+            val songForActions = { incomingSong ?: playerConnection?.currentSong?.value?.takeIf { it.id == titleSong?.id } }
+            val toggleDisplayedLike: () -> Unit = { songForActions()?.let { viewModel.toggleLike(it) } }
+            val shareDisplayedSong: () -> Unit = { songForActions()?.let { viewModel.shareSong(it) } }
+            val copyDisplayedSongLink: (() -> Unit) -> Unit = { onCopied ->
+                if (songForActions()?.let { viewModel.copySongLink(it) } != null) onCopied()
+            }
+
+            fun openPlayerMenu(song: SongItem? = null) {
+                menuSong = song
+                showPlayerMenu = true
+            }
+
             val canvasVisible = artworkAllowedOnNetwork && contentActive && !showVideoSurface && !uiState.isLyricsVisible
             DisposableEffect(viewModel, canvasVisible) {
                 viewModel.setCanvasVisible(canvasVisible)
@@ -1960,6 +2001,7 @@ fun PlayerScreen(
                                 backHandlerEnabled = isPlayerBackHandlerEnabled,
                                 viewModel = viewModel,
                                 currentSong = currentSong,
+                                titleSong = titleSong,
                                 isPlaying = isPlaying,
                                 duration = duration,
                                 isLiked = isLiked,
@@ -1971,7 +2013,7 @@ fun PlayerScreen(
                                 onShareSong = shareDisplayedSong,
                                 onAltShareSong = copyDisplayedSongLink,
                                 onToggleFullscreen = viewModel::toggleFullscreen,
-                                onShowPlayerMenu = { showPlayerMenu = true },
+                                onShowPlayerMenu = { openPlayerMenu() },
                                 onShowSleepTimer = { showSleepTimerDialog = true },
                                 onOpenCast = openCastDialog,
                                 isCasting = castState.isConnected,
@@ -1987,6 +2029,7 @@ fun PlayerScreen(
                                     onLyricsOffsetChange = { offset -> currentSong?.let { viewModel.setLyricsOffset(it.id, offset) } },
                                     onDoneLyricsOffset = { showLyricsOffsetEditor = false },
                                     currentSong = currentSong,
+                                    titleSong = titleSong,
                                     replacementArtworkReady = replacementArtworkReady,
                                     crossfadeNextArtworkUrl = crossfadeNextArtworkUrl,
                                     artworkCrossfadeProgress = artworkCrossfadeProgress,
@@ -2004,7 +2047,7 @@ fun PlayerScreen(
                                     onShowSleepTimer = { showSleepTimerDialog = true },
                                     onShowLyricsMenu = openLyricsMenu,
                                     onOpenQueue = ::openQueueSheet,
-                                    onShowPlayerMenu = { showPlayerMenu = true },
+                                    onShowPlayerMenu = { openPlayerMenu() },
                                     onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
                                     onShareSong = { shareDisplayedSong() },
                                     onAltShareSong = copyDisplayedSongLink,
@@ -2040,6 +2083,7 @@ fun PlayerScreen(
                                     onLyricsOffsetChange = { offset -> currentSong?.let { viewModel.setLyricsOffset(it.id, offset) } },
                                     onDoneLyricsOffset = { showLyricsOffsetEditor = false },
                                     currentSong = currentSong,
+                                    titleSong = titleSong,
                                     replacementArtworkReady = replacementArtworkReady,
                                     crossfadeNextArtworkUrl = crossfadeNextArtworkUrl,
                                     artworkCrossfadeProgress = artworkCrossfadeProgress,
@@ -2057,7 +2101,8 @@ fun PlayerScreen(
                                     onShowSleepTimer = { showSleepTimerDialog = true },
                                     onShowLyricsMenu = openLyricsMenu,
                                     onOpenQueue = ::openQueueSheet,
-                                    onShowPlayerMenu = { showPlayerMenu = true },
+                                    onShowTitleMenu = { openPlayerMenu(incomingSong) },
+                                    onShowPlayerMenu = { openPlayerMenu() },
                                     onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
                                     onShareSong = { shareDisplayedSong() },
                                     onAltShareSong = copyDisplayedSongLink,
@@ -2866,7 +2911,7 @@ fun PlayerScreen(
                                         ) {
                                             val titleEffectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
                                             AnimatedContent(
-                                                targetState = currentSong,
+                                                targetState = titleSong,
                                                 contentKey = { it?.id },
                                                 transitionSpec = {
                                                     (fadeIn(titleEffectsSpec) togetherWith fadeOut(titleEffectsSpec))
@@ -2888,7 +2933,9 @@ fun PlayerScreen(
                                                         Modifier
                                                     },
                                             ) { displayedSong ->
+                                                val outgoingTitle = displayedSong?.id != titleSong?.id
                                                 Column(
+                                                    modifier = if (outgoingTitle) Modifier.blockInput(true) else Modifier,
                                                     verticalArrangement = Arrangement.spacedBy(4.dp),
                                                 ) {
                                                     Text(
@@ -2906,6 +2953,7 @@ fun PlayerScreen(
                                                         overflow = TextOverflow.Ellipsis,
                                                         modifier =
                                                             Modifier
+                                                                .automixTitle(incomingSong != null && !outgoingTitle)
                                                                 .clickable(enabled = displayedSong?.albumId != null) {
                                                                     displayedSong?.albumId?.let(onNavigateToAlbum)
                                                                 }.then(
@@ -3004,7 +3052,7 @@ fun PlayerScreen(
                                                 },
                                                 onShowPlayerMenu = {
                                                     hapticManager.perform(HapticEvent.PRESS)
-                                                    showPlayerMenu = true
+                                                    openPlayerMenu(incomingSong)
                                                 },
                                                 buttonColor = playerInactiveControlContainerColor(),
                                                 onButtonColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -3356,7 +3404,7 @@ fun PlayerScreen(
                                                 onToggleRepeat = viewModel::toggleRepeat,
                                                 navigationBarBottomPadding = navigationBarBottomPadding,
                                                 onOpenQueue = ::openQueueSheet,
-                                                onShowPlayerMenu = { showPlayerMenu = true },
+                                                onShowPlayerMenu = { openPlayerMenu() },
                                                 isLyricsVisible = uiState.isLyricsVisible,
                                                 onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
                                                 isVideoAvailable = uiState.isVideoAvailable,
@@ -3541,6 +3589,7 @@ fun PlayerScreen(
                             PopupVisibility(visible = showPlayerMenu) {
                                 platform.PlayerMenu(
                                     viewModel = viewModel,
+                                    menuSong = menuSong,
                                     hasSleepTimerButton = hasSleepTimerButton,
                                     onDismiss = { showPlayerMenu = false },
                                     onNavigateToAlbum = onNavigateToAlbum,
@@ -3555,7 +3604,11 @@ fun PlayerScreen(
                             }
 
                             PopupVisibility(visible = showSongDetails) {
-                                platform.SongDetailsSheet(viewModel = viewModel, onDismiss = { showSongDetails = false })
+                                platform.SongDetailsSheet(
+                                    viewModel = viewModel,
+                                    menuSong = menuSong,
+                                    onDismiss = { showSongDetails = false },
+                                )
                             }
 
                             PopupVisibility(visible = showSleepTimerDialog) {

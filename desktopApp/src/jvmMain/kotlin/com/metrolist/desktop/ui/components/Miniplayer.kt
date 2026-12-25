@@ -433,8 +433,10 @@ private fun StandardMiniplayer(
                     }
 
                     Column(modifier = Modifier.weight(1f)) {
+                        val incoming = rememberDesktopAutomixSong()
+                        val shownTrack = incoming ?: PlayerState.currentTrack
                         Text(
-                            text = PlayerState.currentTrack?.title ?: stringResource(Res.string.no_track_playing),
+                            text = shownTrack?.title ?: stringResource(Res.string.no_track_playing),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = colorScheme.onSurface,
@@ -442,6 +444,7 @@ private fun StandardMiniplayer(
                             overflow = TextOverflow.Ellipsis,
                             modifier =
                                 Modifier
+                                    .desktopAutomixTitle(incoming != null)
                                     .fillMaxWidth()
                                     .padding(end = 84.dp)
                                     .playbackMarquee(
@@ -459,7 +462,7 @@ private fun StandardMiniplayer(
                                         .padding(end = 84.dp),
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                val artists = PlayerState.currentTrack?.artists ?: emptyList()
+                                val artists = shownTrack?.artists ?: emptyList()
                                 ArtistSubtitle(
                                     artists = artists,
                                     onArtistClick = { artistId ->
@@ -477,7 +480,7 @@ private fun StandardMiniplayer(
                                                 velocity = 30.dp,
                                             ),
                                 )
-                                val album = PlayerState.currentTrack?.album
+                                val album = shownTrack?.album
                                 if (album != null && album.name.isNotBlank()) {
                                     Text(
                                         " • ",
@@ -765,8 +768,10 @@ private fun FocusModeMiniplayer(
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.Center,
                     ) {
+                        val incoming = rememberDesktopAutomixSong()
+                        val shownTrack = incoming ?: PlayerState.currentTrack
                         Text(
-                            text = PlayerState.currentTrack?.title ?: stringResource(Res.string.no_track_playing),
+                            text = shownTrack?.title ?: stringResource(Res.string.no_track_playing),
                             style = MaterialTheme.typography.titleMedium,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
@@ -775,6 +780,7 @@ private fun FocusModeMiniplayer(
                             overflow = TextOverflow.Ellipsis,
                             modifier =
                                 Modifier
+                                    .desktopAutomixTitle(incoming != null)
                                     .fillMaxWidth()
                                     .playbackMarquee(
                                         iterations = 1,
@@ -783,7 +789,7 @@ private fun FocusModeMiniplayer(
                                     ),
                         )
                         ArtistSubtitle(
-                            artists = PlayerState.currentTrack?.artists.orEmpty(),
+                            artists = shownTrack?.artists.orEmpty(),
                             onArtistClick = { artistId ->
                                 ArtistState.fetchArtistData(artistId)
                                 ComposeTrayManager.showWindow()

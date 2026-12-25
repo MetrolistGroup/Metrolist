@@ -45,6 +45,7 @@ import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SleepTimerDialog
 import com.metrolist.shared.ui.components.TempoPitchControls
 import com.metrolist.shared.ui.components.isDislikedAsState
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.equalizer.EqualizerDialog
 import com.metrolist.shared.ui.equalizer.MetroEqSheet
@@ -156,6 +157,7 @@ internal class MobilePlayerPlatform(
     @Composable
     override fun PlayerMenu(
         viewModel: PlayerViewModel,
+        menuSong: SongItem?,
         hasSleepTimerButton: Boolean,
         onDismiss: () -> Unit,
         onNavigateToAlbum: (String) -> Unit,
@@ -165,7 +167,7 @@ internal class MobilePlayerPlatform(
         extraActions: List<PlayerMenuAction>,
     ) {
         val uiState by viewModel.uiState.collectAsState()
-        val song = uiState.currentSong?.toSongItem() ?: return onDismiss()
+        val song = menuSong ?: uiState.currentSong?.toSongItem() ?: return onDismiss()
         val deleteUploadAction = rememberDeleteUploadAction(song, database, onDismiss)
         val isDownloaded = song.id in downloadedSongIds()
         val playerSession = LocalPlayerSession.current
@@ -272,12 +274,12 @@ internal class MobilePlayerPlatform(
                 songMediaMenuModel(
                     song = song,
                     deleteUploadAction = deleteUploadAction,
-                    isLiked = uiState.isLiked,
+                    isLiked = if (menuSong != null) SongLikeState.isLikedAsState(song.id) else uiState.isLiked,
                     isDisliked = SongLikeState.isDislikedAsState(song.id),
                     isGuest = isGuest,
                     onSuggestToHost = { listenTogether.suggestTrack(song) },
                     onDismiss = onDismiss,
-                    onLike = viewModel::toggleLike,
+                    onLike = { if (menuSong != null) viewModel.toggleLike(menuSong) else viewModel.toggleLike() },
                     onDislike = playerSession?.let { { it.toggleDislike(song) } },
                     onBlockArtist =
                         song.artists.firstOrNull { it.id != null }?.let { artist ->
@@ -289,8 +291,8 @@ internal class MobilePlayerPlatform(
                     onDownload = { if (isDownloaded) onRemoveDownloads(listOf(song.id)) else onDownloadSongs(listOf(song)) },
                     onGoToArtist = onNavigateToArtist,
                     onGoToAlbum = song.album?.id?.let { albumId -> { onNavigateToAlbum(albumId) } },
-                    onShare = viewModel::shareSong,
-                    onAltShare = { viewModel.copySongLink() },
+                    onShare = { viewModel.shareSong(song) },
+                    onAltShare = { viewModel.copySongLink(song) },
                     isPlayerMenu = true,
                     onShowDetails = onShowSongDetails,
                     additionalActions =
@@ -328,11 +330,12 @@ internal class MobilePlayerPlatform(
     @Composable
     override fun SongDetailsSheet(
         viewModel: PlayerViewModel,
+        menuSong: SongItem?,
         onDismiss: () -> Unit,
     ) {
         val controller = LocalPlaybackController.current
         val state by controller.state.collectAsState()
-        MobileSongDetailsSheet(state = state, database = database, onDismiss = onDismiss)
+        MobileSongDetailsSheet(state = state, song = menuSong ?: state.currentSong, database = database, onDismiss = onDismiss)
     }
 
     @Composable

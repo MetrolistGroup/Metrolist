@@ -223,6 +223,7 @@ internal fun TabletPlayerContent(
     onLyricsOffsetChange: (Int) -> Unit,
     onDoneLyricsOffset: () -> Unit,
     currentSong: PlayerViewModel.SongUiModel?,
+    titleSong: PlayerViewModel.SongUiModel?,
     replacementArtworkReady: Boolean,
     crossfadeNextArtworkUrl: String?,
     artworkCrossfadeProgress: () -> Float,
@@ -545,7 +546,7 @@ internal fun TabletPlayerContent(
                             Spacer(modifier = Modifier.height(if (shortHeight) 12.dp else 24.dp))
 
                             Text(
-                                text = currentSong?.title ?: stringResource(Res.string.unknown),
+                                text = titleSong?.title ?: stringResource(Res.string.unknown),
                                 style = if (shortHeight) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = textBackgroundColor,
@@ -557,10 +558,11 @@ internal fun TabletPlayerContent(
                                     Modifier
                                         .fillMaxWidth()
                                         .clipToBounds()
-                                        .clickable(enabled = currentSong?.albumId != null) {
-                                            currentSong?.albumId?.let(onNavigateToAlbum)
+                                        .automixTitle(titleSong?.id != currentSong?.id)
+                                        .clickable(enabled = titleSong?.albumId != null) {
+                                            titleSong?.albumId?.let(onNavigateToAlbum)
                                         }.then(
-                                            currentSong?.let { song ->
+                                            titleSong?.let { song ->
                                                 rememberTrackMarquee(
                                                     trackId = song.id,
                                                     enabled = LocalPlayerContentActive.current,
@@ -573,7 +575,7 @@ internal fun TabletPlayerContent(
                             Spacer(modifier = Modifier.height(6.dp))
 
                             PlayerArtistLine(
-                                artists = currentSong?.artists,
+                                artists = titleSong?.artists,
                                 onNavigateToArtist = onNavigateToArtist,
                                 iterations = if (LocalPlayerContentActive.current) 1 else 0,
                                 style = MaterialTheme.typography.titleMedium,
@@ -977,6 +979,7 @@ internal fun LandscapePlayerContent(
     onLyricsOffsetChange: (Int) -> Unit,
     onDoneLyricsOffset: () -> Unit,
     currentSong: PlayerViewModel.SongUiModel?,
+    titleSong: PlayerViewModel.SongUiModel?,
     replacementArtworkReady: Boolean,
     crossfadeNextArtworkUrl: String?,
     artworkCrossfadeProgress: () -> Float,
@@ -994,6 +997,7 @@ internal fun LandscapePlayerContent(
     onShowSleepTimer: () -> Unit,
     onShowLyricsMenu: () -> Unit,
     onOpenQueue: () -> Unit,
+    onShowTitleMenu: () -> Unit,
     onShowPlayerMenu: () -> Unit,
     onIsLyricsVisibleChange: (Boolean) -> Unit,
     onShareSong: () -> Unit,
@@ -1139,11 +1143,11 @@ internal fun LandscapePlayerContent(
         val isClassic = playerType == PlayerType.CLASSIC
         val isVintage = playerType == PlayerType.VINTAGE
 
-        val overflowButton: @Composable () -> Unit = {
+        val overflowButton: @Composable (() -> Unit) -> Unit = { openMenu ->
             FilledIconButton(
                 onClick = {
                     hapticManager.perform(HapticEvent.PRESS)
-                    onShowPlayerMenu()
+                    openMenu()
                 },
                 shapes = IconButtonDefaults.shapes(shape = CircleShape),
                 colors =
@@ -1221,19 +1225,21 @@ internal fun LandscapePlayerContent(
         val overlayNowPlaying: @Composable (Modifier) -> Unit = { modifier ->
             Column(modifier) {
                 Text(
-                    text = currentSong?.title ?: stringResource(Res.string.unknown),
+                    text = titleSong?.title ?: stringResource(Res.string.unknown),
                     style = if (compactHeight) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineSmall,
                     color = Color.White,
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier =
-                        Modifier.clickable(enabled = currentSong?.albumId != null) {
-                            currentSong?.albumId?.let(onNavigateToAlbum)
-                        },
+                        Modifier
+                            .automixTitle(titleSong?.id != currentSong?.id)
+                            .clickable(enabled = titleSong?.albumId != null) {
+                                titleSong?.albumId?.let(onNavigateToAlbum)
+                            },
                 )
                 PlayerArtistLine(
-                    artists = currentSong?.artists,
-                    isExplicit = currentSong?.isExplicit == true,
+                    artists = titleSong?.artists,
+                    isExplicit = titleSong?.isExplicit == true,
                     onNavigateToArtist = onNavigateToArtist,
                     iterations = if (LocalPlayerContentActive.current) 1 else 0,
                     style = MaterialTheme.typography.bodyLarge,
@@ -1321,7 +1327,7 @@ internal fun LandscapePlayerContent(
                         buttonGroup(Modifier.weight(1f, fill = false))
 
                         Box(modifier = Modifier.padding(start = 8.dp)) {
-                            overflowButton()
+                            overflowButton(onShowPlayerMenu)
                         }
                     }
                 }
@@ -1630,7 +1636,7 @@ internal fun LandscapePlayerContent(
                                     contentDescription = stringResource(Res.string.collapse),
                                     onClick = { viewModel.setLyricsExpanded(false) },
                                 )
-                                overflowButton()
+                                overflowButton(onShowTitleMenu)
                             }
                         }
                     }
@@ -1692,7 +1698,7 @@ internal fun LandscapePlayerContent(
                                 }
                                 Column(modifier = Modifier.weight(1f)) {
                                     Text(
-                                        text = currentSong?.title ?: stringResource(Res.string.unknown),
+                                        text = titleSong?.title ?: stringResource(Res.string.unknown),
                                         style =
                                             if (compactHeight) {
                                                 MaterialTheme.typography.titleLarge
@@ -1707,10 +1713,11 @@ internal fun LandscapePlayerContent(
                                             Modifier
                                                 .fillMaxWidth()
                                                 .clipToBounds()
-                                                .clickable(enabled = currentSong?.albumId != null) {
-                                                    currentSong?.albumId?.let(onNavigateToAlbum)
+                                                .automixTitle(titleSong?.id != currentSong?.id)
+                                                .clickable(enabled = titleSong?.albumId != null) {
+                                                    titleSong?.albumId?.let(onNavigateToAlbum)
                                                 }.then(
-                                                    currentSong?.let { song ->
+                                                    titleSong?.let { song ->
                                                         rememberTrackMarquee(
                                                             trackId = song.id,
                                                             enabled = LocalPlayerContentActive.current,
@@ -1720,8 +1727,8 @@ internal fun LandscapePlayerContent(
                                                 ),
                                     )
                                     PlayerArtistLine(
-                                        artists = currentSong?.artists,
-                                        isExplicit = currentSong?.isExplicit == true,
+                                        artists = titleSong?.artists,
+                                        isExplicit = titleSong?.isExplicit == true,
                                         onNavigateToArtist = onNavigateToArtist,
                                         iterations = if (LocalPlayerContentActive.current) 1 else 0,
                                         style =
@@ -1761,7 +1768,7 @@ internal fun LandscapePlayerContent(
                                         },
                                         onShowPlayerMenu = {
                                             hapticManager.perform(HapticEvent.PRESS)
-                                            onShowPlayerMenu()
+                                            onShowTitleMenu()
                                         },
                                         buttonColor = playerInactiveControlContainerColor(),
                                         onButtonColor = MaterialTheme.colorScheme.onSecondaryContainer,
@@ -2076,7 +2083,7 @@ internal fun LandscapePlayerContent(
                         buttonGroup(Modifier.padding(start = 16.dp))
                     }
                     Spacer(Modifier.width(8.dp))
-                    overflowButton()
+                    overflowButton(onShowPlayerMenu)
                 }
             }
         }

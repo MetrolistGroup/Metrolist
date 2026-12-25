@@ -364,7 +364,7 @@ internal class DesktopQueueTransitions(
                                     armedAutomix = transition
                                     armedRequest = request
                                     armedMixStale = false
-                                    armAutomixArtwork(transition, next, instanceId)
+                                    armAutomixArtwork(transition, next, instanceId, mixingOrigin)
                                     Logger.d("Automix", "Armed $videoId -> ${next.id}, blend at ${transition.fadeStartMs}")
                                 } else {
                                     mixToken = prepare(0L)
@@ -428,6 +428,7 @@ internal class DesktopQueueTransitions(
         transition: AutomixTransition,
         next: SongItem,
         instanceId: Long,
+        mixingOrigin: String,
     ) {
         val current = player.currentSong.value ?: return
         val state = queue.state.value
@@ -435,6 +436,7 @@ internal class DesktopQueueTransitions(
         val incoming = state.entries.getOrNull(state.currentIndex + 1) ?: return
         artwork.arm(
             AutomixArtworkState(
+                mixingOrigin = mixingOrigin,
                 transitionId = "$instanceId:${incoming.key}:${next.id}",
                 outgoingSongId = current.id,
                 incomingSong = next,

@@ -649,7 +649,7 @@ internal class AndroidQueueTransitions(
                     if (mixToken != null && isCurrentMix() && player.armAutomixSplice(mixToken, transition)) {
                         nextTrackPreloadToken = mixToken
                         armedAutomix = ArmedAutomix(mixToken, transition, playbackSong, originalDurationMs)
-                        armAutomixArtwork(trigger.currentPlaybackInstanceId, transition, playbackSong)
+                        armAutomixArtwork(trigger.currentPlaybackInstanceId, transition, playbackSong, origin)
                         Timber.tag(AUTOMIX_TAG).d(
                             "Armed %s -> %s, blend at %d",
                             currentVideoId,
@@ -733,6 +733,7 @@ internal class AndroidQueueTransitions(
         playbackInstanceId: Long,
         transition: AutomixTransition,
         nextSong: SongItem,
+        mixingOrigin: String,
     ) {
         val currentSong = player.currentSong.value ?: return
         val queueState = player.queueState.value
@@ -740,6 +741,7 @@ internal class AndroidQueueTransitions(
         val incoming = queueState.entries.getOrNull(queueState.currentIndex + 1) ?: return
         automixArtwork.arm(
             AutomixArtworkState(
+                mixingOrigin = mixingOrigin,
                 transitionId = "$playbackInstanceId:${incoming.key}:${nextSong.id}",
                 outgoingSongId = currentSong.id,
                 incomingSong = nextSong,
