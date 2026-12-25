@@ -513,8 +513,9 @@ suspend fun loadPlaylistDescription(
     entity?.description?.let { return it }
     val remoteId = remotePlaylistId(entity, playlist.id) ?: return null
     val page = repository.getPlaylistPageData(remoteId, applyContentFilters = false, removeUnavailablePlaylistOnNotFound = false)
-    check(!page.isOffline) { "Playlist description is only available online" }
-    return checkNotNull(page.sections["header"]?.firstOrNull() as? PlaylistItem).description
+    // Without a header the description is unknown, not empty.
+    check(!page.isOffline && page.hasPlaylistHeader) { "Playlist description is unavailable" }
+    return (page.sections["header"]?.firstOrNull() as? PlaylistItem)?.description
 }
 
 suspend fun setStoredPlaylistCover(
