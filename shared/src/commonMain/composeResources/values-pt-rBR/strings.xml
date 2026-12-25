@@ -20,7 +20,7 @@
     </plurals>
     <!-- Home -->
     <string name="history">Histórico de reprodução</string>
-    <string name="recently_played">Ouvidas recentemente</string>
+    <string name="recently_played">Reproduzidas recentemente</string>
     <string name="mood_and_genres">Humor e gêneros</string>
     <string name="account">Conta</string>
     <string name="quick_picks">Escolhas rápidas</string>
@@ -138,7 +138,7 @@
     <string name="lyrics_capability_unsynced">Não-sincronizada</string>
     <string name="lyrics_youtube_captions">Legendas do YouTube</string>
     <string name="search_lyrics">Pesquisar letra</string>
-    <string name="lyrics_search_online_query">Letra %1$s %2$s</string>
+    <string name="lyrics_search_online_query">Letras de %1$s %2$s</string>
     <string name="select_songs">Selecionar músicas</string>
     <string name="edit_song">Editar música</string>
     <string name="song_title">Nome da música</string>
@@ -199,7 +199,7 @@
     <string name="sleep_timer_finish_song">Finalizar música atual</string>
     <string name="sleep_timer_finish_song_description">Continuar tocando até o fim da última música</string>
     <string name="sleep_timer_fade">Desvanecer</string>
-    <string name="sleep_timer_fade_description">Diminuir o volume no último minuto</string>
+    <string name="sleep_timer_fade_description">Diminui o volume ao longo do último minuto</string>
     <string name="sleep_timer_end_of_playlist_description">Temporizador de sono: fim da playlist</string>
     <string name="stopping_at_end_of_playlist">Parar no fim da playlist</string>
     <string name="error_unknown">Erro desconhecido</string>
@@ -335,7 +335,7 @@
     <string name="hidden_home_items">Ocultado da tela inicial</string>
     <string name="hidden_home_items_desc">Mostrar e reexibir artistas e podcasts ocultos da tela inicial. Os itens fixados explicitamente no Acesso rápido permanecem visíveis.</string>
     <string name="hidden_home_items_empty">Nenhum item oculto da Tela inicial</string>
-    <string name="show_on_home">Mostrar na Tela inicial</string>
+    <string name="show_on_home">Exibir na Tela inicial</string>
     <string name="show_again">Mostrar novamente</string>
     <string name="restore_hidden_item_title">Mostrar novamente?</string>
     <string name="restore_hidden_item_message">Mostrar "%1$s" novamente?</string>
@@ -584,6 +584,9 @@
     <string name="lyrics_provider_kugou_description">LRC sincronizado por linha com correspondência de duração, especialmente útil para música chinesa e asiática</string>
     <string name="lyrics_provider_paxsenix_description">Pesquisa na Apple Music e obtém letras sincronizadas, vocais de fundo e transliterações</string>
     <string name="lyrics_provider_lyrics_plus_description">Fonte com vários backends, incluindo a duração das palavras ou linhas, os papéis do cantor, vocais de fundo e transliterações</string>
+    <string name="lyrics_provider_youtube_captions_description">Legendas do exato vídeo no YouTube, com sincronização por palavra quando disponível</string>
+    <string name="lyrics_provider_youtube_music_description">Letras sincronizadas por linha ou não-sincronizadas do YouTube Music</string>
+    <string name="lyrics_provider_simpmusic_description">Letras da comunidade correspondidas por ID do YouTube. A verificação automática usa essa fonte apenas para videoclipes.</string>
     <string name="lyrics_provider_unknown_description">Fonte de letra adicional</string>
     <string name="lyrics_text_position_left">Esquerda</string>
     <string name="lyrics_text_position_center">Centro</string>
@@ -975,6 +978,7 @@
     <string name="device_connect_pair_code_accessibility">Código de pareamento: %1$s</string>
     <string name="device_connect_waiting_peer">Aguardando o outro dispositivo…</string>
     <string name="device_connect_forget">Esquecer</string>
+    <string name="device_connect_forget_failed">Não foi possível salvar que esse dispositivo foi esquecido. Reinicie o Metrolist e verifique que o dispositivo não está pareado.</string>
     <string name="device_connect_forget_message">Este dispositivo deve ser emparelhado novamente antes de poder se reconectar.</string>
     <string name="device_connect_offline">Offline</string>
     <string name="device_connect_device_type_android_phone">Celular Android</string>
@@ -1011,6 +1015,9 @@
     <string name="ai_openrouter_oauth_active">Conectado com OpenRouter. O aplicativo ignora a chave da API abaixo enquanto você estiver conectado.</string>
     <string name="ai_model_same_as_translation">Igual ao modelo de tradução</string>
     <string name="ai_model_search">Pesquisar modelos</string>
+    <string name="ai_model_recommended">Recomendado para letras</string>
+    <string name="ai_model_others">Outros modelos, não testados para letras</string>
+    <string name="ai_model_show_all">Exibir todos os modelos</string>
     <string name="ai_model_custom_id">Usar ID de modelo personalizado</string>
     <string name="ai_model_price">%1$s entrada / %2$s saída por 1M de tokens</string>
     <string name="ai_model_free">Grátis</string>
@@ -1039,6 +1046,7 @@
     <string name="ai_api_key_optional">Opcional, os modelos gratuitos funcionam sem chave</string>
     <string name="ai_system_prompt_label">Prompt de sistema</string>
     <string name="ai_translation_enable">Traduzir letras</string>
+    <string name="ai_translation_enable_online_description">Exibir letras na sua língua abaixo das palavras originais. O Metrolist envia as palavras da música para um serviço online de IA.</string>
     <string name="ai_translation_mode_literal">Tradução</string>
     <string name="ai_translation_mode_transcribed">Transcrição</string>
     <string name="device_language">Idioma do dispositivo</string>
@@ -1306,10 +1314,13 @@
     <string name="start_typing_to_search_music">Comece a digitar para pesquisar no YouTube Music</string>
     <string name="statistics_activity">Atividade</string>
     <string name="statistics_duration_hours_minutes">%1$dh %2$dm</string>
+    <string name="statistics_duration_minutes">%1$dm</string>
     <string name="statistics_lifetime">Todo o tempo</string>
     <string name="statistics_listening_habits">Hábitos de escuta</string>
     <string name="statistics_overview">Visão geral</string>
     <string name="statistics_period_summary">Em %1$s você ouviu %2$s por %3$s.</string>
+    <string name="statistics_period_summary_no_time">%1$s: %2$s.</string>
+    <string name="statistics_play_count_duration">%1$s · %2$s</string>
     <string name="statistics_time">Tempo</string>
     <string name="statistics_top_albums">Top álbuns</string>
     <string name="statistics_top_artists">Top artistas</string>
@@ -1347,10 +1358,13 @@
     <string name="use_suggestion">Usar sugestão</string>
     <string name="song">Música</string>
     <string name="video">Vídeo</string>
+    <string name="song_share_link">Links da música</string>
+    <string name="song_share_link_description">song.link abre uma página com a música em outros serviços. Links com um carimbo de data/hora e episódios de podcasts sempre usam o YouTube Music.</string>
     <string name="you">Você</string>
     <!-- Shared Compose UI -->
     <string name="library_sort_updated">Atualizado</string>
     <string name="library_empty">Sua biblioteca está vazia</string>
+    <string name="library_albums_liked_empty">Nenhum álbum curtido. Vá para Biblioteca para ver álbuns das músicas na sua biblioteca.</string>
     <string name="new_playlist">Nova playlist</string>
     <string name="new_label">Novo</string>
     <string name="sort_options">Ordem de opções</string>
@@ -1363,6 +1377,7 @@
     <string name="top_period_past_week">Última semana</string>
     <string name="top_period_past_month">Último mês</string>
     <string name="top_period_past_year">Último ano</string>
+    <string name="playlist_lock">Travar</string>
     <string name="playlist_reorder">Reordenar</string>
     <string name="statistics_no_data">Sem dados</string>
     <string name="repeat">Repetir</string>
@@ -1985,7 +2000,6 @@
     <string name="shortcut_toggle_shortcuts">Ativar a folha de atalhos</string>
     <string name="shortcut_developer_log">Visualizador de log do desenvolvedor</string>
     <string name="shortcut_dismiss_dialogs">Descartar / fechar diálogos ou tela cheia</string>
-    <string name="shortcut_reload_app">Recarregar aplicativo</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Adicionar romanização abaixo das letras</string>
     <string name="allow_song_to_be_liked_again">Permitir que esta música seja curtida novamente</string>

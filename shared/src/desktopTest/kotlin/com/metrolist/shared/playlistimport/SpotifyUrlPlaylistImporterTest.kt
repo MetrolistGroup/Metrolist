@@ -242,9 +242,12 @@ class SpotifyUrlPlaylistImporterTest {
                     album = "Selected-language album",
                     track = "Selected-language track",
                 )
-            SpotifyUrlPlaylistImporter.resetClientForTests(
-                HttpClient(MockEngine { respondHtml(html) }),
-            )
+            val engine =
+                MockEngine { request ->
+                    val type = if (request.url.toString().contains("/embed/album/")) "album" else "playlist"
+                    respondHtml(html.replace("\"type\": \"playlist\"", "\"type\": \"$type\""))
+                }
+            SpotifyUrlPlaylistImporter.resetClientForTests(HttpClient(engine))
 
             val result =
                 UnifiedPlaylistImporter
@@ -253,6 +256,9 @@ class SpotifyUrlPlaylistImporterTest {
 
             assertEquals(fallbackTitles.playlist, result.title)
             assertEquals(ImportSourceType.SPOTIFY, result.provider)
+            val album = SpotifyUrlPlaylistImporter.loadPlaylist("spotify:album:test", fallbackTitles).getOrThrow()
+            assertEquals(fallbackTitles.album, album.title)
+            assertEquals("", album.tracks.single().album)
         }
 
     @Test
@@ -265,8 +271,8 @@ class SpotifyUrlPlaylistImporterTest {
                     {"title": null, "subtitle": "Artist"},
                     {"subtitle": "Artist"},
                     {"title": "   ", "subtitle": "Artist"},
-                    {"title": "Real track", "subtitle": null},
-                    {"title": "null", "subtitle": "null"}
+                    {"title": "Real track", "subtitle": null, "album": {"name": "Source album"}, "duration": 180500},
+                    {"title": "null", "subtitle": "null", "album": {"name": null}, "duration": {"totalMilliseconds": []}}
                     """.trimIndent(),
                 )
             val client = HttpClient(MockEngine { respondHtml(html) })
@@ -275,6 +281,25 @@ class SpotifyUrlPlaylistImporterTest {
                 val result = SpotifyUrlPlaylistImporter.loadPlaylist("spotify:playlist:test").getOrThrow()
                 assertEquals(listOf("Real track", "null"), result.tracks.map { it.title })
                 assertEquals(listOf("", "null"), result.tracks.map { it.artist })
+                assertEquals(listOf("Source album", ""), result.tracks.map { it.album })
+                assertEquals(listOf(180L, null), result.tracks.map { it.durationSeconds })
+            } finally {
+                client.close()
+            }
+        }
+
+    @Test
+    fun albumLinkUsesTheAlbumTitleForItsTracks() =
+        runBlocking {
+            val html =
+                createEmbedHtml(1, false)
+                    .replace("\"type\": \"playlist\"", "\"type\": \"album\"")
+                    .replace("\"name\": \"Test Playlist\"", "\"name\": null, \"title\": \"Source album\"")
+            val client = HttpClient(MockEngine { respondHtml(html) })
+            try {
+                SpotifyUrlPlaylistImporter.resetClientForTests(client)
+                val album = SpotifyUrlPlaylistImporter.loadPlaylist("spotify:album:test").getOrThrow()
+                assertEquals("Source album", album.tracks.single().album)
             } finally {
                 client.close()
             }
@@ -500,9 +525,16 @@ class SpotifyUrlPlaylistImporterTest {
                                             null,
                                             "removed",
                                             {"itemV2": null},
-                                            {"track": {"data": {"name": "Track 101", "artists": {"items": [{"profile": {"name": "Artist 101"}}]}}}},
-                                            {"name": "Track 102", "artists": {"items": [{"profile": {"name": "Artist 102"}}]}},
-                                            {"itemV2": {"data": {"name": "Track 103", "artists": {"items": [{"profile": {"name": "Artist 103"}}]}}}}
+                                            {"track": {"data": {
+                                                "name": "Track 101", "artists": {"items": [{"profile": {"name": "Artist 101"}}]},
+                                                "albumOfTrack": {"name": "Record"}, "duration": {"totalMilliseconds": 203456}
+                                            }}},
+                                            {"name": "Track 102", "artists": {"items": [{"profile": {"name": "Artist 102"}}]},
+                                             "albumOfTrack": null, "duration": -5000},
+                                            {"itemV2": {"data": {
+                                                "name": "Track 103", "artists": {"items": [{"profile": {"name": "Artist 103"}}]},
+                                                "duration": null, "trackDuration": {"totalMilliseconds": "165000"}
+                                            }}}
                                         ]
                                     }}}
                                 }
@@ -525,6 +557,8 @@ class SpotifyUrlPlaylistImporterTest {
             assertEquals(103, tracks.size)
             assertEquals(listOf("Track 101", "Track 102", "Track 103"), tracks.takeLast(3).map { it.title })
             assertEquals(listOf("Artist 101", "Artist 102", "Artist 103"), tracks.takeLast(3).map { it.artist })
+            assertEquals(listOf("Record", "", ""), tracks.takeLast(3).map { it.album })
+            assertEquals(listOf(203L, null, 165L), tracks.takeLast(3).map { it.durationSeconds })
             assertEquals(1, pathfinderCalls)
         }
 

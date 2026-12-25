@@ -184,6 +184,7 @@ import com.metrolist.shared.ui.components.lyrics.contextLyricsText
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
 import com.metrolist.shared.ui.components.lyrics.resolveLyricsTextColor
 import com.metrolist.shared.ui.components.nextArtworkUrl
+import com.metrolist.shared.ui.components.nextQueueItem
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.components.playerAccentContainerColor
 import com.metrolist.shared.ui.components.playerAccentContentColor
@@ -192,6 +193,7 @@ import com.metrolist.shared.ui.components.playerControlContentColor
 import com.metrolist.shared.ui.components.playerInactiveControlContainerColor
 import com.metrolist.shared.ui.components.playerOnAccentContentColor
 import com.metrolist.shared.ui.components.previousArtworkUrl
+import com.metrolist.shared.ui.components.previousQueueItem
 import com.metrolist.shared.ui.components.previousTrackFromSwipe
 import com.metrolist.shared.ui.components.rememberTrackMarquee
 import com.metrolist.shared.ui.components.usesAdaptiveMonochromePlayerControls
@@ -472,6 +474,9 @@ internal fun TabletPlayerContent(
                                     canNavigateNext = uiState.canSkipNext,
                                     previousArtworkUrl = uiState.previousArtworkUrl(),
                                     nextArtworkUrl = uiState.nextArtworkUrl(),
+                                    previousSong = uiState.previousQueueItem(),
+                                    nextSong = uiState.nextQueueItem(),
+                                    downloadedSongIds = platform.downloadedSongIds(),
                                     trackKey =
                                         uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.id?.let { id ->
                                             "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
@@ -499,13 +504,20 @@ internal fun TabletPlayerContent(
                                             visible = seekFeedbackVisible,
                                         )
                                     },
-                                    adjacentArtwork = { url ->
-                                        AsyncImage(
-                                            url = url,
-                                            contentDescription = null,
-                                            contentScale = ContentScale.Crop,
+                                    adjacentArtwork = { url, artworkModifier, songPreview ->
+                                        Box(
                                             modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(PlayerArtworkCornerRadius)),
-                                        )
+                                        ) {
+                                            url?.let {
+                                                AsyncImage(
+                                                    url = it,
+                                                    contentDescription = null,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = artworkModifier.fillMaxSize(),
+                                                )
+                                            }
+                                            songPreview()
+                                        }
                                     },
                                 ) {
                                     if (!showVideoSurface) {
@@ -1503,6 +1515,9 @@ internal fun LandscapePlayerContent(
                                     canNavigateNext = uiState.canSkipNext,
                                     previousArtworkUrl = uiState.previousArtworkUrl(),
                                     nextArtworkUrl = uiState.nextArtworkUrl(),
+                                    previousSong = uiState.previousQueueItem(),
+                                    nextSong = uiState.nextQueueItem(),
+                                    downloadedSongIds = platform.downloadedSongIds(),
                                     trackKey =
                                         uiState.queueItems.getOrNull(uiState.currentQueueIndex)?.id?.let { id ->
                                             "$id#${uiState.queueEntryKeys.getOrNull(uiState.currentQueueIndex)}"
@@ -1539,11 +1554,8 @@ internal fun LandscapePlayerContent(
                                             visible = seekFeedbackVisible,
                                         )
                                     },
-                                    adjacentArtwork = { url ->
-                                        AsyncImage(
-                                            url = url,
-                                            contentDescription = null,
-                                            contentScale = ContentScale.Crop,
+                                    adjacentArtwork = { url, artworkModifier, songPreview ->
+                                        Box(
                                             modifier =
                                                 if (usesFullscreenThumbnail || usesCanvasThumbnail) {
                                                     Modifier.fillMaxSize()
@@ -1552,7 +1564,17 @@ internal fun LandscapePlayerContent(
                                                         .fillMaxSize()
                                                         .clip(RoundedCornerShape(PlayerArtworkCornerRadius))
                                                 },
-                                        )
+                                        ) {
+                                            url?.let {
+                                                AsyncImage(
+                                                    url = it,
+                                                    contentDescription = null,
+                                                    contentScale = ContentScale.Crop,
+                                                    modifier = artworkModifier.fillMaxSize(),
+                                                )
+                                            }
+                                            songPreview()
+                                        }
                                     },
                                 ) {
                                     if (!showVideoSurface && !usesFullscreenThumbnail && (!usesCanvasThumbnail || canvasSongId != null)) {

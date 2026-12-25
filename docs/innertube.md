@@ -57,7 +57,15 @@ Home and submitted searches distinguish HTTP failures from transport failures. I
 
 A failed Home load keeps the content already shown. The inline error appears only when the feed is empty, and a manual refresh that fails over existing content reports it in a toast or snackbar on mobile. `HomeViewModel` retries a failed load up to five times over about two minutes, and again when the mobile app returns to the foreground or the network reconnects.
 
-Spotify account imports first search with the source album in the query, then retry without it if no exact title, artist and duration match is found. This handles YouTube Music catalog entries whose album metadata differs while keeping the match checks unchanged.
+Playlist imports look up YouTube IDs directly. If the requested recording is unavailable, the importer leaves it unmatched. For tracks without an ID, the importer searches by title and any artist and album information available. It can retry without the album and with simplified credits. Each search checks the original title, artist credits and recording version. When both durations are known, they must agree within five seconds.
+
+Without an artist, the importer accepts only one distinct exact title match across all searches. An unsupported link needs both a supplied title and artist. The importer skips titles inferred from URLs and paths, including on retry.
+
+The matcher reads version labels in the title and album together. For example, `2011 Remaster` and `2011 Remastered` describe the same edition. A missing or conflicting year, venue or remixer leaves a requested version unmatched.
+
+Each source entry keeps its own outcome. When a lookup exhausts its retries, an offline copy can satisfy an explicit YouTube ID only if the ID matches. Other failed lookups remain separate from searches that completed without a match. The importer saves successful matches in source order and creates no playlist if none matched. Cancellation and account changes stop the import.
+
+An album match takes priority, followed by the closest duration. If several results still tie, the importer checks whether their credits, track numbers, explicit labels and durations are consistent with copies of the same recording. It leaves ambiguous versions unmatched.
 
 Android, desktop and iOS request suggestions while the user types and load results on submit. `SearchSuggestionLoader` starts at most one request every 300 ms, keeps at most two in flight and always requests the latest text. Failures double the interval up to 9.6 seconds. Text already requested since the field was last empty or submitted comes from memory. Only an empty field shows the search start page. Nonempty input keeps the suggestions page, which never lists the typed text itself. Existing suggestions stay visible while their replacement loads or fails. Clearing, submission and edits shorter than two characters discard remote suggestions; cancelled requests cannot publish old suggestions, and a late response never replaces a newer one.
 

@@ -584,6 +584,9 @@
     <string name="lyrics_provider_kugou_description">Testi LRC sincronizzati riga per riga con corrispondenza della durata, particolarmente utili per la musica cinese e asiatica</string>
     <string name="lyrics_provider_paxsenix_description">Paxsenix cerca su Apple Music e recupera testi sincronizzati parola per parola, cori e traslitterazioni</string>
     <string name="lyrics_provider_lyrics_plus_description">Fonte multi-backend con sincronizzazione parola per parola o riga per riga, ruoli dei cantanti, cori e traslitterazioni</string>
+    <string name="lyrics_provider_youtube_captions_description">Sottotitoli esatti del video di YouTube, con sincronizzazione parola per parola quando disponibile</string>
+    <string name="lyrics_provider_youtube_music_description">Testi sincronizzati riga per riga o testi semplici da YouTube Music</string>
+    <string name="lyrics_provider_simpmusic_description">Testi forniti dalla community, associati tramite ID YouTube. La ricerca automatica utilizza questa fonte esclusivamente per i video musicali.</string>
     <string name="lyrics_provider_unknown_description">Fonte di testi aggiuntiva</string>
     <string name="lyrics_text_position_left">A sinistra</string>
     <string name="lyrics_text_position_center">Al centro</string>
@@ -975,6 +978,7 @@
     <string name="device_connect_pair_code_accessibility">Codice di associazione: %1$s</string>
     <string name="device_connect_waiting_peer">In attesa dell'altro dispositivo…</string>
     <string name="device_connect_forget">Dimentica</string>
+    <string name="device_connect_forget_failed">Impossibile salvare l'operazione di rimozione del dispositivo. Riapri Metrolist e verifica che non risulti più associato.</string>
     <string name="device_connect_forget_message">Questo dispositivo deve essere associato di nuovo prima di riconnettersi.</string>
     <string name="device_connect_offline">Offline</string>
     <string name="device_connect_device_type_android_phone">Smartphone Android</string>
@@ -1011,6 +1015,8 @@
     <string name="ai_openrouter_oauth_active">Accesso effettuato con OpenRouter. L'app ignora la chiave API sottostante finché la sessione è attiva.</string>
     <string name="ai_model_same_as_translation">Uguale al modello di traduzione</string>
     <string name="ai_model_search">Cerca modelli</string>
+    <string name="ai_model_recommended">Consigliato per i testi</string>
+    <string name="ai_model_others">Altri modelli, non testati per i testi</string>
     <string name="ai_model_show_all">Mostra tutti i modelli</string>
     <string name="ai_model_custom_id">Usa ID modello personalizzato</string>
     <string name="ai_model_price">%1$s input / %2$s output per 1M di token</string>
@@ -1040,6 +1046,7 @@
     <string name="ai_api_key_optional">Facoltativo, i modelli gratuiti funzionano senza chiave</string>
     <string name="ai_system_prompt_label">Prompt del sistema</string>
     <string name="ai_translation_enable">Traduci testi</string>
+    <string name="ai_translation_enable_online_description">Mostra I testi nella tua lingua sotto le parole originali. Metrolist invia le parole del brano a un servizio IA online.</string>
     <string name="ai_translation_mode_literal">Traduzione</string>
     <string name="ai_translation_mode_transcribed">Trascrizione</string>
     <string name="device_language">Lingua dispositivo</string>
@@ -1573,6 +1580,12 @@
     <string name="lyrics_translation_ai_running">Traduzione con IA in corso…</string>
     <string name="lyrics_translation_ai_shown">Tradotto dall'IA</string>
     <string name="lyrics_translation_ai_available">Attiva per tradurre con l'IA</string>
+    <string name="lyrics_translation_ai_set_up">Imposta l'IA per leggere i testi nella tua lingua</string>
+    <string name="lyrics_translation_source_shown">Forniti con i testi</string>
+    <string name="lyrics_translation_hidden">Traduzione pronta. Attiva per visualizzarla.</string>
+    <string name="lyrics_translation_none">Questo brano non ha bisogno di traduzioni</string>
+    <string name="lyrics_translation_again">Traduci di nuovo</string>
+    <string name="lyrics_translation_again_description">Chiedi all'IA una nuova traduzione</string>
     <string name="lyrics_romanize_title">Romanizzazione</string>
     <!-- Lyrics Offset Settings -->
     <string name="lyrics_offset">Offset del testo</string>
@@ -1596,6 +1609,8 @@
     <string name="cast_playback_failed">Il dispositivo di trasmissione non è riuscito a completare l'azione di riproduzione.</string>
     <string name="cast_stream_port_unavailable">Impossibile aprire una porta locale di streaming per la trasmissione. Verifica che la connessione internet sia disponibile.</string>
     <string name="cast_stream_unreachable">Lo speaker non ha richiesto il flusso audio. Verifica che il firewall consenta le connessioni in ingresso per lo streaming dallo speaker e che entrambi i dispositivi siano sulla stessa rete.</string>
+    <string name="cast_sonos_upnp_disabled">Sonos sta bloccando Metrolist. Nell'app di Sonos, vai su Account &gt; Privacy &amp; Sicurezza &gt; Sicurezza della connessione e attiva UPnP.</string>
+    <string name="cast_receiver_taken_over">​La trasmissione è terminata perché è iniziata un'altra riproduzione su questo altoparlante.</string>
     <string name="lyrics_romanize_as_main">Testi romanizzati come principale</string>
     <string name="lyrics_romanization_syllable_title">Sillabe romanizzate sotto le parole</string>
     <string name="lyrics_romanization_syllable_description">Mostra il testo romanizzato sotto ogni parola nei testi sincronizzati per parola (come Apple Music)</string>
@@ -1779,6 +1794,8 @@
     <string name="account_logout_confirm">Vuoi disconnetterti?</string>
     <string name="account_logout_message">Verrai disconnesso dal tuo account YouTube Music su questo dispositivo. I contenuti locali e scaricati rimarranno disponibili.</string>
     <string name="account_sign_in">Accedi</string>
+    <string name="account_keyring_required">Sblocca il portachiavi di sistema per ripristinare il tuo account.</string>
+    <string name="account_linux_keyring_required">Per ripristinare il tuo account, installa secret-tool (libsecret) e sblocca il tuo portachiavi.</string>
     <string name="account_logout_webview_failed">Disconnessione effettuata, ma impossibile rimuovere il profilo di accesso WebView.</string>
     <string name="account_webview_remove_failed">Impossibile rimuovere il profilo d'accesso WebView.</string>
     <string name="account_retry_cleanup">Riprova pulizia</string>
@@ -2073,7 +2090,6 @@
     <string name="shortcut_toggle_shortcuts">Alterna elenco scorciatoie</string>
     <string name="shortcut_developer_log">Visualizzatore log sviluppatore</string>
     <string name="shortcut_dismiss_dialogs">Ignora / chiudi finestre di dialogo o schermo intero</string>
-    <string name="shortcut_reload_app">Ricarica applicazione</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Aggiungi romanizzazione sotto i testi</string>
     <string name="allow_song_to_be_liked_again">Riattiva il Mi piace per questo brano</string>

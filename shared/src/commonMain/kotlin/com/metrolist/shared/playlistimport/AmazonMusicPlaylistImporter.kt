@@ -16,11 +16,14 @@ import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import org.jetbrains.compose.resources.getString
+import kotlin.time.Duration
 
 object AmazonMusicPlaylistImporter {
     private const val MAX_RESPONSE_BYTES = 4 * 1024 * 1024
@@ -180,17 +183,11 @@ object AmazonMusicPlaylistImporter {
 
         val root = jsonLd(html)
         if (root != null) {
-            val title = root["name"]?.jsonPrimitive?.content ?: fallbackTitles?.album ?: getString(Res.string.album)
+            val albumName = root.trackText("name")
+            val title = albumName ?: fallbackTitles?.album ?: getString(Res.string.album)
             val coverUrl = root.coverUrl()
-            val albumArtist =
-                root["byArtist"]
-                    ?.jsonObject
-                    ?.get("name")
-                    ?.jsonPrimitive
-                    ?.content
-                    ?: ""
-
-            val tracks = root.tracks(albumArtist)
+            val albumArtist = (root["byArtist"] as? JsonObject)?.trackText("name")
+            val tracks = root.tracks(albumName, albumArtist)
 
             onProgress(tracks.size, tracks.size)
 
@@ -227,23 +224,29 @@ object AmazonMusicPlaylistImporter {
             }
         }
 
-    private fun JsonObject.tracks(albumArtist: String? = null): List<PlaylistImportManager.CsvTrack> {
+    private fun JsonObject.tracks(
+        albumName: String? = null,
+        albumArtist: String? = null,
+    ): List<PlaylistImportManager.CsvTrack> {
         val trackList =
             this["trackList"]?.jsonArray ?: this["tracks"]?.jsonArray ?: this["itemListElement"]?.jsonArray ?: return emptyList()
-        return trackList.mapNotNull { item ->
-            val obj = item.jsonObject
-            val title = obj["name"]?.jsonPrimitive?.content?.trim() ?: return@mapNotNull null
-            val artist =
-                obj["byArtist"]
-                    ?.jsonObject
-                    ?.get("name")
-                    ?.jsonPrimitive
-                    ?.content
-                    ?.trim()
-                    ?: albumArtist
-                    ?: obj["artist"]?.jsonPrimitive?.content?.trim()
-                    ?: ""
-            PlaylistImportManager.CsvTrack(title, artist, null)
-        }
+        return trackList.mapNotNull { it.jsonObject.amazonTrack(albumName, albumArtist) }
     }
+}
+
+internal fun JsonObject.amazonTrack(
+    albumName: String? = null,
+    albumArtist: String? = null,
+): PlaylistImportManager.CsvTrack? {
+    val seconds =
+        (this["durationSeconds"] as? JsonPrimitive)?.longOrNull
+            ?: (this["durationMs"] as? JsonPrimitive)?.longOrNull?.div(1000)
+            ?: trackText("duration")?.let { Duration.parseIsoStringOrNull(it) }?.takeIf { it.isFinite() }?.inWholeSeconds
+    return PlaylistImportManager.CsvTrack(
+        title = trackText("title") ?: trackText("name") ?: return null,
+        artist = (this["byArtist"] as? JsonObject)?.trackText("name") ?: trackText("artist") ?: albumArtist.orEmpty(),
+        videoId = null,
+        album = (this["inAlbum"] as? JsonObject)?.trackText("name") ?: trackText("albumName") ?: trackText("album") ?: albumName.orEmpty(),
+        durationSeconds = seconds?.takeIf { it > 0 },
+    )
 }

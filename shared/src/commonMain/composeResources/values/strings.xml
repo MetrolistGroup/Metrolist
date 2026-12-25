@@ -1932,6 +1932,7 @@
     <string name="updates_last_check">Last successful update check</string>
     <!-- Translators: Heading for pending in the update settings. -->
     <string name="updates_pending_title">Pending update</string>
+    <string name="updates_downloading_title">Downloading the update</string>
     <string name="updates_installing_title">Installing the update</string>
     <string name="updates_installing_description">Downloading and installing the update</string>
     <string name="updates_installing_prompt_description">Confirm the system update prompt if shown. Metrolist will close briefly while Android applies the update.</string>
@@ -5250,6 +5251,11 @@
     <string name="import_status_saving_tracks">Saving to library: %1$d / %2$d…</string>
     <!-- Translators: Confirmation message about completed in the playlist import. -->
     <string name="import_status_completed">Import completed</string>
+    <!-- Translators: Number of songs that could not be loaded or matched in a batch of playlists. -->
+    <plurals name="import_unresolved_songs">
+        <item quantity="one">%1$d song could not be loaded or matched.</item>
+        <item quantity="other">%1$d songs could not be loaded or matched.</item>
+    </plurals>
     <!-- Translators: Error message about status in the playlist import. -->
     <string name="import_status_failed">Import failed</string>
     <!-- Translators: Label for notification channel name in the playlist import. -->
@@ -5263,7 +5269,7 @@
     <!-- Translators: Confirmation message about notification in the playlist import. %1$d is the imported song count; %2$s is the playlist name. -->
     <string name="import_notification_success">Imported %1$d songs into \u0022%2$s\u0022</string>
     <!-- Translators: Label for notification partial in the playlist import. %1$d is the imported song count; %2$s is the playlist name; %3$d is the unmatched song count. -->
-    <string name="import_notification_partial">Imported %1$d songs into \u0022%2$s\u0022 (%3$d could not be found)</string>
+    <string name="import_notification_partial">Imported %1$d songs into \u0022%2$s\u0022 (%3$d could not be loaded or matched)</string>
     <!-- Translators: Error message about notification in the playlist import. %1$s is the playlist name; %2$s is the failure reason. -->
     <string name="import_notification_failed">Failed to import \u0022%1$s\u0022: %2$s</string>
     <!-- Translators: Error message about unsupported link in the playlist import. -->
@@ -5432,7 +5438,7 @@
     <string name="csv_column_label">Column %1$d</string>
     <string name="csv_named_column">Column %1$d: %2$s</string>
     <string name="csv_url_column">YouTube URL or ID</string>
-    <string name="csv_mapping_hint">Choose a title or YouTube URL column. Artist and album are optional. Use a different column for each field.</string>
+    <string name="csv_mapping_hint">Choose a title or YouTube URL column. Without an artist, only unique title matches are imported. Use a different column for each field.</string>
     <string name="display_settings">Display</string>
     <string name="display_density">Display density</string>
     <!-- Translators: Settings option for requesting an Android app-window display refresh rate. The operating system may apply a different rate. -->
@@ -5783,6 +5789,12 @@
     <string name="listen_together_suggestion_waiting">Waiting for the host to review your suggestion</string>
     <string name="playlist_update_partially_failed">Playlist renamed, but the description could not be saved. Try editing the description again.</string>
     <string name="import_error_resolution_failed">Could not search for songs. Check your connection and try the import again.</string>
+    <string name="import_api_partial">Import incomplete. Use add_to_playlist with the returned playlist ID and retry_tracks to finish.</string>
+    <string name="import_api_lookup_failed">No songs were added. Retry failed_tracks when YouTube Music is available.</string>
+    <string name="import_api_no_matches">None of the tracks matched a song on YouTube Music.</string>
+    <string name="import_api_missing_track">Each track needs a title or a valid video ID.</string>
+    <string name="import_api_invalid_search">Expected a search_allowed boolean.</string>
+    <string name="import_api_invalid_duration">Expected whole seconds or -1 for an unknown duration.</string>
     <string name="import_error_incomplete_source">Could not load the complete playlist. Please try again.</string>
     <string name="ios_screen_privacy">Hide screen previews and recordings</string>
     <string name="ios_screen_privacy_description">Hide app content in the app switcher and during screen recording or mirroring. iOS still allows screenshots.</string>
@@ -5932,6 +5944,7 @@
     <string name="crash_updates_install_status_invalid" translatable="false">The downloaded APK is invalid or corrupted.</string>
     <string name="crash_updates_install_status_storage" translatable="false">Not enough storage space to install the update.</string>
     <string name="crash_updates_installer_failed" translatable="false">Android\u0027s package installer is unavailable or app installation is restricted on this device.</string>
+    <string name="crash_updates_downloading_title" translatable="false">Downloading the update</string>
     <string name="crash_updates_installing_description" translatable="false">Downloading and installing the update</string>
     <string name="crash_updates_installing_prompt_description" translatable="false">Confirm the system update prompt if shown. Metrolist will close briefly while Android applies the update.</string>
     <string name="crash_updates_installing_title" translatable="false">Installing the update</string>

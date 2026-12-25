@@ -21,6 +21,7 @@ import io.github.kdroidfilter.webview.wry.pumpWindowsEvents
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.withContext
 
@@ -39,10 +40,13 @@ internal suspend fun DesktopPageBoundTokenRuntime.runWindowsTokenWebView(dataDir
         try {
             view = WindowsTokenWebView(Pointer.nativeValue(parent.pointer).toULong(), dataDirectory)
             attach(view)
-            // Wry normally pumps WebView2 messages on a 16 ms Swing timer.
-            while (isActive) {
-                pumpWindowsEvents()
-                delay(16)
+            // Pump WebView2 messages only while an evaluation or blank-page unload is active, not continuously when idle.
+            windowsEventPumpActive.collectLatest { active ->
+                if (!active) return@collectLatest
+                while (isActive) {
+                    pumpWindowsEvents()
+                    delay(16)
+                }
             }
         } catch (error: CancellationException) {
             throw error

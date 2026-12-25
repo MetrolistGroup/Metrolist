@@ -21,6 +21,7 @@ class TidalCollectionImporterTest {
                 assertEquals("One More Time", result.tracks.first().title)
                 assertEquals("Too Long", result.tracks.last().title)
                 assertEquals("Daft Punk", result.tracks.first().artist)
+                assertEquals("Discovery", result.tracks.first().album)
             }
         }
 
@@ -34,6 +35,7 @@ class TidalCollectionImporterTest {
                 assertEquals("Avicii Essentials", result.title)
                 assertEquals(25, result.tracks.size)
                 assertEquals("Levels", result.tracks.first().title)
+                assertEquals("Levels", result.tracks.first().album)
                 assertEquals("You Make Me", result.tracks.last().title)
             }
         }
@@ -118,7 +120,14 @@ class TidalCollectionImporterTest {
     fun legacyNextDataKeepsItsExistingCollectionBehavior() =
         runBlocking {
             for (count in listOf(1, 50)) {
-                val tracks = List(count) { """{"title":"Song","artists":[{"name":"Artist"}]}""" }.joinToString(",")
+                val tracks =
+                    List(count) { index ->
+                        if (index == 0) {
+                            """{"title":"Song","artists":[{"name":"Artist"},null,{"name":" Guest "}],"album":{"title":"Record"},"duration":211}"""
+                        } else {
+                            """{"title":"Other","artists":[{"name":" "}],"artist":{"name":"Fallback"}}"""
+                        }
+                    }.joinToString(",")
                 val html = """<meta property="og:title" content="Legacy">
 <script id="__NEXT_DATA__">{"props":{"pageProps":{"tracks":[$tracks]}}}</script>"""
                 withHtml(html) {
@@ -127,7 +136,10 @@ class TidalCollectionImporterTest {
                         assertEquals("Legacy", result.title)
                         assertEquals(count, result.tracks.size)
                         assertEquals("Song", result.tracks.first().title)
-                        assertEquals("Artist", result.tracks.first().artist)
+                        assertEquals("Artist, Guest", result.tracks.first().artist)
+                        if (count > 1) assertEquals("Fallback", result.tracks.last().artist)
+                        assertEquals("Record", result.tracks.first().album)
+                        assertEquals(211L, result.tracks.first().durationSeconds)
                     }
                 }
             }

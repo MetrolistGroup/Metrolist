@@ -89,6 +89,8 @@ object ArtistState {
             }.getOrDefault(emptyMap()).toMutableMap()
         }
 
+    private const val MAX_ARTIST_BANNER_CACHE_ENTRIES = 200
+
     fun getCustomArtistBanner(artistId: String): String? = customBanners[artistId]
 
     val artistBannerCache = mutableStateMapOf<String, String>()
@@ -338,9 +340,19 @@ object ArtistState {
             }
     }
 
+    private fun cacheArtistBanner(
+        artistId: String,
+        url: String,
+    ) {
+        if (artistBannerCache.size >= MAX_ARTIST_BANNER_CACHE_ENTRIES && artistId !in artistBannerCache) {
+            artistBannerCache.keys.firstOrNull()?.let(artistBannerCache::remove)
+        }
+        artistBannerCache[artistId] = url
+    }
+
     private fun updateAppleMusicBannerCache(artistId: String) {
         if (retainedArtistId != artistId || artistBannerSource != ArtistSource.ITUNES) return
-        appleMusicArtworkUrl?.let { artistBannerCache[artistId] = it } ?: artistBannerCache.remove(artistId)
+        appleMusicArtworkUrl?.let { cacheArtistBanner(artistId, it) } ?: artistBannerCache.remove(artistId)
     }
 
     fun loadArtistLastFmMetadata(
@@ -380,7 +392,7 @@ object ArtistState {
                                     ArtistSource.CUSTOM -> getCustomArtistBanner(artistId)
                                     else -> null
                                 }
-                            bannerUrl?.let { artistBannerCache[artistId] = it }
+                            bannerUrl?.let { cacheArtistBanner(artistId, it) }
                         }
                     }
                 } catch (_: Exception) {
@@ -400,7 +412,7 @@ object ArtistState {
                     else -> null
                 }
             if (bannerUrl != null) {
-                artistBannerCache[artistId] = bannerUrl
+                cacheArtistBanner(artistId, bannerUrl)
             } else {
                 artistBannerCache.remove(artistId)
             }

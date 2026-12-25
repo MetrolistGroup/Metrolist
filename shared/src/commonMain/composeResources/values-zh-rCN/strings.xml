@@ -1485,7 +1485,6 @@
     <string name="shortcut_open_settings">打开设置</string>
     <string name="shortcut_developer_log">开发者日志查看器</string>
     <string name="shortcut_dismiss_dialogs">关闭对话框或全屏</string>
-    <string name="shortcut_reload_app">重新加载应用程序</string>
     <!-- Desktop player & lyrics menu -->
     <string name="downloading_percent">正在下载… %1$d%2$s</string>
     <string name="follow_agent_positioning_hints">按演唱者的位置提示排列歌词</string>

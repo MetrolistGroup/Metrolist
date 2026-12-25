@@ -952,7 +952,6 @@
     <string name="shortcuts_playback">Reprodukcija</string>
     <string name="shortcuts_volume">Jačina zvuka</string>
     <string name="shortcut_next_track">Sledeća pesma</string>
-    <string name="shortcut_reload_app">Ponovo učitaj aplikaciju</string>
     <!-- Desktop player & lyrics menu -->
     <string name="lyrics_menu">Meni teksta</string>
     <string name="remove_from_playlist">Ukloni iz plejliste</string>

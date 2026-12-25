@@ -34,7 +34,7 @@ suspend fun loadMediaItemSongs(item: YTItem): List<SongItem> {
         }
 
         is PlaylistItem -> {
-            repository.getPlaylist(item.id).playlistSongs()
+            repository.getPlaylist(item.id, useLocalCache = true).playlistSongs()
         }
 
         is PodcastItem -> {

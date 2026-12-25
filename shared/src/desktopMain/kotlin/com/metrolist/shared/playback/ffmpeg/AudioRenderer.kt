@@ -159,11 +159,10 @@ class AudioRenderer internal constructor(
     private val positionClock = AudioPositionClock(audioFormat.sampleRate)
     private val silenceSkipper = PcmSilenceSkipper(sampleRate, channelCount)
 
-    fun isLongSilence(): Boolean =
-        synchronized(safeLock) {
-            val (enabled, instant) = silenceSettings()
-            enabled && instant && silenceSkipper.isLongSilence
-        }
+    @Volatile
+    private var longSilenceActive = false
+
+    fun isLongSilence(): Boolean = longSilenceActive
 
     @Suppress("PLATFORM_CLASS_MAPPED_TO_KOTLIN")
     private val safeLock = Object()
@@ -210,6 +209,7 @@ class AudioRenderer internal constructor(
                 val equalized = equalize(splice(data), boostDb)
                 val (enabled, instant) = silenceSettings()
                 val input = silenceSkipper.process(equalized, enabled, instant, positionClock::skipSilence)
+                longSilenceActive = enabled && instant && silenceSkipper.isLongSilence
                 val chunks =
                     buildList {
                         if (dryTail != null) addAll(dryTail)
@@ -939,6 +939,7 @@ class AudioRenderer internal constructor(
             silenceSkipper.reset()
             sourceFrame = mediaMs * sampleRate / 1000
             normalizedFrom = Long.MAX_VALUE
+            longSilenceActive = false
             hasWrittenAudio = false
             publishClockSnapshotLocked(mediaMs.coerceAtLeast(0L))
         }
