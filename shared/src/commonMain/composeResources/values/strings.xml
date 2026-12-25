@@ -6240,6 +6240,17 @@
     <string name="ux_glass_color">Glass color</string>
     <string name="ux_widget_button_style">Widget button style</string>
     <string name="ux_widget_icon_color">Widget icon color</string>
+    <string name="glass_widget_accent_title">Accent colour</string>
+    <string name="glass_widget_accent_desc">Tints the glass. Auto follows the artwork.</string>
+    <string name="glass_widget_accent_auto">Auto</string>
+    <string name="glass_widget_accent_sky">Sky</string>
+    <string name="glass_widget_accent_rose">Rose</string>
+    <string name="glass_widget_accent_mint">Mint</string>
+    <string name="glass_widget_accent_violet">Violet</string>
+    <string name="glass_widget_accent_amber">Amber</string>
+    <string name="glass_widget_accent_coral">Coral</string>
+    <string name="glass_widget_transparency_title">Transparency</string>
+    <string name="glass_widget_power_saver_note">On Battery Saver, heavy blur and effects switch off automatically.</string>
     <string name="ux_perf_mode_caps">PERFORMANCE MODE</string>
     <string name="ux_effects">effects</string>
     <string name="ux_high">High</string>

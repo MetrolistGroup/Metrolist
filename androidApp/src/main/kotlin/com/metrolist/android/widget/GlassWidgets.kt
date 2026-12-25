@@ -148,6 +148,7 @@ class GlassTopWidgetReceiver : GlassDataReceiver()
 
 object GlassWidgets {
     private const val DATA_REFRESH_GAP_MS = 45_000L
+    private const val DATA_REFRESH_GAP_SAVER_MS = 300_000L
     private const val AVATAR_MAX_SIDE = 480
 
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -259,7 +260,8 @@ object GlassWidgets {
     /** Redraws the data widgets, but never more than once every 45 seconds while music is changing. */
     internal fun scheduleDataRefresh(context: Context) {
         val now = System.currentTimeMillis()
-        if (now - lastDataRefresh < DATA_REFRESH_GAP_MS) return
+        val gap = if (powerSaverActive(context)) DATA_REFRESH_GAP_SAVER_MS else DATA_REFRESH_GAP_MS
+        if (now - lastDataRefresh < gap) return
         if (!refreshing.compareAndSet(false, true)) return
         val appContext = context.applicationContext
         scope.launch {

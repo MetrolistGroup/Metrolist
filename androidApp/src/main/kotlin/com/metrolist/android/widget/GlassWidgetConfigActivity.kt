@@ -47,7 +47,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
+import com.metrolist.android.R
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -117,6 +119,16 @@ private fun ConfigScreen(
             }
         }
     val preview = remember(style, wallpaperVersion) { GlassWidgets.renderPreview(context, kind, style) }
+    val accentLabels =
+        mapOf(
+            GlassAccent.AUTO to stringResource(R.string.glass_widget_accent_auto),
+            GlassAccent.SKY to stringResource(R.string.glass_widget_accent_sky),
+            GlassAccent.ROSE to stringResource(R.string.glass_widget_accent_rose),
+            GlassAccent.MINT to stringResource(R.string.glass_widget_accent_mint),
+            GlassAccent.VIOLET to stringResource(R.string.glass_widget_accent_violet),
+            GlassAccent.AMBER to stringResource(R.string.glass_widget_accent_amber),
+            GlassAccent.CORAL to stringResource(R.string.glass_widget_accent_coral),
+        )
 
     Column(
         modifier =
@@ -178,9 +190,33 @@ private fun ConfigScreen(
             SliderRow("Position down the screen", style.posY, 0, 100) { style = style.copy(posY = it) }
         }
 
+        Text(
+            stringResource(R.string.glass_widget_accent_desc),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
+        ChipRow(
+            title = stringResource(R.string.glass_widget_accent_title),
+            options = GlassAccent.entries,
+            selected = style.accent,
+            label = { accentLabels.getValue(it) },
+        ) { style = style.copy(accent = it) }
+        SliderRow(
+            title = stringResource(R.string.glass_widget_transparency_title),
+            value = style.transparency,
+            min = 0,
+            max = 100,
+        ) { style = style.copy(transparency = it) }
+
         ChipRow("Text colour", GlassTone.entries, style.tone, { it.label }) { style = style.copy(tone = it) }
         ChipRow("Font", GlassFont.entries, style.font, { it.label }) { style = style.copy(font = it) }
         SliderRow("Corner roundness", style.corner, 12, 40) { style = style.copy(corner = it) }
+
+        Text(
+            stringResource(R.string.glass_widget_power_saver_note),
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
 
         Spacer(Modifier.height(4.dp))
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {

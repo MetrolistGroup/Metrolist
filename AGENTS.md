@@ -1,27 +1,69 @@
 # Agent guide
 
-Metrolist is a YouTube Music client for Android, desktop and iOS.
+Donnify is a glass-styled Android fork of Metrolist (GPL-3.0). The shipped artifact is `Donnify.apk` built from `androidApp`; `shared` and `desktopApp` remain in the tree, but the upstream iOS host (`iosApp`), packaging and many docs/Make targets were removed. Do not assume upstream workflows or iOS/packaging instructions still apply.
 
-## One task per PR
+## Start and verify
 
-- Keep each PR to one task or issue. Include all affected callers and platforms needed to complete it.
-- Include necessary strings and documentation, and tests only where [Tests](#tests) allows them. Leave unrelated features, refactors, formatting, dependency updates and opportunistic fixes out.
-- Agree on separate changes for independent goals before implementing them. Ask about unclear behavior; do not invent requirements.
-- Check `git status` first. Preserve existing work; never stage, revert or format unrelated files.
-- Commit, push, open PRs, merge and rewrite branch history as needed to complete the requested task without separate human approval. Follow the review and verification requirements below.
-- Do not change `appVersion` unless release work is explicitly authorized.
-- Never force push to `main`. On other branches, use `--force-with-lease` when rewriting history requires a force push.
-- Prefer a PR over a direct push to the target branch, including when write permissions allow direct pushes. Permission to write is not permission to bypass review.
-- Do **not** bump app version
-- Build before requesting review; ask humans when requirements are unclear
-- Match existing code style; comment only non-obvious logic
-- Do **not** use hardcoded English (`"en"`) or country (`"US"`) defaults. Always derive locale from system locale, user settings, or resource directories. Never silently fall back to English.
+- Check `git status` first and preserve unrelated work. Read the code you will change and its callers before editing.
+- Initialize submodules once: `git submodule update --init --recursive` (`metroproto` and `opusDecoder`'s libopus).
+- Enforce Java 25 (at least 25.0.5.1, checked by root `build.gradle.kts`). `gradle.properties` caps the daemon at 4 GB; override locally or pass `-Dorg.gradle.jvmargs=-Xmx8g` as CI does instead of raising the committed cap.
+- Run `./scripts/setup-hooks.sh` once per checkout. It sets `core.hooksPath=.githooks`; `commit-msg` validates Conventional Commits (no trailing period), and `pre-commit` runs `git diff --cached --check` plus the Compose resource escape checker.
+
+Run the affected checks from the repository root:
+
+```bash
+# Android app
+./gradlew :androidApp:assembleStandardDebug
+./gradlew :androidApp:assembleStandardBenchmark   # release-pipeline APK; accepts -PappVersion and -PdonnifyBuild
+./gradlew :androidApp:testStandardDebugUnitTest
+./gradlew :androidApp:lintStandardDebug :androidApp:ktlintCheck
+
+# Shared / desktop
+./gradlew :shared:testAndroidHostTest
+./gradlew :shared:desktopTest                      # also runs :shared:testServerWithoutReflection
+./gradlew :desktopApp:build                        # desktop checks/tests, not shared tests
+./gradlew :shared:ktlintCheck :listenTogetherProto:ktlintCheck
+
+# Formatting
+./gradlew :androidApp:ktlintFormat                 # or root ./gradlew ktlintFormat
+```
+
+- Run debug verification separately from release/benchmark tasks. Shared `BuildConfig.DEBUG` is derived from requested task names, so mixing in a release task can disable logging expected by tests.
+- iOS shared sources/tests still exist but compile only on macOS (`:shared:iosSimulatorArm64Test`); the `iosApp` Xcode host is gone. Live YouTube tests are opt-in and never run in CI.
+- The only workflow is `.github/workflows/donn3.yml`, triggered manually with `workflow_dispatch`. It runs `:androidApp:testStandardDebugUnitTest`, builds `:androidApp:assembleStandardBenchmark` with `-PappVersion=<next tag> -PdonnifyBuild=<run>`, and publishes `Donnify.apk` as the latest GitHub release. It does not run shared tests, lint, ktlint, desktop checks or PR CI. Without the `DEBUG_KEYSTORE_B64` secret it warns and the APK signing key changes, breaking over-install updates.
+- String checks: `python3 scripts/test_compose_resource_escapes.py`, `python3 scripts/check_translation_mechanics.py`, `python3 scripts/test_translation_mechanics.py`, and the related scripts in [strings.md](docs/strings.md#validation).
+
+## Repository invariants
+
+- Keep application/package IDs and module names compatible with installed Donnify builds: `applicationId "com.metrolist.music"`, build type `benchmark`, its `.benchmark` application ID suffix, and `com.metrolist.*` packages/root names. Published `Donnify.apk` is the `standardBenchmark` build and installs as `com.metrolist.music.benchmark`; renaming it breaks updates.
+- Keep the updater pointed at Donnify: `UPDATE_REPOSITORY = "donnn67/Donnify"` in `shared/src/commonMain/kotlin/com/metrolist/shared/update/LatestRelease.kt` and asset `Donnify.apk` in `androidApp/src/main/kotlin/com/metrolist/android/update/AppUpdateManager.kt`.
+- `appVersion` lives in `gradle.properties`; do not bump it unless release work is explicitly authorized. CI overrides `-PappVersion` and sets versionCode via `-PdonnifyBuild`; local builds fall back to versionCode 156.
+- `androidApp` has `standard` and `foss` flavors. `fossRelease` ships without Sentry, the in-app updater or install permissions and is the only enabled `foss` variant; do not break that variant wiring.
+- `metroproto` is an upstream schema submodule: do not modify it here. InnerTubeX is an external dependency; `settings.gradle.kts` supports `-PuseLocalInnerTubeX` (sibling `../innertubex`) or `-PuseMavenLocalInnerTubeX`, which are mutually exclusive.
+- Treat most upstream docs and the root `Makefile` with care: `iosApp`, flatpak/AUR/packaging files were deleted, and docs reference workflows (`ci.yml`, `pr-ai-disclosure.yml`, `verify-repository-checks.yml`) that are not in `.github/workflows`. Trust module build scripts, `.github/workflows/donn3.yml`, `README.md`, and [strings.md](docs/strings.md). [development.md](docs/development.md) and [checks.md](docs/checks.md) still contain a useful code map and platform checks alongside stale iOS/packaging steps.
+
+### Module map
+
+| Module | Work here for |
+| --- | --- |
+| `androidApp` | Android UI, lifecycle, playback, widgets, and Donnify Android features. |
+| `shared` | Reusable logic/UI in `commonMain`, JVM/SABR in `jvmSharedMain`, Android in `androidMain`, desktop/skiko/FFmpeg in `desktopMain`, and retained iOS sources in `iosMain`. |
+| `desktopApp` | Desktop UI and integration; desktop Kotlin is in `src/jvmMain/kotlin/`, resources in `src/desktopMain/resources/`. |
+| `listenTogetherProto` | JVM protobuf generation; shared Listen Together models/codecs live in `shared`. |
+| `metroproto` | Upstream protobuf schema submodule. Do not modify. |
+| `opusDecoder` | Vendored Media3/libopus JNI decoder; `buildOpusJni` builds ARM ABIs only. |
+
+### Fork-specific code
+
+- Glass UI lives in `shared/src/commonMain/kotlin/com/metrolist/shared/ui/navigation/Glass.kt` even though its package is `com.metrolist.shared.ui.glass`. `Modifier.glass` and `glassLens` honor `Settings.liquidGlass`, performance flags, and `PowerSaver.reduceEffects`; `glassPanel` intentionally always blurs. `glassSource` belongs only on main screen content, and blur paths keep null-effect/zero-size guards. Android home-screen glass widgets use a separate Canvas renderer under `androidApp/.../widget/Glass*`.
+- `androidApp/.../ui/DonnifyDefaults.kt` applies Donnify defaults once via `Settings.donnifyDefaultsApplied`; do not reapply it over later user choices.
+- Streak/profile features are Android-only: `androidApp/.../ui/screens/ProfileAnalytics.kt` (streak and recovery limits), `Achievements.kt`, `StreakShare.kt`, `androidApp/.../streak/StreakReminderWorker.kt`, and `widget/StreakWidgetReceiver.kt` with `widget/GlassWidgets.kt`. Existing tests cover reminder timing and achievement rules.
+- Battery-saver suppression uses `PowerSaver.reduceEffects` (`shared`/`androidApp/.../ui/PowerSaverEffect.kt`) to temporarily disable blur/lens/ambient work without changing saved settings; preserve that behavior when adding glass or motion.
 
 ## Rejected features
 
 Do not propose or implement these additions:
 
-- Liquid Glass UI.
 - Other streaming services as music-playback backends.
 - Google Play Store publication or distribution support.
 - Comment sections.
@@ -31,108 +73,47 @@ Do not propose or implement these additions:
 - Multiple queues.
 - Listen Together profile pictures taken directly from local storage without uploading them.
 - Tizen TV support.
-- A web/browser client.
+- A web/browser music client (the root `index.html`/`404.html` are only the landing page).
 - Audio visualizers.
-- Custom app icons.
-
-- Keep each PR focused on one problem or feature and inspect the complete diff against the remote base before publication.
-- Before starting and before publishing, check the canonical issue and related PRs, including cross-repository references, for assignments and existing efforts. Do not take over assigned work or duplicate an existing implementation; report unclear overlap with links.
-- Preserve attribution, provenance, license notices and unrelated changes. Do not alter another contributor's work or issue assignments without authorization.
+- Custom app icons (Donnify ships the default Donnify icon).
 
 Explain this policy and ask for a maintainer decision before coding a rejected feature. Do not delete existing functionality. Playlist imports, artwork and scrobbling are separate from streaming backends.
 
-- When a PR fixes an issue, always reference it in the PR body with `fixes: #<issue>` or `resolves: #<issue>`. When an issue is associated with the PR but is not resolved by it, use `related to: #<issue>`.
-- Only when pushing without a PR, put the issue reference in the commit message instead, using the same keywords. When there is a PR, keep the reference in the PR body.
-- Keep the PR body to a few lines of plain prose, without lists. Answer only what was solved and why, plus any required issue reference. Omit emphatic claims, filler, boilerplate, generic claims, and unnecessary commentary.
-- Keep both PR bodies and commit messages clean, factual, and accurate to the actual changes. Never invent work performed, test results, or issue resolutions.
-- Never merge a draft PR. Before merging any PR, confirm it is marked ready for review and its author is not still working on it.
-- When a commit fixes an issue, reference it with `fixes:`. Use `related to:` for partial fixes and diagnostics.
+## Contributions and writing
 
-## Writing to maintainers
-
-- Before opening an issue or PR, check it against [Rejected features](#rejected-features) and search open and closed issues and PRs for the same problem. Do not file duplicates or rejected features.
-- Apply [unslop](skills/unslop/SKILL.md) to every issue, PR body, comment and commit message you write, then cut it to the facts a maintainer needs.
+- Keep each PR to one problem or feature, including affected callers, platforms, strings and docs. Leave unrelated refactors, formatting, dependency updates and opportunistic fixes out. Ask when requirements are unclear; do not invent behavior.
+- Before starting and before publishing, check the canonical issue and related PRs, including cross-repository references, for assignments and duplicates. Preserve attribution, provenance and license notices; do not take over assigned work.
+- Use Conventional Commits and `<type>/<short-kebab-case-description>` branch names. Never force-push `main`; use `--force-with-lease` on other branches if rewriting history is required. Prefer a PR over direct pushes, and do not merge a draft PR.
+- Put issue references in the PR body (`fixes: #<issue>` or `related to: #<issue>`, not the commit subject). Keep PR bodies to a few factual sentences of plain prose; omit filler and invented claims.
+- Apply [unslop](skills/unslop/SKILL.md) to issues, PR bodies, comments and commit messages. Every PR body needs a visible `AI usage:` line naming all models that authored or modified code or docs, with versions when known; write `AI usage: No AI was used.` if none.
 
 ## Code quality constraints
 
-- **No hardcoded strings.** Never hardcode user-facing strings or UI text in Kotlin code. Always extract strings into `shared/src/commonMain/composeResources/values/strings.xml` and access them via `stringResource(Res.string.<key>)` or `pluralStringResource(Res.plurals.<key>, ...)`. Translators localize these strings through Weblate.
-- **No hardcoded fallback values.** Never use hardcoded language codes (e.g. `"en"`, `"de"`, `"it"`, `"es"`) as fallbacks or defaults. Derive locale-specific values from resource directories, system locale, or user settings at runtime.
-- **No placeholders or workarounds.** Do not introduce placeholder values, hardcoded fallback strings, or workaround hacks. If a value depends on configuration, resolve it properly from settings or resources.
-- **No hardcoded lists of supported languages.** Never hardcode `listOf("en", "de", "es", "it")` or similar. Derive bundled languages dynamically from the `composeResources/values*/` directory structure.
-- **No inline fully qualified class names.** Always use proper `import` statements. Never write `com.metrolist.shared.viewmodels.UserPlaylist` inline; import it and use `UserPlaylist`.
-- **No foreign strings in resource files.** Each `values-XX/strings.xml` must contain only text in language XX. The base `values/strings.xml` must contain only English. Never mix languages across resource files (e.g. no Italian in `values/strings.xml`, no English in `values-it/strings.xml`).
-- **Desktop homepage sections:** Do not show library or locally-sourced sections on the desktop home page. Personalized API recommendation sections and Speed Dial are allowed, but filter out all `FEmusic_library*` browse IDs and library/local-only sections.
-- **Content language must respect user settings.** When `contentLanguage` or `contentCountry` is set to `SYSTEM`, use the JVM system locale. When set to a specific code, use that code. Never silently fall back to English.
-- **Shared strings:** Android and desktop string resources live only in `shared/src/commonMain/composeResources/values*/strings.xml`. Desktop uses `com.metrolist.shared.generated.resources.Res`; Android gets a generated subset containing only the keys it references (see `docs/strings.md`).
-
-## Modules
-
-| Module | Work here for |
-| --- | --- |
-| `androidApp` | Android UI, lifecycle and playback integration. |
-| `desktopApp` | Desktop UI and application integration. Kotlin is in `src/jvmMain/kotlin/`; resources belong in `src/desktopMain/resources/`. |
-| `iosApp` | Swift/Xcode host. Shared iOS Kotlin is in `shared/src/iosMain/`. |
-| `shared` | Reusable logic and UI in `commonMain`, JVM HTTP/SABR in `jvmSharedMain`, desktop FFmpeg in `desktopMain`. |
-| `listenTogetherProto` | JVM protobuf generation. Models and codecs live in `shared`. |
-| `metroproto` | Upstream protobuf schema submodule. Do not modify it here. |
-| `opusDecoder` | Vendored Media3/libopus JNI decoder. `buildOpusJni` is cacheable and builds ARM ABIs only. |
-
-InnerTubeX is an external dependency maintained in a separate repository.
-
-Use [development.md](docs/development.md) for setup and the code map. Before build, packaging, CI, strings or protocol changes, read the relevant [reference](docs/README.md). Update it when behavior changes.
-
-## Implementation rules
-
-- DEFAULT (Standard) player seek bars must use the stock Material 3 `Slider`; never replace or restyle its thumb or track or change its dimensions. Passing the player palette through `colors` is the only allowed customization.
-- Read the connected code and its callers first. Reuse existing components and patterns. Fix shared causes in shared code.
-- Match existing style and use imports instead of inline fully qualified class names. Comment only non-obvious reasons.
-- Do not add placeholder values, hardcoded fallback strings or workaround hacks. Resolve configuration from settings or resources and preserve validation and error handling.
-- Define preference keys in `PreferenceKeys.kt`; access them through `Settings.shared.<name>`.
-- On Android, use `stringResource()`, `colorResource()` and `painterResource()`, not `LocalContext.current` for lookups. Use `LocalResources.current` for direct access. Add `ExperimentalMaterial3Api` or `ExperimentalMaterial3ExpressiveApi` opt-ins when required.
-- Desktop Home must exclude library/local-only sections and `FEmusic_library*` browse IDs. Personalized API recommendations and Speed Dial are allowed.
-- Keep Listen Together's upstream schema, JVM generation, shared models and both codecs synchronized, including `PortableMessageCodec`. Follow [listen-together.md](docs/listen-together.md#protocol). Do not replace shared models with generated JVM types.
-
-## Strings and locale
-
-- Never hardcode user-facing Kotlin text. Add English to `shared/src/commonMain/composeResources/values/strings.xml` and use `stringResource(Res.string.<key>)` or `pluralStringResource(Res.plurals.<key>, ...)`.
-- Desktop uses `com.metrolist.shared.generated.resources.Res`; Android generates its referenced subset. Do not create platform-local catalogs.
-- Add English only to `values/strings.xml`, including multiplatform-only keys. The shared XML catalogs are the single source of truth; translators maintain `values-*/strings.xml` only through Weblate as described in [strings.md](docs/strings.md). Missing UI translations fall back to the base English resources at runtime. Do not add translation side tables or copy English into locale catalogs. Never add, remove or rename keys in `values-*/strings.xml`, even to delete a key you removed from the base catalog; Weblate syncs locale catalogs and manual edits break its merges.
-- Derive locale defaults and fallbacks from system locale, settings or resources. Never silently fall back to English or hardcode language or country defaults. Derive bundled languages from `composeResources/values*/`, never a hardcoded list.
-- When `contentLanguage` or `contentCountry` is `SYSTEM`, use the JVM system locale. Otherwise use the selected code.
+- **No hardcoded user-facing text.** Add English only to `shared/src/commonMain/composeResources/values/strings.xml` and access it with `stringResource(Res.string.<key>)` or `pluralStringResource(...)`. Fork additions under `androidApp` follow the same rule; do not copy existing hardcoded-label code.
+- **Never hardcode locale/country defaults or supported-language lists.** When `contentLanguage` or `contentCountry` is `SYSTEM`, use the JVM system locale; otherwise use the selected code. Derive bundled languages from `composeResources/values*/` directories. Never silently fall back to English.
+- **Never edit locale catalogs manually.** Only `values/strings.xml` is edited by contributors; translators maintain `values-*/strings.xml` through Weblate. Never add, remove, rename, reorder or copy keys in locale catalogs, except when resolving a Weblate merge as described in [strings.md](docs/strings.md). Do not add translation side tables. Desktop/shared use `com.metrolist.shared.generated.resources.Res`; Android's `generateAndroidStrings` scans source references and generates only the keys it references, failing on missing base keys.
+- **Compose string escaping:** use plain apostrophes and single `%` signs; Android-only `\'` and `%%` render literally. For formatting plus a literal percent sign, pass the percent sign as a separate indexed argument.
+- **No inline fully qualified class names.** Import classes and use the short name. Define preference keys in `PreferenceKeys.kt` and access them through `Settings.shared.<name>`.
+- **Read connected code first.** Reuse existing components and patterns; fix shared causes in shared code. Match surrounding style and comment only non-obvious reasons.
+- **Standard player seek bars** must use the stock Material 3 `Slider`; never restyle its thumb/track or dimensions. Passing the player palette through `colors` is the only allowed customization.
+- **Android resources:** use `stringResource()`, `colorResource()` and `painterResource()` instead of looking them up through `LocalContext.current`; use `LocalResources.current` for direct access. Add `ExperimentalMaterial3Api`/`ExperimentalMaterial3ExpressiveApi` opt-ins where needed.
+- **Desktop Home** must exclude library/local-only sections and `FEmusic_library*` browse IDs; personalized API recommendation sections and Speed Dial are allowed.
+- **Listen Together:** keep the upstream schema, JVM generation, shared models and both codecs synchronized, including `PortableMessageCodec`; follow [listen-together.md](docs/listen-together.md#protocol). Do not replace shared models with generated JVM types.
 
 ## Tests
 
-Tests cost CI time and agent context, so the suite is kept small on purpose. A test belongs here only when a silent regression would lose user data or break an external contract that types and review cannot catch:
+Tests are kept deliberately small and CI runs only `:androidApp:testStandardDebugUnitTest`. Add or extend tests only when a silent regression would lose user data, break an external contract, or change Donnify calculation rules that types/review cannot catch:
 
-- Parsers and decoders checked against recorded or reduced fixtures: InnerTube responses, lyrics formats, XML and media containers.
-- Database migrations, backup, restore and import.
-- Credential and secret storage, crypto, and the Listen Together, Device Connect and cast codecs and protocols.
-- The reflection-free server suites in `shared/build.gradle.kts` and the opt-in live and LAN probes.
+- Parsers/decoders checked against recorded or reduced fixtures: InnerTube responses, lyrics formats, XML and media containers.
+- Database migrations, backup, restore and imports.
+- Credential/secret storage, crypto, and Listen Together, Device Connect and cast codecs/protocols.
+- Reflection-free server suites in `shared/build.gradle.kts`, opt-in live/LAN probes, and existing streak/achievement/reminder logic tests.
 
-Do not add a test by default. A bug fix or feature needs no test unless it falls in that list, and the test must fail on a realistic future break of user-visible behavior. Never write tests that:
-
-- Cover view models, UI state, navigation, menus, motion, layout, timing, haptics or polling.
-- Mirror the implementation: asserting call order on fakes or mocks, computing the expected value with production code, faking the unit under test, or failing on any refactor that keeps behavior.
-- Pin constants, defaults, enum mappings, data classes, string resources or source text.
-- Add a new file or regression suite for one fix. Extend the existing test beside the code instead.
-- Exist to raise coverage or prove that a change works. Verify on CI and report unverified behavior instead.
-
-If a change breaks an existing test that falls outside the list, delete that test. Do not repair it.
+Never add tests that cover view models, UI state, navigation, menus, motion, layout, timing, haptics or polling; mirror the implementation; pin constants/defaults/strings or source text; or exist only to raise coverage. Extend the existing test beside the code instead of adding a new suite for one fix. Do not add or maintain coded UI tests. If a pre-existing test outside these categories breaks because of your change, delete it rather than repairing it.
 
 ## Verify and report
 
-- Follow [Tests](#tests). Do not add or maintain coded UI tests.
-- Build affected code and run relevant [checks](docs/checks.md) before review. Fix failures you introduce; report unrelated blockers without expanding scope.
-- After pushing, check the PR's CI jobs. A failing job is a real result: fix it, or report the job, failing step and log excerpt. Do not describe a failing or unfinished job as passing, absent or irrelevant, even when the failure comes from the base branch.
-- Format changed Kotlin with `ktlint --format`. Documentation-only edits need link checks and `git diff --check`, not an app rebuild.
-- Live YouTube tests are opt-in and never run in CI. Ask for device or emulator testing when backend checks are insufficient.
-- Review the final diff for unrelated changes, debug code and secrets. Report actual changes, commands, results and unverified behavior. Never invent verification.
-
-## PRs and commits
-
-- Use Conventional Commits for commits and PR titles, such as `fix(player): preserve queue position`. Name new branches `<type>/<short-kebab-case-description>`.
-- Keep PR bodies to a few factual sentences without lists. Describe the actual change; omit filler and invented claims.
-- Every PR body must contain a visible `AI usage:` line naming all AI models used to author or modify its code or documentation, including follow-up edits. Include model versions when known; tool names such as Codex or Cursor alone are insufficient. Do not guess model identities. If no AI authored any changes, write `AI usage: No AI was used.`
-- Do not approve or merge a PR with a missing or incomplete AI disclosure; ask the author to add it to the PR body. The PR disclosure workflow comments on missing declarations; reviewers must still check that the declared models are specific and accurate.
-- Reference a fixed issue in the PR body with `fixes: #<issue>` or `resolves: #<issue>`. Use `related to: #<issue>` when it is not resolved.
-- Keep issue references in the PR body, not the commit message. Only when pushing without a PR, put the reference in the commit message using the same keywords.
+- Build affected code and run relevant checks before review; fix failures you introduce and report unrelated blockers without widening scope.
+- Format changed Kotlin with `./gradlew :androidApp:ktlintFormat` (or the affected module's `ktlintFormat`). Documentation-only edits need link checks and `git diff --check`, not an app rebuild.
+- There are no automatic PR checks in this fork; verify locally and do not claim CI coverage that does not exist. Live YouTube and LAN tests are opt-in and never run in CI.
+- Review the final diff for unrelated changes, debug code and secrets. Report the actual commands, results and unverified behavior; never invent verification.
