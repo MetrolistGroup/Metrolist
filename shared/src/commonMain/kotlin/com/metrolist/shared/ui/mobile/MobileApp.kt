@@ -190,6 +190,7 @@ import com.metrolist.shared.musiclink.PendingPlaylistImport
 import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
+import com.metrolist.shared.playback.VibeHost
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.playlist.deleteStoredPlaylist
 import com.metrolist.shared.playlist.renameStoredPlaylist
@@ -231,6 +232,7 @@ import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.SongSwipeActions
 import com.metrolist.shared.ui.components.SwipeBackLayout
 import com.metrolist.shared.ui.components.UnavailableSongSnackbar
+import com.metrolist.shared.ui.components.VibeHomeCard
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
@@ -901,6 +903,7 @@ fun MobileApp(
             val deviceState by manager.state.collectAsState()
             DeviceConnectPairingHost(deviceState, manager::approvePairing, manager::rejectPairing)
         }
+        VibeHost(playbackController)
         NavigationContentProvider(
             LocalNavigationContainerState provides containers,
             LocalPlaybackController provides playbackController,
@@ -1263,6 +1266,7 @@ fun MobileApp(
                                                             )
                                                         }
                                                     }
+                                                    item(key = "vibe_card") { VibeHomeCard() }
                                                     item(key = "wrapped_card") {
                                                         WrappedHomeCard(
                                                             onClick = { open(MobileRoute.Wrapped) },

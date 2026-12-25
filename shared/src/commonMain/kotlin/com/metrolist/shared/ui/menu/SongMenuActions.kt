@@ -14,10 +14,14 @@ import com.metrolist.shared.generated.resources.playback_speed
 import com.metrolist.shared.generated.resources.remove_dislike
 import com.metrolist.shared.generated.resources.share
 import com.metrolist.shared.generated.resources.start_radio
+import com.metrolist.shared.generated.resources.start_vibe_by_track
 import com.metrolist.shared.generated.resources.suggest_to_host
 import com.metrolist.shared.generated.resources.tempo_and_pitch
 import com.metrolist.shared.generated.resources.view_album
 import com.metrolist.shared.generated.resources.view_podcast
+import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playback.VibeStation
+import com.metrolist.shared.playback.canStartVibe
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerMenuAction
@@ -45,6 +49,15 @@ fun songPrimaryActions(
             action(MetrolistIcons.Outlined.Share, stringResource(Res.string.share), onDismiss, it, onLongClick = onAltShare)
         },
     )
+
+@Composable
+fun vibeMenuAction(
+    song: SongItem?,
+    onDismiss: () -> Unit,
+): PlayerMenuAction? =
+    song?.takeIf { it.canStartVibe }?.let {
+        action(MetrolistIcons.Outlined.Radio, stringResource(Res.string.start_vibe_by_track), onDismiss, { VibeStation.startFrom(it) })
+    }
 
 @Composable
 fun dislikeMenuAction(

@@ -96,6 +96,7 @@ import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.playback.LocalPlayerSession
+import com.metrolist.shared.playback.canStartVibe
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
@@ -126,6 +127,7 @@ import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
 import com.metrolist.shared.ui.menu.songPrimaryActions
 import com.metrolist.shared.ui.menu.suggestToHostMenuAction
 import com.metrolist.shared.ui.menu.tempoPitchMenuAction
+import com.metrolist.shared.ui.menu.vibeMenuAction
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.navigation.acceptsInput
 import com.metrolist.shared.ui.navigation.blockInput
@@ -418,6 +420,11 @@ fun PlayerMenu(
                                             onAltShare = { playerViewModel.copySongLink() },
                                         ),
                                 )
+                            }
+
+                            val vibeSong = currentSong?.toSongItem()?.takeIf { !isGuest && it.canStartVibe }
+                            if (vibeSong != null) {
+                                item { PlayerMenuActionGroup(actions = listOfNotNull(vibeMenuAction(vibeSong, onDismiss))) }
                             }
 
                             if (isGuest) {

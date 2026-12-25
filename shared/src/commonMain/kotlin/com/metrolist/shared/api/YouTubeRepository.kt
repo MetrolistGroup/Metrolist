@@ -2960,6 +2960,13 @@ class YouTubeRepository(
         return page.withoutHiddenFeedSongs(seedId = videoId)
     }
 
+    suspend fun startMixQueue(
+        playlistId: String,
+        params: String? = null,
+    ): RadioQueuePage =
+        parseRadioQueueResponse(nextResponse(playlistId = playlistId.removePrefix("VL"), params = params))
+            .withoutHiddenFeedSongs(seedId = null)
+
     suspend fun continueRadioQueue(continuation: String): RadioQueuePage {
         val page = parseRadioQueueResponse(nextResponse(continuation = continuation))
         return page.withoutHiddenFeedSongs(seedId = null)

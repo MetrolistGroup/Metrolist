@@ -211,6 +211,7 @@ import com.metrolist.shared.generated.resources.window_title_now_playing
 import com.metrolist.shared.generated.resources.youtube_session_expired_message
 import com.metrolist.shared.generated.resources.youtube_session_expired_title
 import com.metrolist.shared.network.WindowsTrustStore
+import com.metrolist.shared.playback.VibeHost
 import com.metrolist.shared.playlist.PendingPlaylistAdds
 import com.metrolist.shared.remoteapi.RemoteApiHost
 import com.metrolist.shared.scrobble.ScrobbleSessions
@@ -1400,6 +1401,7 @@ private fun runDesktopApp(args: Array<String>) {
         val playbackController = remember(backendReady) { if (backendReady) DesktopPlaybackController(AppState.scope) else null }
         if (playbackController != null) {
             RemoteApiHost(remember { GlobalContext.get().get<MusicDatabase>() }, playbackController)
+            VibeHost(playbackController)
             // Windows hosts the token WebView in its own native window, so it needs no Compose window.
             if (OsUtil.isWindows) DesktopPageBoundTokenHost(GlobalContext.get().get<DesktopPageBoundTokenRuntime>())
         }

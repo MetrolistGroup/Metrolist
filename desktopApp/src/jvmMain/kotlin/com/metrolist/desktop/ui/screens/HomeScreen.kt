@@ -63,6 +63,7 @@ import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.DesktopHorizontalScrollControls
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.PlayerMenuAction
+import com.metrolist.shared.ui.components.VibeHomeCard
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.localizedYouTubeRequestError
 import com.metrolist.shared.ui.menu.MediaContextMenu
@@ -177,6 +178,7 @@ fun HomeScreen() {
                         }
                     }
                 }
+                item(key = "vibe_card") { VibeHomeCard() }
                 if (uiState.isContentLoading) {
                     item(key = "home_loading") {
                         HomeLoadingPlaceholder(Modifier.fillMaxWidth().height(600.dp), horizontalShelves)

@@ -104,6 +104,9 @@ class DesktopPlaybackController(
             }
         }
 
+    override val queueState = PlayerState.queue.state
+    override val stopsAtEndOfPlaylist = snapshotFlow { PlayerState.sleepTimerStopAtEndOfPlaylist }
+
     override val explicitPlaybackGeneration: Long
         get() = PlayerState.explicitPlaybackGeneration
 

@@ -8,13 +8,16 @@ import com.metrolist.shared.model.RadioQueueChip
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.MusicQueueEntry
+import com.metrolist.shared.playback.MusicQueueState
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.map
 
 enum class PlaybackError {
     STREAM_UNAVAILABLE,
@@ -27,6 +30,7 @@ data class PlaybackUiState(
     val durationMs: Long = 0,
     val queue: List<SongItem> = emptyList(),
     val queueEntries: List<MusicQueueEntry>? = null,
+    val queueIdentity: Any? = null,
     val backwardDestination: Long? = null,
     val currentQueueIndex: Int = -1,
     val isShuffled: Boolean = false,
@@ -83,6 +87,17 @@ interface PlaybackController {
 
     val playbackCommandGeneration: Long get() = 0L
     val playbackCommands: Flow<Long> get() = flowOf(0L)
+
+    val queueState: Flow<MusicQueueState>
+        get() =
+            presentationState
+                .map { state ->
+                    // Queues on another device come without keys.
+                    val entries = state.queueEntries ?: state.queue.mapIndexed { index, song -> MusicQueueEntry(index.toLong(), song) }
+                    MusicQueueState(entries, state.currentQueueIndex, identity = state.queueIdentity.takeIf { state.queueEntries != null })
+                }.distinctUntilChanged()
+    val stopsAtEndOfPlaylist: Flow<Boolean>
+        get() = presentationState.map { it.sleepTimerState.stopAtEndOfPlaylist }.distinctUntilChanged()
     val listState: Flow<PlaybackListState> get() = presentationState.listStates()
     val canSkipNext: Boolean get() = state.value.canSkipNext()
     val canSkipNextFlow: Flow<Boolean>? get() = null
