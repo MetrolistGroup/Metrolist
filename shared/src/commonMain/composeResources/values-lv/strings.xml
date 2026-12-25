@@ -81,8 +81,6 @@
     <string name="ai_translation_enable">Tulkot dziesmu vārdus</string>
     <string name="artist_latest_release">Jaunākais izdevums</string>
     <string name="error_occurred">Radās kļūda</string>
-    <string name="lyrics_romanization_enable">Dziesmu vārdi ar latīņu burtiem</string>
-    <string name="lyrics_romanization_enable_description">Rādīt ar latīņu burtiem, kā izrunā dziesmu vārdus tādās valodās kā japāņu, korejiešu vai krievu</string>
     <string name="remove_from_favorites">Noņemt no izlases</string>
     <string name="start_typing_to_search_music">Sāciet rakstīt, lai meklētu pakalpojumā YouTube Music</string>
     <string name="subscribers">Abonenti</string>
@@ -194,7 +192,6 @@
     <!-- Desktop state / cache / update / sidebar / logs -->
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Atskaņošanas sarakstu importēšanas norise</string>
-    <string name="startup_error_title">Metrolist palaišanas kļūda</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
