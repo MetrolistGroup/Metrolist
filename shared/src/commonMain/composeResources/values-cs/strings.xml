@@ -1272,8 +1272,6 @@
     <string name="remove_recent_search_item_action">Odstranit z nedávného vyhledávání</string>
     <string name="remove_selected_count">Odstranit (%1$d)</string>
     <string name="rename">Přejmenovat</string>
-    <string name="rename_playlist">Přejmenovat playlist</string>
-    <string name="rename_playlist_description">Změnit název playlistu</string>
     <string name="replace">Nahradit</string>
     <string name="required">Povinné</string>
     <string name="saved">Uloženo</string>
@@ -2187,9 +2185,7 @@
     <string name="artist_actions">Možnosti umělce</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">Vytvořit playlist</string>
-    <string name="rename_playlist_dialog_title">Přejmenovat playlist</string>
     <string name="playlist_create_action">Vytvořit</string>
-    <string name="playlist_rename_action">Přejmenovat</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_title">Oblíbené skladby</string>
     <string name="liked_songs_subtitle">Vaše oblíbené skladby</string>
