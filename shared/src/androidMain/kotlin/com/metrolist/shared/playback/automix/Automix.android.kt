@@ -32,6 +32,7 @@ import java.util.ArrayDeque
 import java.util.concurrent.CancellationException
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
+import kotlin.math.roundToLong
 
 internal actual fun automixPlatform(): AutomixPlatform? {
     // BeatWeave's minimum.
@@ -157,9 +158,12 @@ private fun decode(
         val durationUs = if (format.containsKey(MediaFormat.KEY_DURATION)) format.getLong(MediaFormat.KEY_DURATION) else 0L
         check(!window.fromEnd || durationUs > 0) { "Unknown duration" }
         val windowUs = (window.seconds * 1_000_000).toLong()
-        val startUs = if (window.fromEnd) (durationUs - windowUs).coerceAtLeast(0L) else (window.startSeconds * 1_000_000).toLong()
+        val wantedUs = if (window.fromEnd) (durationUs - windowUs).coerceAtLeast(0L) else (window.startSeconds * 1_000_000).toLong()
+        // A cached window is found again by its start in milliseconds.
+        val startUs = wantedUs - wantedUs % 1_000
         val endUs = if (window.fromEnd) Long.MAX_VALUE else saturatingEndUs(startUs, window.seconds)
-        if (startUs > 0) extractor.seekTo(startUs, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
+        // The seek can land a packet late, and the first packets only prime the decoder. The sink drops what is early.
+        if (startUs > SEEK_PRE_ROLL_US) extractor.seekTo(startUs - SEEK_PRE_ROLL_US, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
         val mime = format.getString(MediaFormat.KEY_MIME)!!
         val pcm = PcmSink(sampleRate, writer, mono, startUs, endUs)
         val header =
@@ -228,6 +232,9 @@ private fun decode(
     }
 }
 
+// Opus needs 80 ms to converge after a seek.
+private const val SEEK_PRE_ROLL_US = 150_000L
+
 /** Decodes on this thread. The platform codec would switch processes several times for every 20 ms packet. */
 private fun decodeOpus(
     extractor: MediaExtractor,
@@ -240,6 +247,8 @@ private fun decodeOpus(
     val input = ByteBuffer.allocateDirect(maxOf(16 * 1024, longest))
     val output =
         ByteBuffer.allocateDirect(OpusPcmDecoder.MAX_PACKET_FRAMES * decoder.channelCount * 2).order(ByteOrder.nativeOrder())
+    val frameSize = decoder.channelCount * 2
+    var position = -1L
     while (true) {
         if (isCancelled()) throw MixCancelledException()
         val size = extractor.readSampleData(input, 0)
@@ -248,7 +257,17 @@ private fun decodeOpus(
         extractor.advance()
         if (size == 0) continue
         decoder.decode(input, size, output)
-        if (pcm.write(output.asShortBuffer(), decoder.channelCount, OpusPcmDecoder.SAMPLE_RATE, time)) return
+        val frames = output.limit() / frameSize
+        if (position < 0) {
+            if (frames == 0) continue
+            // WebM rounds times to 1 ms and includes the pre-skip, while Ogg leaves it out. Streams keep one packet
+            // length, so the nearest packet boundary is the exact position in both.
+            position = (time * OpusPcmDecoder.SAMPLE_RATE / 1_000_000.0 / frames).roundToLong() * frames
+        }
+        val first = position - decoder.preSkipFrames + output.position() / frameSize
+        position += frames
+        val firstUs = first * 1_000_000 / OpusPcmDecoder.SAMPLE_RATE
+        if (pcm.write(output.asShortBuffer(), decoder.channelCount, OpusPcmDecoder.SAMPLE_RATE, firstUs)) return
     }
 }
 

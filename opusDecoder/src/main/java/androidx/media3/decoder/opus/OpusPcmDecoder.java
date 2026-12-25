@@ -22,7 +22,7 @@ public final class OpusPcmDecoder implements AutoCloseable {
   /** The number of channels in the decoded PCM. */
   public final int channelCount;
 
-  private final int preSkipFrames;
+  public final int preSkipFrames;
   private final int seekPreRollFrames;
 
   private long decoder;
