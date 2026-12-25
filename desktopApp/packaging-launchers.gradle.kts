@@ -327,8 +327,9 @@ export METROLIST_JVM_ERROR_FILE
 DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
 export METROLIST_DESKTOP_LAUNCHER="$DIR/Metrolist"
 # Terminal commands open no window. The supervisor below would also disconnect their standard input.
+# Loading their text asks for the desktop theme over D-Bus, which can block for a long time without a desktop, as over SSH.
 case "${1:-}" in
-    api|--help|-h) exec "$DIR/Metrolist.bin" "$@" ;;
+    api|--help|-h) DBUS_SESSION_BUS_ADDRESS=disabled: exec "$DIR/Metrolist.bin" "$@" ;;
 esac
 # Supervise Wayland so Java exceptions and native process failures can retry once through XWayland.
 if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
