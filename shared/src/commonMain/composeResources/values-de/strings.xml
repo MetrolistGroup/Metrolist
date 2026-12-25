@@ -486,6 +486,7 @@
     <string name="app_icon_gradient_light">Farbverlauf hell</string>
     <string name="app_icon_train_black">Zug Schwarz</string>
     <string name="app_icon_train_white">Zug Weiß</string>
+    <string name="app_icon_christmas">Weihnachten</string>
     <string name="app_icon_palestine">Palästina</string>
     <string name="app_icon_palestine_keffiyeh_soft">Keffiyeh Soft</string>
     <string name="app_icon_palestine_keffiyeh_gray">Keffiyeh Grau</string>
@@ -899,6 +900,7 @@
     <string name="updates_changelogs">Änderungsprotokolle</string>
     <string name="updates_last_check">Letzte erfolgreiche Updateprüfung</string>
     <string name="updates_pending_title">Ausstehendes Update</string>
+    <string name="updates_downloading_title">Das Update herunterladen</string>
     <string name="updates_installing_title">Installiere das Update</string>
     <string name="updates_installing_description">Lädt das Update herunter und installiert es</string>
     <string name="updates_installing_prompt_description">Bestätigen Sie die Aufforderung zum System-Update, falls diese angezeigt wird. Metrolist wird kurz geschlossen, während Android das Update durchführt.</string>
