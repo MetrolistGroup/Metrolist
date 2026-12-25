@@ -10,10 +10,13 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
@@ -21,7 +24,9 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.ListItemDefaults
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.ShapeDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -44,6 +49,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
@@ -413,17 +419,13 @@ internal fun TransitionEditorContent(
     modifier: Modifier = Modifier,
 ) {
     val songs: @Composable ColumnScope.() -> Unit = {
-        // One card: each song's name sits next to its own wave.
-        Surface(
-            shape = MaterialTheme.shapes.extraLarge,
-            color = MaterialTheme.colorScheme.surfaceContainer,
+        Column(
             modifier = Modifier.padding(horizontal = 16.dp),
+            verticalArrangement = Arrangement.spacedBy(ListItemDefaults.SegmentedGap),
         ) {
-            Column(Modifier.padding(vertical = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-                SongRow(state.from, state.outgoing, incoming = false)
-                TransitionStage(state, audio)
-                SongRow(state.to, state.incoming, incoming = true)
-            }
+            EditorCard(0) { SongRow(state.from, state.outgoing, incoming = false) }
+            EditorCard(1) { TransitionStage(state, audio, Modifier.padding(vertical = 2.dp)) }
+            EditorCard(2) { SongRow(state.to, state.incoming, incoming = true) }
         }
         TransitionControls(state, audio, Modifier.padding(horizontal = 16.dp))
     }
@@ -494,6 +496,19 @@ private fun EditorHeader(
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
+private fun EditorCard(
+    index: Int,
+    content: @Composable () -> Unit,
+) {
+    Surface(
+        shape = ListItemDefaults.segmentedShapes(index, count = 3).shape,
+        color = MaterialTheme.colorScheme.surfaceContainer,
+        content = content,
+    )
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
 private fun SongRow(
     song: SongItem,
     analysis: SongAnalysisEntity?,
@@ -501,13 +516,14 @@ private fun SongRow(
 ) {
     val colors = MaterialTheme.colorScheme
     Row(
-        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
+        modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         AsyncImage(
             url = song.previewThumbnailUrl,
-            modifier = Modifier.size(48.dp).clip(MaterialTheme.shapes.small).background(colors.surfaceContainerHigh),
+            // The app theme overrides Material's 4 dp extraSmall with 16 dp.
+            modifier = Modifier.size(48.dp).clip(ShapeDefaults.ExtraSmall).background(colors.surfaceContainerHigh),
         )
         Column(Modifier.weight(1f)) {
             Text(song.title, style = MaterialTheme.typography.titleMediumEmphasized, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -519,24 +535,53 @@ private fun SongRow(
                 overflow = TextOverflow.Ellipsis,
             )
         }
-        analysis?.tempo?.bpm?.let {
-            val bpm = it.roundToInt()
+        AnalysisChip(analysis?.tempo?.bpm?.roundToInt(), camelotKey(analysis?.keyName), incoming)
+    }
+}
+
+@OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@Composable
+private fun AnalysisChip(
+    bpm: Int?,
+    key: String?,
+    incoming: Boolean,
+) {
+    if (bpm == null && key == null) return
+    val colors = MaterialTheme.colorScheme
+    val container = if (incoming) colors.tertiaryContainer else colors.primaryContainer
+    val content = if (incoming) colors.onTertiaryContainer else colors.onPrimaryContainer
+
+    @Composable
+    fun Segment(
+        text: String,
+        shape: Shape,
+        modifier: Modifier = Modifier,
+    ) {
+        Text(
+            text = text,
+            style = MaterialTheme.typography.labelLarge,
+            color = content,
+            maxLines = 1,
+            modifier =
+                modifier
+                    .background(container, shape)
+                    .heightIn(min = 32.dp)
+                    .wrapContentHeight()
+                    .padding(horizontal = 8.dp, vertical = 2.dp),
+        )
+    }
+
+    Row(horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween)) {
+        if (bpm != null) {
             val description = stringResource(Res.string.mixing_bpm, bpm)
-            Text(
+            Segment(
                 text = bpm.toString(),
-                style = MaterialTheme.typography.labelLarge,
-                color = colors.onSurfaceVariant,
+                shape = if (key == null) CircleShape else ButtonGroupDefaults.connectedLeadingButtonShape,
                 modifier = Modifier.semantics { contentDescription = description },
             )
         }
-        camelotKey(analysis?.keyName)?.let { key ->
-            Surface(
-                shape = MaterialTheme.shapes.small,
-                color = if (incoming) colors.tertiaryContainer else colors.primaryContainer,
-                contentColor = if (incoming) colors.onTertiaryContainer else colors.onPrimaryContainer,
-            ) {
-                Text(key, style = MaterialTheme.typography.labelLarge, modifier = Modifier.padding(8.dp, 4.dp))
-            }
+        if (key != null) {
+            Segment(key, if (bpm == null) CircleShape else ButtonGroupDefaults.connectedTrailingButtonShape)
         }
     }
 }
