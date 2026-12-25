@@ -143,7 +143,7 @@ Uploads require authenticated identity propagation through browse and playback. 
 
 Web SABR requires video-bound GVS attestation from the current watch page. Pair its challenge and `EVENT_ID` from that page. Player attestation uses a separate visitor-bound token. Redirects stay disabled; page-bound watch requests use `app=desktop`.
 
-Providers advertise capabilities. Do not substitute a generic sidecar token for webpage attestation. External desktop providers require loopback HTTP plus declared capabilities through `innerTubePoTokenProviderUrl` and `innerTubePoTokenProviderCapabilities` or their environment equivalents.
+Providers advertise capabilities. Do not substitute a token minted outside a real page for webpage attestation, because YouTube's media servers refuse it.
 
 A CDN 403 for an explicitly untokenized `_nopo` profile excludes that profile without discarding unrelated cached attestation. Tokenized or unidentified profiles invalidate attestation. Retain provider cooldowns, bounded mint deadlines and account/visitor validation.
 

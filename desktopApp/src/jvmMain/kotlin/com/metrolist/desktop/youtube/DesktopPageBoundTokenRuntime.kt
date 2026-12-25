@@ -254,7 +254,7 @@ class DesktopPageBoundTokenRuntime(
     )
 
     private companion object {
-        // Leave room for sidecar fallback inside the extractor's 18-second token deadline.
+        // Inside the extractor's 18-second token deadline, so a stuck page fails here and gets reset.
         const val EVALUATION_TIMEOUT_MS = 10_000L
         const val NETWORK_PROCESS_REAP_DELAY_MS = 3_000L
         const val WINDOWS_RESET_PUMP_MS = 1_000L
