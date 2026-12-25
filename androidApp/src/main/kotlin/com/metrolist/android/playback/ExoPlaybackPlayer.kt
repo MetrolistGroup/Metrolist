@@ -84,6 +84,7 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
+import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.playback.playbackCrossfadeGains
 import com.metrolist.shared.playback.playbackCrossfadeProgress
 import com.metrolist.shared.playback.playbackFailureCategoryFromSabr
@@ -2067,7 +2068,7 @@ class ExoPlaybackPlayer(
                         },
                 )
             normalizationProcessors[candidate]?.resource = resource
-            if (startPaused && !separateAudioSession && Settings.shared.crossfadeEnabled) {
+            if (startPaused && Settings.shared.crossfadeEnabled) {
                 silenceSupport.getValue(candidate).playoutTracker.waitingForStart = true
             }
             var candidateAudioSource: SeekableMediaSource? = null
@@ -2383,11 +2384,12 @@ class ExoPlaybackPlayer(
         }
         val outgoingTracker = silenceSupport.getValue(outgoing).playoutTracker
         val incomingTracker = silenceSupport.getValue(incoming).playoutTracker
-        if (outgoing.audioSessionId == incoming.audioSessionId && outgoingTracker.canFadePcm && incomingTracker.canFadePcm) {
+        val outgoingOutput = outgoingTracker.pcmOutput
+        if (outgoingOutput != null && incomingTracker.pcmOutput != null) {
             val duration = durationMs.coerceAtLeast(1L)
             val speed = _playbackSpeed.value
-            outgoingTracker.fade = PcmCrossfade.Fade(false, progress, duration, speed)
-            incomingTracker.fade = PcmCrossfade.Fade(true, progress, duration, speed)
+            outgoingTracker.fade = PcmCrossfade.Fade(incoming = false, progress, duration, speed, outgoingOutput)
+            incomingTracker.fade = PcmCrossfade.Fade(incoming = true, progress, duration, speed, outgoingOutput)
         } else {
             outgoingTracker.fade = null
             incomingTracker.fade = null
@@ -3974,12 +3976,14 @@ class ExoPlaybackPlayer(
     ): PlaybackFailure {
         val httpStatusCode = error.findMedia3HttpStatusCode()
         val category = error.media3PlaybackFailureCategory()
+        val outputFailure = category == PlaybackFailureCategory.DECODER || category == PlaybackFailureCategory.RENDERER
+        // Codes from 4000 are decoder, output and DRM errors. Below that, a new stream replaces unreadable or unparsable media.
         val mediaSourceFailure =
-            (category == PlaybackFailureCategory.TIMEOUT && error.stuckPlayerCause() != null) ||
-                (
-                    (error as? PlaybackException)?.errorCode?.let { it in 2000..2999 }
-                        ?: (category != PlaybackFailureCategory.DECODER && category != PlaybackFailureCategory.RENDERER)
-                )
+            when ((error as? PlaybackException)?.errorCode) {
+                in 2000..2999 -> true
+                null, in 1000..3999 -> !outputFailure
+                else -> false
+            }
         return PlaybackFailure(
             stage = stage,
             message = "Media3 playback failed",

@@ -401,7 +401,15 @@ class App :
                 .lifecycle.currentStateFlow
                 .map { it.isAtLeast(Lifecycle.State.STARTED) }
                 .distinctUntilChanged()
-                .collect(DiscordRpcManager::setForeground)
+                .collect { foreground ->
+                    DiscordRpcManager.setForeground(foreground)
+                    if (foreground) {
+                        Settings.shared.refreshAppIcon()
+                        get<CoroutineScope>().launch(Dispatchers.Default) {
+                            IconUtils.syncWithPreference(this@App)
+                        }
+                    }
+                }
         }
         get<CoroutineScope>().launch(Dispatchers.Main.immediate) {
             // Session restore creates GlobalYouTube and its HTTP client on IO.

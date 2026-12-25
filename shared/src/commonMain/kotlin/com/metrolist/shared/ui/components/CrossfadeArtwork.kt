@@ -18,6 +18,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.BitmapPainter
 import androidx.compose.ui.graphics.painter.Painter
@@ -83,7 +84,7 @@ private fun LoadingArtwork(
             val bitmap = prepared.bitmap
             if (bitmap != null) {
                 Image(
-                    painter = remember(bitmap) { BitmapPainter(bitmap) },
+                    painter = remember(bitmap) { BitmapPainter(bitmap, filterQuality = FilterQuality.Medium) },
                     contentDescription = contentDescription,
                     contentScale = contentScale,
                     modifier = Modifier.fillMaxSize(),
@@ -124,6 +125,7 @@ private fun LoadingArtwork(
                     else -> Unit
                 }
             },
+            filterQuality = FilterQuality.Medium,
         )
     val state by painter.state.collectAsState()
     if (shareMiniPlayerArtwork) ShareMiniPlayerArtwork(url, painter)

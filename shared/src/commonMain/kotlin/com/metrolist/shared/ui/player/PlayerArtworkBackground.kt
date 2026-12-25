@@ -85,6 +85,7 @@ import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.LiquidBackground
+import com.metrolist.shared.ui.components.LocalDecorativeAnimationInterval
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.PrefetchPlayerArtwork
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -263,7 +264,6 @@ fun PlayerFullscreenArtworkBackground(
     playerBackground: PlayerBackgroundStyle,
     backgroundColor: Color,
     gradientColors: List<Color>,
-    isLandscape: Boolean,
     active: Boolean,
     textBounds: Rect?,
     canvasKey: Pair<String, String>?,
@@ -278,8 +278,7 @@ fun PlayerFullscreenArtworkBackground(
             gradientColorStops = playerGradientStops(gradientColors),
             alpha = 1f,
             transitionBounds = null,
-            isLandscape = isLandscape,
-            controlsBesideArtwork = isLandscape,
+            isLandscape = false,
             textBounds = textBounds,
             canvasKey = canvasKey,
             canvasReady = canvasReady,
@@ -821,7 +820,7 @@ internal val LandscapePlayerHorizontalPadding = 28.dp
 internal val LandscapePlayerVerticalPadding = 20.dp
 internal val LandscapePlayerArtworkSize = 392.dp
 private const val LANDSCAPE_CONTROLS_SCRIM_ALPHA = 0.6f
-internal val PlayerArtworkCornerRadius = 12.dp
+val PlayerArtworkCornerRadius = 12.dp
 val PlayerArtworkShape = RoundedCornerShape(PlayerArtworkCornerRadius)
 
 private const val WIDE_ARTWORK_MIN_ASPECT = 1.1f
@@ -875,19 +874,21 @@ internal fun rememberAnimatedGradientStops(
     if (!animate || transitioningStops.size < 2) return { transitioningStops }
     val motionEnabled = LocalPlayerBackgroundAnimating.current && active
     val visibility = LocalVisualWorkActive.current
+    val frameIntervalMs = maxOf(50L, LocalDecorativeAnimationInterval.current.inWholeMilliseconds)
 
     val colors = transitioningStops.map { it.second }
     var gradientPhase by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(colors.size, motionEnabled, visibility) {
+    LaunchedEffect(colors.size, motionEnabled, visibility, frameIntervalMs) {
         if (!motionEnabled) return@LaunchedEffect
         visibility.collectLatest { shown ->
             if (!shown) return@collectLatest
             var lastUpdateTime = playbackAnimationOrigin.elapsedNow().inWholeMilliseconds
+            val maxElapsed = maxOf(100L, frameIntervalMs * 2L)
             while (true) {
                 // Step on the playback clock's grid, like Liquid, so these repaints can share frames with other ticks.
-                delay(playbackAnimationDelayMillis(playbackAnimationOrigin.elapsedNow().inWholeMilliseconds, 50L))
+                delay(playbackAnimationDelayMillis(playbackAnimationOrigin.elapsedNow().inWholeMilliseconds, frameIntervalMs))
                 val updateTime = playbackAnimationOrigin.elapsedNow().inWholeMilliseconds
-                val elapsedMillis = (updateTime - lastUpdateTime).coerceIn(0L, 100L)
+                val elapsedMillis = (updateTime - lastUpdateTime).coerceIn(0L, maxElapsed)
                 gradientPhase = (gradientPhase + elapsedMillis * 0.00025f) % colors.size
                 lastUpdateTime = updateTime
             }
@@ -914,14 +915,12 @@ internal fun rememberAnimatedGradientStops(
 
 internal const val ALBUM_ART_SHARED_KEY = "player_album_art"
 
-internal fun Shape.asStaticShape(): Shape =
-    object : Shape {
-        override fun createOutline(
-            size: Size,
-            layoutDirection: LayoutDirection,
-            density: Density,
-        ): Outline = this@asStaticShape.createOutline(size, layoutDirection, density)
-    }
+internal fun Shape.asStaticShape(): Shape = StaticShape(this)
+
+/** Compares by its [shape], because Material drops a focused control's ring when its shape changes. */
+private data class StaticShape(
+    val shape: Shape,
+) : Shape by shape
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

@@ -67,7 +67,7 @@ private fun cacheLiquidArt(
     liquidArtCache[key] = art
 }
 
-internal fun clearLiquidBackgroundArtCache() {
+fun clearLiquidBackgroundArtCache() {
     liquidArtCache.clear()
     lastRenderedArt = null
 }

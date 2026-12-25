@@ -1,0 +1,16 @@
+- Supah fast YouTube Music playback wif no interruptionz
+- Log in to YouTube Music or enjoy teh app signed out
+- Material 3 Expressive design
+- Discord Rich Presence, scrobblin thru Last.fm an ListenBrainz
+- No adz
+- Listen togethr wif othr peeps online in real time
+- Cast to Google Cast, F-Cast, SONOS speakerz an ovr DLNA
+- Import backupz/playlistz frum 30+ othr clientz an 6 different servicez
+- Recognize music thru Shazam
+- Fast custom lyricz provider, lyricz translationz an romanization
+- Translationz in ovr 15 languagez
+- Vid playback support
+- Lotsa content filterin optionz
+- Canvas frum Apple Music, Spotify an YouTube Music
+- Pick frum lotsa player, thumbnail, mini player an background typez
+- ... an lots moar!

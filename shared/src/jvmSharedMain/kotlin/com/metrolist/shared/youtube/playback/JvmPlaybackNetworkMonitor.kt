@@ -25,7 +25,7 @@ private const val YOUTUBE_MUSIC_HOST = "music.youtube.com"
 
 class JvmPlaybackNetworkMonitor(
     private val scope: CoroutineScope,
-    private val pollIntervalMs: Long = 2_000L,
+    private val pollIntervalMs: Long = 5_000L,
     private val snapshot: (() -> PlaybackNetworkState)? = null,
     private val playbackUrl: () -> String? = { null },
     private val onNetworkChanged: () -> Unit = {},
@@ -59,8 +59,9 @@ class JvmPlaybackNetworkMonitor(
                         val state =
                             try {
                                 val signal = if (snapshot == null) snapshotNetworkSignal(playbackUrl()) else null
+                                val snapshotIntervalMs = if (active) FULL_SNAPSHOT_INTERVAL_MS else IDLE_FULL_SNAPSHOT_INTERVAL_MS
                                 val snapshotExpired =
-                                    lastSnapshot?.elapsedNow()?.let { it >= FULL_SNAPSHOT_INTERVAL_MS.milliseconds } != false
+                                    lastSnapshot?.elapsedNow()?.let { it >= snapshotIntervalMs.milliseconds } != false
                                 if (snapshot != null || signal != lastSignal || snapshotExpired) {
                                     (snapshot?.invoke() ?: requireNotNull(signal).snapshot()).also {
                                         lastSignal = signal
@@ -89,7 +90,7 @@ class JvmPlaybackNetworkMonitor(
                             PlaybackNetworkStateStore.publish(state)
                             if (changed) onNetworkChanged()
                         }
-                        delay((if (active) pollIntervalMs else 60_000L).milliseconds)
+                        delay((if (active) pollIntervalMs else IDLE_POLL_INTERVAL_MS).milliseconds)
                     }
                 }
             }
@@ -101,7 +102,9 @@ class JvmPlaybackNetworkMonitor(
     }
 
     private companion object {
-        const val FULL_SNAPSHOT_INTERVAL_MS = 20_000L
+        const val FULL_SNAPSHOT_INTERVAL_MS = 120_000L
+        const val IDLE_FULL_SNAPSHOT_INTERVAL_MS = 300_000L
+        const val IDLE_POLL_INTERVAL_MS = 120_000L
     }
 }
 

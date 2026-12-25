@@ -168,12 +168,15 @@ internal fun parseIosCastXml(body: ByteArray): IosCastXml {
 }
 
 internal data class IosDlnaDescriptor(
+    val location: String,
     val id: String,
     val name: String,
     val avTransportType: String,
     val avTransportUrl: String,
     val renderingControlType: String?,
     val renderingControlUrl: String?,
+    val groupRenderingControlType: String?,
+    val groupRenderingControlUrl: String?,
     val isSonos: Boolean,
     val isSamsung: Boolean,
 )
@@ -196,6 +199,8 @@ internal suspend fun fetchDlnaDescriptor(location: String): IosDlnaDescriptor {
     val transport =
         services.firstOrNull { it.text("serviceType")?.contains(":AVTransport:") == true } ?: error("Missing AVTransport service")
     val rendering = services.firstOrNull { it.text("serviceType")?.contains(":RenderingControl:") == true }
+    val groupRendering =
+        services.firstOrNull { sonos && it.text("serviceType")?.contains(":$SONOS_GROUP_RENDERING_CONTROL:") == true }
     val baseUrl =
         document
             .text("URLBase")
@@ -212,15 +217,55 @@ internal suspend fun fetchDlnaDescriptor(location: String): IosDlnaDescriptor {
         return url.toString()
     }
     return IosDlnaDescriptor(
-        device.text("UDN")?.trim()?.takeIf(String::isNotEmpty) ?: endpoint.toString(),
-        name,
-        requireNotNull(transport.text("serviceType")),
-        control(requireNotNull(transport.text("controlURL"))),
-        rendering?.text("serviceType"),
-        rendering?.text("controlURL")?.let(::control),
-        sonos,
+        location = endpoint.toString(),
+        id = device.text("UDN")?.trim()?.takeIf(String::isNotEmpty) ?: endpoint.toString(),
+        name = name,
+        avTransportType = requireNotNull(transport.text("serviceType")),
+        avTransportUrl = control(requireNotNull(transport.text("controlURL"))),
+        renderingControlType = rendering?.text("serviceType"),
+        renderingControlUrl = rendering?.text("controlURL")?.let(::control),
+        groupRenderingControlType = groupRendering?.text("serviceType"),
+        groupRenderingControlUrl = groupRendering?.text("controlURL")?.let(::control),
+        isSonos = sonos,
         isSamsung = manufacturer?.contains("Samsung", true) == true,
     )
+}
+
+/** Lists the groups of the household that the speaker at [location] belongs to. */
+internal suspend fun requestSonosGroups(
+    location: String,
+    sessionControl: Boolean = false,
+): List<SonosGroup> {
+    val speaker = validatedIosCastUrl(location)
+    val topology =
+        iosCastHttpRequestCancellable(
+            url = "http://${speaker.host}:${speaker.port}$SONOS_TOPOLOGY_CONTROL_PATH",
+            method = "POST",
+            headers =
+                mapOf(
+                    "Content-Type" to "text/xml; charset=utf-8",
+                    "SOAPACTION" to "\"$SONOS_TOPOLOGY_SERVICE#GetZoneGroupState\"",
+                ),
+            body = SONOS_TOPOLOGY_REQUEST.encodeToByteArray(),
+            sessionControl = sessionControl,
+        ) { response ->
+            if (response.status == 403) throw SonosUpnpDisabledException()
+            check(response.status in 200..299) { "Sonos topology request failed with HTTP ${response.status}" }
+            val state = checkNotNull(parseIosCastXml(response.body).text("ZoneGroupState")) { "Missing ZoneGroupState" }
+            parseIosCastXml(state.encodeToByteArray())
+        }
+    return topology.elements("ZoneGroup").mapNotNull { group ->
+        sonosGroup(
+            group.attributes["Coordinator"],
+            (group.elements("ZoneGroupMember") + group.elements("Satellite")).map { member -> member.attributes::get },
+        )
+    }
+}
+
+/** Returns null when the topology gives no usable address for the coordinator. */
+internal fun SonosGroup.toCastDevice(): CastDevice? {
+    val url = runCatching { validatedIosCastUrl(coordinator.location) }.getOrNull() ?: return null
+    return CastDevice("dlna:${coordinator.id}", name, CastProtocol.SONOS, url.host, url.port, coordinator.location)
 }
 
 internal fun iosUpnpErrorSummary(body: ByteArray): String {

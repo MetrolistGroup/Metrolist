@@ -1076,6 +1076,7 @@
     <string name="app_icon_gradient_light">Gradient Light</string>
     <string name="app_icon_train_black">Train Black</string>
     <string name="app_icon_train_white">Train White</string>
+    <string name="app_icon_christmas">Christmas</string>
     <!-- Translators: Name of an alternate app icon in the icon picker. -->
     <string name="app_icon_palestine">Palestine</string>
     <string name="app_icon_palestine_keffiyeh_soft">Keffiyeh Soft</string>
@@ -1264,6 +1265,12 @@
     <string name="lyrics_provider_paxsenix_description">Paxsenix searches Apple Music and retrieves word-synced lyrics, background vocals and transliterations</string>
     <!-- Translators: Supporting text beneath the provider Lyprio option in the lyrics. -->
     <string name="lyrics_provider_lyrics_plus_description">Multi-backend source with word or line timing, singer roles, background vocals, and transliterations</string>
+    <!-- Translators: Supporting text beneath the YouTube Captions option in the lyrics sources. -->
+    <string name="lyrics_provider_youtube_captions_description">Captions of the exact YouTube video, with word timing when available</string>
+    <!-- Translators: Supporting text beneath the YouTube Music option in the lyrics sources. -->
+    <string name="lyrics_provider_youtube_music_description">Line-synced or plain lyrics from YouTube Music</string>
+    <!-- Translators: Supporting text beneath the SimpMusic option in the lyrics sources. -->
+    <string name="lyrics_provider_simpmusic_description">Community lyrics matched by YouTube ID. Automatic lookup uses this source only for music videos.</string>
     <!-- Translators: Supporting text beneath the provider unknown option in the lyrics. -->
     <string name="lyrics_provider_unknown_description">Additional lyric source</string>
     <!-- Translators: Label for text position left in the lyrics. -->
@@ -2033,6 +2040,7 @@
     <string name="device_connect_pair_code_accessibility">Pairing code: %1$s</string>
     <string name="device_connect_waiting_peer">Waiting for the other device…</string>
     <string name="device_connect_forget">Forget</string>
+    <string name="device_connect_forget_failed">Could not save that the device was forgotten. Reopen Metrolist and check that it is no longer paired.</string>
     <string name="device_connect_forget_message">This device must be paired again before it can reconnect.</string>
     <string name="device_connect_offline">Offline</string>
     <string name="device_connect_device_type_android_phone">Android phone</string>
@@ -2051,11 +2059,11 @@
 
     <!-- Crash report -->
     <!-- Translators: Message explaining upload disclosure in the crash reporting. -->
-    <string name="crash_upload_disclosure" translatable="false">Crash logs can contain sensitive device and account details. Review the log before uploading it to the public paste service.</string>
+    <string name="crash_upload_disclosure" translatable="false">Creates a public link. Read the log first, it can contain device and account details.</string>
     <!-- Translators: Progress or status message for uploading in the crash reporting. -->
-    <string name="crash_uploading" translatable="false">Uploading crash log…</string>
+    <string name="crash_uploading" translatable="false">Uploading log…</string>
     <!-- Translators: Error message about upload in the crash reporting. -->
-    <string name="crash_upload_failed" translatable="false">Could not upload the crash log. You can still share it manually.</string>
+    <string name="crash_upload_failed" translatable="false">Could not upload the log</string>
     <!-- Translators: Label for paste ID in the crash reporting. %1$s is the uploaded paste identifier. -->
     <string name="crash_paste_id" translatable="false">Paste ID: %1$s</string>
 
@@ -2111,6 +2119,9 @@
     <string name="ai_openrouter_oauth_active">Signed in with OpenRouter. The app ignores the API key below while you are signed in.</string>
     <string name="ai_model_same_as_translation">Same as translation model</string>
     <string name="ai_model_search">Search models</string>
+    <string name="ai_model_recommended">Recommended for lyrics</string>
+    <string name="ai_model_others">Other models, not tested for lyrics</string>
+    <string name="ai_model_show_all">Show all models</string>
     <string name="ai_model_custom_id">Use custom model ID</string>
     <string name="ai_model_price">%1$s in / %2$s out per 1M tokens</string>
     <string name="ai_model_free">Free</string>
@@ -2157,6 +2168,7 @@
     <string name="brand_google_translate" translatable="false">Google Translate</string>
     <!-- Translators: Option or section label for Lyprio in the settings. -->
     <string name="brand_lyprio" translatable="false">Lyprio</string>
+    <string name="brand_simpmusic" translatable="false">SimpMusic</string>
     <!-- Translators: Option or section label for better lyrics in the settings. -->
     <string name="brand_better_lyrics" translatable="false">BetterLyrics</string>
     <string name="brand_limusic" translatable="false">Limusic</string>
@@ -2182,13 +2194,7 @@
     <!-- Translators: Imperative action label for translation enable in the AI lyrics translation settings. -->
     <string name="ai_translation_enable">Translate lyrics</string>
     <!-- Translators: Supporting text beneath the translation enable option in the AI lyrics translation settings. -->
-    <string name="ai_translation_enable_description">Show lyrics in your language below the original words</string>
-    <!-- Translators: Option or section label for translation for track in the AI lyrics translation settings. -->
-    <string name="ai_translation_for_track">AI translation for this track</string>
-    <!-- Translators: Heading for translation new in the AI lyrics translation settings. -->
-    <string name="ai_translation_new_title">New AI lyrics translation</string>
-    <!-- Translators: Supporting text beneath the translation new option in the AI lyrics translation settings. -->
-    <string name="ai_translation_new_desc">Create a new translation</string>
+    <string name="ai_translation_enable_online_description">Show lyrics in your language below the original words. Metrolist sends the words of the song to an online AI service.</string>
     <!-- Translators: Option or section label for translation mode literal in the AI lyrics translation settings. -->
     <string name="ai_translation_mode_literal">Translation</string>
     <!-- Translators: Option or section label for translation mode transcribed in the AI lyrics translation settings. -->
@@ -3262,6 +3268,16 @@
     <!-- Romanization Settings -->
     <!-- Translators: Option to show translations included with lyrics. -->
     <string name="lyrics_show_translations">Translations</string>
+    <string name="lyrics_translation_ai_running">Translating with AI…</string>
+    <string name="lyrics_translation_ai_shown">Translated by AI</string>
+    <string name="lyrics_translation_ai_available">Turn on to translate with AI</string>
+    <string name="lyrics_translation_ai_set_up">Set up AI to read lyrics in your language</string>
+    <!-- Translators: The translation came with the lyrics, not from AI. -->
+    <string name="lyrics_translation_source_shown">Provided with the lyrics</string>
+    <string name="lyrics_translation_hidden">Translation ready. Turn on to show it.</string>
+    <string name="lyrics_translation_none">This song needs no translation</string>
+    <string name="lyrics_translation_again">Translate again</string>
+    <string name="lyrics_translation_again_description">Ask AI for a new translation</string>
     <!-- Translators: Heading for romanize in the lyrics. -->
     <string name="lyrics_romanize_title">Romanization</string>
     <!-- Translators: Option or section label for offline content in the settings. -->
@@ -3310,6 +3326,10 @@
     <string name="cast_playback_failed">The casting device could not complete that playback action.</string>
     <string name="cast_stream_port_unavailable">Could not open a local streaming port for casting. Check that this network is available.</string>
     <string name="cast_stream_unreachable">The speaker has not requested the audio stream. Check that your firewall allows incoming streaming connections from the speaker and that both devices are on the same network.</string>
+    <!-- Translators: Error when a Sonos speaker refuses control. The path names menus in the Sonos app. -->
+    <string name="cast_sonos_upnp_disabled">Sonos is blocking Metrolist. In the Sonos app, open Account &gt; Privacy &amp; Security &gt; Connection Security and turn on UPnP.</string>
+    <!-- Translators: Shown when another app or a TV starts playing on the speaker Metrolist was casting to. -->
+    <string name="cast_receiver_taken_over">Casting ended because something else started playing on this speaker.</string>
     <!-- Translators: Label for FCast in the Cast device dialog. -->
     <string name="fcast" translatable="false">FCast</string>
     <!-- Translators: Label for google cast in the Cast device dialog. -->
@@ -3529,11 +3549,11 @@
 
     <!-- Crash Handler -->
     <!-- Translators: Heading for crash in the crash reporting. -->
-    <string name="crash_title" translatable="false">App crashed</string>
+    <string name="crash_title" translatable="false">Metrolist crashed</string>
     <!-- Translators: Supporting text beneath the crash option in the crash reporting. -->
-    <string name="crash_description" translatable="false">An unexpected error occurred. Share the crash report to help us fix it.</string>
+    <string name="crash_description" translatable="false">Restart to keep listening. To help us fix this, share the log or its link, not a screenshot.</string>
     <!-- Translators: Imperative action label for share logs in the crash reporting. -->
-    <string name="crash_share_logs" translatable="false">Share logs</string>
+    <string name="crash_share_logs" translatable="false">Share log</string>
     <!-- Translators: Heading for share in the crash reporting. -->
     <string name="crash_share_title" translatable="false">Share crash report</string>
     <!-- Translators: Label for report subject in the crash reporting. -->
@@ -3738,8 +3758,8 @@
     <string name="account_logout_message">You will be signed out of your YouTube Music account on this device. Downloaded and local content will remain available.</string>
     <!-- Translators: Imperative action label for sign in in the account menu. -->
     <string name="account_sign_in">Sign in</string>
-    <string name="account_keyring_required">Metrolist needs access to your system keyring to restore your account. Unlock the keyring. Metrolist will retry automatically.</string>
-    <string name="account_linux_keyring_required">Metrolist needs a system keyring to restore your account. Install libsecret-tools or your distribution's package that provides secret-tool, and make sure your keyring is running and unlocked. Metrolist will retry automatically.</string>
+    <string name="account_keyring_required">Unlock your system keyring to restore your account.</string>
+    <string name="account_linux_keyring_required">To restore your account, install secret-tool (libsecret) and unlock your keyring.</string>
     <!-- Translators: Error message about logout WebView in the account menu. -->
     <string name="account_logout_webview_failed">Signed out, but the WebView login profile could not be removed.</string>
     <!-- Translators: Error message about WebView remove in the account menu. -->
@@ -3771,8 +3791,6 @@
     <string name="spotify_login_title">Sign in to Spotify</string>
     <!-- Translators: Error message about login unavailable in the Spotify playlist import. -->
     <string name="spotify_login_unavailable">Spotify sign-in unavailable</string>
-    <!-- Translators: Message explaining WebView not writable in the Spotify playlist import. -->
-    <string name="spotify_webview_not_writable">Spotify sign-in cannot start because its WebView profile is not writable.</string>
     <!-- Translators: Error message shown when the Windows embedded browser (Microsoft Edge WebView2) cannot start. Keep the product name "Microsoft Edge WebView2 Runtime" untranslated. -->
     <string name="webview_runtime_unavailable">The embedded browser could not start. Install or repair Microsoft Edge WebView2 Runtime, then restart Metrolist.</string>
     <!-- Translators: Error message about session read in the Spotify playlist import. -->
@@ -4299,6 +4317,8 @@
     <!-- Translators: Label for done editing; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for edit sidebar in the desktop app. -->
     <string name="edit_sidebar">Edit sidebar</string>
+    <!-- Translators: Supporting text beneath the edit sidebar action in the desktop Appearance settings. -->
+    <string name="edit_sidebar_summary">Show, hide or reorder sidebar items</string>
     <!-- Translators: Label for exit fullscreen in the connected-player controls and player menu. -->
     <string name="exit_fullscreen">Exit fullscreen</string>
     <!-- Translators: Label for fullscreen in the connected-player controls and player menu. -->
@@ -4432,18 +4452,12 @@
     <string name="shortcut_developer_log">Developer log viewer</string>
     <!-- Translators: Imperative action label for dismiss dialogs in the desktop keyboard shortcuts. -->
     <string name="shortcut_dismiss_dialogs">Dismiss / close dialogs or fullscreen</string>
-    <!-- Translators: Label for reload app in the desktop keyboard shortcuts. -->
-    <string name="shortcut_reload_app">Reload application</string>
 
     <!-- Desktop player & lyrics menu -->
     <!-- Translators: Imperative action label for add romanization below lyrics in the player menu. -->
     <string name="add_romanization_below_lyrics">Add romanization below lyrics</string>
-    <!-- Translators: Option or section label for translation in the AI lyrics translation settings. -->
-    <string name="ai_translation">AI translation</string>
     <!-- Translators: Label for allow song to be liked again in the player menu. -->
     <string name="allow_song_to_be_liked_again">Allow this song to be liked again</string>
-    <!-- Translators: Label for automatic mode in the player menu. -->
-    <string name="automatic_mode">Automatic mode</string>
     <!-- Translators: Label for display gaps between sections in the player menu. -->
     <string name="display_gaps_between_sections">Display gaps between lyric sections</string>
     <!-- Translators: Imperative action label for album; retained for translation compatibility but not currently referenced by app code. -->
@@ -4460,8 +4474,6 @@
     <string name="hide_queue">Hide queue</string>
     <!-- Translators: Label for menu in the lyrics. -->
     <string name="lyrics_menu">Lyrics menu</string>
-    <!-- Translators: Label for manual translate this track in the player menu. -->
-    <string name="manual_translate_this_track">Manual: translate this track</string>
     <!-- Translators: Label for make available offline in the media item menu. -->
     <string name="make_available_offline">Make available for offline playback</string>
     <!-- Translators: Label for media details in the desktop player. -->
@@ -4936,8 +4948,6 @@
     <!-- Translators: Error message about failed to export logs in the desktop app. -->
     <string name="failed_to_export_logs">Failed to export logs</string>
     <!-- Translators: Imperative action label for collapse sidebar in the desktop app. -->
-    <!-- Translators: Imperative action label for expand sidebar in the app navigation. -->
-    <string name="expand_sidebar">Expand sidebar</string>
     <!-- Translators: Label for imported playlist in the playlist import and Backup & Restore. -->
     <string name="imported_playlist">Imported playlist</string>
     <!-- Translators: Label for song type in the media cards and search. -->
@@ -5579,9 +5589,12 @@
     </plurals>
     <string name="queue_youtube_history_paused_desc">Resume listen history to queue plays while offline</string>
     <string name="search_online_failed">Could not search online. Check your connection and try again.</string>
+    <!-- Translators: Shown when a Spotify or Apple Music link pasted into search cannot be read. -->
+    <string name="music_link_failed">Could not open this Spotify or Apple Music link. Check the link and your connection, then try again.</string>
     <string name="youtube_request_failed">Could not load content from YouTube Music. Try again.</string>
     <string name="youtube_request_failed_http">YouTube Music could not complete the request (HTTP %1$d). Try again later.</string>
     <string name="search_load_more_failed">Could not load more results.</string>
+    <string name="discord_error_activity_rejected">Discord could not read this activity. Change your Rich Presence settings, then refresh.</string>
     <string name="discord_error_gateway_configuration">Discord rejected the connection configuration. Update Metrolist before trying again.</string>
     <string name="discord_preview_buttons_adjusted">Discord shortens long button labels and omits buttons whose links are too long. This preview shows the buttons that will be sent.</string>
     <string name="discord_presence_status_warning">When enabled, rich presence sends Online status to Discord. It may override Invisible or Do Not Disturb, including when playback stops.</string>
@@ -5632,10 +5645,10 @@
     <string name="mark_as_unplayed">Mark as unplayed</string>
     <string name="lastfm_service_error">Last.fm sign-in is unavailable. Please try again later.</string>
     <string name="crash_logs" translatable="false">Crash logs</string>
-    <string name="crash_restart" translatable="false">Restart app</string>
+    <string name="crash_restart" translatable="false">Restart</string>
     <string name="database_downgrade" translatable="false">Database downgrades are never supported because they would cause data loss. Install the newer version of Metrolist again.</string>
     <string name="crash_imminent_title" translatable="false">Metrolist is about to crash</string>
-    <string name="crash_imminent_message" translatable="false">What would you like to do?</string>
+    <string name="crash_imminent_message" translatable="false">The crash log is saved. Reload now, or let it crash to read the log.</string>
     <string name="crash_let_it_crash" translatable="false">Let it crash</string>
     <string name="chip_content_description">%1$s, chip</string>
     <string name="global_lyrics_offset">Global lyrics offset</string>
@@ -5717,9 +5730,9 @@
     <string name="crash_action_download" translatable="false">Download</string>
     <string name="crash_back" translatable="false">Back</string>
     <string name="crash_cancel" translatable="false">Cancel</string>
-    <string name="crash_clear" translatable="false">Clear</string>
+    <string name="crash_clear" translatable="false">Delete crash logs</string>
     <string name="crash_close" translatable="false">Close</string>
-    <string name="crash_copy_logs" translatable="false">Copy logs</string>
+    <string name="crash_copy_logs" translatable="false">Copy log</string>
     <string name="crash_screenshot_title" translatable="false">Share the crash report</string>
     <string name="crash_screenshot_description" translatable="false">Screenshots do not include the details needed to fix a crash. Share the report link or crash log instead.</string>
     <string name="crash_screenshot_hint" translatable="false">Share the report link or log, not a screenshot.</string>
@@ -5731,9 +5744,6 @@
     <string name="crash_menu_reload" translatable="false">Reload</string>
     <string name="crash_retry" translatable="false">Retry</string>
     <string name="crash_updates_action" translatable="false">Update</string>
-    <string name="crash_updates_prompt_title" translatable="false">A newer build is available</string>
-    <string name="crash_updates_prompt_text" translatable="false">Metrolist %1$s may already fix this crash. Install it now?</string>
-    <string name="crash_updates_prompt_later" translatable="false">Not now</string>
     <string name="crash_updates_changelog" translatable="false">Changelog</string>
     <string name="crash_updates_check" translatable="false">Check for updates</string>
     <string name="crash_updates_checking" translatable="false">Checking for updates…</string>
@@ -5764,7 +5774,27 @@
     <string name="crash_updates_force_install" translatable="false">Install anyway</string>
     <string name="crash_updates_size" translatable="false">Update size</string>
     <string name="crash_updates_version" translatable="false">Metrolist version</string>
-    <string name="crash_upload" translatable="false">Upload</string>
+    <string name="crash_app_version" translatable="false">Metrolist %1$s</string>
+    <string name="crash_clear_description" translatable="false">This deletes every saved crash log on this device.</string>
+    <string name="crash_clear_title" translatable="false">Delete crash logs?</string>
+    <string name="crash_continue" translatable="false">Continue</string>
+    <string name="crash_copy_link" translatable="false">Copy link</string>
+    <string name="crash_delete" translatable="false">Delete</string>
+    <string name="crash_description_continue" translatable="false">Continue to keep listening. To help us fix this, share the log, not a screenshot.</string>
+    <string name="crash_description_save" translatable="false">Restart to keep listening. To help us fix this, save the log and share it, not a screenshot.</string>
+    <string name="crash_log" translatable="false">Crash log</string>
+    <string name="crash_logs_empty" translatable="false">No crash logs</string>
+    <string name="crash_logs_empty_description" translatable="false">If Metrolist crashes, its log is saved here.</string>
+    <string name="crash_save_log" translatable="false">Save log</string>
+    <string name="crash_share_link" translatable="false">Share link</string>
+    <string name="crash_today" translatable="false">Today, %1$s</string>
+    <string name="crash_updates_available" translatable="false">Update available</string>
+    <string name="crash_updates_nightly_hint" translatable="false">The nightly may fix this crash</string>
+    <string name="crash_updates_release_hint" translatable="false">Metrolist %1$s may fix this crash</string>
+    <string name="crash_upload_failed_hint" translatable="false">Tap to try again, or share the log instead.</string>
+    <string name="crash_uploaded" translatable="false">Log uploaded</string>
+    <string name="crash_yesterday" translatable="false">Yesterday, %1$s</string>
+    <string name="crash_upload" translatable="false">Upload log</string>
     <string name="error_audio_output_unavailable">The audio output is unavailable. Check your system audio settings, then try playing again.</string>
     <string name="playlist_removed_from_youtube">This playlist is no longer available on YouTube Music and was removed from your library. Downloaded songs are still available.</string>
     <string name="mini_player_cookie_artwork">Cookie-shaped artwork</string>
@@ -5879,30 +5909,38 @@
     <string name="ai_translation_failed_empty">AI translation failed: empty response</string>
     <string name="ai_translation_failed_invalid">AI translation failed: invalid response</string>
     <string name="ai_translation_failed_incomplete">AI translation failed: incomplete response</string>
+    <string name="ai_setup_summary">Read lyrics in your language. Free, no account needed.</string>
+    <string name="ai_setup_intro">Metrolist can show a translation below each line of a song. AI writes it while you listen.</string>
+    <string name="ai_setup_language">Translate into</string>
+    <!-- Translators: %1$s is the name of the online AI service. -->
+    <string name="ai_setup_free_facts">It is free, and you do not need an account. Metrolist sends the words of the song to %1$s, an online AI service, which may keep them.</string>
+    <!-- Translators: %1$d is the number of free requests per day. -->
+    <string name="ai_setup_openrouter_facts">You are signed in to OpenRouter. A free account can make about %1$d requests a day, and a long song can use more than one. Metrolist sends the words of the song to OpenRouter, which passes them to an AI company that may keep them.</string>
+    <string name="ai_setup_turn_on">Turn on translation</string>
+    <string name="ai_setup_checking">Checking that it works…</string>
+    <string name="ai_setup_use_openrouter">Use an OpenRouter account instead</string>
+    <string name="ai_setup_use_free">Use the free service without an account</string>
+    <string name="ai_setup_openrouter_intro">OpenRouter is a website that gives apps access to AI. To connect it with Metrolist:</string>
+    <string name="ai_setup_openrouter_step_open">1. Open OpenRouter in your browser and sign in, or create a free account.</string>
+    <string name="ai_setup_openrouter_step_copy">2. Allow access for Metrolist. OpenRouter then shows you a code. Copy it.</string>
+    <string name="ai_setup_openrouter_step_paste">3. Come back here and paste the code.</string>
+    <string name="ai_setup_openrouter_open">Open OpenRouter</string>
+    <string name="ai_setup_openrouter_open_again">Open OpenRouter again</string>
+    <string name="ai_setup_openrouter_code">Code from OpenRouter</string>
+    <string name="ai_setup_openrouter_failed">Could not connect to OpenRouter. Open it again to get a new code.</string>
+    <string name="ai_setup_finished_headline">Translation is on</string>
+    <!-- Translators: %1$s is the name of the switch in the lyrics menu. -->
+    <string name="ai_setup_finished_description">Open the lyrics of a song in another language to see its translation. To hide it, open the lyrics menu and turn off "%1$s".</string>
+    <string name="ai_setup_error_busy">The translation service is busy. Wait a few minutes, then try again.</string>
+    <string name="ai_setup_error_rate">Too many translations in a short time. Wait a few minutes, then try again.</string>
+    <string name="ai_setup_error_network">The translation service did not answer. Check your internet connection, then try again.</string>
+    <string name="ai_setup_error_daily">Your OpenRouter account has used its free translations for today. Try again tomorrow, or use the free service without an account.</string>
+    <string name="ai_setup_error_privacy">Your OpenRouter privacy settings block the free AI models. Allow free models there, then try again.</string>
+    <string name="ai_setup_error_sign_in">OpenRouter no longer accepts your sign-in. Sign in again to continue.</string>
+    <string name="ai_setup_error_credit">Your OpenRouter account or key has reached its spending limit. Check the limit, then try again.</string>
+    <string name="ai_setup_error_other">The translation test did not work. Wait a few minutes, then try again.</string>
     <string name="ai_setup_title">Set up AI lyrics translation</string>
-    <string name="ai_setup_description">Create an OpenRouter account, sign in and choose a free model.</string>
-    <string name="ai_setup_step">Step %1$d of %2$d</string>
-    <string name="ai_setup_account">Create an OpenRouter account</string>
-    <string name="ai_setup_account_description">OpenRouter connects Metrolist to AI models that translate lyrics.</string>
-    <string name="ai_setup_limits">Free models allow up to %1$d requests per minute and %2$d per day, or %4$d per day after purchasing at least %3$d credits.</string>
-    <string name="ai_setup_create_account">Create account</string>
-    <string name="ai_setup_view_limits">Check current limits</string>
     <string name="ai_setup_browser_failed">Could not open the browser. Try again.</string>
-    <string name="ai_setup_sign_in">Sign in to OpenRouter</string>
-    <string name="ai_setup_configure">Choose your model and language</string>
-    <string name="ai_setup_model_description">This model translates your lyrics for free within OpenRouter's limits. A song can use more than one request. You can choose paid models and other providers in the advanced settings.</string>
-    <string name="ai_setup_verify_description">Done sends a short sample to your chosen free model. Translation turns on only after the test succeeds.</string>
-    <string name="ai_setup_verifying">Testing translation…</string>
-    <string name="ai_setup_privacy_hint">Your OpenRouter data policy excludes this model's endpoints. Review the free-model and provider options in OpenRouter's privacy settings, then retry.</string>
-    <string name="ai_setup_key_hint">Sign in to OpenRouter again to replace the invalid or expired key, then retry.</string>
-    <string name="ai_setup_credit_hint">Check your account balance and the credit limit on your OpenRouter key. An OAuth key can have its own limit. Retry after resolving the limit.</string>
-    <string name="ai_setup_rate_hint">Wait and retry, or choose another free model. OpenRouter limits free requests per minute and per day. Switching models may not bypass an account limit.</string>
-    <string name="ai_setup_daily_hint">Try tomorrow or add credits in OpenRouter to raise your free daily limit. Changing models will not bypass this limit.</string>
-    <string name="ai_setup_minute_hint">Wait for OpenRouter's per-minute limit to reset, then retry. Changing models will not bypass this limit.</string>
-    <string name="ai_setup_busy_hint">The available free models are temporarily busy. Try again later.</string>
-    <string name="ai_setup_model_hint">Choose another free model, or retry when this model is available.</string>
-    <string name="ai_setup_network_hint">Check your internet connection, then retry.</string>
-    <string name="ai_setup_response_hint">The model did not return a usable translation. Retry or choose another free model.</string>
     <string name="ai_setup_privacy_settings">Open privacy settings</string>
     <string name="ai_setup_sign_in_again">Sign in again</string>
     <string name="ai_setup_key_limits">Review key limits</string>

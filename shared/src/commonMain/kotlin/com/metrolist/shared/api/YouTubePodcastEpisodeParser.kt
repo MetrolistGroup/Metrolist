@@ -20,6 +20,8 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 
+private val yearRegex = Regex("\\d{4}")
+
 internal object YouTubePodcastEpisodeParser {
     fun publisherAudio(
         response: PlayerResponse,
@@ -112,7 +114,7 @@ internal object YouTubePodcastEpisodeParser {
                 ?.jsonObject
                 ?.get("url")
                 ?.let { stringValue(it) }
-                ?.replace(Regex("=w\\d+-h\\d+.*$"), "=s0")
+                ?.withThumbnailSize("s0")
         }
 
         fun fallbackRdpnItem(element: JsonObject): SongItem? {
@@ -154,7 +156,7 @@ internal object YouTubePodcastEpisodeParser {
                                 Regex(
                                     "(?i)^(?:today|yesterday|just now|\\d+\\s+(?:minute|minutes|hour|hours|day|days|week|weeks|month|months|year|years)\\s+ago|(?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\\s+\\d{1,2}(?:,\\s*\\d{4})?|\\d{1,2}[/-]\\d{1,2}[/-]\\d{2,4})$",
                                 ),
-                            ) || name.matches(Regex("\\d{4}"))
+                            ) || name.matches(yearRegex)
                         if (name.isBlank() || name == "•" || name == "|" || isDate) return@mapNotNull null
                         ArtistTiny(
                             runObject["navigationEndpoint"]

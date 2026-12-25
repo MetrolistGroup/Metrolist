@@ -2,7 +2,9 @@ package com.metrolist.shared.youtube.playback
 
 import com.metrolist.innertubex.bodyAsTextLimited
 import com.metrolist.innertubex.extraction.PoTokenResult
+import com.metrolist.innertubex.extraction.TokenProvider
 import com.metrolist.innertubex.extraction.TokenProviderCapabilities
+import com.metrolist.innertubex.extraction.potoken.PageBoundPoTokenMinter
 import com.metrolist.innertubex.extraction.potoken.PoTokenException
 import com.metrolist.innertubex.extraction.strategy.PoTokenProviderKind
 import com.metrolist.shared.network.HttpFailureLog
@@ -10,6 +12,7 @@ import com.metrolist.shared.network.sharedHttpEngine
 import com.metrolist.shared.network.sharedHttpTransportHandlesFailures
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.XdgUtils
+import com.metrolist.shared.utils.moveReplacing
 import com.metrolist.shared.youtube.logging.YtLogger
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
@@ -49,8 +52,6 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.InetAddress
 import java.net.ServerSocket
-import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.concurrent.TimeUnit
 import kotlin.time.Clock
@@ -77,7 +78,7 @@ class DesktopTokenProvider internal constructor(
     private val nowMs: () -> Long = System::currentTimeMillis,
     private val preferSidecar: Boolean = true,
     elapsedMs: () -> Long = ::playbackElapsedMs,
-) : RouteAwareTokenProvider {
+) : TokenProvider {
     constructor() : this(createTokenHttpClient())
 
     constructor(
@@ -146,6 +147,7 @@ class DesktopTokenProvider internal constructor(
     private var sidecarCacheVisitorData: String? = null
     private var sidecarCacheCookie: String? = null
     private val endpoint = DesktopPoTokenEndpoint.parse(providerUrl)
+    private val attestationClient = pageAttestationHttpClient(client)
     private val sidecarClient =
         HttpClient(client.engine) {
             install(HttpFailureLog) { transportHandledByEngine = sharedHttpTransportHandlesFailures }
@@ -165,13 +167,19 @@ class DesktopTokenProvider internal constructor(
             TokenProviderCapabilities(
                 providers =
                     endpoint.providerKinds(externalProviderKinds) +
-                        if (activePageBoundRuntime != null || advertisedPageBoundAvailable) {
+                        if (activePageBoundRuntime != null) {
                             setOf(PoTokenProviderKind.WEBPAGE_ATTESTATION)
                         } else {
                             emptySet()
                         },
                 usesWebView = activePageBoundRuntime != null,
             )
+
+    override fun supportsPoTokenKinds(kinds: Set<PoTokenProviderKind>): Boolean =
+        kinds.any {
+            it in capabilities.providers ||
+                (it == PoTokenProviderKind.WEBPAGE_ATTESTATION && advertisedPageBoundAvailable)
+        }
 
     @Volatile
     private var process: Process? = null
@@ -183,7 +191,7 @@ class DesktopTokenProvider internal constructor(
 
     private fun activeBaseUrl(): String? = if (usesManagedProcess) managedBaseUrl else endpoint.baseUrl
 
-    private var pageBoundMinter: DesktopPageBoundPoTokenMinter? = null
+    private var pageBoundMinter: PageBoundPoTokenMinter? = null
     private var minterVisitorData: String? = null
     private var minterCookie: String? = null
     private var playerRequestToken: String? = null
@@ -222,9 +230,16 @@ class DesktopTokenProvider internal constructor(
         videoId: String,
         visitorData: String,
         cookie: String?,
-    ): PoTokenResult? = getPoToken(videoId, visitorData, cookie, null)
+    ): PoTokenResult? = mintPoToken(videoId, visitorData, cookie, null)
 
     override suspend fun getPoToken(
+        videoId: String,
+        visitorData: String,
+        cookie: String?,
+        acceptedKinds: Set<PoTokenProviderKind>,
+    ): PoTokenResult? = mintPoToken(videoId, visitorData, cookie, acceptedKinds)
+
+    private suspend fun mintPoToken(
         videoId: String,
         visitorData: String,
         cookie: String?,
@@ -559,7 +574,7 @@ class DesktopTokenProvider internal constructor(
         }
 
     private suspend fun mintPageBoundToken(
-        minter: DesktopPageBoundPoTokenMinter,
+        minter: PageBoundPoTokenMinter,
         videoId: String,
         visitorData: String,
     ): PoTokenResult {
@@ -674,13 +689,13 @@ class DesktopTokenProvider internal constructor(
         visitorData: String,
         cookie: String?,
         videoId: String,
-    ): DesktopPageBoundPoTokenMinter {
+    ): PageBoundPoTokenMinter {
         pageBoundMinter
-            ?.takeIf { nowMs() < it.expiresAtMs && minterVisitorData == visitorData && minterCookie == cookie }
+            ?.takeIf { !it.isExpired && nowMs() < it.expiresAtMs && minterVisitorData == visitorData && minterCookie == cookie }
             ?.let { return it }
         resetPageBoundMinter()
-        return DesktopPageBoundPoTokenMinter
-            .create(client, runtime, visitorData, cookie, videoId, PAGE_BOUND_PO_TOKEN_USER_AGENT)
+        return PageBoundPoTokenMinter
+            .create(attestationClient, runtime, visitorData, cookie, videoId, PAGE_BOUND_PO_TOKEN_USER_AGENT)
             .also {
                 pageBoundMinter = it
                 minterVisitorData = visitorData
@@ -845,7 +860,7 @@ class DesktopTokenProvider internal constructor(
             val startMs = System.currentTimeMillis()
             var started = false
             while (System.currentTimeMillis() - startMs < deadlineMs) {
-                Thread.sleep(pollIntervalMs)
+                delay(pollIntervalMs)
                 if (!p.isAlive) break
                 if (isServerRunning() && p.isAlive) {
                     started = true
@@ -972,17 +987,7 @@ class DesktopTokenProvider internal constructor(
             downloadAsset(spec.assetName, download)
             check(sha256(download) == spec.assetSha256) { "Downloaded PO token sidecar failed its SHA-256 check" }
             check(isLikelyNativeBinary(download)) { "Downloaded PO token sidecar is not a native executable" }
-            val _ =
-                runCatching {
-                    Files.move(
-                        download.toPath(),
-                        target.toPath(),
-                        StandardCopyOption.ATOMIC_MOVE,
-                        StandardCopyOption.REPLACE_EXISTING,
-                    )
-                }.getOrElse {
-                    Files.move(download.toPath(), target.toPath(), StandardCopyOption.REPLACE_EXISTING)
-                }
+            moveReplacing(download.toPath(), target.toPath())
             if (!target.setExecutable(true) || !target.canExecute()) {
                 YtLogger.w(TAG, "Downloaded PO token sidecar is not executable")
                 null
@@ -1063,6 +1068,7 @@ class DesktopTokenProvider internal constructor(
     fun shutdown() {
         bootstrapScope.cancel()
         stopManagedSidecar()
+        val _ = runCatching { attestationClient.close() }
         val _ = runCatching { sidecarClient.close() }
         val _ = runCatching { client.close() }
     }

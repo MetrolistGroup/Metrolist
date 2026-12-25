@@ -3,6 +3,7 @@ package com.metrolist.shared.spotifyimport
 import com.metrolist.shared.network.hasHttpTransportFailureInCauseChain
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
+import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
@@ -339,3 +340,16 @@ object SpotifyImportOperationGate {
         active.set(false)
     }
 }
+
+/** Adapts an account playlist from another service to the preview and import steps the Spotify import uses. */
+fun ImportedPlaylistData.toLoadedPlaylist(
+    uri: String,
+    name: String,
+    image: String?,
+) = SpotifyImportManager.LoadedPlaylist(
+    uri = uri,
+    name = name,
+    image = image,
+    tracks = tracks.map { SpotifyImportManager.ImportTrack(it.title, it.artist, it.album, it.durationSeconds) },
+    reachedTrackLimit = false,
+)

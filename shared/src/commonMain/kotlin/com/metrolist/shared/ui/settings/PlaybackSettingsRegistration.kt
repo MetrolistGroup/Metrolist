@@ -401,30 +401,30 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 }
             }
         }
-        if (host.platform != SettingsPlatform.DESKTOP) {
-            group("device", stringResource(Res.string.appearance_misc)) {
-                if (host.platform == SettingsPlatform.ANDROID) {
-                    switch(
-                        "stopOnTaskClear",
-                        stringResource(Res.string.stop_music_on_task_clear),
-                        checked = settings.stopMusicOnTaskClear,
-                        description = stringResource(Res.string.settings_stop_on_close_summary),
-                    ) {
-                        settings.stopMusicOnTaskClear = it
-                    }
-                    switch(
-                        id = "podcastSeekOnSkip",
-                        title = stringResource(Res.string.podcast_seek_on_skip),
-                        description = stringResource(Res.string.podcast_seek_on_skip_desc),
-                        checked = settings.podcastSeekOnSkip,
-                    ) { settings.podcastSeekOnSkip = it }
-                    switch(
-                        id = "replaceSystemPreviousWithLike",
-                        title = stringResource(Res.string.replace_system_previous_with_like),
-                        description = stringResource(Res.string.replace_system_previous_with_like_desc),
-                        checked = settings.replaceSystemPreviousWithLike,
-                    ) { settings.replaceSystemPreviousWithLike = it }
+        group("device", stringResource(Res.string.appearance_misc)) {
+            if (host.platform == SettingsPlatform.ANDROID) {
+                switch(
+                    "stopOnTaskClear",
+                    stringResource(Res.string.stop_music_on_task_clear),
+                    checked = settings.stopMusicOnTaskClear,
+                    description = stringResource(Res.string.settings_stop_on_close_summary),
+                ) {
+                    settings.stopMusicOnTaskClear = it
                 }
+                switch(
+                    id = "podcastSeekOnSkip",
+                    title = stringResource(Res.string.podcast_seek_on_skip),
+                    description = stringResource(Res.string.podcast_seek_on_skip_desc),
+                    checked = settings.podcastSeekOnSkip,
+                ) { settings.podcastSeekOnSkip = it }
+                switch(
+                    id = "replaceSystemPreviousWithLike",
+                    title = stringResource(Res.string.replace_system_previous_with_like),
+                    description = stringResource(Res.string.replace_system_previous_with_like_desc),
+                    checked = settings.replaceSystemPreviousWithLike,
+                ) { settings.replaceSystemPreviousWithLike = it }
+            }
+            if (host.platform != SettingsPlatform.DESKTOP) {
                 switch(
                     id = "resumeOnBluetoothConnect",
                     title = stringResource(Res.string.resume_on_bluetooth_connect),
@@ -437,29 +437,29 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     description = stringResource(Res.string.pause_music_when_media_is_muted_desc),
                     checked = settings.pauseOnMute,
                 ) { settings.pauseOnMute = it }
-                val choices =
-                    listOf(
-                        SettingsChoice(KeepScreenOnMode.NEVER.name, stringResource(Res.string.none)),
-                        SettingsChoice(KeepScreenOnMode.PLAYER.name, stringResource(Res.string.appearance_player)),
-                        SettingsChoice(KeepScreenOnMode.LYRICS.name, stringResource(Res.string.lyrics)),
-                        SettingsChoice(
-                            KeepScreenOnMode.PLAYER_AND_LYRICS.name,
-                            stringResource(
-                                Res.string.keep_screen_on_both,
-                                stringResource(Res.string.lyrics),
-                                stringResource(Res.string.appearance_player),
-                            ),
-                        ),
-                    )
-                choice(
-                    id = "keepScreenOnMode",
-                    title = stringResource(Res.string.keep_screen_on),
-                    valueLabel = choices.first { it.id == settings.keepScreenOnMode.name }.label,
-                    choices = choices,
-                    selectedChoiceId = settings.keepScreenOnMode.name,
-                    description = stringResource(Res.string.settings_screen_awake_summary),
-                ) { settings.keepScreenOnMode = KeepScreenOnMode.valueOf(it) }
             }
+            val choices =
+                listOf(
+                    SettingsChoice(KeepScreenOnMode.NEVER.name, stringResource(Res.string.none)),
+                    SettingsChoice(KeepScreenOnMode.PLAYER.name, stringResource(Res.string.appearance_player)),
+                    SettingsChoice(KeepScreenOnMode.LYRICS.name, stringResource(Res.string.lyrics)),
+                    SettingsChoice(
+                        KeepScreenOnMode.PLAYER_AND_LYRICS.name,
+                        stringResource(
+                            Res.string.keep_screen_on_both,
+                            stringResource(Res.string.lyrics),
+                            stringResource(Res.string.appearance_player),
+                        ),
+                    ),
+                )
+            choice(
+                id = "keepScreenOnMode",
+                title = stringResource(Res.string.keep_screen_on),
+                valueLabel = choices.first { it.id == settings.keepScreenOnMode.name }.label,
+                choices = choices,
+                selectedChoiceId = settings.keepScreenOnMode.name,
+                description = stringResource(Res.string.settings_screen_awake_summary),
+            ) { settings.keepScreenOnMode = KeepScreenOnMode.valueOf(it) }
         }
     }
 }

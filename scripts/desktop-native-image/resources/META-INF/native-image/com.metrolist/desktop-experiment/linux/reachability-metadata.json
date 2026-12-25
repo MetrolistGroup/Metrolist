@@ -46,6 +46,18 @@
       }
     },
     {
+      "type": "com.metrolist.desktop.window.XScreenSaver",
+      "jniAccessible": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.metrolist.desktop.window.XScreenSaver"
+        ]
+      }
+    },
+    {
       "type": "com.metrolist.desktop.input.XTestRecord",
       "jniAccessible": true,
       "allDeclaredMethods": true
@@ -786,6 +798,15 @@
     },
     {
       "glob": "linux-aarch64/libpipewire-0.3.so.0"
+    },
+    {
+      "glob": "libXss.so"
+    },
+    {
+      "glob": "linux-x86-64/libXss.so"
+    },
+    {
+      "glob": "linux-aarch64/libXss.so"
     }
   ]
 }

@@ -2,6 +2,7 @@ package com.metrolist.shared.viewmodels
 
 import com.metrolist.shared.model.AgentInfo
 import com.metrolist.shared.model.LyricsEntry
+import com.metrolist.shared.model.LyricsTranslationProgress
 import com.metrolist.shared.repository.LyricsProviderSearch
 
 data class LyricsUiState(
@@ -16,5 +17,5 @@ data class LyricsUiState(
     val timingOffsetMs: Int = 0,
     val isLoading: Boolean = false,
     val providerSearch: LyricsProviderSearch? = null,
-    val manualAiTranslationEnabled: Boolean = false,
+    val translationProgress: LyricsTranslationProgress = LyricsTranslationProgress(),
 )

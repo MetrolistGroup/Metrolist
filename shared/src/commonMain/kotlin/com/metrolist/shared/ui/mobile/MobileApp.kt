@@ -185,6 +185,9 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isAvailableOffline
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.musiclink.MusicLinkTarget
+import com.metrolist.shared.musiclink.PendingPlaylistImport
+import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
@@ -218,6 +221,7 @@ import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.DynamicNotificationPill
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
+import com.metrolist.shared.ui.components.HomeTitle
 import com.metrolist.shared.ui.components.MiniPlayer
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
 import com.metrolist.shared.ui.components.PlaylistSnackbarHost
@@ -261,6 +265,7 @@ import com.metrolist.shared.ui.playback.PlaybackUiState
 import com.metrolist.shared.ui.player.LocalPlayerPlatform
 import com.metrolist.shared.ui.player.PlayerScreen
 import com.metrolist.shared.ui.player.collectWhilePlayerActive
+import com.metrolist.shared.ui.requestErrorMessage
 import com.metrolist.shared.ui.screens.AboutScreen
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.SearchScreen
@@ -325,6 +330,7 @@ import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.painterResource
+import org.jetbrains.compose.resources.rememberResourceEnvironment
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
 import kotlin.time.Duration.Companion.milliseconds
@@ -336,6 +342,9 @@ private data class MobileMenuSelection(
     val removeLabel: String? = null,
     val queuePlaylistId: String? = null,
 )
+
+/** Pages the lyrics menu opens; a new one replaces the last instead of stacking on it. */
+private val playerLyricsSettingsPages = setOf(SettingsPageId.LYRICS, SettingsPageId.LYRICS_AI_SETUP)
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class, ExperimentalComposeUiApi::class)
 @Composable
@@ -654,11 +663,11 @@ fun MobileApp(
         containers.pendingPopup = null
         val currentLyricsSettingsEntry =
             routeStack.lastOrNull()?.takeIf { entry ->
-                (entry.route as? MobileRoute.Settings)?.initialPage == SettingsPageId.LYRICS
+                (entry.route as? MobileRoute.Settings)?.initialPage in playerLyricsSettingsPages
             }
         if (
             route is MobileRoute.Settings &&
-            route.initialPage == SettingsPageId.LYRICS &&
+            route.initialPage in playerLyricsSettingsPages &&
             currentLyricsSettingsEntry != null
         ) {
             currentLyricsSettingsEntry.route = route
@@ -721,10 +730,7 @@ fun MobileApp(
                 when (link) {
                     is MobileDeepLink.Tab -> {
                         selectTab(link.route)
-                        link.query?.let { query ->
-                            searchViewModel.onQueryChange(query)
-                            searchViewModel.searchQuery(query)
-                        }
+                        link.query?.let(searchViewModel::searchQuery)
                     }
 
                     is MobileDeepLink.Destination -> {
@@ -740,6 +746,9 @@ fun MobileApp(
                         setPlayerVisible(true)
                     }
                 }
+            } else if (parseExternalMusicLink(callback) != null) {
+                selectTab(MobileRoute.Search)
+                searchViewModel.searchQuery(callback)
             } else {
                 when (val parsed = parseYouTubeUrl(callback)) {
                     is YouTubeUrlParser.ParsedUrl.Video -> {
@@ -939,27 +948,27 @@ fun MobileApp(
                         if (isTopLevelRoute) {
                             TopAppBar(
                                 title = {
-                                    Text(
-                                        text =
-                                            when (selectedTab) {
-                                                MobileRoute.Home -> {
-                                                    stringResource(Res.string.home)
-                                                }
+                                    when (selectedTab) {
+                                        MobileRoute.Home -> {
+                                            HomeTitle()
+                                        }
 
-                                                MobileRoute.Library -> {
-                                                    stringResource(Res.string.filter_library)
-                                                }
+                                        MobileRoute.Library -> {
+                                            Text(
+                                                text = stringResource(Res.string.filter_library),
+                                                style = MaterialTheme.typography.titleLargeEmphasized,
+                                            )
+                                        }
 
-                                                MobileRoute.EasterEgg -> {
-                                                    stringResource(Res.string.mysterious_fourth_tab)
-                                                }
+                                        MobileRoute.EasterEgg -> {
+                                            Text(
+                                                text = stringResource(Res.string.mysterious_fourth_tab),
+                                                style = MaterialTheme.typography.titleLargeEmphasized,
+                                            )
+                                        }
 
-                                                else -> {
-                                                    ""
-                                                }
-                                            },
-                                        style = MaterialTheme.typography.titleLargeEmphasized,
-                                    )
+                                        else -> {}
+                                    }
                                 },
                                 subtitle = {
                                     if (selectedTab == MobileRoute.Home && !playbackNetworkState.connected) {
@@ -1122,6 +1131,11 @@ fun MobileApp(
                             MobileRoute.Home -> {
                                 val text = homeContentText()
                                 var isRefreshing by remember { mutableStateOf(false) }
+                                val resourceEnvironment by rememberUpdatedState(rememberResourceEnvironment())
+                                LifecycleStartEffect(homeViewModel) {
+                                    homeViewModel.retryFailedLoad()
+                                    onStopOrDispose { }
+                                }
                                 val showFloatingActions = remember { mutableStateOf(true) }
                                 val fabNestedScrollConnection =
                                     remember {
@@ -1164,7 +1178,16 @@ fun MobileApp(
                                             isRefreshing = isRefreshing,
                                             onRefresh = {
                                                 isRefreshing = true
-                                                homeViewModel.refresh { isRefreshing = false }
+                                                homeViewModel.refresh {
+                                                    isRefreshing = false
+                                                    homeViewModel.errorOverContent?.let { error ->
+                                                        scope.launch {
+                                                            snackbarHostState.showSnackbar(
+                                                                error.requestErrorMessage(Res.string.home_load_failed, resourceEnvironment),
+                                                            )
+                                                        }
+                                                    }
+                                                }
                                             },
                                             state = pullToRefreshState,
                                             indicator = {
@@ -1209,7 +1232,7 @@ fun MobileApp(
                                                 onLoadMore = homeViewModel::loadMoreSections,
                                                 modifier = Modifier.fillMaxSize(),
                                                 header = { _ ->
-                                                    if (homeState.error != null) {
+                                                    if (homeState.showLoadError) {
                                                         item(key = "home_error") {
                                                             Column(
                                                                 Modifier.fillMaxWidth().padding(24.dp),
@@ -1272,6 +1295,27 @@ fun MobileApp(
                             MobileRoute.Search -> {
                                 val searchFocusRequester = remember { FocusRequester() }
                                 LaunchedEffect(searchViewModel) { searchViewModel.refreshSearchHistory() }
+                                DisposableEffect(searchViewModel) { onDispose { searchViewModel.cancelMusicLink() } }
+                                LaunchedEffect(searchState.musicLinkTarget) {
+                                    val target = searchState.musicLinkTarget ?: return@LaunchedEffect
+                                    dismissKeyboard()
+                                    searchViewModel.resetSearch()
+                                    when (target) {
+                                        is MusicLinkTarget.Item -> {
+                                            (target.item as? SongItem)?.let(searchViewModel::addPlayedSearchSong)
+                                            openItem(target.item)
+                                        }
+
+                                        is MusicLinkTarget.Playlist -> {
+                                            PendingPlaylistImport.open(target.url)
+                                            open(MobileRoute.Settings(initialPage = SettingsPageId.BACKUP_RESTORE))
+                                        }
+
+                                        is MusicLinkTarget.Search -> {
+                                            searchViewModel.searchQuery(target.query)
+                                        }
+                                    }
+                                }
                                 SearchScreen(
                                     focusRequester = searchFocusRequester,
                                     itemContainer = { item, content ->
@@ -2299,11 +2343,11 @@ fun MobileApp(
                                 bottomSheetState = sheetState,
                                 useTwoPanesOnLargePortrait = true,
                                 onClose = { setPlayerVisible(false) },
-                                onOpenLyricsSettings = {
+                                onOpenLyricsSettings = { page ->
                                     lyricsSettingsOpenId += 1
                                     open(
                                         MobileRoute.Settings(
-                                            initialPage = SettingsPageId.LYRICS,
+                                            initialPage = page,
                                             launchId = lyricsSettingsOpenId,
                                         ),
                                     )

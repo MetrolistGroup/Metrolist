@@ -86,10 +86,11 @@ internal fun SquigglyProgress(
     val visiblePath = remember { Path() }
     val pathMeasure = remember { PathMeasure() }
     val transitionEnabled = !showThumb
-    val phaseFraction by rememberWavePhase(
-        isPlaying && animate && !isDragging,
-        cycleMillis = (WAVELENGTH_PER_STROKE / PHASE_SPEED_PER_STROKE * 1_000f).toLong(),
-    )
+    val phaseFraction =
+        rememberWavePhase(
+            isPlaying && animate && !isDragging,
+            cycleMillis = (WAVELENGTH_PER_STROKE / PHASE_SPEED_PER_STROKE * 1_000f).toLong(),
+        )
     Canvas(Modifier.fillMaxWidth().height(48.dp)) {
         val strokeWidth = thickness.toPx()
         val wavelength = strokeWidth * WAVELENGTH_PER_STROKE
@@ -100,7 +101,7 @@ internal fun SquigglyProgress(
         val played = progress().coerceIn(0f, 1f)
         val playedX = inset + trackWidth * played
         val bufferedX = inset + trackWidth * (bufferedFraction().takeIf { it.isFinite() } ?: played).coerceIn(played, 1f)
-        val waveStart = -phaseFraction * wavelength - wavelength / 2f
+        val waveStart = -phaseFraction.value * wavelength - wavelength / 2f
         val waveEnd = if (transitionEnabled) size.width - inset else playedX
         val inactiveColor = color.copy(alpha = color.alpha * (77f / 255f))
         val clipHeight = lineAmplitude + strokeWidth

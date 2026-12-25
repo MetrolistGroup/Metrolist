@@ -44,6 +44,8 @@ val BlockedUsersUndoHintShownKey = "blockedUsersUndoHintShown"
 val ArtistNameAliasesJsonKey = "artistNameAliasesJson"
 val PreferWordSyncedLyricsKey = "preferWordSyncedLyrics"
 val LyricsYoutubeCaptionsEnabledKey = "lyricsYoutubeCaptionsEnabled"
+val LyricsYoutubeMusicEnabledKey = "lyricsYoutubeMusicEnabled"
+val LyricsSimpMusicEnabledKey = "lyricsSimpMusicEnabled"
 
 val EnableHapticFeedbackKey = "enableHapticFeedback"
 val AppIconKey = "appIcon"
@@ -56,6 +58,9 @@ val IosCustomFontFileKey = "iosCustomFontFile"
 val IosCustomFontNameKey = "iosCustomFontName"
 val IosCustomFontRevisionKey = "iosCustomFontRevision"
 val IosOnboardingCompleteKey = "iosOnboardingComplete"
+
+// Holds only the names of erased secrets, never their values.
+val IosErasedSecretsKey = "iosErasedSecrets"
 val AndroidActiveFontIdKey = "androidActiveFontId"
 val DensityScaleKey = "density_scale_factor"
 val EnableLandscapeScalingKey = "enableLandscapeScaling"

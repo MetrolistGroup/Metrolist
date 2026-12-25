@@ -1,5 +1,8 @@
 package com.metrolist.shared.cast
 
+private val byteRangeRegex = Regex("""bytes=(\d*)-(\d*)""", RegexOption.IGNORE_CASE)
+private val contentRangeRegex = Regex("""bytes (\d+)-(\d+)/(\d+)""", RegexOption.IGNORE_CASE)
+
 internal data class ByteRange(
     val start: Long,
     val endInclusive: Long,
@@ -13,7 +16,7 @@ internal fun parseByteRange(
     contentLength: Long,
 ): ByteRange? {
     if (value == null || contentLength <= 0L) return null
-    val match = Regex("""bytes=(\d*)-(\d*)""", RegexOption.IGNORE_CASE).matchEntire(value.trim()) ?: return null
+    val match = byteRangeRegex.matchEntire(value.trim()) ?: return null
     val startText = match.groupValues[1]
     val endText = match.groupValues[2]
     if (startText.isEmpty()) {
@@ -43,7 +46,7 @@ internal fun upstreamRangeLength(
             val parts =
                 contentRange
                     ?.trim()
-                    ?.let { Regex("""bytes (\d+)-(\d+)/(\d+)""", RegexOption.IGNORE_CASE).matchEntire(it) }
+                    ?.let { contentRangeRegex.matchEntire(it) }
                     ?.groupValues
             val start = parts?.get(1)?.toLongOrNull()
             val end = parts?.get(2)?.toLongOrNull()

@@ -5,7 +5,6 @@
 
 package com.metrolist.android.ui.screens
 
-import android.content.Intent
 import android.net.Uri
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -20,7 +19,6 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.imePadding
-import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.rememberLazyListState
@@ -81,8 +79,10 @@ import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.ui.utils.downloadAllWithToast
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.readPlaylistCover
+import com.metrolist.android.utils.shareText
 import com.metrolist.android.viewmodels.PlaylistViewModel
 import com.metrolist.shared.api.PlaylistRemovalFailedException
 import com.metrolist.shared.api.YouTubeRepository
@@ -111,7 +111,6 @@ import com.metrolist.shared.generated.resources.playlist_cover_updated
 import com.metrolist.shared.generated.resources.playlist_name
 import com.metrolist.shared.generated.resources.playlist_update_failed
 import com.metrolist.shared.generated.resources.playlist_update_partially_failed
-import com.metrolist.shared.generated.resources.queued_songs
 import com.metrolist.shared.generated.resources.refresh
 import com.metrolist.shared.generated.resources.remove_custom_image
 import com.metrolist.shared.generated.resources.remove_from_library
@@ -171,7 +170,6 @@ import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
@@ -673,16 +671,7 @@ fun PlaylistScreen(
         trackedPlaylistId: String? = null,
     ) {
         requireDownloadNotifications {
-            coroutineScope.launch {
-                val completed = downloadManager.downloadAll(targetSongs, trackedPlaylistId)
-                val total = targetSongs.distinctBy { it.id }.size
-                Toast
-                    .makeText(
-                        context,
-                        getPluralString(Res.plurals.queued_songs, total, completed, total),
-                        Toast.LENGTH_SHORT,
-                    ).show()
-            }
+            coroutineScope.launch { downloadManager.downloadAllWithToast(context, targetSongs, trackedPlaylistId) }
         }
     }
 
@@ -1067,15 +1056,7 @@ fun PlaylistScreen(
                         }
                     },
                     onShare = {
-                        val intent =
-                            Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(
-                                    Intent.EXTRA_TEXT,
-                                    ShareUrls.playlist(playlist.id),
-                                )
-                            }
-                        context.startActivity(Intent.createChooser(intent, sharePlaylistText))
+                        context.shareText(ShareUrls.playlist(playlist.id), sharePlaylistText)
                     },
                     onPlayNext = {
                         viewModel.withAllSongs { all ->

@@ -91,6 +91,7 @@ import com.metrolist.shared.model.isLiveType
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.parseDisplayCount
+import com.metrolist.shared.model.playableSongs
 import com.metrolist.shared.model.playlistLibraryKey
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
@@ -254,30 +255,13 @@ fun Map<String, List<YTItem>>.playlistSongs(): List<SongItem> {
 }
 
 internal fun Map<String, List<YTItem>>.playlistSongOccurrences(): List<SongItem> {
-    fun List<YTItem>.asSongs(): List<SongItem> =
-        mapNotNull { item ->
-            when (item) {
-                is SongItem -> item
-                is EpisodeItem -> item.toSongItem()
-                else -> null
-            }
-        }
-
-    val namedTracks = (get("Tracks").orEmpty() + get("Continuation").orEmpty()).asSongs()
+    val namedTracks = (get("Tracks").orEmpty() + get("Continuation").orEmpty()).playableSongs()
     if (namedTracks.isNotEmpty()) return namedTracks
 
     return entries
-        .asSequence()
         .filterNot { (section) ->
             section.equals("header", ignoreCase = true) || section.contains("suggest", ignoreCase = true)
-        }.flatMap { (_, items) -> items.asSequence() }
-        .mapNotNull { item ->
-            when (item) {
-                is SongItem -> item
-                is EpisodeItem -> item.toSongItem()
-                else -> null
-            }
-        }.toList()
+        }.flatMap { (_, items) -> items.playableSongs() }
 }
 
 fun Map<String, List<YTItem>>.playlistSuggestions(): List<SongItem> {
@@ -2992,27 +2976,32 @@ class YouTubeRepository(
     suspend fun getSongsMetadata(videoIds: List<String>): List<SongItem> {
         if (!PlaybackNetworkStateStore.current.connected) return offlineSongMetadata(videoIds)
         val session = innerTube.sessionSnapshot()
-        return videoIds.distinct().chunked(50).flatMap { ids ->
-            try {
-                requireCurrentSession(session)
-                val response = innerTube.getQueue(YouTubeClient.WEB_REMIX, videoIds = ids, playlistId = null)
-                if (!response.status.isSuccess()) YtLogger.w(TAG, "Song queue metadata status=${response.status.value}")
-                check(response.status.isSuccess())
-                val songs =
-                    response
-                        .bodyLimited<GetQueueResponse>(PLAYER_NEXT_RESPONSE_LIMIT)
-                        .queueDatas
-                        .orEmpty()
-                        .mapNotNull { it.content?.let(::parsePlaylistPanelItem) }
-                        .filter { it.id in ids && it.title.isNotBlank() }
-                requireCurrentSession(session)
-                songs
-            } catch (e: CancellationException) {
-                throw e
-            } catch (error: Exception) {
-                YtLogger.e(TAG, "Song queue metadata failed type=${error::class.simpleName}")
-                offlineSongMetadata(ids)
+        return try {
+            videoIds.distinct().chunked(50).flatMap { ids ->
+                try {
+                    requireCurrentSession(session)
+                    val response = innerTube.getQueue(YouTubeClient.WEB_REMIX, videoIds = ids, playlistId = null)
+                    if (!response.status.isSuccess()) YtLogger.w(TAG, "Song queue metadata status=${response.status.value}")
+                    check(response.status.isSuccess())
+                    val songs =
+                        response
+                            .bodyLimited<GetQueueResponse>(PLAYER_NEXT_RESPONSE_LIMIT)
+                            .queueDatas
+                            .orEmpty()
+                            .mapNotNull { it.content?.let(::parsePlaylistPanelItem) }
+                            .filter { it.id in ids && it.title.isNotBlank() }
+                    requireCurrentSession(session)
+                    songs
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (error: Exception) {
+                    YtLogger.e(TAG, "Song queue metadata failed type=${error::class.simpleName}")
+                    offlineSongMetadata(ids)
+                }
             }
+        } catch (error: CancellationException) {
+            if (!canRetrySessionRead(session)) throw error
+            getSongsMetadata(videoIds)
         }
     }
 

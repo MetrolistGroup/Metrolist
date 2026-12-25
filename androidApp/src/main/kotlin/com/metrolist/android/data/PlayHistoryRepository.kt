@@ -8,13 +8,13 @@ import com.metrolist.shared.db.RemoteHistoryDate
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.deleteHistoryEntries
 import com.metrolist.shared.db.entities.Event
-import com.metrolist.shared.db.entities.RelatedSongMap
 import com.metrolist.shared.db.historyArtistStatistics
 import com.metrolist.shared.db.historySongStatistics
 import com.metrolist.shared.db.historyStatisticsSnapshot
 import com.metrolist.shared.db.localUtcOffsetMinutes
 import com.metrolist.shared.db.parseHistoryDate
 import com.metrolist.shared.db.recentVisibleHistory
+import com.metrolist.shared.db.recordRelatedSongs
 import com.metrolist.shared.db.refreshYouTubeHistory
 import com.metrolist.shared.db.statisticsSongs
 import com.metrolist.shared.db.syncYouTubeHistory
@@ -26,8 +26,6 @@ import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.model.HistorySortMode
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
-import com.metrolist.shared.model.isNonMusicalVideo
-import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.CancellationException
@@ -43,7 +41,6 @@ import java.util.Locale
 import kotlin.time.Instant
 
 private const val HISTORY_LOG_TAG = "PlayHistory"
-private const val RELATED_SONGS_LIMIT = 20
 
 data class HistoryEntry(
     val id: Long,
@@ -199,28 +196,9 @@ class PlayHistoryRepository(
         }
     }
 
-    /** Stores the songs YouTube relates to [songId] for history-based Quick picks. */
     private suspend fun recordRelatedSongs(songId: String) {
-        // Local files have no YouTube watch id, so their relations cannot be fetched.
-        if (songId.startsWith("local_")) return
         try {
-            if (dao.hasRelatedSongs(songId)) return
-            val related =
-                GlobalYouTubeRepository.instance
-                    .startRadio(songId)
-                    .filter { it.id.isNotBlank() && it.id != songId && !it.isNonMusicalVideo && !it.isPodcast }
-                    .distinctBy { it.id }
-                    .take(RELATED_SONGS_LIMIT)
-            if (related.isEmpty()) return
-            database.withDatabaseTransaction {
-                // Recheck inside the transaction: overlapping qualified plays of the
-                // same seed could both pass the check above before either write.
-                if (dao.hasRelatedSongs(songId)) return@withDatabaseTransaction
-                related.forEach { relatedSong ->
-                    dao.upsertHistorySong(relatedSong)
-                    dao.insert(RelatedSongMap(songId = songId, relatedSongId = relatedSong.id))
-                }
-            }
+            database.recordRelatedSongs(songId) { GlobalYouTubeRepository.instance.startRadio(it) }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {

@@ -303,6 +303,15 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     checked = settings.forceBottomNavBar,
                     description = stringResource(Res.string.settings_bottom_navigation_summary),
                 ) { settings.forceBottomNavBar = it }
+                host.onEditSidebar?.let { onEditSidebar ->
+                    action(
+                        id = "editSidebar",
+                        title = stringResource(Res.string.edit_sidebar),
+                        description = stringResource(Res.string.edit_sidebar_summary),
+                        enabled = host.editSidebarEnabled,
+                        onClick = onEditSidebar,
+                    )
+                }
             }
         }
         if (host.platform == SettingsPlatform.DESKTOP) {

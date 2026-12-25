@@ -20,27 +20,27 @@ runs:
         SENTRY_AUTH_TOKEN: ${{ inputs.sentry-auth-token }}
       run: |
         set -euo pipefail
-        version="3.8.2"
+        version="3.8.4"
         case "${RUNNER_OS}:${RUNNER_ARCH}" in
           Linux:X64)
             asset="sentry-cli-Linux-x86_64"
-            sha256="c958865f9d4000183509ea21b1f04925d5390de6d8d87386b9e69f2b305070c3"
+            sha256="a5adb21837465fad4ac0b12648d2f8b82456cd55f2a80c293f6a342ee8b51374"
             ;;
           Linux:ARM64)
             asset="sentry-cli-Linux-aarch64"
-            sha256="b6e49fca868a36d20da2ada1832a0ce2f9ac7012c128207518b09d6b6c991f4d"
+            sha256="9a0f5ac9a5366e7d96ba96c5bcc9af77d5680f54ebda6cf97cf130947de4e10b"
             ;;
           macOS:X64)
             asset="sentry-cli-Darwin-x86_64"
-            sha256="084591ee1f0a43ba8696ccde30d4a79cd9a70d0fa294c5a10143a340f8f332ff"
+            sha256="11689b71943f38ea669d53b539a6ce863eff21605e52243deca164893c04ed75"
             ;;
           macOS:ARM64)
             asset="sentry-cli-Darwin-arm64"
-            sha256="c80d92b6d34eb64fe7402f56cc7968fbb15aab1c763254ad428b55cc98ec7dcf"
+            sha256="fb14923cff95ee5192459e56169b1278bcea575817702b549d3f9c34c25e09f4"
             ;;
           Windows:X64)
             asset="sentry-cli-Windows-x86_64.exe"
-            sha256="50009f23c49d6e9ff7624204c7035855303b49c5e326708ee783c1fdf783ac83"
+            sha256="62b1b0a551cdc2d44f02f51c29811e6e00e38978b862a6e050cf3a025fddee73"
             ;;
           *)
             echo "Unsupported runner: ${RUNNER_OS}:${RUNNER_ARCH}" >&2

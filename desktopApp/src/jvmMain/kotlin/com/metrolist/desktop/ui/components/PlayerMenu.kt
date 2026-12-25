@@ -37,12 +37,19 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.takeOrElse
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.DpOffset
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.AppState
+import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.PlaylistAlbumState
 import com.metrolist.desktop.state.playback.ListenTogetherState
@@ -52,8 +59,6 @@ import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.add_romanization_below_lyrics
-import com.metrolist.shared.generated.resources.ai_translation
-import com.metrolist.shared.generated.resources.automatic_mode
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.copy
 import com.metrolist.shared.generated.resources.details
@@ -72,7 +77,7 @@ import com.metrolist.shared.generated.resources.lyrics_respect_agent_positioning
 import com.metrolist.shared.generated.resources.lyrics_romanization_show_original
 import com.metrolist.shared.generated.resources.lyrics_romanization_show_original_description
 import com.metrolist.shared.generated.resources.lyrics_show_translations
-import com.metrolist.shared.generated.resources.manual_translate_this_track
+import com.metrolist.shared.generated.resources.lyrics_translation_again
 import com.metrolist.shared.generated.resources.no_provider_results_found
 import com.metrolist.shared.generated.resources.no_track_playing
 import com.metrolist.shared.generated.resources.playback_speed
@@ -104,6 +109,8 @@ import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.TempoPitchControls
 import com.metrolist.shared.ui.components.isDislikedAsState
 import com.metrolist.shared.ui.components.lyrics.LyricsEditorScreen
+import com.metrolist.shared.ui.components.lyrics.LyricsTranslationControl
+import com.metrolist.shared.ui.components.lyrics.LyricsTranslationIcon
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.equalizer.EqualizerDialog
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -122,6 +129,7 @@ import com.metrolist.shared.ui.menu.songPrimaryActions
 import com.metrolist.shared.ui.menu.suggestToHostMenuAction
 import com.metrolist.shared.ui.menu.tempoPitchMenuAction
 import com.metrolist.shared.ui.playback.LocalPlaybackController
+import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.utils.ShareUrls
 import org.jetbrains.compose.resources.stringResource
 import org.koin.core.context.GlobalContext
@@ -136,8 +144,6 @@ fun LyricsActionsMenuCard(
 ) {
     var respectAgentPositioning by remember { mutableStateOf(Settings.shared.respectAgentPositioning) }
     var showIntervalIndicator by remember { mutableStateOf(true) }
-    var aiTranslationChecked by remember(LyricsState.manualAiTranslationEnabled) { mutableStateOf(LyricsState.manualAiTranslationEnabled) }
-    var showTranslationsChecked by remember { mutableStateOf(Settings.shared.lyricsShowTranslations) }
 
     var showEditDialog by remember { mutableStateOf(false) }
     var editText by remember { mutableStateOf("") }
@@ -274,7 +280,7 @@ fun LyricsActionsMenuCard(
             }
 
             LyricsToggleRow(
-                icon = MetrolistIcons.Outlined.Edit,
+                icon = { LyricsRowIcon(MetrolistIcons.Outlined.Edit, colorScheme) },
                 title = stringResource(Res.string.lyrics_respect_agent_positioning),
                 subtitle = stringResource(Res.string.follow_agent_positioning_hints),
                 checked = respectAgentPositioning,
@@ -286,7 +292,7 @@ fun LyricsActionsMenuCard(
             )
 
             LyricsToggleRow(
-                icon = MetrolistIcons.Outlined.Edit,
+                icon = { LyricsRowIcon(MetrolistIcons.Outlined.Edit, colorScheme) },
                 title = stringResource(Res.string.show_interval_indicator),
                 subtitle = stringResource(Res.string.display_gaps_between_sections),
                 checked = showIntervalIndicator,
@@ -294,42 +300,7 @@ fun LyricsActionsMenuCard(
                 onCheckedChange = { showIntervalIndicator = it },
             )
 
-            LyricsToggleRow(
-                icon = MetrolistIcons.Outlined.Translate,
-                title = stringResource(Res.string.ai_translation),
-                subtitle =
-                    if (Settings.shared.lyricsAiActivationMode ==
-                        "Manual"
-                    ) {
-                        stringResource(Res.string.manual_translate_this_track)
-                    } else {
-                        stringResource(Res.string.automatic_mode)
-                    },
-                checked = aiTranslationChecked,
-                enabled = Settings.shared.lyricsAiTranslationEnabled,
-                colorScheme = colorScheme,
-                onCheckedChange = {
-                    aiTranslationChecked = it
-                    LyricsState.setManualLyricsTranslation(it)
-                },
-            )
-
-            if (LyricsState.currentLyricsEntries.any {
-                    !it.translatedText.isNullOrBlank() ||
-                        !it.backgroundTranslatedText.isNullOrBlank()
-                }
-            ) {
-                LyricsToggleRow(
-                    icon = MetrolistIcons.Outlined.Translate,
-                    title = stringResource(Res.string.lyrics_show_translations),
-                    checked = showTranslationsChecked,
-                    colorScheme = colorScheme,
-                    onCheckedChange = {
-                        showTranslationsChecked = it
-                        Settings.shared.lyricsShowTranslations = it
-                    },
-                )
-            }
+            if (LyricsState.currentLyricsEntries.isNotEmpty()) LyricsTranslationRows(colorScheme, onDismiss)
 
             val romanizeAsMain = Settings.shared.isLyricsRomanizationActive && Settings.shared.lyricsRomanizeAsMain
             val toggleChecked =
@@ -339,7 +310,7 @@ fun LyricsActionsMenuCard(
                     Settings.shared.lyricsRomanizationEnabled
                 }
             LyricsToggleRow(
-                icon = MetrolistIcons.Outlined.Translate,
+                icon = { LyricsRowIcon(MetrolistIcons.Outlined.Abc, colorScheme) },
                 title =
                     stringResource(
                         if (romanizeAsMain) {
@@ -367,6 +338,51 @@ fun LyricsActionsMenuCard(
                 },
             )
         }
+    }
+}
+
+@Composable
+private fun LyricsTranslationRows(
+    colorScheme: ColorScheme,
+    onDismiss: () -> Unit,
+) {
+    val translation =
+        LyricsTranslationControl(LyricsState.currentLyricsEntries, LyricsState.translationProgress) { enabled, retranslate ->
+            LyricsState.setManualLyricsTranslation(enabled, skipTranslationCache = retranslate)
+        }
+    if (translation.needsSetup) {
+        LyricsActionRow(
+            icon = MetrolistIcons.Outlined.Translate,
+            title = stringResource(Res.string.lyrics_show_translations),
+            subtitle = stringResource(translation.status),
+            colorScheme = colorScheme,
+        ) {
+            onDismiss()
+            UiState.selectedSettingsPage = SettingsPageId.LYRICS_AI_SETUP
+            UiState.showSettings = true
+        }
+    } else {
+        LyricsToggleRow(
+            icon = { LyricsTranslationIcon(translation.isTranslating, size = 20.dp, tint = colorScheme.primary) },
+            title = stringResource(Res.string.lyrics_show_translations),
+            subtitle = stringResource(translation.status),
+            subtitleColor = if (translation.failed) colorScheme.error else Color.Unspecified,
+            checked = translation.checked,
+            colorScheme = colorScheme,
+            onCheckedChange = translation::setChecked,
+        )
+    }
+
+    if (translation.offersRetranslation) {
+        LyricsActionRow(
+            icon = MetrolistIcons.Outlined.Cached,
+            title = stringResource(Res.string.lyrics_translation_again),
+            subtitle = stringResource(translation.retranslationStatus),
+            subtitleColor = if (translation.retranslationFailed) colorScheme.error else Color.Unspecified,
+            enabled = !translation.isTranslating,
+            colorScheme = colorScheme,
+            onClick = translation::retranslate,
+        )
     }
 }
 
@@ -400,8 +416,10 @@ private fun LyricsActionRow(
     icon: ImageVector,
     title: String,
     subtitle: String? = null,
+    subtitleColor: Color = Color.Unspecified,
     colorScheme: ColorScheme,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     onClick: () -> Unit,
 ) {
     Row(
@@ -409,17 +427,13 @@ private fun LyricsActionRow(
             modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(8.dp))
-                .clickable(onClick = onClick)
+                .clickable(enabled = enabled, onClick = onClick)
+                .alpha(if (enabled) 1f else 0.38f)
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = colorScheme.primary,
-            modifier = Modifier.size(20.dp),
-        )
+        LyricsRowIcon(icon, colorScheme)
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
@@ -433,7 +447,7 @@ private fun LyricsActionRow(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = colorScheme.onSurfaceVariant,
+                    color = subtitleColor.takeOrElse { colorScheme.onSurfaceVariant },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                     modifier = Modifier.playbackMarquee(),
@@ -444,38 +458,38 @@ private fun LyricsActionRow(
 }
 
 @Composable
-private fun LyricsToggleRow(
+private fun LyricsRowIcon(
     icon: ImageVector,
+    colorScheme: ColorScheme,
+) = Icon(icon, contentDescription = null, tint = colorScheme.primary, modifier = Modifier.size(20.dp))
+
+@Composable
+private fun LyricsToggleRow(
+    icon: @Composable () -> Unit,
     title: String,
     subtitle: String? = null,
+    subtitleColor: Color = Color.Unspecified,
     checked: Boolean,
     colorScheme: ColorScheme,
     modifier: Modifier = Modifier,
-    enabled: Boolean = true,
     onCheckedChange: (Boolean) -> Unit,
 ) {
-    val contentAlpha = if (enabled) 1f else 0.5f
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
                 .clip(RoundedCornerShape(8.dp))
-                .clickable(enabled = enabled) { onCheckedChange(!checked) }
+                .clickable { onCheckedChange(!checked) }
                 .padding(horizontal = 16.dp, vertical = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Icon(
-            imageVector = icon,
-            contentDescription = null,
-            tint = colorScheme.primary.copy(alpha = contentAlpha),
-            modifier = Modifier.size(20.dp),
-        )
+        icon()
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 style = MaterialTheme.typography.bodyMedium,
-                color = colorScheme.onSurface.copy(alpha = contentAlpha),
+                color = colorScheme.onSurface,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.playbackMarquee(),
@@ -484,16 +498,15 @@ private fun LyricsToggleRow(
                 Text(
                     text = subtitle,
                     style = MaterialTheme.typography.bodySmall,
-                    color = colorScheme.onSurfaceVariant.copy(alpha = contentAlpha),
+                    color = subtitleColor.takeOrElse { colorScheme.onSurfaceVariant },
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.playbackMarquee(),
+                    modifier = Modifier.playbackMarquee().semantics { liveRegion = LiveRegionMode.Polite },
                 )
             }
         }
         ExpressiveSwitch(
             checked = checked,
-            enabled = enabled,
             onCheckedChange = onCheckedChange,
         )
     }
@@ -513,6 +526,7 @@ fun PlayerMenuPanel(
     isLyricsActive: Boolean = false,
     onToggleFullscreen: (() -> Unit)? = null,
     isFullscreen: Boolean = false,
+    overflowActions: List<PlayerMenuAction> = emptyList(),
 ) {
     val currentTrack = PlayerState.currentTrack
     val playback = LocalPlaybackController.current
@@ -737,6 +751,7 @@ fun PlayerMenuPanel(
                         }
                     },
                 ),
+                overflowActions,
             ),
     )
 }

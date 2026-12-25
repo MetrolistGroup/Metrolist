@@ -18,8 +18,6 @@ import com.metrolist.shared.generated.resources.clear_recent_searches_question
 import com.metrolist.shared.generated.resources.clear_search_history
 import com.metrolist.shared.generated.resources.clear_section
 import com.metrolist.shared.generated.resources.collection_sort_most_played
-import com.metrolist.shared.generated.resources.collection_sort_newest
-import com.metrolist.shared.generated.resources.collection_sort_oldest
 import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.delete_all_recent_from_searches_question
 import com.metrolist.shared.generated.resources.delete_all_recent_searches_question
@@ -60,8 +58,6 @@ import com.metrolist.shared.generated.resources.new_releases
 import com.metrolist.shared.generated.resources.other_versions
 import com.metrolist.shared.generated.resources.play
 import com.metrolist.shared.generated.resources.playlist
-import com.metrolist.shared.generated.resources.playlist_direction_ascending
-import com.metrolist.shared.generated.resources.playlist_direction_descending
 import com.metrolist.shared.generated.resources.playlist_lock
 import com.metrolist.shared.generated.resources.playlist_order_original
 import com.metrolist.shared.generated.resources.playlist_reorder
@@ -349,8 +345,6 @@ fun playlistOrderControlsText() =
                 PlaylistSongSort.LISTENING_TIME to stringResource(Res.string.history_sort_listening_time),
             ),
         sortOptions = stringResource(Res.string.sort_options),
-        ascending = stringResource(Res.string.playlist_direction_ascending),
-        descending = stringResource(Res.string.playlist_direction_descending),
         reorder = stringResource(Res.string.playlist_reorder),
         lock = stringResource(Res.string.playlist_lock),
     )
