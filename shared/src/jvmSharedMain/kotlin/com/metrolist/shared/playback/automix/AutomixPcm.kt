@@ -4,15 +4,125 @@ import org.metrolist.beatweave.StereoPcm
 import java.io.BufferedOutputStream
 import java.io.Closeable
 import java.io.File
+import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.channels.FileChannel
-import java.nio.file.StandardOpenOption
+import java.util.WeakHashMap
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 const val AUTOMIX_ANALYSIS_SAMPLE_RATE = 22050
 private const val BYTES_PER_STEREO_FRAME = 8
+
+/** Coordinate publication, player attachment and removal of evictable Mix audio. */
+object AutomixCache {
+    // A Media3 source can reopen its path on seek, even after promotion. Keep it for the source's entire lifetime.
+    private val readers = WeakHashMap<Any, File>()
+    private val pending = mutableSetOf<File>()
+
+    @Volatile var generation = 0L
+        private set
+
+    @Synchronized
+    fun retain(
+        file: File,
+        owner: Any,
+    ): Boolean {
+        if (!file.isFile || file in pending) return false
+        readers[owner] = file
+        return true
+    }
+
+    @Synchronized
+    internal fun openPcm(file: File): FileChannel {
+        if (!available(file)) throw IOException("Mix audio cleared")
+        return file.inputStream().channel.also { readers[it] = file }
+    }
+
+    private fun inUse(file: File) = readers.any { (owner, path) -> path == file && (owner !is FileChannel || owner.isOpen) }
+
+    @Synchronized
+    fun deleteIfIdle(file: File): Boolean = !inUse(file) && file.delete()
+
+    @Synchronized
+    fun publish(
+        temp: File,
+        target: File,
+        expectedGeneration: Long,
+    ): Boolean {
+        if (generation != expectedGeneration || inUse(target)) return false
+        if (!temp.renameTo(target)) return false
+        pending.remove(target)
+        return true
+    }
+
+    // A clear hides attached files immediately. The next lookup or sweep reclaims them once detached.
+    @Synchronized
+    fun available(file: File): Boolean {
+        if (file !in pending) return true
+        if (deleteIfIdle(file) || !file.exists()) pending.remove(file)
+        return false
+    }
+
+    private val sources = listOf("automix-sources", "mixing-analysis", "automix/analysis", "automix/preview")
+    private val renders = listOf("automix")
+
+    // Stay within cache directories even when the desktop has a symlink or shares its data and cache roots.
+    private fun files(
+        root: File,
+        directories: List<String>,
+    ): List<File> =
+        directories.flatMap { name ->
+            val dir = File(root, name)
+            if (!dir.isDirectory || dir.canonicalFile != File(root.canonicalFile, name)) return@flatMap emptyList()
+            dir.listFiles().orEmpty().filter { it.isFile && (name != "automix" || it.extension in renderExtensions) }
+        }
+
+    private val renderExtensions = setOf("pcm", "f32", "mono", "decoding")
+
+    @Synchronized
+    fun size(root: File): Long =
+        try {
+            pending.removeAll { !it.exists() || deleteIfIdle(it) }
+            files(root, sources + renders).sumOf(File::length)
+        } catch (_: IOException) {
+            0L
+        } catch (_: SecurityException) {
+            0L
+        }
+
+    @Synchronized
+    internal fun clear(root: File): Boolean {
+        generation++
+        return clearFiles(root, sources)
+    }
+
+    @Synchronized
+    internal fun clearRenders(root: File): Boolean = clearFiles(root, renders)
+
+    private fun clearFiles(
+        root: File,
+        directories: List<String>,
+    ): Boolean =
+        try {
+            var cleared = true
+            files(root, directories).forEach { file ->
+                if (inUse(file)) {
+                    pending += file
+                } else if (file.delete() || !file.exists()) {
+                    pending.remove(file)
+                } else {
+                    cleared = false
+                }
+            }
+            cleared
+        } catch (_: IOException) {
+            false
+        } catch (_: SecurityException) {
+            false
+        }
+}
 
 /** Interleaved little-endian float32 stereo PCM on disk. Positional reads are thread-safe. */
 class FileStereoPcm(
@@ -20,7 +130,7 @@ class FileStereoPcm(
     val sampleRate: Int,
 ) : StereoPcm,
     Closeable {
-    private val channel = FileChannel.open(file.toPath(), StandardOpenOption.READ)
+    private val channel = AutomixCache.openPcm(file)
     val frameCount: Long = channel.size() / BYTES_PER_STEREO_FRAME
     override val durationSeconds: Double = frameCount.toDouble() / sampleRate
 
@@ -82,13 +192,13 @@ class AutomixPcmWriter(
     }
 
     private fun flushScratch() {
-        output?.write(scratch.array(), 0, scratch.position())
+        val bytes = scratch.position()
         scratch.clear()
+        output?.write(scratch.array(), 0, bytes)
     }
 
     override fun close() {
-        flushScratch()
-        output?.close()
+        output.use { flushScratch() }
     }
 }
 

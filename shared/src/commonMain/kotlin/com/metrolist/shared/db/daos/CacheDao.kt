@@ -410,6 +410,9 @@ interface CacheDao {
     @Delete
     suspend fun delete(transition: MixingTransitionEntity)
 
+    @Query("DELETE FROM mixing_transition WHERE playlistId = :playlistId")
+    suspend fun deleteMixingTransitions(playlistId: String)
+
     @Query("UPDATE cached_audio SET lastAccessedAt = :timestamp WHERE songId = :songId")
     suspend fun updateCachedAudioLastAccessed(
         songId: String,

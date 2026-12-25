@@ -18,7 +18,12 @@ import org.koin.core.context.GlobalContext
 object MixingAnalysis {
     private val database by lazy { GlobalContext.get().get<MusicDatabase>() }
     private val queue by lazy {
-        Automix.analysisQueue(CoroutineScope(SupervisorJob() + Dispatchers.IO), database.dao(), PlayerState.queue.state) { song, urgent ->
+        Automix.analysisQueue(
+            CoroutineScope(SupervisorJob() + Dispatchers.IO),
+            database.dao(),
+            PlayerState.queue.state,
+            SongCacheManager.mixLocalAudio,
+        ) { song, urgent ->
             resourceOf(song)?.let { if (urgent) AutomixSources.file(it) else AutomixSources.file(it, AutomixSources.analysisDirectory) }
         }
     }
@@ -37,6 +42,7 @@ object MixingAnalysis {
     private suspend fun resourceOf(song: SongItem) =
         DownloadManager.getLocalPlaybackResource(song.id, song)
             ?: runCatching { SongCacheManager.getCachedPlaybackResource(song.id, song) }.getOrNull()
+            ?: SongCacheManager.mixCapture(song.id)
             ?: PlayerState.fetchPlaybackResource(song.id, song.toContentHints().copy(wantVideo = false), song = song)
 
     /** A complete local copy of [song] with its loudness gain, for the transition editor's live preview. */

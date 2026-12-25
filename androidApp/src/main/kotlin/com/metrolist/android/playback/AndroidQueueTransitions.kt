@@ -584,6 +584,7 @@ internal class AndroidQueueTransitions(
         // The queue keeps the playlist's own song; playback may have swapped it for an audio counterpart with another id.
         val playlistSong = player.songQueue.value.getOrNull(player.currentMediaItemIndex.value) ?: current
         val pair = playlistSong?.let { song -> queue.mixingOrigin?.let { mixingPair(it, song, nextSong) } }
+        if (!isMixing(current, nextSong)) return skip("mix disabled")
         Automix.unavailableReason()?.let { return skip(it) }
         if (pair?.spec?.preset?.isNone == true) return skip("no transition set for this pair")
         val outgoingFile =

@@ -70,9 +70,9 @@ internal class AutomixSpliceAudioProcessor : BaseAudioProcessor() {
     ): Boolean {
         if (!accepts(transition)) return false
         val splicer =
-            AutomixSplicer(transition) { original, mix ->
+            AutomixSplicer.open(transition) { original, mix ->
                 Timber.tag("MusicService").d("Automix splice entry level: played %.1f dB, mix %.1f dB", original, mix)
-            }
+            } ?: return false
         disarm()
         armed = Armed(splicer, outgoingPeriod, next)
         return true

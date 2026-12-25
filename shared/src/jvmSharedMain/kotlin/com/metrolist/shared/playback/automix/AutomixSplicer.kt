@@ -1,10 +1,9 @@
 package com.metrolist.shared.playback.automix
 
 import java.io.Closeable
+import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
-import java.nio.channels.FileChannel
-import java.nio.file.StandardOpenOption
 import kotlin.math.log10
 
 private const val ENTRY_BLEND_MS = 10
@@ -17,7 +16,7 @@ class AutomixSplicer(
     val transition: AutomixTransition,
     private val onEntryLevels: ((originalDb: Double, mixDb: Double) -> Unit)? = null,
 ) : Closeable {
-    private val channel = FileChannel.open(transition.mixFile.toPath(), StandardOpenOption.READ)
+    private val channel = AutomixCache.openPcm(transition.mixFile)
     private var entryFrames = 0L
     private var entryOriginalEnergy = 0.0
     private var entryMixEnergy = 0.0
@@ -76,4 +75,18 @@ class AutomixSplicer(
     }
 
     override fun close() = channel.close()
+
+    companion object {
+        fun open(
+            transition: AutomixTransition,
+            onEntryLevels: ((originalDb: Double, mixDb: Double) -> Unit)? = null,
+        ): AutomixSplicer? =
+            try {
+                AutomixSplicer(transition, onEntryLevels)
+            } catch (_: IOException) {
+                null
+            } catch (_: SecurityException) {
+                null
+            }
+    }
 }
