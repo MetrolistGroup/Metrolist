@@ -2382,6 +2382,7 @@
     <string name="import_status_fetching_metadata">Pobieranie metadanych playlisty…</string>
     <string name="import_status_fetching_tracks">Wczytywanie utworów: %1$d / %2$s…</string>
     <string name="import_status_matching_tracks_short">Dopasowywanie %1$d z %2$d…</string>
+    <string name="import_status_search_paused">YouTube Music ogranicza liczbę wyszukiwań. Sprawdzono %1$d z %2$d, oczekiwanie na kontynuację…</string>
     <string name="import_status_saving_tracks">Zapisywanie do biblioteki: %1$d / %2$d…</string>
     <string name="import_status_completed">Import zakończony pomyślnie</string>
     <plurals name="import_unresolved_songs">
@@ -2764,6 +2765,8 @@
     <string name="learn_more">Dowiedz się więcej</string>
     <string name="shortcut_toggle_expanded">Rozwiń lub zwiń odtwarzacz</string>
     <string name="desktop_display_unavailable">Aplikacja Metrolist nie mogła połączyć się z ekranem X tej sesji. Uruchom ją w sesji pulpitu z ustawioną zmienną DISPLAY.</string>
+    <string name="desktop_wayland_unavailable">Aplikacja Metrolist nie mogła otworzyć okna w środowisku Wayland, a X11 nie jest dostępny jako tryb zapasowy. Zaktualizuj sterowniki graficzne lub zaloguj się do sesji X11.</string>
+    <string name="desktop_wayland_unavailable_flatpak">Aplikacja Metrolist nie mogła otworzyć okna w środowisku Wayland, a ten pakiet Flatpak nie może użyć X11 jako trybu zapasowego. Aby zezwolić na X11, uruchom w terminalu poniższe polecenie i ponownie uruchom aplikację Metrolist:\n\n%1$s</string>
     <string name="webkit_install_hint">Wbudowane logowanie wymaga WebKitGTK 4.1 (%1$s). Zainstaluj go za pomocą systemowego menedżera pakietów.</string>
     <string name="webkit_install_command">Zainstaluj poleceniem:\n%1$s</string>
     <string name="webkit_appimage_hint">Wersje AppImage również używają systemowych bibliotek WebKitGTK do logowania.</string>
@@ -2815,6 +2818,7 @@
     <string name="listen_together_suggestion_waiting">Oczekiwanie na rozpatrzenie propozycji przez hosta</string>
     <string name="playlist_update_partially_failed">Nazwa playlisty została zmieniona, ale nie udało się zapisać opisu. Spróbuj ponownie edytować opis.</string>
     <string name="import_error_resolution_failed">Nie udało się wyszukać utworów. Sprawdź połączenie i ponów import.</string>
+    <string name="import_error_search_limited">YouTube Music tymczasowo ogranicza liczbę wyszukiwań z Twojej sieci. Poczekaj chwilę i ponów próbę importu.</string>
     <string name="import_api_partial">Import jest niepełny. Użyj add_to_playlist ze zwróconym identyfikatorem playlisty oraz retry_tracks, aby dokończyć.</string>
     <string name="import_api_lookup_failed">Nie dodano żadnych utworów. Ponów próbę dla failed_tracks, gdy YouTube Music będzie dostępny.</string>
     <string name="import_api_no_matches">Żaden z utworów nie pasował do utworu w YouTube Music.</string>
