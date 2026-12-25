@@ -102,12 +102,8 @@ jobs:
       - name: Set up x64 packaging JDK
         if: matrix.arch == 'x64'
         id: packaging-jdk
-        uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        uses: ./.github/actions/setup-jdk
         with:
-          problem-matcher: true
-          distribution: temurin
-          java-version: '25'
-          check-latest: true
           architecture: x64
 
       - name: Prepare desktop FFmpeg

@@ -21,6 +21,7 @@ import org.jetbrains.skia.FilterMode
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.MipmapMode
 import org.jetbrains.skia.Rect
+import org.jetbrains.skia.SamplingMode
 import org.jetbrains.skia.impl.use
 import kotlin.math.roundToInt
 
@@ -65,12 +66,18 @@ class FilteredSkiaImageDecoder(
 
         val bitmap = Bitmap()
         check(bitmap.allocN32Pixels(outputWidth, outputHeight)) { "Cannot allocate a ${outputWidth}x$outputHeight bitmap" }
+        val samplingMode =
+            if (outputWidth == width && outputHeight == height) {
+                SamplingMode.DEFAULT
+            } else {
+                FilterMipmap(FilterMode.LINEAR, MipmapMode.NEAREST)
+            }
         Canvas(bitmap).use { canvas ->
             canvas.drawImageRect(
                 image = this,
                 src = Rect.makeWH(width.toFloat(), height.toFloat()),
                 dst = Rect.makeWH(outputWidth.toFloat(), outputHeight.toFloat()),
-                samplingMode = FilterMipmap(FilterMode.LINEAR, MipmapMode.NEAREST),
+                samplingMode = samplingMode,
                 paint = null,
                 strict = false,
             )
