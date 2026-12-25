@@ -845,8 +845,6 @@
     <string name="recommended">सुझाव</string>
     <string name="remove_from_favorites">पसंदीदा से हटाएं</string>
     <string name="remove_recent_search_description">%1$s को हालिया सर्च से हटाएं?</string>
-    <string name="rename_playlist">प्लेलिस्ट का नाम बदलें</string>
-    <string name="rename_playlist_description">प्लेलिस्ट का नाम बदलें</string>
     <string name="search_songs_artists_podcasts">गाने, कलाकार, पॉडकास्टस खोजें</string>
     <string name="see_all">सभी देखें</string>
     <string name="share_playlist">प्लेलिस्ट साझा करें</string>
@@ -1035,9 +1033,7 @@
     <string name="radio">रेडियो</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">प्लेलिस्ट बनाएं</string>
-    <string name="rename_playlist_dialog_title">प्लेलिस्ट का नाम बदलें</string>
     <string name="playlist_create_action">बनाएं</string>
-    <string name="playlist_rename_action">नाम बदलें</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_empty_hint">जो गाने आप लाइक करोगे, वे यहाँ दिखाई देंगे।\nकिसी भी गाने पर हार्ट आइकन टैप करें और उसे अपने पसंदीदा गाने में डाले।</string>
     <string name="top_playlist_title">मेरी टॉप 100</string>
