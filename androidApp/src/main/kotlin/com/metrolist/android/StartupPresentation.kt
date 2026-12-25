@@ -21,6 +21,6 @@ internal class StartupPresentation(
     ): Boolean {
         if (recovering || restoringBackup) return false
         if (!startupReady || !contentLaidOut || (homeRequired && !homeLaidOut)) return true
-        return nowMs - startedAtMs < 1_200L && (!avatarReady || (homeRequired && !homeCacheReady))
+        return false
     }
 }
