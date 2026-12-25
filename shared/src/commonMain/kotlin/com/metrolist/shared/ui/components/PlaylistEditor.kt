@@ -41,6 +41,7 @@ import com.metrolist.shared.generated.resources.playlist_name
 import com.metrolist.shared.generated.resources.playlist_update_failed
 import com.metrolist.shared.generated.resources.remove_custom_image
 import com.metrolist.shared.generated.resources.save
+import com.metrolist.shared.generated.resources.youtube_request_failed
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
@@ -71,7 +72,9 @@ class PlaylistEditor(
     val description = TextFieldState()
     var busy by mutableStateOf(false)
         private set
-    var loadingDescription by mutableStateOf(false)
+    var descriptionLoaded by mutableStateOf(false)
+        private set
+    var descriptionFailed by mutableStateOf(false)
         private set
     var failed by mutableStateOf(false)
         private set
@@ -146,24 +149,22 @@ class PlaylistEditor(
         removeCover = false
         choosingCoverMethod = false
         descriptionJob?.cancel()
-        loadingDescription = !deleting && playlist.description == null && canEditMetadata(playlist)
-        if (loadingDescription) {
+        descriptionFailed = false
+        descriptionLoaded = deleting || playlist.description != null || !canEditMetadata(playlist)
+        if (!descriptionLoaded) {
             descriptionJob =
                 scope.launch {
-                    val loaded =
-                        try {
-                            loadDescription(playlist)
-                        } catch (error: CancellationException) {
-                            throw error
-                        } catch (_: Exception) {
-                            null
-                        }
-                    // A save already read the fields, so it must keep comparing them with the values it started from.
-                    if (!loaded.isNullOrBlank() && loadingDescription) {
-                        this@PlaylistEditor.playlist = this@PlaylistEditor.playlist?.copy(description = loaded)
-                        description.setTextAndPlaceCursorAtEnd(loaded)
+                    try {
+                        val loaded = loadDescription(playlist)
+                        this@PlaylistEditor.playlist = playlist.copy(description = loaded)
+                        description.setTextAndPlaceCursorAtEnd(loaded.orEmpty())
+                        descriptionLoaded = true
+                    } catch (error: CancellationException) {
+                        throw error
+                    } catch (_: Exception) {
+                        // The field stays locked, so nobody replaces a description they could not see.
+                        descriptionFailed = true
                     }
-                    loadingDescription = false
                 }
         }
     }
@@ -219,8 +220,8 @@ class PlaylistEditor(
         busy = true
         failed = false
         coverFailed = false
+        // The save compares the fields with the values it started from, so they must not change under it.
         descriptionJob?.cancel()
-        loadingDescription = false
         scope.launch {
             try {
                 val result =
@@ -336,10 +337,13 @@ private fun PlaylistEditDialogContent(
                         TvTextField(
                             state = editor.description,
                             label = stringResource(Res.string.description),
-                            enabled = !editor.busy && !editor.loadingDescription,
+                            enabled = !editor.busy && editor.descriptionLoaded,
                             lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 6),
                         )
                     }
+                }
+                if (editor.descriptionFailed) {
+                    Text(stringResource(Res.string.youtube_request_failed), color = MaterialTheme.colorScheme.error)
                 }
                 if (editor.coverFailed) {
                     Text(stringResource(Res.string.playlist_cover_update_failed), color = MaterialTheme.colorScheme.error)
