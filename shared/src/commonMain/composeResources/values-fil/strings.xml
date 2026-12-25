@@ -100,12 +100,10 @@
     <string name="select_songs">Mag-select ng kanta</string>
     <string name="edit_song">Baguhin ang kanta</string>
     <string name="song_title">Pamagat ng kanta</string>
-    <string name="song_artists">Mga artista ng kanta</string>
     <string name="save">I-save</string>
     <string name="edit_playlist">Baguhin ang playlist</string>
     <string name="edit_playlist_cover">I-edit ang cover ng playlist</string>
     <string name="edit_playlist_cover_note">Kailangang naka-link sa numero ng telepono at beripikado sa YouTube Music ang account mo para mapalitan ang cover ng playlist</string>
-    <string name="edit_playlist_cover_note_wait">Pagkatapos pumili ng larawan, maghintay sandali hanggang lumabas ang bagong cover sa playlist mo</string>
     <string name="choose_from_library">Pumili mula sa gallery</string>
     <string name="remove_custom_image">Alisin ang custom na larawan</string>
     <string name="create_playlist">Gumawa ng playlist</string>
@@ -618,7 +616,6 @@
     <string name="album_link">Link ng album</string>
     <string name="album_load_error">Error sa pag-load ng album</string>
     <string name="album_no_songs">Walang kanta sa album na ito</string>
-    <string name="already_in_playlist_name">Nasa %1$s na</string>
     <string name="animated_gradient">Animated na gradient</string>
     <string name="artist">Artista</string>
     <string name="artist_latest_release">Pinakabagong release</string>
@@ -637,8 +634,6 @@
     <string name="clear_section">I-clear ang %1$s</string>
     <string name="clear_selection">I-clear ang napili</string>
     <string name="client">Kliyente</string>
-    <string name="collection_sort_newest">Pinakabago</string>
-    <string name="collection_sort_oldest">Pinakaluma</string>
     <string name="configured">Naka-configure</string>
     <string name="could_not_add_to_playlist">Hindi maidagdag sa %1$s: %2$s</string>
     <string name="could_not_finish_adding_song">Hindi matapos ang pagdaragdag ng %1$s: %2$s</string>
@@ -717,11 +712,8 @@
     <string name="local_file">Lokal na file</string>
     <string name="lock_queue">I-lock ang pila</string>
     <string name="login_failed_with_error">Nabigo ang pag-login: %1$s</string>
-    <string name="lyrics_romanization_as_main_description">Ipinapakita ang orihinal na linya sa ilalim. Mananatili ang pag-highlight ng bawat salita sa orihinal na teksto lamang.</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line">Tukuyin ang Cyrillic sa bawat linya</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">Kapaki-pakinabang para sa mga kantang pinaghahalo ang ilang wikang Cyrillic</string>
-    <string name="lyrics_romanization_enable">Liriko sa mga titik na Latin</string>
-    <string name="lyrics_romanization_enable_description">Ipakita sa mga titik na Latin kung paano bigkasin ang liriko sa mga wikang gaya ng Hapon, Koreano o Ruso</string>
     <string name="lyrics_romanization_languages_description">Kailangan ng AI romanization mode ang mga linyang puro Chinese hanzi para sa tumpak na pinyin</string>
     <string name="manual">Manwal</string>
     <string name="metadata_refreshed">Na-refresh ang metadata</string>
@@ -733,7 +725,6 @@
     <string name="move_down">Ilipat pababa</string>
     <string name="move_up">Ilipat pataas</string>
     <string name="no_editable_playlists">Walang mae-edit na playlist</string>
-    <string name="no_lyrics_provider_results">Walang nakitang resulta ng provider</string>
     <string name="no_matches">Walang tugma</string>
     <string name="no_newer_metadata">Walang nakitang mas bagong metadata</string>
     <string name="no_playable_items">Walang nakitang item na puwedeng i-play</string>
@@ -746,7 +737,6 @@
     <string name="playlist_metadata_unavailable">Hindi available ang metadata ng playlist</string>
     <string name="playlist_unavailable">Hindi available ang playlist</string>
     <string name="playlist_update_failed">Nabigo ang pag-update ng playlist</string>
-    <string name="play_playlist">I-play ang playlist</string>
     <string name="play_track_by_artist">I-play ang %1$s ni %2$s</string>
     <string name="profiles">Mga profile</string>
     <string name="recent_from_searches">Mula sa mga kamakailang paghahanap</string>
@@ -768,7 +758,6 @@
     <string name="remove_from_favorites">Alisin sa mga paborito</string>
     <string name="remove_from_recent_question">Alisin sa kamakailan?</string>
     <string name="remove_from_saved_episodes">Alisin sa mga naka-save na episode</string>
-    <string name="remove_from_speed_dial">Alisin sa Speed dial</string>
     <string name="remove_recent_search_description">Alisin ang %1$s mula sa mga kamakailang paghahanap?</string>
     <string name="remove_recent_search_item_description">Alisin ang %1$s sa mga kamakailang paghahanap?</string>
     <string name="remove_recent_search_question">Alisin ang kamakailang paghahanap?</string>
@@ -792,7 +781,6 @@
     <string name="share_playlist">Ibahagi ang playlist</string>
     <string name="share_podcast">Ibahagi ang podcast</string>
     <string name="share_song">Ibahagi ang kanta</string>
-    <string name="shuffle_playlist">I-shuffle ang playlist</string>
     <string name="sign_in_on_tv">Mag-sign in sa TV</string>
     <string name="sign_in_to_youtube_music">Mag-sign in sa YouTube Music</string>
     <string name="choose_youtube_channel">Pumili ng channel sa YouTube</string>
@@ -981,7 +969,6 @@
     <string name="cast_unsupported_stream">Walang cast-compatible stream ang kantang ito.</string>
     <string name="cast_connection_failed">Hindi makakonekta sa casting device.</string>
     <string name="cast_playback_failed">Hindi makumpleto ng casting device ang aksyong iyon sa pag-playback.</string>
-    <string name="lyrics_romanize_as_main">Ipakita ang mga lirikong romanisado bilang pangunahing</string>
     <string name="lyrics_romanization_syllable_title">Romanisasyon ng pantig sa ilalim ng mga salita</string>
     <string name="lyrics_romanization_syllable_description">Ipakita ang romanisasyon nang direkta sa ilalim ng bawat salita sa mga lirikong naka-sync sa salita (istilong Apple Music)</string>
     <string name="download_desc">Gawing available para sa offline na playback</string>
@@ -1304,7 +1291,6 @@
     <string name="queued">Nakapila</string>
     <string name="stop_downloading">Itigil ang pag-download</string>
     <string name="drag_to_reorder_x">I-drag para i-reorder ang %1$s</string>
-    <string name="search_ellipsis">Maghanap…</string>
     <string name="close_fullscreen_player">Isara ang fullscreen player</string>
     <string name="exit_expanded_mode">Labas sa expanded mode</string>
     <string name="close_search">Isara ang paghahanap</string>
@@ -1402,7 +1388,6 @@
     <string name="listenbrainz_connected_as">Nakakonekta bilang %1$s</string>
     <string name="update_downloading_manager">Nagda-download ng update manager</string>
     <string name="update_failed">Nabigo ang pag-update</string>
-    <string name="update_available">May update</string>
     <string name="listenbrainz_connect_failed">Nabigo ang koneksyon</string>
     <!-- Desktop: history screen -->
     <!-- Desktop: artist screen -->
@@ -1573,7 +1558,6 @@
     <string name="import_error_no_tracks_to_import">Walang track na mai-import</string>
     <string name="import_error_no_library_matches">Walang nahanap na katugmang kanta sa music library</string>
     <string name="import_error_generic">Hindi na-import</string>
-    <string name="startup_error_title">Error sa pagsimula ng Metrolist</string>
     <!-- Player control button labels -->
     <string name="subtitles">Mga subtitle</string>
     <string name="open_miniplayer">Buksan ang miniplayer</string>
@@ -1769,7 +1753,6 @@
     <string name="settings_devtools_overview">Mga playback client at diagnostic log</string>
     <string name="settings_discord_overview">Aktibidad sa profile, mga template, at button na may link</string>
     <string name="settings_lastfm_overview">Mga ulat ng pakikinig, status ng playback, at oras</string>
-    <string name="settings_listenbrainz_overview">Mga ulat ng pakikinig at status ng playback</string>
     <string name="settings_listen_together_overview">Server, mga kahilingang sumali, at mungkahing kanta</string>
     <string name="settings_device_connect_overview">Mga kalapit na device, pagpapares, at remote na playback</string>
     <string name="settings_release_overview">Mga tala ng release at opsyon sa pag-install</string>
@@ -1800,7 +1783,6 @@
     <string name="settings_translation_formality_summary">Pumili ng pormal o kaswal na wika para sa mga salin ng DeepL</string>
     <string name="settings_discord_advanced_summary">Ipakita ang mga template ng aktibidad at sariling button na may link</string>
     <string name="settings_discord_activity_type_summary">Piliin kung paano inilalarawan ng Discord ang iyong aktibidad sa musika</string>
-    <string name="settings_discord_activity_name_summary">Pangalang ipinapakita sa tabi ng uri ng aktibidad sa Discord</string>
     <string name="settings_discord_link_button_summary">Magpakita ng button na may link sa iyong profile sa Discord</string>
     <string name="settings_quick_add_summary">Playlist para sa button na Idagdag sa playlist sa Android Auto</string>
     <string name="settings_room_server_summary">Piliin ang server na nag-uugnay sa mga miyembro ng kuwarto</string>
