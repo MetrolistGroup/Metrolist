@@ -126,7 +126,10 @@ class AudioRenderer internal constructor(
     private var automixSplicer: AutomixSplicer? = null
     private var automixGainRatio = 1f
 
+    // Output frames whose samples already include the track gain. The end stays open while the mix is being written.
     @Volatile private var normalizedFrom = Long.MAX_VALUE
+
+    @Volatile private var normalizedUntil = Long.MAX_VALUE
 
     // Media frame of the next input chunk, kept so an Automix mix lands on the track's own timeline.
     private var sourceFrame = 0L
@@ -193,15 +196,21 @@ class AudioRenderer internal constructor(
                 equalizer.update(current.profile)
                 val boostDb = current.preampDb.coerceIn(MIN_AUDIO_PREAMP_DB, MAX_AUDIO_BOOST_DB)
                 val mix = automixSplicer?.transition
-                val dryTail =
-                    if (mix != null && mix.headroom > 1f && normalizedFrom == Long.MAX_VALUE &&
-                        sourceFrame + data.size / 4 > mix.startFrame
-                    ) {
-                        // The tempo filter can still hold dry samples. Keep their original output gain.
+                val normalizes = mix != null && mix.headroom > 1f && sourceFrame + data.size / 4 > mix.startFrame
+                val normalizing = normalizedFrom != Long.MAX_VALUE && normalizedUntil == Long.MAX_VALUE
+                val previousTail =
+                    if (normalizes != normalizing) {
+                        // The tempo filter can still hold samples from before the change. Keep their output gain.
                         val tail = takeStreamTailLocked()
                         tempoProcessor?.close()
                         tempoProcessor = null
-                        normalizedFrom = writtenFrameCount + tail.sumOf { it.data.size / 4L }
+                        val boundary = writtenFrameCount + tail.sumOf { it.data.size.toLong() } / audioFormat.frameSize
+                        if (normalizes) {
+                            normalizedUntil = Long.MAX_VALUE
+                            normalizedFrom = boundary
+                        } else {
+                            normalizedUntil = boundary
+                        }
                         tail
                     } else {
                         null
@@ -212,7 +221,7 @@ class AudioRenderer internal constructor(
                 longSilenceActive = enabled && instant && silenceSkipper.isLongSilence
                 val chunks =
                     buildList {
-                        if (dryTail != null) addAll(dryTail)
+                        if (previousTail != null) addAll(previousTail)
                         if (
                             tempoProcessor != null &&
                             (
@@ -292,8 +301,8 @@ class AudioRenderer internal constructor(
             val previous = automixSplicer ?: return true
             // PCM already written into the device buffer can be ahead of the reported position.
             if (onlyIfPending && sourceFrame > previous.transition.startFrame) return false
+            // Frames of the mix can still wait for the device. The next packet ends the normalized range.
             automixSplicer = null
-            normalizedFrom = Long.MAX_VALUE
             previous.close()
             true
         }
@@ -881,7 +890,7 @@ class AudioRenderer internal constructor(
         }
         val result = volumeBuffer
         // The splice already includes the track gain. Keep only user volume and its ramp.
-        val normalized = firstFrame >= normalizedFrom
+        val normalized = firstFrame in normalizedFrom..<normalizedUntil
         val outputBoost = if (normalized) 1f else boost
         val requested = volume
         val target = if (normalized && boost < 1f) requested / boost else requested
@@ -939,6 +948,7 @@ class AudioRenderer internal constructor(
             silenceSkipper.reset()
             sourceFrame = mediaMs * sampleRate / 1000
             normalizedFrom = Long.MAX_VALUE
+            normalizedUntil = Long.MAX_VALUE
             longSilenceActive = false
             hasWrittenAudio = false
             publishClockSnapshotLocked(mediaMs.coerceAtLeast(0L))
