@@ -177,7 +177,6 @@ val LikedSongsCustomOrdersJsonKey = "likedSongsCustomOrdersJson"
 val LikedSongsRecencyJsonKey = "likedSongsRecencyJson"
 val DatabaseLikesRecoveryVersionKey = "databaseLikesRecoveryVersion"
 
-val GitHubNTransformEnabledKey = "githubNTransformEnabled"
 val GitHubNTransformConfigUrlKey = "githubNTransformConfigUrl"
 val PlayerConfigRemoteSourceUrlKey = "playerConfigRemoteSourceUrl"
 val PlayerConfigRemoteEtagKey = "playerConfigRemoteEtag"

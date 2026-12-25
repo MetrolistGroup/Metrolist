@@ -685,8 +685,6 @@ private fun WindowsCaptionOverlay(
             isMaximize = state.placement == WindowPlacement.Maximized,
             isActive = procedure.isWindowActive,
             darkTheme = darkTheme,
-            accentColor = procedure.windowFrameColor,
-            frameColorEnabled = procedure.isWindowFrameAccentColorEnabled,
             onCloseRequest = onCloseRequest,
             modifier =
                 Modifier
@@ -753,8 +751,6 @@ fun CaptionButtonRow(
     isMaximize: Boolean,
     isActive: Boolean,
     darkTheme: Boolean,
-    accentColor: Color,
-    frameColorEnabled: Boolean,
     onCloseRequest: () -> Unit,
     modifier: Modifier = Modifier,
     toggleFullscreen: () -> Unit,
@@ -992,10 +988,7 @@ enum class CaptionButtonIcon(
 @OptIn(ExperimentalLayoutApi::class)
 @Composable
 fun FrameWindowScope.WindowsMiniPlayerWindowFrame(
-    onCloseRequest: () -> Unit,
     state: WindowState,
-    captionBarHeight: Dp = 32.dp,
-    darkTheme: Boolean,
     content: @Composable () -> Unit,
 ) {
     LaunchedEffect(window) {

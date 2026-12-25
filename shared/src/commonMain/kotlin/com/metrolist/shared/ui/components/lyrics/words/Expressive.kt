@@ -138,7 +138,6 @@ internal fun ExpressiveWordAnimation(
     romanizedText: String? = null,
     showSyllableRomanization: Boolean = false,
     prewarmMasks: Boolean = isActiveLine,
-    useFixedTone: Boolean = true,
 ) {
     val useOgRtlEngine = remember(mainText) { mainText.containsRtl() || mainText.containsJoinedIndic() }
     if (useOgRtlEngine) {
@@ -154,7 +153,6 @@ internal fun ExpressiveWordAnimation(
             focusedAlpha = focusedAlpha,
             alignment = alignment,
             textMeasurer = textMeasurer,
-            isPlaying = isPlaying,
             romanizedWords = romanizedWords,
             romanizedText = romanizedText,
             showSyllableRomanization = showSyllableRomanization,
@@ -963,7 +961,6 @@ private fun OgRtlExpressiveWordAnimation(
     focusedAlpha: () -> Float,
     alignment: TextAlign,
     textMeasurer: TextMeasurer,
-    isPlaying: Boolean = true,
     romanizedWords: List<WordTimestamp>? = null,
     romanizedText: String? = null,
     showSyllableRomanization: Boolean = false,

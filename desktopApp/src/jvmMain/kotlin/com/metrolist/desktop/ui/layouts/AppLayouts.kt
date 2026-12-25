@@ -127,23 +127,15 @@ import kotlin.reflect.KMutableProperty0
 data class LayoutState(
     val searchText: String,
     val onSearchChange: (String) -> Unit,
-    val isSearchFocused: Boolean,
     val onSearchFocusChange: (Boolean) -> Unit,
     val requestBackgroundFocus: () -> Unit,
-    val selectedNavIndex: Int,
 )
 
 private var searchText by mutableStateOf("")
-private var isSearchFocused by mutableStateOf(false)
 private var selectedNavId by
     mutableStateOf(
         if (defaultOpenTabRoot(Settings.shared.desktopDefaultOpenTab()) == "LIBRARY") NavigationId.LIBRARY else NavigationId.HOME,
     )
-
-private fun currentSelectedNavIndex(
-    visibleItems: List<NavItem>,
-    navigationId: String?,
-): Int = visibleItems.indexOfFirst { it.id == navigationId }.coerceAtLeast(0)
 
 private fun navIcons(navId: String): Pair<ImageVector, ImageVector> =
     when (navId) {
@@ -168,7 +160,6 @@ internal fun reorderSidebarNavItems(
 
 @Composable
 private fun DesktopNavigationScaffold(
-    layoutState: LayoutState,
     adaptiveLayout: AdaptiveLayout,
     colorScheme: ColorScheme,
     onLibraryReselect: () -> Unit,
@@ -307,14 +298,11 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
     playerInTopBar: Boolean,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val visibleItems by LayoutUtils.rememberVisibleNavItems()
     val navigator = LocalNavigator.current
     val libraryGridState = rememberLazyGridState()
     var activeLibraryGridState by remember { mutableStateOf(libraryGridState) }
     val route = navigator.state.currentRoute
     val routeNavigationId = route.navigationId
-    val currentNavIndex = currentSelectedNavIndex(visibleItems, routeNavigationId ?: selectedNavId)
-    val currentTitle by LayoutUtils.rememberCurrentTitle(route, visibleItems, currentNavIndex)
     val adaptiveLayout = currentAdaptiveLayout(AdaptiveFormFactor.DESKTOP, Settings.shared.forceBottomNavBar)
     val isNavigationRail = !adaptiveLayout.navigationSuiteType.isNavigationBar
 
@@ -345,22 +333,14 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
                     navigator.navigate(Screen.Search)
                 }
             },
-            isSearchFocused = isSearchFocused,
-            onSearchFocusChange = {
-                isSearchFocused = it
-                UiState.isSearchFocused = it
-            },
+            onSearchFocusChange = { UiState.isSearchFocused = it },
             requestBackgroundFocus = requestBackgroundFocus,
-            selectedNavIndex = currentNavIndex,
         )
 
     Column(Modifier.fillMaxSize()) {
         if (playerInTopBar) {
             TopBarWithPlayer(
                 colorScheme = colorScheme,
-                searchText = layoutState.searchText,
-                onSearchChange = layoutState.onSearchChange,
-                onSearchFocusChange = layoutState.onSearchFocusChange,
                 onMaximized = onMaximized,
                 toggleWindowFullscreen = toggleWindowFullscreen,
                 showSearchInTopBar = true,
@@ -372,13 +352,11 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
         } else {
             CustomTitleBar(
                 requestBackgroundFocus = requestBackgroundFocus,
-                title = currentTitle,
                 colorScheme = colorScheme,
                 searchText = layoutState.searchText,
                 onSearchChange = layoutState.onSearchChange,
                 onSearchFocusChange = layoutState.onSearchFocusChange,
                 onMaximize = onMaximized,
-                selectedNavIndex = layoutState.selectedNavIndex,
                 hideSearch = adaptiveLayout.widthBreakpoint < AdaptiveWidthBreakpoint.MEDIUM,
                 canGoBack = navigator.canGoBack,
                 canGoForward = navigator.canGoForward,
@@ -388,7 +366,6 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
         }
 
         DesktopNavigationScaffold(
-            layoutState = layoutState,
             adaptiveLayout = adaptiveLayout,
             colorScheme = colorScheme,
             onLibraryReselect = { activeLibraryGridState.requestScrollToItem(0) },

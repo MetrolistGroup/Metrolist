@@ -520,7 +520,6 @@ suspend fun loadPlaylistDescription(
 
 suspend fun setStoredPlaylistCover(
     database: MusicDatabase,
-    repository: YouTubeRepository,
     id: String,
     coverUrl: String,
     playlist: PlaylistItem? = null,

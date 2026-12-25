@@ -180,11 +180,11 @@ fun AppContentHost(
                 }
 
                 is Screen.Album -> {
-                    AlbumScreen(destination.id, colorScheme)
+                    AlbumScreen(destination.id)
                 }
 
                 is Screen.HomeSection -> {
-                    BrowseScreen(colorScheme, destination)
+                    BrowseScreen(destination)
                 }
 
                 is Screen.Browse -> {
@@ -193,20 +193,19 @@ fun AppContentHost(
                         BrowseState.selectedBrowseParams == destination.params &&
                         BrowseState.selectedArtistId == destination.artistId
                     ) {
-                        BrowseScreen(colorScheme)
+                        BrowseScreen()
                     } else {
                         CollectionHeaderNavigation({ navigator.goBack() }) { LoadingScreen() }
                     }
                 }
 
                 is Screen.Podcast -> {
-                    if (PodcastState.selectedPodcastId == destination.id) PodcastScreen(colorScheme) else LoadingScreen()
+                    if (PodcastState.selectedPodcastId == destination.id) PodcastScreen() else LoadingScreen()
                 }
 
                 Screen.Search -> {
                     SearchResultsList(
                         requestBackgroundFocus = requestBackgroundFocus,
-                        colorScheme = colorScheme,
                         onBack = {
                             SearchState.reset()
                             onSearchChange("")

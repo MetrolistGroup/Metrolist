@@ -119,7 +119,6 @@ internal enum class DiscordEditTarget {
 }
 
 private const val ACTIVITY_TYPE_PLAYING = 0
-private const val ACTIVITY_TYPE_LISTENING = 2
 private const val ACTIVITY_TYPE_WATCHING = 3
 private const val ACTIVITY_TYPE_COMPETING = 5
 

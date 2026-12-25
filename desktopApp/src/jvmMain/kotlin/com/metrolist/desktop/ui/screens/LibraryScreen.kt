@@ -273,7 +273,6 @@ fun LibraryScreen(
                 currentSongId = PlayerState.currentTrack?.id,
                 isPlaying = PlayerState.isPlaying,
                 onAutoPlaylistClick = LibraryState::navigateToAutoPlaylist,
-                onPlayAlbum = { album -> PlaylistAlbumState.playAlbum(album.id) },
                 searchQuery = searchQuery,
                 isSearchOpen = isSearchOpen,
                 onSearchQueryChange = {
@@ -296,7 +295,6 @@ fun LibraryScreen(
                     val playlist = item as? PlaylistItem
                     val contextMenu = rememberCursorContextMenuState()
                     val menuMount = remember(hiddenItem.key) { LibraryItemMenuMount() }
-                    val pinnedId = playlist?.id ?: "auto:${hiddenItem.id}"
                     LibraryItemContainer(
                         isGridView = isGridView,
                         onMenuClick = contextMenu::open,
@@ -368,7 +366,6 @@ fun LibraryScreen(
                                         }
                                     },
                                     onHideFromLibrary = hideFromLibrary,
-                                    pinnedId = pinnedId,
                                     onDismiss = contextMenu::dismiss,
                                 )
                             }
@@ -379,7 +376,6 @@ fun LibraryScreen(
                                     expanded = contextMenu.expanded,
                                     offset = contextMenu.offset,
                                     onHideFromLibrary = hideFromLibrary,
-                                    pinnedId = pinnedId,
                                     onDismiss = contextMenu::dismiss,
                                 )
                             }
@@ -391,7 +387,6 @@ fun LibraryScreen(
                                     expanded = contextMenu.expanded,
                                     offset = contextMenu.offset,
                                     onHideFromLibrary = hideFromLibrary.takeUnless { isHistoryPlaylist },
-                                    pinnedId = pinnedId,
                                     onEdit = { playlistEditor.show(item) }.takeIf { playlistEditor.canEditMetadata(item) },
                                     additionalActions =
                                         if (playlistEditor.canEditMetadata(item)) {
@@ -418,7 +413,6 @@ fun LibraryScreen(
                                     expanded = contextMenu.expanded,
                                     offset = contextMenu.offset,
                                     onRemoveFromLibrary = hideFromLibrary,
-                                    pinnedId = pinnedId,
                                     onDismiss = contextMenu::dismiss,
                                 )
                             }
@@ -426,7 +420,6 @@ fun LibraryScreen(
                             else -> {
                                 LibraryItemContextMenu(
                                     playlist = playlist,
-                                    pinnedId = pinnedId,
                                     expanded = contextMenu.expanded,
                                     offset = contextMenu.offset,
                                     onDismiss = contextMenu::dismiss,

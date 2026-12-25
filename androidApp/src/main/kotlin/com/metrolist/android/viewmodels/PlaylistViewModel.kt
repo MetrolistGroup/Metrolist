@@ -1050,7 +1050,7 @@ class PlaylistViewModel(
                 if (id == "liked") {
                     runCatching { Settings.shared.setCollectionCover(id, coverUrl.trim()) }
                 } else {
-                    setStoredPlaylistCover(database, repositoryProvider(), id, coverUrl, _playlistInfo.value)
+                    setStoredPlaylistCover(database, id, coverUrl, _playlistInfo.value)
                 }
             result.onSuccess {
                 thumbnailHint = null

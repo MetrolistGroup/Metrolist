@@ -1862,7 +1862,6 @@ private fun ArtistSectionContent(
                         squareArtwork = true,
                         artworkModifier = Modifier.maskClip(carouselArtworkShape(item)),
                         carouselItemDrawInfo = carouselItemDrawInfo,
-                        onAlbumPlay = onPlayItem?.let { play -> { play(item) } }.takeIf { item is AlbumItem },
                         contentPadding = 0.dp,
                         isCurrent = item is SongItem && item.id == currentSongId,
                         isPlaying = isPlaying && item.id == currentSongId,
