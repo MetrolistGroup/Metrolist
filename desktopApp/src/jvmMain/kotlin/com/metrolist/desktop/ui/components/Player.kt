@@ -79,6 +79,9 @@ import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
@@ -360,31 +363,40 @@ fun PlayerSlider(
     metroTransitionState: MetroProgressTransitionState = remember { MetroProgressTransitionState() },
     automix: AutomixMotion? = null,
     durationMs: Long? = null,
-) = key(songId, durationMs) {
-    PlaybackProgressSlider(
-        automix = automix,
-        value = value,
-        valueProvider = valueProvider,
-        onValueChange = onValueChange,
-        onValueChangeFinished = onValueChangeFinished,
-        style = style,
-        isPlaying = isPlaying,
-        enabled = enabled,
-        showThumb = showThumb,
-        colors =
-            SliderDefaults.colors(
-                activeTrackColor = color,
-                thumbColor = if (showThumb) color else Color.Transparent,
-                disabledActiveTrackColor = color,
-                disabledThumbColor = if (showThumb) color else Color.Transparent,
-                inactiveTrackColor = color.copy(alpha = 0.24f),
-                disabledInactiveTrackColor = color.copy(alpha = 0.24f),
-            ),
-        bufferedFractionProvider = bufferedValueProvider,
-        modifier = modifier,
-        metroTransitionState = metroTransitionState,
-        songId = songId,
-    )
+) {
+    val focusRequester = remember { FocusRequester() }
+    var focused by remember { mutableStateOf(false) }
+    // Replacing the slider cancels a drag on the previous track. Capture focus before it detaches.
+    key(songId, durationMs) {
+        val restoreFocus = remember { focused && enabled }
+        PlaybackProgressSlider(
+            automix = automix,
+            value = value,
+            valueProvider = valueProvider,
+            onValueChange = onValueChange,
+            onValueChangeFinished = onValueChangeFinished,
+            style = style,
+            isPlaying = isPlaying,
+            enabled = enabled,
+            showThumb = showThumb,
+            colors =
+                SliderDefaults.colors(
+                    activeTrackColor = color,
+                    thumbColor = if (showThumb) color else Color.Transparent,
+                    disabledActiveTrackColor = color,
+                    disabledThumbColor = if (showThumb) color else Color.Transparent,
+                    inactiveTrackColor = color.copy(alpha = 0.24f),
+                    disabledInactiveTrackColor = color.copy(alpha = 0.24f),
+                ),
+            bufferedFractionProvider = bufferedValueProvider,
+            modifier = modifier.focusRequester(focusRequester).onFocusChanged { focused = it.isFocused },
+            metroTransitionState = metroTransitionState,
+            songId = songId,
+        )
+        if (restoreFocus) {
+            LaunchedEffect(Unit) { focusRequester.requestFocus() }
+        }
+    }
 }
 
 @Composable

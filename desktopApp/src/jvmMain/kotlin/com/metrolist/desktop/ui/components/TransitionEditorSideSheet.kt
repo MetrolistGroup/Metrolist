@@ -33,7 +33,9 @@ import com.metrolist.shared.ui.mixing.TransitionEditorTarget
 import com.metrolist.shared.ui.mixing.TransitionPreviewHost
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filter
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * Wide enough for the waveforms, and for the editor's side-by-side layout on large windows, while leaving [primaryPaneWidth]
@@ -88,7 +90,7 @@ fun TransitionEditorSideSheet(
                                         PlayerState.player.volume.map {
                                             if (DesktopDeviceConnect.manager.remote.isFollowing) Settings.shared.volume else it
                                         },
-                                    pausePlayback = ::pauseForMixPreview,
+                                    pausePlayback = { pauseForMixPreview(editing) },
                                     playbackStarts =
                                         PlayerState.player.isPlaying.drop(1).filter {
                                             it && PlayerState.player.isPlaying.value && !DesktopDeviceConnect.manager.remote.isFollowing
@@ -102,10 +104,26 @@ fun TransitionEditorSideSheet(
     }
 }
 
-private fun pauseForMixPreview(): Boolean {
-    if (PlayerState.isListenTogetherGuest()) return false
+private suspend fun pauseForMixPreview(editing: TransitionEditorTarget): Boolean {
+    if (UiState.transitionEditor != editing || PlayerState.isListenTogetherGuest()) return false
     val remote = DesktopDeviceConnect.manager.remote
     if (remote.isFollowing || PlayerState.castManager.state.value.isConnected) return true
-    if (!remote.hasActiveOrPendingSession) PlayerState.pause()
-    return !PlayerState.player.wantsPlayback && !PlayerState.player.isPlaying.value
+    val player = PlayerState.player
+
+    fun paused() = !player.wantsPlayback && !player.isPlaying.value
+
+    val sessionId = remote.state.value.sessionId
+    if (sessionId == null) {
+        if (!remote.hasActiveOrPendingSession) PlayerState.pause()
+        return paused()
+    }
+    if (!PlayerState.wantsPlayback && paused()) return true
+    // Device Connect updates the requested state immediately, then applies the pause on the local player.
+    PlayerState.pause()
+    withTimeoutOrNull(3_000L) {
+        PlayerState.desiredPlayback.first { !it }
+        player.isPlaying.first { !it }
+    } ?: return false
+    return UiState.transitionEditor == editing && remote.state.value.sessionId == sessionId && !remote.isFollowing &&
+        !PlayerState.isListenTogetherGuest() && !PlayerState.wantsPlayback && paused()
 }
