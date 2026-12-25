@@ -234,6 +234,7 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.state.applyContentRegion
 import com.metrolist.shared.state.coreModule
+import com.metrolist.shared.storage.DesktopAnimatedArtworkCache
 import com.metrolist.shared.ui.YouTubeSyncSnackbar
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
@@ -741,7 +742,7 @@ private fun DesktopWindowScope.ThemeWindowBackground(color: Color) {
     // macOS needs the same layer background so a clipped corner never reveals the stock light layer.
     if (!OsUtil.isWindows && !OsUtil.isMac) return
     val window = awtWindow as? ComposeWindow ?: return
-    SideEffect {
+    LaunchedEffect(window, color) {
         val background = color.toAwtColor()
         window.background = background
         window.contentPane.background = background
@@ -850,6 +851,7 @@ private fun shutdownApp(onComplete: () -> Unit) {
                 val _ = runCatching { AppState.release() }
                 val _ = runCatching { PlayerState.player.release() }
                 val _ = runCatching { DesktopImageLoader.release() }
+                val _ = runCatching { DesktopAnimatedArtworkCache.shutdownIfInitialized() }
                 val _ = runCatching { SentryManager.shutdown() }
                 deviceConnectRelease.join()
             }
