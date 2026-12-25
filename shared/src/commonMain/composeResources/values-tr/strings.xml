@@ -2026,7 +2026,6 @@
     <string name="import_notification_channel_desc">Çalma listesi içe aktarma işlemlerinin ilerleme durumunu ve sonuçlarını gösterir</string>
     <string name="import_notification_in_progress">"%1$s" içe aktarılıyor</string>
     <string name="import_notification_success">%1$d şarkı "%2$s" listesine aktarıldı</string>
-    <string name="import_notification_partial">%1$d şarkı "%2$s" listesine aktarıldı (%3$d bulunamadı)</string>
     <string name="import_notification_failed">"%1$s" içe aktarılamadı: %2$s</string>
     <string name="import_error_unsupported_link">Bu bağlantı tanınmıyor veya desteklenmiyor.</string>
     <string name="import_error_empty_playlist">Çalma listesinde içe aktarılabilir şarkı yok.</string>
@@ -2116,7 +2115,6 @@
     <string name="csv_column_label">Sütun %1$d</string>
     <string name="csv_named_column">Sütun %1$d: %2$s</string>
     <string name="csv_url_column">YouTube URL'si veya Kimliği</string>
-    <string name="csv_mapping_hint">Bir başlık veya YouTube URL sütunu seçin. Sanatçı ve albüm isteğe bağlıdır. Her alan için farklı bir sütun kullanın.</string>
     <string name="display_density">Ekran yoğunluğu</string>
     <string name="enable_landscape_scaling">Yatay mod ölçeklendirmesi</string>
     <string name="enable_landscape_scaling_desc">Yatay modda arayüzü daha büyük ekranlar için ölçeklendirin</string>
