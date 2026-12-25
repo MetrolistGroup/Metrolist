@@ -32,16 +32,11 @@ A song with a wrong downbeat still blends on the beat, but the bars of the two s
 
 The model learned from human annotations and from the answers of the Beat This! `final0` model on the same songs. The songs come as spectrograms from the [Beat This! dataset](https://zenodo.org/records/13922116), so no audio is involved. The [notices](../shared/src/commonMain/composeResources/files/licenses/beatweave/NOTICE.md) list the sources and licenses.
 
-To train it again you need an NVIDIA GPU, about 120 GB of free disk space for the downloads and a Python environment:
+The scripts and the steps to train it again are in [mix-model](https://github.com/MetrolistGroup/mix-model).
 
-```sh
-pip install -r scripts/mix-model/requirements.txt
-python3 scripts/mix-model/prepare.py ~/mix-data
-python3 scripts/mix-model/train.py ~/mix-data model.pt
-python3 scripts/mix-model/export.py model.pt shared/src/commonMain/composeResources/files/mix/beats.bin
-```
+## Replacing the model
 
-Change `MODEL_ID` in `AutomixEngine.kt` when you change the file. It is stored with every analysis. Songs that already have an analysis keep it, so change `SONG_ANALYSIS_KEY_SUFFIX` in `SongAnalysisEntity.kt` too if they should be analyzed again.
+Replace `beats.bin` with the file `export.py` writes and change `MODEL_ID` in `AutomixEngine.kt`. The ID is stored with every analysis. Songs that already have an analysis keep it, so change `SONG_ANALYSIS_KEY_SUFFIX` in `SongAnalysisEntity.kt` too if they should be analyzed again.
 
 ## File format
 
