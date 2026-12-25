@@ -3168,8 +3168,7 @@ fun PlayerScreen(
                                         ) {
                                             val titleEffectsSpec = MaterialTheme.motionScheme.defaultEffectsSpec<Float>()
                                             AnimatedContent(
-                                                targetState = titleSong,
-                                                contentKey = { it?.id },
+                                                targetState = titleSong?.id,
                                                 transitionSpec = {
                                                     (fadeIn(titleEffectsSpec) togetherWith fadeOut(titleEffectsSpec))
                                                         .using(SizeTransform(clip = false))
@@ -3189,8 +3188,13 @@ fun PlayerScreen(
                                                     } else {
                                                         Modifier
                                                     },
-                                            ) { displayedSong ->
-                                                val outgoingTitle = displayedSong?.id != titleSong?.id
+                                            ) { displayedId ->
+                                                // Animating the song itself recomposes forever when its details
+                                                // change in the background, where the animation cannot finish.
+                                                val outgoingTitle = displayedId != titleSong?.id
+                                                val lastShown = remember { arrayOf(titleSong) }
+                                                if (!outgoingTitle) lastShown[0] = titleSong
+                                                val displayedSong = lastShown[0]
                                                 Column(
                                                     modifier = if (outgoingTitle) Modifier.blockInput(true) else Modifier,
                                                     verticalArrangement = Arrangement.spacedBy(4.dp),
