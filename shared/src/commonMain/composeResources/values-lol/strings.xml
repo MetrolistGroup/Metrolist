@@ -138,7 +138,6 @@
     <string name="select_songs">Pick songz</string>
     <string name="edit_song">Edit dis song</string>
     <string name="song_title">Song title</string>
-    <string name="song_artists">Song artistz</string>
     <string name="save">Saev</string>
     <string name="edit_playlist">Edit playlist</string>
     <string name="edit_playlist_cover">Edit playlist cover</string>
@@ -146,7 +145,6 @@
     <string name="playlist_cover_local_description">Change teh cover on dis device an leev YouTube Music alone.</string>
     <string name="playlist_cover_youtube">Sync wif YouTube Music</string>
     <string name="edit_playlist_cover_note">To sync a playlist cover wif YouTube Music, u need a Google akkount verified wif a phone number.</string>
-    <string name="edit_playlist_cover_note_wait">After u pick a pic, wait a bit fer teh noo cover to show up in ur playlist</string>
     <string name="choose_from_library">Pick frum liberry</string>
     <string name="remove_custom_image">Remoov custom pic</string>
     <string name="playlist_cover_update_failed">Cant updaet playlist cover</string>
@@ -706,7 +704,6 @@
     <string name="legacy_recovery_export_failed">Cant export old liberry</string>
     <string name="foreign_import_success">Imported %1$d songz, %2$d liekz, %3$d playlistz an %4$d playz</string>
     <string name="foreign_import_unsupported">Dis file aint a bakup frum a supported moosic app</string>
-    <string name="foreign_import_failed">Import faild: %1$s</string>
     <string name="foreign_import_error_generic">Cant import teh bakup</string>
     <string name="backup_sensitive_title">Bakup haz sensitive data</string>
     <string name="backup_sensitive_message">Bakupz contain ur API keyz, akkount credentialz, authentication cookiez, session tokenz an othr sensitive info. Anyone wif dis file can access ur akkountz. Store it securely. Nevr shair it.</string>
@@ -750,7 +747,6 @@
     <string name="listenbrainz_invalid_server_url">Enter an http or https address</string>
     <string name="scrobble_create_account">Maek akkount</string>
     <string name="scrobbling">Scrobblin</string>
-    <string name="scrobble_service">Service</string>
     <string name="scrobble_connected_as">Connekted as %1$s</string>
     <string name="sonosphere_enable_description">Send played trackz to Sonosphere</string>
     <string name="sonosphere_now_playing_description">Show teh track playin nao on Sonosphere</string>
@@ -1028,7 +1024,6 @@
     <string name="album_load_error">Error loadin album</string>
     <string name="album_no_songs">No songz in dis album</string>
     <string name="already_in_playlist">Already dere</string>
-    <string name="already_in_playlist_name">Already in %1$s</string>
     <string name="animated_gradient">Movin gradient</string>
     <string name="artist">Artist</string>
     <string name="artist_latest_release">Nooest release</string>
@@ -1050,8 +1045,6 @@
     <string name="clear_section">Cleer %1$s</string>
     <string name="clear_selection">Cleer selekshun</string>
     <string name="client">Client</string>
-    <string name="collection_sort_newest">Nooest</string>
-    <string name="collection_sort_oldest">Oldest</string>
     <string name="play_oldest_first">Play oldest furst</string>
     <string name="compact_rounded">Compact rounded</string>
     <string name="configured">Set up</string>
@@ -1159,12 +1152,9 @@
     <string name="local_file">Local file</string>
     <string name="lock_queue">Lock kyoo</string>
     <string name="login_failed_with_error">Login faild: %1$s</string>
-    <string name="lyrics_romanization_as_main_description">Show teh original line below. Only teh original text getz word-by-word highlightin.</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line">Detect Cyrillic on each line</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">Handy fer songz mixin several Cyrillic langwidgez</string>
     <string name="lyrics_romanization_display">Display</string>
-    <string name="lyrics_romanization_enable">Lyricz in Latin letterz</string>
-    <string name="lyrics_romanization_enable_description">Show how lyricz sound in Latin letterz fer langwidgez liek Japanese, Korean or Russian</string>
     <string name="lyrics_romanization_languages_description">Chinese linez wif only hanzi need AI romanization moed fer accurate pinyin</string>
     <string name="lyrics_romanization_larger_text">Bigger text: Romanization or lyricz</string>
     <string name="lyrics_romanization_larger_text_description">Pick which iz bigger when both lyricz an romanization show up.</string>
@@ -1185,7 +1175,6 @@
     <string name="move_to_top">Moov to top</string>
     <string name="move_up">Moov up</string>
     <string name="no_editable_playlists">No playlistz u can edit</string>
-    <string name="no_lyrics_provider_results">No resultz frum providerz</string>
     <string name="no_matches">No matchez</string>
     <string name="no_newer_metadata">No newer metadata found</string>
     <string name="no_playable_items">Nothin playable found</string>
@@ -1203,7 +1192,6 @@
     <string name="playlist_metadata_unavailable">Playlist metadata aint available</string>
     <string name="playlist_unavailable">Playlist aint available</string>
     <string name="playlist_update_failed">Playlist updaet faild</string>
-    <string name="play_playlist">Play playlist</string>
     <string name="play_track_by_artist">Play %1$s by %2$s</string>
     <string name="podcast">Podcast</string>
     <string name="profile">Profile</string>
@@ -1232,7 +1220,6 @@
     <string name="remove_from_favorites">Take outta favritz</string>
     <string name="remove_from_recent_question">Remoov frum recent?</string>
     <string name="remove_from_saved_episodes">Remoov frum saevd episodez</string>
-    <string name="remove_from_speed_dial">Remoov frum Speed dial</string>
     <string name="remove_recent_search_description">Remoov &quot;%1$s&quot; frum recent serches?</string>
     <string name="remove_recent_search_item_description">Remoov &quot;%1$s&quot; frum recent serches?</string>
     <string name="remove_recent_search_question">Remoov recent serch?</string>
@@ -1258,7 +1245,6 @@
     <string name="share_podcast">Shair podcast</string>
     <string name="share_song">Shair song</string>
     <string name="share_song_to_story">Shair to story</string>
-    <string name="shuffle_playlist">Shufful playlist</string>
     <string name="sign_in_on_tv">Sign in on TV</string>
     <string name="sign_in_to_youtube_music">Sign in to YouTube Music</string>
     <string name="choose_youtube_channel">Pick a YouTube channel</string>
@@ -1423,10 +1409,6 @@
         <item quantity="one">%1$d song</item>
         <item quantity="other">%1$d songz</item>
     </plurals>
-    <plurals name="statistics_tracks">
-        <item quantity="one">%1$d track</item>
-        <item quantity="other">%1$d trackz</item>
-    </plurals>
     <plurals name="stored_remove_selected_title">
         <item quantity="one">Remoov %1$d song frum dis device?</item>
         <item quantity="other">Remoov %1$d songz frum dis device?</item>
@@ -1546,7 +1528,6 @@
     <string name="cast_playback_failed">Teh castin device couldnt finish dat playback action.</string>
     <string name="cast_stream_port_unavailable">Cant opun a local streamin port fer castin. Check dat dis network iz available.</string>
     <string name="cast_stream_unreachable">Teh speaker hasnt requested teh audio stream. Check dat ur firewall allowz incomin streamin connectionz frum teh speaker an both devicez iz on teh same network.</string>
-    <string name="lyrics_romanize_as_main">Romanized lyricz furst</string>
     <string name="lyrics_romanization_syllable_title">Syllable romanization under wordz</string>
     <string name="lyrics_romanization_syllable_description">Show romanization below each word in word-synced lyricz (Apple Music style)</string>
     <string name="username">Usernaem</string>
@@ -1962,8 +1943,6 @@
     <string name="queued">Kyood</string>
     <string name="stop_downloading">Stahp downlodin</string>
     <string name="drag_to_reorder_x">Drag to reorder %1$s</string>
-    <string name="refresh_home">Refresh Hoem</string>
-    <string name="search_ellipsis">Serch…</string>
     <string name="close_fullscreen_player">Cloze fullscreen playr</string>
     <string name="exit_expanded_mode">Leev expanded moed</string>
     <string name="close_search">Cloze serch</string>
@@ -2084,7 +2063,6 @@
     <string name="listenbrainz_connected_as">Connekted as %1$s</string>
     <string name="update_downloading_manager">Downlodin updaet manager</string>
     <string name="update_failed">Updaet faild</string>
-    <string name="update_available">Updaet available</string>
     <string name="listenbrainz_connect_failed">Connection faild</string>
     <!-- Desktop: history screen -->
     <!-- Desktop: artist screen -->
@@ -2290,7 +2268,6 @@
     <string name="import_error_no_library_matches">Cant match any trackz to teh moosic liberry</string>
     <string name="import_error_generic">Import faild</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Metrolist startup error</string>
     <!-- Player control button labels -->
     <string name="video_viewer">Vid viewer</string>
     <string name="subtitles">Subtitlez</string>
@@ -2499,8 +2476,6 @@
     <string name="ai_badge">AI</string>
     <string name="ai_badge_description">Marked as AI-generated by YouTube Music</string>
     <string name="live">LIVE</string>
-    <string name="playback_event_log_raw_description">Alwayz-on playback diagnosticz. Copy or export dis raw log when playback breakz.</string>
-    <string name="playback_event_log_raw_empty">No playback eventz recorded yet. Play a track to capture diagnosticz.</string>
     <string name="application_failure_log_raw_description">Playback eventz an app failurez get recorded here. UI eventz stay out.</string>
     <string name="application_failure_log_raw_empty">No eventz recorded yet.</string>
     <string name="import_error_playlist_tracks_unavailable">Cant load teh playlist trackz frum %1$s. Export teh playlist an paest teh track list.</string>
@@ -2508,13 +2483,10 @@
     <string name="audio_boost">Preamp</string>
     <string name="equalizer_usage_warning">Teh Metrolist team takez no responsibility fer ur use of MetroEQ.</string>
     <string name="playlist_cover_updated">Playlist cover updaeted</string>
-    <string name="playlist_cover_removed">Custom cover remooved</string>
     <string name="login">Login</string>
     <string name="app_version">App vershun</string>
     <string name="yeah">Yez!</string>
     <string name="navigation">Navigashun</string>
-    <string name="import_youtube_playlist">Import YouTube playlist</string>
-    <string name="scrobble_login_failed">Login faild</string>
     <string name="together">Togethr</string>
     <string name="equalizer_create_custom">Maek custom EQ</string>
     <string name="equalizer_band_gain">%1$s Hz · %2$s dB</string>
@@ -2526,17 +2498,14 @@
     <string name="linear">Linear</string>
     <string name="recognize">Recognize</string>
     <string name="select">Pick</string>
-    <string name="settings_storage_used">%1$s used</string>
     <string name="slider">Slidr</string>
     <string name="video_id">Vid ID</string>
     <string name="genres">Genrez</string>
-    <string name="current_version">Current vershun</string>
     <string name="guest">Guest</string>
     <string name="leave_room">Leev room</string>
     <string name="charts">Chartz</string>
     <string name="album_charts">Top Albumz</string>
     <string name="recap_playlists">Recap playlistz</string>
-    <string name="settings_default">Default</string>
     <string name="apply">Apply</string>
     <string name="max_delay">Max Delay: %1$ds</string>
     <string name="blocked_users">Blokked userz</string>
@@ -2549,22 +2518,8 @@
     <string name="reconnect">Reconnekt</string>
     <string name="all">All of dem</string>
     <string name="errors">Errorz</string>
-    <string name="done_editing">Dun editin</string>
     <string name="offset">Offset</string>
-    <string name="add_to_bottom_of_queue">Add to teh bottom of ur kyoo</string>
-    <string name="add_to_top_of_queue">Add to teh top of ur kyoo</string>
     <string name="selected">Picked</string>
-    <string name="auto_playlist_liked_title">Liekd</string>
-    <string name="auto_playlist_liked_subtitle">Favrit songz</string>
-    <string name="auto_playlist_downloaded_title">Downloded</string>
-    <string name="auto_playlist_downloaded_subtitle">Offline songz</string>
-    <string name="auto_playlist_top_title">Mah top 100</string>
-    <string name="auto_playlist_top_subtitle">Ur top songz</string>
-    <string name="auto_playlist_cached_title">Cached</string>
-    <string name="auto_playlist_cached_subtitle">Cached songz</string>
-    <string name="auto_playlist_uploaded_title">Uploded</string>
-    <string name="auto_playlist_uploaded_subtitle">Ur uploded songz</string>
-    <string name="import_status_matching_tracks">Matchin track %1$d of %2$d: %3$s…</string>
     <string name="canvas">Canvas</string>
     <string name="canvas_cache">Canvas cache</string>
     <string name="library_grid_columns">Liberry grid columnz</string>
@@ -2820,7 +2775,6 @@
     <string name="settings_devtools_overview">Playback clientz an diagnostic logz</string>
     <string name="settings_discord_overview">Profile activitee, templatez an link buttonz</string>
     <string name="settings_lastfm_overview">Lissenin reportz, playin nao status an timin</string>
-    <string name="settings_listenbrainz_overview">Lissenin reportz an playin nao status</string>
     <string name="settings_listen_together_overview">Servr, join requestz an song suggeshunz</string>
     <string name="settings_device_connect_overview">Nearby devicez, pairin an remote playback</string>
     <string name="settings_release_overview">Release notez an installation optionz</string>
@@ -2852,7 +2806,6 @@
     <string name="settings_translation_formality_summary">Pick formal or casual langwidge fer DeepL translationz</string>
     <string name="settings_discord_advanced_summary">Show activitee templatez an custom link buttonz</string>
     <string name="settings_discord_activity_type_summary">Pick how Discord labelz ur moosic activitee</string>
-    <string name="settings_discord_activity_name_summary">Naem shown beside teh activitee type on Discord</string>
     <string name="settings_discord_link_button_summary">Show a link button on ur Discord profile</string>
     <string name="settings_quick_add_summary">Playlist fer teh Add to playlist button in Android Auto</string>
     <string name="settings_room_server_summary">Pick teh servr dat connektz room memberz</string>
@@ -2941,7 +2894,6 @@
     <string name="car_lights_auto_connect_description">Connekt to saevd lightz in range while Metrolist iz runnin</string>
     <string name="car_lights_auto_connect_description_legacy">Connekt while Metrolist iz opun or playin. Android 10 an 11 restrict background scanz.</string>
     <string name="car_lights_zone_all">Light colur</string>
-    <string name="car_lights_status">Status</string>
     <string name="car_lights_status_off">Not connekted</string>
     <string name="car_lights_status_waiting">Waitin fer %1$s</string>
     <string name="car_lights_status_connecting">Connektin to %1$s</string>
