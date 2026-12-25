@@ -153,14 +153,14 @@ fun PlaybackProgressSlider(
         val focused by interactionSource.collectIsFocusedAsState()
         val isTv = LocalIsTv.current
         val focusColor = MaterialTheme.colorScheme.primary
+        val stockModifier =
+            inputModifier
+                .retainPlaybackKeyFocus()
+                .fillMaxWidth()
+                .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier)
         if (style == SliderStyle.DEFAULT_BUFFERED) {
             // The Default slider stays stock, so the buffered part only shows on this separate style.
             val bufferedTrack: @Composable (SliderState) -> Unit = { BufferedStockTrack(it, bufferedFractionProvider, colors, enabled) }
-            val stockModifier =
-                inputModifier
-                    .retainPlaybackKeyFocus()
-                    .fillMaxWidth()
-                    .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier)
             if (!showThumb) {
                 Slider(
                     state = sliderState,
@@ -191,11 +191,7 @@ fun PlaybackProgressSlider(
             if (!showThumb) {
                 Slider(
                     state = sliderState,
-                    modifier =
-                        inputModifier
-                            .retainPlaybackKeyFocus()
-                            .fillMaxWidth()
-                            .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier),
+                    modifier = stockModifier,
                     enabled = enabled,
                     onValueChange = change,
                     onValueChangeFinished = finish,
@@ -206,11 +202,7 @@ fun PlaybackProgressSlider(
             } else {
                 Slider(
                     state = sliderState,
-                    modifier =
-                        inputModifier
-                            .retainPlaybackKeyFocus()
-                            .fillMaxWidth()
-                            .then(if (isTv && focused) Modifier.border(3.dp, focusColor, RoundedCornerShape(8.dp)) else Modifier),
+                    modifier = stockModifier,
                     enabled = enabled,
                     onValueChange = change,
                     onValueChangeFinished = finish,

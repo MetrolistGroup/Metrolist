@@ -7,6 +7,7 @@ import androidx.compose.runtime.State
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -21,6 +22,7 @@ import com.metrolist.shared.model.isLive
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.lyrics.rememberSmoothLyricsPositionState
+import com.metrolist.shared.ui.components.sliders.MetroProgressTransitionState
 import com.metrolist.shared.ui.player.AutomixMotion
 import com.metrolist.shared.ui.player.AutomixTime
 import com.metrolist.shared.ui.player.rememberAutomixMotion
@@ -28,7 +30,10 @@ import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlin.math.abs
 import kotlin.math.ceil
 import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
@@ -50,9 +55,25 @@ internal class MixSeek(
 ) {
     var isDragging by mutableStateOf(false)
         private set
+    private var fraction by mutableFloatStateOf(0f)
+    private var targetMs by mutableStateOf<Long?>(null)
+    private var startedAtMs = -1L
+
+    /** Where the bar was dragged to, kept after letting go until playback gets there. */
+    val chosenFraction get() = fraction.takeIf { isDragging || targetMs != null }
+    val chosenMs get() = chosenFraction?.let { (it * durationMs).toLong() }
 
     fun start() {
         isDragging = true
+    }
+
+    fun drag(to: Float) {
+        if (!isDragging) {
+            start()
+            startedAtMs = PlayerState.playbackPosition.value
+        }
+        targetMs = null
+        fraction = to
     }
 
     fun finish(): Boolean {
@@ -60,6 +81,22 @@ internal class MixSeek(
         isDragging = false
         return occurrence != null && occurrence == PlayerState.currentTrackOccurrenceId &&
             durationMs > 0L && durationMs == PlayerState.playbackDuration.value
+    }
+
+    fun commit() {
+        PlayerState.seekTo(fraction)
+        targetMs = (fraction * durationMs).toLong()
+    }
+
+    @Composable
+    fun Settle() {
+        LaunchedEffect(this, targetMs) {
+            val target = targetMs ?: return@LaunchedEffect
+            withTimeoutOrNull(1200.milliseconds) {
+                PlayerState.playbackPosition.first { !isDragging && it != startedAtMs && abs(it - target) < 2000L }
+            }
+            targetMs = null
+        }
     }
 }
 
@@ -69,6 +106,41 @@ internal class PlayerProgressPosition(
     val seek: MixSeek,
 ) {
     val longValue get() = position.longValue
+    val displayedMs get() = seek.chosenMs ?: longValue
+}
+
+/** The seek bar of the bottom player, the fullscreen player and the miniplayer. */
+@Composable
+internal fun PlayerSeekSlider(
+    position: PlayerProgressPosition,
+    durationMs: Long,
+    enabled: Boolean,
+    color: Color,
+    metroTransitionState: MetroProgressTransitionState,
+    modifier: Modifier = Modifier,
+    maxProgress: Float = if (PlayerState.isCrossfading) 0.995f else 1f,
+) {
+    val seek = position.seek
+    seek.Settle()
+
+    fun fraction(positionMs: Long) = if (durationMs > 0L) (positionMs.toFloat() / durationMs).coerceIn(0f, maxProgress) else 0f
+    PlayerSlider(
+        durationMs = durationMs,
+        automix = position.automix,
+        songId = PlayerState.currentTrackOccurrenceId,
+        metroTransitionState = metroTransitionState,
+        // Read the initial value without subscribing to position samples.
+        value = fraction(PlayerState.playbackPosition.value),
+        valueProvider = { seek.chosenFraction ?: fraction(position.longValue) },
+        onValueChange = { if (enabled) seek.drag(it) },
+        onValueChangeFinished = { if (seek.finish() && enabled) seek.commit() },
+        style = Settings.shared.sliderStyle,
+        isPlaying = PlayerState.isPlaying,
+        color = color,
+        bufferedValueProvider = { PlayerState.bufferedProgress },
+        enabled = enabled,
+        modifier = modifier,
+    )
 }
 
 @Composable

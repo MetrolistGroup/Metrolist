@@ -60,9 +60,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -77,7 +75,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.onPointerEvent
@@ -98,7 +95,6 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.WindowPosition
 import androidx.compose.ui.window.WindowState
 import com.materialkolor.ktx.isLight
-import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.PlaylistAlbumState
 import com.metrolist.desktop.state.playback.ListenTogetherState
@@ -133,7 +129,6 @@ import com.metrolist.shared.generated.resources.previous
 import com.metrolist.shared.generated.resources.unmute
 import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.model.isLive
-import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ArtistSubtitle
@@ -147,14 +142,10 @@ import com.metrolist.shared.ui.utils.ArtworkBlurStyle
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import java.awt.Cursor
-import kotlin.math.abs
-import kotlin.time.Duration.Companion.milliseconds
 
 private val miniplayerDefaultSize = DpSize(420.dp, 160.dp)
 private val miniplayerLyricsHeight = 240.dp
@@ -1122,76 +1113,22 @@ private fun MiniplayerProgress(
     val playerDuration by PlayerState.playbackDuration.collectAsState()
     var sliderWidthPx by remember { mutableIntStateOf(0) }
     val smoothPosition = rememberPlayerProgressPosition(playerDuration, sliderWidthPx, isLive)
-    // Read the initial slider value without subscribing this row to position samples.
-    val sampledProgress = if (playerDuration > 0L) PlayerState.playbackPosition.value.toFloat() / playerDuration else 0f
-    val seek = smoothPosition.seek
-    var pendingSeekTargetMs by remember(seek) { mutableStateOf<Long?>(null) }
-    var dragStartPosMs by remember(seek) { mutableLongStateOf(-1L) }
-    val sliderValue = remember(seek) { mutableFloatStateOf(0f) }
     val playbackPositionDescription = stringResource(Res.string.cd_playback_position)
-
-    LaunchedEffect(seek, pendingSeekTargetMs) {
-        val targetMs = pendingSeekTargetMs ?: return@LaunchedEffect
-        val timeout =
-            launch {
-                delay(1200.milliseconds)
-                pendingSeekTargetMs = null
-            }
-        try {
-            PlayerState.playbackPosition.collect { sample ->
-                if (!seek.isDragging && sample != dragStartPosMs && abs(sample - targetMs) < 2000L) {
-                    pendingSeekTargetMs = null
-                }
-            }
-        } finally {
-            timeout.cancel()
-        }
-    }
     val metroTransitionState = remember { MetroProgressTransitionState() }
-    val currentOccurrenceId = PlayerState.currentTrackOccurrenceId
     if (isLive) {
         LiveProgressBar(
             modifier = modifier,
             color = colorScheme.primary,
-            songId = currentOccurrenceId,
             metroTransitionState = metroTransitionState,
         )
     } else {
-        PlayerSlider(
+        PlayerSeekSlider(
+            position = smoothPosition,
             durationMs = playerDuration,
-            automix = smoothPosition.automix,
-            songId = currentOccurrenceId,
-            metroTransitionState = metroTransitionState,
-            value = sampledProgress.coerceIn(0f, 1f),
-            valueProvider = {
-                when {
-                    seek.isDragging || pendingSeekTargetMs != null -> sliderValue.floatValue
-                    playerDuration > 0L -> (smoothPosition.longValue.toFloat() / playerDuration).coerceIn(0f, 1f)
-                    else -> 0f
-                }
-            },
-            onValueChange = {
-                if (canSeek) {
-                    if (!seek.isDragging) {
-                        seek.start()
-                        dragStartPosMs = PlayerState.playbackPosition.value
-                    }
-                    pendingSeekTargetMs = null
-                    sliderValue.floatValue = it
-                }
-            },
-            onValueChangeFinished = {
-                if (seek.finish() && canSeek) {
-                    val targetMs = (sliderValue.floatValue * playerDuration).toLong()
-                    PlayerState.seekTo(sliderValue.floatValue)
-                    pendingSeekTargetMs = targetMs
-                }
-            },
-            style = Settings.shared.sliderStyle,
-            isPlaying = PlayerState.isPlaying,
-            color = colorScheme.primary,
-            bufferedValueProvider = { PlayerState.bufferedProgress },
             enabled = canSeek,
+            color = colorScheme.primary,
+            metroTransitionState = metroTransitionState,
+            maxProgress = 1f,
             modifier =
                 modifier
                     .onSizeChanged { sliderWidthPx = it.width }

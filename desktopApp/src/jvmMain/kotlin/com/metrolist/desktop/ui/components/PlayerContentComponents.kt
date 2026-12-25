@@ -29,13 +29,10 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -48,7 +45,6 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.input.key.Key
@@ -154,14 +150,11 @@ import com.metrolist.shared.ui.player.rememberArtworkOverlay
 import com.metrolist.shared.ui.player.rememberAutomixSong
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
-import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.abs
-import kotlin.time.Duration.Companion.milliseconds
 
 /** Dialogs opened from the player bar and expanded player. */
 @Stable
@@ -1038,42 +1031,13 @@ fun PlayerCoreContent(
 
 @Composable
 fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMedium) {
-    val bufferedPosition = PlayerState.playbackBufferedPosition.collectAsSecondsState()
     val duration by PlayerState.playbackDuration.collectAsState()
-    val isPlaying = PlayerState.isPlaying
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
     val playbackPositionDescription = stringResource(Res.string.cd_playback_position)
 
     val isLive = playerIsLiveStream()
     var sliderWidthPx by remember { mutableIntStateOf(0) }
     val smoothPosition = rememberPlayerProgressPosition(duration, sliderWidthPx, isLive)
-    // Read the initial slider value without subscribing this row to position samples.
-    val sampledProgress = if (duration > 0L) PlayerState.playbackPosition.value.toFloat() / duration else 0f
-    val maxProgress = if (PlayerState.isCrossfading) 0.995f else 1f
-
-    val seek = smoothPosition.seek
-    var pendingSeekTargetMs by remember(seek) { mutableStateOf<Long?>(null) }
-    var dragStartPosMs by remember(seek) { mutableLongStateOf(-1L) }
-    val sliderValue = remember(seek) { mutableFloatStateOf(0f) }
-
-    LaunchedEffect(seek, pendingSeekTargetMs) {
-        val targetMs = pendingSeekTargetMs ?: return@LaunchedEffect
-        val timeout =
-            launch {
-                delay(1200.milliseconds)
-                pendingSeekTargetMs = null
-            }
-        try {
-            PlayerState.playbackPosition.collect { sample ->
-                if (!seek.isDragging && sample != dragStartPosMs && abs(sample - targetMs) < 2000L) {
-                    pendingSeekTargetMs = null
-                }
-            }
-        } finally {
-            timeout.cancel()
-        }
-    }
-
     val isSolid = Settings.shared.playerBackgroundStyle == PlayerBackgroundStyle.SOLID && !LocalFullscreenArtworkIsStacked.current
     val fullscreenTextColor = LocalFullscreenArtworkTextColor.current
     val textSecondaryColor by animateColorAsState(
@@ -1094,7 +1058,6 @@ fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMe
 
     val canSeek = !isListenTogetherGuest && !isLive
     val metroTransitionState = remember { MetroProgressTransitionState() }
-    val currentOccurrenceId = PlayerState.currentTrackOccurrenceId
 
     Column(
         modifier = Modifier.fillMaxWidth().playerControlAlpha(),
@@ -1104,7 +1067,6 @@ fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMe
             LiveProgressBar(
                 modifier = Modifier.fillMaxWidth(),
                 color = MaterialTheme.colorScheme.primary,
-                songId = currentOccurrenceId,
                 metroTransitionState = metroTransitionState,
             )
             Row(
@@ -1120,60 +1082,17 @@ fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMe
                 )
             }
         } else {
-            val displayPosition = {
-                when {
-                    seek.isDragging || pendingSeekTargetMs != null -> (sliderValue.floatValue * duration).toLong()
-                    else -> smoothPosition.longValue
-                }
-            }
-            PlayerSlider(
+            PlayerSeekSlider(
+                position = smoothPosition,
                 durationMs = duration,
-                automix = smoothPosition.automix,
-                songId = currentOccurrenceId,
-                metroTransitionState = metroTransitionState,
-                value = sampledProgress.coerceIn(0f, maxProgress),
-                valueProvider = {
-                    when {
-                        seek.isDragging || pendingSeekTargetMs != null -> sliderValue.floatValue
-                        duration > 0L -> (smoothPosition.longValue.toFloat() / duration.toFloat()).coerceIn(0f, maxProgress)
-                        else -> 0f
-                    }
-                },
-                onValueChange = {
-                    if (canSeek) {
-                        if (!seek.isDragging) {
-                            seek.start()
-                            dragStartPosMs = PlayerState.playbackPosition.value
-                        }
-                        pendingSeekTargetMs = null
-                        sliderValue.floatValue = it
-                    }
-                },
-                onValueChangeFinished = {
-                    if (seek.finish() && canSeek) {
-                        val targetMs = (sliderValue.floatValue * duration).toLong()
-                        PlayerState.seekTo(sliderValue.floatValue)
-                        pendingSeekTargetMs = targetMs
-                    }
-                },
-                style = Settings.shared.sliderStyle,
-                isPlaying = isPlaying,
-                color = MaterialTheme.colorScheme.primary,
-                bufferedValueProvider = {
-                    if (duration > 0L) {
-                        (bufferedPosition.value.toFloat() / duration.toFloat()).coerceIn(0f, 1f)
-                    } else {
-                        0f
-                    }
-                },
                 enabled = canSeek,
+                color = MaterialTheme.colorScheme.primary,
+                metroTransitionState = metroTransitionState,
                 modifier =
                     Modifier
                         .fillMaxWidth()
                         .onSizeChanged { sliderWidthPx = it.width }
-                        .semantics {
-                            contentDescription = playbackPositionDescription
-                        },
+                        .semantics { contentDescription = playbackPositionDescription },
             )
             Row(
                 modifier = Modifier.fillMaxWidth().padding(horizontal = 8.dp),
@@ -1181,7 +1100,7 @@ fun PlayerProgressSection(timeStyle: TextStyle = MaterialTheme.typography.bodyMe
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 PlayerProgressTime(
-                    positionProvider = displayPosition,
+                    positionProvider = { smoothPosition.displayedMs },
                     automix = smoothPosition.automix,
                     style = timeStyle,
                     color = textSecondaryColor,

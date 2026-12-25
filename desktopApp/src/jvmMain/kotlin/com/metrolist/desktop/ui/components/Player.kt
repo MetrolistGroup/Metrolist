@@ -70,9 +70,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
-import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -148,12 +146,8 @@ import com.metrolist.shared.ui.player.AutomixTime
 import com.metrolist.shared.ui.player.rememberAutomixSong
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
-import kotlinx.coroutines.delay
-import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.core.context.GlobalContext
-import kotlin.math.abs
-import kotlin.time.Duration.Companion.milliseconds
 import com.metrolist.shared.ui.components.SleepTimerDialog as SharedSleepTimerDialog
 
 @Composable
@@ -425,42 +419,13 @@ fun LiveProgressBar(
 @Composable
 private fun StandardPlayerProgress(colorScheme: ColorScheme) {
     if (UiState.videoFullscreenObscuresPlayer) return
-    val playerBufferedPosition = PlayerState.playbackBufferedPosition.collectAsSecondsState()
     val playerDuration by PlayerState.playbackDuration.collectAsState()
-    val isPlaying = PlayerState.isPlaying
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
 
     val isLive = playerIsLiveStream()
-    val currentSongId = PlayerState.currentTrackOccurrenceId
     val metroTransitionState = remember { MetroProgressTransitionState() }
     var sliderWidthPx by remember { mutableIntStateOf(0) }
     val smoothPosition = rememberPlayerProgressPosition(playerDuration, sliderWidthPx, isLive)
-    // Read the initial slider value without subscribing this row to position samples.
-    val sampledProgress = if (playerDuration > 0L) PlayerState.playbackPosition.value.toFloat() / playerDuration else 0f
-    val maxProgress = if (PlayerState.isCrossfading) 0.995f else 1f
-
-    val seek = smoothPosition.seek
-    var pendingSeekTargetMs by remember(seek) { mutableStateOf<Long?>(null) }
-    var dragStartPosMs by remember(seek) { mutableLongStateOf(-1L) }
-    val sliderValue = remember(seek) { mutableFloatStateOf(0f) }
-    LaunchedEffect(seek, pendingSeekTargetMs) {
-        val targetMs = pendingSeekTargetMs ?: return@LaunchedEffect
-        val timeout =
-            launch {
-                delay(1200.milliseconds)
-                pendingSeekTargetMs = null
-            }
-        try {
-            PlayerState.playbackPosition.collect { sample ->
-                if (!seek.isDragging && sample != dragStartPosMs && abs(sample - targetMs) < 2000L) {
-                    pendingSeekTargetMs = null
-                }
-            }
-        } finally {
-            timeout.cancel()
-        }
-    }
-
     val canSeek = !isListenTogetherGuest && !isLive
 
     Row(
@@ -474,7 +439,6 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
             LiveProgressBar(
                 modifier = Modifier.weight(1f),
                 color = colorScheme.primary,
-                songId = currentSongId,
                 metroTransitionState = metroTransitionState,
             )
             PlayerProgressTime(
@@ -485,62 +449,21 @@ private fun StandardPlayerProgress(colorScheme: ColorScheme) {
                 textAlign = TextAlign.Center,
             )
         } else {
-            val displayPosition = {
-                when {
-                    seek.isDragging || pendingSeekTargetMs != null -> (sliderValue.floatValue * playerDuration).toLong()
-                    else -> smoothPosition.longValue
-                }
-            }
             PlayerProgressTime(
-                positionProvider = displayPosition,
+                positionProvider = { smoothPosition.displayedMs },
                 automix = smoothPosition.automix,
                 style = MaterialTheme.typography.labelMedium,
                 color = colorScheme.onSurfaceVariant,
                 modifier = Modifier.widthIn(min = 52.dp),
                 textAlign = TextAlign.Center,
             )
-            PlayerSlider(
+            PlayerSeekSlider(
+                position = smoothPosition,
                 durationMs = playerDuration,
-                automix = smoothPosition.automix,
-                value = sampledProgress.coerceIn(0f, maxProgress),
-                songId = currentSongId,
-                metroTransitionState = metroTransitionState,
-                valueProvider = {
-                    when {
-                        seek.isDragging || pendingSeekTargetMs != null -> sliderValue.floatValue
-                        playerDuration > 0L -> (smoothPosition.longValue.toFloat() / playerDuration.toFloat()).coerceIn(0f, maxProgress)
-                        else -> 0f
-                    }
-                },
-                onValueChange = {
-                    if (canSeek) {
-                        if (!seek.isDragging) {
-                            seek.start()
-                            dragStartPosMs = PlayerState.playbackPosition.value
-                        }
-                        pendingSeekTargetMs = null
-                        sliderValue.floatValue = it
-                    }
-                },
-                onValueChangeFinished = {
-                    if (seek.finish() && canSeek) {
-                        val targetMs = (sliderValue.floatValue * playerDuration).toLong()
-                        PlayerState.seekTo(sliderValue.floatValue)
-                        pendingSeekTargetMs = targetMs
-                    }
-                },
-                style = Settings.shared.sliderStyle,
-                isPlaying = isPlaying,
-                color = colorScheme.primary,
-                modifier = Modifier.weight(1f).onSizeChanged { sliderWidthPx = it.width },
-                bufferedValueProvider = {
-                    if (playerDuration > 0L) {
-                        (playerBufferedPosition.value.toFloat() / playerDuration.toFloat()).coerceIn(0f, 1f)
-                    } else {
-                        0f
-                    }
-                },
                 enabled = canSeek,
+                color = colorScheme.primary,
+                metroTransitionState = metroTransitionState,
+                modifier = Modifier.weight(1f).onSizeChanged { sliderWidthPx = it.width },
             )
             AutomixTime(
                 motion = smoothPosition.automix,
