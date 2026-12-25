@@ -52,6 +52,10 @@ internal fun PlayerUiState.nextArtworkUrl(): String? = nextQueueIndex()?.let { q
 internal fun PlayerUiState.previousArtworkUrl(): String? =
     previousQueueIndex()?.let { queueItems[it].thumbnail?.takeIf(String::isNotBlank) }
 
+internal fun PlayerUiState.nextQueueItem(): PlayerViewModel.QueueItemUiModel? = nextQueueIndex()?.let { queueItems[it] }
+
+internal fun PlayerUiState.previousQueueItem(): PlayerViewModel.QueueItemUiModel? = previousQueueIndex()?.let { queueItems[it] }
+
 internal fun artworkPrefetchRequests(
     request: ImageRequest,
     size: IntSize,

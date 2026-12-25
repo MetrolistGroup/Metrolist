@@ -1,6 +1,7 @@
 package com.metrolist.shared.api
 
 import com.metrolist.innertubex.InnerTube
+import com.metrolist.shared.model.SongItem
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.sync.Mutex
@@ -10,9 +11,22 @@ internal data class PlaylistMembership(
     val counts: Map<String, Int>,
     val complete: Boolean,
     val online: Boolean,
+    // Each seen song's playlist item IDs, null when unknown: an add returns no IDs for the songs it commits.
+    val itemIds: Map<String, List<String>?> = emptyMap(),
 ) {
     val ids get() = counts.keys
 }
+
+internal fun List<SongItem>.toPlaylistMembership(
+    complete: Boolean,
+    online: Boolean,
+): PlaylistMembership =
+    PlaylistMembership(
+        groupingBy { it.id }.eachCount(),
+        complete,
+        online,
+        groupBy({ it.id }, { it.playlistSetVideoId }).mapValues { (_, ids) -> ids.takeIf { null !in it }?.filterNotNull() },
+    )
 
 internal class YouTubePlaylistMembership(
     private val nowMs: () -> Long,
@@ -122,7 +136,8 @@ internal class YouTubePlaylistMembership(
         entry.revision++
         val counts = previous?.counts.orEmpty().toMutableMap()
         songIds.groupingBy { it }.eachCountTo(counts)
-        entry.membership = PlaylistMembership(counts, previous?.complete == true, online = true)
+        val itemIds = previous?.itemIds.orEmpty() + songIds.associateWith { null }
+        entry.membership = PlaylistMembership(counts, previous?.complete == true, online = true, itemIds)
         if (previous == null) entry.observedAt = nowMs()
     }
 
