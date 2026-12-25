@@ -47,6 +47,25 @@ class AppleMusicPlaylistImporterTest {
         }
 
     @Test
+    fun publicAndLibraryPlaylistsKeepTrackAlbumAndDurationInSeconds() =
+        runBlocking {
+            withPaginationClient(
+                """{"data":[{"attributes":{"name":"Second","albumName":"Record","durationInMillis":201500}}]}""",
+            ) {
+                val publicPlaylist =
+                    AppleMusicPlaylistImporter
+                        .loadPlaylist(
+                            "https://music.apple.com/gb/playlist/test/pl.test",
+                        ).getOrThrow()
+                val library = AppleMusicPlaylistImporter.loadUserPlaylistTracks("test-user-token", "test", "Playlist").getOrThrow()
+                for (playlist in listOf(publicPlaylist, library)) {
+                    assertEquals(listOf("", "Record"), playlist.tracks.map { it.album })
+                    assertEquals(listOf(null, 201L), playlist.tracks.map { it.durationSeconds })
+                }
+            }
+        }
+
+    @Test
     fun continuationPreservesCallerCancellation() =
         runBlocking {
             for (mode in listOf("public", "tracks", "library")) {

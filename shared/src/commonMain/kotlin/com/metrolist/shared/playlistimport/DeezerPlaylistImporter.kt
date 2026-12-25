@@ -13,10 +13,12 @@ import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import org.jetbrains.compose.resources.getString
 
 object DeezerPlaylistImporter {
@@ -184,13 +186,9 @@ object DeezerPlaylistImporter {
             return Result.failure(IllegalStateException(errMsg))
         }
 
-        val title = root["title"]?.jsonPrimitive?.content ?: fallbackTitles?.album ?: getString(Res.string.album)
-        val albumArtist =
-            root["artist"]
-                ?.jsonObject
-                ?.get("name")
-                ?.jsonPrimitive
-                ?.content ?: ""
+        val albumName = root.trackText("title")
+        val title = albumName ?: fallbackTitles?.album ?: getString(Res.string.album)
+        val albumArtist = (root["artist"] as? JsonObject)?.trackText("name")
 
         // Album details embed only a preview, without a continuation even when more tracks exist.
         val tracks = mutableListOf<PlaylistImportManager.CsvTrack>()
@@ -205,7 +203,7 @@ object DeezerPlaylistImporter {
             totalExpected = pageRoot["total"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: totalExpected
             val previousSize = tracks.size
             for (item in pageData) {
-                tracks += item.jsonObject.deezerTrack(albumArtist) ?: continue
+                tracks += item.jsonObject.deezerTrack(albumName, albumArtist) ?: continue
                 if (tracks.size > PlaylistImportManager.MAX_PLAYLIST_TRACKS) throw ImportException(ImportErrorKey.TooManyTracks)
             }
             onProgress(tracks.size, totalExpected)
@@ -247,16 +245,34 @@ object DeezerPlaylistImporter {
 }
 
 /** Reads a Deezer track object, or null when it has no title. */
-internal fun JsonObject.deezerTrack(fallbackArtist: String = ""): PlaylistImportManager.CsvTrack? {
-    val title = this["title"]?.jsonPrimitive?.contentOrNull?.trim() ?: return null
-    val artist =
-        this["artist"]
-            ?.jsonObject
-            ?.get("name")
-            ?.jsonPrimitive
-            ?.contentOrNull
-            ?.trim() ?: fallbackArtist
-    return PlaylistImportManager.CsvTrack(title, artist, null)
+internal fun JsonObject.deezerTrack(
+    albumName: String? = null,
+    albumArtist: String? = null,
+): PlaylistImportManager.CsvTrack? {
+    return PlaylistImportManager.CsvTrack(
+        title = trackText("title") ?: return null,
+        artist = deezerArtistCredits(albumArtist),
+        videoId = null,
+        album = (this["album"] as? JsonObject)?.trackText("title") ?: albumName.orEmpty(),
+        durationSeconds = (this["duration"] as? JsonPrimitive)?.longOrNull?.takeIf { it > 0 },
+    )
+}
+
+private fun JsonObject.deezerArtistCredits(albumArtist: String?): String {
+    val artist = (this["artist"] as? JsonObject)?.trackText("name")
+    val contributors = this["contributors"] as? JsonArray ?: return artist ?: albumArtist.orEmpty()
+    val main = mutableListOf<String>()
+    val guests = mutableListOf<String>()
+    for (item in contributors) {
+        val contributor = item as? JsonObject ?: continue
+        val name = contributor.trackText("name") ?: continue
+        when (contributor.trackText("role")?.lowercase()) {
+            "main" -> main += name
+            "featured", "featuring", "artist", "performer", null -> guests += name
+        }
+    }
+    val primary = artist ?: main.firstOrNull() ?: albumArtist
+    return (listOfNotNull(primary) + main + guests).distinctBy { it.lowercase() }.joinToString()
 }
 
 internal fun deezerApiUrl(value: String): String {
