@@ -22,6 +22,7 @@ import org.metrolist.beatweave.learned.LocalSongAnalyzer
 import java.io.Closeable
 import java.io.File
 import java.nio.ByteBuffer
+import kotlin.math.abs
 import kotlin.math.roundToLong
 import kotlin.math.sqrt
 
@@ -325,20 +326,40 @@ internal fun planBeatMatched(
         ) { !incoming.partial || it + required < incomingBeats.size }
     if (firstBeat < 0 || secondBeat < 0 || firstBeat + crossfadeBeats >= outgoingBeats.size) return null
 
-    return runCatching {
-        MixPlan(
-            first = BeatGrid(outgoingBeats),
-            second = BeatGrid(incomingBeats),
-            firstBeat = firstBeat,
-            secondBeat = secondBeat,
-            crossfadeBeats = crossfadeBeats,
-            outputSampleRate = sampleRate,
-            firstBeatsPerCycle = outgoingBeatsPerCycle,
-            secondBeatsPerCycle = incomingBeatsPerCycle,
-            releaseAfterFade = true,
-        ).takeIf { WarpQuality.assess(it, limits = warpLimits).accepted }
-    }.getOrNull()
+    fun plan(first: DoubleArray) =
+        runCatching {
+            MixPlan(
+                first = BeatGrid(first),
+                second = BeatGrid(incomingBeats),
+                firstBeat = firstBeat,
+                secondBeat = secondBeat,
+                crossfadeBeats = crossfadeBeats,
+                outputSampleRate = sampleRate,
+                firstBeatsPerCycle = outgoingBeatsPerCycle,
+                secondBeatsPerCycle = incomingBeatsPerCycle,
+                releaseAfterFade = true,
+            ).takeIf { WarpQuality.assess(it, limits = warpLimits).accepted }
+        }.getOrNull()
+    plan(outgoingBeats)?.let { return it }
+
+    // A song that slows down as it fades out shouldn't cost the whole blend its match.
+    val second = BeatGrid(incomingBeats)
+
+    fun paired(beat: Int) = second.at(secondBeat + (beat - firstBeat).toDouble() * incomingBeatsPerCycle / outgoingBeatsPerCycle)
+    val eased = outgoingBeats.copyOf()
+    for (beat in firstBeat until outgoingBeats.lastIndex) {
+        val interval = paired(beat + 1) - paired(beat)
+        val within = interval / (1 + EASED_STRETCH)..interval / (1 - EASED_STRETCH)
+        eased[beat + 1] = eased[beat] + (outgoingBeats[beat + 1] - outgoingBeats[beat]).coerceIn(within)
+        // Both songs are loud up to the middle, so the beats must really meet until then.
+        if (beat < firstBeat + crossfadeBeats / 2 && abs(eased[beat + 1] - outgoingBeats[beat + 1]) > MAX_EASED_SECONDS) return null
+    }
+    return plan(eased)
 }
+
+// Just inside the limit, which the curve between two beats can overshoot a little.
+private const val EASED_STRETCH = MAX_BEATMATCH_STRETCH - 0.005
+private const val MAX_EASED_SECONDS = 0.04
 
 // The fitted BPM can hide a faster or slower passage. Limit local speed without imposing an acceleration policy.
 private val warpLimits =

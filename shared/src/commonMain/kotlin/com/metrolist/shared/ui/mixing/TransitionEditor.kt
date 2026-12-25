@@ -341,6 +341,7 @@ private fun rememberEditorPreview(
     val status = remember(engine) { derivedStateOf { if (pending != null) MixPreviewStatus.LOADING else playback } }
     val playhead = engine.playhead.collectAsState()
     val waveforms = engine.waveforms.collectAsState()
+    val matched = engine.matched.collectAsState()
     LaunchedEffect(engine) { host.volume.collect { engine.volume = it } }
     LaunchedEffect(host) { host.playbackStarts.collect { host.suspendPreview() } }
     LaunchedEffect(engine, pending) {
@@ -401,6 +402,7 @@ private fun rememberEditorPreview(
         status = status,
         playhead = playhead,
         waveforms = waveforms,
+        matched = matched,
         toggle = {
             if (status.value == MixPreviewStatus.STOPPED) {
                 request { play(leadBars = 2) }
@@ -438,7 +440,7 @@ internal fun TransitionEditorContent(
     }
     val settings: @Composable ColumnScope.() -> Unit = {
         Presets(state)
-        TransitionFineTune(state, Modifier.padding(horizontal = 16.dp))
+        TransitionFineTune(state, audio?.matched?.value != false, Modifier.padding(horizontal = 16.dp))
     }
 
     BoxWithConstraints(modifier) {

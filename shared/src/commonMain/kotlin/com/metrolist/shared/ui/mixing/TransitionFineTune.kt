@@ -24,12 +24,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
-import com.metrolist.shared.generated.resources.mixing_analyzing
 import com.metrolist.shared.generated.resources.mixing_beat_match
+import com.metrolist.shared.generated.resources.mixing_finding_beats
 import com.metrolist.shared.generated.resources.mixing_ingredient_effects
 import com.metrolist.shared.generated.resources.mixing_ingredient_eq
 import com.metrolist.shared.generated.resources.mixing_ingredient_filter
 import com.metrolist.shared.generated.resources.mixing_ingredient_volume
+import com.metrolist.shared.generated.resources.mixing_no_match_here
 import com.metrolist.shared.generated.resources.mixing_not_beat_matchable
 import com.metrolist.shared.generated.resources.mixing_style_eq_1
 import com.metrolist.shared.generated.resources.mixing_style_eq_10
@@ -146,6 +147,8 @@ private val fxNames: Map<Int, StringResource> =
 @Composable
 internal fun TransitionFineTune(
     state: TransitionEditorState,
+    /** Whether the blend really plays beat to beat where it starts now. */
+    matched: Boolean,
     modifier: Modifier = Modifier,
 ) {
     Column(modifier.clip(RoundedCornerShape(24.dp)), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -154,8 +157,9 @@ internal fun TransitionFineTune(
             description =
                 when {
                     !state.beatMatchable -> stringResource(Res.string.mixing_not_beat_matchable)
-                    state.findingBeats -> stringResource(Res.string.mixing_analyzing)
-                    else -> null
+                    !state.beatMatched || state.isNone || (matched && !state.findingBeats) -> null
+                    state.findingBeats -> stringResource(Res.string.mixing_finding_beats)
+                    else -> stringResource(Res.string.mixing_no_match_here)
                 },
             onClick = { state.selectBeatMatch(!state.beatMatched) }.takeIf { state.beatMatchable },
             modifier = Modifier.fillMaxWidth(),

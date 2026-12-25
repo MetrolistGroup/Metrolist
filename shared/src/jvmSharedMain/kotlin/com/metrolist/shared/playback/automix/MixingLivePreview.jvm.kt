@@ -76,6 +76,8 @@ actual class MixingLivePreview actual constructor(
     actual val playhead: StateFlow<MixPreviewPlayhead?> = playheadState.asStateFlow()
     private val waveformState = MutableStateFlow(MixPreviewWaveforms())
     actual val waveforms: StateFlow<MixPreviewWaveforms> = waveformState.asStateFlow()
+    private val matchedState = MutableStateFlow(true)
+    actual val matched: StateFlow<Boolean> = matchedState.asStateFlow()
 
     @Volatile private var outgoing: PreviewTrack? = null
 
@@ -218,7 +220,7 @@ actual class MixingLivePreview actual constructor(
         this?.bpm == other?.bpm && this?.beats.contentEquals(other?.beats) && this?.downbeats.contentEquals(other?.downbeats)
 
     private fun apply(spec: MixingTransitionSpec) {
-        timing = timingOf(spec, outgoingTempo, incomingTempo)
+        timing = timingOf(spec, outgoingTempo, incomingTempo).also { matchedState.value = it.plan != null }
         this.spec = spec
     }
 

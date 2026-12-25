@@ -45,6 +45,9 @@ expect class MixingLivePreview(
     val playhead: StateFlow<MixPreviewPlayhead?>
     val waveforms: StateFlow<MixPreviewWaveforms>
 
+    /** Whether the current spec plays beat to beat, and not as a plain fade. */
+    val matched: StateFlow<Boolean>
+
     /** Decodes both songs, first around the points of [spec]; returns false if decoding failed. Call once. */
     suspend fun load(
         outgoing: MixPreviewSource,
