@@ -92,6 +92,7 @@ import com.metrolist.shared.playback.MixingTransitionChanges
 import com.metrolist.shared.playback.automix.MixPreviewSource
 import com.metrolist.shared.playback.automix.MixPreviewStatus
 import com.metrolist.shared.playback.automix.MixingLivePreview
+import com.metrolist.shared.playback.canAnalyzeMix
 import com.metrolist.shared.playback.mixingPlaylistKey
 import com.metrolist.shared.ui.components.analysisMessage
 import com.metrolist.shared.ui.components.camelotKey
@@ -171,8 +172,11 @@ class TransitionPreviewHost(
 }
 
 // Room can emit the same grid with a new waveform array, or fill in the key without changing analyzedAt.
-private fun SongAnalysisEntity?.matches(other: SongAnalysisEntity): Boolean =
-    this != null && detectorId == other.detectorId && keyName == other.keyName && bpm == other.bpm &&
+private fun SongAnalysisEntity?.matches(other: SongAnalysisEntity?): Boolean =
+    if (this == null || other == null) this === other else sameAs(other)
+
+private fun SongAnalysisEntity.sameAs(other: SongAnalysisEntity): Boolean =
+    detectorId == other.detectorId && keyName == other.keyName && bpm == other.bpm &&
         beatsJson == other.beatsJson && downbeatsJson == other.downbeatsJson && waveform.contentEquals(other.waveform)
 
 /** One saved-or-Auto transition, loaded once; null while loading. */
@@ -210,9 +214,10 @@ fun TransitionEditor(
     val outgoing = analyses[from.id]
     val incoming = analyses[to.id]
     val loaded = saved ?: return
-    // Editing waits for both analyses, so their arrival can't reset a draft.
-    if (outgoing == null || incoming == null) {
-        AnalyzingPlaceholder(if (outgoing == null) from else to, requestClose.takeIf { showClose }, modifier)
+    // Editing waits for both analyses, so their arrival can't reset a draft. A song too long to analyze never gets one.
+    val awaited = if (outgoing == null && from.canAnalyzeMix) from else to.takeIf { incoming == null && it.canAnalyzeMix }
+    if (awaited != null) {
+        AnalyzingPlaceholder(awaited, requestClose.takeIf { showClose }, modifier)
         return
     }
     var current by
@@ -253,8 +258,14 @@ fun TransitionEditor(
                 saveFailed = false
                 scope.launch {
                     try {
-                        val row = state.toEntity(playlistKey, Clock.System.now().toEpochMilliseconds())
-                        if (row != null) dao.upsert(row) else loaded.row?.let { dao.delete(it) }
+                        val now = Clock.System.now().toEpochMilliseconds()
+                        var stored = loaded.row
+                        // An edit made during the write is saved too.
+                        do {
+                            val row = state.toEntity(playlistKey, now)
+                            if (row != null) dao.upsert(row) else stored?.let { dao.delete(it) }
+                            stored = row
+                        } while (state.toEntity(playlistKey, now) != row)
                     } catch (error: CancellationException) {
                         throw error
                     } catch (error: Exception) {

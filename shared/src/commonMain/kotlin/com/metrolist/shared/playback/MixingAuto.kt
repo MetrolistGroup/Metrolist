@@ -79,7 +79,10 @@ fun autoMixSpec(
         bars: Int,
         matched: Boolean,
     ): MixingTransitionSpec? {
-        val overlap = if (matched) crossfadeSeconds(bars, outgoing.bpm) else TIMED_CROSSFADE_SECONDS
+        // A song shorter than the usual crossfade keeps half of itself for after the blend.
+        val shorter = min(outgoing.durationSeconds, incoming.durationSeconds)
+        val timed = if (shorter > 0) min(TIMED_CROSSFADE_SECONDS, shorter / 2) else TIMED_CROSSFADE_SECONDS
+        val overlap = if (matched) crossfadeSeconds(bars, outgoing.bpm) else timed
         val limits =
             if (matched) {
                 transitionStartLimits(outgoing.durationSeconds, incoming.durationSeconds, overlap)
@@ -102,7 +105,7 @@ fun autoMixSpec(
             incomingStartMs = (incomingStart * 1000).roundToLong(),
             bars = bars,
             beatMatch = matched,
-            timedSeconds = TIMED_CROSSFADE_SECONDS.takeUnless { matched },
+            timedSeconds = timed.takeUnless { matched },
         )
     }
 

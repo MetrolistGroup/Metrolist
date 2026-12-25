@@ -13,7 +13,7 @@ const val TRANSITION_ANALYSIS_SUFFIX = "+edges$SONG_ANALYSIS_KEY_SUFFIX"
 
 val SongAnalysisEntity.isPartial get() = detectorId.endsWith(TRANSITION_ANALYSIS_SUFFIX)
 
-// ponytail: the ByteArray compares by identity in equals(); nothing compares analyses.
+// The ByteArray compares by identity in equals(); nothing compares analyses.
 
 /** BeatWeave's analysis of a song, for Mixing. A null [bpm] means the song was analyzed but has no usable pulse. */
 @Suppress("ArrayInDataClass")

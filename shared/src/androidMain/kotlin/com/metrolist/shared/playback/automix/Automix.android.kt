@@ -383,7 +383,7 @@ private class MonoResampler {
     }
 }
 
-// ponytail: Sonic interpolates rather than band-limits; fine for beat analysis and same-rate YouTube
+// Sonic interpolates rather than band-limits; fine for beat analysis and same-rate YouTube
 // streams, swap in a windowed-sinc resampler if mixed-rate transitions sound dull.
 private class PcmResampler(
     inputRate: Int,

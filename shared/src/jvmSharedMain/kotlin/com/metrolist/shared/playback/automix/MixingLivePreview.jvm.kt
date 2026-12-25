@@ -29,13 +29,14 @@ private const val EDIT_FADE_SECONDS = 0.02
 private const val WARM_UP_SECONDS = 2.0
 private const val WAIT_MS = 20L
 
-/** The audio output of the preview. [write] blocks while its buffer is full. */
+/** The audio output of the preview. [write] blocks while its buffer is full, until the preview is stopped. */
 internal interface PreviewOutput : AutoCloseable {
     val playedFrames: Long
 
     fun write(
         samples: ShortArray,
         frames: Int,
+        isStopped: () -> Boolean,
     )
 }
 
@@ -503,7 +504,7 @@ actual class MixingLivePreview actual constructor(
                 level = target
                 val scale = gain * level
                 for (i in ramp * 2 until frames * 2) samples[i] = s16(audio[i] * scale)
-                output.write(samples, frames)
+                output.write(samples, frames) { stopped }
                 // A stalled output clock must not retain an unbounded number of blend callbacks.
                 check(pending.size < 128) { "Preview output stalled" }
                 pending.addLast(written to head)

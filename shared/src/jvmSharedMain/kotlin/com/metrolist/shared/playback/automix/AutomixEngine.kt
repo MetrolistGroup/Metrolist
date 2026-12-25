@@ -1,5 +1,6 @@
 package com.metrolist.shared.playback.automix
 
+import ai.onnxruntime.OrtException
 import com.metrolist.shared.db.entities.SONG_ANALYSIS_KEY_SUFFIX
 import com.metrolist.shared.playback.BEATS_PER_BAR
 import com.metrolist.shared.playback.MAX_BEATMATCH_STRETCH
@@ -48,6 +49,11 @@ data class AutomixTransition(
     val nextStartMs get() = timeline.nextStartMs
 }
 
+/** The installed model can't be opened, so it has to be downloaded again. */
+internal class UnreadableModelException(
+    cause: Throwable,
+) : Exception(cause)
+
 class AutomixEngine(
     private val modelFile: File,
 ) : Closeable {
@@ -65,7 +71,11 @@ class AutomixEngine(
             it.close()
             backend = null
         }
-        return OnnxBeatThisBackend(modelFile, threads, affinity, chunks).also { backend = it }
+        return try {
+            OnnxBeatThisBackend(modelFile, threads, affinity, chunks).also { backend = it }
+        } catch (error: OrtException) {
+            throw UnreadableModelException(error)
+        }
     }
 
     /** Called by the single analysis worker. A skip can interrupt native inference between operators. */

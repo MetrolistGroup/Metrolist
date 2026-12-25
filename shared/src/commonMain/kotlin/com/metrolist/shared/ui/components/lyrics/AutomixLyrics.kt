@@ -127,7 +127,8 @@ private fun AutomixArtworkState.mergeLyrics(
             val line = display[item.lineIndex]
             if (line.isBackground && line.text.isBlank() && line.words.isNullOrEmpty()) continue
             if (incoming) {
-                if (line.time < entryMs) continue
+                // A line the blend enters halfway through starts with the blend.
+                if (item.sourceEndTimeMs <= entryMs) continue
                 val mapped =
                     line.copy(
                         time = mapTime(line.time),

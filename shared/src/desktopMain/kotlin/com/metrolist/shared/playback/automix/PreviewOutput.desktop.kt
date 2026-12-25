@@ -22,6 +22,7 @@ internal actual fun openPreviewOutput(sampleRate: Int): PreviewOutput {
         override fun write(
             samples: ShortArray,
             frames: Int,
+            isStopped: () -> Boolean,
         ) {
             if (bytes.size < frames * 4) bytes = ByteArray(frames * 4)
             ByteBuffer
@@ -30,7 +31,7 @@ internal actual fun openPreviewOutput(sampleRate: Int): PreviewOutput {
                 .asShortBuffer()
                 .put(samples, 0, frames * 2)
             var offset = 0
-            while (offset < frames * 4) {
+            while (offset < frames * 4 && !isStopped()) {
                 check(sink.isOpen) { "Preview output closed" }
                 val written = sink.write(bytes, offset, frames * 4 - offset)
                 check(written >= 0) { "Preview output failed" }
