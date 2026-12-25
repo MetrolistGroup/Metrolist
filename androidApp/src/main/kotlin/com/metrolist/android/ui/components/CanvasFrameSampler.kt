@@ -6,7 +6,6 @@ internal class CanvasFrameSampler(
     private val intervalMs: Long = 100L,
     private val maxSide: Int = 48,
     private val maxLetterboxChecks: Int = 4,
-    private val maxDarkLetterboxChecks: Int = 8,
     private val revalidateIntervalMs: Long = 2_000L,
 ) {
     private var lastSampleMs: Long? = null
@@ -91,15 +90,11 @@ internal class CanvasFrameSampler(
                 letterboxSettled = true
             }
         } else if (!letterboxSettled) {
-            consecutiveDarkSamples++
-            if (consecutiveDarkSamples >= maxDarkLetterboxChecks) {
-                lastLetterboxCheckMs = nowMs
-                letterboxSettled = true
-            } else {
-                val backoffShift = (consecutiveDarkSamples - 3).coerceIn(0, 4)
-                val backoffMs = (intervalMs shl backoffShift).coerceAtMost(revalidateIntervalMs)
-                nextUnsettledProbeMs = nowMs + backoffMs
-            }
+            // Back off dark probes up to revalidateIntervalMs without settling, so later bright scenes still crop.
+            consecutiveDarkSamples = (consecutiveDarkSamples + 1).coerceAtMost(8)
+            val backoffShift = (consecutiveDarkSamples - 3).coerceIn(0, 5)
+            val backoffMs = (intervalMs shl backoffShift).coerceAtMost(revalidateIntervalMs)
+            nextUnsettledProbeMs = nowMs + backoffMs
         } else {
             lastLetterboxCheckMs = nowMs
         }

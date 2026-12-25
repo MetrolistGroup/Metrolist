@@ -94,6 +94,7 @@ import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.drawscope.translate
+import androidx.compose.ui.graphics.drawscope.withTransform
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.graphics.luminance
@@ -568,13 +569,28 @@ private fun ArtistScreenContent(
                             val top = heroCoverTop().coerceAtLeast(0f)
                             // Keep the feather in the gap under the hero controls; their translucent pills would show it.
                             val featherTop = (top - featherPx).coerceAtLeast(0f)
-                            if (top > featherTop) {
-                                translate(top = top - featherPx) {
-                                    drawRect(
-                                        brush = featherBrush,
-                                        topLeft = Offset(0f, featherTop - (top - featherPx)),
-                                        size = Size(size.width, top - featherTop),
-                                    )
+                            val featherHeight = top - featherTop
+                            if (featherHeight > 0f) {
+                                if (featherHeight >= featherPx) {
+                                    translate(top = featherTop) {
+                                        drawRect(
+                                            brush = featherBrush,
+                                            topLeft = Offset.Zero,
+                                            size = Size(size.width, featherPx),
+                                        )
+                                    }
+                                } else {
+                                    // Scale the cached feather gradient to fit the clipped top gap so y = 0 stays transparent.
+                                    withTransform({
+                                        translate(top = featherTop)
+                                        scale(scaleX = 1f, scaleY = featherHeight / featherPx, pivot = Offset.Zero)
+                                    }) {
+                                        drawRect(
+                                            brush = featherBrush,
+                                            topLeft = Offset.Zero,
+                                            size = Size(size.width, featherPx),
+                                        )
+                                    }
                                 }
                             }
                             drawRect(
