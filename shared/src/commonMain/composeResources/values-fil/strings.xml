@@ -776,8 +776,6 @@
     <string name="remove_recent_search_item_action">Alisin sa mga kamakailang paghahanap</string>
     <string name="remove_selected_count">Alisin (%1$d)</string>
     <string name="rename">Palitan ang pangalan</string>
-    <string name="rename_playlist">Palitan ang pangalan ng playlist</string>
-    <string name="rename_playlist_description">Palitan ang pangalan ng playlist</string>
     <string name="replace">Palitan</string>
     <string name="required">Kinakailangan</string>
     <string name="saved">Naka-save</string>
@@ -1414,9 +1412,7 @@
     <string name="artist_actions">Mga aksyon ng artist</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">Gawa ng playlist</string>
-    <string name="rename_playlist_dialog_title">Ibahin ang pangalan ng playlist</string>
     <string name="playlist_create_action">Gawa</string>
-    <string name="playlist_rename_action">Palitan ang pangalan</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_title">Nagustuhang kanta</string>
     <string name="liked_songs_subtitle">Paborito mong kanta</string>
