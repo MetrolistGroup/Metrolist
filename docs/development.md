@@ -4,7 +4,7 @@
 
 Use Eclipse Temurin 25.0.5.1+2 or a newer Java 25 update, including for the IDE's Gradle JVM. Android-only builds also accept other JDK 25 vendors, including Debian OpenJDK. Desktop packaging still requires Temurin, or Microsoft OpenJDK on Windows ARM64. Java and Kotlin bytecode target 21; the desktop runtime is Java 25. For a custom JDK location, set Gradle's `org.gradle.java.installations.paths`.
 
-Gradle and desktop packaging reject Java 25 builds older than 25.0.5.1 because of [CVE-2026-114938](https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell/). Upgrade an installed older JDK before building. Daemon provisioning downloads and `scripts/deps.sh` install the patched release; CI checks for the latest Java 25 update instead of accepting an older runner cache entry.
+Gradle and desktop packaging reject Java 25 builds older than 25.0.5.1 because of [CVE-2026-114938](https://adoptium.net/news/2026/11/temurin-november-2026-cspu-java4shell/). Upgrade an installed older JDK before building. Daemon provisioning downloads and `scripts/deps.sh` install the patched release. CI installs the exact JDK pinned in the [setup-jdk action](../.github/actions/setup-jdk/action.yml).
 
 JVM tests and desktop launchers enable native access for Skiko, JNA, SQLite and Conscrypt. They allow the Unsafe memory access that protobuf and DataStore use on Java 25.
 
@@ -61,7 +61,7 @@ The script builds the shared Kotlin framework through the Xcode project and copi
 ./scripts/build_ios.sh --ipa
 ```
 
-This produces `dist/Metrolist.ipa`, signed ad hoc with the app's and widget's entitlements. Sideloading tools grant the app group only to binaries that declare it, and the widget reads playback through that group. The IPA still needs signing or a sideloading tool before device installation. Linux can compile shared iOS sources but cannot build or run the Xcode app.
+This produces `dist/Metrolist.ipa`, signed ad hoc with the app's and widget's entitlements. Sideloading tools grant the app group only to binaries that declare it, and the widget reads playback through that group. The script fails if the archive's central directory exceeds 32 KiB, because ESign 5.0.2 extracted an incomplete app from such an IPA. The IPA still needs signing or a sideloading tool before device installation. Linux can compile shared iOS sources but cannot build or run the Xcode app.
 
 ## Find the code for a change
 
@@ -92,7 +92,7 @@ For example, Android's `ui/screens/HomeScreen.kt` uses the Android `HomeViewMode
 
 Shared UI glyphs in `shared/src/commonMain/kotlin/com/metrolist/shared/ui/icons/` are generated from Google's [Material Symbols](https://github.com/google/material-design-icons) at the revision pinned in `scripts/generate_material_symbols.py`, under the Apache 2.0 license in `assets/material-symbols/LICENSE`. Run `python3 scripts/generate_material_symbols.py regen`, then `verify`. To move to a newer upstream revision, pass `--revision <full-commit-sha>`, update `UPSTREAM_REVISION` and record the SHA in the commit body. Run `python3 scripts/test_generate_material_symbols.py` after changing the generator. Its `taskbar` command refreshes the Windows taskbar ICO glyphs under `desktopApp/src/jvmMain/resources/`.
 
-Bundled alternate launcher icons keep their preference IDs, Android `MainActivity*` aliases and iOS asset names so saved selections survive updates. Source artwork lives in `assets/app-icons/`. Android foregrounds are lossless WebP in `drawable-nodpi` with a shared 12% adaptive inset, and each monochrome vector keeps the scale and translation of its foreground. iOS uses 1024 px RGB PNGs. Android's Original icon matches `fastlane/metadata/android/en-US/images/icon.png` and uses wallpaper colors from `values-v31/colors.xml` on API 31 and later. Desktop has no icon picker.
+Bundled alternate launcher icons keep their preference IDs, Android `MainActivity*` aliases and iOS asset names so saved selections survive updates. Source artwork lives in `assets/app-icons/`. The shared `AppIcon` enum is the only list of icons: Android derives each alias from the entry name, and iOS uses the name as the asset name. The iOS build includes every app icon set in the asset catalog, so a new icon needs no Xcode project change. Android foregrounds are lossless WebP in `drawable-nodpi`. The adaptive icon XML insets them by 12%, and the icon for Android versions before 8.0 uses the bare foreground because those versions cannot read a percentage inset. Solid backgrounds are colors in `values/colors.xml`, and icons with a plain white glyph share `app_icon_white_glyph_foreground`. The Android picker draws the launcher icon itself, so it needs no preview artwork. Each monochrome vector keeps the scale and translation of its foreground. iOS uses opaque 1024 px PNGs, compressed with `oxipng -o max --strip safe`. Android's Original icon matches `fastlane/metadata/android/en-US/images/icon.png` and uses wallpaper colors from `values-v31/colors.xml` on API 31 and later. Desktop has no icon picker.
 
 ## Persistence
 

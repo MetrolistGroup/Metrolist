@@ -616,7 +616,7 @@ fun SettingsMainSwitch(
                     enabled = enabled,
                     role = Role.Switch,
                     interactionSource = interactionSource,
-                    indication = ripple(),
+                    indication = ripple(enableFocusIndication = false),
                     onValueChange = {
                         haptics.toggle(it)
                         onCheckedChange(it)

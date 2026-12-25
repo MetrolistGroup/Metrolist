@@ -203,6 +203,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
@@ -324,6 +325,8 @@ fun WrappedScreen(
     desktopLayout: Boolean = false,
     bottomContentPadding: Dp = 0.dp,
     showBackButton: Boolean = false,
+    // Changing this reloads the data and keeps the chapter and soundtrack state.
+    refreshKey: Int = 0,
     onHomeCardRetired: (message: String) -> Unit = {},
 ) {
     val today = Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
@@ -349,7 +352,7 @@ fun WrappedScreen(
     var lastFmLoading by remember(range, lastFmUser) { mutableStateOf(lastFmUser != null) }
     var lastFmFailed by remember(range, lastFmUser) { mutableStateOf(false) }
     var lastFmLoaded by remember(range, lastFmUser) { mutableStateOf(false) }
-    LaunchedEffect(range, lastFmUser) {
+    LaunchedEffect(range, lastFmUser, refreshKey) {
         if (lastFmUser.isNullOrBlank()) return@LaunchedEffect
         lastFmLoading = true
         lastFmFailed = false
@@ -367,10 +370,11 @@ fun WrappedScreen(
         } catch (_: Exception) {
             lastFmFailed = true
         } finally {
-            lastFmLoading = false
+            // A cancelled run was replaced, and the new run owns the flag.
+            if (currentCoroutineContext().isActive) lastFmLoading = false
         }
     }
-    LaunchedEffect(database, range, lastFm, lastFmUser, syncRevision) {
+    LaunchedEffect(database, range, lastFm, lastFmUser, syncRevision, refreshKey) {
         database.historyChanges().collectLatest {
             try {
                 loadFailed = false
@@ -395,7 +399,8 @@ fun WrappedScreen(
             }
         }
     }
-    LaunchedEffect(database, range) {
+    LaunchedEffect(database, range, refreshKey) {
+        syncPending = true
         syncFailed = false
         try {
             val outcome = withTimeout(30_000) { database.refreshYouTubeHistory() }
@@ -408,7 +413,7 @@ fun WrappedScreen(
         } catch (_: Exception) {
             syncFailed = true
         } finally {
-            syncPending = false
+            if (currentCoroutineContext().isActive) syncPending = false
         }
     }
     NavigationBackHandler(onBack = onBack)
@@ -416,7 +421,8 @@ fun WrappedScreen(
         val title = stringResource(Res.string.wrapped)
         Surface(Modifier.fillMaxSize().semantics { paneTitle = title }) {
             val result = snapshot
-            if (loadFailed || result == null || result.totals.playCount == 0) {
+            // A failed refresh keeps the loaded report; its share note names the failure.
+            if (result == null || result.totals.playCount == 0) {
                 Column(Modifier.fillMaxSize().windowInsetsPadding(WindowInsets.statusBars)) {
                     if (showBackButton || desktopLayout) {
                         IconButton(onClick = onBack, modifier = Modifier.padding(8.dp)) {
@@ -464,6 +470,7 @@ fun WrappedScreen(
                     showBackButton,
                     listOfNotNull(
                         stringResource(Res.string.wrapped_share_history_note),
+                        stringResource(Res.string.statistics_load_failed).takeIf { loadFailed },
                         stringResource(Res.string.wrapped_share_sync_failed).takeIf { syncFailed },
                         when {
                             lastFmLoading || (lastFmLoaded && appliedLastFm !== lastFm) -> {

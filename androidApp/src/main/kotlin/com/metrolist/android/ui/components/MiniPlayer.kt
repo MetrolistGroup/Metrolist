@@ -835,7 +835,7 @@ internal fun MiniPlayerCard(
                     if (isTv) {
                         Modifier
                             .then(if (focusRequester != null) Modifier.focusRequester(focusRequester) else Modifier)
-                            .tvFocusHighlight(scale = 1f)
+                            .tvFocusHighlight(scale = 1f, outlined = true)
                             .clickable(onClick = onDpadExpand)
                     } else {
                         Modifier
@@ -1369,7 +1369,7 @@ private fun PlayButtonWithProgress(
                     .size(40.dp)
                     .clip(CircleShape)
                     .testTag("mini_player_play")
-                    .tvFocusHighlight(CircleShape, scale = 1.08f, borderWidth = 4.dp)
+                    .tvFocusHighlight(CircleShape, scale = 1.08f, borderWidth = 4.dp, outlined = true)
                     .semantics { contentDescription = actionLabel }
                     .clickable(role = Role.Button, onClick = onClick),
         ) {

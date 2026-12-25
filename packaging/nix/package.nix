@@ -18,8 +18,10 @@ appimageTools.wrapType2 {
   '';
   extraInstallCommands = ''
     wrapProgram "$out/bin/metrolist" --set METROLIST_LAUNCHER "$out/bin/metrolist"
-    install -Dm644 ${contents}/*.desktop $out/share/applications/Metrolist.desktop
-    sed -i "s|^Exec=.*|Exec=$out/bin/metrolist %u|" $out/share/applications/Metrolist.desktop
+    # Desktops match windows to the entry by app ID, which releases after 14.2.0 changed.
+    appId="$(sed -n 's/^StartupWMClass=//p' ${contents}/*.desktop)"
+    install -Dm644 ${contents}/*.desktop "$out/share/applications/$appId.desktop"
+    sed -i "s|^Exec=.*|Exec=$out/bin/metrolist %u|" "$out/share/applications/$appId.desktop"
     install -Dm644 ${contents}/Metrolist.png $out/share/icons/hicolor/512x512/apps/Metrolist.png
   '';
   meta = {
