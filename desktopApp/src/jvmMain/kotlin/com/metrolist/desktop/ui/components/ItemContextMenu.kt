@@ -507,6 +507,7 @@ fun PlaylistContextMenu(
     downloadSongs: List<SongItem> = songs,
     pendingPlayState: PendingCollectionPlayState? = null,
     onPlaybackAction: () -> Unit = {},
+    onEdit: (() -> Unit)? = null,
 ) {
     val playlist = localizedBuiltinPlaylist(playlist)
     var showExportDialog by remember(playlist.id) { mutableStateOf(false) }
@@ -629,6 +630,7 @@ fun PlaylistContextMenu(
             onExport = { showExportDialog = true },
             onSelect = onSelect,
             onRename = onRename,
+            onEdit = onEdit,
             onDelete = onDelete,
             additionalActions = additionalActions,
         )

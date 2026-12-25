@@ -38,6 +38,7 @@ fun PlaylistMenu(
     loadSongs: suspend () -> List<SongItem> = { loadMediaItemSongs(playlist) },
     showSpeedDialAction: Boolean = true,
     hideFromLibraryLabel: String? = null,
+    onEdit: (() -> Unit)? = null,
 ) {
     val playlist = localizedBuiltinPlaylist(playlist)
     val download = rememberMediaDownloadAction(playlist, onDismiss, onDownload, loadSongs)
@@ -74,6 +75,7 @@ fun PlaylistMenu(
             hideFromLibraryLabel = hideFromLibraryLabel,
             onExport = onExport,
             onRename = onRename,
+            onEdit = onEdit,
             additionalActions = listOfNotNull(stopDownload) + additionalActions,
             onDelete = onDelete,
         )

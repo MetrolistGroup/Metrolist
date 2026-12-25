@@ -265,7 +265,7 @@ internal fun MobileItemMenu(
                         playlist = item,
                         isFavorite = bookmark.isBookmarked,
                         onFavorite = bookmark.toggle.takeUnless { item.id.startsWith("auto:") },
-                        onRename =
+                        onEdit =
                             if (canEditPlaylist) {
                                 ({ onRenamePlaylist(item) })
                             } else {

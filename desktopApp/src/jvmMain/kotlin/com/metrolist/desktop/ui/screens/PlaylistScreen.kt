@@ -710,7 +710,7 @@ fun PlaylistScreen(
                 songs = songs.takeUnless { PlaylistAlbumState.playlistHasMore }.orEmpty(),
                 expanded = playlistActionsMenu.expanded,
                 offset = playlistActionsMenu.offset,
-                onRename = if (canEditMetadata) ::openDesktopEdit else null,
+                onEdit = if (canEditMetadata) ::openDesktopEdit else null,
                 additionalActions =
                     if (!canEditMetadata) {
                         listOf(
