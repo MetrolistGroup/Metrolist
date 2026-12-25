@@ -2364,7 +2364,6 @@
     <string name="import_notification_channel_desc">Zobrazit průběh a výsledky importů playlistů</string>
     <string name="import_notification_in_progress">Importování %1$s</string>
     <string name="import_notification_success">Úspěšně importováno %1$d skladeb do %2$s</string>
-    <string name="import_notification_partial">Importováno %1$d skladeb do %2$s (%3$d nebylo nalezeno)</string>
     <string name="import_notification_failed">Nepodařilo se importovat %1$s: %2$s</string>
     <string name="import_error_unsupported_link">Tento odkaz nebyl rozpoznán nebo není podporován.</string>
     <string name="import_error_empty_playlist">Playlist nemá žádné importovatelné skladby.</string>
@@ -2461,7 +2460,6 @@
     <string name="csv_column_label">Sloupec %1$d</string>
     <string name="csv_named_column">Sloupec %1$d: %2$s</string>
     <string name="csv_url_column">YouTube URL nebo ID</string>
-    <string name="csv_mapping_hint">Vyberte sloupec s názvem skladby nebo URL YouTube. Umělec a album jsou volitelné. Pro každé pole použijte jiný sloupec.</string>
     <string name="display_settings">Zobrazení</string>
     <string name="display_density">Hustota zobrazení</string>
     <string name="refresh_rate_title">Preferovaná obnovovací frekvence</string>
