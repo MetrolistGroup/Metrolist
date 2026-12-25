@@ -75,6 +75,7 @@ internal class DesktopQueueTransitions(
     private val artwork = AutomixArtworkTracker()
     val automixArtwork: StateFlow<AutomixArtworkState?> = artwork.state
     private var armedAutomix: AutomixTransition? = null
+    private var armedMixStale = false
 
     /** The transition being rendered while the plain preload stands by. */
     private var mixJob: Job? = null
@@ -230,7 +231,8 @@ internal class DesktopQueueTransitions(
 
     /** The splice uses the song's own clock. A seek before its start can keep it and its preload. */
     fun keepMixForSeek(positionMs: Long): Boolean =
-        mixJob != null && hasCurrentTarget() && matchesMixingOrigin() && armedAutomix?.let { positionMs < it.fadeStartMs } != false
+        mixJob != null && hasCurrentTarget() && matchesMixingOrigin() &&
+            armedAutomix?.let { !armedMixStale && positionMs < it.fadeStartMs } != false
 
     fun resumeMixHandoff() {
         preloadToken?.let(player::allowContinuousTransition)
@@ -325,8 +327,10 @@ internal class DesktopQueueTransitions(
                     val ratio = request.second
                     val armed = armedAutomix
                     val gainChange = armedRequest?.first == request.first
+                    // Already written audio can finish, but a rewind must use the latest edit and gain.
+                    armedMixStale = armed != null && armedRequest != request
                     if (armed != null && gainChange &&
-                        (armedRequest == request || player.currentPlaybackPositionMs() >= armed.fadeStartMs - AUTOMIX_REPLACE_LEAD_MS)
+                        (!armedMixStale || player.currentPlaybackPositionMs() >= armed.fadeStartMs - AUTOMIX_REPLACE_LEAD_MS)
                     ) {
                         return@collect
                     }
@@ -359,6 +363,7 @@ internal class DesktopQueueTransitions(
                                 ) {
                                     armedAutomix = transition
                                     armedRequest = request
+                                    armedMixStale = false
                                     armAutomixArtwork(transition, next, instanceId)
                                     Logger.d("Automix", "Armed $videoId -> ${next.id}, blend at ${transition.fadeStartMs}")
                                 } else {

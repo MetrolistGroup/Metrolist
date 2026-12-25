@@ -111,6 +111,7 @@ import com.metrolist.shared.youtube.playback.PlaybackBandwidthMeter
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLevel
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.matchingLiveState
 import com.metrolist.shared.youtube.playback.publisherPodcastDataSource
@@ -435,7 +436,8 @@ class ExoPlaybackPlayer(
     private var automixToken: AndroidPlaybackPlayer.PlaybackPreloadToken? = null
 
     private var automixHandoffMs = C.TIME_UNSET
-    private var automixFadeStartMs = C.TIME_UNSET
+    private var automixTransition: AutomixTransition? = null
+    private var automixOutgoingKey: Long? = null
     private val audioTrackConfigurations = WeakHashMap<ExoPlayer, AudioTrackConfig>()
     private val playerInstanceIds = WeakHashMap<Player, Long>()
     private val pendingVolumeLogs = mutableMapOf<Player, Job>()
@@ -469,9 +471,10 @@ class ExoPlaybackPlayer(
         audioSessionId: Int = sharedAudioSessionId,
     ): ExoPlayer {
         // In a Mix the sink can already be playing the next song while the main thread still owns the old one.
+        lateinit var splice: AutomixSpliceAudioProcessor
         val normalization =
-            NormalizationAudioProcessor { if (isMixQueue()) it.normalizationGain() else it.normalizationGain().coerceAtLeast(1f) }
-        val splice = AutomixSpliceAudioProcessor(normalization).apply { mixing = isMixQueue() }
+            NormalizationAudioProcessor { if (splice.mixing) it.normalizationGain() else it.normalizationGain().coerceAtLeast(1f) }
+        splice = AutomixSpliceAudioProcessor(normalization).apply { mixing = isMixQueue() }
         lateinit var createdPlayer: ExoPlayer
         var routeObserved = false
         val silence =
@@ -1401,14 +1404,16 @@ class ExoPlaybackPlayer(
             completePlaybackAtEof(outgoingPositionMs)
             return
         }
-        if (automixToken != null && target < automixFadeStartMs) normalizationProcessors[exo]?.refreshGain()
+        if (automixTransition?.let { target < it.fadeStartMs } == true && (isShuffleEnabled || !isMixQueue())) {
+            cancelNextInternal()
+            applyAudioPreferences()
+        }
         recordSeek(exo, target, source)
         if (queueTrackChangePending && currentResource == null) {
             request(queue.currentSong(), target, resumePlayback = exo.playWhenReady)
             return
         }
         minimumPositionMs = target
-        _currentPosition.value = target
         Timber.tag(MUSIC_VIDEO_TAG).d(
             "seek player=%s instance=%d videoId=%s fromMs=%d toMs=%d hasVideo=%s",
             playerId(),
@@ -1428,6 +1433,8 @@ class ExoPlaybackPlayer(
         activeAudioSource?.updatePlaybackPosition(target)
         activeVideoSource?.updatePlaybackPosition(target)
         exo.seekTo(target)
+        // A waiting Mix replacement reads the real player clock as soon as the seek is published.
+        _currentPosition.value = target
         maybeRecoverAudioOutput(userAction = AudioOutputUserAction.SEEK)
     }
 
@@ -1465,23 +1472,30 @@ class ExoPlaybackPlayer(
         applyPlaybackGains()
     }
 
+    private fun canReopenCurrentSource(): Boolean {
+        val uri = exo.currentMediaItem?.localConfiguration?.uri ?: return false
+        return if (uri.scheme == "file") uri.path?.let { File(it).canRead() } == true else PlaybackNetworkStateStore.current.connected
+    }
+
     override fun applyAudioPreferences() {
         val splice = spliceProcessors[exo]
         val mixing = isMixQueue()
+        val inBlend = nextStarted || automixTransition?.let { getRealtimePositionMs() >= it.fadeStartMs } == true
         val reselect =
             splice != null && splice.mixing != mixing && mixingOrigin != null && activeMediaSource is AutomixMediaSource &&
                 !queueTrackChangePending && (exo.playbackState == Player.STATE_READY || exo.playbackState == Player.STATE_BUFFERING)
-        // A live toggle can change renderer or PCM layout even when offload was already disabled.
-        // Re-prepare the same source at its current position with playWhenReady intact.
-        splice?.mixing = mixing
-        if (reselect) exo.stop()
-        // The rendered blend already includes the relative gain. Keep its outgoing gain until handoff.
-        val inBlend = mixing && automixToken != null && getRealtimePositionMs() >= automixFadeStartMs
+        // A removed download or offline stream may only exist in the current buffered period.
+        val deferMode = inBlend || (reselect && !canReopenCurrentSource())
+        val restart = reselect && !deferMode
+        if (!deferMode) splice?.mixing = mixing
+        if (restart) exo.stop()
+        // Keep the rendered ratio and outgoing gain together until a replacement can be armed.
+        val holdGain = automixTransition?.let { !canArmAutomixSplice(it, AUTOMIX_ARM_LEAD_MS) } == true
         normalizationProcessors.forEach { (player, processor) ->
-            if (!inBlend || player !== exo) processor.refreshGain()
+            if (!holdGain || player !== exo) processor.refreshGain()
         }
         applyPlaybackGains()
-        if (reselect) exo.prepare()
+        if (restart) exo.prepare()
     }
 
     override fun setAudioOutputEnabled(enabled: Boolean) {
@@ -1765,7 +1779,13 @@ class ExoPlaybackPlayer(
     }
 
     override fun toggleShuffle(preserveHistory: Boolean): Boolean {
-        queue.toggleShuffle(preserveHistory, legacyShuffle = Settings.shared.useLegacyShuffle)
+        val legacy = Settings.shared.useLegacyShuffle
+        if (mixingOrigin != null && queue.isShuffled && !legacy) {
+            // Unshuffling retains the played prefix, which may no longer be in playlist order.
+            val snapshot = queue.snapshots.value
+            if ((0..snapshot.currentIndex).any { snapshot.originalIndices[it] != it }) mixingOrigin = null
+        }
+        queue.toggleShuffle(preserveHistory, legacyShuffle = legacy)
         cancelNextIfQueueTargetChanged()
         return queue.isShuffled
     }
@@ -2410,7 +2430,7 @@ class ExoPlaybackPlayer(
                     speed = parameters.speed,
                     pitch = parameters.pitch,
                     // Offload bypasses the splice, which a mixed playlist's queue needs.
-                    crossfade = Settings.shared.crossfadeEnabled || isMixQueue(),
+                    crossfade = Settings.shared.crossfadeEnabled || spliceProcessors[player]?.mixing == true,
                     meterActive = AudioSpectrumMeter.hasConsumers.value,
                     audioResourceAvailable = resource != null,
                     outputFailed = offloadFailed,
@@ -2499,7 +2519,7 @@ class ExoPlaybackPlayer(
                 effectivePlaybackVolume(_volume.value, audioOutputEnabled),
                 sleepTimerGain,
                 if (tracker.fade == null) gain else 1f,
-                if (isMixQueue()) 1f else resource.normalizationGain().coerceAtMost(1f),
+                if (spliceProcessors[player]?.mixing == true) 1f else resource.normalizationGain().coerceAtMost(1f),
             )
         if (player === exo || (player === nextPlayer && nextStarted)) tracker.waitingForStart = false
     }
@@ -2519,7 +2539,8 @@ class ExoPlaybackPlayer(
         if (spliceProcessors[exo]?.arm(transition, periodUid, next) != true) return false
         automixToken = token
         automixHandoffMs = endUs / 1000
-        automixFadeStartMs = transition.fadeStartMs
+        automixTransition = transition
+        automixOutgoingKey = currentQueueEntryKey()
         exo.replaceMediaItem(exo.currentMediaItemIndex, clipped)
         return true
     }
@@ -2559,7 +2580,8 @@ class ExoPlaybackPlayer(
         }
         automixToken = null
         automixHandoffMs = C.TIME_UNSET
-        automixFadeStartMs = C.TIME_UNSET
+        automixTransition = null
+        automixOutgoingKey = null
         spliceProcessors.values.forEach { it.disarm(reason) }
     }
 
@@ -2570,8 +2592,7 @@ class ExoPlaybackPlayer(
     override fun startNextPlayback(): Boolean {
         if (playbackTransitions.recovering) return false
         if (nextPlaylistIndex != C.INDEX_UNSET) return exo.currentMediaItemIndex == nextPlaylistIndex
-        val candidate = nextPlayer ?: return false
-        if (nextFailed || candidate.playerError != null || candidate.playbackState == Player.STATE_ENDED) return false
+        if (!isPreloadedPlaybackActive(nextToken ?: return false)) return false
         nextStarted = true
         if (nextTransitionGain == 0f) {
             setCrossfadeProgress(0f, _duration.value - getRealtimePositionMs())
@@ -2610,6 +2631,7 @@ class ExoPlaybackPlayer(
         return token == nextToken &&
             !nextFailed &&
             !isAutomixSpliceLost(token) &&
+            (candidate === exo || nextStarted || spliceProcessors[candidate]?.mixing == isMixQueue()) &&
             candidate.playerError == null &&
             candidate.playbackState != Player.STATE_ENDED
     }
@@ -2644,7 +2666,12 @@ class ExoPlaybackPlayer(
     }
 
     private fun cancelNextIfQueueTargetChanged() {
-        if ((automixToken != null && (isShuffleEnabled || mixingOrigin == null)) ||
+        val cancelMix =
+            automixTransition?.let {
+                automixOutgoingKey != currentQueueEntryKey() ||
+                    ((isShuffleEnabled || mixingOrigin == null) && getRealtimePositionMs() < it.fadeStartMs)
+            } == true
+        if (cancelMix ||
             isPreloadedQueueTargetChanged(nextToken, queue.peekNext()?.id) ||
             (
                 nextPlaylistIndex != C.INDEX_UNSET &&
@@ -2778,18 +2805,14 @@ class ExoPlaybackPlayer(
         fadeOutEndPositionMs: Long? = null,
     ): Boolean {
         finishFadingOut()
-        if (isAutomixSpliceLost(token)) return false
+        if (!isPreloadedPlaybackActive(token)) return false
         val playlistIndex = nextPlaylistIndex
         val usesPlaylist = playlistIndex != C.INDEX_UNSET
         val candidate = if (usesPlaylist) exo else nextPlayer ?: return false
         if (
-            token != nextToken ||
             resource != nextResource ||
             currentInstance != nextExpectedCurrentInstanceId ||
-            currentResource?.videoId != nextExpectedCurrentVideoId ||
-            nextFailed ||
-            candidate.playerError != null ||
-            candidate.playbackState == Player.STATE_ENDED
+            currentResource?.videoId != nextExpectedCurrentVideoId
         ) {
             return false
         }
@@ -2830,6 +2853,11 @@ class ExoPlaybackPlayer(
         nextPlayerListener?.let(candidate::removeListener)
         nextPlayerListener = null
         exo = candidate
+        val mixing = isMixQueue()
+        if (spliceProcessors[candidate]?.mixing != mixing) {
+            spliceProcessors[candidate]?.mixing = mixing
+            normalizationProcessors[candidate]?.refreshGain()
+        }
         candidate.repeatMode = if (repeatOneEnabled) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
         sharedAudioSessionId = candidate.audioSessionId
         if (!usesPlaylist) offloadSleepStallTracker.reset()
