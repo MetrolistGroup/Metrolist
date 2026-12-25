@@ -532,7 +532,16 @@ fun PlaylistScreen(
     fun occurrenceKey(song: SongItem): String = song.playlistOccurrenceKey(viewModel.sourceIndices[song] ?: 0)
 
     val mixingOrigin =
-        playlistInfo?.id?.let { mixingQueueOrigin(it, sortType, sortDirection, searchQuery.isNotBlank(), shuffled = false) }
+        playlistInfo?.id?.let {
+            mixingQueueOrigin(
+                it,
+                sortType,
+                sortDirection,
+                searchQuery.isNotBlank(),
+                shuffled = false,
+                matchesPlaylistOrder = remember(displayedSongs, songs) { displayedSongs == songs },
+            )
+        }
     val mixedPlaylistId = playlistInfo?.id?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
     LaunchedEffect(mixedPlaylistId, songs, playerConnection) {
         mixedPlaylistId?.let { playerConnection?.enqueueMixingAnalysis(it, songs) }
@@ -579,7 +588,14 @@ fun PlaylistScreen(
                         // A tap in a filtered list plays the unfiltered one, so the search box doesn't count here.
                         mixingOrigin =
                             playlistInfo?.id?.let {
-                                mixingQueueOrigin(it, options.sort, options.direction, options.query.isNotBlank(), shuffled = false)
+                                mixingQueueOrigin(
+                                    it,
+                                    options.sort,
+                                    options.direction,
+                                    options.query.isNotBlank(),
+                                    shuffled = false,
+                                    matchesPlaylistOrder = queue == all,
+                                )
                             },
                     )
             }

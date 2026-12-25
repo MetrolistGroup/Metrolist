@@ -266,7 +266,7 @@ internal class MediaSessionTimelineCache(
 internal class TimelineDurationPublicationTracker {
     private var songId: String? = null
     private var playbackRequestId = -1L
-    private var published = false
+    private var publishedDurationMs: Long? = null
 
     fun shouldPublish(
         song: SongItem?,
@@ -276,11 +276,10 @@ internal class TimelineDurationPublicationTracker {
         if (song?.id != songId || playbackRequestId != this.playbackRequestId) {
             songId = song?.id
             this.playbackRequestId = playbackRequestId
-            published = false
+            publishedDurationMs = song?.duration?.times(1000L)
         }
-        val metadataDurationMs = song?.duration?.times(1000L)
-        if (published || durationMs <= 0L || durationMs == metadataDurationMs) return false
-        published = true
+        if (song == null || song.isLive || durationMs <= 0L || durationMs == publishedDurationMs) return false
+        publishedDurationMs = durationMs
         return true
     }
 }

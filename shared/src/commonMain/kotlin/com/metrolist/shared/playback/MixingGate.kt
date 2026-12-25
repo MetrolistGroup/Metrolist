@@ -12,11 +12,14 @@ fun mixingQueueOrigin(
     direction: SortDirection,
     searchActive: Boolean,
     shuffled: Boolean,
+    matchesPlaylistOrder: Boolean = false,
 ): String? =
     playlistId.takeIf {
-        // The playlist's own order is "Playlist order", and "Date added" ascending is the same list.
         !shuffled && !searchActive &&
-            (sort == PlaylistSongSort.ORIGINAL || (sort == PlaylistSongSort.DATE_ADDED && direction == SortDirection.ASCENDING))
+            (
+                sort == PlaylistSongSort.ORIGINAL ||
+                    (sort == PlaylistSongSort.DATE_ADDED && direction == SortDirection.ASCENDING && matchesPlaylistOrder)
+            )
     }
 
 /**

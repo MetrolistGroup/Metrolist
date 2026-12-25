@@ -117,9 +117,9 @@ internal class AndroidQueueCoordinator(
     private var autoLoadMoreJob: Job? = null
 
     /** The playlist this queue started from when it was played in the playlist's own order; see [isMixingTransition]. */
-    var mixingOrigin: String? = null
+    var mixingOrigin: String?
+        get() = player.mixingOrigin
         private set(value) {
-            field = value
             player.mixingOrigin = value
         }
     private val _playlistPage = MutableStateFlow<PlaylistPage?>(null)
@@ -284,6 +284,7 @@ internal class AndroidQueueCoordinator(
             radioQueueParams = radioQueueParams,
             radioQueueExplicitFeed = radioQueueExplicitFeed,
             recommendationLocked = recommendationsLocked,
+            mixingOrigin = mixingOrigin,
         )
     }
 
@@ -308,6 +309,7 @@ internal class AndroidQueueCoordinator(
                 finite = state.radioQueueFinite ?: !restoredMix,
                 sessionId = state.queueSessionId,
             )
+            mixingOrigin = state.mixingOrigin
             val restoredPosition = state.currentPosition
             recommendationLockedSessionId = queueSessionId.takeIf { state.recommendationLocked }
             isRadioQueue = state.radioQueue || restoredMix
