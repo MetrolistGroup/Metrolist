@@ -1203,25 +1203,14 @@ class PlayerViewModel(
     }
 
     fun toggleLike() {
-        val currentSong = playerConnection.currentSong.value ?: return
-        val newIsLiked = SongLikeState.toggleLike(currentSong)
-
-        _uiState.value =
-            _uiState.value.copy(
-                isLiked = newIsLiked,
-                currentSong = _uiState.value.currentSong?.copy(isLiked = newIsLiked),
-                queueItems =
-                    _uiState.value.queueItems.map { item ->
-                        if (item.id == currentSong.id) item.copy(isLiked = newIsLiked) else item
-                    },
-            )
+        toggleLike(playerConnection.currentSong.value ?: return)
     }
 
     fun toggleLikeQueueEntry(entryKey: Long) {
-        toggleLikeQueueSong(playerConnection.queueSong(entryKey) ?: return)
+        toggleLike(playerConnection.queueSong(entryKey) ?: return)
     }
 
-    private fun toggleLikeQueueSong(song: SongItem) {
+    internal fun toggleLike(song: SongItem) {
         val liked = SongLikeState.toggleLike(song)
         _uiState.value =
             _uiState.value.copy(
@@ -1304,24 +1293,12 @@ class PlayerViewModel(
         _uiState.value = _uiState.value.copy(isSubtitleActive = active)
     }
 
-    fun shareSong() {
-        val song = _uiState.value.currentSong ?: return
-        platform.shareText(ShareUrls.song(song.id))
-    }
-
     fun shareSong(song: SongItem) {
         platform.shareText(ShareUrls.song(song.id))
     }
 
-    fun copySongLink(): String? {
-        val song = _uiState.value.currentSong ?: return null
-        return copySongLink(song.id)
-    }
-
-    fun copySongLink(song: SongItem): String? = copySongLink(song.id)
-
-    private fun copySongLink(songId: String): String? {
-        val url = ShareUrls.song(songId)
+    fun copySongLink(song: SongItem): String? {
+        val url = ShareUrls.song(song.id)
         return url.takeIf { platform.copyText(it) }
     }
 
@@ -1380,15 +1357,15 @@ class PlayerViewModel(
         playerConnection.playNextQueueEntry(entryKey)
     }
 
-    fun blockCurrentArtist() {
-        val song = playerConnection.currentSong.value ?: return
+    fun blockArtist(menuSong: SongItem?) {
+        val song = menuSong ?: playerConnection.currentSong.value ?: return
         val artist = song.artists.firstOrNull { it.id != null } ?: return
         BlockedContent.blockArtist(artist)
         artist.id?.let(playerConnection::blockArtist)
     }
 
-    fun toggleDislikeCurrentSong() {
-        val song = playerConnection.currentSong.value ?: return
+    fun toggleDislike(menuSong: SongItem?) {
+        val song = menuSong ?: playerConnection.currentSong.value ?: return
         playerConnection.toggleDislike(song)
         val isLiked = SongLikeState.isLiked(song.id)
         _uiState.value =

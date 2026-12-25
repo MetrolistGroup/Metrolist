@@ -129,7 +129,6 @@ import com.metrolist.shared.ui.components.DesktopPlayerConnectedButtonGroup
 import com.metrolist.shared.ui.components.LiveBadge
 import com.metrolist.shared.ui.components.PlayerLikeShareButtons
 import com.metrolist.shared.ui.components.PlayerPrimaryControls
-import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.VintagePlayerControlsText
 import com.metrolist.shared.ui.components.isLikedAsState
@@ -139,16 +138,14 @@ import com.metrolist.shared.ui.components.sliders.PlaybackProgressSlider
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.SongDetailsContent
 import com.metrolist.shared.ui.menu.cursorContextMenu
-import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.player.AutomixMotion
 import com.metrolist.shared.ui.player.AutomixTime
+import com.metrolist.shared.ui.player.rememberAutomixSong
 import com.metrolist.shared.utils.ShareUrls
 import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import org.koin.core.context.GlobalContext
@@ -212,11 +209,6 @@ fun LyricsDrawer(
         onClose = { UiState.showLyricsDrawer = false },
         isVisible = !PlayerState.isExpanded && !UiState.videoFullscreenObscuresPlayer,
     )
-}
-
-private fun openCurrentTrackCollection() {
-    val song = PlayerState.currentTrack ?: return
-    PlaylistAlbumState.openSongAlbum(song)
 }
 
 @Composable
@@ -564,20 +556,14 @@ fun StandardBottomPlayer(
     colorScheme: ColorScheme,
     toggleWindowFullscreen: () -> Unit,
 ) {
-    val castConnection =
-        remember {
-            PlayerState.castManager.state
-                .map { it.isConnected }
-                .distinctUntilChanged()
-        }
-    val isCasting by castConnection.collectAsState(PlayerState.castManager.state.value.isConnected)
+    val isCasting = playerIsCasting()
+    val incoming = rememberAutomixSong(PlayerState.automixArtwork, PlayerState.currentTrack?.id, !isCasting)
+    val shownTrack = incoming ?: PlayerState.currentTrack
     val deviceConnectState by DesktopDeviceConnect.manager.remote.state
         .collectAsState()
     val isListenTogetherGuest = ListenTogetherState.isListenTogetherGuest()
-    val playerMenu = rememberCursorContextMenuState()
-    var showSleepDialog by remember { mutableStateOf(false) }
-    var showDetailsDialog by remember { mutableStateOf(false) }
-    var showCastDialog by remember { mutableStateOf(false) }
+    val dialogs = remember { PlayerDialogState() }
+    val playerMenu = dialogs.menu
 
     // Switch during composition so open popups dispose before Compose measures their owners.
     val windowWidth = LocalWindowInfo.current.containerSize.width
@@ -601,8 +587,8 @@ fun StandardBottomPlayer(
                 )
             }
 
-            val artists = PlayerState.currentTrack?.artists ?: emptyList()
-            val isLiked = PlayerState.currentTrack?.let { SongLikeState.isLikedAsState(it.id) } == true
+            val artists = shownTrack?.artists ?: emptyList()
+            val isLiked = shownTrack?.let { SongLikeState.isLikedAsState(it.id) } == true
 
             // Component fit: the labeled controls and like and share buttons need 960 dp beside the track info.
             val isCompact = width < 600.dp
@@ -673,28 +659,29 @@ fun StandardBottomPlayer(
                         }
                         Spacer(Modifier.width(8.dp))
 
-                        Column(modifier = Modifier.weight(1f)) {
+                        Column(modifier = Modifier.weight(1f).playerTitleMenu(incoming, dialogs)) {
                             val trackMarquee =
                                 rememberTrackMarquee(
-                                    PlayerState.currentTrack?.id.orEmpty(),
+                                    shownTrack?.id.orEmpty(),
                                     !UiState.videoFullscreenObscuresPlayer,
                                     10_000L,
                                 )
                             Text(
-                                PlayerState.currentTrack?.title ?: stringResource(Res.string.not_playing),
+                                shownTrack?.title ?: stringResource(Res.string.not_playing),
                                 style = MaterialTheme.typography.bodyMedium,
                                 fontWeight = FontWeight.SemiBold,
                                 maxLines = 1,
                                 color = colorScheme.onSurface,
                                 modifier =
                                     Modifier
+                                        .desktopAutomixTitle(incoming != null && !PlayerState.isExpanded)
                                         .wrapContentWidth(Alignment.Start)
                                         .then(trackMarquee)
                                         .clickable(
-                                            enabled = PlayerState.currentTrack != null,
+                                            enabled = shownTrack != null,
                                             indication = null,
                                             interactionSource = remember { MutableInteractionSource() },
-                                        ) { openCurrentTrackCollection() },
+                                        ) { shownTrack?.let(PlaylistAlbumState::openSongAlbum) },
                             )
 
                             Row(
@@ -702,7 +689,7 @@ fun StandardBottomPlayer(
                                 trackMarquee,
                                 verticalAlignment = Alignment.CenterVertically,
                             ) {
-                                if (PlayerState.currentTrack?.isExplicit == true) {
+                                if (shownTrack?.isExplicit == true) {
                                     ExplicitBadge()
                                     Spacer(Modifier.width(4.dp))
                                 }
@@ -741,14 +728,14 @@ fun StandardBottomPlayer(
                     ) {
                         PlayerLikeShareButtons(
                             isLiked = isLiked,
-                            onLikeClick = { PlayerState.currentTrack?.let { PlayerState.toggleLike(it) } },
+                            onLikeClick = { shownTrack?.let { PlayerState.toggleLike(it) } },
                             onShareClick = {
-                                PlayerState.currentTrack?.let { track ->
+                                shownTrack?.let { track ->
                                     AppState.shareLink(ShareUrls.song(track.id), track.title)
                                 }
                             },
                             onAltShareClick = { onCopied ->
-                                PlayerState.currentTrack?.let { track ->
+                                shownTrack?.let { track ->
                                     AppState.shareLink(ShareUrls.song(track.id), track.title, onCopied)
                                 }
                             },
@@ -763,7 +750,7 @@ fun StandardBottomPlayer(
 
                         Spacer(Modifier.width(8.dp))
 
-                        Box {
+                        PlayerMoreMenu(dialogs) {
                             val arrowRotation by animateFloatAsState(
                                 targetValue = if (playerMenu.expanded) 180f else 0f,
                                 animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
@@ -783,7 +770,7 @@ fun StandardBottomPlayer(
                                 modifier = Modifier.size(36.dp),
                             ) {
                                 IconButton(
-                                    onClick = playerMenu::openAnchored,
+                                    onClick = { dialogs.openTitleMenu(incoming) },
                                     modifier = Modifier.fillMaxSize().navigationPopupSource(),
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
@@ -798,26 +785,6 @@ fun StandardBottomPlayer(
                                     )
                                 }
                             }
-
-                            PlayerMenuPanel(
-                                expanded = playerMenu.expanded,
-                                offset = playerMenu.offset,
-                                onDismiss = playerMenu::dismiss,
-                                onShowAddToPlaylistDialog = {
-                                    playerMenu.dismiss()
-                                    PlayerState.currentTrack?.let { song ->
-                                        PlayerState.showAddToPlaylistSong = song
-                                    }
-                                },
-                                onShowDetailsDialog = {
-                                    playerMenu.dismiss()
-                                    showDetailsDialog = true
-                                },
-                                onShowSleepTimerDialog = {
-                                    playerMenu.dismiss()
-                                    showSleepDialog = true
-                                },
-                            )
                         }
                     }
                 }
@@ -880,28 +847,29 @@ fun StandardBottomPlayer(
                             }
                             Spacer(Modifier.width(8.dp))
 
-                            Column(modifier = Modifier.weight(1f, fill = false)) {
+                            Column(modifier = Modifier.weight(1f, fill = false).playerTitleMenu(incoming, dialogs)) {
                                 val trackMarquee =
                                     rememberTrackMarquee(
-                                        PlayerState.currentTrack?.id.orEmpty(),
+                                        shownTrack?.id.orEmpty(),
                                         !UiState.videoFullscreenObscuresPlayer,
                                         10_000L,
                                     )
                                 Text(
-                                    PlayerState.currentTrack?.title ?: stringResource(Res.string.not_playing),
+                                    shownTrack?.title ?: stringResource(Res.string.not_playing),
                                     style = MaterialTheme.typography.titleMedium,
                                     fontWeight = FontWeight.SemiBold,
                                     maxLines = 1,
                                     color = colorScheme.onSurface,
                                     modifier =
                                         Modifier
+                                            .desktopAutomixTitle(incoming != null && !PlayerState.isExpanded)
                                             .wrapContentWidth(Alignment.Start)
                                             .then(trackMarquee)
                                             .clickable(
-                                                enabled = PlayerState.currentTrack != null,
+                                                enabled = shownTrack != null,
                                                 indication = null,
                                                 interactionSource = remember { MutableInteractionSource() },
-                                            ) { openCurrentTrackCollection() },
+                                            ) { shownTrack?.let(PlaylistAlbumState::openSongAlbum) },
                                 )
 
                                 Row(
@@ -909,7 +877,7 @@ fun StandardBottomPlayer(
                                     trackMarquee,
                                     verticalAlignment = Alignment.CenterVertically,
                                 ) {
-                                    if (PlayerState.currentTrack?.isExplicit == true) {
+                                    if (shownTrack?.isExplicit == true) {
                                         ExplicitBadge()
                                         Spacer(Modifier.width(4.dp))
                                     }
@@ -942,44 +910,24 @@ fun StandardBottomPlayer(
                             if (isWide) {
                                 Spacer(Modifier.width(12.dp))
 
-                                Box {
+                                PlayerMoreMenu(dialogs) {
                                     PlayerLikeShareButtons(
                                         isLiked = isLiked,
-                                        onLikeClick = { PlayerState.currentTrack?.let { PlayerState.toggleLike(it) } },
+                                        onLikeClick = { shownTrack?.let { PlayerState.toggleLike(it) } },
                                         onShareClick = {
-                                            PlayerState.currentTrack?.let { track ->
+                                            shownTrack?.let { track ->
                                                 AppState.shareLink(ShareUrls.song(track.id), track.title)
                                             }
                                         },
                                         onAltShareClick = { onCopied ->
-                                            PlayerState.currentTrack?.let { track ->
+                                            shownTrack?.let { track ->
                                                 AppState.shareLink(ShareUrls.song(track.id), track.title, onCopied)
                                             }
                                         },
-                                        onMoreClick = { playerMenu.openAnchored() },
+                                        onMoreClick = { dialogs.openTitleMenu(incoming) },
                                         isMoreActive = playerMenu.expanded,
                                         groupHeight = 36.dp,
                                         iconSize = 18.dp,
-                                    )
-
-                                    PlayerMenuPanel(
-                                        expanded = playerMenu.expanded,
-                                        offset = playerMenu.offset,
-                                        onDismiss = playerMenu::dismiss,
-                                        onShowAddToPlaylistDialog = {
-                                            playerMenu.dismiss()
-                                            PlayerState.currentTrack?.let { song ->
-                                                PlayerState.showAddToPlaylistSong = song
-                                            }
-                                        },
-                                        onShowDetailsDialog = {
-                                            playerMenu.dismiss()
-                                            showDetailsDialog = true
-                                        },
-                                        onShowSleepTimerDialog = {
-                                            playerMenu.dismiss()
-                                            showSleepDialog = true
-                                        },
                                     )
                                 }
                             }
@@ -1061,7 +1009,7 @@ fun StandardBottomPlayer(
                             isVideoActive = UiState.showVideoViewer,
                             onCastClick =
                                 if (!isListenTogetherGuest) {
-                                    { showCastDialog = true }
+                                    { dialogs.showCast = true }
                                 } else {
                                     null
                                 },
@@ -1076,20 +1024,7 @@ fun StandardBottomPlayer(
         }
     }
 
-    PopupVisibility(visible = showCastDialog) {
-        DesktopCastDialog(onDismiss = { showCastDialog = false })
-    }
-
-    PopupVisibility(visible = showSleepDialog) {
-        SleepTimerDialog(onDismiss = { showSleepDialog = false })
-    }
-
-    PopupVisibility(visible = showDetailsDialog) {
-        MediaDetailsDialog(
-            song = PlayerState.currentTrack,
-            onDismiss = { showDetailsDialog = false },
-        )
-    }
+    PlayerDialogs(dialogs)
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

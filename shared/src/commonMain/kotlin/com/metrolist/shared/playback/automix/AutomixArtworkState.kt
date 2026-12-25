@@ -22,6 +22,7 @@ class AutomixTimeline(
  */
 data class AutomixArtworkState(
     val transitionId: String,
+    val mixingOrigin: String,
     val outgoingSongId: String,
     val incomingSong: SongItem,
     val outgoingArtworkUrl: String?,

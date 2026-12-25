@@ -554,20 +554,24 @@ fun DesktopWindowScope.TopBarWithPlayer(
                                             modifier = Modifier.weight(1f),
                                             verticalArrangement = Arrangement.Center,
                                         ) {
+                                            val incoming = rememberDesktopAutomixSong()
+                                            val shownTrack = incoming ?: currentTrack
                                             Text(
-                                                currentTrack.title,
+                                                shownTrack.title,
                                                 style = MaterialTheme.typography.bodySmall,
                                                 fontWeight = FontWeight.SemiBold,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,
                                                 color = colorScheme.onPrimaryContainer,
                                                 modifier =
-                                                    Modifier.playbackMarquee(
-                                                        iterations = if (UiState.videoFullscreenObscuresPlayer) 0 else 1,
-                                                    ),
+                                                    Modifier
+                                                        .desktopAutomixTitle(incoming != null && !PlayerState.isExpanded)
+                                                        .playbackMarquee(
+                                                            iterations = if (UiState.videoFullscreenObscuresPlayer) 0 else 1,
+                                                        ),
                                             )
                                             Text(
-                                                currentTrack.artists.displayNames(),
+                                                shownTrack.artists.displayNames(),
                                                 style = MaterialTheme.typography.labelSmall,
                                                 maxLines = 1,
                                                 overflow = TextOverflow.Ellipsis,

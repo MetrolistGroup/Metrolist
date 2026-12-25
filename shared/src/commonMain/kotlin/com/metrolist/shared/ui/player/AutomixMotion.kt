@@ -11,10 +11,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.MotionDurationScale
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
+import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.automix.AUTOMIX_ARTWORK_SETTLE_DURATION_MS
 import com.metrolist.shared.playback.automix.AutomixArtworkState
 import com.metrolist.shared.playback.automix.displayProgress
+import com.metrolist.shared.settings.MixedPlaylists
+import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import kotlinx.coroutines.flow.StateFlow
@@ -58,23 +65,46 @@ class AutomixMotion internal constructor(
     val fraction get() = pressedFraction ?: progress?.fraction
 }
 
-private fun AutomixArtworkState?.activeBlend(songId: String): AutomixArtworkState? {
+private fun AutomixArtworkState?.startedBlend(songId: String?): AutomixArtworkState? {
     val state = this?.settlingArtwork ?: this ?: return null
     if (songId != state.outgoingSongId && songId != state.incomingSongId) return null
     if (state.positionMs < state.startMs || state.handoffMs <= state.startMs) return null
+    return state
+}
+
+/** Keep the incoming title through handoff, even if the player is still loading its normal cover. */
+fun AutomixArtworkState?.automixSong(songId: String?): SongItem? {
+    val state = startedBlend(songId) ?: return null
+    if (songId != state.outgoingSongId || (state.isComplete && songId == state.incomingSongId)) return null
+    // Disabling Mix can leave an already audible splice running until the handoff.
+    return state.incomingSong.takeIf { MixedPlaylists.isMixed(state.mixingOrigin) }
+}
+
+/** Players without a cover collector need only the title change, never the individual clock ticks. */
+@Composable
+fun rememberAutomixSong(
+    source: StateFlow<AutomixArtworkState?>,
+    songId: String?,
+    enabled: Boolean,
+): SongItem? {
+    if (!enabled || songId == null || !MixedPlaylists.hasAny()) return null
+    val blend = rememberActiveBlend(source, songId)
+    return blend.automixSong(songId)?.let { SongMetadataState.displayed(it) }
+}
+
+fun Modifier.automixTitle(incoming: Boolean): Modifier = if (incoming) semantics { liveRegion = LiveRegionMode.Polite } else this
+
+private fun AutomixArtworkState?.activeBlend(songId: String): AutomixArtworkState? {
+    val state = startedBlend(songId) ?: return null
     if (state.isComplete && state.positionMs - maxOf(state.handoffMs, state.endMs) >= AUTOMIX_ARTWORK_SETTLE_DURATION_MS) return null
     return state
 }
 
 @Composable
-fun rememberAutomixMotion(
+private fun rememberActiveBlend(
     source: StateFlow<AutomixArtworkState?>,
-    songId: String?,
-    enabled: Boolean,
-): AutomixMotion? {
-    if (!enabled || songId == null) return null
-    val scale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
-    if (scale <= 0f || rememberReducedMotion()) return null
+    songId: String,
+): AutomixArtworkState? {
     // Only the blend boundaries and transport changes invalidate composition.
     val active by key(source, songId) {
         produceState(source.value.activeBlend(songId)) {
@@ -86,7 +116,19 @@ fun rememberAutomixMotion(
                 }.collect { value = it }
         }
     }
-    val state = active ?: return null
+    return active
+}
+
+@Composable
+fun rememberAutomixMotion(
+    source: StateFlow<AutomixArtworkState?>,
+    songId: String?,
+    enabled: Boolean,
+): AutomixMotion? {
+    if (!enabled || songId == null) return null
+    val scale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+    if (scale <= 0f || rememberReducedMotion()) return null
+    val state = rememberActiveBlend(source, songId) ?: return null
     val complete = songId == state.incomingSongId && (state.isComplete || songId != state.outgoingSongId)
     val visibility = LocalVisualWorkActive.current
     val clock = state.clock

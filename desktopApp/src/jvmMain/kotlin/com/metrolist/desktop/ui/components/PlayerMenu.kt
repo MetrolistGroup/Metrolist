@@ -98,6 +98,7 @@ import com.metrolist.shared.generated.resources.tempo_and_pitch
 import com.metrolist.shared.generated.resources.view_song_info
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayNames
@@ -527,8 +528,8 @@ fun PlayerMenuPanel(
     onToggleFullscreen: (() -> Unit)? = null,
     isFullscreen: Boolean = false,
     overflowActions: List<PlayerMenuAction> = emptyList(),
+    currentTrack: SongItem? = PlayerState.currentTrack,
 ) {
-    val currentTrack = PlayerState.currentTrack
     val playback = LocalPlaybackController.current
     var editingSong by remember { mutableStateOf<SongItem?>(null) }
     editingSong?.let { song ->
@@ -596,7 +597,7 @@ fun PlayerMenuPanel(
                 ArtistState.fetchArtistData(it)
                 onDismiss()
             },
-        thumbnail = PlayerState.currentArtworkUrl,
+        thumbnail = currentTrack?.previewThumbnailUrl,
         isExplicit = currentTrack?.isExplicit == true,
         primaryActions =
             songPrimaryActions(

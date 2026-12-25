@@ -34,6 +34,7 @@ import com.metrolist.shared.generated.resources.stopping_after_current_song
 import com.metrolist.shared.generated.resources.stopping_at_end_of_playlist
 import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.model.RepeatMode
+import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.PlayerMenuAction
@@ -43,7 +44,6 @@ import com.metrolist.shared.ui.components.VintageClassicControls
 import com.metrolist.shared.ui.components.VintageClassicControlsText
 import com.metrolist.shared.ui.components.formatSleepTimerRemaining
 import com.metrolist.shared.ui.components.isLikedAsState
-import com.metrolist.shared.ui.menu.CursorContextMenuState
 import com.metrolist.shared.utils.ShareUrls
 import org.jetbrains.compose.resources.stringResource
 
@@ -53,8 +53,8 @@ internal fun ClassicPlayerTransportControls(
     buttonHeight: Dp,
     modifier: Modifier = Modifier,
     onUserInteract: () -> Unit = {},
+    track: SongItem? = PlayerState.currentTrack,
 ) {
-    val track = PlayerState.currentTrack
     val repeatMode = PlayerState.repeatMode
     VintageClassicControls(
         text =
@@ -122,14 +122,15 @@ internal fun ClassicPlayerTransportControls(
 
 @Composable
 internal fun ClassicPlayerHeaderActions(
-    playerMenu: CursorContextMenuState,
     dialogs: PlayerDialogState,
     overflowActions: List<PlayerMenuAction>,
+    incoming: SongItem?,
 ) {
-    PlayerMoreMenu(playerMenu, dialogs, overflowActions = overflowActions) {
+    val track = incoming ?: PlayerState.currentTrack
+    PlayerMoreMenu(dialogs, overflowActions = overflowActions) {
         ClassicPlayerActionButtons(
-            onShareClick = { PlayerState.currentTrack?.let { AppState.shareLink(ShareUrls.song(it.id), it.title) } },
-            onShowPlayerMenu = { playerMenu.openAnchored() },
+            onShareClick = { track?.let { AppState.shareLink(ShareUrls.song(it.id), it.title) } },
+            onShowPlayerMenu = { dialogs.openTitleMenu(incoming) },
         )
     }
 }

@@ -131,6 +131,7 @@ import kotlin.time.Duration.Companion.milliseconds
 fun FullscreenPlayerContent(
     viewModel: PlayerViewModel,
     currentSong: PlayerViewModel.SongUiModel?,
+    titleSong: PlayerViewModel.SongUiModel?,
     isPlaying: Boolean,
     duration: Long,
     isLiked: Boolean,
@@ -243,6 +244,7 @@ fun FullscreenPlayerContent(
                 }
                 FullscreenControlsOverlay(
                     currentSong = currentSong,
+                    titleSong = titleSong,
                     isPlaying = isPlaying,
                     duration = duration,
                     isLiked = isLiked,
@@ -336,6 +338,7 @@ fun FullscreenPlayerContent(
 @Composable
 private fun FullscreenControlsOverlay(
     currentSong: PlayerViewModel.SongUiModel?,
+    titleSong: PlayerViewModel.SongUiModel?,
     isPlaying: Boolean,
     duration: Long,
     isLiked: Boolean,
@@ -477,14 +480,15 @@ private fun FullscreenControlsOverlay(
 
                     Column {
                         Text(
-                            text = currentSong?.title ?: stringResource(Res.string.unknown),
+                            modifier = Modifier.automixTitle(titleSong?.id != currentSong?.id),
+                            text = titleSong?.title ?: stringResource(Res.string.unknown),
                             style = MaterialTheme.typography.titleLarge,
                             fontWeight = FontWeight.Bold,
                             color = Color.White,
                             maxLines = 1,
                         )
                         PlayerArtistLine(
-                            artists = currentSong?.artists,
+                            artists = titleSong?.artists,
                             onNavigateToArtist = onNavigateToArtist,
                             style = MaterialTheme.typography.titleMedium,
                             color = Color.White.copy(alpha = 0.7f),
