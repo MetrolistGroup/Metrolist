@@ -83,7 +83,6 @@
     <string name="search_lyrics">Търси текстове</string>
     <string name="edit_song">Редактирай песен</string>
     <string name="song_title">Заглавие на песен</string>
-    <string name="song_artists">Изпълнители на песен</string>
     <string name="save">Запази</string>
     <string name="edit_playlist">Редактирай плейлист</string>
     <string name="create_playlist">Създаване на плейлист</string>
@@ -237,8 +236,6 @@
     <string name="artist">Изпълнител</string>
     <string name="artist_latest_release">Най-ново издание</string>
     <string name="error_occurred">Възникна грешка</string>
-    <string name="lyrics_romanization_enable">Текстове с латински букви</string>
-    <string name="lyrics_romanization_enable_description">Показва с латински букви как се произнасят текстове на езици като японски, корейски или руски</string>
     <string name="remove_from_favorites">Премахване от любими</string>
     <string name="start_typing_to_search_music">Започнете да пишете, за да търсите в YouTube Music</string>
     <string name="subscribers">Абонати</string>
@@ -365,7 +362,6 @@
     <string name="imported_playlist">Внесен плейлист</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Напредък на внасянето на плейлист</string>
-    <string name="startup_error_title">Грешка при стартиране на Metrolist</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -545,7 +541,6 @@
     <string name="settings_devtools_overview">Клиенти за възпроизвеждане и диагностични журнали</string>
     <string name="settings_discord_overview">Активност в профила, шаблони и бутони с връзки</string>
     <string name="settings_lastfm_overview">Отчети за слушане, състояние на възпроизвеждането и интервали</string>
-    <string name="settings_listenbrainz_overview">Отчети за слушане и състояние на възпроизвеждането</string>
     <string name="settings_listen_together_overview">Сървър, заявки за присъединяване и предложения за песни</string>
     <string name="settings_device_connect_overview">Устройства наблизо, сдвояване и отдалечено възпроизвеждане</string>
     <string name="settings_release_overview">Бележки по версията и опции за инсталиране</string>
@@ -576,7 +571,6 @@
     <string name="settings_translation_formality_summary">Изберете официален или неофициален език за преводите на DeepL</string>
     <string name="settings_discord_advanced_summary">Показване на шаблони за активност и собствени бутони с връзки</string>
     <string name="settings_discord_activity_type_summary">Изберете как Discord описва музикалната ви активност</string>
-    <string name="settings_discord_activity_name_summary">Име, показвано до типа активност в Discord</string>
     <string name="settings_discord_link_button_summary">Показване на бутон с връзка в профила ви в Discord</string>
     <string name="settings_quick_add_summary">Плейлист за бутона Добавяне към плейлист в Android Auto</string>
     <string name="settings_room_server_summary">Изберете сървъра, който свързва участниците в стаята</string>
