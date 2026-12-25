@@ -84,8 +84,6 @@
     <string name="ai_translation_enable">Oversæt sangtekster</string>
     <string name="artist_latest_release">Seneste udgivelse</string>
     <string name="error_occurred">Der opstod en fejl</string>
-    <string name="lyrics_romanization_enable">Sangtekster med latinske bogstaver</string>
-    <string name="lyrics_romanization_enable_description">Vis med latinske bogstaver, hvordan sangtekster på sprog som japansk, koreansk eller russisk udtales</string>
     <string name="remove_from_favorites">Fjern fra favoritter</string>
     <string name="start_typing_to_search_music">Begynd at skrive for at søge på YouTube Music</string>
     <string name="subscribers">Abonnenter</string>
@@ -196,7 +194,6 @@
     <!-- Desktop state / cache / update / sidebar / logs -->
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Status for import af afspilningslister</string>
-    <string name="startup_error_title">Fejl ved start af Metrolist</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -364,7 +361,6 @@
     <string name="settings_devtools_overview">Afspilningsklienter og diagnoselogfiler</string>
     <string name="settings_discord_overview">Profilaktivitet, skabeloner og linkknapper</string>
     <string name="settings_lastfm_overview">Lytterapporter, afspilningsstatus og tidsindstillinger</string>
-    <string name="settings_listenbrainz_overview">Lytterapporter og afspilningsstatus</string>
     <string name="settings_listen_together_overview">Server, anmodninger om adgang og sangforslag</string>
     <string name="settings_device_connect_overview">Enheder i nærheden, parring og fjernafspilning</string>
     <string name="settings_release_overview">Versionsnoter og installationsmuligheder</string>
@@ -395,7 +391,6 @@
     <string name="settings_translation_formality_summary">Vælg formelt eller uformelt sprog til DeepL-oversættelser</string>
     <string name="settings_discord_advanced_summary">Vis aktivitetsskabeloner og egne linkknapper</string>
     <string name="settings_discord_activity_type_summary">Vælg, hvordan Discord beskriver din musikaktivitet</string>
-    <string name="settings_discord_activity_name_summary">Navn vist ved siden af aktivitetstypen på Discord</string>
     <string name="settings_discord_link_button_summary">Vis en linkknap på din Discord-profil</string>
     <string name="settings_quick_add_summary">Playliste til knappen Føj til playliste i Android Auto</string>
     <string name="settings_room_server_summary">Vælg den server, der forbinder rummets medlemmer</string>
