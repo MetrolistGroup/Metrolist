@@ -163,6 +163,7 @@ internal fun rememberPreparedAdjacentArtwork(
     urls: List<String>,
     size: IntSize,
     isActive: Boolean,
+    heldUrls: () -> List<String>,
 ): Map<String, PlayerTrackArtwork> {
     val context = LocalPlatformContext.current
     // A resized player needs covers decoded at its new size.
@@ -170,8 +171,8 @@ internal fun rememberPreparedAdjacentArtwork(
     LaunchedEffect(urls, size, isActive, context) {
         if (!isActive) prepared.clear()
         if (!isActive || size.width <= 0 || size.height <= 0) return@LaunchedEffect
-        // A held cover may outlive the neighbor list for a moment, so only trim once the map grows.
-        if (prepared.size > MAX_PREPARED_ADJACENT_ARTWORK) prepared.keys.retainAll(urls.toSet())
+        // A cover held by a settling swipe is still on screen after it leaves the neighbor list.
+        if (prepared.size > MAX_PREPARED_ADJACENT_ARTWORK) prepared.keys.retainAll((urls + heldUrls()).toSet())
         urls.filter { it.isNotBlank() && it !in prepared }.forEach { url ->
             launch {
                 val artwork =

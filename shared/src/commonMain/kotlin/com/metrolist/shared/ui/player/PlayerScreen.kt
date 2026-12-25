@@ -1645,7 +1645,12 @@ fun PlayerScreen(
                     !(useLandscapeLayout && (useTabletLayout || landscapeQueueVisible))
             val showsAdjacentBackground = swipesFullscreenBackground && artworkSwipeEnabled && isScreenVisible
             val preparedAdjacentArtwork =
-                rememberPreparedAdjacentArtwork(artworkPrefetchUrls, artworkRequestSize, showsAdjacentBackground)
+                rememberPreparedAdjacentArtwork(
+                    urls = artworkPrefetchUrls,
+                    size = artworkRequestSize,
+                    isActive = showsAdjacentBackground && showFullscreenThumbnailBackground,
+                    heldUrls = { listOfNotNull(fullscreenSwipeState.leftUrl, fullscreenSwipeState.rightUrl) },
+                )
             val adjacentGradientColors = remember { mutableStateMapOf<String, List<Color>>() }
             val adjacentQueueItems =
                 listOfNotNull(uiState.previousQueueIndex(), uiState.nextQueueIndex()).mapNotNull { uiState.queueItems.getOrNull(it) }
