@@ -902,7 +902,6 @@
     <string name="remove_dislike">डिस्लाइक हटाउनुहोस्</string>
     <string name="remove_from_favorites">मनपर्नेबाट हटाउनुहोस्</string>
     <string name="remove_selected_count">हटाउनुहोस् (%1$d)</string>
-    <string name="rename_playlist">प्लेलिस्टको नाम परिवर्तन गर्नुहोस्</string>
     <string name="save_episode">एपिसोड सेभ गर्नुहोस्</string>
     <string name="search_recognized_songs">गीतहरू खोज्नुहोस्</string>
     <string name="search_songs">गानाहरू खोज्नुहोस्</string>
