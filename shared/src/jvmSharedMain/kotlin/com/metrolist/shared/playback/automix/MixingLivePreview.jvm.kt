@@ -117,6 +117,7 @@ actual class MixingLivePreview actual constructor(
         withContext(Dispatchers.IO) {
             val job = coroutineContext.job
             val isCancelled = { closed || !job.isActive }
+            val generation = AutomixCache.generation
             try {
                 val directory = checkNotNull(Automix.previewDirectory) { "Automix is unsupported" }
                 // Only one editor previews at a time. Drop the previous session, including any abandoned files.
@@ -126,15 +127,15 @@ actual class MixingLivePreview actual constructor(
                 val incomingFile = File(incoming.path)
                 val outgoingPart = AutomixWindow.around(current.outgoingStartMs / 1000.0)
                 val incomingPart = AutomixWindow.around(current.incomingStartMs / 1000.0)
-                val first = decode(directory, outgoingFile, null, outgoingPart, isCancelled)
+                val first = decode(directory, outgoingFile, null, outgoingPart, generation, isCancelled)
                 val rate = first.pcm.sampleRate
                 this@MixingLivePreview.outgoing = first
-                this@MixingLivePreview.incoming = decode(directory, incomingFile, rate, incomingPart, isCancelled)
+                this@MixingLivePreview.incoming = decode(directory, incomingFile, rate, incomingPart, generation, isCancelled)
                 readyState.value = true
-                val wholeOutgoing = decode(directory, outgoingFile, rate, AutomixWindow.WHOLE, isCancelled)
+                val wholeOutgoing = decode(directory, outgoingFile, rate, AutomixWindow.WHOLE, generation, isCancelled)
                 this@MixingLivePreview.outgoing = wholeOutgoing
                 waveformState.value = MixPreviewWaveforms(outgoing = loudnessPeaks(wholeOutgoing.pcm, isCancelled))
-                val wholeIncoming = decode(directory, incomingFile, rate, AutomixWindow.WHOLE, isCancelled)
+                val wholeIncoming = decode(directory, incomingFile, rate, AutomixWindow.WHOLE, generation, isCancelled)
                 this@MixingLivePreview.incoming = wholeIncoming
                 waveformState.value =
                     MixPreviewWaveforms(waveformState.value.outgoing, loudnessPeaks(wholeIncoming.pcm, isCancelled))
@@ -156,6 +157,7 @@ actual class MixingLivePreview actual constructor(
         source: File,
         rate: Int?,
         window: AutomixWindow,
+        generation: Long,
         isCancelled: () -> Boolean,
     ): PreviewTrack {
         val file = File(directory, "${System.nanoTime()}.f32")
@@ -179,7 +181,7 @@ actual class MixingLivePreview actual constructor(
                 throw MixCancelledException()
             }
             opened += decoded.pcm
-            Automix.sharePreview(source, decoded, window)
+            Automix.sharePreview(source, decoded, window, generation)
         }
         return PreviewTrack(
             decoded.pcm,

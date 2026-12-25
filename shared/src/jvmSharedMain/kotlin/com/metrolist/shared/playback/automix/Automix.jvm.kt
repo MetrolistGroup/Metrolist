@@ -190,7 +190,10 @@ actual object Automix {
         source: File,
         track: DecodedAutomixTrack,
         window: AutomixWindow,
+        generation: Long,
     ) {
+        // The cache was cleared while this preview was still decoding.
+        if (generation != AutomixCache.generation) return
         synchronized(previews) { previews[source] = track to window }
     }
 
