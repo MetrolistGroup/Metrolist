@@ -110,12 +110,8 @@ internal fun MetroProgress(
             val backward = skip !== transitionState.lastSeenSkip && skip.backwardDestination == songId
             transitionState.lastSeenSkip = skip
             if (animate && !isDragging) {
-                val startPosition =
-                    if (transitionState.isTransitioning) {
-                        transitionState.headFraction.value
-                    } else {
-                        transitionState.lastSongProgress.coerceIn(0f, 1f)
-                    }
+                val startPosition = transitionState.lastSongProgress
+                var completed = false
                 transitionState.isTransitioning = true
                 try {
                     if (backward) {
@@ -148,13 +144,12 @@ internal fun MetroProgress(
                         transitionState.headFraction.snapTo(0f)
                         transitionState.alpha.snapTo(1f)
                     }
+                    completed = true
                 } finally {
-                    // Only clear transition state if not superseded by a newer rapid skip.
-                    if (transitionState.previousSongId == songId) {
-                        transitionState.currentTrackSongId = songId
-                        transitionState.lastSongProgress = 0f
-                        transitionState.isTransitioning = false
-                    }
+                    // A rapid skip cancels this before its own transition starts, and that one continues from here.
+                    transitionState.currentTrackSongId = songId
+                    transitionState.lastSongProgress = if (completed) 0f else transitionState.headFraction.value
+                    transitionState.isTransitioning = false
                 }
             } else {
                 transitionState.currentTrackSongId = songId
