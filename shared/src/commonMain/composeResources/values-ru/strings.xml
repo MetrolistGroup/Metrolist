@@ -146,7 +146,6 @@
     <string name="select_songs">Выбрать песни</string>
     <string name="edit_song">Редактировать трек</string>
     <string name="song_title">Название песни</string>
-    <string name="song_artists">Исполнители песни</string>
     <string name="save">Сохранить</string>
     <string name="edit_playlist">Редактировать плейлист</string>
     <string name="edit_playlist_cover">Изменить обложку альбома</string>
@@ -154,7 +153,6 @@
     <string name="playlist_cover_local_description">Изменить обложку на этом устройстве, не затрагивая YouTube Music.</string>
     <string name="playlist_cover_youtube">Синхронизировать с YouTube Music</string>
     <string name="edit_playlist_cover_note">Для синхронизации обложки плейлиста с YouTube Music требуется аккаунт Google, подтверждённый по номеру телефона.</string>
-    <string name="edit_playlist_cover_note_wait">После выбора изображения подождите немного, пока новая обложка появится в вашем плейлисте</string>
     <string name="choose_from_library">Выбрать из библиотеки</string>
     <string name="remove_custom_image">Удалить изменённую обложку</string>
     <string name="playlist_cover_update_failed">Не удалось обновить обложку альбома</string>
@@ -745,7 +743,6 @@
     <string name="legacy_recovery_export_failed">Не удалось экспортировать старую библиотеку</string>
     <string name="foreign_import_success">Импортировано %1$d треков, %2$d понравившихся, %3$d плейлистов и %4$d прослушиваний</string>
     <string name="foreign_import_unsupported">Этот файл не является резервной копией поддерживаемого музыкального приложения</string>
-    <string name="foreign_import_failed">Ошибка импорта: %1$s</string>
     <string name="foreign_import_error_generic">Не удалось импортировать резервную копию</string>
     <string name="backup_sensitive_title">Конфиденциальная резервная копия</string>
     <string name="backup_sensitive_message">Резервные копии содержат ваши ключи API, учётные данные аккаунтов, файлы cookie авторизации, токены сессий и другую конфиденциальную информацию. Любой, у кого окажется этот файл, сможет получить доступ к вашим аккаунтам. Храните его в надёжном месте и никому не передавайте.</string>
@@ -789,7 +786,6 @@
     <string name="listenbrainz_invalid_server_url">Введите http- или https-адрес</string>
     <string name="scrobble_create_account">Создать аккаунт</string>
     <string name="scrobbling">Скробблинг</string>
-    <string name="scrobble_service">Сервис</string>
     <string name="scrobble_connected_as">Подключено как %1$s</string>
     <string name="sonosphere_enable_description">Отправлять прослушанные треки в Sonosphere</string>
     <string name="sonosphere_now_playing_description">Показывать текущий трек в Sonosphere</string>
@@ -1074,7 +1070,6 @@
     <string name="album_load_error">Ошибка загрузки альбома</string>
     <string name="album_no_songs">В этом альбоме нет песен</string>
     <string name="already_in_playlist">Уже добавлено</string>
-    <string name="already_in_playlist_name">Уже в %1$s</string>
     <string name="animated_gradient">Анимированный градиент</string>
     <string name="artist">Исполнитель</string>
     <string name="artist_latest_release">Последний релиз</string>
@@ -1096,8 +1091,6 @@
     <string name="clear_section">Очистить %1$s</string>
     <string name="clear_selection">Очистить выделение</string>
     <string name="client">Клиент</string>
-    <string name="collection_sort_newest">Новое</string>
-    <string name="collection_sort_oldest">Старое</string>
     <string name="play_oldest_first">Проиграть с самого старого</string>
     <string name="compact_rounded">Компактный скруглённый</string>
     <string name="configured">Настроен</string>
@@ -1205,12 +1198,9 @@
     <string name="local_file">Локальный файл</string>
     <string name="lock_queue">Заблокировать очередь</string>
     <string name="login_failed_with_error">Ошибка входа: %1$s</string>
-    <string name="lyrics_romanization_as_main_description">Показывает оригинальную строку внизу. Подсветка слов остаётся только на оригинальном тексте.</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line">Определять кириллицу построчно</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">Полезно для песен, смешивающих несколько кириллических языков</string>
     <string name="lyrics_romanization_display">Отображение</string>
-    <string name="lyrics_romanization_enable">Тексты песен латиницей</string>
-    <string name="lyrics_romanization_enable_description">Показывать латинскими буквами, как произносятся слова песен, например на японском, корейском или русском языке</string>
     <string name="lyrics_romanization_languages_description">Для точного пиньиня в строках только с китайскими иероглифами требуется режим ИИ-романизации</string>
     <string name="lyrics_romanization_larger_text">Крупнее: романизация или текст песни</string>
     <string name="lyrics_romanization_larger_text_description">Выберите, что отображать крупнее при одновременном показе текста песни и романизации.</string>
@@ -1231,7 +1221,6 @@
     <string name="move_to_top">Переместить вверх</string>
     <string name="move_up">Переместить вверх</string>
     <string name="no_editable_playlists">Нет редактируемых плейлистов</string>
-    <string name="no_lyrics_provider_results">Источник не вернул результатов</string>
     <string name="no_matches">Нет совпадений</string>
     <string name="no_newer_metadata">Новые метаданные не обнаружены</string>
     <string name="no_playable_items">Не найдено воспроизводимых элементов</string>
@@ -1249,7 +1238,6 @@
     <string name="playlist_metadata_unavailable">Метаданные плейлиста недоступны</string>
     <string name="playlist_unavailable">Плейлист недоступен</string>
     <string name="playlist_update_failed">Не удалось обновить плейлист</string>
-    <string name="play_playlist">Воспроизвести плейлист</string>
     <string name="play_track_by_artist">Воспроизвести %1$s от %2$s</string>
     <string name="podcast">Подкаст</string>
     <string name="profile">Профиль</string>
@@ -1278,7 +1266,6 @@
     <string name="remove_from_favorites">Удалить из Любимых</string>
     <string name="remove_from_recent_question">Удалить из недавних?</string>
     <string name="remove_from_saved_episodes">Удалить из сохраненных выпусков</string>
-    <string name="remove_from_speed_dial">Удалить из Быстрого выбора</string>
     <string name="remove_recent_search_description">Удалить «%1$s» из недавних запросов?</string>
     <string name="remove_recent_search_item_description">Удалить «%1$s» из недавних запросов?</string>
     <string name="remove_recent_search_question">Удалить недавний запрос?</string>
@@ -1304,7 +1291,6 @@
     <string name="share_podcast">Поделиться подкастом</string>
     <string name="share_song">Поделиться песней</string>
     <string name="share_song_to_story">Поделиться в истории</string>
-    <string name="shuffle_playlist">Перемешать плейлист</string>
     <string name="sign_in_on_tv">Войти на ТВ</string>
     <string name="sign_in_to_youtube_music">Войти в YouTube Music</string>
     <string name="choose_youtube_channel">Выберите канал YouTube</string>
@@ -1505,12 +1491,6 @@
         <item quantity="many">%1$d песен</item>
         <item quantity="other">%1$d песен</item>
     </plurals>
-    <plurals name="statistics_tracks">
-        <item quantity="one">%1$d трек</item>
-        <item quantity="few">%1$d трека</item>
-        <item quantity="many">%1$d треков</item>
-        <item quantity="other">%1$d треков</item>
-    </plurals>
     <plurals name="stored_remove_selected_title">
         <item quantity="one">Удалить %1$d песню с устройства?</item>
         <item quantity="few">Удалить %1$d песни с устройства?</item>
@@ -1647,7 +1627,6 @@
     <string name="cast_stream_unreachable">Колонка не запросила аудиопоток. Убедитесь, что брандмауэр разрешает входящие потоковые подключения от колонки и оба устройства находятся в одной сети.</string>
     <string name="cast_sonos_upnp_disabled">Sonos блокирует Metrolist. В приложении Sonos откройте раздел «Учетная запись» &gt; «Конфиденциальность и безопасность» &gt; «Безопасность подключения» и включите UPnP.</string>
     <string name="cast_receiver_taken_over">Трансляция завершена, так как на этой колонке началось воспроизведение другого контента.</string>
-    <string name="lyrics_romanize_as_main">Романизированный текст как основной</string>
     <string name="lyrics_romanization_syllable_title">Романизация по слогам под словами</string>
     <string name="lyrics_romanization_syllable_description">Показывать романизацию под каждым словом в тексте с пословной синхронизацией (как Apple Music)</string>
     <string name="username">Имя пользователя</string>
@@ -2077,8 +2056,6 @@
     <string name="queued">В очереди</string>
     <string name="stop_downloading">Остановить скачивание</string>
     <string name="drag_to_reorder_x">Перетащите %1$s для изменения порядка</string>
-    <string name="refresh_home">Обновить Главную</string>
-    <string name="search_ellipsis">Поиск…</string>
     <string name="close_fullscreen_player">Закрыть полноэкранный плеер</string>
     <string name="exit_expanded_mode">Выйти из расширенного режима</string>
     <string name="close_search">Закрыть поиск</string>
@@ -2203,7 +2180,6 @@
     <string name="listenbrainz_connected_as">Подключено как %1$s</string>
     <string name="update_downloading_manager">Загрузка менеджера обновлений</string>
     <string name="update_failed">Обновление провалено</string>
-    <string name="update_available">Доступно обновление</string>
     <string name="listenbrainz_connect_failed">Ошибка подключения</string>
     <!-- Desktop: history screen -->
     <!-- Desktop: artist screen -->
@@ -2413,7 +2389,6 @@
     <string name="import_error_no_library_matches">Не удалось сопоставить треки с музыкальной библиотекой</string>
     <string name="import_error_generic">Ошибка импорта</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Ошибка запуска Metrolist</string>
     <!-- Player control button labels -->
     <string name="video_viewer">Видеоплеер</string>
     <string name="subtitles">Субтитры</string>
@@ -2629,8 +2604,6 @@
     <string name="ai_badge">ИИ</string>
     <string name="ai_badge_description">Помечено YouTube Music как созданное с помощью ИИ</string>
     <string name="live">Прямой эфир</string>
-    <string name="playback_event_log_raw_description">Постоянная диагностика воспроизведения. При сбое воспроизведения скопируйте или экспортируйте этот необработанный журнал.</string>
-    <string name="playback_event_log_raw_empty">События воспроизведения пока не зарегистрированы. Воспроизведите трек, чтобы собрать диагностические данные.</string>
     <string name="application_failure_log_raw_description">Здесь записываются события воспроизведения и сбои приложения. События интерфейса не записываются.</string>
     <string name="application_failure_log_raw_empty">Событий пока не записано.</string>
     <string name="import_error_playlist_tracks_unavailable">Не удалось загрузить треки плейлиста из %1$s. Экспортируйте плейлист и вставьте список треков.</string>
@@ -2638,13 +2611,10 @@
     <string name="audio_boost">Предусилитель</string>
     <string name="equalizer_usage_warning">Команда Metrolist не несёт ответственности за использование MetroEQ.</string>
     <string name="playlist_cover_updated">Обновлена обложка плейлиста</string>
-    <string name="playlist_cover_removed">Удалена обложка плейлиста</string>
     <string name="login">Войти</string>
     <string name="app_version">Версия приложения</string>
     <string name="yeah">Ага!</string>
     <string name="navigation">Навигация</string>
-    <string name="import_youtube_playlist">Импортировать плейлист из YouTube</string>
-    <string name="scrobble_login_failed">Не удалось войти</string>
     <string name="together">Together</string>
     <string name="equalizer_create_custom">Создать свой эквалайзер</string>
     <string name="equalizer_band_gain">%1$s Гц · %2$s дБ</string>
@@ -2656,17 +2626,14 @@
     <string name="linear">Линейный</string>
     <string name="recognize">Распознать</string>
     <string name="select">Выбрать</string>
-    <string name="settings_storage_used">%1$s занято</string>
     <string name="slider">Слайдер</string>
     <string name="video_id">ID видео</string>
     <string name="genres">Жанры</string>
-    <string name="current_version">Текущая версия</string>
     <string name="guest">Гость</string>
     <string name="leave_room">Выйти из комнаты</string>
     <string name="charts">Хит-парады</string>
     <string name="album_charts">Топ альбомов</string>
     <string name="recap_playlists">Итоговые плейлисты</string>
-    <string name="settings_default">По умолчанию</string>
     <string name="apply">Применить</string>
     <string name="max_delay">Максимальная задержка: %1$ds</string>
     <string name="blocked_users">Заблокированные пользователи</string>
@@ -2679,22 +2646,8 @@
     <string name="reconnect">Переподключиться</string>
     <string name="all">Все</string>
     <string name="errors">Ошибки</string>
-    <string name="done_editing">Завершить редактирование</string>
     <string name="offset">Смещение</string>
-    <string name="add_to_bottom_of_queue">Добавить в конец очереди</string>
-    <string name="add_to_top_of_queue">Добавить в начало очереди</string>
     <string name="selected">Выбрано</string>
-    <string name="auto_playlist_liked_title">Понравившиеся</string>
-    <string name="auto_playlist_liked_subtitle">Любимые треки</string>
-    <string name="auto_playlist_downloaded_title">Скачанные</string>
-    <string name="auto_playlist_downloaded_subtitle">Офлайн-треки</string>
-    <string name="auto_playlist_top_title">Мой топ-100</string>
-    <string name="auto_playlist_top_subtitle">Ваш топ треков</string>
-    <string name="auto_playlist_cached_title">В кэше</string>
-    <string name="auto_playlist_cached_subtitle">Песни в кэше</string>
-    <string name="auto_playlist_uploaded_title">Загруженные</string>
-    <string name="auto_playlist_uploaded_subtitle">Ваши загруженные песни</string>
-    <string name="import_status_matching_tracks">Сопоставляем трек %1$d из %2$d: %3$s…</string>
     <string name="canvas">Заставка Canvas</string>
     <string name="canvas_cache">Кэш Canvas</string>
     <string name="library_grid_columns">Столбцы библиотеки</string>
@@ -2954,7 +2907,6 @@
     <string name="settings_devtools_overview">Клиенты воспроизведения и журналы диагностики</string>
     <string name="settings_discord_overview">Активность профиля, шаблоны и кнопки со ссылками</string>
     <string name="settings_lastfm_overview">Отчёты о прослушиваниях, статус воспроизведения и интервалы</string>
-    <string name="settings_listenbrainz_overview">Отчёты о прослушиваниях и статус воспроизведения</string>
     <string name="settings_listen_together_overview">Сервер, запросы на вход и предложения песен</string>
     <string name="settings_device_connect_overview">Устройства поблизости, сопряжение и удалённое воспроизведение</string>
     <string name="settings_release_overview">Сведения о версии и варианты установки</string>
@@ -2986,7 +2938,6 @@
     <string name="settings_translation_formality_summary">Выберите формальный или неформальный стиль перевода DeepL</string>
     <string name="settings_discord_advanced_summary">Показывать шаблоны активности и собственные кнопки со ссылками</string>
     <string name="settings_discord_activity_type_summary">Выберите, как Discord обозначает вашу музыкальную активность</string>
-    <string name="settings_discord_activity_name_summary">Название рядом с типом активности в Discord</string>
     <string name="settings_discord_link_button_summary">Показывать кнопку со ссылкой в профиле Discord</string>
     <string name="settings_quick_add_summary">Плейлист для кнопки добавления в плейлист в Android Auto</string>
     <string name="settings_room_server_summary">Выберите сервер, который соединяет участников комнаты</string>
@@ -3102,7 +3053,6 @@
     <string name="car_lights_auto_connect_description">Подключаться к сохранённой подсветке в зоне действия, пока запущен Metrolist</string>
     <string name="car_lights_auto_connect_description_legacy">Подключаться, пока Metrolist открыт или воспроизводит музыку. Android 10 и 11 ограничивают фоновое сканирование.</string>
     <string name="car_lights_zone_all">Цвет подсветки</string>
-    <string name="car_lights_status">Состояние</string>
     <string name="car_lights_status_off">Не подключено</string>
     <string name="car_lights_status_waiting">Ожидание %1$s</string>
     <string name="car_lights_status_connecting">Подключение к %1$s</string>
