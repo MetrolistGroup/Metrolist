@@ -107,7 +107,13 @@ class TransitionEditorState(
     }
 
     val overlapSeconds: Double get() = beatOffset(bars * BEATS_PER_BAR)
-    val limits get() = transitionStartLimits(outgoingDuration, incomingDuration, overlapSeconds)
+    val limits
+        get() =
+            if (timedSeconds == null) {
+                transitionStartLimits(outgoingDuration, incomingDuration, overlapSeconds)
+            } else {
+                transitionStartLimits(outgoingDuration, incomingDuration, overlapSeconds, releaseSeconds = 0.0)
+            }
     val beatMatched: Boolean get() = beatMatch && beatMatchable
     val isAuto: Boolean get() = presetId == AUTO_PRESET_ID
     val isNone: Boolean get() = presetId == MixingPresets.NONE.id

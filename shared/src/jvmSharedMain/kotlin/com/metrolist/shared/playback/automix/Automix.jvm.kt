@@ -193,7 +193,7 @@ actual object Automix {
         val outgoingAnalysis: Long?,
         val incomingAnalysis: Long?,
         val gain: Float,
-        val outputSampleRate: Int?,
+        val outputSampleRate: Int,
         val spec: MixingTransitionSpec,
     )
 
@@ -354,7 +354,7 @@ actual object Automix {
         positionMs: () -> Long,
         isCurrent: () -> Boolean = { true },
         lead: Long = AUTOMIX_REPLACE_LEAD_MS,
-        outputSampleRate: Int? = null,
+        outputSampleRate: Int,
         incomingGain: Float = next.normalizationGain() / current.normalizationGain(),
     ): AutomixTransition? {
         try {
@@ -414,7 +414,7 @@ actual object Automix {
         incomingId: String,
         incomingFile: File,
         incomingGain: Float,
-        outputSampleRate: Int?,
+        outputSampleRate: Int,
         isCancelled: () -> Boolean,
         pair: MixingPair?,
         planned: MixingTransitionSpec?,
@@ -751,7 +751,7 @@ actual object Automix {
         workDirectory: File,
         id: String,
         source: File,
-        rate: Int?,
+        rate: Int,
         unplanned: AutomixWindow,
         span: ClosedFloatingPointRange<Double>?,
         isCancelled: () -> Boolean,
@@ -769,7 +769,7 @@ actual object Automix {
             val preview = synchronized(previews) { previews[source] }
             if (preview != null) {
                 val (track, window) = preview
-                if ((rate == null || rate == track.pcm.sampleRate) && covers(track.startSeconds, track.startSeconds + window.seconds)) {
+                if (rate == track.pcm.sampleRate && covers(track.startSeconds, track.startSeconds + window.seconds)) {
                     val pcm = runCatching { FileStereoPcm(track.pcm.file, track.pcm.sampleRate) }.getOrNull()
                     if (pcm != null) return DecodedAutomixTrack(pcm, null, track.startSeconds)
                 }
@@ -781,7 +781,7 @@ actual object Automix {
             val parts = file.nameWithoutExtension.split('@')
             if (parts.size != 3 || parts[0].substringBeforeLast('.') != song) continue
             val existingRate = parts[1].toIntOrNull() ?: continue
-            if (existingRate <= 0 || (rate != null && existingRate != rate)) continue
+            if (existingRate <= 0 || existingRate != rate) continue
             val start = (parts[2].toLongOrNull() ?: continue) / 1000.0
             val duration = file.length() / (existingRate * 8.0)
             if (duration < 1.0) continue

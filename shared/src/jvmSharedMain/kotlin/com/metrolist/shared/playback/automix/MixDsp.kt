@@ -127,37 +127,73 @@ private class Cascade(
     ) = second.process(channel, first.process(channel, x))
 }
 
+// The crossover rotates phase even at unity. Keep it warm, but fade across bypass so long
+// neutral sections (including the splice boundaries) still have the original phase.
+private class CrossoverBypass(
+    sampleRate: Int,
+) {
+    private val step = 1.0 / (sampleRate * 0.01)
+    private var wet = 0.0
+
+    fun blend(
+        channel: Int,
+        dry: Double,
+        filtered: Double,
+        neutral: Boolean,
+    ): Double {
+        if (neutral && wet == 0.0) return dry
+        if (!neutral && wet == 1.0) return filtered
+        if (channel == 0) wet = (wet + if (neutral) -step else step).coerceIn(0.0, 1.0)
+        return dry + (filtered - dry) * wet
+    }
+}
+
 /** Splits at 300 Hz and 4 kHz into three bands, each with its own gain. */
 internal class ThreeBandEq(
     sampleRate: Int,
 ) {
+    private val bypass = CrossoverBypass(sampleRate)
     private val highPass4k = Cascade(sampleRate, false, HIGH_CROSSOVER_HZ)
     private val lowPass4k = Cascade(sampleRate, true, HIGH_CROSSOVER_HZ)
     private val highPass300 = Cascade(sampleRate, false, LOW_CROSSOVER_HZ)
     private val lowPass300 = Cascade(sampleRate, true, LOW_CROSSOVER_HZ)
+    private var neutral = true
+    private var lowGain = 1.0
+    private var midGain = 1.0
+    private var highGain = 1.0
 
-    /** The filters keep running while neutral, so a band moving off 0.5 starts from settled state. */
-    fun process(
-        channel: Int,
-        x: Double,
+    fun setControls(
         low: Double,
         mid: Double,
         high: Double,
-        neutral: Boolean,
+    ) {
+        neutral = isNeutral(low) && isNeutral(mid) && isNeutral(high)
+        // Fade from the last band gains. The EQ curve itself jumps to unity at neutral.
+        if (neutral) return
+        lowGain = eqGain(low)
+        midGain = eqGain(mid)
+        highGain = eqGain(high)
+    }
+
+    fun process(
+        channel: Int,
+        x: Double,
     ): Double {
         val highBand = highPass4k.process(channel, x)
         val rest = lowPass4k.process(channel, x)
         val midBand = highPass300.process(channel, rest)
         val lowBand = lowPass300.process(channel, rest)
-        return if (neutral) x else lowBand * low + midBand * mid + highBand * high
+        val filtered = lowBand * lowGain + midBand * midGain + highBand * highGain
+        return bypass.blend(channel, x, filtered, neutral)
     }
 }
 
-/** Splits at [hz] into bass and the rest, each with its own gain; equal gains leave the signal untouched. */
+/** Splits at [hz] into bass and the rest, each with its own gain. */
 internal class BassSplit(
     sampleRate: Int,
     hz: Double,
 ) {
+    private val bypass = CrossoverBypass(sampleRate)
     private val lowPass = Cascade(sampleRate, true, hz)
     private val highPass = Cascade(sampleRate, false, hz)
 
@@ -169,36 +205,43 @@ internal class BassSplit(
     ): Double {
         val low = lowPass.process(channel, x)
         val high = highPass.process(channel, x)
-        return if (abs(bass - rest) < 1e-6) x * rest else low * bass + high * rest
+        return bypass.blend(channel, x * rest, low * bass + high * rest, abs(bass - rest) < 1e-6)
     }
 }
 
-/** One low- or high-pass section steered by the filter control; bypassed at its center. */
+/** Keep both histories warm. A low-pass section's output is not a valid starting state for a 20 Hz high-pass. */
 internal class SweepFilter(
-    private val sampleRate: Int,
+    sampleRate: Int,
 ) {
-    private val biquad = Biquad(sampleRate)
-    private var active = false
-    private var lastHz = -1
-    private var lastLowPass = false
+    private val lowPass = Biquad(sampleRate)
+    private val highPass = Biquad(sampleRate)
+    private var lowHz = 0
+    private var highHz = 0
+    private var wet = 0.0
 
     fun setControl(control: Double) {
-        val (lowPass, hz) =
-            filterCutoffHz(control) ?: run {
-                active = false
-                return
-            }
-        active = true
-        if (hz == lastHz && lowPass == lastLowPass) return
-        lastHz = hz
-        lastLowPass = lowPass
-        biquad.set(lowPass, hz.toDouble(), filterQ(control))
+        val cutoff = filterCutoffHz(control)
+        val low = if (cutoff?.first == true) cutoff.second else 16000
+        val high = if (cutoff?.first == false) cutoff.second else 20
+        if (low != lowHz) {
+            lowHz = low
+            lowPass.set(true, low.toDouble(), if (control < 0.5) filterQ(control) else BUTTERWORTH_Q)
+        }
+        if (high != highHz) {
+            highHz = high
+            highPass.set(false, high.toDouble(), if (control > 0.5) filterQ(control) else BUTTERWORTH_Q)
+        }
+        wet = if (cutoff == null) 0.0 else ((control - 0.5) / 0.005).coerceIn(-1.0, 1.0)
     }
 
     fun process(
         channel: Int,
         x: Double,
-    ) = if (active) biquad.process(channel, x) else x
+    ): Double {
+        val low = lowPass.process(channel, x)
+        val high = highPass.process(channel, x)
+        return if (wet < 0) x + (x - low) * wet else x + (high - x) * wet
+    }
 }
 
 /** A stereo ring buffer: [read] is the sample written [length] frames ago. */
@@ -311,17 +354,19 @@ private fun wetGain(control: Double) = if (control <= 0.5) 2 * control else 1.0
 /** Whether the curve rises above [floor] anywhere, so an effect that never does can be left out. */
 private fun Curve.exceeds(floor: Double) = (0..40).any { at(it / 40.0) > floor }
 
+// EQ and filter segments are lines or monotone ramps, including short hand-drawn ones.
+private fun Curve.staysNeutral() = segments.all { isNeutral(it.at(it.start)) && isNeutral(it.at(it.end)) }
+
 /** Peak limiter shared by the blends: instant attack, 200 ms release. */
 internal class PeakLimiter(
     sampleRate: Int,
 ) {
     private val release = (1.0 - exp(-1.0 / (0.2 * sampleRate))).toFloat()
-    private val attack = (1.0 - exp(-1.0 / (0.0005 * sampleRate))).toFloat()
     private var gain = 1f
 
     fun next(peak: Float): Float {
         val target = if (peak > LIMITER_CEILING) LIMITER_CEILING / peak else 1f
-        gain += (target - gain) * (if (target < gain) attack else release)
+        gain = if (target < gain) target else gain + (target - gain) * release
         return gain
     }
 }
@@ -360,14 +405,17 @@ internal class AutomatedMix(
     outgoingBpm: Double?,
 ) {
     private val fadeLength = (fadeEndSeconds - fadeStartSeconds).coerceAtLeast(1e-6)
-    private val eqA = ThreeBandEq(sampleRate)
-    private val eqB = ThreeBandEq(sampleRate)
-    private val filterA = SweepFilter(sampleRate)
-    private val filterB = SweepFilter(sampleRate)
+    private val eqA = eq(automation.eqLowOut, automation.eqMidOut, automation.eqHighOut)
+    private val eqB = eq(automation.eqLowIn, automation.eqMidIn, automation.eqHighIn)
+    private val filterA = if (automation.cutoffOut.staysNeutral()) null else SweepFilter(sampleRate)
+    private val filterB = if (automation.cutoffIn.staysNeutral()) null else SweepFilter(sampleRate)
     private val splitA = if (automation.splitBass) BassSplit(sampleRate, AUTO_BASS_HZ) else null
     private val splitB = if (automation.splitBass) BassSplit(sampleRate, AUTO_BASS_HZ) else null
     private var bassA = 1.0
     private var bassB = 0.0
+
+    // Keep the louder side at unity in PCM16. The player applies its gain to the entire splice.
+    private val scale = 1.0 / incomingGain.coerceAtLeast(1f)
     private val limiter = PeakLimiter(sampleRate)
     private val beatSeconds = 60.0 / (outgoingBpm?.takeIf { it.isFinite() && it > 0 } ?: 120.0)
     private val echo = if (automation.echoWet.exceeds(0.0)) EchoDelay(sampleRate, automation.effectBeats * beatSeconds, 0.45f) else null
@@ -378,15 +426,17 @@ internal class AutomatedMix(
     private var volumeA = 1.0
     private var volumeB = 0.0
     private var levelB = incomingGain.toDouble()
-    private val gainsA = DoubleArray(3)
-    private val gainsB = DoubleArray(3)
-    private var neutralA = true
-    private var neutralB = true
     private var dry = 1.0
     private var echoWet = 0.0
     private var delayWet = 0.0
     private var reverbWet = 0.0
     private var noiseLevel = 0.0
+
+    private fun eq(
+        low: Curve,
+        mid: Curve,
+        high: Curve,
+    ) = if (automation.splitBass || (low.staysNeutral() && mid.staysNeutral() && high.staysNeutral())) null else ThreeBandEq(sampleRate)
 
     /** Mixes [count] frames of both songs from [frame] of the outgoing song's clock into [output], as float stereo. */
     fun process(
@@ -403,27 +453,15 @@ internal class AutomatedMix(
                 volumeA = automation.volumeOut.at(u)
                 volumeB = automation.volumeIn.at(u)
                 levelB = incomingStartGain + (incomingGain - incomingStartGain) * smoothstep(u.toFloat()).toDouble()
-                val lowA = automation.eqLowOut.at(u)
-                val lowB = automation.eqLowIn.at(u)
                 if (automation.splitBass) {
-                    bassA = 2 * lowA
-                    bassB = 2 * lowB
+                    bassA = 2 * automation.eqLowOut.at(u)
+                    bassB = 2 * automation.eqLowIn.at(u)
                 } else {
-                    val midA = automation.eqMidOut.at(u)
-                    val highA = automation.eqHighOut.at(u)
-                    val midB = automation.eqMidIn.at(u)
-                    val highB = automation.eqHighIn.at(u)
-                    neutralA = isNeutral(lowA) && isNeutral(midA) && isNeutral(highA)
-                    neutralB = isNeutral(lowB) && isNeutral(midB) && isNeutral(highB)
-                    gainsA[0] = eqGain(lowA)
-                    gainsA[1] = eqGain(midA)
-                    gainsA[2] = eqGain(highA)
-                    gainsB[0] = eqGain(lowB)
-                    gainsB[1] = eqGain(midB)
-                    gainsB[2] = eqGain(highB)
+                    eqA?.setControls(automation.eqLowOut.at(u), automation.eqMidOut.at(u), automation.eqHighOut.at(u))
+                    eqB?.setControls(automation.eqLowIn.at(u), automation.eqMidIn.at(u), automation.eqHighIn.at(u))
                 }
-                filterA.setControl(automation.cutoffOut.at(u))
-                filterB.setControl(automation.cutoffIn.at(u))
+                filterA?.setControl(automation.cutoffOut.at(u))
+                filterB?.setControl(automation.cutoffIn.at(u))
                 val echoControl = automation.echoWet.at(u)
                 val delayControl = automation.delayWet.at(u)
                 val reverbControl = automation.reverbWet.at(u)
@@ -438,24 +476,15 @@ internal class AutomatedMix(
             for (channel in 0..1) {
                 val sa = a[2 * i + channel].toDouble()
                 val sb = b[2 * i + channel].toDouble()
-                val outgoing =
-                    if (splitA != null) {
-                        filterA.process(channel, splitA.process(channel, sa, bassA, volumeA))
-                    } else {
-                        filterA.process(channel, eqA.process(channel, sa, gainsA[0], gainsA[1], gainsA[2], neutralA)) * volumeA
-                    }
-                val incoming =
-                    if (splitB != null) {
-                        filterB.process(channel, splitB.process(channel, sb, bassB, volumeB)) * levelB
-                    } else {
-                        filterB.process(channel, eqB.process(channel, sb, gainsB[0], gainsB[1], gainsB[2], neutralB)) *
-                            volumeB * levelB
-                    }
+                val aEq = splitA?.process(channel, sa, bassA, volumeA) ?: eqA?.process(channel, sa) ?: sa
+                val bEq = splitB?.process(channel, sb, bassB, volumeB) ?: eqB?.process(channel, sb) ?: sb
+                val outgoing = (filterA?.process(channel, aEq) ?: aEq) * (if (splitA == null) volumeA else 1.0)
+                val incoming = (filterB?.process(channel, bEq) ?: bEq) * (if (splitB == null) volumeB else 1.0) * levelB
                 var wet = 0.0
                 echo?.let { wet += it.process(channel, outgoing.toFloat()) * echoWet }
                 delay?.let { wet += it.process(channel, outgoing.toFloat()) * delayWet }
                 reverb?.let { wet += it.process(channel, outgoing.toFloat()) * reverbWet }
-                sampleOut[channel] = outgoing * dry + wet + incoming + (noise?.sample(channel) ?: 0.0) * noiseLevel
+                sampleOut[channel] = (outgoing * dry + wet + incoming + (noise?.sample(channel) ?: 0.0) * noiseLevel) * scale
             }
             echo?.advance()
             delay?.advance()

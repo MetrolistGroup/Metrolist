@@ -471,7 +471,7 @@ class ExoPlaybackPlayer(
         // In a Mix the sink can already be playing the next song while the main thread still owns the old one.
         val normalization =
             NormalizationAudioProcessor { if (isMixQueue()) it.normalizationGain() else it.normalizationGain().coerceAtLeast(1f) }
-        val splice = AutomixSpliceAudioProcessor().apply { mixing = isMixQueue() }
+        val splice = AutomixSpliceAudioProcessor(normalization).apply { mixing = isMixQueue() }
         lateinit var createdPlayer: ExoPlayer
         var routeObserved = false
         val silence =
@@ -2503,6 +2503,8 @@ class ExoPlaybackPlayer(
             )
         if (player === exo || (player === nextPlayer && nextStarted)) tracker.waitingForStart = false
     }
+
+    override val automixSpliceSampleRate: Int? get() = spliceProcessors[exo]?.spliceSampleRate
 
     override fun armAutomixSplice(
         token: AndroidPlaybackPlayer.PlaybackPreloadToken,

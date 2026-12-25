@@ -668,6 +668,7 @@ internal class AndroidQueueTransitions(
                 positionMs = player::getRealtimePositionMs,
                 isCurrent = isCurrent,
                 lead = AUTOMIX_ARM_LEAD_MS,
+                outputSampleRate = player.automixSpliceSampleRate ?: return skip("no active splice format"),
             )?.let { preload(it, incomingFile) }
     }
 

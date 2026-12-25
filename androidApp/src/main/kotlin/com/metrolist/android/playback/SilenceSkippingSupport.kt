@@ -54,7 +54,7 @@ internal class SilenceSkippingSupport(
     vararg extraProcessors: AudioProcessor,
     onAudioOutputEvent: ((String, Map<String, String>) -> Unit)? = null,
     onOutputSignal: (AudioOutputSignal) -> Unit = {},
-    /** Runs first, so the equalizer and normalization apply to the mix it splices in. */
+    /** Runs first, so the equalizer applies to the mix it splices in. */
     private val splice: AutomixSpliceAudioProcessor? = null,
 ) {
     @Volatile var audioOffloadPreferences: AudioOffloadPreferences = AudioOffloadPreferences.DEFAULT

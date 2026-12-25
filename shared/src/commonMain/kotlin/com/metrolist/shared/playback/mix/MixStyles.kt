@@ -26,7 +26,7 @@ class MixAutomation(
      * and the volume curves move only what is above it.
      */
     val splitBass: Boolean = false,
-    /** Round off the peaks of two songs at full level, which the limiter alone lets clip. */
+    /** Round off peaks near the limiter ceiling. */
     val softClip: Boolean = false,
 ) {
     companion object {
@@ -48,7 +48,7 @@ class MixAutomation(
             val (cutoffOut, cutoffIn, noise) =
                 custom?.filter?.curves()?.let { (out, into) -> Triple(out, into, neutral) } ?: filterCurves(filter, width)
             val effect = FX_STYLES[fx]
-            val wet = effect?.envelope() ?: Curve.constant(0.0)
+            val wet = effect?.envelope(width) ?: Curve.constant(0.0)
             return MixAutomation(
                 volumeOut,
                 volumeIn,
@@ -307,14 +307,15 @@ internal class FxStyle(
     val beats: Double,
     private val shape: FxEnvelope,
 ) {
-    fun envelope(): Curve =
+    fun envelope(rampWidth: Double): Curve =
         when (shape) {
             FxEnvelope.CENTER -> {
                 curveOf(line(0.0, 0.5, 0.0, 0.5), line(0.5, 1.0, 0.5, 0.5))
             }
 
             FxEnvelope.CUT_END -> {
-                curveOf(line(0.0, 0.5, 0.0, 0.0), line(0.5, 0.99999, 0.0, 0.5), line(0.99999, 1.0, 0.0, 0.0))
+                val cut = 1.0 - rampWidth / 8 // 1/32 beat, about 16 ms at 120 BPM.
+                curveOf(line(0.0, 0.5, 0.0, 0.0), line(0.5, cut, 0.0, 0.5), line(cut, 1.0, 0.5, 0.0))
             }
 
             FxEnvelope.OUT_END -> {

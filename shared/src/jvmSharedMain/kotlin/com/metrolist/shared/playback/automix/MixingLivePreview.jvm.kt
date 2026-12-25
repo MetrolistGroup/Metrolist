@@ -3,6 +3,7 @@ package com.metrolist.shared.playback.automix
 import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.playback.MixTempo
 import com.metrolist.shared.playback.MixingTransitionSpec
+import com.metrolist.shared.playback.normalizationBoostPcm16
 import com.metrolist.shared.utils.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -348,6 +349,12 @@ actual class MixingLivePreview actual constructor(
             blend = newBlend()
             val startGain = blend.levelMatch({ frame, count -> outgoing!!.read(frame, count) }, { stopped })
             val gain = incomingGain / outgoingGain
+            val mixGain = maxOf(outgoingGain, incomingGain)
+
+            fun normalized(
+                sample: Float,
+                gain: Float,
+            ): Float = if (gain > 1f) normalizationBoostPcm16(s16(sample), gain) / 32768f else sample * gain
 
             fun mixOf(spec: MixingTransitionSpec) =
                 AutomatedMix(
@@ -364,42 +371,71 @@ actual class MixingLivePreview actual constructor(
             var mix = mixOf(current)
             val history = ArrayDeque<Triple<Long, FloatArray, FloatArray>>()
             val editFade = (EDIT_FADE_SECONDS * rate).toInt()
-            var fadeIn = true
+            val entryFade = entryBlendFrames(rate)
+            var passStart = position
+            var old: AutomatedMix? = null
+            var editStart = 0L
             val mixed = FloatArray(PREVIEW_BLOCK_FRAMES * 2)
             val replaced = FloatArray(PREVIEW_BLOCK_FRAMES * 2)
+
+            fun fadeFrom(
+                original: FloatArray,
+                elapsed: Long,
+                length: Int,
+                count: Int,
+                originalGain: Float = 1f,
+            ) {
+                if (elapsed >= length) return
+                for (i in 0 until minOf(count, length - elapsed.toInt()) * 2) {
+                    val source = normalized(original[i], originalGain)
+                    mixed[i] = source + (mixed[i] - source) * ((elapsed + i / 2).toFloat() / length)
+                }
+            }
+
             Playback(rate).use { playback ->
                 while (!stopped) {
-                    val count = minOf(PREVIEW_BLOCK_FRAMES.toLong(), loopEnd - position).toInt()
+                    // Start both the stretcher and the DSP exactly where the queue render starts.
+                    val blockEnd = if (position < fadeStart) fadeStart else loopEnd
+                    val count = minOf(PREVIEW_BLOCK_FRAMES.toLong(), blockEnd - position).toInt()
                     val a = outgoing!!.read(position, count)
-                    val b = blend.readIncoming(position, count)
-
-                    val next = spec!!
-                    var old: AutomatedMix? = null
-                    // An edit that moved the blend replaces this session instead.
-                    if (next !== current && !stopped) {
-                        old = mix
-                        mix = mixOf(next)
-                        for ((frame, earlierA, earlierB) in history) mix.process(frame, earlierA, earlierB, earlierA.size / 2, replaced)
-                        current = next
-                    }
-                    mix.process(position, a, b, count, mixed)
-                    if (old != null) {
-                        old.process(position, a, b, count, replaced)
-                        for (i in 0 until minOf(count, editFade) * 2) {
-                            mixed[i] = replaced[i] + (mixed[i] - replaced[i]) * ((i / 2).toFloat() / editFade)
+                    if (position < fadeStart) {
+                        for (i in 0 until count * 2) mixed[i] = normalized(a[i], outgoingGain)
+                    } else {
+                        val b = blend.readIncoming(position, count)
+                        val next = spec!!
+                        // Finish one edit fade before picking up the latest edit.
+                        if (old == null && next !== current && !stopped) {
+                            if (position > fadeStart) old = mix
+                            editStart = position
+                            mix = mixOf(next)
+                            for ((frame, earlierA, earlierB) in history) mix.process(frame, earlierA, earlierB, earlierA.size / 2, replaced)
+                            current = next
                         }
+                        mix.process(position, a, b, count, mixed)
+                        old?.let {
+                            it.process(position, a, b, count, replaced)
+                            fadeFrom(replaced, position - editStart, editFade, count)
+                            if (position + count >= editStart + editFade) old = null
+                        }
+                        blend.handoff(position, count, mixed, gain.coerceAtMost(1f))
+                        if (mixGain != 1f) {
+                            for (i in 0 until count * 2) mixed[i] = normalized(mixed[i], mixGain)
+                        }
+                        fadeFrom(a, position - fadeStart, entryFade, count, outgoingGain)
+                        history.addLast(Triple(position, a, b))
+                        while (history.size * PREVIEW_BLOCK_FRAMES > WARM_UP_SECONDS * rate) history.removeFirst()
                     }
-                    blend.handoff(position, count, mixed, gain)
-                    if (fadeIn) {
-                        for (i in 0 until minOf(count, editFade) * 2) mixed[i] *= (i / 2).toFloat() / editFade
-                        fadeIn = false
-                    }
-                    if (position + count == loopEnd) {
-                        for (i in 0 until minOf(count, editFade) * 2) mixed[count * 2 - 1 - i] *= (i / 2).toFloat() / editFade
+                    if (position - passStart < editFade || loopEnd - position - count < editFade) {
+                        for (i in 0 until count) {
+                            val distance = minOf(position + i - passStart, loopEnd - 1 - position - i)
+                            val scale = (distance.toFloat() / editFade).coerceAtMost(1f)
+                            mixed[2 * i] *= scale
+                            mixed[2 * i + 1] *= scale
+                        }
                     }
 
                     val from = position
-                    playback.write(mixed, count, outgoingGain) { into ->
+                    playback.write(mixed, count, 1f) { into ->
                         val frame = from + into
                         MixPreviewPlayhead(
                             outgoingSeconds = frame.toDouble() / rate,
@@ -407,15 +443,14 @@ actual class MixingLivePreview actual constructor(
                         )
                     }
 
-                    history.addLast(Triple(position, a, b))
-                    while (history.size * PREVIEW_BLOCK_FRAMES > WARM_UP_SECONDS * rate) history.removeFirst()
                     position += count
                     if (position >= loopEnd) {
                         position = loopStart
+                        passStart = position
+                        old = null
                         mix = mixOf(current)
                         blend = newBlend()
                         history.clear()
-                        fadeIn = true
                     }
                 }
             }

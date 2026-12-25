@@ -76,7 +76,12 @@ fun autoMixSpec(
         matched: Boolean,
     ): MixingTransitionSpec? {
         val overlap = if (matched) crossfadeSeconds(bars, outgoing.bpm) else TIMED_CROSSFADE_SECONDS
-        val limits = transitionStartLimits(outgoing.durationSeconds, incoming.durationSeconds, overlap)
+        val limits =
+            if (matched) {
+                transitionStartLimits(outgoing.durationSeconds, incoming.durationSeconds, overlap)
+            } else {
+                transitionStartLimits(outgoing.durationSeconds, incoming.durationSeconds, overlap, releaseSeconds = 0.0)
+            }
         val earliest = max(limits.outgoing.start, outgoing.durationSeconds - MAX_CUT_SECONDS - overlap)
         val latest = min(MAX_SKIP_SECONDS, limits.incoming.endInclusive)
         var starts = earliest..limits.outgoing.endInclusive

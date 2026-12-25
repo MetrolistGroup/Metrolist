@@ -20,7 +20,9 @@ import kotlin.math.roundToLong
 
 /** The stream clock resets on a seek. Between flushes count frames, not rounded packet timestamps. */
 @OptIn(UnstableApi::class)
-internal class AutomixSpliceAudioProcessor : BaseAudioProcessor() {
+internal class AutomixSpliceAudioProcessor(
+    private val normalization: NormalizationAudioProcessor,
+) : BaseAudioProcessor() {
     var mixing by mutableStateOf(false)
 
     private class Armed(
@@ -72,9 +74,10 @@ internal class AutomixSpliceAudioProcessor : BaseAudioProcessor() {
         armed?.firstPositionUs = positionUs
     }
 
-    fun accepts(transition: AutomixTransition): Boolean =
-        mixing && configuredFormat?.let { it.channelCount == 2 && it.sampleRate == transition.sampleRate } == true &&
-            frame < transition.startFrame
+    val spliceSampleRate: Int?
+        get() = configuredFormat?.takeIf { mixing && it.channelCount == 2 && it.sampleRate > 0 }?.sampleRate
+
+    fun accepts(transition: AutomixTransition): Boolean = spliceSampleRate == transition.sampleRate && frame < transition.startFrame
 
     fun arm(
         transition: AutomixTransition,
@@ -121,6 +124,8 @@ internal class AutomixSpliceAudioProcessor : BaseAudioProcessor() {
     }
 
     override fun onFlush(streamMetadata: AudioProcessor.StreamMetadata) {
+        // Sonic can buffer frames across the splice. Apply the gain to the exact packet before resampling.
+        normalization.applyAtSplice = mixing
         periodUid = streamMetadata.periodUid
         val rate = inputAudioFormat.sampleRate
         frame = (streamMetadata.positionOffsetUs * rate / 1_000_000.0).roundToLong()
@@ -169,6 +174,7 @@ internal class AutomixSpliceAudioProcessor : BaseAudioProcessor() {
             val output = replaceOutputBuffer(size + incoming.prefixFrames(start) * 4)
             incoming.write(start, inputBuffer, output)
             output.flip()
+            normalization.normalizeMix(output)
             if (incoming.done) join = null
         } else if (active != null && periodUid == active.outgoingPeriod && inputAudioFormat.channelCount == 2 &&
             inputAudioFormat.sampleRate == active.splicer.transition.sampleRate && frame > active.splicer.transition.startFrame
@@ -180,11 +186,13 @@ internal class AutomixSpliceAudioProcessor : BaseAudioProcessor() {
             }
             val pcm = ByteArray(size)
             inputBuffer.get(pcm)
-            val written = active.splicer.apply(start, pcm)
+            val written = active.splicer.apply(start, pcm, normalization.spliceGain)
             if (written > 0) active.writtenUntil = start + written
             replaceOutputBuffer(size).put(pcm, 0, written * 4).flip()
         } else {
-            replaceOutputBuffer(size).put(inputBuffer).flip()
+            val output = replaceOutputBuffer(size)
+            output.put(inputBuffer).flip()
+            normalization.normalizeMix(output)
         }
     }
 }

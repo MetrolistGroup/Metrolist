@@ -126,6 +126,8 @@ class AudioRenderer internal constructor(
     private var automixSplicer: AutomixSplicer? = null
     private var automixGainRatio = 1f
 
+    @Volatile private var normalizedFrom = Long.MAX_VALUE
+
     // Media frame of the next input chunk, kept so an Automix mix lands on the track's own timeline.
     private var sourceFrame = 0L
 
@@ -191,11 +193,26 @@ class AudioRenderer internal constructor(
                 val current = configuration()
                 equalizer.update(current.profile)
                 val boostDb = current.preampDb.coerceIn(MIN_AUDIO_PREAMP_DB, MAX_AUDIO_BOOST_DB)
+                val mix = automixSplicer?.transition
+                val dryTail =
+                    if (mix != null && mix.headroom > 1f && normalizedFrom == Long.MAX_VALUE &&
+                        sourceFrame + data.size / 4 > mix.startFrame
+                    ) {
+                        // The tempo filter can still hold dry samples. Keep their original output gain.
+                        val tail = takeStreamTailLocked()
+                        tempoProcessor?.close()
+                        tempoProcessor = null
+                        normalizedFrom = writtenFrameCount + tail.sumOf { it.data.size / 4L }
+                        tail
+                    } else {
+                        null
+                    }
                 val equalized = equalize(splice(data), boostDb)
                 val (enabled, instant) = silenceSettings()
                 val input = silenceSkipper.process(equalized, enabled, instant, positionClock::skipSilence)
                 val chunks =
                     buildList {
+                        if (dryTail != null) addAll(dryTail)
                         if (
                             tempoProcessor != null &&
                             (
@@ -239,7 +256,8 @@ class AudioRenderer internal constructor(
         if (sourceFrame <= splicer.transition.startFrame) return data
         // The next decoder starts at the handoff, without the zero padding of a partial final packet.
         val bytes = ((splicer.transition.endFrame - frame) * 4).coerceIn(0L, data.size.toLong()).toInt()
-        return data.copyOf(bytes).also { splicer.apply(frame, it) }
+        val gain = if (splicer.transition.headroom > 1f) normalizationGain else 1f
+        return data.copyOf(bytes).also { splicer.apply(frame, it, gain) }
     }
 
     val isAutomixArmed: Boolean get() = automixSplicer != null
@@ -275,6 +293,7 @@ class AudioRenderer internal constructor(
             // PCM already written into the device buffer can be ahead of the reported position.
             if (onlyIfPending && sourceFrame > previous.transition.startFrame) return false
             automixSplicer = null
+            normalizedFrom = Long.MAX_VALUE
             previous.close()
             true
         }
@@ -861,9 +880,13 @@ class AudioRenderer internal constructor(
             volumeBuffer = ByteArray(length)
         }
         val result = volumeBuffer
-        val target = volume
+        // The splice already includes the track gain. Keep only user volume and its ramp.
+        val normalized = firstFrame >= normalizedFrom
+        val outputBoost = if (normalized) 1f else boost
+        val requested = volume
+        val target = if (normalized && boost < 1f) requested / boost else requested
         val frameSize = audioFormat.frameSize
-        var gain = appliedVolume
+        var gain = if (normalized && boost < 1f) appliedVolume / boost else appliedVolume
         var firstSilentByte = 0
         var byteIdx = 0
         val len = length - 1
@@ -882,7 +905,7 @@ class AudioRenderer internal constructor(
                 (
                     normalizationBoostPcm16(
                         sample.toShort(),
-                        boost,
+                        outputBoost,
                     ) * gain
                 ).toInt().coerceIn(Short.MIN_VALUE.toInt(), Short.MAX_VALUE.toInt())
             result[byteIdx] = (scaled and 0xFF).toByte()
@@ -891,7 +914,7 @@ class AudioRenderer internal constructor(
         }
         // The ramp can still produce audible frames after the target reaches zero.
         if (endingFade && gain == 0f) fadeEndFrame = minOf(fadeEndFrame, firstFrame + firstSilentByte / frameSize)
-        appliedVolume = gain
+        appliedVolume = if (normalized && boost < 1f) (if (gain == target) requested else gain * boost) else gain
         return result
     }
 
@@ -915,6 +938,7 @@ class AudioRenderer internal constructor(
             positionClock.reset(mediaMs, lineFrame, playbackSpeed)
             silenceSkipper.reset()
             sourceFrame = mediaMs * sampleRate / 1000
+            normalizedFrom = Long.MAX_VALUE
             hasWrittenAudio = false
             publishClockSnapshotLocked(mediaMs.coerceAtLeast(0L))
         }
@@ -1087,7 +1111,9 @@ class AudioRenderer internal constructor(
             positionClock.reset(mediaMs, streamStartFrame, playbackSpeed)
             silenceSkipper.reset()
             // Continue at the level already heard in the splice. The ramp carries any pending volume or gain change.
-            if (automixSplicer != null) appliedVolume *= automixGainRatio * normalizationGain / nextNormalizationGain
+            if (automixSplicer != null) {
+                appliedVolume *= automixGainRatio * normalizationGain.coerceAtLeast(1f) / nextNormalizationGain.coerceAtLeast(1f)
+            }
             normalizationGain = nextNormalizationGain
             // The splice belongs to the stream that just ended; the next one counts from where it starts.
             disarmAutomix()

@@ -2,6 +2,7 @@ package com.metrolist.shared.playback.automix
 
 import com.metrolist.shared.db.entities.SONG_ANALYSIS_KEY_SUFFIX
 import com.metrolist.shared.playback.BEATS_PER_BAR
+import com.metrolist.shared.playback.MAX_BEATMATCH_STRETCH
 import com.metrolist.shared.playback.MixTempo
 import com.metrolist.shared.playback.MixingTransitionSpec
 import com.metrolist.shared.playback.barAlignedBeat
@@ -14,6 +15,8 @@ import kotlinx.coroutines.suspendCancellableCoroutine
 import org.metrolist.beatweave.BeatGrid
 import org.metrolist.beatweave.MixCancelledException
 import org.metrolist.beatweave.MixPlan
+import org.metrolist.beatweave.WarpQuality
+import org.metrolist.beatweave.WarpQualityLimits
 import org.metrolist.beatweave.learned.BeatThisLogits
 import org.metrolist.beatweave.learned.LocalSongAnalyzer
 import java.io.Closeable
@@ -38,6 +41,8 @@ data class AutomixTransition(
     val fadeEndMs: Long,
     /** Original stereo PCM centred on the resume frame, for packet rounding at a gapless join. */
     val resumePcm: FloatArray,
+    /** The player restores this factor with its own normalization, after the PCM16 splice. */
+    val headroom: Float,
 ) {
     val nextStartMs get() = timeline.nextStartMs
 }
@@ -100,7 +105,7 @@ class AutomixEngine(
      * Blends at [spec]'s points, beat-matched when it asks for that and both tempos allow it, else as a timed crossfade,
      * and hands the outgoing song over right after the blend. Returns null when the points leave nothing to blend; the caller
      * then keeps the gapless change. [incomingGain] is the incoming loudness gain relative to the outgoing track's, because
-     * the outgoing player's normalization applies to the whole spliced output.
+     * the player's normalization applies to the whole spliced output.
      */
     fun renderTransition(
         spec: MixingTransitionSpec,
@@ -143,6 +148,7 @@ class AutomixEngine(
                 fadeStartMs = (timing.fadeStart * 1000).roundToLong(),
                 fadeEndMs = (timing.fadeEnd * 1000).roundToLong(),
                 resumePcm = incoming(blend.resumeFrame - rate / 10, rate / 5),
+                headroom = incomingGain.coerceAtLeast(1f),
             )
         onLevels(transition)
         val mix =
@@ -155,7 +161,7 @@ class AutomixEngine(
                 automation,
                 outgoingTempo?.at(timing.fadeStart)?.bpm,
             )
-        writeAutomatedMix(mix, blend, outgoing, incomingGain, output, isCancelled)
+        writeAutomatedMix(mix, blend, outgoing, incomingGain.coerceAtMost(1f), output, isCancelled)
         return transition
     }
 
@@ -329,9 +335,17 @@ internal fun planBeatMatched(
             firstBeatsPerCycle = outgoingBeatsPerCycle,
             secondBeatsPerCycle = incomingBeatsPerCycle,
             releaseAfterFade = true,
-        )
+        ).takeIf { WarpQuality.assess(it, limits = warpLimits).accepted }
     }.getOrNull()
 }
+
+// The fitted BPM can hide a faster or slower passage. Limit local speed without imposing an acceleration policy.
+private val warpLimits =
+    WarpQualityLimits(
+        minimumPlaybackSpeed = 1.0 - MAX_BEATMATCH_STRETCH,
+        maximumPlaybackSpeed = 1.0 + MAX_BEATMATCH_STRETCH,
+        maximumLogSpeedChangePerSecond = Double.MAX_VALUE,
+    )
 
 /** RMS of both tracks over the blend, so the incoming song can start at the outgoing song's loudness. */
 internal fun levelMatch(

@@ -838,7 +838,7 @@ class AudioPlayer(
 
     fun setNormalizationGain(gain: Float) {
         synchronized(preparationLock) {
-            normalizationGain = gain.coerceAtLeast(1f)
+            normalizationGain = gain
             renderer?.normalizationGain = normalizationGain
         }
     }

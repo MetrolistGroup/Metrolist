@@ -318,6 +318,9 @@ interface AndroidPlaybackPlayer {
 
     fun cancelNext()
 
+    /** The decoder's PCM rate before the Mix resampler, which can differ from the AudioTrack rate. */
+    val automixSpliceSampleRate: Int?
+
     /** Whether [armAutomixSplice] can still succeed with at least [leadMs] left before the blend. */
     fun canArmAutomixSplice(
         transition: AutomixTransition,
