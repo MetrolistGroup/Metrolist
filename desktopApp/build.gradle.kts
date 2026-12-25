@@ -428,7 +428,7 @@ val syncExternalResources =
         into(nativeResourcesDir)
 
         from(project.file("src/desktopMain/resources")) {
-            include("windows/*.dll", "windows/*.exe", "linux/*.so", "macos/*.dylib")
+            include("windows/*.dll", "windows/metro-wv2-helper.exe", "linux/*.so", "macos/*.dylib")
         }
 
         if (platform == "win") {

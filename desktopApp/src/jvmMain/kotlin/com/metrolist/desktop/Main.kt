@@ -1220,7 +1220,10 @@ private fun runDesktopApp(args: Array<String>) {
                 runCatching { HistoryRepository.clearQueuedScrobbles() }
                     .onFailure { AppLogger.warning("Main", "Failed to clear legacy queued scrobbles", it) }
                 // Versions up to 14.x downloaded a 50 MB PO token helper here. Nothing uses it now.
-                File(XdgUtils.getXdgCacheHome(), "metrolist/bgutil-pot-provider").deleteRecursively()
+                // Deletes by name, because deleteRecursively() would follow a linked directory.
+                val helperDirectory = File(XdgUtils.getXdgCacheHome(), "metrolist/bgutil-pot-provider")
+                helperDirectory.listFiles { file -> file.name.startsWith("bgutil-") }?.forEach(File::delete)
+                helperDirectory.delete()
             }
 
             // Load independent HTTP/scrobble, storage index, playback, Home, and session state concurrently on IO.
