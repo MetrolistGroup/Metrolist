@@ -1000,8 +1000,6 @@
     <string name="remove_recent_search_item_action">Hapus dari pencarian terbaru</string>
     <string name="remove_selected_count">Dihapus (%1$d)</string>
     <string name="rename">Ubah nama</string>
-    <string name="rename_playlist">Ubah nama playlist</string>
-    <string name="rename_playlist_description">Ubah nama playlist</string>
     <string name="replace">Ganti</string>
     <string name="required">Diperlukan</string>
     <string name="saved">Tersimpan</string>
@@ -1741,9 +1739,7 @@
     <string name="artist_actions">Aksi artis</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">Buat playlist</string>
-    <string name="rename_playlist_dialog_title">Ubah nama playlist</string>
     <string name="playlist_create_action">Buat</string>
-    <string name="playlist_rename_action">Ubah nama</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_title">Lagu yang disukai</string>
     <string name="liked_songs_subtitle">Lagu favorit Anda</string>
