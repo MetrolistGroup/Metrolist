@@ -103,7 +103,12 @@ class PlaylistImportManager(
     ): Resolution =
         coroutineScope {
             if (tracks.size > MAX_PLAYLIST_TRACKS) throw ImportException(ImportErrorKey.TooManyTracks)
-            val limiters = Limiters(searchLimits.forImport(onSearchPaused), lookupLimits.forImport(onSearchPaused))
+            // One of them can still be waiting when the other one continues.
+            val limiters =
+                Limiters(
+                    search = searchLimits.forImport { onSearchPaused(it || lookupLimits.paused) },
+                    lookup = lookupLimits.forImport { onSearchPaused(it || searchLimits.paused) },
+                )
             val session = repository.playbackTrackingSession()
             val playlist = (destination as? Destination.EXISTING)?.playlist
             val cached =
