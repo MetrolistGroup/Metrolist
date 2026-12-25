@@ -24,6 +24,7 @@ import com.metrolist.shared.youtube.playback.PlaybackEventLevel
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.sun.jna.platform.win32.Crypt32Util
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayOutputStream
@@ -184,6 +185,9 @@ suspend fun awaitDesktopCredentialChanges(): Boolean = desktopSettings?.awaitPen
 suspend fun awaitDesktopCredentialRetry(delayMs: Long) {
     withTimeoutOrNull(delayMs) { LinuxKeyringPrompts.awaitFinished() }
 }
+
+/** True while a closed keyring prompt keeps credentials from being loaded or saved. */
+val desktopKeyringPromptClosed: StateFlow<Boolean> get() = LinuxKeyringPrompts.isClosed
 
 /** Lets the next recovery attempt open the keyring prompt again after the user closed it. */
 fun requestDesktopKeyringPrompt() = LinuxKeyringPrompts.allowAgain()

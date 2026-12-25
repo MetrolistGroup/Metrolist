@@ -272,12 +272,15 @@ object LinuxSecretServiceProbe {
         answer("close-prompt")
         assertFalse(store.recover())
         assertEquals(listOf("Prompt"), events.readLines(), "A closed prompt must not reopen by itself")
+        assertTrue(desktopKeyringPromptClosed.value)
         requestDesktopKeyringPrompt()
+        assertFalse(desktopKeyringPromptClosed.value)
         assertFalse(store.recover())
         awaitEvents(listOf("Prompt", "Prompt"))
         runBlocking { awaitDesktopCredentialRetry(100L) }
         answer("answer-prompt")
         assertTrue(store.recover())
+        assertFalse(desktopKeyringPromptClosed.value)
         assertEquals(listOf("Prompt", "Prompt"), events.readLines())
     }
 

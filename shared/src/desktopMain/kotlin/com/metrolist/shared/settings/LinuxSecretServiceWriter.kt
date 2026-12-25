@@ -10,6 +10,8 @@ import com.sun.jna.NativeLong
 import com.sun.jna.Pointer
 import com.sun.jna.ptr.PointerByReference
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import java.lang.ref.Reference
 import java.nio.charset.StandardCharsets
 import java.util.Base64
@@ -154,8 +156,12 @@ private enum class LinuxKeyringAccess {
  */
 internal object LinuxKeyringPrompts {
     private val finished = Channel<Unit>(Channel.CONFLATED)
+    private val closed = MutableStateFlow(false)
     private var asked = false
     private var isRunning = false
+
+    /** True after a prompt closed until the keyring works again or the user asks for another prompt. */
+    val isClosed = closed.asStateFlow()
 
     @get:Synchronized
     var isSaving = false
@@ -176,6 +182,7 @@ internal object LinuxKeyringPrompts {
                     synchronized(this) {
                         isRunning = false
                         isSaving = false
+                        closed.value = asked
                     }
                     finished.trySend(Unit)
                 }
@@ -190,6 +197,7 @@ internal object LinuxKeyringPrompts {
     @Synchronized
     fun reset() {
         asked = false
+        closed.value = false
     }
 
     fun allowAgain() {

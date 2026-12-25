@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -40,6 +41,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.account_downloading_nightly_update
 import com.metrolist.shared.generated.resources.account_downloading_update
 import com.metrolist.shared.generated.resources.account_keyring_required
+import com.metrolist.shared.generated.resources.account_keyring_save_required
 import com.metrolist.shared.generated.resources.account_linux_keyring_required
 import com.metrolist.shared.generated.resources.account_logout_webview_failed
 import com.metrolist.shared.generated.resources.account_nightly_update_available
@@ -48,6 +50,7 @@ import com.metrolist.shared.generated.resources.account_unlock_keyring
 import com.metrolist.shared.generated.resources.account_update_available
 import com.metrolist.shared.generated.resources.account_webview_remove_failed
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.desktopKeyringPromptClosed
 import com.metrolist.shared.settings.requestDesktopKeyringPrompt
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -116,11 +119,17 @@ fun AccountMenu(onDismiss: () -> Unit) {
         isLoggingOut = isLoggingOut,
         menuMaxWidth = 432.dp,
         afterMenuContent = { dismiss ->
-            if (Settings.shared.credentialsPending) {
+            val credentialsPending = Settings.shared.credentialsPending
+            val keyringPromptClosed by desktopKeyringPromptClosed.collectAsState()
+            if (credentialsPending || keyringPromptClosed) {
                 Text(
                     text =
                         stringResource(
-                            if (OsUtil.isLinux) Res.string.account_linux_keyring_required else Res.string.account_keyring_required,
+                            when {
+                                !credentialsPending -> Res.string.account_keyring_save_required
+                                OsUtil.isLinux -> Res.string.account_linux_keyring_required
+                                else -> Res.string.account_keyring_required
+                            },
                         ),
                     modifier = Modifier.fillMaxWidth().padding(16.dp),
                     style = MaterialTheme.typography.bodyMedium,
