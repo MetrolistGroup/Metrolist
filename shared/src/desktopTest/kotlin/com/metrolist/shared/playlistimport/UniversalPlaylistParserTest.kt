@@ -392,7 +392,14 @@ class UniversalPlaylistParserTest {
             assertNull(match(land, closeVersions))
             assertEquals(acoustic, match(land.copy(album = "Acoustic Sessions"), closeVersions))
             assertNull(match(land.copy(album = "Acoustic Sessions"), listOf(first)))
-            assertNull(match(land, listOf(first, second.copy(isExplicit = true))))
+            val remaster = land.copy(title = "This Land Is Your Land - Remastered 2011", artist = "The Woody Guthrie")
+            assertEquals(first, match(remaster, listOf(longer, first)))
+            assertNull(match(remaster, listOf(first.copy(duration = 143))))
+            assertNull(match(remaster, listOf(first.copy(title = "This Land Is Your Land (Remastered 1999)"))))
+            val explicit = second.copy(isExplicit = true)
+            assertNull(match(land, listOf(first, explicit)))
+            assertEquals(explicit, match(land.copy(isExplicit = true), listOf(first, explicit)))
+            assertEquals(first, match(land.copy(isExplicit = false), listOf(explicit, first)))
         }
 
     private fun song(

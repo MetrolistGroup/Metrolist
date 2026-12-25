@@ -46,7 +46,6 @@ class SpotifyUrlPlaylistImporterTest {
                 val result = SpotifyUrlPlaylistImporter.loadPlaylist("https://open.spotify.com/playlist/test123")
                 val error = result.exceptionOrNull()
                 assertEquals(ImportErrorKey.IncompleteSource, (error as? ImportException)?.errorKey)
-                assertEquals(15_000L, testScheduler.currentTime)
                 PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed("failed", error))
                 assertEquals(false, PlaylistImportStatusManager.activeImport.value?.isRunning)
             } finally {

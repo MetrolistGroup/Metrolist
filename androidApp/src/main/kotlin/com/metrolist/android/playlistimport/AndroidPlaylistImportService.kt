@@ -595,7 +595,11 @@ class AndroidPlaylistImportService : Service() {
             }
 
             is ImportProgressState.ResolvingTracks -> {
-                getString(R.string.import_status_matching_tracks_short, resolved, total)
+                getString(
+                    if (searchPaused) R.string.import_status_search_paused else R.string.import_status_matching_tracks_short,
+                    resolved,
+                    total,
+                )
             }
 
             is ImportProgressState.SavingToLibrary -> {
