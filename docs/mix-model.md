@@ -41,7 +41,7 @@ python3 scripts/mix-model/train.py ~/mix-data model.pt
 python3 scripts/mix-model/export.py model.pt shared/src/commonMain/composeResources/files/mix/beats.bin
 ```
 
-Change `MODEL_ID` in `AutomixEngine.kt` when you change the file. It is stored with every analysis.
+Change `MODEL_ID` in `AutomixEngine.kt` when you change the file. It is stored with every analysis. Songs that already have an analysis keep it, so change `SONG_ANALYSIS_KEY_SUFFIX` in `SongAnalysisEntity.kt` too if they should be analyzed again.
 
 ## File format
 
