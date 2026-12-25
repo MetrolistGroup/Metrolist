@@ -141,6 +141,9 @@ class TransitionDiscardGuard {
     internal var pending by mutableStateOf<(() -> Unit)?>(null)
     internal var restored: List<Any?> = emptyList()
 
+    /** A running save closes the editor itself, or keeps it open when it fails. */
+    internal var saving by mutableStateOf(false)
+
     val hasUnsavedEdits: Boolean get() = draft?.isDirty ?: restored.isNotEmpty()
 
     companion object {
@@ -153,6 +156,7 @@ class TransitionDiscardGuard {
 
     /** Runs [leave] now, or once the user has agreed to discard the edits. */
     fun request(leave: () -> Unit) {
+        if (saving && draft != null) return
         if (hasUnsavedEdits) pending = leave else leave()
     }
 }
@@ -243,7 +247,6 @@ fun TransitionEditor(
         }
     val state = current
     val scope = rememberCoroutineScope()
-    var saving by remember(loaded) { mutableStateOf(false) }
     var saveFailed by remember(loaded) { mutableStateOf(false) }
     DisposableEffect(loaded, guard) {
         guard.draft = state
@@ -251,6 +254,7 @@ fun TransitionEditor(
         onDispose {
             guard.draft = null
             guard.pending = null
+            guard.saving = false
         }
     }
     val audio = rememberEditorPreview(state, previewHost)
@@ -258,7 +262,7 @@ fun TransitionEditor(
         if (state.outgoing.matches(outgoing) && state.incoming.matches(incoming)) return@LaunchedEffect
         // New beats also replace the gesture handlers. Beats the blend was missing don't wait for the preview to end.
         snapshotFlow {
-            guard.draft === state && guard.pending == null && !saving && !state.isInteracting &&
+            guard.draft === state && guard.pending == null && !guard.saving && !state.isInteracting &&
                 (state.findingBeats || audio == null || audio.status.value == MixPreviewStatus.STOPPED)
         }.first { it }
         current = TransitionEditorState(from, to, outgoing, incoming, loaded.row).apply { restoreEdits(state.saveEdits()) }
@@ -267,11 +271,11 @@ fun TransitionEditor(
 
     TransitionEditorContent(
         state = state,
-        saving = saving,
+        saving = guard.saving,
         saveFailed = saveFailed,
         onSave = {
-            if (!saving) {
-                saving = true
+            if (!guard.saving) {
+                guard.saving = true
                 saveFailed = false
                 scope.launch {
                     try {
@@ -287,9 +291,11 @@ fun TransitionEditor(
                     } catch (error: Exception) {
                         Logger.w("TransitionEditor", "Couldn't save transition", error)
                         saveFailed = true
-                        saving = false
+                        guard.saving = false
                         return@launch
                     }
+                    // Nothing is unsaved while the editor animates out.
+                    guard.draft = null
                     onClose()
                 }
             }
