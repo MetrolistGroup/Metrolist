@@ -388,6 +388,16 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     }
                 }
             }
+            if (host.platform == SettingsPlatform.ANDROID) {
+                switch(
+                    id = "autoDownloadOfflineMix",
+                    title = stringResource(Res.string.auto_download_offline_mix),
+                    description = stringResource(Res.string.auto_download_offline_mix_desc),
+                    checked = settings.autoDownloadOfflineMix,
+                ) { enabled ->
+                    settings.autoDownloadOfflineMix = enabled
+                }
+            }
             switch(
                 id = "autoDownloadPlaylistAdditions",
                 title = stringResource(Res.string.auto_download_playlist_additions),

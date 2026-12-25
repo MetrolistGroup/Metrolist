@@ -94,6 +94,9 @@ import com.metrolist.shared.generated.resources.liked_songs
 import com.metrolist.shared.generated.resources.more
 import com.metrolist.shared.generated.resources.more_actions
 import com.metrolist.shared.generated.resources.my_top_100
+import com.metrolist.shared.generated.resources.no_playable_items
+import com.metrolist.shared.generated.resources.offline_mix
+import com.metrolist.shared.generated.resources.offline_mix_play_all
 import com.metrolist.shared.generated.resources.podcasts
 import com.metrolist.shared.generated.resources.remove
 import com.metrolist.shared.generated.resources.remove_all
@@ -125,6 +128,7 @@ import com.metrolist.shared.model.indexOfPlaylistOccurrence
 import com.metrolist.shared.model.isReordering
 import com.metrolist.shared.model.moveCachedSong
 import com.metrolist.shared.model.moveSelection
+import com.metrolist.shared.model.offlineMix
 import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.presentCollection
 import com.metrolist.shared.model.reconcileCachedCustomOrder
@@ -186,6 +190,7 @@ import kotlin.time.Clock
 @Composable
 fun AutoPlaylistScreen(
     type: String,
+    onOpenOfflineMix: () -> Unit,
     onBackClick: () -> Unit = {},
     onArtistClick: ((String) -> Unit)? = null,
     onAlbumClick: ((String) -> Unit)? = null,
@@ -482,6 +487,34 @@ fun AutoPlaylistScreen(
         }
     }
 
+    fun playOfflineMix(title: String) {
+        val player = playerConnection ?: return
+        val candidates = displayedSongs
+        val request = ++playbackRequestGeneration
+        val generation = player.reserveExplicitPlaybackGeneration()
+        scope.launch {
+            val metadata =
+                withContext(Dispatchers.IO) {
+                    database.dao().getSongsByIds(candidates.map { it.id }).associateBy { it.id }
+                }
+            val mix =
+                withContext(Dispatchers.Default) {
+                    candidates.offlineMix(
+                        metadata,
+                        Settings.shared.offlineMixDownloadIds
+                            .split(',')
+                            .toSet(),
+                    )
+                }
+            if (request != playbackRequestGeneration || generation != player.explicitPlaybackGeneration) return@launch
+            if (mix.isEmpty()) {
+                Toast.makeText(context, getString(Res.string.no_playable_items), Toast.LENGTH_SHORT).show()
+            } else {
+                player.playQueue(mix, 0, title, finite = true)
+            }
+        }
+    }
+
     fun playDisplayed(shuffle: Boolean) {
         val title = autoPlaylistTitle(currentType)
 
@@ -772,7 +805,15 @@ fun AutoPlaylistScreen(
                 selectionBar()
             } else {
                 TopAppBar(
-                    title = {},
+                    title = {
+                        if (currentType == "downloaded") {
+                            TextButton(onClick = onOpenOfflineMix) {
+                                OfflineMixCover(Modifier.size(32.dp))
+                                Spacer(Modifier.width(8.dp))
+                                Text(stringResource(Res.string.offline_mix))
+                            }
+                        }
+                    },
                     navigationIcon = {
                         IconButton(
                             onClick = onBackClick,
@@ -1023,11 +1064,22 @@ fun AutoPlaylistScreen(
                     aboveOrderControls =
                         if (currentType == "downloaded") {
                             {
-                                DownloadQueuePanel(
-                                    manager = songDownloadManager,
-                                    onSeeAll = onOpenDownloadQueue,
-                                    modifier = Modifier.padding(vertical = 8.dp),
-                                )
+                                Column {
+                                    DownloadQueuePanel(
+                                        manager = songDownloadManager,
+                                        onSeeAll = onOpenDownloadQueue,
+                                        modifier = Modifier.padding(vertical = 8.dp),
+                                    )
+                                    if (!selection.active && displayedSongs.isNotEmpty()) {
+                                        val title = stringResource(Res.string.offline_mix)
+                                        FilledTonalButton(
+                                            onClick = { playOfflineMix(title) },
+                                            enabled = playerConnection != null,
+                                        ) {
+                                            Text(stringResource(Res.string.offline_mix_play_all))
+                                        }
+                                    }
+                                }
                             }
                         } else {
                             null

@@ -23,6 +23,7 @@ import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.innertubex.extraction.StreamResolveException
 import com.metrolist.innertubex.sabr.SabrProtocolException
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.IncompleteAudioDownloadException
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
@@ -52,6 +53,8 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -68,6 +71,45 @@ class SongDownloadManager(
 ) {
     private val activeDownloads = ConcurrentHashMap<String, DownloadTask>()
     private val queueLock = Any()
+    private val mixLock = Mutex()
+    private var pendingRecommendation: String? = null
+
+    // A previous app version tracked membership only. Never infer ownership from membership.
+    internal fun ownedFiles(): Map<String, Long> {
+        val value = Settings.shared.offlineMixOwnedFiles
+        if (value.isBlank()) return emptyMap()
+        return try {
+            json.decodeFromString<Map<String, Long>>(value)
+        } catch (error: IllegalArgumentException) {
+            Timber.w(error, "Ignoring invalid offline mix ownership")
+            emptyMap()
+        }
+    }
+
+    private fun saveOwnedFiles(files: Map<String, Long>) {
+        Settings.shared.offlineMixOwnedFiles = json.encodeToString(files)
+        Settings.shared.flush()
+    }
+
+    internal suspend fun keepDownloads(ids: Set<String>) =
+        withContext(Dispatchers.IO) {
+            mixLock.withLock {
+                if (pendingRecommendation?.let { it in ids } == true) pendingRecommendation = null
+                val files = ownedFiles()
+                if (files.keys.any { it in ids }) saveOwnedFiles(files - ids)
+            }
+        }
+
+    internal suspend fun retireRecommendation(id: String) =
+        mixLock.withLock {
+            val files = ownedFiles()
+            val timestamp = files[id] ?: return@withLock
+            if (queuedRequests().none { it.song.id == id && it.retainsOwnership }) {
+                audioCacheManager.retireRecommendation(id, timestamp)
+            }
+            saveOwnedFiles(files - id)
+        }
+
     private var cancellationRevision = 0L
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -136,6 +178,7 @@ class SongDownloadManager(
         }
 
     suspend fun removeDownload(song: SongItem): Boolean {
+        keepDownloads(setOf(song.id))
         cancel(song).join()
         persistence.flush()
         return audioCacheManager.removeDownload(song.id)
@@ -143,12 +186,69 @@ class SongDownloadManager(
 
     suspend fun clearDownloads(): Boolean {
         cancelAll(clearHistory = true).join()
+        mixLock.withLock {
+            pendingRecommendation = null
+            saveOwnedFiles(emptyMap())
+        }
         persistence.flush()
         return audioCacheManager.clearDownloads()
     }
 
+    internal suspend fun offlineMixRevision(): Long {
+        queueRestored.await()
+        return synchronized(queueLock) { cancellationRevision }
+    }
+
+    // WorkManager owns retries. A persisted queue entry could resume on mobile data after a restart.
+    internal suspend fun downloadRecommendation(
+        song: SongItem,
+        revision: Long,
+        canDownload: () -> Boolean,
+    ): Boolean {
+        val task = DownloadTask(song.id, AudioDownloadControl())
+        synchronized(queueLock) {
+            if (revision != cancellationRevision || readQueue().any { it.song.id == song.id || it.state == DownloadQueueState.PAUSED }) {
+                return false
+            }
+            if (activeDownloads.putIfAbsent(song.id, task) != null) return false
+        }
+        try {
+            mixLock.withLock {
+                if (queuedRequests().any { it.song.id == song.id }) return false
+                pendingRecommendation = song.id
+            }
+            if (audioCacheManager.isDownloaded(song.id, readSpanProbe = true) || !canDownload()) return false
+            if (!downloadFromCache(song, task.control) { _, _ -> }) {
+                downloadWithResourceRefresh(
+                    resolve = { refresh ->
+                        check(canDownload())
+                        withAudioDownloadControl(task.control) { resolvePlaybackResource(song, refresh) }
+                    },
+                    isCancelled = { task.control.isCancelled || !canDownload() },
+                ) { resource ->
+                    check(canDownload())
+                    audioCacheManager.downloadSong(song, resource, task.control)
+                }
+            }
+            mixLock.withLock {
+                val entry = database.dao().cachedAudio(song.id)?.takeIf { it.kind == KIND_DOWNLOAD } ?: return false
+                if (pendingRecommendation == song.id) saveOwnedFiles(ownedFiles() + (song.id to entry.cachedAt))
+            }
+            return true
+        } finally {
+            withContext(NonCancellable) {
+                mixLock.withLock { pendingRecommendation = null }
+            }
+            synchronized(queueLock) {
+                activeDownloads.remove(song.id, task)
+                task.completion.complete(Unit)
+            }
+        }
+    }
+
     suspend fun download(song: SongItem): Boolean =
         withContext(Dispatchers.IO) {
+            keepDownloads(setOf(song.id))
             if (song.id.isBlank() || audioCacheManager.isDownloaded(song.id, readSpanProbe = true)) return@withContext false
             val added = enqueue(listOf(song))
             persistence.flush()
@@ -161,6 +261,7 @@ class SongDownloadManager(
         playlistId: String? = null,
     ): Int =
         withContext(Dispatchers.IO) {
+            keepDownloads(songs.mapTo(mutableSetOf()) { it.id })
             val downloadedIds = audioCacheManager.downloadedIds(songs.map { it.id })
             val validSongs =
                 songs
@@ -221,6 +322,7 @@ class SongDownloadManager(
         revision: Long,
     ): Int =
         withContext(Dispatchers.IO) {
+            keepDownloads(songs.mapTo(mutableSetOf()) { it.id })
             val downloadedIds = audioCacheManager.downloadedIds(songs.map { it.id })
             val missing = pendingPlaylistDownloads(songs, downloadedIds)
             val added = enqueue(missing, subscription = subscription, syncRevision = revision)
@@ -426,7 +528,7 @@ class SongDownloadManager(
                         cancelled.mapNotNull { it.withoutPlaylists(stopped) }
                     }
                 writeQueue(remaining)
-                pending.forEach { activeDownloads[it.song.id]?.control?.cancel() }
+                activeDownloads.values.forEach { it.control.cancel() }
             }
             persistence.flush()
         }

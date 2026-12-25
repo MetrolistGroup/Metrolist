@@ -569,6 +569,11 @@ class AudioCacheManager(
 
     suspend fun removeDownload(songId: String): Boolean = removeAudio(songId, KIND_DOWNLOAD)
 
+    internal suspend fun retireRecommendation(
+        songId: String,
+        cachedAt: Long,
+    ): Boolean = removeAudio(songId, KIND_DOWNLOAD, cachedAt)
+
     // A corrupt cached file fails on every play; dropping it lets the next play stream and cache again.
     suspend fun removeCorruptCache(songId: String): Boolean = removeAudio(songId, KIND_CACHE)
 
@@ -585,11 +590,17 @@ class AudioCacheManager(
     private suspend fun removeAudio(
         songId: String,
         kind: String,
+        expectedTimestamp: Long? = null,
     ): Boolean =
         withContext(Dispatchers.IO) {
             val removed =
                 storageLock.song(songId) {
                     val entry = database.dao().cachedAudio(songId)?.takeIf { it.kind == kind } ?: return@song false
+                    if (expectedTimestamp != null) {
+                        if (entry.cachedAt != expectedTimestamp) return@song false
+                        val song = database.dao().getSongById(songId)?.song ?: return@song false
+                        if (song.liked || song.inLibrary != null || database.dao().playlistSongMaps(songId).isNotEmpty()) return@song false
+                    }
                     deleteEntry(entry)
                 }
             if (kind == KIND_DOWNLOAD) storageLock.all { pruneDownloadedArtwork() }

@@ -114,6 +114,7 @@ import com.metrolist.shared.generated.resources.import_playlist
 import com.metrolist.shared.generated.resources.local_playlist
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.new_playlist
+import com.metrolist.shared.generated.resources.offline_mix
 import com.metrolist.shared.generated.resources.playlist_name
 import com.metrolist.shared.generated.resources.remove_from_library
 import com.metrolist.shared.generated.resources.rename
@@ -123,6 +124,7 @@ import com.metrolist.shared.generated.resources.share_artist
 import com.metrolist.shared.generated.resources.share_playlist
 import com.metrolist.shared.generated.resources.share_podcast
 import com.metrolist.shared.generated.resources.share_song
+import com.metrolist.shared.generated.resources.song_count
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.PlaylistItem
@@ -145,6 +147,7 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.FabMenuPopup
 import com.metrolist.shared.ui.components.LibraryItemContainer
+import com.metrolist.shared.ui.components.LocalDownloadedSongIds
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PlaylistDeleteConfirmation
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -175,6 +178,7 @@ import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
@@ -302,7 +306,21 @@ fun LibraryScreen(
     val topPadding = tabContentTopPadding()
     val hasNewUploads by UploadNotificationState.hasNewUploads.collectAsStateWithLifecycle()
     val moreOptionsLabel = stringResource(Res.string.more_options)
-    val autoPlaylists = libraryAutoPlaylists(hasNewUploads)
+    val downloadedIds = LocalDownloadedSongIds.current
+    val mixIds = Settings.shared.offlineMixDownloadIds
+    val mixCount = remember(mixIds, downloadedIds) { mixIds.split(',').count { it in downloadedIds } }
+    val autoPlaylists =
+        libraryAutoPlaylists(
+            hasNewUploads,
+            offlineMix =
+                LibraryAutoPlaylist(
+                    type = OFFLINE_MIX,
+                    title = stringResource(Res.string.offline_mix),
+                    subtitle = pluralStringResource(Res.plurals.song_count, mixCount, mixCount),
+                    icon = MetrolistIcons.Outlined.Download,
+                    artworkOverlay = { OfflineMixCover(Modifier.matchParentSize()) },
+                ),
+        )
 
     suspend fun loadSongs(item: YTItem): List<SongItem> {
         if (item is PlaylistItem && item.isLocal) {
@@ -364,6 +382,10 @@ fun LibraryScreen(
                         .downloadedSongsByCreateDateAsc()
                         .first()
                         .map { it.toSongItem() }
+                }
+
+                OFFLINE_MIX -> {
+                    offlineMixLibrary(database).first().songs
                 }
 
                 "cached" -> {

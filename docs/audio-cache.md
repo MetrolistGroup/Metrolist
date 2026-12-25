@@ -18,6 +18,16 @@ While the song cache is enabled, Android fetches the missing ranges of the curre
 
 ## Downloads
 
+On Android, open Offline mix from the Library or Downloads to play the downloaded recommendations, update them or change settings. Mix all downloads also includes other songs in the filtered Downloads view. It favors likes and listening time, varies the artists and reserves up to 25 of its 100 places for recommendations.
+
+Automatic updates are optional. WorkManager checks every 24 hours, 48 hours or week. Manual refresh also works with automatic updates off. Both require unmetered Wi-Fi and sufficient storage, and can require charging. The estimate uses the average size of downloaded mix songs, or all downloads when the mix is empty.
+
+The worker fills 25 to 500 slots in steps of 25. Discovery sets a target for the whole mix in 10 percentage point steps. The default is 100%. Discoveries come from YouTube Music radio and exclude liked songs, songs in local listening history and existing downloads. Familiar songs come from likes and frequently played tracks. Existing downloads can fill familiar slots without transferring ownership.
+
+Each update checks the current mix against likes and listening history again. A full mix replaces up to a fifth of its songs, starting with the oldest entries in the overrepresented group. The worker retires an entry only after its replacement is available. Reducing the limit also prioritizes the overrepresented group. The target depends on available songs and can take several updates to reach. Turning off automatic updates keeps completed files.
+
+Membership and file ownership stay on the device. Keep and independent download requests release the mix's ownership. Retirement checks the download timestamp under the storage lock and preserves likes, library songs and playlist members. Older builds recorded only membership, so their files remain in Downloads after leaving the mix.
+
 Restore download queues before accepting mutations or draining work. Retain completed files when a later transfer or metadata write fails. Preserve existing destinations during replacement and migration. Reconcile missing files without replacing complete remote playlist membership with an offline snapshot.
 
 Android downloads allow up to three resource attempts. HTTP rejections reach the stream resolver so it can exclude failed profiles and refresh rejected attestation. SABR downloads on Android and desktop use playback's attestation-rejection handler and invalidate attestation before returning a rejection to the retry loop. After a web-token rejection, Android retries use automatic client selection so tokenless audio remains reachable.

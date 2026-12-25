@@ -91,6 +91,27 @@
     <string name="filter_library">Library</string>
     <!-- Translators: Search filter chip for downloaded results. -->
     <string name="filter_downloaded">Downloaded</string>
+    <string name="offline_mix">Offline mix</string>
+    <string name="auto_download_offline_mix">Download offline mix recommendations</string>
+    <string name="auto_download_offline_mix_desc">Automatically update recommendations on unmetered Wi-Fi. Open Offline mix in Downloads to choose the size and schedule. Turning this off keeps saved songs.</string>
+    <string name="offline_mix_size">Mix size · %1$d songs</string>
+    <string name="offline_mix_discovery">Discovery · %1$d%2$s</string>
+    <string name="offline_mix_balance">Target · %1$d discoveries and %2$d familiar songs</string>
+    <string name="offline_mix_discovery_hint">Discoveries are recommendations outside your likes and listening history. The mix adjusts gradually as songs are available.</string>
+    <string name="offline_mix_count">%1$d of %2$d songs downloaded</string>
+    <string name="offline_mix_estimate">Estimated storage for the full mix · %1$s</string>
+    <string name="offline_mix_estimate_pending">Storage estimate available after the first download</string>
+    <string name="offline_mix_frequency">Refresh interval</string>
+    <string name="offline_mix_charging">Only while charging</string>
+    <string name="offline_mix_waiting">Waiting for unmetered Wi-Fi and available storage</string>
+    <string name="offline_mix_waiting_charge">Waiting for charging, unmetered Wi-Fi and available storage</string>
+    <string name="offline_mix_updating">Updating your mix…</string>
+    <string name="offline_mix_failed">Could not refresh the mix. Check your connection and try again.</string>
+    <string name="offline_mix_keep">Keep</string>
+    <string name="offline_mix_kept">Saved</string>
+    <string name="offline_mix_empty">Play or like songs on YouTube Music in Metrolist, then refresh to download recommendations.</string>
+    <string name="offline_mix_rotation">On unmetered Wi-Fi, each refresh replaces up to one fifth of a full mix. Reducing the size removes older mix downloads. Tap Keep to save a song permanently.</string>
+    <string name="offline_mix_play_all">Mix all downloads</string>
     <!-- Translators: Label for filter all in the Home and browse screens. -->
     <string name="filter_all">All</string>
     <!-- Translators: Label for filter videos in the Home and browse screens. -->
