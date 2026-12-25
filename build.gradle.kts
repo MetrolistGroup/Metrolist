@@ -1,3 +1,4 @@
+import org.jetbrains.kotlin.gradle.dsl.KotlinMultiplatformExtension
 import org.jlleitschuh.gradle.ktlint.KtlintExtension
 import org.jlleitschuh.gradle.ktlint.tasks.BaseKtLintCheckTask
 
@@ -41,6 +42,22 @@ subprojects {
         exclude { element ->
             element.file.invariantSeparatorsPath.let { path ->
                 path.contains("/build/generated/") || path.contains("/build/kspCaches/")
+            }
+        }
+    }
+
+    // KSP output is a source directory too, so linting it by task dependency would compile the module first.
+    pluginManager.withPlugin("org.jetbrains.kotlin.multiplatform") {
+        extensions.getByType<KotlinMultiplatformExtension>().sourceSets.all {
+            val sourceSet = this
+            val sourceSetName = name.replaceFirstChar(Char::uppercaseChar)
+            val taskNames = setOf("runKtlintCheckOver${sourceSetName}SourceSet", "runKtlintFormatOver${sourceSetName}SourceSet")
+            tasks.withType<BaseKtLintCheckTask>().named { it in taskNames }.configureEach {
+                val generatedSources =
+                    project.layout.buildDirectory
+                        .get()
+                        .asFile
+                setSource(sourceSet.kotlin.srcDirs.filterNot { it.startsWith(generatedSources) })
             }
         }
     }
