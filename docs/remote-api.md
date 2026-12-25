@@ -41,10 +41,16 @@ curl -H "Authorization: Bearer <token>" -d '{"query":"Daft Punk One More Time"}'
 | `search_songs` | YouTube Music song search; returns video IDs. |
 | `list_playlists` | Local playlists and the active account's bookmarks, with IDs, song counts and editability. |
 | `get_playlist` | Songs stored for a library playlist. |
+| `analyze_playlists` | One row per editable playlist: size, liked songs, median position in Liked Songs, shared songs and samples. |
+| `export_playlists` | Names and video IDs of the editable playlists, as a backup. |
+| `compare_playlists` | Compares the library with an export and lists renamed, changed, reordered and missing playlists. |
+| `analyze_listening` | Totals, top artists, liked songs by period, most played songs and songs that are in many playlists. |
+| `get_guide` | Instructions for a larger task: `clean-up-library` or `listener-profile`. |
 | `create_playlist` | New local playlist, or synced with `sync_to_youtube`. |
 | `add_to_playlist` | Adds songs to an editable library playlist. |
 | `remove_from_playlist` | Removes every copy of up to 25 songs, given as `video_ids`, from an editable library playlist. |
 | `rename_playlist` | Renames an editable library playlist. |
+| `rename_playlists` | Renames up to 25 playlists. `dry_run` checks the list and reports duplicate names. |
 | `delete_playlist` | Permanently deletes an editable library playlist. |
 | `play` | Replaces the queue with a playlist or video IDs, optionally shuffled. The count excludes blocked and unavailable songs. A newer selection or stop cancels a pending request. Rejected requests leave pending playback alone. |
 | `playback_control` | `pause`, `resume`, `toggle`, `next` or `previous`. `pause` and `resume` act on the playback intent, so they are safe while a track loads. |
@@ -69,6 +75,16 @@ Check the import response for outstanding tracks and retry information. These ar
 - For an incomplete import, `retry_tracks` contains the full list in source order with exact video IDs for matched recordings. When a playlist is returned, pass this array as `tracks` to `add_to_playlist` with the returned `playlist.playlist_id`. Preserve duplicate entries. The importer compares recording counts with the copies already present. Replaying the original search text can select different recordings.
 
 If no songs matched, the error includes the track arrays and no new playlist is created. Retry the original operation with the outstanding entries. If writing a playlist stops partway, the error includes `playlist`, `added_songs` and `failed_songs`. The latter counts write failures separately from lookup failures.
+
+## Organize a library
+
+`analyze_playlists` reads stored songs only, so it makes no request to YouTube Music. A row has `stored_songs` when some songs are not stored yet, and no `song_count` when the size is unknown. `median_liked_position` is 0 for the newest like. `include_saved` adds playlists saved from other people. `analyze_listening` also reads stored songs only, and `incomplete_playlists` counts the playlists it knows only in part.
+
+`export_playlists` and `compare_playlists` load playlists that are not stored completely. Save the export to a file before a large change and pass its `playlists` array back afterwards. `playlist_ids` limits an export to some playlists. A playlist that cannot be read completely, for example while the device is offline, is listed in `unread_playlist_ids` instead of being exported or compared in part.
+
+`rename_playlists` checks the whole list before the first rename. The result has the number `renamed`, or `would_rename` with `dry_run`, and `duplicate_names`, the new names that another playlist also has. If some renames fail, the operation returns an error with the same fields, although the other renames are applied. `failed_playlist_ids` can be retried. `unconfirmed_playlist_ids` may have been renamed, so check them first.
+
+`get_guide` returns one of the [skill files](../shared/src/commonMain/composeResources/files/skills) in the [Agent Skills](https://agentskills.io) format, so people can also copy them into their assistant.
 
 ## MCP adapter
 

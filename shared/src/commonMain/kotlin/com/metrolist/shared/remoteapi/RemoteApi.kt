@@ -36,6 +36,7 @@ import com.metrolist.shared.playlistimport.PlaylistImportManager.TrackResolution
 import com.metrolist.shared.playlistimport.UniversalPlaylistParser
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.PlaybackUiState
 import com.metrolist.shared.utils.Logger
@@ -191,6 +192,81 @@ class RemoteApi(
                     handler = ::getPlaylist,
                 ),
                 ApiOperation(
+                    name = "analyze_playlists",
+                    description =
+                        "Summarize the playlists the user can edit, one row each: size, liked songs, median position in Liked Songs " +
+                            "(0 is the newest like), playlists that share its songs, and sample songs. " +
+                            "stored_songs appears when the other values cover only part of the playlist, and song_count is missing " +
+                            "when the size is unknown.",
+                    inputSchema =
+                        objectSchema {
+                            integerProperty("sample_size", "Sample songs per playlist, 0 to $MAX_SAMPLE_SIZE. Defaults to 3.")
+                            includeSavedProperty()
+                        },
+                    effect = ApiEffect.READS,
+                    handler = ::analyzeLibrary,
+                ),
+                ApiOperation(
+                    name = "export_playlists",
+                    description =
+                        "Export the names and video IDs of the playlists the user can edit, as a backup for compare_playlists. " +
+                            "The answer for a whole library is large, so write it to a file, or pass playlist_ids. " +
+                            "Playlists in unread_playlist_ids are not in the backup.",
+                    inputSchema =
+                        objectSchema {
+                            objectProperty("playlist_ids") {
+                                put("type", "array")
+                                put("description", "Export only these playlists, saved ones included. Defaults to all editable playlists.")
+                                putJsonObject("items") { put("type", "string") }
+                            }
+                            includeSavedProperty()
+                        },
+                    effect = ApiEffect.READS,
+                    handler = ::exportLibrary,
+                ),
+                ApiOperation(
+                    name = "compare_playlists",
+                    description =
+                        "Compare the library with an earlier answer of export_playlists. " +
+                            "Lists renamed, changed, reordered and missing playlists. " +
+                            "Playlists in unread_playlist_ids could not be compared.",
+                    inputSchema =
+                        objectSchema(required = listOf("playlists")) {
+                            objectProperty("playlists") {
+                                put("type", "array")
+                                put("description", "The playlists array of export_playlists.")
+                                putJsonObject("items") { put("type", "object") }
+                            }
+                        },
+                    effect = ApiEffect.READS,
+                    handler = ::compareLibrary,
+                ),
+                ApiOperation(
+                    name = "analyze_listening",
+                    description =
+                        "Summarize what the user likes and plays: totals, top artists, liked songs by period (newest first), " +
+                            "most played songs, and songs that are in many of the user's playlists. " +
+                            "incomplete_playlists counts playlists whose songs are not all stored on this device.",
+                    inputSchema = objectSchema {},
+                    effect = ApiEffect.READS,
+                    handler = { analyzeListening() },
+                ),
+                ApiOperation(
+                    name = "get_guide",
+                    description =
+                        "Get instructions for a larger task. clean-up-library: reorganize several playlists with the user. " +
+                            "listener-profile: describe the user's music taste. Not needed for one clear change.",
+                    inputSchema =
+                        objectSchema(required = listOf("name")) {
+                            objectProperty("name") {
+                                put("type", "string")
+                                putJsonArray("enum") { GUIDES.forEach { add(JsonPrimitive(it)) } }
+                            }
+                        },
+                    effect = ApiEffect.READS,
+                    handler = ::getGuide,
+                ),
+                ApiOperation(
                     name = "create_playlist",
                     description =
                         "Create a library playlist. Songs without a video ID are matched on YouTube Music using the supplied metadata. " +
@@ -250,6 +326,34 @@ class RemoteApi(
                             stringProperty("name", "New playlist name.")
                         },
                     handler = ::renamePlaylist,
+                ),
+                ApiOperation(
+                    name = "rename_playlists",
+                    description =
+                        "Rename up to $MAX_RENAMES playlists in one call. " +
+                            "Use dry_run first to find unknown IDs and names that two playlists would share.",
+                    inputSchema =
+                        objectSchema(required = listOf("renames")) {
+                            objectProperty("renames") {
+                                put("type", "array")
+                                put("description", "New names by playlist ID.")
+                                put("minItems", 1)
+                                put("maxItems", MAX_RENAMES)
+                                putJsonObject("items") {
+                                    put("type", "object")
+                                    putJsonObject("properties") {
+                                        putJsonObject("playlist_id") { put("type", "string") }
+                                        putJsonObject("name") { put("type", "string") }
+                                    }
+                                    putJsonArray("required") {
+                                        add(JsonPrimitive("playlist_id"))
+                                        add(JsonPrimitive("name"))
+                                    }
+                                }
+                            }
+                            booleanProperty("dry_run", "Check the renames without applying them. Defaults to false.")
+                        },
+                    handler = ::renamePlaylists,
                 ),
                 ApiOperation(
                     name = "delete_playlist",
@@ -325,6 +429,98 @@ class RemoteApi(
                 if (isVisible(row.playlist)) add(row.playlist.toJson(row.songCount))
             }
         }
+    }
+
+    private suspend fun libraryPlaylists(includeSaved: Boolean): List<PlaylistEntity> =
+        database
+            .dao()
+            .libraryPlaylistsWithCounts()
+            .map { it.playlist }
+            .filter { isVisible(it) && (includeSaved || it.isEditable) }
+
+    private suspend fun storedContents(playlist: PlaylistEntity): PlaylistContents {
+        val songs = storedSongs(playlist)
+        // YouTube Music does not always give the size of a playlist that was never opened.
+        val songCount = if (playlist.isStoredOnlyHere) songs.size else playlist.remoteSongCount?.let { maxOf(it, songs.size) }
+        return PlaylistContents(playlist, songs, songCount)
+    }
+
+    /** Newest like first. The displayed order can be the user's own. */
+    private fun likedSongsByRecency(): List<SongItem> {
+        val positions =
+            SongLikeState.likedSongRecency.value
+                .withIndex()
+                .associate { (position, id) -> id to position }
+        return SongLikeState.likedSongs.value.sortedBy { positions[it.id] ?: Int.MAX_VALUE }
+    }
+
+    private suspend fun analyzeLibrary(arguments: JsonObject): JsonElement {
+        val sampleSize = (arguments.int("sample_size") ?: DEFAULT_SAMPLE_SIZE).coerceIn(0, MAX_SAMPLE_SIZE)
+        val contents = libraryPlaylists(arguments.flag("include_saved")).map { storedContents(it) }
+        return analyzePlaylists(contents, likedSongsByRecency().map { it.id }, sampleSize)
+    }
+
+    private suspend fun analyzeListening(): JsonElement {
+        // The database ranks by listening time, and the report by full plays, so it needs more songs than it returns.
+        val played = database.dao().mostPlayedSongs(fromTimeStamp = 0, limit = MAX_PLAYED_CANDIDATES).first()
+        return analyzeListening(
+            liked = likedSongsByRecency(),
+            played = played.map { PlayedSong(it.toSongItem(), it.song.totalPlayTime) },
+            playlists = libraryPlaylists(includeSaved = false).map { storedContents(it) },
+        )
+    }
+
+    private suspend fun getGuide(arguments: JsonObject): JsonElement {
+        val name = arguments.requireString("name")
+        if (name !in GUIDES) throw ApiException("Unknown guide: $name")
+        return buildJsonObject { put("guide", Res.readBytes("files/skills/$name/SKILL.md").decodeToString()) }
+    }
+
+    private suspend fun exportLibrary(arguments: JsonObject): JsonElement {
+        val playlists =
+            if ("playlist_ids" in arguments) {
+                val ids = arguments["playlist_ids"] as? JsonArray ?: throw ApiException("Expected a playlist_ids array.")
+                ids
+                    .map { (it as? JsonPrimitive)?.contentOrNull ?: throw ApiException("Expected playlist IDs in playlist_ids.") }
+                    .distinct()
+                    .map { requirePlaylist(it) }
+            } else {
+                libraryPlaylists(arguments.flag("include_saved"))
+            }
+        val (contents, unreadIds) = readCompletely(playlists)
+        return exportPlaylists(contents, unreadIds)
+    }
+
+    private suspend fun compareLibrary(arguments: JsonObject): JsonElement {
+        val exported = arguments["playlists"] as? JsonArray ?: throw ApiException("Expected the playlists array of export_playlists.")
+        val ids = exported.mapNotNullTo(mutableSetOf()) { (it as? JsonObject)?.string("playlist_id") }
+        val (contents, unreadIds) = readCompletely(libraryPlaylists(includeSaved = true).filter { it.id in ids })
+        return comparePlaylists(exported, contents, unreadIds)
+    }
+
+    /** Reads every song, and returns the IDs of the playlists that could not be read, so one of them does not stop the rest. */
+    private suspend fun readCompletely(playlists: List<PlaylistEntity>): Pair<List<PlaylistContents>, List<String>> {
+        val session = repository.playbackTrackingSession()
+        val unreadIds = mutableListOf<String>()
+        val contents =
+            playlists.mapNotNull { playlist ->
+                val songs =
+                    try {
+                        playlistSongs(playlist, requireComplete = true)
+                    } catch (_: CancellationException) {
+                        currentCoroutineContext().ensureActive()
+                        null
+                    } catch (error: Exception) {
+                        Logger.e(LOG_TAG, "Reading a playlist completely failed", error)
+                        null
+                    }
+                if (!repository.isPlaybackTrackingSessionCurrent(session)) {
+                    throw ApiException("The account changed during loading. Try again.")
+                }
+                if (songs == null) unreadIds += playlist.id
+                songs?.let { PlaylistContents(playlist, it) }
+            }
+        return contents to unreadIds
     }
 
     private suspend fun getPlaylist(arguments: JsonObject): JsonElement {
@@ -447,6 +643,18 @@ class RemoteApi(
         val playlist = requireEditablePlaylist(arguments)
         val name = arguments.requireString("name")
         requireSignInIfSynced(playlist)
+        rename(playlist, name, session)
+            .onFailure { error ->
+                if (error is PlaylistNotFoundException) throw ApiException(PLAYLIST_GONE)
+            }.getOrThrow()
+        return buildJsonObject { put("playlist", playlist.copy(name = name.trim()).toJson(songCount = null)) }
+    }
+
+    private suspend fun rename(
+        playlist: PlaylistEntity,
+        name: String,
+        session: YouTubeRepository.PlaybackTrackingSession,
+    ): Result<Unit> =
         playlistEdit {
             updateStoredPlaylist(
                 database = database,
@@ -460,10 +668,48 @@ class RemoteApi(
                 removeUnavailablePlaylist = false,
                 session = session,
             )
-        }.onFailure { error ->
-            if (error is PlaylistNotFoundException) throw ApiException(PLAYLIST_GONE)
-        }.getOrThrow()
-        return buildJsonObject { put("playlist", playlist.copy(name = name.trim()).toJson(songCount = null)) }
+        }
+
+    private suspend fun renamePlaylists(arguments: JsonObject): JsonElement {
+        val session = repository.playbackTrackingSession()
+        val renames = arguments["renames"] as? JsonArray ?: throw ApiException("Expected a renames array.")
+        if (renames.isEmpty()) throw ApiException("Pass renames.")
+        if (renames.size > MAX_RENAMES) throw ApiException("Too many renames; the limit is $MAX_RENAMES.")
+        // Every entry is checked before the first rename, so a bad list changes nothing.
+        val targets =
+            renames.map { element ->
+                val entry = element as? JsonObject ?: throw ApiException("Expected a rename object.")
+                requireEditablePlaylist(entry).also(::requireSignInIfSynced) to entry.requireString("name")
+            }
+        if (targets.distinctBy { it.first.id }.size < targets.size) throw ApiException("Two renames name the same playlist.")
+
+        val newNames = targets.associate { (playlist, name) -> playlist.id to name }
+        val finalNames = libraryPlaylists(includeSaved = true).map { newNames[it.id] ?: it.name }
+        val duplicates = newNames.values.distinct().filter { name -> finalNames.count { it == name } > 1 }
+        val dryRun = arguments.flag("dry_run")
+        val failed = mutableListOf<String>()
+        val unconfirmed = mutableListOf<String>()
+        if (!dryRun) {
+            targets.forEach { (playlist, name) ->
+                rename(playlist, name, session).onFailure { error ->
+                    Logger.e(LOG_TAG, "Renaming a playlist failed", error)
+                    if (error is ApiException && error.unconfirmed) unconfirmed += playlist.id else failed += playlist.id
+                }
+            }
+        }
+        val result =
+            buildJsonObject {
+                put("dry_run", dryRun)
+                put(if (dryRun) "would_rename" else "renamed", targets.size - failed.size - unconfirmed.size)
+                putStrings("duplicate_names", duplicates)
+                putStrings("failed_playlist_ids", failed)
+                putStrings("unconfirmed_playlist_ids", unconfirmed)
+            }
+        if (unconfirmed.isNotEmpty()) {
+            throw ApiException("Some renames are unconfirmed. $CHECK_FIRST", result)
+        }
+        if (failed.isNotEmpty()) throw ApiException("Some playlists were not renamed. Retry failed_playlist_ids.", result)
+        return result
     }
 
     private suspend fun deletePlaylist(arguments: JsonObject): JsonElement {
@@ -628,14 +874,20 @@ class RemoteApi(
         }
     }
 
-    private suspend fun playlistSongs(playlist: PlaylistEntity): List<SongItem> {
+    private suspend fun storedSongs(playlist: PlaylistEntity): List<SongItem> =
+        database
+            .dao()
+            .playlistSongs(playlist.id)
+            .first()
+            .map { it.toSongItem() }
+
+    private suspend fun playlistSongs(
+        playlist: PlaylistEntity,
+        // Otherwise an offline device returns only the songs it can play, and a playlist that YouTube Music no longer has is removed.
+        requireComplete: Boolean = false,
+    ): List<SongItem> {
         val session = repository.playbackTrackingSession()
-        val stored =
-            database
-                .dao()
-                .playlistSongs(playlist.id)
-                .first()
-                .map { it.toSongItem() }
+        val stored = storedSongs(playlist)
         val remoteId = playlist.browseId ?: return stored
         if (playlist.hasCompleteStoredSongs(stored)) return stored
 
@@ -650,6 +902,9 @@ class RemoteApi(
                 throw ApiException(PLAYLIST_GONE)
             }
         val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
+        if (requireComplete && (page.isOffline || !page.hasPlaylistHeader || page.hasMore)) {
+            throw ApiException("Playlist ${playlist.id} could not be read completely.")
+        }
         if (!repository.isPlaybackTrackingSessionCurrent(session) || requirePlaylist(playlist.id).browseId != remoteId) {
             throw ApiException("The playlist or account changed during loading. Try again.")
         }
@@ -705,6 +960,11 @@ class RemoteApi(
             "YouTube Music may have applied the change. " +
                 "Check it in YouTube Music before trying again, because Metrolist can still show the old state."
         const val MAX_REMOVED_SONGS = 25
+        const val MAX_RENAMES = 25
+        const val DEFAULT_SAMPLE_SIZE = 3
+        const val MAX_SAMPLE_SIZE = 20
+        const val MAX_PLAYED_CANDIDATES = 1000
+        val GUIDES = listOf("clean-up-library", "listener-profile")
         const val STATE_REFRESH_MS = 300L
     }
 }
@@ -849,6 +1109,10 @@ private fun JsonObject.int(key: String): Int? = (this[key] as? JsonPrimitive)?.i
 
 private fun JsonObject.boolean(key: String): Boolean? = (this[key] as? JsonPrimitive)?.booleanOrNull
 
+/** An optional switch that is off by default. Other values are refused, because "dry_run": "yes" must not apply the changes. */
+private fun JsonObject.flag(key: String): Boolean =
+    if (key in this) boolean(key) ?: throw ApiException("Expected true or false for $key.") else false
+
 private class SchemaBuilder {
     val properties = mutableMapOf<String, JsonElement>()
 
@@ -873,6 +1137,8 @@ private class SchemaBuilder {
         name: String,
         description: String,
     ) = property(name, "boolean", description)
+
+    fun includeSavedProperty() = booleanProperty("include_saved", "Include playlists saved from other people. Defaults to false.")
 
     fun tracksProperty() {
         objectProperty("tracks") {
