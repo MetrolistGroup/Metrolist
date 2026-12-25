@@ -62,6 +62,8 @@ class PlaylistImportManager(
             override val track: CsvTrack,
             val errorKey: ImportErrorKey,
         ) : TrackResolution
+
+        val isSearchLimited: Boolean get() = (this as? Failed)?.errorKey == ImportErrorKey.SearchLimited
     }
 
     class Resolution internal constructor(
@@ -75,7 +77,7 @@ class PlaylistImportManager(
         val hasFailures get() = outcomes.any { it is TrackResolution.Failed }
 
         /** YouTube refused searches until the pauses ran out, so another import can find more. */
-        val searchLimited get() = outcomes.any { (it as? TrackResolution.Failed)?.errorKey == ImportErrorKey.SearchLimited }
+        val searchLimited get() = outcomes.any(TrackResolution::isSearchLimited)
 
         /** Why nothing could be imported, once [matches] is empty. */
         val errorKey: ImportErrorKey
@@ -88,10 +90,12 @@ class PlaylistImportManager(
     }
 
     private class Limiters(
-        val search: SearchLimiter,
-        val lookup: SearchLimiter,
+        onPaused: (Boolean) -> Unit,
     ) {
-        val paused get() = search.paused || lookup.paused
+        // One of them can still be waiting when the other one continues.
+        val search: SearchLimiter = searchLimits.forImport { onPaused(paused) }
+        val lookup: SearchLimiter = lookupLimits.forImport { onPaused(paused) }
+        val paused: Boolean get() = search.paused || lookup.paused
     }
 
     suspend fun resolveImportTracks(
@@ -103,12 +107,7 @@ class PlaylistImportManager(
     ): Resolution =
         coroutineScope {
             if (tracks.size > MAX_PLAYLIST_TRACKS) throw ImportException(ImportErrorKey.TooManyTracks)
-            // One of them can still be waiting when the other one continues.
-            val limiters =
-                Limiters(
-                    search = searchLimits.forImport { onSearchPaused(it || lookupLimits.paused) },
-                    lookup = lookupLimits.forImport { onSearchPaused(it || searchLimits.paused) },
-                )
+            val limiters = Limiters(onSearchPaused)
             val session = repository.playbackTrackingSession()
             val playlist = (destination as? Destination.EXISTING)?.playlist
             val cached =

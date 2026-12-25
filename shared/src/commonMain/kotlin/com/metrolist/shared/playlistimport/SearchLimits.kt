@@ -34,14 +34,11 @@ internal class SearchLimits(
     @Volatile
     private var lastRefusal: TimeMark? = null
 
-    @Volatile
     private var opensAt: TimeMark? = null
     private var revision = 0
     val recentlyRefused: Boolean get() = lastRefusal?.let { it.elapsedNow() < REFUSAL_MEMORY } == true
 
-    val paused: Boolean get() = opensAt?.hasPassedNow() == false
-
-    fun forImport(onPaused: (Boolean) -> Unit) = SearchLimiter(this, onPaused)
+    fun forImport(onPaused: () -> Unit) = SearchLimiter(this, onPaused)
 
     /**
      * Waits out a pause and returns the state that the next request starts from. The pause outlives the import that
@@ -89,12 +86,15 @@ internal class SearchLimits(
 /** Sends the lookups of one import. */
 internal class SearchLimiter(
     private val limits: SearchLimits,
-    private val onPaused: (Boolean) -> Unit,
+    private val onPaused: () -> Unit,
 ) {
     @Volatile
     private var refused: ImportException? = null
 
-    val paused: Boolean get() = limits.paused
+    /** Whether this import is waiting, which other imports do not affect. */
+    @Volatile
+    var paused = false
+        private set
 
     suspend fun <T> run(request: suspend () -> T): T {
         var attempt = 0
@@ -115,7 +115,11 @@ internal class SearchLimiter(
         alone: Boolean,
         request: suspend () -> T,
     ): Answer<T>? {
-        val startedAt = limits.awaitOpen(onPaused)
+        val startedAt =
+            limits.awaitOpen {
+                paused = it
+                onPaused()
+            }
         refused?.let { throw it }
         if (!alone && limits.recentlyRefused) return null
         return try {
