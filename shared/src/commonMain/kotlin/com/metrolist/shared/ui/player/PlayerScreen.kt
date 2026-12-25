@@ -105,6 +105,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.movableContentOf
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -254,6 +255,7 @@ import com.metrolist.shared.ui.components.lyrics.LocalCompactPlayerLyrics
 import com.metrolist.shared.ui.components.lyrics.LyricsContrastScrim
 import com.metrolist.shared.ui.components.lyrics.LyricsOffsetEditor
 import com.metrolist.shared.ui.components.nextArtworkUrl
+import com.metrolist.shared.ui.components.nextQueueIndex
 import com.metrolist.shared.ui.components.nextQueueItem
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.components.playerAccentContainerColor
@@ -263,6 +265,7 @@ import com.metrolist.shared.ui.components.playerControlContentColor
 import com.metrolist.shared.ui.components.playerInactiveControlContainerColor
 import com.metrolist.shared.ui.components.playerOnAccentContentColor
 import com.metrolist.shared.ui.components.previousArtworkUrl
+import com.metrolist.shared.ui.components.previousQueueIndex
 import com.metrolist.shared.ui.components.previousQueueItem
 import com.metrolist.shared.ui.components.previousTrackFromSwipe
 import com.metrolist.shared.ui.components.rememberBottomSheetState
@@ -317,6 +320,9 @@ private data class SwipeCard(
 
 private const val ARTWORK_RESTART_POSITION_DELTA_MS = 1_000L
 private const val ARTWORK_FLING_VELOCITY_THRESHOLD_PX_PER_SECOND = 500f
+
+/** Frames the held cover stays after the new track's artwork is ready, so the old cover cannot flash. */
+private const val ARTWORK_HANDOFF_SETTLE_FRAMES = 3
 
 /** Gap between adjacent artwork panes during a swipe. */
 private val ARTWORK_SWIPE_PANE_SPACING = 32.dp
@@ -630,7 +636,10 @@ internal fun ArtworkSwipeBox(
                                             snapshotFlow { currentTrackKey to currentReplacementArtworkReady }
                                                 .first { (trackKey, ready) -> trackKey != handoffTrackKey || ready }
                                         }
-                                    return artworkHandoff?.first == handoffTrackKey
+                                    val handedOff = artworkHandoff?.first == handoffTrackKey
+                                    // The background swaps its artwork a frame after the track changes, so keep the held cover.
+                                    if (handedOff) repeat(ARTWORK_HANDOFF_SETTLE_FRAMES) { withFrameNanos { } }
+                                    return handedOff
                                 }
 
                                 try {
@@ -1634,6 +1643,28 @@ fun PlayerScreen(
                     !showVideoSurface &&
                     !uiState.isLyricsVisible &&
                     !(useLandscapeLayout && (useTabletLayout || landscapeQueueVisible))
+            val showsAdjacentBackground = swipesFullscreenBackground && artworkSwipeEnabled && isScreenVisible
+            val preparedAdjacentArtwork =
+                rememberPreparedAdjacentArtwork(
+                    urls = artworkPrefetchUrls,
+                    size = artworkRequestSize,
+                    isActive = showsAdjacentBackground && showFullscreenThumbnailBackground,
+                    heldUrls = { listOfNotNull(fullscreenSwipeState.leftUrl, fullscreenSwipeState.rightUrl) },
+                )
+            val adjacentGradientColors = remember { mutableStateMapOf<String, List<Color>>() }
+            val adjacentQueueItems =
+                listOfNotNull(uiState.previousQueueIndex(), uiState.nextQueueIndex()).mapNotNull { uiState.queueItems.getOrNull(it) }
+            val showsAdjacentGradient =
+                showsAdjacentBackground &&
+                    (playerBackground == PlayerBackgroundStyle.GRADIENT || playerBackground == PlayerBackgroundStyle.ANIMATED_GRADIENT)
+            LaunchedEffect(showsAdjacentGradient, adjacentQueueItems.map { it.id to it.thumbnail }) {
+                if (!showsAdjacentGradient) return@LaunchedEffect
+                adjacentQueueItems.forEach { item ->
+                    val url = item.thumbnail?.takeIf(String::isNotBlank) ?: return@forEach
+                    if (url in adjacentGradientColors) return@forEach
+                    launch { viewModel.adjacentGradientColors(item.id, url)?.let { adjacentGradientColors[url] = it } }
+                }
+            }
             val activeFullscreenSwipeState = fullscreenSwipeState.takeIf { swipesFullscreenBackground }
             val canExpandLandscapeLyrics = supportsLandscapeLyricsExpansion && !landscapeQueueVisible
             val landscapeOverlayControls = supportsLandscapeOverlayControls && !isTv && playerType == PlayerType.MODERN
@@ -2015,28 +2046,36 @@ fun PlayerScreen(
 
                                     if (swipesFullscreenBackground && artworkSwipeEnabled) {
                                         FullscreenSwipeAdjacentOverlay(fullscreenSwipeState) { url ->
+                                            val preparedArtwork = preparedAdjacentArtwork[url]
                                             if (showFullscreenThumbnailBackground) {
-                                                Box(Modifier.fillMaxSize().background(backgroundColor)) {
-                                                    if (!useLandscapeLayout) {
-                                                        FullscreenSwipePreviewArtwork(url = url)
-                                                    }
-                                                    FullscreenBackgroundBounds(fullscreenTransitionBounds) { transitionBounds ->
-                                                        FullscreenThumbnailBackground(
-                                                            thumbnailUrl = url,
-                                                            playerBackground = playerBackground,
-                                                            backgroundColor = backgroundColor,
-                                                            gradientColorStops = gradientColorStops,
-                                                            alpha = 1f,
-                                                            transitionBounds = transitionBounds,
-                                                            isLandscape = useLandscapeLayout,
-                                                            controlsBesideArtwork = controlsBesideArtwork,
-                                                            snapTransition = true,
-                                                            textBounds = fullscreenTextBounds,
-                                                            favoriteBounds =
-                                                                fullscreenFavoriteBounds.takeIf {
-                                                                    playerType == PlayerType.CLASSIC
-                                                                },
-                                                        )
+                                                CompositionLocalProvider(LocalPlayerTrackArtwork provides preparedArtwork) {
+                                                    Box(Modifier.fillMaxSize().background(backgroundColor)) {
+                                                        // The placeholder is only a fallback for covers that are not prepared yet.
+                                                        if (!useLandscapeLayout && preparedArtwork == null) {
+                                                            FullscreenSwipePreviewArtwork(url = url)
+                                                        }
+                                                        FullscreenBackgroundBounds(fullscreenTransitionBounds) { transitionBounds ->
+                                                            FullscreenThumbnailBackground(
+                                                                thumbnailUrl = url,
+                                                                playerBackground = playerBackground,
+                                                                backgroundColor = backgroundColor,
+                                                                gradientColorStops =
+                                                                    adjacentGradientColors[url]
+                                                                        ?.let(::playerGradientStops)
+                                                                        ?.takeIf { it.isNotEmpty() }
+                                                                        ?: gradientColorStops,
+                                                                alpha = 1f,
+                                                                transitionBounds = transitionBounds,
+                                                                isLandscape = useLandscapeLayout,
+                                                                controlsBesideArtwork = controlsBesideArtwork,
+                                                                snapTransition = true,
+                                                                textBounds = fullscreenTextBounds,
+                                                                favoriteBounds =
+                                                                    fullscreenFavoriteBounds.takeIf {
+                                                                        playerType == PlayerType.CLASSIC
+                                                                    },
+                                                            )
+                                                        }
                                                     }
                                                 }
                                             } else {
