@@ -8,6 +8,7 @@ import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
+import com.metrolist.shared.playlistimport.amazonTrack
 import com.metrolist.shared.playlistimport.importJson
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
@@ -125,12 +126,7 @@ class AmazonMusicImportManager internal constructor(
 
         val root = importJson.parseToJsonElement(body).jsonObject
         val tracksArray = root["tracks"]?.jsonArray ?: throw ImportException(ImportErrorKey.Generic)
-        for (item in tracksArray) {
-            val obj = item.jsonObject
-            val title = obj["title"]?.jsonPrimitive?.content?.trim() ?: continue
-            val artistName = obj["artist"]?.jsonPrimitive?.content?.trim() ?: ""
-            tracks += PlaylistImportManager.CsvTrack(title, artistName, null)
-        }
+        tracksArray.mapNotNullTo(tracks) { it.jsonObject.amazonTrack() }
         onProgress(tracks.size, tracks.size)
 
         if (playlist.trackCount > PlaylistImportManager.MAX_PLAYLIST_TRACKS) throw ImportException(ImportErrorKey.TooManyTracks)

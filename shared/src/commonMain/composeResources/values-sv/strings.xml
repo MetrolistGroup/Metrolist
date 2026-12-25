@@ -1651,7 +1651,6 @@
     <string name="shortcut_volume_up_down">Volym upp / ner 10\u0025</string>
     <string name="shortcut_open_search">Öppna sök</string>
     <string name="shortcut_open_settings">Öppna inställningar</string>
-    <string name="shortcut_reload_app">Ladda om appen</string>
     <!-- Desktop player & lyrics menu -->
     <string name="downloading_percent">Ladda ner... %1$d%2$s</string>
     <string name="hide_queue">Göm kö</string>

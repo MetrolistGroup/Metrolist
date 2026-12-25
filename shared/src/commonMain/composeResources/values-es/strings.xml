@@ -721,10 +721,12 @@
     <string name="foreign_import_title">Importar desde otra aplicación</string>
     <string name="foreign_import_desc">Importa me gusta, listas de reproducción e historial de escucha desde una copia de seguridad de InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic o Prism. La aplicación conserva tu biblioteca actual.</string>
     <string name="legacy_recovery_export_title">Exportar biblioteca antigua</string>
+    <string name="legacy_recovery_export_success">Biblioteca antigua exportada</string>
     <string name="legacy_recovery_export_failed">No se pudo exportar la biblioteca antigua</string>
     <string name="foreign_import_success">Se han importado %1$d canciones, %2$d me gusta, %3$d listas de reproducción y %4$d reproducciones</string>
     <string name="foreign_import_unsupported">Este archivo no es una copia de seguridad de una aplicación de música compatible</string>
     <string name="foreign_import_failed">Importación fallida: %1$s</string>
+    <string name="foreign_import_error_generic">No se pudo importar la copia de seguridad</string>
     <string name="backup_sensitive_title">Copia de seguridad confidencial</string>
     <string name="backup_sensitive_message">Las copias de seguridad contienen tus claves de API, credenciales de cuenta, cookies de autenticación, tokens de sesión y otros datos sensibles. Cualquier persona con este archivo puede acceder a tus cuentas. Guárdalo en un lugar seguro. No lo compartas nunca.</string>
     <string name="restore_in_progress">Restaurando tu copia de seguridad…\nMetrolist se reiniciará automáticamente.</string>
@@ -750,6 +752,8 @@
     <string name="listenbrainz_user_token">Token de usuario</string>
     <string name="fetched_lyrics">Letras buscadas</string>
     <string name="clear_fetched_lyrics">Borrar letras buscadas</string>
+    <string name="clear_fetched_lyrics_description">Volver a obtener las letras de tus proveedores actuales. Se conservarán tus propias letras, las que elegiste para cada canción y los ajustes de sincronización.</string>
+    <string name="clear_fetched_lyrics_confirm">¿Borrar todas las letras obtenidas desde tus proveedores? Se volverán a obtener la siguiente vez que cada canción se reproduzca.</string>
     <string name="updates_install_method">Instalar actualizaciones con</string>
     <string name="updates_install_method_desc">Root y Shizuku instalan actualizaciones sin pedir confirmación.</string>
     <string name="updates_install_method_root">Root</string>
@@ -1977,7 +1981,6 @@
     <string name="shortcut_toggle_shortcuts">Alternar hoja de atajos</string>
     <string name="shortcut_developer_log">Visor de registros de desarrollador</string>
     <string name="shortcut_dismiss_dialogs">Cerrar diálogos o salir de pantalla completa</string>
-    <string name="shortcut_reload_app">Recargar aplicación</string>
     <!-- Desktop player & lyrics menu -->
     <string name="add_romanization_below_lyrics">Añadir romanización debajo de la letra</string>
     <string name="allow_song_to_be_liked_again">Permitir volver a dar me gusta a esta canción</string>
