@@ -209,9 +209,10 @@ fun IosPlaylistImportSettings(
     }
 
     val pendingPlaylistLink by PendingPlaylistImport.url.collectAsState()
-    LaunchedEffect(pendingPlaylistLink, operation) {
-        if (pendingPlaylistLink == null || operation != null) return@LaunchedEffect
-        PendingPlaylistImport.take()?.let {
+    val readyForLink = operation == null && tracks.isEmpty() && pendingCsv == null && duplicate == null
+    LaunchedEffect(pendingPlaylistLink, readyForLink) {
+        if (pendingPlaylistLink == null || !readyForLink) return@LaunchedEffect
+        PendingPlaylistImport.take(pendingPlaylistLink)?.let {
             input = it
             loadPlaylist()
         }
@@ -250,6 +251,7 @@ fun IosPlaylistImportSettings(
                                 progress = it
                                 PlaylistImportStatusManager.updateProgress(statusId, it)
                             }.getOrThrow()
+                    tracks = emptyList()
                 } catch (error: CancellationException) {
                     if (operation === currentJob && progress !is ImportProgressState.Cancelled) progress = ImportProgressState.Idle
                     if (progress !is ImportProgressState.Cancelled) PlaylistImportStatusManager.clear(statusId)
@@ -366,6 +368,13 @@ fun IosPlaylistImportSettings(
             ) {
                 Text(stringResource(Res.string.import_action_start))
             }
+            TextButton(
+                onClick = {
+                    tracks = emptyList()
+                    progress = ImportProgressState.Idle
+                },
+                enabled = operation == null,
+            ) { Text(stringResource(Res.string.import_cancel)) }
         }
 
         if (operation != null) {
