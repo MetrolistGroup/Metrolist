@@ -31,10 +31,12 @@ import kotlin.time.TimeSource
 internal class IosDlnaSession(
     private val scope: CoroutineScope,
     private val descriptorLocation: String,
+    private val onReceiversChanged: (Set<String>) -> Unit,
 ) : CastSession {
     private val _state = MutableStateFlow(CastSessionState())
     override val state: StateFlow<CastSessionState> = _state.asStateFlow()
-    private lateinit var descriptor: IosDlnaDescriptor
+
+    @Volatile private lateinit var descriptor: IosDlnaDescriptor
     private var pollingJob: Job? = null
     private var handoffSeekJob: Job? = null
     private var loadJob: Job? = null
@@ -53,6 +55,17 @@ internal class IosDlnaSession(
     private var explicitSeekGeneration: Long? = null
 
     private var restartPending = false
+
+    @Volatile private var mediaUrl: String? = null
+
+    /** Whether the Sonos speaker reported [mediaUrl] as its track, so that a different URI means something replaced it. */
+    @Volatile private var mediaObserved = false
+
+    @Volatile private var foreignTrackPolls = 0
+
+    @Volatile private var groupVolumeSnapshotTaken = false
+
+    @Volatile private var movedTo: CastDevice? = null
 
     @Volatile private var pendingStartSeekMs: Long? = null
 
@@ -85,11 +98,15 @@ internal class IosDlnaSession(
             seekGeneration.incrementAndGet()
             restartPending = false
             pendingStartSeekMs = null
-            if (::descriptor.isInitialized) {
+            val replacing = ::descriptor.isInitialized
+            if (!replacing) descriptor = fetchDlnaDescriptor(descriptorLocation)
+            if (descriptor.isSonos) selectSonosCoordinator()
+            if (replacing) {
                 val _ = runCatching { stop() }.onFailure { if (it is CancellationException) throw it }
-            } else {
-                descriptor = fetchDlnaDescriptor(descriptorLocation)
             }
+            this@IosDlnaSession.mediaUrl = mediaUrl
+            mediaObserved = false
+            foreignTrackPolls = 0
             lastPoll = null
             lastVolumePoll = null
             lastPlayingPositionMs = null
@@ -115,6 +132,8 @@ internal class IosDlnaSession(
                     setUriFailure = null
                     break
                 } catch (error: CancellationException) {
+                    throw error
+                } catch (error: SonosUpnpDisabledException) {
                     throw error
                 } catch (error: Exception) {
                     setUriFailure = error
@@ -163,6 +182,7 @@ internal class IosDlnaSession(
                         durationMs = media.durationMs,
                         volume = receiverVolume ?: _state.value.volume,
                         mediaGeneration = mediaGeneration,
+                        movedTo = movedTo,
                     )
                 lastVolumePoll = TimeSource.Monotonic.markNow()
             }
@@ -181,21 +201,21 @@ internal class IosDlnaSession(
                     var consecutiveErrors = 0
                     while (isActive && !closed) {
                         delay((if (_state.value.isPlaying) POLL_INTERVAL_MS else IDLE_POLL_INTERVAL_MS).milliseconds)
-                        val ok =
+                        val failure =
                             try {
                                 pollState()
-                                true
+                                null
                             } catch (error: CancellationException) {
                                 throw error
-                            } catch (_: Exception) {
-                                false
+                            } catch (error: Exception) {
+                                error
                             }
-                        if (ok) {
+                        if (failure == null) {
                             consecutiveErrors = 0
                         } else {
                             consecutiveErrors++
                             if (consecutiveErrors >= MAX_CONSECUTIVE_POLL_ERRORS) {
-                                close()
+                                close(failure.castErrorOr(CastError.PLAYBACK_FAILED))
                             }
                         }
                     }
@@ -304,13 +324,7 @@ internal class IosDlnaSession(
     override suspend fun play() =
         withContext(Dispatchers.IO) {
             stopRequested = false
-            soap(
-                descriptor.avTransportUrl,
-                descriptor.avTransportType,
-                "Play",
-                "<InstanceID>0</InstanceID><Speed>1</Speed>",
-                logFailure = false,
-            )
+            transportCommand("Play", "<InstanceID>0</InstanceID><Speed>1</Speed>")
             val deferredSeek =
                 synchronized(seekLock) {
                     val target = pendingStartSeekMs
@@ -326,7 +340,7 @@ internal class IosDlnaSession(
 
     override suspend fun pause() =
         withContext(Dispatchers.IO) {
-            soap(descriptor.avTransportUrl, descriptor.avTransportType, "Pause", "<InstanceID>0</InstanceID>", logFailure = false)
+            transportCommand("Pause", "<InstanceID>0</InstanceID>")
             Unit
         }
 
@@ -344,12 +358,9 @@ internal class IosDlnaSession(
                 }
             try {
                 seekToCancel?.cancelAndJoin()
-                soap(
-                    descriptor.avTransportUrl,
-                    descriptor.avTransportType,
+                transportCommand(
                     "Seek",
                     "<InstanceID>0</InstanceID><Unit>REL_TIME</Unit><Target>${formatDlnaTime(positionMs)}</Target>",
-                    logFailure = false,
                 )
             } finally {
                 synchronized(seekLock) {
@@ -366,16 +377,16 @@ internal class IosDlnaSession(
 
     override suspend fun setVolume(volume: Float) =
         withContext(Dispatchers.IO) {
-            val controlUrl = descriptor.renderingControlUrl ?: return@withContext
-            val controlType = descriptor.renderingControlType ?: return@withContext
             val requestedVolume = dlnaVolumePercent(volume)
             runCatching {
-                soap(
-                    controlUrl,
-                    controlType,
-                    "SetVolume",
-                    "<InstanceID>0</InstanceID><Channel>Master</Channel><DesiredVolume>$requestedVolume</DesiredVolume>",
-                )
+                if (!setGroupVolume(requestedVolume)) {
+                    soap(
+                        descriptor.renderingControlUrl ?: return@withContext,
+                        descriptor.renderingControlType ?: return@withContext,
+                        "SetVolume",
+                        "<InstanceID>0</InstanceID><Channel>Master</Channel><DesiredVolume>$requestedVolume</DesiredVolume>",
+                    )
+                }
             }.onSuccess {
                 val actualVolume = readVolume(logFailure = false) ?: requestedVolume / 100f
                 synchronized(seekLock) {
@@ -401,7 +412,7 @@ internal class IosDlnaSession(
                     handoffSeekJob.also { handoffSeekJob = null }
                 }
             seekToCancel?.cancelAndJoin()
-            soap(descriptor.avTransportUrl, descriptor.avTransportType, "Stop", "<InstanceID>0</InstanceID>", logFailure = false)
+            transportCommand("Stop", "<InstanceID>0</InstanceID>")
             Unit
         }
 
@@ -427,6 +438,10 @@ internal class IosDlnaSession(
                 "GetTransportInfo",
                 "<InstanceID>0</InstanceID>",
             )
+        val trackUri = position.text("TrackURI")
+        if (descriptor.isSonos) {
+            if (isForeignSonosTrack(trackUri) || leftSonosGroup(position, transport, pollIntervalMs)) return
+        }
         val pollVolume = lastVolumePoll?.elapsedNow()?.inWholeMilliseconds?.let { it >= VOLUME_POLL_INTERVAL_MS } != false
         val volume =
             if (pollVolume) {
@@ -471,7 +486,6 @@ internal class IosDlnaSession(
                     }
                 val durationMs =
                     dlnaTrackDurationMs(mediaDurationMs, current.durationMs, position.text("TrackDuration"), descriptor.isSamsung)
-                val trackUri = position.text("TrackURI")
                 val transportOk = transportStatus.equals("OK", ignoreCase = true)
                 val isPlaying = transportState == "PLAYING" || transportState == "TRANSITIONING"
                 val isBuffering = transportState == "TRANSITIONING"
@@ -524,6 +538,7 @@ internal class IosDlnaSession(
                                 ) || endedWithoutDuration || restarted
                         ),
                     mediaGeneration = pollGeneration,
+                    movedTo = movedTo,
                 )
             }
         if (restarted) {
@@ -547,6 +562,155 @@ internal class IosDlnaSession(
             if (pollVolume && volumeIsCurrent) lastVolumePoll = TimeSource.Monotonic.markNow()
             _state.value = nextState.copy(volume = if (volumeIsCurrent) nextState.volume else _state.value.volume)
         }
+    }
+
+    /** Commands sent to a Sonos speaker that joined or left a group fail, so retry once at the group that has the track. */
+    private suspend fun transportCommand(
+        action: String,
+        arguments: String,
+    ) {
+        try {
+            soap(descriptor.avTransportUrl, descriptor.avTransportType, action, arguments, logFailure = false)
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: IllegalStateException) {
+            if (error is SonosUpnpDisabledException || !descriptor.isSonos || !followSonosMedia()) throw error
+            soap(descriptor.avTransportUrl, descriptor.avTransportType, action, arguments, logFailure = false)
+        }
+    }
+
+    /** Groups can change in the Sonos app at any time, and only the current coordinator accepts transport commands. */
+    private suspend fun selectSonosCoordinator() {
+        val groups =
+            try {
+                requestSonosGroups(descriptor.location, sessionControl = true)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: SonosUpnpDisabledException) {
+                throw error
+            } catch (error: Exception) {
+                Logger.w("IosDlnaSession", "Sonos topology unavailable: ${error.message}")
+                return
+            }
+        val group = groups.firstOrNull { group -> group.members.any { it.id == descriptor.id } } ?: return
+        allowStreamRequests(group)
+        if (group.coordinator.id == descriptor.id) return
+        val receiver = group.toCastDevice() ?: return
+        runCatching { fetchDlnaDescriptor(checkNotNull(receiver.endpoint)) }
+            .onSuccess { moveTo(it, receiver) }
+            .onFailure {
+                if (it is CancellationException) throw it
+                Logger.w("IosDlnaSession", "Sonos coordinator unavailable: ${it.message}")
+            }
+    }
+
+    /** Moves the session to another Sonos group that holds the loaded track. Returns false when no group does. */
+    private suspend fun followSonosMedia(): Boolean {
+        val groups =
+            runCatching { requestSonosGroups(descriptor.location, sessionControl = true) }
+                .onFailure { if (it is CancellationException) throw it }
+                .getOrNull() ?: return false
+        return groups.any { group ->
+            if (group.coordinator.id == descriptor.id) return@any false
+            val receiver = group.toCastDevice() ?: return@any false
+            runCatching {
+                val candidate = fetchDlnaDescriptor(checkNotNull(receiver.endpoint))
+                val position =
+                    soap(
+                        candidate.avTransportUrl,
+                        candidate.avTransportType,
+                        "GetPositionInfo",
+                        "<InstanceID>0</InstanceID>",
+                        logFailure = false,
+                    )
+                sonosPlaysMedia(position.text("TrackURI"), mediaUrl).also {
+                    if (it) {
+                        allowStreamRequests(group)
+                        moveTo(candidate, receiver)
+                    }
+                }
+            }.onFailure { if (it is CancellationException) throw it }.getOrDefault(false)
+        }
+    }
+
+    private fun allowStreamRequests(group: SonosGroup) {
+        val hosts = group.members.mapNotNull { runCatching { validatedIosCastUrl(it.location).host }.getOrNull() }
+        onReceiversChanged(hosts.toSet() + validatedIosCastUrl(descriptor.location).host)
+    }
+
+    private fun moveTo(
+        next: IosDlnaDescriptor,
+        receiver: CastDevice,
+    ) {
+        descriptor = next
+        movedTo = receiver
+        foreignTrackPolls = 0
+        groupVolumeSnapshotTaken = false
+        lastVolumePoll = null
+        PlaybackEventLog.info(PlaybackEventKind.NETWORK, "[IosDlnaSession] Sonos group coordinator changed")
+    }
+
+    /**
+     * Whether the speaker reports a track other than the loaded one. Follows the track if it moved to another group and
+     * closes the session if something else replaced it, because its end would otherwise advance the Metrolist queue.
+     */
+    private suspend fun isForeignSonosTrack(trackUri: String?): Boolean {
+        if (sonosPlaysMedia(trackUri, mediaUrl)) {
+            mediaObserved = true
+            foreignTrackPolls = 0
+            return false
+        }
+        if (trackUri.isNullOrEmpty() || (!mediaObserved && sonosPlaysFromThisDevice(trackUri, mediaUrl))) return false
+        if (followSonosMedia()) return true
+        // Right after a load the speaker may still report the source it played before.
+        val allowedPolls = if (mediaObserved) MAX_FOREIGN_TRACK_POLLS else MAX_STARTUP_FOREIGN_TRACK_POLLS
+        if (++foreignTrackPolls >= allowedPolls) close(CastError.RECEIVER_TAKEN_OVER)
+        return true
+    }
+
+    /** A speaker that leaves its group stops, while the rest of the group keeps playing under a new coordinator. */
+    private suspend fun leftSonosGroup(
+        position: IosCastXml,
+        transport: IosCastXml,
+        pollIntervalMs: Long,
+    ): Boolean {
+        val lastPositionMs = lastPlayingPositionMs ?: return false
+        val current = _state.value
+        if (transport.text("CurrentTransportState") != "STOPPED" || !current.isPlaying || stopRequested) return false
+        val ended =
+            castPlaybackEndedNearDuration(
+                wasPlaying = true,
+                isStopped = true,
+                positionMs = position.text("RelTime")?.let(::parseDlnaTime) ?: lastPositionMs,
+                durationMs =
+                    dlnaTrackDurationMs(mediaDurationMs, current.durationMs, position.text("TrackDuration"), descriptor.isSamsung),
+                lastPlayingPositionMs = lastPositionMs,
+                pollIntervalMs = pollIntervalMs,
+            )
+        return !ended && followSonosMedia()
+    }
+
+    /** Returns false when the receiver has no group volume, so the caller can set the volume of the single renderer. */
+    private suspend fun setGroupVolume(percent: Int): Boolean {
+        val url = descriptor.groupRenderingControlUrl ?: return false
+        val type = descriptor.groupRenderingControlType ?: return false
+        return runCatching {
+            // The snapshot holds the balance between rooms, which a group turned down to zero no longer shows.
+            if (!groupVolumeSnapshotTaken || _state.value.volume > 0f) {
+                soap(url, type, "SnapshotGroupVolume", "<InstanceID>0</InstanceID>", logFailure = false)
+                groupVolumeSnapshotTaken = true
+            }
+            soap(
+                url,
+                type,
+                "SetGroupVolume",
+                "<InstanceID>0</InstanceID><DesiredVolume>$percent</DesiredVolume>",
+                logFailure = false,
+            )
+        }.onFailure {
+            if (it is CancellationException) throw it
+            Logger.w("IosDlnaSession", "Group volume control failed: ${it.message}")
+        }.isSuccess
     }
 
     private suspend fun normalizeSonosPlayMode() {
@@ -574,7 +738,21 @@ internal class IosDlnaSession(
             }.onFailure { if (it is CancellationException) throw it }
     }
 
-    private suspend fun readVolume(logFailure: Boolean = true): Float? {
+    private suspend fun readVolume(logFailure: Boolean = true): Float? = readGroupVolume() ?: readRendererVolume(logFailure)
+
+    private suspend fun readGroupVolume(): Float? {
+        val url = descriptor.groupRenderingControlUrl ?: return null
+        val type = descriptor.groupRenderingControlType ?: return null
+        return runCatching {
+            soap(url, type, "GetGroupVolume", "<InstanceID>0</InstanceID>", logFailure = false)
+                .text("CurrentVolume")
+                ?.toFloatOrNull()
+                ?.div(100f)
+                ?.coerceIn(0f, 1f)
+        }.onFailure { if (it is CancellationException) throw it }.getOrNull()
+    }
+
+    private suspend fun readRendererVolume(logFailure: Boolean): Float? {
         val url = descriptor.renderingControlUrl ?: return null
         val type = descriptor.renderingControlType ?: return null
         return runCatching {
@@ -615,6 +793,7 @@ internal class IosDlnaSession(
                 ) { response ->
                     runCatching {
                         if (response.status !in 200..299) {
+                            if (response.status == 403 && descriptor.isSonos) throw SonosUpnpDisabledException()
                             val error =
                                 IllegalStateException(
                                     "SOAP $action failed with HTTP ${response.status}${iosUpnpErrorSummary(response.body)}",
@@ -650,13 +829,15 @@ internal class IosDlnaSession(
         return result.getOrThrow()
     }
 
-    override fun close() {
+    override fun close() = close(failure = null)
+
+    private fun close(failure: CastError?) {
         val loadsToCancel =
             synchronized(seekLock) {
                 if (closed) return
                 closed = true
                 seekGeneration.incrementAndGet()
-                _state.value = CastSessionState(mediaGeneration = mediaGeneration)
+                _state.value = CastSessionState(mediaGeneration = mediaGeneration, failure = failure)
                 listOf(loadJob, handoffSeekJob).also {
                     loadJob = null
                     handoffSeekJob = null
@@ -675,6 +856,8 @@ private const val POLL_INTERVAL_MS = 1_000L
 private const val IDLE_POLL_INTERVAL_MS = 5_000L
 private const val VOLUME_POLL_INTERVAL_MS = 15_000L
 private const val MAX_CONSECUTIVE_POLL_ERRORS = 5
+private const val MAX_FOREIGN_TRACK_POLLS = 2
+private const val MAX_STARTUP_FOREIGN_TRACK_POLLS = 5
 private const val HANDOFF_SEEK_POLLS = 20
 private const val HANDOFF_SEEK_POLL_MS = 250L
 private const val HANDOFF_SEEK_TIMEOUT_MS = 5_000L

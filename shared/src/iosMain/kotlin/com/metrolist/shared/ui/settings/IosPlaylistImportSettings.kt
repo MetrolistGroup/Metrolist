@@ -21,6 +21,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -73,6 +74,7 @@ import com.metrolist.shared.generated.resources.playlist_name
 import com.metrolist.shared.generated.resources.playlist_url
 import com.metrolist.shared.generated.resources.spotify_import_create_new_playlist
 import com.metrolist.shared.generated.resources.track
+import com.metrolist.shared.musiclink.PendingPlaylistImport
 import com.metrolist.shared.playlistimport.CsvPlaylist
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
@@ -203,6 +205,15 @@ fun IosPlaylistImportSettings(
                     if (operation === currentJob) operation = null
                 }
             }
+    }
+
+    val pendingPlaylistLink by PendingPlaylistImport.url.collectAsState()
+    LaunchedEffect(pendingPlaylistLink, operation) {
+        if (pendingPlaylistLink == null || operation != null) return@LaunchedEffect
+        PendingPlaylistImport.take()?.let {
+            input = it
+            loadPlaylist()
+        }
     }
 
     fun startImport(

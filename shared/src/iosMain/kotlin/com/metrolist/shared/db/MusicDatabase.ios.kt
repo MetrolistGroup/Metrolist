@@ -7,8 +7,6 @@ import androidx.sqlite.driver.bundled.BundledSQLiteDriver
 import androidx.sqlite.driver.bundled.SQLITE_OPEN_READONLY
 import androidx.sqlite.execSQL
 import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.IO
 import platform.Foundation.NSApplicationSupportDirectory
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSSearchPathForDirectoriesInDomains
@@ -44,11 +42,7 @@ internal fun getIosDatabaseBuilder(path: String): RoomDatabase.Builder<MusicData
     }
     return Room
         .databaseBuilder<MusicDatabase>(name = path)
-        .setDriver(BundledSQLiteDriver())
-        .setQueryCoroutineContext(Dispatchers.IO)
-        .addCallback(LegacyUserLyricsRecovery)
-        .addCallback(SongPlayTimeRecovery)
-        .addMigrations(*DATABASE_MIGRATIONS)
+        .configureMusicDatabase(BundledSQLiteDriver())
 }
 
 internal actual fun Throwable.isDatabaseReadFailure(): Boolean = false

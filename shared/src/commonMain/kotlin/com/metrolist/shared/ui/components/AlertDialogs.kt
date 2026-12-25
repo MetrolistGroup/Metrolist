@@ -57,7 +57,7 @@ fun AlertDialog(
     val action = { slot: @Composable () -> Unit ->
         @Composable {
             CompositionLocalProvider(*appearanceLocals) {
-                Box(if (outlineActions) Modifier.focusOutline(CircleShape) else Modifier) { slot() }
+                Box(if (outlineActions) Modifier.materialFocusOutline(CircleShape) else Modifier) { slot() }
             }
         }
     }

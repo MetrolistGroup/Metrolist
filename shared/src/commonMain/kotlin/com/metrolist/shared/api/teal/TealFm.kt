@@ -11,6 +11,7 @@ import com.metrolist.shared.api.ScrobbleFailureDisposition
 import com.metrolist.shared.api.parseRetryAfter
 import com.metrolist.shared.api.scrobbleStatusDisposition
 import com.metrolist.shared.network.readTextLimited
+import com.metrolist.shared.utils.runCatchingCancellable
 import io.ktor.client.HttpClient
 import io.ktor.client.request.header
 import io.ktor.client.request.parameter
@@ -23,7 +24,6 @@ import io.ktor.http.Headers
 import io.ktor.http.HttpHeaders
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
-import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.json.Json
@@ -67,7 +67,7 @@ object TealFm {
         identifier: String,
         appPassword: String,
     ): Result<TealSession> =
-        catchingApi {
+        runCatchingCancellable {
             val input = identifier.trim().removePrefix("@")
             check(input.isNotBlank() && appPassword.isNotBlank()) { "teal.fm credentials are empty" }
             val did = if (input.startsWith("did:")) input else resolveHandle(httpClient, input)
@@ -89,7 +89,7 @@ object TealFm {
         album: String?,
         duration: Long?,
     ): Result<Unit> =
-        catchingApi {
+        runCatchingCancellable {
             val playedAt = Instant.fromEpochSeconds(timestamp)
             writeRecord(
                 httpClient,
@@ -117,7 +117,7 @@ object TealFm {
         remainingSeconds: Long?,
         isCurrent: () -> Boolean,
     ): Result<Unit> =
-        catchingApi {
+        runCatchingCancellable {
             // Status writes replace one record, so run them in call order and drop any a newer call or song change superseded.
             // Fix the deadline before waiting so time spent queued counts against it.
             val expiry = Clock.System.now() + (remainingSeconds?.takeIf { it > 0L }?.seconds ?: 10.minutes)
@@ -334,13 +334,4 @@ object TealFm {
     }
 
     private const val TID_ALPHABET = "234567abcdefghijklmnopqrstuvwxyz"
-
-    private suspend inline fun <T> catchingApi(crossinline block: suspend () -> T): Result<T> =
-        try {
-            Result.success(block())
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Throwable) {
-            Result.failure(error)
-        }
 }

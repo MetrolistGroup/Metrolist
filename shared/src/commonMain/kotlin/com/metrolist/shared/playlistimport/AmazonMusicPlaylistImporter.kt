@@ -14,7 +14,6 @@ import io.ktor.client.request.header
 import io.ktor.http.Url
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.contentOrNull
@@ -24,7 +23,6 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.jetbrains.compose.resources.getString
 
 object AmazonMusicPlaylistImporter {
-    private const val UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
     private const val MAX_RESPONSE_BYTES = 4 * 1024 * 1024
     val marketplaceHosts =
         setOf(
@@ -56,11 +54,6 @@ object AmazonMusicPlaylistImporter {
     private val defaultHttpClient: HttpClient by lazy { createHttpClient() }
     internal var clientProvider: () -> HttpClient = { defaultHttpClient }
     private val httpClient: HttpClient get() = clientProvider()
-    private val json =
-        Json {
-            ignoreUnknownKeys = true
-            isLenient = true
-        }
 
     internal fun resetClientForTests(client: HttpClient? = null) {
         clientProvider =
@@ -133,7 +126,7 @@ object AmazonMusicPlaylistImporter {
         val response =
             withImportRequestTimeout {
                 httpClient.get(playlistUrl) {
-                    header("User-Agent", UA)
+                    header("User-Agent", IMPORT_USER_AGENT)
                 }
             }
         val html = response.bodyAsTextLimited(MAX_RESPONSE_BYTES)
@@ -141,49 +134,12 @@ object AmazonMusicPlaylistImporter {
             return Result.failure(IllegalStateException("Amazon Music playlist not found (HTTP ${response.status.value})"))
         }
 
-        val tracks = mutableListOf<PlaylistImportManager.CsvTrack>()
-
-        val jsonLdMatch =
-            Regex("""<script type="application/ld\+json">(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)
-                .find(html)
-        if (jsonLdMatch != null) {
-            val root = json.parseToJsonElement(jsonLdMatch.groupValues[1]).jsonObject
-            val trackList =
-                root["trackList"]
-                    ?.jsonArray
-                    ?: root["tracks"]
-                        ?.jsonArray
-                    ?: root["itemListElement"]
-                        ?.jsonArray
-                    ?: JsonArray(emptyList())
-
+        val root = jsonLd(html)
+        if (root != null) {
             val title = root["name"]?.jsonPrimitive?.content ?: fallbackTitles?.playlist ?: getString(Res.string.playlist)
-            val coverUrl =
-                root["image"]?.let { image ->
-                    when (image) {
-                        is JsonArray -> image.firstOrNull()?.jsonPrimitive?.contentOrNull
-                        is JsonObject -> image["url"]?.jsonPrimitive?.contentOrNull
-                        else -> image.jsonPrimitive.contentOrNull
-                    }
-                }
+            val coverUrl = root.coverUrl()
 
-            for (item in trackList) {
-                val obj = item.jsonObject
-                val trackTitle = obj["name"]?.jsonPrimitive?.content?.trim() ?: continue
-                val artistName =
-                    obj["byArtist"]
-                        ?.jsonObject
-                        ?.get("name")
-                        ?.jsonPrimitive
-                        ?.content
-                        ?.trim()
-                        ?: obj["artist"]
-                            ?.jsonPrimitive
-                            ?.content
-                            ?.trim()
-                        ?: ""
-                tracks += PlaylistImportManager.CsvTrack(trackTitle, artistName, null)
-            }
+            val tracks = root.tracks()
 
             onProgress(tracks.size, tracks.size)
 
@@ -214,7 +170,7 @@ object AmazonMusicPlaylistImporter {
         val response =
             withImportRequestTimeout {
                 httpClient.get(albumUrl) {
-                    header("User-Agent", UA)
+                    header("User-Agent", IMPORT_USER_AGENT)
                 }
             }
         val html = response.bodyAsTextLimited(MAX_RESPONSE_BYTES)
@@ -222,22 +178,10 @@ object AmazonMusicPlaylistImporter {
             return Result.failure(IllegalStateException("Amazon Music album not found (HTTP ${response.status.value})"))
         }
 
-        val tracks = mutableListOf<PlaylistImportManager.CsvTrack>()
-
-        val jsonLdMatch =
-            Regex("""<script type="application/ld\+json">(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)
-                .find(html)
-        if (jsonLdMatch != null) {
-            val root = json.parseToJsonElement(jsonLdMatch.groupValues[1]).jsonObject
+        val root = jsonLd(html)
+        if (root != null) {
             val title = root["name"]?.jsonPrimitive?.content ?: fallbackTitles?.album ?: getString(Res.string.album)
-            val coverUrl =
-                root["image"]?.let { image ->
-                    when (image) {
-                        is JsonArray -> image.firstOrNull()?.jsonPrimitive?.contentOrNull
-                        is JsonObject -> image["url"]?.jsonPrimitive?.contentOrNull
-                        else -> image.jsonPrimitive.contentOrNull
-                    }
-                }
+            val coverUrl = root.coverUrl()
             val albumArtist =
                 root["byArtist"]
                     ?.jsonObject
@@ -246,28 +190,7 @@ object AmazonMusicPlaylistImporter {
                     ?.content
                     ?: ""
 
-            val trackList =
-                root["trackList"]
-                    ?.jsonArray
-                    ?: root["tracks"]
-                        ?.jsonArray
-                    ?: root["itemListElement"]
-                        ?.jsonArray
-                    ?: JsonArray(emptyList())
-
-            for (item in trackList) {
-                val obj = item.jsonObject
-                val trackTitle = obj["name"]?.jsonPrimitive?.content?.trim() ?: continue
-                val trackArtist =
-                    obj["byArtist"]
-                        ?.jsonObject
-                        ?.get("name")
-                        ?.jsonPrimitive
-                        ?.content
-                        ?.trim()
-                        ?: albumArtist
-                tracks += PlaylistImportManager.CsvTrack(trackTitle, trackArtist, null)
-            }
+            val tracks = root.tracks(albumArtist)
 
             onProgress(tracks.size, tracks.size)
 
@@ -288,5 +211,39 @@ object AmazonMusicPlaylistImporter {
                 getString(Res.string.import_error_album_tracks_unavailable, getString(Res.string.import_provider_amazon)),
             ),
         )
+    }
+
+    private fun jsonLd(html: String): JsonObject? =
+        Regex("""<script type="application/ld\+json">(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)
+            .find(html)
+            ?.let { importJson.parseToJsonElement(it.groupValues[1]).jsonObject }
+
+    private fun JsonObject.coverUrl(): String? =
+        this["image"]?.let { image ->
+            when (image) {
+                is JsonArray -> image.firstOrNull()?.jsonPrimitive?.contentOrNull
+                is JsonObject -> image["url"]?.jsonPrimitive?.contentOrNull
+                else -> image.jsonPrimitive.contentOrNull
+            }
+        }
+
+    private fun JsonObject.tracks(albumArtist: String? = null): List<PlaylistImportManager.CsvTrack> {
+        val trackList =
+            this["trackList"]?.jsonArray ?: this["tracks"]?.jsonArray ?: this["itemListElement"]?.jsonArray ?: return emptyList()
+        return trackList.mapNotNull { item ->
+            val obj = item.jsonObject
+            val title = obj["name"]?.jsonPrimitive?.content?.trim() ?: return@mapNotNull null
+            val artist =
+                obj["byArtist"]
+                    ?.jsonObject
+                    ?.get("name")
+                    ?.jsonPrimitive
+                    ?.content
+                    ?.trim()
+                    ?: albumArtist
+                    ?: obj["artist"]?.jsonPrimitive?.content?.trim()
+                    ?: ""
+            PlaylistImportManager.CsvTrack(title, artist, null)
+        }
     }
 }

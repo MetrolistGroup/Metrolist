@@ -22,7 +22,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.artworkExplicitness
-import com.metrolist.shared.model.isVideoType
+import com.metrolist.shared.model.toEntity
 import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.state.SongLikeState
 import kotlinx.coroutines.CancellationException
@@ -42,8 +42,6 @@ import org.jetbrains.compose.resources.getString
 import kotlin.math.abs
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
-
-private fun uriScheme(value: String): String? = Regex("^([A-Za-z][A-Za-z0-9+.-]*):").find(value)?.groupValues?.get(1)
 
 internal suspend fun resolveSongByVideoIdOrFallback(
     videoId: String?,
@@ -571,15 +569,7 @@ class PlaylistImportManager(
         if (dao.checkInPlaylist(playlist.id, song.id) >= occurrence) return false
         if (existing == null) {
             dao.upsert(song.toEntity())
-            song.artists.forEachIndexed { artistIndex, artist ->
-                val artistId = artist.id ?: ArtistEntity.generateArtistId()
-                if (dao.getArtistById(artistId) == null) {
-                    dao.upsert(
-                        ArtistEntity(id = artistId, name = artist.name, thumbnailUrl = artist.thumbnail, isLocal = artist.id == null),
-                    )
-                }
-                dao.upsert(SongArtistMap(song.id, artistId, artistIndex))
-            }
+            storeMissingArtists(song)
         }
         dao.insert(
             PlaylistSongMap(
@@ -630,14 +620,19 @@ class PlaylistImportManager(
                 likedDate = now,
             )
         dao.upsert(entity)
-        song.artists.forEachIndexed { artistIndex, artist ->
+        storeMissingArtists(song)
+    }
+
+    private suspend fun storeMissingArtists(song: SongItem) {
+        val dao = database.dao()
+        song.artists.forEachIndexed { index, artist ->
             val artistId = artist.id ?: ArtistEntity.generateArtistId()
             if (dao.getArtistById(artistId) == null) {
                 dao.upsert(
                     ArtistEntity(id = artistId, name = artist.name, thumbnailUrl = artist.thumbnail, isLocal = artist.id == null),
                 )
             }
-            dao.upsert(SongArtistMap(song.id, artistId, artistIndex))
+            dao.upsert(SongArtistMap(song.id, artistId, index))
         }
     }
 
@@ -796,23 +791,3 @@ class PlaylistImportManager(
         }
     }
 }
-
-private fun SongItem.toEntity() =
-    SongEntity(
-        id = id,
-        title = canonicalTitle ?: title,
-        customTitle = customTitle,
-        duration = duration?.toInt() ?: -1,
-        thumbnailUrl = thumbnail,
-        albumId = album?.id,
-        albumName = album?.name,
-        explicit = isExplicit,
-        explicitness = artworkExplicitness,
-        libraryAddToken = libraryAddToken,
-        libraryRemoveToken = libraryRemoveToken,
-        isUploaded = isUploaded,
-        isLocal = isLocal,
-        uploadEntityId = uploadEntityId,
-        isVideo = isVideoType(musicVideoType),
-        isEpisode = musicVideoType == "MUSIC_VIDEO_TYPE_PODCAST_EPISODE",
-    )

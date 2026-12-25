@@ -3,6 +3,7 @@ package com.metrolist.shared.api.artwork
 import com.metrolist.shared.network.readTextLimited
 import com.metrolist.shared.settings.AnimatedCoverResolution
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.utils.WHITESPACE_REGEX
 import com.metrolist.shared.youtube.logging.YtLogger
 import io.ktor.client.HttpClient
 import io.ktor.client.request.header
@@ -40,6 +41,11 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlin.io.encoding.Base64
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
+
+private val resolutionRegex = Regex("""RESOLUTION=(\d+)x(\d+)""")
+private val bandwidthRegex = Regex("""(?:#EXT-X-STREAM-INF:|,)BANDWIDTH=(\d+)""")
+private val masterUrlRegex = Regex("^(https://[^/]+)(/.*)?$")
+private val repeatedSlashRegex = Regex("(?<!:)//+")
 
 private fun artworkAlbumSuffix(
     album: String,
@@ -182,7 +188,7 @@ class AnimatedArtworkService internal constructor(
             loadArtistCacheFromDisk()
         }
 
-    internal fun dispose() {
+    fun dispose() {
         scope.cancel()
     }
 
@@ -463,7 +469,7 @@ class AnimatedArtworkService internal constructor(
                     val cachedAsset =
                         cacheMutex.withLock {
                             if (resolvedUnambiguously && cacheGeneration == generation) {
-                                unambiguousArtistIds[nameKey] = id
+                                rememberUnambiguousArtistIdLocked(nameKey, id)
                             }
                             artistCache[sharedKey]?.let { entry ->
                                 val maxAge = if (entry.shortLived) ARTIST_NEGATIVE_CACHE_MAX_AGE_SECONDS else CACHE_MAX_AGE_SECONDS
@@ -522,7 +528,7 @@ class AnimatedArtworkService internal constructor(
                 if (resolvedId != null) {
                     artistCache[assetCacheKey(resolvedId)] = entry
                     if (resolvedUnambiguously) {
-                        unambiguousArtistIds[nameKey] = resolvedId
+                        rememberUnambiguousArtistIdLocked(nameKey, resolvedId)
                         artistCache[unambiguousLookupKey] = entry
                     } else {
                         artistCache[missCacheKey] = entry
@@ -537,6 +543,16 @@ class AnimatedArtworkService internal constructor(
             }
         if (shouldSave) scheduleArtistCacheSave()
         return result?.let(ArtistArtworkFetchResult::Found) ?: ArtistArtworkFetchResult.Missing
+    }
+
+    private fun rememberUnambiguousArtistIdLocked(
+        nameKey: String,
+        artistId: Long,
+    ) {
+        if (unambiguousArtistIds.size >= MAX_ARTIST_CACHE_ENTRIES && nameKey !in unambiguousArtistIds) {
+            unambiguousArtistIds.keys.firstOrNull()?.let(unambiguousArtistIds::remove)
+        }
+        unambiguousArtistIds[nameKey] = artistId
     }
 
     private fun scheduleArtistCacheSave() {
@@ -564,6 +580,7 @@ class AnimatedArtworkService internal constructor(
         album: String? = null,
         explicit: Boolean? = null,
         includeTallVariant: Boolean = true,
+        resolution: AnimatedCoverResolution = Settings.shared.animatedCoverResolution,
     ): AnimatedCoverResult? {
         if (title.length > MAX_METADATA_CHARS || artist.length > MAX_METADATA_CHARS || (album?.length ?: 0) > MAX_METADATA_CHARS) {
             return null
@@ -573,7 +590,7 @@ class AnimatedArtworkService internal constructor(
         cacheLoadJob.join()
 
         val artworkExplicitness = resolveArtworkExplicitness(album, explicit)
-        val fullCacheKey = buildCacheKey(title, artist, album, artworkExplicitness)
+        val fullCacheKey = buildCacheKey(title, artist, album, artworkExplicitness, resolution)
         val cacheKey = if (includeTallVariant) fullCacheKey else "$fullCacheKey|square"
         val now = currentTimeSeconds()
         val generation =
@@ -633,7 +650,7 @@ class AnimatedArtworkService internal constructor(
                 val motionVideo = fetchMotionVideo(collectionId, token, country) ?: continue
                 val mp4Url =
                     try {
-                        resolveBestVariant(motionVideo.url, Settings.shared.animatedCoverResolution)
+                        resolveBestVariant(motionVideo.url, resolution)
                     } catch (e: CancellationException) {
                         throw e
                     } catch (e: Exception) {
@@ -647,7 +664,7 @@ class AnimatedArtworkService internal constructor(
                         when {
                             !includeTallVariant -> Result.success(null)
                             motionVideo.tallUrl == motionVideo.url -> Result.success(mp4Url)
-                            else -> resolveTallVariant(motionVideo.tallUrl)
+                            else -> resolveTallVariant(motionVideo.tallUrl, resolution)
                         }
                     val tallUrl = tall.getOrNull()
                     if (tall.isSuccess) {
@@ -742,7 +759,8 @@ class AnimatedArtworkService internal constructor(
         title: String,
         artist: String,
         album: String?,
-        explicit: Boolean? = null,
+        explicit: Boolean?,
+        resolution: AnimatedCoverResolution,
     ): String {
         val cleanArtist = escapeCacheComponent(artist.lowercase().trim())
         val cleanAlbum = normalizeAlbumOrNull(album)
@@ -766,7 +784,7 @@ class AnimatedArtworkService internal constructor(
                 }
             }
         val explicitKey = explicit?.let { if (it) "|E" else "|C" }.orEmpty()
-        return "$CACHE_KEY_VERSION|$key$explicitKey|R${Settings.shared.animatedCoverResolution.name}" +
+        return "$CACHE_KEY_VERSION|$key$explicitKey|R${resolution.name}" +
             "|C${Settings.shared.lastResolvedContentCountry}"
     }
 
@@ -1118,7 +1136,7 @@ class AnimatedArtworkService internal constructor(
         title
             .trim()
             .replace(smartQuotePattern, "'")
-            .replace(Regex("""\s+"""), " ")
+            .replace(WHITESPACE_REGEX, " ")
             .lowercase()
 
     private fun normalizeTrackTitle(title: String): String = normalizeTitleText(title).replace('[', '(').replace(']', ')')
@@ -1162,7 +1180,7 @@ class AnimatedArtworkService internal constructor(
             .trim()
             .lowercase()
             .replace(smartQuotePattern, "'")
-            .replace(Regex("""\s+"""), " ")
+            .replace(WHITESPACE_REGEX, " ")
 
     private fun normalizeArtist(artistName: String): String =
         artistName
@@ -1541,10 +1559,13 @@ class AnimatedArtworkService internal constructor(
         }
     }
 
-    private suspend fun resolveTallVariant(masterUrl: String?): Result<String?> {
+    private suspend fun resolveTallVariant(
+        masterUrl: String?,
+        resolution: AnimatedCoverResolution,
+    ): Result<String?> {
         masterUrl ?: return Result.success(null)
         return try {
-            Result.success(resolveBestVariant(masterUrl, Settings.shared.animatedCoverResolution)?.takeIf { isTrustedArtworkUrl(it) })
+            Result.success(resolveBestVariant(masterUrl, resolution)?.takeIf { isTrustedArtworkUrl(it) })
         } catch (e: TimeoutCancellationException) {
             currentCoroutineContext().ensureActive()
             Result.failure(e)
@@ -1595,7 +1616,7 @@ class AnimatedArtworkService internal constructor(
                         currentInfo = null
                         continue
                     }
-                    val resMatch = Regex("""RESOLUTION=(\d+)x(\d+)""").find(currentInfo)
+                    val resMatch = resolutionRegex.find(currentInfo)
                     if (resMatch != null) {
                         val width = resMatch.groupValues[1].toInt()
                         val height = resMatch.groupValues[2].toInt()
@@ -1605,7 +1626,7 @@ class AnimatedArtworkService internal constructor(
                             fallbackVariant = variantUrl
                         }
                         val bandwidth =
-                            Regex("""(?:#EXT-X-STREAM-INF:|,)BANDWIDTH=(\d+)""")
+                            bandwidthRegex
                                 .find(currentInfo)
                                 ?.groupValues
                                 ?.get(1)
@@ -1677,7 +1698,7 @@ internal fun resolveAnimatedArtworkPlaylistUrl(
     variant: String,
 ): String? {
     if (variant.startsWith("https://")) return variant
-    val match = Regex("^(https://[^/]+)(/.*)?$").find(masterUrl) ?: return null
+    val match = masterUrlRegex.find(masterUrl) ?: return null
     val origin = match.groupValues[1]
     if (variant.startsWith("/")) return origin + variant
     val path =
@@ -1685,7 +1706,7 @@ internal fun resolveAnimatedArtworkPlaylistUrl(
             .getOrNull(2)
             .orEmpty()
             .substringBeforeLast('/', "")
-    return "$origin/$path/$variant".replace(Regex("(?<!:)//+"), "/")
+    return "$origin/$path/$variant".replace(repeatedSlashRegex, "/")
 }
 
 data class AnimatedCoverResult(

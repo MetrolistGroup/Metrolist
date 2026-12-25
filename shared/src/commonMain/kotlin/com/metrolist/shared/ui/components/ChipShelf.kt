@@ -1,7 +1,6 @@
 package com.metrolist.shared.ui.components
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
@@ -60,7 +59,6 @@ fun <T> ChipShelf(
                 .fillMaxWidth()
                 .height(ChipShelfHeight)
                 .clipToBounds()
-                .focusGroup()
                 .selectableGroup()
                 .carouselScroll(scrollState)
                 .horizontalScroll(scrollState)

@@ -20,7 +20,17 @@ Use plain apostrophes and single percent signs in shared text. Compose displays 
 
 The Android generator converts apostrophes to `\u0027`, including plural items and nested markup. Do not apply Android escaping to the shared source catalog.
 
-Crowdin exports these catalogs as Android XML, which escapes quotes with backslashes that Compose displays literally. The `Normalize Crowdin export` workflow runs `scripts/normalize_crowdin_escapes.py` on every push to Crowdin's `l10n_main` branch, commits the result and dispatches CI for it. If a Crowdin pull request still fails the escape check, fix the normalizer rather than the check.
+## Crowdin exports
+
+In [Crowdin export settings](https://crowdin.com/project/metrolist/settings#export), enable **Skip untranslated strings**. Leave **Skip untranslated files** off so partially translated catalogs still ship. Crowdin omits untranslated Android XML entries and the app falls back to the base catalog. This setting does not apply to plain-text store listings. Check those for English replacements before merging.
+
+The [Custom Post-Export Processor](https://crowdin.com/project/metrolist/settings#file-processors) runs in Crowdin before the GitHub sync. It converts Android escapes for Compose and preserves the import credit notice. CI validates the exported files without pushing a second commit.
+
+Android XML can omit the CLDR `many` form used for multiples of a million. Crowdin's processor cannot read the repository, so the [generator](../scripts/generate_crowdin_processor.py) compiles distinct `many` forms from the catalogs into the [processor](../scripts/crowdin-post-export.js). An exported `many` always wins. If it is missing, the processor keeps the catalog's wording when the locale, key and `other` match. Otherwise it copies the new `other` form.
+
+The exception to the translation table rule covers only these generated plural forms. Regenerate the processor when a distinct `many` form or its matching `other` changes, before the next export. Otherwise Crowdin can restore older wording.
+
+Run `python3 scripts/generate_crowdin_processor.py` from the updated checkout and paste its output into **Settings > File Processors**. Re-save the source file settings to refresh cached exports, then use **Translations > Build & Download** and validate the XML with the locale mappings in [crowdin.yml](../crowdin.yml).
 
 ## Translation mechanics
 

@@ -51,8 +51,8 @@ import io.ktor.client.engine.cio.CIO
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.plugins.HttpTimeoutConfig
 import io.ktor.client.plugins.websocket.WebSockets
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import java.io.File
 import java.time.Instant
@@ -68,30 +68,30 @@ object ListenTogetherState {
 
     init {
         migrateLegacySettings()
-        AppState.scope.launch(Dispatchers.IO) { preloadPresentationText() }
     }
 
-    private suspend fun preloadPresentationText() {
-        presentationTextMap[ListenTogetherText.CONNECTION_FAILED] = getString(Res.string.scrobble_connection_failed)
-        presentationTextMap[ListenTogetherText.ROOM_CREATED] = getString(Res.string.listen_together_log_room_created)
-        presentationTextMap[ListenTogetherText.JOINED_ROOM] = getString(Res.string.listen_together_log_joined_room)
-        presentationTextMap[ListenTogetherText.JOIN_REJECTED] = getString(Res.string.listen_together_log_join_rejected)
-        presentationTextMap[ListenTogetherText.KICKED] = getString(Res.string.listen_together_log_kicked_from_room)
-        presentationTextMap[ListenTogetherText.SERVER_ERROR] = getString(Res.string.listen_together_log_server_error)
-        presentationTextMap[ListenTogetherText.BLOCKED_BY_HOST] = getString(Res.string.listen_together_blocked_by_host)
-        presentationTextMap[ListenTogetherText.BUFFER_WAIT] = getString(Res.string.listen_together_log_waiting_for_buffers)
-        presentationTextMap[ListenTogetherText.HOST_CHANGED] = getString(Res.string.listen_together_log_host_changed)
-        presentationTextMap[ListenTogetherText.USER_JOINED] = getString(Res.string.listen_together_log_user_joined)
-        presentationTextMap[ListenTogetherText.USER_LEFT] = getString(Res.string.listen_together_log_user_left)
-        presentationTextMap[ListenTogetherText.RECONNECTED] = getString(Res.string.listen_together_log_reconnected_to_room)
-        presentationTextMap[ListenTogetherText.SUGGESTION_SUBMITTED] = getString(Res.string.listen_together_suggestion_submitted)
-        presentationTextMap[ListenTogetherText.SUGGESTION_APPROVED] = getString(Res.string.listen_together_suggestion_approved)
-        presentationTextMap[ListenTogetherText.SUGGESTION_REJECTED] = getString(Res.string.listen_together_suggestion_rejected)
-        presentationTextMap[ListenTogetherText.QUEUE_TOO_LARGE] = getString(Res.string.listen_together_queue_too_large)
-        presentationTextMap[ListenTogetherText.TRACK_LOAD_FAILED] = getString(Res.string.listen_together_track_load_failed)
-        presentationTextMap[ListenTogetherText.BECAME_HOST] = getString(Res.string.listen_together_became_host)
-        presentationTextMap[ListenTogetherText.SUGGESTION_RECEIVED] = getString(Res.string.listen_together_log_suggestion_received)
-    }
+    private fun resourceFor(key: ListenTogetherText): StringResource =
+        when (key) {
+            ListenTogetherText.CONNECTION_FAILED -> Res.string.scrobble_connection_failed
+            ListenTogetherText.ROOM_CREATED -> Res.string.listen_together_log_room_created
+            ListenTogetherText.JOINED_ROOM -> Res.string.listen_together_log_joined_room
+            ListenTogetherText.JOIN_REJECTED -> Res.string.listen_together_log_join_rejected
+            ListenTogetherText.KICKED -> Res.string.listen_together_log_kicked_from_room
+            ListenTogetherText.SERVER_ERROR -> Res.string.listen_together_log_server_error
+            ListenTogetherText.BLOCKED_BY_HOST -> Res.string.listen_together_blocked_by_host
+            ListenTogetherText.BUFFER_WAIT -> Res.string.listen_together_log_waiting_for_buffers
+            ListenTogetherText.HOST_CHANGED -> Res.string.listen_together_log_host_changed
+            ListenTogetherText.USER_JOINED -> Res.string.listen_together_log_user_joined
+            ListenTogetherText.USER_LEFT -> Res.string.listen_together_log_user_left
+            ListenTogetherText.RECONNECTED -> Res.string.listen_together_log_reconnected_to_room
+            ListenTogetherText.SUGGESTION_SUBMITTED -> Res.string.listen_together_suggestion_submitted
+            ListenTogetherText.SUGGESTION_APPROVED -> Res.string.listen_together_suggestion_approved
+            ListenTogetherText.SUGGESTION_REJECTED -> Res.string.listen_together_suggestion_rejected
+            ListenTogetherText.QUEUE_TOO_LARGE -> Res.string.listen_together_queue_too_large
+            ListenTogetherText.TRACK_LOAD_FAILED -> Res.string.listen_together_track_load_failed
+            ListenTogetherText.BECAME_HOST -> Res.string.listen_together_became_host
+            ListenTogetherText.SUGGESTION_RECEIVED -> Res.string.listen_together_log_suggestion_received
+        }
 
     private val httpClientDelegate =
         lazy {
@@ -163,7 +163,12 @@ object ListenTogetherState {
         if (httpClientDelegate.isInitialized()) httpClient.close()
     }
 
-    private fun presentationText(key: ListenTogetherText): String = presentationTextMap[key].orEmpty()
+    private fun presentationText(key: ListenTogetherText): String {
+        presentationTextMap[key]?.let { return it }
+        val loaded = runCatching { runBlocking { getString(resourceFor(key)) } }.getOrDefault("")
+        if (loaded.isNotEmpty()) presentationTextMap[key] = loaded
+        return loaded
+    }
 
     private fun migrateLegacySettings() {
         val legacyFile = File(XdgUtils.getXdgConfigHome(), "metrolist/listen_together.properties")

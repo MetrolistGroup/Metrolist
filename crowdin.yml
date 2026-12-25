@@ -1,4 +1,6 @@
 pull_request_title: "chore(i18n): update translations from Crowdin"
+pull_request_labels:
+  - crowdin-sync
 commit_message: "chore(i18n): update %language% translations from Crowdin"
 append_commit_message: false
 preserve_hierarchy: true

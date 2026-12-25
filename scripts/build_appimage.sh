@@ -61,7 +61,8 @@ if [[ "${1:-}" == "--native-appdir" ]]; then
     # Releases regenerate it for the published name, so build beside the output and drop it.
     (
         cd -- "$output_dir"
-        env -u SOURCE_DATE_EPOCH "$appimagetool" --appimage-extract-and-run \
+        # appimagetool derives the metainfo name by rewriting ".desktop" inside the ID, so its lookup never matches.
+        env -u SOURCE_DATE_EPOCH "$appimagetool" --appimage-extract-and-run --no-appstream \
             --comp zstd \
             --mksquashfs-opt -b --mksquashfs-opt 1048576 \
             --mksquashfs-opt -Xcompression-level --mksquashfs-opt 19 \

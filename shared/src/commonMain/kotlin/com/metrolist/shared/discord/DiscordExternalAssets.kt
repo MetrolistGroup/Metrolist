@@ -1,5 +1,6 @@
 package com.metrolist.shared.discord
 
+import com.metrolist.shared.deviceconnect.DeviceCrypto
 import com.metrolist.shared.utils.Logger
 import io.ktor.client.HttpClient
 import io.ktor.client.request.header
@@ -12,9 +13,6 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.doubleOrNull
-import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
 import kotlin.concurrent.Volatile
 import kotlin.time.TimeSource
 
@@ -49,7 +47,7 @@ internal class DiscordExternalAssetResolver(
         },
 ) {
     private val tag = "DiscordSvc"
-    private val externalAssetsApi = "https://discord.com/api/v9/applications/%s/external-assets"
+    private val externalAssetsApi = "${DiscordDefaults.API}/applications/%s/external-assets"
 
     private val json = Json { ignoreUnknownKeys = true }
 
@@ -62,6 +60,8 @@ internal class DiscordExternalAssetResolver(
     @Volatile private var cache: Map<String, Entry> = emptyMap()
     private val requests = Mutex()
     private val cacheMaxSize = 128
+    private var retryRouteAtMs = 0L
+    private var rejectedTokenDigest: ByteArray? = null
 
     fun peekCache(imageUrl: String): String? {
         if (imageUrl.isBlank() || imageUrl.startsWith("mp:")) return imageUrl
@@ -101,7 +101,11 @@ internal class DiscordExternalAssetResolver(
                 }
             }
 
-        if (missing.isEmpty()) return resolved
+        if (missing.isEmpty() || nowMs() < retryRouteAtMs) return resolved
+        rejectedTokenDigest?.let { rejected ->
+            if (rejected.contentEquals(DeviceCrypto.sha256(token.encodeToByteArray()))) return resolved
+            rejectedTokenDigest = null
+        }
 
         Logger.d(tag, "resolve: ${missing.size} cache misses, calling API")
 
@@ -111,8 +115,7 @@ internal class DiscordExternalAssetResolver(
             val response =
                 httpClient.post(url) {
                     header("Authorization", token)
-                    header("User-Agent", DiscordSuperProperties.USER_AGENT)
-                    header("X-Super-Properties", DiscordSuperProperties.base64)
+                    header("User-Agent", DiscordDefaults.userAgent)
                     header("Content-Type", "application/json")
                     setBody(json.encodeToString(ExternalAssetRequest.serializer(), ExternalAssetRequest(missing)))
                 }
@@ -132,31 +135,22 @@ internal class DiscordExternalAssetResolver(
                     }
                 }
             } else {
-                retryAfterMs =
-                    when (statusCode) {
-                        429 -> {
-                            val seconds =
-                                response.headers["Retry-After"]?.toDoubleOrNull()
-                                    ?: runCatching {
-                                        json
-                                            .parseToJsonElement(
-                                                responseBody,
-                                            ).jsonObject["retry_after"]
-                                            ?.jsonPrimitive
-                                            ?.doubleOrNull
-                                    }.getOrNull()
-                            seconds?.takeIf { it.isFinite() && it > 0 }?.let { (it * 1_000).toLong() } ?: 0L
-                        }
-
-                        in 400..499 -> {
-                            30 * 60_000L
-                        }
-
-                        else -> {
-                            0L
-                        }
-                    }
                 Logger.w(tag, "external-assets: HTTP $statusCode for ${missing.size} urls")
+                when (statusCode) {
+                    401, 403 -> {
+                        rejectedTokenDigest = DeviceCrypto.sha256(token.encodeToByteArray())
+                        return resolved
+                    }
+
+                    429 -> {
+                        retryAfterMs = discordRetryAfterMs(response.headers["Retry-After"], responseBody)
+                        retryRouteAtMs = nowMs() + retryAfterMs
+                    }
+
+                    in 400..499 -> {
+                        retryAfterMs = 30 * 60_000L
+                    }
+                }
             }
         } catch (e: CancellationException) {
             throw e

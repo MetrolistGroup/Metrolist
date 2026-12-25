@@ -31,6 +31,12 @@ object IosCrashRecovery : CrashStore {
 
     val hasPendingReport: Boolean get() = fs.exists(pending)
 
+    /** Null when the crashing process could not finish saving its report. */
+    fun pendingReport(): CrashReport? {
+        val id = runCatching { fs.read(pending) { readUtf8() } }.getOrNull() ?: return null
+        return list().firstOrNull { it.id == id }
+    }
+
     fun install() {
         handling = hasPendingReport
         setUnhandledExceptionHook { error ->

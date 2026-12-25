@@ -1,5 +1,6 @@
 package com.metrolist.shared.api.lastfm
 
+import com.metrolist.shared.utils.WHITESPACE_REGEX
 import io.ktor.http.decodeURLQueryComponent
 import io.ktor.http.encodeURLParameter
 import kotlinx.datetime.LocalDate
@@ -7,6 +8,10 @@ import kotlinx.datetime.format.MonthNames
 import kotlinx.datetime.format.Padding
 import kotlinx.datetime.format.char
 import kotlinx.serialization.Serializable
+
+private val lineBreakTagRegex = Regex("""<(?:br\b[^>]*|/?(?:p|div)\b[^>]*)>""")
+private val anyTagRegex = Regex("<[^>]*>")
+private val htmlEntityRegex = Regex("""&(#[xX][0-9a-fA-F]+|#\d+|[a-zA-Z]+);""")
 
 @Serializable
 data class LastFmPhotoDetails(
@@ -79,9 +84,9 @@ private val PHOTO_HTML_ENTITIES =
     )
 
 private fun String.photoHtmlText(): String? =
-    replace(Regex("""<(?:br\b[^>]*|/?(?:p|div)\b[^>]*)>"""), " ")
-        .replace(Regex("<[^>]*>"), "")
-        .replace(Regex("""&(#[xX][0-9a-fA-F]+|#\d+|[a-zA-Z]+);""")) { match ->
+    replace(lineBreakTagRegex, " ")
+        .replace(anyTagRegex, "")
+        .replace(htmlEntityRegex) { match ->
             val entity = match.groupValues[1]
             if (entity[0] != '#') return@replace PHOTO_HTML_ENTITIES[entity] ?: match.value
             val code = if (entity[1] in "xX") entity.drop(2).toIntOrNull(16) else entity.drop(1).toIntOrNull()
@@ -90,6 +95,6 @@ private fun String.photoHtmlText(): String? =
                 code <= 0xffff -> code.toChar().toString()
                 else -> ((code - 0x10000) / 0x400 + 0xd800).toChar().toString() + ((code - 0x10000) % 0x400 + 0xdc00).toChar()
             }
-        }.replace(Regex("""\s+"""), " ")
+        }.replace(WHITESPACE_REGEX, " ")
         .trim()
         .ifBlank { null }
