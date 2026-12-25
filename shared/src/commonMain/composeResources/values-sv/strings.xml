@@ -138,7 +138,6 @@
     <string name="select_songs">Välj låtar</string>
     <string name="edit_song">Redigera låt</string>
     <string name="song_title">Låttitel</string>
-    <string name="song_artists">Artister</string>
     <string name="save">Spara</string>
     <string name="edit_playlist">Redigera spellista</string>
     <string name="edit_playlist_cover">Redigera spellisteomslag</string>
@@ -146,7 +145,6 @@
     <string name="playlist_cover_local_description">Byt omslag på den här enheten utan att ändra YouTube Music.</string>
     <string name="playlist_cover_youtube">Synkronisera med YouTube Music</string>
     <string name="edit_playlist_cover_note">För att synkronisera ett omslag för en spellista i YouTube Music krävs ett Google-konto som har verifierats med ett telefonnummer.</string>
-    <string name="edit_playlist_cover_note_wait">När du har valt en bild, vänta en stund på att det nya omslaget ska visas i din spellista.</string>
     <string name="choose_from_library">Choose from library</string>
     <string name="remove_custom_image">Ta bort anpassad bild</string>
     <string name="playlist_cover_update_failed">Det gick inte att uppdatera spellisteomslaget</string>
@@ -712,7 +710,6 @@
     <string name="legacy_recovery_export_failed">Det gick inte att exportera det gamla biblioteket</string>
     <string name="foreign_import_success">Importerade %1$d låtar, %2$d gilla-markeringar, %3$d spellistor och %4$d uppspelningar</string>
     <string name="foreign_import_unsupported">Den här filen är inte en säkerhetskopia från en musikapp som stöds</string>
-    <string name="foreign_import_failed">Importen misslyckades: %1$s</string>
     <string name="foreign_import_error_generic">Säkerhetskopian kunde inte importeras</string>
     <string name="backup_sensitive_title">Känslig säkerhetskopia</string>
     <string name="backup_sensitive_message">Säkerhetskopior innehåller dina API-nycklar, kontouppgifter, autentiseringscookies, sessionstoken och annan känslig information. Den som kommer över denna fil kommer att kunna få åtkomst till dina konton. Förvara den säkert och DELA DEN ALDRIG MED NÅGON.</string>
@@ -885,7 +882,6 @@
     <string name="album_link">Länk till album</string>
     <string name="album_load_error">Fel vid inläsning av album</string>
     <string name="album_no_songs">Inga låtar i det här albumet</string>
-    <string name="already_in_playlist_name">Redan i %1$s</string>
     <string name="animated_gradient">Animerad gradient</string>
     <string name="artist_latest_release">Senaste utgåva</string>
     <string name="artist_link">Länk till artist</string>
@@ -906,8 +902,6 @@
     <string name="clear_section">Rensa %1$s</string>
     <string name="clear_selection">Rensa markering</string>
     <string name="client">Klient</string>
-    <string name="collection_sort_newest">Nyaste</string>
-    <string name="collection_sort_oldest">Äldst</string>
     <string name="compact_rounded">Kompakt och rundad</string>
     <string name="configured">Konfigurerad</string>
     <string name="could_not_add_to_playlist">Kunde inte lägga till i %1$s: %2$s</string>
@@ -1006,12 +1000,9 @@
     <string name="local_file">Lokal fil</string>
     <string name="lock_queue">Lås kö</string>
     <string name="login_failed_with_error">Inloggningen misslyckades: %1$s</string>
-    <string name="lyrics_romanization_as_main_description">Visar originalraden undertill. Markering på ordnivå kvarstår endast på originaltexten.</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line">Identifiera kyrilliska per rad</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">Användbart för låtar som blandar flera kyrilliska språk</string>
     <string name="lyrics_romanization_display">Skärm</string>
-    <string name="lyrics_romanization_enable">Låttexter med latinska bokstäver</string>
-    <string name="lyrics_romanization_enable_description">Visa med latinska bokstäver hur låttexter på språk som japanska, koreanska eller ryska uttalas</string>
     <string name="lyrics_romanization_languages_description">Kinesiska rader med enbart hanzi behöver AI-romaniseringsläge för korrekt pinyin</string>
     <string name="manual">Manuell</string>
     <string name="metadata_refreshed">Metadata uppdaterad</string>
@@ -1024,7 +1015,6 @@
     <string name="move_down">Flytta ner</string>
     <string name="move_up">Flytta upp</string>
     <string name="no_editable_playlists">Inga redigerbara spellistor</string>
-    <string name="no_lyrics_provider_results">Inga resultat för leverantörer hittades</string>
     <string name="no_matches">Inga träffar</string>
     <string name="no_newer_metadata">Ingen nyare metadata hittades</string>
     <string name="no_playable_items">Inga uppspelningsbara objekt hittades</string>
@@ -1039,7 +1029,6 @@
     <string name="playlist_metadata_unavailable">Metadata för spellistan är inte tillgänglig</string>
     <string name="playlist_unavailable">Spellistan är inte tillgänglig</string>
     <string name="playlist_update_failed">Uppdatering av spellistan misslyckades</string>
-    <string name="play_playlist">Spela upp spellista</string>
     <string name="play_track_by_artist">Spela %1$s av %2$s</string>
     <string name="podcast">Podd</string>
     <string name="profile">Profil</string>
@@ -1065,7 +1054,6 @@
     <string name="remove_from_favorites">Ta bort från favoriter</string>
     <string name="remove_from_recent_question">Ta bort från senaste?</string>
     <string name="remove_from_saved_episodes">Ta bort från sparade avsnitt</string>
-    <string name="remove_from_speed_dial">Ta bort från snabbval</string>
     <string name="remove_recent_search_description">Ta bort %1$s från senaste sökningar?</string>
     <string name="remove_recent_search_item_description">Ta bort %1$s från senaste sökningar?</string>
     <string name="remove_recent_search_question">Ta bort senaste sökning?</string>
@@ -1089,7 +1077,6 @@
     <string name="share_playlist">Dela spellista</string>
     <string name="share_podcast">Dela podd</string>
     <string name="share_song">Dela låt</string>
-    <string name="shuffle_playlist">Blanda spellista</string>
     <string name="sign_in_on_tv">Logga in på TV</string>
     <string name="sign_in_to_youtube_music">Logga in på YouTube Music</string>
     <string name="choose_youtube_channel">Välj en YouTube-kanal</string>
@@ -1240,10 +1227,6 @@
         <item quantity="one">%1$d låt</item>
         <item quantity="other">%1$d låtar</item>
     </plurals>
-    <plurals name="statistics_tracks">
-        <item quantity="one">%1$d spår</item>
-        <item quantity="other">%1$d spår</item>
-    </plurals>
     <plurals name="stored_remove_selected_title">
         <item quantity="one">Ta bort %1$d låt från denna enhet?</item>
         <item quantity="other">Ta bort %1$d låtar från denna enhet?</item>
@@ -1321,7 +1304,6 @@
     <string name="cast_unsupported_stream">Den här låten har inte en ström som är kompatibel med sändning.</string>
     <string name="cast_connection_failed">Det gick inte att ansluta till sändningsenheten.</string>
     <string name="cast_playback_failed">Sändningsenheten kunde inte slutföra återgivningsåtgärden.</string>
-    <string name="lyrics_romanize_as_main">Visa romaniserade låttexter som huvudtext</string>
     <string name="lyrics_romanization_syllable_title">Romaniserade stavelser under orden</string>
     <string name="lyrics_romanization_syllable_description">Visa romanisering direkt under varje ord i ord-synkade texter (Apple Music-stil)</string>
     <string name="username">Användarnamn</string>
@@ -1626,7 +1608,6 @@
     <string name="downloading_count">Laddar ner (%1$d)</string>
     <string name="queued">Köad</string>
     <string name="stop_downloading">Stoppa nedladdning</string>
-    <string name="search_ellipsis">Sök…</string>
     <string name="close_fullscreen_player">Stäng fullskärmsspelare</string>
     <string name="exit_expanded_mode">Stäng expanderat läge</string>
     <string name="close_search">Stäng sök</string>
@@ -1693,7 +1674,6 @@
     <!-- Desktop state / cache / update / sidebar / logs -->
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Förlopp för import av spellistor</string>
-    <string name="startup_error_title">Fel vid start av Metrolist</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -1862,7 +1842,6 @@
     <string name="settings_devtools_overview">Uppspelningsklienter och diagnostikloggar</string>
     <string name="settings_discord_overview">Profilaktivitet, mallar och länkknappar</string>
     <string name="settings_lastfm_overview">Lyssningsrapporter, uppspelningsstatus och tidsinställningar</string>
-    <string name="settings_listenbrainz_overview">Lyssningsrapporter och uppspelningsstatus</string>
     <string name="settings_listen_together_overview">Server, anslutningsförfrågningar och låtförslag</string>
     <string name="settings_device_connect_overview">Enheter i närheten, parkoppling och fjärruppspelning</string>
     <string name="settings_release_overview">Versionsinformation och installationsalternativ</string>
@@ -1893,7 +1872,6 @@
     <string name="settings_translation_formality_summary">Välj formellt eller informellt språk för DeepL-översättningar</string>
     <string name="settings_discord_advanced_summary">Visa aktivitetsmallar och egna länkknappar</string>
     <string name="settings_discord_activity_type_summary">Välj hur Discord beskriver din musikaktivitet</string>
-    <string name="settings_discord_activity_name_summary">Namn som visas bredvid aktivitetstypen på Discord</string>
     <string name="settings_discord_link_button_summary">Visa en länkknapp på din Discord-profil</string>
     <string name="settings_quick_add_summary">Spellista för knappen Lägg till i spellista i Android Auto</string>
     <string name="settings_room_server_summary">Välj servern som ansluter rummets medlemmar</string>
