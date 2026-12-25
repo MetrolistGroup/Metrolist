@@ -1044,8 +1044,6 @@
     <string name="remove_recent_search_item_action">Suprimeix de les cerques recents</string>
     <string name="remove_selected_count">Suprimeix (%1$d)</string>
     <string name="rename">Renomina</string>
-    <string name="rename_playlist">Renomina la llista de reproducció</string>
-    <string name="rename_playlist_description">Canvia el nom de la llista de reproducció</string>
     <string name="replace">Substitueix</string>
     <string name="required">Obligatori</string>
     <string name="saved">Desat</string>
@@ -1845,9 +1843,7 @@
     <string name="artist_actions">Accions de l’artista</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">Crea una llista</string>
-    <string name="rename_playlist_dialog_title">Renomina la llista de reproducció</string>
     <string name="playlist_create_action">Crea</string>
-    <string name="playlist_rename_action">Renomina</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_title">Cançons que t’agraden</string>
     <string name="liked_songs_subtitle">Les teves cançons favorites</string>
