@@ -1256,8 +1256,6 @@
     <string name="remove_recent_search_item_action">Aus kürzlichen Suchanfragen entfernen</string>
     <string name="remove_selected_count">Entferne (%1$d)</string>
     <string name="rename">Umbenennen</string>
-    <string name="rename_playlist">Playlist umbenennen</string>
-    <string name="rename_playlist_description">Playlist-Namen ändern</string>
     <string name="replace">Ersetzen</string>
     <string name="required">Erforderlich</string>
     <string name="saved">Gespeichert</string>
@@ -2131,9 +2129,7 @@
     <string name="artist_actions">Künstler-Aktionen</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">Playlist erstellen</string>
-    <string name="rename_playlist_dialog_title">Playlist umbenennen</string>
     <string name="playlist_create_action">Erstellen</string>
-    <string name="playlist_rename_action">Umbenennen</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_title">Gelikte Songs</string>
     <string name="liked_songs_subtitle">Deine Lieblingssongs</string>
