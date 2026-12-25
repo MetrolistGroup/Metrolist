@@ -243,14 +243,13 @@ class LegacySettingsMigrationTest {
             setOf(LyricsProvider.LRCLIB, LyricsProvider.KUGOU),
             LyricsProvider.parseEnabledFromStoredCsv(settings.lyricsEnabledProviders),
         )
-        // Stored lists predate the YouTube and SimpMusic switches and must not turn those sources off.
+        // Stored lists predate the YouTube switches and must not turn those sources off. SimpMusic is off by default.
         assertEquals(
             listOf(
                 LyricsProvider.KUGOU,
                 LyricsProvider.LRCLIB,
                 LyricsProvider.YOUTUBESUBTITLE,
                 LyricsProvider.YOUTUBE,
-                LyricsProvider.SIMPMUSIC,
             ),
             settings.lyricsFetchProviders,
         )
