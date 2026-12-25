@@ -1282,7 +1282,7 @@ internal class AndroidQueueCoordinator(
     }
 
     fun tryStartPreloadedNextAtEof(completedPlaybackInstanceId: Long): Boolean {
-        if (transitions.isCrossfading || AndroidDeviceConnect.manager.remote.isActive ||
+        if (transitions.isCrossfading || AndroidDeviceConnect.manager.remote.isFollowing ||
             AndroidListenTogetherManager.isGuestPlaybackLocked
         ) {
             return false
@@ -1303,8 +1303,13 @@ internal class AndroidQueueCoordinator(
     suspend fun advanceQueueAfterCurrent(completedPlaybackInstanceId: Long? = null) {
         if (transitions.consumeCrossfadeCompletion(completedPlaybackInstanceId) || transitions.isCrossfading) return
         if (completedPlaybackInstanceId != null && completedPlaybackInstanceId != player.currentPlaybackInstanceId) return
-        if (AndroidDeviceConnect.manager.remote.isActive) {
-            AndroidDeviceConnect.manager.remote.playbackEnded()
+        val remote = AndroidDeviceConnect.manager.remote
+        if (remote.isActive) {
+            // The session publishes a target's own track change, so a prepared track needs no reload through it.
+            val consumed =
+                !remote.isFollowing && completedPlaybackInstanceId != null &&
+                    transitions.consumePreloadedNext(completedPlaybackInstanceId)
+            if (!consumed) remote.playbackEnded()
             return
         }
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return

@@ -11,6 +11,7 @@ import android.graphics.Bitmap
 import android.os.Build
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.isSystemInDarkTheme
+import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialExpressiveTheme
 import androidx.compose.material3.MotionScheme
@@ -19,11 +20,9 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.graphics.Color
@@ -47,10 +46,9 @@ import com.metrolist.shared.ui.theme.ThemeColorExtractor
 import com.metrolist.shared.ui.theme.animateColorScheme
 import com.metrolist.shared.ui.theme.orIfIllegible
 import com.metrolist.shared.ui.theme.pureBlack
+import com.metrolist.shared.ui.theme.rememberDynamicColorScheme
 import com.metrolist.shared.ui.theme.shouldUseSystemDynamicColors
 import com.metrolist.shared.ui.theme.themeColorScheme
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import timber.log.Timber
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -64,91 +62,12 @@ fun MetrolistTheme(
     content: @Composable () -> Unit,
 ) {
     val context = LocalContext.current
-    val view = LocalView.current
-    val lightStatusBars = SystemBarAppearance.playerLightStatusBars ?: (!darkTheme && SystemBarAppearance.imageOwners == 0)
-    SideEffect {
-        context.findActivity()?.window?.let { window ->
-            WindowCompat.getInsetsController(window, view).apply {
-                isAppearanceLightStatusBars = lightStatusBars
-                isAppearanceLightNavigationBars = !darkTheme
-            }
-        }
-    }
+    SystemBarIconContrast(darkTheme)
     val isTv = remember(context) { context.isAndroidTv() }
-    val paletteStyle = Settings.shared.themePaletteStyle
 
-    val useSystemDynamicColor = dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S
-
-    val contrast = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) rememberSystemContrast(context) else 0f
-
+    val baseColorScheme = rememberAppColorScheme(darkTheme, themeColor, themeColorFromArtwork, dynamicColor)
     val playerDarkColorScheme =
-        if (useSystemDynamicColor) {
-            val configuration = LocalConfiguration.current
-            val wallpaperSeed = colorResource(android.R.color.system_accent1_500)
-            remember(context, configuration, contrast, paletteStyle, wallpaperSeed) {
-                val generated = { themeColorScheme(wallpaperSeed, true, paletteStyle, contrast.toDouble()) }
-                if (shouldUseSystemDynamicColors(paletteStyle, wallpaperSeed)) {
-                    systemDynamicColorScheme(context, true).orIfIllegible(true) { generated() }
-                } else {
-                    generated()
-                }
-            }
-        } else {
-            remember(themeColor, themeColorFromArtwork, paletteStyle, contrast) {
-                themeColorScheme(
-                    themeColor,
-                    true,
-                    paletteStyle,
-                    contrast.toDouble(),
-                    seedFromArtwork = themeColorFromArtwork,
-                )
-            }
-        }
-
-    val baseColorScheme =
-        if (useSystemDynamicColor) {
-            val configuration = LocalConfiguration.current
-            val wallpaperSeed = colorResource(android.R.color.system_accent1_500)
-            remember(context, configuration, darkTheme, contrast, paletteStyle, wallpaperSeed) {
-                val generated = { themeColorScheme(wallpaperSeed, darkTheme, paletteStyle, contrast.toDouble()) }
-                if (shouldUseSystemDynamicColors(paletteStyle, wallpaperSeed)) {
-                    systemDynamicColorScheme(context, darkTheme).orIfIllegible(darkTheme) {
-                        Timber.w("System dynamic colors are illegible on %s; generating from the wallpaper seed", Build.MANUFACTURER)
-                        generated()
-                    }
-                } else {
-                    generated()
-                }
-            }
-        } else {
-            val generateScheme = {
-                themeColorScheme(
-                    themeColor,
-                    darkTheme,
-                    paletteStyle,
-                    contrast.toDouble(),
-                    seedFromArtwork = themeColorFromArtwork,
-                )
-            }
-            key(darkTheme, contrast) {
-                val initial =
-                    remember(themeColorFromArtwork) { (themeColor to themeColorFromArtwork to paletteStyle) to generateScheme() }
-                val scheme by produceState(
-                    initialValue = initial.second,
-                    key1 = themeColor,
-                    key2 = paletteStyle,
-                    key3 = themeColorFromArtwork,
-                ) {
-                    value =
-                        if (initial.first == (themeColor to themeColorFromArtwork to paletteStyle)) {
-                            initial.second
-                        } else {
-                            withContext(Dispatchers.Default) { generateScheme() }
-                        }
-                }
-                scheme
-            }
-        }
+        if (darkTheme) baseColorScheme else rememberAppColorScheme(true, themeColor, themeColorFromArtwork, dynamicColor)
 
     val colorScheme =
         remember(baseColorScheme, pureBlack, darkTheme) {
@@ -178,6 +97,50 @@ fun MetrolistTheme(
                 MetrolistHapticsProvider {
                     FocusOutlineProvider(enabled = isTv, content = content)
                 }
+            }
+        }
+    }
+}
+
+@Composable
+private fun rememberAppColorScheme(
+    darkTheme: Boolean,
+    themeColor: Color,
+    themeColorFromArtwork: Boolean,
+    dynamicColor: Boolean,
+): ColorScheme {
+    val context = LocalContext.current
+    val contrast = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) rememberSystemContrast(context) else 0f
+    if (!dynamicColor || Build.VERSION.SDK_INT < Build.VERSION_CODES.S) {
+        return rememberDynamicColorScheme(themeColor, darkTheme, themeColorFromArtwork, contrast)
+    }
+    val paletteStyle = Settings.shared.themePaletteStyle
+    val configuration = LocalConfiguration.current
+    val wallpaperSeed = colorResource(android.R.color.system_accent1_500)
+    return remember(context, configuration, darkTheme, contrast, paletteStyle, wallpaperSeed) {
+        val generated = { themeColorScheme(wallpaperSeed, darkTheme, paletteStyle, contrast.toDouble()) }
+        if (shouldUseSystemDynamicColors(paletteStyle, wallpaperSeed)) {
+            systemDynamicColorScheme(context, darkTheme).orIfIllegible(darkTheme) {
+                Timber.w("System dynamic colors are illegible on %s; generating from the wallpaper seed", Build.MANUFACTURER)
+                generated()
+            }
+        } else {
+            generated()
+        }
+    }
+}
+
+/** Kept out of [MetrolistTheme], because opening the player or an artist changes these values and would recompose the whole app. */
+@Composable
+private fun SystemBarIconContrast(darkTheme: Boolean) {
+    val context = LocalContext.current
+    val view = LocalView.current
+    val lightStatusBars = SystemBarAppearance.playerLightStatusBars ?: (!darkTheme && SystemBarAppearance.imageOwners == 0)
+    SideEffect {
+        context.findActivity()?.window?.let { window ->
+            WindowCompat.getInsetsController(window, view).apply {
+                isAppearanceLightStatusBars = lightStatusBars
+                isAppearanceLightNavigationBars = !darkTheme
             }
         }
     }

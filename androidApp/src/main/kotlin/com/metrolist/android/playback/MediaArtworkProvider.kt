@@ -5,14 +5,20 @@ import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.AssetFileDescriptor
 import android.database.Cursor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
 import android.graphics.ColorSpace
+import android.graphics.ImageDecoder
 import android.net.Uri
 import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
+import androidx.annotation.RequiresApi
 import androidx.core.net.toUri
 import coil3.Image
 import coil3.disk.DiskCache
@@ -38,6 +44,7 @@ import org.jetbrains.compose.resources.getSystemResourceEnvironment
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.util.concurrent.Callable
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.CopyOnWriteArrayList
 
@@ -332,7 +339,7 @@ private fun ParcelFileDescriptor.withRepresentableColorSpace(context: Context): 
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return this
     val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
     BitmapFactory.decodeFileDescriptor(fileDescriptor, null, bounds)
-    if (bounds.outWidth <= 0 || bounds.outHeight <= 0 || bounds.outColorSpace != null) return this
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0 || !lacksColorSpace(bounds)) return this
     return use {
         val options =
             BitmapFactory.Options().apply {
@@ -341,10 +348,53 @@ private fun ParcelFileDescriptor.withRepresentableColorSpace(context: Context): 
             }
         val converted = BitmapFactory.decodeFileDescriptor(fileDescriptor, null, options) ?: throw FileNotFoundException()
         try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && converted.colorSpace == null) {
+                throw IOException("Artwork still has no color space")
+            }
             converted.openAsPng(context)
         } finally {
             converted.recycle()
         }
+    }
+}
+
+// System UI uses ImageDecoder, which can find no color space where BitmapFactory reports one.
+@RequiresApi(Build.VERSION_CODES.O)
+private fun ParcelFileDescriptor.lacksColorSpace(bounds: BitmapFactory.Options): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return bounds.outColorSpace == null
+    return try {
+        // The duplicate shares its offset with this descriptor, so rewind before and after decoding.
+        Os.lseek(fileDescriptor, 0, OsConstants.SEEK_SET)
+        try {
+            val source =
+                ImageDecoder.createSource(
+                    Callable { AssetFileDescriptor(ParcelFileDescriptor.dup(fileDescriptor), 0, AssetFileDescriptor.UNKNOWN_LENGTH) },
+                )
+            val sample =
+                ImageDecoder.decodeBitmap(source) { decoder, _, _ ->
+                    decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                    decoder.setTargetSize(1, 1)
+                }
+            try {
+                sample.colorSpace == null
+            } finally {
+                sample.recycle()
+            }
+        } finally {
+            Os.lseek(fileDescriptor, 0, OsConstants.SEEK_SET)
+        }
+    } catch (error: ErrnoException) {
+        val failure = IOException("Unable to rewind artwork", error)
+        try {
+            close()
+        } catch (closeError: Exception) {
+            failure.addSuppressed(closeError)
+        }
+        throw failure
+    } catch (_: IOException) {
+        bounds.outColorSpace == null
+    } catch (_: RuntimeException) {
+        bounds.outColorSpace == null
     }
 }
 

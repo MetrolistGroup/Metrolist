@@ -1,0 +1,106 @@
+name: Set up pinned JDK
+description: Install the pinned JDK 25 from a cached, checksum-verified archive
+
+inputs:
+  architecture:
+    description: x64 or aarch64, or empty to use the runner architecture
+    required: false
+    default: ''
+outputs:
+  path:
+    description: Installed JDK home
+    value: ${{ steps.java.outputs.path }}
+
+runs:
+  using: composite
+  steps:
+    # Direct release downloads keep CI independent of api.adoptium.net, which setup-java queries for Temurin.
+    - name: Select JDK archive
+      id: pin
+      shell: bash
+      env:
+        ARCHITECTURE: ${{ inputs.architecture }}
+      run: |
+        set -euo pipefail
+        case "${ARCHITECTURE:-$RUNNER_ARCH}" in
+          x64|X64) architecture=x64 ;;
+          aarch64|arm64|ARM64) architecture=aarch64 ;;
+          *) echo "Unsupported JDK architecture: ${ARCHITECTURE:-$RUNNER_ARCH}" >&2; exit 1 ;;
+        esac
+        temurin=https://github.com/adoptium/temurin25-binaries/releases/download/jdk-25.0.5.1%2B2/OpenJDK25U-jdk
+        case "$RUNNER_OS-$architecture" in
+          Linux-x64)
+            url="${temurin}_x64_linux_hotspot_25.0.5.1_2.tar.gz"
+            sha256=760f91b22c3efc9bd1b64ff950598231be82928cc807e30691a0e7a2995a62c0 ;;
+          Linux-aarch64)
+            url="${temurin}_aarch64_linux_hotspot_25.0.5.1_2.tar.gz"
+            sha256=c37879e0d08eeb1baa69fcbb7758cd455b7b1c0ceab1e2a136ccb1713c530984 ;;
+          macOS-x64)
+            url="${temurin}_x64_mac_hotspot_25.0.5.1_2.tar.gz"
+            sha256=b4b96fb7b9babd1b4faab1238e1835d0d7dd77b0690d220643c749a9ac00db36 ;;
+          macOS-aarch64)
+            url="${temurin}_aarch64_mac_hotspot_25.0.5.1_2.tar.gz"
+            sha256=248353ea41be39d5d2c1c67c7ce0ae4d1668966aacd0c5308464bc1be42f677b ;;
+          Windows-x64)
+            url="${temurin}_x64_windows_hotspot_25.0.5.1_2.zip"
+            sha256=849d380ab0a64d9098e7d3a2de28beb73841c3b255c8284f019ccd8748c5eb5b ;;
+          # Adoptium publishes no Windows ARM64 JDK 25.
+          Windows-aarch64)
+            url=https://aka.ms/download-jdk/microsoft-jdk-25.0.5.1-windows-aarch64.zip
+            sha256=a0fc659c6770e2c1a59329ae7dc5d080d4cc83230a62d78f7ffc77502ac3bba8 ;;
+          *) echo "No pinned JDK for $RUNNER_OS $architecture" >&2; exit 1 ;;
+        esac
+        case "$url" in *.zip) archive=jdk.zip ;; *) archive=jdk.tar.gz ;; esac
+        {
+          echo "url=$url"
+          echo "sha256=$sha256"
+          echo "file=jdk-archive/$sha256/$archive"
+          echo "architecture=$architecture"
+        } >> "$GITHUB_OUTPUT"
+
+    - name: Restore JDK archive
+      id: cache
+      uses: actions/cache/restore@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: ${{ runner.temp }}/jdk-archive/${{ steps.pin.outputs.sha256 }}
+        key: jdk-archive-v1-${{ runner.os }}-${{ steps.pin.outputs.sha256 }}
+
+    - name: Download and verify JDK archive
+      shell: bash
+      working-directory: ${{ runner.temp }}
+      env:
+        JDK_FILE: ${{ steps.pin.outputs.file }}
+        JDK_SHA256: ${{ steps.pin.outputs.sha256 }}
+        JDK_URL: ${{ steps.pin.outputs.url }}
+      run: |
+        set -euo pipefail
+        verify() {
+          if command -v sha256sum >/dev/null; then
+            echo "$JDK_SHA256  $JDK_FILE" | sha256sum -c -
+          else
+            echo "$JDK_SHA256  $JDK_FILE" | shasum -a 256 -c -
+          fi
+        }
+        # A cached archive is checked too, so a damaged entry is downloaded again.
+        if [[ ! -f "$JDK_FILE" ]] || ! verify; then
+          mkdir -p "$(dirname "$JDK_FILE")"
+          curl -fsSL --retry 3 --retry-all-errors -o "$JDK_FILE" "$JDK_URL"
+          verify
+        fi
+
+    - name: Save JDK archive
+      if: steps.cache.outputs.cache-hit != 'true' && github.ref == 'refs/heads/main'
+      uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6
+      with:
+        path: ${{ runner.temp }}/jdk-archive/${{ steps.pin.outputs.sha256 }}
+        key: ${{ steps.cache.outputs.cache-primary-key }}
+
+    - name: Install JDK
+      id: java
+      uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: jdkfile
+        jdk-file: ${{ runner.temp }}/${{ steps.pin.outputs.file }}
+        java-version: '25'
+        problem-matcher: true
+        architecture: ${{ steps.pin.outputs.architecture }}

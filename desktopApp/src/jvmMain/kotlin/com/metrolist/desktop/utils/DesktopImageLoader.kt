@@ -15,6 +15,7 @@ import com.metrolist.shared.network.PublicArtworkDns
 import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.storage.ResizableImageDiskCache
+import com.metrolist.shared.ui.utils.FilteredSkiaImageDecoder
 import com.metrolist.shared.utils.ArtworkSizingInterceptor
 import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
@@ -50,6 +51,7 @@ object DesktopImageLoader {
                     // Custom covers keep absolute paths; follow a moved portable directory.
                     add(Mapper<String, String> { data, _ -> PortableMode.rebase(data).takeIf { it != data } })
                     add(ArtworkSizingInterceptor { loader })
+                    add(FilteredSkiaImageDecoder.Factory())
                     add(
                         OkHttpNetworkFetcherFactory(
                             concurrentRequestStrategy = { DeDupeConcurrentRequestStrategy() },
