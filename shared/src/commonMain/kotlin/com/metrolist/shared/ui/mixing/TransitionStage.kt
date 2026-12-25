@@ -138,7 +138,7 @@ private val WAVE_STROKE = 2.dp
 private val HANDLE_WIDTH = 4.dp
 private val HANDLE_HEIGHT = 28.dp
 private val HANDLE_REACH = 24.dp
-private val BOX_RADIUS = 16.dp
+private val BOX_RADIUS = 8.dp
 private val POINT_RADIUS = 6.dp
 private val CURVE_INSET = 10.dp
 
@@ -757,7 +757,7 @@ private fun TimePill(
         }
     Surface(
         modifier = modifier,
-        shape = MaterialTheme.shapes.large,
+        shape = RoundedCornerShape(CHIP_CORNER),
         color = if (incoming) colors.tertiaryContainer else colors.primaryContainer,
         contentColor = if (incoming) colors.onTertiaryContainer else colors.onPrimaryContainer,
     ) {
