@@ -477,6 +477,7 @@
     <string name="theme_palette_fruit_salad">Salade de fruits</string>
     <string name="theme_palette_monochrome">Monochrome</string>
     <string name="theme_palette_neutral">Neutre</string>
+    <string name="app_icon_original">Original</string>
     <string name="app_icon_aurum_dark"></string>
     <string name="app_icon_aurum_light"></string>
     <string name="app_icon_haze_dark"></string>
@@ -904,6 +905,7 @@
     <string name="updates_changelogs">Notes de mise à jour</string>
     <string name="updates_last_check">Dernière vérification réussie</string>
     <string name="updates_pending_title">Mise à jour disponible</string>
+    <string name="updates_downloading_title">Téléchargement de la mise à jour</string>
     <string name="updates_installing_title">Installation de la mise à jour</string>
     <string name="updates_installing_description">Téléchargement et installation de la mise à jour</string>
     <string name="updates_installing_prompt_description">Confirmez la demande de mise à jour du système si elle s'affiche. Metrolist se fermera brièvement pendant qu'Android procède à la mise à jour.</string>
@@ -1783,6 +1785,8 @@
     <string name="account_sign_in">Se connecter</string>
     <string name="account_keyring_required">Déverrouillez votre trousseau système pour restaurer votre compte.</string>
     <string name="account_linux_keyring_required">Pour restaurer votre compte, installez secret-tool (libsecret) et déverrouillez votre trousseau.</string>
+    <string name="account_keyring_save_required">Déverrouillez ou créez un trousseau système pour stocker vos identifiants de compte en toute sécurité.</string>
+    <string name="account_unlock_keyring">Déverrouiller le porte-clés</string>
     <string name="account_logout_webview_failed">Déconnexion effectuée, mais le profil d'authentification WebView n'a pas pu être supprimé.</string>
     <string name="account_webview_remove_failed">Le profil d'authentification WebView n'a pas pu être supprimé.</string>
     <string name="account_retry_cleanup">Réessayer le nettoyage</string>
@@ -2324,14 +2328,21 @@
     <string name="import_status_fetching_metadata">Récupération du contenu…</string>
     <string name="import_status_fetching_tracks">Chargement des titres : %1$d / %2$s…</string>
     <string name="import_status_matching_tracks_short">%1$d sur %2$d titres…</string>
+    <string name="import_status_search_paused">YouTube Music limite les recherches. %1$d sur %2$d vérifiés, en attente de poursuite…</string>
     <string name="import_status_saving_tracks">Sauvegarde dans la bibliothèque : %1$d / %2$d…</string>
     <string name="import_status_completed">Importation terminée</string>
+    <plurals name="import_unresolved_songs">
+        <item quantity="one">%1$d titre n'a pas pu être chargé ou identifié.</item>
+        <item quantity="many">%1$d titres n'ont pas pu être chargés ou identifiés.</item>
+        <item quantity="other">%1$d titres n'ont pas pu être chargés ou identifiés.</item>
+    </plurals>
     <string name="import_status_failed">Échec de l'importation</string>
     <string name="import_notification_progress_channel_name">Progression de l'importation de playlists</string>
     <string name="import_notification_channel_name">Importation de playlists</string>
     <string name="import_notification_channel_desc">Affiche la progression et le résultat des importations de playlists</string>
     <string name="import_notification_in_progress">Importation de %1$s</string>
     <string name="import_notification_success">%1$d titres importés vers la playlist "%2$s"</string>
+    <string name="import_notification_partial">%1$d titres ont été importés dans « %2$s » (%3$d n'ont pas pu être chargés ou n'ont pas trouvé de correspondance)</string>
     <string name="import_notification_failed">Échec de l'importation de %1$s : %2$s</string>
     <string name="import_error_unsupported_link">Lien non reconnu ou non supporté.</string>
     <string name="import_error_empty_playlist">La playlist ne contient aucun titre pouvant être importé.</string>
@@ -2428,6 +2439,7 @@
     <string name="csv_column_label">Colonne %1$d</string>
     <string name="csv_named_column">Colonne %1$d : %2$s</string>
     <string name="csv_url_column">URL ou ID YouTube</string>
+    <string name="csv_mapping_hint">Sélectionnez une colonne contenant les titres ou les URL YouTube. En l'absence d'artiste, seules les correspondances uniques au niveau du titre sont importées. Utilisez une colonne différente pour chaque champ.</string>
     <string name="display_settings">Affichage</string>
     <string name="display_density">Mise à l'échelle</string>
     <string name="refresh_rate_title">Fréquence de rafraîchissement recommandée</string>
@@ -2695,6 +2707,7 @@
     <string name="learn_more">En savoir plus</string>
     <string name="shortcut_toggle_expanded">Agrandir ou réduire le lecteur</string>
     <string name="desktop_display_unavailable">Metrolist n'a pas pu se connecter à l'affichage X de cette session. Lancez l'application depuis votre session de bureau avec DISPLAY défini.</string>
+    <string name="desktop_wayland_unavailable">Metrolist n'a pas pu ouvrir sa fenêtre sous Wayland, et X11 n'est pas disponible comme solution de secours. Mettez à jour vos pilotes graphiques ou connectez-vous à une session X11.</string>
     <string name="webkit_install_hint">La connexion intégrée nécessite WebKitGTK 4.1 (%1$s). Installez-le avec le gestionnaire de paquets de votre système.</string>
     <string name="webkit_install_command">Installez-le avec :\n%1$s</string>
     <string name="webkit_appimage_hint">Les versions AppImage utilisent aussi les bibliothèques WebKitGTK du système pour la connexion.</string>
@@ -2745,6 +2758,10 @@
     <string name="listen_together_suggestion_waiting">L'hôte doit accepter ou refuser votre suggestion</string>
     <string name="playlist_update_partially_failed">La playlist a été renommée, mais la description n'a pas pu être enregistrée. Réessayez de modifier la description.</string>
     <string name="import_error_resolution_failed">Impossible de rechercher des titres. Vérifiez votre connexion et relancez l'importation.</string>
+    <string name="import_error_search_limited">YouTube Music limite temporairement les recherches depuis votre réseau. Veuillez patienter quelques instants, puis réessayez l'importation.</string>
+    <string name="import_api_partial">Importation incomplète. Utilisez la fonction `add_to_playlist` avec l'ID de la playlist renvoyé et le paramètre `retry_tracks` pour terminer l'opération.</string>
+    <string name="import_api_no_matches">Aucun de ces morceaux ne correspondait à un titre disponible sur YouTube Music.</string>
+    <string name="import_api_missing_track">Chaque morceau doit comporter un titre ou un identifiant vidéo valide.</string>
     <string name="import_error_incomplete_source">Impossible de charger la playlist complète. Veuillez réessayer.</string>
     <string name="ios_screen_privacy">Masquer les aperçus et les enregistrements d'écran</string>
     <string name="ios_screen_privacy_description">Masquer le contenu de l'application dans le sélecteur d'applications et pendant l'enregistrement ou la recopie de l'écran. iOS autorise toujours les captures d'écran.</string>
