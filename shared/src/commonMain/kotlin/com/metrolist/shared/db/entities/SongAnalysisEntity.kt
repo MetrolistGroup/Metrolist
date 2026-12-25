@@ -6,6 +6,13 @@ import androidx.room3.PrimaryKey
 import com.metrolist.shared.playback.MIXING_WAVEFORM_PER_SECOND
 import com.metrolist.shared.playback.toTempo
 
+/** What a playlist row shows of a [SongAnalysisEntity]. */
+data class SongTempo(
+    val songId: String,
+    val bpm: Double?,
+    val keyName: String?,
+)
+
 /** Ends the [SongAnalysisEntity.detectorId] of current analyses. Rows without it have a wrong key and are redone. */
 const val SONG_ANALYSIS_KEY_SUFFIX = "+key2"
 

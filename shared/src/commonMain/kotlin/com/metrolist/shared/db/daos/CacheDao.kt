@@ -21,11 +21,10 @@ import com.metrolist.shared.db.entities.SetVideoIdEntity
 import com.metrolist.shared.db.entities.SongAlbumMap
 import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.db.entities.SongEntity
+import com.metrolist.shared.db.entities.SongTempo
 import com.metrolist.shared.db.entities.TRANSITION_ANALYSIS_SUFFIX
-import com.metrolist.shared.playback.forTransitionSide
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.flowOf
-import kotlinx.coroutines.flow.map
 
 data class CachedAudioPath(
     val songId: String,
@@ -369,23 +368,14 @@ interface CacheDao {
     @Upsert
     suspend fun upsert(analysis: SongAnalysisEntity)
 
-    // Rows only show BPM and key; the waveform blob stays in the database until the editor asks for it.
-    @Query(
-        "SELECT songId, bpm, tempoConfidence, keyName, keyConfidence, beatsJson, downbeatsJson, detectorId, analyzedAt, " +
-            "NULL AS waveform FROM song_analysis WHERE songId IN (:songIds) AND detectorId LIKE '%$SONG_ANALYSIS_KEY_SUFFIX'",
-    )
-    fun songAnalyses(songIds: List<String>): Flow<List<SongAnalysisEntity>>
+    @Query("SELECT songId, bpm, keyName FROM song_analysis WHERE songId IN (:songIds) AND detectorId LIKE '%$SONG_ANALYSIS_KEY_SUFFIX'")
+    fun songTempos(songIds: List<String>): Flow<List<SongTempo>>
 
     @Query("SELECT * FROM song_analysis WHERE songId = :songId AND detectorId LIKE '%$SONG_ANALYSIS_KEY_SUFFIX'")
     suspend fun songAnalysis(songId: String): SongAnalysisEntity?
 
-    @Query("SELECT * FROM song_analysis WHERE songId IN (:songIds) AND detectorId LIKE '%$SONG_ANALYSIS_KEY_SUFFIX'")
-    fun waveformRows(songIds: List<String>): Flow<List<SongAnalysisEntity>>
-
-    fun songAnalysesWithWaveform(songIds: List<String>): Flow<List<SongAnalysisEntity>> =
-        waveformRows(songIds).map { rows ->
-            if (songIds.size == 2) rows.map { it.forTransitionSide(outgoing = it.songId == songIds.first()) } else rows
-        }
+    @Query("SELECT * FROM song_analysis WHERE songId = :songId AND detectorId LIKE '%$SONG_ANALYSIS_KEY_SUFFIX'")
+    fun songAnalysisFlow(songId: String): Flow<SongAnalysisEntity?>
 
     // Analyses from before the editor's waveform or the current key detector are redone once.
     @Query(

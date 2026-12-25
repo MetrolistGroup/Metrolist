@@ -1,141 +1,52 @@
 package com.metrolist.shared.playback.automix
 
 import java.io.File
-import java.io.IOException
-import java.nio.channels.FileChannel
 import java.util.WeakHashMap
 import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 const val AUTOMIX_ANALYSIS_SAMPLE_RATE = 22050
 
-/** Coordinate publication, player attachment and removal of evictable Mix audio. */
-object AutomixCache {
-    // A Media3 source can reopen its path on seek, even after promotion. Keep it for the source's entire lifetime.
-    private val readers = WeakHashMap<Any, File>()
-    private val pending = mutableSetOf<File>()
+private const val KEPT_SONGS = 4
+private const val STALE_DOWNLOAD_MS = 60 * 60 * 1_000L
 
-    @Volatile var generation = 0L
-        private set
+/** Complete songs for analysis and blends, for when the song cache has none. */
+object AutomixCache {
+    // Media3 can reopen a source's file on seek, even after promotion. Keep it for the source's entire lifetime.
+    private val readers = WeakHashMap<Any, File>()
+
+    // A desktop download folder can overlap this one. Only touch names written by Mix.
+    private val songName = Regex("""[A-Za-z0-9_-]{11}(?:\.\d+)?(?:\.tmp)?""")
+
+    fun directory(root: File) = File(root, "automix-sources")
+
+    private fun songs(root: File) = directory(root).listFiles().orEmpty().filter { songName.matches(it.name) && it.isFile }
+
+    private fun delete(file: File) = file.delete() || !file.exists()
 
     @Synchronized
     fun retain(
         file: File,
         owner: Any,
-    ): Boolean {
-        if (!file.isFile || file in pending) return false
-        readers[owner] = file
-        return true
+    ): Boolean = file.isFile.also { if (it) readers[owner] = file }
+
+    /** Keeps the newest songs, downloads that may still be running and files a player reads. */
+    @Synchronized
+    fun trim(root: File) {
+        val stale = System.currentTimeMillis() - STALE_DOWNLOAD_MS
+        songs(root)
+            .filter { !it.name.endsWith(".tmp") || it.lastModified() < stale }
+            .sortedByDescending(File::lastModified)
+            .drop(KEPT_SONGS)
+            .filter { it !in readers.values }
+            .forEach(::delete)
     }
 
+    fun size(root: File): Long = songs(root).sumOf(File::length)
+
+    /** False when a file could not be deleted. One that a player still reads goes with a later [trim]. */
     @Synchronized
-    internal fun openPcm(file: File): FileChannel {
-        if (!available(file)) throw IOException("Mix audio cleared")
-        return file.inputStream().channel.also { readers[it] = file }
-    }
-
-    private fun inUse(file: File) = readers.any { (owner, path) -> path == file && (owner !is FileChannel || owner.isOpen) }
-
-    @Synchronized
-    fun deleteIfIdle(file: File): Boolean = !inUse(file) && file.delete()
-
-    @Synchronized
-    fun publish(
-        temp: File,
-        target: File,
-        expectedGeneration: Long,
-    ): Boolean {
-        if (generation != expectedGeneration || inUse(target)) return false
-        if (!temp.renameTo(target)) return false
-        pending.remove(target)
-        return true
-    }
-
-    // A clear hides attached files immediately. The next lookup or sweep reclaims them once detached.
-    @Synchronized
-    fun available(
-        file: File,
-        allowRetained: Boolean = false,
-    ): Boolean {
-        if (file !in pending) return true
-        // The playing track can still supply the outgoing audio for its own next blend.
-        if (allowRetained && inUse(file)) return true
-        if (deleteIfIdle(file) || !file.exists()) pending.remove(file)
-        return false
-    }
-
-    private val sources = listOf("automix-sources", "mixing-analysis")
-    private val renders = listOf("automix")
-
-    // Desktop download folders can overlap any of these. Only reclaim names written by Mix.
-    private const val VIDEO_ID = "[A-Za-z0-9_-]{11}"
-    private val audioNames =
-        mapOf(
-            "automix-sources" to Regex("""$VIDEO_ID(?:\.\d+(?:\.tmp)?)?"""),
-            "mixing-analysis" to Regex("""$VIDEO_ID(?:\.\d+\.tmp)?"""),
-            "automix" to Regex("""mix--?\d+\.pcm"""),
-        )
-
-    internal fun audioFiles(directory: File): List<File> {
-        val pattern = audioNames[directory.name] ?: return emptyList()
-        val parent = directory.canonicalFile
-        return directory.listFiles().orEmpty().filter {
-            pattern.matches(it.name) && it.isFile && it.canonicalFile == File(parent, it.name)
-        }
-    }
-
-    // Stay within cache directories even when the desktop has a symlink or shares its data and cache roots.
-    private fun files(
-        root: File,
-        directories: List<String>,
-    ): List<File> =
-        directories.flatMap { name ->
-            val dir = File(root, name)
-            if (!dir.isDirectory || dir.canonicalFile != File(root.canonicalFile, name)) return@flatMap emptyList()
-            audioFiles(dir)
-        }
-
-    @Synchronized
-    fun size(root: File): Long =
-        try {
-            pending.removeAll { !it.exists() || deleteIfIdle(it) }
-            files(root, sources + renders).sumOf(File::length)
-        } catch (_: IOException) {
-            0L
-        } catch (_: SecurityException) {
-            0L
-        }
-
-    @Synchronized
-    internal fun clear(root: File): Boolean {
-        generation++
-        return clearFiles(root, sources)
-    }
-
-    @Synchronized
-    internal fun clearRenders(root: File): Boolean = clearFiles(root, renders)
-
-    private fun clearFiles(
-        root: File,
-        directories: List<String>,
-    ): Boolean =
-        try {
-            var cleared = true
-            files(root, directories).forEach { file ->
-                if (inUse(file)) {
-                    pending += file
-                } else if (file.delete() || !file.exists()) {
-                    pending.remove(file)
-                } else {
-                    cleared = false
-                }
-            }
-            cleared
-        } catch (_: IOException) {
-            false
-        } catch (_: SecurityException) {
-            false
-        }
+    fun clear(root: File): Boolean = songs(root).filter { it !in readers.values }.map(::delete).all { it }
 }
 
 internal fun safeFileName(id: String) = id.replace(Regex("[^A-Za-z0-9._-]"), "_")

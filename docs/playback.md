@@ -46,15 +46,9 @@ Metrolist removes matches before choosing the next track for crossfade or gaples
 
 The filtered list uses data from NuclearBlox's SoundProof under [ODbL 1.0](https://opendatacommons.org/licenses/odbl/1-0/) and [Soul0verAI by xoundbyte](https://github.com/xoundbyte/soul-over-ai) under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/).
 
-## Lyrics during Mix
+## Player during Mix
 
-When both songs have synced lyrics, the player shows one scrolling list. The current song stays on the left and the next song appears on the right, even with agent positioning turned off. Lines and words follow the transition's tempo map. At handoff the next song returns to its usual singer positions and text alignment.
-
-Only the playing song's lines support seeking and selection. Selecting a line returns to that song's full lyrics for sharing. Scrolling by hand pauses auto-scroll for the whole list.
-
-## Mix track titles
-
-When a Mix blend starts, the player shows the incoming song’s title, artists and explicit badge. Likes, sharing and links in that row follow the displayed song. The title stays in place at handoff. Touching the seek bar, seeking back before the blend, cancelling it or turning Mix off restores the playing song’s details. The seek bar and times also follow the displayed song. The queue, playback controls, system media information and listening history follow actual playback throughout.
+A blend uses the ordinary crossfade state with `isMix` set. Both covers shrink into cookies while it plays, and the incoming one grows into place at the end. Title, lyrics, seek bar, media information and listening history follow actual playback, so they change at the handoff.
 
 ## Android track transitions
 
@@ -98,7 +92,7 @@ Android keeps silent preloads out of system audio-effect session registration. A
 
 Separate-player next-track preloads that share the current session are skipped while offload is requested or active, so their PCM output cannot take effects away from the playing track. Queue advancement then prepares the next source normally. Shared-session secondary players also prevent the primary from switching to offload while they exist. Outside Mix, native gapless playlist preloads keep their offload support.
 
-The desktop and shared player seek bars apply a changed value only if the queue occurrence and duration still match the start of the gesture. This also applies to consecutive copies of the same song. Unknown-duration and live tracks cannot use the shared scrubber.
+Seek-bar release requires a changed value and the same song and duration as the gesture. Track/duration changes cancel pending gestures. Unknown-duration and live tracks cannot use the shared scrubber.
 
 ## SponsorBlock
 

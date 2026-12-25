@@ -85,7 +85,7 @@ import com.metrolist.shared.ui.components.SongListItem
 import com.metrolist.shared.ui.components.mediumCollectionArtworkSize
 import com.metrolist.shared.ui.components.rememberItemPlayback
 import com.metrolist.shared.ui.components.rememberScrollingFabState
-import com.metrolist.shared.ui.components.rememberSongAnalyses
+import com.metrolist.shared.ui.components.rememberSongTempos
 import com.metrolist.shared.ui.components.totalDurationText
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -322,13 +322,7 @@ fun PlaylistContent(
     val onAddToLibrary = onFavorite.takeUnless { playlist?.isEditable == true || playlist?.isLocal == true }
     val isMixed = Automix.isSupported && playlist?.id?.let(MixedPlaylists::isMixed) == true
     val transitions = if (isMixed && onEditTransition != null) rememberMixingTransitions(playlist?.id, enabled = true) else emptyMap()
-    val analyses =
-        if (isMixed) {
-            val songIds = remember(songs) { songs.map(SongItem::id) }
-            rememberSongAnalyses(songIds, enabled = true)
-        } else {
-            emptyMap()
-        }
+    val tempos = if (isMixed) rememberSongTempos(remember(songs) { songs.map(SongItem::id) }) else emptyMap()
 
     fun transitionChip(index: Int): (@Composable () -> Unit)? {
         val edit = onEditTransition?.takeIf { isMixed && !reorderMode } ?: return null
@@ -350,7 +344,7 @@ fun PlaylistContent(
         if (isMixed) {
             { song, sourceIndex ->
                 Row(verticalAlignment = Alignment.CenterVertically) {
-                    MixingAnalysisLabel(song, analyses[song.id])
+                    MixingAnalysisLabel(song, tempos[song.id])
                     trackTrailingContent?.invoke(song, sourceIndex)
                 }
             }

@@ -48,21 +48,16 @@ private val LoadingShimmerTheme =
         shimmerWidth = 480.dp,
     )
 
-@Composable
-internal fun loadingMotionEnabled(): Boolean {
-    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    val reducedMotion = rememberReducedMotion()
-    return lifecycleState == Lifecycle.State.RESUMED && !reducedMotion &&
-        LocalRootContentActive.current && !LocalContentObscured.current
-}
-
 /** Sweeps a highlight over placeholder shapes. They rest at the same opacity while the sweep is off. */
 @Composable
-fun Modifier.loadingShimmer(): Modifier = loadingShimmer(loadingMotionEnabled())
-
-@Composable
-internal fun Modifier.loadingShimmer(animate: Boolean): Modifier =
-    if (animate) shimmer(rememberShimmer(ShimmerBounds.View, LoadingShimmerTheme)) else alpha(RESTING_ALPHA)
+fun Modifier.loadingShimmer(): Modifier {
+    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
+    val reducedMotion = rememberReducedMotion()
+    val animate =
+        lifecycleState == Lifecycle.State.RESUMED && !reducedMotion &&
+            LocalRootContentActive.current && !LocalContentObscured.current
+    return if (animate) shimmer(rememberShimmer(ShimmerBounds.View, LoadingShimmerTheme)) else alpha(RESTING_ALPHA)
+}
 
 @Composable
 fun Modifier.expressiveEntrance(index: Int = 0): Modifier {

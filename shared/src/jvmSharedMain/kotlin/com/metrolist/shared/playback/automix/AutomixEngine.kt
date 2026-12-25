@@ -20,7 +20,6 @@ import org.metrolist.beatweave.MixPlan
 import org.metrolist.beatweave.WarpQuality
 import org.metrolist.beatweave.WarpQualityLimits
 import org.metrolist.beatweave.learned.LocalSongAnalyzer
-import java.io.File
 import kotlin.math.abs
 import kotlin.math.roundToLong
 import kotlin.math.sqrt
@@ -31,7 +30,7 @@ private const val MODEL_FILE = "files/mix/beats.bin"
 private const val MODEL_ID = "metrolist-beats-1"
 
 /**
- * A rendered transition on the outgoing track's own timeline: the outgoing player plays [mixFile]
+ * A rendered transition on the outgoing track's own timeline: the outgoing player plays [pcm]
  * (S16LE stereo at [sampleRate]) in place of its frames [startFrame, endFrame), then the incoming
  * track continues from [nextStartMs].
  */
@@ -40,7 +39,7 @@ data class AutomixTransition(
     val sampleRate: Int,
     val startFrame: Long,
     val endFrame: Long,
-    val mixFile: File,
+    val pcm: ByteArray,
     val nextStartMs: Long,
     val fadeStartMs: Long,
     val fadeEndMs: Long,
@@ -89,7 +88,6 @@ class AutomixEngine {
         outgoing: SongPcm,
         incoming: SongPcm,
         incomingGain: Float,
-        output: File,
         isCancelled: () -> Boolean,
         outgoingTempo: MixTempo?,
         incomingTempo: MixTempo?,
@@ -100,19 +98,6 @@ class AutomixEngine {
         if (blend.start <= 0 || blend.start < outgoing.startFrame || blend.start >= blend.end) return null
         if (blend.incomingFrame(blend.start) < incoming.startFrame || blend.resumeFrame >= incoming.endFrame) return null
         val gain = blend.levelMatch(outgoing::read, isCancelled)
-        val automation = spec.automation()
-        val transition =
-            AutomixTransition(
-                sampleRate = rate,
-                startFrame = blend.start,
-                endFrame = blend.end,
-                mixFile = output,
-                nextStartMs = blend.nextStartMs,
-                fadeStartMs = (timing.fadeStart * 1000).roundToLong(),
-                fadeEndMs = (timing.fadeEnd * 1000).roundToLong(),
-                resumePcm = incoming.read(blend.resumeFrame - rate / 10, rate / 5),
-                headroom = incomingGain.coerceAtLeast(1f),
-            )
         val mix =
             AutomatedMix(
                 rate,
@@ -120,11 +105,20 @@ class AutomixEngine {
                 timing.fadeEnd,
                 incomingGain,
                 gain,
-                automation,
+                spec.automation(),
                 outgoingTempo?.at(timing.fadeStart)?.bpm,
             )
-        writeAutomatedMix(mix, blend, outgoing::read, incomingGain.coerceAtMost(1f), output, isCancelled)
-        return transition
+        return AutomixTransition(
+            sampleRate = rate,
+            startFrame = blend.start,
+            endFrame = blend.end,
+            pcm = renderMix(mix, blend, outgoing::read, incomingGain.coerceAtMost(1f), isCancelled),
+            nextStartMs = blend.nextStartMs,
+            fadeStartMs = (timing.fadeStart * 1000).roundToLong(),
+            fadeEndMs = (timing.fadeEnd * 1000).roundToLong(),
+            resumePcm = incoming.read(blend.resumeFrame - rate / 10, rate / 5),
+            headroom = incomingGain.coerceAtLeast(1f),
+        )
     }
 }
 

@@ -23,7 +23,6 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
@@ -35,7 +34,6 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
 import kotlinx.coroutines.flow.transformLatest
 import kotlinx.coroutines.job
-import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
@@ -59,7 +57,6 @@ private const val PLAYBACK_YIELD_POLL_MS = 100L
 
 /** What analysis and rendering need from the platform. */
 internal class AutomixPlatform(
-    val workDirectory: File,
     /** Why the pair that plays next, or a background song, should wait now; null when it can run. */
     val pauseReason: (urgent: Boolean) -> Flow<AnalysisWait?> = { flowOf(null) },
     /** Whether to analyze songs that nothing is waiting for yet. */
@@ -111,25 +108,10 @@ internal expect fun decodeAutomixMono(
 
 actual object Automix {
     private val platform by lazy { automixPlatform() }
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private val engine = AutomixEngine()
 
-    /** Held by whoever uses the work directory, so no two runs write one file or trim each other's. */
-    private val workLock = Mutex()
-
-    /** A render already running owns its staging files until it exits. */
-    fun clearAudioCache(root: File): Boolean {
-        val cleared = AutomixCache.clear(root)
-        if (!workLock.tryLock()) {
-            scope.launch { workLock.withLock { AutomixCache.clearRenders(root) } }
-            return cleared
-        }
-        return try {
-            AutomixCache.clearRenders(root) && cleared
-        } finally {
-            workLock.unlock()
-        }
-    }
+    // One render at a time.
+    private val renderLock = Mutex()
 
     /** The last mix and what it was made from. Seeking or saving an unchanged transition asks for the same one again. */
     private var latestMix: Pair<List<Any?>, AutomixTransition>? = null
@@ -197,7 +179,7 @@ actual object Automix {
             suspend fun render(): AutomixTransition? =
                 withContext(Dispatchers.Default) {
                     Logger.d(TAG, "Preparing ${current.videoId} -> ${next.videoId}")
-                    workLock.withLock {
+                    renderLock.withLock {
                         val job = coroutineContext.job
                         holdingAnalysis {
                             prepareTransition(
@@ -251,16 +233,7 @@ actual object Automix {
                 outputSampleRate,
                 planned,
             )
-        latestMix?.takeIf { it.first == key }?.second?.let { mix ->
-            if (AutomixCache.available(mix.mixFile) && mix.mixFile.length() == (mix.endFrame - mix.startFrame) * 4) {
-                Logger.d(TAG, "Reused the last mix")
-                return mix
-            }
-        }
-        val directory = platform!!.workDirectory.apply { mkdirs() }
-        // A player can still be reading an older mix; the next render removes that one.
-        AutomixCache.audioFiles(directory).forEach { if (it != latestMix?.second?.mixFile) AutomixCache.deleteIfIdle(it) }
-        val mixFile = File(directory, "mix-${System.nanoTime()}.pcm")
+        latestMix?.takeIf { it.first == key }?.let { return it.second }
         try {
             val outgoingWindow = timing?.let { AutomixWindow.around(it.fadeStart..it.handoff, margin = 1.0) } ?: AutomixWindow.TAIL
             val incomingWindow =
@@ -274,7 +247,6 @@ actual object Automix {
                     outgoing,
                     incoming,
                     incomingGain,
-                    mixFile,
                     isCancelled,
                     pair?.outgoing?.tempo,
                     pair?.incoming?.tempo,
@@ -289,8 +261,6 @@ actual object Automix {
             return transition
         } catch (error: MixCancelledException) {
             throw CancellationException("Automix preparation cancelled", error)
-        } finally {
-            if (latestMix?.second?.mixFile != mixFile) mixFile.delete()
         }
     }
 

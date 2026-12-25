@@ -5,8 +5,6 @@ import com.metrolist.shared.playback.mix.Curve
 import com.metrolist.shared.playback.mix.MixAutomation
 import com.metrolist.shared.playback.mix.smoothStep
 import org.metrolist.beatweave.MixCancelledException
-import java.io.BufferedOutputStream
-import java.io.File
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import kotlin.math.PI
@@ -494,29 +492,23 @@ internal class AutomatedMix(
 }
 
 /** Renders a blend as S16LE stereo for the player's PCM path; see [AutomatedMix]. */
-internal fun writeAutomatedMix(
+internal fun renderMix(
     mix: AutomatedMix,
     blend: Blend,
     readOutgoing: (Long, Int) -> FloatArray,
     incomingGain: Float,
-    output: File,
     isCancelled: () -> Boolean,
-) {
-    val bytes = ByteBuffer.allocate(BLOCK_FRAMES * 4).order(ByteOrder.LITTLE_ENDIAN)
+): ByteArray {
+    val pcm = ByteBuffer.allocate(((blend.end - blend.start) * 4).toInt()).order(ByteOrder.LITTLE_ENDIAN)
     val mixed = FloatArray(BLOCK_FRAMES * 2)
-    BufferedOutputStream(output.outputStream(), 1 shl 16).use { stream ->
-        var frame = blend.start
-        while (frame < blend.end) {
-            if (isCancelled()) throw MixCancelledException()
-            val count = minOf(BLOCK_FRAMES.toLong(), blend.end - frame).toInt()
-            mix.process(frame, readOutgoing(frame, count), blend.readIncoming(frame, count), count, mixed)
-            blend.handoff(frame, count, mixed, incomingGain)
-            bytes.clear()
-            for (i in 0 until count * 2) bytes.putShort(s16(mixed[i]))
-            stream.write(bytes.array(), 0, bytes.position())
-            frame += count
-        }
+    for (frame in blend.start until blend.end step BLOCK_FRAMES.toLong()) {
+        if (isCancelled()) throw MixCancelledException()
+        val count = minOf(BLOCK_FRAMES.toLong(), blend.end - frame).toInt()
+        mix.process(frame, readOutgoing(frame, count), blend.readIncoming(frame, count), count, mixed)
+        blend.handoff(frame, count, mixed, incomingGain)
+        for (i in 0 until count * 2) pcm.putShort(s16(mixed[i]))
     }
+    return pcm.array()
 }
 
 private const val NOISE_LEVEL = 0.12

@@ -85,14 +85,8 @@ internal class AutomixSpliceAudioProcessor(
         next: PlaybackResource,
     ): Boolean {
         if (!accepts(transition)) return false
-        val splicer = AutomixSplicer.open(transition) ?: return false
-        // Playback may have passed the start while the mix was opened.
-        if (!accepts(transition)) {
-            splicer.close()
-            return false
-        }
         disarm()
-        armed = Armed(splicer, outgoingPeriod, next)
+        armed = Armed(AutomixSplicer(transition), outgoingPeriod, next)
         return true
     }
 
@@ -100,7 +94,6 @@ internal class AutomixSpliceAudioProcessor(
         val previous = armed ?: return
         armed = null
         previous.skipped(reason)
-        previous.splicer.close()
     }
 
     override fun onConfigure(inputAudioFormat: AudioProcessor.AudioFormat): AudioProcessor.AudioFormat {

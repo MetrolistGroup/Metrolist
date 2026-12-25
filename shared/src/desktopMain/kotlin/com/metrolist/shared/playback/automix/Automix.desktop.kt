@@ -1,7 +1,6 @@
 package com.metrolist.shared.playback.automix
 
 import com.metrolist.shared.playback.ffmpeg.FFmpegFrameGrabber
-import com.metrolist.shared.utils.XdgUtils
 import org.bytedeco.ffmpeg.global.avutil.AV_SAMPLE_FMT_FLT
 import org.metrolist.beatweave.MixCancelledException
 import java.io.File
@@ -10,7 +9,7 @@ import java.nio.FloatBuffer
 internal actual fun automixPlatform(): AutomixPlatform? {
     // Nobody has tested the transitions on the other desktop systems yet.
     if (!System.getProperty("os.name").lowercase().contains("linux")) return null
-    return AutomixPlatform(workDirectory = File(XdgUtils.getXdgCacheHome(), "metrolist/automix"))
+    return AutomixPlatform()
 }
 
 internal actual fun decodeAutomixTrack(

@@ -18,9 +18,6 @@ import java.io.File
 import java.io.RandomAccessFile
 import java.net.URI
 
-private const val KEPT_SOURCES = 3
-private const val STALE_DOWNLOAD_MS = 60 * 60 * 1_000L
-
 /** Complete local copies of the current and next tracks, which Automix needs for analysis. */
 object AutomixSources {
     private val client by lazy {
@@ -34,22 +31,14 @@ object AutomixSources {
             }
         }
     }
-    private val playbackDirectory by lazy { directory("automix-sources") }
-
-    /** Where Mixing's background analysis downloads songs, apart from the playing ones. */
-    val analysisDirectory by lazy { directory("mixing-analysis") }
-
-    private fun directory(name: String) = File(XdgUtils.getXdgCacheHome(), "metrolist/$name")
+    private val root by lazy { File(XdgUtils.getXdgCacheHome(), "metrolist") }
 
     private fun File.readableAudio() = isFile && canRead() && length() >= MINIMUM_AUDIO_BYTES
 
     /** Null when the resource cannot be fetched as a whole file. */
-    suspend fun file(
-        resource: PlaybackResource,
-        directory: File = playbackDirectory,
-    ): File? =
+    suspend fun file(resource: PlaybackResource): File? =
         withContext(Dispatchers.IO) {
-            val generation = AutomixCache.generation
+            val directory = AutomixCache.directory(root)
             var allocated: File? = null
             try {
                 if (resource.url.startsWith("file:")) return@withContext File(URI(resource.url)).takeIf { it.readableAudio() }
@@ -89,15 +78,8 @@ object AutomixSources {
                     return@withContext null
                 }
                 coroutineContext.ensureActive()
-                if (temp.length() < MINIMUM_AUDIO_BYTES || !AutomixCache.publish(temp, target, generation)) return@withContext null
-                AutomixCache
-                    .audioFiles(directory)
-                    // Temporary files belong to running downloads; ones a killed process left behind expire.
-                    .filter { !it.name.endsWith(".tmp") || System.currentTimeMillis() - it.lastModified() > STALE_DOWNLOAD_MS }
-                    .sortedByDescending(File::lastModified)
-                    .drop(KEPT_SOURCES)
-                    .filter { it != target }
-                    .forEach(File::delete)
+                if (temp.length() < MINIMUM_AUDIO_BYTES || !temp.renameTo(target)) return@withContext null
+                AutomixCache.trim(root)
                 target
             } catch (error: CancellationException) {
                 throw error

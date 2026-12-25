@@ -64,6 +64,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.entities.MixingTransitionEntity
 import com.metrolist.shared.db.entities.SongAnalysisEntity
 import com.metrolist.shared.generated.resources.Res
@@ -96,21 +97,24 @@ import com.metrolist.shared.playback.automix.MixPreviewSource
 import com.metrolist.shared.playback.automix.MixPreviewStatus
 import com.metrolist.shared.playback.automix.mixingLivePreview
 import com.metrolist.shared.playback.fadesWithoutAnalysis
+import com.metrolist.shared.playback.forTransitionSide
 import com.metrolist.shared.playback.mixingPlaylistKey
 import com.metrolist.shared.ui.components.analysisFailed
 import com.metrolist.shared.ui.components.analysisMessage
 import com.metrolist.shared.ui.components.camelotKey
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.components.rememberSongAnalyses
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.utils.Logger
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.StringResource
@@ -191,6 +195,20 @@ private fun SongAnalysisEntity.sameAs(other: SongAnalysisEntity): Boolean =
     detectorId == other.detectorId && keyName == other.keyName && bpm == other.bpm &&
         beatsJson == other.beatsJson && downbeatsJson == other.downbeatsJson && waveform.contentEquals(other.waveform)
 
+@Composable
+private fun rememberAnalysis(
+    dao: DatabaseDao,
+    songId: String,
+    outgoing: Boolean,
+): SongAnalysisEntity? {
+    val analysis by
+        remember(songId, outgoing) {
+            dao.songAnalysisFlow(songId).map { it?.forTransitionSide(outgoing) }.flowOn(Dispatchers.Default)
+        }.collectAsState(null)
+    // The state keeps the previous song's row until the new query answers.
+    return analysis?.takeIf { it.songId == songId }
+}
+
 /** One saved-or-Auto transition, loaded once; null while loading. */
 private class SavedTransition(
     val row: MixingTransitionEntity?,
@@ -218,7 +236,8 @@ fun TransitionEditor(
     val requestClose = { guard.request(onClose) }
     val dao = remember { KoinPlatform.getKoin().get<MusicDatabase>().dao() }
     val playlistKey = mixingPlaylistKey(playlistId)
-    val analyses = rememberSongAnalyses(remember(from.id, to.id) { listOf(from.id, to.id) }, enabled = true, withWaveform = true)
+    val outgoing = rememberAnalysis(dao, from.id, outgoing = true)
+    val incoming = rememberAnalysis(dao, to.id, outgoing = false)
     var isCustom by remember(playlistKey, from.id, to.id) { mutableStateOf(false) }
     var saved by remember(playlistKey, from.id, to.id) { mutableStateOf<SavedTransition?>(null) }
     LaunchedEffect(playlistKey, from.id, to.id) {
@@ -230,12 +249,13 @@ fun TransitionEditor(
     DisposableEffect(previewHost, playlistKey, from.id, to.id) {
         onDispose { if (!isCustom) previewHost?.stopAnalyzingFirst?.invoke(listOf(from, to)) }
     }
-    val outgoing = analyses[from.id]
-    val incoming = analyses[to.id]
     val loaded = saved ?: return
     // Editing waits for both analyses unless a song can't get one. Once open, a retry must not hide the draft.
     var editing by remember(playlistKey, from.id, to.id) { mutableStateOf(false) }
-    val awaited = listOf(from, to).firstOrNull { analyses[it.id] == null && !it.fadesWithoutAnalysis && !analysisFailed(it) }
+    val awaited =
+        listOf(from to outgoing, to to incoming)
+            .firstOrNull { (song, analysis) -> analysis == null && !song.fadesWithoutAnalysis && !analysisFailed(song) }
+            ?.first
     if (awaited == null) editing = true
     if (awaited != null && !editing) {
         AnalyzingPlaceholder(awaited, requestClose.takeIf { showClose }, modifier)

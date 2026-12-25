@@ -1,8 +1,6 @@
 package com.metrolist.shared.playback.automix
 
 import com.metrolist.shared.playback.normalizationBoostPcm16
-import java.io.Closeable
-import java.io.IOException
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
 
@@ -21,8 +19,8 @@ private fun normalized(
  */
 class AutomixSplicer(
     val transition: AutomixTransition,
-) : Closeable {
-    private val channel = AutomixCache.openPcm(transition.mixFile)
+) {
+    private val mix = ByteBuffer.wrap(transition.pcm).order(ByteOrder.LITTLE_ENDIAN)
 
     /**
      * Rewrites [pcm] (S16LE stereo starting at media frame [frame]) in place. Returns the number
@@ -38,52 +36,24 @@ class AutomixSplicer(
         if (from >= frame + frames) return frames
         val mixEnd = minOf(frame + frames, transition.endFrame)
         val data = ByteBuffer.wrap(pcm).order(ByteOrder.LITTLE_ENDIAN)
-        // The packet can start before the ramp. Normalize dry and rendered audio separately, including
-        // the dry fallback if a concurrent close interrupts the read.
+        // The packet can start before the ramp, so dry and rendered audio are normalized separately.
         if (outgoingGain != 1f) {
             for (offset in 0 until frames * 4 step 2) {
                 data.putShort(offset, normalized(data.getShort(offset), outgoingGain))
             }
         }
-        if (mixEnd > from) {
-            val mix = ByteBuffer.allocate(((mixEnd - from) * 4).toInt()).order(ByteOrder.LITTLE_ENDIAN)
-            try {
-                var position = (from - transition.startFrame) * 4
-                while (mix.hasRemaining()) {
-                    val read = channel.read(mix, position)
-                    if (read < 0) return frames
-                    position += read
-                }
-            } catch (_: Exception) {
-                return frames // Closed mid-read; keep the original audio.
-            }
-            mix.flip()
-            val blendFrames = entryBlendFrames(transition.sampleRate)
-            val mixGain = outgoingGain * transition.headroom
-            for (f in from until mixEnd) {
-                val offset = ((f - frame) * 4).toInt()
-                val mixOffset = ((f - from) * 4).toInt()
-                val blend = ((f - transition.startFrame).toFloat() / blendFrames).coerceAtMost(1f)
-                for (channel in 0..1) {
-                    val original = data.getShort(offset + channel * 2)
-                    val replacement = normalized(mix.getShort(mixOffset + channel * 2), mixGain)
-                    data.putShort(offset + channel * 2, (original + (replacement - original) * blend).toInt().toShort())
-                }
+        val blendFrames = entryBlendFrames(transition.sampleRate)
+        val mixGain = outgoingGain * transition.headroom
+        for (f in from until mixEnd) {
+            val offset = ((f - frame) * 4).toInt()
+            val mixOffset = ((f - transition.startFrame) * 4).toInt()
+            val blend = ((f - transition.startFrame).toFloat() / blendFrames).coerceAtMost(1f)
+            for (byte in 0..2 step 2) {
+                val original = data.getShort(offset + byte)
+                val replacement = normalized(mix.getShort(mixOffset + byte), mixGain)
+                data.putShort(offset + byte, (original + (replacement - original) * blend).toInt().toShort())
             }
         }
         return frames
-    }
-
-    override fun close() = channel.close()
-
-    companion object {
-        fun open(transition: AutomixTransition): AutomixSplicer? =
-            try {
-                AutomixSplicer(transition)
-            } catch (_: IOException) {
-                null
-            } catch (_: SecurityException) {
-                null
-            }
     }
 }

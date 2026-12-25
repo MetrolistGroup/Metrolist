@@ -9,8 +9,6 @@ import android.annotation.SuppressLint
 import android.content.ContentValues
 import android.content.Context
 import android.database.sqlite.SQLiteFullException
-import android.media.MediaExtractor
-import android.media.MediaFormat
 import android.media.MediaScannerConnection
 import android.os.Build
 import android.os.Environment
@@ -40,7 +38,6 @@ import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
 import com.metrolist.shared.playback.PlaybackHttpStatusCarrier
 import com.metrolist.shared.playback.PlaybackPreCache
-import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.automix.AutomixCache
 import com.metrolist.shared.playback.automix.automixCanDownload
 import com.metrolist.shared.playback.automix.automixDownloadPermission
@@ -101,8 +98,6 @@ import kotlin.time.Instant
 
 private val UNSAFE_FILE_NAME_CHARACTER = Regex("""[\\/:*?\"<>|\p{Cc}]""")
 private val UNSAFE_FILE_ID_CHARACTER = Regex("[^A-Za-z0-9._-]")
-
-internal enum class MixSourceUse { READ, OUTGOING, INCOMING }
 
 internal fun shouldSkipManuallyRemovedCache(
     wasManuallyRemoved: Boolean,
@@ -307,7 +302,6 @@ class AudioCacheManager(
     private val manuallyRemovedCacheSongs = ConcurrentHashMap<String, Long>()
     private val storageLock = AudioStorageLock()
     private val automixLock = AudioStorageLock()
-    private val recentMixFiles = linkedSetOf<File>()
     private val cacheGeneration = AtomicLong()
     internal val sabrPlaybackCache = SabrPlaybackCache()
 
@@ -360,19 +354,29 @@ class AudioCacheManager(
         }
 
     /**
-     * Share complete sources between analysis, playback and preview, even when the song cache is off. Only an [urgent] song is
-     * worth a download.
+     * A complete copy of [song] for analysis, blends and preview, even when the song cache is off. Only an [urgent] song is
+     * worth a download. [forPlayer] never returns the cached song itself, which the user can remove while it plays.
      */
     internal suspend fun automixSourceFile(
         song: SongItem,
         resource: PlaybackResource? = null,
         urgent: Boolean = resource != null,
         localOnly: Boolean = false,
-        use: MixSourceUse = MixSourceUse.READ,
+        forPlayer: Boolean = false,
     ): File? =
         withContext(Dispatchers.IO) {
             val id = resource?.videoId ?: song.id
-            automixLock.song(id) { prepareMixSource(if (song.id == id) song else song.copy(id = id), resource, urgent, localOnly, use) }
+            automixLock.song(id) {
+                try {
+                    prepareMixSource(if (song.id == id) song else song.copy(id = id), resource, urgent, localOnly, forPlayer)
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    currentCoroutineContext().ensureActive()
+                    Timber.tag(TAG).w(e, "automix source failed songId=%s", id)
+                    null
+                }
+            }
         }
 
     private suspend fun prepareMixSource(
@@ -380,59 +384,42 @@ class AudioCacheManager(
         playback: PlaybackResource?,
         urgent: Boolean,
         localOnly: Boolean,
-        use: MixSourceUse,
+        forPlayer: Boolean,
     ): File? {
-        // A file: playback URL can point straight back to a rejected cache entry.
-        val entry =
-            try {
-                database.dao().cachedAudio(song.id)
-            } catch (_: SQLiteFullException) {
-                return null
+        val entry = database.dao().cachedAudio(song.id)
+        val path = entry?.filePath
+        val indirect = path != null && (isContentUri(path) || LegacyAudioFile.fromPath(context, path) != null)
+        val cached =
+            path
+                ?.takeUnless { indirect || it.endsWith(".tmp") || it.endsWith(".part") }
+                ?.let(::File)
+                ?.takeIf { it.isMixAudio(entry.fileSize) }
+        if (cached != null && !forPlayer) return cached
+        val directory = AutomixCache.directory(context.cacheDir).apply { mkdirs() }
+        val safeId = song.id.replace(UNSAFE_FILE_ID_CHARACTER, "_")
+        directory
+            .listFiles()
+            .orEmpty()
+            // The name holds the verified size, which shows a file cut off even between MP4 boxes.
+            .firstOrNull { it.name == "$safeId.${it.length()}" && it.isMixAudio(cached?.length()) }
+            ?.let {
+                it.setLastModified(System.currentTimeMillis())
+                return it
             }
-        val generation = AutomixCache.generation
-        var allocated: File? = null
+        if (localOnly) return null
+        val temp = File.createTempFile("$safeId.".padEnd(3, '_'), ".tmp", directory)
         try {
-            val path = entry?.filePath
-            val indirect = path != null && (isContentUri(path) || LegacyAudioFile.fromPath(context, path) != null)
-            var preload: CachedAudioEntity? = null
-            if (entry != null && !indirect) {
-                val file = File(entry.filePath)
-                if (file.extension != "tmp" && file.extension != "part" && file.isMixAudio(entry.fileSize)) {
-                    // Media3 can reopen a preload after the user removes or moves the indexed original.
-                    if (use != MixSourceUse.INCOMING) return file
-                    preload = entry
-                }
-            }
-            val directory = File(context.cacheDir, "automix-sources").apply { mkdirs() }
-            val safeId = song.id.replace(UNSAFE_FILE_ID_CHARACTER, "_")
-            val local =
-                directory.listFiles().orEmpty().firstOrNull {
-                    if (it.nameWithoutExtension != safeId || it.extension.toLongOrNull() != it.length()) return@firstOrNull false
-                    if (!AutomixCache.available(it, allowRetained = use == MixSourceUse.OUTGOING)) return@firstOrNull false
-                    it.isMixAudio(preload?.fileSize)
-                }
-            if (local != null) return keepMixSource(local, urgent)
-            if (localOnly) return null
-
-            val tempFile = File.createTempFile("$safeId.".padEnd(3, '_'), ".tmp", directory)
-            allocated = tempFile
-            if (!copyMixAudio(song, playback, if (indirect) entry else preload, tempFile)) {
+            if (!copyMixAudio(song, playback, entry.takeIf { indirect || cached != null }, temp)) {
                 if (!urgent || !automixCanDownload() || song.isLocal || song.isPodcast) return null
-                if (!downloadMixAudio(song, playback, tempFile)) return null
+                if (!downloadMixAudio(song, playback, temp)) return null
             }
             currentCoroutineContext().ensureActive()
-            // Publish the verified byte count with the file to detect truncation even between MP4 boxes.
-            val target = File(directory, "$safeId.${tempFile.length()}")
-            if (!AutomixCache.publish(tempFile, target, generation)) return null
-            return keepMixSource(target, urgent)
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            currentCoroutineContext().ensureActive()
-            Timber.tag(TAG).w(e, "automix source download failed songId=%s", song.id)
-            return null
+            val target = File(directory, "$safeId.${temp.length()}")
+            if (!temp.renameTo(target)) return null
+            AutomixCache.trim(context.cacheDir)
+            return target
         } finally {
-            runCatching { allocated?.delete() }
+            temp.delete()
         }
     }
 
@@ -505,51 +492,8 @@ class AudioCacheManager(
             false
         }
 
-    private fun File.isMixAudio(expected: Long? = null): Boolean {
-        if (!isFile || length() < MIN_AUDIO_BYTES || (expected != null && length() != expected)) return false
-        return try {
-            if (!hasIntactAudioContainer(this)) return false
-            val extractor = MediaExtractor()
-            try {
-                inputStream().use { extractor.setDataSource(it.fd) }
-                val index =
-                    (0 until extractor.trackCount).firstOrNull {
-                        extractor.getTrackFormat(it).getString(MediaFormat.KEY_MIME)?.startsWith("audio/") == true
-                    } ?: return false
-                extractor.selectTrack(index)
-                extractor.sampleTrackIndex == index
-            } finally {
-                extractor.release()
-            }
-        } catch (_: Exception) {
-            false
-        }
-    }
-
-    private fun keepMixSource(
-        file: File,
-        urgent: Boolean,
-    ): File? =
-        synchronized(recentMixFiles) {
-            // Another song's trim may have removed this file during validation.
-            if (!file.isFile) return@synchronized null
-            if (urgent) {
-                recentMixFiles.remove(file)
-                recentMixFiles.add(file)
-                if (recentMixFiles.size > 2) recentMixFiles.remove(recentMixFiles.first())
-            }
-            val now = System.currentTimeMillis()
-            file.setLastModified(now)
-            file.parentFile!!
-                .listFiles()
-                .orEmpty()
-                .filter { !it.name.endsWith(".tmp") || now - it.lastModified() > AUTOMIX_STALE_DOWNLOAD_MS }
-                .sortedByDescending(File::lastModified)
-                .drop(AUTOMIX_SOURCE_FILES)
-                .filter { it !in recentMixFiles && it != file }
-                .forEach { AutomixCache.deleteIfIdle(it) }
-            file
-        }
+    private fun File.isMixAudio(expected: Long? = null): Boolean =
+        isFile && length() >= MIN_AUDIO_BYTES && (expected == null || length() == expected) && hasIntactAudioContainer(this)
 
     suspend fun getCachedPlaybackResource(
         song: SongItem,
@@ -761,7 +705,7 @@ class AudioCacheManager(
             cacheGeneration.incrementAndGet()
             sabrPlaybackCache.clear()
             DirectPlaybackCache.clear(playbackCaptureDirectory(context))
-            val mixCleared = Automix.clearAudioCache(context.cacheDir)
+            val mixCleared = AutomixCache.clear(context.cacheDir)
             clearAudio(KIND_CACHE) && mixCleared
         }
 
@@ -2090,8 +2034,6 @@ class AudioCacheManager(
         private const val MAX_RANGE_ATTEMPTS = 3
         private const val PROGRESS_STEP_BYTES = 256 * 1024L
         private const val MIN_AUDIO_BYTES = 1024L
-        private const val AUTOMIX_SOURCE_FILES = 3
-        private const val AUTOMIX_STALE_DOWNLOAD_MS = 60 * 60 * 1_000L
         private const val MAX_AUDIO_BYTES = 512L * 1024 * 1024
         private const val MIN_FREE_SPACE_BYTES = 16L * 1024 * 1024
         private const val LEGACY_DOWNLOAD_DIRECTORY = "download"

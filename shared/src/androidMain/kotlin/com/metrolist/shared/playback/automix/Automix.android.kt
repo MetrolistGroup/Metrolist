@@ -39,7 +39,6 @@ internal actual fun automixPlatform(): AutomixPlatform? {
     if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return null
     val context = AndroidContextProvider.applicationContext
     return AutomixPlatform(
-        workDirectory = File(context.cacheDir, "automix"),
         pauseReason = watchHeat(context),
         analyzeAhead = watchCharging(context),
         enterBackground = {

@@ -14,7 +14,6 @@ import com.metrolist.shared.playback.normalizationBoostPcm16
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
-import java.io.IOException
 import java.util.ArrayDeque
 import java.util.concurrent.Executors
 import javax.sound.sampled.AudioFormat
@@ -279,12 +278,8 @@ class AudioRenderer internal constructor(
         synchronized(safeLock) {
             if (closed || channelCount != 2 || sampleRate != transition.sampleRate || sourceFrame > transition.startFrame) return false
             disarmAutomix()
-            try {
-                automixSplicer = AutomixSplicer(transition)
-                automixGainRatio = incomingGain
-            } catch (_: IOException) {
-                return false
-            }
+            automixSplicer = AutomixSplicer(transition)
+            automixGainRatio = incomingGain
             true
         }
 
@@ -303,7 +298,6 @@ class AudioRenderer internal constructor(
             if (onlyIfPending && sourceFrame > previous.transition.startFrame) return false
             // Frames of the mix can still wait for the device. The next packet ends the normalized range.
             automixSplicer = null
-            previous.close()
             true
         }
 

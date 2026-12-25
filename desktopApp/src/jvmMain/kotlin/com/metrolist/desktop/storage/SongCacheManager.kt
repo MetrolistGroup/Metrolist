@@ -21,7 +21,6 @@ import com.metrolist.shared.network.sharedHttpEngine
 import com.metrolist.shared.network.sharedHttpTransportHandlesFailures
 import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
 import com.metrolist.shared.playback.PlaybackPreCache
-import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.automix.AutomixCache
 import com.metrolist.shared.playback.canReuseCachedAudio
 import com.metrolist.shared.playback.downloadSabrAudio
@@ -790,7 +789,7 @@ object SongCacheManager {
     }
 
     fun clearCache() {
-        val mixCleared = Automix.clearAudioCache(cacheRoot)
+        val mixCleared = AutomixCache.clear(cacheRoot)
         synchronized(indexLock) {
             DirectPlaybackCache.clear(playbackCaptureDirectory())
             jobs.values.forEach { it.cancel() }

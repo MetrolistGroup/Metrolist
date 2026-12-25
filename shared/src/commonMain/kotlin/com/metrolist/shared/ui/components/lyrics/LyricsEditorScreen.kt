@@ -305,7 +305,7 @@ fun LyricsEditorScreen(
                             }, enabled = current.isValid, onClick = {
                                 more =
                                     false
-                                update { editor.shift(-500, all = true) }
+                                ; update { editor.shift(-500, all = true) }
                             })
                             DropdownMenuItem(text = {
                                 Text(
@@ -314,7 +314,7 @@ fun LyricsEditorScreen(
                             }, enabled = current.isValid, onClick = {
                                 more =
                                     false
-                                update { editor.shift(500, all = true) }
+                                ; update { editor.shift(500, all = true) }
                             })
                             DropdownMenuItem(text = { Text(stringResource(Res.string.lyrics_editor_sync)) }, onClick = {
                                 more = false
@@ -332,7 +332,7 @@ fun LyricsEditorScreen(
                             }, enabled = current.isValid, onClick = {
                                 more =
                                     false
-                                syncInput()
+                                ; syncInput()
                                 exporting = true
                             })
                             DropdownMenuItem(text = { Text(stringResource(Res.string.lyrics_editor_import)) }, onClick = {
