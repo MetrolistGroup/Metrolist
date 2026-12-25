@@ -27,9 +27,12 @@ import java.nio.ByteOrder
 internal class LibopusCodecAdapter private constructor(
     private val decoder: OpusPcmDecoder,
     inputSize: Int,
+    private val streamOffsetUs: () -> Long,
 ) : MediaCodecAdapter {
+    /** [streamOffsetUs] is what the renderer adds to the timestamps of the stream it reads. */
     class Factory(
         private val platform: MediaCodecAdapter.Factory,
+        private val streamOffsetUs: () -> Long,
     ) : MediaCodecAdapter.Factory {
         override fun createAdapter(configuration: MediaCodecAdapter.Configuration): MediaCodecAdapter {
             val format = configuration.format
@@ -38,7 +41,7 @@ internal class LibopusCodecAdapter private constructor(
             ) {
                 return platform.createAdapter(configuration)
             }
-            return LibopusCodecAdapter(OpusPcmDecoder(format.initializationData, false), format.maxInputSize)
+            return LibopusCodecAdapter(OpusPcmDecoder(format.initializationData, false), format.maxInputSize, streamOffsetUs)
         }
     }
 
@@ -58,6 +61,9 @@ internal class LibopusCodecAdapter private constructor(
         ByteBuffer.allocateDirect(OpusPcmDecoder.MAX_PACKET_FRAMES * decoder.channelCount * 2).order(ByteOrder.nativeOrder())
     private var outputHeld = false
     private var formatReported = false
+
+    // A codec can also be created in the middle of a song.
+    private var needsReset = true
 
     override fun dequeueInputBufferIndex(): Int = free.removeFirstOrNull() ?: MediaCodec.INFO_TRY_AGAIN_LATER
 
@@ -89,6 +95,10 @@ internal class LibopusCodecAdapter private constructor(
             val input = inputs[index]
             output.clear().limit(0)
             if (input.size > 0) {
+                if (needsReset) {
+                    needsReset = false
+                    decoder.reset(input.timeUs <= streamOffsetUs())
+                }
                 try {
                     decoder.decode(input.data, input.size, output)
                 } catch (error: OpusDecoderException) {
@@ -127,7 +137,7 @@ internal class LibopusCodecAdapter private constructor(
         free.clear()
         free.addAll(inputs.indices)
         outputHeld = false
-        decoder.reset()
+        needsReset = true
     }
 
     override fun release() = decoder.close()

@@ -133,10 +133,11 @@ internal class SilenceSkippingSupport(
                 // Keep MediaCodecAudioRenderer available for Opus hardware offload, while preferring in-process libopus for PCM decoding.
                 val startIndex = out.size
                 val mixSink = audioSink as? AutomixAudioSink
+                var streamOffsetUs = 0L
                 out.add(
                     object : MediaCodecAudioRenderer(
                         context,
-                        LibopusCodecAdapter.Factory(codecAdapterFactory),
+                        LibopusCodecAdapter.Factory(codecAdapterFactory) { streamOffsetUs },
                         mediaCodecSelector,
                         enableDecoderFallback,
                         eventHandler,
@@ -149,6 +150,7 @@ internal class SilenceSkippingSupport(
                             offsetUs: Long,
                             mediaPeriodId: MediaSource.MediaPeriodId,
                         ) {
+                            streamOffsetUs = offsetUs
                             super.onStreamChanged(formats, startPositionUs, offsetUs, mediaPeriodId)
                             mixSink?.onStreamChanged(
                                 timeline,

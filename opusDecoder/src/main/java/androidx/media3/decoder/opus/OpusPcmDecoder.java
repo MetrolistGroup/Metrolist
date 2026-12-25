@@ -62,8 +62,8 @@ public final class OpusPcmDecoder implements AutoCloseable {
 
   /**
    * Decodes one packet from {@code input}, and sets the position and limit of {@code output} around
-   * its PCM. Both must be direct buffers. Like the platform decoder, this drops the priming frames
-   * at the start of a stream and the pre-roll after a {@link #reset}, so the output can be empty.
+   * its PCM. Both must be direct buffers. This drops the priming frames at the start of a stream and
+   * the pre-roll after a seek, so the output can be empty.
    */
   public void decode(ByteBuffer input, int size, ByteBuffer output) throws OpusDecoderException {
     int frameSize = channelCount * 2;
@@ -81,10 +81,15 @@ public final class OpusPcmDecoder implements AutoCloseable {
     output.position(dropped * frameSize);
   }
 
-  /** Forgets the stream's state after a seek. */
-  public void reset() {
+  /**
+   * Forgets the stream's state after a seek or a change of song.
+   *
+   * @param atStart Whether the next packet is the first of its stream. Any other packet needs the
+   *     longer pre-roll before the output is correct.
+   */
+  public void reset(boolean atStart) {
     opusPcmReset(decoder);
-    skipFrames = seekPreRollFrames;
+    skipFrames = atStart ? preSkipFrames : seekPreRollFrames;
   }
 
   @Override
