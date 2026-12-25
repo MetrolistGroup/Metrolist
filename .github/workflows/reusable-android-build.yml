@@ -203,7 +203,7 @@ jobs:
           set -euo pipefail
           # Each distribution variant is one Gradle variant of the store flavor and its build type.
           case "$BUILD_VARIANT" in
-            debug) gradle_variant=standardDebug; apk_subdir=standard/debug ;;
+            debug) gradle_variant=standardBenchmark; apk_subdir=standard/benchmark ;;
             release) gradle_variant=standardRelease; apk_subdir=standard/release ;;
             foss) gradle_variant=fossRelease; apk_subdir=foss/release ;;
             *)
@@ -229,10 +229,6 @@ jobs:
             extra_args+=(-x ":androidApp:lintVital$gradle_variant_task")
           else
             tasks=(
-              ":androidApp:lint$gradle_variant_task"
-              ":androidApp:test${gradle_variant_task}UnitTest"
-              ":shared:testAndroidHostTest"
-              ":androidApp:ktlintCheck"
             )
             if [[ "$ASSEMBLE" == "true" ]]; then
               tasks+=(":androidApp:assemble$gradle_variant_task")

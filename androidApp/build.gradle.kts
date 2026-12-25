@@ -369,6 +369,7 @@ android {
             initWith(getByName("release"))
             signingConfig = signingConfigs.getByName("debug")
             applicationIdSuffix = ".benchmark"
+            manifestPlaceholders["appLabel"] = "Metrolist Mix"
             isDebuggable = false
             isProfileable = true
             matchingFallbacks += "release"

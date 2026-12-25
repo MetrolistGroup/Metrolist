@@ -28,7 +28,7 @@ class CollectAndroidApksTest(unittest.TestCase):
     def test_debug_and_invalid_metadata(self):
         with tempfile.TemporaryDirectory() as directory:
             root = Path(directory)
-            metadata = self.metadata(root, "standardDebug", ["universal"])
+            metadata = self.metadata(root, "standardBenchmark", ["universal"])
             collect(root, root / "dist", "14.0.0-rc0", "debug")
             self.assertTrue((root / "dist/metrolist-android-14.0.0-rc0-debug.apk").is_file())
             with self.assertRaises(ValueError):
