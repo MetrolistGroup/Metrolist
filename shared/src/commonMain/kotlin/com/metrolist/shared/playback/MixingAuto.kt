@@ -5,6 +5,7 @@ import com.metrolist.shared.ui.components.camelotKey
 import kotlin.math.abs
 import kotlin.math.max
 import kotlin.math.min
+import kotlin.math.roundToInt
 import kotlin.math.roundToLong
 
 /** Levels below this share of the song's loudest moment count as silence. */
@@ -25,6 +26,9 @@ private const val TIMED_CROSSFADE_SECONDS = 5.0
 
 /** How far a timed crossfade moves to start on a downbeat. */
 private const val TIMED_SNAP_SECONDS = 2.0
+
+/** How far a bar's tempo can be from its song's before Auto avoids it. */
+private const val STEADY_TEMPO_SHARE = 0.04
 
 /** What Auto knows about one side of a pair. */
 class MixSong(
@@ -144,11 +148,27 @@ private fun outgoingStartSeconds(
     val blendEnd = min(audibleEnd, bars?.fullEnergyEndSeconds() ?: audibleEnd)
     val target = (blendEnd - overlap).coerceIn(limits)
     if (bars == null) return target
-    return song.downbeats
-        .filter { it in limits }
+    val starts = song.downbeats.filter { it in limits }
+    // Leave before a song slows down at its end, while the beats still carry both songs.
+    val steady = if (beatMatched) starts.filter { song.isSteady(it, overlap) } else starts
+    return steady
+        .ifEmpty { starts }
         .minByOrNull { abs(it - target) }
         ?.takeIf { beatMatched || abs(it - target) <= TIMED_SNAP_SECONDS }
         ?: target
+}
+
+/** Whether every bar of a blend from [start] keeps about the song's own tempo. */
+private fun MixSong.isSteady(
+    start: Double,
+    overlap: Double,
+): Boolean {
+    val bpm = bpm ?: return true
+    val first = nearestIndex(beats, start)
+    val last = minOf(first + (overlap * bpm / 60).roundToInt(), beats.lastIndex)
+    return (first..last - BEATS_PER_BAR step BEATS_PER_BAR).all { beat ->
+        abs(60 * BEATS_PER_BAR / (beats[beat + BEATS_PER_BAR] - beats[beat]) / bpm - 1) <= STEADY_TEMPO_SHARE
+    }
 }
 
 private fun incomingStartSeconds(

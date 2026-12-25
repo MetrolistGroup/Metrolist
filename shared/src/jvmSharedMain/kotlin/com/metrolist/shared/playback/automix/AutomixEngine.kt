@@ -326,46 +326,57 @@ internal fun planBeatMatched(
         ) { !incoming.partial || it + required < incomingBeats.size }
     if (firstBeat < 0 || secondBeat < 0 || firstBeat + crossfadeBeats >= outgoingBeats.size) return null
 
-    fun plan(first: DoubleArray) =
-        runCatching {
-            MixPlan(
-                first = BeatGrid(first),
-                second = BeatGrid(incomingBeats),
-                firstBeat = firstBeat,
-                secondBeat = secondBeat,
-                crossfadeBeats = crossfadeBeats,
-                outputSampleRate = sampleRate,
-                firstBeatsPerCycle = outgoingBeatsPerCycle,
-                secondBeatsPerCycle = incomingBeatsPerCycle,
-                releaseAfterFade = true,
-            ).takeIf { WarpQuality.assess(it, limits = warpLimits).accepted }
-        }.getOrNull()
+    fun plan(
+        first: DoubleArray,
+        stretch: Double = MAX_BEATMATCH_STRETCH,
+    ) = runCatching {
+        MixPlan(
+            first = BeatGrid(first),
+            second = BeatGrid(incomingBeats),
+            firstBeat = firstBeat,
+            secondBeat = secondBeat,
+            crossfadeBeats = crossfadeBeats,
+            outputSampleRate = sampleRate,
+            firstBeatsPerCycle = outgoingBeatsPerCycle,
+            secondBeatsPerCycle = incomingBeatsPerCycle,
+            releaseAfterFade = true,
+        ).takeIf { WarpQuality.assess(it, limits = warpLimits(stretch)).accepted }
+    }.getOrNull()
     plan(outgoingBeats)?.let { return it }
 
     // A song that slows down as it fades out shouldn't cost the whole blend its match.
     val second = BeatGrid(incomingBeats)
 
     fun paired(beat: Int) = second.at(secondBeat + (beat - firstBeat).toDouble() * incomingBeatsPerCycle / outgoingBeatsPerCycle)
-    val eased = outgoingBeats.copyOf()
-    for (beat in firstBeat until outgoingBeats.lastIndex) {
-        val interval = paired(beat + 1) - paired(beat)
-        val within = interval / (1 + EASED_STRETCH)..interval / (1 - EASED_STRETCH)
-        eased[beat + 1] = eased[beat] + (outgoingBeats[beat + 1] - outgoingBeats[beat]).coerceIn(within)
-        // Both songs are loud up to the middle, so the beats must really meet until then.
-        if (beat < firstBeat + crossfadeBeats / 2 && abs(eased[beat + 1] - outgoingBeats[beat + 1]) > MAX_EASED_SECONDS) return null
+
+    fun eased(stretch: Double): DoubleArray? {
+        val beats = outgoingBeats.copyOf()
+        for (beat in firstBeat until outgoingBeats.lastIndex) {
+            val interval = paired(beat + 1) - paired(beat)
+            val within = interval / (1 + stretch)..interval / (1 - stretch)
+            beats[beat + 1] = beats[beat] + (outgoingBeats[beat + 1] - outgoingBeats[beat]).coerceIn(within)
+            // Both songs are loud up to the middle, so the beats must really meet until then.
+            if (beat < firstBeat + crossfadeBeats / 2 && abs(beats[beat + 1] - outgoingBeats[beat + 1]) > MAX_EASED_SECONDS) return null
+        }
+        return beats
     }
-    return plan(eased)
+    return listOf(MAX_BEATMATCH_STRETCH, MAX_SLOWING_STRETCH).firstNotNullOfOrNull { stretch ->
+        eased(stretch - EASED_MARGIN)?.let { plan(it, stretch) }
+    }
 }
 
-// Just inside the limit, which the curve between two beats can overshoot a little.
-private const val EASED_STRETCH = MAX_BEATMATCH_STRETCH - 0.005
+// The curve between two beats can overshoot their average speed a little.
+private const val EASED_MARGIN = 0.005
 private const val MAX_EASED_SECONDS = 0.04
 
+// Songs with matching tempos can still slow down further for a moment. Follow that rather than let the beats drift apart.
+private const val MAX_SLOWING_STRETCH = 0.15
+
 // The fitted BPM can hide a faster or slower passage. Limit local speed without imposing an acceleration policy.
-private val warpLimits =
+private fun warpLimits(stretch: Double) =
     WarpQualityLimits(
-        minimumPlaybackSpeed = 1.0 - MAX_BEATMATCH_STRETCH,
-        maximumPlaybackSpeed = 1.0 + MAX_BEATMATCH_STRETCH,
+        minimumPlaybackSpeed = 1.0 - stretch,
+        maximumPlaybackSpeed = 1.0 + stretch,
         maximumLogSpeedChangePerSecond = Double.MAX_VALUE,
     )
 
