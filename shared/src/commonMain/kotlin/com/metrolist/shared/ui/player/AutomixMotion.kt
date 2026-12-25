@@ -56,9 +56,8 @@ class AutomixMotion internal constructor(
     // The service can acknowledge a swap one UI update before the new song reaches this control.
     private val outgoing = if (transition.isComplete && !isComplete) transition.copy(isComplete = false) else transition
     internal val progress by derivedStateOf {
-        if (isComplete ||
-            outgoing.interaction.progressDismissed
-        ) {
+        // Like the title, which returns to the outgoing song once Mix is turned off during a blend.
+        if (isComplete || outgoing.interaction.progressDismissed || !MixedPlaylists.isMixed(outgoing.mixingOrigin)) {
             null
         } else {
             outgoing.displayProgress(positionMs)
@@ -137,8 +136,11 @@ fun rememberAutomixMotion(
     prepareArtwork: Boolean = false,
 ): AutomixMotion? {
     if (!enabled || songId == null) return null
-    val scale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
-    if (scale <= 0f || rememberReducedMotion()) return null
+    // The title changes even without animations, so times and lyrics must follow it. Only the cover's fade is optional.
+    if (prepareArtwork) {
+        val scale = rememberCoroutineScope().coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
+        if (scale <= 0f || rememberReducedMotion()) return null
+    }
     val state = rememberActiveBlend(source, songId, prepareArtwork) ?: return null
     val complete = songId == state.incomingSongId && (state.isComplete || songId != state.outgoingSongId)
     val visibility = LocalVisualWorkActive.current
