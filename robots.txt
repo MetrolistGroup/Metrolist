@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://donnn67.github.io/Donnify/sitemap.xml
+Sitemap: https://donnify-music.vercel.app/sitemap.xml
