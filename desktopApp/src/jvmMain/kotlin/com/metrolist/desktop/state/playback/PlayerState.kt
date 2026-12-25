@@ -90,6 +90,7 @@ import com.metrolist.shared.playback.TokenlessStreamRenewal
 import com.metrolist.shared.playback.VideoFrame
 import com.metrolist.shared.playback.VideoPlayerStats
 import com.metrolist.shared.playback.audioQualityOf
+import com.metrolist.shared.playback.automaticSleepTimerStart
 import com.metrolist.shared.playback.enqueueOrStartQueue
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.isAudioOutputUnavailable
@@ -1467,6 +1468,29 @@ object PlayerState {
     init {
         scope.launch { playbackUiVisible.collect(player::setProgressUiVisible) }
         scope.launch { playbackUiVisible.collect(DiscordRpcManager::setForeground) }
+        scope.launch {
+            var wasPlaying = desiredPlayback.value
+            desiredPlayback.collect { playing ->
+                val started = playing && !wasPlaying
+                wasPlaying = playing
+                if (!started) return@collect
+                if (castManager.state.value.isConnected || deviceConnect.isActive) return@collect
+                val settings = Settings.shared
+                val start =
+                    automaticSleepTimerStart(
+                        enabled = settings.automaticSleepTimerEnabled,
+                        timerActive = sleepTimerEnabled,
+                        schedule = settings.automaticSleepTimerSchedule,
+                        defaults = settings.sleepTimerDefaults,
+                    ) ?: return@collect
+                startSleepTimer(
+                    start.durationMs,
+                    stopAfterCurrentSong = false,
+                    fadeOut = start.fadeOut,
+                    finishCurrentSong = start.finishCurrentSong,
+                )
+            }
+        }
         scope.launch {
             observeSponsorBlockSkipping(
                 currentSong = player.currentSong,

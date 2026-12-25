@@ -231,9 +231,15 @@ import com.metrolist.shared.constants.ShowPlayerCollapseButtonKey
 import com.metrolist.shared.constants.ShowPlayerVideoButtonKey
 import com.metrolist.shared.constants.ShowTaskbarProgressKey
 import com.metrolist.shared.constants.SkipSoundProofArtistsKey
+import com.metrolist.shared.constants.SleepTimerCustomDaysKey
+import com.metrolist.shared.constants.SleepTimerDayTimesKey
 import com.metrolist.shared.constants.SleepTimerDefaultFadeOutKey
 import com.metrolist.shared.constants.SleepTimerDefaultFinishCurrentSongKey
 import com.metrolist.shared.constants.SleepTimerDefaultMinutesKey
+import com.metrolist.shared.constants.SleepTimerEnabledKey
+import com.metrolist.shared.constants.SleepTimerEndTimeKey
+import com.metrolist.shared.constants.SleepTimerRepeatKey
+import com.metrolist.shared.constants.SleepTimerStartTimeKey
 import com.metrolist.shared.constants.SliderTrackThicknessDpKey
 import com.metrolist.shared.constants.SlimNavBarKey
 import com.metrolist.shared.constants.SongShareLinkKey
@@ -271,7 +277,16 @@ import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.PlaylistPickerSort
 import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SortDirection
+import com.metrolist.shared.playback.SLEEP_TIMER_DEFAULT_CUSTOM_DAYS
+import com.metrolist.shared.playback.SLEEP_TIMER_DEFAULT_END
+import com.metrolist.shared.playback.SLEEP_TIMER_DEFAULT_START
 import com.metrolist.shared.playback.SleepTimerDefaults
+import com.metrolist.shared.playback.SleepTimerRepeat
+import com.metrolist.shared.playback.SleepTimerSchedule
+import com.metrolist.shared.playback.encodeSleepTimerDayTimes
+import com.metrolist.shared.playback.encodeSleepTimerDays
+import com.metrolist.shared.playback.formatSleepTimerTime
+import com.metrolist.shared.playback.parseSleepTimerSchedule
 import com.metrolist.shared.remoteapi.DEFAULT_REMOTE_API_PORT
 import com.metrolist.shared.update.ReleaseVersion
 import com.metrolist.shared.youtube.playback.PlaybackNetworkState
@@ -355,6 +370,30 @@ class Settings(
                 finishCurrentSong = sleepTimerDefaultFinishCurrentSong,
                 fadeOut = sleepTimerDefaultFadeOut,
             )
+
+    var automaticSleepTimerEnabled by preference(SleepTimerEnabledKey, false)
+    private var sleepTimerRepeat by preference(SleepTimerRepeatKey, SleepTimerRepeat.DAILY.storageValue)
+    private var automaticSleepTimerStartTime by preference(SleepTimerStartTimeKey, formatSleepTimerTime(SLEEP_TIMER_DEFAULT_START))
+    private var automaticSleepTimerEndTime by preference(SleepTimerEndTimeKey, formatSleepTimerTime(SLEEP_TIMER_DEFAULT_END))
+    private var automaticSleepTimerCustomDays by preference(SleepTimerCustomDaysKey, encodeSleepTimerDays(SLEEP_TIMER_DEFAULT_CUSTOM_DAYS))
+    private var automaticSleepTimerDayTimes by preference(SleepTimerDayTimesKey, "")
+
+    var automaticSleepTimerSchedule: SleepTimerSchedule
+        get() =
+            parseSleepTimerSchedule(
+                repeatValue = sleepTimerRepeat,
+                startTimeValue = automaticSleepTimerStartTime,
+                endTimeValue = automaticSleepTimerEndTime,
+                customDaysValue = automaticSleepTimerCustomDays,
+                dayTimesValue = automaticSleepTimerDayTimes,
+            )
+        set(value) {
+            sleepTimerRepeat = value.repeat.storageValue
+            automaticSleepTimerStartTime = formatSleepTimerTime(value.startTime)
+            automaticSleepTimerEndTime = formatSleepTimerTime(value.endTime)
+            automaticSleepTimerCustomDays = encodeSleepTimerDays(value.customDays)
+            automaticSleepTimerDayTimes = encodeSleepTimerDayTimes(value.dayTimes)
+        }
 
     var autoBackupEnabled by preference(AutoBackupEnabledKey, false)
     var autoBackupFrequency by preference(AutoBackupFrequencyKey, AutoBackupFrequency.WEEKLY.name)

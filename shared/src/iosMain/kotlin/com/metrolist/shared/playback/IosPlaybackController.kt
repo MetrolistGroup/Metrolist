@@ -49,6 +49,7 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.selectRadioQueueChip
 import com.metrolist.shared.playback.QUEUE_SOURCE_AUTO_MIX
+import com.metrolist.shared.playback.automaticSleepTimerStart
 import com.metrolist.shared.playback.sponsorblock.observeSponsorBlockSkipping
 import com.metrolist.shared.scrobble.ScrobbleManager
 import com.metrolist.shared.settings.ResumeOnOpenMode
@@ -1031,6 +1032,7 @@ internal class IosPlaybackController(
                 resolveJob?.isActive != true && audioQualityReloadJob?.isActive != true &&
                 !isVideoResolving.value && playbackError.value == null
         }
+        player.onPlaybackStarted = ::startAutomaticSleepTimerIfDue
         player.onRemoteCastPlayPause = { playing ->
             if (castOwnsPlayback) {
                 Settings.shared.pendingContinuePlayback = false
@@ -2728,6 +2730,20 @@ internal class IosPlaybackController(
         if (guestLocked || controllerPlayback.value != null) return
         sleepTimerController.setFadeOutAvailable(!castOwnsPlayback)
         sleepTimerController.start(durationMs, fadeOut, finishCurrentSong)
+    }
+
+    private fun startAutomaticSleepTimerIfDue() {
+        if (guestLocked || controllerPlayback.value != null || !isLocalPlaybackOwner()) return
+        val settings = Settings.shared
+        val start =
+            automaticSleepTimerStart(
+                enabled = settings.automaticSleepTimerEnabled,
+                timerActive = sleepTimerController.state.value.isActive,
+                schedule = settings.automaticSleepTimerSchedule,
+                defaults = settings.sleepTimerDefaults,
+            ) ?: return
+        sleepTimerController.setFadeOutAvailable(!castOwnsPlayback)
+        sleepTimerController.start(start.durationMs, start.fadeOut, start.finishCurrentSong)
     }
 
     override fun stopSleepTimerAfterCurrentSong(fadeOut: Boolean) {

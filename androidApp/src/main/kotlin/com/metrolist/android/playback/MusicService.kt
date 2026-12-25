@@ -142,6 +142,7 @@ import com.metrolist.shared.playback.QueuePlaybackRequest
 import com.metrolist.shared.playback.SleepTimerController
 import com.metrolist.shared.playback.TokenlessStreamRenewal
 import com.metrolist.shared.playback.asManuallyAddedQueueItem
+import com.metrolist.shared.playback.automaticSleepTimerStart
 import com.metrolist.shared.playback.enqueueOrStartQueue
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
@@ -848,6 +849,23 @@ class MusicService :
             )
         player.startPreloadedNextAtEof = { completedInstance ->
             if (!sleepTimerController.isStopAfterCurrentSong) queueCoordinator.tryStartPreloadedNextAtEof(completedInstance)
+        }
+        serviceScope.launch {
+            player.wantsPlaybackState
+                .drop(1)
+                .collect { playing ->
+                    if (!playing) return@collect
+                    if (castManager.state.value.isConnected || AndroidDeviceConnect.manager.remote.isFollowing) return@collect
+                    val settings = Settings.shared
+                    val start =
+                        automaticSleepTimerStart(
+                            enabled = settings.automaticSleepTimerEnabled,
+                            timerActive = sleepTimerController.state.value.isActive,
+                            schedule = settings.automaticSleepTimerSchedule,
+                            defaults = settings.sleepTimerDefaults,
+                        ) ?: return@collect
+                    sleepTimerController.start(start.durationMs, start.fadeOut, start.finishCurrentSong)
+                }
         }
 
         ScrobbleSessions

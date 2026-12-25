@@ -261,6 +261,7 @@ class MusicPlayer internal constructor(
     internal var isDeviceConnectFollower: () -> Boolean = { false }
     internal var canResumeOnBluetoothConnect: () -> Boolean = { false }
     internal var onRemoteCastPlayPause: ((Boolean?) -> Boolean)? = null
+    internal var onPlaybackStarted: (() -> Unit)? = null
     private var castPlaybackState: CastState? = null
 
     internal fun updateCastPlayback(state: CastState) {
@@ -1144,6 +1145,7 @@ class MusicPlayer internal constructor(
     ): Boolean {
         pauseOnMute.cancelResume()
         val wasPlaying = wantsPlayback
+        val queueTransition = isQueueTransitionPending
         val positionMs = if (preservePlaybackInstance) currentPositionMs() else startPositionMs.coerceAtLeast(0L)
         if (!preservePlaybackInstance) _loadError.value = null
 
@@ -1364,6 +1366,9 @@ class MusicPlayer internal constructor(
             _isPlaying.value = startPlaying
         }
         updateNowPlayingInfo()
+        if (!preservePlaybackInstance && startPlaying && !wasPlaying && !queueTransition) {
+            onPlaybackStarted?.invoke()
+        }
         return true
     }
 
@@ -1561,6 +1566,7 @@ class MusicPlayer internal constructor(
         playbackCommandEvents.update { it + 1 }
         pauseOnMute.cancelResume()
         if (isQueueTransitionPending) return
+        val wasPlaying = wantsPlayback
         val _ = completeCrossfadeBridge()
         audioSessionInterrupted = false
         wasPlayingBeforeInterruption = false
@@ -1577,6 +1583,7 @@ class MusicPlayer internal constructor(
             wantsPlayback = true
             _isPlaying.value = true
             updateNowPlayingInfo()
+            if (!wasPlaying) onPlaybackStarted?.invoke()
             return
         }
         configureAudioSession()
@@ -1587,6 +1594,7 @@ class MusicPlayer internal constructor(
         wantsPlayback = true
         _isPlaying.value = true
         updateNowPlayingInfo()
+        if (!wasPlaying) onPlaybackStarted?.invoke()
     }
 
     internal fun outputVolumeChanged() {

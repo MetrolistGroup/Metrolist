@@ -14,6 +14,10 @@ package com.metrolist.shared.ui.settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.KeepScreenOnMode
 import com.metrolist.shared.settings.LoudnessLevel
@@ -31,6 +35,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSettingsHost) {
     val settings = Settings.shared
+    var showSleepTimerScheduleDialog by remember { mutableStateOf(false) }
     val audioQualityChoices =
         listOf(
             SettingsChoice("LOW", stringResource(Res.string.audio_quality_low)),
@@ -298,6 +303,20 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
         }
+        group("sleepTimer", stringResource(Res.string.sleep_timer)) {
+            switch(
+                id = "automaticSleepTimerEnabled",
+                title = stringResource(Res.string.enable_automatic_sleeptimer),
+                description = stringResource(Res.string.sleeptimer_description),
+                checked = settings.automaticSleepTimerEnabled,
+            ) { settings.automaticSleepTimerEnabled = it }
+            action(
+                id = "automaticSleepTimerSchedule",
+                title = stringResource(Res.string.sleep_timer_repeat),
+                description = stringResource(Res.string.sleep_timer_repeat_description),
+                onClick = { showSleepTimerScheduleDialog = true },
+            )
+        }
         group("queue", stringResource(Res.string.queue)) {
             switch(
                 id = "legacyShuffle",
@@ -461,5 +480,16 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 description = stringResource(Res.string.settings_screen_awake_summary),
             ) { settings.keepScreenOnMode = KeepScreenOnMode.valueOf(it) }
         }
+    }
+
+    if (showSleepTimerScheduleDialog) {
+        SleepTimerScheduleDialog(
+            schedule = settings.automaticSleepTimerSchedule,
+            onDismiss = { showSleepTimerScheduleDialog = false },
+            onConfirm = { schedule ->
+                settings.automaticSleepTimerSchedule = schedule
+                showSleepTimerScheduleDialog = false
+            },
+        )
     }
 }
