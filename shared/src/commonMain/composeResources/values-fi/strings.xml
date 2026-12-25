@@ -2031,7 +2031,6 @@
     <string name="import_notification_channel_desc">Näyttää soittolistan tuonnin edistymisen ja tulokset</string>
     <string name="import_notification_in_progress">Tuodaan "%1$s"</string>
     <string name="import_notification_success">Tuotu %1$d kappaletta soittolistaan "%2$s"</string>
-    <string name="import_notification_partial">Tuotiin %1$d kappaletta kohteeseen "%2$s" (%3$d kappaletta ei löytynyt)</string>
     <string name="import_notification_failed">Tuonti epäonnistui: "%1$s": %2$s</string>
     <string name="import_error_unsupported_link">Tätä linkkiä ei tunnistettu tai sitä ei tueta.</string>
     <string name="import_error_empty_playlist">Tässä soittolistassa ei ole kappaleita, jotka olisi mahdollista tuoda.</string>
@@ -2121,7 +2120,6 @@
     <string name="csv_column_label">%1$d. sarake</string>
     <string name="csv_named_column">Sarake %1$d: %2$s</string>
     <string name="csv_url_column">Youtube URL tai tunnus</string>
-    <string name="csv_mapping_hint">Valitse nimi tai Youtube URL:n sarake. Artisti ja albumi ovat vapaaehtoisia. Käytä jokaiselle tiedolle eri saraketta.</string>
     <string name="display_density">Näytön skaalaus</string>
     <string name="enable_landscape_scaling">Vaakatilan skaalaus</string>
     <string name="enable_landscape_scaling_desc">Skaalaa käyttöliittymä vaakatilassa suurempia näyttöjä varten</string>
