@@ -2049,6 +2049,7 @@ class PlayerConnection(
     fun replaceUpcomingQueueFromRemote(songs: List<SongItem>) {
         if (deferUntilConnected { replaceUpcomingQueueFromRemote(songs) }) return
         musicService?.player?.let { player ->
+            player.mixingOrigin = null
             if (_currentSong.value == null) {
                 player.setQueue(songs, startIndex = -1)
                 if (player.queueSnapshot().displayedItems.isEmpty()) musicService?.clearPersistedPlaybackState()

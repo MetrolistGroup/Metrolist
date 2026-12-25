@@ -136,6 +136,12 @@ internal class AndroidQueueTransitions(
     private var armedAutomix: ArmedAutomix? = null
 
     val unclippedDurationMs: Long get() = armedAutomix?.originalDurationMs ?: player.duration.value
+    val hasStartedMix: Boolean
+        get() =
+            armedAutomix?.let {
+                player.isPreloadedPlaybackActive(it.token) && player.getRealtimePositionMs() >= it.transition.fadeStartMs
+            } == true
+
     private val queuePreCacheScheduler = QueuePreCacheScheduler(scope)
     private val deferredSabrCacheSongs = linkedMapOf<String, SongItem>()
     private val pendingAutomaticCacheSongs = linkedMapOf<String, SongItem>()
@@ -321,11 +327,13 @@ internal class AndroidQueueTransitions(
                 snapshotFlow { player.mixingOrigin?.let(MixedPlaylists::isMixed) == true },
                 player.shuffleEnabled,
                 AndroidListenTogetherManager.playbackRequired,
-            ) { mixed, shuffled, room -> mixed && !shuffled && !room }
+            ) { mixed, shuffled, room -> mixed to (mixed && !shuffled && !room) }
                 .distinctUntilChanged()
                 .drop(1)
-                .collect { eligible ->
+                .collect { (_, eligible) ->
                     if (isCrossfading) return@collect
+                    // The player cancels a changed occurrence. Let an unchanged audible pair finish.
+                    if (hasStartedMix && !AndroidListenTogetherManager.playbackRequired.value) return@collect
                     val gapless =
                         !Settings.shared.crossfadeEnabled ||
                             (Settings.shared.crossfadeGapless && songsShareAlbum(player.currentSong.value, nextTrackPreloadSourceSong))
@@ -579,14 +587,9 @@ internal class AndroidQueueTransitions(
                             isMixing(player.currentSong.value, nextSong) && origin == player.mixingOrigin && gain == gainRatio()
 
                     try {
-                        // Keep an audible blend intact. A seek back before it makes a new render useful again.
+                        // The sink can already have written the mix ahead of the playback head.
                         armedAutomix?.let { armed ->
-                            if (player.getRealtimePositionMs() >= armed.transition.fadeStartMs) {
-                                player.currentPosition.first {
-                                    it < armed.transition.fadeStartMs &&
-                                        player.getRealtimePositionMs() < armed.transition.fadeStartMs
-                                }
-                            }
+                            player.currentPosition.first { player.canArmAutomixSplice(armed.transition, AUTOMIX_ARM_LEAD_MS) }
                         }
                         if (!isCurrentMix()) return@collectLatest
                         // The ordinary preload is still a valid gapless fallback.

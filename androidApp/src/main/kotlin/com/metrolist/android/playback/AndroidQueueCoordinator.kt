@@ -284,7 +284,7 @@ internal class AndroidQueueCoordinator(
             radioQueueParams = radioQueueParams,
             radioQueueExplicitFeed = radioQueueExplicitFeed,
             recommendationLocked = recommendationsLocked,
-            mixingOrigin = mixingOrigin,
+            mixingOrigin = mixingOrigin?.takeUnless { persistedQueue.isShuffled },
         )
     }
 
@@ -309,7 +309,8 @@ internal class AndroidQueueCoordinator(
                 finite = state.radioQueueFinite ?: !restoredMix,
                 sessionId = state.queueSessionId,
             )
-            mixingOrigin = state.mixingOrigin
+            // Restoring without remembered shuffle can retain a shuffled prefix in the new order.
+            mixingOrigin = state.mixingOrigin?.takeUnless { state.queueSnapshot?.isShuffled ?: state.shuffleModeEnabled }
             val restoredPosition = state.currentPosition
             recommendationLockedSessionId = queueSessionId.takeIf { state.recommendationLocked }
             isRadioQueue = state.radioQueue || restoredMix
@@ -1035,7 +1036,7 @@ internal class AndroidQueueCoordinator(
                     autoLoadMoreJob?.cancel()
                     // Repeat All removes generated tracks; allow the same song to refill once repeat is off.
                     lastAutoLoadedSongId = null
-                    transitions.cancelNextTrackPreload()
+                    if (!transitions.hasStartedMix) transitions.cancelNextTrackPreload()
                     if (!isExplicitRadioQueue) {
                         recommendationBootstrapJob?.cancel()
                     }
