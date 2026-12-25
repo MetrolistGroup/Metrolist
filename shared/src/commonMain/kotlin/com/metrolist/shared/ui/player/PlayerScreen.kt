@@ -1630,7 +1630,7 @@ fun PlayerScreen(
                     currentSong?.id,
                     enabled =
                         automixArtwork != null && !isFullscreen && !showVideoSurface && !uiState.isLyricsVisible &&
-                            (displaysPlayingSong || uiState.currentSong?.id == automixArtwork.incomingSongId) &&
+                            (!waitingForCover || uiState.currentSong?.id == automixArtwork.incomingSongId) &&
                             (usesFullscreenThumbnail || (canvasVisible && Settings.shared.isAnimatedArtworkOrCanvasEnabled)),
                     prepareArtwork = true,
                 )
