@@ -1234,7 +1234,6 @@ fun PlayerScreen(
                 hideVideoSongs = Settings.shared.hideVideoSongs,
                 videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
                 songId = currentSong?.id,
-                musicVideoType = currentSong?.musicVideoType,
                 isLocalSong = currentSong?.isLocal == true,
                 isUploadedSong = currentSong?.isUploaded == true,
             )
@@ -1895,7 +1894,6 @@ fun PlayerScreen(
                                 PlayerBackgroundArtwork(currentSong.displayThumbnail!!, artworkCrossfade) { backgroundUrl ->
                                     PlayerBlurredArtworkBackground(
                                         thumbnailUrl = backgroundUrl,
-                                        alpha = 1f,
                                         isLyricsVisible = uiState.isLyricsVisible,
                                     )
                                 }
@@ -2133,7 +2131,6 @@ fun PlayerScreen(
                                 duration = duration,
                                 isLiked = isLiked,
                                 uiState = uiState,
-                                textBackgroundColor = textBackgroundColor,
                                 showVideoSurface = shouldPresentMusicVideo,
                                 onNavigateToArtist = onNavigateToArtist,
                                 onToggleLike = toggleDisplayedLike,
@@ -2170,7 +2167,6 @@ fun PlayerScreen(
                                     onNavigateToAlbum = onNavigateToAlbum,
                                     sleepTimerState = sleepTimerState,
                                     onShowSleepTimer = { showSleepTimerDialog = true },
-                                    onShowLyricsMenu = { showLyricsMenu = true },
                                     onOpenQueue = ::openQueueSheet,
                                     onShowPlayerMenu = { showPlayerMenu = true },
                                     onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
@@ -2194,8 +2190,6 @@ fun PlayerScreen(
                                     showVideoButton = showVideoButton,
                                     isVideoModeActive = isVideoModeActive,
                                     isVideoModeResolving = isVideoModeResolving,
-                                    usesFullscreenThumbnail = showFullscreenThumbnailBackground,
-                                    usesCanvasThumbnail = usesCanvasThumbnail,
                                 )
                             } else {
                                 LandscapePlayerContent(
@@ -3517,7 +3511,6 @@ fun PlayerScreen(
                                                 onShowPlayerMenu = { showPlayerMenu = true },
                                                 isLyricsVisible = uiState.isLyricsVisible,
                                                 onIsLyricsVisibleChange = { visible -> viewModel.setLyricsVisible(visible) },
-                                                isVideoAvailable = uiState.isVideoAvailable,
                                                 isListenTogetherGuest = isListenTogetherGuest,
                                                 onCastClick =
                                                     if (playerActionsAtBottom &&

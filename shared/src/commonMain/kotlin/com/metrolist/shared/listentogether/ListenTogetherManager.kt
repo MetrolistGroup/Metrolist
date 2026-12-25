@@ -476,7 +476,7 @@ class ListenTogetherManager(
     }
 
     fun connect() {
-        if (!Settings.shared.listenTogetherEnabled || !playbackParticipationAllowed || closed || connectJob?.isActive == true ||
+        if (!Settings.shared.listenTogetherEnabled || closed || connectJob?.isActive == true ||
             socket != null || (!hasPendingRoomRequest && !hasPersistedSession && !_isInRoom.value)
         ) {
             return
@@ -581,7 +581,7 @@ class ListenTogetherManager(
         val requestGeneration =
             synchronized(participationLock) {
                 if (!Settings.shared.listenTogetherEnabled) return false
-                if (!playbackParticipationAllowed || hasActiveOrPendingRoom || username.isBlank() || closed) return false
+                if (hasActiveOrPendingRoom || username.isBlank() || closed) return false
                 if (overrideUsername != null) setUsername(username)
                 pendingAction = PendingAction.Create
                 awaitingRoomResponse = false
@@ -601,7 +601,7 @@ class ListenTogetherManager(
         val requestGeneration =
             synchronized(participationLock) {
                 if (!Settings.shared.listenTogetherEnabled) return false
-                if (!playbackParticipationAllowed || hasActiveOrPendingRoom || username.isBlank() || closed) return false
+                if (hasActiveOrPendingRoom || username.isBlank() || closed) return false
                 val code = sanitizeRoomCode(roomCode)
                 if (code.isBlank()) return false
                 if (overrideUsername != null) setUsername(username)
@@ -975,8 +975,6 @@ class ListenTogetherManager(
     private val hostPublicationMutex = Mutex()
     private val participationLock = SynchronizedObject()
 
-    @Volatile private var playbackParticipationAllowed = true
-
     init {
         scope.launch {
             snapshotFlow { Settings.shared.listenTogetherEnabled }.collect { enabled ->
@@ -996,13 +994,6 @@ class ListenTogetherManager(
 
     val pendingRoomCode: String?
         get() = requestedRoomCode
-
-    fun setPlaybackParticipationAllowed(allowed: Boolean): Boolean =
-        synchronized(participationLock) {
-            if (!allowed && hasActiveOrPendingRoom) return@synchronized false
-            playbackParticipationAllowed = allowed
-            true
-        }
 
     fun publishHostPlaybackChange(
         trackChanged: Boolean,

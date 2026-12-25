@@ -406,7 +406,6 @@ fun albumMediaMenuModel(
     onTogglePin: (() -> Unit)? = null,
     pinMoves: SpeedDialPinMoves = SpeedDialPinMoves(),
     onDownload: (() -> Unit)? = null,
-    onBlockArtist: (() -> Unit)? = null,
     onHideFromLibrary: (() -> Unit)? = null,
     onExport: (() -> Unit)? = null,
     onGoToArtist: ((String) -> Unit)? = null,

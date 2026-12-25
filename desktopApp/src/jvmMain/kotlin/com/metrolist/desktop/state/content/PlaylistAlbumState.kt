@@ -590,7 +590,6 @@ object PlaylistAlbumState {
                 withContext(Dispatchers.IO) {
                     setStoredPlaylistCover(
                         database,
-                        GlobalYouTubeRepository.instance,
                         id,
                         coverUrl,
                         playlistData["header"]?.firstOrNull() as? PlaylistItem,

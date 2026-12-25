@@ -207,14 +207,12 @@ internal val DesktopTitleBarHeight = 48.dp
 
 @Composable
 fun DesktopWindowScope.CustomTitleBar(
-    title: String,
     colorScheme: ColorScheme,
     searchText: String,
     onSearchChange: (String) -> Unit,
     onSearchFocusChange: (Boolean) -> Unit,
     onMaximize: () -> Unit,
     requestBackgroundFocus: () -> Unit,
-    selectedNavIndex: Int = 0,
     hideSearch: Boolean = false,
     canGoBack: Boolean,
     canGoForward: Boolean,
@@ -293,9 +291,6 @@ fun DesktopWindowScope.CustomTitleBar(
 @Composable
 fun DesktopWindowScope.TopBarWithPlayer(
     colorScheme: ColorScheme,
-    searchText: String,
-    onSearchChange: (String) -> Unit,
-    onSearchFocusChange: (Boolean) -> Unit,
     onMaximized: () -> Unit,
     toggleWindowFullscreen: () -> Unit,
     showSearchInTopBar: Boolean = true,

@@ -59,11 +59,9 @@ import androidx.compose.ui.input.key.key
 import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
-import androidx.compose.ui.input.pointer.AwaitPointerEventScope
 import androidx.compose.ui.input.pointer.PointerEvent
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.PointerInputChange
 import androidx.compose.ui.input.pointer.PointerType
 import androidx.compose.ui.input.pointer.changedToDown
 import androidx.compose.ui.input.pointer.isSecondaryPressed
@@ -265,16 +263,6 @@ private class SecondaryClickNode(
 
     override fun onCancelPointerInput() {
         consuming = false
-    }
-}
-
-internal suspend fun AwaitPointerEventScope.awaitSecondaryDown(): PointerInputChange {
-    // Compose's awaitFirstDown accepts only the primary mouse button on desktop.
-    while (true) {
-        val event = awaitPointerEvent(PointerEventPass.Initial)
-        if (event.buttons.isSecondaryPressed) {
-            event.changes.firstOrNull { it.changedToDown() }?.let { return it }
-        }
     }
 }
 
