@@ -5082,7 +5082,8 @@
     <string name="import_status_saving_tracks">Saving to library: %1$d / %2$d…</string>
     <string name="import_review_pending">Pending reviews</string>
     <string name="import_review_check_creation">Check YouTube Music first</string>
-    <string name="import_review_creation_unknown">YouTube Music did not confirm whether it created “%1$s”. Check your playlists before retrying. If it already exists, retrying could create a duplicate.</string>
+    <string name="import_review_creation_unknown">Check YouTube Music for “%1$s”. If it exists, choose the synced playlist below to review your songs. Only start over if you verified the playlist is missing.</string>
+    <string name="import_review_adopt">Use %1$s · %2$s</string>
     <string name="import_review_retry_creation">Playlist missing, review again</string>
     <string name="import_review_pending_count">Songs saved for later · %1$d    Playlists · %2$d</string>
     <string name="import_review_pending_error">Could not load pending reviews. Try again.</string>
@@ -5119,7 +5120,7 @@
     <string name="import_review_empty">This playlist has no tracks.</string>
     <string name="import_review_saved">Import results</string>
     <string name="import_review_result">%1$d added    ·    %2$d pending</string>
-    <string name="import_review_placement">Added at the end because the original position was unavailable.</string>
+    <string name="import_review_placement">Songs were added, but some positions could not be restored. Check Pending reviews for unfinished moves.</string>
     <string name="import_review_save_error">Could not save all choices. Check pending reviews before retrying.</string>
     <string name="import_review_desc">Checked songs will be added. A dash means pending. Unchecked songs will be skipped.</string>
     <string name="import_review_later">Saved for later</string>
@@ -5683,7 +5684,8 @@
     <string name="playlist_update_partially_failed">Playlist renamed, but the description could not be saved. Try editing the description again.</string>
     <string name="import_error_resolution_failed">Could not search for songs. Check your connection and try the import again.</string>
     <string name="import_api_partial">Import incomplete. Use add_to_playlist with the returned playlist ID and retry_tracks to finish.</string>
-    <string name="import_api_lookup_failed">No songs were added. Retry failed_tracks when YouTube Music is available.</string>
+    <string name="import_api_lookup_failed">No songs were added. Retry the original request when YouTube Music is available.</string>
+    <string name="import_api_replay_limit">No songs were added. The recovery list exceeds the request size limit. Shorten the metadata or submit smaller groups with all copies of each recording together.</string>
     <string name="import_api_no_matches">None of the tracks matched a song on YouTube Music.</string>
     <string name="import_api_missing_track">Each track needs a title or a valid video ID.</string>
     <string name="import_api_invalid_search">Expected a search_allowed boolean.</string>

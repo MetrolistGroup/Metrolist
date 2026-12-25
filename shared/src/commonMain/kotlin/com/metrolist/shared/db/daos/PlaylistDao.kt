@@ -262,6 +262,18 @@ interface PlaylistDao {
         }
     }
 
+    @Query(
+        "UPDATE playlist_song_map SET setVideoId = :setId WHERE playlistId = :playlistId AND id = :mappingId " +
+            "AND songId = :songId AND (setVideoId IS NULL OR setVideoId = '') AND pendingAccountKey IS NULL " +
+            "AND NOT EXISTS (SELECT 1 FROM playlist_song_map WHERE playlistId = :playlistId AND setVideoId = :setId)",
+    )
+    suspend fun recordImportedOccurrence(
+        playlistId: String,
+        mappingId: Int,
+        songId: String,
+        setId: String,
+    )
+
     @Query("UPDATE playlist_song_map SET position = :position WHERE playlistId = :playlistId AND id = :mappingId")
     suspend fun updateMappingPosition(
         playlistId: String,

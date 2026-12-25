@@ -365,7 +365,7 @@ private fun ReviewTrack(
                         }
                     }
                 }
-                if (selected != null) {
+                if (selected != null && !row.committed) {
                     TextButton(onClick = { row.choose(ReviewChoice()) }, enabled = enabled) {
                         Text(stringResource(Res.string.import_review_leave_pending))
                     }
@@ -373,8 +373,10 @@ private fun ReviewTrack(
                 TextButton(onClick = row::toggleSkip, enabled = enabled) {
                     Text(stringResource(if (skipped) Res.string.import_review_unskip else Res.string.skip))
                 }
-                TextButton(onClick = onPick, enabled = enabled) {
-                    Text(stringResource(if (selected == null) Res.string.import_review_choose else Res.string.edit))
+                if (!row.committed) {
+                    TextButton(onClick = onPick, enabled = enabled) {
+                        Text(stringResource(if (selected == null) Res.string.import_review_choose else Res.string.edit))
+                    }
                 }
             }
         }

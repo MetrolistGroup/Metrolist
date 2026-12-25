@@ -619,7 +619,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     }
 
     if (checkCreation) {
-        PendingReviewDialog(pendingReviews, onDismiss = { checkCreation = false }, onReview = ::openReview)
+        PendingReviewDialog(pendingReviews, editablePlaylists, onDismiss = { checkCreation = false }, onReview = ::openReview)
     }
 
     fun ImportedPlaylistData.forReview(

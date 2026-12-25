@@ -477,7 +477,28 @@ class PlaylistImportManager(
                 }
                 val originalRemoteCounts = remoteCounts.toMap()
                 val selectedIds = importSongs.map { it.id }
-                if (sourceYouTubePlaylistId != null && selectedIds.none { it in remoteCounts }) {
+                val batchReceipts = mutableMapOf<Int, String>()
+                if (recovery != null && sourceYouTubePlaylistId != null && selectedIds.size > 1 &&
+                    selectedIds.none { it in remoteCounts } && selectedIds.distinct().size == selectedIds.size
+                ) {
+                    // A source playlist can change after confirmation. Send only approved IDs, in order.
+                    var offset = 0
+                    for (ids in selectedIds.chunked(100)) {
+                        val result = repository.addReviewedSongs(remoteId, ids, session)
+                        if (result.isFailure) {
+                            // The provider may already have applied some or all of the batch.
+                            remoteCounts.clear()
+                            remoteCounts.putAll(remoteSongCounts(remoteId))
+                            break
+                        }
+                        val receipts = result.getOrThrow()
+                        if (receipts.size == ids.size) {
+                            receipts.forEachIndexed { i, token -> if (token.isNotBlank()) batchReceipts[offset + i] = token }
+                        }
+                        ids.forEach { remoteCounts[it] = 1 }
+                        offset += ids.size
+                    }
+                } else if (recovery == null && sourceYouTubePlaylistId != null && selectedIds.none { it in remoteCounts }) {
                     val sourceSongs = mutableListOf<SongItem>()
                     try {
                         repository.getPlaylistPages(sourceYouTubePlaylistId, applyContentFilters = false).collect { page ->
@@ -503,7 +524,7 @@ class PlaylistImportManager(
                 importSongs.forEachIndexed { index, song ->
                     val occurrence = nextOccurrence(song)
                     val addedRemotely = remoteCounts.getOrElse(song.id) { 0 } < occurrence
-                    var setVideoId: String? = null
+                    var setVideoId = recovery?.knownReceipt?.invoke(index) ?: batchReceipts[index]
                     if (addedRemotely) {
                         val addResult = addRemoteSong(remoteId, song.id, occurrence, session)
                         if (addResult.isFailure) {
@@ -517,6 +538,7 @@ class PlaylistImportManager(
                         }
                         setVideoId = addResult.getOrNull()?.takeIf(String::isNotBlank)
                         remoteCounts[song.id] = occurrence
+                        if (setVideoId != null) recovery?.onRemoteAdded?.invoke(index, setVideoId)
                     }
                     val persisted =
                         database.useWriterConnection { connection ->
@@ -628,6 +650,7 @@ class PlaylistImportManager(
     private suspend fun remoteSongCounts(playlistId: String): Map<String, Int> {
         val counts = mutableMapOf<String, Int>()
         repository.getPlaylistPages(playlistId, applyContentFilters = false).collect { page ->
+            check(!page.isOffline)
             page.sections.playlistSongOccurrences().forEach { song -> counts[song.id] = counts.getOrElse(song.id) { 0 } + 1 }
         }
         return counts
@@ -775,6 +798,8 @@ class PlaylistImportManager(
         val onRemoteCreateStarted: () -> Unit,
         val onRemotePlaylistStored: () -> Unit,
         val onRemoteAddFailed: (Int) -> Unit,
+        val knownReceipt: (Int) -> String? = { null },
+        val onRemoteAdded: (Int, String) -> Unit = { _, _ -> },
         val onFavoriteStored: (String) -> Unit,
         val onPlaylistCreated: suspend (PlaylistEntity) -> Unit,
     )
