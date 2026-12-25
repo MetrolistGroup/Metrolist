@@ -45,14 +45,14 @@ curl -H "Authorization: Bearer <token>" -d '{"query":"Daft Punk One More Time"}'
 | `add_to_playlist` | Adds songs to an editable library playlist. |
 | `remove_from_playlist` | Removes every copy of up to 25 songs, given as `video_ids`, from an editable library playlist. |
 | `rename_playlist` | Renames an editable library playlist. |
-| `delete_playlist` | Permanently deletes an editable library playlist. One owned by someone else only leaves the library. |
+| `delete_playlist` | Permanently deletes an editable library playlist. |
 | `play` | Replaces the queue with a playlist or video IDs, optionally shuffled. The count excludes blocked and unavailable songs. A newer selection or stop cancels a pending request. Rejected requests leave pending playback alone. |
 | `playback_control` | `pause`, `resume`, `toggle`, `next` or `previous`. `pause` and `resume` act on the playback intent, so they are safe while a track loads. |
 | `now_playing` | Current song, play state, position and queue length. |
 
 Creating, editing or deleting a synced playlist requires YouTube Music sign-in and also changes it on YouTube Music. Local playlists work while signed out.
 
-`remove_from_playlist` returns `removed_video_ids`, `missing_video_ids` and `failed_video_ids`. A song that was not in the playlist is missing, not failed. Any failed song returns an error even if others were removed, so retry only `failed_video_ids`.
+`remove_from_playlist` returns `removed_video_ids`, `missing_video_ids` and `failed_video_ids`. A song that was not in the playlist is missing, not failed. Any failed song returns an error even if others were removed, and a failed removal may still have reached YouTube Music. Check the playlist, then retry only `failed_video_ids`.
 
 `remove_from_playlist` and `delete_playlist` cannot be undone. `GET /api/v1/operations` marks them with `"destructive": true`, and the MCP adapter sends `destructiveHint` and `readOnlyHint` tool annotations, so clients can ask before running them. Metrolist does not ask itself: any client with a token can run every operation.
 

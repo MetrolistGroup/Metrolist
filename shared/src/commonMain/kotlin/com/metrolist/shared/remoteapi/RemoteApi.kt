@@ -248,7 +248,7 @@ class RemoteApi(
                     name = "delete_playlist",
                     description =
                         "Permanently delete an editable library playlist, on YouTube Music too when it is synced. " +
-                            "A playlist owned by someone else only leaves the library. This cannot be undone.",
+                            "This cannot be undone.",
                     inputSchema =
                         objectSchema(required = listOf("playlist_id")) {
                             stringProperty("playlist_id", "Playlist ID from list_playlists or create_playlist.")
@@ -346,27 +346,26 @@ class RemoteApi(
     }
 
     private suspend fun removeFromPlaylist(arguments: JsonObject): JsonElement {
+        val accountKey = currentLibraryAccountKey()
         val playlist = requireEditablePlaylist(arguments)
         requireSignInIfSynced(playlist)
         val videoIds = arguments.videoIds().distinct()
         if (videoIds.isEmpty()) throw ApiException("Pass video_ids.")
         if (videoIds.size > MAX_REMOVED_SONGS) throw ApiException("Too many video_ids; the limit is $MAX_REMOVED_SONGS.")
 
-        val accountKey = currentLibraryAccountKey()
         val removed = mutableListOf<String>()
         val missing = mutableListOf<String>()
         val failed = mutableListOf<String>()
         for (videoId in videoIds) {
-            if (currentLibraryAccountKey() != accountKey) {
-                failed += videoId
-                continue
-            }
             if (playlist.isStoredOnlyHere && !isStoredIn(playlist, videoId)) {
                 missing += videoId
                 continue
             }
             val song = SongItem(id = videoId, title = "", thumbnail = null, artists = emptyList(), album = null)
-            val error = playlistEdit { removeSongFromStoredPlaylist(database, repository, playlist.id, song) }.exceptionOrNull()
+            val error =
+                playlistEdit(accountKey) {
+                    removeSongFromStoredPlaylist(database, repository, playlist.id, song, readEveryPage = true)
+                }.exceptionOrNull()
             when (error) {
                 null -> {
                     removed += videoId
@@ -388,14 +387,20 @@ class RemoteApi(
                 putStrings("missing_video_ids", missing)
                 putStrings("failed_video_ids", failed)
             }
-        if (failed.isNotEmpty()) throw ApiException("Some songs were not removed. Retry failed_video_ids.", result)
+        if (failed.isNotEmpty()) {
+            throw ApiException("Some removals failed or are unconfirmed. Check the playlist before retrying failed_video_ids.", result)
+        }
         return result
     }
 
     // A session change cancels the edit but not this request, and YouTube may already have applied the edit.
-    private suspend fun playlistEdit(block: suspend () -> Result<Unit>): Result<Unit> =
+    private suspend fun playlistEdit(
+        accountKey: String,
+        block: suspend () -> Result<Unit>,
+    ): Result<Unit> =
         try {
-            block()
+            // The playlist was looked up for this account, so the edit must not run as another one.
+            if (currentLibraryAccountKey() == accountKey) block() else Result.failure(ApiException("The account changed. Try again."))
         } catch (_: CancellationException) {
             currentCoroutineContext().ensureActive()
             Result.failure(ApiException("The YouTube Music session changed during the edit. Check the playlist before trying again."))
@@ -407,10 +412,11 @@ class RemoteApi(
     ): Boolean = database.dao().playlistSongMaps(playlist.id, Int.MIN_VALUE).any { it.songId == videoId }
 
     private suspend fun renamePlaylist(arguments: JsonObject): JsonElement {
+        val accountKey = currentLibraryAccountKey()
         val playlist = requireEditablePlaylist(arguments)
         val name = arguments.requireString("name")
         requireSignInIfSynced(playlist)
-        playlistEdit {
+        playlistEdit(accountKey) {
             updateStoredPlaylist(
                 database = database,
                 repository = repository,
@@ -425,9 +431,10 @@ class RemoteApi(
     }
 
     private suspend fun deletePlaylist(arguments: JsonObject): JsonElement {
+        val accountKey = currentLibraryAccountKey()
         val playlist = requireEditablePlaylist(arguments)
         requireSignInIfSynced(playlist)
-        playlistEdit { deleteStoredPlaylist(database, repository, playlist.id) }.getOrThrow()
+        playlistEdit(accountKey) { deleteStoredPlaylist(database, repository, playlist.id) }.getOrThrow()
         return buildJsonObject { put("deleted_playlist", playlist.toJson(songCount = null)) }
     }
 

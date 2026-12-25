@@ -415,6 +415,8 @@ class LibraryViewModel(
         if (cachedRemoteItems.none { it.isRenamed() }) return
         cachedRemoteItems = cachedRemoteItems.map { if (it is PlaylistItem && it.isRenamed()) it.copy(title = name) else it }
         cachedRemoteRevision++
+        // A refresh in progress may already have read the old title, so it has to start over, as after a deletion.
+        playlistDeletionVersion++
         markLocalDirty(setOf(LocalLibraryCollection.PLAYLISTS))
     }
 

@@ -170,6 +170,8 @@ suspend fun removeSongFromStoredPlaylist(
     repository: YouTubeRepository,
     playlistId: String,
     song: SongItem,
+    // The default read stops at the first page with the song, unless the stored copy shows that more exist.
+    readEveryPage: Boolean = false,
 ): Result<Unit> =
     playlistMutation {
         val entity = database.dao().findPlaylistEntity(playlistId)
@@ -185,13 +187,21 @@ suspend fun removeSongFromStoredPlaylist(
         try {
             val result =
                 removeRemoteOccurrences(database, repository, remoteId, entity, song.id) {
-                    cachedRemoteOccurrences(database, repository, remoteId, entity, song.id)
-                        ?: loadRemoteOccurrences(repository, remoteId, song.id)
+                    if (readEveryPage) {
+                        remotePlaylistItemIds(repository, remoteId, song.id)
+                    } else {
+                        cachedRemoteOccurrences(database, repository, remoteId, entity, song.id)
+                            ?: loadRemoteOccurrences(repository, remoteId, song.id)
+                    }
                 }
             // Any IDs can be stale by the time YouTube applies them, so a rejected removal is retried once with IDs read now.
             if (result.isFailure) {
                 removeRemoteOccurrences(database, repository, remoteId, entity, song.id) {
-                    loadRemoteOccurrences(repository, remoteId, song.id)
+                    if (readEveryPage) {
+                        remotePlaylistItemIds(repository, remoteId, song.id)
+                    } else {
+                        loadRemoteOccurrences(repository, remoteId, song.id)
+                    }
                 }.getOrThrow()
             } else {
                 result.getOrThrow()
