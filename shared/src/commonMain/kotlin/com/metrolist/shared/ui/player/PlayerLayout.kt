@@ -210,6 +210,7 @@ import kotlin.math.max
 // Header, metadata, actions, playback controls, fixed bottom row and outer padding.
 private val TabletPlayerChromeHeight = 574.dp
 private val TabletPlayerCompactChromeHeight = 460.dp
+private val TabletPlayerShortChromeHeight = 416.dp
 
 @Composable
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -278,8 +279,15 @@ internal fun TabletPlayerContent(
                 .landscapePlayerInsets(),
     ) {
         val compactHeight = maxHeight < 720.dp
+        // Below this the compact chrome and the smallest compact artwork no longer fit, as on a 540dp TV.
+        val shortHeight = maxHeight < 620.dp
         val compactWidth = maxWidth < 600.dp
-        val primaryControlSize = if (compactHeight) 64.dp else 104.dp
+        val primaryControlSize =
+            when {
+                shortHeight -> 56.dp
+                compactHeight -> 64.dp
+                else -> 104.dp
+            }
         val horizontalPadding =
             if (compactWidth) {
                 8.dp
@@ -289,12 +297,22 @@ internal fun TabletPlayerContent(
                 LandscapePlayerHorizontalPadding
             }
         val verticalPadding = if (compactHeight) 8.dp else LandscapePlayerVerticalPadding
-        val sectionGap = if (compactHeight) 12.dp else 28.dp
+        val sectionGap =
+            when {
+                shortHeight -> 8.dp
+                compactHeight -> 12.dp
+                else -> 28.dp
+            }
+        val chromeHeight =
+            when {
+                shortHeight -> TabletPlayerShortChromeHeight
+                compactHeight -> TabletPlayerCompactChromeHeight
+                else -> TabletPlayerChromeHeight
+            }
         val artworkSize =
             minOf(
                 LandscapePlayerArtworkSize,
-                (maxHeight - if (compactHeight) TabletPlayerCompactChromeHeight else TabletPlayerChromeHeight)
-                    .coerceAtLeast(160.dp),
+                (maxHeight - chromeHeight).coerceAtLeast(if (shortHeight) 96.dp else 160.dp),
                 (maxWidth - horizontalPadding * 2).coerceAtLeast(0.dp),
             )
         val topButtonSize = 48.dp
@@ -516,11 +534,11 @@ internal fun TabletPlayerContent(
                                 }
                             }
 
-                            Spacer(modifier = Modifier.height(24.dp))
+                            Spacer(modifier = Modifier.height(if (shortHeight) 12.dp else 24.dp))
 
                             Text(
                                 text = currentSong?.title ?: stringResource(Res.string.unknown),
-                                style = MaterialTheme.typography.headlineMedium,
+                                style = if (shortHeight) MaterialTheme.typography.titleLarge else MaterialTheme.typography.headlineMedium,
                                 fontWeight = FontWeight.Bold,
                                 color = textBackgroundColor,
                                 maxLines = 1,
@@ -560,7 +578,7 @@ internal fun TabletPlayerContent(
                                         .padding(vertical = 4.dp),
                             )
 
-                            Spacer(modifier = Modifier.height(12.dp))
+                            Spacer(modifier = Modifier.height(if (shortHeight) 8.dp else 12.dp))
                             PlayerLikeShareButtons(
                                 isLiked = isLiked,
                                 onLikeClick = onToggleLike,

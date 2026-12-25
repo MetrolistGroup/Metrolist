@@ -101,7 +101,6 @@ jobs:
         uses: ./.github/actions/prepare-ci-gradle
         with:
           cache-scope: desktop-windows${{ matrix.arch == 'arm64' && '-arm64' || '' }}
-          java-distribution: ${{ matrix.arch == 'arm64' && 'microsoft' || 'temurin' }}
           persist-configuration-cache: 'false'
           cache-read-only: ${{ inputs.cache-read-only }}
           cache-encryption-key: ${{ secrets.GRADLE_ENCRYPTION_KEY }}

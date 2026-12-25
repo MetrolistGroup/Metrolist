@@ -10,6 +10,7 @@ import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.graphics.Color
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.utils.AppLogger
+import com.metrolist.desktop.utils.invalidateDesktopAccentColorCache
 import com.metrolist.desktop.window.findSkiaLayer
 import com.metrolist.desktop.window.jna.structure.MENUITEMINFO
 import com.metrolist.desktop.window.jna.structure.WinUserConst
@@ -78,6 +79,9 @@ internal class ComposeWindowProcedure(
 ) : WindowProcedure {
     private companion object {
         const val WM_NCDESTROY = 0x0082
+        const val WM_MOVE = 0x0003
+        const val WM_WINDOWPOSCHANGED = 0x0047
+        const val WM_DPICHANGED = 0x02E0
         const val WM_COMMAND = 0x0111
         const val THBN_CLICKED = 0x1800L
         const val ABM_GETAUTOHIDEBAREX = 0x0000000B
@@ -120,6 +124,8 @@ internal class ComposeWindowProcedure(
     private var edgeX = 0
     private var edgeY = 0
     private var padding = 0
+    private var windowInfoDirty = true
+    private val windowRect = WinDef.RECT()
     private var isMaximized = User32Extend.instance?.isWindowInMaximized(windowHandle) == true
 
     var isWindowFrameAccentColorEnabled by mutableStateOf(isAccentColorWindowFrame())
@@ -135,7 +141,9 @@ internal class ComposeWindowProcedure(
             SkiaLayerWindowProcedure(
                 skiaLayer = it,
                 hitTest = { x, y ->
-                    updateWindowInfo()
+                    if (windowInfoDirty || width <= 0 || height <= 0 || dpi.toInt() == 0) {
+                        updateWindowInfo()
+                    }
                     val horizontalPadding = frameX
                     val verticalPadding = frameY
                     hitResult =
@@ -171,6 +179,12 @@ internal class ComposeWindowProcedure(
     }
 
     var isFullscreen: Boolean = false
+        set(value) {
+            if (field != value) {
+                field = value
+                windowInfoDirty = true
+            }
+        }
 
     override fun callback(
         hWnd: HWND,
@@ -179,6 +193,18 @@ internal class ComposeWindowProcedure(
         lParam: LPARAM,
     ): LRESULT {
         if (uMsg == WM_NCDESTROY) isDestroyed = true
+        if (uMsg == WM_SIZE || uMsg == WM_MOVE || uMsg == WM_WINDOWPOSCHANGED || uMsg == WM_DPICHANGED) {
+            windowInfoDirty = true
+        }
+        if (uMsg == WM_SETTINGCHANGE) {
+            val changedKey = lParam.toLong().takeIf { it != 0L }?.let { Pointer(it).getWideString(0) }
+            if (changedKey == "ImmersiveColorSet") {
+                invalidateDesktopAccentColorCache()
+                windowTheme = currentSystemTheme
+                windowFrameColor = currentAccentColor()
+                isWindowFrameAccentColorEnabled = isAccentColorWindowFrame()
+            }
+        }
         if (taskbarButtonCreatedMessage != 0 && uMsg == taskbarButtonCreatedMessage) {
             EventQueue.invokeLater { if (!isDestroyed) taskbarGeneration++ }
         }
@@ -337,12 +363,6 @@ internal class ComposeWindowProcedure(
             }
 
             WM_SETTINGCHANGE -> {
-                val changedKey = lParam.toLong().takeIf { it != 0L }?.let { Pointer(it).getWideString(0) }
-                if (changedKey == "ImmersiveColorSet") {
-                    windowTheme = currentSystemTheme
-                    windowFrameColor = currentAccentColor()
-                    isWindowFrameAccentColorEnabled = isAccentColorWindowFrame()
-                }
                 User32Extend.instance?.CallWindowProc(defaultWindowProcedure, hWnd, uMsg, wParam, lParam) ?: LRESULT(0)
             }
 
@@ -393,20 +413,19 @@ internal class ComposeWindowProcedure(
         return null
     }
 
-    // Refresh hit-test geometry when the window moves to another monitor.
+    // Refresh hit-test geometry when the window moves, resizes, or changes monitor DPI.
     private fun updateWindowInfo() {
         User32Extend.instance?.apply {
             dpi = GetDpiForWindow(windowHandle)
             frameX = GetSystemMetricsForDpi(WinUser.SM_CXFRAME, dpi)
             frameY = GetSystemMetricsForDpi(WinUser.SM_CYFRAME, dpi)
 
-            val rect = WinDef.RECT()
-            if (GetWindowRect(windowHandle, rect)) {
-                rect.read()
-                width = rect.right - rect.left
-                height = rect.bottom - rect.top
+            if (GetWindowRect(windowHandle, windowRect)) {
+                windowRect.read()
+                width = windowRect.right - windowRect.left
+                height = windowRect.bottom - windowRect.top
             }
-            rect.clear()
+            windowInfoDirty = false
         }
     }
 

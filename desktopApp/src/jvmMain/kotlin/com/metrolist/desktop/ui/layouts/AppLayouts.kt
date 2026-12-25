@@ -101,6 +101,7 @@ import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.menu_history
 import com.metrolist.shared.generated.resources.statistics
+import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.settings.NavItem
 import com.metrolist.shared.settings.NavigationId
 import com.metrolist.shared.settings.Settings
@@ -325,6 +326,13 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
     LaunchedEffect(route) {
         routeNavigationId?.let { selectedNavId = it }
         if ((routeNavigationId != null) && (route != Screen.Search)) searchText = ""
+    }
+
+    val musicLinkReplacement = SearchState.musicLinkReplacement
+    LaunchedEffect(musicLinkReplacement) {
+        if (musicLinkReplacement == null) return@LaunchedEffect
+        if (parseExternalMusicLink(searchText) != null) searchText = musicLinkReplacement
+        SearchState.musicLinkReplacement = null
     }
 
     val layoutState =

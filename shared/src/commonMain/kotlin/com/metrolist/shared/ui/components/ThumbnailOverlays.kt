@@ -53,6 +53,8 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.queue_current_paused
 import com.metrolist.shared.generated.resources.queue_current_playing
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.navigation.LocalContentObscured
+import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.utils.settled
 import com.metrolist.shared.ui.utils.toPolygonShape
@@ -145,7 +147,8 @@ internal fun rememberArtworkShapeRotation(
             .currentStateAsState()
             .value
             .isAtLeast(Lifecycle.State.STARTED)
-    LaunchedEffect(spinning, motionEnabled, motionScheme, visualWork, frameInterval, started) {
+    val uncovered = started && LocalRootContentActive.current && !LocalContentObscured.current
+    LaunchedEffect(spinning, motionEnabled, motionScheme, visualWork, frameInterval, uncovered) {
         if (!motionEnabled) {
             angle.snapTo(0f)
             return@LaunchedEffect
@@ -161,7 +164,7 @@ internal fun rememberArtworkShapeRotation(
             return@LaunchedEffect
         }
         visualWork.collectLatest { visible ->
-            if (!visible || !started) return@collectLatest
+            if (!visible || !uncovered) return@collectLatest
             // Stepped on the shared playback clock: a display-rate spin repaints the whole queue
             // list, including its shader blur, on every frame.
             val origin =

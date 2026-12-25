@@ -650,7 +650,10 @@ object SongCacheManager {
                                         candidate.expiresAt?.let { it > Clock.System.now() + 60.seconds } != false
                                 }
                                     ?: runCatching {
-                                        val hints = targetSong.toContentHints().copy(playbackClientOverrideId = null, sabrFirst = false)
+                                        val hints =
+                                            targetSong
+                                                .toContentHints(wantVideo = false)
+                                                .copy(playbackClientOverrideId = null, sabrFirst = false)
                                         GlobalYouTubeRepository.streamResolver?.resolveRemote(
                                             targetSong.id,
                                             hints,
