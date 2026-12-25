@@ -164,24 +164,6 @@
       overflow: hidden;
     }
 
-    /* Interactive Mini Player waveform bars (GPU transform-only, super light) */
-    .eq-bar {
-      width: 3px;
-      height: 18px;
-      border-radius: 9999px;
-      background: rgba(255, 255, 255, 0.82);
-      transform-origin: bottom;
-      transform: scaleY(0.28);
-      transition: transform 0.2s ease;
-    }
-    .eq-playing .eq-bar {
-      animation: eqPulse var(--eq-dur, 0.75s) ease-in-out infinite alternate;
-    }
-    @keyframes eqPulse {
-      0% { transform: scaleY(0.22); }
-      100% { transform: scaleY(var(--eq-max, 0.95)); }
-    }
-
     /* Live indicator dot */
     @keyframes livePulse {
       0%, 100% { opacity: 1; }
@@ -250,10 +232,15 @@
       transform: scaleX(1);
     }
     .mobile-nav-link {
-      transition: background-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      border: 1px solid transparent;
+      transition: background-color 0.16s ease, border-color 0.16s ease, color 0.16s ease, transform 0.16s ease;
     }
     .mobile-nav-link.active-nav {
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(255, 255, 255, 0.16);
       color: #ffffff;
     }
 
@@ -262,12 +249,19 @@
       display: grid;
       grid-template-rows: 0fr;
       opacity: 0;
-      transition: grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      background: rgba(9, 9, 11, 0.98);
+      border-bottom: 1px solid transparent;
+      box-shadow: 0 20px 44px -18px rgba(0, 0, 0, 0.92);
+      transition:
+        grid-template-rows 0.26s cubic-bezier(0.22, 1, 0.36, 1),
+        opacity 0.2s ease,
+        border-color 0.2s ease;
       pointer-events: none;
     }
     .mobile-drawer.open {
       grid-template-rows: 1fr;
       opacity: 1;
+      border-bottom-color: rgba(255, 255, 255, 0.16);
       pointer-events: auto;
     }
     .mobile-drawer-inner {
@@ -310,15 +304,6 @@
       animation: cardIn 0.38s cubic-bezier(0.22, 1, 0.36, 1) both;
     }
 
-    /* Track / mode / EQ switch subtle text pulse */
-    @keyframes trackSwap {
-      0% { opacity: 0.25; transform: translateY(4px); }
-      100% { opacity: 1; transform: translateY(0); }
-    }
-    .track-swap {
-      animation: trackSwap 0.24s cubic-bezier(0.22, 1, 0.36, 1) both;
-    }
-
     /* Brief glow pulse on section header when jumped to via nav */
     @keyframes sectionPulse {
       0% { transform: scale(1); border-color: rgba(255, 255, 255, 0.2); }
@@ -351,20 +336,14 @@
       transform: translateY(0) scale(1);
     }
 
-    /* Filter tab, EQ preset & mode pills */
-    .filter-tab,
-    .eq-preset,
-    .mode-pill {
+    /* Filter tab pills */
+    .filter-tab {
       transition: background-color 0.18s ease, border-color 0.18s ease, color 0.18s ease, transform 0.14s ease;
     }
-    .filter-tab:active,
-    .eq-preset:active,
-    .mode-pill:active {
+    .filter-tab:active {
       transform: scale(0.95);
     }
-    .filter-tab.active,
-    .eq-preset.active,
-    .mode-pill.active {
+    .filter-tab.active {
       background: #f4f4f5;
       border-color: #ffffff;
       color: #09090b;
@@ -373,7 +352,7 @@
     /* Respect reduced motion */
     @media (prefers-reduced-motion: reduce) {
       html { scroll-behavior: auto !important; }
-      .reveal, .hero-enter, .card-enter, .track-swap, .section-pulse {
+      .reveal, .hero-enter, .card-enter, .section-pulse {
         opacity: 1 !important;
         transform: none !important;
         animation: none !important;
@@ -388,6 +367,7 @@
 <body class="min-h-screen antialiased selection:bg-white/25 selection:text-white">
   <!-- Navbar -->
   <header class="glass-nav sticky top-0 z-40">
+    <div class="relative">
     <div class="max-w-4xl mx-auto px-3 sm:px-5 h-12 sm:h-14 flex items-center justify-between gap-3">
       <a href="#top" class="flex items-center gap-2.5 shrink-0 group">
         <span class="w-7 h-7 rounded-full bg-black border border-white/15 overflow-hidden flex items-center justify-center group-hover:border-white/50 transition-colors shrink-0">
@@ -422,21 +402,23 @@
       </div>
     </div>
 
+    <div id="scroll-progress" aria-hidden="true"></div>
+    </div>
+
     <!-- Mobile Dropdown -->
-    <div id="mobile-menu" class="mobile-drawer md:hidden bg-[#0c0c0e]/95">
+    <div id="mobile-menu" class="mobile-drawer md:hidden">
       <div class="mobile-drawer-inner">
-        <div class="border-t border-white/12 px-4 py-3 flex flex-col gap-1 text-sm text-neutral-200">
-          <a href="#sekilas" data-nav="sekilas" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]"><span class="font-mono text-xs text-neutral-400 mr-2">01</span>Sekilas</a>
-          <a href="#tampilan" data-nav="tampilan" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]"><span class="font-mono text-xs text-neutral-400 mr-2">02</span>Tampilan</a>
-          <a href="#fitur" data-nav="fitur" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]"><span class="font-mono text-xs text-neutral-400 mr-2">03</span>Yang beda dari Metrolist</a>
-          <a href="#rilis" data-nav="rilis" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]"><span class="font-mono text-xs text-neutral-400 mr-2">04</span>Riwayat Rilis & Pasang</a>
-          <a href="#catatan" data-nav="catatan" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]"><span class="font-mono text-xs text-neutral-400 mr-2">05</span>Catatan Pembuat</a>
-          <a href="#faq" data-nav="faq" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]"><span class="font-mono text-xs text-neutral-400 mr-2">06</span>FAQ</a>
-          <a href="#kredit" data-nav="kredit" class="mobile-nav-link px-3 py-2 rounded-xl hover:bg-white/[0.08]"><span class="font-mono text-xs text-neutral-400 mr-2">07</span>Kredit</a>
+        <div class="max-w-4xl mx-auto border-t border-white/12 px-3 py-2.5 flex flex-col gap-1 text-sm text-neutral-200">
+          <a href="#sekilas" data-nav="sekilas" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-white/[0.08]"><span class="w-6 font-mono text-xs tabular-nums text-neutral-400 shrink-0">01</span><span>Sekilas</span></a>
+          <a href="#tampilan" data-nav="tampilan" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-white/[0.08]"><span class="w-6 font-mono text-xs tabular-nums text-neutral-400 shrink-0">02</span><span>Tampilan</span></a>
+          <a href="#fitur" data-nav="fitur" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-white/[0.08]"><span class="w-6 font-mono text-xs tabular-nums text-neutral-400 shrink-0">03</span><span>Yang beda dari Metrolist</span></a>
+          <a href="#rilis" data-nav="rilis" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-white/[0.08]"><span class="w-6 font-mono text-xs tabular-nums text-neutral-400 shrink-0">04</span><span>Riwayat Rilis &amp; Pasang</span></a>
+          <a href="#catatan" data-nav="catatan" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-white/[0.08]"><span class="w-6 font-mono text-xs tabular-nums text-neutral-400 shrink-0">05</span><span>Catatan Pembuat</span></a>
+          <a href="#faq" data-nav="faq" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-white/[0.08]"><span class="w-6 font-mono text-xs tabular-nums text-neutral-400 shrink-0">06</span><span>FAQ</span></a>
+          <a href="#kredit" data-nav="kredit" class="mobile-nav-link px-3 py-2.5 rounded-xl hover:bg-white/[0.08]"><span class="w-6 font-mono text-xs tabular-nums text-neutral-400 shrink-0">07</span><span>Kredit</span></a>
         </div>
       </div>
     </div>
-    <div id="scroll-progress" aria-hidden="true"></div>
   </header>
 
   <main id="top" class="relative z-10 max-w-4xl mx-auto px-3 sm:px-5 pb-12">
@@ -481,87 +463,29 @@
 
     <div class="section-divider"></div>
 
-    <!-- 01 · Sekilas + Interactive Mini Player Preview -->
+    <!-- 01 · Sekilas -->
     <section id="sekilas" class="section-block reveal py-6 sm:py-8 scroll-mt-16">
       <div class="flex items-center gap-2.5 mb-3.5">
         <span class="inline-flex items-center justify-center w-7 h-7 sm:w-8 sm:h-8 rounded-lg bg-white/[0.09] border border-white/20 font-mono text-xs font-bold text-white shrink-0">01</span>
         <h2 class="text-lg sm:text-xl font-bold tracking-tight text-white">Sekilas</h2>
       </div>
 
-      <div class="grid grid-cols-1 md:grid-cols-12 gap-3">
-        <!-- Intro card -->
-        <div class="glass-card rounded-2xl p-4 sm:p-5 md:col-span-7 flex flex-col justify-between">
-          <div>
-            <p class="text-neutral-200 text-xs sm:text-sm leading-relaxed">
-              Donnify adalah fork dari <a href="https://github.com/MetrolistGroup/Metrolist" target="_blank" rel="noopener noreferrer" class="text-white font-semibold underline decoration-white/30 underline-offset-2 hover:decoration-white">Metrolist</a>, klien YouTube Music yang bebas iklan. Mesin pemutarnya tetap Metrolist. Yang berubah adalah tampilannya: semuanya dibuat berlapis kaca, dan halaman profil serta pemutarnya dirombak.
-            </p>
+      <div class="glass-card rounded-2xl p-4 sm:p-5 space-y-4">
+        <p class="text-neutral-200 text-xs sm:text-sm leading-relaxed">
+          Donnify adalah fork dari <a href="https://github.com/MetrolistGroup/Metrolist" target="_blank" rel="noopener noreferrer" class="text-white font-semibold underline decoration-white/30 underline-offset-2 hover:decoration-white">Metrolist</a>, klien YouTube Music yang bebas iklan. Mesin pemutarnya tetap Metrolist. Yang berubah adalah tampilannya: semuanya dibuat berlapis kaca, dan halaman profil serta pemutarnya dirombak.
+        </p>
+        <div class="grid grid-cols-3 gap-2 sm:gap-3">
+          <div class="rounded-xl bg-white/[0.055] border border-white/15 p-2.5 sm:p-3 text-center">
+            <p class="text-sm sm:text-base font-bold text-white leading-tight">7 Widget</p>
+            <p class="text-[10px] sm:text-[11px] text-neutral-400 mt-0.5 leading-snug">Awalan <code class="font-mono text-neutral-200">Glass:</code></p>
           </div>
-          <div class="mt-4 grid grid-cols-3 gap-2">
-            <div class="rounded-xl bg-white/[0.055] border border-white/15 p-2.5">
-              <p class="text-sm sm:text-base font-bold text-white leading-tight">7 Widget</p>
-              <p class="text-[10px] text-neutral-400 mt-0.5 leading-snug">Awalan <code class="font-mono text-neutral-200">Glass:</code></p>
-            </div>
-            <div class="rounded-xl bg-white/[0.055] border border-white/15 p-2.5">
-              <p class="text-sm sm:text-base font-bold text-white leading-tight">18 Preset</p>
-              <p class="text-[10px] text-neutral-400 mt-0.5 leading-snug">Bentuk suara siap pakai</p>
-            </div>
-            <div class="rounded-xl bg-white/[0.055] border border-white/15 p-2.5">
-              <p class="text-sm sm:text-base font-bold text-white leading-tight">Auto Build</p>
-              <p class="text-[10px] text-neutral-400 mt-0.5 leading-snug">GitHub Actions</p>
-            </div>
+          <div class="rounded-xl bg-white/[0.055] border border-white/15 p-2.5 sm:p-3 text-center">
+            <p class="text-sm sm:text-base font-bold text-white leading-tight">18 Preset</p>
+            <p class="text-[10px] sm:text-[11px] text-neutral-400 mt-0.5 leading-snug">Bentuk suara siap pakai</p>
           </div>
-        </div>
-
-        <!-- Tactile Interactive Mini Player Demo Card -->
-        <div id="mini-player-card" class="glass-card rounded-2xl p-4 md:col-span-5 flex flex-col justify-between gap-3">
-          <div class="flex items-center justify-between gap-2">
-            <span class="font-mono text-[10px] uppercase tracking-wider text-neutral-400">Simulasi UI Pemutar</span>
-            <div class="inline-flex rounded-full glass-pill p-0.5 text-[10px] font-semibold" role="group" aria-label="Mode pemutar">
-              <button type="button" data-mode="audio" class="mode-pill active px-2 py-0.5 rounded-full transition-colors">Audio</button>
-              <button type="button" data-mode="video" class="mode-pill px-2 py-0.5 rounded-full text-neutral-300 transition-colors">Video</button>
-            </div>
-          </div>
-
-          <div class="flex items-center gap-3">
-            <div class="w-11 h-11 rounded-xl bg-white/[0.08] border border-white/20 flex items-center justify-center shrink-0">
-              <div id="eq-bars" class="flex items-end gap-[3px] h-5" aria-hidden="true">
-                <span class="eq-bar" style="--eq-dur:0.62s;--eq-max:0.9"></span>
-                <span class="eq-bar" style="--eq-dur:0.48s;--eq-max:1"></span>
-                <span class="eq-bar" style="--eq-dur:0.74s;--eq-max:0.75"></span>
-                <span class="eq-bar" style="--eq-dur:0.55s;--eq-max:0.88"></span>
-              </div>
-            </div>
-            <div class="min-w-0 flex-1">
-              <p id="demo-track-title" class="text-xs sm:text-sm font-bold text-white truncate">Midnight Glass</p>
-              <p id="demo-track-meta" class="font-mono text-[10px] text-neutral-400 truncate">Preset: Bass tebal · Audio</p>
-            </div>
-            <div class="flex items-center gap-1 shrink-0">
-              <button id="demo-prev-btn" type="button" aria-label="Lagu sebelumnya" class="w-7 h-7 rounded-full glass-pill flex items-center justify-center text-neutral-200 hover:text-white text-xs">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6 8.5 6V6z"/></svg>
-              </button>
-              <button id="demo-play-btn" type="button" aria-label="Putar atau jeda simulasi" class="w-8 h-8 rounded-full bg-white text-black flex items-center justify-center hover:bg-neutral-200 transition-colors">
-                <svg id="demo-icon-play" class="w-3.5 h-3.5 ml-0.5" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
-                <svg id="demo-icon-pause" class="w-3.5 h-3.5 hidden" viewBox="0 0 24 24" fill="currentColor"><path d="M6 5h4v14H6zm8 0h4v14h-4z"/></svg>
-              </button>
-              <button id="demo-next-btn" type="button" aria-label="Lagu berikutnya" class="w-7 h-7 rounded-full glass-pill flex items-center justify-center text-neutral-200 hover:text-white text-xs">
-                <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
-              </button>
-            </div>
-          </div>
-
-          <div class="space-y-2">
-            <div class="flex items-center gap-2 font-mono text-[10px] text-neutral-400">
-              <span id="demo-time-cur">0:24</span>
-              <div class="flex-1 h-1 rounded-full bg-white/15 overflow-hidden">
-                <div id="demo-progress-bar" class="h-full bg-white rounded-full transition-all duration-300" style="width: 24%;"></div>
-              </div>
-              <span id="demo-time-dur">3:12</span>
-            </div>
-            <div class="flex flex-wrap gap-1.5" aria-label="Preset equalizer">
-              <button type="button" data-preset="Bass tebal" class="eq-preset active glass-pill text-[10px] font-semibold px-2 py-0.5 rounded-full transition-colors">Bass tebal</button>
-              <button type="button" data-preset="Lo-fi" class="eq-preset glass-pill text-[10px] font-semibold px-2 py-0.5 rounded-full text-neutral-300 transition-colors">Lo-fi</button>
-              <button type="button" data-preset="Pelan + gema" class="eq-preset glass-pill text-[10px] font-semibold px-2 py-0.5 rounded-full text-neutral-300 transition-colors">Pelan + gema</button>
-            </div>
+          <div class="rounded-xl bg-white/[0.055] border border-white/15 p-2.5 sm:p-3 text-center">
+            <p class="text-sm sm:text-base font-bold text-white leading-tight">Auto Build</p>
+            <p class="text-[10px] sm:text-[11px] text-neutral-400 mt-0.5 leading-snug">GitHub Actions</p>
           </div>
         </div>
       </div>
@@ -954,65 +878,11 @@
       }
     ];
 
-    const DEMO_TRACKS = [
-      { title: 'Midnight Glass', dur: 192, cur: 24 },
-      { title: 'Obsidian Echo', dur: 215, cur: 48 },
-      { title: 'Static Rain', dur: 178, cur: 15 }
-    ];
-    let trackIdx = 0;
-    let isPlaying = false;
-    let currentMode = 'Audio';
-    let currentPreset = 'Bass tebal';
-    let demoTimer = null;
-
-    function formatTime(sec) {
-      const m = Math.floor(sec / 60);
-      const s = sec % 60;
-      return `${m}:${String(s).padStart(2, '0')}`;
-    }
-
-    function pulseElement(el, cls = 'track-swap') {
+    function pulseElement(el, cls = 'section-pulse') {
       if (!el) return;
       el.classList.remove(cls);
       void el.offsetWidth;
       el.classList.add(cls);
-    }
-
-    function updateDemoPlayer(animate = false) {
-      const t = DEMO_TRACKS[trackIdx];
-      const titleEl = document.getElementById('demo-track-title');
-      const metaEl = document.getElementById('demo-track-meta');
-      titleEl.textContent = t.title;
-      metaEl.textContent = `Preset: ${currentPreset} · ${currentMode}`;
-      if (animate) {
-        pulseElement(titleEl);
-        pulseElement(metaEl);
-      }
-      document.getElementById('demo-time-cur').textContent = formatTime(t.cur);
-      document.getElementById('demo-time-dur').textContent = formatTime(t.dur);
-      document.getElementById('demo-progress-bar').style.width = `${Math.min(100, (t.cur / t.dur) * 100).toFixed(1)}%`;
-
-      const eq = document.getElementById('eq-bars');
-      eq.classList.toggle('eq-playing', isPlaying);
-      document.getElementById('demo-icon-play').classList.toggle('hidden', isPlaying);
-      document.getElementById('demo-icon-pause').classList.toggle('hidden', !isPlaying);
-    }
-
-    function toggleDemoPlay() {
-      isPlaying = !isPlaying;
-      if (demoTimer) {
-        clearInterval(demoTimer);
-        demoTimer = null;
-      }
-      if (isPlaying) {
-        demoTimer = setInterval(() => {
-          const t = DEMO_TRACKS[trackIdx];
-          t.cur += 1;
-          if (t.cur >= t.dur) t.cur = 0;
-          updateDemoPlayer();
-        }, 1000);
-      }
-      updateDemoPlayer();
     }
 
     function formatRelativeDate(iso) {
@@ -1195,40 +1065,12 @@
 
       renderGallery();
       renderFeatures('all');
-      updateDemoPlayer();
       fetchReleases();
 
       // Carousel arrows
       const carousel = document.getElementById('gallery-grid');
       document.getElementById('carousel-prev').addEventListener('click', () => carousel.scrollBy({ left: -240, behavior: 'smooth' }));
       document.getElementById('carousel-next').addEventListener('click', () => carousel.scrollBy({ left: 240, behavior: 'smooth' }));
-
-      // Interactive mini player controls
-      document.getElementById('demo-play-btn').addEventListener('click', toggleDemoPlay);
-      document.getElementById('demo-prev-btn').addEventListener('click', () => {
-        trackIdx = (trackIdx - 1 + DEMO_TRACKS.length) % DEMO_TRACKS.length;
-        updateDemoPlayer(true);
-      });
-      document.getElementById('demo-next-btn').addEventListener('click', () => {
-        trackIdx = (trackIdx + 1) % DEMO_TRACKS.length;
-        updateDemoPlayer(true);
-      });
-      document.querySelectorAll('.mode-pill').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.mode-pill').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          currentMode = btn.dataset.mode === 'video' ? 'Video' : 'Audio';
-          updateDemoPlayer(true);
-        });
-      });
-      document.querySelectorAll('.eq-preset').forEach((btn) => {
-        btn.addEventListener('click', () => {
-          document.querySelectorAll('.eq-preset').forEach((b) => b.classList.remove('active'));
-          btn.classList.add('active');
-          currentPreset = btn.dataset.preset;
-          updateDemoPlayer(true);
-        });
-      });
 
       // Filter tabs
       document.querySelectorAll('.filter-tab').forEach((tab) => {
