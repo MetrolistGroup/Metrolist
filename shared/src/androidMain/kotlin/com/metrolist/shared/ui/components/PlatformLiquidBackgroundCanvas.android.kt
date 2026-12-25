@@ -626,6 +626,7 @@ private class ArtworkShaderRenderer {
     private val textures = linkedMapOf<TextureKey, BitmapShader>()
     private var lastTexture: BitmapShader? = null
     private var lastRatio: Float = 1f
+    private var lastCropOverride: ArtworkCropRect? = null
     var textureVersion by mutableIntStateOf(0)
         private set
 
@@ -640,6 +641,7 @@ private class ArtworkShaderRenderer {
         radius: Int,
         liquid: Boolean,
         bitmapShader: BitmapShader,
+        cropOverride: ArtworkCropRect? = null,
     ) {
         val key = TextureKey(image, radius, liquid)
         textures.remove(key)
@@ -647,6 +649,7 @@ private class ArtworkShaderRenderer {
         textures[key] = bitmapShader
         lastTexture = bitmapShader
         if (image.height > 0) lastRatio = image.width.toFloat() / image.height
+        lastCropOverride = cropOverride
         textureVersion++
     }
 
@@ -678,6 +681,17 @@ private class ArtworkShaderRenderer {
             val cached = cachedTexture(active, radius, style == null)
             val activeTexture = cached ?: lastTexture ?: return false
             val activeRatio = if (cached != null) ratio else lastRatio
+            if (cached != null) {
+                lastTexture = cached
+                lastRatio = ratio
+                lastCropOverride = style?.cropOverride
+            }
+            val activeCrop =
+                if (cached != null) {
+                    crop
+                } else {
+                    artworkCrop(w, h, activeRatio, style?.copy(cropOverride = lastCropOverride) ?: ArtworkBackdropStyle(0f))
+                }
             val previousTexture =
                 previous?.let { cachedTexture(it, radius, style == null) } ?: activeTexture
             val previousRatio =
@@ -695,7 +709,7 @@ private class ArtworkShaderRenderer {
             shader.setFloatUniform("sines", sin(angles[0]), sin(angles[1]), sin(angles[2]))
             shader.setFloatUniform("crossfade", if (previous == null) 1f else alpha)
             shader.setFloatUniform("liquid", if (style == null) 1f else 0f)
-            shader.setFloatUniform("crop", crop)
+            shader.setFloatUniform("crop", activeCrop)
             shader.setFloatUniform("treatment", style?.scrimAlpha ?: 0f, if (style?.lyricsGradient == true) 1f else 0f, 0f, 0f)
             shader.setFloatUniform("mirror", (style?.mirrorSeam ?: 0f) * h, (style?.mirrorFadeStart ?: 0f) * h)
             paint.shader = shader
@@ -731,7 +745,13 @@ internal actual fun PlatformArtworkBackgroundCanvas(
                     val software = toSoftwareBitmap(rawBitmap)
                     buildBlurredShader(software, radius, liquid = false)
                 }
-            renderer.putTexture(rawBitmap, radius, liquid = false, bitmapShader = built)
+            renderer.putTexture(
+                rawBitmap,
+                radius,
+                liquid = false,
+                bitmapShader = built,
+                cropOverride = style.cropOverride,
+            )
         }
         Canvas(modifier.fillMaxSize().onSizeChanged { viewportSize = it }) {
             // Read version so Canvas invalidates when the background blur finishes.

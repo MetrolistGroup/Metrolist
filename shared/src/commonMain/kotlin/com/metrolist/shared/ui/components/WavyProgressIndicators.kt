@@ -157,7 +157,7 @@ fun WavyCircularProgressIndicator(
 
                     // Draw inactive track arc with gap clearance when not full.
                     if (p < 1f) {
-                        val trackGap = if (p > 0f) min(gapDeg, sweepDeg) else 0f
+                        val trackGap = if (sweepDeg > 0.1f) gapDeg else 0f
                         val trackStart = startDeg + sweepDeg + trackGap
                         val trackSweep = (360f - sweepDeg - trackGap * 2f).coerceAtLeast(0f)
                         if (trackSweep > 0.5f) {

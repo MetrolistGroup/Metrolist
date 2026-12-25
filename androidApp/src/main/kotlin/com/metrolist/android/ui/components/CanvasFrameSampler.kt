@@ -6,12 +6,14 @@ internal class CanvasFrameSampler(
     private val intervalMs: Long = 100L,
     private val maxSide: Int = 48,
     private val maxLetterboxChecks: Int = 4,
+    private val maxDarkLetterboxChecks: Int = 8,
     private val revalidateIntervalMs: Long = 2_000L,
 ) {
     private var lastSampleMs: Long? = null
     private var lastLetterboxCheckMs: Long = 0L
-    private var pixelBuffer = IntArray(0)
+    private var nextUnsettledProbeMs: Long = 0L
     private var letterboxSamplesChecked = 0
+    private var consecutiveDarkSamples = 0
     private var resetGeneration = 0
 
     @Volatile
@@ -27,7 +29,9 @@ internal class CanvasFrameSampler(
         resetGeneration++
         lastSampleMs = null
         lastLetterboxCheckMs = 0L
+        nextUnsettledProbeMs = 0L
         letterboxSamplesChecked = 0
+        consecutiveDarkSamples = 0
         letterboxSettled = false
     }
 
@@ -35,7 +39,7 @@ internal class CanvasFrameSampler(
         nowMs: Long,
         allowPeriodicRevalidate: Boolean,
     ): Boolean {
-        if (!letterboxSettled) return true
+        if (!letterboxSettled) return nowMs >= nextUnsettledProbeMs
         return allowPeriodicRevalidate && nowMs - lastLetterboxCheckMs >= revalidateIntervalMs
     }
 
@@ -80,10 +84,24 @@ internal class CanvasFrameSampler(
     ) {
         if (isNonBlack) {
             lastLetterboxCheckMs = nowMs
+            nextUnsettledProbeMs = 0L
+            consecutiveDarkSamples = 0
             letterboxSamplesChecked++
             if (letterboxSamplesChecked >= maxLetterboxChecks) {
                 letterboxSettled = true
             }
+        } else if (!letterboxSettled) {
+            consecutiveDarkSamples++
+            if (consecutiveDarkSamples >= maxDarkLetterboxChecks) {
+                lastLetterboxCheckMs = nowMs
+                letterboxSettled = true
+            } else {
+                val backoffShift = (consecutiveDarkSamples - 3).coerceIn(0, 4)
+                val backoffMs = (intervalMs shl backoffShift).coerceAtMost(revalidateIntervalMs)
+                nextUnsettledProbeMs = nowMs + backoffMs
+            }
+        } else {
+            lastLetterboxCheckMs = nowMs
         }
     }
 
