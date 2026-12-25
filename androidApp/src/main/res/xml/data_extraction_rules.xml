@@ -13,8 +13,8 @@
         <exclude domain="file" path="animated_cover_video_cache" />
         <exclude domain="root" path="app_webview" />
         <exclude domain="database" path="exoplayer_internal.db" />
-        <exclude domain="external" path="Metrolist/Downloads" />
-        <exclude domain="external" path="Metrolist/Cache" />
+        <exclude domain="external" path="MusicHunt/Downloads" />
+        <exclude domain="external" path="MusicHunt/Cache" />
     </cloud-backup>
     <device-transfer>
         <exclude domain="file" path="datastore/settings.preferences_pb" />
@@ -29,7 +29,7 @@
         <exclude domain="file" path="animated_cover_video_cache" />
         <exclude domain="root" path="app_webview" />
         <exclude domain="database" path="exoplayer_internal.db" />
-        <exclude domain="external" path="Metrolist/Downloads" />
-        <exclude domain="external" path="Metrolist/Cache" />
+        <exclude domain="external" path="MusicHunt/Downloads" />
+        <exclude domain="external" path="MusicHunt/Cache" />
     </device-transfer>
 </data-extraction-rules>

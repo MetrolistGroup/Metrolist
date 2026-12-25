@@ -142,7 +142,7 @@
     <string name="save">Spara</string>
     <string name="edit_playlist">Redigera spellista</string>
     <string name="edit_playlist_cover">Redigera spellisteomslag</string>
-    <string name="playlist_cover_local">Endast i Metrolist</string>
+    <string name="playlist_cover_local">Endast i MusicHunt</string>
     <string name="playlist_cover_local_description">Byt omslag på den här enheten utan att ändra YouTube Music.</string>
     <string name="playlist_cover_youtube">Synkronisera med YouTube Music</string>
     <string name="edit_playlist_cover_note">För att synkronisera ett omslag för en spellista i YouTube Music krävs ett Google-konto som har verifierats med ett telefonnummer.</string>
@@ -371,7 +371,7 @@
     <string name="devmode_already_active" translatable="true">Utvecklarläget är redan aktiverat</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">Aktivera Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Lyssna på Metrolist</string>
+    <string name="discord_listen_to_metrolist">Lyssna på MusicHunt</string>
     <string name="discord_login_description">Anslut ditt Discord-konto</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Läge</string>
@@ -382,7 +382,7 @@
     <string name="discord_status_authorized">Auktoriserad</string>
     <string name="discord_activity_sharing_hint">Om andra inte kan se din musik, kontrollera ”Dela min aktivitet” i Discord-inställningarna för det här kontot.</string>
     <string name="discord_error_denied">Auktorisering nekad av Discord.</string>
-    <string name="discord_error_connection_failed">Det gick inte att ansluta till Discord. Metrolist kommer försöka igen automatiskt.</string>
+    <string name="discord_error_connection_failed">Det gick inte att ansluta till Discord. MusicHunt kommer försöka igen automatiskt.</string>
     <string name="discord_error_no_browser">Det finns ingen app tillgänglig för att öppna Discord-auktoriseringen.</string>
     <string name="discord_browsing">Bläddring</string>
     <string name="discord_error_token_exchange_failed">Utbyte av token misslyckades. Försök igen.</string>
@@ -424,8 +424,8 @@
     <string name="settings_application_about">Appen och Om oss</string>
     <string name="settings_open_supported_links_title">Öppna stödda länkar</string>
     <string name="settings_updates_title">Uppdateringar</string>
-    <string name="settings_updates_available_description">En ny uppdatering för Metrolist finns tillgänglig</string>
-    <string name="settings_about_title">Om Metrolist</string>
+    <string name="settings_updates_available_description">En ny uppdatering för MusicHunt finns tillgänglig</string>
+    <string name="settings_about_title">Om MusicHunt</string>
     <string name="metro_easter_egg_enabled">🚇 Välkommen till Metron! Se upp för glappet.</string>
     <string name="metro_easter_egg_disabled">Metro-läge inaktiverat</string>
     <string name="metro_easter_egg_title">Metro-läge</string>
@@ -502,7 +502,7 @@
     <string name="app_icon_lavender">Lavendel</string>
     <string name="app_icon_grape">Lila</string>
     <string name="app_font_choose">Välj typsnittsfil</string>
-    <string name="app_font_picker_desc">Välj en TTF- eller OTF-fil. Metrolist kopierar den till appens privata lagringsutrymme.</string>
+    <string name="app_font_picker_desc">Välj en TTF- eller OTF-fil. MusicHunt kopierar den till appens privata lagringsutrymme.</string>
     <string name="app_font_system">Systemets standardinställning</string>
     <string name="app_font_applied">Använder %1$s</string>
     <string name="app_font_invalid">Det gick inte att använda det typsnittet. Välj en giltig TTF- eller OTF-fil som är mindre än 20 MB.</string>
@@ -664,7 +664,7 @@
     <string name="backup_restore_title">Säkerhetskopiering och importering</string>
     <string name="spotify_sign_in">Logga in på Spotify</string>
     <string name="spotify_sign_in_again">Logga in igen</string>
-    <string name="spotify_choose_playlists_supporting">Välj de spellistor du vill importera till Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">Välj de spellistor du vill importera till MusicHunt.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d spellista vald</item>
         <item quantity="other">%1$d spellistor valda</item>
@@ -692,7 +692,7 @@
     <string name="backup_restore_export_desc">Exportera inställningar, biblioteksdatabas, spellistor, gillamarkeringar och historik till en zip-fil</string>
     <string name="backup_share_title">Dela säkerhetskopia</string>
     <string name="backup_share_desc">Skapa en säkerhetskopia och skicka den direkt till en annan app</string>
-    <string name="backup_restore_import_desc">Återställ en Metrolist-säkerhetskopia. Appen startar om efter en lyckad återställning.</string>
+    <string name="backup_restore_import_desc">Återställ en MusicHunt-säkerhetskopia. Appen startar om efter en lyckad återställning.</string>
     <string name="backup_restore_busy">Arbetar…</string>
     <string name="automatic_backup">Automatisk säkerhetskopiering</string>
     <string name="automatic_backup_description">Spara en lokal säkerhetskopia automatiskt och behåll de 10 senaste kopiorna.</string>
@@ -700,7 +700,7 @@
     <string name="automatic_backup_daily">Varje dag</string>
     <string name="automatic_backup_weekly">Varje vecka</string>
     <string name="automatic_backup_monthly">Varje månad</string>
-    <string name="automatic_backup_location">Säkerhetskopior stannar på den här enheten. Mobila operativsystem kan komma att skjuta upp dem. Säkerhetskopior på datorn körs medan Metrolist är öppet.</string>
+    <string name="automatic_backup_location">Säkerhetskopior stannar på den här enheten. Mobila operativsystem kan komma att skjuta upp dem. Säkerhetskopior på datorn körs medan MusicHunt är öppet.</string>
     <string name="automatic_backup_restore">Återställ en automatisk säkerhetskopia</string>
     <string name="automatic_backup_restore_empty">Inga automatiska säkerhetskopior finns tillgängliga.</string>
     <string name="automatic_backup_restore_desc">Välj en sparad automatisk säkerhetskopia att återställa.</string>
@@ -716,7 +716,7 @@
     <string name="foreign_import_error_generic">Säkerhetskopian kunde inte importeras</string>
     <string name="backup_sensitive_title">Känslig säkerhetskopia</string>
     <string name="backup_sensitive_message">Säkerhetskopior innehåller dina API-nycklar, kontouppgifter, autentiseringscookies, sessionstoken och annan känslig information. Den som kommer över denna fil kommer att kunna få åtkomst till dina konton. Förvara den säkert och DELA DEN ALDRIG MED NÅGON.</string>
-    <string name="restore_in_progress">Återställer din säkerhetskopia…\nMetrolist startar om automatiskt.</string>
+    <string name="restore_in_progress">Återställer din säkerhetskopia…\nMusicHunt startar om automatiskt.</string>
     <string name="scrobble_tap_to_disconnect">Tryck för att koppla från</string>
     <string name="scrobble_enable">Aktivera scrobbling</string>
     <string name="scrobble_now_playing">Spelar nu uppdateringar</string>
@@ -740,7 +740,7 @@
     <string name="fetched_lyrics">Hämtad låttext</string>
     <string name="clear_fetched_lyrics">Glöm hämtade låttexter</string>
     <string name="clear_fetched_lyrics_description">Hämta låttexter på nytt från dina nuvarande leverantörer. Dina egna låttexter, låttexter som du har valt för en låt samt tidsförskjutningar för låttexter finns kvar.</string>
-    <string name="restore_database_incompatible">Denna säkerhetskopia använder databasversion %1$d, men appen har stöd för upp till version %2$d. Uppdatera Metrolist och försök igen.</string>
+    <string name="restore_database_incompatible">Denna säkerhetskopia använder databasversion %1$d, men appen har stöd för upp till version %2$d. Uppdatera MusicHunt och försök igen.</string>
     <string name="restore_failed_detail">Det gick inte att återställa säkerhetskopian vid steget %1$s.\n\nOrsak: %2$s</string>
     <string name="restore_error_unknown">Inga ytterligare uppgifter finns tillgängliga.</string>
     <string name="restore_stage_reading_backup">Läser säkerhetskopian</string>
@@ -812,36 +812,36 @@
     <string name="updates_title">Appuppdatering</string>
     <string name="updates_check">Sök efter uppdateringar</string>
     <string name="updates_checking">Söker efter uppdateringar…</string>
-    <string name="updates_no_updates">Din Metrolist är uppdaterad</string>
+    <string name="updates_no_updates">Din MusicHunt är uppdaterad</string>
     <string name="updates_error">Kunde inte kontrollera efter uppdateringar</string>
-    <string name="updates_status_current">Uppdaterade till Metrolist %1$s</string>
+    <string name="updates_status_current">Uppdaterade till MusicHunt %1$s</string>
     <string name="updates_auto_check">Sök automatiskt efter uppdateringar</string>
     <string name="updates_notifications">Aktivera uppdateringsaviseringar</string>
     <string name="updates_changelogs">Ändringsloggar</string>
     <string name="updates_last_check">Senaste lyckade sökningen efter uppdateringar</string>
     <string name="updates_pending_title">Väntar på uppdatering</string>
-    <string name="updates_version">Metrolist-version</string>
+    <string name="updates_version">MusicHunt-version</string>
     <string name="updates_size">Uppdateringsstorlek</string>
     <string name="updates_date">Datum</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
     <string name="updates_changelog">Ändringslogg</string>
     <string name="updates_install">Installera</string>
     <string name="updates_retry">Försök igen</string>
-    <string name="updates_available_title">Metrolist %1$s är tillgänglig</string>
+    <string name="updates_available_title">MusicHunt %1$s är tillgänglig</string>
     <string name="updates_available_message">Tryck på Uppdatera för att ladda ner uppdateringen och fortsätt till Androids installationsprogram.</string>
     <string name="updates_changelog_preview">Vad är nytt</string>
     <string name="updates_pending_parenthetical">(uppdatering väntas)</string>
     <string name="update_pending">Uppdatering väntas</string>
     <string name="updates_action">Uppdatera</string>
-    <string name="updates_notification_title">Metrolist %1$s är redo</string>
+    <string name="updates_notification_title">MusicHunt %1$s är redo</string>
     <string name="updates_notification_text">Tryck för att ladda ned och installera uppdateringen</string>
     <string name="updates_channel_name">Appuppdateringar</string>
-    <string name="updates_channel_description">Aviseringar om nya Metrolist-versioner</string>
+    <string name="updates_channel_description">Aviseringar om nya MusicHunt-versioner</string>
     <string name="updates_download_failed">Uppdateringen kunde inte laddas ner.</string>
     <string name="updates_digest_failed">Den nedladdade uppdateringen stämde inte överens med GitHub:s kontrollsumma.</string>
     <string name="updates_installer_failed">Androids paketinstallerare är inte tillgänglig eller installation av appar är begränsad på denna enhet.</string>
     <string name="updates_release_unavailable">Denna utgåva innehåller inte någon kompatibel APK-fil.</string>
-    <string name="updates_release_notes_title">Nyheter i Metrolist %1$s</string>
+    <string name="updates_release_notes_title">Nyheter i MusicHunt %1$s</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">Enhetsanslutning</string>
     <string name="device_connect_summary">Parkoppla betrodda enheter i ditt lokala nätverk. Anslutningarna krypteras med ECDH och AES-GCM.</string>
@@ -858,7 +858,7 @@
     <string name="device_connect_grant_permission">Bevilja tillstånd</string>
     <!-- Crash report -->
     <!-- Side Menu -->
-    <string name="side_menu_welcome">Välkommen till Metrolist</string>
+    <string name="side_menu_welcome">Välkommen till MusicHunt</string>
     <!-- Android UI strings -->
     <string name="action_cannot_be_undone">Denna åtgärd kan inte ångras.</string>
     <string name="add">Lägg till</string>
@@ -1347,7 +1347,7 @@
     <string name="play_pause">Spela/Paus</string>
     <string name="next">Nästa</string>
     <string name="not_playing">Ingen låt spelas</string>
-    <string name="tap_to_play">Tryck för att öppna Metrolist</string>
+    <string name="tap_to_play">Tryck för att öppna MusicHunt</string>
     <string name="widget_description">Widget för musikspelare med uppspelningskontroller</string>
     <string name="turntable_widget_description">Cirkulär omslagswidget med uppspelningskontroller</string>
     <string name="widget_music_player">Musikspelare</string>
@@ -1430,8 +1430,8 @@
     <string name="onboarding_migration_title">Ditt v13-bibliotek finns här</string>
     <string name="onboarding_migration_description">Vi hittade en fristående Metrolist-databas. Migrera spellistor, historik, gillanden och bibliotekdata på plats. Din originaldatabas förblir återställningsbar om migreringen misslyckas.</string>
     <string name="onboarding_migration_complete_title">Ditt konto har migrerats</string>
-    <string name="onboarding_migration_complete_description">Ditt konto, spellistor, historik, gillanden och biblioteksdata är redo i denna version av Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Hjälp oss att förbättra Metrolist</string>
+    <string name="onboarding_migration_complete_description">Ditt konto, spellistor, historik, gillanden och biblioteksdata är redo i denna version av MusicHunt.</string>
+    <string name="onboarding_crash_reports_title">Hjälp oss att förbättra MusicHunt</string>
     <string name="onboarding_crash_reports_description">Dela valfria diagnosdata via Sentry för att hjälpa oss att hitta och lösa problem snabbare. Du kan ändra detta när som helst i Inställningar.</string>
     <string name="onboarding_notifications_title">Tillåt aviseringar</string>
     <string name="onboarding_notifications_description">Aktivera aviseringar för uppspelning och nedladdningar.</string>
@@ -1448,7 +1448,7 @@
     <string name="onboarding_finish_description">Installationen är klar. Börja lyssna, eller ta med ditt konto och dina data först.</string>
     <string name="finish">Slutför</string>
     <string name="onboarding_restore_backup">Återställ från säkerhetskopiering</string>
-    <string name="onboarding_settings_hint">Ändra Metrolists inställningar i menyn uppe till höger.</string>
+    <string name="onboarding_settings_hint">Ändra MusicHunts inställningar i menyn uppe till höger.</string>
     <string name="onboarding_no_saved_accounts">Inga länkade konton hittades.</string>
     <string name="onboarding_account_picture">%1$s profilbild</string>
     <string name="migrated">Flyttad</string>
@@ -1562,7 +1562,7 @@
     <string name="menu_miniplayer">Minispelare</string>
     <string name="menu_keyboard_shortcuts">Kortkommandon</string>
     <string name="menu_report_issue">Rapportera ett fel…</string>
-    <string name="menu_about_metrolist">Om Metrolist</string>
+    <string name="menu_about_metrolist">Om MusicHunt</string>
     <string name="menu_song">Sång</string>
     <string name="menu_stop">Stoppa</string>
     <string name="menu_shuffle_on">På</string>
@@ -1612,7 +1612,7 @@
     <string name="join_room">Gå med i rummet</string>
     <!-- Desktop: onboarding -->
     <string name="log_in">Logga in</string>
-    <string name="onboarding_backup_picker_title">Återställ Metrolist-säkerhetskopia</string>
+    <string name="onboarding_backup_picker_title">Återställ MusicHunt-säkerhetskopia</string>
     <string name="onboarding_backup_picker_error">Kunde inte öppna väljaren för säkerhetskopior: %1$s</string>
     <string name="onboarding_backup_restore_failed">Återställning misslyckades: %1$s</string>
     <!-- Desktop: misc -->
@@ -1672,7 +1672,7 @@
     </plurals>
     <!-- Desktop: misc additions for i18n -->
     <string name="app_data">Appdata</string>
-    <string name="create_backup_dialog_title">Skapa Metrolistsäkerhetskopia</string>
+    <string name="create_backup_dialog_title">Skapa MusicHuntsäkerhetskopia</string>
     <string name="backup_created">Säkerhetskopia skapad</string>
     <string name="backup_failed">Säkerhetskopiering misslyckades: %1$s</string>
     <string name="could_not_open_file_picker">Kunde inte öppna filväljare: %1$s</string>
@@ -1695,7 +1695,7 @@
     <!-- Desktop state / cache / update / sidebar / logs -->
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Förlopp för import av spellistor</string>
-    <string name="startup_error_title">Fel vid start av Metrolist</string>
+    <string name="startup_error_title">Fel vid start av MusicHunt</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -1712,7 +1712,7 @@
     <string name="available_devices">Tillgängliga enheter</string>
     <string name="no_device_connected">Ingen enhet ansluten</string>
     <string name="no_device_found">Ingen enhet hittades</string>
-    <string name="no_compatible_devices">Ingen enhet som är kompatibel med Google Cast, FCast, DLNA eller Metrolist hittades.</string>
+    <string name="no_compatible_devices">Ingen enhet som är kompatibel med Google Cast, FCast, DLNA eller MusicHunt hittades.</string>
     <string name="show_player_cast_button">Visa cast-knapp</string>
     <string name="show_player_video_button">Visa ljud-/videoväljare</string>
     <string name="onboarding_language_lyrics_description">Välj appens språk och hur låttexter visas.</string>
@@ -1753,7 +1753,7 @@
     <string name="onboarding_continue_without_migration">Fortsätt med ett tomt bibliotek</string>
     <string name="onboarding_migration_recovery_description">Du kan försöka igen eller fortsätta med ett tomt bibliotek. En återställningskopia av den ursprungliga databasen sparas på den här enheten. Du kan återställa en säkerhetskopia efter konfigurationen.</string>
     <string name="onboarding_migration_failed">Det gick inte att förbereda ditt bibliotek. Dina ursprungliga data har bevarats.</string>
-    <string name="onboarding_library_migrated_description">Dina spellistor, din historik, dina gillamarkeringar och dina biblioteksdata är redo i den här versionen av Metrolist.</string>
+    <string name="onboarding_library_migrated_description">Dina spellistor, din historik, dina gillamarkeringar och dina biblioteksdata är redo i den här versionen av MusicHunt.</string>
     <string name="onboarding_notifications_denied">Aviseringar är avstängda. Du kan aktivera dem senare i Androids appinställningar eller välja Nej för att fortsätta.</string>
     <string name="mini_player_video_prerequisite">Aktivera först Spela upp musikvideor i uppspelningsinställningarna</string>
     <string name="download_folder_access_failed">Det gick inte att spara åtkomstbehörigheten till den här mappen. Välj en mapp med läs- och skrivbehörighet.</string>
@@ -1778,9 +1778,9 @@
     <string name="updates_notification_settings">Androids aviseringsinställningar</string>
     <string name="widget_recognizer_open_result">Öppna identifierad låt</string>
     <string name="statistics_load_failed">Det gick inte att uppdatera statistiken. Försök igen.</string>
-    <string name="desktop_platform_unsupported">Det här operativsystemet stöds inte av Metrolist. Använd Windows 10 eller senare, macOS eller en annan Linux-distribution än Omarchy.</string>
+    <string name="desktop_platform_unsupported">Det här operativsystemet stöds inte av MusicHunt. Använd Windows 10 eller senare, macOS eller en annan Linux-distribution än Omarchy.</string>
     <string name="shortcut_toggle_expanded">Expandera eller minimera spelaren</string>
-    <string name="desktop_display_unavailable">Metrolist kunde inte ansluta till den här sessionens X-skärm. Starta appen från din skrivbordssession med DISPLAY inställt.</string>
+    <string name="desktop_display_unavailable">MusicHunt kunde inte ansluta till den här sessionens X-skärm. Starta appen från din skrivbordssession med DISPLAY inställt.</string>
     <string name="webkit_install_hint">Inbyggd inloggning kräver WebKitGTK 4.1 (%1$s). Installera det med systemets pakethanterare.</string>
     <string name="webkit_install_command">Installera med:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage-versioner använder också systemets WebKitGTK-bibliotek för inloggning.</string>
@@ -1789,7 +1789,7 @@
     <string name="video_stats_dropped_frames_value">%1$d / %2$d tappade (%3$s%)</string>
     <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Ljud: %3$s)</string>
     <string name="video_stats_position_volume_value">%1$s | Volym: %2$s</string>
-    <string name="download_folder_unavailable">Det gick inte att använda den här mappen. Välj en skrivbar mapp som systemet eller sandlådan ger Metrolist åtkomst till.</string>
+    <string name="download_folder_unavailable">Det gick inte att använda den här mappen. Välj en skrivbar mapp som systemet eller sandlådan ger MusicHunt åtkomst till.</string>
     <string name="window_maximize">Maximera</string>
     <string name="window_restore">Återställ fönster</string>
     <string name="equalizer_stream_unavailable">Utjämnaren och förförstärkaren är inte tillgängliga för den här strömmen. Ändringarna tillämpas när en låt som stöds spelas upp.</string>
@@ -1803,7 +1803,7 @@
     <string name="queue_youtube_history_paused_desc">Återuppta lyssningshistoriken för att spara uppspelningar offline och synkronisera dem senare</string>
     <string name="search_online_failed">Det gick inte att söka online. Kontrollera anslutningen och försök igen.</string>
     <string name="search_load_more_failed">Det gick inte att läsa in fler resultat.</string>
-    <string name="discord_error_gateway_configuration">Discord avvisade anslutningsinställningarna. Uppdatera Metrolist innan du försöker igen.</string>
+    <string name="discord_error_gateway_configuration">Discord avvisade anslutningsinställningarna. Uppdatera MusicHunt innan du försöker igen.</string>
     <string name="discord_preview_buttons_adjusted">Discord kortar ned långa knapptexter och utelämnar knappar med för långa länkar. Den här förhandsvisningen visar knapparna som kommer att skickas.</string>
     <string name="discord_presence_status_warning">Rich presence skickar statusen Online till Discord. Den kan åsidosätta Osynlig eller Stör ej, även när uppspelningen stoppas.</string>
     <string name="discord_refresh_queued">Närvarouppdatering köad.</string>
@@ -1838,8 +1838,8 @@
     <string name="theme_color_rose">Rosa</string>
     <string name="theme_color_red">Röd</string>
     <string name="theme_color_gold">Guld</string>
-    <string name="backup_unsupported_format">Det här säkerhetskopieringsformatet stöds inte av den här versionen av Metrolist.</string>
-    <string name="backup_unsupported_database">Databasversionen i den här säkerhetskopian stöds inte av den här versionen av Metrolist.</string>
+    <string name="backup_unsupported_format">Det här säkerhetskopieringsformatet stöds inte av den här versionen av MusicHunt.</string>
+    <string name="backup_unsupported_database">Databasversionen i den här säkerhetskopian stöds inte av den här versionen av MusicHunt.</string>
     <string name="backup_too_large">Säkerhetskopian överskrider den tillåtna storleken eller gränsen för antal poster.</string>
     <string name="backup_invalid_data">Det gick inte att läsa eller validera säkerhetskopian. Den kan vara skadad eller innehålla data som inte stöds.</string>
     <string name="search_history_removal_failed">Det gick inte att rensa kontots sökhistorik. Försök igen när du är ansluten.</string>
@@ -1852,7 +1852,7 @@
     <string name="settings_appearance_overview">Tema, typsnitt och spelarens utseende</string>
     <string name="settings_android_auto_overview">Spellistor i bilen och mål för snabbtillägg</string>
     <string name="settings_about_overview">Bidragsgivare, gemenskapslänkar och licenser</string>
-    <string name="settings_supported_links_overview">Välj vilka YouTube-länkar som öppnas i Metrolist</string>
+    <string name="settings_supported_links_overview">Välj vilka YouTube-länkar som öppnas i MusicHunt</string>
     <string name="settings_equalizer_overview">Ljudförval, frekvensband och profiler</string>
     <string name="settings_fonts_overview">Val och import av typsnitt</string>
     <string name="settings_artwork_overview">Animerade omslag, bildkällor och videokvalitet</string>
@@ -1868,7 +1868,7 @@
     <string name="settings_listen_together_overview">Server, anslutningsförfrågningar och låtförslag</string>
     <string name="settings_device_connect_overview">Enheter i närheten, parkoppling och fjärruppspelning</string>
     <string name="settings_release_overview">Versionsinformation och installationsalternativ</string>
-    <string name="settings_notification_access_summary">Välj vilka aviseringar Android tillåter för Metrolist</string>
+    <string name="settings_notification_access_summary">Välj vilka aviseringar Android tillåter för MusicHunt</string>
     <string name="settings_crash_reports_summary">Läs och dela sparade kraschrapporter</string>
     <string name="settings_content_language_summary">Språk för sökning och rekommendationer i YouTube Music</string>
     <string name="settings_content_country_summary">Region för topplistor och rekommendationer i YouTube Music</string>
@@ -1887,7 +1887,7 @@
     <string name="settings_mini_player_progress_summary">Visa uppspelningsförloppet runt minispelarens omslag</string>
     <string name="settings_normalization_summary">Jämna ut volymen mellan låtar för att undvika stora skillnader</string>
     <string name="settings_loudness_target_summary">Ange målvolymen när ljudnormalisering är på</string>
-    <string name="settings_stop_on_close_summary">Stoppa uppspelningen när Metrolist tas bort från de senaste apparna</string>
+    <string name="settings_stop_on_close_summary">Stoppa uppspelningen när MusicHunt tas bort från de senaste apparna</string>
     <string name="settings_screen_awake_summary">Välj om spelaren eller låttexterna håller skärmen tänd</string>
     <string name="settings_translation_mode_summary">Översätt orden eller skriv deras uttal med målskriftens tecken</string>
     <string name="settings_translation_provider_summary">Välj tjänsten som översätter låttexter</string>
@@ -1906,7 +1906,7 @@
     <string name="settings_reset_download_folder_summary">Använd standardmappen för nedladdade låtar</string>
     <string name="settings_diagnostic_logs_summary">Läs och kopiera appens diagnostiklogg</string>
     <string name="settings_log_directory_summary">Bläddra bland sparade loggfiler i filhanteraren</string>
-    <string name="settings_check_releases_summary">Leta efter en nyare Metrolist-version på GitHub</string>
+    <string name="settings_check_releases_summary">Leta efter en nyare MusicHunt-version på GitHub</string>
     <string name="settings_share_apk_summary">Dela paketet för den installerade appen som en fil</string>
     <string name="settings_system_font_summary">Använd typsnittet som följer med operativsystemet</string>
     <string name="settings_thumbnail_shape_summary">Välj formen på omslagen i den utökade spelaren</string>

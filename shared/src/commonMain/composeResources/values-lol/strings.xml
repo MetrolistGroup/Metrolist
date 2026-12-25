@@ -142,7 +142,7 @@
     <string name="save">Saev</string>
     <string name="edit_playlist">Edit playlist</string>
     <string name="edit_playlist_cover">Edit playlist cover</string>
-    <string name="playlist_cover_local">Only in Metrolist</string>
+    <string name="playlist_cover_local">Only in MusicHunt</string>
     <string name="playlist_cover_local_description">Change teh cover on dis device an leev YouTube Music alone.</string>
     <string name="playlist_cover_youtube">Sync wif YouTube Music</string>
     <string name="edit_playlist_cover_note">To sync a playlist cover wif YouTube Music, u need a Google akkount verified wif a phone number.</string>
@@ -371,7 +371,7 @@
     <string name="devmode_already_active" translatable="true">Dev moed iz already on</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Lissen to Metrolist</string>
+    <string name="discord_listen_to_metrolist">Lissen to MusicHunt</string>
     <string name="discord_login_description">Connekt ur Discord akkount</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">State</string>
@@ -382,7 +382,7 @@
     <string name="discord_status_authorized">Authorized</string>
     <string name="discord_activity_sharing_hint">If othrz cant see ur moosic, check "Share my activity" in dis akkount's Discord settingz.</string>
     <string name="discord_error_denied">Discord denied authorization.</string>
-    <string name="discord_error_connection_failed">Cant connekt to Discord. Metrolist will try agin on its own.</string>
+    <string name="discord_error_connection_failed">Cant connekt to Discord. MusicHunt will try agin on its own.</string>
     <string name="discord_error_no_browser">No app can opun Discord authorization.</string>
     <string name="discord_browsing">Browsin</string>
     <string name="discord_error_token_exchange_failed">Token exchange faild. Try agin.</string>
@@ -424,8 +424,8 @@
     <string name="settings_application_about">App &amp; abowt</string>
     <string name="settings_open_supported_links_title">Opun supported linkz</string>
     <string name="settings_updates_title">Updaetz</string>
-    <string name="settings_updates_available_description">U can haz a noo Metrolist updaet</string>
-    <string name="settings_about_title">Abowt Metrolist</string>
+    <string name="settings_updates_available_description">U can haz a noo MusicHunt updaet</string>
+    <string name="settings_about_title">Abowt MusicHunt</string>
     <string name="metro_easter_egg_enabled">🚇 Welcum to teh Metro! Watch teh gap.</string>
     <string name="metro_easter_egg_disabled">Metro moed off</string>
     <string name="metro_easter_egg_title">Metro moed</string>
@@ -496,7 +496,7 @@
     <string name="app_icon_lavender">Lavender</string>
     <string name="app_icon_grape">Grape</string>
     <string name="app_font_choose">Pick font file</string>
-    <string name="app_font_picker_desc">Pick a TTF or OTF file. Metrolist copiez it to private app storage.</string>
+    <string name="app_font_picker_desc">Pick a TTF or OTF file. MusicHunt copiez it to private app storage.</string>
     <string name="app_font_system">System default</string>
     <string name="app_font_applied">Usin %1$s</string>
     <string name="app_font_invalid">Cant use dat font. Pick a valid TTF or OTF file smaller than 20 MB.</string>
@@ -658,7 +658,7 @@
     <string name="backup_restore_title">Bakup &amp; import</string>
     <string name="spotify_sign_in">Sign in to Spotify</string>
     <string name="spotify_sign_in_again">Sign in agin</string>
-    <string name="spotify_choose_playlists_supporting">Pick teh playlistz u wanna import into Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">Pick teh playlistz u wanna import into MusicHunt.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d playlist picked</item>
         <item quantity="other">%1$d playlistz picked</item>
@@ -686,7 +686,7 @@
     <string name="backup_restore_export_desc">Export settingz, liberry database, playlistz, liekz an histry to a zip file</string>
     <string name="backup_share_title">Shair bakup</string>
     <string name="backup_share_desc">Maek a bakup an send it straight to anothr app</string>
-    <string name="backup_restore_import_desc">Restore a Metrolist bakup. Teh app will restart if teh restore workz.</string>
+    <string name="backup_restore_import_desc">Restore a MusicHunt bakup. Teh app will restart if teh restore workz.</string>
     <string name="backup_restore_busy">Workin…</string>
     <string name="automatic_backup">Auto bakup</string>
     <string name="automatic_backup_description">Auto-saev a local bakup an keep teh 10 nooest copiez.</string>
@@ -694,7 +694,7 @@
     <string name="automatic_backup_daily">Evry dai</string>
     <string name="automatic_backup_weekly">Evry week</string>
     <string name="automatic_backup_monthly">Evry month</string>
-    <string name="automatic_backup_location">Bakupz stay on dis device. Mobile systemz may delay dem. Desktop bakupz run while Metrolist iz opun.</string>
+    <string name="automatic_backup_location">Bakupz stay on dis device. Mobile systemz may delay dem. Desktop bakupz run while MusicHunt iz opun.</string>
     <string name="automatic_backup_restore">Restore an auto bakup</string>
     <string name="automatic_backup_restore_empty">No auto bakupz available.</string>
     <string name="automatic_backup_restore_desc">Pick a saevd auto bakup to restore.</string>
@@ -710,7 +710,7 @@
     <string name="foreign_import_error_generic">Cant import teh bakup</string>
     <string name="backup_sensitive_title">Bakup haz sensitive data</string>
     <string name="backup_sensitive_message">Bakupz contain ur API keyz, akkount credentialz, authentication cookiez, session tokenz an othr sensitive info. Anyone wif dis file can access ur akkountz. Store it securely. Nevr shair it.</string>
-    <string name="restore_in_progress">Restorin ur bakup…\nMetrolist will restart on its own.</string>
+    <string name="restore_in_progress">Restorin ur bakup…\nMusicHunt will restart on its own.</string>
     <string name="scrobble_tap_to_disconnect">Boop to disconnekt</string>
     <string name="scrobble_enable">Scrobblin</string>
     <string name="scrobble_now_playing">Playin nao updaetz</string>
@@ -767,7 +767,7 @@
     <string name="teal_app_password">App passwurd</string>
     <string name="teal_public_notice">teal.fm savez ur playz in ur akkount where anyone can see dem.</string>
     <string name="teal_invalid_credentials">Check ur handle an app passwurd</string>
-    <string name="restore_database_incompatible">Dis bakup usez database vershun %1$d, but dis app only supportz up to vershun %2$d. Updaet Metrolist an try agin.</string>
+    <string name="restore_database_incompatible">Dis bakup usez database vershun %1$d, but dis app only supportz up to vershun %2$d. Updaet MusicHunt an try agin.</string>
     <string name="restore_failed_detail">Cant restore teh bakup while %1$s.\n\nReason: %2$s</string>
     <string name="restore_error_unknown">No moar detailz available.</string>
     <string name="restore_stage_reading_backup">Readin teh bakup file</string>
@@ -796,7 +796,7 @@
     <string name="minimum_song_duration">Minimum song length</string>
     <string name="minimum_song_duration_desc">Hide songz shorter than %1$d secondz</string>
     <string name="skip_soundproof_artists">Skip AI moosic wif SoundProof</string>
-    <string name="skip_soundproof_artists_desc">Downlod teh SoundProof list frum GitHub evry dai. Metrolist checkz artist naemz on dis device an may skip artistz wif teh same naem. Data by NuclearBlox (ODbL 1.0) an Soul0verAI by xoundbyte (CC BY 4.0).</string>
+    <string name="skip_soundproof_artists_desc">Downlod teh SoundProof list frum GitHub evry dai. MusicHunt checkz artist naemz on dis device an may skip artistz wif teh same naem. Data by NuclearBlox (ODbL 1.0) an Soul0verAI by xoundbyte (CC BY 4.0).</string>
     <string name="block_ai_slop_artists">Hide AI-generated moosic</string>
     <string name="block_ai_slop_artists_desc">Check vizible songz wif YouTube Music. Songz marked as AI-generated stay outta hoem, radio an suggeshunz. Dey get an AI badge in ur playlistz, liberry an serch. Also hide artistz on Override92/AiSList. Teh CC BY-NC 4.0 list updaetz evry dai an workz offline.</string>
     <!-- Settings: Listen Together -->
@@ -877,9 +877,9 @@
     <string name="updates_title">App updaet</string>
     <string name="updates_check">Check fer updaetz</string>
     <string name="updates_checking">Checkin fer updaetz…</string>
-    <string name="updates_no_updates">Metrolist iz up to date</string>
+    <string name="updates_no_updates">MusicHunt iz up to date</string>
     <string name="updates_error">Cant check fer updaetz</string>
-    <string name="updates_status_current">Updaeted to Metrolist %1$s</string>
+    <string name="updates_status_current">Updaeted to MusicHunt %1$s</string>
     <string name="updates_auto_check">Auto-check fer updaetz</string>
     <string name="updates_notifications">Updaet notificationz</string>
     <string name="updates_nightly_builds">Nightly buildz</string>
@@ -892,18 +892,18 @@
     <string name="updates_pending_title">Updaet waitin</string>
     <string name="updates_installing_title">Instawlin teh updaet</string>
     <string name="updates_installing_description">Downlodin an instawlin teh updaet</string>
-    <string name="updates_installing_prompt_description">Confirm teh system updaet prompt if it showz up. Metrolist will cloze fer a bit while Android appliez teh updaet.</string>
+    <string name="updates_installing_prompt_description">Confirm teh system updaet prompt if it showz up. MusicHunt will cloze fer a bit while Android appliez teh updaet.</string>
     <string name="updates_install_prompt_notification_title">Updaet ready to instawl</string>
     <string name="updates_install_prompt_notification_text">Boop to confirm teh Android updaet prompt</string>
     <string name="updates_install_failed_title">Cant instawl teh updaet</string>
-    <string name="updates_install_failed_notification_title">Metrolist updaet faild</string>
+    <string name="updates_install_failed_notification_title">MusicHunt updaet faild</string>
     <string name="updates_install_failed_notification_text">Boop to see updaet detailz an try agin</string>
     <string name="updates_install_status_blocked">Teh system or device security settingz blokked installation.</string>
     <string name="updates_install_status_conflict">Teh downloded package conflictz wif teh app instawled nao.</string>
     <string name="updates_install_status_incompatible">Dis APK aint compatible wif ur device.</string>
     <string name="updates_install_status_invalid">Teh downloded APK iz invalid or corrupt.</string>
     <string name="updates_install_status_storage">Not enuff storage space to instawl teh updaet.</string>
-    <string name="updates_version">Metrolist vershun</string>
+    <string name="updates_version">MusicHunt vershun</string>
     <string name="updates_size">Updaet size</string>
     <string name="updates_date">Date</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
@@ -911,21 +911,21 @@
     <string name="updates_install">Instawl</string>
     <string name="updates_retry">Try agin</string>
     <string name="updates_force_install">Instawl anyway</string>
-    <string name="updates_available_title">Metrolist %1$s iz available</string>
+    <string name="updates_available_title">MusicHunt %1$s iz available</string>
     <string name="updates_available_message">Boop Updaet to downlod teh updaet an go to teh Android installer.</string>
     <string name="updates_changelog_preview">Wutz noo</string>
     <string name="updates_pending_parenthetical">(Updaet waitin)</string>
     <string name="update_pending">Updaet waitin</string>
     <string name="updates_action">Updaet</string>
-    <string name="updates_notification_title">Metrolist %1$s iz ready</string>
+    <string name="updates_notification_title">MusicHunt %1$s iz ready</string>
     <string name="updates_notification_text">Boop to downlod an instawl teh updaet</string>
     <string name="updates_channel_name">App updaetz</string>
-    <string name="updates_channel_description">Notificationz bout noo Metrolist vershunz</string>
+    <string name="updates_channel_description">Notificationz bout noo MusicHunt vershunz</string>
     <string name="updates_download_failed">Cant downlod teh updaet.</string>
     <string name="updates_digest_failed">Teh downloded updaet didnt match teh checksum on GitHub.</string>
     <string name="updates_installer_failed">Teh Android package installer aint available or dis device restrictz app installation.</string>
     <string name="updates_release_unavailable">Dis release haz no compatible APK.</string>
-    <string name="updates_release_notes_title">Wutz noo in Metrolist %1$s</string>
+    <string name="updates_release_notes_title">Wutz noo in MusicHunt %1$s</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">Device Connect</string>
     <string name="device_connect_summary">Pair trusted devicez on ur local network. Connectionz iz encrypted.</string>
@@ -970,7 +970,7 @@
     <string name="device_connect_server_port_auto_active">Auto (%1$d)</string>
     <!-- Crash report -->
     <!-- Side Menu -->
-    <string name="side_menu_welcome">Welcum to Metrolist</string>
+    <string name="side_menu_welcome">Welcum to MusicHunt</string>
     <!-- Android UI strings -->
     <string name="action_cannot_be_undone">U cant undo dis.</string>
     <string name="add">Add</string>
@@ -1469,7 +1469,7 @@
     <string name="token_login_show_token">Show token</string>
     <string name="token_login_sensitive_warning_title">Dis token haz sensitive data.</string>
     <string name="token_login_sensitive_warning_generic">DO NOT shair teh token.</string>
-    <string name="token_login_guide">1. On a device where u iz signed in, opun teh Metrolist akkount menu an pick "%1$s". Turn on "%2$s" an copy teh whole token.\n2. On dis device, turn on "%2$s", replace all teh text wif ur token an pick "%3$s".\n\nIf verification failz, check ur connection an maek sure u copied teh whole token. If u iz still signed out, pick "%4$s" in teh akkount menu.\n\nAnyone wif ur token can access ur akkount.</string>
+    <string name="token_login_guide">1. On a device where u iz signed in, opun teh MusicHunt akkount menu an pick "%1$s". Turn on "%2$s" an copy teh whole token.\n2. On dis device, turn on "%2$s", replace all teh text wif ur token an pick "%3$s".\n\nIf verification failz, check ur connection an maek sure u copied teh whole token. If u iz still signed out, pick "%4$s" in teh akkount menu.\n\nAnyone wif ur token can access ur akkount.</string>
     <string name="token_login_error_missing_auth_cookie">Include a SAPISID, __Secure-1PAPISID or __Secure-3PAPISID cookie dat aint empty.</string>
     <string name="account_picker_title">Pick a YouTube channel</string>
     <string name="account_picker_subtitle">Dis Google akkount haz moar than one channel. Pick teh one u wanna use.</string>
@@ -1536,8 +1536,8 @@
     <string name="cast">Play on TVz an speakerz</string>
     <string name="disconnect_cast">Disconnekt</string>
     <string name="cast_add_device_url">Add device by URL</string>
-    <string name="cast_keep_app_open">Keep Metrolist opun fer uninterrupted castin.</string>
-    <string name="cast_background_expired">Background castin ended. Reconnekt an keep Metrolist opun.</string>
+    <string name="cast_keep_app_open">Keep MusicHunt opun fer uninterrupted castin.</string>
+    <string name="cast_background_expired">Background castin ended. Reconnekt an keep MusicHunt opun.</string>
     <string name="cast_listen_together_active">Leev Lissen Togethr before castin.</string>
     <string name="cast_device_description_url">Device descripshun URL</string>
     <string name="cast_device_description_url_hint">Use teh renderer's HTTP device descripshun URL wif its private IPv4 address. Hostnaemz aint supported.</string>
@@ -1576,7 +1576,7 @@
     <string name="play_pause">Play/paws</string>
     <string name="next">Next</string>
     <string name="not_playing">No song playin</string>
-    <string name="tap_to_play">Boop to opun Metrolist</string>
+    <string name="tap_to_play">Boop to opun MusicHunt</string>
     <string name="widget_description">Moosic playr widget wif playback controlz</string>
     <string name="turntable_widget_description">Round art widget wif playback controlz</string>
     <string name="widget_music_player">Moosic playr</string>
@@ -1685,8 +1685,8 @@
     <string name="onboarding_migration_title">Ur v13 liberry iz here</string>
     <string name="onboarding_migration_description">We found a standalone Metrolist database. Migrate playlistz, histry, liekz an liberry data in place. U can recover teh original database if migration failz.</string>
     <string name="onboarding_migration_complete_title">Ur akkount wuz migrated</string>
-    <string name="onboarding_migration_complete_description">Ur akkount, playlistz, histry, liekz an liberry data iz ready in dis vershun of Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Halp improve Metrolist</string>
+    <string name="onboarding_migration_complete_description">Ur akkount, playlistz, histry, liekz an liberry data iz ready in dis vershun of MusicHunt.</string>
+    <string name="onboarding_crash_reports_title">Halp improve MusicHunt</string>
     <string name="onboarding_crash_reports_description">Shair optional diagnosticz thru Sentry to halp us find an fix problemz. U can change dis anytime in Settingz.</string>
     <string name="onboarding_notifications_title">Allow notificationz</string>
     <string name="onboarding_notifications_description">Turn on alertz fer playback an downlodz.</string>
@@ -1703,7 +1703,7 @@
     <string name="onboarding_finish_description">Setup iz dun. Start lissenin or bring ur akkount an data wif u furst.</string>
     <string name="finish">Finish</string>
     <string name="onboarding_restore_backup">Restore frum bakup</string>
-    <string name="onboarding_settings_hint">Opun Settingz frum teh menu at teh top rite to customize Metrolist.</string>
+    <string name="onboarding_settings_hint">Opun Settingz frum teh menu at teh top rite to customize MusicHunt.</string>
     <string name="onboarding_no_saved_accounts">No linked akkountz found.</string>
     <string name="onboarding_account_picture">%1$s profile pic</string>
     <string name="migrated">Migrated</string>
@@ -1742,7 +1742,7 @@
     <string name="playback_error">Playback error</string>
     <string name="spotify_login_title">Sign in to Spotify</string>
     <string name="spotify_login_unavailable">Spotify sign-in aint available</string>
-    <string name="webview_runtime_unavailable">Teh embedded browser couldnt start. Instawl or repair Microsoft Edge WebView2 Runtime, den restart Metrolist.</string>
+    <string name="webview_runtime_unavailable">Teh embedded browser couldnt start. Instawl or repair Microsoft Edge WebView2 Runtime, den restart MusicHunt.</string>
     <string name="spotify_session_read_failed">Cant read teh Spotify session.</string>
     <string name="spotify_session_sign_in">Sign in to Spotify to keep goin</string>
     <string name="spotify_login_sign_in">Spotify sign-in</string>
@@ -1862,7 +1862,7 @@
     <string name="menu_keyboard_shortcuts">Keyboard shortcutz</string>
     <string name="menu_application_logs">App logz</string>
     <string name="menu_report_issue">Report a problem…</string>
-    <string name="menu_about_metrolist">Abowt Metrolist</string>
+    <string name="menu_about_metrolist">Abowt MusicHunt</string>
     <string name="menu_song">Song</string>
     <string name="menu_stop">Stahp</string>
     <string name="menu_go_to_current_song">Go to dis song</string>
@@ -1929,11 +1929,11 @@
     <string name="create_backup">Maek bakup</string>
     <string name="create_backup_desc">Export all settingz, akkountz, credentialz an liberry data</string>
     <string name="restore_backup">Restore bakup</string>
-    <string name="restore_backup_desc">Import an Android or desktop Metrolist bakup an restart</string>
+    <string name="restore_backup_desc">Import an Android or desktop MusicHunt bakup an restart</string>
     <string name="sensitive_backup">Bakup haz sensitive data</string>
     <string name="restore_backup_confirm">Restore bakup?</string>
     <string name="restore">Restore</string>
-    <string name="restoring_backup">Restorin ur bakup…\nMetrolist will restart on its own.</string>
+    <string name="restoring_backup">Restorin ur bakup…\nMusicHunt will restart on its own.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">Hidden itemz (%1$d)</string>
@@ -1945,7 +1945,7 @@
     <string name="privacy_policy">Read our privacy policy</string>
     <string name="log_in">Log in</string>
     <string name="restore_from_backup">Restore frum bakup</string>
-    <string name="onboarding_backup_picker_title">Restore Metrolist bakup</string>
+    <string name="onboarding_backup_picker_title">Restore MusicHunt bakup</string>
     <string name="onboarding_backup_picker_error">Cant opun teh bakup picker: %1$s</string>
     <string name="onboarding_backup_restore_failed">Restore faild: %1$s</string>
     <!-- Desktop: misc -->
@@ -2060,12 +2060,12 @@
     </plurals>
     <!-- Desktop: misc additions for i18n -->
     <string name="app_data">App data</string>
-    <string name="backup_picker_title">Restore Metrolist bakup</string>
-    <string name="create_backup_dialog_title">Maek Metrolist bakup</string>
+    <string name="backup_picker_title">Restore MusicHunt bakup</string>
+    <string name="create_backup_dialog_title">Maek MusicHunt bakup</string>
     <string name="backup_created">Made bakup</string>
     <string name="backup_failed">Bakup faild: %1$s</string>
     <string name="could_not_open_file_picker">Cant opun file picker: %1$s</string>
-    <string name="restore_replaces_data">Dis replacez ur current settingz, credentialz, akkountz an liberry data. Metrolist will restart on its own.</string>
+    <string name="restore_replaces_data">Dis replacez ur current settingz, credentialz, akkountz an liberry data. MusicHunt will restart on its own.</string>
     <string name="create_backup_countdown">Maek bakup (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">How it workz</string>
@@ -2150,19 +2150,19 @@
     <string name="tray_hide_window">Hide window</string>
     <string name="tray_show_window">Show window</string>
     <string name="desktop_minimize_to_tray">Minimize to tray</string>
-    <string name="desktop_minimize_to_tray_desc">Closin teh window will minimize Metrolist to teh tray instead</string>
+    <string name="desktop_minimize_to_tray_desc">Closin teh window will minimize MusicHunt to teh tray instead</string>
     <string name="desktop_tray_toggle_on_click">Hide or show on tray click</string>
-    <string name="desktop_tray_toggle_on_click_desc">Left-clickin teh tray icon will opun or cloze teh Metrolist window</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Rite-clickin teh tray icon will opun or cloze teh Metrolist window</string>
+    <string name="desktop_tray_toggle_on_click_desc">Left-clickin teh tray icon will opun or cloze teh MusicHunt window</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">Rite-clickin teh tray icon will opun or cloze teh MusicHunt window</string>
     <string name="desktop_show_taskbar_progress">Show playback progress on taskbar</string>
     <string name="desktop_show_taskbar_progress_desc">Show dis track's progress on teh taskbar icon</string>
     <string name="tray_show_miniplayer">Show mini playr</string>
     <string name="tray_hide_miniplayer">Hide mini playr</string>
     <string name="tray_settings">Settingz</string>
-    <string name="tray_quit_metrolist">Quit Metrolist</string>
+    <string name="tray_quit_metrolist">Quit MusicHunt</string>
     <!-- Desktop: Discord login -->
     <string name="sign_in_discord">Sign in to Discord</string>
-    <string name="discord_continue_in_browser">Finish signin in to Discord in ur browser. Come bak to Metrolist when u iz dun.</string>
+    <string name="discord_continue_in_browser">Finish signin in to Discord in ur browser. Come bak to MusicHunt when u iz dun.</string>
     <string name="discord_open_browser_again">Opun agin</string>
     <string name="discord_browser_open_failed">Cant opun teh browser. Try openin it agin.</string>
     <string name="discord_sign_in_unavailable">Discord sign-in aint available</string>
@@ -2295,7 +2295,7 @@
     <string name="import_error_no_library_matches">Cant match any trackz to teh moosic liberry</string>
     <string name="import_error_generic">Import faild</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Metrolist startup error</string>
+    <string name="startup_error_title">MusicHunt startup error</string>
     <!-- Player control button labels -->
     <string name="video_viewer">Vid viewer</string>
     <string name="subtitles">Subtitlez</string>
@@ -2409,7 +2409,7 @@
     <string name="no_device_connected">No device connekted</string>
     <string name="no_other_devices_nearby">No othr devicez nearby</string>
     <string name="no_device_found">Cant find a device</string>
-    <string name="no_compatible_devices">No compatible Google Cast, FCast, DLNA or Metrolist device found.</string>
+    <string name="no_compatible_devices">No compatible Google Cast, FCast, DLNA or MusicHunt device found.</string>
     <string name="playlist_order_original">Playlist order</string>
     <string name="album_order_original">Album order</string>
     <string name="show_player_cast_button">Cast button</string>
@@ -2436,7 +2436,7 @@
     <string name="no_match_found">No match found</string>
     <string name="recognition_error">Recognishun error</string>
     <string name="try_again">Try agin</string>
-    <string name="play_on_app">Play in Metrolist</string>
+    <string name="play_on_app">Play in MusicHunt</string>
     <string name="re_listen">Lissen agin</string>
     <!-- About screen -->
     <string name="stands_with_palestine">Dis project standz wif Palestine</string>
@@ -2458,7 +2458,7 @@
     <string name="recognition_match_found">Found a match</string>
     <string name="recognition_resolving_youtube">Lookin on YouTube Music…</string>
     <string name="recognition_not_on_youtube">Cant find a match on YouTube Music</string>
-    <string name="search_in_app">Serch in Metrolist</string>
+    <string name="search_in_app">Serch in MusicHunt</string>
     <string name="recognition_listening_hint">Hold ur phone near teh moosic</string>
     <string name="recognition_listening_internal_hint">Lissenin to device audio</string>
     <string name="no_recognized_songs_hint">Songz u identify show up here.</string>
@@ -2599,7 +2599,7 @@
     <string name="onboarding_continue_without_migration">Continue wif an empty liberry</string>
     <string name="onboarding_migration_recovery_description">U can try agin or continue wif an empty liberry. A recovery copy of ur original database will stay on dis device. U can restore a bakup after setup.</string>
     <string name="onboarding_migration_failed">Cant get ur liberry ready. Ur original data iz still safe.</string>
-    <string name="onboarding_library_migrated_description">Ur playlistz, histry, liekz an liberry data iz ready in dis vershun of Metrolist.</string>
+    <string name="onboarding_library_migrated_description">Ur playlistz, histry, liekz an liberry data iz ready in dis vershun of MusicHunt.</string>
     <string name="onboarding_notifications_denied">Notificationz iz off. U can turn dem on later in Android app settingz or pick Nope to continue.</string>
     <string name="mini_player_video_prerequisite">Turn on Play moosic vidz in Playback settingz furst</string>
     <string name="download_folder_access_failed">Cant saev access to dis folder. Pick a folder wif read an write access.</string>
@@ -2625,11 +2625,11 @@
     <string name="updates_notification_settings">Android notification settingz</string>
     <string name="widget_recognizer_open_result">Opun identified song</string>
     <string name="statistics_load_failed">Cant refresh statz. Try agin.</string>
-    <string name="desktop_platform_unsupported">Metrolist doesnt support dis operatin system. Use Windows 10 or later, macOS, or a Linux distro othr than Omarchy.</string>
-    <string name="desktop_omarchy_unsupported">Metrolist doesnt run on Omarchy. Use anothr Linux distro, Windows 10 or later, or macOS.</string>
+    <string name="desktop_platform_unsupported">MusicHunt doesnt support dis operatin system. Use Windows 10 or later, macOS, or a Linux distro othr than Omarchy.</string>
+    <string name="desktop_omarchy_unsupported">MusicHunt doesnt run on Omarchy. Use anothr Linux distro, Windows 10 or later, or macOS.</string>
     <string name="learn_more">Learn moar</string>
     <string name="shortcut_toggle_expanded">Toggle expanded playr</string>
-    <string name="desktop_display_unavailable">Metrolist couldnt connekt to dis session's X display. Launch it frum ur desktop session wif DISPLAY set.</string>
+    <string name="desktop_display_unavailable">MusicHunt couldnt connekt to dis session's X display. Launch it frum ur desktop session wif DISPLAY set.</string>
     <string name="webkit_install_hint">Embedded sign-in needz WebKitGTK 4.1 (%1$s). Instawl it wif ur system package manager.</string>
     <string name="webkit_install_command">Instawl it wif:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage buildz also use teh system WebKitGTK librariez fer sign-in.</string>
@@ -2642,7 +2642,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Vol: %2$s</string>
-    <string name="download_folder_unavailable">Cant use dis folder. Pick a writable folder dat ur system or sandbox letz Metrolist access.</string>
+    <string name="download_folder_unavailable">Cant use dis folder. Pick a writable folder dat ur system or sandbox letz MusicHunt access.</string>
     <string name="window_maximize">Maximize</string>
     <string name="window_restore">Restore window</string>
     <string name="equalizer_stream_unavailable">Equalizr an preamp aint available fer dis stream. Changez apply when a supported track playz.</string>
@@ -2658,7 +2658,7 @@
     <string name="youtube_request_failed">Cant load content frum YouTube Music. Try agin.</string>
     <string name="youtube_request_failed_http">YouTube Music couldnt finish teh request (HTTP %1$d). Try agin later.</string>
     <string name="search_load_more_failed">Cant load moar resultz.</string>
-    <string name="discord_error_gateway_configuration">Discord rejected teh connection configuration. Updaet Metrolist before tryin agin.</string>
+    <string name="discord_error_gateway_configuration">Discord rejected teh connection configuration. Updaet MusicHunt before tryin agin.</string>
     <string name="discord_preview_buttons_adjusted">Discord shortenz long button labelz an leavez out buttonz wif linkz dat iz too long. Dis preview showz teh buttonz dat will be sent.</string>
     <string name="discord_presence_status_warning">When on, Rich Presence sendz Online status to Discord. It may override Invisible or Do Not Disturb, even when playback stopz.</string>
     <string name="discord_refresh_queued">Presence refresh kyood.</string>
@@ -2693,8 +2693,8 @@
     <string name="theme_color_rose">Rose</string>
     <string name="theme_color_red">Red</string>
     <string name="theme_color_gold">Gold</string>
-    <string name="backup_unsupported_format">Dis vershun of Metrolist doesnt support dis bakup format.</string>
-    <string name="backup_unsupported_database">Dis vershun of Metrolist doesnt support teh database vershun in dis bakup.</string>
+    <string name="backup_unsupported_format">Dis vershun of MusicHunt doesnt support dis bakup format.</string>
+    <string name="backup_unsupported_database">Dis vershun of MusicHunt doesnt support teh database vershun in dis bakup.</string>
     <string name="backup_too_large">Teh bakup iz ovr a supported size or entry limit.</string>
     <string name="backup_invalid_data">Cant read or validate teh bakup. It may be damaged or contain unsupported data.</string>
     <string name="search_history_removal_failed">Cant cleer akkount serch histry. Plz try agin when connekted.</string>
@@ -2780,7 +2780,7 @@
     <string name="keep_paused_on_song_change">Stay pawsed when changin songz</string>
     <string name="keep_paused_on_song_change_description">Stay pawsed when skippin or pickin anothr song on dis device</string>
     <string name="play_alongside_other_apps">Play alongside othr appz</string>
-    <string name="play_alongside_other_apps_description">Keep moosic playin when othr appz play audio or use teh mic. Metrolist wont request audio focus except in carz, which need it to play sound.</string>
+    <string name="play_alongside_other_apps_description">Keep moosic playin when othr appz play audio or use teh mic. MusicHunt wont request audio focus except in carz, which need it to play sound.</string>
     <string name="error_audio_output_unavailable">Teh audio output aint available. Check ur system audio settingz, den try playin agin.</string>
     <string name="playlist_removed_from_youtube">Dis playlist aint available on YouTube Music anymore an wuz remooved frum ur liberry. Downloded songz iz still available.</string>
     <string name="mini_player_cookie_artwork">Cookie-shaped art</string>
@@ -2814,7 +2814,7 @@
     <string name="settings_appearance_overview">Theem, fontz an playr lookz</string>
     <string name="settings_android_auto_overview">Drivin playlistz an kwik-add destination</string>
     <string name="settings_about_overview">Contributorz, community linkz an licensez</string>
-    <string name="settings_supported_links_overview">Pick which YouTube linkz opun in Metrolist</string>
+    <string name="settings_supported_links_overview">Pick which YouTube linkz opun in MusicHunt</string>
     <string name="settings_equalizer_overview">Sound presetz, frequency bandz an profilez</string>
     <string name="settings_fonts_overview">Font pickin an font importz</string>
     <string name="settings_artwork_overview">Movin coverz, art sourcez an vid qualitee</string>
@@ -2830,7 +2830,7 @@
     <string name="settings_listen_together_overview">Servr, join requestz an song suggeshunz</string>
     <string name="settings_device_connect_overview">Nearby devicez, pairin an remote playback</string>
     <string name="settings_release_overview">Release notez an installation optionz</string>
-    <string name="settings_notification_access_summary">Pick which notificationz Android allowz fer Metrolist</string>
+    <string name="settings_notification_access_summary">Pick which notificationz Android allowz fer MusicHunt</string>
     <string name="settings_crash_reports_summary">Read an shair saevd crash reportz</string>
     <string name="settings_content_language_summary">Langwidge used fer YouTube Music serch an recommendationz</string>
     <string name="settings_content_country_summary">Region used fer YouTube Music chartz an recommendationz</string>
@@ -2850,7 +2850,7 @@
     <string name="settings_mini_player_progress_summary">Show playback progress around teh mini playr's art</string>
     <string name="settings_normalization_summary">Balance volume between songz to avoid big changez</string>
     <string name="settings_loudness_target_summary">Set teh target loudness when audio normalization iz on</string>
-    <string name="settings_stop_on_close_summary">Stahp playback when u swiep Metrolist outta recent appz. On Android TV, playback also pawses when u leev teh app.</string>
+    <string name="settings_stop_on_close_summary">Stahp playback when u swiep MusicHunt outta recent appz. On Android TV, playback also pawses when u leev teh app.</string>
     <string name="settings_screen_awake_summary">Pick whether teh playr or lyricz keep teh display awake</string>
     <string name="settings_translation_mode_summary">Translate wordz or transcribe pronunciation into teh target script</string>
     <string name="settings_translation_provider_summary">Pick teh service dat translatez lyricz</string>
@@ -2869,7 +2869,7 @@
     <string name="settings_reset_download_folder_summary">Use teh default folder fer downloded songz</string>
     <string name="settings_diagnostic_logs_summary">Read an copy teh app's diagnostic log</string>
     <string name="settings_log_directory_summary">Browse saevd log filez in ur file manager</string>
-    <string name="settings_check_releases_summary">Check GitHub fer a newer Metrolist release</string>
+    <string name="settings_check_releases_summary">Check GitHub fer a newer MusicHunt release</string>
     <string name="settings_share_apk_summary">Shair teh instawled app package as a file</string>
     <string name="settings_system_font_summary">Use teh font frum ur operatin system</string>
     <string name="settings_thumbnail_shape_summary">Pick teh shape of art in teh expanded playr</string>
@@ -2905,7 +2905,7 @@
     <string name="discord_time_left">%1$s left</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">MusicHunt Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">U pressed play.</string>
     <string name="wrapped_time_heading">Tiem well spent</string>
@@ -2944,8 +2944,8 @@
     <string name="car_lights_enable">Turn on car lightz</string>
     <string name="car_lights_enable_description">Send theem colurz to ur car lightz ovr Bluetooth</string>
     <string name="car_lights_auto_connect">Auto-connekt</string>
-    <string name="car_lights_auto_connect_description">Connekt to saevd lightz in range while Metrolist iz runnin</string>
-    <string name="car_lights_auto_connect_description_legacy">Connekt while Metrolist iz opun or playin. Android 10 an 11 restrict background scanz.</string>
+    <string name="car_lights_auto_connect_description">Connekt to saevd lightz in range while MusicHunt iz runnin</string>
+    <string name="car_lights_auto_connect_description_legacy">Connekt while MusicHunt iz opun or playin. Android 10 an 11 restrict background scanz.</string>
     <string name="car_lights_zone_all">Light colur</string>
     <string name="car_lights_status">Status</string>
     <string name="car_lights_status_off">Not connekted</string>
@@ -2981,13 +2981,13 @@
     <string name="car_lights_send_now">Send colurz nao</string>
     <string name="car_lights_send_now_description">Send teh current theem colurz agin</string>
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
-    <string name="linux_audio_legacy_fallback">Metrolist usez PipeWire fer audio on Linux. PipeWire aint available, so playback iz usin teh old audio output. PulseAudio userz can keep lissenin or switch to PipeWire.</string>
+    <string name="linux_audio_legacy_fallback">MusicHunt usez PipeWire fer audio on Linux. PipeWire aint available, so playback iz usin teh old audio output. PulseAudio userz can keep lissenin or switch to PipeWire.</string>
     <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
     <string name="remote_api_title">Remote API</string>
     <string name="settings_remote_api_overview">Let scriptz an AI assistantz manage playlistz an playback</string>
     <string name="remote_api_enable">Turn on remote API</string>
     <string name="remote_api_summary">Letz scriptz an AI assistantz serch songz, maek an edit playlistz an control playback ovr HTTP. Evry client needz its own access token.</string>
-    <string name="remote_api_footer">Teh API runz while Metrolist iz opun. By default, only appz on dis device can connekt.</string>
+    <string name="remote_api_footer">Teh API runz while MusicHunt iz opun. By default, only appz on dis device can connekt.</string>
     <string name="remote_api_failed">Teh remote API couldnt start</string>
     <string name="remote_api_mcp">MCP adapter</string>
     <string name="remote_api_mcp_summary">Also serve teh Model Context Protocol fer AI assistantz. It usez teh same clientz an purrmissionz as teh API.</string>
@@ -3007,7 +3007,7 @@
     <string name="remote_api_new_token_done">Dun</string>
     <string name="remote_api_client_last_used">Last used %1$s</string>
     <string name="remote_api_client_never_used">Nevr used</string>
-    <string name="remote_api_local_network_denied">Othr devicez cant reach Metrolist without local network purrmission. Allow it in system settingz to turn dis on.</string>
+    <string name="remote_api_local_network_denied">Othr devicez cant reach MusicHunt without local network purrmission. Allow it in system settingz to turn dis on.</string>
     <string name="remote_api_revoke">Revoke</string>
     <string name="remote_api_revoke_message">%1$s iz disconnekted an cant connekt anymore. U cant undo dis.</string>
 </resources>

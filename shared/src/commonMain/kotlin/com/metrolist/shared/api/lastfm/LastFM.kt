@@ -635,6 +635,8 @@ object LastFM {
         youTubeTitles: Collection<String>,
         language: String = contentLanguage(),
     ): MatchedArtist? {
+        // Without a configured key, artist names must not leave the app for Last.fm.
+        if (apiKey.isBlank()) return null
         val info = getArtistInfo(httpClient, artist, language)
         val apiTitles = if (info != null) getArtistTopTitles(httpClient, artist, language) else null
         val page = if (apiTitles == null) scrapeArtistPage(httpClient, artist, language) else null
@@ -649,6 +651,7 @@ object LastFM {
         renderPage: (suspend (String) -> String?)? = renderedPageLoader,
     ): List<String> =
         try {
+            if (apiKey.isBlank()) return emptyList()
             val html = fetchArtistHtml(httpClient, "${artistPageUrl(artist)}/+images", language, renderPage).orEmpty()
             extractGalleryPhotos(html).ifEmpty {
                 extractGalleryPhotos(fetchArtistHtml(httpClient, artistPageUrl(artist), language, renderPage).orEmpty())

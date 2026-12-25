@@ -129,7 +129,7 @@
     <string name="save">保存</string>
     <string name="edit_playlist">编辑播放列表</string>
     <string name="edit_playlist_cover">编辑播放列表封面</string>
-    <string name="playlist_cover_local">仅在 Metrolist 中</string>
+    <string name="playlist_cover_local">仅在 MusicHunt 中</string>
     <string name="playlist_cover_local_description">更改此设备上的封面而不更改 YouTube Music。</string>
     <string name="playlist_cover_youtube">与 YouTube Music 同步</string>
     <string name="edit_playlist_cover_note">您的账号必须绑定电话号码并在 YouTube Music 上完成验证才能更改播放列表封面</string>
@@ -324,7 +324,7 @@
     <string name="credits_collaborators_section">协作者</string>
     <string name="devmode_already_active" translatable="true">开发者模式已经激活</string>
     <!-- Discord Settings -->
-    <string name="discord_listen_to_metrolist">收听 Metrolist</string>
+    <string name="discord_listen_to_metrolist">收听 MusicHunt</string>
     <string name="discord_login_description">连接您的 Discord 账号</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">状态</string>
@@ -334,7 +334,7 @@
     <string name="discord_status_not_initialized">未初始化</string>
     <string name="discord_status_authorized">已授权</string>
     <string name="discord_error_denied">Discord 拒绝了授权。</string>
-    <string name="discord_error_connection_failed">无法连接到 Discord。Metrolist 将自动重试。</string>
+    <string name="discord_error_connection_failed">无法连接到 Discord。MusicHunt 将自动重试。</string>
     <string name="discord_error_no_browser">没有可用于打开 Discord 授权的应用。</string>
     <string name="discord_error_token_exchange_failed">令牌交换失败。请重试。</string>
     <string name="discord_error_token_refresh_failed">令牌刷新失败。请重新登录。</string>
@@ -372,8 +372,8 @@
     <string name="settings_application_about">应用与关于</string>
     <string name="settings_open_supported_links_title">打开支持的链接</string>
     <string name="settings_updates_title">更新</string>
-    <string name="settings_updates_available_description">有新的 Metrolist 更新可用</string>
-    <string name="settings_about_title">关于 Metrolist</string>
+    <string name="settings_updates_available_description">有新的 MusicHunt 更新可用</string>
+    <string name="settings_about_title">关于 MusicHunt</string>
     <string name="settings_search_placeholder">搜索设置</string>
     <string name="settings_search_no_results">未找到设置</string>
     <string name="settings_search_no_results_desc">%1$s 没有匹配项</string>
@@ -397,7 +397,7 @@
     <string name="app_icon_original">原始</string>
     <string name="app_icon_static">静态</string>
     <string name="app_font_choose">选择字体文件</string>
-    <string name="app_font_picker_desc">选择 TTF 或 OTF 文件。Metrolist 会将其复制到应用专属存储空间。</string>
+    <string name="app_font_picker_desc">选择 TTF 或 OTF 文件。MusicHunt 会将其复制到应用专属存储空间。</string>
     <string name="app_font_system">系统默认</string>
     <string name="app_font_applied">使用 %1$s</string>
     <string name="app_font_invalid">无法使用该字体。请选择有效的 TTF 或 OTF 文件，大小小于 20 MB。</string>
@@ -528,7 +528,7 @@
     <string name="backup_restore_title">备份和导入</string>
     <string name="spotify_sign_in">登录 Spotify</string>
     <string name="spotify_sign_in_again">重新登录</string>
-    <string name="spotify_choose_playlists_supporting">选择要导入到 Metrolist 中的播放列表。</string>
+    <string name="spotify_choose_playlists_supporting">选择要导入到 MusicHunt 中的播放列表。</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="other">已选择 %1$d 个播放列表</item>
     </plurals>
@@ -552,7 +552,7 @@
     <string name="backup_restore_export_desc">将设置、媒体库数据库、播放列表、点赞和历史记录导出为 ZIP 文件</string>
     <string name="backup_share_title">分享备份</string>
     <string name="backup_share_desc">创建备份并将其直接发送到另一个应用</string>
-    <string name="backup_restore_import_desc">恢复 Metrolist 备份。恢复成功后，应用将自动重启。</string>
+    <string name="backup_restore_import_desc">恢复 MusicHunt 备份。恢复成功后，应用将自动重启。</string>
     <string name="backup_restore_busy">正在进行中…</string>
     <string name="automatic_backup">自动备份</string>
     <string name="automatic_backup_description">自动保存本地备份并保留 10 个最新副本。</string>
@@ -560,7 +560,7 @@
     <string name="automatic_backup_daily">每日</string>
     <string name="automatic_backup_weekly">每周</string>
     <string name="automatic_backup_monthly">每月</string>
-    <string name="automatic_backup_location">备份保留在此设备上。移动操作系统可能会推迟备份。桌面备份会在 Metrolist 打开时运行。</string>
+    <string name="automatic_backup_location">备份保留在此设备上。移动操作系统可能会推迟备份。桌面备份会在 MusicHunt 打开时运行。</string>
     <string name="automatic_backup_restore">恢复自动备份</string>
     <string name="automatic_backup_restore_empty">没有可用的自动备份。</string>
     <string name="automatic_backup_restore_desc">选择一个已保存的自动备份进行恢复。</string>
@@ -576,7 +576,7 @@
     <string name="foreign_import_error_generic">无法导入备份</string>
     <string name="backup_sensitive_title">敏感备份</string>
     <string name="backup_sensitive_message">备份包含您的 API 密钥、账号凭据、身份验证 Cookie、会话令牌和其他敏感信息。任何拥有此文件的人都可以访问您的账号。请将其妥善保管，切勿分享。</string>
-    <string name="restore_in_progress">正在恢复您的备份…\nMetrolist 将自动重启。</string>
+    <string name="restore_in_progress">正在恢复您的备份…\nMusicHunt 将自动重启。</string>
     <string name="scrobble_tap_to_disconnect">点击即可断开连接</string>
     <string name="scrobble_enable">记录音乐</string>
     <string name="scrobble_now_playing">正在播放更新</string>
@@ -689,9 +689,9 @@
     <string name="updates_title">应用更新</string>
     <string name="updates_check">检查更新</string>
     <string name="updates_checking">正在检查更新…</string>
-    <string name="updates_no_updates">Metrolist 已是最新版本</string>
+    <string name="updates_no_updates">MusicHunt 已是最新版本</string>
     <string name="updates_error">无法检查更新</string>
-    <string name="updates_status_current">已更新到 Metrolist %1$s</string>
+    <string name="updates_status_current">已更新到 MusicHunt %1$s</string>
     <string name="updates_auto_check">自动检查更新</string>
     <string name="updates_notifications">更新通知</string>
     <string name="updates_nightly_builds">Nightly 构建</string>
@@ -704,18 +704,18 @@
     <string name="updates_pending_title">待更新</string>
     <string name="updates_installing_title">安装更新</string>
     <string name="updates_installing_description">下载并安装更新</string>
-    <string name="updates_installing_prompt_description">如果显示系统更新提示，请确认。Metrolist 将在 Android 应用更新时短暂关闭。</string>
+    <string name="updates_installing_prompt_description">如果显示系统更新提示，请确认。MusicHunt 将在 Android 应用更新时短暂关闭。</string>
     <string name="updates_install_prompt_notification_title">更新已就绪，可安装</string>
     <string name="updates_install_prompt_notification_text">点击确认 Android 更新提示</string>
     <string name="updates_install_failed_title">无法安装更新</string>
-    <string name="updates_install_failed_notification_title">Metrolist 更新失败</string>
+    <string name="updates_install_failed_notification_title">MusicHunt 更新失败</string>
     <string name="updates_install_failed_notification_text">点击查看更新详情并重试</string>
     <string name="updates_install_status_blocked">安装被系统或设备安全设置阻止。</string>
     <string name="updates_install_status_conflict">下载的安装包与当前已安装的应用冲突。</string>
     <string name="updates_install_status_incompatible">此 APK 与您的设备不兼容。</string>
     <string name="updates_install_status_invalid">下载的 APK 无效或已损坏。</string>
     <string name="updates_install_status_storage">存储空间不足，无法安装更新。</string>
-    <string name="updates_version">Metrolist 版本</string>
+    <string name="updates_version">MusicHunt 版本</string>
     <string name="updates_size">更新大小</string>
     <string name="updates_date">日期</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
@@ -723,21 +723,21 @@
     <string name="updates_install">安装</string>
     <string name="updates_retry">重试</string>
     <string name="updates_force_install">仍要安装</string>
-    <string name="updates_available_title">Metrolist %1$s 可用</string>
+    <string name="updates_available_title">MusicHunt %1$s 可用</string>
     <string name="updates_available_message">点击更新以下载更新并继续 Android 的安装程序。</string>
     <string name="updates_changelog_preview">新功能</string>
     <string name="updates_pending_parenthetical">（更新待处理）</string>
     <string name="update_pending">更新待处理</string>
     <string name="updates_action">更新</string>
-    <string name="updates_notification_title">Metrolist %1$s 已准备就绪</string>
+    <string name="updates_notification_title">MusicHunt %1$s 已准备就绪</string>
     <string name="updates_notification_text">点击下载并安装更新</string>
     <string name="updates_channel_name">应用更新</string>
-    <string name="updates_channel_description">关于 Metrolist 新版本的通知</string>
+    <string name="updates_channel_description">关于 MusicHunt 新版本的通知</string>
     <string name="updates_download_failed">无法下载更新。</string>
     <string name="updates_digest_failed">下载的更新与 GitHub 的校验和不匹配。</string>
     <string name="updates_installer_failed">Android 的软件包安装程序不可用或此设备上的应用安装受到限制。</string>
     <string name="updates_release_unavailable">此版本不包含兼容的 APK。</string>
-    <string name="updates_release_notes_title">Metrolist %1$s 的新功能</string>
+    <string name="updates_release_notes_title">MusicHunt %1$s 的新功能</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">设备连接</string>
     <string name="device_connect_summary">在本地网络上配对受信任的设备。连接已加密。</string>
@@ -773,7 +773,7 @@
     <string name="device_connect_available">可用</string>
     <!-- Crash report -->
     <!-- Side Menu -->
-    <string name="side_menu_welcome">欢迎使用 Metrolist</string>
+    <string name="side_menu_welcome">欢迎使用 MusicHunt</string>
     <!-- Android UI strings -->
     <string name="action_cannot_be_undone">此操作无法撤销。</string>
     <string name="add">添加</string>
@@ -1135,8 +1135,8 @@
     <string name="cast">在电视和音箱上播放</string>
     <string name="disconnect_cast">断开连接</string>
     <string name="cast_add_device_url">通过 URL 添加设备</string>
-    <string name="cast_keep_app_open">保持 Metrolist 打开以实现不间断投放。</string>
-    <string name="cast_background_expired">后台投放已结束。请重新连接并保持 Metrolist 打开。</string>
+    <string name="cast_keep_app_open">保持 MusicHunt 打开以实现不间断投放。</string>
+    <string name="cast_background_expired">后台投放已结束。请重新连接并保持 MusicHunt 打开。</string>
     <string name="cast_listen_together_active">投放前请先退出一起听。</string>
     <string name="cast_device_description_url">设备描述 URL</string>
     <string name="cast_device_description_url_hint">使用渲染器的 HTTP 设备描述 URL 及其私有 IPv4 地址。不支持主机名。</string>
@@ -1228,8 +1228,8 @@
     <string name="onboarding_migration_title">已找到您的 v13 媒体库</string>
     <string name="onboarding_migration_description">我们找到了独立版 Metrolist 的数据库。您可以就地迁移播放列表、历史记录、喜欢的内容和媒体库数据。如果迁移失败，您可以恢复原始数据库。</string>
     <string name="onboarding_migration_complete_title">您的账号已迁移</string>
-    <string name="onboarding_migration_complete_description">您的账号、播放列表、历史记录、喜欢的内容和媒体库数据已在此版本的 Metrolist 中准备就绪。</string>
-    <string name="onboarding_crash_reports_title">帮助改进 Metrolist</string>
+    <string name="onboarding_migration_complete_description">您的账号、播放列表、历史记录、喜欢的内容和媒体库数据已在此版本的 MusicHunt 中准备就绪。</string>
+    <string name="onboarding_crash_reports_title">帮助改进 MusicHunt</string>
     <string name="onboarding_crash_reports_description">您可以选择通过 Sentry 分享诊断信息，帮助我们发现并修复问题。您随时都可以在设置中更改此选项。</string>
     <string name="onboarding_notifications_title">允许通知</string>
     <string name="onboarding_notifications_description">启用播放和下载提醒。</string>
@@ -1246,7 +1246,7 @@
     <string name="onboarding_finish_description">设置已完成。开始收听，或先导入您的账号和数据。</string>
     <string name="finish">完成</string>
     <string name="onboarding_restore_backup">从备份恢复</string>
-    <string name="onboarding_settings_hint">从右上角菜单打开设置，即可自定义 Metrolist。</string>
+    <string name="onboarding_settings_hint">从右上角菜单打开设置，即可自定义 MusicHunt。</string>
     <string name="onboarding_no_saved_accounts">未找到已关联的账号。</string>
     <string name="onboarding_account_picture">%1$s 的头像</string>
     <string name="migrated">已迁移</string>
@@ -1348,7 +1348,7 @@
     <string name="menu_keyboard_shortcuts">键盘快捷键</string>
     <string name="menu_application_logs">应用程序日志</string>
     <string name="menu_report_issue">报告问题…</string>
-    <string name="menu_about_metrolist">关于 Metrolist</string>
+    <string name="menu_about_metrolist">关于 MusicHunt</string>
     <string name="menu_song">歌曲</string>
     <string name="menu_stop">停止</string>
     <string name="menu_go_to_current_song">转到当前歌曲</string>
@@ -1404,11 +1404,11 @@
     <string name="create_backup">创建备份</string>
     <string name="create_backup_desc">导出所有设置、账号、凭据和库数据</string>
     <string name="restore_backup">恢复备份</string>
-    <string name="restore_backup_desc">导入 Android 或桌面版 Metrolist 备份并重启</string>
+    <string name="restore_backup_desc">导入 Android 或桌面版 MusicHunt 备份并重启</string>
     <string name="sensitive_backup">敏感备份</string>
     <string name="restore_backup_confirm">恢复备份？</string>
     <string name="restore">恢复</string>
-    <string name="restoring_backup">正在恢复您的备份…\nMetrolist 将自动重启。</string>
+    <string name="restoring_backup">正在恢复您的备份…\nMusicHunt 将自动重启。</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">隐藏的项目（%1$d）</string>
@@ -1420,7 +1420,7 @@
     <string name="privacy_policy">阅读我们的隐私政策</string>
     <string name="log_in">登录</string>
     <string name="restore_from_backup">从备份恢复</string>
-    <string name="onboarding_backup_picker_title">恢复 Metrolist 备份</string>
+    <string name="onboarding_backup_picker_title">恢复 MusicHunt 备份</string>
     <string name="onboarding_backup_picker_error">无法打开备份选择器：%1$s</string>
     <string name="onboarding_backup_restore_failed">恢复失败：%1$s</string>
     <!-- Desktop: misc -->
@@ -1520,12 +1520,12 @@
     </plurals>
     <!-- Desktop: misc additions for i18n -->
     <string name="app_data">应用数据</string>
-    <string name="backup_picker_title">恢复 Metrolist 备份</string>
-    <string name="create_backup_dialog_title">创建 Metrolist 备份</string>
+    <string name="backup_picker_title">恢复 MusicHunt 备份</string>
+    <string name="create_backup_dialog_title">创建 MusicHunt 备份</string>
     <string name="backup_created">备份已创建</string>
     <string name="backup_failed">备份失败：%1$s</string>
     <string name="could_not_open_file_picker">无法打开文件选择器：%1$s</string>
-    <string name="restore_replaces_data">这将替换您当前的设置、凭据、账号和库数据。Metrolist 将自动重启。</string>
+    <string name="restore_replaces_data">这将替换您当前的设置、凭据、账号和库数据。MusicHunt 将自动重启。</string>
     <string name="create_backup_countdown">创建备份（%1$d）</string>
     <!-- Desktop: Listen Together settings -->
     <string name="remove_server">移除服务器</string>
@@ -1601,19 +1601,19 @@
     <string name="tray_hide_window">隐藏窗口</string>
     <string name="tray_show_window">显示窗口</string>
     <string name="desktop_minimize_to_tray">最小化到托盘</string>
-    <string name="desktop_minimize_to_tray_desc">关闭窗口会将 Metrolist 最小化到托盘</string>
+    <string name="desktop_minimize_to_tray_desc">关闭窗口会将 MusicHunt 最小化到托盘</string>
     <string name="desktop_tray_toggle_on_click">单击托盘图标以隐藏或显示</string>
-    <string name="desktop_tray_toggle_on_click_desc">左键单击托盘图标将打开或关闭 Metrolist 窗口</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">右键单击托盘图标将打开或关闭 Metrolist 窗口</string>
+    <string name="desktop_tray_toggle_on_click_desc">左键单击托盘图标将打开或关闭 MusicHunt 窗口</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">右键单击托盘图标将打开或关闭 MusicHunt 窗口</string>
     <string name="desktop_show_taskbar_progress">在任务栏上显示播放进度</string>
     <string name="desktop_show_taskbar_progress_desc">在任务栏图标上显示当前曲目进度</string>
     <string name="tray_show_miniplayer">显示迷你播放器</string>
     <string name="tray_hide_miniplayer">隐藏迷你播放器</string>
     <string name="tray_settings">设置</string>
-    <string name="tray_quit_metrolist">退出 Metrolist</string>
+    <string name="tray_quit_metrolist">退出 MusicHunt</string>
     <!-- Desktop: Discord login -->
     <string name="sign_in_discord">登录 Discord</string>
-    <string name="discord_continue_in_browser">请在浏览器中继续登录 Discord。完成后返回 Metrolist。</string>
+    <string name="discord_continue_in_browser">请在浏览器中继续登录 Discord。完成后返回 MusicHunt。</string>
     <string name="discord_open_browser_again">再次打开</string>
     <string name="discord_browser_open_failed">无法打开浏览器。请尝试再次打开。</string>
     <string name="discord_sign_in_unavailable">Discord 登录不可用</string>
@@ -1742,7 +1742,7 @@
     <string name="import_error_no_tracks_to_import">没有可导入的曲目</string>
     <string name="import_error_no_library_matches">无法将任何曲目与音乐库匹配</string>
     <string name="import_error_generic">导入失败</string>
-    <string name="startup_error_title">Metrolist 启动错误</string>
+    <string name="startup_error_title">MusicHunt 启动错误</string>
     <!-- Player control button labels -->
     <string name="subtitles">字幕</string>
     <string name="open_miniplayer">打开迷你播放器</string>
@@ -1824,7 +1824,7 @@
     <string name="available_devices">可用设备</string>
     <string name="no_device_connected">未连接任何设备</string>
     <string name="no_device_found">未找到设备</string>
-    <string name="no_compatible_devices">未找到兼容 Google Cast、FCast、DLNA 或 Metrolist 的设备。</string>
+    <string name="no_compatible_devices">未找到兼容 Google Cast、FCast、DLNA 或 MusicHunt 的设备。</string>
     <string name="show_player_cast_button">投放按钮</string>
     <string name="show_player_video_button">音频/视频选择器</string>
     <string name="onboarding_language_lyrics_description">选择应用语言和歌词的显示方式。</string>
@@ -1884,7 +1884,7 @@
     <string name="onboarding_continue_without_migration">使用空媒体库继续</string>
     <string name="onboarding_migration_recovery_description">您可以重试或使用空媒体库继续。原始数据库的恢复副本将保留在此设备上。完成设置后，您可以恢复备份。</string>
     <string name="onboarding_migration_failed">无法准备您的媒体库。您的原始数据已保留。</string>
-    <string name="onboarding_library_migrated_description">您的播放列表、历史记录、喜欢的内容和媒体库数据已在此版本的 Metrolist 中准备就绪。</string>
+    <string name="onboarding_library_migrated_description">您的播放列表、历史记录、喜欢的内容和媒体库数据已在此版本的 MusicHunt 中准备就绪。</string>
     <string name="onboarding_notifications_denied">通知已禁用。您可以稍后在 Android 应用设置中启用通知，或选择“否”以继续。</string>
     <string name="mini_player_video_prerequisite">请先在播放设置中启用“播放音乐视频”</string>
     <string name="download_folder_access_failed">无法保存此文件夹的访问权限。请选择具有读写权限的文件夹。</string>
@@ -1909,9 +1909,9 @@
     <string name="updates_notification_settings">Android 通知设置</string>
     <string name="widget_recognizer_open_result">打开已识别的歌曲</string>
     <string name="statistics_load_failed">无法刷新统计数据。请重试。</string>
-    <string name="desktop_platform_unsupported">Metrolist 不支持此操作系统。请使用 Windows 10 或更高版本、macOS，或 Omarchy 以外的 Linux 发行版。</string>
+    <string name="desktop_platform_unsupported">MusicHunt 不支持此操作系统。请使用 Windows 10 或更高版本、macOS，或 Omarchy 以外的 Linux 发行版。</string>
     <string name="shortcut_toggle_expanded">展开或收起播放器</string>
-    <string name="desktop_display_unavailable">Metrolist 无法连接到此会话的 X 显示服务。请在已设置 DISPLAY 的桌面会话中启动。</string>
+    <string name="desktop_display_unavailable">MusicHunt 无法连接到此会话的 X 显示服务。请在已设置 DISPLAY 的桌面会话中启动。</string>
     <string name="webkit_install_hint">内嵌登录需要 WebKitGTK 4.1（%1$s）。请使用系统包管理器安装。</string>
     <string name="webkit_install_command">使用以下命令安装：\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage 版本也使用系统的 WebKitGTK 库进行登录。</string>
@@ -1923,7 +1923,7 @@
     <string name="video_stats_av_sync_value">%1$s ms（PTS：%2$s | 音频：%3$s）</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB（%3$s%）</string>
     <string name="video_stats_position_volume_value">%1$s | 音量：%2$s</string>
-    <string name="download_folder_unavailable">无法使用此文件夹。请选择一个可写入且系统或沙盒允许 Metrolist 访问的文件夹。</string>
+    <string name="download_folder_unavailable">无法使用此文件夹。请选择一个可写入且系统或沙盒允许 MusicHunt 访问的文件夹。</string>
     <string name="window_maximize">最大化</string>
     <string name="window_restore">还原窗口</string>
     <string name="equalizer_stream_unavailable">均衡器和前置放大器不适用于此媒体流。播放支持的歌曲时，更改将生效。</string>
@@ -1936,7 +1936,7 @@
     <string name="queue_youtube_history_paused_desc">请恢复听歌历史记录，以暂存离线播放记录供稍后同步</string>
     <string name="search_online_failed">无法在线搜索。请检查网络连接后重试。</string>
     <string name="search_load_more_failed">无法加载更多结果。</string>
-    <string name="discord_error_gateway_configuration">Discord 拒绝了连接配置。请更新 Metrolist 后重试。</string>
+    <string name="discord_error_gateway_configuration">Discord 拒绝了连接配置。请更新 MusicHunt 后重试。</string>
     <string name="discord_preview_buttons_adjusted">Discord 会缩短过长的按钮文字，并省略链接过长的按钮。此预览显示实际将发送的按钮。</string>
     <string name="discord_presence_status_warning">详细活动状态会向 Discord 发送“在线”状态。它可能覆盖“隐身”或“请勿打扰”，即使播放停止后也是如此。</string>
     <string name="discord_refresh_queued">状态刷新已加入队列。</string>
@@ -1971,8 +1971,8 @@
     <string name="theme_color_rose">玫瑰色</string>
     <string name="theme_color_red">红色</string>
     <string name="theme_color_gold">金色</string>
-    <string name="backup_unsupported_format">此版本的 Metrolist 不支持此备份格式。</string>
-    <string name="backup_unsupported_database">此版本的 Metrolist 不支持此备份中的数据库版本。</string>
+    <string name="backup_unsupported_format">此版本的 MusicHunt 不支持此备份格式。</string>
+    <string name="backup_unsupported_database">此版本的 MusicHunt 不支持此备份中的数据库版本。</string>
     <string name="backup_too_large">备份超出了支持的大小或条目数量限制。</string>
     <string name="backup_invalid_data">无法读取或验证备份。备份可能已损坏或包含不支持的数据。</string>
     <string name="search_history_removal_failed">无法清除账号的搜索历史记录。请联网后重试。</string>
@@ -1983,7 +1983,7 @@
     <string name="lastfm_service_error">暂时无法登录 Last.fm。请稍后重试。</string>
     <string name="listen_together_suggestion_auto_approved">歌曲建议已自动批准</string>
     <string name="play_alongside_other_apps">与其他应用一起播放</string>
-    <string name="play_alongside_other_apps_description">当其他应用播放音频或使用麦克风时，继续播放音乐。Metrolist 不会请求音频焦点。</string>
+    <string name="play_alongside_other_apps_description">当其他应用播放音频或使用麦克风时，继续播放音乐。MusicHunt 不会请求音频焦点。</string>
     <string name="lyrics_provider_user">用户</string>
     <string name="lyrics_editor_undo">撤销</string>
     <string name="lyrics_editor_redo">重做</string>
@@ -1991,7 +1991,7 @@
     <string name="settings_appearance_overview">主题、字体和播放器外观</string>
     <string name="settings_android_auto_overview">车载播放列表和快速添加的目标列表</string>
     <string name="settings_about_overview">贡献者、社区链接和许可证</string>
-    <string name="settings_supported_links_overview">选择哪些 YouTube 链接通过 Metrolist 打开</string>
+    <string name="settings_supported_links_overview">选择哪些 YouTube 链接通过 MusicHunt 打开</string>
     <string name="settings_equalizer_overview">声音预设、频段和配置文件</string>
     <string name="settings_fonts_overview">字体选择和字体导入</string>
     <string name="settings_artwork_overview">动态封面、图片来源和视频画质</string>
@@ -2007,7 +2007,7 @@
     <string name="settings_listen_together_overview">服务器、加入请求和歌曲建议</string>
     <string name="settings_device_connect_overview">附近设备、配对和远程播放</string>
     <string name="settings_release_overview">版本说明和安装选项</string>
-    <string name="settings_notification_access_summary">选择 Android 允许 Metrolist 发送的通知</string>
+    <string name="settings_notification_access_summary">选择 Android 允许 MusicHunt 发送的通知</string>
     <string name="settings_crash_reports_summary">查看并分享已保存的崩溃报告</string>
     <string name="settings_content_language_summary">YouTube Music 搜索和推荐使用的语言</string>
     <string name="settings_content_country_summary">YouTube Music 排行榜和推荐使用的地区</string>
@@ -2026,7 +2026,7 @@
     <string name="settings_mini_player_progress_summary">在迷你播放器封面周围显示播放进度</string>
     <string name="settings_normalization_summary">平衡歌曲之间的音量，避免音量变化过大</string>
     <string name="settings_loudness_target_summary">启用音频标准化时设置目标音量</string>
-    <string name="settings_stop_on_close_summary">从最近任务中划掉 Metrolist 时停止播放</string>
+    <string name="settings_stop_on_close_summary">从最近任务中划掉 MusicHunt 时停止播放</string>
     <string name="settings_screen_awake_summary">选择播放器或歌词是否让屏幕保持亮起</string>
     <string name="settings_translation_mode_summary">翻译文字，或用目标文字系统转写发音</string>
     <string name="settings_translation_provider_summary">选择翻译歌词的服务</string>
@@ -2045,7 +2045,7 @@
     <string name="settings_reset_download_folder_summary">使用默认文件夹保存下载的歌曲</string>
     <string name="settings_diagnostic_logs_summary">查看并复制应用的诊断日志</string>
     <string name="settings_log_directory_summary">在文件管理器中浏览已保存的日志文件</string>
-    <string name="settings_check_releases_summary">在 GitHub 上检查 Metrolist 是否有更新版本</string>
+    <string name="settings_check_releases_summary">在 GitHub 上检查 MusicHunt 是否有更新版本</string>
     <string name="settings_share_apk_summary">以文件形式分享已安装应用的安装包</string>
     <string name="settings_system_font_summary">使用操作系统提供的字体</string>
     <string name="settings_thumbnail_shape_summary">选择展开播放器中的封面形状</string>
@@ -2061,7 +2061,7 @@
     <string name="settings_remote_api_overview">允许脚本和 AI 助手管理播放列表和播放</string>
     <string name="remote_api_enable">启用远程 API</string>
     <string name="remote_api_summary">允许脚本和 AI 助手通过 HTTP 搜索歌曲、创建和编辑播放列表以及控制播放。每个客户端都需要自己的访问令牌。</string>
-    <string name="remote_api_footer">当 Metrolist 处于打开状态时，API 才会运行。默认情况下，仅限本设备上的应用可以连接。</string>
+    <string name="remote_api_footer">当 MusicHunt 处于打开状态时，API 才会运行。默认情况下，仅限本设备上的应用可以连接。</string>
     <string name="remote_api_failed">无法启动远程 API</string>
     <string name="remote_api_mcp">MCP 适配器</string>
     <string name="remote_api_mcp_summary">还为 AI 助手提供模型上下文协议（MCP）服务。它使用与 API 相同的客户端和权限。</string>
@@ -2081,7 +2081,7 @@
     <string name="remote_api_new_token_done">完成</string>
     <string name="remote_api_client_last_used">上次使用 %1$s</string>
     <string name="remote_api_client_never_used">从未使用</string>
-    <string name="remote_api_local_network_denied">如果没有本地网络权限，其他设备将无法访问 Metrolist。请在系统设置中允许此权限以开启此功能。</string>
+    <string name="remote_api_local_network_denied">如果没有本地网络权限，其他设备将无法访问 MusicHunt。请在系统设置中允许此权限以开启此功能。</string>
     <string name="remote_api_revoke">撤销</string>
     <string name="remote_api_revoke_message">%1$s 已断开连接且无法再次连接。此操作无法撤销。</string>
 </resources>

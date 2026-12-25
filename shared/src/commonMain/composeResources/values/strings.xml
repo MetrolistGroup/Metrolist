@@ -8,8 +8,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <!-- Translators: Label for app name in the multiple app screens. -->
-    <string name="app_name" translatable="false">Metrolist</string>
-    <string name="app_name_debug" translatable="false">Metrolist Debug</string>
+    <string name="app_name" translatable="false">MusicHunt</string>
+    <string name="app_name_debug" translatable="false">MusicHunt Debug</string>
     <string name="account_menu_license" translatable="false">GPL-3.0 MetrolistGroup</string>
     <!-- Translators: Apple mobile platform name displayed in application information. -->
     <!-- Translators: Navigation label for home in the multiple app screens. -->
@@ -278,7 +278,7 @@
     <string name="edit_playlist">Edit playlist</string>
     <!-- Translators: Action label for editing the playlist cover image. -->
     <string name="edit_playlist_cover">Edit playlist cover</string>
-    <string name="playlist_cover_local">Only in Metrolist</string>
+    <string name="playlist_cover_local">Only in MusicHunt</string>
     <string name="playlist_cover_local_description">Change the cover on this device without changing YouTube Music.</string>
     <string name="playlist_cover_youtube">Sync with YouTube Music</string>
     <!-- Translators: Notice explaining that a YouTube Music account must be verified to change a synced playlist cover. -->
@@ -793,7 +793,7 @@
     <!-- Translators: Label for credits license name in the About screen. -->
     <string name="credits_license_name">License</string>
     <!-- Translators: Supporting text beneath the credits license option in the About screen. -->
-    <string name="credits_license_desc">Metrolist is licensed under GPL-3.0</string>
+    <string name="credits_license_desc">MusicHunt is a modified version of Metrolist, licensed under GPL-3.0</string>
     <!-- Translators: Confirmation prompt for wanna play favorite song; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Message explaining yeah; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for credits collaborators section in the About screen. -->
@@ -813,9 +813,10 @@
     <!-- Translators: Imperative action label for enable rich presence in the Discord integration. -->
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
     <!-- Translators: Label for listen to metrolist in the Discord integration. -->
-    <string name="discord_listen_to_metrolist">Listen to Metrolist</string>
+    <string name="discord_listen_to_metrolist">Listen to MusicHunt</string>
     <!-- Translators: Supporting text beneath the login option in the Discord integration. -->
     <string name="discord_login_description">Connect your Discord account</string>
+    <string name="discord_app_id_missing">This build has no Discord application ID. Add DISCORD_APP_ID and rebuild the app to sign in.</string>
     <!-- Translators: Label for rich presence in the Discord integration. -->
     <string name="discord_rich_presence">Rich presence</string>
     <!-- Translators: Label for state in the Discord integration. -->
@@ -834,7 +835,7 @@
     <!-- Translators: Error message about denied in the Discord integration. -->
     <string name="discord_error_denied">Authorization denied by Discord.</string>
     <!-- Translators: Error message about connection in the Discord integration. -->
-    <string name="discord_error_connection_failed">Could not connect to Discord. Metrolist will retry automatically.</string>
+    <string name="discord_error_connection_failed">Could not connect to Discord. MusicHunt will retry automatically.</string>
     <!-- Translators: Error message about no browser in the Discord integration. -->
     <string name="discord_error_no_browser">No app available to open Discord authorization.</string>
     <string name="discord_browsing">Browsing</string>
@@ -919,9 +920,9 @@
     <!-- Translators: Heading for updates in the settings. -->
     <string name="settings_updates_title">Updates</string>
     <!-- Translators: Supporting text beneath the available option in the settings. -->
-    <string name="settings_updates_available_description">A new Metrolist update is available</string>
+    <string name="settings_updates_available_description">A new MusicHunt update is available</string>
     <!-- Translators: Heading for about in the settings. -->
-    <string name="settings_about_title">About Metrolist</string>
+    <string name="settings_about_title">About MusicHunt</string>
     <!-- Translators: Heading for devtools in the settings and app-wide dialogs. -->
     <string name="devtools_title" translatable="false">Devtools</string>
     <!-- Translators: Label for devtools enabled in the About screen. -->
@@ -1104,7 +1105,7 @@
     <!-- Translators: Imperative action label for choose in the font settings. -->
     <string name="app_font_choose">Choose font file</string>
     <!-- Translators: Supporting text beneath the picker option; retained for translation compatibility but not currently referenced by app code. -->
-    <string name="app_font_picker_desc">Select a TTF or OTF file. Metrolist copies it to private app storage.</string>
+    <string name="app_font_picker_desc">Select a TTF or OTF file. MusicHunt copies it to private app storage.</string>
     <!-- Translators: Font option that uses the Android system font. -->
     <string name="app_font_system">System default</string>
 
@@ -1456,7 +1457,7 @@
     <!-- Translators: Imperative action label for sign in again in the Spotify playlist import. -->
     <string name="spotify_sign_in_again">Sign in again</string>
     <!-- Translators: Imperative action label for choose playlists supporting in the Spotify playlist import. -->
-    <string name="spotify_choose_playlists_supporting">Select the playlists you want to import into Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">Select the playlists you want to import into MusicHunt.</string>
     <!-- Translators: Pluralized count or status for selected playlist count in the Spotify playlist import. %1$d is the playlist count. -->
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d playlist selected</item>
@@ -1517,7 +1518,7 @@
     <!-- Translators: Supporting text beneath the share backup option in the Backup & Restore. -->
     <string name="backup_share_desc">Create a backup and send it straight to another app</string>
     <!-- Translators: Supporting text beneath the restore import option in the Backup & Restore. -->
-    <string name="backup_restore_import_desc">Restore a Metrolist backup. The app will restart after a successful restore.</string>
+    <string name="backup_restore_import_desc">Restore a MusicHunt backup. The app will restart after a successful restore.</string>
     <!-- Translators: Progress or status message for restore busy in the Backup & Restore. -->
     <string name="backup_restore_busy">Working…</string>
     <string name="automatic_backup">Automatic backup</string>
@@ -1526,7 +1527,7 @@
     <string name="automatic_backup_daily">Daily</string>
     <string name="automatic_backup_weekly">Weekly</string>
     <string name="automatic_backup_monthly">Monthly</string>
-    <string name="automatic_backup_location">Backups stay on this device. Mobile operating systems may defer them. Desktop backups run while Metrolist is open.</string>
+    <string name="automatic_backup_location">Backups stay on this device. Mobile operating systems may defer them. Desktop backups run while MusicHunt is open.</string>
     <string name="automatic_backup_restore">Restore an automatic backup</string>
     <string name="automatic_backup_restore_empty">No automatic backups are available.</string>
     <string name="automatic_backup_restore_desc">Choose a saved automatic backup to restore.</string>
@@ -1551,7 +1552,7 @@
     <!-- Translators: Dialog or notice body text for sensitive in the Backup & Restore. -->
     <string name="backup_sensitive_message">Backups contain your API keys, account credentials, authentication cookies, session tokens, and other sensitive information. Anyone with this file can access your accounts. Store it securely. Never share it.</string>
     <!-- Translators: Progress or status message for in progress in the Backup & Restore. -->
-    <string name="restore_in_progress">Restoring your backup…\nMetrolist will restart automatically.</string>
+    <string name="restore_in_progress">Restoring your backup…\nMusicHunt will restart automatically.</string>
     <!-- Translators: Section heading for scrobbling account and behavior settings. -->
     <!-- Translators: Option or section label for not connected; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Option or section label for signed in as; retained for translation compatibility but not currently referenced by app code. %1$s is the account name. -->
@@ -1681,7 +1682,7 @@
     <!-- Translators: Error in the teal.fm connect dialog. -->
     <string name="teal_invalid_credentials">Check your handle and app password</string>
     <!-- Translators: Message explaining database incompatible in the Backup & Restore. %1$d is the backup database version; %2$d is the newest supported database version. -->
-    <string name="restore_database_incompatible">This backup uses database version %1$d, but this app supports up to version %2$d. Update Metrolist and try again.</string>
+    <string name="restore_database_incompatible">This backup uses database version %1$d, but this app supports up to version %2$d. Update MusicHunt and try again.</string>
     <!-- Translators: Error message about failed detail in the Backup & Restore. %1$s is the restore stage; %2$s is the failure reason. -->
     <string name="restore_failed_detail">Could not restore the backup while %1$s.\n\nReason: %2$s</string>
     <!-- Translators: Error message about unknown in the Backup & Restore. -->
@@ -1740,7 +1741,7 @@
     <!-- Translators: Supporting text beneath the minimum song duration option in the settings. %1$d is the minimum duration in seconds. -->
     <string name="minimum_song_duration_desc">Hide songs shorter than %1$d seconds</string>
     <string name="skip_soundproof_artists">Skip AI music with SoundProof</string>
-    <string name="skip_soundproof_artists_desc">Download the SoundProof list from GitHub daily. Metrolist checks artist names on this device and may skip artists who share a name. Data by NuclearBlox (ODbL 1.0) and Soul0verAI by xoundbyte (CC BY 4.0).</string>
+    <string name="skip_soundproof_artists_desc">Download the SoundProof list from GitHub daily. MusicHunt checks artist names on this device and may skip artists who share a name. Data by NuclearBlox (ODbL 1.0) and Soul0verAI by xoundbyte (CC BY 4.0).</string>
     <!-- Translators: Imperative action label for block AI slop artists in the settings. -->
     <string name="block_ai_slop_artists">Hide AI-generated music</string>
     <!-- Translators: Supporting text beneath the block AI slop artists option in the settings. -->
@@ -1906,11 +1907,11 @@
     <!-- Translators: Progress or status message for checking in the update settings. -->
     <string name="updates_checking">Checking for updates…</string>
     <!-- Translators: Option or section label for no updates in the update settings. -->
-    <string name="updates_no_updates">Metrolist is up to date</string>
+    <string name="updates_no_updates">MusicHunt is up to date</string>
     <!-- Translators: Error message about updates in the update settings. -->
     <string name="updates_error">Couldn\u0027t check for updates</string>
     <!-- Translators: Option or section label for current in the update settings. %1$s is the installed app version. -->
-    <string name="updates_status_current">Updated to Metrolist %1$s</string>
+    <string name="updates_status_current">Updated to MusicHunt %1$s</string>
     <!-- Translators: Option or section label for auto check in the update settings. -->
     <string name="updates_auto_check">Automatically check for updates</string>
     <!-- Translators: Imperative action label for notifications in the update settings. -->
@@ -1934,11 +1935,11 @@
     <string name="updates_downloading_title">Downloading the update</string>
     <string name="updates_installing_title">Installing the update</string>
     <string name="updates_installing_description">Downloading and installing the update</string>
-    <string name="updates_installing_prompt_description">Confirm the system update prompt if shown. Metrolist will close briefly while Android applies the update.</string>
+    <string name="updates_installing_prompt_description">Confirm the system update prompt if shown. MusicHunt will close briefly while Android applies the update.</string>
     <string name="updates_install_prompt_notification_title">Update ready to install</string>
     <string name="updates_install_prompt_notification_text">Tap to confirm the Android update prompt</string>
     <string name="updates_install_failed_title">Couldn\u0027t install the update</string>
-    <string name="updates_install_failed_notification_title">Metrolist update failed</string>
+    <string name="updates_install_failed_notification_title">MusicHunt update failed</string>
     <string name="updates_install_failed_notification_text">Tap to view update details and try again</string>
     <string name="updates_install_status_blocked">Installation was blocked by the system or device security settings.</string>
     <string name="updates_install_status_conflict">The downloaded package conflicts with the currently installed app.</string>
@@ -1947,7 +1948,7 @@
     <string name="updates_install_status_storage">Not enough storage space to install the update.</string>
     <!-- Translators: Progress or status message for download progress in the update settings. %1$d is the percentage; %2$s is the percent symbol. -->
     <!-- Translators: Option or section label for version in the update settings. -->
-    <string name="updates_version">Metrolist version</string>
+    <string name="updates_version">MusicHunt version</string>
     <!-- Translators: Imperative action label for size in the update settings. -->
     <string name="updates_size">Update size</string>
     <!-- Translators: Option or section label for date in the update settings. -->
@@ -1963,7 +1964,7 @@
     <!-- Translators: Button that installs a downloaded update without checking its checksum or signature first. -->
     <string name="updates_force_install">Install anyway</string>
     <!-- Translators: Heading for available in the update settings. %1$s is the available app version. -->
-    <string name="updates_available_title">Metrolist %1$s is available</string>
+    <string name="updates_available_title">MusicHunt %1$s is available</string>
     <!-- Translators: Dialog or notice body text for available in the update settings. -->
     <string name="updates_available_message">Tap Update to download the update and continue to Android\u0027s installer.</string>
     <!-- Translators: Option or section label for changelog preview in the update settings. -->
@@ -1975,13 +1976,13 @@
     <!-- Translators: Imperative action label for updates in the update settings. -->
     <string name="updates_action">Update</string>
     <!-- Translators: Heading for notification in the update settings. %1$s is the downloaded app version. -->
-    <string name="updates_notification_title">Metrolist %1$s is ready</string>
+    <string name="updates_notification_title">MusicHunt %1$s is ready</string>
     <!-- Translators: Option or section label for notification text in the update settings. -->
     <string name="updates_notification_text">Tap to download and install the update</string>
     <!-- Translators: Option or section label for channel name in the update settings. -->
     <string name="updates_channel_name">App updates</string>
     <!-- Translators: Supporting text beneath the channel option in the update settings. -->
-    <string name="updates_channel_description">Notifications about new Metrolist versions</string>
+    <string name="updates_channel_description">Notifications about new MusicHunt versions</string>
     <!-- Translators: Error message about download in the update settings. -->
     <string name="updates_download_failed">The update could not be downloaded.</string>
     <!-- Translators: Error message about digest in the update settings. -->
@@ -1991,7 +1992,7 @@
     <!-- Translators: Error message about release unavailable in the update settings. -->
     <string name="updates_release_unavailable">This release does not include a compatible APK.</string>
     <!-- Translators: Heading for release notes in the update settings. %1$s is the app version. -->
-    <string name="updates_release_notes_title">What\u0027s new in Metrolist %1$s</string>
+    <string name="updates_release_notes_title">What\u0027s new in MusicHunt %1$s</string>
 
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <!-- Translators: Heading for device connect in the Device Connect. -->
@@ -2041,7 +2042,7 @@
     <string name="device_connect_pair_code_accessibility">Pairing code: %1$s</string>
     <string name="device_connect_waiting_peer">Waiting for the other device…</string>
     <string name="device_connect_forget">Forget</string>
-    <string name="device_connect_forget_failed">Could not save that the device was forgotten. Reopen Metrolist and check that it is no longer paired.</string>
+    <string name="device_connect_forget_failed">Could not save that the device was forgotten. Reopen MusicHunt and check that it is no longer paired.</string>
     <string name="device_connect_forget_message">This device must be paired again before it can reconnect.</string>
     <string name="device_connect_offline">Offline</string>
     <string name="device_connect_device_type_android_phone">Android phone</string>
@@ -2070,7 +2071,7 @@
 
     <!-- Side Menu -->
     <!-- Translators: Label for welcome; retained for translation compatibility but not currently referenced by app code. -->
-    <string name="side_menu_welcome">Welcome to Metrolist</string>
+    <string name="side_menu_welcome">Welcome to MusicHunt</string>
     <!-- Translators: Imperative action label for sign in prompt; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for view token; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Confirmation prompt for view token; retained for translation compatibility but not currently referenced by app code. -->
@@ -2195,7 +2196,7 @@
     <!-- Translators: Imperative action label for translation enable in the AI lyrics translation settings. -->
     <string name="ai_translation_enable">Translate lyrics</string>
     <!-- Translators: Supporting text beneath the translation enable option in the AI lyrics translation settings. -->
-    <string name="ai_translation_enable_online_description">Show lyrics in your language below the original words. Metrolist sends the words of the song to an online AI service.</string>
+    <string name="ai_translation_enable_online_description">Show lyrics in your language below the original words. MusicHunt sends the words of the song to an online AI service.</string>
     <!-- Translators: Option or section label for translation mode literal in the AI lyrics translation settings. -->
     <string name="ai_translation_mode_literal">Translation</string>
     <!-- Translators: Option or section label for translation mode transcribed in the AI lyrics translation settings. -->
@@ -3160,7 +3161,7 @@
     <!-- Translators: Warning beneath the sensitive-data message in advanced YouTube sign-in. -->
     <string name="token_login_sensitive_warning_generic">DO NOT share the token.</string>
     <!-- Translators: The labels are the signed-in token menu item, Show token, Save changes and Sign in. -->
-    <string name="token_login_guide">1. On a device where you are signed in, open the Metrolist account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
+    <string name="token_login_guide">1. On a device where you are signed in, open the MusicHunt account menu and select "%1$s". Turn on "%2$s" and copy the entire token.\n2. On this device, turn on "%2$s", replace all the text with your token and select "%3$s".\n\nIf verification fails, check your connection and make sure you copied the whole token. If you are still signed out, choose "%4$s" in the account menu.\n\nAnyone with your token can access your account.</string>
     <!-- Translators: Error message about missing auth cookie in the advanced YouTube sign-in. -->
     <string name="token_login_error_missing_auth_cookie">Include a nonempty SAPISID, __Secure-1PAPISID or __Secure-3PAPISID cookie.</string>
     <!-- Translators: Heading for picker in the account menu. -->
@@ -3310,8 +3311,8 @@
     <!-- Translators: Label for disconnect cast in the Cast device dialog. -->
     <string name="disconnect_cast">Disconnect</string>
     <string name="cast_add_device_url">Add device by URL</string>
-    <string name="cast_keep_app_open">Keep Metrolist open for uninterrupted casting.</string>
-    <string name="cast_background_expired">Background casting ended. Reconnect and keep Metrolist open.</string>
+    <string name="cast_keep_app_open">Keep MusicHunt open for uninterrupted casting.</string>
+    <string name="cast_background_expired">Background casting ended. Reconnect and keep MusicHunt open.</string>
     <string name="cast_listen_together_active">Leave Listen Together before casting.</string>
     <string name="cast_device_description_url">Device description URL</string>
     <string name="cast_device_description_url_hint">Use the renderer's HTTP device description URL with its private IPv4 address. Hostnames are not supported.</string>
@@ -3328,7 +3329,7 @@
     <string name="cast_stream_port_unavailable">Could not open a local streaming port for casting. Check that this network is available.</string>
     <string name="cast_stream_unreachable">The speaker has not requested the audio stream. Check that your firewall allows incoming streaming connections from the speaker and that both devices are on the same network.</string>
     <!-- Translators: Error when a Sonos speaker refuses control. The path names menus in the Sonos app. -->
-    <string name="cast_sonos_upnp_disabled">Sonos is blocking Metrolist. In the Sonos app, open Account &gt; Privacy &amp; Security &gt; Connection Security and turn on UPnP.</string>
+    <string name="cast_sonos_upnp_disabled">Sonos is blocking MusicHunt. In the Sonos app, open Account &gt; Privacy &amp; Security &gt; Connection Security and turn on UPnP.</string>
     <!-- Translators: Shown when another app or a TV starts playing on the speaker Metrolist was casting to. -->
     <string name="cast_receiver_taken_over">Casting ended because something else started playing on this speaker.</string>
     <!-- Translators: Label for FCast in the Cast device dialog. -->
@@ -3402,7 +3403,7 @@
     <!-- Translators: Label for not playing in the multiple app screens. -->
     <string name="not_playing">No song playing</string>
     <!-- Translators: Label for tap to play in the Android home-screen widget. -->
-    <string name="tap_to_play">Tap to open Metrolist</string>
+    <string name="tap_to_play">Tap to open MusicHunt</string>
     <!-- Translators: Supporting text beneath the widget option in the Android home-screen widget. -->
     <string name="widget_description">Music player widget with playback controls</string>
     <!-- Translators: Supporting text beneath the turntable widget option in the Android home-screen widget. -->
@@ -3550,7 +3551,7 @@
 
     <!-- Crash Handler -->
     <!-- Translators: Heading for crash in the crash reporting. -->
-    <string name="crash_title" translatable="false">Metrolist crashed</string>
+    <string name="crash_title" translatable="false">MusicHunt crashed</string>
     <!-- Translators: Supporting text beneath the crash option in the crash reporting. -->
     <string name="crash_description" translatable="false">Restart to keep listening. To help us fix this, share the log or its link, not a screenshot.</string>
     <!-- Translators: Imperative action label for share logs in the crash reporting. -->
@@ -3558,7 +3559,7 @@
     <!-- Translators: Heading for share in the crash reporting. -->
     <string name="crash_share_title" translatable="false">Share crash report</string>
     <!-- Translators: Label for report subject in the crash reporting. -->
-    <string name="crash_report_subject" translatable="false">Metrolist crash report</string>
+    <string name="crash_report_subject" translatable="false">MusicHunt crash report</string>
     <!-- Translators: Label for no log in the crash reporting. -->
     <string name="crash_no_log" translatable="false">No crash log available</string>
 
@@ -3637,9 +3638,9 @@
     <!-- Translators: Heading for migration complete in the onboarding. -->
     <string name="onboarding_migration_complete_title">Your account was migrated</string>
     <!-- Translators: Supporting text beneath the migration complete option in the onboarding. -->
-    <string name="onboarding_migration_complete_description">Your account, playlists, history, likes, and library data are ready in this version of Metrolist.</string>
+    <string name="onboarding_migration_complete_description">Your account, playlists, history, likes, and library data are ready in this version of MusicHunt.</string>
     <!-- Translators: Heading for crash reports in the onboarding. -->
-    <string name="onboarding_crash_reports_title">Help improve Metrolist</string>
+    <string name="onboarding_crash_reports_title">Help improve MusicHunt</string>
     <!-- Translators: Supporting text beneath the crash reports option in the onboarding. -->
     <string name="onboarding_crash_reports_description">Share optional diagnostics through Sentry to help us find and fix problems. You can change this anytime in Settings.</string>
     <!-- Translators: Heading for notifications in the onboarding. -->
@@ -3676,7 +3677,7 @@
     <!-- Translators: Imperative action label for restore backup in the onboarding. -->
     <string name="onboarding_restore_backup">Restore from backup</string>
     <!-- Translators: Input hint for onboarding settings in the onboarding. -->
-    <string name="onboarding_settings_hint">Open Settings from the menu in the top right to customize Metrolist.</string>
+    <string name="onboarding_settings_hint">Open Settings from the menu in the top right to customize MusicHunt.</string>
     <!-- Translators: Confirmation message about no saved accounts in the onboarding. -->
     <string name="onboarding_no_saved_accounts">No linked accounts were found.</string>
     <!-- Translators: Label for google in the onboarding. -->
@@ -3750,7 +3751,7 @@
     <!-- Translators: Label for user icon in the account menu. -->
     <string name="account_user_icon">User</string>
     <!-- Translators: Heading for menu in the account menu. %1$s is the app version. -->
-    <string name="account_menu_title" translatable="false">Metrolist (%1$s)</string>
+    <string name="account_menu_title" translatable="false">MusicHunt (%1$s)</string>
     <!-- Translators: Label for not signed in in the account menu. -->
     <!-- Translators: Progress or status message for logging out; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Confirmation prompt for logging out in the account menu and integration settings (Discord, Last.fm, and ListenBrainz). -->
@@ -3793,7 +3794,7 @@
     <!-- Translators: Error message about login unavailable in the Spotify playlist import. -->
     <string name="spotify_login_unavailable">Spotify sign-in unavailable</string>
     <!-- Translators: Error message shown when the Windows embedded browser (Microsoft Edge WebView2) cannot start. Keep the product name "Microsoft Edge WebView2 Runtime" untranslated. -->
-    <string name="webview_runtime_unavailable">The embedded browser could not start. Install or repair Microsoft Edge WebView2 Runtime, then restart Metrolist.</string>
+    <string name="webview_runtime_unavailable">The embedded browser could not start. Install or repair Microsoft Edge WebView2 Runtime, then restart MusicHunt.</string>
     <!-- Translators: Error message about session read in the Spotify playlist import. -->
     <string name="spotify_session_read_failed">Could not read the Spotify session.</string>
     <!-- Translators: Imperative action label for session sign in in the Spotify playlist import. -->
@@ -4055,7 +4056,7 @@
     <!-- Translators: Progress or status message for report issue in the desktop application menu. -->
     <string name="menu_report_issue">Report an issue…</string>
     <!-- Translators: Label for about metrolist in the desktop application menu. -->
-    <string name="menu_about_metrolist">About Metrolist</string>
+    <string name="menu_about_metrolist">About MusicHunt</string>
     <!-- Translators: Label for song in the desktop application menu. -->
     <string name="menu_song">Song</string>
     <!-- Translators: Imperative action label for stop in the desktop application menu. -->
@@ -4242,7 +4243,7 @@
     <!-- Translators: Imperative action label for backup in the Backup & Restore. -->
     <string name="restore_backup">Restore backup</string>
     <!-- Translators: Supporting text beneath the backup option in the Backup & Restore. -->
-    <string name="restore_backup_desc">Import an Android or desktop Metrolist backup and restart</string>
+    <string name="restore_backup_desc">Import an Android or desktop MusicHunt backup and restart</string>
     <!-- Translators: Imperative action label for from spotify; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Supporting text beneath the from spotify option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for sensitive backup in the Backup & Restore. -->
@@ -4252,7 +4253,7 @@
     <!-- Translators: Imperative action label for restore in the Library and Backup & Restore. -->
     <string name="restore">Restore</string>
     <!-- Translators: Message explaining restoring backup in the Backup & Restore. -->
-    <string name="restoring_backup">Restoring your backup…\nMetrolist will restart automatically.</string>
+    <string name="restoring_backup">Restoring your backup…\nMusicHunt will restart automatically.</string>
 
     <!-- Desktop: history -->
     <!-- Translators: Imperative action label for cannot undone; retained for translation compatibility but not currently referenced by app code. -->
@@ -4297,7 +4298,7 @@
     <!-- Translators: Imperative action label for from backup in the Backup & Restore. -->
     <string name="restore_from_backup">Restore from backup</string>
     <!-- Translators: Heading for backup picker in the onboarding. -->
-    <string name="onboarding_backup_picker_title">Restore Metrolist backup</string>
+    <string name="onboarding_backup_picker_title">Restore MusicHunt backup</string>
     <!-- Translators: Error message about backup picker in the onboarding. %1$s is the error details. -->
     <string name="onboarding_backup_picker_error">Could not open the backup picker: %1$s</string>
     <!-- Translators: Error message about backup restart in the onboarding. %1$s is the error details. -->
@@ -4546,9 +4547,9 @@
     <!-- Translators: Label for app data in the Backup & Restore. -->
     <string name="app_data">App data</string>
     <!-- Translators: Heading for picker in the Backup & Restore. -->
-    <string name="backup_picker_title">Restore Metrolist backup</string>
+    <string name="backup_picker_title">Restore MusicHunt backup</string>
     <!-- Translators: Heading for create backup dialog in the Backup & Restore. -->
-    <string name="create_backup_dialog_title">Create Metrolist backup</string>
+    <string name="create_backup_dialog_title">Create MusicHunt backup</string>
     <!-- Translators: Label for created in the Backup & Restore. -->
     <string name="backup_created">Backup created</string>
     <!-- Translators: Error message about backup in the Backup & Restore. %1$s is the error details. -->
@@ -4556,7 +4557,7 @@
     <!-- Translators: Error message about could not open file picker in the Backup & Restore. %1$s is the error details. -->
     <string name="could_not_open_file_picker">Could not open file picker: %1$s</string>
     <!-- Translators: Message explaining replaces data in the Backup & Restore. -->
-    <string name="restore_replaces_data">This replaces your current settings, credentials, accounts, and library data. Metrolist will restart automatically.</string>
+    <string name="restore_replaces_data">This replaces your current settings, credentials, accounts, and library data. MusicHunt will restart automatically.</string>
     <!-- Translators: Imperative action label for sign in before spotify import; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Error message about unknown; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Label for filename in the Backup & Restore. -->
@@ -4804,10 +4805,10 @@
     <!-- Translators: Imperative action label for show window in the desktop system tray. -->
     <string name="tray_show_window">Show window</string>
     <string name="desktop_minimize_to_tray">Minimize to tray</string>
-    <string name="desktop_minimize_to_tray_desc">Closing the window will minimize Metrolist to the tray instead</string>
+    <string name="desktop_minimize_to_tray_desc">Closing the window will minimize MusicHunt to the tray instead</string>
     <string name="desktop_tray_toggle_on_click">Hide or show on tray click</string>
-    <string name="desktop_tray_toggle_on_click_desc">Left-clicking the tray icon will open or close the Metrolist window</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Right-clicking the tray icon will open or close the Metrolist window</string>
+    <string name="desktop_tray_toggle_on_click_desc">Left-clicking the tray icon will open or close the MusicHunt window</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">Right-clicking the tray icon will open or close the MusicHunt window</string>
     <string name="desktop_show_taskbar_progress">Show playback progress on taskbar</string>
     <string name="desktop_show_taskbar_progress_desc">Display the current track progress on the taskbar icon</string>
     <!-- Translators: Imperative action label for show miniplayer in the desktop system tray. -->
@@ -4817,12 +4818,12 @@
     <!-- Translators: Label for tray settings in the desktop system tray. -->
     <string name="tray_settings">Settings</string>
     <!-- Translators: Label for quit metrolist in the desktop system tray. -->
-    <string name="tray_quit_metrolist">Quit Metrolist</string>
+    <string name="tray_quit_metrolist">Quit MusicHunt</string>
 
     <!-- Desktop: Discord login -->
     <!-- Translators: Imperative action label for sign in discord in the sign-in flow. -->
     <string name="sign_in_discord">Sign in to Discord</string>
-    <string name="discord_continue_in_browser">Continue signing in to Discord in your browser. Return to Metrolist when you are done.</string>
+    <string name="discord_continue_in_browser">Continue signing in to Discord in your browser. Return to MusicHunt when you are done.</string>
     <string name="discord_open_browser_again">Open again</string>
     <string name="discord_browser_open_failed">The browser could not be opened. Try opening it again.</string>
     <!-- Translators: Error message about sign in unavailable in the Discord integration. -->
@@ -5154,7 +5155,7 @@
     <!-- Translators: Label for source YouTube music; retained for translation compatibility but not currently referenced by app code. -->
     <string name="import_source_youtube_music">YouTube Music</string>
     <!-- Translators: Heading for startup error; retained for translation compatibility but not currently referenced by app code. -->
-    <string name="startup_error_title">Metrolist startup error</string>
+    <string name="startup_error_title">MusicHunt startup error</string>
     <!-- Translators: Error message about startup error; retained for translation compatibility but not currently referenced by app code. %1$s is the temporary-storage location; %2$s is the initialization error details. -->
 
     <!-- Player control button labels -->
@@ -5315,7 +5316,7 @@
     <string name="no_device_connected">No device connected</string>
     <string name="no_other_devices_nearby">No other devices nearby</string>
     <string name="no_device_found">No device found</string>
-    <string name="no_compatible_devices">No compatible Google Cast, FCast, DLNA, or Metrolist device found.</string>
+    <string name="no_compatible_devices">No compatible Google Cast, FCast, DLNA, or MusicHunt device found.</string>
     <string name="playlist_order_original">Playlist order</string>
     <string name="album_order_original">Album order</string>
     <string name="show_player_collapse_button">Show player collapse button</string>
@@ -5356,7 +5357,7 @@
     <!-- Translators: Imperative action label for try again in the music recognition. -->
     <string name="try_again">Try again</string>
     <!-- Translators: Imperative action label for play on app in the music recognition. -->
-    <string name="play_on_app">Play in Metrolist</string>
+    <string name="play_on_app">Play in MusicHunt</string>
     <!-- Translators: Imperative action label for re-listen in the music recognition. -->
     <string name="re_listen">Re-listen</string>
 
@@ -5390,7 +5391,7 @@
     <string name="recognition_match_found">Match found</string>
     <string name="recognition_resolving_youtube">Finding on YouTube Music…</string>
     <string name="recognition_not_on_youtube">No match found on YouTube Music</string>
-    <string name="search_in_app">Search in Metrolist</string>
+    <string name="search_in_app">Search in MusicHunt</string>
     <string name="recognition_listening_hint">Hold your phone near the music</string>
     <string name="recognition_listening_internal_hint">Listening to device audio</string>
     <string name="no_recognized_songs_hint">Songs you identify will show up here.</string>
@@ -5539,7 +5540,7 @@
     <string name="onboarding_continue_without_migration">Continue with an empty library</string>
     <string name="onboarding_migration_recovery_description">You can try again or continue with an empty library. A recovery copy of your original database will stay on this device. You can restore a backup after setup.</string>
     <string name="onboarding_migration_failed">Could not prepare your library. Your original data has been preserved.</string>
-    <string name="onboarding_library_migrated_description">Your playlists, history, likes, and library data are ready in this version of Metrolist.</string>
+    <string name="onboarding_library_migrated_description">Your playlists, history, likes, and library data are ready in this version of MusicHunt.</string>
     <string name="onboarding_notifications_denied">Notifications are disabled. You can enable them later in Android app settings, or choose No to continue.</string>
     <string name="mini_player_video_prerequisite">Enable Play music videos in Playback settings first</string>
     <string name="download_folder_access_failed">Access to this folder could not be saved. Choose a folder with read and write access.</string>
@@ -5565,11 +5566,11 @@
     <string name="updates_notification_settings">Android notification settings</string>
     <string name="widget_recognizer_open_result">Open identified song</string>
     <string name="statistics_load_failed">Could not refresh statistics. Try again.</string>
-    <string name="desktop_platform_unsupported">This operating system is not supported by Metrolist. Use Windows 10 or later, macOS, or a Linux distribution other than Omarchy.</string>
-    <string name="desktop_omarchy_unsupported">Metrolist does not run on Omarchy. Use another Linux distribution, Windows 10 or later, or macOS.</string>
+    <string name="desktop_platform_unsupported">This operating system is not supported by MusicHunt. Use Windows 10 or later, macOS, or a Linux distribution other than Omarchy.</string>
+    <string name="desktop_omarchy_unsupported">MusicHunt does not run on Omarchy. Use another Linux distribution, Windows 10 or later, or macOS.</string>
     <string name="learn_more">Learn more</string>
     <string name="shortcut_toggle_expanded">Toggle expanded player</string>
-    <string name="desktop_display_unavailable">Metrolist could not connect to this session’s X display. Launch it from your desktop session with DISPLAY set.</string>
+    <string name="desktop_display_unavailable">MusicHunt could not connect to this session’s X display. Launch it from your desktop session with DISPLAY set.</string>
     <string name="webkit_install_hint">Embedded sign-in requires WebKitGTK 4.1 (%1$s). Install it using your system package manager.</string>
     <string name="webkit_install_command">Install it with:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage builds also use the system WebKitGTK libraries for sign-in.</string>
@@ -5582,7 +5583,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Vol: %2$s</string>
-    <string name="download_folder_unavailable">Could not use this folder. Choose a writable folder that your system or sandbox allows Metrolist to access.</string>
+    <string name="download_folder_unavailable">Could not use this folder. Choose a writable folder that your system or sandbox allows MusicHunt to access.</string>
     <string name="window_maximize">Maximize</string>
     <string name="window_restore">Restore window</string>
     <string name="equalizer_stream_unavailable">Equalizer and preamp are unavailable for this stream. Changes apply when a supported track plays.</string>
@@ -5601,7 +5602,7 @@
     <string name="youtube_request_failed_http">YouTube Music could not complete the request (HTTP %1$d). Try again later.</string>
     <string name="search_load_more_failed">Could not load more results.</string>
     <string name="discord_error_activity_rejected">Discord could not read this activity. Change your Rich Presence settings, then refresh.</string>
-    <string name="discord_error_gateway_configuration">Discord rejected the connection configuration. Update Metrolist before trying again.</string>
+    <string name="discord_error_gateway_configuration">Discord rejected the connection configuration. Update MusicHunt before trying again.</string>
     <string name="discord_preview_buttons_adjusted">Discord shortens long button labels and omits buttons whose links are too long. This preview shows the buttons that will be sent.</string>
     <string name="discord_presence_status_warning">When enabled, rich presence sends Online status to Discord. It may override Invisible or Do Not Disturb, including when playback stops.</string>
     <string name="discord_refresh_queued">Presence refresh queued.</string>
@@ -5642,8 +5643,8 @@
     <string name="theme_color_rose">Rose</string>
     <string name="theme_color_red">Red</string>
     <string name="theme_color_gold">Gold</string>
-    <string name="backup_unsupported_format">This backup format is not supported by this version of Metrolist.</string>
-    <string name="backup_unsupported_database">The database version in this backup is not supported by this version of Metrolist.</string>
+    <string name="backup_unsupported_format">This backup format is not supported by this version of MusicHunt.</string>
+    <string name="backup_unsupported_database">The database version in this backup is not supported by this version of MusicHunt.</string>
     <string name="backup_too_large">The backup exceeds a supported size or entry limit.</string>
     <string name="backup_invalid_data">The backup could not be read or validated. It may be damaged or contain unsupported data.</string>
     <string name="search_history_removal_failed">Could not clear account search history. Please try again when connected.</string>
@@ -5658,8 +5659,8 @@
     <string name="lastfm_service_error">Last.fm sign-in is unavailable. Please try again later.</string>
     <string name="crash_logs" translatable="false">Crash logs</string>
     <string name="crash_restart" translatable="false">Restart</string>
-    <string name="database_downgrade" translatable="false">Database downgrades are never supported because they would cause data loss. Install the newer version of Metrolist again.</string>
-    <string name="crash_imminent_title" translatable="false">Metrolist is about to crash</string>
+    <string name="database_downgrade" translatable="false">Database downgrades are never supported because they would cause data loss. Install the newer version of MusicHunt again.</string>
+    <string name="crash_imminent_title" translatable="false">MusicHunt is about to crash</string>
     <string name="crash_imminent_message" translatable="false">The crash log is saved. Reload now, or let it crash to read the log.</string>
     <string name="crash_let_it_crash" translatable="false">Let it crash</string>
     <string name="chip_content_description">%1$s, chip</string>
@@ -5738,7 +5739,7 @@
     <string name="keep_paused_on_song_change">Keep paused when changing songs</string>
     <string name="keep_paused_on_song_change_description">Stay paused when skipping or selecting another song on this device</string>
     <string name="play_alongside_other_apps">Play alongside other apps</string>
-    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. Metrolist won't request audio focus except in cars, which need it to play sound.</string>
+    <string name="play_alongside_other_apps_description">Keep music playing when other apps play audio or use the microphone. MusicHunt won't request audio focus except in cars, which need it to play sound.</string>
     <string name="crash_action_download" translatable="false">Download</string>
     <string name="crash_back" translatable="false">Back</string>
     <string name="crash_cancel" translatable="false">Cancel</string>
@@ -5765,7 +5766,7 @@
     <string name="crash_updates_error" translatable="false">Couldn\u0027t check for updates</string>
     <string name="crash_updates_install" translatable="false">Install</string>
     <string name="crash_updates_install_failed_title" translatable="false">Couldn\u0027t install the update</string>
-    <string name="crash_updates_install_failed_notification_title" translatable="false">Metrolist update failed</string>
+    <string name="crash_updates_install_failed_notification_title" translatable="false">MusicHunt update failed</string>
     <string name="crash_updates_install_failed_notification_text" translatable="false">Tap to view update details and try again</string>
     <string name="crash_updates_install_prompt_notification_title" translatable="false">Update ready to install</string>
     <string name="crash_updates_install_prompt_notification_text" translatable="false">Tap to confirm the Android update prompt</string>
@@ -5777,17 +5778,17 @@
     <string name="crash_updates_installer_failed" translatable="false">Android\u0027s package installer is unavailable or app installation is restricted on this device.</string>
     <string name="crash_updates_downloading_title" translatable="false">Downloading the update</string>
     <string name="crash_updates_installing_description" translatable="false">Downloading and installing the update</string>
-    <string name="crash_updates_installing_prompt_description" translatable="false">Confirm the system update prompt if shown. Metrolist will close briefly while Android applies the update.</string>
+    <string name="crash_updates_installing_prompt_description" translatable="false">Confirm the system update prompt if shown. MusicHunt will close briefly while Android applies the update.</string>
     <string name="crash_updates_installing_title" translatable="false">Installing the update</string>
     <string name="crash_updates_last_check" translatable="false">Last successful update check</string>
-    <string name="crash_updates_no_updates" translatable="false">Metrolist is up to date</string>
+    <string name="crash_updates_no_updates" translatable="false">MusicHunt is up to date</string>
     <string name="crash_updates_pending_title" translatable="false">Pending update</string>
     <string name="crash_updates_release_unavailable" translatable="false">This release does not include a compatible APK.</string>
     <string name="crash_updates_retry" translatable="false">Try again</string>
     <string name="crash_updates_force_install" translatable="false">Install anyway</string>
     <string name="crash_updates_size" translatable="false">Update size</string>
-    <string name="crash_updates_version" translatable="false">Metrolist version</string>
-    <string name="crash_app_version" translatable="false">Metrolist %1$s</string>
+    <string name="crash_updates_version" translatable="false">MusicHunt version</string>
+    <string name="crash_app_version" translatable="false">MusicHunt %1$s</string>
     <string name="crash_clear_description" translatable="false">This deletes every saved crash log on this device.</string>
     <string name="crash_clear_title" translatable="false">Delete crash logs?</string>
     <string name="crash_continue" translatable="false">Continue</string>
@@ -5797,13 +5798,13 @@
     <string name="crash_description_save" translatable="false">Restart to keep listening. To help us fix this, save the log and share it, not a screenshot.</string>
     <string name="crash_log" translatable="false">Crash log</string>
     <string name="crash_logs_empty" translatable="false">No crash logs</string>
-    <string name="crash_logs_empty_description" translatable="false">If Metrolist crashes, its log is saved here.</string>
+    <string name="crash_logs_empty_description" translatable="false">If MusicHunt crashes, its log is saved here.</string>
     <string name="crash_save_log" translatable="false">Save log</string>
     <string name="crash_share_link" translatable="false">Share link</string>
     <string name="crash_today" translatable="false">Today, %1$s</string>
     <string name="crash_updates_available" translatable="false">Update available</string>
     <string name="crash_updates_nightly_hint" translatable="false">The nightly may fix this crash</string>
-    <string name="crash_updates_release_hint" translatable="false">Metrolist %1$s may fix this crash</string>
+    <string name="crash_updates_release_hint" translatable="false">MusicHunt %1$s may fix this crash</string>
     <string name="crash_upload_failed_hint" translatable="false">Tap to try again, or share the log instead.</string>
     <string name="crash_uploaded" translatable="false">Log uploaded</string>
     <string name="crash_yesterday" translatable="false">Yesterday, %1$s</string>
@@ -5842,7 +5843,7 @@
     <string name="settings_appearance_overview">Theme, fonts and player appearance</string>
     <string name="settings_android_auto_overview">Driving playlists and quick-add destination</string>
     <string name="settings_about_overview">Contributors, community links and licenses</string>
-    <string name="settings_supported_links_overview">Choose which YouTube links open in Metrolist</string>
+    <string name="settings_supported_links_overview">Choose which YouTube links open in MusicHunt</string>
     <string name="settings_equalizer_overview">Sound presets, frequency bands and profiles</string>
     <string name="settings_fonts_overview">Font selection and font imports</string>
     <string name="settings_artwork_overview">Animated covers, artwork sources and video quality</string>
@@ -5858,7 +5859,7 @@
     <string name="settings_listen_together_overview">Server, join requests and song suggestions</string>
     <string name="settings_device_connect_overview">Nearby devices, pairing and remote playback</string>
     <string name="settings_release_overview">Release notes and installation options</string>
-    <string name="settings_notification_access_summary">Choose which notifications Android allows for Metrolist</string>
+    <string name="settings_notification_access_summary">Choose which notifications Android allows for MusicHunt</string>
     <string name="settings_crash_reports_summary">Read and share saved crash reports</string>
     <string name="settings_content_language_summary">Language used for YouTube Music search and recommendations</string>
     <string name="settings_content_country_summary">Region used for YouTube Music charts and recommendations</string>
@@ -5878,7 +5879,7 @@
     <string name="settings_mini_player_progress_summary">Show playback progress around the mini player's artwork</string>
     <string name="settings_normalization_summary">Balance volume between songs to avoid large changes</string>
     <string name="settings_loudness_target_summary">Set the target loudness when audio normalization is on</string>
-    <string name="settings_stop_on_close_summary">Stop playback when Metrolist is swiped out of recent apps. On Android TV, playback also pauses when you leave the app.</string>
+    <string name="settings_stop_on_close_summary">Stop playback when MusicHunt is swiped out of recent apps. On Android TV, playback also pauses when you leave the app.</string>
     <string name="settings_screen_awake_summary">Choose whether the player or lyrics keep the display awake</string>
     <string name="settings_translation_mode_summary">Translate words or transcribe pronunciation into the target script</string>
     <string name="settings_translation_provider_summary">Choose the service that translates lyrics</string>
@@ -5897,7 +5898,7 @@
     <string name="settings_reset_download_folder_summary">Use the default folder for downloaded songs</string>
     <string name="settings_diagnostic_logs_summary">Read and copy the app's diagnostic log</string>
     <string name="settings_log_directory_summary">Browse saved log files in your file manager</string>
-    <string name="settings_check_releases_summary">Check GitHub for a newer Metrolist release</string>
+    <string name="settings_check_releases_summary">Check GitHub for a newer MusicHunt release</string>
     <string name="settings_share_apk_summary">Share the installed app package as a file</string>
     <string name="settings_system_font_summary">Use the font supplied by your operating system</string>
     <string name="settings_thumbnail_shape_summary">Choose the shape of artwork in the expanded player</string>
@@ -5923,19 +5924,19 @@
     <string name="ai_translation_failed_invalid">AI translation failed: invalid response</string>
     <string name="ai_translation_failed_incomplete">AI translation failed: incomplete response</string>
     <string name="ai_setup_summary">Read lyrics in your language. Free, no account needed.</string>
-    <string name="ai_setup_intro">Metrolist can show a translation below each line of a song. AI writes it while you listen.</string>
+    <string name="ai_setup_intro">MusicHunt can show a translation below each line of a song. AI writes it while you listen.</string>
     <string name="ai_setup_language">Translate into</string>
     <!-- Translators: %1$s is the name of the online AI service. -->
-    <string name="ai_setup_free_facts">It is free, and you do not need an account. Metrolist sends the words of the song to %1$s, an online AI service, which may keep them.</string>
+    <string name="ai_setup_free_facts">It is free, and you do not need an account. MusicHunt sends the words of the song to %1$s, an online AI service, which may keep them.</string>
     <!-- Translators: %1$d is the number of free requests per day. -->
-    <string name="ai_setup_openrouter_facts">You are signed in to OpenRouter. A free account can make about %1$d requests a day, and a long song can use more than one. Metrolist sends the words of the song to OpenRouter, which passes them to an AI company that may keep them.</string>
+    <string name="ai_setup_openrouter_facts">You are signed in to OpenRouter. A free account can make about %1$d requests a day, and a long song can use more than one. MusicHunt sends the words of the song to OpenRouter, which passes them to an AI company that may keep them.</string>
     <string name="ai_setup_turn_on">Turn on translation</string>
     <string name="ai_setup_checking">Checking that it works…</string>
     <string name="ai_setup_use_openrouter">Use an OpenRouter account instead</string>
     <string name="ai_setup_use_free">Use the free service without an account</string>
-    <string name="ai_setup_openrouter_intro">OpenRouter is a website that gives apps access to AI. To connect it with Metrolist:</string>
+    <string name="ai_setup_openrouter_intro">OpenRouter is a website that gives apps access to AI. To connect it with MusicHunt:</string>
     <string name="ai_setup_openrouter_step_open">1. Open OpenRouter in your browser and sign in, or create a free account.</string>
-    <string name="ai_setup_openrouter_step_copy">2. Allow access for Metrolist. OpenRouter then shows you a code. Copy it.</string>
+    <string name="ai_setup_openrouter_step_copy">2. Allow access for MusicHunt. OpenRouter then shows you a code. Copy it.</string>
     <string name="ai_setup_openrouter_step_paste">3. Come back here and paste the code.</string>
     <string name="ai_setup_openrouter_open">Open OpenRouter</string>
     <string name="ai_setup_openrouter_open_again">Open OpenRouter again</string>
@@ -5975,7 +5976,7 @@
     <string name="discord_example_song_title" translatable="false">Never Gonna Give You Up</string>
     <string name="discord_example_artist_name" translatable="false">Rick Astley</string>
     <string name="discord_example_album_name" translatable="false">Whenever You Need Somebody</string>
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">MusicHunt Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">You pressed play.</string>
     <string name="wrapped_time_heading">Time well spent</string>
@@ -6017,8 +6018,8 @@
     <string name="car_lights_enable">Enable car lights</string>
     <string name="car_lights_enable_description">Send theme colors to your car lights over Bluetooth</string>
     <string name="car_lights_auto_connect">Auto-connect</string>
-    <string name="car_lights_auto_connect_description">Connect to saved lights in range while Metrolist is running</string>
-    <string name="car_lights_auto_connect_description_legacy">Connect while Metrolist is open or playing. Android 10 and 11 restrict background scans.</string>
+    <string name="car_lights_auto_connect_description">Connect to saved lights in range while MusicHunt is running</string>
+    <string name="car_lights_auto_connect_description_legacy">Connect while MusicHunt is open or playing. Android 10 and 11 restrict background scans.</string>
     <string name="car_lights_zone_all">Light color</string>
     <string name="car_lights_status">Status</string>
     <string name="car_lights_status_off">Not connected</string>
@@ -6054,7 +6055,7 @@
     <string name="car_lights_send_now">Send colors now</string>
     <string name="car_lights_send_now_description">Send the current theme colors again</string>
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
-    <string name="diagnostics_report" translatable="false">Metrolist: %1$s\n%2$s: %3$s\nDevice: %4$s\nAccount: %5$s\nIntegrations: Discord [%6$s], Last.fm [%7$s]\nCrashes: %8$s\nDevtools: %9$s, %10$s</string>
+    <string name="diagnostics_report" translatable="false">MusicHunt: %1$s\n%2$s: %3$s\nDevice: %4$s\nAccount: %5$s\nIntegrations: Discord [%6$s], Last.fm [%7$s]\nCrashes: %8$s\nDevtools: %9$s, %10$s</string>
     <string name="diagnostics_logged_in" translatable="false">Logged in</string>
     <string name="diagnostics_logged_out" translatable="false">Logged out</string>
     <string name="diagnostics_signed_in" translatable="false">signed in</string>
@@ -6066,13 +6067,13 @@
     <string name="diagnostics_override" translatable="false">%1$s override</string>
     <string name="diagnostics_unavailable" translatable="false">unavailable</string>
     <string name="diagnostics_android" translatable="false">Android</string>
-    <string name="linux_audio_legacy_fallback">Metrolist uses PipeWire for audio on Linux. PipeWire is unavailable, so playback is using the legacy audio output. PulseAudio users can keep listening or switch to PipeWire.</string>
+    <string name="linux_audio_legacy_fallback">MusicHunt uses PipeWire for audio on Linux. PipeWire is unavailable, so playback is using the legacy audio output. PulseAudio users can keep listening or switch to PipeWire.</string>
     <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
     <string name="remote_api_title">Remote API</string>
     <string name="settings_remote_api_overview">Let scripts and AI assistants manage playlists and playback</string>
     <string name="remote_api_enable">Enable remote API</string>
     <string name="remote_api_summary">Lets scripts and AI assistants search songs, create and edit playlists and control playback over HTTP. Every client needs its own access token.</string>
-    <string name="remote_api_footer">The API runs while Metrolist is open. By default, only apps on this device can connect.</string>
+    <string name="remote_api_footer">The API runs while MusicHunt is open. By default, only apps on this device can connect.</string>
     <string name="remote_api_failed">The remote API could not start</string>
     <!-- Translators: MCP is the Model Context Protocol; keep the abbreviation untranslated. -->
     <string name="remote_api_mcp">MCP adapter</string>
@@ -6097,7 +6098,7 @@
     <!-- Translators: %1$s is the date and time a client last used the API. -->
     <string name="remote_api_client_last_used">Last used %1$s</string>
     <string name="remote_api_client_never_used">Never used</string>
-    <string name="remote_api_local_network_denied">Other devices cannot reach Metrolist without the local network permission. Allow it in the system settings to turn this on.</string>
+    <string name="remote_api_local_network_denied">Other devices cannot reach MusicHunt without the local network permission. Allow it in the system settings to turn this on.</string>
     <string name="remote_api_revoke">Revoke</string>
     <!-- Translators: %1$s is the name of a client. -->
     <string name="remote_api_revoke_message">%1$s is disconnected and can no longer connect. This cannot be undone.</string>

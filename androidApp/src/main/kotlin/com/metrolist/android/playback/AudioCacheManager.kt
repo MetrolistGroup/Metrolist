@@ -1582,7 +1582,7 @@ class AudioCacheManager(
             return File(Environment.getExternalStoragePublicDirectory(Environment.DIRECTORY_MUSIC), SHARED_DOWNLOAD_RELATIVE_DIR)
         }
         val base = context.externalMediaDirs.firstOrNull { it != null } ?: context.getExternalFilesDir(Environment.DIRECTORY_MUSIC)
-        return File(base ?: internalDirectory(kind), "Metrolist/Cache")
+        return File(base ?: internalDirectory(kind), "MusicHunt/Cache")
     }
 
     private fun audioLocation(kind: String): String =
@@ -1873,7 +1873,7 @@ class AudioCacheManager(
                 }
             }.getOrDefault(uriString)
 
-        private const val SHARED_DOWNLOAD_RELATIVE_DIR = "Metrolist/Downloads"
+        private const val SHARED_DOWNLOAD_RELATIVE_DIR = "MusicHunt/Downloads"
         private const val DOWNLOAD_BUFFER_BYTES = 64 * 1024
         private const val MIN_RANGE_CHUNK_BYTES = 1024 * 1024L
         private const val PARALLEL_RANGE_DOWNLOADS = 4

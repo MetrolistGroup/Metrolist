@@ -142,7 +142,7 @@
     <string name="save">భద్రపరుచుకోండి</string>
     <string name="edit_playlist">ప్లేలిస్ట్‌ను మార్చండి</string>
     <string name="edit_playlist_cover">ప్లేలిస్ట్ ముఖచిత్రాన్ని మార్చండి</string>
-    <string name="playlist_cover_local">Metrolist లో మాత్రమే</string>
+    <string name="playlist_cover_local">MusicHunt లో మాత్రమే</string>
     <string name="playlist_cover_local_description">YouTube Musicలో మార్చకుండా ఈ డివైస్‌లో ముఖచిత్రాన్ని మార్చండి.</string>
     <string name="playlist_cover_youtube">యూట్యూబ్ మ్యూజిక్ తో సమకాలీకరించండి</string>
     <string name="edit_playlist_cover_note">ప్లేలిస్ట్ చిత్రాన్ని మార్చడానిుకి మీ ఖాతా మోబైల్ నంబర్‌తో లింక్ చేయబడి ఉండాలి, మరియు యుట్యుబ్ మ్యుజిక్ మిద ధృవీకరించబడి ఉండాలి</string>
@@ -370,7 +370,7 @@
     <string name="devmode_already_active" translatable="true">డెవలపర్ మోడ్ ఇప్పటికే పని చేస్తోంది</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Metrolist ని వినండీ</string>
+    <string name="discord_listen_to_metrolist">MusicHunt ని వినండీ</string>
     <string name="discord_login_description">మీ Discord Account ను చేర్చండి</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">స్థితి</string>
@@ -381,7 +381,7 @@
     <string name="discord_status_authorized">అనుమతించింది</string>
     <string name="discord_activity_sharing_hint">మీ పాటలు ఎవరికీ కనిపించకపోతే, మీ Discord సెట్టింగ్‌లలో "నా కార్యకలాపాన్ని చూపించండి" ని తనిఖీ చేయండి.</string>
     <string name="discord_error_denied">Discord అనుమతించలేదు.</string>
-    <string name="discord_error_connection_failed">Discord తో పాటు చేర్చడం అవ్వలేదు. కొంచెం సేపటిలో Metrolist మళ్ళీ ప్రయత్నిస్తుంది</string>
+    <string name="discord_error_connection_failed">Discord తో పాటు చేర్చడం అవ్వలేదు. కొంచెం సేపటిలో MusicHunt మళ్ళీ ప్రయత్నిస్తుంది</string>
     <string name="discord_error_no_browser">Discord ను అధికారాన్న తెరవడానికి ఏమీ యాపులు లేవు.</string>
     <string name="discord_browsing">వేతుకుతున్నాను</string>
     <string name="discord_error_token_exchange_failed">టోకెన్ మారలేకపోయింది. మళ్ళి ప్రయత్నించండి.</string>
@@ -423,8 +423,8 @@
     <string name="settings_application_about">యాప్లికేఫస్ మరియు సమాచారం</string>
     <string name="settings_open_supported_links_title">మద్దతు ఉన్న లింకులను తెరవండి</string>
     <string name="settings_updates_title">తాజాపరచులు</string>
-    <string name="settings_updates_available_description">కొత్త Metrolist తాజాపరుచు వచ్చింది</string>
-    <string name="settings_about_title">Metrolist గురించి</string>
+    <string name="settings_updates_available_description">కొత్త MusicHunt తాజాపరుచు వచ్చింది</string>
+    <string name="settings_about_title">MusicHunt గురించి</string>
     <string name="metro_easter_egg_enabled">మెట్రోకు స్వాగతం! ఖాళీ ని చూసుకోవడం.</string>
     <string name="metro_easter_egg_disabled">మెట్రో మోడ్ పని చేయడం లేదు</string>
     <string name="metro_easter_egg_title">మెట్రో మోడ్</string>
@@ -500,7 +500,7 @@
     <string name="app_icon_lavender">Lavender</string>
     <string name="app_icon_grape">Grape</string>
     <string name="app_font_choose">ఫాంట్ ఫైలను ఎంచుకోండి</string>
-    <string name="app_font_picker_desc">TTF లేకపోతే OTF ఫైల్‌ను ఎంచుకోండి. Metrolist దినిని సొంత యాప్ నిల్వలోకు కాపీ చేస్తుంది.</string>
+    <string name="app_font_picker_desc">TTF లేకపోతే OTF ఫైల్‌ను ఎంచుకోండి. MusicHunt దినిని సొంత యాప్ నిల్వలోకు కాపీ చేస్తుంది.</string>
     <string name="app_font_system">సిస్టమ్ డిఫాల్ట్</string>
     <string name="app_font_applied">%1$s వాడుతు</string>
     <string name="app_font_invalid">ఈ ఫాంట్‌ను వాడలేకపోయేము. 20 MB కన్న తక్కు వేద్య TTF లేదా OTF ఫైల్‌ను ఎంచుకోండి.</string>
@@ -661,7 +661,7 @@
     <string name="backup_restore_title">బ్యాకప్ మరియు పునరుద్ధరణ</string>
     <string name="spotify_sign_in">స్పాటిఫై లోకి ప్రవేశించండి</string>
     <string name="spotify_sign_in_again">మళ్ళి ప్రవేశించండి</string>
-    <string name="spotify_choose_playlists_supporting">Metrolist లోపలకి తేవడానికి ప్లేలిస్ట్‌లు ఎంచుకోండి.</string>
+    <string name="spotify_choose_playlists_supporting">MusicHunt లోపలకి తేవడానికి ప్లేలిస్ట్‌లు ఎంచుకోండి.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d ప్లేలిస్ట్ ఎంచుకున్నారు</item>
         <item quantity="other">%1$d ప్లేలిస్ట్‌లు ఎంచుకున్నారు</item>
@@ -689,14 +689,14 @@
     <string name="backup_restore_export_desc">సెట్టింగ్‌లు, గ్రంథాలయం కోసం డేటాబేస్, నచ్చినవి, మరియు చరిత్రను జిప్ (zip) ఫైల్‌లోకి ఎగుమతి చేయండి</string>
     <string name="backup_share_title">బ్యాకప్‌ను పంపించండి</string>
     <string name="backup_share_desc">బ్యాకప్ చేసి చక్కగా మరొక యాప్ కు పంపించండి</string>
-    <string name="backup_restore_import_desc">Metrolist బ్యాకప్‌ను పునరుద్ధరించండి. సరిగా పునరుద్ధరిస్తే యాప్ పునఃప్రారంభమవుతుంది.</string>
+    <string name="backup_restore_import_desc">MusicHunt బ్యాకప్‌ను పునరుద్ధరించండి. సరిగా పునరుద్ధరిస్తే యాప్ పునఃప్రారంభమవుతుంది.</string>
     <string name="backup_restore_busy">పునరుద్ధరిస్తోంది…</string>
     <string name="automatic_backup">స్వయం బ్యాకప్</string>
     <string name="automatic_backup_frequency">బ్యాకప్‌ల మధ్య సమయం</string>
     <string name="automatic_backup_daily">రోజు</string>
     <string name="automatic_backup_weekly">వారానికి</string>
     <string name="automatic_backup_monthly">నెలకి</string>
-    <string name="automatic_backup_location">బ్యాకప్‌లు ఈ పరికరంలోనే ఉంటాయి. మొబైల్ ఆపరేటింగ్ సిస్టమ్ వాటిని తొలగించవచ్చు. Metrolist తెరిచి ఉన్నప్పుడు డెస్క్‌టాప్ బ్యాకప్‌లు పనిచేస్తాయి.</string>
+    <string name="automatic_backup_location">బ్యాకప్‌లు ఈ పరికరంలోనే ఉంటాయి. మొబైల్ ఆపరేటింగ్ సిస్టమ్ వాటిని తొలగించవచ్చు. MusicHunt తెరిచి ఉన్నప్పుడు డెస్క్‌టాప్ బ్యాకప్‌లు పనిచేస్తాయి.</string>
     <string name="automatic_backup_restore">స్వయంచాలక బ్యాకప్‌ను పునరుద్దరించండి</string>
     <string name="automatic_backup_restore_empty">స్వయంచాలక బ్యాకప్‌లు ఏమీ లేవు.</string>
     <string name="automatic_backup_restore_desc">పునరుద్దరించడానికి స్వయంచాలక బ్యాకప్‌ను ఎంచుకోండి.</string>
@@ -712,7 +712,7 @@
     <string name="foreign_import_error_generic">బ్యాకప్ దిగుమతి అవ్వలేకపోయింది</string>
     <string name="backup_sensitive_title">రహస్యమైన బ్యాకప్</string>
     <string name="backup_sensitive_message">బ్యాకప్‌లలో మీ ఎ.పి.ఐ (API) తాళాలు, ఖాతా వివరాలు, అనుమతించే కుకీలు, సెషన్ టోకేన్ లు, మరియు ఇంకా రహస్యమైన వివరాలు ఉంటాయి. ఈ ఫైల్ ఉంటే ఎవ్వరైనా మీ ఖాతాలు వాడగలరు. సురక్షితంగా దాచుకోండి. ఎవరికీ ఇవ్వవద్దు.</string>
-    <string name="restore_in_progress">మీ బ్యాకప్ పునరుద్ధరిస్తున్నాము…\nMetrolist స్వయంచాలకంగా పునఃప్రారంభిస్తుంది.</string>
+    <string name="restore_in_progress">మీ బ్యాకప్ పునరుద్ధరిస్తున్నాము…\nMusicHunt స్వయంచాలకంగా పునఃప్రారంభిస్తుంది.</string>
     <string name="scrobble_tap_to_disconnect">జోడి తొలగించడానికి నొక్కండి</string>
     <string name="scrobble_enable">స్క్రోబ్లింగ్ (Scrobbling) మోదల పేట్టండి</string>
     <string name="scrobble_now_playing">ఇప్పుడు వింటున్న</string>
@@ -769,7 +769,7 @@
     <string name="teal_app_password">యాప్ గుప్తపదం</string>
     <string name="teal_public_notice">teal.fm మీ ఖాతా లో విన్న పాటలను అందరికి కనిపించేలా పేట్టుతుంది.</string>
     <string name="teal_invalid_credentials">మీ హ్యాండిల్ మరియు యాప్ పాస్వర్డ్ చూసుకోండి</string>
-    <string name="restore_database_incompatible">ఈ బ్యాకప్ డేటాబేస్ వెర్షన్ %1$d వాడుతుండి, గాని యాప్ వెర్షన్ %2$d వరకే పనిచేస్తుంది. Metrolist ని నవీకరించి మళ్ళి ప్రయతనించండి.</string>
+    <string name="restore_database_incompatible">ఈ బ్యాకప్ డేటాబేస్ వెర్షన్ %1$d వాడుతుండి, గాని యాప్ వెర్షన్ %2$d వరకే పనిచేస్తుంది. MusicHunt ని నవీకరించి మళ్ళి ప్రయతనించండి.</string>
     <string name="restore_failed_detail">%1$s అవ్వుతునప్పుడు బ్యాకప్ ని పునరుద్ధరించలేకపోయాము\n\nఎందుకంటే : %2$s</string>
     <string name="restore_error_unknown">ఇంకా ఏమీ వివరాలు లేవు.</string>
     <string name="restore_stage_reading_backup">బ్యాకప్ ఫైల్ ను చదువుతున్నాము</string>
@@ -860,9 +860,9 @@
     <string name="updates_title">యాప్ నవీకరణ</string>
     <string name="updates_check">నవీకరణల కోసం వెతుకుతున్నాము</string>
     <string name="updates_checking">నవీకరణల కోసం వెతుకుతున్నాము…</string>
-    <string name="updates_no_updates">Metrolist కొత్త సంస్కరణలోనే ఉంది</string>
+    <string name="updates_no_updates">MusicHunt కొత్త సంస్కరణలోనే ఉంది</string>
     <string name="updates_error">యాప్ నవీకరణల కోసం వెతకలేకపోయాము</string>
-    <string name="updates_status_current">Metrolist %1$sకు నవీకరణ చేయండి</string>
+    <string name="updates_status_current">MusicHunt %1$sకు నవీకరణ చేయండి</string>
     <string name="updates_auto_check">స్వయంచాలకంగా నవీకరణలు కోసం వెతకండి</string>
     <string name="updates_notifications">నవీకరణల నోటిఫికేషన్‌లు</string>
     <string name="updates_nightly_builds">నైట్లీ సంస్కరణ</string>
@@ -876,7 +876,7 @@
     <string name="updates_installing_title">నవీకరణను స్థాపిస్తున్నాము</string>
     <string name="updates_installing_description">నవీకరణను డౌన్‌లోడ్ చేసి స్థాపిస్తున్నాము</string>
     <string name="updates_install_prompt_notification_title">నవీకరణను స్థాపించడానికి తయారు ఉన్నాము</string>
-    <string name="updates_install_failed_notification_title">Metrolist నవీకరణ అవ్వలేకపోయింది</string>
+    <string name="updates_install_failed_notification_title">MusicHunt నవీకరణ అవ్వలేకపోయింది</string>
     <string name="updates_install_failed_notification_text">నవీకరణ వివరాలు చూడడానికి మరియు మళ్లీ ప్రయత్నించడానికి నొక్కండి</string>
     <string name="updates_size">నవీకరణ పరిమాణం</string>
     <string name="updates_date">తేదీ</string>
@@ -885,20 +885,20 @@
     <string name="updates_install">స్థాపించండి</string>
     <string name="updates_retry">మళ్లీ ప్రయినించండి</string>
     <string name="updates_force_install">ఎలాగైనా స్థాపించండి</string>
-    <string name="updates_available_title">Metrolist %1$s వచ్చింది</string>
+    <string name="updates_available_title">MusicHunt %1$s వచ్చింది</string>
     <string name="updates_available_message">నవీకరణ డౌన్‌లోడ్ చేసి Android స్థాపనకు వెళ్ళడానికి 'నవీకరణ' నొక్కండి.</string>
     <string name="updates_changelog_preview">కొత్తవి ఏమున్నాయి</string>
     <string name="updates_pending_parenthetical">(నవీకరణ మిగిలింది)</string>
     <string name="update_pending">నవీకరణ మిగిలింది</string>
     <string name="updates_action">నవీకరణ చేయ్యండి</string>
-    <string name="updates_notification_title">Metrolist %1$s తయారు గా ఉంది</string>
+    <string name="updates_notification_title">MusicHunt %1$s తయారు గా ఉంది</string>
     <string name="updates_notification_text">తదుపరి నవీకరణను డౌన్‌లోడ్ చేసి స్థాపించడానికి నొక్కండి</string>
     <string name="updates_channel_name">యాప్ నవీకరణలు</string>
-    <string name="updates_channel_description">కొత్త Metrolist సంస్కరణల గురించి నోటిఫికేషన్‌లు</string>
+    <string name="updates_channel_description">కొత్త MusicHunt సంస్కరణల గురించి నోటిఫికేషన్‌లు</string>
     <string name="updates_download_failed">నవీకరణ డౌన్‌లోడ్ అవ్వలేకపోయింది.</string>
     <string name="updates_digest_failed">డౌన్‌లోడ్ చేసిన నవీకరణ GitHub చేక్సమ్ తో కలవలేదు.</string>
     <string name="updates_installer_failed">Android ప్యాకేజ్ ఇన్‌స్టాలర్ అందుబాటులో లేదు, లేదా ఈ పరికరంలో యాప్‌లను ఇన్‌స్టాల్ చేయడం నిలిపివేయబడింది.</string>
-    <string name="updates_release_notes_title">Metrolist %1$s లో కొత్తవి</string>
+    <string name="updates_release_notes_title">MusicHunt %1$s లో కొత్తవి</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">పరికరం జోడించడం</string>
     <string name="device_connect_beta">బీటా</string>
@@ -936,7 +936,7 @@
     <string name="device_connect_server_port_auto_active">ఆటో (%1$d)</string>
     <!-- Crash report -->
     <!-- Side Menu -->
-    <string name="side_menu_welcome">Metrolist కు స్వాగతం</string>
+    <string name="side_menu_welcome">MusicHunt కు స్వాగతం</string>
     <!-- Android UI strings -->
     <string name="action_cannot_be_undone">ఈ కార్యన్ని వెనక్కి తీసుకోలేరు.</string>
     <string name="add">చేర్చండి</string>
@@ -1146,8 +1146,8 @@
     <string name="onboarding_migration_title">మీ v13 గ్రంథాలయం ఇక్కడ ఉంది</string>
     <string name="onboarding_migration_description">మాకు ఒక స్వతంత్ర Metrolist డేటాబేస్ కనిపించింది. ప్లేలిస్ట్‌లు, చరిత్ర, నచ్చిన పాటలు, గ్రంథాలయ డేటాను ఉన్న చోటే బదిలీ చేయండి. బదిలీ విఫలమైతే అసలు డేటాబేస్‌ను తిరిగి పొందవచ్చు.</string>
     <string name="onboarding_migration_complete_title">మీ ఖాతా బదిలీ చేయబడింది</string>
-    <string name="onboarding_migration_complete_description">మీ ఖాతా, ప్లేలిస్ట్‌లు, చరిత్ర, నచ్చిన పాటలు, గ్రంథాలయ డేటా ఈ Metrolist సంస్కరణలో సిద్ధంగా ఉన్నాయి.</string>
-    <string name="onboarding_crash_reports_title">Metrolist మెరుగుదలకు సహాయపడండి</string>
+    <string name="onboarding_migration_complete_description">మీ ఖాతా, ప్లేలిస్ట్‌లు, చరిత్ర, నచ్చిన పాటలు, గ్రంథాలయ డేటా ఈ MusicHunt సంస్కరణలో సిద్ధంగా ఉన్నాయి.</string>
+    <string name="onboarding_crash_reports_title">MusicHunt మెరుగుదలకు సహాయపడండి</string>
     <string name="onboarding_crash_reports_description">సమస్యలను కనుగొని పరిష్కరించడంలో మాకు సహాయపడేందుకు Sentry ద్వారా నిర్ధారణ సమాచారాన్ని ఐచ్ఛికంగా పంచుకోండి. దీన్ని సెట్టింగ్‌లలో ఎప్పుడైనా మార్చవచ్చు.</string>
     <string name="onboarding_notifications_title">నోటిఫికేషన్‌లను అనుమతించండి</string>
     <string name="onboarding_notifications_description">ప్లేబ్యాక్ మరియు డౌన్‌లోడ్‌ల కోసం నోటిఫికేషన్‌లను ప్రారంభించండి.</string>
@@ -1163,7 +1163,7 @@
     <string name="onboarding_finish_title">అన్నీ సిద్ధం</string>
     <string name="onboarding_finish_description">సెటప్ పూర్తయింది. వినడం ప్రారంభించండి లేదా ముందుగా మీ ఖాతా, డేటాను తీసుకురండి.</string>
     <string name="onboarding_restore_backup">బ్యాకప్ నుండి పునరుద్ధరించండి</string>
-    <string name="onboarding_settings_hint">Metrolist‌ను మీకు నచ్చినట్లుగా మార్చుకోవడానికి ఎగువ కుడి మూలలోని మెను నుండి సెట్టింగ్‌లను తెరవండి.</string>
+    <string name="onboarding_settings_hint">MusicHunt‌ను మీకు నచ్చినట్లుగా మార్చుకోవడానికి ఎగువ కుడి మూలలోని మెను నుండి సెట్టింగ్‌లను తెరవండి.</string>
     <string name="onboarding_no_saved_accounts">లింక్ చేసిన ఖాతాలు ఏవీ కనుగొనబడలేదు.</string>
     <string name="onboarding_account_picture">%1$s ప్రొఫైల్ చిత్రం</string>
     <!-- Discord Rich Presence (Gateway) -->
@@ -1191,7 +1191,7 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Metrolist బ్యాకప్‌ను పునరుద్ధరించండి</string>
+    <string name="onboarding_backup_picker_title">MusicHunt బ్యాకప్‌ను పునరుద్ధరించండి</string>
     <string name="onboarding_backup_picker_error">బ్యాకప్ ఎంపిక విండోను తెరవలేకపోయాము: %1$s</string>
     <string name="onboarding_backup_restore_failed">పునరుద్ధరణ విఫలమైంది: %1$s</string>
     <!-- Desktop: misc -->
@@ -1227,7 +1227,7 @@
     <string name="imported_playlist">ప్లేజాబితా దిగుమతి చేయబడింది</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">ప్లేలిస్ట్ దిగుమతి పురోగతి</string>
-    <string name="startup_error_title">Metrolist ప్రారంభ లోపం</string>
+    <string name="startup_error_title">MusicHunt ప్రారంభ లోపం</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -1246,7 +1246,7 @@
     <string name="available_devices">అందుబాటులో ఉన్న పరికరాలు</string>
     <string name="no_device_connected">ఏ పరికరం కనెక్ట్ కాలేదు</string>
     <string name="no_device_found">ఏ పరికరం కనుగొనబడలేదు</string>
-    <string name="no_compatible_devices">Google Cast, FCast, DLNA లేదా Metrolistకు అనుకూలమైన పరికరం కనుగొనబడలేదు.</string>
+    <string name="no_compatible_devices">Google Cast, FCast, DLNA లేదా MusicHuntకు అనుకూలమైన పరికరం కనుగొనబడలేదు.</string>
     <string name="show_player_cast_button">కాస్ట్ బటన్ చూపించు</string>
     <string name="show_player_video_button">ఆడియో/వీడియో ఎంపికను చూపించు</string>
     <string name="onboarding_language_lyrics_description">యాప్ భాషను, పాటల సాహిత్యం కనిపించే విధానాన్ని ఎంచుకోండి.</string>
@@ -1304,7 +1304,7 @@
     <string name="onboarding_continue_without_migration">ఖాళీ గ్రంథాలయంతో కొనసాగండి</string>
     <string name="onboarding_migration_recovery_description">మీరు మళ్లీ ప్రయత్నించవచ్చు లేదా ఖాళీ గ్రంథాలయంతో కొనసాగవచ్చు. మీ అసలు డేటాబేస్ పునరుద్ధరణ కాపీ ఈ పరికరంలోనే ఉంటుంది. సెటప్ తర్వాత బ్యాకప్‌ను పునరుద్ధరించవచ్చు.</string>
     <string name="onboarding_migration_failed">మీ గ్రంథాలయాన్ని సిద్ధం చేయలేకపోయాము. మీ అసలు డేటా భద్రంగా ఉంది.</string>
-    <string name="onboarding_library_migrated_description">మీ ప్లేలిస్ట్‌లు, చరిత్ర, నచ్చిన పాటలు, గ్రంథాలయ డేటా ఈ Metrolist సంస్కరణలో సిద్ధంగా ఉన్నాయి.</string>
+    <string name="onboarding_library_migrated_description">మీ ప్లేలిస్ట్‌లు, చరిత్ర, నచ్చిన పాటలు, గ్రంథాలయ డేటా ఈ MusicHunt సంస్కరణలో సిద్ధంగా ఉన్నాయి.</string>
     <string name="onboarding_notifications_denied">నోటిఫికేషన్‌లు నిలిపివేయబడ్డాయి. తర్వాత Android యాప్ సెట్టింగ్‌లలో వాటిని ప్రారంభించవచ్చు లేదా కొనసాగడానికి వద్దు ఎంచుకోండి.</string>
     <string name="mini_player_video_prerequisite">ముందుగా ప్లేబ్యాక్ సెట్టింగ్‌లలో సంగీత వీడియోలను ప్లే చేయండి ఎంపికను ప్రారంభించండి</string>
     <string name="download_folder_access_failed">ఈ ఫోల్డర్‌కు యాక్సెస్‌ను సేవ్ చేయలేకపోయాము. చదవడానికి, రాయడానికి అనుమతి ఉన్న ఫోల్డర్‌ను ఎంచుకోండి.</string>
@@ -1329,9 +1329,9 @@
     <string name="updates_notification_settings">Android నోటిఫికేషన్ సెట్టింగ్‌లు</string>
     <string name="widget_recognizer_open_result">గుర్తించిన పాటను తెరవండి</string>
     <string name="statistics_load_failed">గణాంకాలను రిఫ్రెష్ చేయలేకపోయాము. మళ్లీ ప్రయత్నించండి.</string>
-    <string name="desktop_platform_unsupported">Metrolist ఈ ఆపరేటింగ్ సిస్టమ్‌కు మద్దతు ఇవ్వదు. Windows 10 లేదా ఆపై సంస్కరణ, macOS లేదా Omarchy కాకుండా మరో Linux పంపిణీని ఉపయోగించండి.</string>
+    <string name="desktop_platform_unsupported">MusicHunt ఈ ఆపరేటింగ్ సిస్టమ్‌కు మద్దతు ఇవ్వదు. Windows 10 లేదా ఆపై సంస్కరణ, macOS లేదా Omarchy కాకుండా మరో Linux పంపిణీని ఉపయోగించండి.</string>
     <string name="shortcut_toggle_expanded">ప్లేయర్‌ను విస్తరించండి లేదా కుదించండి</string>
-    <string name="desktop_display_unavailable">Metrolist ఈ సెషన్ X డిస్‌ప్లేకు కనెక్ట్ కాలేకపోయింది. DISPLAY సెట్ చేసి మీ డెస్క్‌టాప్ సెషన్ నుంచి ప్రారంభించండి.</string>
+    <string name="desktop_display_unavailable">MusicHunt ఈ సెషన్ X డిస్‌ప్లేకు కనెక్ట్ కాలేకపోయింది. DISPLAY సెట్ చేసి మీ డెస్క్‌టాప్ సెషన్ నుంచి ప్రారంభించండి.</string>
     <string name="webkit_install_hint">యాప్‌లోనే సైన్ ఇన్ చేయడానికి WebKitGTK 4.1 (%1$s) అవసరం. మీ సిస్టమ్ ప్యాకేజీ మేనేజర్‌తో దీన్ని ఇన్‌స్టాల్ చేయండి.</string>
     <string name="webkit_install_command">ఈ ఆదేశంతో ఇన్‌స్టాల్ చేయండి:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage సంస్కరణలు కూడా సైన్ ఇన్ కోసం సిస్టమ్ WebKitGTK లైబ్రరీలను ఉపయోగిస్తాయి.</string>
@@ -1341,7 +1341,7 @@
     <string name="video_stats_dropped_frames_value">%1$d / %2$d తప్పిపోయాయి (%3$s%)</string>
     <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | ఆడియో: %3$s)</string>
     <string name="video_stats_position_volume_value">%1$s | ధ్వని స్థాయి: %2$s</string>
-    <string name="download_folder_unavailable">ఈ ఫోల్డర్‌ను ఉపయోగించలేకపోయాము. మీ సిస్టమ్ లేదా శాండ్‌బాక్స్ Metrolist‌కు యాక్సెస్ ఇచ్చే, రాయగలిగే ఫోల్డర్‌ను ఎంచుకోండి.</string>
+    <string name="download_folder_unavailable">ఈ ఫోల్డర్‌ను ఉపయోగించలేకపోయాము. మీ సిస్టమ్ లేదా శాండ్‌బాక్స్ MusicHunt‌కు యాక్సెస్ ఇచ్చే, రాయగలిగే ఫోల్డర్‌ను ఎంచుకోండి.</string>
     <string name="window_maximize">గరిష్ఠ పరిమాణానికి పెంచండి</string>
     <string name="window_restore">విండో పరిమాణాన్ని పునరుద్ధరించండి</string>
     <string name="equalizer_stream_unavailable">ఈ స్ట్రీమ్‌కు ఈక్వలైజర్, ప్రీయాంప్ అందుబాటులో లేవు. మద్దతు ఉన్న పాట ప్లే అయినప్పుడు మార్పులు వర్తిస్తాయి.</string>
@@ -1355,7 +1355,7 @@
     <string name="queue_youtube_history_paused_desc">ఆఫ్‌లైన్‌లో విన్న పాటల వివరాలను వరుసలో ఉంచడానికి వినికిడి చరిత్రను తిరిగి ప్రారంభించండి</string>
     <string name="search_online_failed">ఆన్‌లైన్‌లో వెతకలేకపోయాము. మీ కనెక్షన్‌ను తనిఖీ చేసి మళ్లీ ప్రయత్నించండి.</string>
     <string name="search_load_more_failed">మరిన్ని ఫలితాలను లోడ్ చేయలేకపోయాము.</string>
-    <string name="discord_error_gateway_configuration">Discord కనెక్షన్ కాన్ఫిగరేషన్‌ను తిరస్కరించింది. మళ్లీ ప్రయత్నించే ముందు Metrolist‌ను నవీకరించండి.</string>
+    <string name="discord_error_gateway_configuration">Discord కనెక్షన్ కాన్ఫిగరేషన్‌ను తిరస్కరించింది. మళ్లీ ప్రయత్నించే ముందు MusicHunt‌ను నవీకరించండి.</string>
     <string name="discord_preview_buttons_adjusted">Discord పొడవైన బటన్ పేర్లను కుదిస్తుంది. లింకులు మరీ పొడవుగా ఉన్న బటన్‌లను వదిలేస్తుంది. పంపబోయే బటన్‌లు ఈ ముందస్తు వీక్షణలో కనిపిస్తాయి.</string>
     <string name="discord_presence_status_warning">Rich Presence ప్రారంభిస్తే Discord‌కు ఆన్‌లైన్ స్థితి పంపబడుతుంది. ఇది అదృశ్య లేదా అంతరాయం కలిగించవద్దు స్థితులను మార్చవచ్చు, ప్లేబ్యాక్ ఆగినప్పుడు కూడా.</string>
     <string name="discord_refresh_queued">ఉనికి స్థితి రిఫ్రెష్ వరుసలో చేర్చబడింది.</string>
@@ -1390,8 +1390,8 @@
     <string name="theme_color_rose">గులాబీ</string>
     <string name="theme_color_red">ఎరుపు</string>
     <string name="theme_color_gold">బంగారు</string>
-    <string name="backup_unsupported_format">ఈ బ్యాకప్ ఫార్మాట్‌కు Metrolist యొక్క ఈ సంస్కరణ మద్దతు ఇవ్వదు.</string>
-    <string name="backup_unsupported_database">ఈ బ్యాకప్‌లోని డేటాబేస్ సంస్కరణకు Metrolist యొక్క ఈ సంస్కరణ మద్దతు ఇవ్వదు.</string>
+    <string name="backup_unsupported_format">ఈ బ్యాకప్ ఫార్మాట్‌కు MusicHunt యొక్క ఈ సంస్కరణ మద్దతు ఇవ్వదు.</string>
+    <string name="backup_unsupported_database">ఈ బ్యాకప్‌లోని డేటాబేస్ సంస్కరణకు MusicHunt యొక్క ఈ సంస్కరణ మద్దతు ఇవ్వదు.</string>
     <string name="backup_too_large">బ్యాకప్ పరిమాణం లేదా నమోదుల సంఖ్య అనుమతించిన పరిమితిని మించింది.</string>
     <string name="backup_invalid_data">బ్యాకప్‌ను చదవలేకపోయాము లేదా ధృవీకరించలేకపోయాము. అది దెబ్బతిని ఉండవచ్చు లేదా మద్దతు లేని డేటాను కలిగి ఉండవచ్చు.</string>
     <string name="search_history_removal_failed">ఖాతా శోధన చరిత్రను తొలగించలేకపోయాము. కనెక్షన్ ఉన్నప్పుడు మళ్లీ ప్రయత్నించండి.</string>
@@ -1404,5 +1404,5 @@
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
     <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
-    <string name="remote_api_local_network_denied">స్థానిక నెట్‌వర్క్ అనుమతి లేకుండా ఇతర పరికరాలు Metrolist‌ను చేరుకోలేవు. దీన్ని ఉపయోగించడానికి సిస్టమ్ సెట్టింగ్‌లలో అనుమతించండి.</string>
+    <string name="remote_api_local_network_denied">స్థానిక నెట్‌వర్క్ అనుమతి లేకుండా ఇతర పరికరాలు MusicHunt‌ను చేరుకోలేవు. దీన్ని ఉపయోగించడానికి సిస్టమ్ సెట్టింగ్‌లలో అనుమతించండి.</string>
 </resources>

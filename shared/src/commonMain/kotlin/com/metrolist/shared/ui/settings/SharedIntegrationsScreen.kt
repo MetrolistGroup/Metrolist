@@ -71,6 +71,7 @@ import com.metrolist.shared.discord.discordPlaybackTimestamps
 import com.metrolist.shared.discord.resolveDiscordButtonLabel
 import com.metrolist.shared.discord.setDiscordSettingsVisible
 import com.metrolist.shared.generated.resources.*
+import com.metrolist.shared.generated.resources.discord_app_id_missing
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.remoteapi.remoteApiSupported
@@ -384,9 +385,12 @@ private fun buildIntegrationsRegistry(
                 action(
                     id = "discordLogin",
                     title = stringResource(Res.string.action_login),
-                    description = stringResource(Res.string.discord_login_description),
+                    description =
+                        stringResource(
+                            if (DiscordDefaults.isConfigured) Res.string.discord_login_description else Res.string.discord_app_id_missing,
+                        ),
                     valueLabel = discordStatus,
-                    enabled = !host.discordLoginInProgress,
+                    enabled = DiscordDefaults.isConfigured && !host.discordLoginInProgress,
                 ) {
                     runCatching { DiscordRpcManager.auth.createSession() }
                         .onSuccess(host.onStartDiscordLogin)

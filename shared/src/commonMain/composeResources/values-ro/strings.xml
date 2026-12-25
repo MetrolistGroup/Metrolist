@@ -146,7 +146,7 @@
     <string name="save">Salvează</string>
     <string name="edit_playlist">Editează playlistul</string>
     <string name="edit_playlist_cover">Editează coperta playlistului</string>
-    <string name="playlist_cover_local">Doar pe Metrolist</string>
+    <string name="playlist_cover_local">Doar pe MusicHunt</string>
     <string name="playlist_cover_local_description">Modifică coperta pe acest dispozitiv fără a o modifica pe YouTube Music.</string>
     <string name="playlist_cover_youtube">Sincronizează cu YouTube Music</string>
     <string name="edit_playlist_cover_note">Sincronizarea unei coperte a unui playlist cu YouTube Music necesită un cont Google verificat cu un număr de telefon.</string>
@@ -381,7 +381,7 @@
     <string name="devmode_already_active" translatable="true">Modul dezvoltator este deja activat</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Ascultă pe Metrolist</string>
+    <string name="discord_listen_to_metrolist">Ascultă pe MusicHunt</string>
     <string name="discord_login_description">Conectează-ți contul de Discord</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Stare</string>
@@ -392,7 +392,7 @@
     <string name="discord_status_authorized">Autorizat</string>
     <string name="discord_activity_sharing_hint">Dacă ceilalți nu-ți pot vedea muzica, verifică opțiunea „Partajează-mi activitatea” din setările acestui cont de Discord.</string>
     <string name="discord_error_denied">Autorizare refuzată de Discord.</string>
-    <string name="discord_error_connection_failed">Nu s-a putut realiza conexiunea la Discord. Metrolist va reîncerca automat.</string>
+    <string name="discord_error_connection_failed">Nu s-a putut realiza conexiunea la Discord. MusicHunt va reîncerca automat.</string>
     <string name="discord_error_no_browser">Nicio aplicație disponibilă pentru a deschide autorizarea pentru Discord.</string>
     <string name="discord_browsing">Navighează</string>
     <string name="discord_error_token_exchange_failed">Schimbul de token a eșuat. Încearcă din nou.</string>
@@ -432,8 +432,8 @@
     <string name="settings_application_about">Aplicație și despre</string>
     <string name="settings_open_supported_links_title">Deschide linkurile acceptate</string>
     <string name="settings_updates_title">Actualizări</string>
-    <string name="settings_updates_available_description">Este disponibilă o nouă actualizare pentru Metrolist</string>
-    <string name="settings_about_title">Despre Metrolist</string>
+    <string name="settings_updates_available_description">Este disponibilă o nouă actualizare pentru MusicHunt</string>
+    <string name="settings_about_title">Despre MusicHunt</string>
     <string name="metro_easter_egg_enabled">🚇 Bun venit la metrou! Ai grijă la spațiul dintre tren și peron.</string>
     <string name="metro_easter_egg_disabled">Mod metrou dezactivat</string>
     <string name="metro_easter_egg_title">Mod metrou</string>
@@ -510,7 +510,7 @@
     <string name="app_icon_lavender">Lavandă</string>
     <string name="app_icon_grape">Strugure</string>
     <string name="app_font_choose">Alege fișierul fontului</string>
-    <string name="app_font_picker_desc">Selectează un fișier TTF sau OTF. Metrolist îl va copia în stocarea privată a aplicației.</string>
+    <string name="app_font_picker_desc">Selectează un fișier TTF sau OTF. MusicHunt îl va copia în stocarea privată a aplicației.</string>
     <string name="app_font_system">Prestabilit de sistem</string>
     <string name="app_font_applied">Se folosește %1$s</string>
     <string name="app_font_invalid">Nu s-a putut folosi acel font. Alege un fișier TTF sau OTF valid mai mic de 20 MB.</string>
@@ -676,7 +676,7 @@
     <string name="backup_restore_title">Backup și import</string>
     <string name="spotify_sign_in">Autentifică-te la Spotify</string>
     <string name="spotify_sign_in_again">Autentifică-te din nou</string>
-    <string name="spotify_choose_playlists_supporting">Selectează playlisturile pe care vrei să le importezi în Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">Selectează playlisturile pe care vrei să le importezi în MusicHunt.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">Un playlist selectat</item>
         <item quantity="few">%1$d playlisturi selectate</item>
@@ -708,7 +708,7 @@
     <string name="backup_restore_export_desc">Exportă setările, baza de date a bibliotecii, playlisturile și istoricul într-un fișier zip</string>
     <string name="backup_share_title">Distribuie backupul</string>
     <string name="backup_share_desc">Creează un backup și trimite-l direct la o altă aplicație</string>
-    <string name="backup_restore_import_desc">Restaurează un backup pentru Metrolist. Aplicația va reporni după o restaurare finalizată cu succes.</string>
+    <string name="backup_restore_import_desc">Restaurează un backup pentru MusicHunt. Aplicația va reporni după o restaurare finalizată cu succes.</string>
     <string name="backup_restore_busy">Se lucrează…</string>
     <string name="automatic_backup">Copie de rezervă automată</string>
     <string name="automatic_backup_description">Salvează automat o copie de rezervă locală și păstrează cele mai recente 10 copii.</string>
@@ -716,7 +716,7 @@
     <string name="automatic_backup_daily">Zilnic</string>
     <string name="automatic_backup_weekly">Săptămânal</string>
     <string name="automatic_backup_monthly">Lunar</string>
-    <string name="automatic_backup_location">Copiile de rezervă rămân pe acest dispozitiv. Sistemele de operare mobile le pot amâna. Copiile de rezervă pentru desktop rulează cât timp Metrolist este deschis.</string>
+    <string name="automatic_backup_location">Copiile de rezervă rămân pe acest dispozitiv. Sistemele de operare mobile le pot amâna. Copiile de rezervă pentru desktop rulează cât timp MusicHunt este deschis.</string>
     <string name="automatic_backup_restore">Restaurează o copie de rezervă automată</string>
     <string name="automatic_backup_restore_empty">Nu sunt disponibile copii de rezervă automate.</string>
     <string name="automatic_backup_restore_desc">Alegeți o copie de rezervă automată salvată pentru restaurare.</string>
@@ -732,7 +732,7 @@
     <string name="foreign_import_error_generic">Copia de rezervă nu a putut fi importată</string>
     <string name="backup_sensitive_title">Backup sensibil</string>
     <string name="backup_sensitive_message">Backupul conține cheile tale API, datele de autentificare ale contului, cookie-urile de autentificare, tokenurile de sesiune și alte informații sensibile. Oricine care intră în posesia acestui fișier îți poate accesa conturile. Păstrează-l în siguranță. Nu-l partaja niciodată.</string>
-    <string name="restore_in_progress">Se restaurează backupul tău…\nMetrolist va fi repornit automat.</string>
+    <string name="restore_in_progress">Se restaurează backupul tău…\nMusicHunt va fi repornit automat.</string>
     <string name="scrobble_tap_to_disconnect">Atinge pentru a te deconecta</string>
     <string name="scrobble_enable">Scrobbling</string>
     <string name="scrobble_now_playing">Actualizări pentru Se redă acum</string>
@@ -789,7 +789,7 @@
     <string name="teal_app_password">Parolă pentru aplicație</string>
     <string name="teal_public_notice">teal.fm îți salvează playlisturile în contul tău, unde oricine le poate vedea.</string>
     <string name="teal_invalid_credentials">Verifică-ți numele de utilizator și parola pentru aplicație</string>
-    <string name="restore_database_incompatible">Acest backup folosește versiunea bazei de date %1$d, dar această aplicație suportă până la versiunea %2$d. Actualizează Metrolist și încearcă din nou.</string>
+    <string name="restore_database_incompatible">Acest backup folosește versiunea bazei de date %1$d, dar această aplicație suportă până la versiunea %2$d. Actualizează MusicHunt și încearcă din nou.</string>
     <string name="restore_failed_detail">Nu s-a putut restaura backupul în timpul %1$s.\n\nMotiv: %2$s</string>
     <string name="restore_error_unknown">Nu sunt disponibile alte detalii adiționale.</string>
     <string name="restore_stage_reading_backup">citirii fișierului de backup</string>
@@ -818,7 +818,7 @@
     <string name="minimum_song_duration">Durata minimă a melodiilor</string>
     <string name="minimum_song_duration_desc">Ascunde melodiile mai scurte de %1$d  (de) secunde</string>
     <string name="skip_soundproof_artists">Omite muzica AI cu SoundProof</string>
-    <string name="skip_soundproof_artists_desc">Descarcă zilnic lista SoundProof de pe GitHub. Metrolist verifică numele artiștilor pe acest dispozitiv și poate omite artiști cu același nume. Date de la NuclearBlox (ODbL 1.0) și Soul0verAI de xoundbyte (CC BY 4.0).</string>
+    <string name="skip_soundproof_artists_desc">Descarcă zilnic lista SoundProof de pe GitHub. MusicHunt verifică numele artiștilor pe acest dispozitiv și poate omite artiști cu același nume. Date de la NuclearBlox (ODbL 1.0) și Soul0verAI de xoundbyte (CC BY 4.0).</string>
     <string name="block_ai_slop_artists">Blochează artiștii generați de AI cunoscuți</string>
     <string name="block_ai_slop_artists_desc">Ascunde canalele incluse în lista Override92/AiSList. Lista, publicată sub licența CC BY-NC 4.0, se actualizează zilnic și rămâne disponibilă și offline.</string>
     <!-- Settings: Listen Together -->
@@ -900,9 +900,9 @@
     <string name="updates_title">Actualizare aplicație</string>
     <string name="updates_check">Verifică pentru actualizări</string>
     <string name="updates_checking">Se verifică pentru actualizări…</string>
-    <string name="updates_no_updates">Metrolist este actualizat</string>
+    <string name="updates_no_updates">MusicHunt este actualizat</string>
     <string name="updates_error">Nu s-a putut verifica pentru actualizări</string>
-    <string name="updates_status_current">S-a actualizat la Metrolist %1$s</string>
+    <string name="updates_status_current">S-a actualizat la MusicHunt %1$s</string>
     <string name="updates_auto_check">Verifică automat pentru actualizări</string>
     <string name="updates_notifications">Notificări pentru actualizări</string>
     <string name="updates_nightly_builds">Versiuni nightly</string>
@@ -915,18 +915,18 @@
     <string name="updates_pending_title">Actualizare în așteptare</string>
     <string name="updates_installing_title">Se instalează actualizarea</string>
     <string name="updates_installing_description">Se descarcă și instalează actualizarea</string>
-    <string name="updates_installing_prompt_description">Confirmă solicitarea sistemului dacă aceasta apare. Metrolist se va închide pentru scurt timp în timp ce Android aplică actualizarea.</string>
+    <string name="updates_installing_prompt_description">Confirmă solicitarea sistemului dacă aceasta apare. MusicHunt se va închide pentru scurt timp în timp ce Android aplică actualizarea.</string>
     <string name="updates_install_prompt_notification_title">Actualizare pregătită pentru instalare</string>
     <string name="updates_install_prompt_notification_text">Atinge pentru a confirma solicitarea pentru actualizare de la Android</string>
     <string name="updates_install_failed_title">Nu s-a putut instala actualizarea</string>
-    <string name="updates_install_failed_notification_title">Actualizarea Metrolist a eșuat</string>
+    <string name="updates_install_failed_notification_title">Actualizarea MusicHunt a eșuat</string>
     <string name="updates_install_failed_notification_text">Atinge pentru a vedea detaliile actualizării și încearcă din nou</string>
     <string name="updates_install_status_blocked">Instalarea a fost blocată de sistem sau de setările de securitate ale dispozitivului.</string>
     <string name="updates_install_status_conflict">Pachetul descărcat intră în conflict cu aplicația curentă instalată.</string>
     <string name="updates_install_status_incompatible">Acest APK nu este compatibil cu dispozitivul tău.</string>
     <string name="updates_install_status_invalid">APK-ul descărcat este nevalid sau corupt.</string>
     <string name="updates_install_status_storage">Spațiu de stocare insuficient pentru a instala actualizarea.</string>
-    <string name="updates_version">Versiune Metrolist</string>
+    <string name="updates_version">Versiune MusicHunt</string>
     <string name="updates_size">Dimensiunea actualizării</string>
     <string name="updates_date">Data</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
@@ -934,21 +934,21 @@
     <string name="updates_install">Instalare</string>
     <string name="updates_retry">Încearcă din nou</string>
     <string name="updates_force_install">Instalează oricum</string>
-    <string name="updates_available_title">Metrolist %1$s este disponibil</string>
+    <string name="updates_available_title">MusicHunt %1$s este disponibil</string>
     <string name="updates_available_message">Atinge Actualizează pentru a descărca actualizarea și a continua către instalatorul Androidului.</string>
     <string name="updates_changelog_preview">Ce este nou</string>
     <string name="updates_pending_parenthetical">(actualizare în așteptare)</string>
     <string name="update_pending">Actualizare în așteptare</string>
     <string name="updates_action">Actualizează</string>
-    <string name="updates_notification_title">Metrolist %1$s este pregătit</string>
+    <string name="updates_notification_title">MusicHunt %1$s este pregătit</string>
     <string name="updates_notification_text">Atinge pentru a descărca și instala actualizarea</string>
     <string name="updates_channel_name">Actualizări aplicație</string>
-    <string name="updates_channel_description">Notificări pentru versiuni noi de Metrolist</string>
+    <string name="updates_channel_description">Notificări pentru versiuni noi de MusicHunt</string>
     <string name="updates_download_failed">Actualizarea nu a putut fi descărcată.</string>
     <string name="updates_digest_failed">Actualizarea descărcată nu se potrivește cu checksum-ul de pe GitHub.</string>
     <string name="updates_installer_failed">Instalatorul de pachete al Android este indisponibil sau instalarea aplicațiilor este restricționată pe acest dispozitiv.</string>
     <string name="updates_release_unavailable">Această lansare nu include un APK compatibil.</string>
-    <string name="updates_release_notes_title">Ce este nou în Metrolist %1$s</string>
+    <string name="updates_release_notes_title">Ce este nou în MusicHunt %1$s</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">Conectare dispozitive</string>
     <string name="device_connect_summary">Asociază-ți dispozitivele de încredere din rețeaua ta locală. Conexiunile sunt criptate.</string>
@@ -976,7 +976,7 @@
     <string name="device_connect_pair_code_accessibility">Cod de asociere: %1$s</string>
     <string name="device_connect_waiting_peer">Se așteaptă celălalt dispozitiv…</string>
     <string name="device_connect_forget">Uită</string>
-    <string name="device_connect_forget_failed">Nu s-a putut salva faptul că dispozitivul a fost uitat. Redeschideți Metrolist și verificați dacă acesta nu mai este asociat.</string>
+    <string name="device_connect_forget_failed">Nu s-a putut salva faptul că dispozitivul a fost uitat. Redeschideți MusicHunt și verificați dacă acesta nu mai este asociat.</string>
     <string name="device_connect_forget_message">Acest dispozitiv trebuie asociat din nou înainte de a putea fi reconectat.</string>
     <string name="device_connect_offline">Offline</string>
     <string name="device_connect_device_type_android_phone">Telefon Android</string>
@@ -994,7 +994,7 @@
     <string name="device_connect_server_port_auto_active">Automat (%1$d)</string>
     <!-- Crash report -->
     <!-- Side Menu -->
-    <string name="side_menu_welcome">Bun venit la Metrolist</string>
+    <string name="side_menu_welcome">Bun venit la MusicHunt</string>
     <!-- Android UI strings -->
     <string name="action_cannot_be_undone">Această acțiune nu poate fi anulată.</string>
     <string name="add">Adaugă</string>
@@ -1044,7 +1044,7 @@
     <string name="ai_api_key_optional">Opțional, modelele gratuite funcționează fără o cheie</string>
     <string name="ai_system_prompt_label">Prompt de sistem</string>
     <string name="ai_translation_enable">Tradu versurile</string>
-    <string name="ai_translation_enable_online_description">Afișează versurile în limba ta sub textul original. Metrolist trimite versurile melodiei către un serviciu online bazat pe IA.</string>
+    <string name="ai_translation_enable_online_description">Afișează versurile în limba ta sub textul original. MusicHunt trimite versurile melodiei către un serviciu online bazat pe IA.</string>
     <string name="ai_translation_mode_literal">Traducere</string>
     <string name="ai_translation_mode_transcribed">Transcriere</string>
     <string name="device_language">Limba dispozitivului</string>
@@ -1518,7 +1518,7 @@
     <string name="token_login_show_token">Afișează tokenul</string>
     <string name="token_login_sensitive_warning_title">Acest token conține date sensibile.</string>
     <string name="token_login_sensitive_warning_generic">NU partaja tokenul.</string>
-    <string name="token_login_guide">1. Pe un dispozitiv pe care ești conectat, deschide meniul contului Metrolist și selectează "%1$s". Activează "%2$s" și copiază întregul token.\n2. Pe acest dispozitiv, activează "%2$s", înlocuiește tot textul cu tokenul tău și selectează "%3$s".\n\nDacă verificarea eșuează, verifică-ți conexiunea și asigură-te că ai copiat întregul token. Dacă ești încă deconectat(ă), alege "%4$s" din meniul contului.\n\nOrice persoană care deține tokenul tău îți poate accesa contul.</string>
+    <string name="token_login_guide">1. Pe un dispozitiv pe care ești conectat, deschide meniul contului MusicHunt și selectează "%1$s". Activează "%2$s" și copiază întregul token.\n2. Pe acest dispozitiv, activează "%2$s", înlocuiește tot textul cu tokenul tău și selectează "%3$s".\n\nDacă verificarea eșuează, verifică-ți conexiunea și asigură-te că ai copiat întregul token. Dacă ești încă deconectat(ă), alege "%4$s" din meniul contului.\n\nOrice persoană care deține tokenul tău îți poate accesa contul.</string>
     <string name="token_login_error_missing_auth_cookie">Include un cookie SAPISID, __Secure-1PAPISID sau __Secure-3PAPISID negol.</string>
     <string name="account_picker_title">Alege un canal YouTube</string>
     <string name="account_picker_subtitle">Acest cont Google are mai multe canale. Alege-l pe cel pe care vrei să-l folosești.</string>
@@ -1595,8 +1595,8 @@
     <string name="cast">Redă pe televizoare și difuzoare</string>
     <string name="disconnect_cast">Deconectează-te</string>
     <string name="cast_add_device_url">Adaugă dispozitiv după URL</string>
-    <string name="cast_keep_app_open">Menține aplicația Metrolist deschisă pentru difuzare neîntreruptă.</string>
-    <string name="cast_background_expired">Difuzarea în fundal s-a terminat. Reconectează-te și menține aplicația Metrolist deschisă.</string>
+    <string name="cast_keep_app_open">Menține aplicația MusicHunt deschisă pentru difuzare neîntreruptă.</string>
+    <string name="cast_background_expired">Difuzarea în fundal s-a terminat. Reconectează-te și menține aplicația MusicHunt deschisă.</string>
     <string name="cast_listen_together_active">Încetează folosirea funcției Ascultați împreună înainte de a difuza.</string>
     <string name="cast_device_description_url">URL descriere dispozitiv</string>
     <string name="cast_device_description_url_hint">Folosește URL-ul descrierii dispozitivului HTTP al renderului cu adresa sa privată IPv4. Numele de gazdă nu sunt acceptate.</string>
@@ -1635,7 +1635,7 @@
     <string name="play_pause">Redare/pauză</string>
     <string name="next">Următorul</string>
     <string name="not_playing">Nicio melodie redată</string>
-    <string name="tap_to_play">Apasă pentru a deschide Metrolist</string>
+    <string name="tap_to_play">Apasă pentru a deschide MusicHunt</string>
     <string name="widget_description">Widget player muzical cu comenzi pentru redare</string>
     <string name="turntable_widget_description">Widget circular cu coperta albumului și comenzi de redare</string>
     <string name="widget_music_player">Player de muzică</string>
@@ -1747,8 +1747,8 @@
     <string name="onboarding_migration_title">Biblioteca ta v13 este aici</string>
     <string name="onboarding_migration_description">Am găsit o bază de date Metrolist independentă. Migrează playlisturile, istoricul, aprecierile și datele bibliotecii în același loc. Poți să recuperezi baza de date originală dacă mirata eșuează.</string>
     <string name="onboarding_migration_complete_title">Contul tău a fost migrat</string>
-    <string name="onboarding_migration_complete_description">Contul, playlisturile, istoricul, aprecierile și datele bibliotecii tale sunt gata în această versiune a Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Ajută la îmbunătățirea Metrolist</string>
+    <string name="onboarding_migration_complete_description">Contul, playlisturile, istoricul, aprecierile și datele bibliotecii tale sunt gata în această versiune a MusicHunt.</string>
+    <string name="onboarding_crash_reports_title">Ajută la îmbunătățirea MusicHunt</string>
     <string name="onboarding_crash_reports_description">Partajează diagnostice opționale prin Sentry pentru a ne ajuta să găsim și să remediem problemele. Poți modifica acest lucru oricând în Setări.</string>
     <string name="onboarding_notifications_title">Permite notificări</string>
     <string name="onboarding_notifications_description">Activează alerte pentru redare și descărcări.</string>
@@ -1765,7 +1765,7 @@
     <string name="onboarding_finish_description">Configurarea este finalizată. Ascultă muzică sau adu-ți cu tine mai întâi contul și datele tale.</string>
     <string name="finish">Finalizare</string>
     <string name="onboarding_restore_backup">Restaurează din backup</string>
-    <string name="onboarding_settings_hint">Deschide Setări din meniul din dreapta sus pentru a personaliza Metrolist.</string>
+    <string name="onboarding_settings_hint">Deschide Setări din meniul din dreapta sus pentru a personaliza MusicHunt.</string>
     <string name="onboarding_no_saved_accounts">Niciun cont conectat găsit.</string>
     <string name="onboarding_account_picture">Fotografia de profil de pe %1$s</string>
     <string name="migrated">Migrat(ă)</string>
@@ -1806,7 +1806,7 @@
     <string name="playback_error">Eroare de redare</string>
     <string name="spotify_login_title">Autentifică-te la Spotify</string>
     <string name="spotify_login_unavailable">Autentificarea la Spotify nu este disponibilă</string>
-    <string name="webview_runtime_unavailable">Browserul integrat nu a putut porni. Instalează sau repară Microsoft Edge WebView2 Runtime, apoi repornește Metrolist.</string>
+    <string name="webview_runtime_unavailable">Browserul integrat nu a putut porni. Instalează sau repară Microsoft Edge WebView2 Runtime, apoi repornește MusicHunt.</string>
     <string name="spotify_session_read_failed">Nu s-a putut citi sesiunea Spotify.</string>
     <string name="spotify_session_sign_in">Autentifică-te la Spotify pentru a continua</string>
     <string name="spotify_login_sign_in">Autentificare Spotify</string>
@@ -1929,7 +1929,7 @@
     <string name="menu_keyboard_shortcuts">Comenzi rapide la tastatură</string>
     <string name="menu_application_logs">Jurnalele aplicației</string>
     <string name="menu_report_issue">Raportează o problemă…</string>
-    <string name="menu_about_metrolist">Despre Metrolist</string>
+    <string name="menu_about_metrolist">Despre MusicHunt</string>
     <string name="menu_song">Melodie</string>
     <string name="menu_stop">Oprire</string>
     <string name="menu_go_to_current_song">Mergi la melodia curentă</string>
@@ -1998,11 +1998,11 @@
     <string name="create_backup">Creează backup</string>
     <string name="create_backup_desc">Exportă toate setările, conturile, datele de autentificare și datele bibliotecii</string>
     <string name="restore_backup">Restaurează backup</string>
-    <string name="restore_backup_desc">Importă un backup Metrolist de pe Android sau desktop și repornește aplicația</string>
+    <string name="restore_backup_desc">Importă un backup MusicHunt de pe Android sau desktop și repornește aplicația</string>
     <string name="sensitive_backup">Backup sensibil</string>
     <string name="restore_backup_confirm">Restaurezi backupul?</string>
     <string name="restore">Restaurează</string>
-    <string name="restoring_backup">Se restaurează backupul…\nMetrolist se va reporni automat.</string>
+    <string name="restoring_backup">Se restaurează backupul…\nMusicHunt se va reporni automat.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">Elemente ascunse (%1$d)</string>
@@ -2014,7 +2014,7 @@
     <string name="privacy_policy">Citește politica noastră de confidențialitate</string>
     <string name="log_in">Autentifică-te</string>
     <string name="restore_from_backup">Restabilește din backup</string>
-    <string name="onboarding_backup_picker_title">Restabilește backupul Metrolist</string>
+    <string name="onboarding_backup_picker_title">Restabilește backupul MusicHunt</string>
     <string name="onboarding_backup_picker_error">Nu s-a putut deschide selectorul pentru backup: %1$s</string>
     <string name="onboarding_backup_restore_failed">Restaurare eșuată: %1$s</string>
     <!-- Desktop: misc -->
@@ -2132,12 +2132,12 @@
     </plurals>
     <!-- Desktop: misc additions for i18n -->
     <string name="app_data">Date aplicație</string>
-    <string name="backup_picker_title">Restaurează un backup Metrolist</string>
-    <string name="create_backup_dialog_title">Creează un backup Metrolist</string>
+    <string name="backup_picker_title">Restaurează un backup MusicHunt</string>
+    <string name="create_backup_dialog_title">Creează un backup MusicHunt</string>
     <string name="backup_created">Backup creat</string>
     <string name="backup_failed">Backup eșuat: %1$s</string>
     <string name="could_not_open_file_picker">Nu s-a putut deschide selectorul de fișiere: %1$s</string>
-    <string name="restore_replaces_data">Această acțiune va înlocui setările, datele de autentificare, conturile și datele din bibliotecă actuale. Metrolist va reporni automat.</string>
+    <string name="restore_replaces_data">Această acțiune va înlocui setările, datele de autentificare, conturile și datele din bibliotecă actuale. MusicHunt va reporni automat.</string>
     <string name="create_backup_countdown">Creează backup (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">Cum funcționează</string>
@@ -2224,19 +2224,19 @@
     <string name="tray_hide_window">Ascunde fereastra</string>
     <string name="tray_show_window">Arată fereastra</string>
     <string name="desktop_minimize_to_tray">Minimizează în bară</string>
-    <string name="desktop_minimize_to_tray_desc">Închiderea ferestrei va minimiza aplicația Metrolist în bară în loc să o închidă</string>
+    <string name="desktop_minimize_to_tray_desc">Închiderea ferestrei va minimiza aplicația MusicHunt în bară în loc să o închidă</string>
     <string name="desktop_tray_toggle_on_click">Ascunde sau afișează la apăsarea pictogramei din bară</string>
-    <string name="desktop_tray_toggle_on_click_desc">Atunci când vei face clic-stânga pe pictograma din bară, fereastra aplicației Metrolist va fi deschisă sau închisă</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Atunci când vei face clic-dreapta pe pictograma din bară, fereastra aplicației Metrolist va fi deschisă sau închisă</string>
+    <string name="desktop_tray_toggle_on_click_desc">Atunci când vei face clic-stânga pe pictograma din bară, fereastra aplicației MusicHunt va fi deschisă sau închisă</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">Atunci când vei face clic-dreapta pe pictograma din bară, fereastra aplicației MusicHunt va fi deschisă sau închisă</string>
     <string name="desktop_show_taskbar_progress">Arată progresul redării pe bara de activități</string>
     <string name="desktop_show_taskbar_progress_desc">Afișează procesul piesei curente pe pictograma din bara de activități</string>
     <string name="tray_show_miniplayer">Afișează miniplayerul</string>
     <string name="tray_hide_miniplayer">Ascunde miniplayerul</string>
     <string name="tray_settings">Setări</string>
-    <string name="tray_quit_metrolist">Închide Metrolist</string>
+    <string name="tray_quit_metrolist">Închide MusicHunt</string>
     <!-- Desktop: Discord login -->
     <string name="sign_in_discord">Autentifică-te la Discord</string>
-    <string name="discord_continue_in_browser">Continuă autentificarea la Discord în browserul tău. Întoarce-te la Metrolist după ce ai terminat.</string>
+    <string name="discord_continue_in_browser">Continuă autentificarea la Discord în browserul tău. Întoarce-te la MusicHunt după ce ai terminat.</string>
     <string name="discord_open_browser_again">Deschide din nou</string>
     <string name="discord_browser_open_failed">Browserul nu a putut fi deschis. Încearcă să-l deschizi din nou.</string>
     <string name="discord_sign_in_unavailable">Autentificarea la Discord nu este disponibilă</string>
@@ -2369,7 +2369,7 @@
     <string name="import_error_no_library_matches">Nu s-a putut găsi o potrivire pentru nicio piesă din bibliotecă</string>
     <string name="import_error_generic">Importul a eșuat</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Eroare la pornirea Metrolist</string>
+    <string name="startup_error_title">Eroare la pornirea MusicHunt</string>
     <!-- Player control button labels -->
     <string name="video_viewer">Vizualizator de videoclipuri</string>
     <string name="subtitles">Subtitrări</string>
@@ -2483,7 +2483,7 @@
     <string name="no_device_connected">Niciun dispozitiv conectat</string>
     <string name="no_other_devices_nearby">Niciun alt dispozitiv în apropiere</string>
     <string name="no_device_found">Niciun dispozitiv găsit</string>
-    <string name="no_compatible_devices">Nu a fost găsit niciun dispozitiv compatibil cu Google Cast, FCast, DLNA sau Metrolist.</string>
+    <string name="no_compatible_devices">Nu a fost găsit niciun dispozitiv compatibil cu Google Cast, FCast, DLNA sau MusicHunt.</string>
     <string name="playlist_order_original">Ordine playlist</string>
     <string name="album_order_original">Ordinea originală a albumului</string>
     <string name="show_player_collapse_button">Afișează butonul de ascundere a playerului</string>
@@ -2511,7 +2511,7 @@
     <string name="no_match_found">Nicio potrivire găsită</string>
     <string name="recognition_error">Eroare la recunoaștere</string>
     <string name="try_again">Încearcă din nou</string>
-    <string name="play_on_app">Redă pe Metrolist</string>
+    <string name="play_on_app">Redă pe MusicHunt</string>
     <string name="re_listen">Ascultă din nou</string>
     <!-- About screen -->
     <string name="stands_with_palestine">Acest proiect ține cu Palestina</string>
@@ -2533,7 +2533,7 @@
     <string name="recognition_match_found">Potrivire găsită</string>
     <string name="recognition_resolving_youtube">Se caută pe YouTube Music…</string>
     <string name="recognition_not_on_youtube">Nu s-a găsit nicio potrivire pe YouTube Music</string>
-    <string name="search_in_app">Caută în Metrolist</string>
+    <string name="search_in_app">Caută în MusicHunt</string>
     <string name="recognition_listening_hint">Ține-ți telefonul aproape de muzică</string>
     <string name="recognition_listening_internal_hint">Ascultă audioul dispozitivului</string>
     <string name="no_recognized_songs_hint">Melodiile pe care le identifici vor apărea aici.</string>
@@ -2677,7 +2677,7 @@
     <string name="onboarding_continue_without_migration">Continuă cu o bibliotecă goală</string>
     <string name="onboarding_migration_recovery_description">Poți încerca din nou sau continua cu o bibliotecă goală. O copie de recuperare a bazei de date originale va rămâne pe acest dispozitiv. Poți restaura o copie de rezervă după configurare.</string>
     <string name="onboarding_migration_failed">Nu s-a putut pregăti biblioteca. Datele originale au fost păstrate.</string>
-    <string name="onboarding_library_migrated_description">Playlisturile, istoricul, melodiile apreciate și datele bibliotecii sunt pregătite în această versiune de Metrolist.</string>
+    <string name="onboarding_library_migrated_description">Playlisturile, istoricul, melodiile apreciate și datele bibliotecii sunt pregătite în această versiune de MusicHunt.</string>
     <string name="onboarding_notifications_denied">Notificările sunt dezactivate. Le poți activa ulterior din setările aplicației din Android sau poți alege Nu pentru a continua.</string>
     <string name="mini_player_video_prerequisite">Activează mai întâi Redă videoclipuri muzicale în setările de redare</string>
     <string name="download_folder_access_failed">Nu s-a putut salva accesul la acest folder. Alege un folder cu acces la citire și scriere.</string>
@@ -2703,11 +2703,11 @@
     <string name="updates_notification_settings">Setări de notificări Android</string>
     <string name="widget_recognizer_open_result">Deschide melodia identificată</string>
     <string name="statistics_load_failed">Nu s-au putut reîmprospăta statisticile. Încearcă din nou.</string>
-    <string name="desktop_platform_unsupported">Acest sistem de operare nu este acceptat de Metrolist. Folosește Windows 10 sau mai recent, macOS sau o distribuție Linux în afară de Omarchy.</string>
-    <string name="desktop_omarchy_unsupported">Metrolist nu rulează pe Omarchy. Folosește o altă distribuție Linux, Windows 10 sau mai recent sau macOS.</string>
+    <string name="desktop_platform_unsupported">Acest sistem de operare nu este acceptat de MusicHunt. Folosește Windows 10 sau mai recent, macOS sau o distribuție Linux în afară de Omarchy.</string>
+    <string name="desktop_omarchy_unsupported">MusicHunt nu rulează pe Omarchy. Folosește o altă distribuție Linux, Windows 10 sau mai recent sau macOS.</string>
     <string name="learn_more">Află mai multe</string>
     <string name="shortcut_toggle_expanded">Comută extinderea playerului</string>
-    <string name="desktop_display_unavailable">Metrolist nu s-a putut conecta la afișajul X al acestei sesiuni. Pornește aplicația din sesiunea desktop cu variabila DISPLAY setată.</string>
+    <string name="desktop_display_unavailable">MusicHunt nu s-a putut conecta la afișajul X al acestei sesiuni. Pornește aplicația din sesiunea desktop cu variabila DISPLAY setată.</string>
     <string name="webkit_install_hint">Autentificarea integrată necesită WebKitGTK 4.1 (%1$s). Instalează-l folosind managerul de pachete al sistemului.</string>
     <string name="webkit_install_command">Instalează-l cu:\n%1$s</string>
     <string name="webkit_appimage_hint">Versiunile AppImage folosesc și ele bibliotecile WebKitGTK ale sistemului pentru autentificare.</string>
@@ -2720,7 +2720,7 @@
     <string name="video_stats_latency_value">%1$s  ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Volum: %2$s</string>
-    <string name="download_folder_unavailable">Nu s-a putut folosi acest folder. Alege un folder cu permisiuni de scriere la care sistemul sau sandboxul permite aplicației Metrolist să-l acceseze.</string>
+    <string name="download_folder_unavailable">Nu s-a putut folosi acest folder. Alege un folder cu permisiuni de scriere la care sistemul sau sandboxul permite aplicației MusicHunt să-l acceseze.</string>
     <string name="window_maximize">Maximizează</string>
     <string name="window_restore">Restabilește fereastra</string>
     <string name="equalizer_stream_unavailable">Egalizatorul și preamplificatorul nu sunt disponibile pentru acest flux. Modificările se aplică la redarea unei piese acceptate.</string>
@@ -2738,7 +2738,7 @@
     <string name="youtube_request_failed_http">YouTube Music nu a putut finaliza cererea (HTTP %1$d). Încearcă din nou mai târziu.</string>
     <string name="search_load_more_failed">Nu s-au putut încărca mai multe rezultate.</string>
     <string name="discord_error_activity_rejected">Discord nu a putut citi această activitate. Modifică setările pentru Rich Presence, apoi reîmprospătează pagina.</string>
-    <string name="discord_error_gateway_configuration">Discord a respins configurația conexiunii. Actualizează Metrolist înainte de a încerca din nou.</string>
+    <string name="discord_error_gateway_configuration">Discord a respins configurația conexiunii. Actualizează MusicHunt înainte de a încerca din nou.</string>
     <string name="discord_preview_buttons_adjusted">Discord scurtează etichetele lungi ale butoanelor și omite butoanele cu linkuri prea lungi. Această previzualizare arată butoanele care vor fi trimise.</string>
     <string name="discord_presence_status_warning">Atunci când această opțiune este activată, Rich Presence va trimite statusul Online către Discord. Poate înlocui Invizibil sau Nu deranja, inclusiv când redarea se oprește.</string>
     <string name="discord_refresh_queued">Actualizarea prezenței a fost pusă în coadă.</string>
@@ -2773,8 +2773,8 @@
     <string name="theme_color_rose">Roz</string>
     <string name="theme_color_red">Roșu</string>
     <string name="theme_color_gold">Auriu</string>
-    <string name="backup_unsupported_format">Acest format de backup nu este acceptat de această versiune de Metrolist.</string>
-    <string name="backup_unsupported_database">Versiunea bazei de date din aceast backup nu este acceptată de această versiune de Metrolist.</string>
+    <string name="backup_unsupported_format">Acest format de backup nu este acceptat de această versiune de MusicHunt.</string>
+    <string name="backup_unsupported_database">Versiunea bazei de date din aceast backup nu este acceptată de această versiune de MusicHunt.</string>
     <string name="backup_too_large">Backupul depășește o limită acceptată de dimensiune sau de număr de înregistrări.</string>
     <string name="backup_invalid_data">Backupul nu a putut fi citit sau validat. Poate fi deteriorat sau conține date neacceptate.</string>
     <string name="search_history_removal_failed">Nu s-a putut șterge istoricul căutărilor contului. Te rugăm să încerci din nou atunci când ești conectat.</string>
@@ -2860,7 +2860,7 @@
     <string name="keep_paused_on_song_change">Menține întreruperea în timpul schimbării melodiei</string>
     <string name="keep_paused_on_song_change_description">Rămâi pe pauză atunci când omiți sau selectezi o altă melodie pe acest dispozitiv</string>
     <string name="play_alongside_other_apps">Redă alături de alte aplicații</string>
-    <string name="play_alongside_other_apps_description">Continuă redarea muzicii când alte aplicații redau audio sau folosesc microfonul. Metrolist nu va solicita focalizarea audio.</string>
+    <string name="play_alongside_other_apps_description">Continuă redarea muzicii când alte aplicații redau audio sau folosesc microfonul. MusicHunt nu va solicita focalizarea audio.</string>
     <string name="error_audio_output_unavailable">Ieșirea audio nu este disponibilă. Verifică-ți setările audio ale dispozitivului, apoi încearcă să redai din nou.</string>
     <string name="playlist_removed_from_youtube">Acest playlist nu mai este disponibil pe YouTube music și a fost eliminat din biblioteca ta. Melodiile descărcate sunt încă disponibile.</string>
     <string name="mini_player_cookie_artwork">Copertă în formă de biscuit</string>
@@ -2894,7 +2894,7 @@
     <string name="settings_appearance_overview">Temă, fonturi și aspectul playerului</string>
     <string name="settings_android_auto_overview">Playlisturi pentru condus și destinația adăugării rapide</string>
     <string name="settings_about_overview">Contribuitori, linkuri ale comunității și licențe</string>
-    <string name="settings_supported_links_overview">Alege ce linkuri YouTube se deschid în Metrolist</string>
+    <string name="settings_supported_links_overview">Alege ce linkuri YouTube se deschid în MusicHunt</string>
     <string name="settings_equalizer_overview">Presetări de sunet, benzi de frecvență și profiluri</string>
     <string name="settings_fonts_overview">Selectarea și importarea fonturilor</string>
     <string name="settings_artwork_overview">Coperte animate, surse coperte și calitatea video</string>
@@ -2910,7 +2910,7 @@
     <string name="settings_listen_together_overview">Server, cereri de alăturare și sugestii de melodii</string>
     <string name="settings_device_connect_overview">Dispozitive din apropiere, asociere și redare la distanță</string>
     <string name="settings_release_overview">Note de lansare și opțiuni de instalare</string>
-    <string name="settings_notification_access_summary">Alege ce notificări permite Android pentru Metrolist</string>
+    <string name="settings_notification_access_summary">Alege ce notificări permite Android pentru MusicHunt</string>
     <string name="settings_crash_reports_summary">Citește și partajează rapoartele de blocare salvate</string>
     <string name="settings_content_language_summary">Limba folosită pentru căutările și recomandările YouTube Music</string>
     <string name="settings_content_country_summary">Regiunea folosită pentru clasamentele și recomandările YouTube Music</string>
@@ -2930,7 +2930,7 @@
     <string name="settings_mini_player_progress_summary">Afișează progresul redării în jurul copertei din mini player</string>
     <string name="settings_normalization_summary">Echilibrează volumul între melodii pentru a evita diferențele mari</string>
     <string name="settings_loudness_target_summary">Setează nivelul de zgomot țintă atunci când normalizarea audio este activată</string>
-    <string name="settings_stop_on_close_summary">Oprește redarea atunci când aplicația Metrolist este eliminată din aplicațiile recente. Pe Android TV, redarea este, de asemenea, întreruptă atunci când părăsești aplicația.</string>
+    <string name="settings_stop_on_close_summary">Oprește redarea atunci când aplicația MusicHunt este eliminată din aplicațiile recente. Pe Android TV, redarea este, de asemenea, întreruptă atunci când părăsești aplicația.</string>
     <string name="settings_screen_awake_summary">Alege dacă playerul sau versurile mențin ecranul pornit</string>
     <string name="settings_translation_mode_summary">Tradu cuvintele sau transcrie pronunția în sistemul de scriere țintă</string>
     <string name="settings_translation_provider_summary">Alege serviciul care traduce versurile</string>
@@ -2949,7 +2949,7 @@
     <string name="settings_reset_download_folder_summary">Folosește folderul prestabilit pentru melodiile descărcate</string>
     <string name="settings_diagnostic_logs_summary">Citește și copiază jurnalul de diagnosticare al aplicației</string>
     <string name="settings_log_directory_summary">Răsfoiește jurnalele salvate în managerul tău de fișiere</string>
-    <string name="settings_check_releases_summary">Caută o versiune mai recentă de Metrolist pe GitHub</string>
+    <string name="settings_check_releases_summary">Caută o versiune mai recentă de MusicHunt pe GitHub</string>
     <string name="settings_share_apk_summary">Partajează pachetul aplicației instalate ca fișier</string>
     <string name="settings_system_font_summary">Folosește fontul furnizat de sistemul de operare</string>
     <string name="settings_thumbnail_shape_summary">Alege forma copertelor în playerul extins</string>
@@ -2973,17 +2973,17 @@
     <string name="ai_translation_failed_invalid">Traducerea cu AI a eșuat: răspuns nevalid</string>
     <string name="ai_translation_failed_incomplete">Traducerea cu AI a eșuat: răspuns incomplet</string>
     <string name="ai_setup_summary">Citește versurile în limba ta. Gratuit, nu este necesar să-ți creezi un cont.</string>
-    <string name="ai_setup_intro">Metrolist poate afișa o traducere sub fiecare vers al unei melodii. IA o redactează în timp ce asculți.</string>
+    <string name="ai_setup_intro">MusicHunt poate afișa o traducere sub fiecare vers al unei melodii. IA o redactează în timp ce asculți.</string>
     <string name="ai_setup_language">Traduceți în</string>
-    <string name="ai_setup_free_facts">Este gratuit și nu ai nevoie de un cont. Metrolist trimite versurile cântecului către %1$s, un serviciu online bazat pe IA, care le poate păstra.</string>
-    <string name="ai_setup_openrouter_facts">Ești conectat la OpenRouter. Un cont gratuit poate efectua aproximativ %1$d solicitări pe zi, iar o melodie lungă poate consuma mai mult de una. Metrolist trimite versurile melodiei către OpenRouter, care le transmite mai departe unei companii specializate în IA, care le poate păstra.</string>
+    <string name="ai_setup_free_facts">Este gratuit și nu ai nevoie de un cont. MusicHunt trimite versurile cântecului către %1$s, un serviciu online bazat pe IA, care le poate păstra.</string>
+    <string name="ai_setup_openrouter_facts">Ești conectat la OpenRouter. Un cont gratuit poate efectua aproximativ %1$d solicitări pe zi, iar o melodie lungă poate consuma mai mult de una. MusicHunt trimite versurile melodiei către OpenRouter, care le transmite mai departe unei companii specializate în IA, care le poate păstra.</string>
     <string name="ai_setup_turn_on">Activează traducerea</string>
     <string name="ai_setup_checking">Verific dacă funcționează…</string>
     <string name="ai_setup_use_openrouter">Folosește în schimb un cont OpenRouter</string>
     <string name="ai_setup_use_free">Folosiți serviciul gratuit fără a vă crea un cont</string>
-    <string name="ai_setup_openrouter_intro">OpenRouter este un site web care oferă aplicațiilor acces la IA. Pentru a-l conecta la Metrolist:</string>
+    <string name="ai_setup_openrouter_intro">OpenRouter este un site web care oferă aplicațiilor acces la IA. Pentru a-l conecta la MusicHunt:</string>
     <string name="ai_setup_openrouter_step_open">1. Deschideți OpenRouter în browser și autentificați-vă sau creați un cont gratuit.</string>
-    <string name="ai_setup_openrouter_step_copy">2. Acordă acces aplicației Metrolist. OpenRouter îți va afișa un cod. Copiază-l.</string>
+    <string name="ai_setup_openrouter_step_copy">2. Acordă acces aplicației MusicHunt. OpenRouter îți va afișa un cod. Copiază-l.</string>
     <string name="ai_setup_openrouter_step_paste">3. Revino aici și lipește codul.</string>
     <string name="ai_setup_openrouter_open">Deschide OpenRouter</string>
     <string name="ai_setup_openrouter_open_again">Deschideți din nou OpenRouter</string>
@@ -3012,7 +3012,7 @@
     <string name="discord_time_left">%1$s rămas(e)</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
-    <string name="wrapped">Retrospectiva Metrolist</string>
+    <string name="wrapped">Retrospectiva MusicHunt</string>
     <string name="wrapped_short">Retrospectivă</string>
     <string name="wrapped_cover_heading">Ai apăsat pe butonul de redare.</string>
     <string name="wrapped_time_heading">Timp bine petrecut</string>
@@ -3051,8 +3051,8 @@
     <string name="car_lights_enable">Activează luminile mașinii</string>
     <string name="car_lights_enable_description">Trimite culorile temei aplicației către luminile mașinii prin Bluetooth</string>
     <string name="car_lights_auto_connect">Conectare automată</string>
-    <string name="car_lights_auto_connect_description">Conectează-te la luminile salvate automat atunci când aplicația Metrolist rulează</string>
-    <string name="car_lights_auto_connect_description_legacy">Conectează-te atunci când aplicația Metrolist este deschisă sau redă. Android 10 și 11 restricționează scanările în fundal.</string>
+    <string name="car_lights_auto_connect_description">Conectează-te la luminile salvate automat atunci când aplicația MusicHunt rulează</string>
+    <string name="car_lights_auto_connect_description_legacy">Conectează-te atunci când aplicația MusicHunt este deschisă sau redă. Android 10 și 11 restricționează scanările în fundal.</string>
     <string name="car_lights_zone_all">Culoare lumină</string>
     <string name="car_lights_status">Stare</string>
     <string name="car_lights_status_off">Neconectate</string>
@@ -3088,13 +3088,13 @@
     <string name="car_lights_send_now">Trimite culorile acum</string>
     <string name="car_lights_send_now_description">Trimite culorile curente ale temei din nou</string>
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
-    <string name="linux_audio_legacy_fallback">Metrolist folosește PipeIre pentru audio pe Linux. PipeWire este indisponibil, așadar redarea se face folosind ieșirea audio moștenită. Utilizatorii PulseAudio pot asculta în continuare sau pot trece la PipeWire.</string>
+    <string name="linux_audio_legacy_fallback">MusicHunt folosește PipeIre pentru audio pe Linux. PipeWire este indisponibil, așadar redarea se face folosind ieșirea audio moștenită. Utilizatorii PulseAudio pot asculta în continuare sau pot trece la PipeWire.</string>
     <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
     <string name="remote_api_title">API la distanță</string>
     <string name="settings_remote_api_overview">Permite scripturilor și asistenților AI să gestioneze playlisturile și redarea</string>
     <string name="remote_api_enable">Activează API-ul la distanță</string>
     <string name="remote_api_summary">Permite scripturilor și asistenților AI să caute melodii, să creeze și să editeze playlisturi și să controleze redarea prin HTTP. Fiecare client are nevoie de propriul său token de acces.</string>
-    <string name="remote_api_footer">API-ul rulează atunci când aplicația Metrolist este deschisă. În mod implicit, doar aplicațiile de pe acest dispozitiv se pot conecta.</string>
+    <string name="remote_api_footer">API-ul rulează atunci când aplicația MusicHunt este deschisă. În mod implicit, doar aplicațiile de pe acest dispozitiv se pot conecta.</string>
     <string name="remote_api_failed">API-ul la distanță nu a putut porni</string>
     <string name="remote_api_mcp">Adaptor MCP</string>
     <string name="remote_api_mcp_summary">Furnizează și Model Context Protocol pentru asistențiiAI. Folosește aceiași clienți și aceleași permisiuni ca API-ul.</string>
@@ -3114,7 +3114,7 @@
     <string name="remote_api_new_token_done">Gata</string>
     <string name="remote_api_client_last_used">Utilizat ultima dată pe %1$s</string>
     <string name="remote_api_client_never_used">Niciodată utilizat</string>
-    <string name="remote_api_local_network_denied">Alte dispozitive nu pot accesa Metrolist fără permisiunea de acces la rețeaua locală. Acordă permisiunea în setările sistemului pentru a activa această opțiune.</string>
+    <string name="remote_api_local_network_denied">Alte dispozitive nu pot accesa MusicHunt fără permisiunea de acces la rețeaua locală. Acordă permisiunea în setările sistemului pentru a activa această opțiune.</string>
     <string name="remote_api_revoke">Revocă</string>
     <string name="remote_api_revoke_message">%1$s este deconectat și nu se mai poate conecta. Acest lucru nu poate fi anulat.</string>
 </resources>

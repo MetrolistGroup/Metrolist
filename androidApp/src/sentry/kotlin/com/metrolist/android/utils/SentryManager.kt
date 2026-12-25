@@ -68,7 +68,7 @@ object SentryManager {
 
     private fun initializeSdk() {
         SentryAndroid.init(application) { options ->
-            options.dsn = "https://fe4474514a54a507252b26c60e229016@o4511744603193344.ingest.de.sentry.io/4511744608436304"
+            options.dsn = ""
             options.release = androidSentryRelease(BuildConfig.APP_VERSION)
             options.sampleRate = 1.0
             options.tracesSampleRate = 0.0

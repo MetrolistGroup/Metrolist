@@ -353,7 +353,7 @@
     <string name="credits_creator_section">Creador</string>
     <string name="devmode_already_active" translatable="true">El mode de desenvolupament ja està activat</string>
     <!-- Discord Settings -->
-    <string name="discord_listen_to_metrolist">Escolta Metrolist</string>
+    <string name="discord_listen_to_metrolist">Escolta MusicHunt</string>
     <string name="discord_login_description">Connecta el teu compte de Discord</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Estat</string>
@@ -363,7 +363,7 @@
     <string name="discord_status_not_initialized">No inicialitzat</string>
     <string name="discord_status_authorized">Autoritzat</string>
     <string name="discord_error_denied">Autorització denegada per Discord.</string>
-    <string name="discord_error_connection_failed">No s’ha pogut connectar a Discord. Metrolist ho tornarà a intentar automàticament.</string>
+    <string name="discord_error_connection_failed">No s’ha pogut connectar a Discord. MusicHunt ho tornarà a intentar automàticament.</string>
     <string name="discord_error_no_browser">No hi ha cap aplicació disponible per obrir l’autorització de Discord.</string>
     <string name="discord_error_token_exchange_failed">El canvi de token ha fallat. Torna-ho a intentar.</string>
     <string name="discord_error_token_refresh_failed">No s’ha pogut renovar el testimoni d’accés. Torna a iniciar la sessió.</string>
@@ -402,8 +402,8 @@
     <string name="settings_application_about">Aplicació i informació</string>
     <string name="settings_open_supported_links_title">Obre enllaços compatibles</string>
     <string name="settings_updates_title">Actualitzacions</string>
-    <string name="settings_updates_available_description">Hi ha una nova actualització de Metrolist disponible</string>
-    <string name="settings_about_title">Quant a Metrolist</string>
+    <string name="settings_updates_available_description">Hi ha una nova actualització de MusicHunt disponible</string>
+    <string name="settings_about_title">Quant a MusicHunt</string>
     <string name="devtools_render_backend">Motor de renderització</string>
     <string name="devtools_render_backend_description">Els canvis s’apliquen en reiniciar. Els ajustos de l’API de renderització de l’entorn i de la JVM tenen prioritat. Skiko pot recórrer a una alternativa si el motor seleccionat no es pot inicialitzar.</string>
     <string name="devtools_render_backend_auto">Automàtic</string>
@@ -430,7 +430,7 @@
     <string name="theme_palette_neutral">Neutre</string>
     <string name="app_icon_static">Estàtic</string>
     <string name="app_font_choose">Selecciona el fitxer de font</string>
-    <string name="app_font_picker_desc">Selecciona un fitxer TTF o OTF. Metrolist el copia a l’emmagatzematge privat de l’aplicació.</string>
+    <string name="app_font_picker_desc">Selecciona un fitxer TTF o OTF. MusicHunt el copia a l’emmagatzematge privat de l’aplicació.</string>
     <string name="app_font_system">Valor per defecte del sistema</string>
     <string name="app_font_applied">Fent servir %1$s</string>
     <string name="app_font_invalid">No s’ha pogut fer servir aquesta font. Selecciona un fitxer TTF o OTF vàlid de menys de 20 MB.</string>
@@ -566,7 +566,7 @@
     <string name="backup_restore_title">Còpia de seguretat i importació</string>
     <string name="spotify_sign_in">Inicia la sessió a Spotify</string>
     <string name="spotify_sign_in_again">Torna a iniciar la sessió</string>
-    <string name="spotify_choose_playlists_supporting">Selecciona les llistes de reproducció que vols importar al Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">Selecciona les llistes de reproducció que vols importar al MusicHunt.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d llista de reproducció seleccionada</item>
         <item quantity="many">%1$d llistes de reproducció seleccionades</item>
@@ -595,7 +595,7 @@
         <item quantity="other">S’han importat %1$d pistes</item>
     </plurals>
     <string name="backup_restore_export_desc">Exporta la configuració, la base de dades de la biblioteca, les llistes de reproducció, els m’agrada i l’historial a un fitxer zip</string>
-    <string name="backup_restore_import_desc">Restaura una còpia de seguretat de Metrolist. L’aplicació es reiniciarà després d’una restauració correcta.</string>
+    <string name="backup_restore_import_desc">Restaura una còpia de seguretat de MusicHunt. L’aplicació es reiniciarà després d’una restauració correcta.</string>
     <string name="backup_restore_busy">Treballant…</string>
     <string name="foreign_import_title">Importa des d’una altra aplicació</string>
     <string name="foreign_import_desc">Importa els m’agrada, les llistes de reproducció i l’historial d’escolta d’una còpia de seguretat d’InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic o Prism. Es conserva la teva biblioteca actual.</string>
@@ -604,7 +604,7 @@
     <string name="foreign_import_failed">Ha fallat la importació: %1$s</string>
     <string name="backup_sensitive_title">Còpia de seguretat sensible</string>
     <string name="backup_sensitive_message">Les còpies de seguretat contenen les teves claus d’API, credencials de compte, galetes d’autenticació, testimonis de sessió i altres dades sensibles. Qualsevol persona que tingui aquest fitxer pot accedir als teus comptes. Desa’l en un lloc segur. No el comparteixis mai.</string>
-    <string name="restore_in_progress">S’està restaurant la còpia de seguretat…\nMetrolist es reiniciarà automàticament.</string>
+    <string name="restore_in_progress">S’està restaurant la còpia de seguretat…\nMusicHunt es reiniciarà automàticament.</string>
     <string name="scrobble_tap_to_disconnect">Toca per desconnectar</string>
     <string name="scrobble_enable">Registre de reproduccions (scrobbling)</string>
     <string name="scrobble_now_playing">Actualitzacions de reproducció actual</string>
@@ -626,7 +626,7 @@
     <string name="listenbrainz_connect_title">Connecta ListenBrainz</string>
     <string name="listenbrainz_user_token">Testimoni d’usuari</string>
     <string name="scrobble_create_account">Crea un compte</string>
-    <string name="restore_database_incompatible">Aquesta còpia de seguretat utilitza la versió de la base de dades %1$d, però aquesta aplicació és compatible fins a la versió %2$d. Actualitza Metrolist i torna a intentar-ho.</string>
+    <string name="restore_database_incompatible">Aquesta còpia de seguretat utilitza la versió de la base de dades %1$d, però aquesta aplicació és compatible fins a la versió %2$d. Actualitza MusicHunt i torna a intentar-ho.</string>
     <string name="restore_failed_detail">No s’ha pogut restaurar la còpia de seguretat mentre %1$s.\n\nMotiu: %2$s</string>
     <string name="restore_error_unknown">No hi ha detalls addicionals disponibles.</string>
     <string name="restore_stage_reading_backup">Llegint el fitxer de còpia de seguretat</string>
@@ -726,9 +726,9 @@
     <string name="updates_title">Actualització de l’aplicació</string>
     <string name="updates_check">Comprova actualitzacions</string>
     <string name="updates_checking">Comprovant actualitzacions…</string>
-    <string name="updates_no_updates">Metrolist està actualitzat</string>
+    <string name="updates_no_updates">MusicHunt està actualitzat</string>
     <string name="updates_error">No s’ha pogut comprovar actualitzacions</string>
-    <string name="updates_status_current">Actualitzat a Metrolist %1$s</string>
+    <string name="updates_status_current">Actualitzat a MusicHunt %1$s</string>
     <string name="updates_auto_check">Comprova actualitzacions automàticament</string>
     <string name="updates_notifications">Activa les notificacions d’actualització</string>
     <string name="updates_share_app">Comparteix l’aplicació</string>
@@ -739,28 +739,28 @@
     <string name="updates_pending_title">Actualització pendent</string>
     <string name="updates_installing_title">S’instal·la l’actualització</string>
     <string name="updates_installing_description">Descarregant i instal·lant l’actualització</string>
-    <string name="updates_version">Versió de Metrolist</string>
+    <string name="updates_version">Versió de MusicHunt</string>
     <string name="updates_size">Mida de l’actualització</string>
     <string name="updates_date">Data</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
     <string name="updates_changelog">Registre de canvis</string>
     <string name="updates_install">Instal·la</string>
     <string name="updates_retry">Torna-ho a intentar</string>
-    <string name="updates_available_title">Metrolist %1$s està disponible</string>
+    <string name="updates_available_title">MusicHunt %1$s està disponible</string>
     <string name="updates_available_message">Prem Actualitza per descarregar l’actualització i continuar amb l’instal·lador d’Android.</string>
     <string name="updates_changelog_preview">Què hi ha de nou</string>
     <string name="updates_pending_parenthetical">(actualització pendent)</string>
     <string name="update_pending">Actualització pendent</string>
     <string name="updates_action">Actualitza</string>
-    <string name="updates_notification_title">Metrolist %1$s està llest</string>
+    <string name="updates_notification_title">MusicHunt %1$s està llest</string>
     <string name="updates_notification_text">Toca per descarregar i instal·lar l’actualització</string>
     <string name="updates_channel_name">Actualitzacions de l’aplicació</string>
-    <string name="updates_channel_description">Notificacions sobre les noves versions de Metrolist</string>
+    <string name="updates_channel_description">Notificacions sobre les noves versions de MusicHunt</string>
     <string name="updates_download_failed">No s’ha pogut descarregar l’actualització.</string>
     <string name="updates_digest_failed">L’actualització descarregada no coincideix amb la suma de verificació de GitHub.</string>
     <string name="updates_installer_failed">L’instal·lador de paquets d’Android no està disponible o la instal·lació d’aplicacions està restringida en aquest dispositiu.</string>
     <string name="updates_release_unavailable">Aquesta versió no inclou un APK compatible.</string>
-    <string name="updates_release_notes_title">Què hi ha de nou a Metrolist %1$s</string>
+    <string name="updates_release_notes_title">Què hi ha de nou a MusicHunt %1$s</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">Connexió de dispositius</string>
     <string name="device_connect_summary">Associa dispositius de confiança a la teva xarxa local. Les connexions estan xifrades.</string>
@@ -796,7 +796,7 @@
     <string name="device_connect_available">Disponible</string>
     <!-- Crash report -->
     <!-- Side Menu -->
-    <string name="side_menu_welcome">Benvingut a Metrolist</string>
+    <string name="side_menu_welcome">Benvingut a MusicHunt</string>
     <!-- Android UI strings -->
     <string name="action_cannot_be_undone">Aquesta acció no es pot desfer.</string>
     <string name="add">Afegeix</string>
@@ -1353,7 +1353,7 @@
     <string name="play_pause">Reproduir/Pausa</string>
     <string name="next">Següent</string>
     <string name="not_playing">Cap cançó en reproducció</string>
-    <string name="tap_to_play">Toca per obrir Metrolist</string>
+    <string name="tap_to_play">Toca per obrir MusicHunt</string>
     <string name="widget_description">Giny de reproductor de música amb controls de reproducció</string>
     <string name="turntable_widget_description">Giny circular d’imatge de portada amb controls de reproducció</string>
     <string name="widget_music_player">Reproductor de música</string>
@@ -1449,8 +1449,8 @@
     <string name="onboarding_migration_title">La teva biblioteca v13 és aquí</string>
     <string name="onboarding_migration_description">Hem trobat una base de dades Metrolist independent. Migra les llistes de reproducció, l’historial, els m’agrada i les dades de la biblioteca in situ. L’original es podrà recuperar si la migració falla.</string>
     <string name="onboarding_migration_complete_title">El teu compte s’ha migrat</string>
-    <string name="onboarding_migration_complete_description">El teu compte, les llistes de reproducció, l’historial, els m’agrada i les dades de la biblioteca estan llestos en aquesta versió de Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Ajuda a millorar Metrolist</string>
+    <string name="onboarding_migration_complete_description">El teu compte, les llistes de reproducció, l’historial, els m’agrada i les dades de la biblioteca estan llestos en aquesta versió de MusicHunt.</string>
+    <string name="onboarding_crash_reports_title">Ajuda a millorar MusicHunt</string>
     <string name="onboarding_crash_reports_description">Comparteix diagnòstics opcionals mitjançant Sentry per ajudar-nos a trobar i solucionar problemes més ràpidament. Pots canviar això en qualsevol moment a Configuració.</string>
     <string name="onboarding_notifications_title">Permet notificacions</string>
     <string name="onboarding_notifications_description">Activa les alertes de reproducció i descàrregues.</string>
@@ -1467,7 +1467,7 @@
     <string name="onboarding_finish_description">La configuració està completada. Comença a escoltar, o importa primer el teu compte i les teves dades.</string>
     <string name="finish">Finalitzar</string>
     <string name="onboarding_restore_backup">Restaura des de còpia de seguretat</string>
-    <string name="onboarding_settings_hint">Consulta la configuració al menú de la cantonada superior dreta per personalitzar Metrolist.</string>
+    <string name="onboarding_settings_hint">Consulta la configuració al menú de la cantonada superior dreta per personalitzar MusicHunt.</string>
     <string name="onboarding_no_saved_accounts">No s’han trobat comptes vinculats.</string>
     <string name="onboarding_account_picture">%1$s imatge de perfil</string>
     <string name="migrated">Migrat</string>
@@ -1618,7 +1618,7 @@
     <string name="menu_keyboard_shortcuts">Dreceres de teclat</string>
     <string name="menu_application_logs">Registres de l’aplicació</string>
     <string name="menu_report_issue">Informa d’un problema…</string>
-    <string name="menu_about_metrolist">Quant a Metrolist</string>
+    <string name="menu_about_metrolist">Quant a MusicHunt</string>
     <string name="menu_song">Cançó</string>
     <string name="menu_stop">Atura</string>
     <string name="menu_go_to_current_song">Ves a la cançó actual</string>
@@ -1684,11 +1684,11 @@
     <string name="create_backup">Crea còpia de seguretat</string>
     <string name="create_backup_desc">Exporta tots els ajustos, comptes, credencials i dades de la biblioteca</string>
     <string name="restore_backup">Restaura còpia de seguretat</string>
-    <string name="restore_backup_desc">Importa una còpia de seguretat de Metrolist d’Android o d’escriptori i reinicia</string>
+    <string name="restore_backup_desc">Importa una còpia de seguretat de MusicHunt d’Android o d’escriptori i reinicia</string>
     <string name="sensitive_backup">Còpia de seguretat sensible</string>
     <string name="restore_backup_confirm">Restaurar la còpia de seguretat?</string>
     <string name="restore">Restaura</string>
-    <string name="restoring_backup">S’està restaurant la còpia de seguretat…\nMetrolist es reiniciarà automàticament.</string>
+    <string name="restoring_backup">S’està restaurant la còpia de seguretat…\nMusicHunt es reiniciarà automàticament.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">Elements ocults (%1$d)</string>
@@ -1700,7 +1700,7 @@
     <string name="privacy_policy">Llegeix la nostra política de privadesa</string>
     <string name="log_in">Inicia la sessió</string>
     <string name="restore_from_backup">Restaura des de còpia de seguretat</string>
-    <string name="onboarding_backup_picker_title">Restaura la còpia de seguretat de Metrolist</string>
+    <string name="onboarding_backup_picker_title">Restaura la còpia de seguretat de MusicHunt</string>
     <string name="onboarding_backup_picker_error">No s’ha pogut obrir el selector de còpia de seguretat: %1$s</string>
     <string name="onboarding_backup_restore_failed">La restauració ha fallat: %1$s</string>
     <!-- Desktop: misc -->
@@ -1812,12 +1812,12 @@
     </plurals>
     <!-- Desktop: misc additions for i18n -->
     <string name="app_data">Dades de l’aplicació</string>
-    <string name="backup_picker_title">Restaura la còpia de seguretat de Metrolist</string>
-    <string name="create_backup_dialog_title">Crea la còpia de seguretat de Metrolist</string>
+    <string name="backup_picker_title">Restaura la còpia de seguretat de MusicHunt</string>
+    <string name="create_backup_dialog_title">Crea la còpia de seguretat de MusicHunt</string>
     <string name="backup_created">Còpia de seguretat creada</string>
     <string name="backup_failed">Ha fallat la còpia de seguretat: %1$s</string>
     <string name="could_not_open_file_picker">No s’ha pogut obrir el seleccionador de fitxers: %1$s</string>
-    <string name="restore_replaces_data">Això substitueix la configuració actual, les credencials, els comptes i les dades de la biblioteca. Metrolist es reiniciarà automàticament.</string>
+    <string name="restore_replaces_data">Això substitueix la configuració actual, les credencials, els comptes i les dades de la biblioteca. MusicHunt es reiniciarà automàticament.</string>
     <string name="create_backup_countdown">Crea còpia de seguretat (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">Com funciona</string>
@@ -1895,15 +1895,15 @@
     <string name="tray_hide_window">Amaga la finestra</string>
     <string name="tray_show_window">Mostra la finestra</string>
     <string name="desktop_minimize_to_tray">Minimitza a la safata del sistema</string>
-    <string name="desktop_minimize_to_tray_desc">En tancar la finestra, Metrolist es minimitzarà a la safata del sistema en lloc de tancar-se</string>
+    <string name="desktop_minimize_to_tray_desc">En tancar la finestra, MusicHunt es minimitzarà a la safata del sistema en lloc de tancar-se</string>
     <string name="desktop_tray_toggle_on_click">Amaga o mostra en fer clic a la icona de la safata</string>
-    <string name="desktop_tray_toggle_on_click_desc">En fer clic amb el botó esquerre a la icona de la safata, es mostrarà o s’amagarà la finestra de Metrolist</string>
+    <string name="desktop_tray_toggle_on_click_desc">En fer clic amb el botó esquerre a la icona de la safata, es mostrarà o s’amagarà la finestra de MusicHunt</string>
     <string name="tray_show_miniplayer">Mostra el minireproductor</string>
     <string name="tray_settings">Paràmetres</string>
-    <string name="tray_quit_metrolist">Tanca Metrolist</string>
+    <string name="tray_quit_metrolist">Tanca MusicHunt</string>
     <!-- Desktop: Discord login -->
     <string name="sign_in_discord">Inicia sessió - Discord</string>
-    <string name="discord_continue_in_browser">Continua iniciant la sessió al Discord des del navegador. Torna al Metrolist quan hagis acabat.</string>
+    <string name="discord_continue_in_browser">Continua iniciant la sessió al Discord des del navegador. Torna al MusicHunt quan hagis acabat.</string>
     <string name="discord_open_browser_again">Torna a obrir</string>
     <string name="discord_browser_open_failed">No s’ha pogut obrir el navegador. Torna-ho a provar.</string>
     <string name="discord_sign_in_unavailable">Inici de sessió de Discord no disponible</string>
@@ -2033,7 +2033,7 @@
     <string name="import_error_no_tracks_to_import">No hi ha pistes per importar</string>
     <string name="import_error_no_library_matches">No s’han pogut associar cap pista a la biblioteca de música</string>
     <string name="import_error_generic">Importació fallida</string>
-    <string name="startup_error_title">Error d’inici de Metrolist</string>
+    <string name="startup_error_title">Error d’inici de MusicHunt</string>
     <!-- Player control button labels -->
     <string name="video_viewer">Visor de vídeo</string>
     <string name="subtitles">Subtítols</string>
@@ -2127,7 +2127,7 @@
     <string name="no_device_connected">Cap dispositiu connectat</string>
     <string name="no_other_devices_nearby">No hi ha altres dispositius a prop</string>
     <string name="no_device_found">No s’ha trobat cap dispositiu</string>
-    <string name="no_compatible_devices">No s’ha trobat cap dispositiu compatible amb Google Cast, FCast, DLNA o Metrolist.</string>
+    <string name="no_compatible_devices">No s’ha trobat cap dispositiu compatible amb Google Cast, FCast, DLNA o MusicHunt.</string>
     <string name="playlist_order_original">Ordre de la llista</string>
     <string name="album_order_original">Ordre de l’àlbum</string>
     <string name="show_player_cast_button">Mostra el botó de transmissió</string>
@@ -2152,7 +2152,7 @@
     <string name="no_match_found">No s’ha trobat cap coincidència</string>
     <string name="recognition_error">Error de reconeixement</string>
     <string name="try_again">Torna-ho a intentar</string>
-    <string name="play_on_app">Reprodueix a Metrolist</string>
+    <string name="play_on_app">Reprodueix a MusicHunt</string>
     <string name="re_listen">Reescolta</string>
     <!-- About screen -->
     <string name="stands_with_palestine">Aquest projecte es solidaritza amb Palestina</string>
@@ -2282,7 +2282,7 @@
     <string name="onboarding_continue_without_migration">Continua amb una biblioteca buida</string>
     <string name="onboarding_migration_recovery_description">Pots tornar-ho a intentar o continuar amb una biblioteca buida. Es conservarà una còpia de recuperació de la base de dades original en aquest dispositiu. Pots restaurar una còpia de seguretat després de la configuració.</string>
     <string name="onboarding_migration_failed">No s’ha pogut preparar la biblioteca. S’han conservat les dades originals.</string>
-    <string name="onboarding_library_migrated_description">Les llistes de reproducció, l’historial, els m’agrada i les dades de la biblioteca ja estan disponibles en aquesta versió de Metrolist.</string>
+    <string name="onboarding_library_migrated_description">Les llistes de reproducció, l’historial, els m’agrada i les dades de la biblioteca ja estan disponibles en aquesta versió de MusicHunt.</string>
     <string name="onboarding_notifications_denied">Les notificacions estan desactivades. Les pots activar més endavant a la configuració de l’aplicació d’Android o triar No per continuar.</string>
     <string name="mini_player_video_prerequisite">Primer activa Reprodueix vídeos musicals a la configuració de reproducció</string>
     <string name="download_folder_access_failed">No s’ha pogut desar el permís d’accés a aquesta carpeta. Tria una carpeta amb accés de lectura i escriptura.</string>
@@ -2308,9 +2308,9 @@
     <string name="updates_notification_settings">Configuració de notificacions d’Android</string>
     <string name="widget_recognizer_open_result">Obre la cançó identificada</string>
     <string name="statistics_load_failed">No s’han pogut actualitzar les estadístiques. Torna-ho a intentar.</string>
-    <string name="desktop_platform_unsupported">Metrolist no és compatible amb aquest sistema operatiu. Fes servir Windows 10 o posterior, macOS o una distribució de Linux que no sigui Omarchy.</string>
+    <string name="desktop_platform_unsupported">MusicHunt no és compatible amb aquest sistema operatiu. Fes servir Windows 10 o posterior, macOS o una distribució de Linux que no sigui Omarchy.</string>
     <string name="shortcut_toggle_expanded">Mostra o amaga el reproductor ampliat</string>
-    <string name="desktop_display_unavailable">Metrolist no s’ha pogut connectar a la pantalla X d’aquesta sessió. Inicia’l des de la sessió d’escriptori amb DISPLAY definit.</string>
+    <string name="desktop_display_unavailable">MusicHunt no s’ha pogut connectar a la pantalla X d’aquesta sessió. Inicia’l des de la sessió d’escriptori amb DISPLAY definit.</string>
     <string name="webkit_install_hint">L’inici de sessió integrat requereix WebKitGTK 4.1 (%1$s). Instal·la’l amb el gestor de paquets del sistema.</string>
     <string name="webkit_install_command">Instal·la’l amb:\n%1$s</string>
     <string name="webkit_appimage_hint">Les versions AppImage també fan servir les biblioteques WebKitGTK del sistema per iniciar sessió.</string>
@@ -2320,7 +2320,7 @@
     <string name="video_stats_dropped_frames_value">%1$d / %2$d perduts (%3$s%)</string>
     <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Àudio: %3$s)</string>
     <string name="video_stats_position_volume_value">%1$s | Volum: %2$s</string>
-    <string name="download_folder_unavailable">No s’ha pogut fer servir aquesta carpeta. Tria una carpeta amb permís d’escriptura a la qual el sistema o l’entorn aïllat permeti accedir a Metrolist.</string>
+    <string name="download_folder_unavailable">No s’ha pogut fer servir aquesta carpeta. Tria una carpeta amb permís d’escriptura a la qual el sistema o l’entorn aïllat permeti accedir a MusicHunt.</string>
     <string name="window_maximize">Maximitza</string>
     <string name="window_restore">Restaura la finestra</string>
     <string name="equalizer_stream_unavailable">L’equalitzador i el preamplificador no estan disponibles per a aquest flux. Els canvis s’aplicaran quan es reprodueixi una cançó compatible.</string>
@@ -2335,7 +2335,7 @@
     <string name="queue_youtube_history_paused_desc">Reprèn l’historial de reproducció per desar les escoltes sense connexió i sincronitzar-les més endavant</string>
     <string name="search_online_failed">No s’ha pogut cercar en línia. Comprova la connexió i torna-ho a intentar.</string>
     <string name="search_load_more_failed">No s’han pogut carregar més resultats.</string>
-    <string name="discord_error_gateway_configuration">Discord ha rebutjat la configuració de connexió. Actualitza Metrolist abans de tornar-ho a intentar.</string>
+    <string name="discord_error_gateway_configuration">Discord ha rebutjat la configuració de connexió. Actualitza MusicHunt abans de tornar-ho a intentar.</string>
     <string name="discord_preview_buttons_adjusted">Discord escurça les etiquetes llargues dels botons i omet els botons amb enllaços massa llargs. Aquesta previsualització mostra els botons que s’enviaran.</string>
     <string name="discord_presence_status_warning">Quan està activat, Rich Presence envia l’estat «En línia» al Discord. Pot substituir els estats «Invisible» o «No molestis», fins i tot quan s’atura la reproducció.</string>
     <string name="discord_refresh_queued">S’ha posat l’actualització de presència a la cua.</string>
@@ -2369,8 +2369,8 @@
     <string name="theme_color_rose">Rosa</string>
     <string name="theme_color_red">Vermell</string>
     <string name="theme_color_gold">Daurat</string>
-    <string name="backup_unsupported_format">Aquesta versió de Metrolist no és compatible amb el format d’aquesta còpia de seguretat.</string>
-    <string name="backup_unsupported_database">Aquesta versió de Metrolist no és compatible amb la versió de la base de dades d’aquesta còpia de seguretat.</string>
+    <string name="backup_unsupported_format">Aquesta versió de MusicHunt no és compatible amb el format d’aquesta còpia de seguretat.</string>
+    <string name="backup_unsupported_database">Aquesta versió de MusicHunt no és compatible amb la versió de la base de dades d’aquesta còpia de seguretat.</string>
     <string name="backup_too_large">La còpia de seguretat supera el límit de mida o de nombre d’entrades admès.</string>
     <string name="backup_invalid_data">No s’ha pogut llegir o validar la còpia de seguretat. Pot ser que estigui malmesa o contingui dades no compatibles.</string>
     <string name="search_history_removal_failed">No s’ha pogut esborrar l’historial de cerques del compte. Torna-ho a intentar quan tinguis connexió.</string>
@@ -2482,7 +2482,7 @@
     <string name="settings_appearance_overview">Tema, fonts i aspecte del reproductor</string>
     <string name="settings_android_auto_overview">Llistes al cotxe i destinació per afegir ràpidament</string>
     <string name="settings_about_overview">Col·laboradors, enllaços de la comunitat i llicències</string>
-    <string name="settings_supported_links_overview">Tria quins enllaços de YouTube s’obren amb Metrolist</string>
+    <string name="settings_supported_links_overview">Tria quins enllaços de YouTube s’obren amb MusicHunt</string>
     <string name="settings_equalizer_overview">Predefinicions de so, bandes de freqüència i perfils</string>
     <string name="settings_fonts_overview">Selecció i importació de fonts</string>
     <string name="settings_artwork_overview">Portades animades, fonts d’imatges i qualitat de vídeo</string>
@@ -2498,7 +2498,7 @@
     <string name="settings_listen_together_overview">Servidor, sol·licituds d’accés i suggeriments de cançons</string>
     <string name="settings_device_connect_overview">Dispositius propers, vinculació i reproducció remota</string>
     <string name="settings_release_overview">Notes de versió i opcions d’instal·lació</string>
-    <string name="settings_notification_access_summary">Tria quines notificacions permet Android per a Metrolist</string>
+    <string name="settings_notification_access_summary">Tria quines notificacions permet Android per a MusicHunt</string>
     <string name="settings_crash_reports_summary">Llegeix i comparteix els informes d’error desats</string>
     <string name="settings_content_language_summary">Idioma de les cerques i recomanacions de YouTube Music</string>
     <string name="settings_content_country_summary">Regió de les llistes d’èxits i recomanacions de YouTube Music</string>
@@ -2518,7 +2518,7 @@
     <string name="settings_mini_player_progress_summary">Mostra el progrés de reproducció al voltant de la imatge del minireproductor</string>
     <string name="settings_normalization_summary">Equilibra el volum entre cançons per evitar grans canvis</string>
     <string name="settings_loudness_target_summary">Estableix la sonoritat objectiu quan la normalització d’àudio està activada</string>
-    <string name="settings_stop_on_close_summary">Atura la reproducció quan es treu Metrolist de les aplicacions recents</string>
+    <string name="settings_stop_on_close_summary">Atura la reproducció quan es treu MusicHunt de les aplicacions recents</string>
     <string name="settings_screen_awake_summary">Tria si el reproductor o la lletra mantenen la pantalla encesa</string>
     <string name="settings_translation_mode_summary">Tradueix les paraules o transcriu-ne la pronunciació al sistema d’escriptura de destinació</string>
     <string name="settings_translation_provider_summary">Tria el servei que tradueix la lletra</string>
@@ -2537,7 +2537,7 @@
     <string name="settings_reset_download_folder_summary">Utilitza la carpeta predeterminada per a les cançons descàrregues</string>
     <string name="settings_diagnostic_logs_summary">Llegeix i copia el registre de diagnòstic de l’aplicació</string>
     <string name="settings_log_directory_summary">Explora els registres desats al gestor de fitxers</string>
-    <string name="settings_check_releases_summary">Cerca a GitHub una versió més recent de Metrolist</string>
+    <string name="settings_check_releases_summary">Cerca a GitHub una versió més recent de MusicHunt</string>
     <string name="settings_share_apk_summary">Comparteix el paquet de l’aplicació instal·lada com a fitxer</string>
     <string name="settings_system_font_summary">Utilitza la font que proporciona el sistema operatiu</string>
     <string name="settings_thumbnail_shape_summary">Tria la forma de les imatges al reproductor ampliat</string>

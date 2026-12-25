@@ -1,3 +1,6 @@
+> [!NOTE]
+> **MusicHunt** is a modified version of [Metrolist](https://github.com/MetrolistGroup/Metrolist) for personal use, under the same GPL-3.0 license. See [MusicHunt setup](docs/musichunt-setup.md) to build and sign it. The rest of this page is the original Metrolist README, and its download links install Metrolist.
+
 <div style="display: flex; gap: 1rem;">
   <img src="fastlane/metadata/android/en-US/images/icon.png" alt="Metrolist app icon" width="200" height="200" />
   <div>

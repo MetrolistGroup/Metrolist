@@ -277,7 +277,7 @@
     <string name="devmode_already_active" translatable="true">Devmode ay aktibo na</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">I-enable ang Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Makinig sa Metrolist</string>
+    <string name="discord_listen_to_metrolist">Makinig sa MusicHunt</string>
     <string name="discord_login_description">Ikonekta ang iyong Discord account</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Status</string>
@@ -287,7 +287,7 @@
     <string name="discord_status_not_initialized">Hindi pa nasisimulan</string>
     <string name="discord_status_authorized">Awtorisado</string>
     <string name="discord_error_denied">Tinanggihan ng Discord ang awtorisasyon.</string>
-    <string name="discord_error_connection_failed">Hindi makakonekta sa Discord. Awtomatikong susubukan muli ng Metrolist.</string>
+    <string name="discord_error_connection_failed">Hindi makakonekta sa Discord. Awtomatikong susubukan muli ng MusicHunt.</string>
     <string name="discord_error_no_browser">Walang app na maaaring magbukas ng Discord authorization.</string>
     <string name="discord_error_token_exchange_failed">Nabigo ang pagpapalitan ng token. Pakisubukang muli.</string>
     <string name="discord_error_token_refresh_failed">Nabigo ang pag-refresh ng token. Pakilog in muli.</string>
@@ -315,8 +315,8 @@
     <string name="settings_application_about">Application at About</string>
     <string name="settings_open_supported_links_title">Buksan ang mga supported na link</string>
     <string name="settings_updates_title">Mga update</string>
-    <string name="settings_updates_available_description">May bagong update para sa Metrolist</string>
-    <string name="settings_about_title">Tungkol sa Metrolist</string>
+    <string name="settings_updates_available_description">May bagong update para sa MusicHunt</string>
+    <string name="settings_about_title">Tungkol sa MusicHunt</string>
     <string name="settings_search_placeholder">Maghanap sa settings</string>
     <string name="settings_search_no_results">Walang nakitang settings</string>
     <string name="settings_search_no_results_desc">Walang tugma para sa %1$s</string>
@@ -332,7 +332,7 @@
     <string name="theme_palette_style">Style ng palette</string>
     <string name="app_icon_original">Orihinal</string>
     <string name="app_font_choose">Pumili ng font file</string>
-    <string name="app_font_picker_desc">Pumili ng TTF o OTF file. Kokopyahin ito ng Metrolist sa pribadong storage ng app.</string>
+    <string name="app_font_picker_desc">Pumili ng TTF o OTF file. Kokopyahin ito ng MusicHunt sa pribadong storage ng app.</string>
     <string name="app_font_system">Default ng sistema</string>
     <string name="app_font_applied">Ginagamit ang %1$s</string>
     <string name="app_font_invalid">Hindi magamit ang font na iyon. Pumili ng valid na TTF o OTF file na mas maliit sa 20 MB.</string>
@@ -430,7 +430,7 @@
     <string name="backup_restore_title">I-backup at ibalik</string>
     <string name="spotify_sign_in">Mag-sign in sa Spotify</string>
     <string name="spotify_sign_in_again">Mag-sign in ulit</string>
-    <string name="spotify_choose_playlists_supporting">Piliin ang mga playlist na gusto mong i-import sa Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">Piliin ang mga playlist na gusto mong i-import sa MusicHunt.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d na playlist ang napili</item>
         <item quantity="other">%1$d na playlist ang napili</item>
@@ -452,11 +452,11 @@
         <item quantity="other">Na-import ang %1$d na track</item>
     </plurals>
     <string name="backup_restore_export_desc">I-export ang settings, library database, playlist, likes, at history bilang zip file</string>
-    <string name="backup_restore_import_desc">I-restore ang backup ng Metrolist. Magre-restart ang app pagkatapos ng restore.</string>
+    <string name="backup_restore_import_desc">I-restore ang backup ng MusicHunt. Magre-restart ang app pagkatapos ng restore.</string>
     <string name="backup_restore_busy">Pinoproseso…</string>
     <string name="backup_sensitive_title">Sensitive na backup</string>
     <string name="backup_sensitive_message">Ang backup ay naglalaman ng iyong API keys, account credentials, authentication cookies, session tokens, at iba pang sensitibong impormasyon. Maaaring ma-access ng sinumang may file na ito ang iyong mga account. Itago ito nang ligtas at huwag na huwag itong ibahagi.</string>
-    <string name="restore_in_progress">Nire-restore ang iyong backup…\nAwtomatikong magre-restart ang Metrolist.</string>
+    <string name="restore_in_progress">Nire-restore ang iyong backup…\nAwtomatikong magre-restart ang MusicHunt.</string>
     <string name="scrobble_tap_to_disconnect">I-tap para idiskonekta</string>
     <string name="scrobble_enable">I-enable ang scrobbling</string>
     <string name="scrobble_now_playing">Update sa kasalukuyang pinapatugtog</string>
@@ -476,7 +476,7 @@
     <string name="listenbrainz_enable_description">Ipadala ang mga natugtog na track sa ListenBrainz</string>
     <string name="listenbrainz_now_playing_description">Ipakita ang kasalukuyang pinapatugtog na track sa ListenBrainz</string>
     <string name="listenbrainz_connect_title">Ikonekta ang ListenBrainz</string>
-    <string name="restore_database_incompatible">Gumagamit ng database version %1$d ang backup na ito, samantalang hanggang version %2$d lang ang suportado ng app na ito. I-update ang Metrolist at subukan ulit.</string>
+    <string name="restore_database_incompatible">Gumagamit ng database version %1$d ang backup na ito, samantalang hanggang version %2$d lang ang suportado ng app na ito. I-update ang MusicHunt at subukan ulit.</string>
     <string name="restore_failed_detail">Hindi na-restore ang backup habang %1$s.\n\nDahilan: %2$s</string>
     <string name="restore_error_unknown">Walang karagdagang detalye na available.</string>
     <string name="restore_stage_reading_backup">Binabasa ang backup file</string>
@@ -540,36 +540,36 @@
     <string name="updates_title">Update ng app</string>
     <string name="updates_check">Suriin ang mga update</string>
     <string name="updates_checking">Sinusuri ang mga update…</string>
-    <string name="updates_no_updates">Up to date ang iyong Metrolist</string>
+    <string name="updates_no_updates">Up to date ang iyong MusicHunt</string>
     <string name="updates_error">Hindi masuri ang mga update</string>
-    <string name="updates_status_current">Na-update sa Metrolist %1$s</string>
+    <string name="updates_status_current">Na-update sa MusicHunt %1$s</string>
     <string name="updates_auto_check">Awtomatikong suriin ang mga update</string>
     <string name="updates_notifications">Paganahin ang mga notification para sa update</string>
     <string name="updates_changelogs">Mga pagbabago</string>
     <string name="updates_last_check">Huling matagumpay na pagsusuri para sa update</string>
     <string name="updates_pending_title">Nakabinbing pag-update</string>
-    <string name="updates_version">Bersyon ng Metrolist</string>
+    <string name="updates_version">Bersyon ng MusicHunt</string>
     <string name="updates_size">Laki ng update</string>
     <string name="updates_date">Petsa</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
     <string name="updates_changelog">Mga pagbabago</string>
     <string name="updates_install">I-install</string>
     <string name="updates_retry">Subukan muli</string>
-    <string name="updates_available_title">Handa na ang Metrolist %1$s</string>
+    <string name="updates_available_title">Handa na ang MusicHunt %1$s</string>
     <string name="updates_available_message">I-tap ang Update para i-download ang update at magpatuloy sa installer ng Android.</string>
     <string name="updates_changelog_preview">Anong bago</string>
     <string name="updates_pending_parenthetical">(nakabinbing pag-update)</string>
     <string name="update_pending">Nakabinbing pag-update</string>
     <string name="updates_action">I-update</string>
-    <string name="updates_notification_title">Handa na ang Metrolist %1$s</string>
+    <string name="updates_notification_title">Handa na ang MusicHunt %1$s</string>
     <string name="updates_notification_text">I-tap para i-download at i-install ang update</string>
     <string name="updates_channel_name">Mga update ng app</string>
-    <string name="updates_channel_description">Mga notifications tungkol sa mga bagong versions ng Metrolist</string>
+    <string name="updates_channel_description">Mga notifications tungkol sa mga bagong versions ng MusicHunt</string>
     <string name="updates_download_failed">Hindi ma-download ang update.</string>
     <string name="updates_digest_failed">Ang na-download na update ay hindi tumutugma sa checksum ng GitHub.</string>
     <string name="updates_installer_failed">Hindi available ang package installer ng Android o may pagbabawal sa pag-install ng app sa device na ito.</string>
     <string name="updates_release_unavailable">Ang release na ito ay hindi naglalaman ng compatible APK.</string>
-    <string name="updates_release_notes_title">Mga bago sa Metrolist %1$s</string>
+    <string name="updates_release_notes_title">Mga bago sa MusicHunt %1$s</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_summary">Mag-pair ng mga trusted devices sa iyong local network. Ang mga connection ay naka-encrypt.</string>
     <string name="device_connect_enable">Paganahin</string>
@@ -599,7 +599,7 @@
     <string name="device_connect_available">Magagamit</string>
     <!-- Crash report -->
     <!-- Side Menu -->
-    <string name="side_menu_welcome">Maligayang pagdating sa Metrolist</string>
+    <string name="side_menu_welcome">Maligayang pagdating sa MusicHunt</string>
     <!-- Android UI strings -->
     <string name="action_cannot_be_undone">Hindi mababalik ang aksyong ito.</string>
     <string name="add">Idagdag</string>
@@ -1002,7 +1002,7 @@
     <string name="play_pause">Play/Pause</string>
     <string name="next">Sunod</string>
     <string name="not_playing">Walang kantang tumutugtog</string>
-    <string name="tap_to_play">I-tap para buksan ang Metrolist</string>
+    <string name="tap_to_play">I-tap para buksan ang MusicHunt</string>
     <string name="widget_description">Music player widget na may mga playback control</string>
     <string name="turntable_widget_description">Widget ng pabilog na likhang sining na may mga kontrol sa pag-playback</string>
     <!-- Listen Together -->
@@ -1073,8 +1073,8 @@
     <string name="onboarding_migration_title">Narito na ang iyong v13 library</string>
     <string name="onboarding_migration_description">Nakahanap kami ng standalone na database ng Metrolist. Ilipat ang mga playlist, history, likes, at data ng library sa lugar. Mananatiling mababawi ang iyong orihinal kung sakaling mabigo ang paglipat.</string>
     <string name="onboarding_migration_complete_title">Nailipat na ang iyong account</string>
-    <string name="onboarding_migration_complete_description">Handa na ang iyong account, mga playlist, history, mga like, at data ng library sa bersyong ito ng Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Tumulong na mapabuti ang Metrolist</string>
+    <string name="onboarding_migration_complete_description">Handa na ang iyong account, mga playlist, history, mga like, at data ng library sa bersyong ito ng MusicHunt.</string>
+    <string name="onboarding_crash_reports_title">Tumulong na mapabuti ang MusicHunt</string>
     <string name="onboarding_crash_reports_description">Magbahagi ng mga opsyonal na diagnostic sa pamamagitan ng Sentry para matulungan kaming mas mabilis na mahanap at maayos ang mga problema. Maaari mo itong baguhin anumang oras sa Mga Setting.</string>
     <string name="onboarding_notifications_title">Payagan ang mga notification</string>
     <string name="onboarding_notifications_description">Paganahin ang mga abiso para sa pagpapatugtog at pag-download.</string>
@@ -1091,7 +1091,7 @@
     <string name="onboarding_finish_description">Tapos na ang pag-setup. Magsimulang makinig, o ilipat muna ang iyong account at data.</string>
     <string name="finish">Tapusin</string>
     <string name="onboarding_restore_backup">Ibalik mula sa backup</string>
-    <string name="onboarding_settings_hint">Tingnan ang Settings sa menu sa kanang itaas para i-customize ang Metrolist ayon sa gusto mo.</string>
+    <string name="onboarding_settings_hint">Tingnan ang Settings sa menu sa kanang itaas para i-customize ang MusicHunt ayon sa gusto mo.</string>
     <string name="onboarding_no_saved_accounts">Walang nakitang naka-link na account.</string>
     <string name="onboarding_account_picture">Larawan sa profile ni %1$s</string>
     <string name="migrated">Nailipat</string>
@@ -1212,7 +1212,7 @@
     <string name="menu_exit_full_screen">Labas sa fullscreen</string>
     <string name="menu_application_logs">Logs ng aplikasyon</string>
     <string name="menu_report_issue">Mag-report ng problema…</string>
-    <string name="menu_about_metrolist">Tungkol sa Metrolist</string>
+    <string name="menu_about_metrolist">Tungkol sa MusicHunt</string>
     <string name="menu_song">Kanta</string>
     <string name="menu_stop">Hinto</string>
     <string name="menu_go_to_current_song">Pumunta sa kasalukuyang kanta</string>
@@ -1273,11 +1273,11 @@
     <string name="create_backup">Gumawa ng backup</string>
     <string name="create_backup_desc">I-export ang lahat ng settings, accounts, credentials, at datos ng library</string>
     <string name="restore_backup">Ibalik ang backup</string>
-    <string name="restore_backup_desc">I-import ang Android o desktop Metrolist backup at i-restart</string>
+    <string name="restore_backup_desc">I-import ang Android o desktop MusicHunt backup at i-restart</string>
     <string name="sensitive_backup">Sensitive na backup</string>
     <string name="restore_backup_confirm">Ibalik ang backup?</string>
     <string name="restore">Ibalik</string>
-    <string name="restoring_backup">Nire-restore ang iyong backup…\nAwtomatikong magre-restart ang Metrolist.</string>
+    <string name="restoring_backup">Nire-restore ang iyong backup…\nAwtomatikong magre-restart ang MusicHunt.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">Mga nakatago (%1$d)</string>
@@ -1289,7 +1289,7 @@
     <string name="privacy_policy">Basahin ang aming patakaran sa privacy</string>
     <string name="log_in">Mag-log in</string>
     <string name="restore_from_backup">Ibalik mula sa backup</string>
-    <string name="onboarding_backup_picker_title">I-restore ang Metrolist backup</string>
+    <string name="onboarding_backup_picker_title">I-restore ang MusicHunt backup</string>
     <string name="onboarding_backup_picker_error">Hindi mabuksan ang backup picker: %1$s</string>
     <string name="onboarding_backup_restore_failed">Hindi matagumpay ang pag-restore: %1$s</string>
     <!-- Desktop: misc -->
@@ -1381,12 +1381,12 @@
         <item quantity="other">%1$d kanta</item>
     </plurals>
     <!-- Desktop: misc additions for i18n -->
-    <string name="backup_picker_title">I-restore ang Metrolist backup</string>
-    <string name="create_backup_dialog_title">Gumawa ng backup ng Metrolist</string>
+    <string name="backup_picker_title">I-restore ang MusicHunt backup</string>
+    <string name="create_backup_dialog_title">Gumawa ng backup ng MusicHunt</string>
     <string name="backup_created">Nagawa na ang backup</string>
     <string name="backup_failed">Nabigo ang pag-backup: %1$s</string>
     <string name="could_not_open_file_picker">Hindi mabuksan ang tagapili ng file: %1$s</string>
-    <string name="restore_replaces_data">Papalitan nito ang kasalukuyan mong mga setting, kredensyal, account, at data ng library. Awtomatikong magre-restart ang Metrolist.</string>
+    <string name="restore_replaces_data">Papalitan nito ang kasalukuyan mong mga setting, kredensyal, account, at data ng library. Awtomatikong magre-restart ang MusicHunt.</string>
     <string name="create_backup_countdown">Gawa ng backup (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">Paano ito gumagana</string>
@@ -1454,7 +1454,7 @@
     <string name="tray_show_window">Ipakita ang window</string>
     <string name="tray_show_miniplayer">Ipakita ang miniplayer</string>
     <string name="tray_settings">Mga setting</string>
-    <string name="tray_quit_metrolist">I-quit ang Metrolist</string>
+    <string name="tray_quit_metrolist">I-quit ang MusicHunt</string>
     <!-- Desktop: Discord login -->
     <string name="sign_in_discord">Mag-sign in sa Discord</string>
     <string name="discord_sign_in_unavailable">Hindi available ang sign-in sa Discord</string>
@@ -1578,7 +1578,7 @@
     <string name="import_error_no_tracks_to_import">Walang track na mai-import</string>
     <string name="import_error_no_library_matches">Walang nahanap na katugmang kanta sa music library</string>
     <string name="import_error_generic">Hindi na-import</string>
-    <string name="startup_error_title">Error sa pagsimula ng Metrolist</string>
+    <string name="startup_error_title">Error sa pagsimula ng MusicHunt</string>
     <!-- Player control button labels -->
     <string name="subtitles">Mga subtitle</string>
     <string name="open_miniplayer">Buksan ang miniplayer</string>
@@ -1618,7 +1618,7 @@
     <string name="available_devices">Mga available na device</string>
     <string name="no_device_connected">Walang nakakonektang device</string>
     <string name="no_device_found">Walang nahanap na device</string>
-    <string name="no_compatible_devices">Walang nahanap na device na tugma sa Google Cast, FCast, DLNA, o Metrolist.</string>
+    <string name="no_compatible_devices">Walang nahanap na device na tugma sa Google Cast, FCast, DLNA, o MusicHunt.</string>
     <string name="show_player_cast_button">Ipakita ang button ng pag-cast</string>
     <string name="show_player_video_button">Ipakita ang pagpili ng audio/video</string>
     <string name="onboarding_language_lyrics_description">Piliin ang wika ng app at kung paano ipapakita ang liriko.</string>
@@ -1663,7 +1663,7 @@
     <string name="onboarding_continue_without_migration">Magpatuloy gamit ang walang lamang library</string>
     <string name="onboarding_migration_recovery_description">Puwede mong subukan muli o magpatuloy gamit ang walang lamang library. Mananatili sa device na ito ang kopya ng orihinal mong database para sa pagbawi. Puwede kang mag-restore ng backup pagkatapos ng pag-set up.</string>
     <string name="onboarding_migration_failed">Hindi maihanda ang library mo. Napanatili ang orihinal mong data.</string>
-    <string name="onboarding_library_migrated_description">Handa na ang mga playlist, kasaysayan, mga ni-like, at data ng library mo sa bersyong ito ng Metrolist.</string>
+    <string name="onboarding_library_migrated_description">Handa na ang mga playlist, kasaysayan, mga ni-like, at data ng library mo sa bersyong ito ng MusicHunt.</string>
     <string name="onboarding_notifications_denied">Naka-off ang mga abiso. Puwede mong i-on ang mga ito sa ibang pagkakataon sa mga setting ng app sa Android, o piliin ang Hindi para magpatuloy.</string>
     <string name="mini_player_video_prerequisite">I-on muna ang Magpatugtog ng mga bidyong pangmusika sa mga setting ng pag-playback</string>
     <string name="download_folder_access_failed">Hindi ma-save ang pahintulot sa folder na ito. Pumili ng folder na puwedeng basahin at sulatan.</string>
@@ -1688,9 +1688,9 @@
     <string name="updates_notification_settings">Mga setting ng abiso sa Android</string>
     <string name="widget_recognizer_open_result">Buksan ang nakilalang kanta</string>
     <string name="statistics_load_failed">Hindi ma-refresh ang mga istatistika. Subukan muli.</string>
-    <string name="desktop_platform_unsupported">Hindi sinusuportahan ng Metrolist ang operating system na ito. Gumamit ng Windows 10 o mas bago, macOS, o distribusyon ng Linux bukod sa Omarchy.</string>
+    <string name="desktop_platform_unsupported">Hindi sinusuportahan ng MusicHunt ang operating system na ito. Gumamit ng Windows 10 o mas bago, macOS, o distribusyon ng Linux bukod sa Omarchy.</string>
     <string name="shortcut_toggle_expanded">Palawakin o paliitin ang player</string>
-    <string name="desktop_display_unavailable">Hindi makakonekta ang Metrolist sa X display ng session na ito. Buksan ito mula sa desktop session mo na may nakatakdang DISPLAY.</string>
+    <string name="desktop_display_unavailable">Hindi makakonekta ang MusicHunt sa X display ng session na ito. Buksan ito mula sa desktop session mo na may nakatakdang DISPLAY.</string>
     <string name="webkit_install_hint">Kailangan ng WebKitGTK 4.1 (%1$s) para makapag-sign in sa loob ng app. I-install ito gamit ang tagapamahala ng pakete ng system mo.</string>
     <string name="webkit_install_command">I-install gamit ang:\n%1$s</string>
     <string name="webkit_appimage_hint">Ginagamit din ng mga bersyong AppImage ang mga library ng WebKitGTK sa system para sa pag-sign in.</string>
@@ -1699,7 +1699,7 @@
     <string name="video_stats_dropped_frames_value">%1$d / %2$d frame ang nalaktawan (%3$s%)</string>
     <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Tunog: %3$s)</string>
     <string name="video_stats_position_volume_value">%1$s | Lakas ng tunog: %2$s</string>
-    <string name="download_folder_unavailable">Hindi magamit ang folder na ito. Pumili ng folder na puwedeng sulatan at pinapayagan ng system o sandbox na ma-access ng Metrolist.</string>
+    <string name="download_folder_unavailable">Hindi magamit ang folder na ito. Pumili ng folder na puwedeng sulatan at pinapayagan ng system o sandbox na ma-access ng MusicHunt.</string>
     <string name="window_maximize">Lakihan</string>
     <string name="window_restore">Ibalik ang laki ng window</string>
     <string name="equalizer_stream_unavailable">Hindi magagamit ang equalizer at preamp para sa stream na ito. Ilalapat ang mga pagbabago kapag may tumugtog na suportadong kanta.</string>
@@ -1713,7 +1713,7 @@
     <string name="queue_youtube_history_paused_desc">Ipagpatuloy ang kasaysayan ng pakikinig para maipila ang mga tala ng pagpatugtog habang offline</string>
     <string name="search_online_failed">Hindi makapaghanap online. Suriin ang koneksyon mo at subukan muli.</string>
     <string name="search_load_more_failed">Hindi ma-load ang higit pang resulta.</string>
-    <string name="discord_error_gateway_configuration">Tinanggihan ng Discord ang mga setting ng koneksyon. I-update ang Metrolist bago subukan muli.</string>
+    <string name="discord_error_gateway_configuration">Tinanggihan ng Discord ang mga setting ng koneksyon. I-update ang MusicHunt bago subukan muli.</string>
     <string name="discord_preview_buttons_adjusted">Pinaiikli ng Discord ang mahahabang label ng button at inaalis ang mga button na masyadong mahaba ang link. Ipinapakita sa preview na ito ang mga button na ipapadala.</string>
     <string name="discord_presence_status_warning">Kapag in-on ang detalyadong katayuan, ipinapadala sa Discord ang katayuang Online. Maaaring mapalitan ang Hindi nakikita o Huwag istorbohin, kahit huminto ang pag-playback.</string>
     <string name="discord_refresh_queued">Nakapila na ang pag-refresh ng katayuan.</string>
@@ -1748,8 +1748,8 @@
     <string name="theme_color_rose">Rosas</string>
     <string name="theme_color_red">Pula</string>
     <string name="theme_color_gold">Ginto</string>
-    <string name="backup_unsupported_format">Hindi sinusuportahan ng bersyong ito ng Metrolist ang format ng backup na ito.</string>
-    <string name="backup_unsupported_database">Hindi sinusuportahan ng bersyong ito ng Metrolist ang bersyon ng database sa backup na ito.</string>
+    <string name="backup_unsupported_format">Hindi sinusuportahan ng bersyong ito ng MusicHunt ang format ng backup na ito.</string>
+    <string name="backup_unsupported_database">Hindi sinusuportahan ng bersyong ito ng MusicHunt ang bersyon ng database sa backup na ito.</string>
     <string name="backup_too_large">Lumampas ang backup sa sinusuportahang laki o bilang ng mga entry.</string>
     <string name="backup_invalid_data">Hindi mabasa o mapatunayan ang backup. Maaaring sira ito o may data na hindi sinusuportahan.</string>
     <string name="search_history_removal_failed">Hindi mabura ang kasaysayan ng paghahanap ng account. Pakisubukan muli kapag nakakonekta.</string>
@@ -1762,7 +1762,7 @@
     <string name="settings_appearance_overview">Tema, mga font, at hitsura ng player</string>
     <string name="settings_android_auto_overview">Mga playlist sa sasakyan at patutunguhan ng mabilisang pagdagdag</string>
     <string name="settings_about_overview">Mga nag-ambag, link ng komunidad, at lisensya</string>
-    <string name="settings_supported_links_overview">Piliin kung aling mga link ng YouTube ang bubukas sa Metrolist</string>
+    <string name="settings_supported_links_overview">Piliin kung aling mga link ng YouTube ang bubukas sa MusicHunt</string>
     <string name="settings_equalizer_overview">Mga preset ng tunog, frequency band, at profile</string>
     <string name="settings_fonts_overview">Pagpili at pag-import ng font</string>
     <string name="settings_artwork_overview">Mga animated na cover, pinagmulan ng larawan, at kalidad ng video</string>
@@ -1778,7 +1778,7 @@
     <string name="settings_listen_together_overview">Server, mga kahilingang sumali, at mungkahing kanta</string>
     <string name="settings_device_connect_overview">Mga kalapit na device, pagpapares, at remote na playback</string>
     <string name="settings_release_overview">Mga tala ng release at opsyon sa pag-install</string>
-    <string name="settings_notification_access_summary">Piliin kung aling mga notification ang pinapayagan ng Android para sa Metrolist</string>
+    <string name="settings_notification_access_summary">Piliin kung aling mga notification ang pinapayagan ng Android para sa MusicHunt</string>
     <string name="settings_crash_reports_summary">Basahin at ibahagi ang mga naka-save na ulat ng pag-crash</string>
     <string name="settings_content_language_summary">Wika ng paghahanap at mga rekomendasyon sa YouTube Music</string>
     <string name="settings_content_country_summary">Rehiyon ng mga chart at rekomendasyon sa YouTube Music</string>
@@ -1797,7 +1797,7 @@
     <string name="settings_mini_player_progress_summary">Ipakita ang progreso ng playback sa paligid ng cover ng mini player</string>
     <string name="settings_normalization_summary">Pantayin ang lakas ng tunog ng mga kanta para maiwasan ang malaking pagkakaiba</string>
     <string name="settings_loudness_target_summary">Itakda ang target na lakas ng tunog kapag naka-on ang audio normalization</string>
-    <string name="settings_stop_on_close_summary">Ihinto ang playback kapag inalis ang Metrolist sa mga kamakailang app</string>
+    <string name="settings_stop_on_close_summary">Ihinto ang playback kapag inalis ang MusicHunt sa mga kamakailang app</string>
     <string name="settings_screen_awake_summary">Piliin kung pananatilihing bukas ng player o liriko ang screen</string>
     <string name="settings_translation_mode_summary">Isalin ang mga salita o isulat ang pagbigkas sa target na sistema ng pagsulat</string>
     <string name="settings_translation_provider_summary">Piliin ang serbisyong nagsasalin ng liriko</string>
@@ -1816,7 +1816,7 @@
     <string name="settings_reset_download_folder_summary">Gamitin ang default na folder para sa mga na-download na kanta</string>
     <string name="settings_diagnostic_logs_summary">Basahin at kopyahin ang diagnostic log ng app</string>
     <string name="settings_log_directory_summary">Tingnan ang mga naka-save na log file sa file manager</string>
-    <string name="settings_check_releases_summary">Tingnan sa GitHub kung may mas bagong bersyon ng Metrolist</string>
+    <string name="settings_check_releases_summary">Tingnan sa GitHub kung may mas bagong bersyon ng MusicHunt</string>
     <string name="settings_share_apk_summary">Ibahagi ang package ng naka-install na app bilang file</string>
     <string name="settings_system_font_summary">Gamitin ang font na ibinibigay ng iyong operating system</string>
     <string name="settings_thumbnail_shape_summary">Piliin ang hugis ng mga cover sa pinalaking player</string>

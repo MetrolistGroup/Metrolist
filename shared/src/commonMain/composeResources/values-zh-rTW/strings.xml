@@ -139,7 +139,7 @@
     <string name="save">儲存</string>
     <string name="edit_playlist">編輯播放清單</string>
     <string name="edit_playlist_cover">編輯播放清單封面</string>
-    <string name="playlist_cover_local">Metrolist 獨家</string>
+    <string name="playlist_cover_local">MusicHunt 獨家</string>
     <string name="playlist_cover_local_description">在此裝置上變更封面但不更改 YouTube Music。</string>
     <string name="playlist_cover_youtube">與 YouTube Music 同步</string>
     <string name="edit_playlist_cover_note">若要變更播放清單封面，請先將帳戶連結電話號碼，並且在YouTube Music上完成驗證</string>
@@ -362,7 +362,7 @@
     <string name="devmode_already_active" translatable="true">開發模式已啟用</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">啟用 Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">用 Metrolist 收聽</string>
+    <string name="discord_listen_to_metrolist">用 MusicHunt 收聽</string>
     <string name="discord_login_description">連結您的 Discord 帳戶</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">狀態</string>
@@ -373,7 +373,7 @@
     <string name="discord_status_authorized">已授權</string>
     <string name="discord_activity_sharing_hint">若別人看不見你的音樂，請在 Discord 帳戶設定中檢查 「分享我的活動」的項目。</string>
     <string name="discord_error_denied">Discord拒絕授權。</string>
-    <string name="discord_error_connection_failed">無法連結Discord。Metrolist即將自動重試。</string>
+    <string name="discord_error_connection_failed">無法連結Discord。MusicHunt即將自動重試。</string>
     <string name="discord_error_no_browser">沒有可用應用程式來開啟 Discord 授權。</string>
     <string name="discord_browsing">瀏覽</string>
     <string name="discord_error_token_exchange_failed">Token 交換失敗。請再試一次。</string>
@@ -413,8 +413,8 @@
     <string name="settings_application_about">應用程式與關於</string>
     <string name="settings_open_supported_links_title">開啟支援的連結</string>
     <string name="settings_updates_title">更新</string>
-    <string name="settings_updates_available_description">新的 Metrolist 更新可供下載</string>
-    <string name="settings_about_title">關於 Metrolist</string>
+    <string name="settings_updates_available_description">新的 MusicHunt 更新可供下載</string>
+    <string name="settings_about_title">關於 MusicHunt</string>
     <string name="metro_easter_egg_enabled">🚇 歡迎搭乘捷運！請注意月台間的縫隙。</string>
     <string name="metro_easter_egg_disabled">捷運模式以停用</string>
     <string name="metro_easter_egg_title">捷運模式</string>
@@ -459,7 +459,7 @@
     <string name="app_icon_original">原本</string>
     <string name="app_icon_static">靜態</string>
     <string name="app_font_choose">選取字體檔案</string>
-    <string name="app_font_picker_desc">選取 TTF 或 OTF 字型檔案。Metrolist 即將複製該檔案至應用程式私有儲存空間。</string>
+    <string name="app_font_picker_desc">選取 TTF 或 OTF 字型檔案。MusicHunt 即將複製該檔案至應用程式私有儲存空間。</string>
     <string name="app_font_system">系統預設</string>
     <string name="app_font_applied">正在使用%1$s</string>
     <string name="app_font_invalid">無法使用該字型。請選取小於 20 MB 的有效 TTF 或 OTF 字型檔案。</string>
@@ -575,7 +575,7 @@
     <string name="backup_restore_title">備份與還原</string>
     <string name="spotify_sign_in">登入 Spotify</string>
     <string name="spotify_sign_in_again">重新登入</string>
-    <string name="spotify_choose_playlists_supporting">選擇要匯入 Metrolist 的播放清單。</string>
+    <string name="spotify_choose_playlists_supporting">選擇要匯入 MusicHunt 的播放清單。</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="other">%1$d 個播放清單已選擇</item>
     </plurals>
@@ -595,7 +595,7 @@
     <string name="backup_restore_export_desc">將設定、媒體庫資料庫、播放清單、按讚和歷史記錄匯出到 zip 文件</string>
     <string name="backup_share_title">分享備份</string>
     <string name="backup_share_desc">建立備份檔並直接分享到其他應用程式</string>
-    <string name="backup_restore_import_desc">恢復 Metrolist 備份。恢復過程中應用程式將重新開啟。</string>
+    <string name="backup_restore_import_desc">恢復 MusicHunt 備份。恢復過程中應用程式將重新開啟。</string>
     <string name="backup_restore_busy">工作中……</string>
     <string name="automatic_backup">自動備份</string>
     <string name="automatic_backup_description">自動備份到本機，並儲存最近的 10 個備份。</string>
@@ -661,8 +661,8 @@
     <string name="updates_title">應用程式更新</string>
     <string name="updates_check">檢查更新</string>
     <string name="updates_checking">檢查更新中……</string>
-    <string name="updates_no_updates">Metrolist 已是最新版本</string>
-    <string name="updates_status_current">已更新至 Metrolist %1$s</string>
+    <string name="updates_no_updates">MusicHunt 已是最新版本</string>
+    <string name="updates_status_current">已更新至 MusicHunt %1$s</string>
     <string name="updates_auto_check">自動檢查更新</string>
     <string name="updates_notifications">更新通知</string>
     <string name="updates_nightly_builds">每晚建置版本</string>
@@ -675,15 +675,15 @@
     <string name="updates_installing_title">安裝更新</string>
     <string name="updates_installing_description">下載並安裝更新</string>
     <string name="updates_installing_prompt_description">如果出現系統更新提示，請確認。
-在 Android 應用程式更新期間，Metrolist 將短暫關閉。</string>
+在 Android 應用程式更新期間，MusicHunt 將短暫關閉。</string>
     <string name="updates_install_prompt_notification_title">更新已準備好安裝</string>
-    <string name="updates_install_failed_notification_title">Metrolist 更新失敗</string>
+    <string name="updates_install_failed_notification_title">MusicHunt 更新失敗</string>
     <string name="updates_install_failed_notification_text">點擊查看更新詳情並重試</string>
     <string name="updates_install_status_blocked">安裝因系統或裝置安全設定而被阻止。</string>
     <string name="updates_install_status_conflict">下載的安裝檔無效或已損壞。</string>
     <string name="updates_install_status_incompatible">此 APK 與您的裝置不相容。</string>
     <string name="updates_install_status_storage">空間不足，無法安裝更新。</string>
-    <string name="updates_version">Metrolist 版本</string>
+    <string name="updates_version">MusicHunt 版本</string>
     <string name="updates_size">更新大小</string>
     <string name="updates_date">日期</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
@@ -691,14 +691,14 @@
     <string name="updates_install">安裝</string>
     <string name="updates_retry">重試</string>
     <string name="updates_force_install">強制安裝</string>
-    <string name="updates_available_title">Metrolist %1$s 可用</string>
+    <string name="updates_available_title">MusicHunt %1$s 可用</string>
     <string name="updates_pending_parenthetical">（更新待處理）</string>
     <string name="update_pending">更新待處理</string>
     <string name="updates_action">更新</string>
-    <string name="updates_notification_title">Metrolist %1$s 已就緒</string>
+    <string name="updates_notification_title">MusicHunt %1$s 已就緒</string>
     <string name="updates_notification_text">點擊以下載並安裝更新</string>
     <string name="updates_channel_name">應用程式更新</string>
-    <string name="updates_channel_description">關於新版本 Metrolist 的通知</string>
+    <string name="updates_channel_description">關於新版本 MusicHunt 的通知</string>
     <string name="updates_download_failed">更新無法下載。</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">裝置連線</string>
@@ -825,8 +825,8 @@
     <string name="onboarding_migration_title">已找到您的 v13 音樂庫</string>
     <string name="onboarding_migration_description">我們找到了獨立版 Metrolist 的資料庫。您可以就地移轉播放清單、歷史記錄、喜歡的歌曲和音樂庫資料。如果移轉失敗，您可以復原原始資料庫。</string>
     <string name="onboarding_migration_complete_title">您的帳戶已移轉</string>
-    <string name="onboarding_migration_complete_description">您的帳戶、播放清單、歷史記錄、喜歡的歌曲和音樂庫資料已可在這個 Metrolist 版本中使用。</string>
-    <string name="onboarding_crash_reports_title">協助改善 Metrolist</string>
+    <string name="onboarding_migration_complete_description">您的帳戶、播放清單、歷史記錄、喜歡的歌曲和音樂庫資料已可在這個 MusicHunt 版本中使用。</string>
+    <string name="onboarding_crash_reports_title">協助改善 MusicHunt</string>
     <string name="onboarding_crash_reports_description">您可以選擇透過 Sentry 分享診斷資訊，協助我們找出並修正問題。您隨時都可以在設定中變更這個選項。</string>
     <string name="onboarding_notifications_title">允許通知</string>
     <string name="onboarding_notifications_description">啟用播放和下載通知。</string>
@@ -842,7 +842,7 @@
     <string name="onboarding_finish_title">一切就緒</string>
     <string name="onboarding_finish_description">設定已完成。開始聆聽，或先匯入您的帳戶和資料。</string>
     <string name="onboarding_restore_backup">從備份還原</string>
-    <string name="onboarding_settings_hint">從右上角選單開啟設定，即可自訂 Metrolist。</string>
+    <string name="onboarding_settings_hint">從右上角選單開啟設定，即可自訂 MusicHunt。</string>
     <string name="onboarding_no_saved_accounts">找不到已連結的帳戶。</string>
     <string name="onboarding_account_picture">%1$s 的個人資料圖片</string>
     <!-- Discord Rich Presence (Gateway) -->
@@ -864,7 +864,7 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">還原 Metrolist 備份</string>
+    <string name="onboarding_backup_picker_title">還原 MusicHunt 備份</string>
     <string name="onboarding_backup_picker_error">無法開啟備份選擇器：%1$s</string>
     <string name="onboarding_backup_restore_failed">還原失敗：%1$s</string>
     <!-- Desktop: misc -->
@@ -899,7 +899,7 @@
     <string name="imported_playlist">已匯入的播放清單</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">播放清單匯入進度</string>
-    <string name="startup_error_title">Metrolist 啟動錯誤</string>
+    <string name="startup_error_title">MusicHunt 啟動錯誤</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -917,7 +917,7 @@
     <string name="available_devices">可用裝置</string>
     <string name="no_device_connected">尚未連線任何裝置</string>
     <string name="no_device_found">找不到裝置</string>
-    <string name="no_compatible_devices">找不到相容 Google Cast、FCast、DLNA 或 Metrolist 的裝置。</string>
+    <string name="no_compatible_devices">找不到相容 Google Cast、FCast、DLNA 或 MusicHunt 的裝置。</string>
     <string name="show_player_cast_button">顯示投放按鈕</string>
     <string name="show_player_video_button">顯示音訊/影片切換器</string>
     <string name="onboarding_language_lyrics_description">選擇應用程式語言和歌詞的顯示方式。</string>
@@ -966,7 +966,7 @@
     <string name="onboarding_continue_without_migration">以空白音樂庫繼續</string>
     <string name="onboarding_migration_recovery_description">您可以重試，或以空白音樂庫繼續。原始資料庫的復原副本會保留在這個裝置上。設定完成後，您可以還原備份。</string>
     <string name="onboarding_migration_failed">無法準備您的音樂庫。原始資料已保留。</string>
-    <string name="onboarding_library_migrated_description">您的播放清單、歷史記錄、喜歡的歌曲和音樂庫資料已可在這個 Metrolist 版本中使用。</string>
+    <string name="onboarding_library_migrated_description">您的播放清單、歷史記錄、喜歡的歌曲和音樂庫資料已可在這個 MusicHunt 版本中使用。</string>
     <string name="onboarding_notifications_denied">通知已停用。您可以稍後在 Android 應用程式設定中啟用，或選擇「否」以繼續。</string>
     <string name="mini_player_video_prerequisite">請先在播放設定中啟用「播放音樂影片」</string>
     <string name="download_folder_access_failed">無法儲存這個資料夾的存取權限。請選擇具有讀取及寫入權限的資料夾。</string>
@@ -991,9 +991,9 @@
     <string name="updates_notification_settings">Android 通知設定</string>
     <string name="widget_recognizer_open_result">開啟已辨識的歌曲</string>
     <string name="statistics_load_failed">無法更新統計資料。請重試。</string>
-    <string name="desktop_platform_unsupported">Metrolist 不支援這個作業系統。請使用 Windows 10 或更新版本、macOS，或 Omarchy 以外的 Linux 發行版。</string>
+    <string name="desktop_platform_unsupported">MusicHunt 不支援這個作業系統。請使用 Windows 10 或更新版本、macOS，或 Omarchy 以外的 Linux 發行版。</string>
     <string name="shortcut_toggle_expanded">展開或收合播放器</string>
-    <string name="desktop_display_unavailable">Metrolist 無法連線至這個工作階段的 X 顯示伺服器。請從已設定 DISPLAY 的桌面工作階段啟動。</string>
+    <string name="desktop_display_unavailable">MusicHunt 無法連線至這個工作階段的 X 顯示伺服器。請從已設定 DISPLAY 的桌面工作階段啟動。</string>
     <string name="webkit_install_hint">內嵌登入需要 WebKitGTK 4.1（%1$s）。請使用系統套件管理員安裝。</string>
     <string name="webkit_install_command">使用以下指令安裝：\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage 版本也會使用系統的 WebKitGTK 程式庫進行登入。</string>
@@ -1006,7 +1006,7 @@
     <string name="video_stats_latency_value">%1$s 毫秒</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB（%3$s%）</string>
     <string name="video_stats_position_volume_value">%1$s | 音量：%2$s</string>
-    <string name="download_folder_unavailable">無法使用這個資料夾。請選擇可寫入，且系統或沙箱允許 Metrolist 存取的資料夾。</string>
+    <string name="download_folder_unavailable">無法使用這個資料夾。請選擇可寫入，且系統或沙箱允許 MusicHunt 存取的資料夾。</string>
     <string name="window_maximize">最大化</string>
     <string name="window_restore">還原視窗</string>
     <string name="equalizer_stream_unavailable">這個串流無法使用等化器及前置放大器。播放支援的曲目時，變更才會生效。</string>
@@ -1019,7 +1019,7 @@
     <string name="queue_youtube_history_paused_desc">請恢復聆聽記錄，以便在離線時暫存播放記錄</string>
     <string name="search_online_failed">無法線上搜尋。請檢查連線後重試。</string>
     <string name="search_load_more_failed">無法載入更多結果。</string>
-    <string name="discord_error_gateway_configuration">Discord 拒絕了連線設定。請更新 Metrolist 後再試。</string>
+    <string name="discord_error_gateway_configuration">Discord 拒絕了連線設定。請更新 MusicHunt 後再試。</string>
     <string name="discord_preview_buttons_adjusted">Discord 會縮短過長的按鈕文字，並省略連結過長的按鈕。這個預覽顯示即將被傳送的按鈕。</string>
     <string name="discord_presence_status_warning">詳細活動狀態會向 Discord 傳送「線上」狀態。它可能覆蓋「隱形」或「請勿打擾」，即使播放停止也一樣。</string>
     <string name="discord_refresh_queued">活動狀態更新已加入佇列。</string>
@@ -1054,8 +1054,8 @@
     <string name="theme_color_rose">玫瑰色</string>
     <string name="theme_color_red">紅色</string>
     <string name="theme_color_gold">金色</string>
-    <string name="backup_unsupported_format">這個 Metrolist 版本不支援這種備份格式。</string>
-    <string name="backup_unsupported_database">這個 Metrolist 版本不支援備份中的資料庫版本。</string>
+    <string name="backup_unsupported_format">這個 MusicHunt 版本不支援這種備份格式。</string>
+    <string name="backup_unsupported_database">這個 MusicHunt 版本不支援備份中的資料庫版本。</string>
     <string name="backup_too_large">備份超出支援的大小或項目數量上限。</string>
     <string name="backup_invalid_data">無法讀取或驗證備份。備份可能已損毀或含有不支援的資料。</string>
     <string name="search_history_removal_failed">無法清除帳戶的搜尋記錄。請連線後重試。</string>
@@ -1065,12 +1065,12 @@
     <string name="episode_played">已播放</string>
     <string name="lastfm_service_error">暫時無法登入 Last.fm。請稍後再試。</string>
     <string name="play_alongside_other_apps">跟其他應用程式一起播放</string>
-    <string name="play_alongside_other_apps_description">當其他應用程式播放音訊或使用麥克風時，音樂保持播放。 Metrolist 不會要求音訊焦點。</string>
+    <string name="play_alongside_other_apps_description">當其他應用程式播放音訊或使用麥克風時，音樂保持播放。 MusicHunt 不會要求音訊焦點。</string>
     <!-- Settings page contents and explanations for controls. -->
     <string name="settings_appearance_overview">主題、字型與播放器外觀</string>
     <string name="settings_android_auto_overview">車用播放清單與快速加入的目標清單</string>
     <string name="settings_about_overview">貢獻者、社群連結與授權條款</string>
-    <string name="settings_supported_links_overview">選擇哪些 YouTube 連結透過 Metrolist 開啟</string>
+    <string name="settings_supported_links_overview">選擇哪些 YouTube 連結透過 MusicHunt 開啟</string>
     <string name="settings_equalizer_overview">音效預設、頻段與設定檔</string>
     <string name="settings_fonts_overview">字型選擇與字型匯入</string>
     <string name="settings_artwork_overview">動態封面、圖片來源與影片畫質</string>
@@ -1086,7 +1086,7 @@
     <string name="settings_listen_together_overview">伺服器、加入請求與歌曲建議</string>
     <string name="settings_device_connect_overview">附近裝置、配對與遠端播放</string>
     <string name="settings_release_overview">版本說明與安裝選項</string>
-    <string name="settings_notification_access_summary">選擇 Android 允許 Metrolist 傳送的通知</string>
+    <string name="settings_notification_access_summary">選擇 Android 允許 MusicHunt 傳送的通知</string>
     <string name="settings_crash_reports_summary">檢視並分享已儲存的當機報告</string>
     <string name="settings_content_language_summary">YouTube Music 搜尋與推薦使用的語言</string>
     <string name="settings_content_country_summary">YouTube Music 排行榜與推薦使用的地區</string>
@@ -1105,7 +1105,7 @@
     <string name="settings_mini_player_progress_summary">在迷你播放器封面周圍顯示播放進度</string>
     <string name="settings_normalization_summary">平衡歌曲之間的音量，避免音量變化過大</string>
     <string name="settings_loudness_target_summary">啟用音訊標準化時設定目標音量</string>
-    <string name="settings_stop_on_close_summary">從最近使用的應用程式中滑除 Metrolist 時停止播放</string>
+    <string name="settings_stop_on_close_summary">從最近使用的應用程式中滑除 MusicHunt 時停止播放</string>
     <string name="settings_screen_awake_summary">選擇播放器或歌詞是否讓螢幕保持開啟</string>
     <string name="settings_translation_mode_summary">翻譯文字，或以目標文字系統轉寫發音</string>
     <string name="settings_translation_provider_summary">選擇翻譯歌詞的服務</string>
@@ -1124,7 +1124,7 @@
     <string name="settings_reset_download_folder_summary">使用預設資料夾儲存已下載的歌曲</string>
     <string name="settings_diagnostic_logs_summary">檢視並複製應用程式的診斷紀錄</string>
     <string name="settings_log_directory_summary">在檔案管理員中瀏覽已儲存的紀錄檔</string>
-    <string name="settings_check_releases_summary">在 GitHub 上檢查 Metrolist 是否有較新版本</string>
+    <string name="settings_check_releases_summary">在 GitHub 上檢查 MusicHunt 是否有較新版本</string>
     <string name="settings_share_apk_summary">以檔案形式分享已安裝應用程式的安裝套件</string>
     <string name="settings_system_font_summary">使用作業系統提供的字型</string>
     <string name="settings_thumbnail_shape_summary">選擇展開播放器中的封面形狀</string>

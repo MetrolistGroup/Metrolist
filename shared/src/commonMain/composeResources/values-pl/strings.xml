@@ -150,7 +150,7 @@
     <string name="save">Zapisz</string>
     <string name="edit_playlist">Edytuj playlistę</string>
     <string name="edit_playlist_cover">Edytuj okładkę playlisty</string>
-    <string name="playlist_cover_local">Tylko w Metrolist</string>
+    <string name="playlist_cover_local">Tylko w MusicHunt</string>
     <string name="playlist_cover_local_description">Zmień okładkę playlisty na tym urządzeniu bez wprowadzania zmian w YouTube Music.</string>
     <string name="playlist_cover_youtube">Synchronizuj z YouTube Music</string>
     <string name="edit_playlist_cover_note">Synchronizacja okładki playlisty z YouTube Music wymaga konta Google zweryfikowanego numerem telefonu.</string>
@@ -387,11 +387,11 @@
     <string name="credits_license_desc">Aplikacja Metrolist jest dostępna na licencji GPL-3.0</string>
     <string name="credits_collaborators_section">Współtwórcy</string>
     <string name="credits_leads_section">Kierownictwo projektu</string>
-    <string name="credits_creator_section">Twórca Metrolist</string>
+    <string name="credits_creator_section">Twórca MusicHunt</string>
     <string name="devmode_already_active" translatable="true">Tryb programisty jest już aktywny</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Słucha Metrolist</string>
+    <string name="discord_listen_to_metrolist">Słucha MusicHunt</string>
     <string name="discord_login_description">Połącz konto Discord</string>
     <string name="discord_rich_presence">Rich Presence</string>
     <string name="discord_state">Stan</string>
@@ -402,7 +402,7 @@
     <string name="discord_status_authorized">Autoryzowano</string>
     <string name="discord_activity_sharing_hint">Jeśli inni nie widzą, czego słuchasz, sprawdź opcję „Udostępniaj moją aktywność” w ustawieniach tego konta na Discordzie.</string>
     <string name="discord_error_denied">Autoryzacja odrzucona przez Discord.</string>
-    <string name="discord_error_connection_failed">Błąd połączenia z Discordem. Metrolist ponowi próbę automatycznie.</string>
+    <string name="discord_error_connection_failed">Błąd połączenia z Discordem. MusicHunt ponowi próbę automatycznie.</string>
     <string name="discord_error_no_browser">Brak aplikacji dostępnej do otwarcia autoryzacji Discorda.</string>
     <string name="discord_browsing">Przegląda</string>
     <string name="discord_error_token_exchange_failed">Błąd wymiany tokena. Spróbuj ponownie.</string>
@@ -444,8 +444,8 @@
     <string name="settings_application_about">O aplikacji</string>
     <string name="settings_open_supported_links_title">Otwieranie obsługiwanych linków</string>
     <string name="settings_updates_title">Aktualizacje</string>
-    <string name="settings_updates_available_description">Aktualizacja Metrolist jest dostępna</string>
-    <string name="settings_about_title">O Metrolist</string>
+    <string name="settings_updates_available_description">Aktualizacja MusicHunt jest dostępna</string>
+    <string name="settings_about_title">O MusicHunt</string>
     <string name="metro_easter_egg_enabled">🚇 Witamy w metrze! Uważaj na odstęp między wagonem a peronem.</string>
     <string name="metro_easter_egg_disabled">Wyłączono tryb metra</string>
     <string name="metro_easter_egg_title">Tryb metra</string>
@@ -523,7 +523,7 @@
     <string name="app_icon_lavender">Lavender</string>
     <string name="app_icon_grape">Grape</string>
     <string name="app_font_choose">Wybierz plik z czcionką</string>
-    <string name="app_font_picker_desc">Wybierz plik TTF lub OTF. Metrolist skopiuje go do prywatnej pamięci aplikacji.</string>
+    <string name="app_font_picker_desc">Wybierz plik TTF lub OTF. MusicHunt skopiuje go do prywatnej pamięci aplikacji.</string>
     <string name="app_font_system">Domyślna systemowa</string>
     <string name="app_font_applied">Używana: %1$s</string>
     <string name="app_font_invalid">Nie można użyć tej czcionki. Wybierz prawidłowy plik TTF lub OTF o rozmiarze mniejszym niż 20 MB.</string>
@@ -690,7 +690,7 @@
     <string name="backup_restore_title">Kopia zapasowa i import</string>
     <string name="spotify_sign_in">Zaloguj się do Spotify</string>
     <string name="spotify_sign_in_again">Zaloguj się ponownie</string>
-    <string name="spotify_choose_playlists_supporting">Wybierz playlisty, które chcesz zaimportować do Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">Wybierz playlisty, które chcesz zaimportować do MusicHunt.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">Wybrano %1$d playlistę</item>
         <item quantity="few">Wybrano %1$d playlisty</item>
@@ -726,7 +726,7 @@
     <string name="backup_restore_export_desc">Eksportuj ustawienia, bazę danych biblioteki, playlisty, polubienia i historię odtwarzania do pliku zip</string>
     <string name="backup_share_title">Udostępnij kopię zapasową</string>
     <string name="backup_share_desc">Tworzy kopię zapasową i wysyła ją bezpośrednio do innej aplikacji</string>
-    <string name="backup_restore_import_desc">Przywróć kopię zapasową Metrolist. Aplikacja uruchomi się ponownie po pomyślnym przywróceniu.</string>
+    <string name="backup_restore_import_desc">Przywróć kopię zapasową MusicHunt. Aplikacja uruchomi się ponownie po pomyślnym przywróceniu.</string>
     <string name="backup_restore_busy">Przetwarzanie…</string>
     <string name="automatic_backup">Automatyczna kopia zapasowa</string>
     <string name="automatic_backup_description">Automatycznie zapisuj lokalne kopie zapasowe i zachowuj 10 najnowszych kopii.</string>
@@ -734,7 +734,7 @@
     <string name="automatic_backup_daily">Codziennie</string>
     <string name="automatic_backup_weekly">Co tydzień</string>
     <string name="automatic_backup_monthly">Co miesiąc</string>
-    <string name="automatic_backup_location">Kopie zapasowe pozostają na tym urządzeniu. Mobilne systemy operacyjne mogą opóźniać ich tworzenie. Na komputerach kopie zapasowe są tworzone, gdy aplikacja Metrolist jest otwarta.</string>
+    <string name="automatic_backup_location">Kopie zapasowe pozostają na tym urządzeniu. Mobilne systemy operacyjne mogą opóźniać ich tworzenie. Na komputerach kopie zapasowe są tworzone, gdy aplikacja MusicHunt jest otwarta.</string>
     <string name="automatic_backup_restore">Przywróć automatyczną kopię zapasową</string>
     <string name="automatic_backup_restore_empty">Brak dostępnych automatycznych kopii zapasowych.</string>
     <string name="automatic_backup_restore_desc">Wybierz zapisaną automatyczną kopię zapasową do przywrócenia.</string>
@@ -750,7 +750,7 @@
     <string name="foreign_import_error_generic">Nie udało się zaimportować kopii zapasowej</string>
     <string name="backup_sensitive_title">Kopia zapasowa zawiera poufne dane</string>
     <string name="backup_sensitive_message">Kopie zapasowe zawierają Twoje klucze API, dane logowania do kont, pliki cookie uwierzytelniania, tokeny sesji i inne poufne informacje. Każdy, kto ma ten plik, może uzyskać dostęp do Twoich kont. Przechowuj go w bezpiecznym miejscu i nigdy go nie udostępniaj.</string>
-    <string name="restore_in_progress">Przywracanie kopii zapasowej…\nMetrolist uruchomi się ponownie automatycznie.</string>
+    <string name="restore_in_progress">Przywracanie kopii zapasowej…\nMusicHunt uruchomi się ponownie automatycznie.</string>
     <string name="scrobble_tap_to_disconnect">Stuknij, aby rozłączyć</string>
     <string name="scrobble_enable">Scrobblowanie</string>
     <string name="scrobble_now_playing">Aktualizacje statusu Teraz odtwarzane</string>
@@ -807,7 +807,7 @@
     <string name="teal_app_password">Hasło aplikacji</string>
     <string name="teal_public_notice">teal.fm zapisuje odtworzenia na Twoim koncie, gdzie każdy może je zobaczyć.</string>
     <string name="teal_invalid_credentials">Sprawdź identyfikator i hasło aplikacji</string>
-    <string name="restore_database_incompatible">Ta kopia zapasowa korzysta z bazy danych w wersji %1$d, ale aplikacja obsługuje maksymalnie wersję %2$d. Zaktualizuj Metrolist i spróbuj ponownie.</string>
+    <string name="restore_database_incompatible">Ta kopia zapasowa korzysta z bazy danych w wersji %1$d, ale aplikacja obsługuje maksymalnie wersję %2$d. Zaktualizuj MusicHunt i spróbuj ponownie.</string>
     <string name="restore_failed_detail">Nie udało się przywrócić kopii zapasowej na etapie „%1$s”.\n\nPrzyczyna: %2$s</string>
     <string name="restore_error_unknown">Brak dodatkowych informacji.</string>
     <string name="restore_stage_reading_backup">Odczytywanie pliku kopii zapasowej</string>
@@ -836,7 +836,7 @@
     <string name="minimum_song_duration">Minimalna długość utworu</string>
     <string name="minimum_song_duration_desc">Ukrywa utwory krótsze niż %1$d s</string>
     <string name="skip_soundproof_artists">Pomijaj muzykę AI za pomocą SoundProof</string>
-    <string name="skip_soundproof_artists_desc">Codziennie pobiera listę SoundProof z GitHuba. Aplikacja Metrolist sprawdza nazwy wykonawców na tym urządzeniu i może pominąć wykonawców o takiej samej nazwie. Dane: NuclearBlox (ODbL 1.0) oraz Soul0verAI autorstwa xoundbyte (CC BY 4.0).</string>
+    <string name="skip_soundproof_artists_desc">Codziennie pobiera listę SoundProof z GitHuba. Aplikacja MusicHunt sprawdza nazwy wykonawców na tym urządzeniu i może pominąć wykonawców o takiej samej nazwie. Dane: NuclearBlox (ODbL 1.0) oraz Soul0verAI autorstwa xoundbyte (CC BY 4.0).</string>
     <string name="block_ai_slop_artists">Ukryj muzykę wygenerowaną przez AI</string>
     <string name="block_ai_slop_artists_desc">Sprawdza w YouTube Music widoczne utwory i ukrywa te oznaczone jako wygenerowane przez AI. Ukrywa też wykonawców z listy Override92/AiSList. Lista na licencji CC BY-NC 4.0 aktualizuje się codziennie i działa offline.</string>
     <!-- Settings: Listen Together -->
@@ -919,9 +919,9 @@
     <string name="updates_title">Aktualizacje</string>
     <string name="updates_check">Sprawdź dostępność aktualizacji</string>
     <string name="updates_checking">Sprawdzanie aktualizacji…</string>
-    <string name="updates_no_updates">Aplikacja Metrolist jest aktualna</string>
+    <string name="updates_no_updates">Aplikacja MusicHunt jest aktualna</string>
     <string name="updates_error">Nie udało się sprawdzić aktualizacji</string>
-    <string name="updates_status_current">Zaktualizowano do Metrolist %1$s</string>
+    <string name="updates_status_current">Zaktualizowano do MusicHunt %1$s</string>
     <string name="updates_auto_check">Automatyczne sprawdzanie aktualizacji</string>
     <string name="updates_notifications">Powiadomienia o aktualizacjach</string>
     <string name="updates_nightly_builds">Kompilacje rozwojowe (Nightly)</string>
@@ -934,18 +934,18 @@
     <string name="updates_pending_title">Oczekująca aktualizacja</string>
     <string name="updates_installing_title">Instalowanie aktualizacji</string>
     <string name="updates_installing_description">Pobieranie i instalowanie aktualizacji</string>
-    <string name="updates_installing_prompt_description">Potwierdź systemowy monit aktualizacji, jeśli się pojawi. Aplikacja Metrolist zostanie na chwilę zamknięta, gdy Android będzie instalować aktualizację.</string>
+    <string name="updates_installing_prompt_description">Potwierdź systemowy monit aktualizacji, jeśli się pojawi. Aplikacja MusicHunt zostanie na chwilę zamknięta, gdy Android będzie instalować aktualizację.</string>
     <string name="updates_install_prompt_notification_title">Aktualizacja gotowa do zainstalowania</string>
     <string name="updates_install_prompt_notification_text">Stuknij, aby potwierdzić aktualizację w oknie systemu Android</string>
     <string name="updates_install_failed_title">Nie udało się zainstalować aktualizacji</string>
-    <string name="updates_install_failed_notification_title">Aktualizacja aplikacji Metrolist nie powiodła się</string>
+    <string name="updates_install_failed_notification_title">Aktualizacja aplikacji MusicHunt nie powiodła się</string>
     <string name="updates_install_failed_notification_text">Stuknij, aby wyświetlić szczegóły aktualizacji i spróbować ponownie</string>
     <string name="updates_install_status_blocked">Instalacja została zablokowana przez system lub ustawienia zabezpieczeń urządzenia.</string>
     <string name="updates_install_status_conflict">Pobrany pakiet powoduje konflikt z aktualnie zainstalowaną aplikacją.</string>
     <string name="updates_install_status_incompatible">Ten plik APK nie jest zgodny z Twoim urządzeniem.</string>
     <string name="updates_install_status_invalid">Pobrany plik APK jest nieprawidłowy lub uszkodzony.</string>
     <string name="updates_install_status_storage">Za mało miejsca w pamięci, aby zainstalować aktualizację.</string>
-    <string name="updates_version">Wersja Metrolist</string>
+    <string name="updates_version">Wersja MusicHunt</string>
     <string name="updates_size">Rozmiar aktualizacji</string>
     <string name="updates_date">Data</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
@@ -953,21 +953,21 @@
     <string name="updates_install">Zainstaluj</string>
     <string name="updates_retry">Spróbuj ponownie</string>
     <string name="updates_force_install">Zainstaluj mimo to</string>
-    <string name="updates_available_title">Aktualizacja Metrolist %1$s jest dostępna</string>
+    <string name="updates_available_title">Aktualizacja MusicHunt %1$s jest dostępna</string>
     <string name="updates_available_message">Stuknij „Aktualizuj”, aby pobrać aktualizację i przejść do instalatora systemu Android.</string>
     <string name="updates_changelog_preview">Co nowego</string>
     <string name="updates_pending_parenthetical">(aktualizacja oczekująca)</string>
     <string name="update_pending">Aktualizacja oczekująca</string>
     <string name="updates_action">Aktualizuj</string>
-    <string name="updates_notification_title">Aktualizacja Metrolist %1$s jest gotowa</string>
+    <string name="updates_notification_title">Aktualizacja MusicHunt %1$s jest gotowa</string>
     <string name="updates_notification_text">Stuknij, aby pobrać i zainstalować aktualizację</string>
     <string name="updates_channel_name">Aktualizacje aplikacji</string>
-    <string name="updates_channel_description">Powiadomienia o nowych wersjach Metrolist</string>
+    <string name="updates_channel_description">Powiadomienia o nowych wersjach MusicHunt</string>
     <string name="updates_download_failed">Błąd pobierania aktualizacji.</string>
     <string name="updates_digest_failed">Pobrana aktualizacja nie zgadza się z sumą kontrolną z GitHuba.</string>
     <string name="updates_installer_failed">Instalator pakietów systemu Android jest niedostępny lub instalacja aplikacji na tym urządzeniu jest zablokowana.</string>
     <string name="updates_release_unavailable">To wydanie nie zawiera zgodnego pliku APK.</string>
-    <string name="updates_release_notes_title">Co nowego w Metrolist %1$s</string>
+    <string name="updates_release_notes_title">Co nowego w MusicHunt %1$s</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">Device Connect</string>
     <string name="device_connect_summary">Sparuj zaufane urządzenia w sieci lokalnej. Połączenia są szyfrowane.</string>
@@ -995,7 +995,7 @@
     <string name="device_connect_pair_code_accessibility">Kod parowania: %1$s</string>
     <string name="device_connect_waiting_peer">Oczekiwanie na drugie urządzenie…</string>
     <string name="device_connect_forget">Zapomnij</string>
-    <string name="device_connect_forget_failed">Nie udało się zapisać usunięcia urządzenia. Otwórz ponownie aplikację Metrolist i sprawdź, czy nie jest już sparowane.</string>
+    <string name="device_connect_forget_failed">Nie udało się zapisać usunięcia urządzenia. Otwórz ponownie aplikację MusicHunt i sprawdź, czy nie jest już sparowane.</string>
     <string name="device_connect_forget_message">Aby połączyć się ponownie, to urządzenie trzeba będzie jeszcze raz sparować.</string>
     <string name="device_connect_offline">Offline</string>
     <string name="device_connect_device_type_android_phone">Telefon z Androidem</string>
@@ -1013,7 +1013,7 @@
     <string name="device_connect_server_port_auto_active">Automatycznie (%1$d)</string>
     <!-- Crash report -->
     <!-- Side Menu -->
-    <string name="side_menu_welcome">Witamy w Metrolist</string>
+    <string name="side_menu_welcome">Witamy w MusicHunt</string>
     <!-- Android UI strings -->
     <string name="action_cannot_be_undone">Tej czynności nie można cofnąć.</string>
     <string name="add">Dodaj</string>
@@ -1063,7 +1063,7 @@
     <string name="ai_api_key_optional">Opcjonalny klucz API, darmowe modele działają bez klucza</string>
     <string name="ai_system_prompt_label">Prompt systemowy</string>
     <string name="ai_translation_enable">Tłumacz teksty utworów</string>
-    <string name="ai_translation_enable_online_description">Wyświetla tekst utworu w Twoim języku pod oryginalnym tekstem. Aplikacja Metrolist wysyła tekst utworu do internetowej usługi AI.</string>
+    <string name="ai_translation_enable_online_description">Wyświetla tekst utworu w Twoim języku pod oryginalnym tekstem. Aplikacja MusicHunt wysyła tekst utworu do internetowej usługi AI.</string>
     <string name="ai_translation_mode_literal">Tłumaczenie</string>
     <string name="ai_translation_mode_transcribed">Transkrypcja</string>
     <string name="device_language">Język urządzenia</string>
@@ -1558,7 +1558,7 @@
     <string name="token_login_show_token">Pokaż token</string>
     <string name="token_login_sensitive_warning_title">Ten token zawiera poufne dane.</string>
     <string name="token_login_sensitive_warning_generic">NIGDY nie udostępniaj tego tokena innym osobom, ponieważ daje on dostęp do Twojego konta.</string>
-    <string name="token_login_guide">1. Na urządzeniu z zalogowanym kontem otwórz menu konta w Metrolist i wybierz „%1$s”. Włącz „%2$s” i skopiuj cały token.\n2. Na tym urządzeniu włącz „%2$s”, zastąp całą zawartość pola skopiowanym tokenem i wybierz „%3$s”.\n\nJeśli weryfikacja się nie powiedzie, sprawdź połączenie z internetem i upewnij się, że token został skopiowany w całości. Jeśli logowanie tokenem nadal nie działa, wybierz „%4$s” w menu konta.\n\nKażdy, kto ma Twój token, może uzyskać dostęp do Twojego konta.</string>
+    <string name="token_login_guide">1. Na urządzeniu z zalogowanym kontem otwórz menu konta w MusicHunt i wybierz „%1$s”. Włącz „%2$s” i skopiuj cały token.\n2. Na tym urządzeniu włącz „%2$s”, zastąp całą zawartość pola skopiowanym tokenem i wybierz „%3$s”.\n\nJeśli weryfikacja się nie powiedzie, sprawdź połączenie z internetem i upewnij się, że token został skopiowany w całości. Jeśli logowanie tokenem nadal nie działa, wybierz „%4$s” w menu konta.\n\nKażdy, kto ma Twój token, może uzyskać dostęp do Twojego konta.</string>
     <string name="token_login_error_missing_auth_cookie">Token musi zawierać niepusty plik cookie SAPISID, __Secure-1PAPISID lub __Secure-3PAPISID.</string>
     <string name="account_picker_title">Wybierz kanał YouTube</string>
     <string name="account_picker_subtitle">To konto Google ma wiele kanałów. Wybierz ten, którego chcesz używać.</string>
@@ -1636,8 +1636,8 @@
     <string name="cast">Odtwarzaj na TV i głośnikach</string>
     <string name="disconnect_cast">Rozłącz</string>
     <string name="cast_add_device_url">Dodaj urządzenie za pomocą adresu URL</string>
-    <string name="cast_keep_app_open">Pozostaw aplikację Metrolist otwartą, aby przesyłać dźwięk bez przerw.</string>
-    <string name="cast_background_expired">Przesyłanie w tle zakończone. Połącz się ponownie i pozostaw aplikację Metrolist otwartą.</string>
+    <string name="cast_keep_app_open">Pozostaw aplikację MusicHunt otwartą, aby przesyłać dźwięk bez przerw.</string>
+    <string name="cast_background_expired">Przesyłanie w tle zakończone. Połącz się ponownie i pozostaw aplikację MusicHunt otwartą.</string>
     <string name="cast_listen_together_active">Przed rozpoczęciem przesyłania opuść sesję Słuchaj razem.</string>
     <string name="cast_device_description_url">Adres URL opisu urządzenia</string>
     <string name="cast_device_description_url_hint">Podaj adres URL opisu urządzenia odtwarzającego z użyciem protokołu HTTP i prywatnego adresu IPv4 urządzenia. Nazwy hostów nie są obsługiwane.</string>
@@ -1648,7 +1648,7 @@
     <string name="cast_playback_failed">Urządzenie do przesyłania muzyki nie mogło wykonać tej czynności odtwarzania.</string>
     <string name="cast_stream_port_unavailable">Nie udało się otworzyć lokalnego portu do przesyłania dźwięku. Sprawdź, czy sieć jest dostępna.</string>
     <string name="cast_stream_unreachable">Głośnik nie zażądał strumienia audio. Sprawdź, czy zapora sieciowa zezwala na połączenia przychodzące z głośnika w celu przesyłania dźwięku i czy oba urządzenia są w tej samej sieci.</string>
-    <string name="cast_sonos_upnp_disabled">Sonos blokuje aplikację Metrolist. W aplikacji Sonos otwórz Konto > Prywatność i bezpieczeństwo > Bezpieczeństwo połączenia i włącz UPnP.</string>
+    <string name="cast_sonos_upnp_disabled">Sonos blokuje aplikację MusicHunt. W aplikacji Sonos otwórz Konto > Prywatność i bezpieczeństwo > Bezpieczeństwo połączenia i włącz UPnP.</string>
     <string name="cast_receiver_taken_over">Przesyłanie zostało zakończone, ponieważ na tym głośniku zaczęło odtwarzać się coś innego.</string>
     <string name="lyrics_romanize_as_main">Romanizowane teksty jako główne</string>
     <string name="lyrics_romanization_syllable_title">Romanizacja sylab pod słowami</string>
@@ -1678,7 +1678,7 @@
     <string name="play_pause">Odtwórz/wstrzymaj</string>
     <string name="next">Następny</string>
     <string name="not_playing">Brak odtwarzanych utworów</string>
-    <string name="tap_to_play">Stuknij, aby otworzyć Metrolist</string>
+    <string name="tap_to_play">Stuknij, aby otworzyć MusicHunt</string>
     <string name="widget_description">Widżet odtwarzacza muzyki ze sterowaniem odtwarzaniem</string>
     <string name="turntable_widget_description">Okrągły widżet z okładką i sterowaniem odtwarzaniem</string>
     <string name="widget_music_player">Odtwarzacz</string>
@@ -1791,8 +1791,8 @@
     <string name="onboarding_migration_title">Twoja biblioteka z v13 już tu czeka</string>
     <string name="onboarding_migration_description">Znaleziono niezależną bazę danych Metrolist. Przenieś playlisty, historię, polubienia i dane biblioteki bezpośrednio w aplikacji. W razie niepowodzenia migracji możesz odzyskać oryginalną bazę danych.</string>
     <string name="onboarding_migration_complete_title">Twoje konto zostało przeniesione</string>
-    <string name="onboarding_migration_complete_description">Twoje konto, playlisty, historia, polubienia i dane biblioteki czekają już na Ciebie w tej wersji Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Pomóż nam ulepszać Metrolist</string>
+    <string name="onboarding_migration_complete_description">Twoje konto, playlisty, historia, polubienia i dane biblioteki czekają już na Ciebie w tej wersji MusicHunt.</string>
+    <string name="onboarding_crash_reports_title">Pomóż nam ulepszać MusicHunt</string>
     <string name="onboarding_crash_reports_description">Możesz udostępniać dane diagnostyczne przez Sentry, żeby pomóc nam wyłapywać i naprawiać błędy. Zawsze możesz to zmienić w ustawieniach.</string>
     <string name="onboarding_notifications_title">Zezwól na powiadomienia</string>
     <string name="onboarding_notifications_description">Włącz powiadomienia o odtwarzaniu i pobieraniu.</string>
@@ -1809,7 +1809,7 @@
     <string name="onboarding_finish_description">Wszystko ustawione. Możesz od razu zacząć słuchać albo najpierw przenieść swoje konto i dane.</string>
     <string name="finish">Zakończ</string>
     <string name="onboarding_restore_backup">Przywróć z kopii zapasowej</string>
-    <string name="onboarding_settings_hint">Chcesz dostosować Metrolist pod siebie? Zajrzyj do Ustawień w menu w prawym górnym rogu.</string>
+    <string name="onboarding_settings_hint">Chcesz dostosować MusicHunt pod siebie? Zajrzyj do Ustawień w menu w prawym górnym rogu.</string>
     <string name="onboarding_no_saved_accounts">Nie znaleziono powiązanych kont.</string>
     <string name="onboarding_account_picture">Zdjęcie profilowe: %1$s</string>
     <string name="migrated">Przeniesiono</string>
@@ -1850,7 +1850,7 @@
     <string name="playback_error">Błąd odtwarzania</string>
     <string name="spotify_login_title">Zaloguj się do Spotify</string>
     <string name="spotify_login_unavailable">Logowanie do Spotify niedostępne</string>
-    <string name="webview_runtime_unavailable">Nie udało się uruchomić wbudowanej przeglądarki. Zainstaluj lub napraw środowisko Microsoft Edge WebView2 Runtime, a następnie uruchom ponownie aplikację Metrolist.</string>
+    <string name="webview_runtime_unavailable">Nie udało się uruchomić wbudowanej przeglądarki. Zainstaluj lub napraw środowisko Microsoft Edge WebView2 Runtime, a następnie uruchom ponownie aplikację MusicHunt.</string>
     <string name="spotify_session_read_failed">Nie udało się odczytać sesji Spotify.</string>
     <string name="spotify_session_sign_in">Zaloguj się do Spotify, aby kontynuować</string>
     <string name="spotify_login_sign_in">Logowanie do Spotify</string>
@@ -1974,7 +1974,7 @@
     <string name="menu_keyboard_shortcuts">Skróty klawiaturowe</string>
     <string name="menu_application_logs">Dzienniki zdarzeń aplikacji</string>
     <string name="menu_report_issue">Zgłoś problem…</string>
-    <string name="menu_about_metrolist">O Metrolist</string>
+    <string name="menu_about_metrolist">O MusicHunt</string>
     <string name="menu_song">Utwór</string>
     <string name="menu_stop">Stop</string>
     <string name="menu_go_to_current_song">Przejdź do bieżącego utworu</string>
@@ -2044,11 +2044,11 @@
     <string name="create_backup">Utwórz kopię zapasową</string>
     <string name="create_backup_desc">Eksportuj wszystkie ustawienia, konta, dane uwierzytelniające oraz dane biblioteki</string>
     <string name="restore_backup">Przywróć kopię zapasową</string>
-    <string name="restore_backup_desc">Importuj kopię zapasową Metrolist z Androida lub komputera i uruchom ponownie</string>
+    <string name="restore_backup_desc">Importuj kopię zapasową MusicHunt z Androida lub komputera i uruchom ponownie</string>
     <string name="sensitive_backup">Kopia zapasowa zawiera poufne dane</string>
     <string name="restore_backup_confirm">Przywrócić kopię zapasową?</string>
     <string name="restore">Przywróć</string>
-    <string name="restoring_backup">Przywracanie kopii zapasowej…\nMetrolist uruchomi się ponownie automatycznie.</string>
+    <string name="restoring_backup">Przywracanie kopii zapasowej…\nMusicHunt uruchomi się ponownie automatycznie.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">Ukryte elementy (%1$d)</string>
@@ -2060,7 +2060,7 @@
     <string name="privacy_policy">Zapoznaj się z naszą polityką prywatności</string>
     <string name="log_in">Zaloguj</string>
     <string name="restore_from_backup">Przywróć z kopii zapasowej</string>
-    <string name="onboarding_backup_picker_title">Przywróć kopię zapasową Metrolist</string>
+    <string name="onboarding_backup_picker_title">Przywróć kopię zapasową MusicHunt</string>
     <string name="onboarding_backup_picker_error">Nie udało się otworzyć okna wyboru kopii zapasowej: %1$s</string>
     <string name="onboarding_backup_restore_failed">Nie udało się przywrócić: %1$s</string>
     <!-- Desktop: misc -->
@@ -2180,12 +2180,12 @@
     </plurals>
     <!-- Desktop: misc additions for i18n -->
     <string name="app_data">Dane aplikacji</string>
-    <string name="backup_picker_title">Przywróć kopię zapasową Metrolist</string>
-    <string name="create_backup_dialog_title">Utwórz kopię zapasową Metrolist</string>
+    <string name="backup_picker_title">Przywróć kopię zapasową MusicHunt</string>
+    <string name="create_backup_dialog_title">Utwórz kopię zapasową MusicHunt</string>
     <string name="backup_created">Kopia zapasowa utworzona</string>
     <string name="backup_failed">Niepowodzenie tworzenia kopii zapasowej: %1$s</string>
     <string name="could_not_open_file_picker">Nie można otworzyć okna wyboru pliku: %1$s</string>
-    <string name="restore_replaces_data">Zastąpi to Twoje obecne ustawienia, dane uwierzytelniające, konta oraz dane biblioteki. Aplikacja Metrolist uruchomi się ponownie automatycznie.</string>
+    <string name="restore_replaces_data">Zastąpi to Twoje obecne ustawienia, dane uwierzytelniające, konta oraz dane biblioteki. Aplikacja MusicHunt uruchomi się ponownie automatycznie.</string>
     <string name="create_backup_countdown">Utwórz kopię zapasową (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">Jak to działa</string>
@@ -2274,19 +2274,19 @@
     <string name="tray_hide_window">Ukryj okno</string>
     <string name="tray_show_window">Pokaż okno</string>
     <string name="desktop_minimize_to_tray">Minimalizuj do zasobnika</string>
-    <string name="desktop_minimize_to_tray_desc">Zamknięcie okna zminimalizuje aplikację Metrolist do zasobnika systemowego</string>
+    <string name="desktop_minimize_to_tray_desc">Zamknięcie okna zminimalizuje aplikację MusicHunt do zasobnika systemowego</string>
     <string name="desktop_tray_toggle_on_click">Ukryj lub pokaż po kliknięciu ikony w zasobniku</string>
-    <string name="desktop_tray_toggle_on_click_desc">Kliknięcie lewym przyciskiem myszy ikony w zasobniku otworzy lub zamknie okno aplikacji Metrolist</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Kliknięcie prawym przyciskiem myszy ikony na pasku menu otworzy lub zamknie okno aplikacji Metrolist</string>
+    <string name="desktop_tray_toggle_on_click_desc">Kliknięcie lewym przyciskiem myszy ikony w zasobniku otworzy lub zamknie okno aplikacji MusicHunt</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">Kliknięcie prawym przyciskiem myszy ikony na pasku menu otworzy lub zamknie okno aplikacji MusicHunt</string>
     <string name="desktop_show_taskbar_progress">Pokaż postęp odtwarzania na pasku zadań</string>
     <string name="desktop_show_taskbar_progress_desc">Wyświetla postęp bieżącego utworu na ikonie na pasku zadań</string>
     <string name="tray_show_miniplayer">Pokaż miniodtwarzacz</string>
     <string name="tray_hide_miniplayer">Ukryj miniodtwarzacz</string>
     <string name="tray_settings">Ustawienia</string>
-    <string name="tray_quit_metrolist">Wyjdź z Metrolist</string>
+    <string name="tray_quit_metrolist">Wyjdź z MusicHunt</string>
     <!-- Desktop: Discord login -->
     <string name="sign_in_discord">Zaloguj się na konto Discord</string>
-    <string name="discord_continue_in_browser">Dokończ logowanie do Discorda w przeglądarce. Po zakończeniu wróć do aplikacji Metrolist.</string>
+    <string name="discord_continue_in_browser">Dokończ logowanie do Discorda w przeglądarce. Po zakończeniu wróć do aplikacji MusicHunt.</string>
     <string name="discord_open_browser_again">Otwórz ponownie</string>
     <string name="discord_browser_open_failed">Nie udało się otworzyć przeglądarki. Spróbuj otworzyć ją ponownie.</string>
     <string name="discord_sign_in_unavailable">Logowanie do Discorda niedostępne</string>
@@ -2419,7 +2419,7 @@
     <string name="import_error_no_library_matches">Nie udało się dopasować żadnych utworów do biblioteki muzycznej</string>
     <string name="import_error_generic">Import nie powiódł się</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Błąd uruchamiania Metrolist</string>
+    <string name="startup_error_title">Błąd uruchamiania MusicHunt</string>
     <!-- Player control button labels -->
     <string name="video_viewer">Widok wideo</string>
     <string name="subtitles">Napisy</string>
@@ -2533,7 +2533,7 @@
     <string name="no_device_connected">Brak połączonych urządzeń</string>
     <string name="no_other_devices_nearby">Brak urządzeń w pobliżu</string>
     <string name="no_device_found">Nie znaleziono urządzeń</string>
-    <string name="no_compatible_devices">Nie znaleziono urządzenia zgodnego z Google Cast, FCast, DLNA ani Metrolist.</string>
+    <string name="no_compatible_devices">Nie znaleziono urządzenia zgodnego z Google Cast, FCast, DLNA ani MusicHunt.</string>
     <string name="playlist_order_original">Kolejność na playliście</string>
     <string name="album_order_original">Kolejność na albumie</string>
     <string name="show_player_collapse_button">Pokazuj przycisk zwijania odtwarzacza</string>
@@ -2561,7 +2561,7 @@
     <string name="no_match_found">Brak wyników</string>
     <string name="recognition_error">Błąd rozpoznawania</string>
     <string name="try_again">Spróbuj ponownie</string>
-    <string name="play_on_app">Odtwórz w Metrolist</string>
+    <string name="play_on_app">Odtwórz w MusicHunt</string>
     <string name="re_listen">Rozpoznaj ponownie</string>
     <!-- About screen -->
     <string name="stands_with_palestine">Ten projekt wspiera Palestynę</string>
@@ -2583,7 +2583,7 @@
     <string name="recognition_match_found">Rozpoznano utwór</string>
     <string name="recognition_resolving_youtube">Wyszukiwanie w YouTube Music…</string>
     <string name="recognition_not_on_youtube">Nie znaleziono dopasowania w YouTube Music</string>
-    <string name="search_in_app">Szukaj w Metrolist</string>
+    <string name="search_in_app">Szukaj w MusicHunt</string>
     <string name="recognition_listening_hint">Przybliż urządzenie do źródła muzyki</string>
     <string name="recognition_listening_internal_hint">Nasłuchiwanie dźwięku z urządzenia</string>
     <string name="no_recognized_songs_hint">Rozpoznane utwory pojawią się tutaj.</string>
@@ -2730,7 +2730,7 @@
     <string name="onboarding_continue_without_migration">Kontynuuj z pustą biblioteką</string>
     <string name="onboarding_migration_recovery_description">Możesz spróbować jeszcze raz albo zacząć z pustą biblioteką. Kopia zapasowa Twojej oryginalnej bazy zostanie bezpiecznie na tym urządzeniu — przywrócisz ją w dowolnym momencie po konfiguracji.</string>
     <string name="onboarding_migration_failed">Nie udało się przygotować biblioteki. Oryginalne dane zostały zachowane.</string>
-    <string name="onboarding_library_migrated_description">Twoje playlisty, historia, polubienia i dane biblioteki są gotowe do użycia w tej wersji Metrolist.</string>
+    <string name="onboarding_library_migrated_description">Twoje playlisty, historia, polubienia i dane biblioteki są gotowe do użycia w tej wersji MusicHunt.</string>
     <string name="onboarding_notifications_denied">Powiadomienia są wyłączone. Zawsze możesz je włączyć później w ustawieniach aplikacji w systemie Android albo wybrać „Nie”, żeby przejść dalej.</string>
     <string name="mini_player_video_prerequisite">Najpierw włącz Odtwarzaj teledyski w ustawieniach odtwarzania</string>
     <string name="download_folder_access_failed">Nie udało się zachować uprawnień dostępu do tego folderu. Wybierz folder z prawem do odczytu i zapisu.</string>
@@ -2756,11 +2756,11 @@
     <string name="updates_notification_settings">Ustawienia powiadomień Androida</string>
     <string name="widget_recognizer_open_result">Otwórz rozpoznany utwór</string>
     <string name="statistics_load_failed">Nie udało się odświeżyć statystyk. Spróbuj ponownie.</string>
-    <string name="desktop_platform_unsupported">Metrolist nie obsługuje tego systemu operacyjnego. Użyj systemu Windows 10 lub nowszego, macOS albo dystrybucji Linuksa innej niż Omarchy.</string>
-    <string name="desktop_omarchy_unsupported">Metrolist nie działa w systemie Omarchy. Użyj innej dystrybucji Linuksa, systemu Windows 10 lub nowszego albo systemu macOS.</string>
+    <string name="desktop_platform_unsupported">MusicHunt nie obsługuje tego systemu operacyjnego. Użyj systemu Windows 10 lub nowszego, macOS albo dystrybucji Linuksa innej niż Omarchy.</string>
+    <string name="desktop_omarchy_unsupported">MusicHunt nie działa w systemie Omarchy. Użyj innej dystrybucji Linuksa, systemu Windows 10 lub nowszego albo systemu macOS.</string>
     <string name="learn_more">Dowiedz się więcej</string>
     <string name="shortcut_toggle_expanded">Rozwiń lub zwiń odtwarzacz</string>
-    <string name="desktop_display_unavailable">Aplikacja Metrolist nie mogła połączyć się z ekranem X tej sesji. Uruchom ją w sesji pulpitu z ustawioną zmienną DISPLAY.</string>
+    <string name="desktop_display_unavailable">Aplikacja MusicHunt nie mogła połączyć się z ekranem X tej sesji. Uruchom ją w sesji pulpitu z ustawioną zmienną DISPLAY.</string>
     <string name="webkit_install_hint">Wbudowane logowanie wymaga WebKitGTK 4.1 (%1$s). Zainstaluj go za pomocą systemowego menedżera pakietów.</string>
     <string name="webkit_install_command">Zainstaluj poleceniem:\n%1$s</string>
     <string name="webkit_appimage_hint">Wersje AppImage również używają systemowych bibliotek WebKitGTK do logowania.</string>
@@ -2773,7 +2773,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Głośność: %2$s</string>
-    <string name="download_folder_unavailable">Nie można użyć tego folderu. Wybierz folder z prawem do zapisu, do którego system lub piaskownica zezwala aplikacji Metrolist na dostęp.</string>
+    <string name="download_folder_unavailable">Nie można użyć tego folderu. Wybierz folder z prawem do zapisu, do którego system lub piaskownica zezwala aplikacji MusicHunt na dostęp.</string>
     <string name="window_maximize">Maksymalizuj</string>
     <string name="window_restore">Przywróć okno</string>
     <string name="equalizer_stream_unavailable">Korektor i przedwzmacniacz są niedostępne dla tego strumienia. Zmiany zostaną zastosowane podczas odtwarzania obsługiwanego utworu.</string>
@@ -2793,7 +2793,7 @@
     <string name="youtube_request_failed_http">YouTube Music nie może zrealizować żądania (HTTP %1$d). Spróbuj ponownie później.</string>
     <string name="search_load_more_failed">Nie udało się wczytać kolejnych wyników.</string>
     <string name="discord_error_activity_rejected">Discord nie mógł odczytać tej aktywności. Zmień ustawienia Rich Presence i odśwież.</string>
-    <string name="discord_error_gateway_configuration">Discord odrzucił konfigurację połączenia. Zaktualizuj Metrolist przed kolejną próbą.</string>
+    <string name="discord_error_gateway_configuration">Discord odrzucił konfigurację połączenia. Zaktualizuj MusicHunt przed kolejną próbą.</string>
     <string name="discord_preview_buttons_adjusted">Discord skraca długie etykiety przycisków i pomija przyciski ze zbyt długimi linkami. Ten podgląd pokazuje przyciski, które zostaną wysłane.</string>
     <string name="discord_presence_status_warning">Gdy funkcja Rich Presence jest włączona, wysyła do Discorda status „Dostępny”. Może on zastąpić status „Niewidoczny” lub „Nie przeszkadzać”, nawet po zatrzymaniu odtwarzania.</string>
     <string name="discord_refresh_queued">Odświeżenie statusu dodano do kolejki.</string>
@@ -2828,8 +2828,8 @@
     <string name="theme_color_rose">Różowy</string>
     <string name="theme_color_red">Czerwony</string>
     <string name="theme_color_gold">Złoty</string>
-    <string name="backup_unsupported_format">Ta wersja Metrolist nie obsługuje formatu tej kopii zapasowej.</string>
-    <string name="backup_unsupported_database">Ta wersja Metrolist nie obsługuje wersji bazy danych zawartej w tej kopii zapasowej.</string>
+    <string name="backup_unsupported_format">Ta wersja MusicHunt nie obsługuje formatu tej kopii zapasowej.</string>
+    <string name="backup_unsupported_database">Ta wersja MusicHunt nie obsługuje wersji bazy danych zawartej w tej kopii zapasowej.</string>
     <string name="backup_too_large">Kopia zapasowa przekracza obsługiwany limit rozmiaru lub liczby wpisów.</string>
     <string name="backup_invalid_data">Nie udało się odczytać lub zweryfikować kopii zapasowej. Może być uszkodzona lub zawierać nieobsługiwane dane.</string>
     <string name="search_history_removal_failed">Nie udało się wyczyścić historii wyszukiwania na koncie. Spróbuj ponownie po nawiązaniu połączenia.</string>
@@ -2915,7 +2915,7 @@
     <string name="keep_paused_on_song_change">Zachowaj wstrzymanie przy zmianie utworu</string>
     <string name="keep_paused_on_song_change_description">Pozostaje w stanie wstrzymania po pominięciu lub wybraniu innego utworu na tym urządzeniu</string>
     <string name="play_alongside_other_apps">Odtwarzaj równolegle z innymi aplikacjami</string>
-    <string name="play_alongside_other_apps_description">Utrzymuje odtwarzanie muzyki, gdy inne aplikacje odtwarzają dźwięk lub korzystają z mikrofonu. Aplikacja Metrolist nie będzie żądać priorytetu dźwięku.</string>
+    <string name="play_alongside_other_apps_description">Utrzymuje odtwarzanie muzyki, gdy inne aplikacje odtwarzają dźwięk lub korzystają z mikrofonu. Aplikacja MusicHunt nie będzie żądać priorytetu dźwięku.</string>
     <string name="error_audio_output_unavailable">Wyjście audio jest niedostępne. Sprawdź systemowe ustawienia dźwięku, a następnie spróbuj odtworzyć ponownie.</string>
     <string name="playlist_removed_from_youtube">Ta playlista nie jest już dostępna w YouTube Music i została usunięta z Twojej biblioteki. Pobrane utwory są nadal dostępne.</string>
     <string name="mini_player_cookie_artwork">Okładka w kształcie ciastka</string>
@@ -2949,7 +2949,7 @@
     <string name="settings_appearance_overview">Motyw, czcionki i wygląd odtwarzacza</string>
     <string name="settings_android_auto_overview">Playlisty w samochodzie i miejsce docelowe szybkiego dodawania</string>
     <string name="settings_about_overview">Współtwórcy, odnośniki społeczności i licencje</string>
-    <string name="settings_supported_links_overview">Wybierz, które linki YouTube otwierają się w Metrolist</string>
+    <string name="settings_supported_links_overview">Wybierz, które linki YouTube otwierają się w MusicHunt</string>
     <string name="settings_equalizer_overview">Presety dźwięku, pasma częstotliwości i profile</string>
     <string name="settings_fonts_overview">Wybór i import czcionek</string>
     <string name="settings_artwork_overview">Animowane okładki, źródła okładek i jakość wideo</string>
@@ -2965,7 +2965,7 @@
     <string name="settings_listen_together_overview">Serwer, prośby o dołączenie i propozycje utworów</string>
     <string name="settings_device_connect_overview">Urządzenia w pobliżu, parowanie i zdalne odtwarzanie</string>
     <string name="settings_release_overview">Informacje o wydaniu i opcje instalacji</string>
-    <string name="settings_notification_access_summary">Wybierz powiadomienia, na które Android zezwala aplikacji Metrolist</string>
+    <string name="settings_notification_access_summary">Wybierz powiadomienia, na które Android zezwala aplikacji MusicHunt</string>
     <string name="settings_crash_reports_summary">Czytaj i udostępniaj zapisane raporty awarii</string>
     <string name="settings_content_language_summary">Język wyszukiwania i rekomendacji w YouTube Music</string>
     <string name="settings_content_country_summary">Region list przebojów i rekomendacji w YouTube Music</string>
@@ -2985,7 +2985,7 @@
     <string name="settings_mini_player_progress_summary">Pokaż postęp odtwarzania wokół okładki w miniodtwarzaczu</string>
     <string name="settings_normalization_summary">Wyrównaj głośność utworów, aby uniknąć dużych różnic</string>
     <string name="settings_loudness_target_summary">Ustaw docelową głośność przy włączonej normalizacji dźwięku</string>
-    <string name="settings_stop_on_close_summary">Zatrzymuje odtwarzanie po usunięciu aplikacji Metrolist z ostatnich aplikacji. Na Android TV odtwarzanie jest również wstrzymywane po opuszczeniu aplikacji.</string>
+    <string name="settings_stop_on_close_summary">Zatrzymuje odtwarzanie po usunięciu aplikacji MusicHunt z ostatnich aplikacji. Na Android TV odtwarzanie jest również wstrzymywane po opuszczeniu aplikacji.</string>
     <string name="settings_screen_awake_summary">Wybierz, czy odtwarzacz lub teksty utrzymują włączony ekran</string>
     <string name="settings_translation_mode_summary">Tłumacz słowa lub zapisz ich wymowę w docelowym systemie pisma</string>
     <string name="settings_translation_provider_summary">Wybierz usługę tłumaczącą teksty</string>
@@ -3004,7 +3004,7 @@
     <string name="settings_reset_download_folder_summary">Użyj domyślnego folderu dla pobranych utworów</string>
     <string name="settings_diagnostic_logs_summary">Czytaj i kopiuj dziennik diagnostyczny aplikacji</string>
     <string name="settings_log_directory_summary">Przeglądaj zapisane dzienniki w menedżerze plików</string>
-    <string name="settings_check_releases_summary">Sprawdź na GitHubie, czy jest nowsza wersja Metrolist</string>
+    <string name="settings_check_releases_summary">Sprawdź na GitHubie, czy jest nowsza wersja MusicHunt</string>
     <string name="settings_share_apk_summary">Udostępnij pakiet zainstalowanej aplikacji jako plik</string>
     <string name="settings_system_font_summary">Użyj czcionki dostarczonej przez system operacyjny</string>
     <string name="settings_thumbnail_shape_summary">Wybierz kształt okładek w rozwiniętym odtwarzaczu</string>
@@ -3028,17 +3028,17 @@
     <string name="ai_translation_failed_invalid">Tłumaczenie przez AI nie powiodło się: nieprawidłowa odpowiedź</string>
     <string name="ai_translation_failed_incomplete">Tłumaczenie przez AI nie powiodło się: niepełna odpowiedź</string>
     <string name="ai_setup_summary">Czytaj teksty utworów w Twoim języku. Bezpłatnie i bez konta.</string>
-    <string name="ai_setup_intro">Aplikacja Metrolist może wyświetlać tłumaczenie pod każdym wersem utworu. AI tworzy je w trakcie słuchania.</string>
+    <string name="ai_setup_intro">Aplikacja MusicHunt może wyświetlać tłumaczenie pod każdym wersem utworu. AI tworzy je w trakcie słuchania.</string>
     <string name="ai_setup_language">Przetłumacz na</string>
-    <string name="ai_setup_free_facts">Usługa jest bezpłatna i nie wymaga konta. Aplikacja Metrolist wysyła tekst utworu do internetowej usługi AI %1$s, która może go zachować.</string>
-    <string name="ai_setup_openrouter_facts">Zalogowano do OpenRouter. Bezpłatne konto pozwala wykonać około %1$d żądań dziennie, a długi utwór może wykorzystać więcej niż jedno. Aplikacja Metrolist wysyła tekst utworu do OpenRouter, który przekazuje go firmie AI mogącej go zachować.</string>
+    <string name="ai_setup_free_facts">Usługa jest bezpłatna i nie wymaga konta. Aplikacja MusicHunt wysyła tekst utworu do internetowej usługi AI %1$s, która może go zachować.</string>
+    <string name="ai_setup_openrouter_facts">Zalogowano do OpenRouter. Bezpłatne konto pozwala wykonać około %1$d żądań dziennie, a długi utwór może wykorzystać więcej niż jedno. Aplikacja MusicHunt wysyła tekst utworu do OpenRouter, który przekazuje go firmie AI mogącej go zachować.</string>
     <string name="ai_setup_turn_on">Włącz tłumaczenie</string>
     <string name="ai_setup_checking">Sprawdzanie, czy wszystko działa…</string>
     <string name="ai_setup_use_openrouter">Użyj konta OpenRouter</string>
     <string name="ai_setup_use_free">Użyj bezpłatnej usługi bez konta</string>
-    <string name="ai_setup_openrouter_intro">OpenRouter to serwis udostępniający aplikacjom dostęp do AI. Aby połączyć go z aplikacją Metrolist:</string>
+    <string name="ai_setup_openrouter_intro">OpenRouter to serwis udostępniający aplikacjom dostęp do AI. Aby połączyć go z aplikacją MusicHunt:</string>
     <string name="ai_setup_openrouter_step_open">1. Otwórz OpenRouter w przeglądarce i zaloguj się lub utwórz bezpłatne konto.</string>
-    <string name="ai_setup_openrouter_step_copy">2. Zezwól aplikacji Metrolist na dostęp. OpenRouter wyświetli kod — skopiuj go.</string>
+    <string name="ai_setup_openrouter_step_copy">2. Zezwól aplikacji MusicHunt na dostęp. OpenRouter wyświetli kod — skopiuj go.</string>
     <string name="ai_setup_openrouter_step_paste">3. Wróć tutaj i wklej kod.</string>
     <string name="ai_setup_openrouter_open">Otwórz OpenRouter</string>
     <string name="ai_setup_openrouter_open_again">Otwórz OpenRouter ponownie</string>
@@ -3067,7 +3067,7 @@
     <string name="discord_time_left">Pozostało: %1$s</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">MusicHunt Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">Zaczęło się od „Odtwórz”.</string>
     <string name="wrapped_time_heading">Dobrze spędzony czas</string>
@@ -3106,8 +3106,8 @@
     <string name="car_lights_enable">Włącz oświetlenie samochodu</string>
     <string name="car_lights_enable_description">Przesyłaj kolory motywu do oświetlenia samochodu przez Bluetooth</string>
     <string name="car_lights_auto_connect">Łącz automatycznie</string>
-    <string name="car_lights_auto_connect_description">Łącz się z zapisanym oświetleniem w zasięgu, gdy Metrolist jest uruchomiony</string>
-    <string name="car_lights_auto_connect_description_legacy">Łącz się, gdy aplikacja Metrolist jest otwarta lub odtwarza muzykę. Android 10 i 11 ograniczają skanowanie w tle.</string>
+    <string name="car_lights_auto_connect_description">Łącz się z zapisanym oświetleniem w zasięgu, gdy MusicHunt jest uruchomiony</string>
+    <string name="car_lights_auto_connect_description_legacy">Łącz się, gdy aplikacja MusicHunt jest otwarta lub odtwarza muzykę. Android 10 i 11 ograniczają skanowanie w tle.</string>
     <string name="car_lights_zone_all">Kolor światła</string>
     <string name="car_lights_status">Stan</string>
     <string name="car_lights_status_off">Brak połączenia</string>
@@ -3143,13 +3143,13 @@
     <string name="car_lights_send_now">Wyślij kolory teraz</string>
     <string name="car_lights_send_now_description">Wyślij ponownie bieżące kolory motywu</string>
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
-    <string name="linux_audio_legacy_fallback">Metrolist używa systemu PipeWire do odtwarzania dźwięku w Linuksie. PipeWire jest niedostępny, więc odtwarzanie korzysta ze starszego wyjścia audio. Użytkownicy PulseAudio mogą dalej słuchać lub przejść na PipeWire.</string>
+    <string name="linux_audio_legacy_fallback">MusicHunt używa systemu PipeWire do odtwarzania dźwięku w Linuksie. PipeWire jest niedostępny, więc odtwarzanie korzysta ze starszego wyjścia audio. Użytkownicy PulseAudio mogą dalej słuchać lub przejść na PipeWire.</string>
     <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
     <string name="remote_api_title">Zdalne API</string>
     <string name="settings_remote_api_overview">Pozwala skryptom i asystentom AI zarządzać playlistami oraz odtwarzaniem</string>
     <string name="remote_api_enable">Włącz zdalne API</string>
     <string name="remote_api_summary">Pozwala skryptom i asystentom AI wyszukiwać utwory, tworzyć i edytować playlisty oraz sterować odtwarzaniem przez HTTP. Każdy klient wymaga własnego tokena dostępu.</string>
-    <string name="remote_api_footer">API działa, gdy aplikacja Metrolist jest otwarta. Domyślnie mogą się łączyć tylko aplikacje na tym urządzeniu.</string>
+    <string name="remote_api_footer">API działa, gdy aplikacja MusicHunt jest otwarta. Domyślnie mogą się łączyć tylko aplikacje na tym urządzeniu.</string>
     <string name="remote_api_failed">Nie udało się uruchomić zdalnego API</string>
     <string name="remote_api_mcp">Adapter MCP</string>
     <string name="remote_api_mcp_summary">Udostępnia również Model Context Protocol dla asystentów AI. Korzysta z tych samych klientów i uprawnień co API.</string>
@@ -3169,7 +3169,7 @@
     <string name="remote_api_new_token_done">Gotowe</string>
     <string name="remote_api_client_last_used">Ostatnio użyto: %1$s</string>
     <string name="remote_api_client_never_used">Nigdy nie użyto</string>
-    <string name="remote_api_local_network_denied">Inne urządzenia nie mogą połączyć się z aplikacją Metrolist bez uprawnienia dostępu do sieci lokalnej. Zezwól na nie w ustawieniach systemowych, aby włączyć tę opcję.</string>
+    <string name="remote_api_local_network_denied">Inne urządzenia nie mogą połączyć się z aplikacją MusicHunt bez uprawnienia dostępu do sieci lokalnej. Zezwól na nie w ustawieniach systemowych, aby włączyć tę opcję.</string>
     <string name="remote_api_revoke">Unieważnij</string>
     <string name="remote_api_revoke_message">Klient %1$s zostanie rozłączony i nie będzie mógł się już połączyć. Tej operacji nie można cofnąć.</string>
 </resources>

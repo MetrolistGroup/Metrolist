@@ -330,7 +330,7 @@
     <string name="devmode_already_active" translatable="true">डेभलपर मोड पहिले नै सक्रिय छ</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">डिस्कर्ड रिच प्रेजेन्स</string>
-    <string name="discord_listen_to_metrolist">Metrolist सुन्नुहोस</string>
+    <string name="discord_listen_to_metrolist">MusicHunt सुन्नुहोस</string>
     <string name="discord_login_description">आफ्नो Discord खाता जोड्नुहोस्</string>
     <string name="discord_rich_presence">रिच प्रेजेन्स</string>
     <string name="discord_state">स्थिति</string>
@@ -340,7 +340,7 @@
     <string name="discord_status_not_initialized">प्रारम्भ नभएको</string>
     <string name="discord_status_authorized">अनुमति दिइएको</string>
     <string name="discord_error_denied">डिस्कोर्ड द्वारा अनुमति अस्वीकृत गरियो।</string>
-    <string name="discord_error_connection_failed">डिसकर्डसँग कनेक्ट गर्न सकिएन। Metrolistले स्वतः पुनः प्रयास गर्नेछ।</string>
+    <string name="discord_error_connection_failed">डिसकर्डसँग कनेक्ट गर्न सकिएन। MusicHuntले स्वतः पुनः प्रयास गर्नेछ।</string>
     <string name="discord_error_no_browser">डिस्कर्ड अनुमति खोल्न कुनै एप उपलब्ध छैन।</string>
     <string name="discord_error_token_exchange_failed">टोकन विनिमय विफल भयो। फेरि प्रयास गर्नुहोस्।</string>
     <string name="discord_error_token_refresh_failed">टोकन रिफ्रेश असफल भयो। फेरि लग इन गर्नुहोस्।</string>
@@ -379,8 +379,8 @@
     <string name="settings_application_about">एप्लिकेसन बारेमा</string>
     <string name="settings_open_supported_links_title">समर्थित लिन्कहरू खोल्नुहोस्</string>
     <string name="settings_updates_title">अपडेटहरू</string>
-    <string name="settings_updates_available_description">नयाँ Metrolist अपडेट उपलब्ध छ</string>
-    <string name="settings_about_title">Metrolist बारेमा</string>
+    <string name="settings_updates_available_description">नयाँ MusicHunt अपडेट उपलब्ध छ</string>
+    <string name="settings_about_title">MusicHunt बारेमा</string>
     <string name="settings_search_placeholder">सेटिङ्स खोज्नुहोस्</string>
     <string name="settings_search_no_results">कुनै सेटिङहरू भेटिएन</string>
     <string name="settings_search_no_results_desc">%1$sको लागि कुनै मिलान भेटिएन</string>
@@ -404,7 +404,7 @@
     <string name="app_icon_original">मूल</string>
     <string name="app_icon_static">स्थिर</string>
     <string name="app_font_choose">फन्ट फाइल छान्नुहोस्</string>
-    <string name="app_font_picker_desc">TTF वा OTF फाइल छान्नुहोस्। Metrolist ले यसलाई निजी एप स्टोरेजमा प्रतिलिपि गर्छ।</string>
+    <string name="app_font_picker_desc">TTF वा OTF फाइल छान्नुहोस्। MusicHunt ले यसलाई निजी एप स्टोरेजमा प्रतिलिपि गर्छ।</string>
     <string name="app_font_system">सिस्टम डिफ़ॉल्ट</string>
     <string name="app_font_applied">प्रयोगमा %1$s</string>
     <string name="app_font_invalid">त्यो फन्ट प्रयोग गर्न सकिएन। २० मेगाबाइट भन्दा सानो मान्य TTF वा OTF फाइल छान्नुहोस्।</string>
@@ -530,7 +530,7 @@
     <string name="backup_restore_title">ब्याकअप र आयात</string>
     <string name="spotify_sign_in">Spotify मा लग इन गर्नुहोस्</string>
     <string name="spotify_sign_in_again">फेरि लग इन गर्नुहोस्</string>
-    <string name="spotify_choose_playlists_supporting">Metrolist मा import गर्न चाहनुहुने प्लेलिस्टहरू छान्नुहोस्।</string>
+    <string name="spotify_choose_playlists_supporting">MusicHunt मा import गर्न चाहनुहुने प्लेलिस्टहरू छान्नुहोस्।</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d प्लेलिस्ट चयन गरिएको</item>
         <item quantity="other">%1$d प्लेलिस्टहरू चयन गरिएका</item>
@@ -556,7 +556,7 @@
         <item quantity="other">%1$dवटा गीत आयात गरिए</item>
     </plurals>
     <string name="backup_restore_export_desc">सेटिङ्गहरू, लाइब्रेरी डेटाबेस, प्लेलिस्टहरू, लाइकहरू, र इतिहासलाई जिप फाइलमा निर्यात गर्नुहोस्</string>
-    <string name="backup_restore_import_desc">Metrolist को ब्याकअप पुनर्स्थापना गर्नुहोस्। सफल पुनर्स्थापना पछि एप पुनः सुरु हुनेछ।</string>
+    <string name="backup_restore_import_desc">MusicHunt को ब्याकअप पुनर्स्थापना गर्नुहोस्। सफल पुनर्स्थापना पछि एप पुनः सुरु हुनेछ।</string>
     <string name="backup_restore_busy">काम भइरहेको छ…</string>
     <string name="foreign_import_title">अर्को एपबाट आयात गर्नुहोस्</string>
     <string name="foreign_import_desc">InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic वा Prism को ब्याकअपबाट लाइक, प्लेलिस्ट र सुनेको इतिहास थप्नुहोस्। तपाईंको हालको लाइब्रेरी कायमै रहन्छ।</string>
@@ -587,7 +587,7 @@
     <string name="listenbrainz_connect_title">ListenBrainz जोड्नुहोस्</string>
     <string name="listenbrainz_user_token">प्रयोगकर्ता टोकन</string>
     <string name="scrobble_create_account">खाता बनाउनुहोस्</string>
-    <string name="restore_database_incompatible">यो ब्याकअपले %1$d संस्करणको डाटाबेस प्रयोग गर्छ, तर यो एपले %2$d संस्करणसम्म मात्र समर्थन गर्छ। Metrolist अपडेट गरेर फेरि प्रयास गर्नुहोस्।</string>
+    <string name="restore_database_incompatible">यो ब्याकअपले %1$d संस्करणको डाटाबेस प्रयोग गर्छ, तर यो एपले %2$d संस्करणसम्म मात्र समर्थन गर्छ। MusicHunt अपडेट गरेर फेरि प्रयास गर्नुहोस्।</string>
     <string name="restore_failed_detail">%1$s हुँदा बैकअप पुनर्स्थापन गर्न सकिएन।\n\nकारण: %2$s</string>
     <string name="restore_error_unknown">थप विवरण उपलब्ध छैन।</string>
     <string name="restore_stage_reading_backup">बैकप फाइल पढिँदै छ</string>
@@ -684,31 +684,31 @@
     <string name="updates_title">एप अपडेट</string>
     <string name="updates_check">अपडेटहरू खोज्नुहोस्</string>
     <string name="updates_checking">अपडेटहरू खोज्दै…</string>
-    <string name="updates_no_updates">Metrolist अप टु डेट छ</string>
+    <string name="updates_no_updates">MusicHunt अप टु डेट छ</string>
     <string name="updates_error">अपडेटहरू खोज्न सकिएन</string>
-    <string name="updates_status_current">Metrolist %1$s मा अपडेट गरियो</string>
+    <string name="updates_status_current">MusicHunt %1$s मा अपडेट गरियो</string>
     <string name="updates_auto_check">अपडेटहरू स्वचालित रूपमा खोज्नुहोस्</string>
     <string name="updates_notifications">अपडेट सूचनाहरू सक्रिय गरनुहोस</string>
     <string name="updates_changelogs">परिवर्तनहरू</string>
     <string name="updates_last_check">अपडेटको पछिल्लो सफल खोज</string>
     <string name="updates_pending_title">अपेक्षित अपडेट</string>
-    <string name="updates_version">Metrolist संस्करण</string>
+    <string name="updates_version">MusicHunt संस्करण</string>
     <string name="updates_size">अपडेट आकार</string>
     <string name="updates_date">मिति</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
     <string name="updates_changelog">परिवर्तनहरू</string>
     <string name="updates_install">स्थापना</string>
     <string name="updates_retry">फेरि प्रयास गर्नुहोस्</string>
-    <string name="updates_available_title">Metrolist %1$s उपलब्ध छ</string>
+    <string name="updates_available_title">MusicHunt %1$s उपलब्ध छ</string>
     <string name="updates_available_message">अपडेट डाउनलोड गर्न र Android को इन्स्टलरमा जान अपडेटमा ट्याप गर्नुहोस्।</string>
     <string name="updates_changelog_preview">नयाँ के छ</string>
     <string name="updates_pending_parenthetical">(अपडेट प्रतीक्षामा)</string>
     <string name="update_pending">अपडेट प्रतीक्षामा</string>
     <string name="updates_action">अपडेट</string>
-    <string name="updates_notification_title">Metrolist %1$s तयार छ</string>
+    <string name="updates_notification_title">MusicHunt %1$s तयार छ</string>
     <string name="updates_notification_text">अपडेट डाउनलोड र इन्स्टल गर्न थिच्नुहोस्</string>
     <string name="updates_channel_name">एप अपडेटहरु</string>
-    <string name="updates_channel_description">नयाँ Metrolist संस्करणहरू बारेमा सूचनाहरू</string>
+    <string name="updates_channel_description">नयाँ MusicHunt संस्करणहरू बारेमा सूचनाहरू</string>
     <string name="updates_download_failed">अपडेट डाउनलोड गर्न सकिएन।</string>
     <string name="updates_digest_failed">डाउनलोड गरिएको अपडेट GitHub को checksum सँग मेल खाएन।</string>
     <string name="updates_installer_failed">Android को प्याकेज इन्स्टलर उपलब्ध छैन वा यो डिभाइसमा एप इन्स्टलेशन प्रतिबन्धित छ।</string>
@@ -749,7 +749,7 @@
     <string name="device_connect_available">उपलब्ध</string>
     <!-- Crash report -->
     <!-- Side Menu -->
-    <string name="side_menu_welcome">Metrolist मा स्वागत छ</string>
+    <string name="side_menu_welcome">MusicHunt मा स्वागत छ</string>
     <!-- Android UI strings -->
     <string name="action_cannot_be_undone">यो कार्य पूर्ववत गर्न सकिँदैन।</string>
     <string name="add">थप्नुहोस्</string>
@@ -988,8 +988,8 @@
     <string name="onboarding_migration_title">तपाईंको v13 लाइब्रेरी यहाँ छ</string>
     <string name="onboarding_migration_description">हामीले एउटा छुट्टै Metrolist डाटाबेस फेला पार्‍यौँ। प्लेलिस्टहरू, इतिहास, लाइकहरू र लाइब्रेरीसम्बन्धी डेटा यहीँ माइग्रेट गर्नुहोस्। माइग्रेसन असफल भएमा तपाईंको मूल डाटाबेस पुनः प्राप्त गर्न सकिनेछ।</string>
     <string name="onboarding_migration_complete_title">तपाईंको खाता स्थानान्तरण भयो</string>
-    <string name="onboarding_migration_complete_description">तपाईंको खाता, प्लेलिस्टहरू, सुनाइ इतिहास, लाइकहरू र लाइब्रेरीको डेटा Metrolist को यस संस्करणमा तयार छन्।</string>
-    <string name="onboarding_crash_reports_title">Metrolist सुधार्न मद्दत गर्नुहोस्</string>
+    <string name="onboarding_migration_complete_description">तपाईंको खाता, प्लेलिस्टहरू, सुनाइ इतिहास, लाइकहरू र लाइब्रेरीको डेटा MusicHunt को यस संस्करणमा तयार छन्।</string>
+    <string name="onboarding_crash_reports_title">MusicHunt सुधार्न मद्दत गर्नुहोस्</string>
     <string name="onboarding_crash_reports_description">Sentry मार्फत वैकल्पिक डायग्नोस्टिक्स साझा गर्नुहोस्, ताकि हामी समस्याहरू छिटो पहिचान गरेर समाधान गर्न सकौँ। तपाईं यसलाई सेटिङ्समा जुनसुकै बेला परिवर्तन गर्न सक्नुहुन्छ।</string>
     <string name="onboarding_notifications_title">सूचनाहरू अनुमति दिनुहोस्</string>
     <string name="onboarding_notifications_description">प्लेब्याक र डाउनलोडका लागि सूचनाहरू सक्रिय गर्नुहोस्।</string>
@@ -1005,7 +1005,7 @@
     <string name="onboarding_finish_title">सबै तयार छ</string>
     <string name="onboarding_finish_description">सेटअप पूरा भयो। सुन्न सुरु गर्नुहोस् वा पहिले आफ्नो खाता र डेटा ल्याउनुहोस्।</string>
     <string name="onboarding_restore_backup">ब्याकअपबाट पुनर्स्थापना गर्नुहोस्</string>
-    <string name="onboarding_settings_hint">Metrolist लाई आफूअनुकूल बनाउन माथिल्लो दायाँपट्टिको मेनुबाट सेटिङ्स खोल्नुहोस्।</string>
+    <string name="onboarding_settings_hint">MusicHunt लाई आफूअनुकूल बनाउन माथिल्लो दायाँपट्टिको मेनुबाट सेटिङ्स खोल्नुहोस्।</string>
     <string name="onboarding_no_saved_accounts">कुनै जोडिएका खाताहरू भेटिएनन्।</string>
     <string name="onboarding_account_picture">%1$s को प्रोफाइल तस्बिर</string>
     <!-- Discord Rich Presence (Gateway) -->
@@ -1031,7 +1031,7 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Metrolist ब्याकअप पुनर्स्थापना गर्नुहोस्</string>
+    <string name="onboarding_backup_picker_title">MusicHunt ब्याकअप पुनर्स्थापना गर्नुहोस्</string>
     <string name="onboarding_backup_picker_error">ब्याकअप छनोट गर्ने विन्डो खोल्न सकिएन: %1$s</string>
     <string name="onboarding_backup_restore_failed">पुनर्स्थापना असफल भयो: %1$s</string>
     <!-- Desktop: misc -->
@@ -1098,7 +1098,7 @@
     <string name="import_notification_channel_name">प्लेलिस्ट आयातहरू</string>
     <string name="import_notification_in_progress">"%1$s" इम्पोर्ट गरिँदै</string>
     <string name="import_duplicate_playlist_import_anyway">तैपनि आयात गर्नुहोस्</string>
-    <string name="startup_error_title">Metrolist सुरु गर्दा त्रुटि</string>
+    <string name="startup_error_title">MusicHunt सुरु गर्दा त्रुटि</string>
     <!-- Player control button labels -->
     <string name="video_viewer">भिडियो दर्शक</string>
     <string name="open_miniplayer">मिनी प्लेयर खोल्नुहोस्</string>
@@ -1123,7 +1123,7 @@
     <string name="available_devices">उपलब्ध उपकरणहरू</string>
     <string name="no_device_connected">कुनै उपकरण जडान भएको छैन</string>
     <string name="no_device_found">कुनै उपकरण फेला परेन</string>
-    <string name="no_compatible_devices">Google Cast, FCast, DLNA वा Metrolist सँग मिल्ने कुनै उपकरण फेला परेन।</string>
+    <string name="no_compatible_devices">Google Cast, FCast, DLNA वा MusicHunt सँग मिल्ने कुनै उपकरण फेला परेन।</string>
     <string name="show_player_cast_button">कास्ट बटन देखाउनुहोस्</string>
     <string name="show_player_video_button">अडियो/भिडियो चयनकर्ता देखाउनुहोस्</string>
     <string name="onboarding_language_lyrics_description">एपको भाषा र गीतका शब्द देखाउने तरिका छान्नुहोस्।</string>
@@ -1170,7 +1170,7 @@
     <string name="onboarding_continue_without_migration">खाली लाइब्रेरीसँग अघि बढ्नुहोस्</string>
     <string name="onboarding_migration_recovery_description">तपाईं फेरि प्रयास गर्न वा खाली लाइब्रेरीसँग अघि बढ्न सक्नुहुन्छ। मूल डेटाबेसको पुनर्स्थापना प्रतिलिपि यस उपकरणमा सुरक्षित रहनेछ। सेटअपपछि ब्याकअप पुनर्स्थापना गर्न सक्नुहुन्छ।</string>
     <string name="onboarding_migration_failed">तपाईंको लाइब्रेरी तयार गर्न सकिएन। मूल डेटा सुरक्षित राखिएको छ।</string>
-    <string name="onboarding_library_migrated_description">तपाईंका प्लेलिस्टहरू, इतिहास, लाइकहरू र लाइब्रेरीको डेटा Metrolist को यस संस्करणमा तयार छन्।</string>
+    <string name="onboarding_library_migrated_description">तपाईंका प्लेलिस्टहरू, इतिहास, लाइकहरू र लाइब्रेरीको डेटा MusicHunt को यस संस्करणमा तयार छन्।</string>
     <string name="onboarding_notifications_denied">सूचनाहरू बन्द छन्। पछि Android को एप सेटिङमा सक्रिय गर्न सक्नुहुन्छ वा अघि बढ्न “होइन” रोज्नुहोस्।</string>
     <string name="mini_player_video_prerequisite">पहिले प्लेब्याक सेटिङमा “सङ्गीत भिडियोहरू प्ले गर्नुहोस्” सक्रिय गर्नुहोस्</string>
     <string name="download_folder_access_failed">यस फोल्डरको पहुँच अनुमति सुरक्षित गर्न सकिएन। पढ्न र लेख्न मिल्ने फोल्डर रोज्नुहोस्।</string>
@@ -1195,9 +1195,9 @@
     <string name="updates_notification_settings">Android सूचना सेटिङ</string>
     <string name="widget_recognizer_open_result">पहिचान गरिएको गीत खोल्नुहोस्</string>
     <string name="statistics_load_failed">तथ्याङ्क रिफ्रेस गर्न सकिएन। फेरि प्रयास गर्नुहोस्।</string>
-    <string name="desktop_platform_unsupported">Metrolist ले यो अपरेटिङ सिस्टमलाई समर्थन गर्दैन। Windows 10 वा त्यसपछिको संस्करण, macOS वा Omarchy बाहेकको Linux वितरण प्रयोग गर्नुहोस्।</string>
+    <string name="desktop_platform_unsupported">MusicHunt ले यो अपरेटिङ सिस्टमलाई समर्थन गर्दैन। Windows 10 वा त्यसपछिको संस्करण, macOS वा Omarchy बाहेकको Linux वितरण प्रयोग गर्नुहोस्।</string>
     <string name="shortcut_toggle_expanded">विस्तारित प्लेयर देखाउनुहोस् वा लुकाउनुहोस्</string>
-    <string name="desktop_display_unavailable">Metrolist यस सत्रको X डिस्प्लेमा जडान हुन सकेन। DISPLAY सेट गरिएको डेस्कटप सत्रबाट यसलाई सुरु गर्नुहोस्।</string>
+    <string name="desktop_display_unavailable">MusicHunt यस सत्रको X डिस्प्लेमा जडान हुन सकेन। DISPLAY सेट गरिएको डेस्कटप सत्रबाट यसलाई सुरु गर्नुहोस्।</string>
     <string name="webkit_install_hint">एपभित्रै साइन इन गर्न WebKitGTK 4.1 (%1$s) चाहिन्छ। आफ्नो सिस्टमको प्याकेज व्यवस्थापकबाट स्थापना गर्नुहोस्।</string>
     <string name="webkit_install_command">यो आदेशबाट स्थापना गर्नुहोस्:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage संस्करणहरूले पनि साइन इन गर्न सिस्टमका WebKitGTK लाइब्रेरीहरू प्रयोग गर्छन्।</string>
@@ -1210,7 +1210,7 @@
     <string name="video_stats_latency_value">%1$s मिलिसेकेन्ड</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s एमबी (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | आवाज: %2$s</string>
-    <string name="download_folder_unavailable">यो फोल्डर प्रयोग गर्न सकिएन। सिस्टम वा स्यान्डबक्सले Metrolist लाई पहुँच दिने, लेख्न मिल्ने फोल्डर रोज्नुहोस्।</string>
+    <string name="download_folder_unavailable">यो फोल्डर प्रयोग गर्न सकिएन। सिस्टम वा स्यान्डबक्सले MusicHunt लाई पहुँच दिने, लेख्न मिल्ने फोल्डर रोज्नुहोस्।</string>
     <string name="window_maximize">अधिकतम बनाउनुहोस्</string>
     <string name="window_restore">सञ्झ्यालको आकार पुनर्स्थापना गर्नुहोस्</string>
     <string name="equalizer_stream_unavailable">यो स्ट्रिममा इक्वलाइजर र प्रिअ्याम्प उपलब्ध छैनन्। समर्थित गीत बज्दा परिवर्तनहरू लागू हुन्छन्।</string>
@@ -1224,7 +1224,7 @@
     <string name="queue_youtube_history_paused_desc">अफलाइन हुँदा सुनेका गीतहरूको विवरण क्युमा राख्न सुन्ने इतिहास फेरि सक्रिय गर्नुहोस्</string>
     <string name="search_online_failed">अनलाइन खोज्न सकिएन। आफ्नो जडान जाँचेर फेरि प्रयास गर्नुहोस्।</string>
     <string name="search_load_more_failed">थप नतिजाहरू लोड गर्न सकिएन।</string>
-    <string name="discord_error_gateway_configuration">Discord ले जडानको कन्फिगरेसन अस्वीकार गर्‍यो। फेरि प्रयास गर्नुअघि Metrolist अपडेट गर्नुहोस्।</string>
+    <string name="discord_error_gateway_configuration">Discord ले जडानको कन्फिगरेसन अस्वीकार गर्‍यो। फेरि प्रयास गर्नुअघि MusicHunt अपडेट गर्नुहोस्।</string>
     <string name="discord_preview_buttons_adjusted">Discord ले बटनका लामा नामहरू छोट्याउँछ र धेरै लामा लिङ्क भएका बटनहरू हटाउँछ। यो पूर्वावलोकनमा पठाइने बटनहरू देखाइएका छन्।</string>
     <string name="discord_presence_status_warning">रिच प्रेजेन्सले Discord मा अनलाइन स्थिति पठाउँछ। यसले अदृश्य वा बाधा नदिनुहोस् स्थिति बदल्न सक्छ, गीत बज्न रोकिएपछि पनि।</string>
     <string name="discord_refresh_queued">उपस्थिति रिफ्रेस गर्ने अनुरोध क्युमा राखियो।</string>
@@ -1259,8 +1259,8 @@
     <string name="theme_color_rose">गुलाबी</string>
     <string name="theme_color_red">रातो</string>
     <string name="theme_color_gold">सुनौलो</string>
-    <string name="backup_unsupported_format">Metrolist को यस संस्करणले यो ब्याकअप ढाँचालाई समर्थन गर्दैन।</string>
-    <string name="backup_unsupported_database">Metrolist को यस संस्करणले यो ब्याकअपमा भएको डेटाबेस संस्करणलाई समर्थन गर्दैन।</string>
+    <string name="backup_unsupported_format">MusicHunt को यस संस्करणले यो ब्याकअप ढाँचालाई समर्थन गर्दैन।</string>
+    <string name="backup_unsupported_database">MusicHunt को यस संस्करणले यो ब्याकअपमा भएको डेटाबेस संस्करणलाई समर्थन गर्दैन।</string>
     <string name="backup_too_large">ब्याकअपको आकार वा प्रविष्टिहरूको सङ्ख्या समर्थित सीमाभन्दा बढी छ।</string>
     <string name="backup_invalid_data">ब्याकअप पढ्न वा प्रमाणित गर्न सकिएन। यो बिग्रिएको हुन सक्छ वा यसमा असमर्थित डेटा हुन सक्छ।</string>
     <string name="search_history_removal_failed">खाताको खोज इतिहास हटाउन सकिएन। जडान भएपछि फेरि प्रयास गर्नुहोस्।</string>

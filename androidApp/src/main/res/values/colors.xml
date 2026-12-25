@@ -3,7 +3,7 @@
     <color name="startup_background">@android:color/background_light</color>
     <color name="teal_200">#FF03DAC5</color>
     <color name="teal_700">#FF018786</color>
-    <color name="ic_launcher_background">#FF000000</color>
+    <color name="ic_launcher_background">#FF4B22B5</color>
     <color name="ic_launcher_glyph">#FFFFFFFF</color>
     <color name="app_icon_aurum_dark_background">#09090A</color>
     <color name="app_icon_deep_teal_background">#0B4A44</color>

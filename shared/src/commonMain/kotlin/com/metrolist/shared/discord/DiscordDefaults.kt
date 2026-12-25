@@ -24,7 +24,10 @@ object DiscordDefaults {
     const val DETAILS_TEMPLATE = "{song.name}"
     const val ALBUM_TEMPLATE = "{album.name}"
 
-    internal const val DISCORD_APP_ID = "1447278780795064401"
+    internal const val DISCORD_APP_ID = BuildConfig.DISCORD_APP_ID
+
+    /** Discord login needs an application ID supplied at build time. */
+    val isConfigured: Boolean = DISCORD_APP_ID.isNotEmpty()
     internal const val API = "https://discord.com/api/v10"
     internal val userAgent = "DiscordBot ($PROJECT_URL, ${BuildConfig.APP_VERSION})"
 

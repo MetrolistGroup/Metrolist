@@ -86,7 +86,7 @@ class AndroidPlayerPlatformServices(
     override fun copyText(text: String): Boolean {
         val clipboard = context.getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager ?: return false
         return try {
-            clipboard.setPrimaryClip(ClipData.newPlainText("Metrolist", text))
+            clipboard.setPrimaryClip(ClipData.newPlainText("MusicHunt", text))
             true
         } catch (_: SecurityException) {
             Toast.makeText(context, R.string.clipboard_copy_failed, Toast.LENGTH_SHORT).show()

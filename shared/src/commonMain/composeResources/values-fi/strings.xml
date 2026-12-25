@@ -142,7 +142,7 @@
     <string name="save">Tallenna</string>
     <string name="edit_playlist">Muokkaa soittolistaa</string>
     <string name="edit_playlist_cover">Muokkaa soittolistan kuvaa</string>
-    <string name="playlist_cover_local">Vain Metrolistissa</string>
+    <string name="playlist_cover_local">Vain MusicHuntissa</string>
     <string name="playlist_cover_local_description">Vaihda kansikuvaa tällä laitteella vaihtamatta sitä Youtube Musicissa.</string>
     <string name="playlist_cover_youtube">Synkronoi Youtube Musicin kanssa</string>
     <string name="edit_playlist_cover_note">Tililläsi täytyy olla puhelinnumero ja sen täytyy olla todennettu Youtube Musicissa vaihtaaksesi soittolistan kuvan</string>
@@ -371,7 +371,7 @@
     <string name="devmode_already_active" translatable="true">Kehittäjätila on jo käytössä</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Kuuntele Metrolistillä</string>
+    <string name="discord_listen_to_metrolist">Kuuntele MusicHuntillä</string>
     <string name="discord_login_description">Yhdistä Discord-tilisi</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Tila</string>
@@ -382,7 +382,7 @@
     <string name="discord_status_authorized">Valtuutettu</string>
     <string name="discord_activity_sharing_hint">Jos muut eivät nää musiikkiasi, valitse "Jaa oma toiminta" Discordin asetuksissa.</string>
     <string name="discord_error_denied">Discord eväsi valtuutuksen.</string>
-    <string name="discord_error_connection_failed">Discordiin yhdistäminen epäonnistui. Metrolist yrittää automaattisesti uudelleen.</string>
+    <string name="discord_error_connection_failed">Discordiin yhdistäminen epäonnistui. MusicHunt yrittää automaattisesti uudelleen.</string>
     <string name="discord_error_no_browser">Discordin valtuutuksen käsittelyyn sopivaa selainta ei löytynyt.</string>
     <string name="discord_browsing">Selataan</string>
     <string name="discord_error_token_exchange_failed">Avainten vaihto epäonnistui. Yritä uudestaan.</string>
@@ -423,7 +423,7 @@
     <string name="settings_open_supported_links_title">Avaa tuetut linkit</string>
     <string name="settings_updates_title">Päivitykset</string>
     <string name="settings_updates_available_description">Uusi päivitys on saatavilla</string>
-    <string name="settings_about_title">Tietoja Metrolististä</string>
+    <string name="settings_about_title">Tietoja MusicHuntistä</string>
     <string name="metro_easter_egg_enabled">🚇 Tervetuloa Metroon! Varo junan ja laiturin välistä rakoa.</string>
     <string name="metro_easter_egg_disabled">Metrotila laitettiin pois päältä</string>
     <string name="metro_easter_egg_title">Metrotila</string>
@@ -468,7 +468,7 @@
     <string name="app_icon_original">Alkuperäinen</string>
     <string name="app_icon_static">Static</string>
     <string name="app_font_choose">Valitse fonttitiedosto</string>
-    <string name="app_font_picker_desc">Valitse TTF- tai OTF-tiedosto. Metrolist kopioi sen omaan sovellustallennustilaansa.</string>
+    <string name="app_font_picker_desc">Valitse TTF- tai OTF-tiedosto. MusicHunt kopioi sen omaan sovellustallennustilaansa.</string>
     <string name="app_font_system">Järjestelmän oletus</string>
     <string name="app_font_applied">Käytössä: %1$s</string>
     <string name="app_font_invalid">Fonttia ei voi käyttää. Valitse kelvollinen TTF- tai OTF-tiedosto, joka on pienempi kuin 20 MB.</string>
@@ -633,7 +633,7 @@
     <string name="backup_restore_title">Varmuuskopiointi ja palautus</string>
     <string name="spotify_sign_in">Kirjaudu sisään Spotifyhin</string>
     <string name="spotify_sign_in_again">Kirjaudu uudelleen sisään</string>
-    <string name="spotify_choose_playlists_supporting">Valitse soittolistat, jotka haluat tuoda Metrolistiin.</string>
+    <string name="spotify_choose_playlists_supporting">Valitse soittolistat, jotka haluat tuoda MusicHuntiin.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d soittolista valittu</item>
         <item quantity="other">%1$d soittolistaa valittu</item>
@@ -661,7 +661,7 @@
     <string name="backup_restore_export_desc">Vie asetukset, kirjaston tietokanta, soittolistat, tykkäykset ja historia zip-tiedostoon</string>
     <string name="backup_share_title">Jaa varmuuskopio</string>
     <string name="backup_share_desc">Luo varmuuskopio ja jaa se suoraan toiseen sovellukseen</string>
-    <string name="backup_restore_import_desc">Tuo Metrolist-varmuuskopio. Sovellus käynnistyy uudelleen onnistuneen tuonnin jälkeen.</string>
+    <string name="backup_restore_import_desc">Tuo MusicHunt-varmuuskopio. Sovellus käynnistyy uudelleen onnistuneen tuonnin jälkeen.</string>
     <string name="backup_restore_busy">Työskennellään…</string>
     <string name="automatic_backup">Automaattinen varmuuskopiointi</string>
     <string name="automatic_backup_description">Luo automaattisesti paikallisen varmuuskopion ja säilyttää 10 viimeisintä versiota.</string>
@@ -669,7 +669,7 @@
     <string name="automatic_backup_daily">Joka päivä</string>
     <string name="automatic_backup_weekly">Joka viikko</string>
     <string name="automatic_backup_monthly">Joka kuukausi</string>
-    <string name="automatic_backup_location">Varmuuskopiot säilytetään tällä laitteella. Mobiilikäyttöjärjestelmät saattavat lykätä varmuuskopiointia. Tietokoneella varmuuskopioita luodaan vain Metrolistin ollessa auki.</string>
+    <string name="automatic_backup_location">Varmuuskopiot säilytetään tällä laitteella. Mobiilikäyttöjärjestelmät saattavat lykätä varmuuskopiointia. Tietokoneella varmuuskopioita luodaan vain MusicHuntin ollessa auki.</string>
     <string name="automatic_backup_restore">Palauta automaattinen varmuuskopio</string>
     <string name="automatic_backup_restore_empty">Ei automaattisia varmuuskopioita saatavilla.</string>
     <string name="automatic_backup_restore_desc">Valitse palautettava automaattinen varmuuskopio.</string>
@@ -685,7 +685,7 @@
     <string name="foreign_import_error_generic">Varmuuskopion tuonti epäonnistui</string>
     <string name="backup_sensitive_title">Arkaluonteinen varmuuskopio</string>
     <string name="backup_sensitive_message">Varmuuskopiot sisältävät API-avaimesi, kirjautumistietosi, todennusevästeet, istunnon tunnisteet ja muita arkaluonteisia tietoja. Kuka tahansa tämän tiedoston saanut voi käyttää tilejäsi. Säilytä se turvallisesti äläkä koskaan jaa sitä.</string>
-    <string name="restore_in_progress">Tuodaan varmuuskopiota...\nMetrolist käynnistyy automaattisesti uudelleen.</string>
+    <string name="restore_in_progress">Tuodaan varmuuskopiota...\nMusicHunt käynnistyy automaattisesti uudelleen.</string>
     <string name="scrobble_tap_to_disconnect">Klikkaa katkaistaksesi yhteyden</string>
     <string name="scrobble_enable">Scrobblaaminen</string>
     <string name="scrobble_now_playing">Nyt kuunnellaan -päivitykset</string>
@@ -706,7 +706,7 @@
     <string name="listenbrainz_now_playing_description">Näytä kuuntelussa oleva kappale ListenBrainzissa</string>
     <string name="listenbrainz_connect_title">Yhdistä ListenBrainz</string>
     <string name="listenbrainz_user_token">Käyttäjätoken</string>
-    <string name="restore_database_incompatible">Tämä varmuuskopio käyttää tietokantaversiota %1$d, mutta nykyinen sovellus ei tue uudempia versioita kuin %2$d. Päivitä Metrolist ja yritä uudelleen.</string>
+    <string name="restore_database_incompatible">Tämä varmuuskopio käyttää tietokantaversiota %1$d, mutta nykyinen sovellus ei tue uudempia versioita kuin %2$d. Päivitä MusicHunt ja yritä uudelleen.</string>
     <string name="restore_failed_detail">Varmuuskopion tuonti epäonnistui vaiheessa %1$s.\n\nSyy: %2$s</string>
     <string name="restore_error_unknown">Lisätietoja ei ole saatavilla.</string>
     <string name="restore_stage_reading_backup">Luetaan varmuuskopiotiedostoa</string>
@@ -801,9 +801,9 @@
     <string name="updates_title">Sovelluspäivitykset</string>
     <string name="updates_check">Hae päivityksiä</string>
     <string name="updates_checking">Haetaan päivityksiä…</string>
-    <string name="updates_no_updates">Metrolist on ajan tasalla</string>
+    <string name="updates_no_updates">MusicHunt on ajan tasalla</string>
     <string name="updates_error">Päivitysten hakeminen epäonnistui</string>
-    <string name="updates_status_current">Päivitetty Metrolistin versioon %1$s</string>
+    <string name="updates_status_current">Päivitetty MusicHuntin versioon %1$s</string>
     <string name="updates_auto_check">Hae päivityksiä automaattisesti</string>
     <string name="updates_notifications">Päivitysilmoitukset</string>
     <string name="updates_changelogs">Muutoslokit</string>
@@ -811,28 +811,28 @@
     <string name="updates_pending_title">Odottava päivitys</string>
     <string name="updates_installing_title">Asennetaan päivitystä</string>
     <string name="updates_installing_description">Ladataan ja asennetaan päivitys</string>
-    <string name="updates_version">Metrolistin versio</string>
+    <string name="updates_version">MusicHuntin versio</string>
     <string name="updates_size">Päivityksen koko</string>
     <string name="updates_date">Päivämäärä</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
     <string name="updates_changelog">Muutosloki</string>
     <string name="updates_install">Asenna</string>
     <string name="updates_retry">Yritä uudelleen</string>
-    <string name="updates_available_title">Metrolist %1$s on saatavilla</string>
+    <string name="updates_available_title">MusicHunt %1$s on saatavilla</string>
     <string name="updates_available_message">Klikkaa "Päivitä" ladataksesi päivityksen ja jatkaaksesi Androidin asentajapalveluun.</string>
     <string name="updates_changelog_preview">Uutuudet</string>
     <string name="updates_pending_parenthetical">(päivitys odottamassa)</string>
     <string name="update_pending">Päivitys odottamassa</string>
     <string name="updates_action">Päivitä</string>
-    <string name="updates_notification_title">Metrolist %1$s on valmiina</string>
+    <string name="updates_notification_title">MusicHunt %1$s on valmiina</string>
     <string name="updates_notification_text">Klikkaa ladataksesi ja asentaaksesi päivityksen</string>
     <string name="updates_channel_name">Sovelluspäivitykset</string>
-    <string name="updates_channel_description">Ilmoituksia Metrolistin uusista versioista</string>
+    <string name="updates_channel_description">Ilmoituksia MusicHuntin uusista versioista</string>
     <string name="updates_download_failed">Päivityksen lataaminen epäonnistui.</string>
     <string name="updates_digest_failed">Ladatun päivityksen tarkistussumma ei vastannut GitHubin tarkistussummaa.</string>
     <string name="updates_installer_failed">Androidin asentajapalvelu ei ole saatavilla tai sovellusten asentaminen on rajoitettu tällä laitteella.</string>
     <string name="updates_release_unavailable">Tämä versio ei sisällä sopivaa APK-tiedostoa.</string>
-    <string name="updates_release_notes_title">Uutuuksia Metrolistin versiossa %1$s</string>
+    <string name="updates_release_notes_title">Uutuuksia MusicHuntin versiossa %1$s</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">Laiteyhteydet</string>
     <string name="device_connect_summary">Yhdistä luotetut laitteet lähiverkossasi. Yhteydet ovat salattuja.</string>
@@ -866,7 +866,7 @@
     <string name="device_connect_available">Saatavilla</string>
     <!-- Crash report -->
     <!-- Side Menu -->
-    <string name="side_menu_welcome">Tervetuloa Metrolistiin</string>
+    <string name="side_menu_welcome">Tervetuloa MusicHuntiin</string>
     <!-- Android UI strings -->
     <string name="action_cannot_be_undone">Tätä toimintoa ei voi peruuttaa.</string>
     <string name="add">Lisää</string>
@@ -1399,7 +1399,7 @@
     <string name="play_pause">Toista/pysäytä</string>
     <string name="next">Seuraava</string>
     <string name="not_playing">Mikään ei soi</string>
-    <string name="tap_to_play">Klikkaa avataksesi Metrolistin</string>
+    <string name="tap_to_play">Klikkaa avataksesi MusicHuntin</string>
     <string name="widget_description">Musiikkisoitinwidgetti ohjaimilla</string>
     <string name="turntable_widget_description">Pyöreä kansikuvawidgetti ohjaimilla</string>
     <string name="widget_music_player">Soitin</string>
@@ -1490,8 +1490,8 @@
     <string name="onboarding_migration_title">V13-kirjastosi on täällä</string>
     <string name="onboarding_migration_description">Löysimme erillisen Metrolist-tietokannan. Voit tuoda soittolistat, historian, tykkäykset ja kirjastosi. Alkuperäinen tietokanta säilyy, mikäli tuonti epäonnistuisi.</string>
     <string name="onboarding_migration_complete_title">Tilisi tuotiin</string>
-    <string name="onboarding_migration_complete_description">Tilisi, soittolistasi, historiasi, tykkäyksesi ja kirjastosi ovat nyt käytettävissä Metrolistin tässä versiossa.</string>
-    <string name="onboarding_crash_reports_title">Auta parantamaan Metrolistia</string>
+    <string name="onboarding_migration_complete_description">Tilisi, soittolistasi, historiasi, tykkäyksesi ja kirjastosi ovat nyt käytettävissä MusicHuntin tässä versiossa.</string>
+    <string name="onboarding_crash_reports_title">Auta parantamaan MusicHuntia</string>
     <string name="onboarding_crash_reports_description">Voit auttaa meitä puuttumaan ongelmiin jakamalla lokeja Sentryn kautta. Voit muuttaa tätä milloin tahansa asetuksissa.</string>
     <string name="onboarding_notifications_title">Salli ilmoitukset</string>
     <string name="onboarding_notifications_description">Ota käyttöön ilmoitukset toistolle ja latauksille.</string>
@@ -1508,7 +1508,7 @@
     <string name="onboarding_finish_description">Käyttöönotto valmistui. Ala kuuntelemaan tai tuo ensin tilisi ja tietosi.</string>
     <string name="finish">Lopeta</string>
     <string name="onboarding_restore_backup">Tuo varmuuskopio</string>
-    <string name="onboarding_settings_hint">Muuta Metrolistin asetuksia oikean yläkulman valikosta.</string>
+    <string name="onboarding_settings_hint">Muuta MusicHuntin asetuksia oikean yläkulman valikosta.</string>
     <string name="onboarding_no_saved_accounts">Yhdistettyjä tilejä ei löytynyt.</string>
     <string name="onboarding_account_picture">%1$s-profiilikuva</string>
     <string name="migrated">Tuotu</string>
@@ -1588,7 +1588,7 @@
     <string name="settings_floating_search">Leijuva haku</string>
     <string name="settings_floating_search_description">Avaa haun korostetussa ponnahdusikkunassa</string>
     <string name="settings_system_window_frame">Järjestelmän kehykset</string>
-    <string name="settings_system_window_frame_description">Käyttää järjestelmän ikkunaa Metrolistin muokkausten sijaan. Vaatii uudelleenkäynnistyksen.</string>
+    <string name="settings_system_window_frame_description">Käyttää järjestelmän ikkunaa MusicHuntin muokkausten sijaan. Vaatii uudelleenkäynnistyksen.</string>
     <string name="settings_disable_wayland_fix">Poista Waylandin skaalauksen korjaus käytöstä</string>
     <string name="settings_disable_wayland_fix_description">Poista skaalauksen automaattinen tunnistaminen käytöstä Waylandissa. Vaatii uudelleenkäynnistyksen.</string>
     <string name="settings_crop_album_art">Rajaa kansikuvat</string>
@@ -1661,7 +1661,7 @@
     <string name="menu_keyboard_shortcuts">Pikanäppäimet</string>
     <string name="menu_application_logs">Sovelluslokit</string>
     <string name="menu_report_issue">Ilmoita ongelmasta…</string>
-    <string name="menu_about_metrolist">Tietoja Metrolististä</string>
+    <string name="menu_about_metrolist">Tietoja MusicHuntistä</string>
     <string name="menu_song">Kappale</string>
     <string name="menu_stop">Pysäytä</string>
     <string name="menu_go_to_current_song">Siirry nykyiseen kappaleeseen</string>
@@ -1731,7 +1731,7 @@
     <string name="sensitive_backup">Arkaluonteinen varmuuskopio</string>
     <string name="restore_backup_confirm">Palauta varmuuskopio?</string>
     <string name="restore">Palauta</string>
-    <string name="restoring_backup">Tuodaan varmuuskopiota...\nMetrolist käynnistyy automaattisesti uudelleen.</string>
+    <string name="restoring_backup">Tuodaan varmuuskopiota...\nMusicHunt käynnistyy automaattisesti uudelleen.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">Piilotetut kohteet (%1$d)</string>
@@ -1743,7 +1743,7 @@
     <string name="privacy_policy">Lue yksityisyyskäytäntömme</string>
     <string name="log_in">Kirjaudu sisään</string>
     <string name="restore_from_backup">Tuo varmuuskopio</string>
-    <string name="onboarding_backup_picker_title">Palauta Metrolist-varmuuskopio</string>
+    <string name="onboarding_backup_picker_title">Palauta MusicHunt-varmuuskopio</string>
     <string name="onboarding_backup_picker_error">Varmuuskopiovalitsimen avaaminen epäonnistui: %1$s</string>
     <string name="onboarding_backup_restore_failed">Tuonti epäonnistui: %1$s</string>
     <!-- Desktop: misc -->
@@ -1846,12 +1846,12 @@
     </plurals>
     <!-- Desktop: misc additions for i18n -->
     <string name="app_data">Sovellusdata</string>
-    <string name="backup_picker_title">Palauta Metrolist-varmuuskopio</string>
-    <string name="create_backup_dialog_title">Luo Metrolist-varmuuskopio</string>
+    <string name="backup_picker_title">Palauta MusicHunt-varmuuskopio</string>
+    <string name="create_backup_dialog_title">Luo MusicHunt-varmuuskopio</string>
     <string name="backup_created">Varmuuskopio luotu</string>
     <string name="backup_failed">Varmuuskopio epäonnistui: %1$s</string>
     <string name="could_not_open_file_picker">Tiedostoselaimen avaaminen epäonnistui: %1$s</string>
-    <string name="restore_replaces_data">Tämä korvaa nykyiset asetuksesi, tunnuksesi, tilisi ja kirjastosi. Metrolist tulee käynnistymään uudelleen.</string>
+    <string name="restore_replaces_data">Tämä korvaa nykyiset asetuksesi, tunnuksesi, tilisi ja kirjastosi. MusicHunt tulee käynnistymään uudelleen.</string>
     <string name="create_backup_countdown">Luo varmuuskopio (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">Kuinka se toimii</string>
@@ -1928,7 +1928,7 @@
     <string name="tray_show_window">Näytä ikkuna</string>
     <string name="tray_show_miniplayer">Näytä minisoitin</string>
     <string name="tray_settings">Asetukset</string>
-    <string name="tray_quit_metrolist">Sulje Metrolist</string>
+    <string name="tray_quit_metrolist">Sulje MusicHunt</string>
     <!-- Desktop: Discord login -->
     <string name="sign_in_discord">Kirjaudu sisään Discordiin</string>
     <string name="discord_sign_in_unavailable">Discord-kirjautuminen ei ole saatavilla</string>
@@ -2057,7 +2057,7 @@
     <string name="import_error_no_library_matches">Yhdellekään kappaleelle ei löytynyt vastaavuuksia</string>
     <string name="import_error_generic">Tuonti epäonnistui</string>
     <string name="import_source_youtube_music">Youtube Music</string>
-    <string name="startup_error_title">Metrolistin käynnistysvirhe</string>
+    <string name="startup_error_title">MusicHuntin käynnistysvirhe</string>
     <!-- Player control button labels -->
     <string name="video_viewer">Videosoitin</string>
     <string name="subtitles">Tekstitykset</string>
@@ -2149,7 +2149,7 @@
     <string name="no_device_connected">Ei yhdistettyjä laitteita</string>
     <string name="no_other_devices_nearby">Lähistöltä ei löydetty muita laitteita</string>
     <string name="no_device_found">Laitteita ei löytynyt</string>
-    <string name="no_compatible_devices">Google Cast-, FCast-, DLNA- tai Metrolist-yhteensopivia laiteita ei löytynyt.</string>
+    <string name="no_compatible_devices">Google Cast-, FCast-, DLNA- tai MusicHunt-yhteensopivia laiteita ei löytynyt.</string>
     <string name="playlist_order_original">Soittolistan järjestys</string>
     <string name="show_player_cast_button">Suoratoistopainike</string>
     <string name="show_player_video_button">Äänen ja videon valitsin</string>
@@ -2172,7 +2172,7 @@
     <string name="no_match_found">Vastaavuuksia ei löytynyt</string>
     <string name="recognition_error">Tunnistusvirhe</string>
     <string name="try_again">Yritä uudelleen</string>
-    <string name="play_on_app">Toista Metrolistillä</string>
+    <string name="play_on_app">Toista MusicHuntillä</string>
     <string name="re_listen">Nauhoita uudelleen</string>
     <!-- About screen -->
     <string name="stands_with_palestine">Tämä projekti tukee Palestiinaa</string>
@@ -2214,7 +2214,7 @@
     <string name="onboarding_continue_without_migration">Jatka tyhjällä kirjastolla</string>
     <string name="onboarding_migration_recovery_description">Voit yrittää uudelleen tai jatkaa tyhjällä kirjastolla. Alkuperäisen tietokantasi kopio säilytetään tällä laitteella. Voit palauttaa varmuuskopion käyttöönoton jälkeen.</string>
     <string name="onboarding_migration_failed">Kirjastosi valmistelu epäonnistui. Alkuperäiset tietosi on säilytetty.</string>
-    <string name="onboarding_library_migrated_description">Soittolistasi, historiasi, tykkäyksesi ja kirjastosi tiedot ovat valmiina tässä Metrolist-versiossa.</string>
+    <string name="onboarding_library_migrated_description">Soittolistasi, historiasi, tykkäyksesi ja kirjastosi tiedot ovat valmiina tässä MusicHunt-versiossa.</string>
     <string name="onboarding_notifications_denied">Ilmoitukset on poistettu käytöstä. Voit ottaa ne käyttöön myöhemmin Androidin sovellusasetuksissa tai jatkaa valitsemalla Ei.</string>
     <string name="mini_player_video_prerequisite">Ota ensin Toista musiikkivideot käyttöön toistoasetuksissa</string>
     <string name="download_folder_access_failed">Tämän kansion käyttöoikeutta ei voitu tallentaa. Valitse kansio, johon on luku- ja kirjoitusoikeus.</string>
@@ -2239,9 +2239,9 @@
     <string name="updates_notification_settings">Androidin ilmoitusasetukset</string>
     <string name="widget_recognizer_open_result">Avaa tunnistettu kappale</string>
     <string name="statistics_load_failed">Tilastojen päivitys epäonnistui. Yritä uudelleen.</string>
-    <string name="desktop_platform_unsupported">Metrolist ei tue tätä käyttöjärjestelmää. Käytä Windows 10:tä tai uudempaa, macOS:ää tai jotain muuta Linux-distroa kuin Omarchy.</string>
+    <string name="desktop_platform_unsupported">MusicHunt ei tue tätä käyttöjärjestelmää. Käytä Windows 10:tä tai uudempaa, macOS:ää tai jotain muuta Linux-distroa kuin Omarchy.</string>
     <string name="shortcut_toggle_expanded">Näytä tai piilota laajennettu soitin</string>
-    <string name="desktop_display_unavailable">Metrolist ei saanut yhteyttä tämän istunnon X-näyttöön. Käynnistä se työpöytäistunnosta, jossa DISPLAY on asetettu.</string>
+    <string name="desktop_display_unavailable">MusicHunt ei saanut yhteyttä tämän istunnon X-näyttöön. Käynnistä se työpöytäistunnosta, jossa DISPLAY on asetettu.</string>
     <string name="webkit_install_hint">Sisäänrakennettu kirjautuminen vaatii WebKitGTK 4.1:n (%1$s). Asenna se järjestelmäsi paketinhallinnalla.</string>
     <string name="webkit_install_command">Asenna komennolla:\n%1$s</string>
     <string name="webkit_appimage_hint">Myös AppImage-versiot käyttävät kirjautumiseen järjestelmän WebKitGTK-kirjastoja.</string>
@@ -2254,7 +2254,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s Mt (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Voimakkuus: %2$s</string>
-    <string name="download_folder_unavailable">Tätä kansiota ei voitu käyttää. Valitse kirjoitettava kansio, johon järjestelmä tai hiekkalaatikko sallii Metrolistin pääsyn.</string>
+    <string name="download_folder_unavailable">Tätä kansiota ei voitu käyttää. Valitse kirjoitettava kansio, johon järjestelmä tai hiekkalaatikko sallii MusicHuntin pääsyn.</string>
     <string name="window_maximize">Suurenna</string>
     <string name="window_restore">Palauta ikkuna</string>
     <string name="equalizer_stream_unavailable">Taajuuskorjain ja esivahvistin eivät ole käytettävissä tälle suoratoistolle. Muutokset tulevat voimaan, kun tuettua kappaletta toistetaan.</string>
@@ -2268,7 +2268,7 @@
     <string name="queue_youtube_history_paused_desc">Ota kuunteluhistoria taas käyttöön, jotta offline-kuuntelut tallennetaan jonoon</string>
     <string name="search_online_failed">Verkkohaku epäonnistui. Tarkista yhteys ja yritä uudelleen.</string>
     <string name="search_load_more_failed">Lisää tuloksia ei voitu ladata.</string>
-    <string name="discord_error_gateway_configuration">Discord hylkäsi yhteysasetukset. Päivitä Metrolist ennen uutta yritystä.</string>
+    <string name="discord_error_gateway_configuration">Discord hylkäsi yhteysasetukset. Päivitä MusicHunt ennen uutta yritystä.</string>
     <string name="discord_preview_buttons_adjusted">Discord lyhentää pitkiä painiketekstejä ja jättää pois painikkeet, joiden linkit ovat liian pitkiä. Tämä esikatselu näyttää lähetettävät painikkeet.</string>
     <string name="discord_presence_status_warning">Rich presence lähettää käyttöön otettaessa Discordiin Paikalla-tilan ja voi ohittaa Näkymätön- tai Älä häiritse -tilan myös toiston pysähtyessä</string>
     <string name="discord_refresh_queued">Läsnäolotietojen päivitys lisätty jonoon.</string>
@@ -2303,8 +2303,8 @@
     <string name="theme_color_rose">Vaaleanpunainen</string>
     <string name="theme_color_red">Punainen</string>
     <string name="theme_color_gold">Kulta</string>
-    <string name="backup_unsupported_format">Tämä Metrolist-versio ei tue tämän varmuuskopion muotoa.</string>
-    <string name="backup_unsupported_database">Tämä Metrolist-versio ei tue varmuuskopion tietokantaversiota.</string>
+    <string name="backup_unsupported_format">Tämä MusicHunt-versio ei tue tämän varmuuskopion muotoa.</string>
+    <string name="backup_unsupported_database">Tämä MusicHunt-versio ei tue varmuuskopion tietokantaversiota.</string>
     <string name="backup_too_large">Varmuuskopio ylittää sallitun koon tai merkintöjen määrän.</string>
     <string name="backup_invalid_data">Varmuuskopiota ei voitu lukea tai tarkistaa. Se saattaa olla vioittunut tai sisältää tietoja, joita ei tueta.</string>
     <string name="search_history_removal_failed">Tilin hakuhistoriaa ei voitu tyhjentää. Yritä uudelleen, kun verkkoyhteys on käytettävissä.</string>
@@ -2318,7 +2318,7 @@
     <string name="settings_appearance_overview">Teema, fontit ja soittimen ulkoasu</string>
     <string name="settings_android_auto_overview">Auton soittolistat ja pikalisäyksen kohde</string>
     <string name="settings_about_overview">Tekijät, yhteisön linkit ja lisenssit</string>
-    <string name="settings_supported_links_overview">Valitse, mitkä Youtube-linkit avataan Metrolistissä</string>
+    <string name="settings_supported_links_overview">Valitse, mitkä Youtube-linkit avataan MusicHuntissä</string>
     <string name="settings_equalizer_overview">Äänen esiasetukset, taajuuskaistat ja profiilit</string>
     <string name="settings_fonts_overview">Fonttien valinta ja tuonti</string>
     <string name="settings_artwork_overview">Animoidut kansikuvat, kuvalähteet ja videon laatu</string>
@@ -2334,7 +2334,7 @@
     <string name="settings_listen_together_overview">Palvelin, liittymispyynnöt ja kappale-ehdotukset</string>
     <string name="settings_device_connect_overview">Lähellä olevat laitteet, pariliitos ja etätoisto</string>
     <string name="settings_release_overview">Julkaisutiedot ja asennusvaihtoehdot</string>
-    <string name="settings_notification_access_summary">Valitse, mitkä ilmoitukset Android sallii Metrolistille</string>
+    <string name="settings_notification_access_summary">Valitse, mitkä ilmoitukset Android sallii MusicHuntille</string>
     <string name="settings_content_language_summary">Youtube Musicin haun ja suositusten kieli</string>
     <string name="settings_content_country_summary">Youtube Musicin listojen ja suositusten alue</string>
     <string name="settings_artist_icon_summary">Valitse profiilikuvat Youtubesta, Apple Musicista, Last.fm:stä tai omista kuvista</string>
@@ -2352,7 +2352,7 @@
     <string name="settings_mini_player_progress_summary">Näytä toiston eteneminen minisoittimen kansikuvan ympärillä</string>
     <string name="settings_normalization_summary">Tasaa kappaleiden äänenvoimakkuutta suurten erojen välttämiseksi</string>
     <string name="settings_loudness_target_summary">Aseta tavoitevoimakkuus, kun äänen normalisointi on käytössä</string>
-    <string name="settings_stop_on_close_summary">Pysäytä toisto, kun Metrolist poistetaan viimeksi käytetyistä sovelluksista</string>
+    <string name="settings_stop_on_close_summary">Pysäytä toisto, kun MusicHunt poistetaan viimeksi käytetyistä sovelluksista</string>
     <string name="settings_screen_awake_summary">Valitse, pitääkö soitin tai sanoitus näytön päällä</string>
     <string name="settings_translation_mode_summary">Käännä sanat tai kirjoita niiden ääntämys kohdekirjoitusjärjestelmällä</string>
     <string name="settings_translation_provider_summary">Valitse sanoitukset kääntävä palvelu</string>
@@ -2371,7 +2371,7 @@
     <string name="settings_reset_download_folder_summary">Käytä ladatuille kappaleille oletuskansiota</string>
     <string name="settings_diagnostic_logs_summary">Lue ja kopioi sovelluksen diagnostiikkaloki</string>
     <string name="settings_log_directory_summary">Selaa tallennettuja lokitiedostoja tiedostonhallinnassa</string>
-    <string name="settings_check_releases_summary">Etsi uudempaa Metrolist-versiota GitHubista</string>
+    <string name="settings_check_releases_summary">Etsi uudempaa MusicHunt-versiota GitHubista</string>
     <string name="settings_share_apk_summary">Jaa asennetun sovelluksen paketti tiedostona</string>
     <string name="settings_system_font_summary">Käytä käyttöjärjestelmän tarjoamaa fonttia</string>
     <string name="settings_thumbnail_shape_summary">Valitse kansikuvien muoto laajennetussa soittimessa</string>

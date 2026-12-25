@@ -23,6 +23,7 @@ local.properties
 .externalNativeBuild
 .cxx
 *.keystore
+*.jks
 !debug.keystore
 
 # Desktop

@@ -156,8 +156,8 @@ internal class FcastSession(
                 send(
                     OPCODE_INITIAL,
                     buildJsonObject {
-                        put("displayName", "Metrolist")
-                        put("appName", "Metrolist")
+                        put("displayName", "MusicHunt")
+                        put("appName", "MusicHunt")
                         put("appVersion", appVersion)
                     }.toString(),
                 )

@@ -128,7 +128,7 @@
     <string name="save">Simpan</string>
     <string name="edit_playlist">Ubah playlist</string>
     <string name="edit_playlist_cover">Edit sampul playlist</string>
-    <string name="playlist_cover_local">Hanya di Metrolist</string>
+    <string name="playlist_cover_local">Hanya di MusicHunt</string>
     <string name="playlist_cover_local_description">Ganti sampulnya di perangkat ini tanpa mengubah di YouTube Music.</string>
     <string name="playlist_cover_youtube">Sinkronkan dengan YouTube Music</string>
     <string name="edit_playlist_cover_note">Akun Anda harus tertaut ke nomor telepon dan terverifikasi di YouTube Music untuk mengubah sampul playlist</string>
@@ -335,7 +335,7 @@
     <string name="credits_creator_section">Kreator</string>
     <string name="devmode_already_active" translatable="true">Mode pengembang sudah aktif</string>
     <!-- Discord Settings -->
-    <string name="discord_listen_to_metrolist">Dengarkan Metrolist</string>
+    <string name="discord_listen_to_metrolist">Dengarkan MusicHunt</string>
     <string name="discord_login_description">Hubungkan akun Discord Anda</string>
     <string name="discord_state">Status</string>
     <string name="discord_button1_text_default">Dengarkan di YouTube Music</string>
@@ -344,7 +344,7 @@
     <string name="discord_status_not_initialized">Tidak terinisialisasi</string>
     <string name="discord_status_authorized">Terotorisasi</string>
     <string name="discord_error_denied">Otorisasi ditolak oleh Discord.</string>
-    <string name="discord_error_connection_failed">Tidak dapat terhubung ke Discord. Metrolist akan mencoba lagi secara otomatis.</string>
+    <string name="discord_error_connection_failed">Tidak dapat terhubung ke Discord. MusicHunt akan mencoba lagi secara otomatis.</string>
     <string name="discord_error_no_browser">Tidak ada aplikasi tersedia untuk membuka otorisasi Discord.</string>
     <string name="discord_error_token_exchange_failed">Pertukaran token gagal. Coba lagi.</string>
     <string name="discord_error_token_refresh_failed">Pembaruan token gagal. Masuk ulang.</string>
@@ -383,8 +383,8 @@
     <string name="settings_application_about">Aplikasi &amp; tentang</string>
     <string name="settings_open_supported_links_title">Buka tautan yang didukung</string>
     <string name="settings_updates_title">Pembaruan</string>
-    <string name="settings_updates_available_description">Pembaruan baru Metrolist tersedia</string>
-    <string name="settings_about_title">Tentang Metrolist</string>
+    <string name="settings_updates_available_description">Pembaruan baru MusicHunt tersedia</string>
+    <string name="settings_about_title">Tentang MusicHunt</string>
     <string name="devtools_render_backend_description">Perubahan akan berlaku setelah memulai ulang. Override untuk environment dan API rendering JVM diprioritaskan. Skiko dapat beralih ke opsi lain jika backend yang dipilih gagal diinisialisasi.</string>
     <string name="devtools_render_backend_auto">Otomatis</string>
     <string name="devtools_render_backend_software">Perangkat lunak</string>
@@ -412,7 +412,7 @@
     <string name="app_icon_original">Asli</string>
     <string name="app_icon_static">Statis</string>
     <string name="app_font_choose">Pilih file font</string>
-    <string name="app_font_picker_desc">Pilih file TTF atau OTF. Metrolist akan menyalinnya ke penyimpanan aplikasi pribadi.</string>
+    <string name="app_font_picker_desc">Pilih file TTF atau OTF. MusicHunt akan menyalinnya ke penyimpanan aplikasi pribadi.</string>
     <string name="app_font_system">Bawaan sistem</string>
     <string name="app_font_applied">Menggunakan %1$s</string>
     <string name="app_font_invalid">Tidak dapat menggunakan font tersebut. Pilih TTF atau OTF yang valid dengan ukuran dibawah 20 MB.</string>
@@ -545,7 +545,7 @@
     <string name="backup_restore_title">Cadangkan dan impor</string>
     <string name="spotify_sign_in">Masuk ke Spotify</string>
     <string name="spotify_sign_in_again">Masuk kembali</string>
-    <string name="spotify_choose_playlists_supporting">Pilih playlist yang ingin Anda impor ke Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">Pilih playlist yang ingin Anda impor ke MusicHunt.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="other">%1$d playlist dipilih</item>
     </plurals>
@@ -567,7 +567,7 @@
         <item quantity="other">%1$d lagu diimpor</item>
     </plurals>
     <string name="backup_restore_export_desc">Ekspor pengaturan, database koleksi, playlist, lagu yang disukai, dan riwayat ke file zip</string>
-    <string name="backup_restore_import_desc">Pulihkan cadangan Metrolist. Aplikasi akan dimulai ulang setelah pemulihan berhasil.</string>
+    <string name="backup_restore_import_desc">Pulihkan cadangan MusicHunt. Aplikasi akan dimulai ulang setelah pemulihan berhasil.</string>
     <string name="backup_restore_busy">Sedang memproses…</string>
     <string name="foreign_import_title">Impor dari app lain</string>
     <string name="foreign_import_desc">Impor daftar suka, playlist dan riwayat mendengarkan dari InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, atau Prism. Aplikasi akan tetap menyimpan koleksimu.</string>
@@ -576,7 +576,7 @@
     <string name="foreign_import_failed">Import gagal: %1$s</string>
     <string name="backup_sensitive_title">Cadangan sensitif</string>
     <string name="backup_sensitive_message">Cadangan berisi kunci API, kredensial akun, cookie autentikasi, token sesi, dan informasi sensitif lainnya. Siapa pun yang memiliki file ini dapat mengakses akun Anda. Simpanlah dengan aman. Jangan pernah membagikannya.</string>
-    <string name="restore_in_progress">Memulihkan cadangan Anda…\nMetrolist akan dimuat ulang secara otomatis.</string>
+    <string name="restore_in_progress">Memulihkan cadangan Anda…\nMusicHunt akan dimuat ulang secara otomatis.</string>
     <string name="scrobble_tap_to_disconnect">Tekan untuk memutuskan sambungan</string>
     <string name="scrobble_now_playing">Pembaruan sedang diputar</string>
     <string name="scrobble_connecting">Menghubungkan…</string>
@@ -597,7 +597,7 @@
     <string name="listenbrainz_connect_title">Hubungkan ListenBrainz</string>
     <string name="listenbrainz_user_token">Token pengguna</string>
     <string name="scrobble_create_account">Buat akun</string>
-    <string name="restore_database_incompatible">Cadangan ini menggunakan versi database %1$d, tetapi aplikasi ini hanya mendukung hingga versi %2$d. Perbarui Metrolist dan coba lagi.</string>
+    <string name="restore_database_incompatible">Cadangan ini menggunakan versi database %1$d, tetapi aplikasi ini hanya mendukung hingga versi %2$d. Perbarui MusicHunt dan coba lagi.</string>
     <string name="restore_failed_detail">Tidak dapat memulihkan cadangan pada tahap %1$s\n\nAlasan: %2$s</string>
     <string name="restore_error_unknown">Tidak ada detail tambahan yang tersedia.</string>
     <string name="restore_stage_reading_backup">Membaca file cadangan</string>
@@ -689,9 +689,9 @@
     <string name="updates_title">Pembaruan aplikasi</string>
     <string name="updates_check">Cek pembaruan</string>
     <string name="updates_checking">Memeriksa pembaruan…</string>
-    <string name="updates_no_updates">Metrolist sudah terbaru</string>
+    <string name="updates_no_updates">MusicHunt sudah terbaru</string>
     <string name="updates_error">Gagal memeriksa pembaruan</string>
-    <string name="updates_status_current">Diperbarui ke Metrolist %1$s</string>
+    <string name="updates_status_current">Diperbarui ke MusicHunt %1$s</string>
     <string name="updates_auto_check">Otomatis memeriksa pembaruan</string>
     <string name="updates_notifications">Notifikasi pembaruan</string>
     <string name="updates_share_app">Bagikan aplikasi</string>
@@ -702,28 +702,28 @@
     <string name="updates_pending_title">Pembaruan tertunda</string>
     <string name="updates_installing_title">Memasang pembaruan</string>
     <string name="updates_installing_description">Mengunduh dan memasang pembaruan</string>
-    <string name="updates_version">Versi Metrolist</string>
+    <string name="updates_version">Versi MusicHunt</string>
     <string name="updates_size">Ukuran pembaruan</string>
     <string name="updates_date">Tanggal</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
     <string name="updates_changelog">Catatan perubahan</string>
     <string name="updates_install">Instal</string>
     <string name="updates_retry">Coba lagi</string>
-    <string name="updates_available_title">Metrolist %1$s tersedia</string>
+    <string name="updates_available_title">MusicHunt %1$s tersedia</string>
     <string name="updates_available_message">Tekan Perbarui untuk mengunduh pembaruan dan melanjutkan ke Android installer.</string>
     <string name="updates_changelog_preview">Apa yang baru</string>
     <string name="updates_pending_parenthetical">(pembaruan tertunda)</string>
     <string name="update_pending">Pembaruan tertunda</string>
     <string name="updates_action">Perbarui</string>
-    <string name="updates_notification_title">Metrolist %1$s siap</string>
+    <string name="updates_notification_title">MusicHunt %1$s siap</string>
     <string name="updates_notification_text">Tekan untuk mengunduh dan instal pembaruan</string>
     <string name="updates_channel_name">Pembaruan aplikasi</string>
-    <string name="updates_channel_description">Notifikasi tentang versi baru Metrolist</string>
+    <string name="updates_channel_description">Notifikasi tentang versi baru MusicHunt</string>
     <string name="updates_download_failed">Pembaruan tidak dapat diunduh.</string>
     <string name="updates_digest_failed">Pembaruan yang diunduh tidak cocok dengan checksum GitHub.</string>
     <string name="updates_installer_failed">Android installer tidak tersedia atau instalasi aplikasi dibatasi pada perangkat ini.</string>
     <string name="updates_release_unavailable">Rilisan ini tidak menyertakan APK yang kompatibel.</string>
-    <string name="updates_release_notes_title">Apa yang baru di Metrolist %1$s</string>
+    <string name="updates_release_notes_title">Apa yang baru di MusicHunt %1$s</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_summary">Pasangkan perangkat tepercaya di jaringan lokal Anda. Koneksi terenkripsi.</string>
     <string name="device_connect_enable">Aktifkan</string>
@@ -756,7 +756,7 @@
     <string name="device_connect_available">Tersedia</string>
     <!-- Crash report -->
     <!-- Side Menu -->
-    <string name="side_menu_welcome">Selamat datang di Metrolist</string>
+    <string name="side_menu_welcome">Selamat datang di MusicHunt</string>
     <!-- Android UI strings -->
     <string name="action_cannot_be_undone">Aksi ini tidak dapat dikembalikan.</string>
     <string name="add">Tambah</string>
@@ -1267,7 +1267,7 @@
     <string name="play_pause">Putar/jeda</string>
     <string name="next">Berikutnya</string>
     <string name="not_playing">Tidak memutar lagu</string>
-    <string name="tap_to_play">Tekan untuk membuka Metrolist</string>
+    <string name="tap_to_play">Tekan untuk membuka MusicHunt</string>
     <string name="widget_description">Widget pemutar musik dengan kontrol pemutaran</string>
     <string name="turntable_widget_description">Widget artwork melingkar dengan kontrol pemutaran</string>
     <string name="widget_music_player">Pemutar musik</string>
@@ -1357,8 +1357,8 @@
     <string name="onboarding_migration_title">Koleksi v13 Anda ada di sini</string>
     <string name="onboarding_migration_description">Kami menemukan database Metrolist mandiri. Migrasikan playlist, riwayat mendengarkan, lagu yang disukai, dan data koleksi di tempat. Anda dapat memulihkan database asli jika migrasi gagal.</string>
     <string name="onboarding_migration_complete_title">Akun Anda telah dimigrasikan</string>
-    <string name="onboarding_migration_complete_description">Akun, playlist, riwayat mendengarkan, lagu yang disukai, dan data koleksi Anda sudah siap di versi Metrolist ini.</string>
-    <string name="onboarding_crash_reports_title">Bantu tingkatkan Metrolist</string>
+    <string name="onboarding_migration_complete_description">Akun, playlist, riwayat mendengarkan, lagu yang disukai, dan data koleksi Anda sudah siap di versi MusicHunt ini.</string>
+    <string name="onboarding_crash_reports_title">Bantu tingkatkan MusicHunt</string>
     <string name="onboarding_crash_reports_description">Bagikan diagnostik opsional melalui Sentry untuk membantu kami menemukan dan memperbaiki masalah. Anda dapat mengubahnya kapan saja di Pengaturan.</string>
     <string name="onboarding_notifications_title">Izinkan notifikasi</string>
     <string name="onboarding_notifications_description">Aktifkan notifikasi untuk pemutaran dan unduhan.</string>
@@ -1375,7 +1375,7 @@
     <string name="onboarding_finish_description">Penyiapan selesai. Mulai mendengarkan, atau bawa akun dan data Anda terlebih dahulu.</string>
     <string name="finish">Selesai</string>
     <string name="onboarding_restore_backup">Pulihkan dari cadangan</string>
-    <string name="onboarding_settings_hint">Buka Pengaturan di menu sudut kanan atas untuk menyesuaikan Metrolist.</string>
+    <string name="onboarding_settings_hint">Buka Pengaturan di menu sudut kanan atas untuk menyesuaikan MusicHunt.</string>
     <string name="onboarding_no_saved_accounts">Tidak ada akun terhubung yang ditemukan.</string>
     <string name="onboarding_account_picture">Foto profil %1$s</string>
     <string name="migrated">Termigrasi</string>
@@ -1523,7 +1523,7 @@
     <string name="menu_keyboard_shortcuts">Pintasan keyboard</string>
     <string name="menu_application_logs">Log aplikasi</string>
     <string name="menu_report_issue">Laporkan masalah…</string>
-    <string name="menu_about_metrolist">Tentang Metrolist</string>
+    <string name="menu_about_metrolist">Tentang MusicHunt</string>
     <string name="menu_song">Lagu</string>
     <string name="menu_go_to_current_song">Buka lagu yang diputar</string>
     <string name="menu_set_volume_maximum">Set volume ke maksimum</string>
@@ -1591,7 +1591,7 @@
     <string name="sensitive_backup">Cadangan sensitif</string>
     <string name="restore_backup_confirm">Pulihkan cadangan?</string>
     <string name="restore">Pulihkan</string>
-    <string name="restoring_backup">Memulihkan cadangan Anda…\nMetrolist akan memuat ulang sendirinya.</string>
+    <string name="restoring_backup">Memulihkan cadangan Anda…\nMusicHunt akan memuat ulang sendirinya.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">Item tersembunyi (%1$d)</string>
@@ -1603,7 +1603,7 @@
     <string name="privacy_policy">Baca kebijakan privasi kami</string>
     <string name="log_in">Masuk</string>
     <string name="restore_from_backup">Pulihkan dari cadangan</string>
-    <string name="onboarding_backup_picker_title">Pulihkan cadangan Metrolist</string>
+    <string name="onboarding_backup_picker_title">Pulihkan cadangan MusicHunt</string>
     <string name="onboarding_backup_picker_error">Tidak dapat membuka pemilih cadangan: %1$s</string>
     <string name="onboarding_backup_restore_failed">Pemulihan gagal: %1$s</string>
     <!-- Desktop: misc -->
@@ -1709,12 +1709,12 @@
     </plurals>
     <!-- Desktop: misc additions for i18n -->
     <string name="app_data">Data aplikasi</string>
-    <string name="backup_picker_title">Pulihkan cadangan Metrolist</string>
-    <string name="create_backup_dialog_title">Buat cadangan Metrolist</string>
+    <string name="backup_picker_title">Pulihkan cadangan MusicHunt</string>
+    <string name="create_backup_dialog_title">Buat cadangan MusicHunt</string>
     <string name="backup_created">Cadangan dibuat</string>
     <string name="backup_failed">Gagal mencadangkan: %1$s</string>
     <string name="could_not_open_file_picker">Tidak dapat membuka pemilih file: %1$s</string>
-    <string name="restore_replaces_data">Tindakan ini akan mengganti pengaturan, kredensial, akun, dan data koleksi. Metrolist akan mulai ulang secara otomatis.</string>
+    <string name="restore_replaces_data">Tindakan ini akan mengganti pengaturan, kredensial, akun, dan data koleksi. MusicHunt akan mulai ulang secara otomatis.</string>
     <string name="create_backup_countdown">Membuat cadangan (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">Bagaimana ini bekerja</string>
@@ -1791,15 +1791,15 @@
     <string name="tray_hide_window">Sembunyikan jendela</string>
     <string name="tray_show_window">Tampilkan jendela</string>
     <string name="desktop_minimize_to_tray">Minimalkan ke tray</string>
-    <string name="desktop_minimize_to_tray_desc">Menutup jendela akan memperkecil Metrolist ke tray</string>
+    <string name="desktop_minimize_to_tray_desc">Menutup jendela akan memperkecil MusicHunt ke tray</string>
     <string name="desktop_tray_toggle_on_click">Sembunyikan atau tampilkan saat klik di tray</string>
-    <string name="desktop_tray_toggle_on_click_desc">Klik kiri ikon tray akan membuka atau menutup jendela Metrolist</string>
+    <string name="desktop_tray_toggle_on_click_desc">Klik kiri ikon tray akan membuka atau menutup jendela MusicHunt</string>
     <string name="tray_show_miniplayer">Tampilkan pemutar mini</string>
     <string name="tray_settings">Pengaturan</string>
-    <string name="tray_quit_metrolist">Keluar Metrolist</string>
+    <string name="tray_quit_metrolist">Keluar MusicHunt</string>
     <!-- Desktop: Discord login -->
     <string name="sign_in_discord">Masuk ke Discord</string>
-    <string name="discord_continue_in_browser">Lanjutkan login ke Discord di browser Anda. Kembali ke Metrolist jika Anda selesai.</string>
+    <string name="discord_continue_in_browser">Lanjutkan login ke Discord di browser Anda. Kembali ke MusicHunt jika Anda selesai.</string>
     <string name="discord_open_browser_again">Buka lagi</string>
     <string name="discord_browser_open_failed">Browser tidak dapat dibuka. Coba buka ulang.</string>
     <string name="discord_sign_in_unavailable">Masuk ke Discord tidak tersedia</string>
@@ -1930,7 +1930,7 @@
     <string name="import_error_no_tracks_to_import">Tidak ada lagu untuk diimpor</string>
     <string name="import_error_no_library_matches">Tidak ada lagu yang cocok dengan koleksi musik</string>
     <string name="import_error_generic">Impor gagal</string>
-    <string name="startup_error_title">Kesalahan saat memulai Metrolist</string>
+    <string name="startup_error_title">Kesalahan saat memulai MusicHunt</string>
     <!-- Player control button labels -->
     <string name="video_viewer">Pemutar video</string>
     <string name="subtitles">Subtitle</string>
@@ -2019,7 +2019,7 @@
     <string name="no_device_connected">Tidak ada perangkat terhubung</string>
     <string name="no_other_devices_nearby">Tidak ada perangkat lain di sekitar</string>
     <string name="no_device_found">Tidak ditemukan perangkat</string>
-    <string name="no_compatible_devices">Tidak ditemukan perangkat yang kompatibel dengan Google Cast, FCast, DLNA, atau Metrolist.</string>
+    <string name="no_compatible_devices">Tidak ditemukan perangkat yang kompatibel dengan Google Cast, FCast, DLNA, atau MusicHunt.</string>
     <string name="playlist_order_original">Urutan playlist</string>
     <string name="album_order_original">Urutan album</string>
     <string name="show_player_cast_button">Tombol cast</string>
@@ -2043,7 +2043,7 @@
     <string name="no_match_found">Tidak ada kecocokan</string>
     <string name="recognition_error">Kesalahan pengenalan</string>
     <string name="try_again">Coba lagi</string>
-    <string name="play_on_app">Putar di Metrolist</string>
+    <string name="play_on_app">Putar di MusicHunt</string>
     <string name="re_listen">Dengarkan lagi</string>
     <!-- About screen -->
     <string name="stands_with_palestine">Proyek ini mendukung Palestina</string>
@@ -2165,7 +2165,7 @@
     <string name="onboarding_continue_without_migration">Lanjutkan dengan koleksi kosong</string>
     <string name="onboarding_migration_recovery_description">Anda dapat mencoba lagi atau melanjutkan dengan koleksi kosong. Salinan pemulihan basis data asli akan tetap tersimpan di perangkat ini. Anda dapat memulihkan cadangan setelah penyiapan.</string>
     <string name="onboarding_migration_failed">Tidak dapat menyiapkan koleksi Anda. Data asli Anda tetap tersimpan.</string>
-    <string name="onboarding_library_migrated_description">Playlist, riwayat, lagu yang disukai, dan data koleksi Anda sudah siap di versi Metrolist ini.</string>
+    <string name="onboarding_library_migrated_description">Playlist, riwayat, lagu yang disukai, dan data koleksi Anda sudah siap di versi MusicHunt ini.</string>
     <string name="onboarding_notifications_denied">Notifikasi dinonaktifkan. Anda dapat mengaktifkannya nanti di setelan aplikasi Android, atau pilih Tidak untuk melanjutkan.</string>
     <string name="mini_player_video_prerequisite">Aktifkan Putar video musik di setelan Pemutaran terlebih dahulu</string>
     <string name="download_folder_access_failed">Izin akses ke folder ini tidak dapat disimpan. Pilih folder dengan akses baca dan tulis.</string>
@@ -2191,16 +2191,16 @@
     <string name="updates_notification_settings">Setelan notifikasi Android</string>
     <string name="widget_recognizer_open_result">Buka lagu yang dikenali</string>
     <string name="statistics_load_failed">Tidak dapat memperbarui statistik. Coba lagi.</string>
-    <string name="desktop_platform_unsupported">Sistem operasi ini tidak didukung oleh Metrolist. Gunakan Windows 10 atau yang lebih baru, macOS, atau distribusi Linux selain Omarchy.</string>
+    <string name="desktop_platform_unsupported">Sistem operasi ini tidak didukung oleh MusicHunt. Gunakan Windows 10 atau yang lebih baru, macOS, atau distribusi Linux selain Omarchy.</string>
     <string name="shortcut_toggle_expanded">Perluas atau ciutkan pemutar</string>
-    <string name="desktop_display_unavailable">Metrolist tidak dapat terhubung ke tampilan X sesi ini. Jalankan dari sesi desktop Anda dengan variabel DISPLAY yang sudah diatur.</string>
+    <string name="desktop_display_unavailable">MusicHunt tidak dapat terhubung ke tampilan X sesi ini. Jalankan dari sesi desktop Anda dengan variabel DISPLAY yang sudah diatur.</string>
     <string name="webkit_install_hint">Login bawaan memerlukan WebKitGTK 4.1 (%1$s). Instal menggunakan pengelola paket sistem Anda.</string>
     <string name="webkit_install_command">Instal dengan:\n%1$s</string>
     <string name="webkit_appimage_hint">Versi AppImage juga menggunakan pustaka WebKitGTK sistem untuk login.</string>
     <string name="search_history_keyboard_hint">Gunakan ↑/↓ untuk memilih, Enter untuk mencari, atau Delete untuk menghapus.</string>
     <string name="video_stats_dropped_frames_value">%1$d / %2$d bingkai terlewat (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Volume: %2$s</string>
-    <string name="download_folder_unavailable">Folder ini tidak dapat digunakan. Pilih folder yang dapat ditulisi dan diizinkan oleh sistem atau lingkungan terisolasi untuk diakses Metrolist.</string>
+    <string name="download_folder_unavailable">Folder ini tidak dapat digunakan. Pilih folder yang dapat ditulisi dan diizinkan oleh sistem atau lingkungan terisolasi untuk diakses MusicHunt.</string>
     <string name="window_maximize">Maksimalkan</string>
     <string name="window_restore">Pulihkan ukuran jendela</string>
     <string name="equalizer_stream_unavailable">Equalizer dan preamp tidak tersedia untuk aliran ini. Perubahan diterapkan saat lagu yang didukung diputar.</string>
@@ -2213,7 +2213,7 @@
     <string name="queue_youtube_history_paused_desc">Lanjutkan pencatatan riwayat mendengarkan untuk mengantrekan catatan pemutaran saat offline</string>
     <string name="search_online_failed">Tidak dapat mencari secara online. Periksa koneksi Anda dan coba lagi.</string>
     <string name="search_load_more_failed">Tidak dapat memuat hasil lainnya.</string>
-    <string name="discord_error_gateway_configuration">Discord menolak konfigurasi koneksi. Perbarui Metrolist sebelum mencoba lagi.</string>
+    <string name="discord_error_gateway_configuration">Discord menolak konfigurasi koneksi. Perbarui MusicHunt sebelum mencoba lagi.</string>
     <string name="discord_preview_buttons_adjusted">Discord mempersingkat label tombol yang panjang dan menghilangkan tombol dengan tautan yang terlalu panjang. Pratinjau ini menampilkan tombol yang akan dikirim.</string>
     <string name="discord_presence_status_warning">Fitur rich presence mengirim status Online ke Discord. Status ini dapat menimpa Tak Terlihat atau Jangan Ganggu, bahkan saat pemutaran berhenti.</string>
     <string name="discord_refresh_queued">Pembaruan status aktivitas diantrekan.</string>
@@ -2248,8 +2248,8 @@
     <string name="theme_color_rose">Merah muda</string>
     <string name="theme_color_red">Merah</string>
     <string name="theme_color_gold">Emas</string>
-    <string name="backup_unsupported_format">Format cadangan ini tidak didukung oleh versi Metrolist ini.</string>
-    <string name="backup_unsupported_database">Versi basis data dalam cadangan ini tidak didukung oleh versi Metrolist ini.</string>
+    <string name="backup_unsupported_format">Format cadangan ini tidak didukung oleh versi MusicHunt ini.</string>
+    <string name="backup_unsupported_database">Versi basis data dalam cadangan ini tidak didukung oleh versi MusicHunt ini.</string>
     <string name="backup_too_large">Cadangan melebihi batas ukuran atau jumlah entri yang didukung.</string>
     <string name="backup_invalid_data">Cadangan tidak dapat dibaca atau divalidasi. Cadangan mungkin rusak atau berisi data yang tidak didukung.</string>
     <string name="search_history_removal_failed">Tidak dapat menghapus riwayat penelusuran akun. Silakan coba lagi saat terhubung.</string>
@@ -2359,7 +2359,7 @@
     <string name="settings_appearance_overview">Tema, font, dan tampilan pemutar</string>
     <string name="settings_android_auto_overview">Playlist di mobil dan tujuan tambah cepat</string>
     <string name="settings_about_overview">Kontributor, tautan komunitas, dan lisensi</string>
-    <string name="settings_supported_links_overview">Pilih tautan YouTube yang dibuka di Metrolist</string>
+    <string name="settings_supported_links_overview">Pilih tautan YouTube yang dibuka di MusicHunt</string>
     <string name="settings_equalizer_overview">Preset suara, pita frekuensi, dan profil</string>
     <string name="settings_fonts_overview">Pemilihan dan impor font</string>
     <string name="settings_artwork_overview">Sampul animasi, sumber artwork, dan kualitas video</string>
@@ -2375,7 +2375,7 @@
     <string name="settings_listen_together_overview">Server, permintaan bergabung, dan saran lagu</string>
     <string name="settings_device_connect_overview">Perangkat terdekat, penyandingan, dan pemutaran jarak jauh</string>
     <string name="settings_release_overview">Catatan rilis dan opsi pemasangan</string>
-    <string name="settings_notification_access_summary">Pilih notifikasi yang diizinkan Android untuk Metrolist</string>
+    <string name="settings_notification_access_summary">Pilih notifikasi yang diizinkan Android untuk MusicHunt</string>
     <string name="settings_crash_reports_summary">Baca dan bagikan laporan kerusakan yang tersimpan</string>
     <string name="settings_content_language_summary">Bahasa pencarian dan rekomendasi YouTube Music</string>
     <string name="settings_content_country_summary">Wilayah digunakan untuk tangga lagu dan rekomendasi YouTube Music</string>
@@ -2395,7 +2395,7 @@
     <string name="settings_mini_player_progress_summary">Tampilkan kemajuan pemutaran di sekeliling sampul pemutar mini</string>
     <string name="settings_normalization_summary">Seimbangkan volume antar lagu agar tidak berbeda jauh</string>
     <string name="settings_loudness_target_summary">Atur volume sasaran saat normalisasi audio aktif</string>
-    <string name="settings_stop_on_close_summary">Hentikan pemutaran saat Metrolist disingkirkan dari aplikasi terbaru</string>
+    <string name="settings_stop_on_close_summary">Hentikan pemutaran saat MusicHunt disingkirkan dari aplikasi terbaru</string>
     <string name="settings_screen_awake_summary">Pilih apakah pemutar atau lirik membuat layar tetap menyala</string>
     <string name="settings_translation_mode_summary">Terjemahkan kata atau tulis pelafalannya dalam sistem tulisan tujuan</string>
     <string name="settings_translation_provider_summary">Pilih layanan yang menerjemahkan lirik</string>
@@ -2414,7 +2414,7 @@
     <string name="settings_reset_download_folder_summary">Gunakan folder default untuk lagu yang diunduh</string>
     <string name="settings_diagnostic_logs_summary">Baca dan salin log diagnostik aplikasi</string>
     <string name="settings_log_directory_summary">Jelajahi file log tersimpan melalui pengelola file</string>
-    <string name="settings_check_releases_summary">Periksa versi Metrolist yang lebih baru di GitHub</string>
+    <string name="settings_check_releases_summary">Periksa versi MusicHunt yang lebih baru di GitHub</string>
     <string name="settings_share_apk_summary">Bagikan paket aplikasi yang terpasang sebagai file</string>
     <string name="settings_system_font_summary">Gunakan font yang disediakan sistem operasi</string>
     <string name="settings_thumbnail_shape_summary">Pilih bentuk sampul di pemutar yang diperluas</string>

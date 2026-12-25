@@ -886,6 +886,7 @@ class ListenTogetherManagerLifecycleTest {
     @BeforeTest
     fun setUp() {
         Settings.replaceSharedForTest(Settings(MapSettings()))
+        Settings.shared.listenTogetherEnabled = true
     }
 
     @AfterTest

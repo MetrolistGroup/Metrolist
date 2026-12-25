@@ -32,7 +32,7 @@
     <!-- Settings Screen -->
     <string name="settings_storage_data">Depo və veri</string>
     <string name="settings_updates_title">Güncəlləmələr</string>
-    <string name="settings_updates_available_description">Yeni bir Metrolist güncəlləməsi mövcuddur</string>
+    <string name="settings_updates_available_description">Yeni bir MusicHunt güncəlləməsi mövcuddur</string>
     <string name="devtools_render_backend_software">Yazılım</string>
     <!-- Appearance Settings -->
     <!-- Player Settings -->
@@ -60,7 +60,7 @@
     <string name="updates_check">Güncəlləmələri yoxla</string>
     <string name="updates_checking">Güncəlləmələri yoxlanılır…</string>
     <string name="updates_error">Güncəlləmələr yoxlanıla bilmədi</string>
-    <string name="updates_status_current">Metrolist %1$s versiyasına güncəlləndi</string>
+    <string name="updates_status_current">MusicHunt %1$s versiyasına güncəlləndi</string>
     <string name="updates_auto_check">Güncəlləmələri avtomatik yoxla</string>
     <string name="updates_notifications">Güncəlləmə bildirişləri</string>
     <string name="updates_last_check">Son uğurlu güncəlləmə yoxlanışı</string>
@@ -69,7 +69,7 @@
     <string name="updates_installing_description">Güncəlləmə endirilir və quraşdırılır</string>
     <string name="updates_install_prompt_notification_title">Güncəlləmə quraşdırılmağa hazırdır</string>
     <string name="updates_install_failed_title">Güncəlləmə quraşdırıla bilmədi</string>
-    <string name="updates_install_failed_notification_title">Metrolist güncəlləmə uğursuz oldu</string>
+    <string name="updates_install_failed_notification_title">MusicHunt güncəlləmə uğursuz oldu</string>
     <string name="updates_install_failed_notification_text">Güncəlləmə ayrıntılarına baxmaq və yenidən sınamaq üçün toxunun</string>
     <string name="updates_install_status_storage">Gnücəlləməni quraşdırmaq üçün yetərli depo sahəsi yoxdur</string>
     <string name="updates_size">Güncəlləmə ölçüsü</string>

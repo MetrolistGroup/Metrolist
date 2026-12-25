@@ -275,7 +275,7 @@
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <string name="settings_content_title">Sadržaj</string>
-    <string name="settings_about_title">O Metrolistu</string>
+    <string name="settings_about_title">O MusicHuntu</string>
     <string name="settings_search_placeholder">Pretraži postavke</string>
     <string name="settings_search_no_results">Nema rezultata</string>
     <string name="settings_search_no_results_desc">Nema rezultata za %1$s</string>
@@ -291,7 +291,7 @@
     <string name="song_artwork_colors_description">Zamijeni boje aplikacije naslovnicom trenutne pjesme kada je dostupno</string>
     <string name="theme_palette_style">Stil palete</string>
     <string name="app_font_choose">Odaberi font</string>
-    <string name="app_font_picker_desc">Odaberi TTF ili OTF datoteku. Metrolist će ju kopirati u privatni prostor za pohranu aplikacije.</string>
+    <string name="app_font_picker_desc">Odaberi TTF ili OTF datoteku. MusicHunt će ju kopirati u privatni prostor za pohranu aplikacije.</string>
     <string name="app_font_system">Zadano sustavom</string>
     <string name="app_font_applied">Koristi se: %1$s</string>
     <string name="app_font_invalid">Nije moguća upotreba odabranog fonta. Odaberite ispravnu TTF ili OTF datoteku manju od 20 MB.</string>
@@ -425,8 +425,8 @@
     <string name="onboarding_migration_title">Vaša zbirka iz verzije v13 je ovdje</string>
     <string name="onboarding_migration_description">Pronašli smo samostalnu Metrolist bazu podataka. Prenesite playliste, povijest, oznake sviđanja i podatke zbirke na istom mjestu. Izvornu bazu podataka možete oporaviti ako prijenos ne uspije.</string>
     <string name="onboarding_migration_complete_title">Vaš je račun prenesen</string>
-    <string name="onboarding_migration_complete_description">Vaš račun, playliste, povijest, oznake sviđanja i podaci zbirke spremni su u ovoj verziji aplikacije Metrolist.</string>
-    <string name="onboarding_crash_reports_title">Pomozite poboljšati Metrolist</string>
+    <string name="onboarding_migration_complete_description">Vaš račun, playliste, povijest, oznake sviđanja i podaci zbirke spremni su u ovoj verziji aplikacije MusicHunt.</string>
+    <string name="onboarding_crash_reports_title">Pomozite poboljšati MusicHunt</string>
     <string name="onboarding_crash_reports_description">Po želji podijelite dijagnostičke podatke putem Sentryja kako biste nam pomogli pronaći i riješiti probleme. To možete promijeniti bilo kada u Postavkama.</string>
     <string name="onboarding_notifications_title">Dopusti obavijesti</string>
     <string name="onboarding_notifications_description">Omogućite obavijesti za reprodukciju i preuzimanja.</string>
@@ -442,7 +442,7 @@
     <string name="onboarding_finish_title">Sve je spremno</string>
     <string name="onboarding_finish_description">Postavljanje je dovršeno. Počnite slušati ili prvo prenesite svoj račun i podatke.</string>
     <string name="onboarding_restore_backup">Vrati iz sigurnosne kopije</string>
-    <string name="onboarding_settings_hint">Otvorite Postavke iz izbornika u gornjem desnom kutu kako biste prilagodili Metrolist.</string>
+    <string name="onboarding_settings_hint">Otvorite Postavke iz izbornika u gornjem desnom kutu kako biste prilagodili MusicHunt.</string>
     <string name="onboarding_no_saved_accounts">Nisu pronađeni povezani računi.</string>
     <string name="onboarding_account_picture">Profilna slika korisnika %1$s</string>
     <!-- Discord Rich Presence (Gateway) -->
@@ -463,7 +463,7 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Vrati sigurnosnu kopiju Metrolista</string>
+    <string name="onboarding_backup_picker_title">Vrati sigurnosnu kopiju MusicHunta</string>
     <string name="onboarding_backup_picker_error">Nije moguće otvoriti birač sigurnosne kopije: %1$s</string>
     <string name="onboarding_backup_restore_failed">Vraćanje nije uspjelo: %1$s</string>
     <!-- Desktop: misc -->
@@ -497,7 +497,7 @@
     <string name="imported_playlist">Uvezena playlista</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Napredak uvoza playlista</string>
-    <string name="startup_error_title">Pogreška pri pokretanju aplikacije Metrolist</string>
+    <string name="startup_error_title">Pogreška pri pokretanju aplikacije MusicHunt</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -514,7 +514,7 @@
     <string name="available_devices">Dostupni uređaji</string>
     <string name="no_device_connected">Nema povezanih uređaja</string>
     <string name="no_device_found">Nije pronađen nijedan uređaj</string>
-    <string name="no_compatible_devices">Nije pronađen uređaj kompatibilan s uslugama Google Cast, FCast, DLNA ili Metrolist.</string>
+    <string name="no_compatible_devices">Nije pronađen uređaj kompatibilan s uslugama Google Cast, FCast, DLNA ili MusicHunt.</string>
     <string name="show_player_cast_button">Prikaži gumb za emitiranje</string>
     <string name="show_player_video_button">Prikaži birač zvuka i videa</string>
     <string name="onboarding_language_lyrics_description">Odaberi jezik aplikacije i način prikaza tekstova pjesama.</string>
@@ -559,7 +559,7 @@
     <string name="onboarding_continue_without_migration">Nastavi s praznom zbirkom</string>
     <string name="onboarding_migration_recovery_description">Možete pokušati ponovno ili nastaviti s praznom zbirkom. Kopija izvorne baze podataka za oporavak ostat će na ovom uređaju. Sigurnosnu kopiju možete vratiti nakon postavljanja.</string>
     <string name="onboarding_migration_failed">Nije moguće pripremiti zbirku. Izvorni su podaci sačuvani.</string>
-    <string name="onboarding_library_migrated_description">Vaše playliste, povijest, oznake sviđanja i podaci zbirke spremni su u ovoj verziji aplikacije Metrolist.</string>
+    <string name="onboarding_library_migrated_description">Vaše playliste, povijest, oznake sviđanja i podaci zbirke spremni su u ovoj verziji aplikacije MusicHunt.</string>
     <string name="onboarding_notifications_denied">Obavijesti su isključene. Možete ih naknadno uključiti u postavkama aplikacije na Androidu ili odabrati Ne za nastavak.</string>
     <string name="mini_player_video_prerequisite">Prvo uključite Reproduciraj glazbene spotove u postavkama reprodukcije</string>
     <string name="download_folder_access_failed">Nije moguće spremiti dozvolu za pristup ovoj mapi. Odaberite mapu s pristupom za čitanje i pisanje.</string>
@@ -584,9 +584,9 @@
     <string name="updates_notification_settings">Postavke obavijesti na Androidu</string>
     <string name="widget_recognizer_open_result">Otvori prepoznatu pjesmu</string>
     <string name="statistics_load_failed">Nije moguće osvježiti statistiku. Pokušajte ponovno.</string>
-    <string name="desktop_platform_unsupported">Metrolist ne podržava ovaj operacijski sustav. Koristite Windows 10 ili noviji, macOS ili distribuciju Linuxa koja nije Omarchy.</string>
+    <string name="desktop_platform_unsupported">MusicHunt ne podržava ovaj operacijski sustav. Koristite Windows 10 ili noviji, macOS ili distribuciju Linuxa koja nije Omarchy.</string>
     <string name="shortcut_toggle_expanded">Proširi ili sažmi reproduktor</string>
-    <string name="desktop_display_unavailable">Metrolist se ne može povezati s X zaslonom ove sesije. Pokrenite ga iz sesije radne površine s postavljenom varijablom DISPLAY.</string>
+    <string name="desktop_display_unavailable">MusicHunt se ne može povezati s X zaslonom ove sesije. Pokrenite ga iz sesije radne površine s postavljenom varijablom DISPLAY.</string>
     <string name="webkit_install_hint">Ugrađena prijava zahtijeva WebKitGTK 4.1 (%1$s). Instalirajte ga putem upravitelja paketa sustava.</string>
     <string name="webkit_install_command">Instalirajte naredbom:\n%1$s</string>
     <string name="webkit_appimage_hint">Izdanja AppImage također koriste biblioteke WebKitGTK sustava za prijavu.</string>
@@ -597,7 +597,7 @@
     <string name="video_stats_dropped_frames_value">%1$d / %2$d ispušteno (%3$s%)</string>
     <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Zvuk: %3$s)</string>
     <string name="video_stats_position_volume_value">%1$s | Glasnoća: %2$s</string>
-    <string name="download_folder_unavailable">Nije moguće koristiti ovu mapu. Odaberite mapu u koju je moguće pisati i kojoj sustav ili izolirano okruženje dopušta pristup aplikaciji Metrolist.</string>
+    <string name="download_folder_unavailable">Nije moguće koristiti ovu mapu. Odaberite mapu u koju je moguće pisati i kojoj sustav ili izolirano okruženje dopušta pristup aplikaciji MusicHunt.</string>
     <string name="window_maximize">Maksimiziraj</string>
     <string name="window_restore">Vrati prozor</string>
     <string name="equalizer_stream_unavailable">Ekvilajzer i pretpojačalo nisu dostupni za ovaj tok. Promjene će se primijeniti pri reprodukciji podržane pjesme.</string>
@@ -612,7 +612,7 @@
     <string name="queue_youtube_history_paused_desc">Nastavite bilježiti povijest slušanja kako biste reprodukcije bez interneta spremili u red za sinkronizaciju</string>
     <string name="search_online_failed">Nije moguće pretraživati na internetu. Provjerite vezu pa pokušajte ponovno.</string>
     <string name="search_load_more_failed">Nije moguće učitati još rezultata.</string>
-    <string name="discord_error_gateway_configuration">Discord je odbio postavke veze. Ažurirajte Metrolist prije ponovnog pokušaja.</string>
+    <string name="discord_error_gateway_configuration">Discord je odbio postavke veze. Ažurirajte MusicHunt prije ponovnog pokušaja.</string>
     <string name="discord_preview_buttons_adjusted">Discord skraćuje duge oznake gumba i izostavlja gumbe s predugim poveznicama. Ovaj pregled prikazuje gumbe koji će biti poslani.</string>
     <string name="discord_presence_status_warning">Detaljni status šalje status Na mreži na Discord. Može zamijeniti Nevidljiv ili Ne ometaj, čak i kada se reprodukcija zaustavi.</string>
     <string name="discord_refresh_queued">Osvježavanje statusa dodano je u red.</string>
@@ -647,8 +647,8 @@
     <string name="theme_color_rose">Ružičasta</string>
     <string name="theme_color_red">Crvena</string>
     <string name="theme_color_gold">Zlatna</string>
-    <string name="backup_unsupported_format">Ova verzija aplikacije Metrolist ne podržava ovaj format sigurnosne kopije.</string>
-    <string name="backup_unsupported_database">Ova verzija aplikacije Metrolist ne podržava verziju baze podataka u ovoj sigurnosnoj kopiji.</string>
+    <string name="backup_unsupported_format">Ova verzija aplikacije MusicHunt ne podržava ovaj format sigurnosne kopije.</string>
+    <string name="backup_unsupported_database">Ova verzija aplikacije MusicHunt ne podržava verziju baze podataka u ovoj sigurnosnoj kopiji.</string>
     <string name="backup_too_large">Sigurnosna kopija premašuje podržano ograničenje veličine ili broja unosa.</string>
     <string name="backup_invalid_data">Nije moguće pročitati ili provjeriti sigurnosnu kopiju. Možda je oštećena ili sadrži nepodržane podatke.</string>
     <string name="search_history_removal_failed">Nije moguće izbrisati povijest pretraživanja računa. Pokušajte ponovno kada se povežete s internetom.</string>

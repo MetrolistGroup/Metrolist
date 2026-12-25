@@ -135,7 +135,7 @@
     <string name="save">Lưu</string>
     <string name="edit_playlist">Chỉnh sửa danh sách phát</string>
     <string name="edit_playlist_cover">Sửa ảnh bìa danh sách phát</string>
-    <string name="playlist_cover_local">Chỉ có trên Metrolist</string>
+    <string name="playlist_cover_local">Chỉ có trên MusicHunt</string>
     <string name="playlist_cover_local_description">Thay đổi ảnh bìa trên thiết bị này nhưng không làm thay đổi trên Youtube Music.</string>
     <string name="playlist_cover_youtube">Đồng bộ với Youtube Music</string>
     <string name="edit_playlist_cover_note">Tài khoản của bạn phải được liên kết với số điện thoại và xác minh trên YouTube Music để đổi ảnh bìa danh sách phát</string>
@@ -355,7 +355,7 @@
     <string name="devmode_already_active" translatable="true">Chế độ nhà phát triển đã được bật</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">Trạng thái hoạt động Discord</string>
-    <string name="discord_listen_to_metrolist">Nghe Metrolist</string>
+    <string name="discord_listen_to_metrolist">Nghe MusicHunt</string>
     <string name="discord_login_description">Kết nối tài khoản Discord của bạn</string>
     <string name="discord_rich_presence">Trạng thái hoạt động</string>
     <string name="discord_state">Trạng thái</string>
@@ -366,7 +366,7 @@
     <string name="discord_status_authorized">Đã ủy quyền</string>
     <string name="discord_activity_sharing_hint">Nếu nhạc bạn đang phát không hiển thị, hãy bật "Chia sẻ hoạt động của tôi" trong cài đặt quyền riêng tư của Discord.</string>
     <string name="discord_error_denied">Discord đã từ chối ủy quyền.</string>
-    <string name="discord_error_connection_failed">Không thể kết nối với Discord. Metrolist sẽ tự động thử lại.</string>
+    <string name="discord_error_connection_failed">Không thể kết nối với Discord. MusicHunt sẽ tự động thử lại.</string>
     <string name="discord_error_no_browser">Không có ứng dụng nào để mở trang ủy quyền Discord.</string>
     <string name="discord_error_token_exchange_failed">Trao đổi mã thông báo thất bại. Hãy thử lại.</string>
     <string name="discord_error_token_refresh_failed">Làm mới mã thông báo thất bại. Hãy đăng nhập lại.</string>
@@ -407,8 +407,8 @@
     <string name="settings_application_about">Ứng dụng &amp; giới thiệu</string>
     <string name="settings_open_supported_links_title">Mở liên kết được hỗ trợ</string>
     <string name="settings_updates_title">Cập nhật</string>
-    <string name="settings_updates_available_description">Đã có bản cập nhật Metrolist mới</string>
-    <string name="settings_about_title">Giới thiệu Metrolist</string>
+    <string name="settings_updates_available_description">Đã có bản cập nhật MusicHunt mới</string>
+    <string name="settings_about_title">Giới thiệu MusicHunt</string>
     <string name="metro_easter_egg_disabled">Chế độ Metro đã tắt</string>
     <string name="metro_easter_egg_title">Chế độ Metro</string>
     <string name="devtools_render_backend">Nền tảng kết xuất</string>
@@ -451,7 +451,7 @@
     <string name="app_icon_original">Nguyên bản</string>
     <string name="app_icon_static">Tĩnh</string>
     <string name="app_font_choose">Chọn tệp phông chữ</string>
-    <string name="app_font_picker_desc">Chọn tệp TTF hoặc OTF. Metrolist sao chép tệp vào bộ nhớ riêng của ứng dụng.</string>
+    <string name="app_font_picker_desc">Chọn tệp TTF hoặc OTF. MusicHunt sao chép tệp vào bộ nhớ riêng của ứng dụng.</string>
     <string name="app_font_system">Mặc định hệ thống</string>
     <string name="app_font_applied">Đang dùng %1$s</string>
     <string name="app_font_invalid">Không thể dùng phông chữ này. Hãy chọn tệp TTF hoặc OTF hợp lệ nhỏ hơn 20 MB.</string>
@@ -597,7 +597,7 @@
     <string name="backup_restore_title">Sao lưu và khôi phục</string>
     <string name="spotify_sign_in">Đăng nhập Spotify</string>
     <string name="spotify_sign_in_again">Đăng nhập lại</string>
-    <string name="spotify_choose_playlists_supporting">Chọn các danh sách phát bạn muốn nhập vào Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">Chọn các danh sách phát bạn muốn nhập vào MusicHunt.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="other">Đã chọn %1$d danh sách phát</item>
     </plurals>
@@ -621,7 +621,7 @@
     <string name="backup_restore_export_desc">Xuất cài đặt, cơ sở dữ liệu thư viện, danh sách phát, lượt thích và lịch sử ra tệp zip</string>
     <string name="backup_share_title">Chia sẻ bản sao lưu</string>
     <string name="backup_share_desc">Tạo bản sao lưu và gửi đến ứng dụng khác</string>
-    <string name="backup_restore_import_desc">Khôi phục bản sao lưu Metrolist. Ứng dụng sẽ khởi động lại sau khi khôi phục thành công.</string>
+    <string name="backup_restore_import_desc">Khôi phục bản sao lưu MusicHunt. Ứng dụng sẽ khởi động lại sau khi khôi phục thành công.</string>
     <string name="backup_restore_busy">Đang xử lý…</string>
     <string name="automatic_backup">Tự động sao lưu</string>
     <string name="automatic_backup_description">Tự động sao lưu trên máy và giữ 10 bản sao gần nhất.</string>
@@ -629,7 +629,7 @@
     <string name="automatic_backup_daily">Mỗi ngày</string>
     <string name="automatic_backup_weekly">Mỗi tuần</string>
     <string name="automatic_backup_monthly">Mỗi tháng</string>
-    <string name="automatic_backup_location">Bản sao lưu nằm trên thiết bị này. Các hệ điều hành trên điện thoại có thể tạm hoãn chúng. Máy tính sao lưu khi Metrolist đang mở.</string>
+    <string name="automatic_backup_location">Bản sao lưu nằm trên thiết bị này. Các hệ điều hành trên điện thoại có thể tạm hoãn chúng. Máy tính sao lưu khi MusicHunt đang mở.</string>
     <string name="automatic_backup_restore">Khôi phục từ bản sao lưu tự động</string>
     <string name="automatic_backup_restore_empty">Không có bản sao lưu tự động nào tồn tại.</string>
     <string name="automatic_backup_restore_desc">Chọn một bản sao lưu tự động đã có để khôi phục.</string>
@@ -645,7 +645,7 @@
     <string name="foreign_import_error_generic">Không thể nhập bản sao lưu</string>
     <string name="backup_sensitive_title">Bản sao lưu nhạy cảm</string>
     <string name="backup_sensitive_message">Bản sao lưu chứa khóa API, thông tin xác thực tài khoản, cookie xác thực, mã thông báo phiên và các thông tin nhạy cảm khác. Bất kỳ ai có tệp này đều có thể truy cập tài khoản của bạn. Hãy lưu trữ an toàn và tuyệt đối không chia sẻ.</string>
-    <string name="restore_in_progress">Đang khôi phục bản sao lưu của bạn…\nMetrolist sẽ tự động khởi động lại.</string>
+    <string name="restore_in_progress">Đang khôi phục bản sao lưu của bạn…\nMusicHunt sẽ tự động khởi động lại.</string>
     <string name="scrobble_tap_to_disconnect">Chạm để ngắt kết nối</string>
     <string name="scrobble_enable">Scrobble</string>
     <string name="scrobble_now_playing">Cập nhật “Đang phát”</string>
@@ -701,7 +701,7 @@
     <string name="teal_app_password">Mật khẩu ứng dụng</string>
     <string name="teal_public_notice">teal.fm lưu bản nhạc đã phát trong tài khoản của bạn, mọi người đều có quyền xem chúng.</string>
     <string name="teal_invalid_credentials">Kiểm tra lại tên tài khoản và mật khẩu ứng dụng của bạn</string>
-    <string name="restore_database_incompatible">Bản sao lưu này dùng cơ sở dữ liệu phiên bản %1$d, nhưng ứng dụng này hỗ trợ tối đa phiên bản %2$d. Hãy cập nhật Metrolist rồi thử lại.</string>
+    <string name="restore_database_incompatible">Bản sao lưu này dùng cơ sở dữ liệu phiên bản %1$d, nhưng ứng dụng này hỗ trợ tối đa phiên bản %2$d. Hãy cập nhật MusicHunt rồi thử lại.</string>
     <string name="restore_failed_detail">Không thể khôi phục bản sao lưu ở bước: %1$s.\n\nLý do: %2$s</string>
     <string name="restore_error_unknown">Không có thông tin chi tiết bổ sung.</string>
     <string name="restore_stage_reading_backup">Đọc tệp sao lưu</string>
@@ -730,7 +730,7 @@
     <string name="minimum_song_duration">Thời lượng bài hát tối thiểu</string>
     <string name="minimum_song_duration_desc">Ẩn các bài hát ngắn hơn %1$d giây</string>
     <string name="skip_soundproof_artists">Bỏ qua nhạc AI với SoundProof</string>
-    <string name="skip_soundproof_artists_desc">Tải danh sách SoundProof từ Github mỗi ngày. Metrolist sẽ kiểm tra tên nghệ sĩ trên thiết bị này và có thể bỏ qua những nghệ sĩ cùng tên. Dữ liệu từ NuclearBlox (ODbL 1.0) và Soul0verAI của xoundbyte (CC BY 4.0).</string>
+    <string name="skip_soundproof_artists_desc">Tải danh sách SoundProof từ Github mỗi ngày. MusicHunt sẽ kiểm tra tên nghệ sĩ trên thiết bị này và có thể bỏ qua những nghệ sĩ cùng tên. Dữ liệu từ NuclearBlox (ODbL 1.0) và Soul0verAI của xoundbyte (CC BY 4.0).</string>
     <string name="block_ai_slop_artists">Chặn các nghệ sĩ AI đã biết</string>
     <string name="block_ai_slop_artists_desc">Ẩn các kênh trong danh sách Override92/AiSList. Danh sách theo giấy phép CC BY-NC 4.0 được cập nhật hằng ngày và dùng được ngoại tuyến.</string>
     <!-- Settings: Listen Together -->
@@ -807,9 +807,9 @@
     <string name="updates_title">Cập nhật ứng dụng</string>
     <string name="updates_check">Kiểm tra bản cập nhật</string>
     <string name="updates_checking">Đang kiểm tra bản cập nhật…</string>
-    <string name="updates_no_updates">Metrolist đã được cập nhật</string>
+    <string name="updates_no_updates">MusicHunt đã được cập nhật</string>
     <string name="updates_error">Không thể kiểm tra bản cập nhật</string>
-    <string name="updates_status_current">Đã cập nhật lên Metrolist %1$s</string>
+    <string name="updates_status_current">Đã cập nhật lên MusicHunt %1$s</string>
     <string name="updates_auto_check">Tự động kiểm tra bản cập nhật</string>
     <string name="updates_notifications">Thông báo cập nhật</string>
     <string name="updates_nightly_builds">Phiên bản Nightly</string>
@@ -821,18 +821,18 @@
     <string name="updates_pending_title">Bản cập nhật đang chờ</string>
     <string name="updates_installing_title">Đang cài đặt bản cập nhật</string>
     <string name="updates_installing_description">Đang tải xuống và cài đặt bản cập nhật</string>
-    <string name="updates_installing_prompt_description">Xác nhận thông báo cài đặt của hệ thống nếu có. Metrolist sẽ tạm thời tắt khi Android cài đặt bản cập nhật.</string>
+    <string name="updates_installing_prompt_description">Xác nhận thông báo cài đặt của hệ thống nếu có. MusicHunt sẽ tạm thời tắt khi Android cài đặt bản cập nhật.</string>
     <string name="updates_install_prompt_notification_title">Bản cập nhật đã sẵn sàng để cài đặt</string>
     <string name="updates_install_prompt_notification_text">Bấm để xác nhận thông báo cập nhật từ Android</string>
     <string name="updates_install_failed_title">Không thể cài đặt bản cập nhật</string>
-    <string name="updates_install_failed_notification_title">Cập nhật Metrolist không thành công</string>
+    <string name="updates_install_failed_notification_title">Cập nhật MusicHunt không thành công</string>
     <string name="updates_install_failed_notification_text">Bấm để xem chi tiết bản cập nhật và thử lại</string>
     <string name="updates_install_status_blocked">Quá trình cài đặt bị chặn bởi hệ thống hoặc cài đặt bảo mật của thiết bị.</string>
     <string name="updates_install_status_conflict">Gói ứng dụng đã tải xung đột với ứng dụng đã tải hiện tại.</string>
     <string name="updates_install_status_incompatible">Bản APK này không tương thích với thiết bị của bạn.</string>
     <string name="updates_install_status_invalid">Bản APK đã tải không hợp lệ hoặc bị hỏng.</string>
     <string name="updates_install_status_storage">Không đủ dung lượng để tải bản cập nhật.</string>
-    <string name="updates_version">Phiên bản Metrolist</string>
+    <string name="updates_version">Phiên bản MusicHunt</string>
     <string name="updates_size">Dung lượng bản cập nhật</string>
     <string name="updates_date">Ngày</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
@@ -840,21 +840,21 @@
     <string name="updates_install">Cài đặt</string>
     <string name="updates_retry">Thử lại</string>
     <string name="updates_force_install">Tiếp tục tải</string>
-    <string name="updates_available_title">Metrolist %1$s đã có sẵn</string>
+    <string name="updates_available_title">MusicHunt %1$s đã có sẵn</string>
     <string name="updates_available_message">Chạm Cập nhật để tải bản cập nhật và tiếp tục đến trình cài đặt của Android.</string>
     <string name="updates_changelog_preview">Có gì mới</string>
     <string name="updates_pending_parenthetical">(đang chờ cập nhật)</string>
     <string name="update_pending">Đang chờ cập nhật</string>
     <string name="updates_action">Cập nhật</string>
-    <string name="updates_notification_title">Metrolist %1$s đã sẵn sàng</string>
+    <string name="updates_notification_title">MusicHunt %1$s đã sẵn sàng</string>
     <string name="updates_notification_text">Chạm để tải xuống và cài đặt bản cập nhật</string>
     <string name="updates_channel_name">Cập nhật ứng dụng</string>
-    <string name="updates_channel_description">Thông báo về các phiên bản Metrolist mới</string>
+    <string name="updates_channel_description">Thông báo về các phiên bản MusicHunt mới</string>
     <string name="updates_download_failed">Không thể tải xuống bản cập nhật.</string>
     <string name="updates_digest_failed">Bản cập nhật đã tải không khớp với giá trị kiểm tra của GitHub.</string>
     <string name="updates_installer_failed">Trình cài đặt gói của Android không khả dụng hoặc việc cài đặt ứng dụng bị hạn chế trên thiết bị này.</string>
     <string name="updates_release_unavailable">Bản phát hành này không có APK tương thích.</string>
-    <string name="updates_release_notes_title">Có gì mới trong Metrolist %1$s</string>
+    <string name="updates_release_notes_title">Có gì mới trong MusicHunt %1$s</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">Kết nối thiết bị</string>
     <string name="device_connect_summary">Ghép nối các thiết bị tin cậy trên mạng cục bộ. Kết nối được mã hóa.</string>
@@ -899,7 +899,7 @@
     <string name="device_connect_server_port_auto_active">Tự động (%1$d)</string>
     <!-- Crash report -->
     <!-- Side Menu -->
-    <string name="side_menu_welcome">Chào mừng đến với Metrolist</string>
+    <string name="side_menu_welcome">Chào mừng đến với MusicHunt</string>
     <!-- Android UI strings -->
     <string name="action_cannot_be_undone">Không thể hoàn tác thao tác này.</string>
     <string name="add">Thêm</string>
@@ -1427,7 +1427,7 @@
     <string name="cast">Phát trên TV và loa</string>
     <string name="disconnect_cast">Ngắt kết nối</string>
     <string name="cast_add_device_url">Thêm thiết bị bằng địa chỉ URL</string>
-    <string name="cast_keep_app_open">Giữ Metrolist mở khi quá trình trình chiếu bị gián đoạn.</string>
+    <string name="cast_keep_app_open">Giữ MusicHunt mở khi quá trình trình chiếu bị gián đoạn.</string>
     <string name="cast_permission_required">Cần quyền truy cập mạng cục bộ để tìm thiết bị truyền.</string>
     <string name="cast_no_media">Hãy chọn một bài hát trước khi truyền.</string>
     <string name="cast_unsupported_stream">Bài hát này không có luồng tương thích với truyền.</string>
@@ -1459,7 +1459,7 @@
     <string name="play_pause">Phát/tạm dừng</string>
     <string name="next">Tiếp</string>
     <string name="not_playing">Không có bài hát đang phát</string>
-    <string name="tap_to_play">Chạm để mở Metrolist</string>
+    <string name="tap_to_play">Chạm để mở MusicHunt</string>
     <string name="widget_description">Tiện ích trình phát nhạc với điều khiển phát</string>
     <string name="turntable_widget_description">Tiện ích ảnh bìa tròn với điều khiển phát</string>
     <string name="widget_music_player">Trình phát nhạc</string>
@@ -1557,8 +1557,8 @@
     <string name="onboarding_migration_title">Thư viện v13 của bạn ở đây</string>
     <string name="onboarding_migration_description">Chúng tôi đã tìm thấy một cơ sở dữ liệu Metrolist độc lập. Di chuyển danh sách phát, lịch sử, lượt thích và dữ liệu thư viện ngay tại chỗ. Bạn có thể khôi phục cơ sở dữ liệu gốc nếu quá trình di chuyển thất bại.</string>
     <string name="onboarding_migration_complete_title">Tài khoản của bạn đã được di chuyển</string>
-    <string name="onboarding_migration_complete_description">Tài khoản, danh sách phát, lịch sử, lượt thích và dữ liệu thư viện của bạn đã sẵn sàng trong phiên bản Metrolist này.</string>
-    <string name="onboarding_crash_reports_title">Giúp cải thiện Metrolist</string>
+    <string name="onboarding_migration_complete_description">Tài khoản, danh sách phát, lịch sử, lượt thích và dữ liệu thư viện của bạn đã sẵn sàng trong phiên bản MusicHunt này.</string>
+    <string name="onboarding_crash_reports_title">Giúp cải thiện MusicHunt</string>
     <string name="onboarding_crash_reports_description">Tùy chọn chia sẻ dữ liệu chẩn đoán qua Sentry để giúp chúng tôi tìm và khắc phục sự cố. Bạn có thể thay đổi tùy chọn này bất cứ lúc nào trong Cài đặt.</string>
     <string name="onboarding_notifications_title">Cho phép thông báo</string>
     <string name="onboarding_notifications_description">Bật thông báo về phát nhạc và tải xuống.</string>
@@ -1575,7 +1575,7 @@
     <string name="onboarding_finish_description">Đã hoàn tất thiết lập. Bắt đầu nghe hoặc chuyển tài khoản và dữ liệu của bạn sang trước.</string>
     <string name="finish">Hoàn tất</string>
     <string name="onboarding_restore_backup">Khôi phục từ bản sao lưu</string>
-    <string name="onboarding_settings_hint">Mở Cài đặt từ trình đơn ở góc trên bên phải để tùy chỉnh Metrolist.</string>
+    <string name="onboarding_settings_hint">Mở Cài đặt từ trình đơn ở góc trên bên phải để tùy chỉnh MusicHunt.</string>
     <string name="onboarding_no_saved_accounts">Không tìm thấy tài khoản đã liên kết.</string>
     <string name="onboarding_account_picture">Ảnh hồ sơ của %1$s</string>
     <string name="migrated">Đã di chuyển</string>
@@ -1725,7 +1725,7 @@
     <string name="menu_keyboard_shortcuts">Phím tắt</string>
     <string name="menu_application_logs">Nhật ký ứng dụng</string>
     <string name="menu_report_issue">Báo cáo sự cố…</string>
-    <string name="menu_about_metrolist">Giới thiệu Metrolist</string>
+    <string name="menu_about_metrolist">Giới thiệu MusicHunt</string>
     <string name="menu_song">Bài hát</string>
     <string name="menu_stop">Dừng</string>
     <string name="menu_go_to_current_song">Đến bài hát hiện tại</string>
@@ -1791,11 +1791,11 @@
     <string name="create_backup">Tạo bản sao lưu</string>
     <string name="create_backup_desc">Xuất tất cả cài đặt, tài khoản, thông tin xác thực và dữ liệu thư viện</string>
     <string name="restore_backup">Khôi phục bản sao lưu</string>
-    <string name="restore_backup_desc">Nhập bản sao lưu Metrolist trên Android hoặc máy tính và khởi động lại</string>
+    <string name="restore_backup_desc">Nhập bản sao lưu MusicHunt trên Android hoặc máy tính và khởi động lại</string>
     <string name="sensitive_backup">Bản sao lưu nhạy cảm</string>
     <string name="restore_backup_confirm">Khôi phục bản sao lưu?</string>
     <string name="restore">Khôi phục</string>
-    <string name="restoring_backup">Đang khôi phục bản sao lưu của bạn…\nMetrolist sẽ tự động khởi động lại.</string>
+    <string name="restoring_backup">Đang khôi phục bản sao lưu của bạn…\nMusicHunt sẽ tự động khởi động lại.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">Mục đã ẩn (%1$d)</string>
@@ -1807,7 +1807,7 @@
     <string name="privacy_policy">Đọc chính sách quyền riêng tư của chúng tôi</string>
     <string name="log_in">Đăng nhập</string>
     <string name="restore_from_backup">Khôi phục từ bản sao lưu</string>
-    <string name="onboarding_backup_picker_title">Khôi phục bản sao lưu Metrolist</string>
+    <string name="onboarding_backup_picker_title">Khôi phục bản sao lưu MusicHunt</string>
     <string name="onboarding_backup_picker_error">Không thể mở trình chọn bản sao lưu: %1$s</string>
     <string name="onboarding_backup_restore_failed">Khôi phục thất bại: %1$s</string>
     <!-- Desktop: misc -->
@@ -1915,12 +1915,12 @@
     </plurals>
     <!-- Desktop: misc additions for i18n -->
     <string name="app_data">Dữ liệu ứng dụng</string>
-    <string name="backup_picker_title">Khôi phục bản sao lưu Metrolist</string>
-    <string name="create_backup_dialog_title">Tạo bản sao lưu Metrolist</string>
+    <string name="backup_picker_title">Khôi phục bản sao lưu MusicHunt</string>
+    <string name="create_backup_dialog_title">Tạo bản sao lưu MusicHunt</string>
     <string name="backup_created">Đã tạo bản sao lưu</string>
     <string name="backup_failed">Sao lưu thất bại: %1$s</string>
     <string name="could_not_open_file_picker">Không thể mở bộ chọn tệp: %1$s</string>
-    <string name="restore_replaces_data">Thao tác này thay thế cài đặt, thông tin xác thực, tài khoản và dữ liệu thư viện hiện tại của bạn. Metrolist sẽ tự động khởi động lại.</string>
+    <string name="restore_replaces_data">Thao tác này thay thế cài đặt, thông tin xác thực, tài khoản và dữ liệu thư viện hiện tại của bạn. MusicHunt sẽ tự động khởi động lại.</string>
     <string name="create_backup_countdown">Tạo bản sao lưu (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">Cách hoạt động</string>
@@ -1998,16 +1998,16 @@
     <string name="tray_hide_window">Ẩn cửa sổ</string>
     <string name="tray_show_window">Hiện cửa sổ</string>
     <string name="desktop_minimize_to_tray">Thu nhỏ xuống khay</string>
-    <string name="desktop_minimize_to_tray_desc">Đóng cửa sổ sẽ thu nhỏ Metrolist xuống khay thay vì thoát</string>
+    <string name="desktop_minimize_to_tray_desc">Đóng cửa sổ sẽ thu nhỏ MusicHunt xuống khay thay vì thoát</string>
     <string name="desktop_tray_toggle_on_click">Ẩn hoặc hiện khi nhấp vào khay</string>
-    <string name="desktop_tray_toggle_on_click_desc">Nhấp chuột trái vào biểu tượng khay sẽ mở hoặc đóng cửa sổ Metrolist</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Nhấp chuột phải vào biểu tượng khay sẽ mở hoặc đóng cửa sổ Metrolist</string>
+    <string name="desktop_tray_toggle_on_click_desc">Nhấp chuột trái vào biểu tượng khay sẽ mở hoặc đóng cửa sổ MusicHunt</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">Nhấp chuột phải vào biểu tượng khay sẽ mở hoặc đóng cửa sổ MusicHunt</string>
     <string name="tray_show_miniplayer">Hiện trình phát thu nhỏ</string>
     <string name="tray_settings">Cài đặt</string>
-    <string name="tray_quit_metrolist">Thoát Metrolist</string>
+    <string name="tray_quit_metrolist">Thoát MusicHunt</string>
     <!-- Desktop: Discord login -->
     <string name="sign_in_discord">Đăng nhập Discord</string>
-    <string name="discord_continue_in_browser">Hãy tiếp tục đăng nhập Discord trong trình duyệt của bạn. Quay lại Metrolist khi hoàn tất.</string>
+    <string name="discord_continue_in_browser">Hãy tiếp tục đăng nhập Discord trong trình duyệt của bạn. Quay lại MusicHunt khi hoàn tất.</string>
     <string name="discord_open_browser_again">Mở lại</string>
     <string name="discord_browser_open_failed">Không thể mở trình duyệt. Hãy thử mở lại.</string>
     <string name="discord_sign_in_unavailable">Đăng nhập Discord không khả dụng</string>
@@ -2138,7 +2138,7 @@
     <string name="import_error_no_tracks_to_import">Không có bài hát để nhập</string>
     <string name="import_error_no_library_matches">Không thể khớp bài hát nào với thư viện nhạc</string>
     <string name="import_error_generic">Nhập thất bại</string>
-    <string name="startup_error_title">Lỗi khởi động Metrolist</string>
+    <string name="startup_error_title">Lỗi khởi động MusicHunt</string>
     <!-- Player control button labels -->
     <string name="video_viewer">Trình xem video</string>
     <string name="subtitles">Phụ đề</string>
@@ -2233,7 +2233,7 @@
     <string name="no_device_connected">Chưa kết nối thiết bị nào</string>
     <string name="no_other_devices_nearby">Không có thiết bị nào khác ở gần</string>
     <string name="no_device_found">Không tìm thấy thiết bị</string>
-    <string name="no_compatible_devices">Không tìm thấy thiết bị tương thích với Google Cast, FCast, DLNA hoặc Metrolist.</string>
+    <string name="no_compatible_devices">Không tìm thấy thiết bị tương thích với Google Cast, FCast, DLNA hoặc MusicHunt.</string>
     <string name="playlist_order_original">Thứ tự danh sách phát</string>
     <string name="album_order_original">Thứ tự album</string>
     <string name="show_player_cast_button">Hiển thị nút truyền</string>
@@ -2258,7 +2258,7 @@
     <string name="no_match_found">Không tìm thấy kết quả</string>
     <string name="recognition_error">Lỗi nhận diện</string>
     <string name="try_again">Thử lại</string>
-    <string name="play_on_app">Phát trong Metrolist</string>
+    <string name="play_on_app">Phát trong MusicHunt</string>
     <string name="re_listen">Nghe lại</string>
     <!-- About screen -->
     <string name="stands_with_palestine">Dự án này ủng hộ Palestine</string>
@@ -2390,7 +2390,7 @@
     <string name="onboarding_continue_without_migration">Tiếp tục với thư viện trống</string>
     <string name="onboarding_migration_recovery_description">Bạn có thể thử lại hoặc tiếp tục với thư viện trống. Một bản sao phục hồi của cơ sở dữ liệu gốc sẽ được giữ lại trên thiết bị này. Bạn có thể khôi phục bản sao lưu sau khi thiết lập.</string>
     <string name="onboarding_migration_failed">Không thể chuẩn bị thư viện. Dữ liệu gốc của bạn đã được giữ nguyên.</string>
-    <string name="onboarding_library_migrated_description">Danh sách phát, lịch sử, lượt thích và dữ liệu thư viện của bạn đã sẵn sàng trong phiên bản Metrolist này.</string>
+    <string name="onboarding_library_migrated_description">Danh sách phát, lịch sử, lượt thích và dữ liệu thư viện của bạn đã sẵn sàng trong phiên bản MusicHunt này.</string>
     <string name="onboarding_notifications_denied">Thông báo đang tắt. Bạn có thể bật lại sau trong phần cài đặt ứng dụng của Android hoặc chọn Không để tiếp tục.</string>
     <string name="mini_player_video_prerequisite">Trước tiên, hãy bật Phát video nhạc trong phần cài đặt phát nhạc</string>
     <string name="download_folder_access_failed">Không thể lưu quyền truy cập thư mục này. Hãy chọn thư mục có quyền đọc và ghi.</string>
@@ -2416,11 +2416,11 @@
     <string name="updates_notification_settings">Cài đặt thông báo của Android</string>
     <string name="widget_recognizer_open_result">Mở bài hát đã nhận diện</string>
     <string name="statistics_load_failed">Không thể làm mới thống kê. Hãy thử lại.</string>
-    <string name="desktop_platform_unsupported">Metrolist không hỗ trợ hệ điều hành này. Hãy dùng Windows 10 trở lên, macOS hoặc bản phân phối Linux khác Omarchy.</string>
-    <string name="desktop_omarchy_unsupported">Metrolist không chạy trên Omarchy. Hãy dùng bản phân phối Linux khác, Windows 10 trở lên hoặc macOS.</string>
+    <string name="desktop_platform_unsupported">MusicHunt không hỗ trợ hệ điều hành này. Hãy dùng Windows 10 trở lên, macOS hoặc bản phân phối Linux khác Omarchy.</string>
+    <string name="desktop_omarchy_unsupported">MusicHunt không chạy trên Omarchy. Hãy dùng bản phân phối Linux khác, Windows 10 trở lên hoặc macOS.</string>
     <string name="learn_more">Tìm hiểu thêm</string>
     <string name="shortcut_toggle_expanded">Mở rộng hoặc thu gọn trình phát</string>
-    <string name="desktop_display_unavailable">Metrolist không thể kết nối với màn hình X của phiên này. Hãy khởi chạy từ phiên làm việc trên màn hình nền với biến DISPLAY đã được đặt.</string>
+    <string name="desktop_display_unavailable">MusicHunt không thể kết nối với màn hình X của phiên này. Hãy khởi chạy từ phiên làm việc trên màn hình nền với biến DISPLAY đã được đặt.</string>
     <string name="webkit_install_hint">Tính năng đăng nhập tích hợp yêu cầu WebKitGTK 4.1 (%1$s). Hãy cài đặt bằng trình quản lý gói của hệ thống.</string>
     <string name="webkit_install_command">Cài đặt bằng lệnh:\n%1$s</string>
     <string name="webkit_appimage_hint">Các bản AppImage cũng sử dụng thư viện WebKitGTK của hệ thống để đăng nhập.</string>
@@ -2430,7 +2430,7 @@
     <string name="video_stats_dropped_frames_value">Đã bỏ %1$d / %2$d khung hình (%3$s%)</string>
     <string name="video_stats_av_sync_value">%1$s ms (PTS: %2$s | Âm thanh: %3$s)</string>
     <string name="video_stats_position_volume_value">%1$s | Âm lượng: %2$s</string>
-    <string name="download_folder_unavailable">Không thể dùng thư mục này. Hãy chọn thư mục có quyền ghi mà hệ thống hoặc môi trường cách ly cho phép Metrolist truy cập.</string>
+    <string name="download_folder_unavailable">Không thể dùng thư mục này. Hãy chọn thư mục có quyền ghi mà hệ thống hoặc môi trường cách ly cho phép MusicHunt truy cập.</string>
     <string name="window_maximize">Phóng to</string>
     <string name="window_restore">Khôi phục cửa sổ</string>
     <string name="equalizer_stream_unavailable">Bộ chỉnh âm và bộ tiền khuếch đại không khả dụng cho luồng này. Các thay đổi sẽ được áp dụng khi phát bài hát được hỗ trợ.</string>
@@ -2443,7 +2443,7 @@
     <string name="queue_youtube_history_paused_desc">Tiếp tục ghi lịch sử nghe để đưa các lượt phát ngoại tuyến vào hàng đợi đồng bộ</string>
     <string name="search_online_failed">Không thể tìm kiếm trực tuyến. Hãy kiểm tra kết nối rồi thử lại.</string>
     <string name="search_load_more_failed">Không thể tải thêm kết quả.</string>
-    <string name="discord_error_gateway_configuration">Discord đã từ chối cấu hình kết nối. Hãy cập nhật Metrolist trước khi thử lại.</string>
+    <string name="discord_error_gateway_configuration">Discord đã từ chối cấu hình kết nối. Hãy cập nhật MusicHunt trước khi thử lại.</string>
     <string name="discord_preview_buttons_adjusted">Discord rút ngắn nhãn nút dài và bỏ qua các nút có liên kết quá dài. Bản xem trước này hiển thị các nút sẽ được gửi.</string>
     <string name="discord_presence_status_warning">Trạng thái hoạt động chi tiết gửi trạng thái Trực tuyến tới Discord. Nó có thể ghi đè trạng thái Ẩn hoặc Không làm phiền, kể cả khi dừng phát nhạc.</string>
     <string name="discord_refresh_queued">Đã đưa yêu cầu làm mới trạng thái vào hàng đợi.</string>
@@ -2478,8 +2478,8 @@
     <string name="theme_color_rose">Hồng</string>
     <string name="theme_color_red">Đỏ</string>
     <string name="theme_color_gold">Vàng kim</string>
-    <string name="backup_unsupported_format">Phiên bản Metrolist này không hỗ trợ định dạng bản sao lưu này.</string>
-    <string name="backup_unsupported_database">Phiên bản Metrolist này không hỗ trợ phiên bản cơ sở dữ liệu trong bản sao lưu này.</string>
+    <string name="backup_unsupported_format">Phiên bản MusicHunt này không hỗ trợ định dạng bản sao lưu này.</string>
+    <string name="backup_unsupported_database">Phiên bản MusicHunt này không hỗ trợ phiên bản cơ sở dữ liệu trong bản sao lưu này.</string>
     <string name="backup_too_large">Bản sao lưu vượt quá giới hạn kích thước hoặc số mục được hỗ trợ.</string>
     <string name="backup_invalid_data">Không thể đọc hoặc xác thực bản sao lưu. Bản sao lưu có thể bị hỏng hoặc chứa dữ liệu không được hỗ trợ.</string>
     <string name="search_history_removal_failed">Không thể xóa lịch sử tìm kiếm của tài khoản. Vui lòng thử lại khi có kết nối.</string>
@@ -2590,7 +2590,7 @@
     <string name="settings_appearance_overview">Giao diện, phông chữ và hình thức trình phát</string>
     <string name="settings_android_auto_overview">Danh sách phát trên xe và đích thêm nhanh</string>
     <string name="settings_about_overview">Người đóng góp, liên kết cộng đồng và giấy phép</string>
-    <string name="settings_supported_links_overview">Chọn các liên kết YouTube sẽ mở bằng Metrolist</string>
+    <string name="settings_supported_links_overview">Chọn các liên kết YouTube sẽ mở bằng MusicHunt</string>
     <string name="settings_equalizer_overview">Thiết lập âm thanh có sẵn, dải tần và cấu hình</string>
     <string name="settings_fonts_overview">Chọn và nhập phông chữ</string>
     <string name="settings_artwork_overview">Ảnh bìa động, nguồn hình ảnh và chất lượng video</string>
@@ -2606,7 +2606,7 @@
     <string name="settings_listen_together_overview">Máy chủ, yêu cầu tham gia và đề xuất bài hát</string>
     <string name="settings_device_connect_overview">Thiết bị ở gần, ghép nối và phát từ xa</string>
     <string name="settings_release_overview">Ghi chú phát hành và tùy chọn cài đặt</string>
-    <string name="settings_notification_access_summary">Chọn các thông báo Android cho phép Metrolist gửi</string>
+    <string name="settings_notification_access_summary">Chọn các thông báo Android cho phép MusicHunt gửi</string>
     <string name="settings_crash_reports_summary">Đọc và chia sẻ báo cáo sự cố đã lưu</string>
     <string name="settings_content_language_summary">Ngôn ngữ dùng để tìm kiếm và đề xuất trên YouTube Music</string>
     <string name="settings_content_country_summary">Khu vực dùng cho bảng xếp hạng và đề xuất trên YouTube Music</string>
@@ -2626,7 +2626,7 @@
     <string name="settings_mini_player_progress_summary">Hiện tiến trình phát quanh ảnh bìa của trình phát thu nhỏ</string>
     <string name="settings_normalization_summary">Cân bằng âm lượng giữa các bài để tránh chênh lệch lớn</string>
     <string name="settings_loudness_target_summary">Đặt âm lượng mục tiêu khi bật chuẩn hóa âm thanh</string>
-    <string name="settings_stop_on_close_summary">Dừng phát khi vuốt Metrolist khỏi danh sách ứng dụng gần đây</string>
+    <string name="settings_stop_on_close_summary">Dừng phát khi vuốt MusicHunt khỏi danh sách ứng dụng gần đây</string>
     <string name="settings_screen_awake_summary">Chọn liệu trình phát hoặc lời bài hát có giữ màn hình sáng không</string>
     <string name="settings_translation_mode_summary">Dịch từ ngữ hoặc ghi cách phát âm bằng hệ chữ đích</string>
     <string name="settings_translation_provider_summary">Chọn dịch vụ dịch lời bài hát</string>
@@ -2645,7 +2645,7 @@
     <string name="settings_reset_download_folder_summary">Dùng thư mục mặc định cho bài hát đã tải xuống</string>
     <string name="settings_diagnostic_logs_summary">Đọc và sao chép nhật ký chẩn đoán của ứng dụng</string>
     <string name="settings_log_directory_summary">Duyệt tệp nhật ký đã lưu trong trình quản lý tệp</string>
-    <string name="settings_check_releases_summary">Kiểm tra phiên bản Metrolist mới hơn trên GitHub</string>
+    <string name="settings_check_releases_summary">Kiểm tra phiên bản MusicHunt mới hơn trên GitHub</string>
     <string name="settings_share_apk_summary">Chia sẻ gói ứng dụng đã cài đặt dưới dạng tệp</string>
     <string name="settings_system_font_summary">Dùng phông chữ do hệ điều hành cung cấp</string>
     <string name="settings_thumbnail_shape_summary">Chọn hình dạng ảnh bìa trong trình phát mở rộng</string>

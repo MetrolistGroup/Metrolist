@@ -747,11 +747,6 @@ val committedLastFmSecret = lastFmProperties.getProperty("LASTFM_SECRET").orEmpt
 val buildsFoss = objects.property<Boolean>()
 gradle.taskGraph.whenReady {
     val foss = hasTask(":androidApp:compileFossReleaseKotlin")
-    if (foss) {
-        require(committedLastFmKey.isNotEmpty() && committedLastFmSecret.isNotEmpty()) {
-            "lastfm.properties must define LASTFM_API_KEY and LASTFM_SECRET for the FOSS build"
-        }
-    }
     buildsFoss.set(foss)
 }
 
@@ -783,6 +778,15 @@ val generateBuildConfig =
                 .orElse(committedLastFmSecret)
                 .get()
                 .trim()
+        val discordAppId =
+            providers
+                .gradleProperty("DISCORD_APP_ID")
+                .filter { it.isNotEmpty() }
+                .orElse(providers.environmentVariable("DISCORD_APP_ID").filter { it.isNotEmpty() })
+                .orElse(providers.provider { localProperties.getProperty("DISCORD_APP_ID").orEmpty() })
+                .get()
+                .trim()
+        require(discordAppId.all(Char::isDigit)) { "DISCORD_APP_ID must be a numeric Discord application ID" }
         val isReleaseTask =
             gradle.startParameter.taskNames.any { name ->
                 name.contains("Foss", ignoreCase = true) ||
@@ -839,10 +843,11 @@ val generateBuildConfig =
                 "LYPRIO_HMAC_KEY must be a base64-encoded 32-byte key"
             }
         }
-        inputs.property("lastFmKey", buildsFoss.map { if (it) committedLastFmKey else lastFmKey })
-        inputs.property("lastFmSecret", buildsFoss.map { if (it) committedLastFmSecret else lastFmSecret })
-        inputs.property("lyprioBaseUrl", buildsFoss.map { if (it) "" else lyprioBaseUrl })
-        inputs.property("lyprioHmacKey", buildsFoss.map { if (it) "" else lyprioHmacKey })
+        inputs.property("lastFmKey", lastFmKey)
+        inputs.property("lastFmSecret", lastFmSecret)
+        inputs.property("discordAppId", discordAppId)
+        inputs.property("lyprioBaseUrl", lyprioBaseUrl)
+        inputs.property("lyprioHmacKey", lyprioHmacKey)
         inputs.property("appVersion", appVersion)
         inputs.property("bundledLanguageTags", bundledLanguageTags.joinToString(","))
 
@@ -866,6 +871,7 @@ val generateBuildConfig =
                 object BuildConfig {
                     const val LASTFM_API_KEY = "${inputs.properties["lastFmKey"]}"
                     const val LASTFM_SECRET = "${inputs.properties["lastFmSecret"]}"
+                    const val DISCORD_APP_ID = "${inputs.properties["discordAppId"]}"
                     const val LYPRIO_BASE_URL = "${inputs.properties["lyprioBaseUrl"]}"
                     const val LYPRIO_HMAC_KEY = "${inputs.properties["lyprioHmacKey"]}"
                     const val APP_VERSION = "${inputs.properties["appVersion"]}"

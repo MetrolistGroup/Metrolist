@@ -138,7 +138,7 @@
     <string name="save">저장</string>
     <string name="edit_playlist">재생목록 편집</string>
     <string name="edit_playlist_cover">재생목록 커버 편집</string>
-    <string name="playlist_cover_local">Metrolist에서만</string>
+    <string name="playlist_cover_local">MusicHunt에서만</string>
     <string name="playlist_cover_local_description">YouTube Music은 그대로 두고 이 기기에서만 커버를 변경합니다.</string>
     <string name="playlist_cover_youtube">YouTube Music과 동기화</string>
     <string name="edit_playlist_cover_note">재생목록 커버를 YouTube Music과 동기화하려면 전화번호로 인증된 Google 계정이 필요합니다.</string>
@@ -361,7 +361,7 @@
     <string name="devmode_already_active" translatable="true">개발자 모드가 이미 켜져 있습니다</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">Discord 리치 프레즌스</string>
-    <string name="discord_listen_to_metrolist">Metrolist로 듣기</string>
+    <string name="discord_listen_to_metrolist">MusicHunt로 듣기</string>
     <string name="discord_login_description">Discord 계정 연결</string>
     <string name="discord_rich_presence">리치 프레즌스</string>
     <string name="discord_state">상태</string>
@@ -372,7 +372,7 @@
     <string name="discord_status_authorized">인증됨</string>
     <string name="discord_activity_sharing_hint">다른 사람에게 내 음악이 보이지 않으면 이 계정의 Discord 설정에서 활동 공유 옵션(“Share my activity”)을 확인하세요.</string>
     <string name="discord_error_denied">Discord에서 인증을 거부했습니다.</string>
-    <string name="discord_error_connection_failed">Discord에 연결하지 못했습니다. Metrolist가 자동으로 다시 시도합니다.</string>
+    <string name="discord_error_connection_failed">Discord에 연결하지 못했습니다. MusicHunt가 자동으로 다시 시도합니다.</string>
     <string name="discord_error_no_browser">Discord 인증을 열 수 있는 앱이 없습니다.</string>
     <string name="discord_browsing">둘러보는 중</string>
     <string name="discord_error_token_exchange_failed">토큰을 교환하지 못했습니다. 다시 시도하세요.</string>
@@ -412,8 +412,8 @@
     <string name="settings_application_about">앱 및 정보</string>
     <string name="settings_open_supported_links_title">지원되는 링크 열기</string>
     <string name="settings_updates_title">업데이트</string>
-    <string name="settings_updates_available_description">새 Metrolist 업데이트가 있습니다</string>
-    <string name="settings_about_title">Metrolist 정보</string>
+    <string name="settings_updates_available_description">새 MusicHunt 업데이트가 있습니다</string>
+    <string name="settings_about_title">MusicHunt 정보</string>
     <string name="metro_easter_egg_enabled">🚇 메트로에 오신 것을 환영합니다! 발 빠짐에 주의하세요.</string>
     <string name="metro_easter_egg_disabled">메트로 모드 꺼짐</string>
     <string name="metro_easter_egg_title">메트로 모드</string>
@@ -469,7 +469,7 @@
     <string name="app_icon_train_black">Train 블랙</string>
     <string name="app_icon_train_white">Train 화이트</string>
     <string name="app_font_choose">글꼴 파일 선택</string>
-    <string name="app_font_picker_desc">TTF 또는 OTF 파일을 선택하세요. Metrolist가 앱 전용 저장공간에 복사합니다.</string>
+    <string name="app_font_picker_desc">TTF 또는 OTF 파일을 선택하세요. MusicHunt가 앱 전용 저장공간에 복사합니다.</string>
     <string name="app_font_system">시스템 기본값</string>
     <string name="app_font_applied">사용 중: %1$s</string>
     <string name="app_font_invalid">이 글꼴을 사용할 수 없습니다. 20 MB보다 작은 올바른 TTF 또는 OTF 파일을 선택하세요.</string>
@@ -633,7 +633,7 @@
     <string name="backup_restore_title">백업 및 가져오기</string>
     <string name="spotify_sign_in">Spotify에 로그인</string>
     <string name="spotify_sign_in_again">다시 로그인</string>
-    <string name="spotify_choose_playlists_supporting">Metrolist로 가져올 재생목록을 선택하세요.</string>
+    <string name="spotify_choose_playlists_supporting">MusicHunt로 가져올 재생목록을 선택하세요.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="other">재생목록 %1$d개 선택됨</item>
     </plurals>
@@ -657,7 +657,7 @@
     <string name="backup_restore_export_desc">설정, 보관함 데이터베이스, 재생목록, 좋아요, 기록을 zip 파일로 내보냅니다</string>
     <string name="backup_share_title">백업 공유</string>
     <string name="backup_share_desc">백업을 만들어 바로 다른 앱으로 보내기</string>
-    <string name="backup_restore_import_desc">Metrolist 백업을 복원합니다. 복원이 완료되면 앱이 다시 시작됩니다.</string>
+    <string name="backup_restore_import_desc">MusicHunt 백업을 복원합니다. 복원이 완료되면 앱이 다시 시작됩니다.</string>
     <string name="backup_restore_busy">작업 중…</string>
     <string name="automatic_backup">자동 백업</string>
     <string name="automatic_backup_description">로컬 백업을 자동으로 저장하고 최근 사본 10개를 보관합니다.</string>
@@ -665,7 +665,7 @@
     <string name="automatic_backup_daily">매일</string>
     <string name="automatic_backup_weekly">매주</string>
     <string name="automatic_backup_monthly">매월</string>
-    <string name="automatic_backup_location">백업은 이 기기에 저장됩니다. 모바일 운영체제에서는 백업이 늦어질 수 있습니다. 데스크톱에서는 Metrolist가 열려 있는 동안 백업합니다.</string>
+    <string name="automatic_backup_location">백업은 이 기기에 저장됩니다. 모바일 운영체제에서는 백업이 늦어질 수 있습니다. 데스크톱에서는 MusicHunt가 열려 있는 동안 백업합니다.</string>
     <string name="automatic_backup_restore">자동 백업 복원</string>
     <string name="automatic_backup_restore_empty">사용할 수 있는 자동 백업이 없습니다.</string>
     <string name="automatic_backup_restore_desc">복원할 자동 백업을 선택하세요.</string>
@@ -681,7 +681,7 @@
     <string name="foreign_import_error_generic">백업을 가져오지 못했습니다</string>
     <string name="backup_sensitive_title">민감한 정보가 포함된 백업</string>
     <string name="backup_sensitive_message">백업에는 API 키, 계정 인증 정보, 인증 쿠키, 세션 토큰 등 민감한 정보가 들어 있습니다. 이 파일을 가진 사람은 누구나 내 계정에 접근할 수 있습니다. 안전하게 보관하고 절대 공유하지 마세요.</string>
-    <string name="restore_in_progress">백업을 복원하는 중…\nMetrolist가 자동으로 다시 시작됩니다.</string>
+    <string name="restore_in_progress">백업을 복원하는 중…\nMusicHunt가 자동으로 다시 시작됩니다.</string>
     <string name="scrobble_tap_to_disconnect">탭하여 연결 해제</string>
     <string name="scrobble_enable">스크로블</string>
     <string name="scrobble_now_playing">재생 중 상태 업데이트</string>
@@ -738,7 +738,7 @@
     <string name="teal_app_password">앱 비밀번호</string>
     <string name="teal_public_notice">teal.fm은 재생 기록을 내 계정에 저장하며, 누구나 이 기록을 볼 수 있습니다.</string>
     <string name="teal_invalid_credentials">핸들과 앱 비밀번호를 확인하세요</string>
-    <string name="restore_database_incompatible">이 백업은 데이터베이스 버전 %1$d 기준이지만, 이 앱은 버전 %2$d까지만 지원합니다. Metrolist를 업데이트한 후 다시 시도하세요.</string>
+    <string name="restore_database_incompatible">이 백업은 데이터베이스 버전 %1$d 기준이지만, 이 앱은 버전 %2$d까지만 지원합니다. MusicHunt를 업데이트한 후 다시 시도하세요.</string>
     <string name="restore_failed_detail">%1$s 단계에서 백업을 복원하지 못했습니다.\n\n원인: %2$s</string>
     <string name="restore_error_unknown">추가 세부 정보가 없습니다.</string>
     <string name="restore_stage_reading_backup">백업 파일 읽기</string>
@@ -767,7 +767,7 @@
     <string name="minimum_song_duration">최소 노래 길이</string>
     <string name="minimum_song_duration_desc">%1$d초보다 짧은 노래 숨기기</string>
     <string name="skip_soundproof_artists">SoundProof로 AI 음악 건너뛰기</string>
-    <string name="skip_soundproof_artists_desc">매일 GitHub에서 SoundProof 목록을 받습니다. Metrolist는 이 기기에서 아티스트 이름을 대조하므로 이름이 같은 다른 아티스트도 건너뛸 수 있습니다. 데이터: NuclearBlox(ODbL 1.0), xoundbyte의 Soul0verAI(CC BY 4.0).</string>
+    <string name="skip_soundproof_artists_desc">매일 GitHub에서 SoundProof 목록을 받습니다. MusicHunt는 이 기기에서 아티스트 이름을 대조하므로 이름이 같은 다른 아티스트도 건너뛸 수 있습니다. 데이터: NuclearBlox(ODbL 1.0), xoundbyte의 Soul0verAI(CC BY 4.0).</string>
     <string name="block_ai_slop_artists">AI 생성 음악 숨기기</string>
     <string name="block_ai_slop_artists_desc">화면에 보이는 노래를 YouTube Music으로 확인합니다. AI 생성으로 표시된 노래는 홈, 라디오, 추천에서 숨겨지고 재생목록, 보관함, 검색에서는 AI 배지가 붙습니다. Override92/AiSList에 있는 아티스트도 숨깁니다. CC BY-NC 4.0 목록은 매일 업데이트되며 오프라인에서도 작동합니다.</string>
     <!-- Settings: Listen Together -->
@@ -847,9 +847,9 @@
     <string name="updates_title">앱 업데이트</string>
     <string name="updates_check">업데이트 확인</string>
     <string name="updates_checking">업데이트 확인 중…</string>
-    <string name="updates_no_updates">Metrolist가 최신 버전입니다</string>
+    <string name="updates_no_updates">MusicHunt가 최신 버전입니다</string>
     <string name="updates_error">업데이트를 확인하지 못했습니다</string>
-    <string name="updates_status_current">업데이트 완료: Metrolist %1$s</string>
+    <string name="updates_status_current">업데이트 완료: MusicHunt %1$s</string>
     <string name="updates_auto_check">자동으로 업데이트 확인</string>
     <string name="updates_notifications">업데이트 알림</string>
     <string name="updates_nightly_builds">Nightly 빌드</string>
@@ -862,18 +862,18 @@
     <string name="updates_pending_title">대기 중인 업데이트</string>
     <string name="updates_installing_title">업데이트 설치 중</string>
     <string name="updates_installing_description">업데이트를 다운로드하고 설치하는 중</string>
-    <string name="updates_installing_prompt_description">시스템 업데이트 확인 창이 표시되면 확인을 누르세요. Android가 업데이트를 적용하는 동안 Metrolist가 잠시 종료됩니다.</string>
+    <string name="updates_installing_prompt_description">시스템 업데이트 확인 창이 표시되면 확인을 누르세요. Android가 업데이트를 적용하는 동안 MusicHunt가 잠시 종료됩니다.</string>
     <string name="updates_install_prompt_notification_title">업데이트 설치 준비 완료</string>
     <string name="updates_install_prompt_notification_text">탭하여 Android 업데이트 확인 창에서 확인하세요</string>
     <string name="updates_install_failed_title">업데이트를 설치하지 못했습니다</string>
-    <string name="updates_install_failed_notification_title">Metrolist 업데이트 실패</string>
+    <string name="updates_install_failed_notification_title">MusicHunt 업데이트 실패</string>
     <string name="updates_install_failed_notification_text">탭하여 업데이트 세부 정보를 보고 다시 시도하세요</string>
     <string name="updates_install_status_blocked">시스템 또는 기기 보안 설정이 설치를 차단했습니다.</string>
     <string name="updates_install_status_conflict">다운로드한 패키지가 현재 설치된 앱과 충돌합니다.</string>
     <string name="updates_install_status_incompatible">이 APK는 사용 중인 기기와 호환되지 않습니다.</string>
     <string name="updates_install_status_invalid">다운로드한 APK가 잘못되었거나 손상되었습니다.</string>
     <string name="updates_install_status_storage">업데이트를 설치할 저장공간이 부족합니다.</string>
-    <string name="updates_version">Metrolist 버전</string>
+    <string name="updates_version">MusicHunt 버전</string>
     <string name="updates_size">업데이트 크기</string>
     <string name="updates_date">날짜</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
@@ -881,21 +881,21 @@
     <string name="updates_install">설치</string>
     <string name="updates_retry">다시 시도</string>
     <string name="updates_force_install">무시하고 설치</string>
-    <string name="updates_available_title">Metrolist %1$s 업데이트 가능</string>
+    <string name="updates_available_title">MusicHunt %1$s 업데이트 가능</string>
     <string name="updates_available_message">‘업데이트’를 누르면 업데이트를 다운로드한 후 Android 설치 프로그램으로 이동합니다.</string>
     <string name="updates_changelog_preview">새로운 기능</string>
     <string name="updates_pending_parenthetical">(업데이트 대기 중)</string>
     <string name="update_pending">업데이트 대기 중</string>
     <string name="updates_action">업데이트</string>
-    <string name="updates_notification_title">Metrolist %1$s 준비 완료</string>
+    <string name="updates_notification_title">MusicHunt %1$s 준비 완료</string>
     <string name="updates_notification_text">탭하여 업데이트 다운로드 및 설치</string>
     <string name="updates_channel_name">앱 업데이트</string>
-    <string name="updates_channel_description">새 Metrolist 버전 알림</string>
+    <string name="updates_channel_description">새 MusicHunt 버전 알림</string>
     <string name="updates_download_failed">업데이트를 다운로드하지 못했습니다.</string>
     <string name="updates_digest_failed">다운로드한 업데이트가 GitHub의 체크섬과 일치하지 않습니다.</string>
     <string name="updates_installer_failed">Android 패키지 설치 프로그램을 사용할 수 없거나 이 기기에서 앱 설치가 제한되어 있습니다.</string>
     <string name="updates_release_unavailable">이 릴리스에는 호환되는 APK가 없습니다.</string>
-    <string name="updates_release_notes_title">Metrolist %1$s의 새로운 기능</string>
+    <string name="updates_release_notes_title">MusicHunt %1$s의 새로운 기능</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">기기 연결</string>
     <string name="device_connect_summary">로컬 네트워크에서 신뢰할 수 있는 기기와 페어링합니다. 연결은 암호화됩니다.</string>
@@ -923,7 +923,7 @@
     <string name="device_connect_pair_code_accessibility">페어링 코드: %1$s</string>
     <string name="device_connect_waiting_peer">상대 기기를 기다리는 중…</string>
     <string name="device_connect_forget">등록 해제</string>
-    <string name="device_connect_forget_failed">기기 등록 해제를 저장하지 못했습니다. Metrolist를 다시 열고 페어링이 해제되었는지 확인하세요.</string>
+    <string name="device_connect_forget_failed">기기 등록 해제를 저장하지 못했습니다. MusicHunt를 다시 열고 페어링이 해제되었는지 확인하세요.</string>
     <string name="device_connect_forget_message">다시 연결하려면 이 기기를 다시 페어링해야 합니다.</string>
     <string name="device_connect_offline">오프라인</string>
     <string name="device_connect_device_type_android_phone">Android 휴대전화</string>
@@ -941,7 +941,7 @@
     <string name="device_connect_server_port_auto_active">자동(%1$d)</string>
     <!-- Crash report -->
     <!-- Side Menu -->
-    <string name="side_menu_welcome">Metrolist에 오신 것을 환영합니다</string>
+    <string name="side_menu_welcome">MusicHunt에 오신 것을 환영합니다</string>
     <!-- Android UI strings -->
     <string name="action_cannot_be_undone">이 작업은 되돌릴 수 없습니다.</string>
     <string name="add">추가</string>
@@ -991,7 +991,7 @@
     <string name="ai_api_key_optional">선택 사항이며, 무료 모델은 키 없이 사용할 수 있습니다</string>
     <string name="ai_system_prompt_label">시스템 프롬프트</string>
     <string name="ai_translation_enable">가사 번역</string>
-    <string name="ai_translation_enable_online_description">원문 가사 아래에 내 언어로 번역한 가사를 표시합니다. Metrolist가 노래 가사를 온라인 AI 서비스로 보냅니다.</string>
+    <string name="ai_translation_enable_online_description">원문 가사 아래에 내 언어로 번역한 가사를 표시합니다. MusicHunt가 노래 가사를 온라인 AI 서비스로 보냅니다.</string>
     <string name="ai_translation_mode_literal">번역</string>
     <string name="ai_translation_mode_transcribed">발음 표기</string>
     <string name="device_language">기기 언어</string>
@@ -1423,7 +1423,7 @@
     <string name="token_login_show_token">토큰 표시</string>
     <string name="token_login_sensitive_warning_title">이 토큰에는 민감한 데이터가 포함되어 있습니다.</string>
     <string name="token_login_sensitive_warning_generic">토큰을 절대 공유하지 마세요.</string>
-    <string name="token_login_guide">1. 로그인된 기기에서 Metrolist 계정 메뉴를 열고 “%1$s” 항목을 선택하세요. “%2$s” 옵션을 켜고 토큰 전체를 복사하세요.\n2. 이 기기에서 “%2$s” 옵션을 켜고 모든 텍스트를 복사한 토큰으로 바꾼 다음 “%3$s” 버튼을 선택하세요.\n\n확인에 실패하면 연결 상태를 확인하고 토큰을 빠짐없이 복사했는지 확인하세요. 그래도 로그아웃 상태라면 계정 메뉴에서 “%4$s” 항목을 선택하세요.\n\n토큰을 가진 사람은 누구나 내 계정에 접근할 수 있습니다.</string>
+    <string name="token_login_guide">1. 로그인된 기기에서 MusicHunt 계정 메뉴를 열고 “%1$s” 항목을 선택하세요. “%2$s” 옵션을 켜고 토큰 전체를 복사하세요.\n2. 이 기기에서 “%2$s” 옵션을 켜고 모든 텍스트를 복사한 토큰으로 바꾼 다음 “%3$s” 버튼을 선택하세요.\n\n확인에 실패하면 연결 상태를 확인하고 토큰을 빠짐없이 복사했는지 확인하세요. 그래도 로그아웃 상태라면 계정 메뉴에서 “%4$s” 항목을 선택하세요.\n\n토큰을 가진 사람은 누구나 내 계정에 접근할 수 있습니다.</string>
     <string name="token_login_error_missing_auth_cookie">비어 있지 않은 SAPISID, __Secure-1PAPISID 또는 __Secure-3PAPISID 쿠키를 포함하세요.</string>
     <string name="account_picker_title">YouTube 채널 선택</string>
     <string name="account_picker_subtitle">이 Google 계정에는 채널이 여러 개 있습니다. 사용할 채널을 선택하세요.</string>
@@ -1498,8 +1498,8 @@
     <string name="cast">TV와 스피커에서 재생</string>
     <string name="disconnect_cast">연결 해제</string>
     <string name="cast_add_device_url">URL로 기기 추가</string>
-    <string name="cast_keep_app_open">끊김 없이 전송하려면 Metrolist를 열어 두세요.</string>
-    <string name="cast_background_expired">백그라운드 전송이 끝났습니다. 다시 연결한 뒤 Metrolist를 열어 두세요.</string>
+    <string name="cast_keep_app_open">끊김 없이 전송하려면 MusicHunt를 열어 두세요.</string>
+    <string name="cast_background_expired">백그라운드 전송이 끝났습니다. 다시 연결한 뒤 MusicHunt를 열어 두세요.</string>
     <string name="cast_listen_together_active">전송하기 전에 같이 듣기에서 나가세요.</string>
     <string name="cast_device_description_url">기기 설명 URL</string>
     <string name="cast_device_description_url_hint">렌더러의 사설 IPv4 주소가 들어간 HTTP 기기 설명 URL을 사용하세요. 호스트 이름은 지원하지 않습니다.</string>
@@ -1510,7 +1510,7 @@
     <string name="cast_playback_failed">전송 기기에서 해당 재생 동작을 완료하지 못했습니다.</string>
     <string name="cast_stream_port_unavailable">전송에 필요한 로컬 스트리밍 포트를 열지 못했습니다. 이 네트워크를 사용할 수 있는지 확인하세요.</string>
     <string name="cast_stream_unreachable">스피커가 오디오 스트림을 요청하지 않았습니다. 방화벽이 스피커에서 들어오는 스트리밍 연결을 허용하는지, 두 기기가 같은 네트워크에 있는지 확인하세요.</string>
-    <string name="cast_sonos_upnp_disabled">Sonos가 Metrolist를 차단하고 있습니다. Sonos 앱에서 계정 &gt; 개인정보 보호 및 보안 &gt; 연결 보안을 열고 UPnP를 켜세요.</string>
+    <string name="cast_sonos_upnp_disabled">Sonos가 MusicHunt를 차단하고 있습니다. Sonos 앱에서 계정 &gt; 개인정보 보호 및 보안 &gt; 연결 보안을 열고 UPnP를 켜세요.</string>
     <string name="cast_receiver_taken_over">이 스피커에서 다른 재생이 시작되어 전송이 끝났습니다.</string>
     <string name="lyrics_romanize_as_main">로마자 가사를 기본 가사로 표시</string>
     <string name="lyrics_romanization_syllable_title">단어 아래에 음절별 로마자 표기</string>
@@ -1540,7 +1540,7 @@
     <string name="play_pause">재생/일시중지</string>
     <string name="next">다음</string>
     <string name="not_playing">재생 중인 노래 없음</string>
-    <string name="tap_to_play">탭하여 Metrolist 열기</string>
+    <string name="tap_to_play">탭하여 MusicHunt 열기</string>
     <string name="widget_description">재생 컨트롤이 있는 음악 플레이어 위젯</string>
     <string name="turntable_widget_description">재생 컨트롤이 있는 원형 아트워크 위젯</string>
     <string name="widget_music_player">음악 플레이어</string>
@@ -1650,8 +1650,8 @@
     <string name="onboarding_migration_title">v13 보관함을 찾았습니다</string>
     <string name="onboarding_migration_description">독립형 Metrolist 데이터베이스를 찾았습니다. 재생목록, 기록, 좋아요 및 보관함 데이터를 이 버전으로 이전하세요. 이전이 실패해도 원본 데이터베이스를 복구할 수 있습니다.</string>
     <string name="onboarding_migration_complete_title">계정이 이전되었습니다</string>
-    <string name="onboarding_migration_complete_description">이 버전의 Metrolist에서 계정, 재생목록, 기록, 좋아요 및 보관함 데이터를 사용할 준비가 되었습니다.</string>
-    <string name="onboarding_crash_reports_title">Metrolist 개선에 참여해 주세요</string>
+    <string name="onboarding_migration_complete_description">이 버전의 MusicHunt에서 계정, 재생목록, 기록, 좋아요 및 보관함 데이터를 사용할 준비가 되었습니다.</string>
+    <string name="onboarding_crash_reports_title">MusicHunt 개선에 참여해 주세요</string>
     <string name="onboarding_crash_reports_description">문제를 찾고 해결하는 데 도움이 되도록 Sentry를 통해 진단 정보를 선택적으로 공유하세요. 설정에서 언제든지 변경할 수 있습니다.</string>
     <string name="onboarding_notifications_title">알림 허용</string>
     <string name="onboarding_notifications_description">재생 및 다운로드 알림을 사용 설정하세요.</string>
@@ -1668,7 +1668,7 @@
     <string name="onboarding_finish_description">설정이 완료되었습니다. 음악을 듣거나 먼저 계정과 데이터를 가져오세요.</string>
     <string name="finish">완료</string>
     <string name="onboarding_restore_backup">백업에서 복원</string>
-    <string name="onboarding_settings_hint">오른쪽 상단 메뉴에서 설정을 열어 Metrolist를 맞춤 설정하세요.</string>
+    <string name="onboarding_settings_hint">오른쪽 상단 메뉴에서 설정을 열어 MusicHunt를 맞춤 설정하세요.</string>
     <string name="onboarding_no_saved_accounts">연결된 계정을 찾을 수 없습니다.</string>
     <string name="onboarding_account_picture">%1$s 프로필 사진</string>
     <string name="migrated">이전됨</string>
@@ -1709,7 +1709,7 @@
     <string name="playback_error">재생 오류</string>
     <string name="spotify_login_title">Spotify에 로그인</string>
     <string name="spotify_login_unavailable">Spotify 로그인을 사용할 수 없음</string>
-    <string name="webview_runtime_unavailable">내장 브라우저를 시작하지 못했습니다. Microsoft Edge WebView2 Runtime을 설치하거나 복구한 후 Metrolist를 다시 시작하세요.</string>
+    <string name="webview_runtime_unavailable">내장 브라우저를 시작하지 못했습니다. Microsoft Edge WebView2 Runtime을 설치하거나 복구한 후 MusicHunt를 다시 시작하세요.</string>
     <string name="spotify_session_read_failed">Spotify 세션을 읽지 못했습니다.</string>
     <string name="spotify_session_sign_in">계속하려면 Spotify에 로그인하세요</string>
     <string name="spotify_login_sign_in">Spotify 로그인</string>
@@ -1830,7 +1830,7 @@
     <string name="menu_keyboard_shortcuts">키보드 단축키</string>
     <string name="menu_application_logs">앱 로그</string>
     <string name="menu_report_issue">문제 신고…</string>
-    <string name="menu_about_metrolist">Metrolist 정보</string>
+    <string name="menu_about_metrolist">MusicHunt 정보</string>
     <string name="menu_song">노래</string>
     <string name="menu_stop">정지</string>
     <string name="menu_go_to_current_song">현재 노래로 이동</string>
@@ -1897,11 +1897,11 @@
     <string name="create_backup">백업 만들기</string>
     <string name="create_backup_desc">모든 설정, 계정, 인증 정보, 보관함 데이터 내보내기</string>
     <string name="restore_backup">백업 복원</string>
-    <string name="restore_backup_desc">Android 또는 데스크톱 Metrolist 백업을 가져오고 다시 시작</string>
+    <string name="restore_backup_desc">Android 또는 데스크톱 MusicHunt 백업을 가져오고 다시 시작</string>
     <string name="sensitive_backup">민감한 정보가 포함된 백업</string>
     <string name="restore_backup_confirm">백업을 복원할까요?</string>
     <string name="restore">복원</string>
-    <string name="restoring_backup">백업을 복원하는 중…\nMetrolist가 자동으로 다시 시작됩니다.</string>
+    <string name="restoring_backup">백업을 복원하는 중…\nMusicHunt가 자동으로 다시 시작됩니다.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">숨긴 항목 (%1$d)</string>
@@ -1913,7 +1913,7 @@
     <string name="privacy_policy">개인정보 처리방침 읽기</string>
     <string name="log_in">로그인</string>
     <string name="restore_from_backup">백업에서 복원</string>
-    <string name="onboarding_backup_picker_title">Metrolist 백업 복원</string>
+    <string name="onboarding_backup_picker_title">MusicHunt 백업 복원</string>
     <string name="onboarding_backup_picker_error">백업 선택기를 열지 못했습니다: %1$s</string>
     <string name="onboarding_backup_restore_failed">복원 실패: %1$s</string>
     <!-- Desktop: misc -->
@@ -2027,12 +2027,12 @@
     </plurals>
     <!-- Desktop: misc additions for i18n -->
     <string name="app_data">앱 데이터</string>
-    <string name="backup_picker_title">Metrolist 백업 복원</string>
-    <string name="create_backup_dialog_title">Metrolist 백업 만들기</string>
+    <string name="backup_picker_title">MusicHunt 백업 복원</string>
+    <string name="create_backup_dialog_title">MusicHunt 백업 만들기</string>
     <string name="backup_created">백업을 생성했습니다</string>
     <string name="backup_failed">백업 실패: %1$s</string>
     <string name="could_not_open_file_picker">파일 선택기를 열지 못했습니다: %1$s</string>
-    <string name="restore_replaces_data">현재 설정, 인증 정보, 계정 및 보관함 데이터를 덮어씁니다. Metrolist가 자동으로 다시 시작됩니다.</string>
+    <string name="restore_replaces_data">현재 설정, 인증 정보, 계정 및 보관함 데이터를 덮어씁니다. MusicHunt가 자동으로 다시 시작됩니다.</string>
     <string name="create_backup_countdown">백업 만들기 (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">사용 방법</string>
@@ -2115,19 +2115,19 @@
     <string name="tray_hide_window">창 숨기기</string>
     <string name="tray_show_window">창 표시</string>
     <string name="desktop_minimize_to_tray">트레이로 최소화</string>
-    <string name="desktop_minimize_to_tray_desc">창을 닫으면 Metrolist가 종료되지 않고 트레이로 최소화됩니다</string>
+    <string name="desktop_minimize_to_tray_desc">창을 닫으면 MusicHunt가 종료되지 않고 트레이로 최소화됩니다</string>
     <string name="desktop_tray_toggle_on_click">트레이 클릭으로 숨기기/표시</string>
-    <string name="desktop_tray_toggle_on_click_desc">트레이 아이콘을 왼쪽 클릭하면 Metrolist 창을 열거나 닫습니다</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">트레이 아이콘을 오른쪽 클릭하면 Metrolist 창을 열거나 닫습니다</string>
+    <string name="desktop_tray_toggle_on_click_desc">트레이 아이콘을 왼쪽 클릭하면 MusicHunt 창을 열거나 닫습니다</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">트레이 아이콘을 오른쪽 클릭하면 MusicHunt 창을 열거나 닫습니다</string>
     <string name="desktop_show_taskbar_progress">작업 표시줄에 재생 진행 상황 표시</string>
     <string name="desktop_show_taskbar_progress_desc">작업 표시줄 아이콘에 현재 곡의 진행 상황을 표시합니다</string>
     <string name="tray_show_miniplayer">미니 플레이어 표시</string>
     <string name="tray_hide_miniplayer">미니 플레이어 숨기기</string>
     <string name="tray_settings">설정</string>
-    <string name="tray_quit_metrolist">Metrolist 종료</string>
+    <string name="tray_quit_metrolist">MusicHunt 종료</string>
     <!-- Desktop: Discord login -->
     <string name="sign_in_discord">Discord에 로그인</string>
-    <string name="discord_continue_in_browser">브라우저에서 Discord 로그인을 계속 진행하세요. 완료되면 Metrolist로 돌아오세요.</string>
+    <string name="discord_continue_in_browser">브라우저에서 Discord 로그인을 계속 진행하세요. 완료되면 MusicHunt로 돌아오세요.</string>
     <string name="discord_open_browser_again">다시 열기</string>
     <string name="discord_browser_open_failed">브라우저를 열 수 없습니다. 다시 열어 보세요.</string>
     <string name="discord_sign_in_unavailable">Discord 로그인 사용 불가</string>
@@ -2260,7 +2260,7 @@
     <string name="import_error_no_library_matches">일치하는 곡을 하나도 찾지 못했습니다</string>
     <string name="import_error_generic">가져오기 실패</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Metrolist 시작 오류</string>
+    <string name="startup_error_title">MusicHunt 시작 오류</string>
     <!-- Player control button labels -->
     <string name="video_viewer">동영상 뷰어</string>
     <string name="subtitles">자막</string>
@@ -2374,7 +2374,7 @@
     <string name="no_device_connected">연결된 기기 없음</string>
     <string name="no_other_devices_nearby">주변에 다른 기기 없음</string>
     <string name="no_device_found">기기를 찾을 수 없음</string>
-    <string name="no_compatible_devices">Google Cast, FCast, DLNA 또는 Metrolist와 호환되는 기기를 찾을 수 없습니다.</string>
+    <string name="no_compatible_devices">Google Cast, FCast, DLNA 또는 MusicHunt와 호환되는 기기를 찾을 수 없습니다.</string>
     <string name="playlist_order_original">재생목록 순서</string>
     <string name="album_order_original">앨범 순서</string>
     <string name="show_player_collapse_button">플레이어 접기 버튼 표시</string>
@@ -2402,7 +2402,7 @@
     <string name="no_match_found">일치하는 곡 없음</string>
     <string name="recognition_error">인식 오류</string>
     <string name="try_again">다시 시도</string>
-    <string name="play_on_app">Metrolist에서 재생</string>
+    <string name="play_on_app">MusicHunt에서 재생</string>
     <string name="re_listen">다시 인식</string>
     <!-- About screen -->
     <string name="stands_with_palestine">이 프로젝트는 팔레스타인과 함께합니다</string>
@@ -2424,7 +2424,7 @@
     <string name="recognition_match_found">일치하는 곡 찾음</string>
     <string name="recognition_resolving_youtube">YouTube Music에서 찾는 중…</string>
     <string name="recognition_not_on_youtube">YouTube Music에 일치하는 곡 없음</string>
-    <string name="search_in_app">Metrolist에서 검색</string>
+    <string name="search_in_app">MusicHunt에서 검색</string>
     <string name="recognition_listening_hint">휴대전화를 음악 가까이에 대세요</string>
     <string name="recognition_listening_internal_hint">기기 오디오를 듣는 중</string>
     <string name="no_recognized_songs_hint">인식한 노래가 여기에 표시됩니다.</string>
@@ -2562,7 +2562,7 @@
     <string name="onboarding_continue_without_migration">빈 보관함으로 계속하기</string>
     <string name="onboarding_migration_recovery_description">다시 시도하거나 빈 보관함으로 계속할 수 있습니다. 원본 데이터베이스의 복구용 사본은 이 기기에 남습니다. 설정을 마친 후 백업을 복원할 수 있습니다.</string>
     <string name="onboarding_migration_failed">보관함을 준비하지 못했습니다. 원본 데이터는 보존되었습니다.</string>
-    <string name="onboarding_library_migrated_description">이 버전의 Metrolist에서 재생목록, 기록, 좋아요 및 보관함 데이터를 사용할 준비가 되었습니다.</string>
+    <string name="onboarding_library_migrated_description">이 버전의 MusicHunt에서 재생목록, 기록, 좋아요 및 보관함 데이터를 사용할 준비가 되었습니다.</string>
     <string name="onboarding_notifications_denied">알림이 꺼져 있습니다. 나중에 Android 앱 설정에서 켜거나 아니요를 선택해 계속할 수 있습니다.</string>
     <string name="mini_player_video_prerequisite">먼저 재생 설정에서 뮤직비디오 재생을 켜세요</string>
     <string name="download_folder_access_failed">이 폴더의 접근 권한을 저장하지 못했습니다. 읽기와 쓰기가 가능한 폴더를 선택하세요.</string>
@@ -2588,11 +2588,11 @@
     <string name="updates_notification_settings">Android 알림 설정</string>
     <string name="widget_recognizer_open_result">인식한 노래 열기</string>
     <string name="statistics_load_failed">통계를 새로고침하지 못했습니다. 다시 시도하세요.</string>
-    <string name="desktop_platform_unsupported">Metrolist에서 지원하지 않는 운영체제입니다. Windows 10 이상, macOS 또는 Omarchy 이외의 Linux 배포판을 사용하세요.</string>
-    <string name="desktop_omarchy_unsupported">Metrolist는 Omarchy에서 실행되지 않습니다. 다른 Linux 배포판, Windows 10 이상 또는 macOS를 사용하세요.</string>
+    <string name="desktop_platform_unsupported">MusicHunt에서 지원하지 않는 운영체제입니다. Windows 10 이상, macOS 또는 Omarchy 이외의 Linux 배포판을 사용하세요.</string>
+    <string name="desktop_omarchy_unsupported">MusicHunt는 Omarchy에서 실행되지 않습니다. 다른 Linux 배포판, Windows 10 이상 또는 macOS를 사용하세요.</string>
     <string name="learn_more">자세히 알아보기</string>
     <string name="shortcut_toggle_expanded">확장된 플레이어 열기/닫기</string>
-    <string name="desktop_display_unavailable">Metrolist가 이 세션의 X 디스플레이에 연결하지 못했습니다. DISPLAY를 설정한 데스크톱 세션에서 실행하세요.</string>
+    <string name="desktop_display_unavailable">MusicHunt가 이 세션의 X 디스플레이에 연결하지 못했습니다. DISPLAY를 설정한 데스크톱 세션에서 실행하세요.</string>
     <string name="webkit_install_hint">앱 내 로그인에는 WebKitGTK 4.1(%1$s)이 필요합니다. 시스템 패키지 관리자로 설치하세요.</string>
     <string name="webkit_install_command">다음 명령으로 설치하세요:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage 버전도 로그인에 시스템의 WebKitGTK 라이브러리를 사용합니다.</string>
@@ -2605,7 +2605,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | 음량: %2$s</string>
-    <string name="download_folder_unavailable">이 폴더를 사용할 수 없습니다. 시스템이나 샌드박스에서 Metrolist의 접근을 허용하는 쓰기 가능한 폴더를 선택하세요.</string>
+    <string name="download_folder_unavailable">이 폴더를 사용할 수 없습니다. 시스템이나 샌드박스에서 MusicHunt의 접근을 허용하는 쓰기 가능한 폴더를 선택하세요.</string>
     <string name="window_maximize">최대화</string>
     <string name="window_restore">창 복원</string>
     <string name="equalizer_stream_unavailable">이 스트림에서는 이퀄라이저와 프리앰프를 사용할 수 없습니다. 지원되는 곡이 재생되면 변경 사항이 적용됩니다.</string>
@@ -2622,7 +2622,7 @@
     <string name="youtube_request_failed_http">YouTube Music이 요청을 처리하지 못했습니다(HTTP %1$d). 나중에 다시 시도하세요.</string>
     <string name="search_load_more_failed">추가 결과를 불러오지 못했습니다.</string>
     <string name="discord_error_activity_rejected">Discord가 이 활동을 읽지 못했습니다. 리치 프레즌스 설정을 변경한 뒤 새로고침하세요.</string>
-    <string name="discord_error_gateway_configuration">Discord가 연결 구성을 거부했습니다. Metrolist를 업데이트한 후 다시 시도하세요.</string>
+    <string name="discord_error_gateway_configuration">Discord가 연결 구성을 거부했습니다. MusicHunt를 업데이트한 후 다시 시도하세요.</string>
     <string name="discord_preview_buttons_adjusted">Discord는 긴 버튼 이름을 줄이고 링크가 너무 긴 버튼은 제외합니다. 이 미리보기에는 전송될 버튼이 표시됩니다.</string>
     <string name="discord_presence_status_warning">리치 프레즌스를 켜면 Discord에 온라인 상태를 전송합니다. 재생이 멈춘 경우에도 오프라인 표시나 방해 금지 상태를 덮어쓸 수 있습니다.</string>
     <string name="discord_refresh_queued">활동 상태 새로고침을 요청했습니다.</string>
@@ -2657,8 +2657,8 @@
     <string name="theme_color_rose">장미색</string>
     <string name="theme_color_red">빨간색</string>
     <string name="theme_color_gold">금색</string>
-    <string name="backup_unsupported_format">이 버전의 Metrolist에서는 이 백업 형식을 지원하지 않습니다.</string>
-    <string name="backup_unsupported_database">이 버전의 Metrolist에서는 이 백업의 데이터베이스 버전을 지원하지 않습니다.</string>
+    <string name="backup_unsupported_format">이 버전의 MusicHunt에서는 이 백업 형식을 지원하지 않습니다.</string>
+    <string name="backup_unsupported_database">이 버전의 MusicHunt에서는 이 백업의 데이터베이스 버전을 지원하지 않습니다.</string>
     <string name="backup_too_large">백업이 지원되는 크기 또는 항목 수 제한을 초과했습니다.</string>
     <string name="backup_invalid_data">백업을 읽거나 검증하지 못했습니다. 손상되었거나 지원하지 않는 데이터가 포함되어 있을 수 있습니다.</string>
     <string name="search_history_removal_failed">계정의 검색 기록을 지우지 못했습니다. 연결된 상태에서 다시 시도하세요.</string>
@@ -2744,7 +2744,7 @@
     <string name="keep_paused_on_song_change">노래를 바꿀 때 일시중지 유지</string>
     <string name="keep_paused_on_song_change_description">이 기기에서 건너뛰거나 다른 노래를 선택해도 일시중지 상태 유지</string>
     <string name="play_alongside_other_apps">다른 앱과 함께 재생</string>
-    <string name="play_alongside_other_apps_description">다른 앱이 오디오를 재생하거나 마이크를 써도 음악을 계속 재생합니다. 소리를 내려면 오디오 포커스가 필요한 차량에서만 Metrolist가 오디오 포커스를 요청합니다.</string>
+    <string name="play_alongside_other_apps_description">다른 앱이 오디오를 재생하거나 마이크를 써도 음악을 계속 재생합니다. 소리를 내려면 오디오 포커스가 필요한 차량에서만 MusicHunt가 오디오 포커스를 요청합니다.</string>
     <string name="error_audio_output_unavailable">오디오 출력을 사용할 수 없습니다. 시스템 오디오 설정을 확인한 뒤 다시 재생하세요.</string>
     <string name="playlist_removed_from_youtube">이 재생목록은 YouTube Music에서 더 이상 사용할 수 없어 보관함에서 삭제되었습니다. 다운로드한 노래는 계속 들을 수 있습니다.</string>
     <string name="mini_player_cookie_artwork">쿠키 모양 아트워크</string>
@@ -2778,7 +2778,7 @@
     <string name="settings_appearance_overview">테마, 글꼴 및 플레이어 모양</string>
     <string name="settings_android_auto_overview">차량용 재생목록과 빠른 추가 대상</string>
     <string name="settings_about_overview">기여자, 커뮤니티 링크 및 라이선스</string>
-    <string name="settings_supported_links_overview">Metrolist에서 열 YouTube 링크 선택</string>
+    <string name="settings_supported_links_overview">MusicHunt에서 열 YouTube 링크 선택</string>
     <string name="settings_equalizer_overview">음향 프리셋, 주파수 대역 및 프로필</string>
     <string name="settings_fonts_overview">글꼴 선택 및 가져오기</string>
     <string name="settings_artwork_overview">움직이는 커버, 아트워크 소스 및 동영상 화질</string>
@@ -2794,7 +2794,7 @@
     <string name="settings_listen_together_overview">서버, 참가 요청 및 노래 제안</string>
     <string name="settings_device_connect_overview">주변 기기, 페어링 및 원격 재생</string>
     <string name="settings_release_overview">변경 내역 및 설치 옵션</string>
-    <string name="settings_notification_access_summary">Android에서 Metrolist에 허용할 알림 선택</string>
+    <string name="settings_notification_access_summary">Android에서 MusicHunt에 허용할 알림 선택</string>
     <string name="settings_crash_reports_summary">저장된 비정상 종료 보고서 읽기 및 공유</string>
     <string name="settings_content_language_summary">YouTube Music 검색과 추천에 사용할 언어</string>
     <string name="settings_content_country_summary">YouTube Music 차트와 추천에 사용할 지역</string>
@@ -2814,7 +2814,7 @@
     <string name="settings_mini_player_progress_summary">미니 플레이어 아트워크 둘레에 재생 진행 상황 표시</string>
     <string name="settings_normalization_summary">곡 사이의 음량을 맞춰 큰 차이 방지</string>
     <string name="settings_loudness_target_summary">오디오 음량 평준화가 켜져 있을 때 목표 음량 설정</string>
-    <string name="settings_stop_on_close_summary">최근 앱 목록에서 Metrolist를 지우면 재생을 중지합니다. Android TV에서는 앱을 나갈 때도 재생이 일시중지됩니다.</string>
+    <string name="settings_stop_on_close_summary">최근 앱 목록에서 MusicHunt를 지우면 재생을 중지합니다. Android TV에서는 앱을 나갈 때도 재생이 일시중지됩니다.</string>
     <string name="settings_screen_awake_summary">플레이어나 가사가 표시되는 동안 화면을 계속 켜 둘지 선택</string>
     <string name="settings_translation_mode_summary">단어를 번역하거나 발음을 대상 문자로 표기</string>
     <string name="settings_translation_provider_summary">가사를 번역할 서비스 선택</string>
@@ -2833,7 +2833,7 @@
     <string name="settings_reset_download_folder_summary">다운로드한 노래에 기본 폴더 사용</string>
     <string name="settings_diagnostic_logs_summary">앱 진단 로그 읽기 및 복사</string>
     <string name="settings_log_directory_summary">파일 관리자에서 저장된 로그 파일 찾아보기</string>
-    <string name="settings_check_releases_summary">GitHub에서 새 Metrolist 버전 확인</string>
+    <string name="settings_check_releases_summary">GitHub에서 새 MusicHunt 버전 확인</string>
     <string name="settings_share_apk_summary">설치된 앱 패키지를 파일로 공유</string>
     <string name="settings_system_font_summary">운영체제에서 제공하는 글꼴 사용</string>
     <string name="settings_thumbnail_shape_summary">확장된 플레이어에서 아트워크 모양 선택</string>
@@ -2857,17 +2857,17 @@
     <string name="ai_translation_failed_invalid">AI 번역 실패: 잘못된 응답</string>
     <string name="ai_translation_failed_incomplete">AI 번역 실패: 불완전한 응답</string>
     <string name="ai_setup_summary">가사를 내 언어로 볼 수 있습니다. 무료이며 계정이 필요 없습니다.</string>
-    <string name="ai_setup_intro">Metrolist에서 노래 가사의 각 줄 아래에 번역을 표시할 수 있습니다. 노래를 듣는 동안 AI가 번역합니다.</string>
+    <string name="ai_setup_intro">MusicHunt에서 노래 가사의 각 줄 아래에 번역을 표시할 수 있습니다. 노래를 듣는 동안 AI가 번역합니다.</string>
     <string name="ai_setup_language">대상 언어</string>
-    <string name="ai_setup_free_facts">무료이며 계정이 필요 없습니다. Metrolist가 온라인 AI 서비스인 %1$s에 노래 가사를 보내며, 이 서비스가 가사를 보관할 수도 있습니다.</string>
-    <string name="ai_setup_openrouter_facts">OpenRouter에 로그인되어 있습니다. 무료 계정은 하루에 약 %1$d회 요청할 수 있으며, 긴 노래는 한 곡에 요청이 여러 번 쓰일 수 있습니다. Metrolist가 노래 가사를 OpenRouter로 보내면 OpenRouter가 AI 회사에 전달하며, 그 회사가 가사를 보관할 수도 있습니다.</string>
+    <string name="ai_setup_free_facts">무료이며 계정이 필요 없습니다. MusicHunt가 온라인 AI 서비스인 %1$s에 노래 가사를 보내며, 이 서비스가 가사를 보관할 수도 있습니다.</string>
+    <string name="ai_setup_openrouter_facts">OpenRouter에 로그인되어 있습니다. 무료 계정은 하루에 약 %1$d회 요청할 수 있으며, 긴 노래는 한 곡에 요청이 여러 번 쓰일 수 있습니다. MusicHunt가 노래 가사를 OpenRouter로 보내면 OpenRouter가 AI 회사에 전달하며, 그 회사가 가사를 보관할 수도 있습니다.</string>
     <string name="ai_setup_turn_on">번역 켜기</string>
     <string name="ai_setup_checking">작동 여부 확인 중…</string>
     <string name="ai_setup_use_openrouter">대신 OpenRouter 계정 사용</string>
     <string name="ai_setup_use_free">계정 없이 무료 서비스 사용</string>
-    <string name="ai_setup_openrouter_intro">OpenRouter는 앱에서 AI를 사용할 수 있게 해 주는 웹사이트입니다. Metrolist와 연결하는 방법:</string>
+    <string name="ai_setup_openrouter_intro">OpenRouter는 앱에서 AI를 사용할 수 있게 해 주는 웹사이트입니다. MusicHunt와 연결하는 방법:</string>
     <string name="ai_setup_openrouter_step_open">1. 브라우저에서 OpenRouter를 열고 로그인하거나 무료 계정을 만드세요.</string>
-    <string name="ai_setup_openrouter_step_copy">2. Metrolist의 접근을 허용하세요. 그러면 OpenRouter에 코드가 표시됩니다. 그 코드를 복사하세요.</string>
+    <string name="ai_setup_openrouter_step_copy">2. MusicHunt의 접근을 허용하세요. 그러면 OpenRouter에 코드가 표시됩니다. 그 코드를 복사하세요.</string>
     <string name="ai_setup_openrouter_step_paste">3. 이 화면으로 돌아와 코드를 붙여넣으세요.</string>
     <string name="ai_setup_openrouter_open">OpenRouter 열기</string>
     <string name="ai_setup_openrouter_open_again">OpenRouter 다시 열기</string>
@@ -2896,7 +2896,7 @@
     <string name="discord_time_left">%1$s 남음</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">MusicHunt Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">재생을 누른 한 해.</string>
     <string name="wrapped_time_heading">잘 보낸 시간</string>
@@ -2935,8 +2935,8 @@
     <string name="car_lights_enable">차량 조명 사용</string>
     <string name="car_lights_enable_description">블루투스로 차량 조명에 테마 색상 전송</string>
     <string name="car_lights_auto_connect">자동 연결</string>
-    <string name="car_lights_auto_connect_description">Metrolist 실행 중 범위 안의 저장된 조명에 연결</string>
-    <string name="car_lights_auto_connect_description_legacy">Metrolist가 열려 있거나 재생 중일 때 연결합니다. Android 10 및 11은 백그라운드 검색을 제한합니다.</string>
+    <string name="car_lights_auto_connect_description">MusicHunt 실행 중 범위 안의 저장된 조명에 연결</string>
+    <string name="car_lights_auto_connect_description_legacy">MusicHunt가 열려 있거나 재생 중일 때 연결합니다. Android 10 및 11은 백그라운드 검색을 제한합니다.</string>
     <string name="car_lights_zone_all">조명 색상</string>
     <string name="car_lights_status">상태</string>
     <string name="car_lights_status_off">연결 안 됨</string>
@@ -2972,13 +2972,13 @@
     <string name="car_lights_send_now">지금 색상 보내기</string>
     <string name="car_lights_send_now_description">현재 테마 색상 다시 보내기</string>
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
-    <string name="linux_audio_legacy_fallback">Metrolist는 Linux에서 오디오에 PipeWire를 사용합니다. PipeWire를 사용할 수 없어 기존 오디오 출력으로 재생 중입니다. PulseAudio 사용자는 그대로 들어도 되고 PipeWire로 전환해도 됩니다.</string>
+    <string name="linux_audio_legacy_fallback">MusicHunt는 Linux에서 오디오에 PipeWire를 사용합니다. PipeWire를 사용할 수 없어 기존 오디오 출력으로 재생 중입니다. PulseAudio 사용자는 그대로 들어도 되고 PipeWire로 전환해도 됩니다.</string>
     <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
     <string name="remote_api_title">원격 API</string>
     <string name="settings_remote_api_overview">스크립트와 AI 어시스턴트로 재생목록과 재생 관리</string>
     <string name="remote_api_enable">원격 API 사용</string>
     <string name="remote_api_summary">스크립트와 AI 어시스턴트가 HTTP로 노래를 검색하고, 재생목록을 만들고 편집하고, 재생을 제어할 수 있습니다. 클라이언트마다 별도의 액세스 토큰이 필요합니다.</string>
-    <string name="remote_api_footer">API는 Metrolist가 열려 있는 동안 실행됩니다. 기본적으로 이 기기의 앱만 연결할 수 있습니다.</string>
+    <string name="remote_api_footer">API는 MusicHunt가 열려 있는 동안 실행됩니다. 기본적으로 이 기기의 앱만 연결할 수 있습니다.</string>
     <string name="remote_api_failed">원격 API를 시작하지 못했습니다</string>
     <string name="remote_api_mcp">MCP 어댑터</string>
     <string name="remote_api_mcp_summary">AI 어시스턴트용 Model Context Protocol도 제공합니다. API와 같은 클라이언트와 권한을 사용합니다.</string>
@@ -2998,7 +2998,7 @@
     <string name="remote_api_new_token_done">완료</string>
     <string name="remote_api_client_last_used">마지막 사용: %1$s</string>
     <string name="remote_api_client_never_used">사용한 적 없음</string>
-    <string name="remote_api_local_network_denied">로컬 네트워크 권한이 없으면 다른 기기가 Metrolist에 연결할 수 없습니다. 이 기능을 켜려면 시스템 설정에서 권한을 허용하세요.</string>
+    <string name="remote_api_local_network_denied">로컬 네트워크 권한이 없으면 다른 기기가 MusicHunt에 연결할 수 없습니다. 이 기능을 켜려면 시스템 설정에서 권한을 허용하세요.</string>
     <string name="remote_api_revoke">권한 취소</string>
     <string name="remote_api_revoke_message">%1$s의 연결이 끊기며 다시 연결할 수 없습니다. 이 작업은 되돌릴 수 없습니다.</string>
 </resources>

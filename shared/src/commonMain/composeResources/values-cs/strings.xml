@@ -150,7 +150,7 @@
     <string name="save">Uložit</string>
     <string name="edit_playlist">Upravit playlist</string>
     <string name="edit_playlist_cover">Upravit obal playlistu</string>
-    <string name="playlist_cover_local">Pouze v Metrolistu</string>
+    <string name="playlist_cover_local">Pouze v MusicHuntu</string>
     <string name="playlist_cover_local_description">Změnit obal na tomto zařízení bez změny na YouTube Music.</string>
     <string name="playlist_cover_youtube">Synchronizovat s YouTube Music</string>
     <string name="edit_playlist_cover_note">Synchronizace obalu playlistu s YouTube Music vyžaduje účet Google ověřený telefonním číslem.</string>
@@ -391,7 +391,7 @@
     <string name="devmode_already_active" translatable="true">Vývojářský režim je již aktivní</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Poslouchej Metrolist</string>
+    <string name="discord_listen_to_metrolist">Poslouchej MusicHunt</string>
     <string name="discord_login_description">Připojte svůj Discord účet</string>
     <string name="discord_rich_presence">Rich presence</string>
     <string name="discord_state">Stav</string>
@@ -402,7 +402,7 @@
     <string name="discord_status_authorized">Autorizováno</string>
     <string name="discord_activity_sharing_hint">Pokud ostatní nevidí, co posloucháte, zapněte v nastavení tohoto účtu na Discordu možnost „Sdílet moji aktivitu“.</string>
     <string name="discord_error_denied">Discord zamítl autorizaci.</string>
-    <string name="discord_error_connection_failed">Nepodařilo se připojit k Discordu. Metrolist to zkusí znovu automaticky.</string>
+    <string name="discord_error_connection_failed">Nepodařilo se připojit k Discordu. MusicHunt to zkusí znovu automaticky.</string>
     <string name="discord_error_no_browser">Žádná dostupná aplikace pro otevření autorizace Discordu.</string>
     <string name="discord_browsing">Prohlíží si</string>
     <string name="discord_error_token_exchange_failed">Výměna tokenu selhala. Zkuste to znovu.</string>
@@ -444,8 +444,8 @@
     <string name="settings_application_about">Aplikace a informace</string>
     <string name="settings_open_supported_links_title">Otevřít podporované odkazy</string>
     <string name="settings_updates_title">Aktualizace</string>
-    <string name="settings_updates_available_description">Je dostupná nová aktualizace Metrolistu</string>
-    <string name="settings_about_title">O aplikaci Metrolist</string>
+    <string name="settings_updates_available_description">Je dostupná nová aktualizace MusicHuntu</string>
+    <string name="settings_about_title">O aplikaci MusicHunt</string>
     <string name="metro_easter_egg_enabled">🚇 Vítejte v metru! Ukončete výstup a nástup, dveře se zavírají.</string>
     <string name="metro_easter_egg_disabled">Režim metro vypnut</string>
     <string name="metro_easter_egg_title">Režim metro</string>
@@ -516,7 +516,7 @@
     <string name="app_icon_lavender">Levandulová</string>
     <string name="app_icon_grape">Hroznová</string>
     <string name="app_font_choose">Vybrat soubor písma</string>
-    <string name="app_font_picker_desc">Vyberte TTF nebo OTF soubor. Metrolist ho zkopíruje do soukromého úložiště aplikace.</string>
+    <string name="app_font_picker_desc">Vyberte TTF nebo OTF soubor. MusicHunt ho zkopíruje do soukromého úložiště aplikace.</string>
     <string name="app_font_system">Podle systému</string>
     <string name="app_font_applied">Používá se %1$s</string>
     <string name="app_font_invalid">Nepodařilo se použít toto písmo. Vyberte platný TTF nebo OTF soubor menší než 20 MB.</string>
@@ -680,7 +680,7 @@
     <string name="backup_restore_title">Záloha a obnovení</string>
     <string name="spotify_sign_in">Přihlásit se do Spotify</string>
     <string name="spotify_sign_in_again">Přihlásit se znovu</string>
-    <string name="spotify_choose_playlists_supporting">Vybrat playlisty, které chcete přenést do Metrolistu.</string>
+    <string name="spotify_choose_playlists_supporting">Vybrat playlisty, které chcete přenést do MusicHuntu.</string>
     <plurals name="spotify_selected_playlist_count">
         <item quantity="one">%1$d playlist vybrán</item>
         <item quantity="few">%1$d playlisty vybrány</item>
@@ -716,7 +716,7 @@
     <string name="backup_restore_export_desc">Exportovat nastavení, databázi knihovny, playlisty, oblíbené a historii do souboru ZIP</string>
     <string name="backup_share_title">Sdílet zálohu</string>
     <string name="backup_share_desc">Vytvoří zálohu a odešle ji přímo do jiné aplikace</string>
-    <string name="backup_restore_import_desc">Obnovit Metrolist zálohu. Aplikace se restartuje po úspěšném obnovení.</string>
+    <string name="backup_restore_import_desc">Obnovit MusicHunt zálohu. Aplikace se restartuje po úspěšném obnovení.</string>
     <string name="backup_restore_busy">Zpracovávání…</string>
     <string name="automatic_backup">Automatická záloha</string>
     <string name="automatic_backup_description">Automaticky ukládat místní zálohu a uchovávat 10 nejnovějších kopií.</string>
@@ -724,7 +724,7 @@
     <string name="automatic_backup_daily">Denně</string>
     <string name="automatic_backup_weekly">Týdně</string>
     <string name="automatic_backup_monthly">Měsíčně</string>
-    <string name="automatic_backup_location">Zálohy zůstávají v tomto zařízení. Mobilní operační systémy je mohou odložit. Zálohování na počítači probíhá, když je Metrolist spuštěný.</string>
+    <string name="automatic_backup_location">Zálohy zůstávají v tomto zařízení. Mobilní operační systémy je mohou odložit. Zálohování na počítači probíhá, když je MusicHunt spuštěný.</string>
     <string name="automatic_backup_restore">Obnovit z automatické zálohy</string>
     <string name="automatic_backup_restore_empty">Nejsou k dispozici žádné automatické zálohy.</string>
     <string name="automatic_backup_restore_desc">Vyberte automatickou zálohu pro obnovení.</string>
@@ -740,7 +740,7 @@
     <string name="foreign_import_error_generic">Zálohu se nepodařilo importovat</string>
     <string name="backup_sensitive_title">Citlivá záloha</string>
     <string name="backup_sensitive_message">Zálohy obsahují vaše klíče API, přihlašovací údaje, ověřovací cookies, relační tokeny a další citlivé informace. Kdokoliv s tímto souborem bude mít přístup k vašim účtům. Uložte ho bezpečně a nikdy ho nesdílejte.</string>
-    <string name="restore_in_progress">Obnovování vaší zálohy...\nMetrolist se automaticky restartuje.</string>
+    <string name="restore_in_progress">Obnovování vaší zálohy...\nMusicHunt se automaticky restartuje.</string>
     <string name="scrobble_tap_to_disconnect">Klepněte pro odpojení</string>
     <string name="scrobble_enable">Povolit scrobbling</string>
     <string name="scrobble_now_playing">Aktualizace Právě hraje</string>
@@ -797,7 +797,7 @@
     <string name="teal_app_password">Heslo aplikace</string>
     <string name="teal_public_notice">teal.fm ukládá přehrané skladby do vašeho účtu, kde je může vidět kdokoli.</string>
     <string name="teal_invalid_credentials">Zkontrolujte svůj identifikátor a heslo aplikace</string>
-    <string name="restore_database_incompatible">Tato záloha používá verzi databáze %1$d, ale tato aplikace podporuje maximálně verzi %2$d. Aktualizujte Metrolist a zkuste to znovu.</string>
+    <string name="restore_database_incompatible">Tato záloha používá verzi databáze %1$d, ale tato aplikace podporuje maximálně verzi %2$d. Aktualizujte MusicHunt a zkuste to znovu.</string>
     <string name="restore_failed_detail">Nepodařilo se obnovit zálohu při %1$s\n\nDůvod: %2$s</string>
     <string name="restore_error_unknown">Žádné další podrobnosti nejsou k dispozici.</string>
     <string name="restore_stage_reading_backup">Načítání souboru zálohy</string>
@@ -826,7 +826,7 @@
     <string name="minimum_song_duration">Minimální délka skladby</string>
     <string name="minimum_song_duration_desc">Skrýt skladby kratší než %1$d sekund</string>
     <string name="skip_soundproof_artists">Přeskakovat AI hudbu pomocí SoundProof</string>
-    <string name="skip_soundproof_artists_desc">Denně stahuje seznam SoundProof z GitHubu. Metrolist kontroluje jména interpretů v tomto zařízení a může přeskočit interprety se shodným jménem. Data od NuclearBlox (ODbL 1.0) a Soul0verAI od xoundbyte (CC BY 4.0).</string>
+    <string name="skip_soundproof_artists_desc">Denně stahuje seznam SoundProof z GitHubu. MusicHunt kontroluje jména interpretů v tomto zařízení a může přeskočit interprety se shodným jménem. Data od NuclearBlox (ODbL 1.0) a Soul0verAI od xoundbyte (CC BY 4.0).</string>
     <string name="block_ai_slop_artists">Zablokovat známé AI vygenerované umělce</string>
     <string name="block_ai_slop_artists_desc">Skrýt kanály ze seznamu Override92/AiSList. CC BY-NC 4.0 seznam se aktualizuje denně a zůstavá dostupný offline.</string>
     <!-- Settings: Listen Together -->
@@ -909,9 +909,9 @@
     <string name="updates_title">Aktualizace aplikace</string>
     <string name="updates_check">Zkontrolovat aktualizace</string>
     <string name="updates_checking">Vyhledávaní aktualizací…</string>
-    <string name="updates_no_updates">Verze Metrolistu je aktuální</string>
+    <string name="updates_no_updates">Verze MusicHuntu je aktuální</string>
     <string name="updates_error">Nepodařilo se zkontrolovat aktualizace</string>
-    <string name="updates_status_current">Aktualizováno na Metrolist %1$s</string>
+    <string name="updates_status_current">Aktualizováno na MusicHunt %1$s</string>
     <string name="updates_auto_check">Automaticky kontrolovat aktualizace</string>
     <string name="updates_notifications">Povolit notifikace aktualizací</string>
     <string name="updates_nightly_builds">Vývojová sestavení</string>
@@ -924,18 +924,18 @@
     <string name="updates_pending_title">Čekající aktualizace</string>
     <string name="updates_installing_title">Aktualizace se instaluje</string>
     <string name="updates_installing_description">Aktualizace se stahuje a instaluje</string>
-    <string name="updates_installing_prompt_description">Pokud se zobrazí systémová výzva k aktualizaci, potvrďte ji. Během instalace v systému Android se Metrolist na chvíli zavře.</string>
+    <string name="updates_installing_prompt_description">Pokud se zobrazí systémová výzva k aktualizaci, potvrďte ji. Během instalace v systému Android se MusicHunt na chvíli zavře.</string>
     <string name="updates_install_prompt_notification_title">Aktualizace připravena k instalaci</string>
     <string name="updates_install_prompt_notification_text">Klepnutím potvrdíte výzvu k aktualizaci systému Android</string>
     <string name="updates_install_failed_title">Nepodařilo se nainstalovat aktualizaci</string>
-    <string name="updates_install_failed_notification_title">Aktualizace Metrolistu selhala</string>
+    <string name="updates_install_failed_notification_title">Aktualizace MusicHuntu selhala</string>
     <string name="updates_install_failed_notification_text">Klepnutím zobrazíte podrobnosti a zkusíte aktualizaci znovu</string>
     <string name="updates_install_status_blocked">Instalace byla zablokována systémem nebo nastavením zabezpečení zařízení.</string>
     <string name="updates_install_status_conflict">Stažený balíček je v konfliktu s aktuálně nainstalovanou aplikací.</string>
     <string name="updates_install_status_incompatible">Tento soubor APK není kompatibilní s tímto zařízením.</string>
     <string name="updates_install_status_invalid">Stažený soubor APK je neplatný nebo poškozený.</string>
     <string name="updates_install_status_storage">Nedostatek úložiště pro instalaci aktualizace.</string>
-    <string name="updates_version">Verze Metrolistu</string>
+    <string name="updates_version">Verze MusicHuntu</string>
     <string name="updates_size">Velikost aktualizace</string>
     <string name="updates_date">Datum</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
@@ -943,21 +943,21 @@
     <string name="updates_install">Nainstalovat</string>
     <string name="updates_retry">Zkusit znovu</string>
     <string name="updates_force_install">Přesto nainstalovat</string>
-    <string name="updates_available_title">Metrolist %1$s je dostupný</string>
+    <string name="updates_available_title">MusicHunt %1$s je dostupný</string>
     <string name="updates_available_message">Klepněte na „Aktualizovat“ pro stažení aktualizace a pokračování do Android instalátoru.</string>
     <string name="updates_changelog_preview">Co je nového</string>
     <string name="updates_pending_parenthetical">(aktualizace čeká)</string>
     <string name="update_pending">Aktualizace čeká</string>
     <string name="updates_action">Aktualizovat</string>
-    <string name="updates_notification_title">Metrolist %1$s je připravený</string>
+    <string name="updates_notification_title">MusicHunt %1$s je připravený</string>
     <string name="updates_notification_text">Klepněte pro stažení a nainstalování aktualizace</string>
     <string name="updates_channel_name">Aktualizace aplikace</string>
-    <string name="updates_channel_description">Notifikace na nové Metrolist verze</string>
+    <string name="updates_channel_description">Notifikace na nové MusicHunt verze</string>
     <string name="updates_download_failed">Aktualizaci se nepodařilo stáhnout.</string>
     <string name="updates_digest_failed">Stažená aktualizace neodpovídá kontrolnímu součtu z GitHubu.</string>
     <string name="updates_installer_failed">Instalátor balíčků Android není k dispozici nebo je instalace aplikací na tomto zařízení omezena.</string>
     <string name="updates_release_unavailable">Tato verze neobsahuje kompatibilní balíček APK.</string>
-    <string name="updates_release_notes_title">Co je nového v Metrolistu %1$s</string>
+    <string name="updates_release_notes_title">Co je nového v MusicHuntu %1$s</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">Připojení zařízení</string>
     <string name="device_connect_summary">Spárujte důvěryhodná zařízení v místní síti. Připojení jsou šifrovaná.</string>
@@ -1002,7 +1002,7 @@
     <string name="device_connect_server_port_auto_active">Automatický (%1$d)</string>
     <!-- Crash report -->
     <!-- Side Menu -->
-    <string name="side_menu_welcome">Vítejte v aplikaci Metrolist</string>
+    <string name="side_menu_welcome">Vítejte v aplikaci MusicHunt</string>
     <!-- Android UI strings -->
     <string name="action_cannot_be_undone">Tuto akci nelze vrátit zpět.</string>
     <string name="add">Přidat</string>
@@ -1543,7 +1543,7 @@
     <string name="token_login_show_token">Zobrazit token</string>
     <string name="token_login_sensitive_warning_title">Tento token obsahuje citlivá data.</string>
     <string name="token_login_sensitive_warning_generic">NESDÍLEJTE tento token.</string>
-    <string name="token_login_guide">1. Na zařízení, kde jste přihlášeni, otevřete nabídku účtu Metrolist a vyberte možnost %1$s. Zapněte volbu %2$s a zkopírujte celý token.\n2. Na tomto zařízení zapněte volbu %2$s, nahraďte veškerý text svým tokenem a vyberte %3$s.\n\nPokud se ověření nezdaří, zkontrolujte připojení a ujistěte se, že jste zkopírovali celý token. Pokud stále nejste přihlášeni, zvolte v nabídce účtu možnost %4$s.\n\nKdokoli s vaším tokenem může získat přístup k vašemu účtu.</string>
+    <string name="token_login_guide">1. Na zařízení, kde jste přihlášeni, otevřete nabídku účtu MusicHunt a vyberte možnost %1$s. Zapněte volbu %2$s a zkopírujte celý token.\n2. Na tomto zařízení zapněte volbu %2$s, nahraďte veškerý text svým tokenem a vyberte %3$s.\n\nPokud se ověření nezdaří, zkontrolujte připojení a ujistěte se, že jste zkopírovali celý token. Pokud stále nejste přihlášeni, zvolte v nabídce účtu možnost %4$s.\n\nKdokoli s vaším tokenem může získat přístup k vašemu účtu.</string>
     <string name="token_login_error_missing_auth_cookie">V cookie chybí autentifikační pole SAPISID, __Secure-1PAPISID nebo __Secure-3PAPISID.</string>
     <string name="account_picker_title">Vyberte YouTube kanál</string>
     <string name="account_picker_subtitle">Tento Google účet má několik kanálů. Vyberte ten, který chcete používat.</string>
@@ -1612,8 +1612,8 @@
     <string name="cast">Přehrávat na TV a reproduktorech</string>
     <string name="disconnect_cast">Odpojit</string>
     <string name="cast_add_device_url">Přidat zařízení pomocí URL</string>
-    <string name="cast_keep_app_open">Pro nepřerušené odesílání ponechte Metrolist otevřený.</string>
-    <string name="cast_background_expired">Odesílání na pozadí bylo ukončeno. Znovu se připojte a ponechte Metrolist otevřený.</string>
+    <string name="cast_keep_app_open">Pro nepřerušené odesílání ponechte MusicHunt otevřený.</string>
+    <string name="cast_background_expired">Odesílání na pozadí bylo ukončeno. Znovu se připojte a ponechte MusicHunt otevřený.</string>
     <string name="cast_listen_together_active">Před odesíláním opusťte Listen Together.</string>
     <string name="cast_device_description_url">URL popisu zařízení</string>
     <string name="cast_device_description_url_hint">Použijte adresu URL popisu zařízení (HTTP) daného přehrávače s jeho privátní adresou IPv4. Názvy hostitelů nejsou podporovány.</string>
@@ -1652,7 +1652,7 @@
     <string name="play_pause">Přehrát/pozastavit</string>
     <string name="next">Další</string>
     <string name="not_playing">Nehraje žádná skladba</string>
-    <string name="tap_to_play">Klepněte pro otevření Metrolistu</string>
+    <string name="tap_to_play">Klepněte pro otevření MusicHuntu</string>
     <string name="widget_description">Widget hudebního přehrávače s ovládáním přehrávání</string>
     <string name="turntable_widget_description">Widget kulatého obalu skladby s ovládáním přehrávaní</string>
     <string name="widget_music_player">Hudební přehrávač</string>
@@ -1765,8 +1765,8 @@
     <string name="onboarding_migration_title">Vaše knihovna v13 je zde</string>
     <string name="onboarding_migration_description">Byla nalezena samostatná databáze Metrolist. Migrujte playlisty, historii, oblíbené skladby a data knihovny. Původní data zůstanou obnovitelná, pokud migrace selže.</string>
     <string name="onboarding_migration_complete_title">Váš účet byl přenesen</string>
-    <string name="onboarding_migration_complete_description">Váš účet, playlisty, historie, oblíbené a data knihovny jsou připraveny v této verzi Metrolistu.</string>
-    <string name="onboarding_crash_reports_title">Pomozte vylepšit Metrolist</string>
+    <string name="onboarding_migration_complete_description">Váš účet, playlisty, historie, oblíbené a data knihovny jsou připraveny v této verzi MusicHuntu.</string>
+    <string name="onboarding_crash_reports_title">Pomozte vylepšit MusicHunt</string>
     <string name="onboarding_crash_reports_description">Sdílejte volitelnou diagnostiku přes Sentry a pomozte nám tak vyhledávat a opravovat problémy. Tuto volbu můžete kdykoli změnit v nastavení.</string>
     <string name="onboarding_notifications_title">Povolit oznámení</string>
     <string name="onboarding_notifications_description">Povolte upozornění na přehrávání a stahování.</string>
@@ -1783,7 +1783,7 @@
     <string name="onboarding_finish_description">Nastavení je dokončeno. Začněte poslouchat, nebo si nejprve přeneste svůj účet a data.</string>
     <string name="finish">Dokončit</string>
     <string name="onboarding_restore_backup">Obnovit ze zálohy</string>
-    <string name="onboarding_settings_hint">Přizpůsobte si Metrolist v Nastavení v menu vpravo nahoře.</string>
+    <string name="onboarding_settings_hint">Přizpůsobte si MusicHunt v Nastavení v menu vpravo nahoře.</string>
     <string name="onboarding_no_saved_accounts">Nebyly nalezeny žádné propojené účty.</string>
     <string name="onboarding_account_picture">Profilový obrázek %1$s</string>
     <string name="migrated">Přeneseno</string>
@@ -1822,7 +1822,7 @@
     <string name="playback_error">Chyba přehrávání</string>
     <string name="spotify_login_title">Přihlášení do Spotify</string>
     <string name="spotify_login_unavailable">Přihlášení do Spotify je nedostupné</string>
-    <string name="webview_runtime_unavailable">Vestavěný prohlížeč se nepodařilo spustit. Nainstalujte nebo opravte Microsoft Edge WebView2 Runtime a poté Metrolist restartujte.</string>
+    <string name="webview_runtime_unavailable">Vestavěný prohlížeč se nepodařilo spustit. Nainstalujte nebo opravte Microsoft Edge WebView2 Runtime a poté MusicHunt restartujte.</string>
     <string name="spotify_session_read_failed">Nepodařilo se načíst Spotify relaci.</string>
     <string name="spotify_session_sign_in">Přihlašte se přes Spotify pro pokračování</string>
     <string name="spotify_login_sign_in">Spotify přihlášení</string>
@@ -1946,7 +1946,7 @@
     <string name="menu_keyboard_shortcuts">Klávesové zkratky</string>
     <string name="menu_application_logs">Záznamy aplikace</string>
     <string name="menu_report_issue">Nahlásit problém…</string>
-    <string name="menu_about_metrolist">O aplikaci Metrolist</string>
+    <string name="menu_about_metrolist">O aplikaci MusicHunt</string>
     <string name="menu_song">Skladba</string>
     <string name="menu_stop">Zastavit</string>
     <string name="menu_go_to_current_song">Přejít na současnou skladbu</string>
@@ -2016,11 +2016,11 @@
     <string name="create_backup">Vytvořit zálohu</string>
     <string name="create_backup_desc">Exportovat všechna nastavení, účty, přihlašovací údaje a data knihovny</string>
     <string name="restore_backup">Obnovit zálohu</string>
-    <string name="restore_backup_desc">Importovat Android nebo desktop zálohu Metrolistu a restartovat</string>
+    <string name="restore_backup_desc">Importovat Android nebo desktop zálohu MusicHuntu a restartovat</string>
     <string name="sensitive_backup">Citlivá záloha</string>
     <string name="restore_backup_confirm">Obnovit zálohu?</string>
     <string name="restore">Obnovit</string>
-    <string name="restoring_backup">Obnovování zálohy...\nMetrolist se automaticky restartuje.</string>
+    <string name="restoring_backup">Obnovování zálohy...\nMusicHunt se automaticky restartuje.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <string name="hidden_items_count">Skryté položky (%1$d)</string>
@@ -2032,7 +2032,7 @@
     <string name="privacy_policy">Přečtěte si naše zásady ochrany osobních údajů</string>
     <string name="log_in">Přihlásit se</string>
     <string name="restore_from_backup">Obnovit ze zálohy</string>
-    <string name="onboarding_backup_picker_title">Obnovit Metrolist zálohu</string>
+    <string name="onboarding_backup_picker_title">Obnovit MusicHunt zálohu</string>
     <string name="onboarding_backup_picker_error">Nepodařilo se otevřít výběr zálohy: %1$s</string>
     <string name="onboarding_backup_restore_failed">Obnova selhala: %1$s</string>
     <!-- Desktop: misc -->
@@ -2151,12 +2151,12 @@
     </plurals>
     <!-- Desktop: misc additions for i18n -->
     <string name="app_data">Data aplikace</string>
-    <string name="backup_picker_title">Obnovit Metrolist zálohu</string>
-    <string name="create_backup_dialog_title">Vytvořit Metrolist zálohu</string>
+    <string name="backup_picker_title">Obnovit MusicHunt zálohu</string>
+    <string name="create_backup_dialog_title">Vytvořit MusicHunt zálohu</string>
     <string name="backup_created">Záloha vytvořena</string>
     <string name="backup_failed">Zálohování selhalo: %1$s</string>
     <string name="could_not_open_file_picker">Nepodařilo se otevřít výběr souboru: %1$s</string>
-    <string name="restore_replaces_data">Tímto se nahradí vaše stávající nastavení, přihlašovací údaje, účty a data knihovny. Metrolist se automaticky restartuje.</string>
+    <string name="restore_replaces_data">Tímto se nahradí vaše stávající nastavení, přihlašovací údaje, účty a data knihovny. MusicHunt se automaticky restartuje.</string>
     <string name="create_backup_countdown">Vytvořit zálohu (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
     <string name="listen_together_how_it_works">Jak to funguje</string>
@@ -2245,19 +2245,19 @@
     <string name="tray_hide_window">Skrýt okno</string>
     <string name="tray_show_window">Zobrazit okno</string>
     <string name="desktop_minimize_to_tray">Minimalizovat na lištu</string>
-    <string name="desktop_minimize_to_tray_desc">Zavření okna minimalizuje Metrolist na lištu</string>
+    <string name="desktop_minimize_to_tray_desc">Zavření okna minimalizuje MusicHunt na lištu</string>
     <string name="desktop_tray_toggle_on_click">Skrýt nebo zobrazit po kliknutí na liště</string>
-    <string name="desktop_tray_toggle_on_click_desc">Kliknutí levým tlačítkem na ikonu na liště otevře nebo zavře okno Metrolist</string>
-    <string name="desktop_tray_toggle_on_click_desc_mac">Kliknutí pravým tlačítkem na ikonu na liště otevře nebo zavře okno Metrolist</string>
+    <string name="desktop_tray_toggle_on_click_desc">Kliknutí levým tlačítkem na ikonu na liště otevře nebo zavře okno MusicHunt</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">Kliknutí pravým tlačítkem na ikonu na liště otevře nebo zavře okno MusicHunt</string>
     <string name="desktop_show_taskbar_progress">Zobrazit průběh přehrávání na hlavním panelu</string>
     <string name="desktop_show_taskbar_progress_desc">Zobrazovat průběh aktuální skladby na ikoně na hlavním panelu</string>
     <string name="tray_show_miniplayer">Zobrazit mini přehrávač</string>
     <string name="tray_hide_miniplayer">Skrýt mini přehrávač</string>
     <string name="tray_settings">Nastavení</string>
-    <string name="tray_quit_metrolist">Ukončit Metrolist</string>
+    <string name="tray_quit_metrolist">Ukončit MusicHunt</string>
     <!-- Desktop: Discord login -->
     <string name="sign_in_discord">Přihlásit se k Discordu</string>
-    <string name="discord_continue_in_browser">Pokračujte v přihlašování k Discordu v prohlížeči. Po dokončení se vraťte do Metrolistu.</string>
+    <string name="discord_continue_in_browser">Pokračujte v přihlašování k Discordu v prohlížeči. Po dokončení se vraťte do MusicHuntu.</string>
     <string name="discord_open_browser_again">Otevřít znovu</string>
     <string name="discord_browser_open_failed">Prohlížeč se nepodařilo otevřít. Zkuste jej otevřít znovu.</string>
     <string name="discord_sign_in_unavailable">Přihlášení přes Discord není dostupné</string>
@@ -2390,7 +2390,7 @@
     <string name="import_error_no_library_matches">Nepodařilo se spárovat žádné skladby ke knihovně hudby</string>
     <string name="import_error_generic">Import selhal</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Chyba při spuštění aplikace Metrolist</string>
+    <string name="startup_error_title">Chyba při spuštění aplikace MusicHunt</string>
     <!-- Player control button labels -->
     <string name="video_viewer">Video prohlízeč</string>
     <string name="subtitles">Titulky</string>
@@ -2504,7 +2504,7 @@
     <string name="no_device_connected">Žádné připojené zařízení</string>
     <string name="no_other_devices_nearby">Žádná jiná zařízení v okolí</string>
     <string name="no_device_found">Nebylo nalezeno žádné zařízení</string>
-    <string name="no_compatible_devices">Nebylo nalezeno zařízení kompatibilní s Google Cast, FCast, DLNA nebo Metrolist.</string>
+    <string name="no_compatible_devices">Nebylo nalezeno zařízení kompatibilní s Google Cast, FCast, DLNA nebo MusicHunt.</string>
     <string name="playlist_order_original">Pořadí skladeb v playlistu</string>
     <string name="album_order_original">Pořadí alb</string>
     <string name="show_player_cast_button">Zobrazit tlačítko odesílání</string>
@@ -2531,7 +2531,7 @@
     <string name="no_match_found">Nebyly nalezeny žádné výsledky</string>
     <string name="recognition_error">Chyba rozpoznávání</string>
     <string name="try_again">Zkusit znovu</string>
-    <string name="play_on_app">Přehrát v Metrolistu</string>
+    <string name="play_on_app">Přehrát v MusicHuntu</string>
     <string name="re_listen">Poslechnout znovu</string>
     <!-- About screen -->
     <string name="stands_with_palestine">Tento projekt podporuje Palestinu</string>
@@ -2553,7 +2553,7 @@
     <string name="recognition_match_found">Nalezena shoda</string>
     <string name="recognition_resolving_youtube">Hledání na YouTube Music…</string>
     <string name="recognition_not_on_youtube">Nenalezena žádná shoda na YouTube Music</string>
-    <string name="search_in_app">Vyhledat v Metrolistu</string>
+    <string name="search_in_app">Vyhledat v MusicHuntu</string>
     <string name="recognition_listening_hint">Držte telefon blízko hudby</string>
     <string name="recognition_listening_internal_hint">Poslouchám zvuk zařízení</string>
     <string name="no_recognized_songs_hint">Zde se zobrazí identifikované skladby.</string>
@@ -2700,7 +2700,7 @@
     <string name="onboarding_continue_without_migration">Pokračovat s prázdnou knihovnou</string>
     <string name="onboarding_migration_recovery_description">Můžete to zkusit znovu nebo pokračovat s prázdnou knihovnou. Kopie původní databáze pro obnovení zůstane na tomto zařízení. Po dokončení nastavení můžete obnovit zálohu.</string>
     <string name="onboarding_migration_failed">Nepodařilo se připravit knihovnu. Vaše původní data byla zachována.</string>
-    <string name="onboarding_library_migrated_description">Vaše playlisty, historie, oblíbené skladby a data knihovny jsou v této verzi aplikace Metrolist připraveny.</string>
+    <string name="onboarding_library_migrated_description">Vaše playlisty, historie, oblíbené skladby a data knihovny jsou v této verzi aplikace MusicHunt připraveny.</string>
     <string name="onboarding_notifications_denied">Oznámení jsou vypnutá. Můžete je zapnout později v nastavení aplikace v Androidu nebo pokračovat volbou Ne.</string>
     <string name="mini_player_video_prerequisite">Nejprve v nastavení přehrávání zapněte možnost Přehrávat hudební videa</string>
     <string name="download_folder_access_failed">Nepodařilo se uložit oprávnění k přístupu do této složky. Vyberte složku s oprávněním ke čtení a zápisu.</string>
@@ -2726,11 +2726,11 @@
     <string name="updates_notification_settings">Nastavení oznámení v Androidu</string>
     <string name="widget_recognizer_open_result">Otevřít rozpoznanou skladbu</string>
     <string name="statistics_load_failed">Nepodařilo se aktualizovat statistiky. Zkuste to znovu.</string>
-    <string name="desktop_platform_unsupported">Metrolist tento operační systém nepodporuje. Použijte Windows 10 nebo novější, macOS nebo jinou distribuci Linuxu než Omarchy.</string>
-    <string name="desktop_omarchy_unsupported">Metrolist nefunguje v systému Omarchy. Použijte jinou distribuci Linuxu, Windows 10 nebo novější, nebo macOS.</string>
+    <string name="desktop_platform_unsupported">MusicHunt tento operační systém nepodporuje. Použijte Windows 10 nebo novější, macOS nebo jinou distribuci Linuxu než Omarchy.</string>
+    <string name="desktop_omarchy_unsupported">MusicHunt nefunguje v systému Omarchy. Použijte jinou distribuci Linuxu, Windows 10 nebo novější, nebo macOS.</string>
     <string name="learn_more">Zjistit více</string>
     <string name="shortcut_toggle_expanded">Přepnout rozbalení přehrávače</string>
-    <string name="desktop_display_unavailable">Metrolist se nemohl připojit k displeji X této relace. Spusťte jej z prostředí plochy s nastavenou proměnnou DISPLAY.</string>
+    <string name="desktop_display_unavailable">MusicHunt se nemohl připojit k displeji X této relace. Spusťte jej z prostředí plochy s nastavenou proměnnou DISPLAY.</string>
     <string name="webkit_install_hint">Vestavěné přihlašování vyžaduje WebKitGTK 4.1 (%1$s). Nainstalujte jej pomocí správce balíčků systému.</string>
     <string name="webkit_install_command">Nainstalujte jej příkazem:\n%1$s</string>
     <string name="webkit_appimage_hint">Sestavení AppImage také používají pro přihlášení systémové knihovny WebKitGTK.</string>
@@ -2743,7 +2743,7 @@
     <string name="video_stats_latency_value">%1$s ms</string>
     <string name="video_stats_media_stream_value">%1$s / %2$s MB (%3$s %)</string>
     <string name="video_stats_position_volume_value">%1$s | Hlasitost: %2$s</string>
-    <string name="download_folder_unavailable">Tuto složku nelze použít. Vyberte složku s možností zápisu, ke které systém nebo izolované prostředí povoluje aplikaci Metrolist přístup.</string>
+    <string name="download_folder_unavailable">Tuto složku nelze použít. Vyberte složku s možností zápisu, ke které systém nebo izolované prostředí povoluje aplikaci MusicHunt přístup.</string>
     <string name="window_maximize">Maximalizovat</string>
     <string name="window_restore">Obnovit velikost okna</string>
     <string name="equalizer_stream_unavailable">Ekvalizér a předzesilovač nejsou pro tento stream dostupné. Změny se projeví při přehrávání podporované skladby.</string>
@@ -2761,7 +2761,7 @@
     <string name="youtube_request_failed">Obsah z YouTube Music se nepodařilo načíst. Zkuste to znovu.</string>
     <string name="youtube_request_failed_http">Chyba při zpracování požadavku YouTube Music (HTTP %1$d). Zkuste to znovu později.</string>
     <string name="search_load_more_failed">Nepodařilo se načíst další výsledky.</string>
-    <string name="discord_error_gateway_configuration">Discord odmítl nastavení připojení. Před dalším pokusem aktualizujte Metrolist.</string>
+    <string name="discord_error_gateway_configuration">Discord odmítl nastavení připojení. Před dalším pokusem aktualizujte MusicHunt.</string>
     <string name="discord_preview_buttons_adjusted">Discord zkracuje dlouhé popisky tlačítek a vynechává tlačítka s příliš dlouhými odkazy. Tento náhled ukazuje tlačítka, která budou odeslána.</string>
     <string name="discord_presence_status_warning">Rich Presence odešle do služby Discord stav Online. Může přepsat stav Neviditelný nebo Nerušit, i po zastavení přehrávání.</string>
     <string name="discord_refresh_queued">Aktualizace stavu aktivity byla zařazena do fronty.</string>
@@ -2796,8 +2796,8 @@
     <string name="theme_color_rose">Růžová</string>
     <string name="theme_color_red">Červená</string>
     <string name="theme_color_gold">Zlatá</string>
-    <string name="backup_unsupported_format">Tato verze aplikace Metrolist nepodporuje formát této zálohy.</string>
-    <string name="backup_unsupported_database">Tato verze aplikace Metrolist nepodporuje verzi databáze v této záloze.</string>
+    <string name="backup_unsupported_format">Tato verze aplikace MusicHunt nepodporuje formát této zálohy.</string>
+    <string name="backup_unsupported_database">Tato verze aplikace MusicHunt nepodporuje verzi databáze v této záloze.</string>
     <string name="backup_too_large">Záloha překračuje podporovanou velikost nebo počet položek.</string>
     <string name="backup_invalid_data">Zálohu se nepodařilo přečíst nebo ověřit. Může být poškozená nebo obsahovat nepodporovaná data.</string>
     <string name="search_history_removal_failed">Nepodařilo se vymazat historii vyhledávání účtu. Zkuste to znovu po připojení.</string>
@@ -2883,7 +2883,7 @@
     <string name="keep_paused_on_song_change">Ponechat pozastavené při změně skladby</string>
     <string name="keep_paused_on_song_change_description">Přehrávání zůstane pozastavené při přeskočení nebo výběru jiné skladby v tomto zařízení</string>
     <string name="play_alongside_other_apps">Přehrávat současně s ostatními aplikacemi</string>
-    <string name="play_alongside_other_apps_description">Ponechá hudbu hrát, i když jiné aplikace přehrávají zvuk nebo používají mikrofon. Metrolist nebude vyžadovat zvukovou prioritu kromě aut, která ho ke spuštění zvuku potřebují.</string>
+    <string name="play_alongside_other_apps_description">Ponechá hudbu hrát, i když jiné aplikace přehrávají zvuk nebo používají mikrofon. MusicHunt nebude vyžadovat zvukovou prioritu kromě aut, která ho ke spuštění zvuku potřebují.</string>
     <string name="error_audio_output_unavailable">Zvukový výstup není dostupný. Zkontrolujte systémové nastavení zvuku a poté zkuste přehrávání spustit znovu.</string>
     <string name="playlist_removed_from_youtube">Tento playlist již není k dispozici na YouTube Music a byl odebrán z vaší knihovny. Stažené skladby zůstávají k dispozici.</string>
     <string name="mini_player_cookie_artwork">Obal ve tvaru sušenky</string>
@@ -2917,7 +2917,7 @@
     <string name="settings_appearance_overview">Motiv, písma a vzhled přehrávače</string>
     <string name="settings_android_auto_overview">Playlisty při řízení a cíl rychlého přidávání</string>
     <string name="settings_about_overview">Přispěvatelé, odkazy komunity a licence</string>
-    <string name="settings_supported_links_overview">Vyberte, které odkazy YouTube se mají otevírat v Metrolistu</string>
+    <string name="settings_supported_links_overview">Vyberte, které odkazy YouTube se mají otevírat v MusicHuntu</string>
     <string name="settings_equalizer_overview">Zvukové předvolby, frekvenční pásma a profily</string>
     <string name="settings_fonts_overview">Výběr a import písem</string>
     <string name="settings_artwork_overview">Animované obaly, zdroje obalů alb a kvalita videa</string>
@@ -2933,7 +2933,7 @@
     <string name="settings_listen_together_overview">Server, žádosti o připojení a návrhy skladeb</string>
     <string name="settings_device_connect_overview">Zařízení v okolí, párování a vzdálené přehrávání</string>
     <string name="settings_release_overview">Poznámky k vydání a možnosti instalace</string>
-    <string name="settings_notification_access_summary">Vyberte, která oznámení Android povolí aplikaci Metrolist</string>
+    <string name="settings_notification_access_summary">Vyberte, která oznámení Android povolí aplikaci MusicHunt</string>
     <string name="settings_crash_reports_summary">Zobrazit a sdílet uložená hlášení o pádech</string>
     <string name="settings_content_language_summary">Jazyk vyhledávání a doporučení YouTube Music</string>
     <string name="settings_content_country_summary">Oblast žebříčků a doporučení YouTube Music</string>
@@ -2953,7 +2953,7 @@
     <string name="settings_mini_player_progress_summary">Zobrazit průběh přehrávání kolem obalu v mini přehrávači</string>
     <string name="settings_normalization_summary">Vyrovnat hlasitost skladeb a předejít velkým rozdílům</string>
     <string name="settings_loudness_target_summary">Nastavte cílovou hlasitost při zapnuté normalizaci zvuku</string>
-    <string name="settings_stop_on_close_summary">Zastavit přehrávání po odebrání Metrolist z nedávných aplikací. Na Android TV se přehrávání zastaví také po opuštění aplikace.</string>
+    <string name="settings_stop_on_close_summary">Zastavit přehrávání po odebrání MusicHunt z nedávných aplikací. Na Android TV se přehrávání zastaví také po opuštění aplikace.</string>
     <string name="settings_screen_awake_summary">Vyberte, zda přehrávač nebo texty udrží obrazovku zapnutou</string>
     <string name="settings_translation_mode_summary">Překládat slova nebo přepsat jejich výslovnost do cílového písma</string>
     <string name="settings_translation_provider_summary">Vyberte službu pro překlad textů skladeb</string>
@@ -2972,7 +2972,7 @@
     <string name="settings_reset_download_folder_summary">Použít výchozí složku pro stažené skladby</string>
     <string name="settings_diagnostic_logs_summary">Zobrazit a zkopírovat diagnostický záznam aplikace</string>
     <string name="settings_log_directory_summary">Procházet uložené záznamy ve správci souborů</string>
-    <string name="settings_check_releases_summary">Vyhledat novější verzi Metrolistu na GitHubu</string>
+    <string name="settings_check_releases_summary">Vyhledat novější verzi MusicHuntu na GitHubu</string>
     <string name="settings_share_apk_summary">Sdílet balíček nainstalované aplikace jako soubor</string>
     <string name="settings_system_font_summary">Použít písmo dodané operačním systémem</string>
     <string name="settings_thumbnail_shape_summary">Vyberte tvar obalů v rozbaleném přehrávači</string>
@@ -3008,7 +3008,7 @@
     <string name="discord_time_left">%1$s zbývá</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
-    <string name="wrapped">Metrolist Wrapped</string>
+    <string name="wrapped">MusicHunt Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">Stiskli jste přehrát.</string>
     <string name="wrapped_time_heading">Skvěle strávený čas</string>
@@ -3047,8 +3047,8 @@
     <string name="car_lights_enable">Povolit osvětlení vozu</string>
     <string name="car_lights_enable_description">Odesílat barvy motivu do osvětlení vozu přes Bluetooth</string>
     <string name="car_lights_auto_connect">Automaticky připojit</string>
-    <string name="car_lights_auto_connect_description">Připojovat k uloženým světlům v dosahu, když je Metrolist spuštěný</string>
-    <string name="car_lights_auto_connect_description_legacy">Připojovat, když je Metrolist otevřený nebo přehrává. Android 10 a 11 omezují vyhledávání na pozadí.</string>
+    <string name="car_lights_auto_connect_description">Připojovat k uloženým světlům v dosahu, když je MusicHunt spuštěný</string>
+    <string name="car_lights_auto_connect_description_legacy">Připojovat, když je MusicHunt otevřený nebo přehrává. Android 10 a 11 omezují vyhledávání na pozadí.</string>
     <string name="car_lights_zone_all">Barva osvětlení</string>
     <string name="car_lights_status">Stav</string>
     <string name="car_lights_status_off">Nepřipojeno</string>
@@ -3084,13 +3084,13 @@
     <string name="car_lights_send_now">Odeslat barvy</string>
     <string name="car_lights_send_now_description">Znovu odeslat aktuální barvy motivu</string>
     <!-- Support diagnostics stay in English so reports are readable across locales. -->
-    <string name="linux_audio_legacy_fallback">Metrolist v Linuxu využívá pro zvuk PipeWire. PipeWire není k dispozici, proto přehrávání využívá starší zvukový výstup. Uživatelé PulseAudio mohou pokračovat v poslechu, nebo přepnout na PipeWire.</string>
+    <string name="linux_audio_legacy_fallback">MusicHunt v Linuxu využívá pro zvuk PipeWire. PipeWire není k dispozici, proto přehrávání využívá starší zvukový výstup. Uživatelé PulseAudio mohou pokračovat v poslechu, nebo přepnout na PipeWire.</string>
     <!-- Remote API (HTTP endpoints for scripts, with an optional MCP adapter for AI assistants) -->
     <string name="remote_api_title">Vzdálené API</string>
     <string name="settings_remote_api_overview">Umožnit skriptům a AI asistentům spravovat playlisty a přehrávání</string>
     <string name="remote_api_enable">Povolit vzdálené API</string>
     <string name="remote_api_summary">Umožňuje skriptům a AI asistentům vyhledávat skladby, vytvářet a upravovat playlisty a ovládat přehrávání přes HTTP. Každý klient potřebuje vlastní přístupový token.</string>
-    <string name="remote_api_footer">Rozhraní API běží, dokud je Metrolist otevřený. Ve výchozím nastavení se mohou připojit pouze aplikace v tomto zařízení.</string>
+    <string name="remote_api_footer">Rozhraní API běží, dokud je MusicHunt otevřený. Ve výchozím nastavení se mohou připojit pouze aplikace v tomto zařízení.</string>
     <string name="remote_api_failed">Nepodařilo se spustit vzdálené API</string>
     <string name="remote_api_mcp">Adaptér MCP</string>
     <string name="remote_api_mcp_summary">Poskytovat také protokol Model Context Protocol pro AI asistenty. Využívá stejné klienty a oprávnění jako rozhraní API.</string>
@@ -3110,7 +3110,7 @@
     <string name="remote_api_new_token_done">Hotovo</string>
     <string name="remote_api_client_last_used">Naposledy použito %1$s</string>
     <string name="remote_api_client_never_used">Nikdy nepoužito</string>
-    <string name="remote_api_local_network_denied">Ostatní zařízení se k aplikaci Metrolist nemohou připojit bez oprávnění k místní síti. Chcete-li tuto funkci zapnout, povolte jej v nastavení systému.</string>
+    <string name="remote_api_local_network_denied">Ostatní zařízení se k aplikaci MusicHunt nemohou připojit bez oprávnění k místní síti. Chcete-li tuto funkci zapnout, povolte jej v nastavení systému.</string>
     <string name="remote_api_revoke">Odebrat</string>
     <string name="remote_api_revoke_message">Klient %1$s byl odpojen a již se nemůže připojit. Tuto akci nelze vrátit zpět.</string>
 </resources>

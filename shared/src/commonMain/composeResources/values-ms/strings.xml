@@ -306,7 +306,7 @@
     <string name="devmode_already_active" translatable="true">Mod pembangun sudah aktif</string>
     <!-- Discord Settings -->
     <string name="discord_enable_rich_presence">Aktifkan Discord Rich Presence</string>
-    <string name="discord_listen_to_metrolist">Dengar Metrolist</string>
+    <string name="discord_listen_to_metrolist">Dengar MusicHunt</string>
     <string name="discord_login_description">Sambungkan akaun Discord anda</string>
     <string name="discord_state">Keadaan</string>
     <string name="discord_button1_text_default">Dengar di YouTube Music</string>
@@ -315,7 +315,7 @@
     <string name="discord_status_not_initialized">Tidak dimulakan</string>
     <string name="discord_status_authorized">Dibenarkan</string>
     <string name="discord_error_denied">Kebenaran dinafikan oleh Discord.</string>
-    <string name="discord_error_connection_failed">Tidak dapat bersambung ke Discord. Metrolist akan mencuba semula secara automatik.</string>
+    <string name="discord_error_connection_failed">Tidak dapat bersambung ke Discord. MusicHunt akan mencuba semula secara automatik.</string>
     <string name="discord_error_no_browser">Tiada aplikasi tersedia untuk membuka pengesahan Discord.</string>
     <string name="discord_error_token_exchange_failed">Pertukaran token gagal. Sila cuba lagi.</string>
     <string name="discord_error_token_refresh_failed">Pembaharuan token gagal. Sila log masuk semula.</string>
@@ -347,8 +347,8 @@
     <string name="settings_application_about">Aplikasi &amp; perihal</string>
     <string name="settings_open_supported_links_title">Buka pautan yang disokong</string>
     <string name="settings_updates_title">Kemas kini</string>
-    <string name="settings_updates_available_description">Kemas kini Metrolist baharu tersedia</string>
-    <string name="settings_about_title">Tentang Metrolist</string>
+    <string name="settings_updates_available_description">Kemas kini MusicHunt baharu tersedia</string>
+    <string name="settings_about_title">Tentang MusicHunt</string>
     <string name="settings_search_placeholder">Cari tetapan</string>
     <string name="settings_search_no_results">Tiada tetapan ditemui</string>
     <string name="settings_search_no_results_desc">Tiada padanan untuk %1$s</string>
@@ -371,7 +371,7 @@
     <string name="app_icon_original">Asal</string>
     <string name="app_icon_static">Statik</string>
     <string name="app_font_choose">Pilih fail fon</string>
-    <string name="app_font_picker_desc">Pilih fail TTF atau OTF. Metrolist menyalinnya ke storan aplikasi peribadi.</string>
+    <string name="app_font_picker_desc">Pilih fail TTF atau OTF. MusicHunt menyalinnya ke storan aplikasi peribadi.</string>
     <string name="app_font_system">Sistem lalai</string>
     <string name="app_font_applied">Menggunakan %1$s</string>
     <string name="app_font_invalid">Tidak dapat menggunakan fon itu. Pilih fail TTF atau OTF yang sah yang lebih kecil daripada 20 MB.</string>
@@ -488,7 +488,7 @@
     <string name="backup_restore_title">Sandaran &amp; import</string>
     <string name="spotify_sign_in">Log masuk ke Spotify</string>
     <string name="spotify_sign_in_again">Log masuk semula</string>
-    <string name="spotify_choose_playlists_supporting">Pilih senarai main yang ingin anda masukkan ke dalam Metrolist.</string>
+    <string name="spotify_choose_playlists_supporting">Pilih senarai main yang ingin anda masukkan ke dalam MusicHunt.</string>
     <string name="spotify_track_limit_warning">Import Spotify dihadkan kepada 5,000 trek pertama dalam setiap senarai main.</string>
     <string name="spotify_login_page_failed">Tidak dapat memuatkan daftar masuk Spotify: %1$s</string>
     <string name="import_playlist">Import senarai lagu</string>
@@ -498,11 +498,11 @@
     <string name="local_playlist">Tempatan</string>
     <string name="or_choose_existing_playlist">Atau pilih senarai main sedia ada</string>
     <string name="backup_restore_export_desc">Eksport tetapan, pangkalan data pustaka, senarai main, tanda suka dan sejarah ke fail zip</string>
-    <string name="backup_restore_import_desc">Pulihkan sandaran Metrolist. Aplikasi akan dimulakan semula selepas pemulihan yang berjaya.</string>
+    <string name="backup_restore_import_desc">Pulihkan sandaran MusicHunt. Aplikasi akan dimulakan semula selepas pemulihan yang berjaya.</string>
     <string name="backup_restore_busy">Sedang diproses…</string>
     <string name="backup_sensitive_title">Sandaran sensitif</string>
     <string name="backup_sensitive_message">Fail sandaran mengandungi kunci API, kelayakan akaun, kuki pengesahan, token sesi dan maklumat sensitif anda yang lain. Sesiapa sahaja yang memiliki fail ini PASTI boleh mengakses akaun anda. Simpan fail tersebut dengan selamat dan JANGAN SEKALI-KALI MENGKONGSIKANNYA.</string>
-    <string name="restore_in_progress">Memulihkan sandaran anda…\nMetrolist akan dimulakan semula secara automatik.</string>
+    <string name="restore_in_progress">Memulihkan sandaran anda…\nMusicHunt akan dimulakan semula secara automatik.</string>
     <string name="scrobble_tap_to_disconnect">Ketik untuk memutuskan sambungan</string>
     <string name="scrobble_enable">Aktifkan scrobbling</string>
     <string name="scrobble_now_playing">Kemas kini sedang dimainkan</string>
@@ -523,7 +523,7 @@
     <string name="listenbrainz_now_playing_description">Tunjukkan trek yang sedang dimainkan di ListenBrainz</string>
     <string name="listenbrainz_connect_title">Sambungkan ListenBrainz</string>
     <string name="listenbrainz_user_token">Token pengguna</string>
-    <string name="restore_database_incompatible">Sandaran ini menggunakan versi pangkalan data %1$d, tetapi aplikasi ini menyokong sehingga versi %2$d. Kemas kini Metrolist dan cuba lagi.</string>
+    <string name="restore_database_incompatible">Sandaran ini menggunakan versi pangkalan data %1$d, tetapi aplikasi ini menyokong sehingga versi %2$d. Kemas kini MusicHunt dan cuba lagi.</string>
     <string name="restore_failed_detail">Tidak dapat memulihkan sandaran semasa %1$s.\n\nSebab: %2$s</string>
     <string name="restore_error_unknown">Tiada butiran tambahan tersedia.</string>
     <string name="restore_stage_reading_backup">membaca fail sandaran</string>
@@ -598,9 +598,9 @@
     <string name="updates_title">Kemas kini aplikasi</string>
     <string name="updates_check">Semak kemas kini</string>
     <string name="updates_checking">Menyemak kemas kini…</string>
-    <string name="updates_no_updates">Metrolist terkini</string>
+    <string name="updates_no_updates">MusicHunt terkini</string>
     <string name="updates_error">Tidak dapat menyemak kemas kini</string>
-    <string name="updates_status_current">Dikemas kini kepada Metrolist %1$s</string>
+    <string name="updates_status_current">Dikemas kini kepada MusicHunt %1$s</string>
     <string name="updates_auto_check">Semak kemas kini secara automatik</string>
     <string name="updates_notifications">Kemas kini pemberitahuan</string>
     <string name="updates_share_app">Kongsi aplikasi</string>
@@ -611,28 +611,28 @@
     <string name="updates_pending_title">Kemas kini belum selesai</string>
     <string name="updates_installing_title">Memasang kemas kini</string>
     <string name="updates_installing_description">Memuat turun dan memasang kemas kini</string>
-    <string name="updates_version">Versi Metrolist</string>
+    <string name="updates_version">Versi MusicHunt</string>
     <string name="updates_size">Saiz kemas kini</string>
     <string name="updates_date">Tarikh</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
     <string name="updates_changelog">Log perubahan</string>
     <string name="updates_install">Pasang</string>
     <string name="updates_retry">Cuba lagi</string>
-    <string name="updates_available_title">Metrolist %1$s tersedia</string>
+    <string name="updates_available_title">MusicHunt %1$s tersedia</string>
     <string name="updates_available_message">Ketik Kemas Kini untuk memuat turun kemas kini dan teruskan ke pemasang Android.</string>
     <string name="updates_changelog_preview">Apa yang baharu</string>
     <string name="updates_pending_parenthetical">(kemas kini sedang menunggu)</string>
     <string name="update_pending">Kemas kini belum selesai</string>
     <string name="updates_action">Kemas kini</string>
-    <string name="updates_notification_title">Metrolist %1$s sudah sedia</string>
+    <string name="updates_notification_title">MusicHunt %1$s sudah sedia</string>
     <string name="updates_notification_text">Ketik untuk memuat turun dan memasang kemas kini</string>
     <string name="updates_channel_name">Kemas kini aplikasi</string>
-    <string name="updates_channel_description">Pemberitahuan tentang versi Metrolist baharu</string>
+    <string name="updates_channel_description">Pemberitahuan tentang versi MusicHunt baharu</string>
     <string name="updates_download_failed">Kemas kini tersebut tidak dapat dimuat turun.</string>
     <string name="updates_digest_failed">Kemas kini yang dimuat turun tidak sepadan dengan checksum GitHub.</string>
     <string name="updates_installer_failed">Pemasang pakej Android tidak tersedia atau pemasangan aplikasi dihadkan pada peranti ini.</string>
     <string name="updates_release_unavailable">Keluaran ini tidak termasuk APK yang serasi.</string>
-    <string name="updates_release_notes_title">Apa yang baharu dalam Metrolist %1$s</string>
+    <string name="updates_release_notes_title">Apa yang baharu dalam MusicHunt %1$s</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
     <string name="device_connect_title">Sambungan peranti</string>
     <string name="device_connect_summary">Pasangkan peranti yang dipercayai pada rangkaian setempat anda. Sambungan disulitkan.</string>
@@ -652,7 +652,7 @@
     <string name="device_connect_pair">Pasangan</string>
     <!-- Crash report -->
     <!-- Side Menu -->
-    <string name="side_menu_welcome">Selamat datang ke Metrolist</string>
+    <string name="side_menu_welcome">Selamat datang ke MusicHunt</string>
     <!-- Android UI strings -->
     <string name="action_cannot_be_undone">Tindakan ini tidak boleh dibatalkan.</string>
     <string name="add">Tambah</string>
@@ -997,8 +997,8 @@
     <string name="onboarding_migration_title">Pustaka v13 anda ada di sini</string>
     <string name="onboarding_migration_description">Kami menemui pangkalan data Metrolist kendiri. Pindahkan senarai lagu, sejarah, lagu disukai dan data pustaka di tempat yang sama. Anda boleh memulihkan pangkalan data asal jika pemindahan gagal.</string>
     <string name="onboarding_migration_complete_title">Akaun anda telah dipindahkan</string>
-    <string name="onboarding_migration_complete_description">Akaun, senarai lagu, sejarah, lagu disukai dan data pustaka anda sudah tersedia dalam versi Metrolist ini.</string>
-    <string name="onboarding_crash_reports_title">Bantu menambah baik Metrolist</string>
+    <string name="onboarding_migration_complete_description">Akaun, senarai lagu, sejarah, lagu disukai dan data pustaka anda sudah tersedia dalam versi MusicHunt ini.</string>
+    <string name="onboarding_crash_reports_title">Bantu menambah baik MusicHunt</string>
     <string name="onboarding_crash_reports_description">Kongsi diagnostik secara pilihan melalui Sentry untuk membantu kami mencari dan membaiki masalah. Anda boleh mengubahnya pada bila-bila masa dalam Tetapan.</string>
     <string name="onboarding_notifications_title">Benarkan pemberitahuan</string>
     <string name="onboarding_notifications_description">Dayakan pemberitahuan untuk main balik dan muat turun.</string>
@@ -1014,7 +1014,7 @@
     <string name="onboarding_finish_title">Semuanya sudah sedia</string>
     <string name="onboarding_finish_description">Persediaan selesai. Mula mendengar atau pindahkan akaun dan data anda dahulu.</string>
     <string name="onboarding_restore_backup">Pulihkan daripada sandaran</string>
-    <string name="onboarding_settings_hint">Buka Tetapan daripada menu di bahagian atas sebelah kanan untuk menyesuaikan Metrolist.</string>
+    <string name="onboarding_settings_hint">Buka Tetapan daripada menu di bahagian atas sebelah kanan untuk menyesuaikan MusicHunt.</string>
     <string name="onboarding_no_saved_accounts">Tiada akaun terpaut ditemui.</string>
     <string name="onboarding_account_picture">Gambar profil %1$s</string>
     <!-- Discord Rich Presence (Gateway) -->
@@ -1035,7 +1035,7 @@
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
     <!-- Desktop: onboarding -->
-    <string name="onboarding_backup_picker_title">Pulihkan sandaran Metrolist</string>
+    <string name="onboarding_backup_picker_title">Pulihkan sandaran MusicHunt</string>
     <string name="onboarding_backup_picker_error">Tidak dapat membuka pemilih sandaran: %1$s</string>
     <string name="onboarding_backup_restore_failed">Pemulihan gagal: %1$s</string>
     <!-- Desktop: misc -->
@@ -1068,7 +1068,7 @@
     <!-- Desktop state / cache / update / sidebar / logs -->
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Kemajuan import senarai main</string>
-    <string name="startup_error_title">Ralat permulaan Metrolist</string>
+    <string name="startup_error_title">Ralat permulaan MusicHunt</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -1085,7 +1085,7 @@
     <string name="available_devices">Peranti tersedia</string>
     <string name="no_device_connected">Tiada peranti disambungkan</string>
     <string name="no_device_found">Tiada peranti ditemui</string>
-    <string name="no_compatible_devices">Tiada peranti yang serasi dengan Google Cast, FCast, DLNA atau Metrolist ditemui.</string>
+    <string name="no_compatible_devices">Tiada peranti yang serasi dengan Google Cast, FCast, DLNA atau MusicHunt ditemui.</string>
     <string name="show_player_cast_button">Tunjukkan butang penghantaran</string>
     <string name="show_player_video_button">Tunjukkan pemilih audio/video</string>
     <string name="onboarding_language_lyrics_description">Pilih bahasa aplikasi dan cara lirik dipaparkan.</string>
@@ -1132,7 +1132,7 @@
     <string name="onboarding_continue_without_migration">Teruskan dengan pustaka kosong</string>
     <string name="onboarding_migration_recovery_description">Anda boleh cuba lagi atau teruskan dengan pustaka kosong. Salinan pemulihan pangkalan data asal anda akan kekal pada peranti ini. Anda boleh memulihkan sandaran selepas persediaan.</string>
     <string name="onboarding_migration_failed">Tidak dapat menyediakan pustaka anda. Data asal anda telah dikekalkan.</string>
-    <string name="onboarding_library_migrated_description">Senarai main, sejarah, lagu disukai dan data pustaka anda sudah tersedia dalam versi Metrolist ini.</string>
+    <string name="onboarding_library_migrated_description">Senarai main, sejarah, lagu disukai dan data pustaka anda sudah tersedia dalam versi MusicHunt ini.</string>
     <string name="onboarding_notifications_denied">Pemberitahuan dinyahdayakan. Anda boleh mendayakannya kemudian dalam tetapan aplikasi Android, atau pilih Tidak untuk meneruskan.</string>
     <string name="mini_player_video_prerequisite">Dayakan Mainkan video muzik dalam tetapan Main balik terlebih dahulu</string>
     <string name="download_folder_access_failed">Kebenaran akses ke folder ini tidak dapat disimpan. Pilih folder dengan akses baca dan tulis.</string>
@@ -1157,9 +1157,9 @@
     <string name="updates_notification_settings">Tetapan pemberitahuan Android</string>
     <string name="widget_recognizer_open_result">Buka lagu yang dikenal pasti</string>
     <string name="statistics_load_failed">Tidak dapat mengemas kini statistik. Cuba lagi.</string>
-    <string name="desktop_platform_unsupported">Sistem pengendalian ini tidak disokong oleh Metrolist. Gunakan Windows 10 atau lebih baharu, macOS, atau pengedaran Linux selain Omarchy.</string>
+    <string name="desktop_platform_unsupported">Sistem pengendalian ini tidak disokong oleh MusicHunt. Gunakan Windows 10 atau lebih baharu, macOS, atau pengedaran Linux selain Omarchy.</string>
     <string name="shortcut_toggle_expanded">Kembangkan atau kecilkan pemain</string>
-    <string name="desktop_display_unavailable">Metrolist tidak dapat menyambung ke paparan X sesi ini. Lancarkannya daripada sesi desktop anda dengan pemboleh ubah DISPLAY ditetapkan.</string>
+    <string name="desktop_display_unavailable">MusicHunt tidak dapat menyambung ke paparan X sesi ini. Lancarkannya daripada sesi desktop anda dengan pemboleh ubah DISPLAY ditetapkan.</string>
     <string name="webkit_install_hint">Log masuk terbina dalam memerlukan WebKitGTK 4.1 (%1$s). Pasangnya menggunakan pengurus pakej sistem anda.</string>
     <string name="webkit_install_command">Pasang dengan:\n%1$s</string>
     <string name="webkit_appimage_hint">Binaan AppImage juga menggunakan pustaka WebKitGTK sistem untuk log masuk.</string>
@@ -1167,7 +1167,7 @@
     <string name="video_stats_resolution_optimal_value">%1$s (Optimum: %2$s)</string>
     <string name="video_stats_dropped_frames_value">%1$d / %2$d bingkai digugurkan (%3$s%)</string>
     <string name="video_stats_position_volume_value">%1$s | Kelantangan: %2$s</string>
-    <string name="download_folder_unavailable">Tidak dapat menggunakan folder ini. Pilih folder boleh tulis yang dibenarkan oleh sistem atau persekitaran terasing untuk diakses oleh Metrolist.</string>
+    <string name="download_folder_unavailable">Tidak dapat menggunakan folder ini. Pilih folder boleh tulis yang dibenarkan oleh sistem atau persekitaran terasing untuk diakses oleh MusicHunt.</string>
     <string name="window_maximize">Maksimumkan</string>
     <string name="window_restore">Pulihkan tetingkap</string>
     <string name="equalizer_stream_unavailable">Penyama dan prapenguat tidak tersedia untuk strim ini. Perubahan digunakan apabila lagu yang disokong dimainkan.</string>
@@ -1180,7 +1180,7 @@
     <string name="queue_youtube_history_paused_desc">Sambung semula sejarah pendengaran untuk menyimpan rekod main balik dalam baris gilir semasa di luar talian</string>
     <string name="search_online_failed">Tidak dapat mencari dalam talian. Semak sambungan anda dan cuba lagi.</string>
     <string name="search_load_more_failed">Tidak dapat memuatkan lebih banyak hasil.</string>
-    <string name="discord_error_gateway_configuration">Discord menolak konfigurasi sambungan. Kemas kini Metrolist sebelum mencuba lagi.</string>
+    <string name="discord_error_gateway_configuration">Discord menolak konfigurasi sambungan. Kemas kini MusicHunt sebelum mencuba lagi.</string>
     <string name="discord_preview_buttons_adjusted">Discord memendekkan label butang yang panjang dan mengabaikan butang dengan pautan yang terlalu panjang. Pratonton ini menunjukkan butang yang akan dihantar.</string>
     <string name="discord_presence_status_warning">Status aktiviti terperinci menghantar status Dalam Talian ke Discord. Status ini mungkin menggantikan Halimunan atau Jangan Ganggu, termasuk apabila main balik berhenti.</string>
     <string name="discord_refresh_queued">Kemas kini status aktiviti dimasukkan dalam baris gilir.</string>
@@ -1215,8 +1215,8 @@
     <string name="theme_color_rose">Merah jambu</string>
     <string name="theme_color_red">Merah</string>
     <string name="theme_color_gold">Emas</string>
-    <string name="backup_unsupported_format">Format sandaran ini tidak disokong oleh versi Metrolist ini.</string>
-    <string name="backup_unsupported_database">Versi pangkalan data dalam sandaran ini tidak disokong oleh versi Metrolist ini.</string>
+    <string name="backup_unsupported_format">Format sandaran ini tidak disokong oleh versi MusicHunt ini.</string>
+    <string name="backup_unsupported_database">Versi pangkalan data dalam sandaran ini tidak disokong oleh versi MusicHunt ini.</string>
     <string name="backup_too_large">Sandaran melebihi had saiz atau bilangan entri yang disokong.</string>
     <string name="backup_invalid_data">Sandaran tidak dapat dibaca atau disahkan. Sandaran mungkin rosak atau mengandungi data yang tidak disokong.</string>
     <string name="search_history_removal_failed">Tidak dapat memadam sejarah carian akaun. Sila cuba lagi apabila disambungkan.</string>
@@ -1229,7 +1229,7 @@
     <string name="settings_appearance_overview">Tema, fon dan rupa pemain</string>
     <string name="settings_android_auto_overview">Senarai main dalam kereta dan destinasi tambah pantas</string>
     <string name="settings_about_overview">Penyumbang, pautan komuniti dan lesen</string>
-    <string name="settings_supported_links_overview">Pilih pautan YouTube yang dibuka dalam Metrolist</string>
+    <string name="settings_supported_links_overview">Pilih pautan YouTube yang dibuka dalam MusicHunt</string>
     <string name="settings_equalizer_overview">Pratetap bunyi, jalur frekuensi dan profil</string>
     <string name="settings_fonts_overview">Pemilihan dan import fon</string>
     <string name="settings_artwork_overview">Kulit animasi, sumber imej dan kualiti video</string>
@@ -1245,7 +1245,7 @@
     <string name="settings_listen_together_overview">Pelayan, permintaan menyertai dan cadangan lagu</string>
     <string name="settings_device_connect_overview">Peranti berdekatan, pemadanan dan main balik jauh</string>
     <string name="settings_release_overview">Nota keluaran dan pilihan pemasangan</string>
-    <string name="settings_notification_access_summary">Pilih pemberitahuan yang dibenarkan Android untuk Metrolist</string>
+    <string name="settings_notification_access_summary">Pilih pemberitahuan yang dibenarkan Android untuk MusicHunt</string>
     <string name="settings_crash_reports_summary">Baca dan kongsi laporan ranap yang disimpan</string>
     <string name="settings_content_language_summary">Bahasa carian dan cadangan YouTube Music</string>
     <string name="settings_content_country_summary">Rantau carta dan cadangan YouTube Music</string>
@@ -1264,7 +1264,7 @@
     <string name="settings_mini_player_progress_summary">Paparkan kemajuan main balik di sekeliling kulit pemain mini</string>
     <string name="settings_normalization_summary">Seimbangkan kelantangan antara lagu untuk mengelakkan perbezaan besar</string>
     <string name="settings_loudness_target_summary">Tetapkan kelantangan sasaran apabila penormalan audio dihidupkan</string>
-    <string name="settings_stop_on_close_summary">Hentikan main balik apabila Metrolist dikeluarkan daripada aplikasi terkini</string>
+    <string name="settings_stop_on_close_summary">Hentikan main balik apabila MusicHunt dikeluarkan daripada aplikasi terkini</string>
     <string name="settings_screen_awake_summary">Pilih sama ada pemain atau lirik mengekalkan skrin hidup</string>
     <string name="settings_translation_mode_summary">Terjemahkan perkataan atau tulis sebutannya dalam sistem tulisan sasaran</string>
     <string name="settings_translation_provider_summary">Pilih perkhidmatan yang menterjemahkan lirik</string>
@@ -1283,7 +1283,7 @@
     <string name="settings_reset_download_folder_summary">Gunakan folder lalai untuk lagu yang dimuat turun</string>
     <string name="settings_diagnostic_logs_summary">Baca dan salin log diagnostik aplikasi</string>
     <string name="settings_log_directory_summary">Semak imbas fail log yang disimpan melalui pengurus fail</string>
-    <string name="settings_check_releases_summary">Semak versi Metrolist yang lebih baharu di GitHub</string>
+    <string name="settings_check_releases_summary">Semak versi MusicHunt yang lebih baharu di GitHub</string>
     <string name="settings_share_apk_summary">Kongsi pakej aplikasi yang dipasang sebagai fail</string>
     <string name="settings_system_font_summary">Gunakan fon yang disediakan oleh sistem pengendalian</string>
     <string name="settings_thumbnail_shape_summary">Pilih bentuk kulit dalam pemain yang dikembangkan</string>
