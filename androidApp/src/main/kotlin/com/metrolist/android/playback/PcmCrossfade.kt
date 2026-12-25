@@ -1,6 +1,5 @@
 package com.metrolist.android.playback
 
-import android.os.SystemClock
 import androidx.media3.common.audio.AudioProcessor
 import androidx.media3.common.util.Util
 import com.metrolist.shared.playback.playbackCrossfadeGains
@@ -16,14 +15,14 @@ internal class PcmCrossfade(
         val progress: Float,
         val durationMs: Long,
         val speed: Float,
+        private val outgoing: AudioPlayoutTracker.OutputProgress,
     ) {
-        private val sampledAtMs = SystemClock.elapsedRealtime()
+        private val startUs = outgoing.currentPositionUs(speed)
 
-        // A busy main thread delays the next update by up to a second, so carry the fade forward from the last one.
-        fun progressAfter(queuedMediaUs: Float): Float {
-            val elapsedMediaUs = (SystemClock.elapsedRealtime() - sampledAtMs) * 1_000f * speed
-            return progress + (elapsedMediaUs + queuedMediaUs) / (durationMs * 1_000f)
-        }
+        // Both tracks follow the outgoing playout clock between updates. The fade keeps moving while the main thread is busy
+        // and holds while playback is paused or the outgoing track is stalled.
+        fun progressAfter(queuedMediaUs: Float): Float =
+            progress + (outgoing.mediaUs(outgoing.currentPositionUs(speed) - startUs, speed) + queuedMediaUs) / (durationMs * 1_000f)
     }
 
     private val channels = Integer.bitCount(output.config.channelMask)
@@ -57,9 +56,8 @@ internal class PcmCrossfade(
                     // Target the end of this block on the playout clock, including PCM already queued in AudioTrack.
                     val frames = buffer.remaining() / frameBytes
                     val endUs = Util.sampleCountToDurationUs(output.writtenBytes / frameBytes + frames, output.config.sampleRate)
-                    val queuedUs = (endUs - output.positionUs.coerceAtLeast(0L)).coerceAtLeast(0L)
-                    val speed = if (output.config.usePlaybackParameters) 1f else fade.speed
-                    val gains = playbackCrossfadeGains(fade.progressAfter(queuedUs * speed))
+                    val queuedUs = (endUs - output.currentPositionUs(fade.speed)).coerceAtLeast(0L)
+                    val gains = playbackCrossfadeGains(fade.progressAfter(output.mediaUs(queuedUs, fade.speed)))
                     if (output.writtenBytes <= frameBytes && fade.incoming) lastGain = 0f
                     scale(buffer, frames, if (fade.incoming) gains.second else gains.first)
                 }
