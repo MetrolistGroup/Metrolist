@@ -146,7 +146,6 @@
     <string name="select_songs">Vybrat skladby</string>
     <string name="edit_song">Upravit skladbu</string>
     <string name="song_title">Název skladby</string>
-    <string name="song_artists">Umělci skladby</string>
     <string name="save">Uložit</string>
     <string name="edit_playlist">Upravit playlist</string>
     <string name="edit_playlist_cover">Upravit obal playlistu</string>
@@ -154,7 +153,6 @@
     <string name="playlist_cover_local_description">Změnit obal na tomto zařízení bez změny na YouTube Music.</string>
     <string name="playlist_cover_youtube">Synchronizovat s YouTube Music</string>
     <string name="edit_playlist_cover_note">Synchronizace obalu playlistu s YouTube Music vyžaduje účet Google ověřený telefonním číslem.</string>
-    <string name="edit_playlist_cover_note_wait">Po výběru obrázku chvíli počkejte, než se nový obal zobrazí ve vašem playlistu</string>
     <string name="choose_from_library">Vybrat z knihovny</string>
     <string name="remove_custom_image">Odstranit vlastní obrázek</string>
     <string name="playlist_cover_update_failed">Nepodařilo se aktualizovat obal playlistu</string>
@@ -736,7 +734,6 @@
     <string name="legacy_recovery_export_failed">Nepodařilo se exportovat starou knihovnu</string>
     <string name="foreign_import_success">Importováno %1$d skladeb, %2$d oblíbených, %3$d playlistů a %4$d přehrávání</string>
     <string name="foreign_import_unsupported">Tento soubor není zálohou z podporované hudební aplikace</string>
-    <string name="foreign_import_failed">Import selhal: %1$s</string>
     <string name="foreign_import_error_generic">Zálohu se nepodařilo importovat</string>
     <string name="backup_sensitive_title">Citlivá záloha</string>
     <string name="backup_sensitive_message">Zálohy obsahují vaše klíče API, přihlašovací údaje, ověřovací cookies, relační tokeny a další citlivé informace. Kdokoliv s tímto souborem bude mít přístup k vašim účtům. Uložte ho bezpečně a nikdy ho nesdílejte.</string>
@@ -780,7 +777,6 @@
     <string name="listenbrainz_invalid_server_url">Zadejte adresu http nebo https</string>
     <string name="scrobble_create_account">Vytvořit účet</string>
     <string name="scrobbling">Scrobbling</string>
-    <string name="scrobble_service">Služba</string>
     <string name="scrobble_connected_as">Připojeno jako %1$s</string>
     <string name="sonosphere_enable_description">Odesílat přehrané skladby do Sonosphere</string>
     <string name="sonosphere_now_playing_description">Zobrazovat aktuálně přehrávanou skladbu na Sonosphere</string>
@@ -1060,7 +1056,6 @@
     <string name="album_load_error">Chyba při načítání alba</string>
     <string name="album_no_songs">Žádné skladby v tomto albu</string>
     <string name="already_in_playlist">Již přidáno</string>
-    <string name="already_in_playlist_name">Již v %1$s</string>
     <string name="animated_gradient">Animovaný gradient</string>
     <string name="artist">Umělec</string>
     <string name="artist_latest_release">Nejnovější vydání</string>
@@ -1082,8 +1077,6 @@
     <string name="clear_section">Vymazat %1$s</string>
     <string name="clear_selection">Vymazat výběr</string>
     <string name="client">Klient</string>
-    <string name="collection_sort_newest">Nejnovější</string>
-    <string name="collection_sort_oldest">Nejstarší</string>
     <string name="play_oldest_first">Přehrát od nejstarší</string>
     <string name="compact_rounded">Kompaktně zaoblené</string>
     <string name="configured">Nakonfigurováno</string>
@@ -1191,12 +1184,9 @@
     <string name="local_file">Lokální soubor</string>
     <string name="lock_queue">Uzamknout frontu</string>
     <string name="login_failed_with_error">Přihlášení selhalo: %1$s</string>
-    <string name="lyrics_romanization_as_main_description">Zobrazí původní řádek níže. Zvýrazňuje jednotlivá slova pouze v původním textu.</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line">Detekovat cyrilici řádek po řádku</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">Užitečné pro skladby, které kombinují několik jazyků s cyrilicí</string>
     <string name="lyrics_romanization_display">Zobrazení</string>
-    <string name="lyrics_romanization_enable">Texty skladeb latinkou</string>
-    <string name="lyrics_romanization_enable_description">Ukáže latinkou, jak se vyslovují texty v jazycích jako japonština, korejština nebo ruština</string>
     <string name="lyrics_romanization_languages_description">Řádky pouze s čínskými znaky vyžadují režim AI pro přepis do latinky pro přesný pinyin</string>
     <string name="lyrics_romanization_larger_text">Větší písmo: přepis do latinky nebo text skladby</string>
     <string name="lyrics_romanization_larger_text_description">Zvolte, zda se při současném zobrazení zobrazí větším písmem text skladby, nebo jeho přepis do latinky.</string>
@@ -1217,7 +1207,6 @@
     <string name="move_to_top">Přesunout na začátek</string>
     <string name="move_up">Posunout nahoru</string>
     <string name="no_editable_playlists">Žádné upravitelné playlisty</string>
-    <string name="no_lyrics_provider_results">Nebyly nalezeny žádné výsledky poskytovatele</string>
     <string name="no_matches">Žádné shody</string>
     <string name="no_newer_metadata">Nebyla nalezena novější metadata</string>
     <string name="no_playable_items">Nebyly nalezeny žádné přehratelné položky</string>
@@ -1235,7 +1224,6 @@
     <string name="playlist_metadata_unavailable">Metadata playlistu nejsou k dispozici</string>
     <string name="playlist_unavailable">Playlist není dostupný</string>
     <string name="playlist_update_failed">Aktualizace playlistu selhala</string>
-    <string name="play_playlist">Přehrát playlist</string>
     <string name="play_track_by_artist">Přehrát %1$s od %2$s</string>
     <string name="podcast">Podcast</string>
     <string name="profile">Profil</string>
@@ -1264,7 +1252,6 @@
     <string name="remove_from_favorites">Odstranit z oblíbených</string>
     <string name="remove_from_recent_question">Odstranit z nedávných?</string>
     <string name="remove_from_saved_episodes">Odstranit z uložených epizod</string>
-    <string name="remove_from_speed_dial">Odstranit z Rychlého výběru</string>
     <string name="remove_recent_search_description">Odstranit %1$s z nedávného vyhledávání?</string>
     <string name="remove_recent_search_item_description">Odstranit %1$s z nedávného vyhledávání?</string>
     <string name="remove_recent_search_question">Odstranit nedávné vyhledávání?</string>
@@ -1290,7 +1277,6 @@
     <string name="share_podcast">Sdílet podcast</string>
     <string name="share_song">Sdílet skladbu</string>
     <string name="share_song_to_story">Sdílet do příběhu</string>
-    <string name="shuffle_playlist">Náhodně přehrávat playlist</string>
     <string name="sign_in_on_tv">Přihlásit se na TV</string>
     <string name="sign_in_to_youtube_music">Přihlásit se do YouTube Music</string>
     <string name="choose_youtube_channel">Vybrat YouTube kanál</string>
@@ -1491,12 +1477,6 @@
         <item quantity="many">%1$d skladeb</item>
         <item quantity="other">%1$d skladeb</item>
     </plurals>
-    <plurals name="statistics_tracks">
-        <item quantity="one">%1$d skladba</item>
-        <item quantity="few">%1$d skladby</item>
-        <item quantity="many">%1$d skladeb</item>
-        <item quantity="other">%1$d skladeb</item>
-    </plurals>
     <plurals name="stored_remove_selected_title">
         <item quantity="one">Odstranit %1$d skladbu z tohoto zařízení?</item>
         <item quantity="few">Odstranit %1$d skladby z tohoto zařízení?</item>
@@ -1622,7 +1602,6 @@
     <string name="cast_playback_failed">Zařízení pro přehrávání nemohlo provést tuto akci.</string>
     <string name="cast_stream_port_unavailable">Nepodařilo se otevřít místní port pro odesílání obsahu. Zkontrolujte, zda je tato síť dostupná.</string>
     <string name="cast_stream_unreachable">Reproduktor si nevyžádal zvukový stream. Zkontrolujte, zda brána firewall povoluje příchozí streamovací připojení z reproduktoru a zda jsou obě zařízení ve stejné síti.</string>
-    <string name="lyrics_romanize_as_main">Zobrazit přepis v latince jako hlavní</string>
     <string name="lyrics_romanization_syllable_title">Přepis slabik v latince pod slovy</string>
     <string name="lyrics_romanization_syllable_description">Zobrazit přepis v latince pod každým slovem u textů synchronizovaných po slovech (ve stylu Apple Music)</string>
     <string name="username">Uživatelské jméno</string>
@@ -2049,8 +2028,6 @@
     <string name="queued">Přidáno do fronty</string>
     <string name="stop_downloading">Zastavit stahování</string>
     <string name="drag_to_reorder_x">Přetažením změníte pořadí %1$s</string>
-    <string name="refresh_home">Obnovit Domovskou stránku</string>
-    <string name="search_ellipsis">Hledat…</string>
     <string name="close_fullscreen_player">Zavřít přehrávač na celé obrazovce</string>
     <string name="exit_expanded_mode">Ukončit rozbalený režim</string>
     <string name="close_search">Zavřít vyhledávání</string>
@@ -2175,7 +2152,6 @@
     <string name="listenbrainz_connected_as">Připojeno jako %1$s</string>
     <string name="update_downloading_manager">Stahování správce aktualizací</string>
     <string name="update_failed">Aktualizace selhala</string>
-    <string name="update_available">Aktualizace je dostupná</string>
     <string name="listenbrainz_connect_failed">Připojení selhalo</string>
     <!-- Desktop: history screen -->
     <!-- Desktop: artist screen -->
@@ -2385,7 +2361,6 @@
     <string name="import_error_no_library_matches">Nepodařilo se spárovat žádné skladby ke knihovně hudby</string>
     <string name="import_error_generic">Import selhal</string>
     <string name="import_source_youtube_music">YouTube Music</string>
-    <string name="startup_error_title">Chyba při spuštění aplikace Metrolist</string>
     <!-- Player control button labels -->
     <string name="video_viewer">Video prohlízeč</string>
     <string name="subtitles">Titulky</string>
@@ -2600,8 +2575,6 @@
     <string name="ai_badge">AI</string>
     <string name="ai_badge_description">Označeno službou YouTube Music jako obsah generovaný AI</string>
     <string name="live">ŽIVĚ</string>
-    <string name="playback_event_log_raw_description">Nepřetržitá diagnostika přehrávání. Pokud přehrávání selže, tento protokol zkopírujte nebo exportujte.</string>
-    <string name="playback_event_log_raw_empty">Zatím nebyly zaznamenány žádné události přehrávání. Spusťte skladbu pro zaznamenání diagnostických dat.</string>
     <string name="application_failure_log_raw_description">Zde se zaznamenávají události přehrávání a selhání aplikace. Události uživatelského rozhraní se nezaznamenávají.</string>
     <string name="application_failure_log_raw_empty">Zatím nebyly zaznamenány žádné události.</string>
     <string name="import_error_playlist_tracks_unavailable">Skladby playlistu z %1$s se nepodařilo načíst. Exportujte playlist a vložte seznam skladeb.</string>
@@ -2609,13 +2582,10 @@
     <string name="audio_boost">Předzesilovač</string>
     <string name="equalizer_usage_warning">Tým Metrolist nenese žádnou odpovědnost za vaše používání MetroEQ.</string>
     <string name="playlist_cover_updated">Obal playlistu aktualizován</string>
-    <string name="playlist_cover_removed">Vlastní obal byl odstraněn</string>
     <string name="login">Přihlásit</string>
     <string name="app_version">Verze aplikace</string>
     <string name="yeah">Jasně!</string>
     <string name="navigation">Navigace</string>
-    <string name="import_youtube_playlist">Importovat YouTube playlist</string>
-    <string name="scrobble_login_failed">Přihlášení selhalo</string>
     <string name="together">Společné</string>
     <string name="equalizer_create_custom">Vytvořit vlastní ekvalizér</string>
     <string name="equalizer_band_gain">%1$s Hz · %2$s dB</string>
@@ -2627,17 +2597,14 @@
     <string name="linear">Lineární</string>
     <string name="recognize">Rozpoznat</string>
     <string name="select">Vybrat</string>
-    <string name="settings_storage_used">Využito: %1$s</string>
     <string name="slider">Posuvník</string>
     <string name="video_id">ID videa</string>
     <string name="genres">Žánry</string>
-    <string name="current_version">Aktuální verze</string>
     <string name="guest">Host</string>
     <string name="leave_room">Opustit místnost</string>
     <string name="charts">Žebříčky</string>
     <string name="album_charts">Nejlepší alba</string>
     <string name="recap_playlists">Playlisty Recap</string>
-    <string name="settings_default">Výchozí</string>
     <string name="apply">Použít</string>
     <string name="max_delay">Maximální zpoždění: %1$d s</string>
     <string name="blocked_users">Zablokovaní uživatelé</string>
@@ -2650,22 +2617,8 @@
     <string name="reconnect">Znovu připojit</string>
     <string name="all">Vše</string>
     <string name="errors">Chyby</string>
-    <string name="done_editing">Dokončit úpravy</string>
     <string name="offset">Posun</string>
-    <string name="add_to_bottom_of_queue">Přidat na konec vaší fronty</string>
-    <string name="add_to_top_of_queue">Přidat na začátek vaší fronty</string>
     <string name="selected">Vybráno</string>
-    <string name="auto_playlist_liked_title">Oblíbené</string>
-    <string name="auto_playlist_liked_subtitle">Oblíbené skladby</string>
-    <string name="auto_playlist_downloaded_title">Stažené</string>
-    <string name="auto_playlist_downloaded_subtitle">Skladby dostupné offline</string>
-    <string name="auto_playlist_top_title">Moje top 100</string>
-    <string name="auto_playlist_top_subtitle">Vaše nejlepší skladby</string>
-    <string name="auto_playlist_cached_title">V mezipaměti</string>
-    <string name="auto_playlist_cached_subtitle">Skladby v mezipaměti</string>
-    <string name="auto_playlist_uploaded_title">Nahrané</string>
-    <string name="auto_playlist_uploaded_subtitle">Vaše nahrané skladby</string>
-    <string name="import_status_matching_tracks">Hledání shody pro skladbu %1$d z %2$d: %3$s…</string>
     <string name="canvas">Plátno</string>
     <string name="canvas_cache">Mezipaměť plátna</string>
     <string name="library_grid_columns">Sloupce mřížky knihovny</string>
@@ -2923,7 +2876,6 @@
     <string name="settings_devtools_overview">Klienti přehrávání a diagnostické záznamy</string>
     <string name="settings_discord_overview">Aktivita profilu, šablony a tlačítka s odkazy</string>
     <string name="settings_lastfm_overview">Záznamy poslechů, stav přehrávání a časování</string>
-    <string name="settings_listenbrainz_overview">Záznamy poslechů a stav přehrávání</string>
     <string name="settings_listen_together_overview">Server, žádosti o připojení a návrhy skladeb</string>
     <string name="settings_device_connect_overview">Zařízení v okolí, párování a vzdálené přehrávání</string>
     <string name="settings_release_overview">Poznámky k vydání a možnosti instalace</string>
@@ -2955,7 +2907,6 @@
     <string name="settings_translation_formality_summary">Vyberte formální nebo neformální jazyk překladů DeepL</string>
     <string name="settings_discord_advanced_summary">Zobrazit šablony aktivity a vlastní tlačítka s odkazy</string>
     <string name="settings_discord_activity_type_summary">Vyberte, jak Discord označuje vaši hudební aktivitu</string>
-    <string name="settings_discord_activity_name_summary">Název zobrazený vedle typu aktivity na Discordu</string>
     <string name="settings_discord_link_button_summary">Zobrazit tlačítko s odkazem na vašem profilu Discord</string>
     <string name="settings_quick_add_summary">Playlist pro tlačítko „Přidat do playlistu“ v Android Auto</string>
     <string name="settings_room_server_summary">Vyberte server, který propojuje členy místnosti</string>
@@ -3044,7 +2995,6 @@
     <string name="car_lights_auto_connect_description">Připojovat k uloženým světlům v dosahu, když je Metrolist spuštěný</string>
     <string name="car_lights_auto_connect_description_legacy">Připojovat, když je Metrolist otevřený nebo přehrává. Android 10 a 11 omezují vyhledávání na pozadí.</string>
     <string name="car_lights_zone_all">Barva osvětlení</string>
-    <string name="car_lights_status">Stav</string>
     <string name="car_lights_status_off">Nepřipojeno</string>
     <string name="car_lights_status_waiting">Čekání na %1$s</string>
     <string name="car_lights_status_connecting">Připojování k %1$s</string>
