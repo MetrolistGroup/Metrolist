@@ -41,7 +41,9 @@ import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.MediaType.Companion.toMediaType
 import okhttp3.OkHttpClient
 import okhttp3.Request
+import okhttp3.RequestBody
 import okhttp3.RequestBody.Companion.toRequestBody
+import okio.BufferedSink
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import java.io.FileDescriptor
@@ -142,7 +144,7 @@ internal object RemoteApiCli {
                     .Builder()
                     .url("${baseUrl()}$REMOTE_API_BASE_PATH/$path")
                     .header("Authorization", ApiClientStore.BEARER_PREFIX + token)
-                    .apply { if (body != null) post(body.toString().toRequestBody(JSON_MEDIA_TYPE)) }
+                    .apply { if (body != null) post(OneShotBody(body.toString().toRequestBody(JSON_MEDIA_TYPE))) }
                     .build()
             } catch (_: IllegalArgumentException) {
                 // The cause can quote the header value, which holds the token.
@@ -224,6 +226,19 @@ internal object RemoteApiCli {
 
     private val HELP_OPTIONS = setOf("--help", "-h")
     private val JSON_MEDIA_TYPE = "application/json".toMediaType()
+
+    /** OkHttp repeats a request on its own, for example after a 503 with "Retry-After: 0", unless its body can be sent only once. */
+    private class OneShotBody(
+        private val body: RequestBody,
+    ) : RequestBody() {
+        override fun contentType() = body.contentType()
+
+        override fun contentLength() = body.contentLength()
+
+        override fun isOneShot() = true
+
+        override fun writeTo(sink: BufferedSink) = body.writeTo(sink)
+    }
 
     private class Options(
         val body: JsonObject,

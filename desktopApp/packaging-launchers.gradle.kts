@@ -255,6 +255,28 @@ export MALLOC_MMAP_THRESHOLD_="${MALLOC_MMAP_THRESHOLD_:-131072}"
 export WEBKIT_DISABLE_DMABUF_RENDERER="${WEBKIT_DISABLE_DMABUF_RENDERER:-1}"
 export WEBKIT_DISABLE_COMPOSITING_MODE="${WEBKIT_DISABLE_COMPOSITING_MODE:-1}"
 
+# Keep archives outside read-only installations, including AppImage mounts and Flatpak's /app.
+case "$XDG_CACHE_HOME" in
+    /*) METROLIST_CDS_CACHE="$XDG_CACHE_HOME/metrolist" ;;
+    *) METROLIST_CDS_CACHE="$HOME/.cache/metrolist" ;;
+esac
+export METROLIST_CDS_CACHE
+
+case "$XDG_STATE_HOME" in
+    /*) METROLIST_LOG_DIR="$XDG_STATE_HOME/metrolist/logs" ;;
+    *) METROLIST_LOG_DIR="$HOME/.local/state/metrolist/logs" ;;
+esac
+METROLIST_JVM_ERROR_FILE="$(printf '%s' "$METROLIST_LOG_DIR" | sed 's/%/%%/g')/hs_err_pid%p.log"
+export METROLIST_JVM_ERROR_FILE
+
+DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+export METROLIST_DESKTOP_LAUNCHER="$DIR/Metrolist"
+# Terminal commands open no window, so they skip the desktop checks below. The supervisor would also disconnect their standard input.
+# Loading their text asks for the desktop theme over D-Bus, which can block for a long time without a desktop, as over SSH.
+case "${1:-}" in
+    api|--help|-h) DBUS_SESSION_BUS_ADDRESS=disabled: exec "$DIR/Metrolist.bin" "$@" ;;
+esac
+
 # ── Cursor theme / size detection ────────────────────────────────────────────
 # Skip discovery if the tool or coreutils timeout is unavailable; never block startup indefinitely.
 probe_cursor() {
@@ -309,28 +331,7 @@ if [ -n "$XCURSOR_SIZE" ]; then
     export METROLIST_CURSOR_CONFIGURED=1
 fi
 
-# Keep archives outside read-only installations, including AppImage mounts and Flatpak's /app.
-case "$XDG_CACHE_HOME" in
-    /*) METROLIST_CDS_CACHE="$XDG_CACHE_HOME/metrolist" ;;
-    *) METROLIST_CDS_CACHE="$HOME/.cache/metrolist" ;;
-esac
-export METROLIST_CDS_CACHE
-
-case "$XDG_STATE_HOME" in
-    /*) METROLIST_LOG_DIR="$XDG_STATE_HOME/metrolist/logs" ;;
-    *) METROLIST_LOG_DIR="$HOME/.local/state/metrolist/logs" ;;
-esac
-METROLIST_JVM_ERROR_FILE="$(printf '%s' "$METROLIST_LOG_DIR" | sed 's/%/%%/g')/hs_err_pid%p.log"
-export METROLIST_JVM_ERROR_FILE
-
 # ── Launch ───────────────────────────────────────────────────────────────────
-DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-export METROLIST_DESKTOP_LAUNCHER="$DIR/Metrolist"
-# Terminal commands open no window. The supervisor below would also disconnect their standard input.
-# Loading their text asks for the desktop theme over D-Bus, which can block for a long time without a desktop, as over SSH.
-case "${1:-}" in
-    api|--help|-h) DBUS_SESSION_BUS_ADDRESS=disabled: exec "$DIR/Metrolist.bin" "$@" ;;
-esac
 # Supervise Wayland so Java exceptions and native process failures can retry once through XWayland.
 if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
     [ "${METROLIST_USE_WAKEFIELD:-}" != "0" ] &&

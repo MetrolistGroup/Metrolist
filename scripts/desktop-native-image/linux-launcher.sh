@@ -38,6 +38,14 @@ export MALLOC_MMAP_THRESHOLD_="${MALLOC_MMAP_THRESHOLD_:-131072}"
 export WEBKIT_DISABLE_DMABUF_RENDERER="${WEBKIT_DISABLE_DMABUF_RENDERER:-1}"
 export WEBKIT_DISABLE_COMPOSITING_MODE="${WEBKIT_DISABLE_COMPOSITING_MODE:-1}"
 
+DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
+export METROLIST_DESKTOP_LAUNCHER="$DIR/Metrolist"
+# Terminal commands open no window, so they skip the desktop checks below. The supervisor would also disconnect their standard input.
+# Loading their text asks for the desktop theme over D-Bus, which can block for a long time without a desktop, as over SSH.
+case "${1:-}" in
+    api|--help|-h) DBUS_SESSION_BUS_ADDRESS=disabled: exec "$DIR/../lib/native/Metrolist" "$@" ;;
+esac
+
 # Discover cursor settings.
 # Skip discovery if the tool or coreutils timeout is unavailable; never block startup indefinitely.
 probe_cursor() {
@@ -92,13 +100,6 @@ if [ -n "$XCURSOR_SIZE" ]; then
     export METROLIST_CURSOR_CONFIGURED=1
 fi
 
-DIR="$(cd "$(dirname "$(readlink -f "$0")")" && pwd)"
-export METROLIST_DESKTOP_LAUNCHER="$DIR/Metrolist"
-# Terminal commands open no window. The supervisor below would also disconnect their standard input.
-# Loading their text asks for the desktop theme over D-Bus, which can block for a long time without a desktop, as over SSH.
-case "${1:-}" in
-    api|--help|-h) DBUS_SESSION_BUS_ADDRESS=disabled: exec "$DIR/../lib/native/Metrolist" "$@" ;;
-esac
 # Supervise Wayland so Java exceptions and native process failures can retry once through XWayland.
 if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
     [ "${METROLIST_USE_WAKEFIELD:-}" != "0" ] &&
