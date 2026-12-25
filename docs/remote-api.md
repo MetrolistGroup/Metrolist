@@ -54,6 +54,8 @@ Creating, editing or deleting a synced playlist requires YouTube Music sign-in a
 
 `remove_from_playlist` returns `removed_video_ids`, `missing_video_ids`, `failed_video_ids` and `unconfirmed_video_ids`. A song that was not in the playlist is missing, not failed. Any failed or unconfirmed song returns an error even if others were removed. Failed songs can be retried. An unconfirmed removal may have reached YouTube Music although Metrolist could not finish it, for example because the connection broke, so check the playlist first.
 
+`rename_playlist` and `delete_playlist` also say in the error when a change may have reached YouTube Music.
+
 `remove_from_playlist` and `delete_playlist` cannot be undone. If a synced playlist no longer exists on YouTube Music, `delete_playlist` removes the copy in the library. `GET /api/v1/operations` marks them with `"destructive": true`, and the MCP adapter sends `destructiveHint` and `readOnlyHint` tool annotations, so clients can ask before running them. Metrolist does not ask itself: any client with a token can run every operation.
 
 `create_playlist` and `add_to_playlist` accept a `tracks` array, playlist `text` (`Artist - Title` lines, CSV, M3U, JSON), or both. Supply a `video_id` to request a particular YouTube recording. For a search, give the `title` and include `artist`, `album` and `duration_seconds` when available. Duration is a non-negative integer in seconds. Zero, null and an omitted duration all mean unknown. The legacy sentinel `-1` also means unknown. The optional `custom_title` sets a display name after matching.

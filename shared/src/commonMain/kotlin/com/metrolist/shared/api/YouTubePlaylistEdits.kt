@@ -54,6 +54,32 @@ internal class YouTubePlaylistEdits(
         return current
     }
 
+    /** Sends an edit. Unless YouTube Music refuses it, any failure in [block] leaves open whether the edit was applied. */
+    private suspend fun sendEdit(block: suspend () -> Unit) {
+        try {
+            block()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            val refused =
+                e is PlaylistEditRejectedException || e is PlaylistNotFoundException || e is PlaylistRemovalFailedException ||
+                    e is YouTubeSessionExpiredException || (e is InnerTubeHttpException && e.status.value in 400..499)
+            throw if (refused) e else PlaylistEditUnconfirmedException(e)
+        }
+    }
+
+    private suspend fun checkEditStatus(
+        response: HttpResponse,
+        playlistId: String,
+    ) {
+        val code = response.status.value
+        if (code == 404) throw PlaylistNotFoundException(playlistId)
+        if (code in 400..499) throw PlaylistEditRejectedException("Playlist edit failed with HTTP $code")
+        check(response.status.isSuccess()) { "Playlist edit failed with HTTP $code" }
+        val status = checkNotNull(response.bodyLimited<JsonObject>(SMALL_RESPONSE_LIMIT)["status"]?.jsonPrimitive?.contentOrNull)
+        if (status != "STATUS_SUCCEEDED") throw PlaylistEditRejectedException("Playlist edit failed with $status")
+    }
+
     internal suspend fun runQueuedPlaylistEdit(block: suspend () -> Unit) {
         playlistEditMutex.withLock {
             val elapsed =
@@ -166,10 +192,7 @@ internal class YouTubePlaylistEdits(
             val normalizedTitle = title.trim()
             require(normalizedTitle.isNotEmpty()) { "Playlist name cannot be empty" }
             runSessionPlaylistEdit(playlistId, session = session) { requestTube, id, _ ->
-                val response = requestTube.renamePlaylist(YouTubeClient.WEB_REMIX, id, normalizedTitle)
-                if (response.status.value == 404) throw PlaylistNotFoundException(id)
-                check(response.status.isSuccess()) { "Rename playlist failed with HTTP ${response.status.value}" }
-                check(response.bodyLimited<JsonObject>(SMALL_RESPONSE_LIMIT)["status"]?.jsonPrimitive?.contentOrNull == "STATUS_SUCCEEDED")
+                sendEdit { checkEditStatus(requestTube.renamePlaylist(YouTubeClient.WEB_REMIX, id, normalizedTitle), id) }
             }
             Result.success(Unit)
         } catch (e: CancellationException) {
@@ -181,11 +204,12 @@ internal class YouTubePlaylistEdits(
     suspend fun setPlaylistDescription(
         playlistId: String,
         description: String,
+        session: InnerTube.SessionSnapshot = innerTube.sessionSnapshot(),
     ): Result<Unit> =
         try {
             require(canManagePlaylists()) { "YouTube Music sign-in is required" }
             val normalizedDescription = description.trim()
-            runSessionPlaylistEdit(playlistId) { requestTube, id, _ ->
+            runSessionPlaylistEdit(playlistId, session = session) { requestTube, id, _ ->
                 val response = requestTube.setPlaylistDescription(YouTubeClient.WEB_REMIX, id, normalizedDescription)
                 if (response.status.value == 404) throw PlaylistNotFoundException(id)
                 check(response.status.isSuccess()) { "Set playlist description failed with HTTP ${response.status.value}" }
@@ -358,7 +382,7 @@ internal class YouTubePlaylistEdits(
                     ownershipBody.contains("deletePlaylistEndpoint") ||
                         ownershipBody.contains("musicPlaylistEditHeaderRenderer")
                 if (ownedOnly && !owned) throw PlaylistRemovalFailedException()
-                deleteRemotePlaylist(requestTube, owned, ownedOnly, playlistId, requestSession)
+                sendEdit { deleteRemotePlaylist(requestTube, owned, ownedOnly, playlistId, requestSession) }
                 currentEditSession(requestSession)
             }
             Result.success(Unit)
@@ -387,7 +411,8 @@ internal class YouTubePlaylistEdits(
             status: Int,
         ): Nothing =
             if (isDelete) {
-                error("Delete playlist failed with HTTP $status")
+                val message = "Delete playlist failed with HTTP $status"
+                if (status in 400..499) throw PlaylistEditRejectedException(message) else error(message)
             } else {
                 throw PlaylistRemovalFailedException()
             }
@@ -547,21 +572,11 @@ internal class YouTubePlaylistEdits(
         try {
             if (songs.isEmpty()) return Result.success(Unit)
             runSessionPlaylistEdit(playlistId, session = session) { requestTube, id, _ ->
-                val response = requestTube.removePlaylistSongs(YouTubeClient.WEB_REMIX, id, songs)
-                if (response.status.value == 404) throw PlaylistNotFoundException(id)
-                if (response.status.value in 400..499) {
-                    throw PlaylistEditRejectedException("Remove songs failed with HTTP ${response.status.value}")
-                }
-                check(response.status.isSuccess()) { "Remove songs failed with HTTP ${response.status.value}" }
-                val status = checkNotNull(response.bodyLimited<JsonObject>(SMALL_RESPONSE_LIMIT)["status"]?.jsonPrimitive?.contentOrNull)
-                if (status != "STATUS_SUCCEEDED") throw PlaylistEditRejectedException("Remove songs failed with $status")
+                sendEdit { checkEditStatus(requestTube.removePlaylistSongs(YouTubeClient.WEB_REMIX, id, songs), id) }
             }
             Result.success(Unit)
         } catch (e: CancellationException) {
             throw e
-        } catch (e: InnerTubeHttpException) {
-            val rejected = e.status.value in 400..499
-            Result.failure(if (rejected) PlaylistEditRejectedException("Remove songs failed with HTTP ${e.status.value}") else e)
         } catch (e: Exception) {
             Result.failure(e)
         }

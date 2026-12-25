@@ -5,6 +5,7 @@
 
 package com.metrolist.shared.remoteapi
 
+import com.metrolist.shared.api.PlaylistEditUnconfirmedException
 import com.metrolist.shared.api.PlaylistRemovalFailedException
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.MusicDatabase
@@ -22,9 +23,7 @@ import com.metrolist.shared.generated.resources.import_error_search_limited
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.playlistLibraryKey
-import com.metrolist.shared.network.isHttpTransportException
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
-import com.metrolist.shared.playlist.PlaylistEditUnconfirmedException
 import com.metrolist.shared.playlist.deleteStoredPlaylist
 import com.metrolist.shared.playlist.removeSongFromStoredPlaylist
 import com.metrolist.shared.playlist.updateStoredPlaylist
@@ -406,12 +405,7 @@ class RemoteApi(
     private suspend fun playlistEdit(block: suspend () -> Result<Unit>): Result<Unit> =
         try {
             val result = block()
-            val error = result.exceptionOrNull()
-            when {
-                error?.isHttpTransportException() == true -> unconfirmedEdit("The connection failed")
-                error is PlaylistEditUnconfirmedException -> unconfirmedEdit("YouTube Music or the library did not confirm the change")
-                else -> result
-            }
+            if (result.exceptionOrNull() is PlaylistEditUnconfirmedException) unconfirmedEdit("Something failed") else result
         } catch (_: CancellationException) {
             currentCoroutineContext().ensureActive()
             unconfirmedEdit("The YouTube Music session changed")

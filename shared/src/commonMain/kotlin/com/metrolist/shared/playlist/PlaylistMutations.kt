@@ -1,10 +1,8 @@
 package com.metrolist.shared.playlist
 
-import com.metrolist.shared.api.PlaylistEditRejectedException
-import com.metrolist.shared.api.PlaylistNotFoundException
+import com.metrolist.shared.api.PlaylistEditUnconfirmedException
 import com.metrolist.shared.api.PlaylistSongAlreadyPresentException
 import com.metrolist.shared.api.YouTubeRepository
-import com.metrolist.shared.api.YouTubeSessionExpiredException
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.PlaylistSongMap
@@ -229,12 +227,22 @@ suspend fun removeSongFromStoredPlaylist(
         PlaylistChanges.notifyChanged(remoteId)
     }
 
-/** YouTube Music may have applied the edit, although Metrolist could not finish it. */
-class PlaylistEditUnconfirmedException(
-    cause: Throwable,
-) : Exception(cause)
+/** Runs the local part of an edit. If it fails after YouTube Music applied its part, repeating the whole edit can be wrong. */
+private suspend fun storeEdit(
+    appliedOnYouTube: Boolean,
+    block: suspend () -> Unit,
+) {
+    try {
+        block()
+    } catch (e: CancellationException) {
+        throw e
+    } catch (e: Exception) {
+        throw if (appliedOnYouTube) PlaylistEditUnconfirmedException(e) else e
+    }
+}
 
-// Keeps a retry on what the first attempt was about. Copies that were added since belong to a later add and stay.
+// Keeps a retry on the rows of the first attempt and, if its outcome is unknown, on the item IDs that it sent. Copies that were
+// added since belong to a later add and stay. After a refusal the IDs were stale, so the retry reads new ones.
 private class RemovalAttempt {
     var storedRows: List<PlaylistSongMap>? = null
     var sentIds = emptySet<String>()
@@ -343,19 +351,18 @@ private suspend fun removeRemoteOccurrences(
         val countKnown = earlier.all { it.id in gone }
         // The read used the current session, and pending rows go without a request that would check it.
         repository.checkPlaylistSession(session)
-        if (itemIds.isEmpty() && gone.isEmpty()) throw NoSuchElementException("Song is not in the playlist")
+        if (itemIds.isEmpty() && gone.isEmpty()) {
+            check(resent.isEmpty()) { "The song was added to YouTube Music during the removal" }
+            throw NoSuchElementException("Song is not in the playlist")
+        }
         if (itemIds.isNotEmpty()) {
             attempt.unconfirmed?.let { if (!attempt.sentIds.containsAll(itemIds)) throw it }
             attempt.sentIds = itemIds
             val error = repository.removePlaylistSongs(remoteId, itemIds.map { it to songId }, session).exceptionOrNull()
-            if (error is PlaylistEditRejectedException || error is PlaylistNotFoundException || error is YouTubeSessionExpiredException) {
-                return@withLock Result.failure(error)
-            }
-            if (error != null) {
-                return@withLock Result.failure(PlaylistEditUnconfirmedException(error).also { attempt.unconfirmed = it })
-            }
+            if (error is PlaylistEditUnconfirmedException) attempt.unconfirmed = error
+            if (error != null) return@withLock Result.failure(error)
         }
-        try {
+        storeEdit(appliedOnYouTube = itemIds.isNotEmpty()) {
             if (entity != null) {
                 deletePlaylistOccurrences(
                     database,
@@ -367,11 +374,6 @@ private suspend fun removeRemoteOccurrences(
                     },
                 )
             }
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            // YouTube has already removed these, so a caller must not simply repeat the removal.
-            throw if (itemIds.isEmpty()) e else PlaylistEditUnconfirmedException(e)
         }
         Result.success(Unit)
     }
@@ -546,10 +548,10 @@ suspend fun updateStoredPlaylist(
                 if (alwaysSendName || normalizedName != currentName.trim()) {
                     repository.renamePlaylist(remoteId, normalizedName, session).getOrThrow()
                     PlaylistRenames.record(remoteId, normalizedName)
-                    updateLocalPlaylist(database, entity, normalizedName, entity?.description)
+                    storeEdit(appliedOnYouTube = true) { updateLocalPlaylist(database, entity, normalizedName, entity?.description) }
                 }
                 if (normalizedDescription != currentDescription.orEmpty().trim()) {
-                    val result = repository.setPlaylistDescription(remoteId, normalizedDescription)
+                    val result = repository.setPlaylistDescription(remoteId, normalizedDescription, session)
                     val error = result.exceptionOrNull()
                     if (error != null && normalizedName != currentName.trim()) {
                         PlaylistChanges.notifyChanged(remoteId)
@@ -565,7 +567,10 @@ suspend fun updateStoredPlaylist(
                 } else {
                     normalizedDescription.ifEmpty { null }
                 }
-            updateLocalPlaylist(database, entity, normalizedName, storedDescription)
+            // The same holds for the name, which another client can have changed since the caller read it.
+            val nameUnchanged = !alwaysSendName && normalizedName == currentName.trim()
+            val storedName = entity?.name?.takeIf { nameUnchanged } ?: normalizedName
+            storeEdit(appliedOnYouTube = remoteId != null) { updateLocalPlaylist(database, entity, storedName, storedDescription) }
             PlaylistChanges.notifyChanged(remoteId ?: entity?.id ?: id)
         }
     }
@@ -715,27 +720,29 @@ suspend fun deleteStoredPlaylist(
             repository.deletePlaylist(remoteId, ownedOnly, session).getOrThrow()
         }
         val mixId = entity?.browseId ?: entity?.id ?: id
-        database.withDatabaseTransaction {
-            if (remoteId != null && canManageRemote) {
-                LibraryDeletionTracker.trackDeletedPlaylist(id)
-                LibraryDeletionTracker.trackDeletedPlaylist(remoteId)
+        storeEdit(appliedOnYouTube = remoteId != null && canManageRemote) {
+            database.withDatabaseTransaction {
+                if (remoteId != null && canManageRemote) {
+                    LibraryDeletionTracker.trackDeletedPlaylist(id)
+                    LibraryDeletionTracker.trackDeletedPlaylist(remoteId)
+                }
+                if (entity != null) {
+                    database.dao().clearPlaylist(entity.id)
+                    database.dao().delete(entity)
+                }
+                val normalizedId = id.removePrefix("VL")
+                database.dao().clearPlaylist(id)
+                database.dao().clearPlaylist(normalizedId)
+                database.dao().deletePlaylistById(normalizedId)
+                database.dao().deletePlaylistById(id)
+                database.dao().deletePlaylistById("VL$normalizedId")
+                // A successful remote removal can also mean an unlike or a missing playlist.
+                if (remoteId == null) database.dao().deleteMixingTransitions(mixingPlaylistKey(mixId))
             }
-            if (entity != null) {
-                database.dao().clearPlaylist(entity.id)
-                database.dao().delete(entity)
+            if (MixedPlaylists.isMixed(mixId)) {
+                // Serialize the read-modify-write with playlist menu toggles after deletion commits.
+                withContext(NonCancellable + Dispatchers.Main.immediate) { MixedPlaylists.setMixed(mixId, false) }
             }
-            val normalizedId = id.removePrefix("VL")
-            database.dao().clearPlaylist(id)
-            database.dao().clearPlaylist(normalizedId)
-            database.dao().deletePlaylistById(normalizedId)
-            database.dao().deletePlaylistById(id)
-            database.dao().deletePlaylistById("VL$normalizedId")
-            // A successful remote removal can also mean an unlike or a missing playlist.
-            if (remoteId == null) database.dao().deleteMixingTransitions(mixingPlaylistKey(mixId))
-        }
-        if (MixedPlaylists.isMixed(mixId)) {
-            // Serialize the read-modify-write with playlist menu toggles after deletion commits.
-            withContext(NonCancellable + Dispatchers.Main.immediate) { MixedPlaylists.setMixed(mixId, false) }
         }
     }
 

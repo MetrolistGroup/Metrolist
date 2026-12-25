@@ -98,6 +98,7 @@ import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.playlist.PlaylistChanges
+import com.metrolist.shared.playlist.PlaylistRenames
 import com.metrolist.shared.playlist.playlistAddMutex
 import com.metrolist.shared.playlist.playlistMutation
 import com.metrolist.shared.playlist.reconcilePlaylistAttempts
@@ -165,6 +166,11 @@ class PlaylistRemovalFailedException : Exception()
 class PlaylistEditRejectedException(
     message: String,
 ) : Exception(message)
+
+/** YouTube Music may have applied the edit, although Metrolist could not finish it. */
+class PlaylistEditUnconfirmedException(
+    cause: Throwable,
+) : Exception(cause)
 
 class PlaylistSongAlreadyPresentException : Exception()
 
@@ -2438,7 +2444,11 @@ class YouTubeRepository(
         val session = innerTube.sessionSnapshot()
         return try {
             val result = getPlaylistLibraryResult(session)
-            val playlists = result.items.filterIsInstance<PlaylistItem>().filter(PlaylistItem::isUserPlaylist)
+            val playlists =
+                result.items
+                    .filterIsInstance<PlaylistItem>()
+                    .filter(PlaylistItem::isUserPlaylist)
+                    .map { PlaylistRenames.withCurrentName(it, result.readStarted) }
             result.copy(items = LibraryDeletionTracker.filterDeleted(playlists))
         } catch (e: CancellationException) {
             if (canRetrySessionRead(session)) return getUserPlaylistsResult()
@@ -2654,7 +2664,8 @@ class YouTubeRepository(
     suspend fun setPlaylistDescription(
         playlistId: String,
         description: String,
-    ): Result<Unit> = playlistEdits.setPlaylistDescription(playlistId, description)
+        session: PlaybackTrackingSession = playbackTrackingSession(),
+    ): Result<Unit> = playlistEdits.setPlaylistDescription(playlistId, description, session.snapshot)
 
     suspend fun setPlaylistThumbnail(
         playlistId: String,
