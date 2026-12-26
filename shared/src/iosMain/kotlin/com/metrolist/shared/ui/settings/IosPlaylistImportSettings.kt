@@ -126,6 +126,7 @@ fun IosPlaylistImportSettings(
     var coverUrl by remember { mutableStateOf<String?>(null) }
     var provider by remember { mutableStateOf<ImportSourceType?>(null) }
     var destination by remember { mutableStateOf<PlaylistImportManager.Destination>(PlaylistImportManager.Destination.NewLocal) }
+    var retry by remember { mutableStateOf<ImportProgressState.Completed?>(null) }
     var progress by remember { mutableStateOf<ImportProgressState>(ImportProgressState.Idle) }
     var operation by remember { mutableStateOf<Job?>(null) }
     IosKeepScreenOnEffect(operation != null)
@@ -150,6 +151,7 @@ fun IosPlaylistImportSettings(
             scope.launch {
                 val currentJob = currentCoroutineContext()[Job]
                 tracks = emptyList()
+                retry = null
                 pendingCsv = null
                 provider = null
                 sourceYouTubePlaylistId = null
@@ -249,6 +251,7 @@ fun IosPlaylistImportSettings(
                                 provider,
                                 sourceYouTubePlaylistId,
                                 coverUrl,
+                                retry = retry,
                             ) {
                                 progress = it
                                 PlaylistImportStatusManager.updateProgress(statusId, it)
@@ -256,6 +259,7 @@ fun IosPlaylistImportSettings(
                     // Keep the partial result visible until retry or dismissal. A queued link
                     // may replace it only once no source tracks are left to decide on.
                     tracks = completed.unresolvedTracks
+                    retry = completed.takeIf { it.unresolvedTracks.isNotEmpty() }
                     completed.retryDestination?.let { destination = it }
                     sourceYouTubePlaylistId = null
                 } catch (error: CancellationException) {
@@ -377,6 +381,7 @@ fun IosPlaylistImportSettings(
             TextButton(
                 onClick = {
                     tracks = emptyList()
+                    retry = null
                     progress = ImportProgressState.Idle
                 },
                 enabled = operation == null,

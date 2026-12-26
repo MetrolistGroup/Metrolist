@@ -273,12 +273,24 @@ class PlaylistImportManager(
         sourceYouTubePlaylistId: String? = null,
         coverUrl: String? = null,
         recovery: ImportRecovery? = null,
+        completedOccurrences: Map<String, Int> = emptyMap(),
         onProgress: (imported: Int, total: Int, currentSong: SongItem?) -> Unit = { _, _, _ -> },
     ): Result<ImportResult> {
         repository.checkPlaylistSession(resolution.session)
         val matches = resolution.matches
         val songs = matches.map { it.second }
-        val result = importVerbose(name, songs, destination, sourceYouTubePlaylistId, coverUrl, resolution.session, recovery, onProgress)
+        val result =
+            importVerbose(
+                name,
+                songs,
+                destination,
+                sourceYouTubePlaylistId,
+                coverUrl,
+                resolution.session,
+                recovery,
+                completedOccurrences,
+                onProgress,
+            )
         val playlist = result.getOrNull()?.playlist ?: (result.exceptionOrNull() as? IncompleteImportException)?.playlist
         if (provider != null && playlist != null) {
             val importedIds = database.dao().playlistSongMaps(playlist.id, 0).mapTo(mutableSetOf()) { it.songId }
@@ -366,11 +378,13 @@ class PlaylistImportManager(
         coverUrl: String? = null,
         session: PlaybackTrackingSession = repository.playbackTrackingSession(),
         recovery: ImportRecovery? = null,
+        completedOccurrences: Map<String, Int> = emptyMap(),
         onProgress: (imported: Int, total: Int, currentSong: SongItem?) -> Unit = { _, _, _ -> },
     ): Result<ImportResult> {
         val importSongs = if (destination == Destination.Favorites) songs.distinctBy { it.id } else songs
         var createdRemotePlaylistId: String? = null
         var importedSongCount = 0
+        var remoteBatchChanged = false
         var resumablePlaylist: PlaylistEntity? = null
         return try {
             if (name.isBlank()) throw ImportException(ImportErrorKey.EmptyInput)
@@ -495,7 +509,7 @@ class PlaylistImportManager(
                     mutableMapOf()
                 }
             // A later review may contain only the second occurrence of an already imported recording.
-            val requestedCounts = recovery?.completedOccurrences?.toMutableMap() ?: mutableMapOf()
+            val requestedCounts = completedOccurrences.toMutableMap()
 
             fun nextOccurrence(song: SongItem): Int = (requestedCounts.getOrElse(song.id) { 0 } + 1).also { requestedCounts[song.id] = it }
             if (remoteId == null) {
@@ -534,7 +548,7 @@ class PlaylistImportManager(
                 val selectedIds = importSongs.map { it.id }
                 val batchReceipts = mutableMapOf<Int, String>()
                 if (recovery != null && sourceYouTubePlaylistId != null && selectedIds.size > 1 &&
-                    selectedIds.none { it in remoteCounts } && selectedIds.distinct().size == selectedIds.size
+                    requestedCounts.isEmpty() && selectedIds.none { it in remoteCounts } && selectedIds.distinct().size == selectedIds.size
                 ) {
                     // A source playlist can change after confirmation. Send only approved IDs, in order.
                     var offset = 0
@@ -544,8 +558,11 @@ class PlaylistImportManager(
                             // The provider may already have applied some or all of the batch.
                             remoteCounts.clear()
                             remoteCounts.putAll(remoteSongCounts(remoteId, remoteTokens))
+                            if (ids.any { it in remoteCounts }) remoteBatchChanged = true
                             break
                         }
+                        // The batch is already on YouTube even if the checkpoint or local insert fails.
+                        remoteBatchChanged = true
                         val receipts = result.getOrThrow()
                         if (receipts.size == ids.size) {
                             receipts.forEachIndexed { i, token ->
@@ -558,7 +575,9 @@ class PlaylistImportManager(
                         ids.forEach { remoteCounts[it] = 1 }
                         offset += ids.size
                     }
-                } else if (recovery == null && sourceYouTubePlaylistId != null && selectedIds.none { it in remoteCounts }) {
+                } else if (recovery == null && requestedCounts.isEmpty() && sourceYouTubePlaylistId != null &&
+                    selectedIds.none { it in remoteCounts }
+                ) {
                     val sourceSongs = mutableListOf<SongItem>()
                     try {
                         repository.getPlaylistPages(sourceYouTubePlaylistId, applyContentFilters = false).collect { page ->
@@ -650,7 +669,7 @@ class PlaylistImportManager(
         } finally {
             // Earlier batches stay committed even if a later batch fails or the import is cancelled.
             val saved = resumablePlaylist
-            if (saved != null && importedSongCount > 0 && (saved.isLocal || recovery != null)) {
+            if (saved != null && (importedSongCount > 0 || remoteBatchChanged) && (saved.isLocal || recovery != null)) {
                 val key = if (saved.isLocal) saved.id else saved.browseId
                 if (key != null) withContext(NonCancellable) { PlaylistChanges.notifyChanged(key) }
             }
@@ -735,7 +754,7 @@ class PlaylistImportManager(
         return failure
     }
 
-    private suspend fun persistSong(
+    internal suspend fun persistSong(
         playlist: PlaylistEntity,
         song: SongItem,
         nextPosition: Int? = null,
@@ -848,7 +867,6 @@ class PlaylistImportManager(
     ) : Exception(cause?.message, cause)
 
     class ImportRecovery(
-        val completedOccurrences: Map<String, Int>,
         val onRemoteCreateStarted: () -> Unit,
         val onRemotePlaylistStored: () -> Unit,
         val onRemoteAddFailed: (Int) -> Unit,
