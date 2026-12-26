@@ -2,20 +2,24 @@ Cliente de YouTube Music con deseño Material 3 para Android
 
 Características:
 
-- Reprodución de YouTube Music ultrarrápida e sen interrupcións
-- Compatibilidade co inicio de sesión de YouTube Music; as persoas usuarias sen sesión iniciada tamén poden gozar da aplicación por completo
-- Deseño Material 3 Expressive
-- Discord Rich Presence, scrobbling a través de Last.fm e Listenbrainz
-- Sen anuncios, nunca
-- Escoita conxunta (Listen Together) con outras persoas en liña en tempo real
-- Envío de contido a dispositivos Google Cast, F-Cast, SONOS e a través de DLNA
-- Importación de copias de seguranza/listas de reprodución desde máis de 29 clientes e 6 servizos diferentes
-- Recoñecemento de música a través de Shazam
-- Provedor de letras personalizado e rápido, con soporte para traducións e romanización de letras
-- Traducións a máis de 15 idiomas
-- Compatibilidade con reprodución de vídeo
-- Filtrado amplo de contido
-- Canvas de Apple Music, Spotify e YouTube Music
-- Múltiples tipos de reprodutor, miniatura, minirreprodutor e fondo para escoller
+<ul>
+<li>Reprodución de YouTube Music ultrarrápida e sen interrupcións</li>
+<li>Compatibilidade co inicio de sesión de YouTube Music; as persoas usuarias sen sesión iniciada tamén poden gozar da aplicación por completo</li>
+<li>Deseño Material 3 Expressive</li>
+<li>Discord Rich Presence, scrobbling a través de Last.fm e Listenbrainz</li>
+<li>Sen anuncios, nunca</li>
+<li>Escoita conxunta (Listen Together) con outras persoas en liña en tempo real</li>
+<li>Envío de contido a dispositivos Google Cast, F-Cast, SONOS e a través de DLNA</li>
+<li>Importación de copias de seguranza/listas de reprodución desde máis de 29 clientes e 6 servizos diferentes</li>
+<li>Recoñecemento de música a través de Shazam</li>
+<li>Provedor de letras personalizado e rápido, con soporte para traducións e romanización de letras</li>
+<li>Traducións a máis de 15 idiomas</li>
+<li>Compatibilidade con reprodución de vídeo</li>
+<li>Filtrado amplo de contido</li>
+<li>Canvas de Apple Music, Spotify e YouTube Music</li>
+<li>Múltiples tipos de reprodutor, miniatura, minirreprodutor e fondo para escoller</li>
+</ul>
 •-Compatibilidade con tipos de letra e iconas de aplicación personalizadas
-- ... e moito máis!
+<ul>
+<li>... e moito máis!</li>
+</ul>

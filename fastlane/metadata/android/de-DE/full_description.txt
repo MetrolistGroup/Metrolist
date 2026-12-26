@@ -1,16 +1,20 @@
-- Songs und Videos von YT Music abspielen
-- unterstützt YouTube Music-Kontoanmeldung
-- Material 3
+<ul>
+<li>Songs und Videos von YT Music abspielen</li>
+<li>unterstützt YouTube Music-Kontoanmeldung</li>
+<li>Material 3</li>
+</ul>
 Discord Rich Presence, Scrobbling über Last.fm und Listenbrainz
-- Keine Werbung
-- Gemeinsam Hören mit anderen Leuten online in Echtzeit
-- Casting an Google Cast, F-Cast, Lautsprecher von Sonos und über DLNA
-- Importieren von Backups/Playlist aus über 30 anderen Clients und 6 verschiedenen Diensten
-- Musikerkennung mit Shazam
-- Schneller Anbieter von benutzerdefinierten Liedtexten, Liedtextübersetzungen und Transkriptionen
-- Übersetzungen in über 15 Sprachen
-- Unterstützung für die Videowiedergabe
-- Umfangreiche Optionen zur Inhaltsfilterung
-- Suche nach Songs, Alben, Künstlern, Videos und Playlists
-- Verschiedene Player-, Miniaturansichts-, Miniplayer- und Hintergründetypen stehen zur Auswahl
-- usw. und vieles mehr!
+<ul>
+<li>Keine Werbung</li>
+<li>Gemeinsam Hören mit anderen Leuten online in Echtzeit</li>
+<li>Casting an Google Cast, F-Cast, Lautsprecher von Sonos und über DLNA</li>
+<li>Importieren von Backups/Playlist aus über 30 anderen Clients und 6 verschiedenen Diensten</li>
+<li>Musikerkennung mit Shazam</li>
+<li>Schneller Anbieter von benutzerdefinierten Liedtexten, Liedtextübersetzungen und Transkriptionen</li>
+<li>Übersetzungen in über 15 Sprachen</li>
+<li>Unterstützung für die Videowiedergabe</li>
+<li>Umfangreiche Optionen zur Inhaltsfilterung</li>
+<li>Suche nach Songs, Alben, Künstlern, Videos und Playlists</li>
+<li>Verschiedene Player-, Miniaturansichts-, Miniplayer- und Hintergründetypen stehen zur Auswahl</li>
+<li>usw. und vieles mehr!</li>
+</ul>

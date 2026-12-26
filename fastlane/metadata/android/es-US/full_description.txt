@@ -1,16 +1,24 @@
-- Reproducción de YouTube Music ultrarrápida y sin interrupciones
-- Compatibilidad con el inicio de sesión en YouTube Music; los usuarios que no hayan iniciado sesión también pueden disfrutar plenamente de la app
-- Diseño **Material 3 Expressive**
-- **Discord Rich Presence**, scrobbling a través de **Last.fm y Listenbrainz**
-- **Sin anuncios**, nunca
+<ul>
+<li>Reproducción de YouTube Music ultrarrápida y sin interrupciones</li>
+<li>Compatibilidad con el inicio de sesión en YouTube Music; los usuarios que no hayan iniciado sesión también pueden disfrutar plenamente de la app</li>
+<li>Diseño **Material 3 Expressive**</li>
+<li>**Discord Rich Presence**, scrobbling a través de **Last.fm y Listenbrainz**</li>
+<li>**Sin anuncios**, nunca</li>
+</ul>
 Escucha en Grupo con otras personas en linea en tiempo real
-- Transmisión a **Google Cast**, F-Cast, dispositivos SONOS y a través de DLNA
+<ul>
+<li>Transmisión a **Google Cast**, F-Cast, dispositivos SONOS y a través de DLNA</li>
+</ul>
 Importación de copias de seguridad/listas de reproducción desde mas de 30 clientes y 6 servicios diferentes
-- Reconocimiento de música a través de **Shazam**
+<ul>
+<li>Reconocimiento de música a través de **Shazam**</li>
+</ul>
 Rapido proveedor de letras personalizado, con traduccion y romanización de letras
-- Traducciones en más de 15 idiomas
-- Compatibilidad con **reproducción de video**
-- Filtrado de contenido exhaustivo
-- **Canvas de Apple Music**, Spotify y YouTube Music
-- Varios tipos de reproductores, miniaturas, minirreproductores y fondos para elegir
+<ul>
+<li>Traducciones en más de 15 idiomas</li>
+<li>Compatibilidad con **reproducción de video**</li>
+<li>Filtrado de contenido exhaustivo</li>
+<li>**Canvas de Apple Music**, Spotify y YouTube Music</li>
+<li>Varios tipos de reproductores, miniaturas, minirreproductores y fondos para elegir</li>
+</ul>
 ... ¡y mucho más!

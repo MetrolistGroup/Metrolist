@@ -1,8 +1,10 @@
 v13.4.3
 Maintenance mode: bug fixes and minor improvements only.
-- Rewrote Discord RPC integration
-- Improved playlist screens; new playlist widget
-- Proper Apple Music lyrics support
-- Normalization level selector
-- Hide monthly/weekly most-played playlists
-- Faster lyrics fetch; crash/memory fixes; playlist paging
+<ul>
+<li>Rewrote Discord RPC integration</li>
+<li>Improved playlist screens; new playlist widget</li>
+<li>Proper Apple Music lyrics support</li>
+<li>Normalization level selector</li>
+<li>Hide monthly/weekly most-played playlists</li>
+<li>Faster lyrics fetch; crash/memory fixes; playlist paging</li>
+</ul>

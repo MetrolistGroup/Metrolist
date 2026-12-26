@@ -1,16 +1,18 @@
-- Reproducción de YouTube Music ultrarrápida y sin interrupciones
-- Compatibilidad con el inicio de sesión en YouTube Music; los usuarios que no hayan iniciado sesión también pueden disfrutar plenamente de la app
-- Diseño **Material 3 Expressive**
-- **Discord Rich Presence**, scrobbling a través de **Last.fm y Listenbrainz**
-- **Sin anuncios**, nunca
-- Escucha en conjunto con otras personas en línea en tiempo real
-- Transmisión a **Google Cast**, F-Cast, dispositivos SONOS y a través de DLNA
-- Importación de copias de seguridad y listas de reproducción desde más de 29 clientes y 6 servicios diferentes
-- Reconocimiento de música a través de **Shazam**
-- Proveedor rápido de letras personalizadas, con traducciones y romanización
-- Traducciones en más de 15 idiomas
-- Compatibilidad con **reproducción de video**
-- Filtrado de contenido exhaustivo
-- **Canvas de Apple Music**, Spotify y YouTube Music
-- Varios tipos de reproductores, miniaturas, minirreproductores y fondos para elegir
-- ... ¡y mucho más!
+<ul>
+<li>Reproducción de YouTube Music ultrarrápida y sin interrupciones</li>
+<li>Compatibilidad con el inicio de sesión en YouTube Music; los usuarios que no hayan iniciado sesión también pueden disfrutar plenamente de la app</li>
+<li>Diseño **Material 3 Expressive**</li>
+<li>**Discord Rich Presence**, scrobbling a través de **Last.fm y Listenbrainz**</li>
+<li>**Sin anuncios**, nunca</li>
+<li>Escucha en conjunto con otras personas en línea en tiempo real</li>
+<li>Transmisión a **Google Cast**, F-Cast, dispositivos SONOS y a través de DLNA</li>
+<li>Importación de copias de seguridad y listas de reproducción desde más de 29 clientes y 6 servicios diferentes</li>
+<li>Reconocimiento de música a través de **Shazam**</li>
+<li>Proveedor rápido de letras personalizadas, con traducciones y romanización</li>
+<li>Traducciones en más de 15 idiomas</li>
+<li>Compatibilidad con **reproducción de video**</li>
+<li>Filtrado de contenido exhaustivo</li>
+<li>**Canvas de Apple Music**, Spotify y YouTube Music</li>
+<li>Varios tipos de reproductores, miniaturas, minirreproductores y fondos para elegir</li>
+<li>... ¡y mucho más!</li>
+</ul>

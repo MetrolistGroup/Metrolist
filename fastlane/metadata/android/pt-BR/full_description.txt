@@ -1,16 +1,18 @@
-- Reprodução extremamente rápida e sem interrupções de mídia do YouTube Music
-- Suporte a login com a conta do YouTube Music, mas usuários desconectados também podem aprovietar o app
-- Design baseado em Material 3 Expressive
-- Presença Rica do Discord, Scrobbling através de Last.fm e Listenbrainz
-- Sem anúncios
-- Ouça em Conjunto com outras pessoas online em tempo real
-- Transmissão para Google Cast, F-Cast, dispositivos SONOS e sobre DLNA
-- Importe backups/playlists de 30+ clientes e 6 serviços diferentes
-- Reconhecimento de música via Shazam
-- Provedor de letras personalizado e rápido, tradução de letras, e romanização
-- Traduções em mais de 15 línguas
-- Suporte a reprodução de vídeo
-- Catálogo extenso de filtragem de conteúdo
-- Pesquise por músicas, álbuns, artistas, vídeos e playlists
-- Vários estilos de plano de fundo, reprodutores, miniaturas e mini-players para escolher
+<ul>
+<li>Reprodução extremamente rápida e sem interrupções de mídia do YouTube Music</li>
+<li>Suporte a login com a conta do YouTube Music, mas usuários desconectados também podem aprovietar o app</li>
+<li>Design baseado em Material 3 Expressive</li>
+<li>Presença Rica do Discord, Scrobbling através de Last.fm e Listenbrainz</li>
+<li>Sem anúncios</li>
+<li>Ouça em Conjunto com outras pessoas online em tempo real</li>
+<li>Transmissão para Google Cast, F-Cast, dispositivos SONOS e sobre DLNA</li>
+<li>Importe backups/playlists de 30+ clientes e 6 serviços diferentes</li>
+<li>Reconhecimento de música via Shazam</li>
+<li>Provedor de letras personalizado e rápido, tradução de letras, e romanização</li>
+<li>Traduções em mais de 15 línguas</li>
+<li>Suporte a reprodução de vídeo</li>
+<li>Catálogo extenso de filtragem de conteúdo</li>
+<li>Pesquise por músicas, álbuns, artistas, vídeos e playlists</li>
+<li>Vários estilos de plano de fundo, reprodutores, miniaturas e mini-players para escolher</li>
+</ul>
 ... e muito mais!
