@@ -28,6 +28,7 @@ import com.metrolist.shared.model.playlistLibraryKey
 import com.metrolist.shared.network.OfflineModeException
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.PlaylistChanges
+import com.metrolist.shared.playlist.PlaylistEditLog
 import com.metrolist.shared.playlist.deleteStoredPlaylist
 import com.metrolist.shared.playlist.removeSongFromStoredPlaylist
 import com.metrolist.shared.playlist.updateStoredPlaylist
@@ -66,6 +67,7 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
+import kotlin.time.TimeSource
 
 /** What an operation does to the library or playback, so a client can ask its user before it runs one. */
 enum class ApiEffect {
@@ -468,8 +470,8 @@ class RemoteApi(
     }
 
     private suspend fun analyzeListening(): JsonElement {
-        // The database ranks by listening time, and the report by full plays, so it needs more songs than it returns.
-        val played = database.dao().mostPlayedSongs(fromTimeStamp = 0, limit = MAX_PLAYED_CANDIDATES).first()
+        // The database ranks by listening time and the report by full plays, so any played song can belong at the top.
+        val played = database.dao().mostPlayedSongs(fromTimeStamp = 0, limit = Int.MAX_VALUE).first()
         return analyzeListening(
             liked = likedSongsByRecency(),
             played = played.map { PlayedSong(it.toSongItem(), it.song.totalPlayTime) },
@@ -921,6 +923,7 @@ class RemoteApi(
         val stored = storedSongs(playlist)
         if (useStoredCopy && playlist.hasCompleteStoredSongs(stored)) return stored
 
+        val readStarted = TimeSource.Monotonic.markNow()
         val firstPage =
             try {
                 repository.getPlaylistPageData(
@@ -943,7 +946,9 @@ class RemoteApi(
                     row.pendingAccountKey != null ||
                         (row.id !in rowIds && storedCopies.getValue(row.songId) > (pageCopies[row.songId] ?: 0))
                 }
-            if (page.isOffline || !page.hasPlaylistHeader || page.hasMore || lacksNewSong) throw incompleteRead(playlist)
+            // An earlier page can still contain a song that was removed during the read.
+            val isOutdated = lacksNewSong || PlaylistEditLog.hasRemovalSince(remoteId, readStarted)
+            if (page.isOffline || !page.hasPlaylistHeader || page.hasMore || isOutdated) throw incompleteRead(playlist)
         }
         if (!repository.isPlaybackTrackingSessionCurrent(session) || requirePlaylist(playlist.id).browseId != remoteId) {
             throw ApiException("The playlist or account changed during loading. Try again.")
@@ -1006,7 +1011,6 @@ class RemoteApi(
         const val MAX_RENAMES = 25
         const val DEFAULT_SAMPLE_SIZE = 3
         const val MAX_SAMPLE_SIZE = 20
-        const val MAX_PLAYED_CANDIDATES = 1000
         val GUIDES = listOf("clean-up-library", "listener-profile")
         const val STATE_REFRESH_MS = 300L
     }
