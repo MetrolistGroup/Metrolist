@@ -7,6 +7,21 @@
     <!-- Bottom navigation -->
     <string name="home">홈</string>
     <string name="offline_mode">오프라인 모드</string>
+    <string name="offline_mode_off">꺼짐</string>
+    <string name="offline_mode_wifi_only">Wi-Fi만 사용</string>
+    <string name="offline_mode_wifi_only_desc">기기가 모바일 데이터를 사용하는 동안에는 Metrolist가 오프라인으로 전환됩니다.</string>
+    <string name="offline_mode_no_internet">인터넷 사용 안 함</string>
+    <string name="offline_mode_no_internet_desc">다운로드했거나 캐시된 노래만 재생합니다. 로컬 네트워크의 기기는 계속 사용할 수 있습니다.</string>
+    <string name="offline_mode_sign_in">로그인하려면 인터넷이 필요합니다. 계속하려면 오프라인 모드를 끄세요.</string>
+    <string name="playback_error_offline_mode">이 노래는 기기에 저장되어 있지 않습니다. 재생하려면 오프라인 모드를 끄세요.</string>
+    <string name="offline_mode_turn_off">끄기</string>
+    <string name="offline_lyrics_download">가사 다운로드</string>
+    <string name="offline_lyrics_desc">오프라인으로 전환하기 전에, 다운로드했거나 캐시된 노래의 가사를 저장해 두세요.</string>
+    <string name="offline_lyrics_progress">%2$d곡 중 %1$d곡 확인됨</string>
+    <plurals name="offline_lyrics_saved">
+        <item quantity="other">%1$d곡의 가사를 저장했습니다</item>
+    </plurals>
+    <string name="offline_lyrics_failed">가사를 다운로드하지 못했습니다. 다시 시도하세요.</string>
     <string name="songs">노래</string>
     <string name="artists">아티스트</string>
     <string name="verified_artists">인증된 아티스트</string>
@@ -2654,6 +2669,7 @@
     <string name="recognition_history_save_failed">이 노래를 인식 기록에 저장하지 못했습니다.</string>
     <string name="device_connect_server_failed">기기 연결 기능을 시작하지 못했습니다. 네트워크를 확인하고 다시 시도하세요.</string>
     <string name="device_connect_discovery_failed">기기 검색에 실패했습니다. 로컬 네트워크 접근 권한을 확인하고 다시 검색하세요.</string>
+    <string name="home_offline_mode_empty">홈에 아직 오프라인으로 재생할 수 있는 항목이 없습니다. 다운로드했거나 캐시된 노래는 보관함에 있습니다.</string>
     <string name="home_offline_empty">오프라인 상태이며 저장된 홈 콘텐츠가 없습니다. 추천을 불러오려면 인터넷에 연결하고 새로고침하세요.</string>
     <string name="home_load_failed">홈을 불러오지 못했습니다. 연결 상태를 확인하고 다시 시도하세요.</string>
     <string name="library_load_failed">보관함을 불러오지 못했습니다. 연결 상태를 확인하고 다시 시도하세요.</string>
