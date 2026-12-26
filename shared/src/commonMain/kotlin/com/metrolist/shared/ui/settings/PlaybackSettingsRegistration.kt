@@ -111,6 +111,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                         listOf(SettingsChoice("", systemDefaultOutput)) +
                             host.audioOutputDevices.map { SettingsChoice(it, it) },
                     selectedChoiceId = settings.audioOutputDevice,
+                    onChoicesOpened = host.onAudioOutputMenuOpen,
                 ) {
                     settings.audioOutputDevice = it
                     host.onSettingChanged(SettingsChangeEffect.AUDIO, null)

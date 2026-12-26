@@ -403,13 +403,15 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
             colors = CardDefaults.cardColors(containerColor = colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
         ) {
+            var audioOutputDevices by remember { mutableStateOf(listAudioOutputDevices()) }
             SharedSettingsScreen(
                 host =
                     SharedSettingsHost(
                         platform = SettingsPlatform.DESKTOP,
                         supportsHyprlandMiniplayerPin = canPinMiniplayer,
                         // Linux plays through PipeWire, which Java Sound's device names do not address.
-                        audioOutputDevices = remember { if (OsUtil.isLinux) emptyList() else javaSoundOutputDevices() },
+                        audioOutputDevices = audioOutputDevices,
+                        onAudioOutputMenuOpen = { audioOutputDevices = listAudioOutputDevices() },
                         onSwitchYouTubeChannel = if (AuthState.isSignedIn) ({ UiState.showSwitchChannel = true }) else null,
                         lyricsPreview = { modifier ->
                             val song = PlayerState.currentTrack
@@ -617,3 +619,6 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
         }
     }
 }
+
+// Linux plays through PipeWire, which Java Sound's device names do not address.
+private fun listAudioOutputDevices(): List<String> = if (OsUtil.isLinux) emptyList() else javaSoundOutputDevices()
