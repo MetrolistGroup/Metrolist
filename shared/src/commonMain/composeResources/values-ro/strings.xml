@@ -2453,7 +2453,6 @@
     <string name="no_device_connected">Niciun dispozitiv conectat</string>
     <string name="no_other_devices_nearby">Niciun alt dispozitiv în apropiere</string>
     <string name="no_device_found">Niciun dispozitiv găsit</string>
-    <string name="no_compatible_devices">Nu a fost găsit niciun dispozitiv compatibil cu Google Cast, FCast, DLNA sau Metrolist.</string>
     <string name="playlist_order_original">Ordine playlist</string>
     <string name="album_order_original">Ordinea originală a albumului</string>
     <string name="show_player_collapse_button">Afișează butonul de ascundere a playerului</string>
