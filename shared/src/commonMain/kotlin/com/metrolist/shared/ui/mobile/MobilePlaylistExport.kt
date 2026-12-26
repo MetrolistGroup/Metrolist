@@ -58,10 +58,18 @@ private suspend fun loadPlaylistExportSongs(
         }
 
         else -> {
-            GlobalYouTubeRepository.instance
-                .getPlaylistResult(playlist.id, allowOfflineFallback = false, useLocalCache = true)
-                .getOrThrow()
-                .playlistSongs()
+            val sections =
+                GlobalYouTubeRepository.instance
+                    .getPlaylistResult(
+                        playlist.id,
+                        applyContentFilters = false,
+                        allowOfflineFallback = false,
+                        useLocalCache = true,
+                    ).getOrThrow()
+            val songs = sections.playlistSongs()
+            // An unavailable playlist can load as a page with no header and no songs.
+            check(songs.isNotEmpty() || sections["header"]?.firstOrNull() is PlaylistItem) { "Playlist is unavailable" }
+            songs
         }
     }
 
