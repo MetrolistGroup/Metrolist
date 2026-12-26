@@ -35,7 +35,7 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.backup.AutoBackupFrequency
 import com.metrolist.shared.backup.BackupValidationException
-import com.metrolist.shared.backup.BackupValidationFailure
+import com.metrolist.shared.backup.messageResource
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.automatic_backup
 import com.metrolist.shared.generated.resources.automatic_backup_daily
@@ -46,20 +46,18 @@ import com.metrolist.shared.generated.resources.automatic_backup_monthly
 import com.metrolist.shared.generated.resources.automatic_backup_weekly
 import com.metrolist.shared.generated.resources.backup_create_failed
 import com.metrolist.shared.generated.resources.backup_create_success
-import com.metrolist.shared.generated.resources.backup_invalid_data
 import com.metrolist.shared.generated.resources.backup_restore_busy
 import com.metrolist.shared.generated.resources.backup_restore_export_desc
 import com.metrolist.shared.generated.resources.backup_restore_import_desc
 import com.metrolist.shared.generated.resources.backup_sensitive_message
 import com.metrolist.shared.generated.resources.backup_sensitive_title
-import com.metrolist.shared.generated.resources.backup_too_large
-import com.metrolist.shared.generated.resources.backup_unsupported_database
-import com.metrolist.shared.generated.resources.backup_unsupported_format
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.create_backup
 import com.metrolist.shared.generated.resources.create_backup_countdown
 import com.metrolist.shared.generated.resources.foreign_import_desc
 import com.metrolist.shared.generated.resources.foreign_import_title
+import com.metrolist.shared.generated.resources.metrolist_merge_desc
+import com.metrolist.shared.generated.resources.metrolist_merge_title
 import com.metrolist.shared.generated.resources.restore_backup
 import com.metrolist.shared.generated.resources.restore_confirm_message
 import com.metrolist.shared.generated.resources.restore_confirm_title
@@ -186,13 +184,7 @@ fun BackupRestorePage(
 
                     BackupRestoreStatus.RESTORE_FAILED -> {
                         stringResource(
-                            when ((failure as? BackupValidationException)?.reason) {
-                                BackupValidationFailure.UNSUPPORTED_FORMAT -> Res.string.backup_unsupported_format
-                                BackupValidationFailure.UNSUPPORTED_DATABASE -> Res.string.backup_unsupported_database
-                                BackupValidationFailure.TOO_LARGE -> Res.string.backup_too_large
-                                BackupValidationFailure.INVALID_DATA -> Res.string.backup_invalid_data
-                                null -> Res.string.restore_failed
-                            },
+                            (failure as? BackupValidationException)?.reason?.messageResource() ?: Res.string.restore_failed,
                         )
                     }
                 }
@@ -216,8 +208,17 @@ fun BackupRestorePage(
             Text(stringResource(Res.string.restore_backup))
         }
         onImportForeign?.let { importForeign ->
-            Text(stringResource(Res.string.foreign_import_desc), style = MaterialTheme.typography.bodyMedium)
             foreignImportStatus?.let { Text(it, style = MaterialTheme.typography.bodyMedium) }
+            Text(stringResource(Res.string.metrolist_merge_desc), style = MaterialTheme.typography.bodyMedium)
+            Button(
+                onClick = importForeign,
+                modifier = Modifier.fillMaxWidth(),
+                enabled = status != BackupRestoreStatus.BUSY,
+                shapes = ButtonDefaults.shapes(),
+            ) {
+                Text(stringResource(Res.string.metrolist_merge_title))
+            }
+            Text(stringResource(Res.string.foreign_import_desc), style = MaterialTheme.typography.bodyMedium)
             Button(
                 onClick = importForeign,
                 modifier = Modifier.fillMaxWidth(),

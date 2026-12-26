@@ -122,6 +122,8 @@ Restore skips settings that this version does not have, so removing a setting ca
 
 In **Backup & import**, choose **Import from another app** to merge a raw SQLite database, a ZIP backup or a BitChord JSON export. The importer keeps existing library entries and ignores app settings and local audio files. It identifies databases by their tables and columns. A fork can use the same reader even if it renames the database or backup file.
 
+**Merge a Metrolist backup** uses the same importer. Version 14 keeps likes in `settings.json`, so the importer reads them from the backup ZIP, and a raw `song.db` has no current likes. It ignores all other settings. A backup from a newer database version is rejected. A play counts once when both devices recorded it at the same millisecond, which covers devices restored from one backup. YouTube history rows keep their account and match by token or day, as in a history sync. Playlists keep their ID, so two devices can merge each other's backups repeatedly without copies.
+
 The table lists Room schema versions that match the import queries. Backup packaging can vary by app release.
 
 | Reader | Database schemas |
