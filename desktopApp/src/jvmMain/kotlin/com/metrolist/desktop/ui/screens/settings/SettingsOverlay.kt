@@ -90,6 +90,7 @@ import com.metrolist.shared.generated.resources.settings_system_font_summary
 import com.metrolist.shared.generated.resources.settings_view_application_logs
 import com.metrolist.shared.model.ArtistSource
 import com.metrolist.shared.network.sharedHttpEngine
+import com.metrolist.shared.playback.ffmpeg.javaSoundOutputDevices
 import com.metrolist.shared.settings.FontOption
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
@@ -402,11 +403,15 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
             colors = CardDefaults.cardColors(containerColor = colorScheme.surface),
             elevation = CardDefaults.cardElevation(defaultElevation = 8.dp),
         ) {
+            var audioOutputDevices by remember { mutableStateOf(listAudioOutputDevices()) }
             SharedSettingsScreen(
                 host =
                     SharedSettingsHost(
                         platform = SettingsPlatform.DESKTOP,
                         supportsHyprlandMiniplayerPin = canPinMiniplayer,
+                        // Linux plays through PipeWire, which Java Sound's device names do not address.
+                        audioOutputDevices = audioOutputDevices,
+                        onAudioOutputMenuOpen = { audioOutputDevices = listAudioOutputDevices() },
                         onSwitchYouTubeChannel = if (AuthState.isSignedIn) ({ UiState.showSwitchChannel = true }) else null,
                         lyricsPreview = { modifier ->
                             val song = PlayerState.currentTrack
@@ -490,7 +495,10 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                                     if (value == false) PlayerState.closeVideoViewer()
                                 }
 
-                                SettingsChangeEffect.AUDIO,
+                                SettingsChangeEffect.AUDIO -> {
+                                    PlayerState.player.setPreferredDevice(Settings.shared.audioOutputDevice.ifEmpty { null })
+                                }
+
                                 SettingsChangeEffect.CONTENT,
                                 SettingsChangeEffect.AUTO_DOWNLOAD_ON_LIKE,
                                 SettingsChangeEffect.AUTO_DOWNLOAD_SAVED_COLLECTIONS,
@@ -611,3 +619,6 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
         }
     }
 }
+
+// Linux plays through PipeWire, which Java Sound's device names do not address.
+private fun listAudioOutputDevices(): List<String> = if (OsUtil.isLinux) emptyList() else javaSoundOutputDevices()

@@ -8,6 +8,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioSystem
 import javax.sound.sampled.DataLine
+import javax.sound.sampled.Line
 import javax.sound.sampled.LineUnavailableException
 import javax.sound.sampled.Mixer
 import javax.sound.sampled.SourceDataLine
@@ -91,7 +92,7 @@ object LinuxAudioOutput {
             }
         }
         // PipeWire queues its ring plus native PCM; a Java Sound line only has its own buffer, and DirectSound replays stale audio when it runs dry.
-        return JavaSoundSink(openAudioLine(format, bufferSize * 2))
+        return JavaSoundSink(openAudioLine(format, bufferSize * 2, target))
     }
 }
 
@@ -110,6 +111,37 @@ internal fun openAudioLine(
         },
         Thread::sleep,
     )
+
+fun javaSoundOutputDevices(): List<String> =
+    AudioSystem
+        .getMixerInfo()
+        .filter { AudioSystem.getMixer(it).isLineSupported(Line.Info(SourceDataLine::class.java)) }
+        .map { it.name }
+        .distinct()
+
+// Falls back to the default route when the chosen device is unplugged or busy.
+private fun openAudioLine(
+    format: AudioFormat,
+    bufferSize: Int,
+    device: String?,
+): SourceDataLine = device?.let { openDeviceLine(format, bufferSize, it) } ?: openAudioLine(format, bufferSize)
+
+private fun openDeviceLine(
+    format: AudioFormat,
+    bufferSize: Int,
+    device: String,
+): SourceDataLine? {
+    val mixer = AudioSystem.getMixerInfo().firstOrNull { it.name == device } ?: return null
+    var line: SourceDataLine? = null
+    return runCatching {
+        val info = DataLine.Info(SourceDataLine::class.java, format)
+        (AudioSystem.getMixer(mixer).getLine(info) as SourceDataLine).also {
+            line = it
+            it.open(format, bufferSize)
+        }
+    }.onFailure { val _ = runCatching { line?.close() } }
+        .getOrNull()
+}
 
 internal fun openAudioLine(
     format: AudioFormat,

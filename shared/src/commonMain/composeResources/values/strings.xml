@@ -555,6 +555,8 @@
     <string name="classic_recommendations_desc">Build Quick picks from your own listening history and play your personal YouTube up next in order, like Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">Play your personal YouTube up next in order, like Metrolist 13</string>
     <!-- Translators: Imperative action label for skip silence in the settings. -->
+    <string name="audio_output_device">Audio output device</string>
+    <string name="audio_output_system_default">System default</string>
     <string name="skip_silence">Skip silence</string>
     <!-- Translators: Option or section label for audio normalization in the settings. -->
     <string name="audio_normalization">Audio normalization</string>

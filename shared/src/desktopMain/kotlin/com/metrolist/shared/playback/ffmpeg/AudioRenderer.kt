@@ -1288,7 +1288,7 @@ class AudioRenderer internal constructor(
             synchronized(safeLock) {
                 if (closed || preferredDevice == target) return
                 preferredDevice = target
-                if (line is PipeWireAudioSink) {
+                if (line is PipeWireAudioSink || lineFactory == null) {
                     deviceSwitchPending = true
                     true
                 } else {

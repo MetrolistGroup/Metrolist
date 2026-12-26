@@ -1792,6 +1792,7 @@ class MusicPlayer(
     }
 
     fun setPreferredDevice(device: Any?) {
+        if (synchronized(playerLock) { preferredDevice == device }) return
         // A device switch reopens output streams, so the tail stops instead of moving with it.
         finishFadingOut()
         synchronized(playerLock) {

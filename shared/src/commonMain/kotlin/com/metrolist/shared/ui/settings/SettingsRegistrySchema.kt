@@ -127,6 +127,8 @@ data class SharedSettingsHost(
     val editSidebarEnabled: Boolean = true,
     val onSeedColorSelected: (Long) -> Unit = {},
     val lyricsPreview: @Composable (Modifier) -> Unit = { LyricsSettingsPreview(it) },
+    val audioOutputDevices: List<String> = emptyList(),
+    val onAudioOutputMenuOpen: () -> Unit = {},
     val playbackSpeedEnabled: Boolean = true,
     val isAudioProcessingAvailable: Boolean = true,
     val playbackSpeedOverride: Float? = null,
@@ -198,6 +200,7 @@ data class SettingsItemRegistration(
     val onCheckedChange: ((Boolean) -> Unit)? = null,
     val annotatedDescription: AnnotatedString? = null,
     val onChoiceSelected: ((String) -> Unit)? = null,
+    val onChoicesOpened: (() -> Unit)? = null,
     val onSliderChanged: ((Float) -> Unit)? = null,
     val onTextChanged: ((String) -> Unit)? = null,
     val customContent: (@Composable (onSettingValueChanged: () -> Unit) -> Unit)? = null,
@@ -338,6 +341,7 @@ class SettingsGroupRegistryBuilder internal constructor(
         choices: List<SettingsChoice>,
         selectedChoiceId: String,
         enabled: Boolean = true,
+        onChoicesOpened: (() -> Unit)? = null,
         onChoiceSelected: (String) -> Unit,
     ) {
         items +=
@@ -351,6 +355,7 @@ class SettingsGroupRegistryBuilder internal constructor(
                 choices = choices,
                 selectedChoiceId = selectedChoiceId,
                 onChoiceSelected = onChoiceSelected,
+                onChoicesOpened = onChoicesOpened,
             )
     }
 
