@@ -736,6 +736,7 @@ fun MobileApp(
         oauthCallbackUrls.collect { callback ->
             val link = resolveMobileDeepLink(callback)
             if (account.handleDiscordCallback(callback)) return@collect
+            PlaylistCollaboration.offerInvite(callback)
             if (link != null) {
                 when (link) {
                     is MobileDeepLink.Tab -> {
@@ -766,7 +767,6 @@ fun MobileApp(
                     }
 
                     is YouTubeUrlParser.ParsedUrl.Playlist -> {
-                        PlaylistCollaboration.offerInvite(callback)
                         if (parsed.id.startsWith("MPSP")) {
                             open(MobileRoute.Podcast(id = parsed.id, title = ""))
                         } else {

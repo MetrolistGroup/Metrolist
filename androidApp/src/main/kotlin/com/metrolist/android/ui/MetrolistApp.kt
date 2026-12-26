@@ -1274,6 +1274,9 @@ fun MetrolistApp(
                             pendingOpenPlayer = false
                             if (hasMedia) playerBottomSheetState.collapseSoft()
                         }
+                        if (destination != null) {
+                            PlaylistCollaboration.offerInvite((destination as? IncomingDestination.Playlist)?.link)
+                        }
                         when (destination) {
                             null -> {}
 
@@ -1366,7 +1369,6 @@ fun MetrolistApp(
                             }
 
                             is IncomingDestination.Playlist -> {
-                                destination.link?.let(PlaylistCollaboration::offerInvite)
                                 navigator.navigate(Screen.Playlist(destination.id))
                             }
 

@@ -139,6 +139,7 @@ object DesktopUrlHandler {
         UiState.showSwitchChannel = false
         PlaylistAlbumState.selectedLocalPlaylist = null
         SearchState.reset()
+        PlaylistCollaboration.offerInvite(url)
 
         if (isMusicLink) {
             SearchState.search(url)
@@ -154,7 +155,6 @@ object DesktopUrlHandler {
             }
 
             is YouTubeUrlParser.ParsedUrl.Playlist -> {
-                PlaylistCollaboration.offerInvite(url)
                 PlaylistAlbumState.fetchPlaylistData(parsed.id)
             }
 

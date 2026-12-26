@@ -56,6 +56,7 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.tv.PointerSelectionContainer
 import com.metrolist.shared.ui.utils.setText
 import com.metrolist.shared.utils.PlaylistInvite
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
@@ -64,7 +65,9 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 fun PlaylistCollaborationDialogs(database: MusicDatabase) {
     PopupContent(PlaylistCollaboration.playlist) { CollaborationDialog(it) }
-    PopupContent(PlaylistCollaboration.invite) { JoinPlaylistDialog(it, database) }
+    // A join that YouTube accepted must still reach Library when another link closes its dialog.
+    val joinScope = rememberCoroutineScope()
+    PopupContent(PlaylistCollaboration.invite) { JoinPlaylistDialog(it, database, joinScope) }
 }
 
 @Composable
@@ -178,8 +181,8 @@ private fun CollaborationDialog(playlist: PlaylistItem) {
 private fun JoinPlaylistDialog(
     invite: PlaylistInvite,
     database: MusicDatabase,
+    scope: CoroutineScope,
 ) {
-    val scope = rememberCoroutineScope()
     val signedIn = GlobalYouTubeRepository.instance.canManagePlaylists()
     var busy by remember(invite) { mutableStateOf(false) }
     var failure by remember(invite) { mutableStateOf<StringResource?>(null) }

@@ -28,8 +28,8 @@ object PlaylistCollaboration {
     }
 
     /** Asks before joining, because opening a link must not change the account by itself. Other links withdraw the offer. */
-    fun offerInvite(link: String) {
-        invite = parsePlaylistInvite(link)
+    fun offerInvite(link: String?) {
+        invite = link?.let(::parsePlaylistInvite)
     }
 
     fun dismissPlaylist() {
