@@ -228,6 +228,9 @@ class MusicQueue {
         val newSongs = if (preventDuplicates) playableSongs.distinctBy { it.id }.filterNot { it.id == currentId } else playableSongs
         if (newSongs.isEmpty()) return
         val entries = newSongs.map { Entry(nextEntryKey++, it) }
+        if (isShuffled && insertAt < displayedEntries.size && insertAt == _items.value.queuedSongsEnd(_currentIndex.value)) {
+            keepQueuedSongsTogether(insertAt)
+        }
         val originalInsertAt =
             if (!isShuffled) {
                 insertAt
@@ -477,6 +480,14 @@ class MusicQueue {
             }
         if (!isShuffled) originalEntries = displayedEntries
         publishItems(prefix.lastIndex)
+    }
+
+    /** Moves the songs queued before [end] behind the current one in the unshuffled order, so new additions keep their place with them. */
+    private fun keepQueuedSongsTogether(end: Int) {
+        val current = displayedEntries.getOrNull(_currentIndex.value) ?: return
+        val queued = displayedEntries.subList(_currentIndex.value + 1, end).toSet()
+        val (group, others) = originalEntries.partition { it in queued }
+        originalEntries = others.toMutableList().apply { addAll(indexOf(current) + 1, group) }
     }
 
     /** Songs the user queued behind the current one. They stay ahead of other [upcoming] songs when shuffle changes. */
