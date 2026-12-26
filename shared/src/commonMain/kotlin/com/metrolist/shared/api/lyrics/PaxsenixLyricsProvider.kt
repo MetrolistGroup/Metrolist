@@ -22,8 +22,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.math.abs
 
-private val wordTimestampRegex = Regex("""<(\d{1,2}:\d{2}[.:]\d{2,3})>""")
-private val timestampMarkerRegex = Regex("""<\d{1,2}:\d{2}[.:]\d{2,3}>""")
+private val wordTimestampRegex = Regex("""<(\d{1,2}:\d{2}(?:[.:]\d{1,3})?)>""")
 private val wordMarkerRegex = Regex("""<[^:|<>]+:[0-9.]+:[0-9.]+>""")
 
 private const val MAX_MATCH_INPUT_CHARS = 1_024
@@ -498,7 +497,7 @@ private data class AppleMusicSongAttributes(
     val durationInMillis: Long? = null,
 )
 
-private val paxsenixLineRegex = Regex("""^\[(\d{1,2}:\d{2}[.:]\d{2,3})](?:(v\d+):\s*)?(.*)$""")
+private val paxsenixLineRegex = Regex("""^\[(\d{1,2}:\d{2}(?:[.:]\d{1,3})?)](?:(v\d+):\s*)?(.*)$""")
 private val paxsenixBgRegex = Regex("""^\[bg:\s*(.*)]$""")
 private val paxsenixPackedWordRegex = Regex("""<([^:|<>]+):([0-9.]+):([0-9.]+)>""")
 private val appleJson =
@@ -712,5 +711,5 @@ private fun parsePaxsenixWords(
 
 private fun stripWordMarkers(content: String): String =
     content
-        .replace(timestampMarkerRegex, "")
+        .replace(wordTimestampRegex, "")
         .replace(wordMarkerRegex, "")
