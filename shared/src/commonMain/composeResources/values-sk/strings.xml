@@ -959,7 +959,6 @@
     <string name="available_devices">Dostupné zariadenia</string>
     <string name="no_device_connected">Žiadne pripojené zariadenie</string>
     <string name="no_device_found">Nenašlo sa žiadne zariadenie</string>
-    <string name="no_compatible_devices">Nenašlo sa zariadenie kompatibilné s Google Cast, FCast, DLNA alebo Metrolist.</string>
     <string name="playlist_order_original">Poradie playlistu</string>
     <string name="show_player_cast_button">Zobraziť tlačidlo prenášania</string>
     <string name="show_player_video_button">Zobraziť prepínač zvuku a videa</string>
