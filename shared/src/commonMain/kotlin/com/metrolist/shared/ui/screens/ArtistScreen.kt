@@ -160,12 +160,14 @@ import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.displayTitle
+import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ExplicitBadge
 import com.metrolist.shared.ui.components.FittingText
 import com.metrolist.shared.ui.components.ItemStatusBadges
+import com.metrolist.shared.ui.components.LikedBadge
 import com.metrolist.shared.ui.components.ListItemTitle
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.SectionTitle
@@ -178,6 +180,7 @@ import com.metrolist.shared.ui.components.animatedCurrentSongArtworkShape
 import com.metrolist.shared.ui.components.carouselArtworkShape
 import com.metrolist.shared.ui.components.currentSongSemantics
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.loadingShimmer
 import com.metrolist.shared.ui.components.rememberCurrentSongArtworkRotation
 import com.metrolist.shared.ui.components.squareArtworkSlot
@@ -1686,6 +1689,7 @@ private fun ArtistSectionContent(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (AlbumLikeState.isLikedAsState(release.id)) LikedBadge()
                         if (release.isExplicit) ExplicitBadge()
                         listOfNotNull(release.type, release.year).joinToString(" • ").takeIf(String::isNotBlank)?.let {
                             Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1973,11 +1977,13 @@ private fun ArtistWideSpotlightSection(
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 val meta = artistMetadata(latestRelease.type, latestRelease.year)
-                                if (latestRelease.isExplicit || meta.isNotBlank()) {
+                                val isLiked = AlbumLikeState.isLikedAsState(latestRelease.id)
+                                if (isLiked || latestRelease.isExplicit || meta.isNotBlank()) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                                     ) {
+                                        if (isLiked) LikedBadge()
                                         if (latestRelease.isExplicit) ExplicitBadge()
                                         Text(
                                             text = meta,
