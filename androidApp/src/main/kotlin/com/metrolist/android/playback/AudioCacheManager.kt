@@ -648,6 +648,7 @@ class AudioCacheManager(
         if (removedAtInstance != null) manuallyRemovedCacheSongs.remove(targetSong.id, removedAtInstance)
         val existing = database.dao().cachedAudio(targetSong.id)
         if (existing != null && audioAvailable(existing.filePath, readSpanProbe = true)) return@withContext
+        if (existing?.kind == KIND_DOWNLOAD && !confirmedMissingRawDownload(existing.filePath)) return@withContext
 
         synchronized(activeDownloads) {
             if (!activeDownloads.add(targetSong.id)) return@withContext
@@ -762,6 +763,11 @@ class AudioCacheManager(
         return true
     }
 
+    private fun confirmedMissingRawDownload(path: String): Boolean {
+        if (isContentUri(path) || LegacyAudioFile.fromPath(context, path) != null) return false
+        return rawAudioAvailability(File(path)) == RawAudioAvailability.MISSING
+    }
+
     // Recheck under the song lock. A confirmed absent raw file needs no deletion:
     // it may become visible if removable storage returns while the database is updated.
     private suspend fun deleteMissingEntry(entry: CachedAudioEntity): Boolean {
@@ -774,6 +780,7 @@ class AudioCacheManager(
                 }
 
                 RawAudioAvailability.TOO_SMALL -> {
+                    if (entry.kind == KIND_DOWNLOAD) return false
                     if (!deleteAudio(path) || rawAudioAvailability(File(path)) != RawAudioAvailability.MISSING) return false
                     removeEntry(entry)
                     true
@@ -1217,7 +1224,7 @@ class AudioCacheManager(
                 return
             }
         }
-        if (kind == KIND_CACHE && existing?.kind == KIND_DOWNLOAD && audioAvailable(existing.filePath, readSpanProbe = true)) return
+        if (kind == KIND_CACHE && existing?.kind == KIND_DOWNLOAD && !confirmedMissingRawDownload(existing.filePath)) return
 
         val cacheDir = audioDirectory(kind)
         val safeId = song.id.replace(UNSAFE_FILE_ID_CHARACTER, "_")
@@ -1322,11 +1329,11 @@ class AudioCacheManager(
             control?.awaitIfPaused()
             check(control?.isCancelled != true) { "Download cancelled" }
             val sourceBytes = sourceFile.length()
-            val publish: suspend () -> String = {
+            val publish: suspend (CachedAudioEntity?) -> String = { previous ->
                 val extension = extensionForMimeType(storedMimeType)
                 val baseName = if (kind == KIND_DOWNLOAD && (isShared(kind) || isCustom(kind))) downloadFileBaseName(song) else safeId
                 val storedPath =
-                    publishStoredAudio(existing, {
+                    publishStoredAudio(previous, {
                         if (kind == KIND_DOWNLOAD && isShared(kind)) {
                             publishSharedAudio(
                                 sourceFile,
@@ -1385,11 +1392,22 @@ class AudioCacheManager(
                     storageLock.all {
                         if (!cacheMayPublish() || database.dao().cachedAudio(song.id) != existing) return@all null
                         check(sourceBytes <= maxBytes) { "Audio exceeds cache budget" }
+                        val previous =
+                            if (existing?.kind == KIND_DOWNLOAD) {
+                                // Storage may have returned during the transfer. Never replace a retained download,
+                                // or let publication delete its old path after a confirmed absence.
+                                if (!confirmedMissingRawDownload(existing.filePath)) return@all null
+                                removeEntry(existing)
+                                if (database.dao().cachedAudio(song.id) != null) return@all null
+                                null
+                            } else {
+                                existing
+                            }
                         evictIfNeeded(sourceBytes, completedTemporaryBytes = sourceBytes, storageLocked = true)
-                        publish()
+                        publish(previous)
                     }
                 } else {
-                    publish()
+                    publish(existing)
                 } ?: return
             scanIfShared(storedPath, storedMimeType, kind, song)
             if (kind == KIND_DOWNLOAD) {
