@@ -374,7 +374,6 @@
     <string name="available_devices">Elérhető eszközök</string>
     <string name="no_device_connected">Nincs csatlakoztatott eszköz</string>
     <string name="no_device_found">Nem található eszköz</string>
-    <string name="no_compatible_devices">Nem található Google Cast-, FCast-, DLNA- vagy Metrolist-kompatibilis eszköz.</string>
     <string name="show_player_cast_button">Átküldés gomb megjelenítése</string>
     <string name="show_player_video_button">Hang- és videóválasztó megjelenítése</string>
     <string name="onboarding_language_lyrics_description">Válaszd ki az alkalmazás nyelvét és a dalszövegek megjelenítését.</string>
