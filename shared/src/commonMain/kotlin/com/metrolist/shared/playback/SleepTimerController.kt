@@ -71,6 +71,9 @@ open class SleepTimerController(
     private val _state = MutableStateFlow(SleepTimerState())
     val state: StateFlow<SleepTimerState> = _state.asStateFlow()
 
+    var isAutomatic: Boolean = false
+        private set
+
     val isStopAfterCurrentSong: Boolean
         get() = _state.value.stopAfterCurrentSong
 
@@ -83,9 +86,11 @@ open class SleepTimerController(
         durationMs: Long,
         fadeOut: Boolean,
         finishCurrentSong: Boolean = false,
+        automatic: Boolean = false,
     ) {
         if (durationMs <= 0L) return
         cancel()
+        isAutomatic = automatic
         val deadline = elapsedRealtimeMs() + durationMs
         fadeDurationMs = minOf(FADE_DURATION_MS, durationMs)
         _state.value =
@@ -105,7 +110,7 @@ open class SleepTimerController(
                     if (!finishCurrentSong) updateFade(remainingMs)
                     if (remainingMs == 0L) {
                         if (finishCurrentSong) {
-                            stopAfterCurrentSong(_state.value.fadeOut)
+                            promoteStopAfterCurrentSong(_state.value.fadeOut)
                         } else {
                             player.pause()
                             cancel()
@@ -159,6 +164,7 @@ open class SleepTimerController(
 
     private fun waitForPlaylistEnd(fadeOut: Boolean) {
         resetTimer()
+        isAutomatic = false
         _state.value =
             SleepTimerState(
                 isActive = true,
@@ -170,15 +176,33 @@ open class SleepTimerController(
 
     fun stopAfterCurrentSong(fadeOut: Boolean) {
         cancel()
-        armStopAfterCurrentSong(fadeOut, stopAtEndOfPlaylist = false, cancelTransition = true)
+        armStopAfterCurrentSong(
+            fadeOut,
+            stopAtEndOfPlaylist = false,
+            cancelTransition = true,
+            automatic = false,
+        )
+    }
+
+    private fun promoteStopAfterCurrentSong(fadeOut: Boolean) {
+        val automatic = isAutomatic
+        cancel()
+        armStopAfterCurrentSong(
+            fadeOut,
+            stopAtEndOfPlaylist = false,
+            cancelTransition = true,
+            automatic = automatic,
+        )
     }
 
     private fun armStopAfterCurrentSong(
         fadeOut: Boolean,
         stopAtEndOfPlaylist: Boolean,
         cancelTransition: Boolean,
+        automatic: Boolean = false,
     ) {
         resetTimer()
+        isAutomatic = automatic
         // Without a cancel, isStopAfterCurrentSong still blocks preparing the song after this one.
         if (cancelTransition) player.cancelCrossfadeTransition()
         if (!player.isAvailable) return
@@ -209,6 +233,7 @@ open class SleepTimerController(
         playlistJob?.cancel()
         playlistJob = null
         resetTimer()
+        isAutomatic = false
         _state.value = SleepTimerState(isFadeOutAvailable = _state.value.isFadeOutAvailable)
     }
 

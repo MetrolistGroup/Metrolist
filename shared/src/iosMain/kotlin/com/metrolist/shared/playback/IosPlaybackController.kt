@@ -1103,6 +1103,9 @@ internal class IosPlaybackController(
             var handledEnd: CastState? = null
             var hadReceiver = false
             castManager.state.collect { cast ->
+                if (cast.status != CastConnectionStatus.DISCONNECTED && sleepTimerController.isAutomatic) {
+                    sleepTimerController.cancel()
+                }
                 sleepTimerController.setFadeOutAvailable(cast.status == CastConnectionStatus.DISCONNECTED)
                 player.updateCastPlayback(cast)
                 if (cast.status == CastConnectionStatus.DISCONNECTED && hadReceiver) {
@@ -2777,7 +2780,12 @@ internal class IosPlaybackController(
                 defaults = settings.sleepTimerDefaults,
             ) ?: return
         sleepTimerController.setFadeOutAvailable(!castOwnsPlayback)
-        sleepTimerController.start(start.durationMs, start.fadeOut, start.finishCurrentSong)
+        sleepTimerController.start(
+            start.durationMs,
+            start.fadeOut,
+            start.finishCurrentSong,
+            automatic = true,
+        )
     }
 
     override fun stopSleepTimerAfterCurrentSong(fadeOut: Boolean) {
@@ -3447,6 +3455,7 @@ internal class IosPlaybackController(
         val progress = flushPodcastProgress()
         val storedResource = player.currentPlaybackResource.value?.takeIf { it.videoId == song.id }
         val reservation = castManager.reserve(device)
+        if (sleepTimerController.isAutomatic) sleepTimerController.cancel()
         sleepTimerController.setFadeOutAvailable(false)
         Settings.shared.pendingContinuePlayback = false
         queuedContinuePlayback?.cancel()

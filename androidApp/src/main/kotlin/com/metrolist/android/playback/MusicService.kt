@@ -867,7 +867,7 @@ class MusicService :
             var pendingStart = false
             combine(player.wantsPlaybackState, player.isPlaying) { requested, playing -> requested to playing }
                 .collect { (requested, playing) ->
-                    if (requested && !wasRequested && !playing) pendingStart = true
+                    if (requested && !wasRequested) pendingStart = true
                     if (!requested) pendingStart = false
                     wasRequested = requested
                     if (!pendingStart || !playing) return@collect
@@ -881,7 +881,12 @@ class MusicService :
                             schedule = settings.automaticSleepTimerSchedule,
                             defaults = settings.sleepTimerDefaults,
                         ) ?: return@collect
-                    sleepTimerController.start(start.durationMs, start.fadeOut, start.finishCurrentSong)
+                    sleepTimerController.start(
+                        start.durationMs,
+                        start.fadeOut,
+                        start.finishCurrentSong,
+                        automatic = true,
+                    )
                 }
         }
 
@@ -1159,6 +1164,9 @@ class MusicService :
             var wasConnected = false
             var handledEndGeneration: Long? = null
             castManager.state.collect { state ->
+                if (state.status != CastConnectionStatus.DISCONNECTED && sleepTimerController.isAutomatic) {
+                    sleepTimerController.cancel()
+                }
                 val keepAwake = state.isConnected && (state.isPlaying || state.isBuffering || player.playbackTransitionPending.value)
                 if (keepAwake) updateCastWakeLocks(true)
                 val suppressConnectionLoss = castDisconnectSuppression.onConnectionState(state.isConnected)
@@ -1245,6 +1253,7 @@ class MusicService :
             castManager.showError(CastError.NO_MEDIA)
             return
         }
+        if (sleepTimerController.isAutomatic) sleepTimerController.cancel()
         val sessionId = queueCoordinator.queueSessionId
         val requestId = player.latestQueuePlaybackRequestId
         val playbackInstanceId = player.currentPlaybackInstanceId

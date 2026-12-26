@@ -274,8 +274,10 @@ class MusicPlayer internal constructor(
         updateNowPlayingInfo()
     }
 
-    private fun notifyPlaybackStartedIfPending(instanceId: Long = playbackInstanceId) {
+    private fun confirmPlaybackStartedIfPending() {
+        val instanceId = playbackInstanceId
         if (instanceId == 0L || pendingPlaybackStartNotificationInstanceId != instanceId) return
+        if (player.currentItem == null || player.timeControlStatus != AVPlayerTimeControlStatusPlaying) return
         pendingPlaybackStartNotificationInstanceId = 0L
         onPlaybackStarted?.invoke()
     }
@@ -809,6 +811,7 @@ class MusicPlayer internal constructor(
                         }
                     }
                 }
+                if (isRendering) confirmPlaybackStartedIfPending()
 
                 val currentlyRendering =
                     if (player == activePlayer) isRendering else player.timeControlStatus == AVPlayerTimeControlStatusPlaying
@@ -1318,7 +1321,6 @@ class MusicPlayer internal constructor(
                         configureAudioSession()
                         player.play()
                         if (_playbackSpeed.value != 1f) player.rate = _playbackSpeed.value
-                        notifyPlaybackStartedIfPending()
                     }
                 }
             }
@@ -1358,7 +1360,6 @@ class MusicPlayer internal constructor(
                             configureAudioSession()
                             player.play()
                             if (_playbackSpeed.value != 1f) player.rate = _playbackSpeed.value
-                            notifyPlaybackStartedIfPending(instanceId)
                         }
                     }
                 }
@@ -1381,7 +1382,6 @@ class MusicPlayer internal constructor(
             }
             wantsPlayback = startPlaying
             _isPlaying.value = startPlaying
-            if (startedNative) notifyPlaybackStartedIfPending()
         }
         updateNowPlayingInfo()
         return true
@@ -1612,6 +1612,9 @@ class MusicPlayer internal constructor(
             updateNowPlayingInfo()
             return
         }
+        if (!wasPlaying && playbackInstanceId > 0L) {
+            pendingPlaybackStartNotificationInstanceId = playbackInstanceId
+        }
         configureAudioSession()
         player.play()
         if (_playbackSpeed.value != 1f) {
@@ -1620,15 +1623,6 @@ class MusicPlayer internal constructor(
         wantsPlayback = true
         _isPlaying.value = true
         updateNowPlayingInfo()
-        if (!wasPlaying) {
-            pendingPlaybackStartNotificationInstanceId =
-                if (playbackInstanceId > 0L) playbackInstanceId else pendingPlaybackStartNotificationInstanceId
-            if (pendingPlaybackStartNotificationInstanceId != 0L) {
-                notifyPlaybackStartedIfPending()
-            } else {
-                onPlaybackStarted?.invoke()
-            }
-        }
     }
 
     internal fun outputVolumeChanged() {
@@ -1743,7 +1737,6 @@ class MusicPlayer internal constructor(
                 if (resumeAfterReloadSeek && wantsPlayback) {
                     configureAudioSession()
                     player.play()
-                    notifyPlaybackStartedIfPending()
                 }
                 if (wantsPlayback && _playbackSpeed.value != 1f) {
                     player.rate = _playbackSpeed.value
@@ -3096,7 +3089,6 @@ class MusicPlayer internal constructor(
                         configureAudioSession()
                         player.play()
                         if (_playbackSpeed.value != 1f) player.rate = _playbackSpeed.value
-                        notifyPlaybackStartedIfPending(instanceId)
                     }
                 }
             }
@@ -3106,7 +3098,6 @@ class MusicPlayer internal constructor(
                 configureAudioSession()
                 player.play()
                 if (_playbackSpeed.value != 1f) player.rate = _playbackSpeed.value
-                notifyPlaybackStartedIfPending(instanceId)
             }
         }
         playbackReporter.onPlaybackRecovered(
