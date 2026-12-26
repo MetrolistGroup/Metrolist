@@ -424,7 +424,8 @@ class RemoteApi(
     // cancels the edit but not this request, and YouTube may already have applied the edit.
     private suspend fun playlistEdit(block: suspend () -> Result<Unit>): Result<Unit> =
         try {
-            // Once sent, an edit has to be stored too, even if the server stops meanwhile.
+            currentCoroutineContext().ensureActive()
+            // Once sent, an edit has to be stored too, even if the server stops meanwhile. No further edit starts then.
             val result = withContext(NonCancellable) { block() }
             if (result.exceptionOrNull() is PlaylistEditUnconfirmedException) unconfirmedEdit("Something failed") else result
         } catch (e: CancellationException) {
@@ -479,7 +480,8 @@ class RemoteApi(
                 }
                 if (error is PlaylistNotFoundException) throw ApiException(PLAYLIST_GONE)
             }.getOrThrow()
-        PlaylistChanges.notifyChanged(playlist.browseId ?: playlist.id)
+        // The Library follows local deletions through the database.
+        playlist.browseId?.let { PlaylistChanges.notifyChanged(it) }
         return buildJsonObject { put("deleted_playlist", playlist.toJson(songCount = null)) }
     }
 

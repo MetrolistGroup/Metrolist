@@ -380,9 +380,9 @@ private suspend fun removeRemoteOccurrences(
         repository.checkPlaylistSession(session)
         // Without an answer to the first attempt, a complete read that finds none of its IDs shows that it worked.
         val appliedBefore = itemIds.isEmpty() && attempt.unconfirmed != null
-        if (itemIds.isEmpty() && gone.isEmpty() && !appliedBefore) {
+        if (itemIds.isEmpty() && gone.isEmpty()) {
             check(resent.isEmpty()) { "The song was added to YouTube Music during the removal" }
-            throw NoSuchElementException("Song is not in the playlist")
+            if (!appliedBefore) throw NoSuchElementException("Song is not in the playlist")
         }
         if (itemIds.isNotEmpty()) {
             attempt.unconfirmed?.let { if (!attempt.sentIds.containsAll(itemIds)) throw it }
