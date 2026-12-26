@@ -814,12 +814,12 @@ class AudioCacheManager(
                     }
                 }
             }
-            val downloadIds = database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD).mapTo(mutableSetOf()) { it.songId }
-            transferExports.pruneMissing(downloadIds)
             migrateSharedCacheWebm()
             migrateDownloadsToConfiguredLocation()
             storageLock.all {
                 listOf(KIND_CACHE, KIND_DOWNLOAD).forEach { sweepInternalAudio(it) }
+                val downloadIds = database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD).mapTo(mutableSetOf()) { it.songId }
+                transferExports.pruneMissing(downloadIds)
                 pruneDownloadedArtwork()
             }
             // Fail the audit so the next startup retries the remaining legacy downloads.
@@ -1097,12 +1097,13 @@ class AudioCacheManager(
                         entry.artist,
                         entry.album,
                     )
+                val previousExportPath = transferExports.get(entry.songId)?.path
                 val persisted = transferExports.put(entry.songId, publication)
                 if (!persisted) {
-                    if (exportPath != publication.path) deleteAudio(publication.path)
+                    if (publication.path != previousExportPath) deleteAudio(publication.path)
                     error("Could not persist download export index")
                 }
-                if (exportPath != publication.path && !deleteAudio(exportPath)) {
+                if (previousExportPath != null && previousExportPath != publication.path && !deleteAudio(previousExportPath)) {
                     Timber.tag(TAG).w("Could not remove previous exported audio songId=%s", entry.songId)
                 }
             }
@@ -1138,12 +1139,18 @@ class AudioCacheManager(
                 }
             }
         if (alreadyMigrated) {
-            val previousExportPath = transferExports.get(entry.songId)?.path
-            if (previousExportPath != null) {
+            // When switching back to AUTO mode, preserve existing export copies
+            // that were created under a different format setting.
+            val exportPath = transferExports.get(entry.songId)?.path
+            if (exportPath != null && exportPath != entry.filePath && !audioMissing(exportPath)) {
+                // Export copy exists and is still valid - keep it for now.
+                // It will be cleaned up when the download is explicitly deleted.
+            } else {
+                // No valid export copy - clean up stale records
                 withContext(NonCancellable) {
                     transferExports.remove(entry.songId)
-                    if (previousExportPath != entry.filePath && !deleteAudio(previousExportPath)) {
-                        Timber.tag(TAG).w("Could not remove previous exported audio songId=%s", entry.songId)
+                    if (exportPath != null && exportPath != entry.filePath && !deleteAudio(exportPath)) {
+                        Timber.tag(TAG).w("Could not remove stale exported audio songId=%s", entry.songId)
                     }
                 }
             }
@@ -1551,6 +1558,14 @@ class AudioCacheManager(
                             !deleteAudio(previousExportPath)
                         ) {
                             Timber.tag(TAG).w("Could not remove previous exported audio songId=%s", song.id)
+                        }
+                        // If export tracking failed, we need to roll back the DB update since the download
+                        // would be marked as complete but the export copy wouldn't be tracked.
+                        if (!indexUpdated && publication != null) {
+                            database.dao().deleteCachedAudio(song.id)
+                            database.dao().updateDownloadedInfo(song.id, false, null)
+                            Timber.tag(TAG).w("Could not persist download export index, rolled back DB entry songId=%s", song.id)
+                            error("Could not persist download export index")
                         }
                     }
                 }
