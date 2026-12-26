@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalComposeUiApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class, ExperimentalComposeUiApi::class)
 
 package com.metrolist.shared.ui.components
 
@@ -23,17 +23,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroup
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LocalMinimumInteractiveComponentSize
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.VerticalSlider
 import androidx.compose.material3.rememberSliderState
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -71,6 +77,7 @@ import androidx.compose.ui.window.PopupProperties
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cast
 import com.metrolist.shared.generated.resources.close_miniplayer
+import com.metrolist.shared.generated.resources.control_with_shortcut
 import com.metrolist.shared.generated.resources.device_connect_title
 import com.metrolist.shared.generated.resources.exit_fullscreen
 import com.metrolist.shared.generated.resources.fullscreen
@@ -137,6 +144,7 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(Res.string.queue),
                     it,
                     isQueueActive,
+                    shortcut = "Q",
                 )
             },
             onLyricsClick?.let {
@@ -145,6 +153,7 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(Res.string.lyrics),
                     it,
                     isLyricsActive,
+                    shortcut = "L",
                 )
             },
             onShuffleClick?.let {
@@ -153,6 +162,7 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(Res.string.shuffle),
                     it,
                     isShuffled,
+                    shortcut = "S",
                 )
             },
             onRepeatClick?.let {
@@ -167,6 +177,7 @@ fun DesktopPlayerConnectedButtonGroup(
                     repeatContentDescription(repeatMode),
                     it,
                     repeatMode != RepeatMode.OFF,
+                    shortcut = "R",
                 )
             },
             onSleepTimerClick?.let {
@@ -187,6 +198,7 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(Res.string.device_connect_title),
                     it,
                     isDeviceConnectActive,
+                    shortcut = "D",
                 )
             },
             onCastClick
@@ -200,10 +212,17 @@ fun DesktopPlayerConnectedButtonGroup(
                     it,
                     isVideoActive,
                     enabled = isVideoEnabled,
+                    shortcut = "V",
                 )
             },
             onSubtitleClick?.let {
-                PlayerControlAction(MetrolistIcons.Default.ClosedCaption, stringResource(Res.string.subtitles), it, isSubtitleActive)
+                PlayerControlAction(
+                    MetrolistIcons.Default.ClosedCaption,
+                    stringResource(Res.string.subtitles),
+                    it,
+                    isSubtitleActive,
+                    shortcut = "C",
+                )
             },
             onMiniplayerClick?.let {
                 PlayerControlAction(
@@ -219,6 +238,7 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(if (isFullscreen) Res.string.exit_fullscreen else Res.string.fullscreen),
                     it,
                     isFullscreen,
+                    shortcut = "F",
                 )
             },
         )
@@ -342,65 +362,82 @@ fun DesktopPlayerConnectedButtonGroup(
                             if (restoreFocus) {
                                 LaunchedEffect(endsSegment) { focusRequester.requestFocus() }
                             }
-                            Box {
-                                PlayerGroupToggleButton(
-                                    checked = action.checked == true,
-                                    interactionSource = interactionSource,
-                                    onCheckedChange = { action.onClick() },
-                                    enabled = action.enabled,
-                                    leading = startsSegment,
-                                    trailing = endsSegment,
-                                    height = height,
-                                    contentPadding = PaddingValues(horizontal = if (action.text != null) 8.dp else 0.dp),
-                                    modifier =
-                                        Modifier
-                                            .focusRequester(focusRequester)
-                                            .onFocusChanged { focused = it.isFocused }
-                                            .navigationPopupSource()
-                                            .then(
-                                                if (action.text !=
-                                                    null
-                                                ) {
-                                                    Modifier.widthIn(min = playerGroupButtonWidth(height))
-                                                } else {
-                                                    Modifier.width(playerGroupButtonWidth(height))
-                                                },
-                                            ).then(
-                                                if (action ===
-                                                    volumeAction
-                                                ) {
-                                                    Modifier
-                                                        .onPreviewKeyEvent { event ->
-                                                            if (event.key in
-                                                                listOf(Key.DirectionUp, Key.DirectionDown, Key.Enter, Key.Spacebar)
-                                                            ) {
-                                                                if (event.type == KeyEventType.KeyDown) keyboardVolume = true
-                                                                true
-                                                            } else {
-                                                                false
-                                                            }
-                                                        }.hoverable(
-                                                            volumeHover,
-                                                        ).then(volumeScrollModifier)
-                                                } else {
-                                                    Modifier
-                                                },
-                                            ),
-                                ) {
-                                    if (action.text !=
+                            // Volume opens its own hover popup, so it gets no tooltip.
+                            val tooltipLabel =
+                                when {
+                                    action === volumeAction -> {
                                         null
+                                    }
+
+                                    action.shortcut != null -> {
+                                        stringResource(Res.string.control_with_shortcut, action.contentDescription, action.shortcut)
+                                    }
+
+                                    else -> {
+                                        action.contentDescription
+                                    }
+                                }
+                            Box {
+                                PlayerControlTooltip(tooltipLabel) {
+                                    PlayerGroupToggleButton(
+                                        checked = action.checked == true,
+                                        interactionSource = interactionSource,
+                                        onCheckedChange = { action.onClick() },
+                                        enabled = action.enabled,
+                                        leading = startsSegment,
+                                        trailing = endsSegment,
+                                        height = height,
+                                        contentPadding = PaddingValues(horizontal = if (action.text != null) 8.dp else 0.dp),
+                                        modifier =
+                                            Modifier
+                                                .focusRequester(focusRequester)
+                                                .onFocusChanged { focused = it.isFocused }
+                                                .navigationPopupSource()
+                                                .then(
+                                                    if (action.text !=
+                                                        null
+                                                    ) {
+                                                        Modifier.widthIn(min = playerGroupButtonWidth(height))
+                                                    } else {
+                                                        Modifier.width(playerGroupButtonWidth(height))
+                                                    },
+                                                ).then(
+                                                    if (action ===
+                                                        volumeAction
+                                                    ) {
+                                                        Modifier
+                                                            .onPreviewKeyEvent { event ->
+                                                                if (event.key in
+                                                                    listOf(Key.DirectionUp, Key.DirectionDown, Key.Enter, Key.Spacebar)
+                                                                ) {
+                                                                    if (event.type == KeyEventType.KeyDown) keyboardVolume = true
+                                                                    true
+                                                                } else {
+                                                                    false
+                                                                }
+                                                            }.hoverable(
+                                                                volumeHover,
+                                                            ).then(volumeScrollModifier)
+                                                    } else {
+                                                        Modifier
+                                                    },
+                                                ),
                                     ) {
-                                        Text(
-                                            action.text,
-                                            maxLines = 1,
-                                            modifier =
-                                                Modifier.semantics {
-                                                    contentDescription =
-                                                        action.contentDescription
-                                                },
-                                        )
-                                    } else {
-                                        Icon(action.icon, action.contentDescription, Modifier.size(iconSize))
+                                        if (action.text !=
+                                            null
+                                        ) {
+                                            Text(
+                                                action.text,
+                                                maxLines = 1,
+                                                modifier =
+                                                    Modifier.semantics {
+                                                        contentDescription =
+                                                            action.contentDescription
+                                                    },
+                                            )
+                                        } else {
+                                            Icon(action.icon, action.contentDescription, Modifier.size(iconSize))
+                                        }
                                     }
                                 }
                                 if (action === volumeAction) {
@@ -507,4 +544,22 @@ private object VolumePopupPosition : PopupPositionProvider {
             ),
             (anchorBounds.top - popupContentSize.height).coerceAtLeast(0),
         )
+}
+
+/** Material tooltip, so it also shows on keyboard focus and closes with Escape. */
+@Composable
+private fun PlayerControlTooltip(
+    label: String?,
+    content: @Composable () -> Unit,
+) {
+    if (label == null) {
+        content()
+        return
+    }
+    TooltipBox(
+        positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
+        tooltip = { PlainTooltip { Text(label) } },
+        state = rememberTooltipState(),
+        content = content,
+    )
 }
