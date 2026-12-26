@@ -1105,7 +1105,8 @@ class PlaylistViewModel(
                 thumbnailHint = null
                 val current = _playlistInfo.value
                 if (current != null) {
-                    _playlistInfo.value = current.copy(thumbnail = fallback ?: current.thumbnail, customThumbnail = null)
+                    _playlistInfo.value =
+                        current.copy(thumbnail = if (id == "liked") fallback ?: current.thumbnail else fallback, customThumbnail = null)
                 }
                 loadPlaylist(id)
             }
