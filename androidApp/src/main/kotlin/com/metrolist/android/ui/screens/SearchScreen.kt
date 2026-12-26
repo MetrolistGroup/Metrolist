@@ -110,6 +110,7 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.musiclink.MusicLinkTarget
 import com.metrolist.shared.musiclink.PendingPlaylistImport
+import com.metrolist.shared.playlist.PlaylistCollaboration
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
@@ -308,6 +309,7 @@ fun SearchScreen(
 
             is YouTubeUrlParser.ParsedUrl.Playlist -> {
                 searchViewModel.shared.resetSearch()
+                PlaylistCollaboration.offerInvite(text)
                 navigator.navigate(Screen.Playlist(parsed.id))
                 true
             }

@@ -247,6 +247,7 @@ import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.LocalDownloadedSongIds
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
+import com.metrolist.shared.ui.components.PlaylistCollaborationDialogs
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
 import com.metrolist.shared.ui.components.PlaylistSnackbarHost
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -706,6 +707,7 @@ private fun DesktopWindowScope.AppContent(
                 SettingsOverlay(colorScheme)
             }
             YouTubeSyncSnackbar(AppState.snackbarHostState)
+            PlaylistCollaborationDialogs(remember { GlobalContext.get().get() })
             val snackbarScheme = rememberUpdatedState(colorScheme)
             PlaylistSaveFeedback(AppState.snackbarHostState)
             PlaylistSnackbarHost(AppState.snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter)) { data ->

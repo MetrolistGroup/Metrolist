@@ -76,6 +76,7 @@ import com.metrolist.shared.model.HomeSection
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_LIVE
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_VIDEO
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.model.PlaylistSharing
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.PodcastPage
 import com.metrolist.shared.model.RadioQueuePage
@@ -106,6 +107,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.youTubeLanguage
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.utils.PlaylistInvite
 import com.metrolist.shared.viewmodels.LIBRARY_REFRESH_TTL_MILLIS
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
@@ -2645,6 +2647,16 @@ class YouTubeRepository(
     ): Result<String?> = playlistEdits.setPlaylistThumbnail(playlistId, image)
 
     suspend fun removePlaylistThumbnail(playlistId: String): Result<String?> = playlistEdits.removePlaylistThumbnail(playlistId)
+
+    suspend fun playlistSharing(playlistId: String): Result<PlaylistSharing> = playlistEdits.playlistSharing(playlistId)
+
+    suspend fun makePlaylistUnlisted(playlistId: String): Result<Unit> = playlistEdits.makePlaylistUnlisted(playlistId)
+
+    suspend fun createPlaylistInvite(playlistId: String): Result<String> = playlistEdits.createPlaylistInvite(playlistId)
+
+    suspend fun stopPlaylistCollaboration(playlistId: String): Result<Unit> = playlistEdits.stopPlaylistCollaboration(playlistId)
+
+    suspend fun joinPlaylistCollaboration(invite: PlaylistInvite): Result<Unit> = playlistEdits.joinPlaylistCollaboration(invite)
 
     suspend fun deletePlaylist(playlistId: String): Result<Unit> =
         editPlaylistMembership(playlistId) { playlistEdits.deletePlaylist(playlistId) }

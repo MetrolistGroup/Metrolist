@@ -26,6 +26,8 @@ Song, queue and player menus share the confirmed Delete upload action for signed
 
 The shared mobile playlist menu offers local hiding for remote and stored playlists. Hiding keeps the playlist on YouTube Music and uses the hidden-library restore setting. Built-in collections and history playlists have their own menus.
 
+Collaborate appears in the shared playlist menu for editable YouTube Music playlists while signed in. The owner creates an invite link or ends the collaboration there. YouTube refuses invites for private playlists, so the dialog makes the playlist unlisted first, which needs a YouTube channel. Opening an invite link shows the playlist and asks before joining. `PlaylistCollaborationDialogs` is mounted at each app root because the menu closes before the dialog opens.
+
 Built-in collections use the Speed Dial pin action and playlist rows: Liked songs, Downloaded, My top 100, Cached, Uploaded, New episodes, Episodes for later, History, and the weekly and monthly history playlists. Shortcut IDs resolve to their Library destinations. Tiles resolve titles from resources and use collection covers or icons, including for empty collections and signed-out users. Account playlist aliases share pin state with the corresponding shortcut. Desktop Home shows these pins in Speed Dial and excludes library and local sections elsewhere.
 
 Menus for a pinned item also offer Move earlier and Move later in Speed dial. Each moves the pin one place through the stored Speed Dial order, and the action is hidden for the first or last pin. Desktop reads the pin order from Home state, so it hides both actions while a Home chip is selected.

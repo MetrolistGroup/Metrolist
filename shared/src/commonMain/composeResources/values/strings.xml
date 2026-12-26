@@ -3168,6 +3168,28 @@
     <!-- Translators: Imperative action label for export playlist in the media item menus and playlist screen. -->
     <string name="export_playlist">Export playlist</string>
     <string name="sync_playlist">Sync playlist</string>
+    <!-- Translators: Imperative menu label and dialog title. Lets the owner of a playlist invite other people to edit it. -->
+    <string name="collaborate">Collaborate</string>
+    <string name="collaboration_description">Anyone who joins with your invite link can add and remove songs.</string>
+    <!-- Translators: Shown for a private playlist. "Unlisted" is the YouTube privacy option for playlists that only people with the link can find. -->
+    <string name="collaboration_private">This playlist is private. To invite people, make it unlisted. Anyone with the link can then open it.</string>
+    <string name="collaboration_owner_only">Only the owner of this playlist can invite people.</string>
+    <!-- Translators: %1$s is the names of the people who share the playlist, already formatted by YouTube. -->
+    <string name="collaboration_people">Collaborators: %1$s</string>
+    <string name="collaboration_make_unlisted">Make unlisted and create link</string>
+    <string name="collaboration_create_link">Create invite link</string>
+    <string name="collaboration_unlisted_without_link">The playlist is now unlisted, but the invite link could not be created. Anyone with the playlist link can open it. Try again, or make it private again on YouTube Music.</string>
+    <string name="collaboration_stop">Stop collaborating</string>
+    <string name="collaboration_stop_description">Your collaborators can no longer edit this playlist, and the invite link stops working.</string>
+    <!-- Translators: "Channel" is a YouTube channel. -->
+    <string name="collaboration_channel_required">YouTube only allows unlisted playlists on accounts with a channel. Create a channel on YouTube, then try again.</string>
+    <string name="collaboration_join_title">Join this playlist?</string>
+    <string name="collaboration_join_description">You can add and remove songs. The other collaborators can see your YouTube name and picture.</string>
+    <string name="collaboration_join_sign_in">You were invited to edit this playlist. Sign in to YouTube Music, then open the link again to join.</string>
+    <!-- Translators: Imperative button label for joining a shared playlist. -->
+    <string name="collaboration_join">Join</string>
+    <string name="collaboration_join_failed">Could not join the playlist. The invite link may no longer work.</string>
+    <string name="collaboration_join_not_saved">You joined the playlist, but it could not be saved to your library. Try joining again.</string>
     <!-- Translators: Error message about export in the collection export dialog. -->
     <string name="export_failed">Failed to export playlist</string>
     <!-- Translators: Option or section label for auto download on like in the settings. -->
