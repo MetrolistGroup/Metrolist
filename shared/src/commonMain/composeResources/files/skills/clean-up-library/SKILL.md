@@ -14,7 +14,7 @@ People organize music in different ways, and many need no system at all. Find ou
 
 | The user | You |
 |---|---|
-| names the playlists to delete | Delete them without asking again. Ask only if a song would be left in no other playlist and not in the likes, unless they want every trace gone. |
+| names the playlists to delete | Delete them without asking again. Ask only if a song would be left in no other playlist, unless they want every trace gone. Part 5 says how to check. |
 | describes a set, such as "all the tiny ones" | List the names, and delete after one yes. |
 | says merge, tidy or "get rid of the mess" | Delete nothing. Offer it at the end. |
 
@@ -62,10 +62,11 @@ Start with a summary of at most five lines. Then show every change as "old name 
 
 1. Save the answer of `export_playlists` to a file and tell the user where it is. The playlists in `unread_playlist_ids` have no backup, so remove no songs from them. Delete one only after the user has read that and says yes. If they delete for privacy, offer to skip it or remove it at the end. Without files, note the old names, export only the playlists you will change with `playlist_ids`, and read a playlist before you remove anything from it.
 2. Check all names with `rename_playlists` and `dry_run`. Rename one, read it back, then do the rest. After an error, the playlists in `unconfirmed_playlist_ids` may already have the new name. Ask the user to check those names in YouTube Music before you send them again, because `get_playlist` can still return the stored name and another device can have changed it since.
-3. Add songs before you remove any. If a large addition times out, send fewer songs per call, but keep all copies of the same song in one call. Each call counts the copies that are already there.
-4. After a merge, do what the user agreed for the source. If that is deletion, first call `export_playlists` with the source and the target in `playlist_ids`. This reads both from YouTube Music again. Delete the source only if all its songs are in the target. If one of the two is in `unread_playlist_ids`, keep the source and say why. `get_playlist` is no proof, because it can return only a part of the songs when the device is offline. If nothing was agreed, leave it and ask at the end.
-5. Check with `compare_playlists`. Read the playlists in its `unread_playlist_ids` again before you call them done. Compare video IDs, not song counts, which can shift after a refresh. A song in `removed_video_ids` can still be there if the playlist had more copies of it. Report every difference that was not planned, and what failed.
-6. Tell the user that other devices can show the old names for a while, even after a restart. Opening a playlist already shows its new name. To update the Library, press `F5` on a computer or pull the list down on a phone. If nothing changes, wait a few minutes and try again.
+3. Add songs before you remove any. Each call counts the copies that are already there, so list a song twice to have it twice. If a large addition times out, send fewer songs per call, but keep all copies of the same song in one call.
+4. Before you delete a playlist or remove songs from it, call `export_playlists` with `playlist_ids` for it and for the playlists that should still have its songs. This reads the songs from YouTube Music again, while a whole-library export can use older stored copies. Keep the answer as the backup. Do not rely on a playlist in `unread_playlist_ids`, and not on `get_playlist`, which can return only a part of the songs when the device is offline. The tools do not show whether one song is liked, so ask about a song that is in no other playlist.
+5. After a merge, do what the user agreed for the source. If that is deletion, delete it only if this check shows all its songs in the target. Otherwise keep it and say why. If nothing was agreed, leave it and ask at the end.
+6. Check with `compare_playlists`. Read the playlists in its `unread_playlist_ids`, and those with songs in `unconfirmed_video_ids`, again with `export_playlists` and `playlist_ids`. If they stay unread, tell the user. Compare video IDs, not song counts, which can shift after a refresh. A song in `removed_video_ids` can still be there if the playlist had more copies of it. Report every difference that was not planned, and what failed.
+7. Tell the user that other devices can show the old names for a while, even after a restart. Opening a playlist already shows its new name. To update the Library, press `F5` on a computer or pull the list down on a phone. If nothing changes, wait a few minutes and try again.
 
 YouTube Music refuses some changes. It may not rename its yearly recaps, and a song that is already in a playlist, or no longer available, may fail.
 

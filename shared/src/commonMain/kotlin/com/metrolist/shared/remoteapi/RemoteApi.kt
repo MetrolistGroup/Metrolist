@@ -211,7 +211,8 @@ class RemoteApi(
                     description =
                         "Export the names and video IDs of the playlists the user can edit, as a backup for compare_playlists. " +
                             "The answer for a whole library is large, so write it to a file, or pass playlist_ids. " +
-                            "With playlist_ids, synced playlists are read from YouTube Music again instead of from the stored copy. " +
+                            "With playlist_ids, the songs of synced playlists are read from YouTube Music again. " +
+                            "The names are the stored ones. " +
                             "Playlists in unread_playlist_ids are not in the backup.",
                     inputSchema =
                         objectSchema {
@@ -290,7 +291,9 @@ class RemoteApi(
                 ),
                 ApiOperation(
                     name = "add_to_playlist",
-                    description = "Add songs to an editable library playlist. Accepts the same tracks and text as create_playlist.",
+                    description =
+                        "Add songs to an editable library playlist. Accepts the same tracks and text as create_playlist. " +
+                            "Copies that are already there count, so list a song twice to have it twice.",
                     inputSchema =
                         objectSchema(required = listOf("playlist_id")) {
                             stringProperty("playlist_id", "Playlist ID from list_playlists or create_playlist.")
@@ -695,27 +698,36 @@ class RemoteApi(
         val duplicates = newNames.values.distinct().filter { name -> finalNames.count { it == name } > 1 }
         val dryRun = arguments.flag("dry_run")
         val failed = mutableListOf<String>()
+        val missing = mutableListOf<String>()
         val unconfirmed = mutableListOf<String>()
         if (!dryRun) {
             targets.forEach { (playlist, name) ->
                 rename(playlist, name, session).onFailure { error ->
                     Logger.e(LOG_TAG, "Renaming a playlist failed", error)
-                    if (error is ApiException && error.unconfirmed) unconfirmed += playlist.id else failed += playlist.id
+                    when {
+                        error is ApiException && error.unconfirmed -> unconfirmed += playlist.id
+                        error is PlaylistNotFoundException -> missing += playlist.id
+                        else -> failed += playlist.id
+                    }
                 }
             }
         }
         val result =
             buildJsonObject {
                 put("dry_run", dryRun)
-                put(if (dryRun) "would_rename" else "renamed", targets.size - failed.size - unconfirmed.size)
+                put(if (dryRun) "would_rename" else "renamed", targets.size - failed.size - missing.size - unconfirmed.size)
                 putStrings("duplicate_names", duplicates)
                 putStrings("failed_playlist_ids", failed)
+                putStrings("missing_playlist_ids", missing)
                 putStrings("unconfirmed_playlist_ids", unconfirmed)
             }
         if (unconfirmed.isNotEmpty()) {
             throw ApiException("Some renames are unconfirmed. $CHECK_FIRST", result)
         }
         if (failed.isNotEmpty()) throw ApiException("Some playlists were not renamed. Retry failed_playlist_ids.", result)
+        if (missing.isNotEmpty()) {
+            throw ApiException("YouTube Music cannot find some playlists. Refresh the library in Metrolist to update it.", result)
+        }
         return result
     }
 
@@ -895,10 +907,15 @@ class RemoteApi(
         // Whether a complete stored copy is returned without asking YouTube Music.
         useStoredCopy: Boolean = true,
     ): List<SongItem> {
+        // A song that still waits to be sent is not on YouTube Music yet, so a page can lack it.
+        suspend fun hasPendingSongs() = database.dao().playlistSongMaps(playlist.id, Int.MIN_VALUE).any { it.pendingAccountKey != null }
+
         val session = repository.playbackTrackingSession()
         val stored = storedSongs(playlist)
         val remoteId = playlist.browseId ?: return stored
         if (useStoredCopy && playlist.hasCompleteStoredSongs(stored)) return stored
+        // Checked before and after the read, because the song can be sent in between.
+        val hadPendingSongs = hasPendingSongs()
 
         val firstPage =
             try {
@@ -911,9 +928,8 @@ class RemoteApi(
                 throw ApiException(PLAYLIST_GONE)
             }
         val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
-        // A song that still waits to be sent is not on YouTube Music yet, so the page lacks it.
-        val hasPendingSongs = database.dao().playlistSongMaps(playlist.id, Int.MIN_VALUE).any { it.pendingAccountKey != null }
-        if (requireComplete && (page.isOffline || !page.hasPlaylistHeader || page.hasMore || hasPendingSongs)) {
+        val isPartial = page.isOffline || !page.hasPlaylistHeader || page.hasMore
+        if (requireComplete && (isPartial || hadPendingSongs || hasPendingSongs())) {
             throw ApiException("Playlist ${playlist.id} could not be read completely.")
         }
         if (!repository.isPlaybackTrackingSessionCurrent(session) || requirePlaylist(playlist.id).browseId != remoteId) {

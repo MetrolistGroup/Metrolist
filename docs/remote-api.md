@@ -47,7 +47,7 @@ curl -H "Authorization: Bearer <token>" -d '{"query":"Daft Punk One More Time"}'
 | `analyze_listening` | Totals, top artists, liked songs by period, most played songs and songs that are in many playlists. |
 | `get_guide` | Instructions for a larger task: `clean-up-library` or `listener-profile`. |
 | `create_playlist` | New local playlist, or synced with `sync_to_youtube`. |
-| `add_to_playlist` | Adds songs to an editable library playlist. |
+| `add_to_playlist` | Adds songs to an editable library playlist. Copies that are already there count, so list a song twice to have it twice. |
 | `remove_from_playlist` | Removes every copy of up to 25 songs, given as `video_ids`, from an editable library playlist. |
 | `rename_playlist` | Renames an editable library playlist. |
 | `rename_playlists` | Renames up to 25 playlists. `dry_run` checks the list and reports duplicate names. |
@@ -80,9 +80,9 @@ If no songs matched, the error includes the track arrays and no new playlist is 
 
 `analyze_playlists` reads stored songs only, so it makes no request to YouTube Music. A row has `stored_songs` when some songs are not stored yet, and no `song_count` when the size is unknown. `median_liked_position` is 0 for the newest like. `include_saved` adds playlists saved from other people. `analyze_listening` also reads stored songs only, and `incomplete_playlists` counts the playlists it knows only in part.
 
-`export_playlists` and `compare_playlists` load playlists that are not stored completely. Save the export to a file before a large change and pass its `playlists` array back afterwards. `playlist_ids` limits an export to some playlists and reads the synced ones from YouTube Music again, so it can confirm that a merge is complete before the source is deleted. In a comparison, `added_video_ids` and `removed_video_ids` name a song once for each copy, and `reordered` covers the songs whose number of copies did not change. A playlist that cannot be read completely, for example while the device is offline or a song still waits to be sent, is listed in `unread_playlist_ids` instead of being exported or compared in part.
+`export_playlists` and `compare_playlists` load playlists that are not stored completely. Save the export to a file before a large change and pass its `playlists` array back afterwards. `playlist_ids` limits an export to some playlists and reads the songs of the synced ones from YouTube Music again, so it can confirm before a deletion that the songs are elsewhere. The names are the stored ones. In a comparison, `added_video_ids` and `removed_video_ids` name a song once for each copy, and `reordered` covers the songs whose number of copies did not change. A playlist that cannot be read completely, for example while the device is offline or a song still waits to be sent, is listed in `unread_playlist_ids` instead of being exported or compared in part.
 
-`rename_playlists` checks the whole list before the first rename. The result has the number `renamed`, or `would_rename` with `dry_run`, and `duplicate_names`, the new names that another playlist also has. If some renames fail, the operation returns an error with the same fields, although the other renames are applied. `failed_playlist_ids` can be retried. `unconfirmed_playlist_ids` may have been renamed, so check them first.
+`rename_playlists` checks the whole list before the first rename. The result has the number `renamed`, or `would_rename` with `dry_run`, and `duplicate_names`, the new names that another playlist also has. If some renames fail, the operation returns an error with the same fields, although the other renames are applied. `failed_playlist_ids` can be retried. YouTube Music cannot find those in `missing_playlist_ids`, so a retry does not help. `unconfirmed_playlist_ids` may have been renamed, so check them first.
 
 `get_guide` returns one of the [skill files](../shared/src/commonMain/composeResources/files/skills) in the [Agent Skills](https://agentskills.io) format, so people can also copy them into their assistant.
 
