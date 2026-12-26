@@ -206,6 +206,9 @@ class PipelineTest(unittest.TestCase):
             self.assertEqual(previous.read_text(),'JVM package')
             self.assertNotEqual(result,previous)
             app=root/'dist/metrolist-desktop-native-linux-x64-14.0.0-test.AppDir'
+            self.assertTrue((app/'lib/native/Metrolist').is_file())
+            self.assertFalse((app/'lib/native/com.metrolist.desktop').exists())
+            self.assertIn('/lib/native/Metrolist', (app/'bin/Metrolist').read_text())
             self.assertTrue(os.access(app/'AppRun',os.X_OK))
             self.assertEqual((package.ROOT/'scripts/linux-appimage-apprun.sh').read_text(), (app/'AppRun').read_text())
             self.assertTrue((app/'resources').is_symlink())

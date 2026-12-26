@@ -147,11 +147,10 @@ def package(image, target, destination, version, graal=None):
             shutil.rmtree(app)
         (app / 'lib').mkdir(parents=True)
         shutil.copytree(image, app / 'lib/native')
-        # GTK sends the executable's name as the Wayland app ID, which must match the desktop entry's name.
-        (app / 'lib/native/Metrolist').rename(app / 'lib/native' / app_id)
+        # Keep the binary name free of a .desktop suffix, which deepin-turbo's binfmt rule intercepts.
+        # Main.kt sets GLib's prgname to the app ID directly for native Wayland windows.
         (app / 'bin').mkdir()
-        launcher = Path(__file__).with_name('linux-launcher.sh').read_text()
-        (app / 'bin/Metrolist').write_text(launcher.replace('/lib/native/Metrolist', f'/lib/native/{app_id}'))
+        shutil.copy2(Path(__file__).with_name('linux-launcher.sh'), app / 'bin/Metrolist')
         (app / 'bin/Metrolist').chmod(0o755)
         shutil.copy2(ROOT / 'scripts/linux-appimage-apprun.sh', app / 'AppRun')
         (app / 'AppRun').chmod(0o755)
