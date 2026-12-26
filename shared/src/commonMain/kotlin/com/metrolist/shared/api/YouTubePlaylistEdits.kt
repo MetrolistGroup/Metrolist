@@ -94,12 +94,11 @@ internal class YouTubePlaylistEdits(
             throw if (e.cause is OfflineModeException) PlaylistEditUnconfirmedException(e) else e
         } catch (e: Exception) {
             if (e is InnerTubeHttpException && e.status.value == 404) throw PlaylistNotFoundException(playlistId)
-            // Offline mode ends an open request with another exception, so this one means that nothing was sent.
-            val notApplied =
+            // An OfflineModeException is no refusal here: on iOS, a request that offline mode ends while it is open throws it too.
+            val refused =
                 e is PlaylistEditRejectedException || e is PlaylistNotFoundException || e is PlaylistRemovalFailedException ||
-                    e is YouTubeSessionExpiredException || e is OfflineModeException ||
-                    (e is InnerTubeHttpException && e.status.value in 400..499)
-            throw if (notApplied) e else PlaylistEditUnconfirmedException(e)
+                    e is YouTubeSessionExpiredException || (e is InnerTubeHttpException && e.status.value in 400..499)
+            throw if (refused) e else PlaylistEditUnconfirmedException(e)
         }
     }
 
