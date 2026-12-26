@@ -664,7 +664,8 @@ class ForeignLibraryImportTest {
                 dao.insert(PlaylistSongMap(playlistId = "LPsource01", songId = first))
                 dao.insert(PlaylistEntity(name = "Opened once", browseId = "PLopened", bookmarkedAt = null))
             }
-            val likes = Json.encodeToString(listOf(SongItem("ccccccccccc", "Settings like", null, emptyList(), null)))
+            val edited = SongItem("ccccccccccc", "Edited title", null, emptyList(), null, canonicalTitle = "Settings like")
+            val likes = Json.encodeToString(listOf(edited))
             val settings =
                 PortableSettings(
                     entries =
@@ -707,7 +708,9 @@ class ForeignLibraryImportTest {
                 val summary = merge()
                 assertEquals(1, summary.likes)
                 assertEquals(2, summary.plays)
-                assertTrue(assertNotNull(dao.getSongById("ccccccccccc")).song.liked)
+                val liked = assertNotNull(dao.getSongById("ccccccccccc")).song
+                assertTrue(liked.liked)
+                assertEquals("Settings like", liked.title)
                 assertFalse(assertNotNull(dao.getSongById(second)).song.liked)
                 assertEquals(130_000, assertNotNull(dao.getSongById(first)).song.totalPlayTime)
                 val events = dao.events().first().map { it.event }

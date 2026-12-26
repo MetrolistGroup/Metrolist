@@ -77,8 +77,8 @@ private fun Map<String, String>.hasUnrecoveredDatabaseLikes(): Boolean {
 private fun SongItem.toForeignSong() =
     ForeignSong(
         id = id,
-        title = title,
-        artists = artists.map { ForeignArtist(it.id, it.name) },
+        title = canonicalTitle ?: title,
+        artists = (canonicalArtists ?: artists).map { ForeignArtist(it.id, it.name) },
         albumId = album?.id,
         albumName = album?.name,
         durationSeconds = duration?.toInt()?.takeIf { it > 0 },
