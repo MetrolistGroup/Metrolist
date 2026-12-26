@@ -430,7 +430,6 @@
     <string name="available_devices">Доступні пристрої</string>
     <string name="no_device_connected">Немає підключених пристроїв</string>
     <string name="no_device_found">Пристроїв не знайдено</string>
-    <string name="no_compatible_devices">Не знайдено пристроїв, сумісних із Google Cast, FCast, DLNA або Metrolist.</string>
     <string name="show_player_cast_button">Показувати кнопку трансляції</string>
     <string name="show_player_video_button">Показувати перемикач аудіо та відео</string>
     <string name="onboarding_language_lyrics_description">Виберіть мову застосунку й спосіб показу текстів пісень.</string>
