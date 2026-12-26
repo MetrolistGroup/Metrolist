@@ -15,6 +15,7 @@ import com.metrolist.shared.utils.isCrashReportingAvailable
 import com.metrolist.shared.utils.sanitizeBreadcrumb
 import com.metrolist.shared.utils.sanitizeSentryEvent
 import com.metrolist.shared.utils.sendPlaybackClientStats
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import io.sentry.Sentry
 import io.sentry.SentryOptions
 import io.sentry.android.core.SentryAndroid
@@ -73,6 +74,7 @@ object SentryManager {
             options.sampleRate = 1.0
             options.tracesSampleRate = 0.0
             options.isDebug = false
+            options.setTransportGate { PlaybackNetworkStateStore.current.connected }
             options.environment = "production"
             options.isAttachServerName = false
             options.isEnableUncaughtExceptionHandler = true

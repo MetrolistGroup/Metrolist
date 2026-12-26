@@ -216,6 +216,7 @@ import com.metrolist.shared.generated.resources.youtube_session_expired_message
 import com.metrolist.shared.generated.resources.youtube_session_expired_title
 import com.metrolist.shared.network.SystemProxySelector
 import com.metrolist.shared.network.WindowsTrustStore
+import com.metrolist.shared.network.cancelCallsInOfflineMode
 import com.metrolist.shared.playlist.PendingPlaylistAdds
 import com.metrolist.shared.remoteapi.RemoteApiHost
 import com.metrolist.shared.scrobble.ScrobbleSessions
@@ -270,6 +271,7 @@ import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.isCrashReportingAvailable
 import com.metrolist.shared.youtube.di.sharedModule
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import dev.nucleusframework.core.runtime.NucleusApp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -1112,6 +1114,7 @@ private fun runDesktopApp(args: Array<String>) {
     DesktopBackupRestoreManager
         .applyPendingRestore(Settings.shared)
     val settings = Settings.shared
+    PlaybackNetworkStateStore.setOfflineMode(settings.offlineMode)
     desktopRenderApiOverride(
         choice = settings.desktopRenderBackend,
         osName = OsUtil.name,
@@ -1381,6 +1384,7 @@ private fun runDesktopApp(args: Array<String>) {
             applicationScope.launch(Dispatchers.Default) { DesktopDeviceConnect.manager.restoreIfEnabled(Unit) }
         }
 
+        applicationScope.launch(Dispatchers.IO) { cancelCallsInOfflineMode() }
         backendReady = true
         if (ComposeTrayManager.isHiddenAtStart) startup.frameDrawn(backendReady = true)
         startup.appFrame.await()

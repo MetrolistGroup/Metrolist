@@ -151,6 +151,7 @@ import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.isMediaTransportFailure
 import com.metrolist.shared.playback.mixingPair
+import com.metrolist.shared.playback.nextOfflineQueueIndex
 import com.metrolist.shared.playback.normalizationGain
 import com.metrolist.shared.playback.observePlaybackCheckpoints
 import com.metrolist.shared.playback.playbackAudioQuality
@@ -3011,9 +3012,9 @@ class MusicService :
         }
         // Previous keeps moving backwards; without an earlier playable track it returns forwards as before.
         if (request.backward) {
-            nextOfflineQueueIndex(songs, currentIndex, repeatAll, backward = true, isPlayable = isPlayable)?.let { return it to true }
+            nextOfflineQueueIndex(songs, currentIndex, repeatAll, backward = true) { isPlayable(it) }?.let { return it to true }
         }
-        return nextOfflineQueueIndex(songs, currentIndex, repeatAll, backward = false, isPlayable = isPlayable)?.let { it to false }
+        return nextOfflineQueueIndex(songs, currentIndex, repeatAll, backward = false) { isPlayable(it) }?.let { it to false }
     }
 
     private suspend fun skipUnavailableOfflineSong(

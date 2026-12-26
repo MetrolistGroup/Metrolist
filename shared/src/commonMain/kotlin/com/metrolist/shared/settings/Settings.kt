@@ -177,6 +177,7 @@ import com.metrolist.shared.constants.MusicMembershipKey
 import com.metrolist.shared.constants.MusicVideoCacheJsonKey
 import com.metrolist.shared.constants.MusicVideoPlaybackEnabledKey
 import com.metrolist.shared.constants.MusicVideoQualityKey
+import com.metrolist.shared.constants.OfflineModeKey
 import com.metrolist.shared.constants.PauseOnMuteKey
 import com.metrolist.shared.constants.PendingContinuePlaybackKey
 import com.metrolist.shared.constants.PendingRemoteLibraryRemovalKeysJsonKey
@@ -569,6 +570,14 @@ class Settings(
     var crossfadeEnabled by preference(false)
     var crossfadeDuration by preference(10f)
     var crossfadeGapless by preference(true)
+    private var storedOfflineMode by preference(OfflineModeKey, OfflineMode.OFF)
+    var offlineMode: OfflineMode
+        get() = storedOfflineMode
+        set(value) {
+            storedOfflineMode = value
+            PlaybackNetworkStateStore.setOfflineMode(value)
+        }
+
     var automixMobileData by preference(AutomixMobileDataKey, false)
     var audioOffloadFailedBuild by preference(AudioOffloadFailedBuildKey, "")
     var sponsorBlockEnabled by preference(SponsorBlockEnabledKey, false)
@@ -1654,6 +1663,7 @@ class Settings(
                     KeepDownloadedPlaylistsJsonKey,
                     MixedPlaylistsJsonKey,
                     AutomixMobileDataKey,
+                    OfflineModeKey,
                     CarLightsDeviceAddressKey,
                     CarLightsDeviceNameKey,
                     AudioOffloadFailedBuildKey,
