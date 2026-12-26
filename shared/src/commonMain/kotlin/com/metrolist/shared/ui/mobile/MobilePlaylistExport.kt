@@ -43,7 +43,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
-/** Unlike the playback loader, this fails instead of returning an empty list, so a failed load never saves an empty file. */
+/** Unlike the playback loader, this fails when the full list is unavailable, so an export never silently misses songs. */
 private suspend fun loadPlaylistExportSongs(
     playlist: PlaylistItem,
     database: MusicDatabase,
@@ -59,7 +59,7 @@ private suspend fun loadPlaylistExportSongs(
 
         else -> {
             GlobalYouTubeRepository.instance
-                .getPlaylistResult(playlist.id, useLocalCache = true)
+                .getPlaylistResult(playlist.id, allowOfflineFallback = false, useLocalCache = true)
                 .getOrThrow()
                 .playlistSongs()
         }
