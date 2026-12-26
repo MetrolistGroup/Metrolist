@@ -369,7 +369,6 @@
     <string name="available_devices">கிடைக்கும் சாதனங்கள்</string>
     <string name="no_device_connected">சாதனம் எதுவும் இணைக்கப்படவில்லை</string>
     <string name="no_device_found">சாதனம் எதுவும் கண்டறியப்படவில்லை</string>
-    <string name="no_compatible_devices">Google Cast, FCast, DLNA அல்லது Metrolist உடன் இணக்கமான சாதனம் எதுவும் கண்டறியப்படவில்லை.</string>
     <string name="show_player_cast_button">அனுப்பும் பொத்தானைக் காட்டு</string>
     <string name="show_player_video_button">ஒலி/காணொளித் தேர்வைக் காட்டு</string>
     <string name="onboarding_language_lyrics_description">செயலியின் மொழியையும் பாடல் வரிகளைக் காட்டும் முறையையும் தேர்ந்தெடுக்கவும்.</string>
