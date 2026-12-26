@@ -274,6 +274,7 @@ import com.metrolist.shared.ui.settings.SettingsPageScreen
 import com.metrolist.shared.ui.settings.SettingsTone
 import com.metrolist.shared.ui.settings.SettingsUiRegistryBuilder
 import com.metrolist.shared.ui.settings.integrationStatus
+import com.metrolist.shared.ui.settings.settingsBackIcon
 import com.metrolist.shared.ui.settings.settingsPageSubtitle
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.DragScrollableColumn
@@ -1894,7 +1895,7 @@ private fun ListenTogetherScaffold(
     val navigationIcon: @Composable () -> Unit = {
         if (onNavigateBack != null) {
             IconButton(onClick = onNavigateBack, modifier = Modifier.tvFocusHighlight(CircleShape), shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+                Icon(settingsBackIcon(), contentDescription = stringResource(Res.string.back))
             }
         }
     }

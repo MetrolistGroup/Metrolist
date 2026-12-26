@@ -45,7 +45,8 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.focusOutline
-import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.settings.iosSeparator
+import com.metrolist.shared.ui.settings.settingsBackIcon
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import org.jetbrains.compose.resources.stringResource
@@ -70,7 +71,7 @@ fun SettingsSubScreen(
                     if (onNavigateBack != null) {
                         IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
                             Icon(
-                                MetrolistIcons.AutoMirrored.Filled.ArrowBack,
+                                settingsBackIcon(),
                                 contentDescription = stringResource(Res.string.back),
                             )
                         }
@@ -132,7 +133,6 @@ internal fun SettingsSubScreenGroup(
     SettingsSubScreenGroup(title) {
         Column(
             modifier = Modifier.fillMaxWidth(),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             items.forEachIndexed { index, item ->
                 SettingsSubScreenItemRow(
@@ -172,6 +172,7 @@ private fun SettingsSubScreenItemRow(
                 .fillMaxWidth()
                 .padding(horizontal = horizontalPadding)
                 .clip(shape)
+                .iosSeparator(!isLast)
                 .background(backgroundColor)
                 .focusOutline(shape)
                 .clickable(

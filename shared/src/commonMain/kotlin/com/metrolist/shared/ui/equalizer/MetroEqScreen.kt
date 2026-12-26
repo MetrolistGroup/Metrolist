@@ -171,6 +171,7 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
 import com.metrolist.shared.ui.settings.LocalSettingsPageBottomPadding
+import com.metrolist.shared.ui.settings.settingsBackIcon
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -1344,7 +1345,7 @@ private fun DialogHeader(
     ) {
         onBack?.let {
             IconButton(onClick = it, shapes = IconButtonDefaults.shapes()) {
-                Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+                Icon(settingsBackIcon(), contentDescription = stringResource(Res.string.back))
             }
         }
         Column(Modifier.weight(1f).padding(start = if (onBack == null) 0.dp else 4.dp)) {

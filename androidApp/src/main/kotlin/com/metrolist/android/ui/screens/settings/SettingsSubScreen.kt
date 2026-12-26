@@ -67,9 +67,10 @@ import com.metrolist.shared.generated.resources.beta_tag
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.singleLineMarquee
-import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.settings.LocalSettingsPageHasTopBar
+import com.metrolist.shared.ui.settings.iosSeparator
 import com.metrolist.shared.ui.settings.rememberSettingsPageScrollBehavior
+import com.metrolist.shared.ui.settings.settingsBackIcon
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import org.jetbrains.compose.resources.stringResource
@@ -101,7 +102,7 @@ fun SettingsSubScreen(
                     title = {},
                     navigationIcon = {
                         IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+                            Icon(settingsBackIcon(), contentDescription = stringResource(Res.string.back))
                         }
                     },
                     actions = actions,
@@ -115,7 +116,7 @@ fun SettingsSubScreen(
                     title = title,
                     navigationIcon = {
                         IconButton(onClick = onNavigateBack, shapes = IconButtonDefaults.shapes()) {
-                            Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.back))
+                            Icon(settingsBackIcon(), contentDescription = stringResource(Res.string.back))
                         }
                     },
                     actions = actions,
@@ -217,7 +218,6 @@ fun SettingsSubScreenGroup(
         if (items.isNotEmpty()) {
             Column(
                 modifier = Modifier.fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 items.forEachIndexed { index, item ->
                     SettingsSubScreenItemRow(
@@ -263,7 +263,8 @@ internal fun SettingsSubScreenItemRow(
                     .background(
                         color = backgroundColor,
                         shape = shape,
-                    ).tvFocusHighlight(shape)
+                    ).iosSeparator(!isLast)
+                    .tvFocusHighlight(shape)
                     .then(
                         if (item.checked != null) {
                             Modifier.toggleable(

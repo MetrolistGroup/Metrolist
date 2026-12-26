@@ -29,7 +29,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.text.input.TextFieldLineLimits
@@ -116,9 +116,9 @@ internal fun SettingsSearchField(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(56.dp)
-                .focusOutline(CircleShape, focused = isFocused),
-        shape = CircleShape,
+                .height(40.dp)
+                .focusOutline(RoundedCornerShape(10.dp), focused = isFocused),
+        shape = RoundedCornerShape(10.dp),
         color = MaterialTheme.colorScheme.surfaceContainerHighest,
     ) {
         Row(
@@ -211,7 +211,6 @@ internal fun SettingsSearchResults(
             state = listState,
             modifier = modifier.fillMaxSize().desktopArrowScroll(listState),
             contentPadding = contentPadding,
-            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             itemsIndexed(results, key = { _, result -> "${result.page.id}:${result.item?.id}" }) { index, result ->
                 SearchResultRow(
@@ -224,7 +223,7 @@ internal fun SettingsSearchResults(
             }
         }
     } else {
-        Column(modifier = modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+        Column(modifier = modifier.fillMaxWidth()) {
             results.forEachIndexed { index, result ->
                 SearchResultRow(
                     result = result,
@@ -251,11 +250,11 @@ internal fun SearchResultRow(
     Surface(
         onClick = { onResultSelected(result.page.id, result.item?.id) },
         modifier = Modifier.fillMaxWidth(),
-        shape = connectedShape(first, last, outer = 20.dp, inner = 5.dp),
+        shape = iosGroupShape(first, last),
         color = MaterialTheme.colorScheme.surfaceContainer,
     ) {
         Row(
-            modifier = Modifier.heightIn(min = 72.dp).padding(horizontal = 16.dp, vertical = 16.dp),
+            modifier = Modifier.iosSeparator(!last, 64.dp).heightIn(min = 48.dp).padding(horizontal = 16.dp, vertical = 10.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(modifier = Modifier.size(32.dp), contentAlignment = Alignment.Center) {

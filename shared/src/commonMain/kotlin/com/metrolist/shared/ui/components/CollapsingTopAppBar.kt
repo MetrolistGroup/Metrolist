@@ -36,6 +36,7 @@ import androidx.compose.ui.text.lerp
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Velocity
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.settings.LocalIosSettingsStyle
 import kotlin.math.roundToInt
 
 @OptIn(ExperimentalMaterial3Api::class, ExperimentalMaterial3ExpressiveApi::class)
@@ -50,6 +51,8 @@ fun CollapsingTopAppBar(
 ) {
     val fraction = scrollBehavior?.state?.collapsedFraction?.coerceIn(0f, 1f) ?: 0f
     val typography = MaterialTheme.typography
+    val ios = LocalIosSettingsStyle.current
+    val navigationColor = if (ios) MaterialTheme.colorScheme.primary else colors.navigationIconContentColor
     val collapsedHeight =
         maxOf(TopAppBarDefaults.LargeAppBarCollapsedHeight, with(LocalDensity.current) { typography.titleLarge.lineHeight.toDp() } + 16.dp)
     val expandedHeight =
@@ -87,7 +90,7 @@ fun CollapsingTopAppBar(
                     .windowInsetsPadding(TopAppBarDefaults.windowInsets)
                     .clipToBounds(),
             content = {
-                CompositionLocalProvider(LocalContentColor provides colors.navigationIconContentColor) {
+                CompositionLocalProvider(LocalContentColor provides navigationColor) {
                     Box(Modifier.padding(start = 4.dp)) { navigationIcon() }
                 }
                 Box {
@@ -156,7 +159,14 @@ fun CollapsingTopAppBar(
                 )
             layout(constraints.maxWidth, constraints.maxHeight) {
                 navigation.placeRelative(0, (toolbarHeight - navigation.height) / 2)
-                titlePlaceable.placeRelative(titleStart, titleY)
+                val titleX =
+                    if (ios) {
+                        val center = (constraints.maxWidth - titlePlaceable.width) / 2
+                        maxOf(titleStart, (inset + (center - inset) * fraction).roundToInt())
+                    } else {
+                        titleStart
+                    }
+                titlePlaceable.placeRelative(titleX, titleY)
                 actionsPlaceable.placeRelative(constraints.maxWidth - actionsPlaceable.width, (toolbarHeight - actionsPlaceable.height) / 2)
             }
         }

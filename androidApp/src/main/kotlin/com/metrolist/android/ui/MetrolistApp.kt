@@ -2,8 +2,6 @@
 
 package com.metrolist.android.ui
 
-import com.metrolist.android.widget.StreakWidgets
-import com.metrolist.android.streak.StreakReminderWorker
 import android.app.SearchManager
 import android.content.Context
 import android.content.Intent
@@ -182,6 +180,7 @@ import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.playback.isRunnable
 import com.metrolist.android.playback.resolveIncomingPlaybackSong
 import com.metrolist.android.playback.voiceSearchRequest
+import com.metrolist.android.streak.StreakReminderWorker
 import com.metrolist.android.ui.component.BottomSheetMenu
 import com.metrolist.android.ui.component.FloatingTopAppBar
 import com.metrolist.android.ui.component.LocalMenuState
@@ -209,11 +208,11 @@ import com.metrolist.android.ui.screens.HomeScreen
 import com.metrolist.android.ui.screens.HomeSectionScreen
 import com.metrolist.android.ui.screens.IntegrationsScreen
 import com.metrolist.android.ui.screens.LibraryScreen
-import com.metrolist.android.ui.screens.ProfileScreen
-import com.metrolist.android.ui.screens.ProfileStatsScreen
 import com.metrolist.android.ui.screens.LoginScreen
 import com.metrolist.android.ui.screens.PlaylistScreen
 import com.metrolist.android.ui.screens.PodcastScreen
+import com.metrolist.android.ui.screens.ProfileScreen
+import com.metrolist.android.ui.screens.ProfileStatsScreen
 import com.metrolist.android.ui.screens.RecognitionHistoryScreen
 import com.metrolist.android.ui.screens.RecognitionScreen
 import com.metrolist.android.ui.screens.SearchScreen
@@ -248,6 +247,7 @@ import com.metrolist.android.utils.startActivitySafely
 import com.metrolist.android.viewmodels.LibraryViewModel
 import com.metrolist.android.viewmodels.PlaybackViewModel
 import com.metrolist.android.widget.PlaylistWidgetReceiver
+import com.metrolist.android.widget.StreakWidgets
 import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.metrolist.shared.auth.AuthManager
 import com.metrolist.shared.auth.YouTubeSessionState
@@ -370,6 +370,7 @@ import com.metrolist.shared.ui.player.PlayerScreen
 import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.toHomeSection
+import com.metrolist.shared.ui.settings.IosSettingsTheme
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.theme.resolveThemeSeedColor
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -2997,10 +2998,23 @@ fun getEntryProvider(
                     requestInitialFocus = !route.isVisibleNavigationScreen(),
                     hasFocusableContent = route != Screen.EasterEgg,
                 ) {
-                    NavigationDestination(route as Screen, LocalNavAnimatedContentScope.current) { entry.Content() }
+                    NavigationDestination(route as Screen, LocalNavAnimatedContentScope.current) {
+                        if ((route as Screen).isSettingsRoute()) IosSettingsTheme { entry.Content() } else entry.Content()
+                    }
                 }
             }
         }
+    }
+
+private fun Screen.isSettingsRoute() =
+    when (this) {
+        Screen.Settings, is Screen.SettingsPage, Screen.Integrations, Screen.Discord, Screen.LastFm, Screen.ListenBrainz,
+        Screen.ListenTogetherSettings, Screen.ListenTogetherServer, Screen.ListenTogetherBlockedUsers, Screen.ListenTogetherLogs,
+        Screen.AndroidAuto, Screen.Storage, Screen.BackupRestore, Screen.PlaylistImport, Screen.Updates, Screen.UpdateDetails,
+        Screen.About, Screen.Devtools, Screen.PlaybackBenchmark,
+        -> true
+
+        else -> false
     }
 
 @Composable

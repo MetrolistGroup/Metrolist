@@ -29,6 +29,8 @@ import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.graphics.shapes.RoundedPolygon
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.settings.LocalIosSettingsStyle
+import com.metrolist.shared.ui.settings.iosGroupShape
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 
@@ -42,6 +44,7 @@ fun segmentedGroupShape(
     outer: Dp = 20.dp,
     inner: Dp = 5.dp,
 ): Shape {
+    if (LocalIosSettingsStyle.current) return iosGroupShape(isFirst, isLast)
     val spec = MaterialTheme.motionScheme.fastSpatialSpec<Dp>()
     val top by animateDpAsState(if (isFirst || pressed) outer else inner, spec, label = "segmentTop")
     val bottom by animateDpAsState(if (isLast || pressed) outer else inner, spec, label = "segmentBottom")

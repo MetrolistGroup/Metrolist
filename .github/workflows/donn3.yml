@@ -144,9 +144,9 @@ jobs:
             printf '## ✨ Donnify %s\n\n' "$TAG"
             section "🪟 Tampilan" "tampilan|ui|widget"
             section "🎧 Pemutar" "pemutar|player"
-            section "🆕 Fitur" "fitur|baru"
+            section "🆕 Fitur" "fitur|baru|feat"
             section "🛠 Perbaikan" "perbaikan|fix|bug"
-            others=$(grep -ivE '^(tampilan|ui|widget|pemutar|player|fitur|baru|perbaikan|fix|bug):' subjects.txt | sed 's/^/- /' || true)
+            others=$(grep -ivE '^(tampilan|ui|widget|pemutar|player|fitur|baru|feat|perbaikan|fix|bug):' subjects.txt | sed 's/^/- /' || true)
             if [ -n "$others" ]; then printf '### 🔧 Lainnya\n%s\n\n' "$others"; fi
             printf '### 📲 Cara pasang\nUnduh **Donnify.apk**, buka, lalu tap Install.\n'
           } > notes.md

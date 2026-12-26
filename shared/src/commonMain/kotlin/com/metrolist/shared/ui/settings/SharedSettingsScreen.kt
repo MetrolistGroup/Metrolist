@@ -154,8 +154,10 @@ fun SharedSettingsScreen(
                 }
             },
         )
-    SharedSettingsRegistryScreen(settingsHost, modifier) { settingsRevision ->
-        rememberMetrolistSettingsRegistry(settingsHost, settingsRevision)
+    IosSettingsTheme {
+        SharedSettingsRegistryScreen(settingsHost, modifier) { settingsRevision ->
+            rememberMetrolistSettingsRegistry(settingsHost, settingsRevision)
+        }
     }
 }
 
@@ -267,7 +269,7 @@ internal fun SharedSettingsRegistryScreen(
                         ) {
                             if (canNavigateBackFromSettings(pageStack, expanded = true)) {
                                 IconButton(onClick = ::closePage, shapes = IconButtonDefaults.shapes()) {
-                                    Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                                    Icon(settingsBackIcon(), stringResource(Res.string.back))
                                 }
                             }
                             AnimatedContent(
@@ -406,7 +408,7 @@ private fun CompactSettingsHome(
                                 },
                             shapes = IconButtonDefaults.shapes(),
                         ) {
-                            Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                            Icon(settingsBackIcon(), stringResource(Res.string.back))
                         }
                     }
                 },
@@ -450,16 +452,18 @@ internal fun SettingsPageScreen(
     onNavigateBack: () -> Unit,
     bottomContentPadding: Dp = 0.dp,
 ) {
-    CompactSettingsDetail(
-        page = page,
-        listState = rememberLazyListState(),
-        bottomContentPadding = bottomContentPadding,
-        pageContent = { _, _, _ -> },
-        highlightedItemId = null,
-        onBack = onNavigateBack,
-        onNavigate = {},
-        onSettingValueChanged = {},
-    )
+    IosSettingsTheme {
+        CompactSettingsDetail(
+            page = page,
+            listState = rememberLazyListState(),
+            bottomContentPadding = bottomContentPadding,
+            pageContent = { _, _, _ -> },
+            highlightedItemId = null,
+            onBack = onNavigateBack,
+            onNavigate = {},
+            onSettingValueChanged = {},
+        )
+    }
 }
 
 @Composable
@@ -494,7 +498,7 @@ private fun CompactSettingsDetail(
                             },
                         shapes = IconButtonDefaults.shapes(),
                     ) {
-                        Icon(MetrolistIcons.AutoMirrored.Filled.ArrowBack, stringResource(Res.string.back))
+                        Icon(settingsBackIcon(), stringResource(Res.string.back))
                     }
                 },
                 actions = {
@@ -565,7 +569,6 @@ private fun SettingsNavigationPane(
                 state = navigationListState,
                 modifier = Modifier.fillMaxSize().desktopArrowScroll(navigationListState),
                 contentPadding = PaddingValues(bottom = bottomContentPadding),
-                verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 registry.rootGroups.filter { it.pages.isNotEmpty() }.forEach { group ->
                     item(group.title) {
@@ -617,7 +620,7 @@ private fun SettingsHomeList(
         state = listState,
         modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
         contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(if (query.isBlank()) 16.dp else 4.dp),
+        verticalArrangement = Arrangement.spacedBy(if (query.isBlank()) 24.dp else 0.dp),
     ) {
         item("search") {
             SettingsSearchField(
@@ -771,11 +774,7 @@ private fun SettingsPageList(
                         enter = expandVertically() + fadeIn(),
                         exit = shrinkVertically() + fadeOut(),
                     ) {
-                        Box(
-                            Modifier
-                                .padding(horizontal = 16.dp)
-                                .padding(bottom = if (index == group.items.lastIndex) 0.dp else 4.dp),
-                        ) {
+                        Box(Modifier.padding(horizontal = 16.dp)) {
                             SettingsItemRow(
                                 item =
                                     if (group.enabled &&
@@ -978,22 +977,14 @@ private fun SettingsRootGroup(
     onPageSelected: (SettingsPageId) -> Unit,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Text(
-            text = group.title,
-            style = MaterialTheme.typography.titleSmall,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.Medium,
-            modifier = Modifier.padding(start = 16.dp, end = 32.dp, top = 8.dp, bottom = 12.dp),
-        )
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             group.pages.forEachIndexed { index, pageId ->
                 registry[pageId]?.let { page ->
                     SettingsNavigationRow(
                         title = page.title,
-                        subtitle = page.subtitle,
+                        tileColor = iosTileColor(pageId),
                         icon = page.icon,
                         customIcon = customPageIcons[pageId],
                         first = index == 0,
@@ -1019,8 +1010,9 @@ internal fun SettingsNavigationRow(
     iconSize: Dp = 24.dp,
     iconTint: Color? = null,
     titleFontSize: TextUnit = TextUnit.Unspecified,
+    tileColor: Color? = null,
     trailingContent: (@Composable () -> Unit)? = {
-        Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant)
+        Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = iconTint ?: if (LocalIosSettingsStyle.current) MaterialTheme.colorScheme.outline else MaterialTheme.colorScheme.onSurfaceVariant)
     },
     focusModifier: @Composable (Shape) -> Modifier = { Modifier },
 ) {
@@ -1035,27 +1027,39 @@ internal fun SettingsNavigationRow(
         modifier =
             modifier
                 .fillMaxWidth()
-                .heightIn(min = 72.dp)
+                .heightIn(min = if (tileColor != null) 48.dp else 72.dp)
                 .then(focusModifier(shape))
                 .clip(shape)
                 .background(containerColor)
+                .iosSeparator(tileColor != null && !last, 59.dp)
                 .focusOutline(shape)
                 .clickable(interactionSource = interactionSource, indication = ripple(), onClick = onClick)
-                .padding(horizontal = 16.dp, vertical = 16.dp),
+                .padding(horizontal = 16.dp, vertical = if (tileColor != null) 10.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         val resolvedIconTint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant
-        Box(
-            modifier = Modifier.size(iconSize + 8.dp),
-            contentAlignment = Alignment.Center,
-        ) {
-            if (customIcon != null) {
-                customIcon(resolvedIconTint)
-            } else {
-                Icon(icon, null, tint = resolvedIconTint, modifier = Modifier.size(iconSize))
+        if (tileColor != null) {
+            IosIconTile(tileColor) {
+                if (customIcon != null) {
+                    customIcon(Color.White)
+                } else {
+                    Icon(icon, null, tint = Color.White, modifier = Modifier.size(19.dp))
+                }
             }
+            Spacer(Modifier.width(14.dp))
+        } else {
+            Box(
+                modifier = Modifier.size(iconSize + 8.dp),
+                contentAlignment = Alignment.Center,
+            ) {
+                if (customIcon != null) {
+                    customIcon(resolvedIconTint)
+                } else {
+                    Icon(icon, null, tint = resolvedIconTint, modifier = Modifier.size(iconSize))
+                }
+            }
+            Spacer(Modifier.width(16.dp))
         }
-        Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
             Text(
                 title,
@@ -1089,14 +1093,13 @@ internal fun SettingsItemGroup(
     Column(modifier = Modifier.fillMaxWidth().alpha(if (group.enabled) 1f else 0.6f)) {
         if (showHeading && group.title.isNotBlank()) {
             Column(
-                modifier = Modifier.padding(start = horizontalPadding, end = horizontalPadding * 2, bottom = 12.dp),
+                modifier = Modifier.padding(start = horizontalPadding * 2, end = horizontalPadding * 2, bottom = 6.dp),
                 verticalArrangement = Arrangement.spacedBy(4.dp),
             ) {
                 Text(
-                    text = group.title,
+                    text = group.title.uppercase(),
                     style = MaterialTheme.typography.titleSmall,
-                    color = MaterialTheme.colorScheme.primary,
-                    fontWeight = FontWeight.Medium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.semantics { heading() },
                 )
                 group.description?.let {
@@ -1110,7 +1113,6 @@ internal fun SettingsItemGroup(
         }
         Column(
             modifier = Modifier.fillMaxWidth().padding(horizontal = horizontalPadding),
-            verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
             group.items.forEachIndexed { index, item ->
                 SettingsItemRow(
@@ -1159,10 +1161,10 @@ private fun SettingsItemRow(
     if (item.control == SettingsControl.CUSTOM) {
         Surface(
             modifier = Modifier.fillMaxWidth(),
-            shape = connectedShape(first, last, outer = 20.dp, inner = 5.dp),
+            shape = iosGroupShape(first, last),
             color = MaterialTheme.colorScheme.settingsRowContainerColor(),
         ) {
-            Box(Modifier.alpha(if (item.enabled) 1f else 0.38f)) {
+            Box(Modifier.iosSeparator(!last).alpha(if (item.enabled) 1f else 0.38f)) {
                 item.customContent?.invoke(onSettingValueChanged)
             }
         }
@@ -1177,7 +1179,11 @@ private fun SettingsItemRow(
         label = "settingsItemRow",
     )
     val titleColor by animateColorAsState(
-        if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurface,
+        when {
+            highlighted -> MaterialTheme.colorScheme.onPrimaryContainer
+            item.control == SettingsControl.ACTION -> MaterialTheme.colorScheme.primary
+            else -> MaterialTheme.colorScheme.onSurface
+        },
         label = "settingsItemTitle",
     )
     val descriptionColor by animateColorAsState(
@@ -1185,7 +1191,7 @@ private fun SettingsItemRow(
         label = "settingsItemDescription",
     )
     val valueColor by animateColorAsState(
-        if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.primary,
+        if (highlighted) MaterialTheme.colorScheme.onPrimaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
         label = "settingsItemValue",
     )
     val bringIntoViewRequester = remember { BringIntoViewRequester() }
@@ -1204,9 +1210,10 @@ private fun SettingsItemRow(
                 Modifier
                     .bringIntoViewRequester(bringIntoViewRequester)
                     .fillMaxWidth()
-                    .heightIn(min = 72.dp)
+                    .heightIn(min = 48.dp)
                     .clip(shape)
                     .background(background)
+                    .iosSeparator(!last)
                     .focusOutline(shape)
                     .then(
                         if (item.control == SettingsControl.SWITCH && item.checked != null) {
@@ -1235,10 +1242,10 @@ private fun SettingsItemRow(
                                     },
                             )
                         },
-                    ).padding(horizontal = 16.dp, vertical = 16.dp),
+                    ).padding(horizontal = 16.dp, vertical = 11.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
                         item.title,
@@ -1362,19 +1369,15 @@ private fun NavigationPaneItem(
             Modifier
                 .fillMaxWidth()
                 .heightIn(min = 64.dp)
-                .clip(connectedShape(first, last, outer = 20.dp, inner = 5.dp))
+                .clip(iosGroupShape(first, last))
                 .background(background)
+                .iosSeparator(!last, 61.dp)
                 .selectable(selected = selected, role = Role.Tab, onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 12.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Box(modifier = Modifier.size(32.dp), contentAlignment = Alignment.Center) {
-            Icon(
-                imageVector = page.icon,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-                modifier = Modifier.size(24.dp),
-            )
+        IosIconTile(iosTileColor(page.id)) {
+            Icon(page.icon, null, tint = Color.White, modifier = Modifier.size(19.dp))
         }
         Spacer(Modifier.width(16.dp))
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(2.dp)) {
@@ -1393,18 +1396,6 @@ private fun NavigationPaneItem(
         }
     }
 }
-
-internal fun connectedShape(
-    first: Boolean,
-    last: Boolean,
-    outer: Dp,
-    inner: Dp,
-) = RoundedCornerShape(
-    topStart = if (first) outer else inner,
-    topEnd = if (first) outer else inner,
-    bottomStart = if (last) outer else inner,
-    bottomEnd = if (last) outer else inner,
-)
 
 // Value labels are measured before the weighted title, so cap them to a share of the row to keep titles readable at high density.
 private fun Modifier.settingsValueWidth() =

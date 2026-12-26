@@ -414,12 +414,21 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
                 settings.glassTintStrength = 0.26f
                 settings.glassRimStrength = 0.7f
             }
-            action(id = "glassPresetObsidian", title = "Obsidian", description = "Kaca gelap monokrom khas Donnify dengan tepi perak lembut", valueLabel = activeMark("obsidian")) {
+            action(
+                id = "glassPresetObsidian",
+                title = "Obsidian",
+                description = stringResource(Res.string.ux_preset_obsidian_desc),
+                valueLabel = activeMark("obsidian"),
+            ) {
                 settings.glassBlurRadius = 20f
                 settings.glassTintStrength = 0.10f
                 settings.glassRimStrength = 1.15f
             }
-            action(id = "glassPresetReset", title = "Reset ke Default", description = "Kembalikan efek kaca ke pengaturan awal Donnify") {
+            action(
+                id = "glassPresetReset",
+                title = stringResource(Res.string.ux_preset_reset),
+                description = stringResource(Res.string.ux_preset_reset_desc),
+            ) {
                 settings.glassBlurRadius = 28f
                 settings.glassTintStrength = 0.14f
                 settings.glassRimStrength = 1f

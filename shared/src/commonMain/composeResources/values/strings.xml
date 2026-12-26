@@ -6386,4 +6386,7 @@
     <string name="badge_songs_1000_desc">Play 1000 different songs</string>
     <string name="badge_comeback">Comeback</string>
     <string name="badge_comeback_desc">Restore a broken streak</string>
+    <string name="ux_preset_obsidian_desc">Donnify dark monochrome glass with a soft silver edge</string>
+    <string name="ux_preset_reset">Reset to default</string>
+    <string name="ux_preset_reset_desc">Restore the original Donnify glass effect</string>
 </resources>

@@ -73,7 +73,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.api.artwork.CanvasContentSource
@@ -661,18 +660,18 @@ fun SettingsMainSwitch(
     val density = LocalDensity.current
     val labelHeight =
         with(density) {
-            MaterialTheme.typography.titleLarge.lineHeight
+            MaterialTheme.typography.bodyLarge.lineHeight
                 .toDp()
         }
-    val height = if (density.fontScale > 1f) (labelHeight + 32.dp).coerceAtLeast(64.dp) else 64.dp
+    val height = if (density.fontScale > 1f) (labelHeight + 32.dp).coerceAtLeast(48.dp) else 48.dp
     Row(
         modifier =
             modifier
                 .fillMaxWidth()
                 .height(height)
-                .clip(CircleShape)
-                .background(if (checked) colors.primaryContainer else colors.settingsRowContainerColor())
-                .focusOutline(CircleShape)
+                .clip(iosGroupShape(true, true))
+                .background(colors.settingsRowContainerColor())
+                .focusOutline(iosGroupShape(true, true))
                 .toggleable(
                     value = checked,
                     enabled = enabled,
@@ -683,7 +682,7 @@ fun SettingsMainSwitch(
                         haptics.toggle(it)
                         onCheckedChange(it)
                     },
-                ).padding(start = 32.dp, end = 20.dp, top = 16.dp, bottom = 16.dp),
+                ).padding(horizontal = 16.dp, vertical = 8.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(23.dp),
     ) {
@@ -691,9 +690,8 @@ fun SettingsMainSwitch(
             title,
             modifier = Modifier.weight(1f).singleLineMarquee(),
             maxLines = 1,
-            style = MaterialTheme.typography.titleLarge,
-            fontWeight = FontWeight.Medium,
-            color = (if (checked) colors.onPrimaryContainer else colors.onSurface).copy(alpha = if (enabled) 1f else 0.38f),
+            style = MaterialTheme.typography.bodyLarge,
+            color = colors.onSurface.copy(alpha = if (enabled) 1f else 0.38f),
         )
         ExpressiveSwitch(
             checked = checked,
