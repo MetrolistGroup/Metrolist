@@ -51,6 +51,7 @@ import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.utils.normalizePlaybackTempo
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -1041,6 +1042,38 @@ class PlayerConnection(
     ) {
         val playableSongs = playableQueueSongs(songs)
         if (playableSongs.isEmpty()) return
+        if (!PlaybackNetworkStateStore.current.connected) {
+            Settings.shared.pendingContinuePlayback = false
+            val generation = reserveExplicitPlaybackGeneration()
+            playWhenConnected(generation) {
+                scope.launch {
+                    val availableIds =
+                        withContext(Dispatchers.IO) {
+                            musicService
+                                ?.offlinePlayableSongIds(playableSongs.mapTo(mutableSetOf()) { it.id })
+                                .orEmpty()
+                        }
+                    if (generation != explicitPlaybackGeneration) return@launch
+                    val filtered =
+                        playableSongs.filter { song ->
+                            song.isLocal || song.id.startsWith("local_") || song.id in availableIds
+                        }
+                    val targetSongs = filtered.ifEmpty { playableSongs }
+                    playConnectedQueue(
+                        generation,
+                        targetSongs,
+                        targetSongs.indices.random(),
+                        queueTitle,
+                        finite,
+                        shuffleModeEnabled = true,
+                        playlistPage = null,
+                        songsOnly = songsOnly,
+                        startVideo = false,
+                    )
+                }
+            }
+            return
+        }
         playQueue(
             playableSongs,
             playableSongs.indices.random(),
