@@ -1,16 +1,18 @@
-- Redare a conținutului de pe YouTube Music incredibilă de rapidă și fără întreruperi
-- Suport pentru autentificarea la YouTube Music, utilizatorii neautentificați putând să se bucure, de asemenea, de aplicație
-- Design Material 3 Expressive
-- Discord Rich Presence, scrobbling prin Last.fm și Listenbrainz
-- Fără reclame
-- Ascultă împreună cu alte persoane online în timp real
-- Difuzează pe Google Cast, F-Cast, difuzoare SONOS și prin DLNA
-- Importă backupuri/playlisturi din peste alte 30+ aplicații și 6 servicii diferite
-- Recunoaștere muzicală prin Shazam
-- Furnizor rapid de versuri personalizate, traduceri ale versurilor și romanizare
-- Traduceri în peste 15 limbi
-- Suport pentru redarea video
-- Opțiuni extinse de filtrare a conținutului
-- Canvas de pe Apple Music, Spotify și YouTube Music
-- Tipuri multiple de player, miniaturi, miniplayer și fundaluri dintre care poți alege
-- ... și multe altele!
+<ul>
+<li>Redare a conținutului de pe YouTube Music incredibilă de rapidă și fără întreruperi</li>
+<li>Suport pentru autentificarea la YouTube Music, utilizatorii neautentificați putând să se bucure, de asemenea, de aplicație</li>
+<li>Design Material 3 Expressive</li>
+<li>Discord Rich Presence, scrobbling prin Last.fm și Listenbrainz</li>
+<li>Fără reclame</li>
+<li>Ascultă împreună cu alte persoane online în timp real</li>
+<li>Difuzează pe Google Cast, F-Cast, difuzoare SONOS și prin DLNA</li>
+<li>Importă backupuri/playlisturi din peste alte 30+ aplicații și 6 servicii diferite</li>
+<li>Recunoaștere muzicală prin Shazam</li>
+<li>Furnizor rapid de versuri personalizate, traduceri ale versurilor și romanizare</li>
+<li>Traduceri în peste 15 limbi</li>
+<li>Suport pentru redarea video</li>
+<li>Opțiuni extinse de filtrare a conținutului</li>
+<li>Canvas de pe Apple Music, Spotify și YouTube Music</li>
+<li>Tipuri multiple de player, miniaturi, miniplayer și fundaluri dintre care poți alege</li>
+<li>... și multe altele!</li>
+</ul>
