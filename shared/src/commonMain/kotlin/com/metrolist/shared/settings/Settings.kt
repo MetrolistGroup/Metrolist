@@ -117,6 +117,8 @@ import com.metrolist.shared.constants.FloatingTopBarKey
 import com.metrolist.shared.constants.ForceBottomNavBarKey
 import com.metrolist.shared.constants.GitHubNTransformConfigUrlKey
 import com.metrolist.shared.constants.GlobalLyricsOffsetMsKey
+import com.metrolist.shared.constants.GlobalMixBarsKey
+import com.metrolist.shared.constants.GlobalMixEnabledKey
 import com.metrolist.shared.constants.GridItemSizeKey
 import com.metrolist.shared.constants.HasNewUploadsKey
 import com.metrolist.shared.constants.HiddenHomeItemsJsonKey
@@ -570,6 +572,8 @@ class Settings(
     var crossfadeEnabled by preference(false)
     var crossfadeDuration by preference(10f)
     var crossfadeGapless by preference(true)
+    var globalMixEnabled by preference(GlobalMixEnabledKey, false)
+    var globalMixBars by preference(GlobalMixBarsKey, 4)
     private var storedOfflineMode by preference(OfflineModeKey, OfflineMode.OFF)
     var offlineMode: OfflineMode
         get() = storedOfflineMode

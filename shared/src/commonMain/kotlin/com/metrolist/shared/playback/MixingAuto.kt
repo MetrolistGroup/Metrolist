@@ -68,7 +68,9 @@ fun SongAnalysisEntity?.toMixSong(fallbackDurationSeconds: Double): MixSong {
 fun autoMixSpec(
     from: MixSong,
     to: MixSong,
+    globalMix: MixingScope.Global? = null,
 ): MixingTransitionSpec {
+    val fallbackSeconds = globalMix?.fallbackSeconds ?: TIMED_CROSSFADE_SECONDS
     val outgoing = from.edge(outgoing = true)
     val incoming = to.edge(outgoing = false)
     val outgoingBars = outgoing.bars()
@@ -81,7 +83,7 @@ fun autoMixSpec(
     ): MixingTransitionSpec? {
         // A song shorter than the usual crossfade keeps half of itself for after the blend.
         val shorter = min(outgoing.durationSeconds, incoming.durationSeconds)
-        val timed = if (shorter > 0) min(TIMED_CROSSFADE_SECONDS, shorter / 2) else TIMED_CROSSFADE_SECONDS
+        val timed = if (shorter > 0) min(fallbackSeconds, shorter / 2) else fallbackSeconds
         val overlap = if (matched) crossfadeSeconds(bars, outgoing.bpm) else timed
         val limits =
             if (matched) {
@@ -110,7 +112,7 @@ fun autoMixSpec(
     }
 
     if (pulse != null) {
-        val wanted = if (keysClash(outgoing.keyName, incoming.keyName)) 2 else 4
+        val wanted = globalMix?.bars ?: if (keysClash(outgoing.keyName, incoming.keyName)) 2 else 4
         val fits = availableBars(outgoing.bpm, min(outgoing.durationSeconds, incoming.durationSeconds))
         for (bars in fits.asReversed()) {
             if (bars <= wanted) spec(bars, matched = true)?.let { return it }

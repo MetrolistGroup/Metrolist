@@ -73,6 +73,7 @@ import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playback.CACHED_AUDIO_PROFILE_ID
 import com.metrolist.shared.playback.DESKTOP_PRELOAD_MIN_POSITION_MS
 import com.metrolist.shared.playback.IncompleteCachedAudioException
+import com.metrolist.shared.playback.MixingScope
 import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.MusicQueueSnapshot
@@ -101,11 +102,13 @@ import com.metrolist.shared.playback.enqueueSongs
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.isAudioOutputUnavailable
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
+import com.metrolist.shared.playback.globalMixScope
 import com.metrolist.shared.playback.hasSameStructure
 import com.metrolist.shared.playback.isAtPlaylistEnd
 import com.metrolist.shared.playback.isMixingTransition
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.mixingPair
+import com.metrolist.shared.playback.mixingScopeFor
 import com.metrolist.shared.playback.nextOfflineQueueIndex
 import com.metrolist.shared.playback.observePlaybackCheckpoints
 import com.metrolist.shared.playback.playbackAudioQuality
@@ -926,10 +929,8 @@ object PlayerState {
             onUnconsumedEof = { skipNext(fromEOF = true) },
             episodeResumePosition = { song, duration -> podcastResumePosition(song, duration) ?: 0L },
             allowed = { !sleepTimerStopAfterCurrentSong && repeatMode != RepeatMode.ONE && !deviceConnect.isActive },
-            mixingOriginFor = ::mixingOriginFor,
-            mixingPair = { from, to ->
-                mixingOrigin?.let { database.dao().mixingPair(it, from, to) }
-            },
+            mixingScopeFor = ::mixingScopeForNext,
+            mixingPair = { mixScope, from, to -> database.dao().mixingPair(mixScope, from, to) },
         )
     }
 
@@ -951,10 +952,11 @@ object PlayerState {
 
     internal val isMixingPlaylist get() = mixedPlaylist != null
 
-    private fun mixingOriginFor(next: SongItem): String? =
-        mixingOrigin?.takeIf { origin ->
-            !ListenTogetherState.listenTogetherManager.isInRoom.value &&
-                isMixingTransition(origin, queue.shuffleEnabled.value, currentTrack, next) { it == mixedPlaylist }
+    private fun mixingScopeForNext(next: SongItem): MixingScope? =
+        if (ListenTogetherState.listenTogetherManager.isInRoom.value) {
+            null
+        } else {
+            mixingScopeFor(mixedPlaylist, queue.shuffleEnabled.value, currentTrack, next)
         }
 
     private var localRepeatMode by mutableStateOf(RepeatMode.OFF)
@@ -2560,7 +2562,7 @@ object PlayerState {
                 player.playbackStateChanges,
                 snapshotFlow {
                     Triple(
-                        Triple(crossfadeEnabled, crossfadeDuration, mixedPlaylist),
+                        Triple(crossfadeEnabled, crossfadeDuration, mixedPlaylist to globalMixScope()),
                         Settings.shared.crossfadeGapless to repeatMode,
                         Triple(sleepTimerStopAfterCurrentSong, sleepTimerFadeOut, deviceConnect.isActive),
                     )
@@ -2584,7 +2586,7 @@ object PlayerState {
                     }
                     val gapless =
                         Settings.shared.crossfadeGapless && songsShareAlbum(currentTrack, next)
-                    val origin = mixingOriginFor(next)
+                    val origin = mixingScopeForNext(next)
                     val threshold =
                         if (crossfadeEnabled && origin == null) {
                             playbackCrossfadeDurationMs(

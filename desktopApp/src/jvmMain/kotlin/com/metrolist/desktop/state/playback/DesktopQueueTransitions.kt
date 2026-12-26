@@ -4,7 +4,7 @@ import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.playback.MixingPair
-import com.metrolist.shared.playback.MixingTransitionChanges
+import com.metrolist.shared.playback.MixingScope
 import com.metrolist.shared.playback.MusicPlayer
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.PlaybackCrossfadeController
@@ -16,7 +16,7 @@ import com.metrolist.shared.playback.automix.AutomixSources
 import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.normalizationGain
 import com.metrolist.shared.playback.playbackCrossfadeGains
-import com.metrolist.shared.settings.MixedPlaylists
+import com.metrolist.shared.playback.transitionChanges
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -43,10 +43,10 @@ internal class DesktopQueueTransitions(
     private val onSongChanged: (SongItem, PlaybackResource, String?) -> Unit,
     private val onUnconsumedEof: () -> Unit,
     private val episodeResumePosition: suspend (SongItem, Long) -> Long,
-    private val mixingOriginFor: (SongItem) -> String?,
+    private val mixingScopeFor: (SongItem) -> MixingScope?,
     private val allowed: () -> Boolean = { true },
-    /** A mixed playlist's saved transition and stored analyses for a pair. */
-    private val mixingPair: suspend (fromSongId: String, toSongId: String) -> MixingPair? = { _, _ -> null },
+    /** The saved transition, if any, and stored analyses for a pair. */
+    private val mixingPair: suspend (MixingScope, String, String) -> MixingPair? = { _, _, _ -> null },
 ) {
     private var crossfadeJob: Job? = null
     var isCrossfading = false
@@ -61,7 +61,7 @@ internal class DesktopQueueTransitions(
         set(value) {
             pendingEofState.value = value
         }
-    private var attemptedPreload: Triple<Long, Long, String?>? = null
+    private var attemptedPreload: Triple<Long, Long, MixingScope?>? = null
     private var targetKey: Long? = null
     private var targetSongId: String? = null
     private var originalSong: SongItem? = null
@@ -229,20 +229,20 @@ internal class DesktopQueueTransitions(
 
     /** The splice uses the song's own clock. A seek before its start can keep it and its preload. */
     fun keepMixForSeek(positionMs: Long): Boolean =
-        mixJob != null && hasCurrentTarget() && matchesMixingOrigin() &&
+        mixJob != null && hasCurrentTarget() && matchesMixingScope() &&
             armedAutomix?.let { !armedMixStale && positionMs < it.fadeStartMs } != false
 
     fun resumeMixHandoff() {
         preloadToken?.let(player::allowContinuousTransition)
     }
 
-    private fun matchesMixingOrigin(): Boolean = attemptedPreload?.third == queue.peekNext()?.let(mixingOriginFor)
+    private fun matchesMixingScope(): Boolean = attemptedPreload?.third == queue.peekNext()?.let(mixingScopeFor)
 
     fun queueChanged() {
         if (targetKey == null) return
         if (allowed() && hasCurrentTarget()) {
             // Shuffle or playlist membership can change even when the next occurrence stays put.
-            if (isCrossfading || matchesMixingOrigin()) return
+            if (isCrossfading || matchesMixingScope()) return
             if (!player.releaseOutputHandoff(preserveStartedMix = !ListenTogetherState.listenTogetherManager.isInRoom.value)) return
         }
         val ended = pendingEof
@@ -261,15 +261,15 @@ internal class DesktopQueueTransitions(
         next: SongItem,
         gapless: Boolean,
         fadeDurationMs: Long = (Settings.shared.crossfadeDuration * 1_000f).toLong(),
-        mixingOrigin: String? = null,
+        mixScope: MixingScope? = null,
     ) {
         queueChanged()
         if (!allowed()) return
         val state = queue.state.value
         val target = state.entries.getOrNull(state.currentIndex + 1)?.takeIf { it.song == next } ?: return
         val instanceId = player.currentPlaybackInstanceId
-        val attempt = Triple(instanceId, target.key, mixingOrigin)
-        if (attemptedPreload == attempt || mixingOrigin != mixingOriginFor(next)) return
+        val attempt = Triple(instanceId, target.key, mixScope)
+        if (attemptedPreload == attempt || mixScope != mixingScopeFor(next)) return
         if (preloadJob != null) {
             if (isCrossfading || !player.releaseOutputHandoff(preserveStartedMix = true)) return
             cancel()
@@ -278,7 +278,7 @@ internal class DesktopQueueTransitions(
         targetKey = target.key
         targetSongId = target.song.id
         val videoId = player.currentPlaybackResource.value?.videoId ?: player.currentSong.value?.id
-        val crossfades = mixingOrigin == null && !gapless && Settings.shared.crossfadeEnabled && fadeDurationMs > 0L
+        val crossfades = mixScope == null && !gapless && Settings.shared.crossfadeEnabled && fadeDurationMs > 0L
         preloadInstanceId = instanceId
         preloadJob =
             scope.launch {
@@ -314,9 +314,9 @@ internal class DesktopQueueTransitions(
                 } else {
                     player.allowContinuousTransition(token)
                 }
-                if (mixingOrigin == null) return@launch
+                if (mixScope == null) return@launch
                 val from = queue.currentItem() ?: return@launch
-                val edits = MixingTransitionChanges.forPair(mixingOrigin, from.id, next.id, includeCurrent = attempt != plainOnlyAttempt)
+                val edits = mixScope.transitionChanges(from.id, next.id, includeCurrent = attempt != plainOnlyAttempt)
                 val current = player.currentPlaybackResource.value ?: return@launch
                 val ratios = snapshotFlow { resource.normalizationGain() / current.normalizationGain() }
                 var armedRequest: Pair<Int, Float>? = null
@@ -342,9 +342,9 @@ internal class DesktopQueueTransitions(
                                     preloadToken = null
                                     preloadToken = prepare(0L)?.also { player.allowContinuousTransition(it) } ?: return@mix
                                 }
-                                MixingAnalysis.awaitPair(mixingOrigin, from, next)
-                                if (!MixedPlaylists.isMixed(mixingOrigin)) return@mix
-                                val transition = prepareAutomix(resource, next, instanceId, ratio) ?: return@mix
+                                MixingAnalysis.awaitPair(mixScope, from, next)
+                                if (mixingScopeFor(next) != mixScope) return@mix
+                                val transition = prepareAutomix(resource, from, next, instanceId, ratio, mixScope) ?: return@mix
                                 val deadline = minOf(armedAutomix?.fadeStartMs ?: Long.MAX_VALUE, transition.fadeStartMs)
                                 if (player.currentPlaybackPositionMs() >= deadline - AUTOMIX_REPLACE_LEAD_MS ||
                                     !player.releaseOutputHandoff(preserveStartedMix = true)
@@ -354,7 +354,7 @@ internal class DesktopQueueTransitions(
                                 armedAutomix = null
                                 preloadToken = null
                                 var mixToken = prepare(transition.nextStartMs)
-                                if (mixToken != null && allowed() && hasCurrentTarget() && mixingOriginFor(next) == mixingOrigin &&
+                                if (mixToken != null && allowed() && hasCurrentTarget() && mixingScopeFor(next) == mixScope &&
                                     player.armAutomixSplice(mixToken, transition, ratio)
                                 ) {
                                     armedAutomix = transition
@@ -381,24 +381,35 @@ internal class DesktopQueueTransitions(
 
     private suspend fun prepareAutomix(
         nextResource: PlaybackResource,
+        from: SongItem,
         next: SongItem,
         instanceId: Long,
         incomingGain: Float,
+        mixScope: MixingScope,
     ): AutomixTransition? {
         if (nextResource.hasVideo) return null
+        if (mixScope is MixingScope.Global &&
+            (player.currentPlaybackResource.value?.videoId != (from.originalQueueItemId ?: from.id) ||
+                nextResource.videoId != (next.originalQueueItemId ?: next.id))
+        ) {
+            return null
+        }
         return Automix.renderForQueue(
             current = player.currentPlaybackResource.value,
             next = nextResource,
-            // The queue keeps the playlist's own song; playback may have swapped it for an audio counterpart with another id.
-            pair = { (queue.currentItem() ?: player.currentSong.value)?.let { mixingPair(it.id, next.id) } },
+            // Use the queued pair, not a different occurrence that may become current while rendering.
+            pair = { mixingPair(mixScope, from.id, next.id) },
             outgoingFile = { AutomixSources.file(it) },
             incomingFile = { AutomixSources.file(nextResource) },
             playbackPosition = player.currentPosition,
             positionMs = { player.currentPosition.value },
-            isCurrent = { allowed() && hasCurrentTarget() && player.currentPlaybackInstanceId == instanceId },
+            isCurrent = {
+                allowed() && hasCurrentTarget() && player.currentPlaybackInstanceId == instanceId && mixingScopeFor(next) == mixScope
+            },
             lead = AUTOMIX_REPLACE_LEAD_MS,
             outputSampleRate = { player.outputSampleRate },
             incomingGain = incomingGain,
+            globalMix = mixScope as? MixingScope.Global,
         )
     }
 

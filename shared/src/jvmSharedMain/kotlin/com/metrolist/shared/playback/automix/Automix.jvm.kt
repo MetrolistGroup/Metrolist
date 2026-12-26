@@ -8,6 +8,7 @@ import com.metrolist.shared.playback.AnalysisDeferredException
 import com.metrolist.shared.playback.MixSong
 import com.metrolist.shared.playback.MixingAnalysisQueue
 import com.metrolist.shared.playback.MixingPair
+import com.metrolist.shared.playback.MixingScope
 import com.metrolist.shared.playback.MixingTransitionSpec
 import com.metrolist.shared.playback.MusicQueueState
 import com.metrolist.shared.playback.UnsupportedMixSongException
@@ -148,6 +149,7 @@ actual object Automix {
         lead: Long,
         outputSampleRate: () -> Int?,
         incomingGain: Float = next.normalizationGain() / current.normalizationGain(),
+        globalMix: MixingScope.Global? = null,
     ): AutomixTransition? {
         fun skip(reason: String): AutomixTransition? {
             Logger.d(TAG, "Mix skipped for ${next.videoId}: $reason")
@@ -168,7 +170,7 @@ actual object Automix {
                 withContext(Dispatchers.Default) {
                     val spec =
                         songs?.spec ?: if (songs?.outgoing?.waveform != null && songs.incoming?.waveform != null) {
-                            autoMixSpec(songs.outgoing.toMixSong(0.0), songs.incoming.toMixSong(0.0))
+                            autoMixSpec(songs.outgoing.toMixSong(0.0), songs.incoming.toMixSong(0.0), globalMix)
                         } else {
                             null
                         }
@@ -191,6 +193,7 @@ actual object Automix {
                                 songs,
                                 planned,
                                 timing,
+                                globalMix,
                             )
                         }
                     }
@@ -221,6 +224,7 @@ actual object Automix {
         pair: MixingPair?,
         planned: MixingTransitionSpec?,
         timing: Timing?,
+        globalMix: MixingScope.Global?,
     ): AutomixTransition? {
         val started = System.nanoTime()
         val key =
@@ -232,6 +236,7 @@ actual object Automix {
                 incomingGain,
                 outputSampleRate,
                 planned,
+                globalMix,
             )
         latestMix?.takeIf { it.first == key }?.let { return it.second }
         try {
@@ -240,7 +245,7 @@ actual object Automix {
                 timing?.let { AutomixWindow.around(it.incomingStart..it.incomingSeconds(it.handoff), margin = 1.0) } ?: AutomixWindow.HEAD
             val outgoing = decodeAutomixTrack(outgoingFile, outputSampleRate, outgoingWindow, isCancelled)
             val incoming = decodeAutomixTrack(incomingFile, outputSampleRate, incomingWindow, isCancelled)
-            val spec = planned ?: autoMixSpec(outgoing.mixSong(pair?.outgoing), incoming.mixSong(pair?.incoming))
+            val spec = planned ?: autoMixSpec(outgoing.mixSong(pair?.outgoing), incoming.mixSong(pair?.incoming), globalMix)
             val transition =
                 engine.renderTransition(
                     spec,

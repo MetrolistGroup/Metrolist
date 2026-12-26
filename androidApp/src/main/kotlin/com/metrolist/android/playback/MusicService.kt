@@ -742,9 +742,9 @@ class MusicService :
                 musicVideoResolver = musicVideoResolver,
                 queue = queueCoordinator,
                 isCasting = { pendingCastHandoffs > 0 || castManager.state.value.status != CastConnectionStatus.DISCONNECTED },
-                mixingPair = { playlistId, from, to ->
-                    mixingAnalysis.enqueueAndAwait(playlistId, listOf(from, to))
-                    database.dao().mixingPair(playlistId, from.id, to.id)
+                mixingPair = { mixScope, from, to ->
+                    mixingAnalysis.enqueueAndAwait(mixScope, listOf(from, to))
+                    database.dao().mixingPair(mixScope, from.id, to.id)
                 },
                 fetchPlaybackResource = { song, wantVideo, readSpanProbe ->
                     fetchPlaybackResource(song, wantVideo, readSpanProbe).resource

@@ -92,6 +92,7 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
+import com.metrolist.shared.playback.globalMixScope
 import com.metrolist.shared.playback.normalizationGain
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.playback.playbackCrossfadeGains
@@ -431,7 +432,9 @@ class ExoPlaybackPlayer(
 
     override var mixingOrigin by mutableStateOf<String?>(null)
 
-    private fun isMixQueue(): Boolean = mixingOrigin?.let(MixedPlaylists::isMixed) == true
+    private fun isMixQueue(): Boolean = mixingOrigin?.let(MixedPlaylists::isMixed) == true || globalMixScope() != null
+
+    private fun hasMixingPair(): Boolean = queue.peekNext()?.let { isMixingPair(currentSong.value, it) } == true
 
     /** The preload that starts where an armed Automix splice hands over. */
     private var automixToken: AndroidPlaybackPlayer.PlaybackPreloadToken? = null
@@ -1405,7 +1408,7 @@ class ExoPlaybackPlayer(
             completePlaybackAtEof(outgoingPositionMs)
             return
         }
-        if (automixTransition?.let { target < it.fadeStartMs } == true && (isShuffleEnabled || !isMixQueue())) {
+        if (automixTransition?.let { target < it.fadeStartMs } == true && !hasMixingPair()) {
             cancelNextInternal()
             applyAudioPreferences()
         }
@@ -1483,7 +1486,7 @@ class ExoPlaybackPlayer(
         val mixing = isMixQueue()
         val inBlend = nextStarted || automixTransition?.let { getRealtimePositionMs() >= it.fadeStartMs } == true
         val reselect =
-            splice != null && splice.mixing != mixing && mixingOrigin != null && activeMediaSource is AutomixMediaSource &&
+            splice != null && splice.mixing != mixing && activeMediaSource is AutomixMediaSource &&
                 !queueTrackChangePending && (exo.playbackState == Player.STATE_READY || exo.playbackState == Player.STATE_BUFFERING)
         // Mix turned on during a song starts with the next one, because only a mixed queue opens sources that can be spliced.
         val unprepared = mixing && activeMediaSource !is AutomixMediaSource
@@ -2086,7 +2089,7 @@ class ExoPlaybackPlayer(
             }
             val mixing = isMixQueue()
             if (spliceProcessors[exo]?.mixing != mixing) applyAudioPreferences()
-            val mixPair = mixing && queue.peekNext()?.let { isMixingPair(currentSong.value, it) } == true
+            val mixPair = mixing && hasMixingPair()
             val gapless =
                 startPaused && positionMs == 0L && !resource.hasVideo && !resource.isLive &&
                     currentResource?.hasVideo == false && currentResource?.isLive == false &&
@@ -2682,7 +2685,7 @@ class ExoPlaybackPlayer(
         val cancelMix =
             automixTransition?.let {
                 automixOutgoingKey != currentQueueEntryKey() ||
-                    ((isShuffleEnabled || mixingOrigin == null) && getRealtimePositionMs() < it.fadeStartMs)
+                    (!hasMixingPair() && getRealtimePositionMs() < it.fadeStartMs)
             } == true
         if (cancelMix ||
             isPreloadedQueueTargetChanged(nextToken, queue.peekNext()?.id) ||

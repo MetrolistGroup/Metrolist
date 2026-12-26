@@ -19,6 +19,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import com.metrolist.shared.generated.resources.*
+import com.metrolist.shared.playback.MIXING_BAR_COUNTS
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.settings.KeepScreenOnMode
 import com.metrolist.shared.settings.LoudnessLevel
@@ -286,9 +287,33 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 settings.crossfadeEnabled = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
+            val globalMix = Automix.isSupported && settings.globalMixEnabled
+            if (Automix.isSupported) {
+                switch(
+                    id = "globalMixEnabled",
+                    title = stringResource(Res.string.global_mix),
+                    description = stringResource(Res.string.global_mix_desc),
+                    checked = settings.globalMixEnabled,
+                    enabled = settings.crossfadeEnabled,
+                ) { settings.globalMixEnabled = it }
+                val barChoices =
+                    MIXING_BAR_COUNTS.map { bars ->
+                        SettingsChoice(bars.toString(), pluralStringResource(Res.plurals.mixing_bars, bars, bars))
+                    }
+                val selectedBars = barChoices.firstOrNull { it.id == settings.globalMixBars.toString() } ?: barChoices[1]
+                choice(
+                    id = "globalMixBars",
+                    title = stringResource(Res.string.global_mix_length),
+                    description = stringResource(Res.string.global_mix_length_desc),
+                    valueLabel = selectedBars.label,
+                    choices = barChoices,
+                    selectedChoiceId = selectedBars.id,
+                    enabled = settings.crossfadeEnabled && globalMix,
+                ) { settings.globalMixBars = it.toInt() }
+            }
             inlineSlider(
                 id = "crossfadeDuration",
-                title = stringResource(Res.string.crossfade_duration),
+                title = stringResource(if (globalMix) Res.string.global_mix_fallback_duration else Res.string.crossfade_duration),
                 valueLabel =
                     pluralStringResource(
                         Res.plurals.seconds,
@@ -299,7 +324,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 defaultValue = settings.defaultValue(settings::crossfadeDuration),
                 range = 1f..15f,
                 steps = 13,
-                enabled = settings.crossfadeEnabled,
+                enabled = settings.crossfadeEnabled && !globalMix,
             ) {
                 settings.crossfadeDuration = it.roundToInt().toFloat()
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)

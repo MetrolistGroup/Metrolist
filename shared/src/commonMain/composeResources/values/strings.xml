@@ -3427,6 +3427,11 @@
     <string name="mixing_style_fx_11">Echo 1 out end</string>
     <!-- Translators: Switch in the transition editor that keeps both songs on the same beat (time-stretching the next song). -->
     <string name="mixing_beat_match">Beat matching</string>
+    <string name="global_mix">Beat-matched transitions</string>
+    <string name="global_mix_desc">Automatically mix tracks in the current queue, including shuffle and autoplay. Saved playlist transitions take precedence.</string>
+    <string name="global_mix_length">Mix transition length</string>
+    <string name="global_mix_length_desc">Four beats per bar. Short tracks may use fewer bars; incompatible tempos use the saved seconds duration.</string>
+    <string name="global_mix_fallback_duration">Fallback crossfade duration</string>
     <string name="mixing_finding_beats">Still finding the beats. Matching starts once they are known</string>
     <string name="mixing_no_match_here">No beat match here. Try another starting point</string>
     <!-- Translators: Explanation shown when two songs' tempos are too far apart to keep them on the same beat. -->
