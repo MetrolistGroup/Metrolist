@@ -341,7 +341,9 @@ internal fun canSwapToAudioCounterpart(
     networkConnected: Boolean,
     remotePlaybackActive: Boolean = false,
     guestPlaybackLocked: Boolean = false,
-): Boolean = videoPlaybackEnabled && networkConnected && !remotePlaybackActive && !guestPlaybackLocked
+    // Mix saves beats and transition times for the playlist's own recording, which can differ in length from the album track.
+    mixed: Boolean = false,
+): Boolean = videoPlaybackEnabled && networkConnected && !remotePlaybackActive && !guestPlaybackLocked && !mixed
 
 internal fun isQueuePlaybackModeCurrent(
     song: SongItem,

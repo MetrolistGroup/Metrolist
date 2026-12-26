@@ -2,6 +2,8 @@ package com.metrolist.shared.playback
 
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.LoudnessLevel
+import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlin.math.PI
@@ -16,6 +18,8 @@ data class PlaybackCrossfadeState<T>(
     val positionMs: Long = 0L,
     val durationMs: Long = 0L,
     val outgoingSong: T? = null,
+    /** A Mix blend rather than an ordinary crossfade. */
+    val isMix: Boolean = false,
 )
 
 class PlaybackCrossfadeController<T> {
@@ -27,6 +31,7 @@ class PlaybackCrossfadeController<T> {
         outgoingSong: T? = null,
         positionMs: Long = 0L,
         durationMs: Long = 0L,
+        isMix: Boolean = false,
     ) {
         mutableState.value =
             PlaybackCrossfadeState(
@@ -35,6 +40,7 @@ class PlaybackCrossfadeController<T> {
                 positionMs = positionMs.coerceAtLeast(0L),
                 durationMs = durationMs.coerceAtLeast(0L),
                 outgoingSong = outgoingSong,
+                isMix = isMix,
             )
     }
 
@@ -164,3 +170,12 @@ fun playbackOutputGain(
     (requestedVolume.coerceIn(0f, 1f) * normalizationGain.coerceAtLeast(0f)).coerceAtMost(1f) *
         sleepTimerGain.coerceIn(0f, 1f) *
         transitionGain.coerceIn(0f, 1f)
+
+/** The resource's loudness gain under the current normalization settings. */
+fun PlaybackResource?.normalizationGain(): Float =
+    playbackNormalizationGain(
+        loudnessDb = this?.loudnessDb,
+        enabled = Settings.shared.audioNormalization,
+        level = Settings.shared.loudnessLevel,
+        perceptualLoudnessDb = this?.perceptualLoudnessDb,
+    )

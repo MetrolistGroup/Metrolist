@@ -253,6 +253,21 @@ class DeviceConnectRemote(
         }
     }
 
+    /** Pauses the followed device and stops following it. */
+    fun stopTarget() {
+        enqueue {
+            if (!isFollowing) return@enqueue
+            val session = state.value.sessionId
+            state.value.targetId?.let {
+                // RELEASE alone pauses the player, but a track that is still loading for another controller would start again.
+                val pause = DcPlaybackCommand(DcPlaybackAction.PAUSE)
+                val _ = send(it, DcSyncMessage(DcSyncMessageType.COMMAND, sessionId = session, command = pause))
+                val _ = send(it, DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = session, pause = true))
+            }
+            endSession(pause = true)
+        }
+    }
+
     fun discoverPlayback() {
         enqueue {
             if (isFollowing || transferBlocked()) return@enqueue

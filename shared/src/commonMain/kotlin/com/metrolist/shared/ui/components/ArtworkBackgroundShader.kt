@@ -5,6 +5,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -145,6 +146,15 @@ internal fun artworkLegacyBlurRadius(
     textureHeight: Int,
 ): Int = (artworkBlurBucket(radiusPx, displayedHeight) * textureHeight.toFloat() / ARTWORK_TEXTURE_SIZE).toInt().coerceAtLeast(1)
 
+@Immutable
+internal data class ArtworkCropRect(
+    val x: Float,
+    val y: Float,
+    val width: Float,
+    val height: Float,
+)
+
+@Immutable
 internal data class ArtworkBackdropStyle(
     val blurRadiusPx: Float,
     val scrimAlpha: Float = 0f,
@@ -153,7 +163,7 @@ internal data class ArtworkBackdropStyle(
     val mirrorSeam: Float = 0f,
     val mirrorFadeStart: Float = 0f,
     val pendingScrimAlpha: Float = scrimAlpha,
-    val cropOverride: FloatArray? = null,
+    val cropOverride: ArtworkCropRect? = null,
 )
 
 internal fun artworkCrop(
@@ -161,9 +171,19 @@ internal fun artworkCrop(
     height: Float,
     ratio: Float,
     style: ArtworkBackdropStyle,
+    fullWidth: Float = width,
+    fullHeight: Float = height,
 ): FloatArray {
-    if (style.cropOverride != null) {
-        return style.cropOverride
+    val override = style.cropOverride
+    if (override != null) {
+        val scaleX = if (fullWidth > 0f) width / fullWidth else 1f
+        val scaleY = if (fullHeight > 0f) height / fullHeight else 1f
+        return floatArrayOf(
+            override.x * scaleX,
+            override.y * scaleY,
+            override.width * scaleX,
+            override.height * scaleY,
+        )
     }
     val imageHeight = if (style.mirrorSeam > 0f) height * style.mirrorSeam else max(height, width / ratio)
     val imageWidth = imageHeight * ratio
@@ -199,7 +219,7 @@ internal fun BlurredArtworkBackground(
     mirrorSeam: Float = 0f,
     mirrorFadeStart: Float = 0f,
     pendingScrimAlpha: Float = scrimAlpha,
-    cropOverride: FloatArray? = null,
+    cropOverride: ArtworkCropRect? = null,
 ) {
     PlatformArtworkBackgroundCanvas(
         artwork,

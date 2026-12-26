@@ -1,15 +1,25 @@
 package com.metrolist.shared.backup
 
 import androidx.sqlite.execSQL
+import com.metrolist.shared.constants.DatabaseLikesRecoveryVersionKey
+import com.metrolist.shared.db.DATABASE_VERSION
 import com.metrolist.shared.db.JdbcSQLiteDriver
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.Event
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.PlaylistSongMap
 import com.metrolist.shared.db.entities.SongEntity
 import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.settings.PortableSetting
+import com.metrolist.shared.settings.PortableSettings
+import com.metrolist.shared.settings.SettingType
+import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.SongLikeState
+import com.russhwolf.settings.MapSettings
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
+import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.json.Json
 import okio.Buffer
 import java.io.ByteArrayOutputStream
@@ -18,6 +28,7 @@ import java.nio.file.Files
 import java.util.zip.ZipEntry
 import java.util.zip.ZipOutputStream
 import kotlin.test.AfterTest
+import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -30,8 +41,15 @@ import kotlin.test.assertTrue
 class ForeignLibraryImportTest {
     private val directory = Files.createTempDirectory("foreign-import").toFile()
 
+    @BeforeTest
+    fun setUp() {
+        Settings.replaceSharedForTest(Settings(MapSettings()))
+        SongLikeState.refreshFromSettings()
+    }
+
     @AfterTest
     fun cleanUp() {
+        Settings.replaceSharedForTest(null)
         directory.deleteRecursively()
     }
 
@@ -616,6 +634,104 @@ class ForeignLibraryImportTest {
     }
 
     @Test
+    fun metrolistBackupAddsOnlyWhatThisDeviceIsMissing() =
+        runBlocking {
+            val first = "aaaaaaaaaaa"
+            val second = "bbbbbbbbbbb"
+            val shared = Event(songId = first, timestamp = at(1), playTime = 60_000)
+            val synced =
+                Event(
+                    songId = first,
+                    timestamp = at(10),
+                    playTime = 0,
+                    playTimeKnown = false,
+                    source = "YOUTUBE",
+                    remoteFeedbackToken = "source-token",
+                    remoteSynced = true,
+                    remoteAccountKey = "account",
+                )
+            val source = directory.resolve("other-device.db")
+            withDestination(source) { database ->
+                val dao = database.dao()
+                dao.upsert(SongEntity(id = first, title = "First", totalPlayTime = 100_000))
+                dao.upsert(SongEntity(id = second, title = "Unliked later", liked = true, inLibrary = at(1)))
+                dao.insert(shared)
+                dao.insert(shared.copy(timestamp = at(2), playTime = 40_000, utcOffsetMinutes = 60))
+                repeat(2) { dao.insert(synced.copy(remoteOrder = -it, remoteFeedbackToken = "source-token-$it")) }
+                // Databases older than version 60 have neither a token nor an order for these.
+                repeat(2) { dao.insert(synced.copy(timestamp = at(11), remoteFeedbackToken = null)) }
+                dao.insert(PlaylistEntity(id = "LPshared01", name = "Renamed there", isLocal = true))
+                dao.insert(PlaylistSongMap(playlistId = "LPshared01", songId = second))
+                dao.insert(PlaylistEntity(id = "LPsource01", name = "Only there", isLocal = true))
+                dao.insert(PlaylistSongMap(playlistId = "LPsource01", songId = first))
+                dao.insert(PlaylistEntity(name = "Opened once", browseId = "PLopened", bookmarkedAt = null))
+            }
+            val edited = SongItem("ccccccccccc", "Edited title", null, emptyList(), null, canonicalTitle = "Settings like")
+            val likes = Json.encodeToString(listOf(edited))
+            val settings =
+                PortableSettings(
+                    entries =
+                        listOf(
+                            PortableSetting(LIKED_SONGS_SETTING_KEY, SettingType.STRING, likes),
+                            PortableSetting(DatabaseLikesRecoveryVersionKey, SettingType.INT, "4"),
+                        ),
+                )
+
+            fun backup(databaseVersion: Int): ByteArray {
+                val archive = ByteArrayOutputStream()
+                ZipOutputStream(archive).use { zip ->
+                    val manifest = BackupManifest(platform = BackupPlatform.ANDROID, databaseVersion = databaseVersion)
+                    zip.putNextEntry(ZipEntry(BACKUP_MANIFEST_ENTRY))
+                    zip.write(Json.encodeToString(manifest).encodeToByteArray())
+                    zip.putNextEntry(ZipEntry(BACKUP_SETTINGS_ENTRY))
+                    zip.write(Json.encodeToString(settings).encodeToByteArray())
+                    zip.putNextEntry(ZipEntry(BACKUP_DATABASE_ENTRY))
+                    zip.write(source.readBytes())
+                }
+                return archive.toByteArray()
+            }
+
+            withDestination { database ->
+                val dao = database.dao()
+
+                suspend fun merge(databaseVersion: Int = DATABASE_VERSION) =
+                    database.importForeignBackup(backup(databaseVersion).inputStream(), directory.resolve("staging"), JdbcSQLiteDriver())
+
+                dao.upsert(SongEntity(id = first, title = "First", totalPlayTime = 90_000))
+                dao.insert(shared)
+                dao.insert(shared.copy(timestamp = at(3), playTime = 30_000))
+                // The same YouTube play, synced here under another token.
+                dao.insert(synced.copy(remoteFeedbackToken = "local-token"))
+                dao.insert(PlaylistEntity(id = "LPshared01", name = "Named here", isLocal = true))
+
+                assertFailsWith<BackupValidationException> { merge(DATABASE_VERSION + 1) }
+                assertEquals(3, dao.eventCount().first())
+
+                val summary = merge()
+                assertEquals(1, summary.likes)
+                assertEquals(4, summary.plays)
+                val liked = assertNotNull(dao.getSongById("ccccccccccc")).song
+                assertTrue(liked.liked)
+                assertEquals("Settings like", liked.title)
+                assertFalse(assertNotNull(dao.getSongById(second)).song.liked)
+                assertEquals(130_000, assertNotNull(dao.getSongById(first)).song.totalPlayTime)
+                val events = dao.events().first().map { it.event }
+                assertEquals(listOf(at(1), at(2), at(3)), events.filter { it.source == "LOCAL" }.map { it.timestamp }.sorted())
+                assertEquals(60, events.single { it.timestamp == at(2) }.utcOffsetMinutes)
+                assertEquals(List(4) { "account" }, events.filter { it.source == "YOUTUBE" }.map { it.remoteAccountKey })
+                assertEquals(
+                    mapOf("LPshared01" to "Named here", "LPsource01" to "Only there"),
+                    dao.allPlaylists().first().associate { it.id to it.name },
+                )
+                assertEquals(listOf(second), playlistSongIds(database, "LPshared01"))
+
+                assertEquals(0, merge().plays)
+                assertEquals(130_000, assertNotNull(dao.getSongById(first)).song.totalPlayTime)
+                assertEquals(2, dao.allPlaylists().first().size)
+            }
+        }
+
+    @Test
     fun durationTextParsing() {
         assertEquals(59, parseDurationText("0:59"))
         assertEquals(3723, parseDurationText("1:02:03"))
@@ -634,8 +750,13 @@ class ForeignLibraryImportTest {
 
     private fun read(file: File): ForeignLibrary = JdbcSQLiteDriver().open(file.absolutePath).use { it.readForeignLibrary() }
 
-    private suspend fun withDestination(block: suspend (MusicDatabase) -> Unit) {
-        val database = getDatabaseBuilder(directory.resolve("metrolist.db")).build()
+    private fun at(day: Int) = LocalDateTime(2025, 1, day, 12, 0)
+
+    private suspend fun withDestination(
+        file: File = directory.resolve("metrolist.db"),
+        block: suspend (MusicDatabase) -> Unit,
+    ) {
+        val database = getDatabaseBuilder(file).build()
         try {
             block(database)
         } finally {

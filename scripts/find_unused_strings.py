@@ -22,7 +22,8 @@ CATALOG = Path("shared/src/commonMain/composeResources")
 KINDS = {"string", "plurals", "string-array"}
 SKIP_DIRS = {".git", ".gradle", ".kotlin", ".idea", "build", "node_modules", "__pycache__", ".venv", "metroproto", "libopus"}
 SKIP_FILES = {".git", "find_unused_strings.py", "test_find_unused_strings.py"}
-PREFIX = re.compile(r'''["']([a-z][a-z0-9_]*)(?=\$|\{|%|\\\(|["']\s*\+|["']\s*\.\s*(?:format|formatted)\s*\()''')
+# Two characters or more, because D-Bus signatures such as "a{sv}" look like a one-letter prefix.
+PREFIX = re.compile(r'''["']([a-z][a-z0-9_]+)(?=\$|\{|%|\\\(|["']\s*\+|["']\s*\.\s*(?:format|formatted)\s*\()''')
 XML_REFERENCE = re.compile(r"@(?:[\w.]+:)?(?:string|plurals|array)/([\w]+)")
 
 

@@ -15,6 +15,7 @@ import com.metrolist.shared.utils.isCrashReportingAvailable
 import com.metrolist.shared.utils.sanitizeBreadcrumb
 import com.metrolist.shared.utils.sanitizeSentryEvent
 import com.metrolist.shared.utils.sendPlaybackClientStats
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import io.sentry.Attachment
 import io.sentry.Sentry
 import io.sentry.SentryLevel
@@ -117,6 +118,7 @@ internal fun configureDesktopSentry(
     options.setTag("desktop.os_version", System.getProperty("os.version"))
     options.setTag("desktop.arch", System.getProperty("os.arch"))
     options.isAttachServerName = false
+    options.setTransportGate { !PlaybackNetworkStateStore.blocked.value }
     options.isEnableUncaughtExceptionHandler = true
     options.isEnableAutoSessionTracking = false
     options.addInAppInclude("com.metrolist")

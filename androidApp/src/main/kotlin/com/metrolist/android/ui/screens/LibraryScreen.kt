@@ -29,11 +29,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.text.KeyboardOptions
-import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.clearText
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.DropdownMenuGroup
@@ -42,7 +39,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.MenuDefaults
-import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.pulltorefresh.PullToRefreshBox
@@ -64,20 +60,14 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.focus.FocusDirection
-import androidx.compose.ui.focus.onFocusChanged
-import androidx.compose.ui.input.key.Key
-import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
-import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.platform.LocalFocusManager
-import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewModelScope
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.extensions.isInternetConnected
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
@@ -85,6 +75,7 @@ import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.component.SwipeGestureHandler
 import com.metrolist.android.ui.component.tabContentTopPadding
 import com.metrolist.android.ui.components.handleItemClick
+import com.metrolist.android.ui.components.rememberPlaylistCoverPicker
 import com.metrolist.android.ui.menu.AlbumMenu
 import com.metrolist.android.ui.menu.ArtistMenu
 import com.metrolist.android.ui.menu.CollectionExportDialog
@@ -108,16 +99,16 @@ import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.create_playlist
 import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.delete_playlist_question
+import com.metrolist.shared.generated.resources.edit_playlist_cover
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.hide_from_library
 import com.metrolist.shared.generated.resources.import_playlist
 import com.metrolist.shared.generated.resources.local_playlist
 import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.generated.resources.new_playlist
+import com.metrolist.shared.generated.resources.playlist_cover_updated
 import com.metrolist.shared.generated.resources.playlist_name
 import com.metrolist.shared.generated.resources.remove_from_library
-import com.metrolist.shared.generated.resources.rename
-import com.metrolist.shared.generated.resources.rename_playlist
 import com.metrolist.shared.generated.resources.share_album
 import com.metrolist.shared.generated.resources.share_artist
 import com.metrolist.shared.generated.resources.share_playlist
@@ -147,6 +138,8 @@ import com.metrolist.shared.ui.components.FabMenuPopup
 import com.metrolist.shared.ui.components.LibraryItemContainer
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PlaylistDeleteConfirmation
+import com.metrolist.shared.ui.components.PlaylistEditDialog
+import com.metrolist.shared.ui.components.PlaylistEditor
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.ScrollingAddButton
@@ -166,7 +159,7 @@ import com.metrolist.shared.ui.screens.LibraryFilter
 import com.metrolist.shared.ui.screens.libraryAutoPlaylists
 import com.metrolist.shared.ui.screens.libraryContentText
 import com.metrolist.shared.ui.screens.rememberLibrarySearchScrollState
-import com.metrolist.shared.ui.theme.gridCellShape
+import com.metrolist.shared.ui.tv.TvTextField
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.ShareUrls
 import kotlinx.coroutines.CancellationException
@@ -178,6 +171,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
 import org.koin.compose.koinInject
+import java.io.File
 
 @OptIn(
     ExperimentalMaterial3Api::class,
@@ -290,8 +284,23 @@ fun LibraryScreen(
     val createName = remember { TextFieldState() }
     var remoteCreationAvailable by remember { mutableStateOf(false) }
     var createLocally by remember { mutableStateOf(true) }
-    var playlistToRename by remember { mutableStateOf<PlaylistItem?>(null) }
-    val renameName = remember { TextFieldState() }
+    val pickPlaylistCover by rememberUpdatedState(rememberPlaylistCoverPicker())
+    val coverUpdatedText by rememberUpdatedState(stringResource(Res.string.playlist_cover_updated))
+    val playlistEditor =
+        remember(viewModel) {
+            PlaylistEditor(
+                scope = viewModel.viewModelScope,
+                update = viewModel::updatePlaylist,
+                loadDescription = viewModel::loadDescription,
+                canEditRemote = { GlobalYouTubeRepository.instance.canManagePlaylists() },
+                pickCover = { pickPlaylistCover() },
+                saveCover = { playlist, image, uploadToYouTube ->
+                    viewModel
+                        .saveCover(File(context.filesDir, "playlist_covers"), playlist, image, uploadToYouTube)
+                        .onSuccess { Toast.makeText(context, coverUpdatedText, Toast.LENGTH_SHORT).show() }
+                },
+            )
+        }
     val deleteConfirmation = remember { PlaylistDeleteConfirmation(scope) }
     var exportItem by remember { mutableStateOf<YTItem?>(null) }
     var autoPlaylistToExport by remember { mutableStateOf<LibraryAutoPlaylist?>(null) }
@@ -550,11 +559,6 @@ fun LibraryScreen(
                         if (it == "uploaded") UploadNotificationState.markSeen()
                         onNavigateToAutoPlaylist?.invoke(it)
                     },
-                    onPlayAlbum = { album ->
-                        withSongs(album) { songs ->
-                            playerConnection?.playQueue(songs, queueTitle = album.title, finite = true)
-                        }
-                    },
                     searchQuery = searchQuery,
                     isSearchOpen = isSearchOpen,
                     onSearchQueryChange = {
@@ -589,7 +593,6 @@ fun LibraryScreen(
                                         Settings.shared.swipeToSong &&
                                         ((item is SongItem && !item.isUnavailable && !isGridView) || searchQuery.isNotBlank()) &&
                                         !isGuestPlaybackLocked,
-                                shape = gridCellShape(),
                                 content = content,
                             )
                         } else {
@@ -707,7 +710,9 @@ fun LibraryScreen(
                     onDismiss = { menuItem = null },
                     onPlay = {
                         if (item.isLocal) {
-                            withSongs(item) { playerConnection?.playQueue(it, queueTitle = item.title, finite = true) }
+                            withSongs(item) { songs ->
+                                playerConnection?.playQueue(songs, queueTitle = item.title, finite = true, mixingOrigin = item.id)
+                            }
                         } else {
                             playerConnection?.playPlaylist(item.id, item.title)
                         }
@@ -730,12 +735,17 @@ fun LibraryScreen(
                         },
                     onPlayNext = { queue(item, playNext = true) },
                     onAddToQueue = { queue(item, playNext = false) },
-                    onRename =
-                        item.takeIf { it.isEditable }?.let { playlist ->
-                            {
-                                renameName.setTextAndPlaceCursorAtEnd(playlist.title)
-                                playlistToRename = playlist
-                            }
+                    onEdit = { playlistEditor.show(item) }.takeIf { playlistEditor.canEditMetadata(item) },
+                    additionalActions =
+                        if (playlistEditor.canEditMetadata(item)) {
+                            emptyList()
+                        } else {
+                            listOf(
+                                PlayerMenuAction(MetrolistIcons.Outlined.Edit, stringResource(Res.string.edit_playlist_cover)) {
+                                    playlistEditor.show(item)
+                                    menuItem = null
+                                },
+                            )
                         },
                     onDelete = { deleteConfirmation.open(item) }.takeUnless { isHistoryPlaylist },
                     onHideFromLibrary = hideFromLibrary.takeUnless { isHistoryPlaylist },
@@ -925,17 +935,7 @@ fun LibraryScreen(
             }
         }
     }
-    playlistToRename?.takeIf { rootActive }?.let { playlist ->
-        PlaylistNameDialog(
-            title = stringResource(Res.string.rename_playlist),
-            confirmLabel = stringResource(Res.string.rename),
-            state = renameName,
-            onDismiss = { playlistToRename = null },
-        ) {
-            viewModel.renamePlaylist(playlist, renameName.text.toString()) {}
-            playlistToRename = null
-        }
-    }
+    if (rootActive) PlaylistEditDialog(playlistEditor)
     deleteConfirmation.request?.takeIf { rootActive }?.let { request ->
         val playlist = request.playlist
         val deletesPlaylist = playlist.isLocal || playlist.isEditable
@@ -985,54 +985,12 @@ private fun PlaylistNameDialog(
     destination: @Composable () -> Unit = {},
     onConfirm: () -> Unit,
 ) {
-    val isTv = LocalIsTv.current
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text(title) },
         text = {
-            val focusManager = LocalFocusManager.current
-            val keyboardController = LocalSoftwareKeyboardController.current
-            var tvKeyboardRequested by remember { mutableStateOf(false) }
             Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    state = state,
-                    label = { Text(stringResource(Res.string.playlist_name)) },
-                    lineLimits = TextFieldLineLimits.SingleLine,
-                    keyboardOptions = KeyboardOptions(showKeyboardOnFocus = !isTv || tvKeyboardRequested),
-                    modifier =
-                        Modifier.onFocusChanged { if (!it.isFocused) tvKeyboardRequested = false }.onPreviewKeyEvent { event ->
-                            if (!isTv) return@onPreviewKeyEvent false
-                            when (event.key) {
-                                Key.DirectionCenter, Key.Enter -> {
-                                    if (event.type == KeyEventType.KeyUp) {
-                                        tvKeyboardRequested = true
-                                        keyboardController?.show()
-                                    }
-                                    true
-                                }
-
-                                Key.DirectionDown, Key.DirectionRight, Key.DirectionUp, Key.DirectionLeft -> {
-                                    if (event.type == KeyEventType.KeyDown) {
-                                        keyboardController?.hide()
-                                        focusManager.moveFocus(
-                                            if (event.key == Key.DirectionDown ||
-                                                event.key == Key.DirectionRight
-                                            ) {
-                                                FocusDirection.Next
-                                            } else {
-                                                FocusDirection.Previous
-                                            },
-                                        )
-                                    }
-                                    true
-                                }
-
-                                else -> {
-                                    false
-                                }
-                            }
-                        },
-                )
+                TvTextField(state = state, label = stringResource(Res.string.playlist_name))
                 destination()
             }
         },

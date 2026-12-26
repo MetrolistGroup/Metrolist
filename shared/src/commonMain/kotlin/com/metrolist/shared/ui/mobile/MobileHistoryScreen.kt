@@ -133,7 +133,6 @@ internal fun MobileHistoryScreen(
                     .visibleHistoryIds(
                         selectedQuery,
                         catalogArtistIds = true,
-                        preserveUnicodeOrder = true,
                     ).mapTo(mutableSetOf(), Long::toString)
             currentCoroutineContext().ensureActive()
             if (query != selectedQuery) break
@@ -267,7 +266,6 @@ internal fun MobileHistoryScreen(
                                 .visibleHistoryIds(
                                     selectedQuery,
                                     catalogArtistIds = true,
-                                    preserveUnicodeOrder = true,
                                 ).mapTo(mutableSetOf(), Long::toString)
                         currentCoroutineContext().ensureActive()
                         if (query == selectedQuery) {

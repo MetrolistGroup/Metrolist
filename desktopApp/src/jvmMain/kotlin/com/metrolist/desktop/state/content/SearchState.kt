@@ -23,6 +23,7 @@ import com.metrolist.shared.musiclink.MusicLinkTarget
 import com.metrolist.shared.musiclink.PendingPlaylistImport
 import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.musiclink.playlistTarget
+import com.metrolist.shared.playlist.PlaylistCollaboration
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.viewmodels.SearchViewModel
 import kotlinx.coroutines.launch
@@ -93,10 +94,22 @@ object SearchState {
 
                 is DesktopSearchLink.Media -> {
                     when (val destination = link.destination) {
-                        is YouTubeUrlParser.ParsedUrl.Video -> PlayerState.playFromId(destination.id)
-                        is YouTubeUrlParser.ParsedUrl.Playlist -> PlaylistAlbumState.fetchPlaylistData(destination.id)
-                        is YouTubeUrlParser.ParsedUrl.Album -> PlaylistAlbumState.fetchAlbumData(destination.id)
-                        is YouTubeUrlParser.ParsedUrl.Artist -> ArtistState.fetchArtistData(destination.id)
+                        is YouTubeUrlParser.ParsedUrl.Video -> {
+                            PlayerState.playFromId(destination.id)
+                        }
+
+                        is YouTubeUrlParser.ParsedUrl.Playlist -> {
+                            PlaylistCollaboration.offerInvite(normalized)
+                            PlaylistAlbumState.fetchPlaylistData(destination.id)
+                        }
+
+                        is YouTubeUrlParser.ParsedUrl.Album -> {
+                            PlaylistAlbumState.fetchAlbumData(destination.id)
+                        }
+
+                        is YouTubeUrlParser.ParsedUrl.Artist -> {
+                            ArtistState.fetchArtistData(destination.id)
+                        }
                     }
                 }
             }

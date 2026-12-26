@@ -22,6 +22,7 @@ import kotlinx.cinterop.useContents
 import kotlinx.cinterop.usePinned
 import kotlinx.cinterop.value
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import org.jetbrains.skia.EncodedImageFormat
@@ -68,7 +69,18 @@ internal object IosNativeFiles {
         documentTypes: List<String>,
         onPicked: (NSURL?) -> Unit,
     ) {
-        val picker = UIDocumentPickerViewController(documentTypes = documentTypes, inMode = UIDocumentPickerModeImport)
+        presentDocumentPicker(
+            presenter,
+            UIDocumentPickerViewController(documentTypes = documentTypes, inMode = UIDocumentPickerModeImport),
+            onPicked,
+        )
+    }
+
+    private fun presentDocumentPicker(
+        presenter: UIViewController,
+        picker: UIDocumentPickerViewController,
+        onPicked: (NSURL?) -> Unit,
+    ) {
         documentPicker = picker
         documentPickerDelegate =
             DocumentPickerDelegate { url ->
@@ -173,6 +185,49 @@ internal object IosNativeFiles {
         if (written) shareFile(presenter, path)
     }
 
+    /** Lets the user choose where to save the file. Returns false when they cancel. */
+    @OptIn(BetaInteropApi::class)
+    suspend fun saveTextFile(
+        presenter: UIViewController,
+        fileName: String,
+        text: String,
+    ): Boolean {
+        // The picker suggests the file's own name, so a unique directory keeps exports apart.
+        val directory = NSTemporaryDirectory() + NSUUID().UUIDString
+        val path = "$directory/$fileName"
+        try {
+            withContext(Dispatchers.IO) {
+                check(
+                    NSFileManager.defaultManager.createDirectoryAtPath(
+                        directory,
+                        withIntermediateDirectories = false,
+                        attributes = null,
+                        error = null,
+                    ),
+                ) { "Could not create the export directory" }
+                val bytes = text.encodeToByteArray()
+                bytes.usePinned { pinned ->
+                    check(NSData.create(pinned.addressOf(0), bytes.size.toULong()).writeToFile(path, atomically = true)) {
+                        "Could not write the export file"
+                    }
+                }
+            }
+            return suspendCancellableCoroutine { continuation ->
+                continuation.invokeOnCancellation { cancelDocumentPicker() }
+                presentDocumentPicker(
+                    presenter.topmostPresented(),
+                    UIDocumentPickerViewController(forExportingURLs = listOf(NSURL.fileURLWithPath(path)), asCopy = true),
+                ) { url ->
+                    if (continuation.isActive) continuation.resume(url != null)
+                }
+            }
+        } finally {
+            NSFileManager.defaultManager.removeItemAtPath(directory, error = null)
+        }
+    }
+
+    private fun UIViewController.topmostPresented(): UIViewController = generateSequence(this) { it.presentedViewController }.last()
+
     @OptIn(BetaInteropApi::class)
     suspend fun shareImage(
         presenter: UIViewController,
@@ -191,8 +246,7 @@ internal object IosNativeFiles {
                 }
             }
             return suspendCancellableCoroutine { continuation ->
-                val visiblePresenter = generateSequence(presenter) { it.presentedViewController }.last()
-                shareFile(visiblePresenter, path) { shared ->
+                shareFile(presenter.topmostPresented(), path) { shared ->
                     if (continuation.isActive) continuation.resume(shared)
                 }
             }

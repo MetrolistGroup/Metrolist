@@ -2,6 +2,7 @@ package com.metrolist.shared.remoteapi
 
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.PlaylistImportManager.TrackResolution
 import com.metrolist.shared.playlistimport.UniversalPlaylistParser
 import com.metrolist.shared.settings.Settings
@@ -112,7 +113,7 @@ class RemoteApiServerTest {
             val playlist = PlaylistEntity(id = "destination", name = "Test", isLocal = true)
             val incomplete =
                 assertFailsWith<ApiException> {
-                    val outcomes = listOf(resolved, TrackResolution.Failed(retry), resolved)
+                    val outcomes = listOf(resolved, TrackResolution.Failed(retry, ImportErrorKey.ResolutionFailed), resolved)
                     playlistImportResponse(playlist, 2, outcomes, retryTracks(outcomes))
                 }
             val details = checkNotNull(incomplete.details)
@@ -123,7 +124,7 @@ class RemoteApiServerTest {
             assertEquals(listOf("abcdefghijk", null, "abcdefghijk"), replay.map { it.videoId })
             assertEquals(retry, replay[1])
             assertEquals(retry.customTitle, replay[0].customTitle)
-            val large = TrackResolution.Failed(retry.copy(title = "界".repeat(1500)))
+            val large = TrackResolution.Failed(retry.copy(title = "界".repeat(1500)), ImportErrorKey.ResolutionFailed)
             assertFailsWith<ApiException> { retryTracks(List(1000) { large }) }
             val malformed = Json.parseToJsonElement("""{"title":"Signal","video_id":"invalid-id"}""").jsonObject.toPlaylistTrack()
             assertTrue(malformed.canSearchByMetadata)

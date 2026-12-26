@@ -30,7 +30,8 @@ interface StreamResolver {
     ): PlaybackResource =
         if (refresh) refresh(videoId, hints, audioQuality, sourceSong) else resolve(videoId, hints, audioQuality, sourceSong)
 
-    suspend fun prewarm() {}
+    /** Pass false for [mintPoToken] when the first song starts without a PO token. */
+    suspend fun prewarm(mintPoToken: Boolean = true) {}
 
     suspend fun clearPlaybackFailures(videoId: String) {}
 

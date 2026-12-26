@@ -24,6 +24,7 @@ import com.metrolist.shared.api.artwork.DirectCanvasProvider
 import com.metrolist.shared.api.artwork.animatedCoverCacheQuality
 import com.metrolist.shared.api.artwork.youtubeCanvasSeekPrerollMs
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.network.OfflineModeDataSourceFactory
 import com.metrolist.shared.playback.SeekableMediaSource
 import com.metrolist.shared.settings.AnimatedCoverResolution
 import com.metrolist.shared.settings.MusicVideoQuality
@@ -222,7 +223,7 @@ class AndroidPlayerPlatformServices(
         if (CanvasCache.isCachedUrl(url)) return url
         val key = animatedCanvasKey(songId, source, Settings.shared.animatedCoverResolution, tall)
         return try {
-            CanvasCache.get(context).preload(key, DefaultHttpDataSource.Factory(), url)?.url ?: url
+            CanvasCache.get(context).preload(key, OfflineModeDataSourceFactory(DefaultHttpDataSource.Factory()), url)?.url ?: url
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {

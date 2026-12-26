@@ -9,12 +9,15 @@ import com.android.build.api.instrumentation.InstrumentationScope
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
@@ -114,12 +117,75 @@ abstract class GenerateAndroidStringsTask : DefaultTask() {
     }
 }
 
+/** Writes one disabled launcher alias per picker icon, named after its artwork, so the manifest needs no entry per icon. */
+@CacheableTask
+abstract class GenerateLauncherAliasesTask : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val icons: ConfigurableFileCollection
+
+    @get:Input
+    abstract val retiredAliases: ListProperty<String>
+
+    @get:OutputFile
+    abstract val manifest: RegularFileProperty
+
+    @TaskAction
+    fun generate() {
+        val pickerAliases =
+            icons.files.map { it.nameWithoutExtension }.sorted().map { icon ->
+                val name = icon.removePrefix("ic_launcher_").split('_').joinToString("") { it.replaceFirstChar(Char::uppercaseChar) }
+                alias("MainActivity$name", icon)
+            }
+        val aliases = pickerAliases + retiredAliases.get().map { alias(it, "ic_launcher") }
+        manifest.get().asFile.writeText(
+            """
+            |<?xml version="1.0" encoding="utf-8"?>
+            |<!-- Lint checks each manifest alone; the main one declares the TV banner and features. -->
+            |<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+            |    xmlns:tools="http://schemas.android.com/tools"
+            |    tools:ignore="ImpliedTouchscreenHardware,MissingLeanbackSupport,MissingTvBanner">
+            |    <application>
+            |${aliases.joinToString("\n")}
+            |    </application>
+            |</manifest>
+            |
+            """.trimMargin(),
+        )
+    }
+
+    private fun alias(
+        name: String,
+        icon: String,
+    ) = """
+        <activity-alias
+            android:name="com.metrolist.android.$name"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/$icon"
+            android:label="${'$'}{appLabel}"
+            android:targetActivity="com.metrolist.android.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.APP_MUSIC" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>"""
+}
+
 abstract class VerifyComposeResourcesTask : DefaultTask() {
     @get:InputDirectory
     abstract val apkDirectory: DirectoryProperty
 
     @get:Input
-    abstract val resourcePath: Property<String>
+    abstract val resourceRoot: Property<String>
+
+    @get:InputDirectory
+    abstract val beatweaveLicenses: DirectoryProperty
 
     @TaskAction
     fun verify() {
@@ -130,10 +196,16 @@ abstract class VerifyComposeResourcesTask : DefaultTask() {
                 .listFiles { file -> file.extension == "apk" }
                 .orEmpty()
         require(apks.isNotEmpty()) { "No APKs found" }
+        val root = resourceRoot.get()
+        val licenses = beatweaveLicenses.get().asFile
         apks.forEach { file ->
             ZipFile(file).use { apk ->
-                require(apk.getEntry(resourcePath.get()) != null) {
+                require(apk.getEntry("$root/values/strings.commonMain.cvr") != null) {
                     "Compose string resources are missing from ${file.name}"
+                }
+                licenses.walkTopDown().filter { it.isFile }.forEach {
+                    val path = "$root/files/licenses/beatweave/${it.relativeTo(licenses).invariantSeparatorsPath}"
+                    require(apk.getEntry(path) != null) { "$path is missing from ${file.name}" }
                 }
             }
         }
@@ -297,7 +369,7 @@ android {
         applicationId = "com.metrolist.music"
         minSdk = 24
         targetSdk = 37
-        versionCode = 157
+        versionCode = 158
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
@@ -450,8 +522,12 @@ val generateAndroidStrings =
         outputDirectory.set(layout.buildDirectory.dir("generated/androidStrings/res"))
     }
 
-val composeStringsResource =
-    "assets/composeResources/com.metrolist.shared.generated.resources/values/strings.commonMain.cvr"
+val generateLauncherAliases =
+    tasks.register<GenerateLauncherAliasesTask>("generateLauncherAliases") {
+        icons.from(fileTree("src/main/res/mipmap-anydpi") { include("ic_launcher_*.xml") })
+        // Older versions enabled these. Removing one leaves whoever still has it selected without a launcher icon.
+        retiredAliases.addAll("MainActivityDefault", "MainActivityDynamic", "MainActivityDynamicBg")
+    }
 
 androidComponents {
     beforeVariants { variantBuilder ->
@@ -464,6 +540,7 @@ androidComponents {
     }
     onVariants { variant ->
         variant.sources.res?.addGeneratedSourceDirectory(generateAndroidStrings, GenerateAndroidStringsTask::outputDirectory)
+        variant.sources.manifests.addGeneratedManifestFile(generateLauncherAliases, GenerateLauncherAliasesTask::manifest)
         variant.instrumentation.transformClassesWith(NavDisplayZIndexFallback::class.java, InstrumentationScope.ALL) {}
         variant.instrumentation.setAsmFramesComputationMode(FramesComputationMode.COMPUTE_FRAMES_FOR_INSTRUMENTED_METHODS)
         // Debug builds and the foss flavor keep the no-op reporters from src/debug/kotlin, so only the
@@ -481,7 +558,10 @@ androidComponents {
                         "outputs/apk/" + listOfNotNull(variant.flavorName, variant.buildType).joinToString("/"),
                     ),
                 )
-                resourcePath.set(composeStringsResource)
+                resourceRoot.set("assets/composeResources/com.metrolist.shared.generated.resources")
+                beatweaveLicenses.set(
+                    rootProject.layout.projectDirectory.dir("shared/src/commonMain/composeResources/files/licenses/beatweave"),
+                )
             }
         tasks.configureEach {
             if (name == "assemble$variantName") finalizedBy(verification)

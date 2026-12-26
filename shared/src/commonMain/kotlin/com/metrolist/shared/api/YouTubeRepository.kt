@@ -3,7 +3,6 @@ package com.metrolist.shared.api
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.InnerTubeHttpException
 import com.metrolist.innertubex.bodyAsTextLimited
-import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.innertubex.extraction.PlaybackTrackingData
 import com.metrolist.innertubex.models.AccountInfo
 import com.metrolist.innertubex.models.YouTubeClient
@@ -46,6 +45,7 @@ import com.metrolist.shared.auth.invalidateYouTubeSessionIfCurrent
 import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.isExpiredYouTubeSessionResponse
 import com.metrolist.shared.auth.isVisitorPublicationOf
+import com.metrolist.shared.auth.saveMusicMembership
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.OfflineSongAvailability
 import com.metrolist.shared.db.cachedRemotePlaylistSections
@@ -76,6 +76,7 @@ import com.metrolist.shared.model.HomeSection
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_LIVE
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_VIDEO
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.model.PlaylistSharing
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.PodcastPage
 import com.metrolist.shared.model.RadioQueuePage
@@ -106,12 +107,12 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.youTubeLanguage
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.utils.PlaylistInvite
 import com.metrolist.shared.viewmodels.LIBRARY_REFRESH_TTL_MILLIS
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
-import com.metrolist.shared.youtube.playback.StreamResolver
 import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
@@ -315,7 +316,6 @@ internal fun JsonObject.searchContinuationShelf(): SearchContinuationShelf? {
 
 class YouTubeRepository(
     private val innerTube: InnerTube,
-    private val streamResolverProvider: () -> StreamResolver? = { null },
     private val databaseProvider: () -> MusicDatabase? = { null },
     private val offlineSongAvailabilityProvider: () -> OfflineSongAvailability? = { null },
     private val nowMs: () -> Long = { Clock.System.now().toEpochMilliseconds() },
@@ -404,9 +404,11 @@ class YouTubeRepository(
                 invalidateExpiredSession(requestSession, publishExpiredSessionNotice)
                 return null
             }
-            val info = withContext(responseDecodeDispatcher) { parseAccountInfoResponse(raw) }
+            val (info, membership) = withContext(responseDecodeDispatcher) { parseAccountInfoResponse(raw) to parseMusicMembership(raw) }
             if (innerTube.sessionSnapshot() != requestSession) throw CancellationException("YouTube session changed")
             if (info != null) {
+                YtLogger.w(TAG, "Account menu membership=$membership")
+                requestSession.saveMusicMembership(membership)
                 lastAccountInfo = info
                 if (publishExpiredSessionNotice) YouTubeSyncState.succeeded("account")
             } else {
@@ -1539,11 +1541,6 @@ class YouTubeRepository(
             false
         }
 
-    suspend fun saveEpisode(episodeId: String): Boolean =
-        setEpisodeSaved(episodeId, saved = true)
-            .onFailure { error -> YtLogger.e(TAG, "saveEpisode failed type=${error::class.simpleName ?: "unknown"}") }
-            .isSuccess
-
     suspend fun markEpisodePlayed(
         feedbackToken: String,
         podcastId: String? = null,
@@ -2021,36 +2018,6 @@ class YouTubeRepository(
             emptyList()
         }
 
-    suspend fun getStreamUrl(videoId: String): String? {
-        val startTime =
-            Clock.System
-                .now()
-                .toEpochMilliseconds()
-        YtLogger.d(TAG, "getStreamUrl start")
-        val resolver = streamResolverProvider() ?: return null
-        return try {
-            val resource =
-                resolver.resolve(
-                    videoId,
-                    ContentHints(),
-                )
-            YtLogger.d(
-                TAG,
-                "getStreamUrl resolved elapsed=${
-                    Clock.System
-                        .now()
-                        .toEpochMilliseconds() - startTime
-                }ms",
-            )
-            resource.url
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            YtLogger.w(TAG, "getStreamUrl resolver failed type=${e::class.simpleName ?: "unknown"}")
-            null
-        }
-    }
-
     suspend fun getSongPlayerInformation(videoId: String): SongPlayerInformation? =
         try {
             // WEB can omit video details, so retain the ANDROID metadata fallback.
@@ -2330,18 +2297,11 @@ class YouTubeRepository(
 
     fun isHistorySyncEnabled(): Boolean = historyOperations.isHistorySyncEnabled()
 
-    suspend fun getHistory(): List<YouTubeHistoryEntry> = historyOperations.getHistory()
-
     suspend fun getHistoryResult(): YouTubeHistoryResult = historyOperations.getHistoryResult()
 
     suspend fun removeHistoryItems(feedbackTokens: List<String>) = historyOperations.removeHistoryItems(feedbackTokens)
 
     private val playbackTracking = YouTubePlaybackTracking(innerTube)
-
-    suspend fun getPlaybackTrackingUrl(
-        videoId: String,
-        playlistId: String? = null,
-    ): String? = playbackTracking.getPlaybackTrackingUrl(videoId, playlistId)
 
     fun playbackTrackingSession(): PlaybackTrackingSession = playbackTracking.playbackTrackingSession()
 
@@ -2687,6 +2647,16 @@ class YouTubeRepository(
     ): Result<String?> = playlistEdits.setPlaylistThumbnail(playlistId, image)
 
     suspend fun removePlaylistThumbnail(playlistId: String): Result<String?> = playlistEdits.removePlaylistThumbnail(playlistId)
+
+    suspend fun playlistSharing(playlistId: String): Result<PlaylistSharing> = playlistEdits.playlistSharing(playlistId)
+
+    suspend fun makePlaylistUnlisted(playlistId: String): Result<Unit> = playlistEdits.makePlaylistUnlisted(playlistId)
+
+    suspend fun createPlaylistInvite(playlistId: String): Result<String> = playlistEdits.createPlaylistInvite(playlistId)
+
+    suspend fun stopPlaylistCollaboration(playlistId: String): Result<Unit> = playlistEdits.stopPlaylistCollaboration(playlistId)
+
+    suspend fun joinPlaylistCollaboration(invite: PlaylistInvite): Result<Unit> = playlistEdits.joinPlaylistCollaboration(invite)
 
     suspend fun deletePlaylist(playlistId: String): Result<Unit> =
         editPlaylistMembership(playlistId) { playlistEdits.deletePlaylist(playlistId) }
@@ -3064,8 +3034,10 @@ class YouTubeRepository(
                 try {
                     requireCurrentSession(session)
                     val response = innerTube.getQueue(YouTubeClient.WEB_REMIX, videoIds = ids, playlistId = null)
-                    if (!response.status.isSuccess()) YtLogger.w(TAG, "Song queue metadata status=${response.status.value}")
-                    check(response.status.isSuccess())
+                    if (!response.status.isSuccess()) {
+                        YtLogger.w(TAG, "Song queue metadata status=${response.status.value}")
+                        throw InnerTubeHttpException("song queue metadata", response.status)
+                    }
                     val songs =
                         response
                             .bodyLimited<GetQueueResponse>(PLAYER_NEXT_RESPONSE_LIMIT)

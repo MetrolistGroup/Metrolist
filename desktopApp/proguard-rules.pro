@@ -170,5 +170,7 @@
 -dontwarn com.charleskorn.kaml.**
 -dontwarn org.jetbrains.compose.devtools.**
 -dontwarn org.jetbrains.compose.reload.**
+# BeatWeave's own ONNX backend stays unused; Mix runs MixBeatModel instead.
+-dontwarn ai.onnxruntime.**
 
 -keepattributes Exceptions,InnerClasses,Signature,EnclosingMethod,*Annotation*

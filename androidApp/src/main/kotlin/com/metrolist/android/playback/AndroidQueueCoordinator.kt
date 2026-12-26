@@ -27,6 +27,7 @@ import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.QUEUE_SOURCE_AUTO_MIX
 import com.metrolist.shared.playback.QUEUE_SOURCE_RECOMMENDED
+import com.metrolist.shared.playback.enqueueSongs
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.isAutoMixQueueSource
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
@@ -115,6 +116,13 @@ internal class AndroidQueueCoordinator(
 
     @Volatile private var pendingRadioBootstrapSeedId: String? = null
     private var autoLoadMoreJob: Job? = null
+
+    /** The playlist this queue started from when it was played in the playlist's own order; see [isMixingTransition]. */
+    var mixingOrigin: String?
+        get() = player.mixingOrigin
+        private set(value) {
+            player.mixingOrigin = value
+        }
     private val _playlistPage = MutableStateFlow<PlaylistPage?>(null)
     val playlistPageState = _playlistPage.asStateFlow()
     var playlistPage: PlaylistPage?
@@ -277,6 +285,7 @@ internal class AndroidQueueCoordinator(
             radioQueueParams = radioQueueParams,
             radioQueueExplicitFeed = radioQueueExplicitFeed,
             recommendationLocked = recommendationsLocked,
+            mixingOrigin = mixingOrigin?.takeUnless { persistedQueue.isShuffled },
         )
     }
 
@@ -301,6 +310,8 @@ internal class AndroidQueueCoordinator(
                 finite = state.radioQueueFinite ?: !restoredMix,
                 sessionId = state.queueSessionId,
             )
+            // Restoring without remembered shuffle can retain a shuffled prefix in the new order.
+            mixingOrigin = state.mixingOrigin?.takeUnless { state.queueSnapshot?.isShuffled ?: state.shuffleModeEnabled }
             val restoredPosition = state.currentPosition
             recommendationLockedSessionId = queueSessionId.takeIf { state.recommendationLocked }
             isRadioQueue = state.radioQueue || restoredMix
@@ -372,6 +383,7 @@ internal class AndroidQueueCoordinator(
         playlistPageJob?.cancel()
         playlistPageJob = null
         playlistPage = null
+        mixingOrigin = null
         continuationPlaylistId = null
         autoLoadMoreJob?.cancel()
         autoLoadMoreJob = null
@@ -461,6 +473,7 @@ internal class AndroidQueueCoordinator(
         startVideo: Boolean = false,
         radioQueue: Boolean = false,
         castAutoplay: Boolean? = null,
+        mixingOrigin: String? = null,
     ) {
         val (playableSongs, adjustedStartIndex) =
             filteredQueueSelection(songs, startIndex, queueBlockFilter()) ?: return
@@ -489,6 +502,7 @@ internal class AndroidQueueCoordinator(
         }
         replaceQueueSession(playableSongs, adjustedStartIndex, queueTitle, finite ?: true, playlistPage, radioQueue) {
             if (startVideo && !fromRemote) onVideoSelected(playableSongs[adjustedStartIndex])
+            this.mixingOrigin = mixingOrigin
             player.setQueue(
                 songs = playableSongs,
                 startIndex = adjustedStartIndex,
@@ -937,7 +951,13 @@ internal class AndroidQueueCoordinator(
                 MusicQueue().apply {
                     restore(current)
                     generatedIndices.asReversed().forEach(::removeQueueItem)
-                    enqueueSongs(this, additions, playNext = false, Settings.shared.preventDuplicateTracksInQueue)
+                    enqueueSongs(
+                        this,
+                        additions,
+                        playNext = false,
+                        preventDuplicates = Settings.shared.preventDuplicateTracksInQueue,
+                        beforeUpcoming = Settings.shared.addToQueueBeforeUpcoming,
+                    )
                 }
             if (!acceptCandidate(candidate.snapshot()) || !isCurrent() || player.queueSnapshots.value != current) return false
         }
@@ -1023,7 +1043,7 @@ internal class AndroidQueueCoordinator(
                     autoLoadMoreJob?.cancel()
                     // Repeat All removes generated tracks; allow the same song to refill once repeat is off.
                     lastAutoLoadedSongId = null
-                    transitions.cancelNextTrackPreload()
+                    if (!transitions.hasStartedMix) transitions.cancelNextTrackPreload()
                     if (!isExplicitRadioQueue) {
                         recommendationBootstrapJob?.cancel()
                     }

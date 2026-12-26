@@ -79,7 +79,7 @@
 - Discord Rich Presence and scrobbling through Last.fm and ListenBrainz
 - No ads
 - Listen Together for shared playback online
-- Casting to Google Cast, F-Cast and SONOS devices, and over DLNA (Android and desktop)
+- Casting to Google Cast, F-Cast, SONOS and Sendspin devices and Music Assistant, and over DLNA (Android and desktop)
 - Backup and playlist imports from 30+ clients and 6 services
 - Spotify and Apple Music links that open the same music from search
 - Music recognition through Shazam

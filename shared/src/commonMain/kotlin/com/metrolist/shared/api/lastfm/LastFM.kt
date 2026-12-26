@@ -81,28 +81,6 @@ private data class LastFmUserInfoResponse(
 )
 
 @Serializable
-data class LastFmRankAttr(
-    val rank: String = "",
-)
-
-@Serializable
-data class LastFmTopTrack(
-    val name: String = "",
-    val playcount: String? = null,
-    val listeners: String? = null,
-    val url: String = "",
-    val image: List<LastFmUserImage> = emptyList(),
-    val artist: LastFmTrackArtist? = null,
-    @SerialName("@attr")
-    val attr: LastFmRankAttr? = null,
-)
-
-@Serializable
-data class LastFmTrackArtist(
-    val name: String = "",
-)
-
-@Serializable
 data class LastFmRecentTrack(
     val name: String = "",
     val url: String = "",
@@ -400,26 +378,6 @@ object LastFM {
                     retryAfterMs = parseRetryAfter(retryAfter),
                 )
             }
-        }
-
-    suspend fun getRecentTracks(
-        httpClient: HttpClient,
-        user: String,
-        limit: Int = 50,
-    ): Result<JsonObject> =
-        runCatching {
-            val response =
-                httpClient.get("https://ws.audioscrobbler.com/2.0/") {
-                    parameter("method", "user.getRecentTracks")
-                    parameter("user", user)
-                    parameter("api_key", apiKey)
-                    parameter("limit", limit)
-                    parameter("format", "json")
-                    parameter("extended", 1)
-                }
-            val body = response.bodyAsText()
-            json.parseToJsonElement(body).jsonObject["recenttracks"]?.jsonObject
-                ?: throw Exception("No recent tracks found")
         }
 
     private const val HISTORY_PAGE_SIZE = 200
@@ -907,27 +865,5 @@ object LastFM {
             throw e
         } catch (_: Exception) {
             ScrapedArtistPage()
-        }
-
-    suspend fun getTopTracks(
-        httpClient: HttpClient,
-        user: String,
-        period: String = "7day",
-        limit: Int = 10,
-    ): Result<List<LastFmTopTrack>> =
-        runCatching {
-            val response =
-                httpClient.get("https://ws.audioscrobbler.com/2.0/") {
-                    parameter("method", "user.getTopTracks")
-                    parameter("user", user)
-                    parameter("api_key", apiKey)
-                    parameter("period", period)
-                    parameter("limit", limit)
-                    parameter("format", "json")
-                }
-            val payload = validateResponse(response.status.value, response.bodyAsText())
-            json.decodeFromJsonElement<List<LastFmTopTrack>>(
-                payload.jsonObject["toptracks"]!!.jsonObject["track"]!!,
-            )
         }
 }

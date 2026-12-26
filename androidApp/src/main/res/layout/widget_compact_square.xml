@@ -196,7 +196,8 @@
                     android:includeFontPadding="false"
                     android:maxLines="1"
                     android:textColor="@color/widget_text_secondary"
-                    android:textSize="12sp" />
+                    android:textSize="12sp"
+                    android:textDirection="ltr" />
             </LinearLayout>
 
             <LinearLayout
