@@ -470,12 +470,14 @@ class MusicQueue {
         val (first, upcoming) = remaining.partition { it in queued }
         isShuffled = !isShuffled
         val avoidFirstSongId = prefix.lastOrNull()?.song?.id
+        val shuffledFirst = if (isShuffled) shuffledAvoidingFirst(first, avoidFirstSongId) else first
         displayedEntries =
             prefix +
-            (if (isShuffled) first.shuffled() else first) +
+            shuffledFirst +
             if (isShuffled) {
                 val (recommendations, explicit) = upcoming.partition { it.song.queueSourceTitle.isRecommendationGeneratedQueueSource() }
-                shuffledAvoidingFirst(explicit, avoidFirstSongId) + recommendations
+                val avoidExplicitSongId = shuffledFirst.lastOrNull()?.song?.id ?: avoidFirstSongId
+                shuffledAvoidingFirst(explicit, avoidExplicitSongId) + recommendations
             } else {
                 upcoming
             }
@@ -633,4 +635,16 @@ data class QueueRemoval(
 ) {
     internal var undoIdentity: Any? = null
     internal var autoAdvancedEntryKey: Long? = null
+}
+
+/**
+ * Picks a random start index for a newly shuffled queue, avoiding [avoidSongId] when another song is available.
+ */
+fun List<SongItem>.randomShuffleStartIndex(avoidSongId: String? = null): Int? {
+    if (isEmpty()) return null
+    if (avoidSongId != null) {
+        val candidates = indices.filter { this[it].id != avoidSongId }
+        if (candidates.isNotEmpty()) return candidates.random()
+    }
+    return indices.random()
 }

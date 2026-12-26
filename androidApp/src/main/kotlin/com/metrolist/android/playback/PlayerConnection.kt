@@ -45,6 +45,7 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.isRecommendedQueueSource
+import com.metrolist.shared.playback.randomShuffleStartIndex
 import com.metrolist.shared.playback.shouldPlayAfterSongChange
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.ResumeOnOpenMode
@@ -1032,6 +1033,9 @@ class PlayerConnection(
             }
     }
 
+    private fun currentPlaybackSongId(): String? =
+        musicService?.player?.currentSong?.value?.id ?: _currentSong.value?.id
+
     fun shuffleQueue(
         songs: List<SongItem>,
         queueTitle: String? = null,
@@ -1041,23 +1045,22 @@ class PlayerConnection(
     ) {
         val playableSongs = playableQueueSongs(songs)
         if (playableSongs.isEmpty()) return
-        val currentSongId = _currentSong.value?.id
-        val startIndex =
-            playableSongs.indices
-                .filter { currentSongId != null && playableSongs[it].id != currentSongId }
-                .takeIf { it.isNotEmpty() }
-                ?.random()
-                ?: playableSongs.indices.random()
-        playQueue(
-            playableSongs,
-            startIndex,
-            queueTitle,
-            finite,
-            shuffleModeEnabled = true,
-            playlistPage = playlistPage,
-            songsOnly = songsOnly,
-            startVideo = false,
-        )
+        Settings.shared.pendingContinuePlayback = false
+        val generation = reserveExplicitPlaybackGeneration()
+        playWhenConnected(generation) {
+            val startIndex = playableSongs.randomShuffleStartIndex(currentPlaybackSongId()) ?: return@playWhenConnected
+            playConnectedQueue(
+                generation,
+                playableSongs,
+                startIndex,
+                queueTitle,
+                finite,
+                shuffleModeEnabled = true,
+                playlistPage = playlistPage,
+                songsOnly = songsOnly,
+                startVideo = false,
+            )
+        }
     }
 
     fun playQueue(
@@ -1114,10 +1117,16 @@ class PlayerConnection(
         if (songs.isEmpty()) return
         playWhenConnected(generation) {
             Settings.shared.pendingContinuePlayback = false
+            val startIndex =
+                if (shuffle) {
+                    songs.randomShuffleStartIndex(currentPlaybackSongId()) ?: return@playWhenConnected
+                } else {
+                    0
+                }
             playConnectedQueue(
                 generation,
                 songs,
-                startIndex = if (shuffle) songs.indices.random() else 0,
+                startIndex = startIndex,
                 queueTitle = null,
                 finite = true,
                 shuffleModeEnabled = shuffle,
