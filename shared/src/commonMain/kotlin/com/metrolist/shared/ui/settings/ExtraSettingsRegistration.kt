@@ -353,6 +353,7 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
     val widgetTints =
         listOf(
             SettingsChoice("DARK", stringResource(Res.string.ux_dark)),
+            SettingsChoice("OBSIDIAN", "Obsidian"),
             SettingsChoice("LIGHT", stringResource(Res.string.ux_light)),
             SettingsChoice("ACCENT", stringResource(Res.string.ux_theme_color)),
         )
@@ -379,7 +380,13 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
         searchTerms = listOf("kaca", "glass", "blur", "widget", "transparan", "transparent"),
     ) {
         val glassNow = Triple(settings.glassBlurRadius, settings.glassTintStrength, settings.glassRimStrength)
-        val glassPresets = mapOf("soft" to Triple(28f, 0.14f, 1f), "clear" to Triple(12f, 0.06f, 1.5f), "dense" to Triple(44f, 0.26f, 0.7f))
+        val glassPresets =
+            mapOf(
+                "soft" to Triple(28f, 0.14f, 1f),
+                "clear" to Triple(12f, 0.06f, 1.5f),
+                "dense" to Triple(44f, 0.26f, 0.7f),
+                "obsidian" to Triple(20f, 0.10f, 1.15f),
+            )
 
         fun activeMark(key: String) = if (glassPresets[key] == glassNow) "✓" else null
         group("glassLook", stringResource(Res.string.ux_glass_look)) {
@@ -406,6 +413,18 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
                 settings.glassBlurRadius = 44f
                 settings.glassTintStrength = 0.26f
                 settings.glassRimStrength = 0.7f
+            }
+            action(id = "glassPresetObsidian", title = "Obsidian", description = "Kaca gelap monokrom khas Donnify dengan tepi perak lembut", valueLabel = activeMark("obsidian")) {
+                settings.glassBlurRadius = 20f
+                settings.glassTintStrength = 0.10f
+                settings.glassRimStrength = 1.15f
+            }
+            action(id = "glassPresetReset", title = "Reset ke Default", description = "Kembalikan efek kaca ke pengaturan awal Donnify") {
+                settings.glassBlurRadius = 28f
+                settings.glassTintStrength = 0.14f
+                settings.glassRimStrength = 1f
+                settings.liquidGlass = true
+                settings.floatingNavBar = true
             }
             action(
                 id = "glassPresetSaveMine",
@@ -456,27 +475,6 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
         }
         if (host.platform == SettingsPlatform.ANDROID) {
             group(
-                id = "streakReminderGroup",
-                title = stringResource(Res.string.streak_reminder_group),
-                footer = stringResource(Res.string.streak_reminder_footer),
-            ) {
-                switch(
-                    id = "streakReminderEnabled",
-                    title = stringResource(Res.string.streak_reminder_title),
-                    description = stringResource(Res.string.streak_reminder_desc),
-                    checked = settings.streakReminderEnabled,
-                ) { settings.streakReminderEnabled = it }
-                val reminderHours = listOf(18, 19, 20, 21, 22).map { SettingsChoice(it.toString(), "$it:00") }
-                choice(
-                    id = "streakReminderHour",
-                    title = stringResource(Res.string.streak_reminder_time),
-                    valueLabel = "${settings.streakReminderHour}:00",
-                    choices = reminderHours,
-                    selectedChoiceId = settings.streakReminderHour.toString(),
-                    enabled = settings.streakReminderEnabled,
-                ) { settings.streakReminderHour = it.toIntOrNull() ?: 20 }
-            }
-            group(
                 id = "widgetGlassGroup",
                 title = stringResource(Res.string.ux_player_widget),
                 footer = stringResource(Res.string.ux_widget_footer),
@@ -505,7 +503,7 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
                 choice(
                     id = "widgetGlassTint",
                     title = stringResource(Res.string.ux_glass_color),
-                    valueLabel = widgetTints.first { it.id == settings.widgetGlassTint }.label,
+                    valueLabel = widgetTints.firstOrNull { it.id == settings.widgetGlassTint }?.label ?: settings.widgetGlassTint,
                     choices = widgetTints,
                     selectedChoiceId = settings.widgetGlassTint,
                     enabled = settings.widgetGlass,
@@ -524,6 +522,27 @@ internal fun SettingsUiRegistryBuilder.registerExtraSettings(host: SharedSetting
                     choices = widgetIconColors,
                     selectedChoiceId = settings.widgetIconColor,
                 ) { settings.widgetIconColor = it }
+            }
+            group(
+                id = "streakReminderGroup",
+                title = stringResource(Res.string.streak_reminder_group),
+                footer = stringResource(Res.string.streak_reminder_footer),
+            ) {
+                switch(
+                    id = "streakReminderEnabled",
+                    title = stringResource(Res.string.streak_reminder_title),
+                    description = stringResource(Res.string.streak_reminder_desc),
+                    checked = settings.streakReminderEnabled,
+                ) { settings.streakReminderEnabled = it }
+                val reminderHours = listOf(18, 19, 20, 21, 22).map { SettingsChoice(it.toString(), "$it:00") }
+                choice(
+                    id = "streakReminderHour",
+                    title = stringResource(Res.string.streak_reminder_time),
+                    valueLabel = "${settings.streakReminderHour}:00",
+                    choices = reminderHours,
+                    selectedChoiceId = settings.streakReminderHour.toString(),
+                    enabled = settings.streakReminderEnabled,
+                ) { settings.streakReminderHour = it.toIntOrNull() ?: 20 }
             }
         }
     }

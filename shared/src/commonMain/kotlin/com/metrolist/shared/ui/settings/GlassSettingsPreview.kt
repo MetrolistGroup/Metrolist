@@ -3,6 +3,7 @@
 package com.metrolist.shared.ui.settings
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -35,6 +36,7 @@ import com.metrolist.shared.ui.glass.glass
 import com.metrolist.shared.ui.glass.glassSource
 import com.metrolist.shared.ui.glass.rememberGlassBackdrop
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import kotlin.math.roundToInt
 import org.jetbrains.compose.resources.stringResource
 
 /** Live sample of the glass settings, plus an approximation of the player widget. */
@@ -68,8 +70,53 @@ internal fun GlassSettingsPreview(
                 Modifier.fillMaxSize().padding(16.dp),
                 verticalArrangement = Arrangement.SpaceEvenly,
             ) {
-                Box(Modifier.fillMaxWidth().glass(RoundedCornerShape(24.dp)).padding(14.dp)) {
-                    Text("Liquid Glass · " + stringResource(Res.string.preview), color = MaterialTheme.colorScheme.onSurface)
+                val settings = Settings.shared
+                val rim = settings.glassRimStrength.coerceIn(0f, 2f)
+                val activePresetLabel =
+                    when (Triple(settings.glassBlurRadius, settings.glassTintStrength, settings.glassRimStrength)) {
+                        Triple(28f, 0.14f, 1f) -> "Soft"
+                        Triple(12f, 0.06f, 1.5f) -> "Clear"
+                        Triple(44f, 0.26f, 0.7f) -> "Dense"
+                        Triple(20f, 0.10f, 1.15f) -> "Obsidian"
+                        else -> "Custom"
+                    }
+                val previewShape = RoundedCornerShape(24.dp)
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .glass(previewShape)
+                        .border(
+                            width = (0.5f + 0.75f * rim).dp,
+                            color = Color.White.copy(alpha = (0.12f + 0.28f * rim).coerceIn(0f, 0.7f)),
+                            shape = previewShape,
+                        )
+                        .padding(14.dp),
+                    horizontalArrangement = Arrangement.SpaceBetween,
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    Column(verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                        Text(
+                            "Liquid Glass · " + stringResource(Res.string.preview),
+                            color = MaterialTheme.colorScheme.onSurface,
+                            fontWeight = FontWeight.Medium,
+                        )
+                        Text(
+                            "Rim ${(rim * 100).roundToInt()}%",
+                            color = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.72f),
+                            fontSize = 11.sp,
+                        )
+                    }
+                    Text(
+                        text = activePresetLabel,
+                        color = Color(0xFFF5F5F7),
+                        fontSize = 11.sp,
+                        fontWeight = FontWeight.SemiBold,
+                        modifier =
+                            Modifier
+                                .background(Color(0xFF1C1C1E).copy(alpha = 0.72f), RoundedCornerShape(999.dp))
+                                .border(0.5.dp, Color.White.copy(alpha = 0.22f), RoundedCornerShape(999.dp))
+                                .padding(horizontal = 10.dp, vertical = 4.dp),
+                    )
                 }
                 if (showWidget) WidgetSample()
             }
@@ -81,14 +128,21 @@ internal fun GlassSettingsPreview(
 private fun WidgetSample() {
     val settings = Settings.shared
     val glass = settings.widgetGlass
+    val isObsidian = glass && settings.widgetGlassTint == "OBSIDIAN"
     val tint =
         when {
             !glass -> MaterialTheme.colorScheme.surfaceContainer
             settings.widgetGlassTint == "LIGHT" -> Color.White
             settings.widgetGlassTint == "ACCENT" -> MaterialTheme.colorScheme.primaryContainer
+            isObsidian -> Color(0xFF0D0D10)
             else -> Color.Black
         }
-    val background = if (glass) tint.copy(alpha = settings.widgetGlassOpacity.coerceIn(0.05f, 0.95f)) else tint
+    val background =
+        when {
+            !glass -> tint
+            isObsidian -> tint.copy(alpha = (settings.widgetGlassOpacity + 0.12f).coerceIn(0.2f, 0.95f))
+            else -> tint.copy(alpha = settings.widgetGlassOpacity.coerceIn(0.05f, 0.95f))
+        }
     val icon =
         when (settings.widgetIconColor) {
             "WHITE" -> Color.White
@@ -103,8 +157,16 @@ private fun WidgetSample() {
             "GLASS" -> Color.White.copy(alpha = 0.19f)
             else -> Color.Transparent
         }
+    val widgetShape = RoundedCornerShape(24.dp)
+    val rimAlpha = if (isObsidian) (0.16f + 0.18f * settings.glassRimStrength.coerceIn(0f, 2f)).coerceIn(0f, 0.65f) else 0f
     Row(
-        Modifier.fillMaxWidth().background(background, RoundedCornerShape(24.dp)).padding(12.dp),
+        Modifier
+            .fillMaxWidth()
+            .background(background, widgetShape)
+            .then(
+                if (isObsidian) Modifier.border(0.75.dp, Color(0xFFF5F5F7).copy(alpha = rimAlpha), widgetShape) else Modifier,
+            )
+            .padding(12.dp),
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

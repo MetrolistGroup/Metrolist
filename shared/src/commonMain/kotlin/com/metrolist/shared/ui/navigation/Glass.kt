@@ -112,16 +112,17 @@ fun Modifier.glass(
                 ),
             )
             drawContent()
-            // Specular rim, so the glass still reads as glass over a plain black background.
+            // Specular rim scaled by user's rim strength setting, so glass reads cleanly over black.
+            val rimScale = Settings.shared.glassRimStrength.coerceIn(0f, 2f)
             drawOutline(
                 outline = shape.createOutline(size, layoutDirection, this),
                 brush =
                     Brush.linearGradient(
                         colors =
                             listOf(
-                                Color.White.copy(alpha = 0.55f),
-                                if (light) Color.Black.copy(alpha = 0.12f) else Color.White.copy(alpha = 0.04f),
-                                Color.White.copy(alpha = 0.30f),
+                                Color.White.copy(alpha = (0.55f * rimScale).coerceIn(0f, 1f)),
+                                if (light) Color.Black.copy(alpha = (0.12f * rimScale).coerceIn(0f, 1f)) else Color.White.copy(alpha = (0.04f * rimScale).coerceIn(0f, 1f)),
+                                Color.White.copy(alpha = (0.30f * rimScale).coerceIn(0f, 1f)),
                             ),
                         start = Offset.Zero,
                         end = Offset(size.width, size.height),
@@ -145,7 +146,7 @@ fun Modifier.glassPanel(
     var position by remember { mutableStateOf(Offset.Zero) }
     val radiusPx = with(LocalDensity.current) { blurRadius.toPx() }
     val blurEffect = remember(radiusPx) { if (radiusPx > 0f) BlurEffect(radiusPx, radiusPx, TileMode.Clamp) else null }
-    val canBlur = backdrop != null && renderEffectBlurSupported && blurEffect != null
+    val canBlur = backdrop != null && renderEffectBlurSupported && Settings.shared.perfGlassBlur && !PowerSaver.reduceEffects && blurEffect != null
     return this
         .onGloballyPositioned { position = it.positionInRoot() }
         .clip(shape)
@@ -168,11 +169,17 @@ fun Modifier.glassPanel(
                 Brush.verticalGradient(listOf(Color.White.copy(alpha = 0.14f), Color.White.copy(alpha = 0.03f))),
             )
             drawContent()
+            val panelRimScale = Settings.shared.glassRimStrength.coerceIn(0f, 2f)
             drawOutline(
                 outline = shape.createOutline(size, layoutDirection, this),
                 brush =
                     Brush.linearGradient(
-                        colors = listOf(Color.White.copy(alpha = 0.55f), Color.White.copy(alpha = 0.06f), Color.White.copy(alpha = 0.30f)),
+                        colors =
+                            listOf(
+                                Color.White.copy(alpha = (0.55f * panelRimScale).coerceIn(0f, 1f)),
+                                Color.White.copy(alpha = (0.06f * panelRimScale).coerceIn(0f, 1f)),
+                                Color.White.copy(alpha = (0.30f * panelRimScale).coerceIn(0f, 1f)),
+                            ),
                         start = Offset.Zero,
                         end = Offset(size.width, size.height),
                     ),

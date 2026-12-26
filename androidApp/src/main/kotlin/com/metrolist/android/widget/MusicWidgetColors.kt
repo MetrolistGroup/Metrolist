@@ -206,10 +206,11 @@ internal fun glassWidgetSchemes(base: WidgetColorSchemes): WidgetColorSchemes {
     val light = tint == "LIGHT"
     val surface =
         when (tint) {
-            "LIGHT" -> Color.White
-            "ACCENT" -> reference.primaryContainer
-            else -> Color.Black
-        }.copy(alpha = opacity)
+            "LIGHT" -> Color.White.copy(alpha = opacity)
+            "ACCENT" -> reference.primaryContainer.copy(alpha = opacity)
+            "OBSIDIAN" -> Color(0xFF0D0D10).copy(alpha = (opacity + 0.12f).coerceIn(0.2f, 0.95f))
+            else -> Color.Black.copy(alpha = opacity)
+        }
     val text = if (light) Color(0xFF111111) else Color.White
     val soft = text.copy(alpha = 0.72f)
     val chip = text.copy(alpha = 0.16f)

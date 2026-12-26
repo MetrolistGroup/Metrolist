@@ -45,7 +45,10 @@ internal fun buildGlassBackground(
                         Shader.TileMode.CLAMP,
                         Shader.TileMode.CLAMP,
                     )
-                colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(1.35f) })
+                colorFilter =
+                    ColorMatrixColorFilter(
+                        ColorMatrix().apply { setSaturation(if (tint == "OBSIDIAN") 0.08f else 1.35f) },
+                    )
             }
         canvas.drawRoundRect(bounds, CORNER, CORNER, artPaint)
 
@@ -55,19 +58,22 @@ internal fun buildGlassBackground(
             when (tint) {
                 "LIGHT" -> Color.argb(alpha, 255, 255, 255)
                 "ACCENT" -> Color.argb(alpha / 3, 0, 0, 0)
+                "OBSIDIAN" -> Color.argb((alpha + 40).coerceAtMost(235), 10, 10, 13)
                 else -> Color.argb(alpha, 0, 0, 0)
             }
         canvas.drawRoundRect(bounds, CORNER, CORNER, fill)
 
         fill.color = Color.WHITE
-        fill.shader = LinearGradient(0f, 0f, 0f, HEIGHT * 0.6f, Color.argb(42, 255, 255, 255), Color.TRANSPARENT, Shader.TileMode.CLAMP)
+        val topHighlight =
+            if (tint == "OBSIDIAN") Color.argb(30, 245, 245, 247) else Color.argb(42, 255, 255, 255)
+        fill.shader = LinearGradient(0f, 0f, 0f, HEIGHT * 0.6f, topHighlight, Color.TRANSPARENT, Shader.TileMode.CLAMP)
         canvas.drawRoundRect(bounds, CORNER, CORNER, fill)
 
         val rim =
             Paint(Paint.ANTI_ALIAS_FLAG).apply {
                 style = Paint.Style.STROKE
                 strokeWidth = 1.5f
-                color = Color.argb(70, 255, 255, 255)
+                color = if (tint == "OBSIDIAN") Color.argb(82, 245, 245, 247) else Color.argb(70, 255, 255, 255)
             }
         bounds.inset(0.75f, 0.75f)
         canvas.drawRoundRect(bounds, CORNER, CORNER, rim)

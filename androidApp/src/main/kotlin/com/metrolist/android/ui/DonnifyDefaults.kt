@@ -11,5 +11,7 @@ fun applyDonnifyDefaultsOnce() {
     settings.miniPlayerType = MiniPlayerType.MODERN
     settings.playerThumbnailStyle = PlayerThumbnailStyle.FULLSCREEN
     settings.floatingNavBar = true
+    settings.liquidGlass = true
+    settings.widgetGlass = true
     settings.donnifyDefaultsApplied = true
 }
