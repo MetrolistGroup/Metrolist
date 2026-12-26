@@ -1309,7 +1309,6 @@ class MusicService :
                     pendingCastAutomaticTimer = automaticTimerSnapshot
                     pendingCastAutomaticTimerRevision = sleepTimerController.revision
                 }
-                val revisionAfterCancel = pendingCastAutomaticTimerRevision
                 val connected =
                     try {
                         castManager.cast(
@@ -1338,23 +1337,22 @@ class MusicService :
                     pendingCastAutomaticTimer = null
                 } else if (isCurrentHandoff()) {
                     restoreLocalPlaybackAfterCast(position, playing)
-                    val snapshot = automaticTimerSnapshot
-                    if (snapshot != null && sleepTimerController.revision == revisionAfterCancel) {
-                        val remaining = snapshot.remainingMs ?: snapshot.totalDurationMs
-                        if (snapshot.stopAfterCurrentSong) {
-                            sleepTimerController.stopAfterCurrentSong(snapshot.fadeOut, automatic = true)
-                        } else if (remaining != null && remaining > 0L) {
-                            sleepTimerController.start(remaining, snapshot.fadeOut, snapshot.finishCurrentSong, automatic = true)
-                        }
-                    }
-                    pendingCastAutomaticTimer = null
                 }
             } finally {
                 if (handedOff) {
                     pendingCastHandoffs--
                     // A newer local request may have reached its preload delay during the old transfer.
                     if (pendingCastHandoffs == 0) {
+                        val snapshot = pendingCastAutomaticTimer
                         pendingCastAutomaticTimer = null
+                        if (snapshot != null && sleepTimerController.revision == pendingCastAutomaticTimerRevision) {
+                            val remaining = snapshot.remainingMs ?: snapshot.totalDurationMs
+                            if (snapshot.stopAfterCurrentSong) {
+                                sleepTimerController.stopAfterCurrentSong(snapshot.fadeOut, automatic = true)
+                            } else if (remaining != null && remaining > 0L) {
+                                sleepTimerController.start(remaining, snapshot.fadeOut, snapshot.finishCurrentSong, automatic = true)
+                            }
+                        }
                         if (castManager.state.value.status == CastConnectionStatus.DISCONNECTED) {
                             transitions.invalidateMixForCast()
                         }

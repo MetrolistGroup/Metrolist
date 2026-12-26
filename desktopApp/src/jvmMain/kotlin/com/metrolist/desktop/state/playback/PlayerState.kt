@@ -3063,21 +3063,26 @@ object PlayerState {
     private var sleepTimerGain = 1f
     private var sleepTimerAutomatic = false
     private var automaticSleepTimerPendingStart = false
+    private var automaticSleepTimerPendingSongId: String? = null
     var sleepTimerFadeOut by mutableStateOf(false)
         private set
 
-    private fun markAutomaticSleepTimerStart() {
+    private fun markAutomaticSleepTimerStart(songId: String? = null) {
         if (castManager.state.value.isConnected || deviceConnect.isFollowing) return
         automaticSleepTimerPendingStart = true
+        automaticSleepTimerPendingSongId = songId
     }
 
     private fun clearAutomaticSleepTimerPendingStart() {
         automaticSleepTimerPendingStart = false
+        automaticSleepTimerPendingSongId = null
     }
 
     private fun startAutomaticSleepTimerIfPending() {
-        if (!automaticSleepTimerPendingStart || !player.isPlaying.value) return
-        automaticSleepTimerPendingStart = false
+        if (!automaticSleepTimerPendingStart || !player.playbackReady || !player.isPlaying.value) return
+        val pendingSongId = automaticSleepTimerPendingSongId
+        if (pendingSongId != null && player.currentSong.value?.id != pendingSongId) return
+        clearAutomaticSleepTimerPendingStart()
         if (castManager.state.value.isConnected || deviceConnect.isFollowing) return
         val settings = Settings.shared
         val start =
@@ -5215,9 +5220,11 @@ object PlayerState {
                                 ?.songs
                                 ?.firstOrNull { it.id == videoId }
                             ?: run {
-                                if (isCurrentPlaybackTransition(generation) && explicitPlaybackGeneration == commandGeneration) {
+                                if (isCurrentPlaybackTransition(generation)) {
                                     clearAutomaticSleepTimerPendingStart()
-                                    if (!previousDesiredPlayback) desiredPlayback.value = false
+                                    if (explicitPlaybackGeneration == commandGeneration && !previousDesiredPlayback) {
+                                        desiredPlayback.value = false
+                                    }
                                     reportPlayerError(getString(Res.string.playback_error_track_not_found))
                                 }
                                 return@launch
@@ -5249,8 +5256,8 @@ object PlayerState {
                             if (!isCurrentPlaybackTransition(generation)) {
                                 clearAutomaticSleepTimerPendingStart()
                             } else {
-                                if (!startPaused && playbackTransitions.playbackIntent(desiredPlayback.value) && player.playbackReady) {
-                                    markAutomaticSleepTimerStart()
+                                if (!startPaused && playbackTransitions.playbackIntent(desiredPlayback.value)) {
+                                    markAutomaticSleepTimerStart(target.id)
                                 } else {
                                     clearAutomaticSleepTimerPendingStart()
                                 }
@@ -5269,9 +5276,11 @@ object PlayerState {
                 } catch (error: CancellationException) {
                     throw error
                 } catch (_: Exception) {
-                    if (isCurrentPlaybackTransition(generation) && explicitPlaybackGeneration == commandGeneration) {
+                    if (isCurrentPlaybackTransition(generation)) {
                         clearAutomaticSleepTimerPendingStart()
-                        if (!previousDesiredPlayback) desiredPlayback.value = false
+                        if (explicitPlaybackGeneration == commandGeneration && !previousDesiredPlayback) {
+                            desiredPlayback.value = false
+                        }
                         reportPlayerError(getString(Res.string.playback_error_unable_to_play_link))
                     }
                 }

@@ -213,6 +213,8 @@ internal class IosPlaybackController(
         private set
     internal val deviceConnectOwnsPlayback: Boolean get() = deviceConnectRemote?.willStartRemotePlayback == true
     private val controllerPlayback = MutableStateFlow<DcLocalPlaybackState?>(null)
+    private var pendingCastAutomaticTimer: SleepTimerState? = null
+    private var pendingCastAutomaticTimerRevision: Long = 0L
     private var controllerPlaybackProvisional = false
     private var playbackBeforeController: DcLocalPlaybackState? = null
     private val deviceVolume = MutableStateFlow(player.volume.value)
@@ -3455,6 +3457,14 @@ internal class IosPlaybackController(
         val progress = flushPodcastProgress()
         val storedResource = player.currentPlaybackResource.value?.takeIf { it.videoId == song.id }
         val reservation = castManager.reserve(device)
+        val automaticTimerSnapshot =
+            pendingCastAutomaticTimer
+                ?: sleepTimerController.state.value.takeIf { sleepTimerController.isAutomatic }
+        if (pendingCastAutomaticTimer == null && automaticTimerSnapshot != null) {
+            sleepTimerController.cancel()
+            pendingCastAutomaticTimer = automaticTimerSnapshot
+            pendingCastAutomaticTimerRevision = sleepTimerController.revision
+        }
         Settings.shared.pendingContinuePlayback = false
         queuedContinuePlayback?.cancel()
         queuedContinuePlayback = null
@@ -3507,6 +3517,7 @@ internal class IosPlaybackController(
                     val media = CastMedia(song, song.thumbnail, resource, song.duration?.times(1_000L) ?: 0L, entry)
                     if (!castManager.load(device, media, pending.startPositionMs, pending.startPlaying, reservation)) return@launch
                     delivered = true
+                    pendingCastAutomaticTimer = null
                     if (generation != requestGeneration) return@launch
                     val latest = pendingPlayback.value?.takeIf { it.generation == generation } ?: return@launch
                     if (player.currentPlaybackResource.value != null) player.stop()
@@ -3533,6 +3544,16 @@ internal class IosPlaybackController(
                         !delivered
                     ) {
                         pendingPlayback.value = pendingPlayback.value?.copy(isLoading = false, startPlaying = false)
+                        val snapshot = pendingCastAutomaticTimer
+                        pendingCastAutomaticTimer = null
+                        if (snapshot != null && sleepTimerController.revision == pendingCastAutomaticTimerRevision) {
+                            val remaining = snapshot.remainingMs ?: snapshot.totalDurationMs
+                            if (snapshot.stopAfterCurrentSong) {
+                                sleepTimerController.stopAfterCurrentSong(snapshot.fadeOut, automatic = true)
+                            } else if (remaining != null && remaining > 0L) {
+                                sleepTimerController.start(remaining, snapshot.fadeOut, snapshot.finishCurrentSong, automatic = true)
+                            }
+                        }
                     }
                 }
             }
