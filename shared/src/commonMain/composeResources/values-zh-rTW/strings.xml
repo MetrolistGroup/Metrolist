@@ -524,6 +524,7 @@
     <string name="sources">來源</string>
     <string name="lyrics_provider_better_lyrics_description">可用時逐字同步 TTML，包含歌手角色、和聲及轉寫</string>
     <string name="lyrics_provider_limusic_description">社群提供的歌曲與同樣的 YouTube 影片同步</string>
+    <string name="lyrics_provider_unison_description">大眾提供的歌詞</string>
     <string name="lyrics_text_position_left">靠左</string>
     <string name="lyrics_text_position_center">置中</string>
     <string name="lyrics_text_position_right">靠右</string>
@@ -555,6 +556,7 @@
     </plurals>
     <!-- Settings: Android Auto -->
     <string name="android_auto_play_in_order">依序播放</string>
+    <string name="android_auto_show_tracks">顯示歌曲</string>
     <string name="android_auto_no_playlists">沒有播放清單。</string>
     <string name="android_auto_local_playlist">已儲存的播放清單</string>
     <string name="android_auto_youtube_playlist">YouTube 播放清單</string>
