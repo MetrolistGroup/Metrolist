@@ -5,6 +5,7 @@
 
 package com.metrolist.shared.remoteapi
 
+import com.metrolist.shared.api.PlaylistEditNotSentException
 import com.metrolist.shared.api.PlaylistEditUnconfirmedException
 import com.metrolist.shared.api.PlaylistNotFoundException
 import com.metrolist.shared.api.PlaylistRemovalFailedException
@@ -423,9 +424,13 @@ class RemoteApi(
         try {
             val result = block()
             if (result.exceptionOrNull() is PlaylistEditUnconfirmedException) unconfirmedEdit("Something failed") else result
-        } catch (_: CancellationException) {
+        } catch (e: CancellationException) {
             currentCoroutineContext().ensureActive()
-            unconfirmedEdit("The YouTube Music session changed")
+            if (e is PlaylistEditNotSentException) {
+                Result.failure(ApiException("The YouTube Music session changed before the edit. Nothing was changed."))
+            } else {
+                unconfirmedEdit("The YouTube Music session changed")
+            }
         }
 
     private fun unconfirmedEdit(cause: String): Result<Unit> =
@@ -469,6 +474,7 @@ class RemoteApi(
                 if (error is PlaylistRemovalFailedException) {
                     throw ApiException("Playlist ${playlist.id} belongs to someone else, so it was not deleted.")
                 }
+                if (error is PlaylistNotFoundException) throw ApiException(PLAYLIST_GONE)
             }.getOrThrow()
         return buildJsonObject { put("deleted_playlist", playlist.toJson(songCount = null)) }
     }
@@ -691,7 +697,7 @@ class RemoteApi(
     private companion object {
         const val DEFAULT_SEARCH_RESULTS = 10
         const val MAX_SEARCH_RESULTS = 50
-        const val PLAYLIST_GONE = "The playlist no longer exists on YouTube Music. delete_playlist removes the copy in the library."
+        const val PLAYLIST_GONE = "YouTube Music cannot find this playlist. Refresh the library in Metrolist to update it."
         const val CHECK_FIRST =
             "YouTube Music may have applied the change. " +
                 "Check it in YouTube Music before trying again, because Metrolist can still show the old state."

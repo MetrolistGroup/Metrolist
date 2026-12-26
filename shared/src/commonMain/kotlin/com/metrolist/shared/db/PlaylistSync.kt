@@ -112,7 +112,7 @@ suspend fun MusicDatabase.cacheRemotePlaylist(
     val existing = dao.findPlaylistEntity(requestedId)
     if (existing != null && existing.browseId == null) return@withDatabaseTransaction false
     // The stored songs are newer than this page, which would bring a removed song back.
-    if (existing != null && PlaylistEditLog.hasRemovalSince(existing.browseId ?: requestedId, readStarted)) {
+    if (PlaylistEditLog.hasRemovalSince(existing?.browseId ?: requestedId, readStarted)) {
         return@withDatabaseTransaction false
     }
     val entity =
@@ -386,10 +386,7 @@ suspend fun MusicDatabase.refreshStoredPlaylist(
     id: String,
 ) {
     val remoteId = dao().findPlaylistEntity(id)?.browseId ?: id
-    val readStarted = TimeSource.Monotonic.markNow()
-    var page = loadAndCachePlaylistPage(repository, id)
-    // A removal during the read has discarded the page.
-    if (PlaylistEditLog.hasRemovalSince(remoteId, readStarted)) page = loadAndCachePlaylistPage(repository, id)
+    val page = loadAndCachePlaylistPage(repository, id)
     check(!page.isOffline) { "Playlist sync requires a connection" }
     PlaylistChanges.notifyChanged(remoteId)
 }
@@ -408,26 +405,30 @@ suspend fun MusicDatabase.loadAndCachePlaylistPage(
     onFirstPage: suspend (PlaylistPage) -> Unit = {},
 ): PlaylistPage {
     val remoteId = dao().findPlaylistEntity(id)?.browseId ?: id
-    val readStarted = TimeSource.Monotonic.markNow()
-    val firstPage =
-        repository.getPlaylistPageData(
-            remoteId,
-            applyContentFilters = false,
-            removeUnavailablePlaylistOnNotFound = removeUnavailablePlaylistOnNotFound,
+    while (true) {
+        val readStarted = TimeSource.Monotonic.markNow()
+        val firstPage =
+            repository.getPlaylistPageData(
+                remoteId,
+                applyContentFilters = false,
+                removeUnavailablePlaylistOnNotFound = removeUnavailablePlaylistOnNotFound,
+            )
+        val firstHeader = firstPage.sections["header"]?.firstOrNull() as? PlaylistItem
+        onFirstPage(
+            if (firstHeader == null) {
+                firstPage
+            } else {
+                val header = PlaylistEditLog.withCurrentName(firstHeader, readStarted)
+                firstPage.copy(sections = firstPage.sections + ("header" to listOf(header)))
+            },
         )
-    val firstHeader = firstPage.sections["header"]?.firstOrNull() as? PlaylistItem
-    onFirstPage(
-        if (firstHeader == null) {
-            firstPage
-        } else {
-            val header = PlaylistEditLog.withCurrentName(firstHeader, readStarted)
-            firstPage.copy(sections = firstPage.sections + ("header" to listOf(header)))
-        },
-    )
-    val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
-    val header = PlaylistEditLog.withCurrentName(checkNotNull(page.sections["header"]?.firstOrNull() as? PlaylistItem), readStarted)
-    if (!page.isOffline && shouldCache()) cacheRemotePlaylist(id, header, page.songs, readStarted)
-    return page.copy(sections = page.sections + ("header" to listOf(header)))
+        val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
+        val header = PlaylistEditLog.withCurrentName(checkNotNull(page.sections["header"]?.firstOrNull() as? PlaylistItem), readStarted)
+        if (!page.isOffline && shouldCache()) cacheRemotePlaylist(id, header, page.songs, readStarted)
+        // A removal during the read has made this page outdated, so it is read again.
+        if (!page.isOffline && PlaylistEditLog.hasRemovalSince(remoteId, readStarted)) continue
+        return page.copy(sections = page.sections + ("header" to listOf(header)))
+    }
 }
 
 suspend fun MusicDatabase.removeUnavailableRemotePlaylist(remoteId: String) {

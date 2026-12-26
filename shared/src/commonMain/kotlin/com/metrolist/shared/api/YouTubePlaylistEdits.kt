@@ -125,7 +125,12 @@ internal class YouTubePlaylistEdits(
             val id = playlistId.removePrefix("VL")
             if (requireEditableId) require(id.isEditablePlaylistId())
             runQueuedPlaylistEdit {
-                currentEditSession(session)
+                try {
+                    currentEditSession(session)
+                } catch (_: CancellationException) {
+                    currentCoroutineContext().ensureActive()
+                    throw PlaylistEditNotSentException()
+                }
                 try {
                     block(requestTube, id, session)
                 } catch (error: CancellationException) {
@@ -361,6 +366,7 @@ internal class YouTubePlaylistEdits(
                             throw YouTubeSessionExpiredException()
                         }
                         if (e.status.value == 404) {
+                            if (ownedOnly) throw PlaylistNotFoundException(playlistId)
                             return@runSessionPlaylistEdit
                         }
                         throw e
@@ -376,6 +382,7 @@ internal class YouTubePlaylistEdits(
                     throw YouTubeSessionExpiredException()
                 }
                 if (ownershipResponse.status.value == 404) {
+                    if (ownedOnly) throw PlaylistNotFoundException(playlistId)
                     return@runSessionPlaylistEdit
                 }
                 check(ownershipResponse.status.isSuccess()) {

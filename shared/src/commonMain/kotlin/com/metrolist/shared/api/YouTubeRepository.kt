@@ -167,6 +167,9 @@ class PlaylistEditRejectedException(
     message: String,
 ) : Exception(message)
 
+/** The account changed before the edit was sent. */
+class PlaylistEditNotSentException : CancellationException("YouTube session changed")
+
 /** YouTube Music may have applied the edit, although Metrolist could not finish it. */
 class PlaylistEditUnconfirmedException(
     cause: Throwable,
