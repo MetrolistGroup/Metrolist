@@ -11,6 +11,7 @@ import android.webkit.WebViewClient
 import com.metrolist.shared.network.OfflineModeException
 import com.metrolist.shared.network.endWhenOfflineModeBlocks
 import com.metrolist.shared.youtube.playback.AndroidContextProvider
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -29,7 +30,9 @@ object LastFmGalleryBrowser {
     suspend fun load(url: String): String? {
         require(isLastFmUrl(url))
         return try {
-            endWhenOfflineModeBlocks { withTimeoutOrNull(20.seconds) { mutex.withLock { loadPage(url) } } }
+            endWhenOfflineModeBlocks {
+                withTimeoutOrNull(20.seconds) { mutex.withLock { if (PlaybackNetworkStateStore.blocked.value) null else loadPage(url) } }
+            }
         } catch (_: OfflineModeException) {
             null
         }

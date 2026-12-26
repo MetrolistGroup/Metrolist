@@ -18,6 +18,7 @@ import com.metrolist.desktop.utils.isWebKitGtkLibraryAvailable
 import com.metrolist.desktop.web.rememberDesktopBrowser
 import com.metrolist.shared.network.OfflineModeException
 import com.metrolist.shared.network.endWhenOfflineModeBlocks
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -41,7 +42,9 @@ internal class LastFmArtistBrowser {
     suspend fun load(url: String): String? {
         require(isLastFmArtistUrl(url))
         return try {
-            endWhenOfflineModeBlocks { withTimeoutOrNull(20_000L) { mutex.withLock { loadPage(url) } } }
+            endWhenOfflineModeBlocks {
+                withTimeoutOrNull(20_000L) { mutex.withLock { if (PlaybackNetworkStateStore.blocked.value) null else loadPage(url) } }
+            }
         } catch (_: OfflineModeException) {
             null
         }

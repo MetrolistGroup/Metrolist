@@ -1308,9 +1308,10 @@ fun PlayerScreen(
     val prefersTallCover = usesFullscreenThumbnail && !isLandscape
     val playbackNetwork by PlaybackNetworkStateStore.state.collectAsState()
     val artworkAllowedOnNetwork = Settings.shared.isAnimatedArtworkAllowedOnNetwork(playbackNetwork)
-    // New layers forget the covers that failed because offline mode blocked them.
     val blockedByOfflineMode by PlaybackNetworkStateStore.blocked.collectAsState()
-    val canvasLayers = remember(artworkAllowedOnNetwork, blockedByOfflineMode) { CanvasLayers() }
+    val canvasLayers = remember(artworkAllowedOnNetwork) { CanvasLayers() }
+    // Covers that failed because offline mode blocked them get another try. Visible ones stay as they are.
+    LaunchedEffect(blockedByOfflineMode) { canvasLayers.failed = emptySet() }
     LaunchedEffect(
         playerThumbnailStyle,
         Settings.shared.enableAnimatedCovers,
