@@ -1597,7 +1597,6 @@
     <string name="available_devices">Mga available na device</string>
     <string name="no_device_connected">Walang nakakonektang device</string>
     <string name="no_device_found">Walang nahanap na device</string>
-    <string name="no_compatible_devices">Walang nahanap na device na tugma sa Google Cast, FCast, DLNA, o Metrolist.</string>
     <string name="show_player_cast_button">Ipakita ang button ng pag-cast</string>
     <string name="show_player_video_button">Ipakita ang pagpili ng audio/video</string>
     <string name="onboarding_language_lyrics_description">Piliin ang wika ng app at kung paano ipapakita ang liriko.</string>
