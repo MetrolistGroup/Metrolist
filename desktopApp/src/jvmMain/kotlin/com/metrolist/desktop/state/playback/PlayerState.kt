@@ -4626,7 +4626,7 @@ object PlayerState {
                 ) {
                     return@enqueueOrStartQueue
                 }
-                replaceQueue(additions)
+                replaceQueue(additions.map(SongItem::asManuallyAddedQueueItem))
                 val track = queue.currentItem() ?: return@enqueueOrStartQueue
                 updateCurrentTrack(track, startArtworkFetch = true)
                 desiredPlayback.value = startPlaying
