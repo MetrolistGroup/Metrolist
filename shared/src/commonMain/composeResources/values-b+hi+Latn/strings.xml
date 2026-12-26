@@ -774,7 +774,6 @@
     <string name="available_devices">Uplabdh devices</string>
     <string name="no_device_connected">Koi device juda nahi hai</string>
     <string name="no_device_found">Koi device nahi mila</string>
-    <string name="no_compatible_devices">Google Cast, FCast, DLNA ya Metrolist ke saath sangat koi device nahi mila.</string>
     <string name="show_player_cast_button">Cast button dikhao</string>
     <string name="show_player_video_button">Audio/video picker dikhao</string>
     <string name="onboarding_language_lyrics_description">App ki bhasha aur bol dikhane ka tareeka chunein.</string>
