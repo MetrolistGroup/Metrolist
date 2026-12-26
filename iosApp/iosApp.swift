@@ -226,6 +226,9 @@ private func startSentryReporting() {
         options.attachScreenshot = false
         options.attachViewHierarchy = false
         options.releaseName = IosSentryKt.iosSentryRelease()
+        let configuration = URLSessionConfiguration.ephemeral
+        configuration.protocolClasses = [OfflineModeURLProtocol.self] + (configuration.protocolClasses ?? [])
+        options.urlSession = URLSession(configuration: configuration)
         options.beforeBreadcrumb = { breadcrumb in
             redactBreadcrumb(breadcrumb)
             return breadcrumb
@@ -252,6 +255,23 @@ private func startSentryReporting() {
             return event
         }
     }
+}
+
+/// Refuses crash report uploads while offline mode blocks the internet. Sentry keeps a report that got no response and retries it later.
+private final class OfflineModeURLProtocol: URLProtocol {
+    override class func canInit(with request: URLRequest) -> Bool {
+        IosSentryKt.iosCrashReportsBlockedByOfflineMode()
+    }
+
+    override class func canonicalRequest(for request: URLRequest) -> URLRequest {
+        request
+    }
+
+    override func startLoading() {
+        client?.urlProtocol(self, didFailWithError: URLError(.notConnectedToInternet))
+    }
+
+    override func stopLoading() {}
 }
 
 private func redactDiagnostic(_ text: String) -> String {

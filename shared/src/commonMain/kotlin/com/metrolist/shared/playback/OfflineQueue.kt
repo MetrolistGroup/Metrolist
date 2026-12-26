@@ -2,7 +2,7 @@ package com.metrolist.shared.playback
 
 import com.metrolist.shared.model.SongItem
 
-/** The index of the nearest queued song that plays offline. */
+/** The index of the nearest queued song that plays offline. [currentIndex] is -1 while no song is selected. */
 inline fun nextOfflineQueueIndex(
     songs: List<SongItem>,
     currentIndex: Int,
@@ -10,7 +10,7 @@ inline fun nextOfflineQueueIndex(
     backward: Boolean = false,
     isPlayable: (SongItem) -> Boolean,
 ): Int? {
-    if (currentIndex !in songs.indices) return null
+    if (currentIndex !in -1..songs.lastIndex) return null
     val indices =
         if (backward) {
             (currentIndex - 1 downTo 0) + if (repeatAll) (songs.lastIndex downTo currentIndex + 1) else emptyList()
