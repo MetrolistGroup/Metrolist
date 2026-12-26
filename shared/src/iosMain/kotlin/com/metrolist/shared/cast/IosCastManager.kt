@@ -1,6 +1,12 @@
 package com.metrolist.shared.cast
 
 import com.metrolist.shared.BuildConfig
+import com.metrolist.shared.cast.sendspin.SendspinCredentialStore
+import com.metrolist.shared.cast.sendspin.SendspinPairing
+import com.metrolist.shared.cast.sendspin.SendspinPlayerSession
+import com.metrolist.shared.cast.sendspin.SendspinSession
+import com.metrolist.shared.cast.sendspin.SendspinSourceSession
+import com.metrolist.shared.cast.sendspin.isSendspinPath
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -156,6 +162,18 @@ internal class IosCastManager(
                                     port,
                                 ),
                             ),
+                            MAX_DISCOVERED_CAST_DEVICES,
+                        )
+                        publishDevices()
+                    } else if (type.startsWith("_sendspin")) {
+                        // The Swift side appends the advertised path to the service type.
+                        val path = type.substringAfter(' ')
+                        if (!isSendspinPath(path)) return@launch
+                        val protocol = if (type.startsWith("_sendspin-server")) CastProtocol.SENDSPIN_SERVER else CastProtocol.SENDSPIN
+                        storeDevices(
+                            discovered,
+                            id,
+                            listOf(CastDevice(id, name, protocol, host, port, path)),
                             MAX_DISCOVERED_CAST_DEVICES,
                         )
                         publishDevices()
@@ -326,8 +344,25 @@ internal class IosCastManager(
                             CastProtocol.DLNA, CastProtocol.SONOS -> {
                                 IosDlnaSession(scope, requireNotNull(device.endpoint), nextProxy::allowReceivers)
                             }
+
+                            CastProtocol.SENDSPIN -> {
+                                nextProxy.allowThisDevice()
+                                SendspinPlayerSession(scope, device, SendspinCredentialStore(Settings.shared))
+                            }
+
+                            CastProtocol.SENDSPIN_SERVER -> {
+                                nextProxy.allowThisDevice()
+                                SendspinSourceSession(
+                                    scope,
+                                    device,
+                                    SendspinCredentialStore(Settings.shared),
+                                    BuildConfig.APP_VERSION,
+                                )
+                            }
                         }
                 }
+                // A disconnect that ran before the session existed could not cancel its pairing.
+                if (reservation != expectedReservation) throw CancellationException("Superseded receiver connection")
                 activeDeviceId = device.id
                 val loadingSession = checkNotNull(session).also { active = it }
                 val loadingProxy = checkNotNull(proxy).also { activeProxy = it }
@@ -337,6 +372,8 @@ internal class IosCastManager(
                 streamCheck = null
                 stopRequested = false
                 val previousMedia = media
+                // The proxy drops the old track's connections at once, which must not count as a playback error.
+                (loadingSession as? SendspinSession)?.stopReading()
                 val url = loadingProxy.replace(next)
                 // replace() rotates the token immediately, so this resource belongs to the proxy even if LOAD is cancelled.
                 media = next
@@ -386,7 +423,7 @@ internal class IosCastManager(
                 } else {
                     val failure = state.value.error ?: error.castErrorOr(CastError.CONNECTION_FAILED)
                     disconnectLocked(stopRemote = true, expectedReservation = expectedReservation)
-                    if (reservation == expectedReservation) showError(failure)
+                    if (reservation == expectedReservation) failure?.let(::showError)
                     Logger.w("IosCast", "Receiver load failed (${error::class.simpleName})")
                 }
                 false
@@ -522,7 +559,7 @@ internal class IosCastManager(
                 throw error
             } catch (error: Exception) {
                 disconnectLocked(stopRemote = true, expectedReservation = expectedReservation)
-                if (reservation == expectedReservation) showError(error.castErrorOr(CastError.PLAYBACK_FAILED))
+                if (reservation == expectedReservation) error.castErrorOr(CastError.PLAYBACK_FAILED)?.let(::showError)
             }
         }
 
@@ -550,6 +587,8 @@ internal class IosCastManager(
     ) {
         val disconnectReservation =
             if (reservation == expectedTarget.reservation) {
+                // A cast that waits for a pairing code holds the lock until the user answers.
+                SendspinPairing.cancel()
                 reservedDevice = null
                 ++reservation
             } else {

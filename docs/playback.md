@@ -132,6 +132,8 @@ Many renderers reject Seek while stopped (UPnP 701), so a handoff seek that fail
 
 Desktop cast discovery runs only while the device picker and its window are visible, including workspace and minimized state. Hiding or closing the picker stops discovery; showing it again starts a fresh pass. Explicit discovery calls remain available. Android's picker retains its lifecycle-based discovery control.
 
+[Sendspin](sendspin.md) speakers and servers receive decoded audio instead of a proxy URL.
+
 ## Receivers and radio
 
 FCast v3 subscribes to media-end events and matches their media URL to the loaded item before advancing the queue. Older receivers retain playback-update completion detection. Stop keeps late playback updates from reactivating the item; Play reloads stopped media at the latest requested seek position. Verify end-to-next, Stop then Play, and seeking before replay on a receiver.

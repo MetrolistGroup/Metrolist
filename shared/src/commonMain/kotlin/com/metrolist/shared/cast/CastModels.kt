@@ -8,7 +8,16 @@ enum class CastProtocol {
     GOOGLE_CAST,
     DLNA,
     SONOS,
+
+    /** A Sendspin speaker, which this device plays to as its server. */
+    SENDSPIN,
+
+    /** A Sendspin server such as Music Assistant, which takes this device as an input. */
+    SENDSPIN_SERVER,
 }
+
+val CastProtocol.isSendspin: Boolean
+    get() = this == CastProtocol.SENDSPIN || this == CastProtocol.SENDSPIN_SERVER
 
 data class CastDevice(
     val id: String,
