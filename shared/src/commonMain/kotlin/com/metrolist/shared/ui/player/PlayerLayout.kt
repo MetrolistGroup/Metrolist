@@ -103,6 +103,8 @@ import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.semantics.toggleableState
+import androidx.compose.ui.state.ToggleableState
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
 import androidx.compose.ui.text.style.TextAlign
@@ -2051,7 +2053,7 @@ internal fun PlayerActionRow(
                 customItem(
                     buttonGroupContent = {
                         PlayerGroupToggleButton(
-                            // The icon shows the expanded state, so the button keeps the group's resting colour.
+                            // Keeps the resting colour while expanded; the semantics below carry the real state.
                             checked = false,
                             onCheckedChange = { onToggleLyricsExpanded() },
                             leading = true,
@@ -2067,6 +2069,7 @@ internal fun PlayerActionRow(
                                         bringIntoView = false,
                                     ).semantics {
                                         contentDescription = if (isLyricsExpanded) collapseDescription else expandDescription
+                                        toggleableState = ToggleableState(isLyricsExpanded)
                                     },
                         ) {
                             Icon(
