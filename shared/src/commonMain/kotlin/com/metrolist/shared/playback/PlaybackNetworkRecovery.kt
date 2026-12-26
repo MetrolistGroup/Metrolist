@@ -41,6 +41,7 @@ object PlaybackNetworkRecovery {
         stateChanges: Flow<Unit>,
         timeSource: TimeSource = TimeSource.Monotonic,
         stallLimitMs: Long = INTERRUPTED_STALL_LIMIT_MS,
+        connectedStallLimitMs: () -> Long = { stallLimitMs },
         attemptTimeoutMs: Long = 30_000L,
         finishAfterDeadline: () -> Boolean = { false },
         retry: suspend () -> Boolean,
@@ -50,6 +51,7 @@ object PlaybackNetworkRecovery {
             var previousTime = 0L
             var previousPosition = positionMs()
             var stalledMs = 0L
+            var connectedStalledMs = 0L
             var nextAttemptMs = 0L
             var backoffMs = 1_000L
             var attempt: Deferred<Boolean>? = null
@@ -72,6 +74,7 @@ object PlaybackNetworkRecovery {
                     if (!isCurrent()) break
                     if (!wantsPlayback()) {
                         stalledMs = 0L
+                        connectedStalledMs = 0L
                         onReconnecting(false)
                         if (attempt != null) {
                             if (attempt.await()) {
@@ -92,11 +95,13 @@ object PlaybackNetworkRecovery {
                         pausedAttemptRevision = pausedRevision
                     }
                     val position = positionMs()
-                    stalledMs = if (!wantsPlayback() || position != previousPosition) 0L else stalledMs + (now - previousTime)
+                    val sinceLastCheckMs = now - previousTime
+                    stalledMs = if (!wantsPlayback() || position != previousPosition) 0L else stalledMs + sinceLastCheckMs
+                    connectedStalledMs = if (stalledMs == 0L || !connected()) 0L else connectedStalledMs + sinceLastCheckMs
                     previousTime = now
                     previousPosition = position
                     onReconnecting(stalledMs >= 1_000L)
-                    if (stalledMs >= stallLimitMs) break
+                    if (stalledMs >= stallLimitMs || connectedStalledMs >= connectedStallLimitMs()) break
                     if (attempt == null && connected() && now >= nextAttemptMs) {
                         attempt =
                             async {
