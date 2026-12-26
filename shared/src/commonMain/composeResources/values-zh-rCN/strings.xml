@@ -1798,7 +1798,6 @@
     <string name="available_devices">可用设备</string>
     <string name="no_device_connected">未连接任何设备</string>
     <string name="no_device_found">未找到设备</string>
-    <string name="no_compatible_devices">未找到兼容 Google Cast、FCast、DLNA 或 Metrolist 的设备。</string>
     <string name="show_player_cast_button">投放按钮</string>
     <string name="show_player_video_button">音频/视频选择器</string>
     <string name="onboarding_language_lyrics_description">选择应用语言和歌词的显示方式。</string>
