@@ -179,9 +179,22 @@ internal class SendspinChannel private constructor(
 
     suspend fun sendBinary(message: (now: Long) -> ByteArray) = sendLock.withLock { transmit(message(sendspinNowUs())) }
 
+    /**
+     * Every message counts for the cipher, so one whose send is cancelled, as a seek does while audio goes out,
+     * must still go out before the next one. Guarded by [sendLock].
+     */
+    private var unsent: Frame? = null
+
     private suspend fun transmit(plaintext: ByteArray) {
         require(plaintext.size <= MAX_PLAINTEXT) { "Sendspin message too large" }
-        socket.send(Frame.Binary(true, sendCipher.encrypt(plaintext)))
+        flushUnsent()
+        unsent = Frame.Binary(true, sendCipher.encrypt(plaintext))
+        flushUnsent()
+    }
+
+    private suspend fun flushUnsent() {
+        socket.send(unsent ?: return)
+        unsent = null
     }
 
     /** Server only. Switches the session to [psk] and sends [activation] first under the new keys. */

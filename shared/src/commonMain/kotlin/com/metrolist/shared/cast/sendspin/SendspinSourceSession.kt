@@ -128,7 +128,7 @@ internal class SendspinSourceSession(
         volume: Float,
         mediaGeneration: Long,
     ) = untilEnded {
-        if (channel == null) connect()
+        if (channel == null) SendspinPairing.orCancelled(cancelCount, ::connect)
         control.withLock {
             // Without a track, the running stream cannot end the new one because the old one is over.
             track?.stop()
@@ -156,7 +156,7 @@ internal class SendspinSourceSession(
             sendspinTimeout(SETUP_TIMEOUT) { isSourceActive.first { it } }
         } else {
             // Servers take inputs only from paired devices. The server starts the pairing.
-            SendspinPairing.run(cancelCount) {
+            SendspinPairing.run {
                 showToken()
                 isSourceActive.first { it }
             }
@@ -307,8 +307,9 @@ internal class SendspinSourceSession(
                 launchStep {
                     delay(ATTEMPT_TIMEOUT)
                     if (pairing === attempt) {
-                        endPairing()
+                        // Ending the attempt cancels this job, which would keep the message from going out.
                         abortPairing("attempt_timeout")
+                        if (pairing === attempt) endPairing()
                     }
                 }
         } else {
@@ -456,6 +457,8 @@ internal class SendspinSourceSession(
                     // A server that starts inputs by itself does so within this time.
                     delay(INPUT_HINT_DELAY)
                     SendspinPairing.show(SendspinPrompt.ChooseInput(serverName.value ?: device.name))
+                    // The session may have closed at this moment, after it cleared the hint.
+                    if (!scope.isActive) SendspinPairing.clearHint()
                 }
         } else {
             SendspinPairing.clearHint()
@@ -585,6 +588,7 @@ internal class SendspinSourceSession(
         control.withLock {
             track?.stop()
             track = null
+            mutableState.update { it.copy(isPlaying = false, isBuffering = false) }
         }
 
     override suspend fun stop() {

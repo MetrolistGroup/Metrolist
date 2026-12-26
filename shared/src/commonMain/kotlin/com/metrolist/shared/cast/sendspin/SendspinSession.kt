@@ -136,6 +136,7 @@ internal abstract class SendspinSession(
     protected open fun releaseMedia() = Unit
 
     private fun shutDown() {
+        scope.cancel()
         SendspinPairing.clearHint()
         releaseMedia()
         // The caller's scope may already be cancelled, and the goodbye must still go out.
@@ -144,7 +145,6 @@ internal abstract class SendspinSession(
             // Closing the client alone waits for the open socket.
             socket?.let { open -> withTimeoutOrNull(GOODBYE_TIMEOUT) { runCatching { open.close() } } }
             socket?.cancel()
-            scope.cancel()
             httpClient.close()
         }
     }

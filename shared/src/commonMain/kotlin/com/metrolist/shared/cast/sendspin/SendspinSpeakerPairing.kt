@@ -2,7 +2,11 @@ package com.metrolist.shared.cast.sendspin
 
 import com.metrolist.shared.cast.CastError
 import com.metrolist.shared.deviceconnect.DeviceCrypto
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.channels.Channel
+import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -27,7 +31,6 @@ internal class SendspinSpeakerPairing(
     private val messages: Channel<SendspinMessage>,
     private val speakerName: String,
     private val methods: JsonObject,
-    private val cancelCount: Int,
 ) {
     private var index = 0
 
@@ -40,7 +43,7 @@ internal class SendspinSpeakerPairing(
     /** Returns the long-term key the speaker issued, which the caller stores and then switches to. */
     suspend fun pair(): SendspinPsk =
         try {
-            SendspinPairing.run(cancelCount) {
+            SendspinPairing.run {
                 val dynamic = runCatching { methods.objectOrNull("dynamic_pairing_code") }.getOrNull()
                 val offersDigits =
                     dynamic != null && "digits" in dynamic.strings("formats") &&
@@ -51,8 +54,10 @@ internal class SendspinSpeakerPairing(
                     else -> pairWithToken()
                 }
             }
-        } catch (error: SendspinException) {
-            if (error.error == null) abort("user_cancelled")
+        } catch (error: CancellationException) {
+            withContext(NonCancellable) {
+                withTimeoutOrNull(1.seconds) { runCatching { abort("user_cancelled") } }
+            }
             throw error
         }
 

@@ -129,7 +129,7 @@ internal class SendspinPlayerSession(
         volume: Float,
         mediaGeneration: Long,
     ) = untilEnded {
-        if (channel == null) connect()
+        if (channel == null) SendspinPairing.orCancelled(cancelCount, ::connect)
         control.withLock {
             stopPump()
             this.media = media
@@ -180,7 +180,7 @@ internal class SendspinPlayerSession(
         if (isPaired || (hello.allowsUnpaired && store.speakerPsk(channel.peerId) == null)) {
             channel.send("server/activate", activation)
         } else {
-            val psk = SendspinSpeakerPairing(channel, pairingMessages, device.name, hello.pairMethods, cancelCount).pair()
+            val psk = SendspinSpeakerPairing(channel, pairingMessages, device.name, hello.pairMethods).pair()
             store.pairSpeaker(channel.peerId, psk)
             channel.rekey(psk, activation)
         }
@@ -230,7 +230,9 @@ internal class SendspinPlayerSession(
             }
 
             "client/command" -> {
-                payload.objectOrNull("controller")?.let { command -> launchStep { runCommand(command) } }
+                payload.objectOrNull("controller")?.let { command ->
+                    launchStep { if (CONTROLLER_ROLE in hello.await().roles) runCommand(command) }
+                }
             }
 
             "client/goodbye" -> {
@@ -381,7 +383,11 @@ internal class SendspinPlayerSession(
         }
     }
 
-    override suspend fun stopReading() = control.withLock { stopPump() }
+    override suspend fun stopReading() =
+        control.withLock {
+            stopPump()
+            mutableState.update { it.copy(isPlaying = false, isBuffering = false) }
+        }
 
     private suspend fun stopPump() {
         // Cancelled first, so the pump does not take the aborted read for a playback error.

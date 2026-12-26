@@ -89,31 +89,29 @@ object SendspinPairing {
             answer.await().also { currentPrompt.value = SendspinPrompt.WaitForSpeaker(prompt.deviceName) }
         }
 
-    /** Runs [block], which may show prompts, until it returns or the user has cancelled since [cancelCount] was [since]. */
-    internal suspend fun <T> run(
-        since: Int,
-        block: suspend () -> T,
-    ): T =
+    /** Runs [block], which may show prompts, and clears them when it ends. */
+    internal suspend fun <T : Any> run(block: suspend () -> T): T =
         try {
-            withTimeoutOrNull(PROMPT_TIMEOUT) {
-                coroutineScope {
-                    val cancelled = async(start = CoroutineStart.UNDISPATCHED) { cancellations.first { it != since } }
-                    val work = async { block() }
-                    select<Result<T>> {
-                        cancelled.onAwait {
-                            work.cancel()
-                            Result.failure<T>(SendspinException(null, "Pairing cancelled"))
-                        }
-                        work.onAwait { result ->
-                            cancelled.cancel()
-                            Result.success(result)
-                        }
-                    }
-                }
-            }?.getOrThrow() ?: throw SendspinException(CastError.CONNECTION_FAILED, "Pairing timed out")
+            withTimeoutOrNull(PROMPT_TIMEOUT) { block() } ?: throw SendspinException(CastError.CONNECTION_FAILED, "Pairing timed out")
         } finally {
             currentPrompt.value = null
         }
+
+    /** Runs [block], but fails as soon as the user has cancelled since [cancelCount] was [since]. */
+    internal suspend fun orCancelled(
+        since: Int,
+        block: suspend () -> Unit,
+    ) = coroutineScope {
+        val cancelled = async(start = CoroutineStart.UNDISPATCHED) { cancellations.first { it != since } }
+        val work = async { block() }
+        select {
+            cancelled.onAwait {
+                work.cancel()
+                throw SendspinException(null, "Connection cancelled")
+            }
+            work.onAwait { cancelled.cancel() }
+        }
+    }
 
     private val PROMPT_TIMEOUT = 10.minutes
 }

@@ -103,6 +103,7 @@ class JvmCastManager(
         scope.launch {
             snapshotFlow { settings.castEnabled }.collect { enabled ->
                 if (!enabled) {
+                    SendspinPairing.cancel()
                     stopDiscovery()
                     discoveryJob?.join()
                     operationLock.withLock {
