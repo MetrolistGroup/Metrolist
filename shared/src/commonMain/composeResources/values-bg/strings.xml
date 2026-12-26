@@ -378,7 +378,6 @@
     <string name="available_devices">Налични устройства</string>
     <string name="no_device_connected">Няма свързано устройство</string>
     <string name="no_device_found">Няма намерено устройство</string>
-    <string name="no_compatible_devices">Не е намерено съвместимо устройство с Google Cast, FCast, DLNA или Metrolist.</string>
     <string name="show_player_cast_button">Показване на бутона за предаване</string>
     <string name="show_player_video_button">Показване на превключвателя за аудио и видео</string>
     <string name="onboarding_language_lyrics_description">Изберете езика на приложението и как да се показват текстовете.</string>
