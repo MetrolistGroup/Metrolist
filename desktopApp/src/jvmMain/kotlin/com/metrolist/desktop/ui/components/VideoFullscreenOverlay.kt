@@ -64,9 +64,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.isSecondaryPressed
-import androidx.compose.ui.input.pointer.pointerHoverIcon
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -84,7 +82,6 @@ import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
-import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.close_video_fullscreen
@@ -131,9 +128,6 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
-import java.awt.Point
-import java.awt.Toolkit
-import java.awt.image.BufferedImage
 import kotlin.time.Duration.Companion.milliseconds
 
 @Composable
@@ -336,43 +330,43 @@ private fun VideoPlayerArea(
         }
     }
 
-    val blankCursor =
-        remember {
-            if (WaylandScale.isNativeWaylandActive()) {
-                PointerIcon.Default
-            } else {
-                try {
-                    val img = BufferedImage(16, 16, BufferedImage.TYPE_INT_ARGB)
-                    val cursor = Toolkit.getDefaultToolkit().createCustomCursor(img, Point(0, 0), "blank_cursor")
-                    PointerIcon(cursor)
-                } catch (_: Exception) {
-                    PointerIcon.Default
-                }
-            }
-        }
-
-    val currentPointerIcon = if (!areControlsVisible) blankCursor else PointerIcon.Default
+    val hideCursorModifier = rememberHidePointerCursorModifier(hidden = !areControlsVisible)
 
     Box(
         modifier =
             modifier
-                .pointerHoverIcon(currentPointerIcon)
+                .then(hideCursorModifier)
                 .pointerInput(Unit) {
                     awaitPointerEventScope {
+                        var lastPosition: androidx.compose.ui.geometry.Offset? = null
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Initial)
-                            when (event.type) {
-                                PointerEventType.Move,
-                                PointerEventType.Enter,
-                                PointerEventType.Press,
-                                PointerEventType.Release,
-                                PointerEventType.Scroll,
-                                -> {
-                                    resetInactivity()
+                            if (event.type == PointerEventType.Exit) {
+                                lastPosition = null
+                                continue
+                            }
+
+                            val currentPosition = event.changes.firstOrNull()?.position
+                            val isRealActivity =
+                                when (event.type) {
+                                    PointerEventType.Move,
+                                    PointerEventType.Enter,
+                                    -> currentPosition != null && currentPosition != lastPosition
+
+                                    PointerEventType.Press,
+                                    PointerEventType.Release,
+                                    PointerEventType.Scroll,
+                                    -> true
+
+                                    else -> false
                                 }
 
-                                PointerEventType.Exit -> {
-                                }
+                            if (currentPosition != null) {
+                                lastPosition = currentPosition
+                            }
+
+                            if (isRealActivity) {
+                                resetInactivity()
                             }
                         }
                     }
