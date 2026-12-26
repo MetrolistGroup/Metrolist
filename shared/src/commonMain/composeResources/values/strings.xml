@@ -3241,10 +3241,8 @@
     <string name="automix_mobile_data">Use mobile data for Mix</string>
     <!-- Translators: Dialog message shown when allowing Mix to use mobile data. -->
     <string name="automix_mobile_data_confirm">Songs that are not cached will be downloaded a second time over mobile data.</string>
-    <!-- Translators: Name of the feature that blends a playlist's songs with DJ-style transitions; label of its switch in the playlist's menu. A music mix, not a mixture. -->
+    <!-- Translators: Name of the feature that blends a playlist's songs with DJ-style transitions; label of its switch in the playlist's header and menu. A music mix, not a mixture. -->
     <string name="mixing_enable">Mix</string>
-    <!-- Translators: Small tag in a playlist header showing that the playlist plays with Mix (DJ-style transitions) on. -->
-    <string name="mixing_badge">Mix</string>
     <!-- Translators: Spoken description of a song's tempo next to its number in a playlist with Mix on, e.g. "128 BPM" (beats per minute). -->
     <string name="mixing_bpm">%1$d BPM</string>
     <!-- Translators: Chip between two songs of a playlist with Mix on; the app picks this transition automatically. -->
