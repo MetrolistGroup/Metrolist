@@ -374,7 +374,6 @@
     <string name="available_devices">Διαθέσιμες συσκευές</string>
     <string name="no_device_connected">Καμία συνδεδεμένη συσκευή</string>
     <string name="no_device_found">Δεν βρέθηκε συσκευή</string>
-    <string name="no_compatible_devices">Δεν βρέθηκε συσκευή συμβατή με Google Cast, FCast, DLNA ή Metrolist.</string>
     <string name="show_player_cast_button">Εμφάνιση κουμπιού μετάδοσης</string>
     <string name="show_player_video_button">Εμφάνιση επιλογέα ήχου και βίντεο</string>
     <string name="onboarding_language_lyrics_description">Επιλέξτε τη γλώσσα της εφαρμογής και πώς εμφανίζονται οι στίχοι.</string>
