@@ -1164,7 +1164,7 @@ class MusicService :
             var wasConnected = false
             var handledEndGeneration: Long? = null
             castManager.state.collect { state ->
-                if (state.status != CastConnectionStatus.DISCONNECTED && sleepTimerController.isAutomatic) {
+                if (state.isConnected && pendingCastHandoffs == 0 && sleepTimerController.isAutomatic) {
                     sleepTimerController.cancel()
                 }
                 val keepAwake = state.isConnected && (state.isPlaying || state.isBuffering || player.playbackTransitionPending.value)
@@ -1253,7 +1253,6 @@ class MusicService :
             castManager.showError(CastError.NO_MEDIA)
             return
         }
-        if (sleepTimerController.isAutomatic) sleepTimerController.cancel()
         val sessionId = queueCoordinator.queueSessionId
         val requestId = player.latestQueuePlaybackRequestId
         val playbackInstanceId = player.currentPlaybackInstanceId
@@ -1299,6 +1298,12 @@ class MusicService :
                 previousCastState?.let { castDisconnectSuppression.beginReplacement() }
                 handedOff = true
                 pendingCastHandoffs++
+                val automaticTimer =
+                    sleepTimerController.state.value.takeIf { sleepTimerController.isAutomatic }?.let { state ->
+                        val remaining = state.remainingMs ?: state.totalDurationMs
+                        remaining?.takeIf { it > 0L }?.let { Triple(it, state.fadeOut, state.finishCurrentSong) }
+                    }
+                if (automaticTimer != null) sleepTimerController.cancel()
                 val connected =
                     try {
                         castManager.cast(
@@ -1325,6 +1330,9 @@ class MusicService :
                     }
                 if (!connected && isCurrentHandoff()) {
                     restoreLocalPlaybackAfterCast(position, playing)
+                    automaticTimer?.let { (remaining, fadeOut, finishCurrentSong) ->
+                        sleepTimerController.start(remaining, fadeOut, finishCurrentSong, automatic = true)
+                    }
                 }
             } finally {
                 if (handedOff) {

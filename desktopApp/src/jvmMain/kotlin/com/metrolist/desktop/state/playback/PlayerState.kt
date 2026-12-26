@@ -4144,18 +4144,19 @@ object PlayerState {
                     resource
                 }
             if (!isCurrentPlaybackTransition(generation)) return
-            val playbackIntent = playbackTransitions.playbackIntent(desiredPlayback.value)
-            if (automaticStart && playbackIntent) markAutomaticSleepTimerStart()
             withContext(Dispatchers.IO) {
                 player.play(
                     song,
                     localResource,
-                    startPaused = !playbackIntent || position != null,
+                    startPaused = !playbackTransitions.playbackIntent(desiredPlayback.value) || position != null,
                 )
             }
             if (!isCurrentPlaybackTransition(generation)) {
                 clearAutomaticSleepTimerPendingStart()
                 return
+            }
+            if (automaticStart && playbackTransitions.playbackIntent(desiredPlayback.value)) {
+                markAutomaticSleepTimerStart()
             }
             refreshCurrentTrackOccurrenceId(song)
             if (completeDesktopPlaybackResume(
@@ -4274,14 +4275,19 @@ object PlayerState {
                     }
                     val resource = withContext(Dispatchers.IO) { fetchSelectedPlaybackResource(replaySong, generation) }
                     if (resource != null && isCurrentPlaybackTransition(generation)) {
-                        val playbackIntent = playbackTransitions.playbackIntent(desiredPlayback.value)
-                        if (explicitStart && playbackIntent) markAutomaticSleepTimerStart()
                         withContext(Dispatchers.IO) {
-                            player.play(replaySong, resource, startPaused = !playbackIntent)
+                            player.play(
+                                replaySong,
+                                resource,
+                                startPaused = !playbackTransitions.playbackIntent(desiredPlayback.value),
+                            )
                         }
                         if (!isCurrentPlaybackTransition(generation)) {
                             clearAutomaticSleepTimerPendingStart()
                             return@launch
+                        }
+                        if (explicitStart && playbackTransitions.playbackIntent(desiredPlayback.value)) {
+                            markAutomaticSleepTimerStart()
                         }
                         onTrackPlaybackStarted(replaySong, resource, generation)
                         finalizeHistory(nextSong = replaySong)
@@ -4960,18 +4966,19 @@ object PlayerState {
                     pendingResumePosition = song.id to positionMs
                     val resource = withContext(Dispatchers.IO) { fetchSelectedPlaybackResource(song, generation) }
                     if (resource != null && isCurrentPlaybackTransition(generation)) {
-                        val playbackIntent = playbackTransitions.playbackIntent(desiredPlayback.value)
-                        if (playbackIntent) markAutomaticSleepTimerStart()
                         withContext(Dispatchers.IO) {
                             player.play(
                                 song,
                                 resource,
-                                startPaused = !playbackIntent || positionMs > 0L,
+                                startPaused = !playbackTransitions.playbackIntent(desiredPlayback.value) || positionMs > 0L,
                             )
                         }
                         if (!isCurrentPlaybackTransition(generation)) {
                             clearAutomaticSleepTimerPendingStart()
                             return@play
+                        }
+                        if (playbackTransitions.playbackIntent(desiredPlayback.value)) {
+                            markAutomaticSleepTimerStart()
                         }
                         if (completeDesktopPlaybackResume(
                                 positionMs = pendingResumePosition?.second,
@@ -5163,7 +5170,6 @@ object PlayerState {
         val previousDesiredPlayback = desiredPlayback.value
         val generation = beginPlaybackTransition(preserveCast = true)
         desiredPlayback.value = true
-        markAutomaticSleepTimerStart()
         initialRecommendationsGeneration = generation
         playbackTransitionJob =
             scope.launch {
@@ -5231,9 +5237,23 @@ object PlayerState {
                         }
                         val resource = withContext(Dispatchers.IO) { fetchPlaybackResource(target, showError = false) }
                         if (resource != null && isCurrentPlaybackTransition(generation)) {
-                            val startPaused = !playbackTransitions.playbackIntent(desiredPlayback.value)
-                            withContext(Dispatchers.IO) { player.play(target, resource, startPaused = startPaused) }
-                            onTrackPlaybackStarted(target, resource, generation, startedPlaying = !startPaused)
+                            val startPaused =
+                                withContext(Dispatchers.IO) {
+                                    val paused = !playbackTransitions.playbackIntent(desiredPlayback.value)
+                                    player.play(target, resource, startPaused = paused)
+                                    paused
+                                }
+                            if (!isCurrentPlaybackTransition(generation)) {
+                                clearAutomaticSleepTimerPendingStart()
+                            } else {
+                                if (!startPaused && playbackTransitions.playbackIntent(desiredPlayback.value)) {
+                                    markAutomaticSleepTimerStart()
+                                }
+                                if (player.loadError.value != null) {
+                                    clearAutomaticSleepTimerPendingStart()
+                                }
+                                onTrackPlaybackStarted(target, resource, generation, startedPlaying = !startPaused)
+                            }
                         } else if (resource == null && isCurrentPlaybackTransition(generation)) {
                             clearAutomaticSleepTimerPendingStart()
                             if (!previousDesiredPlayback) desiredPlayback.value = false
