@@ -12,10 +12,9 @@ import android.media.RouteDiscoveryPreference
 import android.os.Build
 import androidx.annotation.RequiresApi
 import com.metrolist.shared.cast.castVolumePercent
-import com.metrolist.shared.deviceconnect.DcPlaybackAction
-import com.metrolist.shared.deviceconnect.DcPlaybackCommand
 import com.metrolist.shared.deviceconnect.DeviceConnectDeviceType
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -55,6 +54,7 @@ internal class DeviceConnectMediaRouter(
     private var controller: MediaRouter2.RoutingController? = null
     private var deviceId: String? = null
     private var transferRequested = false
+    private var transferFailures = 0
 
     private val routeCallback =
         object : MediaRouter2.RouteCallback() {
@@ -86,12 +86,18 @@ internal class DeviceConnectMediaRouter(
 
             override fun onTransferFailure(requestedRoute: MediaRoute2Info) {
                 Timber.w("Android rejected the Device Connect media route")
+                val id = deviceId ?: return
+                if (requestedRoute.deviceConnectId != id || ++transferFailures > MAX_TRANSFER_RETRIES) return
+                scope.launch {
+                    delay(TRANSFER_RETRY_DELAY_MS)
+                    retryTransfer(id)
+                }
             }
 
             override fun onStop(stoppedController: MediaRouter2.RoutingController) {
                 if (stoppedController.id != controller?.id) return
                 setController(null)
-                stopPlayback()
+                remote.stopTarget()
             }
         }
 
@@ -117,6 +123,7 @@ internal class DeviceConnectMediaRouter(
     private fun selectDevice(id: String?) {
         deviceId = id
         transferRequested = false
+        transferFailures = 0
         val previous = controller
         setController(null)
         previous?.release()
@@ -144,6 +151,12 @@ internal class DeviceConnectMediaRouter(
         router.transferTo(route)
     }
 
+    private fun retryTransfer(id: String) {
+        if (deviceId != id || controller != null) return
+        transferRequested = false
+        requestTransfer()
+    }
+
     /** The user picked this phone in Android's output switcher. */
     private fun returnPlayback() {
         val target = deviceId ?: return
@@ -151,17 +164,8 @@ internal class DeviceConnectMediaRouter(
         scope.launch {
             val returned = withTimeoutOrNull(PLAYBACK_RETURN_TIMEOUT_MS) { remote.state.first { it.targetId != target } }
             // The device kept playback, so show it again.
-            if (returned == null && deviceId == target && controller == null) {
-                transferRequested = false
-                requestTransfer()
-            }
+            if (returned == null) retryTransfer(target)
         }
-    }
-
-    /** The user stopped the remote session from Android's media controls. */
-    private fun stopPlayback() {
-        AndroidDeviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.PAUSE), requireActiveSession = true)
-        scope.launch { remote.stopAndAwait(clearPeers = false) }
     }
 
     companion object {
@@ -177,6 +181,8 @@ internal const val EXTRA_DEVICE_CONNECT_ID = "device_connect_id"
 
 // Longer than the Device Connect transfer timeout.
 private const val PLAYBACK_RETURN_TIMEOUT_MS = 12_000L
+private const val TRANSFER_RETRY_DELAY_MS = 2_000L
+private const val MAX_TRANSFER_RETRIES = 2
 
 @get:RequiresApi(Build.VERSION_CODES.R)
 private val MediaRoute2Info.deviceConnectId: String? get() = extras?.getString(EXTRA_DEVICE_CONNECT_ID)

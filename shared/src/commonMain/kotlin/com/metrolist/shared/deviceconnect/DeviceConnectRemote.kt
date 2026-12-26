@@ -253,6 +253,17 @@ class DeviceConnectRemote(
         }
     }
 
+    /** Pauses the followed device and stops following it. */
+    fun stopTarget() {
+        enqueue {
+            if (!isFollowing) return@enqueue
+            state.value.targetId?.let {
+                val _ = send(it, DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = state.value.sessionId, pause = true))
+            }
+            endSession(pause = true)
+        }
+    }
+
     fun discoverPlayback() {
         enqueue {
             if (isFollowing || transferBlocked()) return@enqueue
