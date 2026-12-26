@@ -117,6 +117,19 @@ class YouTubeUrlParsingTest {
     }
 
     @Test
+    fun readsTheInviteTokenOnlyFromPlaylistLinks() {
+        val invite = PlaylistInvite("PL1234567890abcdef", "invite-token_1")
+        for (link in listOf(
+            "https://music.youtube.com/playlist?list=PL1234567890abcdef&jct=invite-token_1",
+            "metrolist://open?url=https%3A%2F%2Fmusic.youtube.com%2Fplaylist%3Flist%3DPL1234567890abcdef%26jct%3Dinvite-token_1",
+        )) {
+            assertEquals(invite, parsePlaylistInvite(link), link)
+        }
+        assertNull(parsePlaylistInvite("https://music.youtube.com/playlist?list=PL1234567890abcdef"))
+        assertNull(parsePlaylistInvite("https://youtube.com.example/playlist?list=PL1234567890abcdef&jct=invite-token_1"))
+    }
+
+    @Test
     fun parsesMusicChannelUrl() {
         val parsed = parseYouTubeUrl("https://music.youtube.com/channel/UC1234567890abcdef")
         assertEquals("UC1234567890abcdef", assertIs<YouTubeUrlParser.ParsedUrl.Artist>(parsed).id)

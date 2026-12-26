@@ -345,6 +345,17 @@
             </intent-filter>
         </service>
 
+        <!-- Only the system binds this, and it may bind services that are not exported. -->
+        <service
+            android:name="com.metrolist.android.deviceconnect.DeviceConnectMediaRouteService"
+            android:exported="false"
+            tools:targetApi="r">
+            <intent-filter>
+                <action android:name="android.media.MediaRoute2ProviderService" />
+                <category android:name="android.media.MediaRoute2ProviderService.SELF_SCAN_ONLY" />
+            </intent-filter>
+        </service>
+
         <service
             android:name="com.metrolist.android.car.MetrolistCarAppService"
             android:exported="true"

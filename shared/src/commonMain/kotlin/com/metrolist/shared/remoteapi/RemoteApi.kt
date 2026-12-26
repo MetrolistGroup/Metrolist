@@ -25,6 +25,7 @@ import com.metrolist.shared.generated.resources.import_error_search_limited
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.playlistLibraryKey
+import com.metrolist.shared.network.OfflineModeException
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.playlist.deleteStoredPlaylist
@@ -630,7 +631,11 @@ class RemoteApi(
     private suspend fun playlistEdit(block: suspend () -> Result<Unit>): Result<Unit> =
         try {
             val result = block()
-            if (result.exceptionOrNull() is PlaylistEditUnconfirmedException) unconfirmedEdit("Something failed") else result
+            when (result.exceptionOrNull()) {
+                is PlaylistEditUnconfirmedException -> unconfirmedEdit("Something failed")
+                is OfflineModeException -> Result.failure(ApiException("Offline mode is on in Metrolist. Nothing was changed."))
+                else -> result
+            }
         } catch (e: CancellationException) {
             currentCoroutineContext().ensureActive()
             if (e is PlaylistEditNotSentException) {

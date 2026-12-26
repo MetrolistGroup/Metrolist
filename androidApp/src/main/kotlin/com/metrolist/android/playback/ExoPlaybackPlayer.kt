@@ -67,6 +67,7 @@ import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.isPodcast
+import com.metrolist.shared.network.OfflineModeDataSourceFactory
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.playback.PlaybackFailure
@@ -86,6 +87,7 @@ import com.metrolist.shared.playback.asManuallyAddedQueueItem
 import com.metrolist.shared.playback.automix.AUTOMIX_ARM_LEAD_MS
 import com.metrolist.shared.playback.automix.AutomixCache
 import com.metrolist.shared.playback.automix.AutomixTransition
+import com.metrolist.shared.playback.enqueueSongs
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
@@ -1634,7 +1636,13 @@ class ExoPlaybackPlayer(
         songs: List<SongItem>,
         playNext: Boolean,
     ) {
-        enqueueSongs(queue, songs, playNext, Settings.shared.preventDuplicateTracksInQueue)
+        enqueueSongs(
+            queue,
+            songs,
+            playNext,
+            preventDuplicates = Settings.shared.preventDuplicateTracksInQueue,
+            beforeUpcoming = Settings.shared.addToQueueBeforeUpcoming,
+        )
         cancelNextIfQueueTargetChanged()
         prepareEnqueuedCurrent(queue) { song, resume -> request(song, resumePlayback = resume) }
     }
@@ -4766,7 +4774,7 @@ private fun buildDirectDataSourceFactory(
     return DefaultDataSource.Factory(
         context,
         StatusReportingHttpDataSourceFactory(
-            DefaultHttpDataSource.Factory().setDefaultRequestProperties(resource.headers),
+            OfflineModeDataSourceFactory(DefaultHttpDataSource.Factory().setDefaultRequestProperties(resource.headers)),
             onResponseStatus,
         ),
     )

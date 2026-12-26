@@ -1,6 +1,6 @@
 # Mix model
 
-Mix needs to know where the beats and bars of a song are. A small neural network finds them. It ships in the app as `shared/src/commonMain/composeResources/files/mix/beats.bin`, and `MixBeatModel.kt` runs it in Kotlin on one thread. There is no native library, so it works on every CPU that runs the app.
+Mix needs to know where the beats and bars of a song are. A small neural network finds them. It ships in the app as `shared/src/commonMain/composeResources/files/mix/beats.mbm`, and `MixBeatModel.kt` runs it in Kotlin on one thread. There is no native library, so it works on every CPU that runs the app.
 
 [BeatWeave](https://github.com/adrielGGmotion/BeatWeave) turns the decoded song into a spectrogram, passes it to the model in blocks of 30 seconds, and turns the answers into beats, bars and a tempo. The input is 1,500 frames of 20 ms with 128 mel bands. The output is two numbers per frame, one for a beat and one for a downbeat, and a positive number means yes.
 
@@ -36,7 +36,7 @@ The scripts and the steps to train it again are in [mix-model](https://github.co
 
 ## Replacing the model
 
-Replace `beats.bin` with the file `export.py` writes and change `MODEL_ID` in `AutomixEngine.kt`. The ID is stored with every analysis. Songs that already have an analysis keep it, so change `SONG_ANALYSIS_KEY_SUFFIX` in `SongAnalysisEntity.kt` too if they should be analyzed again.
+Replace `beats.mbm` with the file `export.py` writes and change `MODEL_ID` in `AutomixEngine.kt`. The ID is stored with every analysis. Songs that already have an analysis keep it, so change `SONG_ANALYSIS_KEY_SUFFIX` in `SongAnalysisEntity.kt` too if they should be analyzed again.
 
 ## File format
 

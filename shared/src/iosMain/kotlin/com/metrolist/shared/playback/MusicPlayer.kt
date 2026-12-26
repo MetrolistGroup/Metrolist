@@ -24,11 +24,14 @@ import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.listentogether.PlaybackReadiness
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.artworkExplicitness
+import com.metrolist.shared.network.OfflineModeException
+import com.metrolist.shared.network.endWhenOfflineModeBlocks
 import com.metrolist.shared.settings.AnimatedCoverResolution
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.storage.IosPlaybackCache
 import com.metrolist.shared.storage.IosPlaybackCapture
 import com.metrolist.shared.ui.playback.preferredPlaybackDurationMs
@@ -719,6 +722,12 @@ class MusicPlayer internal constructor(
             }
         }
         scope.launch {
+            SongMetadataState.revision.collect { updateNowPlayingInfo() }
+        }
+        scope.launch {
+            PlaybackNetworkStateStore.blocked.collect { blocked -> if (blocked) releaseInternetItems() }
+        }
+        scope.launch {
             combine(songQueue, currentMediaItemIndex) { _, _ -> Unit }.collect { sampleChanges.trySend(Unit) }
         }
         scope.launch {
@@ -1247,6 +1256,15 @@ class MusicPlayer internal constructor(
             }
             return false
         }
+        if (capture == null && !nsUrl.isFileURL() && PlaybackNetworkStateStore.blocked.value) {
+            val fallback = resourceReloadFallback
+            if (preservePlaybackInstance && fallback != null) {
+                restoreReloadFallback(fallback)
+            } else {
+                _loadError.value = "offline-mode"
+            }
+            return false
+        }
         val asset =
             reusablePrepared?.asset ?: capture?.asset ?: AVURLAsset(
                 uRL = nsUrl,
@@ -1399,7 +1417,22 @@ class MusicPlayer internal constructor(
             switchMs?.let { prepared.item.forwardPlaybackEndTime = crossfadeSwitchTime(it) }
             var committed = false
 
-            fun isCurrent() = shouldCommit() && player === source && playbackInstanceId == instance
+            fun isBlocked() = loadsFromInternet(resource, prepared.capture) && PlaybackNetworkStateStore.blocked.value
+
+            fun isCurrent() = shouldCommit() && player === source && playbackInstanceId == instance && !isBlocked()
+
+            suspend fun awaitPlayer(start: (onFinished: (Boolean) -> Unit) -> Unit): Boolean {
+                suspend fun await() =
+                    suspendCancellableCoroutine<Boolean> { continuation ->
+                        start { finished -> if (continuation.isActive) continuation.resume(finished) }
+                    }
+                if (!loadsFromInternet(resource, prepared.capture)) return await()
+                return try {
+                    endWhenOfflineModeBlocks { await() }
+                } catch (_: OfflineModeException) {
+                    false
+                }
+            }
             try {
                 withTimeoutOrNull(if (resource.isSabr) IOS_SABR_PREPARATION_TIMEOUT_MS else 5_000L) {
                     while (isCurrent() && (prepared.item.status != AVPlayerItemStatusReadyToPlay || !prepared.audioProcessingReady)) {
@@ -1415,20 +1448,13 @@ class MusicPlayer internal constructor(
                         val playing = advancing()
                         val targetMs = currentPositionMs() + if (playing) 1_000L else 0L
                         val sought =
-                            suspendCancellableCoroutine<Boolean> { continuation ->
+                            awaitPlayer { onFinished ->
                                 val time = CMTimeMakeWithSeconds(targetMs.toDouble() / 1000.0, 600)
                                 val zero = CMTimeMakeWithSeconds(0.0, 600)
-                                prepared.player.seekToTime(time, toleranceBefore = zero, toleranceAfter = zero) { finished ->
-                                    if (continuation.isActive) continuation.resume(finished)
-                                }
+                                prepared.player.seekToTime(time, zero, zero, onFinished)
                             }
                         if (!sought || !isCurrent()) return@withTimeoutOrNull false
-                        val ready =
-                            suspendCancellableCoroutine<Boolean> { continuation ->
-                                prepared.player.prerollAtRate(_playbackSpeed.value) { finished ->
-                                    if (continuation.isActive) continuation.resume(finished)
-                                }
-                            }
+                        val ready = awaitPlayer { onFinished -> prepared.player.prerollAtRate(_playbackSpeed.value, onFinished) }
                         if (!ready) return@withTimeoutOrNull false
                         var lastPositionMs = currentPositionMs()
                         var lastProgress = TimeSource.Monotonic.markNow()
@@ -1538,6 +1564,29 @@ class MusicPlayer internal constructor(
             playbackSpeed = _playbackSpeed.value,
         )
         updateNowPlayingInfo()
+    }
+
+    /** Whether AVPlayer loads the item itself, outside the guarded HTTP client. */
+    private fun loadsFromInternet(
+        resource: PlaybackResource?,
+        capture: IosPlaybackCapture?,
+    ): Boolean = capture == null && resource?.networkUrl != null
+
+    /** Drops every item that [loadsFromInternet]. Play resolves the song again at the same position. */
+    private fun releaseInternetItems() {
+        if (preparedPlayback?.let { loadsFromInternet(it.resource, it.capture) } == true) cancelPreparedPlayback()
+        if (fadingOut?.let { loadsFromInternet(it.resource, it.capture) } == true) finishFadeOut()
+        if (resourceReloadFallback?.let { loadsFromInternet(it.resource, it.capture) } == true) resourceReloadFallback = null
+        if (!loadsFromInternet(_currentPlaybackResource.value, playbackCapture)) return
+        pause()
+        resourceReloadGeneration++
+        isResourceReloadSeekPending = false
+        resourceReloadFallback = null
+        cleanupItemObservers()
+        player.replaceCurrentItemWithPlayerItem(null)
+        _currentPlaybackResource.value = null
+        _isWaitingToPlay.value = false
+        readinessFlow.value = PlaybackReadiness.IDLE
     }
 
     internal fun suspendForQueueTransition(nextVideoId: String? = null) {
@@ -1825,6 +1874,7 @@ class MusicPlayer internal constructor(
             if (resource.isSabr) sabrPreparationFailures.tryEmit(IosAudioCaptureFailure(resource, wantsPlayback))
             return null
         }
+        if (capture == null && !url.isFileURL() && PlaybackNetworkStateStore.blocked.value) return null
         val asset =
             capture?.asset ?: AVURLAsset(
                 uRL = url,
@@ -3380,7 +3430,7 @@ class MusicPlayer internal constructor(
 
     private fun updateNowPlayingInfo() {
         if (!hasActiveNowPlayingSession) return
-        val song = nowPlayingSong.value ?: return
+        val song = SongMetadataState.apply(nowPlayingSong.value ?: return)
         val followed = deviceConnectPlayback.takeIf { castPlaybackState == null }
         publishedDurationMs = _duration.value
         val queueList = followed?.queue?.displayedItems ?: queue.songs.value

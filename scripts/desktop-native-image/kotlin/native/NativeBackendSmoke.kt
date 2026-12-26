@@ -138,7 +138,7 @@ internal fun nativeBackendSmoke() {
     serializationSmoke()
     val resources = "composeResources/com.metrolist.shared.generated.resources/files"
     for (file in listOf(
-        "mix/beats.bin",
+        "mix/beats.mbm",
         "licenses/beatweave/NOTICE.md",
         "licenses/beatweave/LICENSE",
         "licenses/beatweave/licenses/beat-this-MIT.txt",

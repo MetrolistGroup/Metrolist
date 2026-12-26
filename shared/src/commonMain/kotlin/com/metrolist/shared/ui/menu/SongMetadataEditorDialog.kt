@@ -1,22 +1,24 @@
-package com.metrolist.desktop.ui.components
+package com.metrolist.shared.ui.menu
 
 import androidx.compose.runtime.Composable
-import com.metrolist.desktop.state.app.AppState
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.editSongMetadata
 import com.metrolist.shared.model.resetSongMetadata
 import com.metrolist.shared.state.SongMetadataState
-import com.metrolist.shared.ui.menu.EditSongDialog
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.async
-import org.koin.core.context.GlobalContext
+import kotlinx.coroutines.IO
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.withContext
 
+/** Edits the stored title and artist of [song]. A started write finishes even if the dialog leaves the screen. */
 @Composable
-internal fun SongMetadataEditorDialog(
+fun SongMetadataEditorDialog(
     song: SongItem,
+    database: MusicDatabase,
     onSaved: () -> Unit,
     onDismiss: () -> Unit,
+    onEdited: suspend () -> Unit = {},
 ) {
     val effectiveSong = SongMetadataState.displayed(song)
     EditSongDialog(
@@ -27,18 +29,11 @@ internal fun SongMetadataEditorDialog(
                 ?.name
                 .orEmpty(),
         onSave = { title, artist ->
-            AppState.scope
-                .async(Dispatchers.IO) {
-                    editSongMetadata(GlobalContext.get().get<MusicDatabase>(), song, title, artist)
-                }.await()
+            withContext(NonCancellable + Dispatchers.IO) { editSongMetadata(database, song, title, artist) }
+            onEdited()
         },
         onSaved = onSaved,
         onDismiss = onDismiss,
-        onReset = {
-            AppState.scope
-                .async(Dispatchers.IO) {
-                    resetSongMetadata(GlobalContext.get().get<MusicDatabase>(), song.id)
-                }.await()
-        },
+        onReset = { withContext(NonCancellable + Dispatchers.IO) { resetSongMetadata(database, song.id) } },
     )
 }

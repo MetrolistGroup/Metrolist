@@ -18,6 +18,7 @@ import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.coreModule
 import com.metrolist.shared.youtube.di.sharedModule
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.StreamResolver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +39,7 @@ object MetrolistPlatform {
         if (isInitialized) return
         IosBackupRestoreManager().recoverInterruptedRestore()
         isInitialized = true
+        PlaybackNetworkStateStore.setOfflineMode(Settings.shared.offlineMode)
         startKoin {
             modules(
                 coreModule,

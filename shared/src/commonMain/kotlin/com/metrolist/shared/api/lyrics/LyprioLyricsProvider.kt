@@ -9,6 +9,7 @@ import com.metrolist.shared.api.parseRetryAfter
 import com.metrolist.shared.deviceconnect.DeviceCrypto
 import com.metrolist.shared.model.LyricsWithProvider
 import com.metrolist.shared.network.ExpectedHttpFailureStatusCodes
+import com.metrolist.shared.network.OfflineModeGuard
 import com.metrolist.shared.network.TextResponse
 import com.metrolist.shared.network.readTextLimited
 import io.ktor.client.HttpClient
@@ -52,6 +53,7 @@ class LyprioLyricsProvider internal constructor(
 ) {
     private val httpClient =
         HttpClient(httpClient.engine) {
+            install(OfflineModeGuard)
             expectSuccess = false
             followRedirects = false
             install(HttpTimeout) {

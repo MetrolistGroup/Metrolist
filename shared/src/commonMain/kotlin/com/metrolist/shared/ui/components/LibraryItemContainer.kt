@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -36,6 +37,7 @@ fun LibraryItemContainer(
     Row(
         Modifier
             .clip(shape)
+            .background(LocalSwipeRowColor.current)
             .onSecondaryClick(onMenuClick)
             .then(modifier)
             .fillMaxWidth(),
