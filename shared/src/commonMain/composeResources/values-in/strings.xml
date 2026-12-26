@@ -124,7 +124,6 @@
     <string name="select_songs">Pilih lagu</string>
     <string name="edit_song">Ubah lagu</string>
     <string name="song_title">Judul lagu</string>
-    <string name="song_artists">Artis lagu</string>
     <string name="save">Simpan</string>
     <string name="edit_playlist">Ubah playlist</string>
     <string name="edit_playlist_cover">Edit sampul playlist</string>
@@ -132,7 +131,6 @@
     <string name="playlist_cover_local_description">Ganti sampulnya di perangkat ini tanpa mengubah di YouTube Music.</string>
     <string name="playlist_cover_youtube">Sinkronkan dengan YouTube Music</string>
     <string name="edit_playlist_cover_note">Akun Anda harus tertaut ke nomor telepon dan terverifikasi di YouTube Music untuk mengubah sampul playlist</string>
-    <string name="edit_playlist_cover_note_wait">Setelah memilih gambar, tunggu sejenak agar sampul baru muncul di playlist Anda</string>
     <string name="choose_from_library">Pilih dari koleksi</string>
     <string name="remove_custom_image">Hapus gambar kustom</string>
     <string name="playlist_cover_update_failed">Tidak dapat memperbarui sampul playlist</string>
@@ -573,7 +571,6 @@
     <string name="foreign_import_desc">Impor daftar suka, playlist dan riwayat mendengarkan dari InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic, atau Prism. Aplikasi akan tetap menyimpan koleksimu.</string>
     <string name="foreign_import_success">Diimpor %1$d lagu, %2$d suka, %3$d playlist dan %4$d pemutaran</string>
     <string name="foreign_import_unsupported">File ini bukan cadangan dari aplikasi musik yang didukung</string>
-    <string name="foreign_import_failed">Import gagal: %1$s</string>
     <string name="backup_sensitive_title">Cadangan sensitif</string>
     <string name="backup_sensitive_message">Cadangan berisi kunci API, kredensial akun, cookie autentikasi, token sesi, dan informasi sensitif lainnya. Siapa pun yang memiliki file ini dapat mengakses akun Anda. Simpanlah dengan aman. Jangan pernah membagikannya.</string>
     <string name="restore_in_progress">Memulihkan cadangan Anda…\nMetrolist akan dimuat ulang secara otomatis.</string>
@@ -808,7 +805,6 @@
     <string name="album_link">Tautan album</string>
     <string name="album_load_error">Kesalahan saat memuat album</string>
     <string name="album_no_songs">Tidak ada lagu di album ini</string>
-    <string name="already_in_playlist_name">Sudah ada di %1$s</string>
     <string name="animated_gradient">Animasi gradasi</string>
     <string name="artist">Artis</string>
     <string name="artist_latest_release">Rilisan terbaru</string>
@@ -829,8 +825,6 @@
     <string name="clear_section">Hapus %1$s</string>
     <string name="clear_selection">Hapus pilihan</string>
     <string name="client">Klien</string>
-    <string name="collection_sort_newest">Terbaru</string>
-    <string name="collection_sort_oldest">Terlama</string>
     <string name="play_oldest_first">Putar dari terlama</string>
     <string name="compact_rounded">Padat dan bulat</string>
     <string name="configured">Dikonfigurasi</string>
@@ -931,12 +925,9 @@
     <string name="local_file">File lokal</string>
     <string name="lock_queue">Kunci antrean</string>
     <string name="login_failed_with_error">Gagal masuk: %1$s</string>
-    <string name="lyrics_romanization_as_main_description">Menampilkan baris asli di bawahnya. Sorotan per kata hanya pada teks asli.</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line">Deteksi Cyrillic per baris</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">Berguna untuk lagu yang memadukan beberapa bahasa Cyrillic</string>
     <string name="lyrics_romanization_display">Tampilan</string>
-    <string name="lyrics_romanization_enable">Lirik dalam huruf Latin</string>
-    <string name="lyrics_romanization_enable_description">Tampilkan cara membaca lirik dalam huruf Latin untuk bahasa seperti Jepang, Korea, atau Rusia</string>
     <string name="lyrics_romanization_languages_description">Baris bahasa Mandarin yang hanya menggunakan hanzi memerlukan mode romanisasi AI untuk menghasilkan pinyin yang akurat</string>
     <string name="metadata_refreshed">Metadata diperbarui</string>
     <string name="microphone_unavailable">Mikrofon tidak tersedia</string>
@@ -949,7 +940,6 @@
     <string name="move_to_top">Pindah ke atas</string>
     <string name="move_up">Naik</string>
     <string name="no_editable_playlists">Tidak ada playlist yang dapat diedit</string>
-    <string name="no_lyrics_provider_results">Tidak ada hasil penyedia yang ditemukan</string>
     <string name="no_matches">Tidak ada yang cocok</string>
     <string name="no_newer_metadata">Tidak ada metadata baru ditemukan</string>
     <string name="no_playable_items">Tidak ditemukan item yang dapat diputar</string>
@@ -965,7 +955,6 @@
     <string name="playlist_metadata_unavailable">Metadata playlist tidak tersedia</string>
     <string name="playlist_unavailable">Playlist tidak tersedia</string>
     <string name="playlist_update_failed">Gagal memperbarui playlist</string>
-    <string name="play_playlist">Putar playlist</string>
     <string name="play_track_by_artist">Putar %1$s oleh %2$s</string>
     <string name="profile">Profil</string>
     <string name="profiles">Profil</string>
@@ -992,7 +981,6 @@
     <string name="remove_from_favorites">Hapus dari favorit</string>
     <string name="remove_from_recent_question">Hapus dari daftar terbaru?</string>
     <string name="remove_from_saved_episodes">Hapus dari episode tersimpan</string>
-    <string name="remove_from_speed_dial">Hapus dari Speed dial</string>
     <string name="remove_recent_search_description">Hapus %1$s dari pencarian terbaru?</string>
     <string name="remove_recent_search_item_description">Hapus %1$s dari pencarian terbaru?</string>
     <string name="remove_recent_search_question">Hapus pencarian terbaru?</string>
@@ -1000,8 +988,6 @@
     <string name="remove_recent_search_item_action">Hapus dari pencarian terbaru</string>
     <string name="remove_selected_count">Dihapus (%1$d)</string>
     <string name="rename">Ubah nama</string>
-    <string name="rename_playlist">Ubah nama playlist</string>
-    <string name="rename_playlist_description">Ubah nama playlist</string>
     <string name="replace">Ganti</string>
     <string name="required">Diperlukan</string>
     <string name="saved">Tersimpan</string>
@@ -1018,7 +1004,6 @@
     <string name="share_playlist">Bagikan playlist</string>
     <string name="share_podcast">Bagikan podcast</string>
     <string name="share_song">Bagikan lagu</string>
-    <string name="shuffle_playlist">Acak playlist</string>
     <string name="sign_in_on_tv">Masuk ke TV</string>
     <string name="sign_in_to_youtube_music">Masuk ke YouTube Music</string>
     <string name="choose_youtube_channel">Pilih channel YouTube</string>
@@ -1151,9 +1136,6 @@
     <plurals name="song_count">
         <item quantity="other">%1$d lagu</item>
     </plurals>
-    <plurals name="statistics_tracks">
-        <item quantity="other">%1$d lagu</item>
-    </plurals>
     <plurals name="stored_remove_selected_title">
         <item quantity="other">Hapus %1$d lagu dari perangkat ini?</item>
     </plurals>
@@ -1242,7 +1224,6 @@
     <string name="cast_unsupported_stream">Lagu ini tidak memiliki stream yang kompatibel dengan Cast.</string>
     <string name="cast_connection_failed">Tidak dapat terhubung ke device cast.</string>
     <string name="cast_playback_failed">Perangkat Cast gagal menjalankan tindakan pemutaran tersebut.</string>
-    <string name="lyrics_romanize_as_main">Lirik romanisasi sebagai utama</string>
     <string name="lyrics_romanization_syllable_title">Romanisasi suku kata di bawah kata</string>
     <string name="lyrics_romanization_syllable_description">Tampilkan romanisasi di bawah setiap kata dalam lirik yang disinkronkan kata-per-kata. (gaya Apple Music)</string>
     <string name="password">Sandi</string>
@@ -1621,8 +1602,6 @@
     <string name="queued">Dalam antrean</string>
     <string name="stop_downloading">Stop mengunduh</string>
     <string name="drag_to_reorder_x">Seret untuk mengubah urutan %1$s</string>
-    <string name="refresh_home">Muat Ulang Beranda</string>
-    <string name="search_ellipsis">Cari…</string>
     <string name="close_fullscreen_player">Tutup pemutar layar penuh</string>
     <string name="exit_expanded_mode">Keluar dari mode diperluas</string>
     <string name="close_search">Tutup pencarian</string>
@@ -1732,7 +1711,6 @@
     <string name="listenbrainz_connected_as">Terhubung sebagai %1$s</string>
     <string name="update_downloading_manager">Mengunduh update manager</string>
     <string name="update_failed">Pembaruan gagal</string>
-    <string name="update_available">Update tersedia</string>
     <string name="listenbrainz_connect_failed">Koneksi gagal</string>
     <!-- Desktop: history screen -->
     <!-- Desktop: artist screen -->
@@ -1741,9 +1719,7 @@
     <string name="artist_actions">Aksi artis</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">Buat playlist</string>
-    <string name="rename_playlist_dialog_title">Ubah nama playlist</string>
     <string name="playlist_create_action">Buat</string>
-    <string name="playlist_rename_action">Ubah nama</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_title">Lagu yang disukai</string>
     <string name="liked_songs_subtitle">Lagu favorit Anda</string>
@@ -1905,7 +1881,6 @@
     <string name="import_notification_channel_desc">Tampilkan progres dan hasil impor playlist</string>
     <string name="import_notification_in_progress">Mengimpor "%1$s"</string>
     <string name="import_notification_success">Berhasil mengimpor %1$d lagu ke "%2$s"</string>
-    <string name="import_notification_partial">Mengimpor %1$d lagu ke "%2$s" (%3$d tidak dapat ditemukan)</string>
     <string name="import_notification_failed">Gagal mengimpor "%1$s": %2$s</string>
     <string name="import_error_unsupported_link">Tautan ini tidak dikenali atau tidak didukung.</string>
     <string name="import_error_empty_playlist">Playlist tidak memiliki lagu yang dapat diimpor.</string>
@@ -1930,7 +1905,6 @@
     <string name="import_error_no_tracks_to_import">Tidak ada lagu untuk diimpor</string>
     <string name="import_error_no_library_matches">Tidak ada lagu yang cocok dengan koleksi musik</string>
     <string name="import_error_generic">Impor gagal</string>
-    <string name="startup_error_title">Kesalahan saat memulai Metrolist</string>
     <!-- Player control button labels -->
     <string name="video_viewer">Pemutar video</string>
     <string name="subtitles">Subtitle</string>
@@ -1991,7 +1965,6 @@
     <string name="csv_column_label">Kolom %1$d</string>
     <string name="csv_named_column">Kolom %1$d: %2$s</string>
     <string name="csv_url_column">URL YouTube atau ID</string>
-    <string name="csv_mapping_hint">Pilih kolom judul atau URL YouTube. Artis dan album bersifat opsional. Gunakan kolom yang berbeda untuk setiap bidang.</string>
     <string name="display_density">Kepadatan tampilan</string>
     <string name="enable_landscape_scaling">Skala lanskap</string>
     <string name="enable_landscape_scaling_desc">Sesuaikan skala antarmuka untuk layar besar dalam mode lanskap</string>
@@ -2019,7 +1992,6 @@
     <string name="no_device_connected">Tidak ada perangkat terhubung</string>
     <string name="no_other_devices_nearby">Tidak ada perangkat lain di sekitar</string>
     <string name="no_device_found">Tidak ditemukan perangkat</string>
-    <string name="no_compatible_devices">Tidak ditemukan perangkat yang kompatibel dengan Google Cast, FCast, DLNA, atau Metrolist.</string>
     <string name="playlist_order_original">Urutan playlist</string>
     <string name="album_order_original">Urutan album</string>
     <string name="show_player_cast_button">Tombol cast</string>
@@ -2089,18 +2061,13 @@
     <string name="settings_storage_summary">%1$s digunakan • %2$s tersedia</string>
     <string name="new_badge">Baru</string>
     <string name="live">LANGSUNG</string>
-    <string name="playback_event_log_raw_description">Diagnostik pemutaran yang selalu aktif. Salin atau ekspor log raw ini saat pemutaran mengalami gangguan.</string>
-    <string name="playback_event_log_raw_empty">Belum ada pemutaran yang tercatat. Putar lagu untuk menangkap data diagnostik.</string>
     <string name="import_error_playlist_tracks_unavailable">Tidak dapat memuat lagu dalam playlist dari %1$s. Ekspor playlist dan tempel daftar lagunya.</string>
     <string name="import_error_album_tracks_unavailable">Tidak dapat memuat lagu dalam album dari %1$s. Ekspor album dan tempel daftar lagunya.</string>
     <string name="equalizer_usage_warning">Tim Metrolist tidak bertanggung jawab atas penggunaan MetroEQ oleh Anda.</string>
     <string name="playlist_cover_updated">Sampul playlist diperbarui</string>
-    <string name="playlist_cover_removed">Sampul kustom dihapus</string>
     <string name="login">Masuk</string>
     <string name="app_version">Versi aplikasi</string>
     <string name="navigation">Navigasi</string>
-    <string name="import_youtube_playlist">Impor playlist YouTube</string>
-    <string name="scrobble_login_failed">Login gagal</string>
     <string name="together">Bersama</string>
     <string name="equalizer_create_custom">Buat EQ kustom</string>
     <string name="equalizer_band_gain">%1$s Hz · %2$s dB</string>
@@ -2109,10 +2076,8 @@
     <string name="linear">Linier</string>
     <string name="recognize">Kenali</string>
     <string name="select">Pilih</string>
-    <string name="settings_storage_used">%1$s terpakai</string>
     <string name="video_id">ID Video</string>
     <string name="genres">Genre</string>
-    <string name="current_version">Versi saat ini</string>
     <string name="guest">Tamu</string>
     <string name="leave_room">Keluar ruangan</string>
     <string name="charts">Grafik</string>
@@ -2129,21 +2094,7 @@
     <string name="reconnect">Hubungkan Kembali</string>
     <string name="all">Semua</string>
     <string name="errors">Error</string>
-    <string name="done_editing">Selesai mengedit</string>
-    <string name="add_to_bottom_of_queue">Tambahkan ke bagian bawah antrean Anda</string>
-    <string name="add_to_top_of_queue">Tambahkan ke bagian atas antrean Anda</string>
     <string name="selected">Dipilih</string>
-    <string name="auto_playlist_liked_title">Disukai</string>
-    <string name="auto_playlist_liked_subtitle">Lagu favorit</string>
-    <string name="auto_playlist_downloaded_title">Unduhan</string>
-    <string name="auto_playlist_downloaded_subtitle">Lagu offline</string>
-    <string name="auto_playlist_top_title">Top 100 Saya</string>
-    <string name="auto_playlist_top_subtitle">Lagu teratas Anda</string>
-    <string name="auto_playlist_cached_title">Di-cache</string>
-    <string name="auto_playlist_cached_subtitle">Lagu yang di-cache</string>
-    <string name="auto_playlist_uploaded_title">Diunggah</string>
-    <string name="auto_playlist_uploaded_subtitle">Lagu unggahan Anda</string>
-    <string name="import_status_matching_tracks">Mencocokkan lagu %1$d dari %2$d: %3$s…</string>
     <string name="canvas">Kanvas</string>
     <string name="canvas_cache">Cache kanvas</string>
     <string name="library_grid_columns">Kolom grid koleksi</string>
@@ -2371,7 +2322,6 @@
     <string name="settings_devtools_overview">Klien pemutaran dan log diagnostik</string>
     <string name="settings_discord_overview">Aktivitas profil, templat, dan tombol tautan</string>
     <string name="settings_lastfm_overview">Laporan dengar, status pemutaran, dan pengaturan waktu</string>
-    <string name="settings_listenbrainz_overview">Laporan dengar dan status pemutaran</string>
     <string name="settings_listen_together_overview">Server, permintaan bergabung, dan saran lagu</string>
     <string name="settings_device_connect_overview">Perangkat terdekat, penyandingan, dan pemutaran jarak jauh</string>
     <string name="settings_release_overview">Catatan rilis dan opsi pemasangan</string>
@@ -2403,7 +2353,6 @@
     <string name="settings_translation_formality_summary">Pilih bahasa formal atau santai untuk terjemahan DeepL</string>
     <string name="settings_discord_advanced_summary">Tampilkan templat aktivitas dan tombol tautan khusus</string>
     <string name="settings_discord_activity_type_summary">Pilih cara Discord menyebut aktivitas musik Anda</string>
-    <string name="settings_discord_activity_name_summary">Nama yang ditampilkan di samping jenis aktivitas di Discord</string>
     <string name="settings_discord_link_button_summary">Tampilkan tombol tautan di profil Discord Anda</string>
     <string name="settings_quick_add_summary">Playlist untuk tombol Tambahkan ke playlist di Android Auto</string>
     <string name="settings_room_server_summary">Pilih server yang menghubungkan anggota ruangan</string>

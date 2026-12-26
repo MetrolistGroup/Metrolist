@@ -122,7 +122,6 @@
     <string name="search_lyrics">Пошук тексту пісні</string>
     <string name="edit_song">Редагувати композицію</string>
     <string name="song_title">Назва композиції</string>
-    <string name="song_artists">Виконавці композиції</string>
     <string name="save">Зберегти</string>
     <string name="edit_playlist">Редагувати плейлист</string>
     <string name="create_playlist">Створити плейлист</string>
@@ -286,8 +285,6 @@
     <string name="artist">Виконавець</string>
     <string name="artist_latest_release">Останній реліз</string>
     <string name="error_occurred">Сталася помилка</string>
-    <string name="lyrics_romanization_enable">Тексти пісень латиницею</string>
-    <string name="lyrics_romanization_enable_description">Показувати латинськими літерами, як вимовляються слова пісень, наприклад японською, корейською чи російською</string>
     <string name="remove_from_favorites">Вилучити з улюбленого</string>
     <string name="start_typing_to_search_music">Почніть вводити текст для пошуку в YouTube Music</string>
     <string name="subscribers">Підписники</string>
@@ -416,7 +413,6 @@
     <string name="imported_playlist">Імпортований плейлист</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Перебіг імпорту плейлистів</string>
-    <string name="startup_error_title">Помилка запуску Metrolist</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -434,7 +430,6 @@
     <string name="available_devices">Доступні пристрої</string>
     <string name="no_device_connected">Немає підключених пристроїв</string>
     <string name="no_device_found">Пристроїв не знайдено</string>
-    <string name="no_compatible_devices">Не знайдено пристроїв, сумісних із Google Cast, FCast, DLNA або Metrolist.</string>
     <string name="show_player_cast_button">Показувати кнопку трансляції</string>
     <string name="show_player_video_button">Показувати перемикач аудіо та відео</string>
     <string name="onboarding_language_lyrics_description">Виберіть мову застосунку й спосіб показу текстів пісень.</string>
@@ -607,7 +602,6 @@
     <string name="settings_devtools_overview">Клієнти відтворення й журнали діагностики</string>
     <string name="settings_discord_overview">Активність профілю, шаблони й кнопки з посиланнями</string>
     <string name="settings_lastfm_overview">Звіти про прослуховування, стан відтворення й інтервали</string>
-    <string name="settings_listenbrainz_overview">Звіти про прослуховування й стан відтворення</string>
     <string name="settings_listen_together_overview">Сервер, запити на вхід і пропозиції пісень</string>
     <string name="settings_device_connect_overview">Пристрої поблизу, сполучення й віддалене відтворення</string>
     <string name="settings_release_overview">Відомості про версію й варіанти встановлення</string>
@@ -638,7 +632,6 @@
     <string name="settings_translation_formality_summary">Виберіть формальний або неформальний стиль перекладу DeepL</string>
     <string name="settings_discord_advanced_summary">Показувати шаблони активності й власні кнопки з посиланнями</string>
     <string name="settings_discord_activity_type_summary">Виберіть, як Discord позначає вашу музичну активність</string>
-    <string name="settings_discord_activity_name_summary">Назва поруч із типом активності в Discord</string>
     <string name="settings_discord_link_button_summary">Показувати кнопку з посиланням у профілі Discord</string>
     <string name="settings_quick_add_summary">Список для кнопки додавання до списку в Android Auto</string>
     <string name="settings_room_server_summary">Виберіть сервер, який з'єднує учасників кімнати</string>

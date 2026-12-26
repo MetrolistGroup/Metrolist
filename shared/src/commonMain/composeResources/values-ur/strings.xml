@@ -81,8 +81,6 @@
     <string name="ai_translation_enable">گیت کے بول ترجمہ کریں</string>
     <string name="artist_latest_release">تازہ ترین ریلیز</string>
     <string name="error_occurred">ایک خرابی پیش آئی</string>
-    <string name="lyrics_romanization_enable">بول لاطینی حروف میں دکھائیں</string>
-    <string name="lyrics_romanization_enable_description">جاپانی، کوریائی یا روسی جیسی زبانوں کے بول کیسے پڑھے جاتے ہیں، یہ لاطینی حروف میں دکھائیں۔</string>
     <string name="remove_from_favorites">پسندیدہ سے ہٹائیں</string>
     <string name="start_typing_to_search_music">YouTube Music پر تلاش کرنے کے لیے ٹائپ کرنا شروع کریں</string>
     <string name="subscribers">سبسکرائبرز</string>
@@ -194,7 +192,6 @@
     <!-- Desktop state / cache / update / sidebar / logs -->
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">پلے لسٹ کی درآمد کی پیش رفت</string>
-    <string name="startup_error_title">Metrolist شروع کرنے میں خرابی</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -212,7 +209,6 @@
     <string name="available_devices">دستیاب آلات</string>
     <string name="no_device_connected">کوئی آلہ منسلک نہیں</string>
     <string name="no_device_found">کوئی آلہ نہیں ملا</string>
-    <string name="no_compatible_devices">Google Cast، FCast، DLNA یا Metrolist کے ساتھ مطابقت رکھنے والا کوئی آلہ نہیں ملا۔</string>
     <string name="show_player_cast_button">کاسٹ بٹن دکھائیں</string>
     <string name="show_player_video_button">آڈیو/ویڈیو انتخاب دکھائیں</string>
     <string name="onboarding_language_lyrics_description">ایپ کی زبان اور بول دکھانے کا طریقہ منتخب کریں۔</string>
@@ -372,7 +368,6 @@
     <string name="settings_devtools_overview">پلے بیک کلائنٹس اور تشخیصی لاگز</string>
     <string name="settings_discord_overview">پروفائل کی سرگرمی، سانچے اور لنک والے بٹن</string>
     <string name="settings_lastfm_overview">سننے کی رپورٹس، پلے بیک کی حالت اور وقت کی ترتیبات</string>
-    <string name="settings_listenbrainz_overview">سننے کی رپورٹس اور پلے بیک کی حالت</string>
     <string name="settings_listen_together_overview">سرور، شمولیت کی درخواستیں اور گانوں کی تجاویز</string>
     <string name="settings_device_connect_overview">قریبی آلات، جوڑا بنانا اور دور سے پلے بیک</string>
     <string name="settings_release_overview">ریلیز کی تفصیلات اور تنصیب کے اختیارات</string>
@@ -403,7 +398,6 @@
     <string name="settings_translation_formality_summary">DeepL کے تراجم کے لیے رسمی یا عام بول چال کی زبان منتخب کریں</string>
     <string name="settings_discord_advanced_summary">سرگرمی کے سانچے اور اپنے لنک والے بٹن دکھائیں</string>
     <string name="settings_discord_activity_type_summary">منتخب کریں کہ Discord آپ کی موسیقی کی سرگرمی کیسے بیان کرے</string>
-    <string name="settings_discord_activity_name_summary">Discord پر سرگرمی کی قسم کے ساتھ دکھایا جانے والا نام</string>
     <string name="settings_discord_link_button_summary">اپنی Discord پروفائل پر لنک والا بٹن دکھائیں</string>
     <string name="settings_quick_add_summary">Android Auto کے پلے لسٹ میں شامل کریں بٹن کی پلے لسٹ</string>
     <string name="settings_room_server_summary">کمرے کے ارکان کو ملانے والا سرور منتخب کریں</string>

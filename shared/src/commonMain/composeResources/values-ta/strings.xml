@@ -83,7 +83,6 @@
     <string name="search_lyrics">பாடல் தேடல்</string>
     <string name="edit_song">பாடலைத் திருத்து</string>
     <string name="song_title">பாடல் தலைப்பு</string>
-    <string name="song_artists">பாடல் கலைஞர்கள்</string>
     <string name="save">சேமி</string>
     <string name="edit_playlist">பிளேலிச்ட்டைத் திருத்து</string>
     <string name="create_playlist">பிளேலிச்ட்டை உருவாக்கவும்</string>
@@ -236,8 +235,6 @@
     <string name="artist">கலைஞர்</string>
     <string name="artist_latest_release">சமீபத்திய வெளியீடு</string>
     <string name="error_occurred">பிழை ஏற்பட்டது</string>
-    <string name="lyrics_romanization_enable">பாடல் வரிகளை இலத்தீன் எழுத்துகளில் காட்டு</string>
-    <string name="lyrics_romanization_enable_description">ஜப்பானியம், கொரியன் அல்லது ரஷ்யன் போன்ற மொழிகளில் உள்ள பாடல் வரிகளை எப்படி உச்சரிப்பது என்பதை இலத்தீன் எழுத்துகளில் காட்டும்</string>
     <string name="remove_from_favorites">பிடித்தவைகளிலிருந்து அகற்றவும்</string>
     <string name="start_typing_to_search_music">YouTube Music-இல் தேடத் தட்டச்சு செய்யத் தொடங்குங்கள்</string>
     <string name="subscribers">சந்தாதாரர்கள்</string>
@@ -355,7 +352,6 @@
     <string name="imported_playlist">இறக்குமதி செய்யப்பட்ட பிளேலிச்ட்</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">பிளேலிச்ட் இறக்குமதி முன்னேற்றம்</string>
-    <string name="startup_error_title">Metrolist தொடக்கப் பிழை</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -373,7 +369,6 @@
     <string name="available_devices">கிடைக்கும் சாதனங்கள்</string>
     <string name="no_device_connected">சாதனம் எதுவும் இணைக்கப்படவில்லை</string>
     <string name="no_device_found">சாதனம் எதுவும் கண்டறியப்படவில்லை</string>
-    <string name="no_compatible_devices">Google Cast, FCast, DLNA அல்லது Metrolist உடன் இணக்கமான சாதனம் எதுவும் கண்டறியப்படவில்லை.</string>
     <string name="show_player_cast_button">அனுப்பும் பொத்தானைக் காட்டு</string>
     <string name="show_player_video_button">ஒலி/காணொளித் தேர்வைக் காட்டு</string>
     <string name="onboarding_language_lyrics_description">செயலியின் மொழியையும் பாடல் வரிகளைக் காட்டும் முறையையும் தேர்ந்தெடுக்கவும்.</string>

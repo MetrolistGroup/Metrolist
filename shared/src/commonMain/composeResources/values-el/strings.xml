@@ -88,7 +88,6 @@
     <string name="search_lyrics">Αναζήτηση στίχων</string>
     <string name="edit_song">Επεξεργασία τραγουδιού</string>
     <string name="song_title">Τίτλος τραγουδιού</string>
-    <string name="song_artists">Καλλιτέχνες τραγουδιών</string>
     <string name="save">Αποθήκευση</string>
     <string name="edit_playlist">Επεξεργασία λίστας</string>
     <string name="create_playlist">Δημιουργία λίστας</string>
@@ -242,8 +241,6 @@
     <string name="artist">Καλλιτέχνης</string>
     <string name="artist_latest_release">Τελευταία κυκλοφορία</string>
     <string name="error_occurred">Παρουσιάστηκε σφάλμα</string>
-    <string name="lyrics_romanization_enable">Στίχοι με λατινικά γράμματα</string>
-    <string name="lyrics_romanization_enable_description">Δείχνει με λατινικά γράμματα πώς προφέρονται στίχοι σε γλώσσες όπως τα ιαπωνικά, τα κορεατικά ή τα ρωσικά</string>
     <string name="remove_from_favorites">Αφαίρεση από τα αγαπημένα</string>
     <string name="start_typing_to_search_music">Αρχίστε να πληκτρολογείτε για αναζήτηση στο YouTube Music</string>
     <string name="subscribers">Συνδρομητές</string>
@@ -361,7 +358,6 @@
     <string name="imported_playlist">Έγινε εισαγωγή της λίστας</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Πρόοδος εισαγωγής λίστας αναπαραγωγής</string>
-    <string name="startup_error_title">Σφάλμα εκκίνησης του Metrolist</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -378,7 +374,6 @@
     <string name="available_devices">Διαθέσιμες συσκευές</string>
     <string name="no_device_connected">Καμία συνδεδεμένη συσκευή</string>
     <string name="no_device_found">Δεν βρέθηκε συσκευή</string>
-    <string name="no_compatible_devices">Δεν βρέθηκε συσκευή συμβατή με Google Cast, FCast, DLNA ή Metrolist.</string>
     <string name="show_player_cast_button">Εμφάνιση κουμπιού μετάδοσης</string>
     <string name="show_player_video_button">Εμφάνιση επιλογέα ήχου και βίντεο</string>
     <string name="onboarding_language_lyrics_description">Επιλέξτε τη γλώσσα της εφαρμογής και πώς εμφανίζονται οι στίχοι.</string>
@@ -535,7 +530,6 @@
     <string name="settings_devtools_overview">Πελάτες αναπαραγωγής και αρχεία διάγνωσης</string>
     <string name="settings_discord_overview">Δραστηριότητα προφίλ, πρότυπα και κουμπιά συνδέσμων</string>
     <string name="settings_lastfm_overview">Αναφορές ακρόασης, κατάσταση αναπαραγωγής και χρονισμός</string>
-    <string name="settings_listenbrainz_overview">Αναφορές ακρόασης και κατάσταση αναπαραγωγής</string>
     <string name="settings_listen_together_overview">Διακομιστής, αιτήματα συμμετοχής και προτάσεις τραγουδιών</string>
     <string name="settings_device_connect_overview">Κοντινές συσκευές, σύζευξη και απομακρυσμένη αναπαραγωγή</string>
     <string name="settings_release_overview">Σημειώσεις έκδοσης και επιλογές εγκατάστασης</string>
@@ -566,7 +560,6 @@
     <string name="settings_translation_formality_summary">Επιλέξτε επίσημο ή ανεπίσημο ύφος για τις μεταφράσεις DeepL</string>
     <string name="settings_discord_advanced_summary">Εμφάνιση προτύπων δραστηριότητας και προσαρμοσμένων κουμπιών συνδέσμων</string>
     <string name="settings_discord_activity_type_summary">Επιλέξτε πώς περιγράφει το Discord τη μουσική σας δραστηριότητα</string>
-    <string name="settings_discord_activity_name_summary">Όνομα που εμφανίζεται δίπλα στον τύπο δραστηριότητας στο Discord</string>
     <string name="settings_discord_link_button_summary">Εμφάνιση κουμπιού συνδέσμου στο προφίλ σας στο Discord</string>
     <string name="settings_quick_add_summary">Λίστα για το κουμπί Προσθήκη στη λίστα στο Android Auto</string>
     <string name="settings_room_server_summary">Επιλέξτε τον διακομιστή που συνδέει τα μέλη του δωματίου</string>

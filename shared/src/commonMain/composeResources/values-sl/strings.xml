@@ -122,7 +122,6 @@
     <string name="select_songs">Izberi skladbe</string>
     <string name="edit_song">Uredi skladbo</string>
     <string name="song_title">Naslov skladbe</string>
-    <string name="song_artists">Izvajalci skladbe</string>
     <string name="save">Shrani</string>
     <string name="edit_playlist">Uredi seznam predvajanja</string>
     <string name="edit_playlist_cover">Uredi sliko seznama predvajanja</string>
@@ -358,8 +357,6 @@
     <string name="artist">Izvajalec</string>
     <string name="artist_latest_release">Najnovejša izdaja</string>
     <string name="error_occurred">Prišlo je do napake</string>
-    <string name="lyrics_romanization_enable">Besedila pesmi v latinici</string>
-    <string name="lyrics_romanization_enable_description">Prikaži z latinskimi črkami, kako se izgovarjajo besedila v jezikih, kot so japonščina, korejščina ali ruščina</string>
     <string name="remove_from_favorites">Odstrani iz priljubljenih</string>
     <string name="start_typing_to_search_music">Začni pisati za iskanje v YouTube Music</string>
     <string name="subscribers">Naročniki</string>
@@ -474,7 +471,6 @@
     <!-- Desktop state / cache / update / sidebar / logs -->
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Napredek uvoza seznama predvajanja</string>
-    <string name="startup_error_title">Napaka pri zagonu aplikacije Metrolist</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -491,7 +487,6 @@
     <string name="available_devices">Razpoložljive naprave</string>
     <string name="no_device_connected">Nobena naprava ni povezana</string>
     <string name="no_device_found">Ni najdenih naprav</string>
-    <string name="no_compatible_devices">Ni najdene naprave, združljive z Google Cast, FCast, DLNA ali Metrolist.</string>
     <string name="show_player_cast_button">Prikaži gumb za predvajanje na napravi</string>
     <string name="show_player_video_button">Prikaži izbirnik zvoka in videa</string>
     <string name="onboarding_language_lyrics_description">Izberi jezik aplikacije in način prikaza besedil pesmi.</string>

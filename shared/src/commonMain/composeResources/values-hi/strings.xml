@@ -119,12 +119,10 @@
     <string name="select_songs">गाने चुने</string>
     <string name="edit_song">गाने मे बदलाव करें</string>
     <string name="song_title">गाने का नाम</string>
-    <string name="song_artists">गाने के कलाकार</string>
     <string name="save">सेव करें</string>
     <string name="edit_playlist">प्लेलिस्ट मे बदलाव करें</string>
     <string name="edit_playlist_cover">प्लेलिस्ट कवर संपादित करें</string>
     <string name="edit_playlist_cover_note">प्लेलिस्ट कवर बदलने के लिए आपके अकाउंट को फ़ोन नंबर से लिंक और YouTube Music पर सत्यापित होना आवश्यक है</string>
-    <string name="edit_playlist_cover_note_wait">छवि चुनने के बाद, कृपया नई कवर आपकी प्लेलिस्ट में दिखने के लिए कुछ पल प्रतीक्षा करें</string>
     <string name="choose_from_library">लाइब्रेरी से चुनें</string>
     <string name="remove_custom_image">कस्टम छवि हटाएँ</string>
     <string name="playlist_cover_update_failed">प्लेलिस्ट कवर अपडेट नहीं किया जा सका</string>
@@ -530,7 +528,6 @@
     <string name="foreign_import_title">अन्य ऐप से आयात करें</string>
     <string name="foreign_import_success">आयातित %1$d गाने, %2$d पसंदें, %3$d प्लेलिस्ट और %4$d बार बजाने</string>
     <string name="foreign_import_unsupported">यह फ़ाइल किसी समर्थित संगीत ऐप का बैकअप नहीं है</string>
-    <string name="foreign_import_failed">आयात विफल हो गया: %1$s</string>
     <string name="backup_sensitive_title">संवेदनशील बैकअप</string>
     <string name="backup_sensitive_message">बैकअप में आपके API keys, अकाउंट क्रेडेंशियल, ऑथेंटिकेशन कुकीज़, सेशन टोकन और अन्य संवेदनशील जानकारी होती है। इस फ़ाइल के पास वाला कोई भी व्यक्ति आपके अकाउंट्स तक पहुँच सकता है। इसे सुरक्षित रूप से रखें और कभी साझा न करें।</string>
     <string name="restore_in_progress">आपका बैकअप पुनर्स्थापित किया जा रहा है…\nMetrolist स्वतः रीस्टार्ट हो जाएगा।</string>
@@ -749,7 +746,6 @@
     <string name="album_link">एल्बम लिंक</string>
     <string name="album_load_error">एल्बम लोड करने में त्रुटि</string>
     <string name="album_no_songs">इस एल्बम में कोई गाने नहीं हैं</string>
-    <string name="already_in_playlist_name">पहले से %1$s में</string>
     <string name="animated_gradient">एनिमेटेड ग्रेडिएंट</string>
     <string name="artist">कलाकार</string>
     <string name="artist_latest_release">नवीनतम रिलीज</string>
@@ -771,8 +767,6 @@
     <string name="clear_section">%1$s साफ़ करें</string>
     <string name="clear_selection">चयन हटाएं</string>
     <string name="client">क्लाइंट</string>
-    <string name="collection_sort_newest">सबसे नया</string>
-    <string name="collection_sort_oldest">सबसे पुराना</string>
     <string name="compact_rounded">संकुचित और गोलाकार</string>
     <string name="configured">कॉन्फ़िगर किया गया</string>
     <string name="could_not_add_to_playlist">%1$s में डाल नहीं सका: %2$s</string>
@@ -829,8 +823,6 @@
     <string name="loading">लोड हो रहा हैं…</string>
     <string name="local">स्थानीय</string>
     <string name="lyrics_romanization_display">डिस्प्ले</string>
-    <string name="lyrics_romanization_enable">बोल लैटिन अक्षरों में दिखाएँ</string>
-    <string name="lyrics_romanization_enable_description">जापानी, कोरियाई या रूसी जैसी भाषाओं के बोल कैसे पढ़े जाते हैं, यह लैटिन अक्षरों में दिखाएँ</string>
     <string name="manual">मैनुअल</string>
     <string name="no_editable_playlists">कोई संपादन योग्य प्लेलिस्ट नहीं</string>
     <string name="playlist">प्लेलिस्ट</string>
@@ -838,19 +830,15 @@
     <string name="playlist_metadata_unavailable">प्लेलिस्ट मेटाडाटा उपलब्ध नहीं है</string>
     <string name="playlist_unavailable">प्लेलिस्ट उपलब्ध नहीं है</string>
     <string name="playlist_update_failed">प्लेलिस्ट अपडेट विफल हो गया</string>
-    <string name="play_playlist">प्लेलिस्ट चलाएं</string>
     <string name="podcast">पॉडकॉस्ट</string>
     <string name="recent_from_searches">हालिया सर्च से</string>
     <string name="recent_searches">हालिया सर्च</string>
     <string name="recommended">सुझाव</string>
     <string name="remove_from_favorites">पसंदीदा से हटाएं</string>
     <string name="remove_recent_search_description">%1$s को हालिया सर्च से हटाएं?</string>
-    <string name="rename_playlist">प्लेलिस्ट का नाम बदलें</string>
-    <string name="rename_playlist_description">प्लेलिस्ट का नाम बदलें</string>
     <string name="search_songs_artists_podcasts">गाने, कलाकार, पॉडकास्टस खोजें</string>
     <string name="see_all">सभी देखें</string>
     <string name="share_playlist">प्लेलिस्ट साझा करें</string>
-    <string name="shuffle_playlist">प्लेलिस्ट शफ़ल करें</string>
     <string name="song_already_in_playlist">%1$s इस प्लेलिस्ट में पहले से मौजूद है।</string>
     <string name="song_already_in_named_playlist">%1$s पहले से ही %2$s में मौजूद है।</string>
     <string name="song_saved_to_library_description">आपकी लाइब्रेरी में सहेज दिया गया</string>
@@ -1035,9 +1023,7 @@
     <string name="radio">रेडियो</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">प्लेलिस्ट बनाएं</string>
-    <string name="rename_playlist_dialog_title">प्लेलिस्ट का नाम बदलें</string>
     <string name="playlist_create_action">बनाएं</string>
-    <string name="playlist_rename_action">नाम बदलें</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_empty_hint">जो गाने आप लाइक करोगे, वे यहाँ दिखाई देंगे।\nकिसी भी गाने पर हार्ट आइकन टैप करें और उसे अपने पसंदीदा गाने में डाले।</string>
     <string name="top_playlist_title">मेरी टॉप 100</string>
@@ -1079,7 +1065,6 @@
     <string name="import_error_youtube_dedicated_flow">YouTube प्लेलिस्ट को समर्पित YouTube आयात प्रक्रिया के माध्यम से आयात किया जाना चाहिए</string>
     <string name="import_error_invalid_youtube_url">अमान्य YouTube प्लेलिस्ट URL</string>
     <string name="import_default_imported_playlist_title">आयातित प्लेलिस्ट</string>
-    <string name="startup_error_title">Metrolist शुरू करने में गड़बड़ी</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -1099,7 +1084,6 @@
     <string name="available_devices">उपलब्ध डिवाइस</string>
     <string name="no_device_connected">कोई डिवाइस जुड़ा नहीं है</string>
     <string name="no_device_found">कोई डिवाइस नहीं मिला</string>
-    <string name="no_compatible_devices">Google Cast, FCast, DLNA या Metrolist के साथ संगत कोई डिवाइस नहीं मिला।</string>
     <string name="show_player_cast_button">कास्ट बटन दिखाएँ</string>
     <string name="show_player_video_button">ऑडियो/वीडियो चयनकर्ता दिखाएँ</string>
     <string name="onboarding_language_lyrics_description">ऐप की भाषा और बोल दिखाने का तरीका चुनें।</string>
@@ -1141,7 +1125,6 @@
     <string name="import_error_playlist_tracks_unavailable">%1$s से प्लेलिस्ट के गाने लोड नहीं हो सके। प्लेलिस्ट एक्सपोर्ट करें और गानों की सूची पेस्ट करें।</string>
     <string name="import_error_album_tracks_unavailable">%1$s से एल्बम के गाने लोड नहीं हो सके। एल्बम एक्सपोर्ट करें और गानों की सूची पेस्ट करें।</string>
     <string name="playlist_cover_updated">प्लेलिस्ट कवर अपडेट हो गया</string>
-    <string name="playlist_cover_removed">कस्टम कवर हटा दिया गया</string>
     <string name="together">एक साथ</string>
     <string name="metroeq_frequency_value">%1$s हर्ट्ज़</string>
     <string name="cast_discovery_failed">Cast डिवाइस खोजे नहीं जा सके। फिर से कोशिश करने के लिए डिवाइस चुनने की सूची बंद करके दोबारा खोलें।</string>
@@ -1265,7 +1248,6 @@
     <string name="settings_devtools_overview">प्लेबैक क्लाइंट और जाँच के लॉग</string>
     <string name="settings_discord_overview">प्रोफ़ाइल की गतिविधि, टेम्पलेट और लिंक वाले बटन</string>
     <string name="settings_lastfm_overview">सुनने की रिपोर्ट, प्लेबैक की स्थिति और समय की सेटिंग</string>
-    <string name="settings_listenbrainz_overview">सुनने की रिपोर्ट और प्लेबैक की स्थिति</string>
     <string name="settings_listen_together_overview">सर्वर, शामिल होने के अनुरोध और गानों के सुझाव</string>
     <string name="settings_device_connect_overview">आसपास के डिवाइस, पेयरिंग और रिमोट प्लेबैक</string>
     <string name="settings_release_overview">रिलीज़ के नोट्स और इंस्टॉल करने के विकल्प</string>
@@ -1296,7 +1278,6 @@
     <string name="settings_translation_formality_summary">DeepL के अनुवादों के लिए औपचारिक या बोलचाल की भाषा चुनें</string>
     <string name="settings_discord_advanced_summary">गतिविधि के टेम्पलेट और अपने लिंक वाले बटन दिखाएँ</string>
     <string name="settings_discord_activity_type_summary">चुनें कि Discord आपकी संगीत गतिविधि को कैसे बताएगा</string>
-    <string name="settings_discord_activity_name_summary">Discord पर गतिविधि के प्रकार के साथ दिखने वाला नाम</string>
     <string name="settings_discord_link_button_summary">अपनी Discord प्रोफ़ाइल पर लिंक वाला बटन दिखाएँ</string>
     <string name="settings_quick_add_summary">Android Auto के प्लेलिस्ट में जोड़ें बटन की प्लेलिस्ट</string>
     <string name="settings_room_server_summary">कमरे के सदस्यों को जोड़ने वाला सर्वर चुनें</string>

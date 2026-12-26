@@ -77,7 +77,6 @@
     <string name="search_lyrics">Пошук тэксту песні</string>
     <string name="edit_song">Змяніць песню</string>
     <string name="song_title">Назва песні</string>
-    <string name="song_artists">Выканаўца песні</string>
     <string name="save">Захаваць</string>
     <string name="edit_playlist">Змяніць плей-ліст</string>
     <string name="create_playlist">Стварыць плей-ліст</string>
@@ -223,8 +222,6 @@
     <string name="artist">Выканаўца</string>
     <string name="artist_latest_release">Апошні рэліз</string>
     <string name="error_occurred">Адбылася памылка</string>
-    <string name="lyrics_romanization_enable">Паказваць тэксты лацінкай</string>
-    <string name="lyrics_romanization_enable_description">Паказваць лацінскімі літарамі, як гучаць словы песень, напрыклад на японскай, карэйскай ці рускай мове</string>
     <string name="remove_from_favorites">Выдаліць з абранага</string>
     <string name="start_typing_to_search_music">Пачніце ўводзіць тэкст для пошуку ў YouTube Music</string>
     <string name="subscribers">Падпісчыкі</string>
@@ -342,7 +339,6 @@
     <string name="imported_playlist">Імпартаваны плей-ліст</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Ход імпарту плэй-лістоў</string>
-    <string name="startup_error_title">Памылка запуску Metrolist</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -360,7 +356,6 @@
     <string name="available_devices">Даступныя прылады</string>
     <string name="no_device_connected">Няма падключаных прылад</string>
     <string name="no_device_found">Прылады не знойдзены</string>
-    <string name="no_compatible_devices">Сумяшчальныя прылады Google Cast, FCast, DLNA або Metrolist не знойдзены.</string>
     <string name="show_player_cast_button">Паказваць кнопку трансляцыі</string>
     <string name="show_player_video_button">Паказваць пераключальнік аўдыя і відэа</string>
     <string name="onboarding_language_lyrics_description">Выберыце мову праграмы і выгляд тэкстаў песень.</string>

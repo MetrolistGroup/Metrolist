@@ -123,12 +123,10 @@
     <string name="select_songs">Pilih lagu</string>
     <string name="edit_song">Edit lagu</string>
     <string name="song_title">Tajuk lagu</string>
-    <string name="song_artists">Artis lagu</string>
     <string name="save">Simpan</string>
     <string name="edit_playlist">Edit senarai main</string>
     <string name="edit_playlist_cover">Edit kulit senarai main</string>
     <string name="edit_playlist_cover_note">Akaun anda mesti dipautkan ke nombor telefon dan disahkan di YouTube Music untuk menukar kulit senarai main</string>
-    <string name="edit_playlist_cover_note_wait">Selepas memilih gambar, tunggu sebentar untuk muka depan baharu muncul dalam senarai main anda</string>
     <string name="create_playlist">Cipta senarai main</string>
     <string name="error_playlist_name_empty">Nama senarai main tidak boleh kosong.</string>
     <string name="duplicates">Duplikat</string>
@@ -685,7 +683,6 @@
     <string name="album_link">Pautan album</string>
     <string name="album_load_error">Ralat memuatkan album</string>
     <string name="album_no_songs">Tiada lagu dalam album ini</string>
-    <string name="already_in_playlist_name">Sudah berada dalam %1$s</string>
     <string name="animated_gradient">Gradien beranimasi</string>
     <string name="artist">Artis</string>
     <string name="artist_latest_release">Keluaran terkini</string>
@@ -707,8 +704,6 @@
     <string name="clear_section">Kosongkan %1$s</string>
     <string name="clear_selection">Kosongkan pilihan</string>
     <string name="client">Pelanggan</string>
-    <string name="collection_sort_newest">Terkini</string>
-    <string name="collection_sort_oldest">Tertua</string>
     <string name="compact_rounded">Bulat padat</string>
     <string name="configured">Dikonfigurasikan</string>
     <string name="could_not_add_to_playlist">Tidak dapat menambah pada %1$s: %2$s</string>
@@ -811,12 +806,9 @@
     <string name="local_file">Fail setempat</string>
     <string name="lock_queue">Kunci baris gilir</string>
     <string name="login_failed_with_error">Log masuk gagal: %1$s</string>
-    <string name="lyrics_romanization_as_main_description">Menunjukkan baris asal di bawah. Penonjolan peringkat perkataan kekal pada teks asal sahaja.</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line">Kesan aksara Sirilik bagi setiap baris</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">Berguna untuk lagu yang mencampurkan beberapa bahasa Sirilik</string>
     <string name="lyrics_romanization_display">Paparan</string>
-    <string name="lyrics_romanization_enable">Lirik dalam huruf Latin</string>
-    <string name="lyrics_romanization_enable_description">Paparkan cara menyebut lirik dalam huruf Latin untuk bahasa seperti Jepun, Korea atau Rusia</string>
     <string name="lyrics_romanization_languages_description">Baris yang hanya mengandungi aksara Cina (hanzi) memerlukan mod rumiisasi AI untuk mendapatkan pinyin yang tepat</string>
     <string name="metadata_refreshed">Metadata disegarkan semula</string>
     <string name="microphone_unavailable">Mikrofon tidak tersedia</string>
@@ -828,7 +820,6 @@
     <string name="move_down">Bergerak ke bawah</string>
     <string name="move_up">Bergerak ke atas</string>
     <string name="no_editable_playlists">Tiada senarai main yang boleh diedit</string>
-    <string name="no_lyrics_provider_results">Tiada hasil pembekal ditemui</string>
     <string name="no_matches">Tiada padanan</string>
     <string name="no_newer_metadata">Tiada metadata yang lebih baharu ditemui</string>
     <string name="no_playable_items">Tiada item yang boleh dimainkan ditemui</string>
@@ -843,7 +834,6 @@
     <string name="playlist_metadata_unavailable">Metadata senarai main tidak tersedia</string>
     <string name="playlist_unavailable">Senarai main tidak tersedia</string>
     <string name="playlist_update_failed">Kemas kini senarai main gagal</string>
-    <string name="play_playlist">Mainkan senarai main</string>
     <string name="play_track_by_artist">Main %1$s oleh %2$s</string>
     <string name="profile">Profil</string>
     <string name="profiles">Profil</string>
@@ -870,7 +860,6 @@
     <string name="remove_from_favorites">Buang daripada kegemaran</string>
     <string name="remove_from_recent_question">Buang daripada senarai terkini?</string>
     <string name="remove_from_saved_episodes">Buang daripada episod yang disimpan</string>
-    <string name="remove_from_speed_dial">Buang daripada Dail Pantas</string>
     <string name="remove_recent_search_description">Buang %1$s daripada carian terkini?</string>
     <string name="remove_recent_search_item_description">Alih keluar %1$s daripada carian terkini?</string>
     <string name="remove_recent_search_question">Buang carian terkini?</string>
@@ -878,8 +867,6 @@
     <string name="remove_recent_search_item_action">Alih keluar daripada carian terkini</string>
     <string name="remove_selected_count">Buang (%1$d)</string>
     <string name="rename">Namakan semula</string>
-    <string name="rename_playlist">Namakan semula senarai main</string>
-    <string name="rename_playlist_description">Tukar nama senarai main</string>
     <string name="replace">Gantikan</string>
     <string name="required">Diperlukan</string>
     <string name="saved">Disimpan</string>
@@ -896,7 +883,6 @@
     <string name="share_playlist">Kongsi senarai main</string>
     <string name="share_podcast">Kongsi podcast</string>
     <string name="share_song">Kongsi lagu</string>
-    <string name="shuffle_playlist">Kocok senarai main</string>
     <string name="sign_in_on_tv">Daftar masuk di TV</string>
     <string name="sign_in_to_youtube_music">Log masuk ke YouTube Music</string>
     <string name="choose_youtube_channel">Pilih saluran YouTube</string>
@@ -1068,7 +1054,6 @@
     <!-- Desktop state / cache / update / sidebar / logs -->
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Kemajuan import senarai main</string>
-    <string name="startup_error_title">Ralat permulaan Metrolist</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -1085,7 +1070,6 @@
     <string name="available_devices">Peranti tersedia</string>
     <string name="no_device_connected">Tiada peranti disambungkan</string>
     <string name="no_device_found">Tiada peranti ditemui</string>
-    <string name="no_compatible_devices">Tiada peranti yang serasi dengan Google Cast, FCast, DLNA atau Metrolist ditemui.</string>
     <string name="show_player_cast_button">Tunjukkan butang penghantaran</string>
     <string name="show_player_video_button">Tunjukkan pemilih audio/video</string>
     <string name="onboarding_language_lyrics_description">Pilih bahasa aplikasi dan cara lirik dipaparkan.</string>
@@ -1241,7 +1225,6 @@
     <string name="settings_devtools_overview">Klien main balik dan log diagnostik</string>
     <string name="settings_discord_overview">Aktiviti profil, templat dan butang pautan</string>
     <string name="settings_lastfm_overview">Laporan pendengaran, status main balik dan tetapan masa</string>
-    <string name="settings_listenbrainz_overview">Laporan pendengaran dan status main balik</string>
     <string name="settings_listen_together_overview">Pelayan, permintaan menyertai dan cadangan lagu</string>
     <string name="settings_device_connect_overview">Peranti berdekatan, pemadanan dan main balik jauh</string>
     <string name="settings_release_overview">Nota keluaran dan pilihan pemasangan</string>
@@ -1272,7 +1255,6 @@
     <string name="settings_translation_formality_summary">Pilih bahasa formal atau santai untuk terjemahan DeepL</string>
     <string name="settings_discord_advanced_summary">Paparkan templat aktiviti dan butang pautan tersuai</string>
     <string name="settings_discord_activity_type_summary">Pilih cara Discord menerangkan aktiviti muzik anda</string>
-    <string name="settings_discord_activity_name_summary">Nama yang dipaparkan di sebelah jenis aktiviti pada Discord</string>
     <string name="settings_discord_link_button_summary">Paparkan butang pautan pada profil Discord anda</string>
     <string name="settings_quick_add_summary">Senarai main untuk butang Tambah ke senarai main dalam Android Auto</string>
     <string name="settings_room_server_summary">Pilih pelayan yang menghubungkan ahli bilik</string>
