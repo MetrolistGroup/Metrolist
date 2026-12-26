@@ -51,6 +51,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error_audio_output_unavailable
 import com.metrolist.shared.generated.resources.music_video_unavailable
 import com.metrolist.shared.generated.resources.playback_error_no_music_video
+import com.metrolist.shared.generated.resources.playback_error_offline_mode
 import com.metrolist.shared.generated.resources.playback_error_track_not_found
 import com.metrolist.shared.generated.resources.playback_error_track_unavailable
 import com.metrolist.shared.generated.resources.playback_error_unable_to_play_link
@@ -105,6 +106,7 @@ import com.metrolist.shared.playback.isAtPlaylistEnd
 import com.metrolist.shared.playback.isMixingTransition
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.mixingPair
+import com.metrolist.shared.playback.nextOfflineQueueIndex
 import com.metrolist.shared.playback.observePlaybackCheckpoints
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.playback.playbackCrossfadeDurationMs
@@ -1335,7 +1337,9 @@ object PlayerState {
         failure: PlaybackFailure? = null,
     ) {
         playerErrorMessage = message
-        playerErrorDetails = if (error == null && failure == null) "" else playbackErrorDetails(error, failure)
+        // Offline mode explains itself, so the refused requests are no use to the user.
+        val explained = PlaybackNetworkStateStore.blocked.value || (error == null && failure == null)
+        playerErrorDetails = if (explained) "" else playbackErrorDetails(error, failure)
         showPlayerError = true
     }
 
@@ -1344,15 +1348,23 @@ object PlayerState {
         originalCategory: PlaybackFailureCategory = category,
     ) {
         val hasSuccessor = queue.peekNext() != null || (repeatMode == RepeatMode.ALL && queue.items.value.isNotEmpty())
+        // Offline mode moves on to a saved song regardless of the setting for skipping broken ones.
+        val skipsToSavedSong =
+            PlaybackNetworkStateStore.blocked.value && PlaybackNetworkRecovery.handles(category) &&
+                desiredPlayback.value && savedQueueIndex(backward = false) != null
+        if (skipsToSavedSong) showPlayerError = false
         val advance =
             hasSuccessor && !isListenTogetherGuest() && !deviceConnect.isFollowing &&
-                shouldSkipAfterPlaybackFailure(
-                    Settings.shared.autoSkipNextOnError,
-                    desiredPlayback.value,
-                    PlaybackNetworkStateStore.current.connected,
-                    repeatMode == RepeatMode.ONE,
-                    category,
-                    originalCategory,
+                (
+                    skipsToSavedSong ||
+                        shouldSkipAfterPlaybackFailure(
+                            Settings.shared.autoSkipNextOnError,
+                            desiredPlayback.value,
+                            PlaybackNetworkStateStore.current.connected,
+                            repeatMode == RepeatMode.ONE,
+                            category,
+                            originalCategory,
+                        )
                 ) && failureSkipBudget.tryAdvance(playbackTransitionGeneration)
         val generation = playbackTransitionGeneration
         transitions.cancel()
@@ -1979,7 +1991,7 @@ object PlayerState {
                         val recovered =
                             PlaybackNetworkRecovery.recover(
                                 isCurrent = {
-                                    isCurrentPlaybackTransition(generation) &&
+                                    !PlaybackNetworkStateStore.blocked.value && isCurrentPlaybackTransition(generation) &&
                                         player.currentPlaybackInstanceId == failedPlaybackInstanceId && currentTrack?.id == videoId
                                 },
                                 connected = { PlaybackNetworkStateStore.current.connected },
@@ -2095,6 +2107,8 @@ object PlayerState {
                             getString(
                                 Res.string.error_audio_output_unavailable,
                             )
+                        } else if (networkFailure && PlaybackNetworkStateStore.blocked.value) {
+                            getString(Res.string.playback_error_offline_mode)
                         } else {
                             failure.message
                         },
@@ -3431,10 +3445,11 @@ object PlayerState {
         }
         fetch()?.let { return it }
         var resource: PlaybackResource? = null
-        if (isNetworkFailure() && isCurrent() && wantsPlayback()) {
+        // Offline mode lasts until the user turns it off, so waiting for a connection would never end.
+        if (isNetworkFailure() && !PlaybackNetworkStateStore.blocked.value && isCurrent() && wantsPlayback()) {
             var retryable = true
             PlaybackNetworkRecovery.recover(
-                isCurrent = { retryable && isCurrent() && wantsPlayback() },
+                isCurrent = { retryable && !PlaybackNetworkStateStore.blocked.value && isCurrent() && wantsPlayback() },
                 connected = { PlaybackNetworkStateStore.current.connected },
                 wantsPlayback = wantsPlayback,
                 positionMs = { 0L },
@@ -4139,6 +4154,21 @@ object PlayerState {
             return
         }
         if (!fromEOF && !fromFailure && !castManager.state.value.isConnected && transitions.finishCrossfadeForSkip()) return
+        if (!(fromEOF && repeatMode == RepeatMode.ONE) &&
+            skipToSavedSong(
+                backward = false,
+                startPlaying =
+                    when {
+                        fromEOF || fromFailure -> true
+                        fromListenTogether || fromRemoteControl -> player.wantsPlayback
+                        else -> null
+                    },
+                stopWithoutTarget = fromEOF || fromFailure,
+                canRepeatCurrent = fromEOF,
+            )
+        ) {
+            return
+        }
 
         val startPlaying =
             if (fromEOF || fromFailure || fromListenTogether || fromRemoteControl || castManager.state.value.isConnected) {
@@ -4329,6 +4359,43 @@ object PlayerState {
         playQueueTrack(next, resource, generation, startPlaying)
     }
 
+    /**
+     * While offline mode is on, moves to the nearest queued song that plays from storage. Returns false when the normal
+     * skip already does the right thing.
+     */
+    private fun skipToSavedSong(
+        backward: Boolean,
+        startPlaying: Boolean?,
+        stopWithoutTarget: Boolean = false,
+        canRepeatCurrent: Boolean = false,
+    ): Boolean {
+        if (!PlaybackNetworkStateStore.blocked.value || castManager.state.value.isConnected) return false
+        val state = queue.state.value
+        val neighbor = state.currentIndex + if (backward) -1 else 1
+        if (neighbor !in state.entries.indices && repeatMode != RepeatMode.ALL) return false
+        val target =
+            savedQueueIndex(backward)
+                ?: state.currentIndex.takeIf { index ->
+                    canRepeatCurrent && repeatMode == RepeatMode.ALL &&
+                        state.entries
+                            .getOrNull(index)
+                            ?.song
+                            ?.let(::playsFromStorage) == true
+                }
+        when {
+            target == neighbor -> return false
+            target != null -> playQueueOccurrence(state.entries[target].key, startPlayingOverride = startPlaying)
+            stopWithoutTarget -> setPlaybackPlaying(false)
+        }
+        return true
+    }
+
+    private fun savedQueueIndex(backward: Boolean): Int? =
+        nextOfflineQueueIndex(queue.items.value, queue.currentIndex.value, repeatMode == RepeatMode.ALL, backward, ::playsFromStorage)
+
+    private fun playsFromStorage(song: SongItem): Boolean =
+        song.isLocal || DownloadManager.getLocalAudioPath(song.id) != null || SongCacheManager.getCachedFilePath(song.id) != null
+
     fun skipPrevious(
         fromListenTogether: Boolean = false,
         fromRemoteControl: Boolean = false,
@@ -4346,6 +4413,12 @@ object PlayerState {
         }
         if (!fromListenTogether && deviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.PREVIOUS))) return
         if (!fromListenTogether && isListenTogetherGuest()) return
+
+        if ((isLiveStream || currentPos <= 3_000L) && previousIndex != null &&
+            skipToSavedSong(backward = true, startPlaying = player.wantsPlayback.takeIf { fromListenTogether || fromRemoteControl })
+        ) {
+            return
+        }
 
         val startPlaying =
             if (fromListenTogether || fromRemoteControl ||

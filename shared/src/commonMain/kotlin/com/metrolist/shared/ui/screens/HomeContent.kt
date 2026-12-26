@@ -48,6 +48,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.Immutable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.State
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
@@ -127,6 +128,7 @@ import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.viewmodels.HomePaginationTrigger
 import com.metrolist.shared.viewmodels.HomeViewModel.HomeUiState
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import org.jetbrains.compose.resources.stringResource
 
 enum class HomeShelfStyle {
@@ -229,6 +231,7 @@ fun HomeContent(
             derivedStateOf<String?> { null }
         }
     val localShelfCache = remember { HomeShelfCache() }
+    val offlineMode by PlaybackNetworkStateStore.blocked.collectAsState()
     val scrollConnection = rememberHomePagination(uiState, listState, onLoadMore)
     val motionScheme = MaterialTheme.motionScheme
     val itemFadeInSpec = remember(motionScheme) { motionScheme.defaultEffectsSpec<Float>() }
@@ -240,7 +243,14 @@ fun HomeContent(
         val contentWidth = if (isWide) minOf(maxWidth, ContentMaxWidth) else maxWidth
         val horizontalShelves = prefersHorizontalShelves(maxWidth, maxHeight)
         val effectiveShelves =
-            shelves ?: (shelfCache ?: localShelfCache).build(uiState, text)
+            (shelves ?: (shelfCache ?: localShelfCache).build(uiState, text)).let { built ->
+                // Without its endpoint, a shelf's own page lists only the saved items.
+                if (offlineMode) {
+                    built.map { it.copy(browseId = null, params = null, continuation = null) }
+                } else {
+                    built
+                }
+            }
 
         DragScrollableColumn(
             state = listState,
