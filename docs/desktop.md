@@ -14,6 +14,8 @@ When the PipeWire library is too old or the library or daemon is unavailable, Me
 
 The legacy path tries named `default`, `pipewire` and `pulse` ALSA mixers. Java Sound's default line is used only when none of those system routes is listed. An explicit `javax.sound.sampled.SourceDataLine` property controls only this legacy path. PulseAudio fallback requires the distribution's ALSA integration; PipeWire's native path does not require `pipewire-alsa`.
 
+Java Sound lines are looked up through its mixer providers, not `AudioSystem`, on every platform. `AudioSystem` asks the volume-control mixers first, and in a native image those throw a `NullPointerException` when an audio device's name contains an emoji. Use the same lookup for any new Java Sound code.
+
 Flatpak grants access to `xdg-run/pipewire-0` for native output and retains `--socket=pulseaudio` for fallback. The host or sandbox runtime must supply libpipewire and its SPA plugins; packages do not bundle them. Check the socket and actual output inside the sandbox, including after device changes.
 
 For microcuts, export the playback event log immediately. Output-underrun records describe the buffer and time between writes; they do not identify the cause by themselves.
