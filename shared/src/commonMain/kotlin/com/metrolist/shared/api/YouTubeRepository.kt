@@ -99,6 +99,7 @@ import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.playlist.PlaylistChanges
+import com.metrolist.shared.playlist.PlaylistEditLog
 import com.metrolist.shared.playlist.playlistAddMutex
 import com.metrolist.shared.playlist.playlistMutation
 import com.metrolist.shared.playlist.reconcilePlaylistAttempts
@@ -151,6 +152,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 internal const val SMALL_RESPONSE_LIMIT = 2 * 1024 * 1024
 internal const val PLAYER_NEXT_RESPONSE_LIMIT = 4 * 1024 * 1024
@@ -161,6 +163,19 @@ private const val COUNTERPART_CACHE_TTL_MS = 30L * 24 * 60 * 60 * 1000
 internal class YouTubeSessionExpiredException : Exception()
 
 class PlaylistRemovalFailedException : Exception()
+
+/** YouTube Music answered that it did not apply the edit. */
+class PlaylistEditRejectedException(
+    message: String,
+) : Exception(message)
+
+/** The account changed before the edit was sent. */
+class PlaylistEditNotSentException : CancellationException("YouTube session changed")
+
+/** YouTube Music may have applied the edit, although Metrolist could not finish it. */
+class PlaylistEditUnconfirmedException(
+    cause: Throwable,
+) : Exception(cause)
 
 class PlaylistSongAlreadyPresentException : Exception()
 
@@ -240,6 +255,8 @@ data class LibraryItemsResult(
     val complete: Boolean,
     val unresolvedPlaylistEditabilityIds: Set<String> = emptySet(),
     val uploadedSongs: List<SongItem>? = null,
+    /** When the first request was sent. A caller can join a request that started before its own call. */
+    val readStarted: TimeSource.Monotonic.ValueTimeMark = TimeSource.Monotonic.markNow(),
 )
 
 fun Map<String, List<YTItem>>.playlistSongs(): List<SongItem> {
@@ -599,6 +616,7 @@ class YouTubeRepository(
     suspend fun getCompleteLibraryItemsResult(force: Boolean = true): LibraryItemsResult {
         val requestSession = innerTube.sessionSnapshot()
         if (!innerTube.hasSapCookieAuth(requestSession)) return LibraryItemsResult(emptyList(), complete = true)
+        val readStarted = TimeSource.Monotonic.markNow()
         val results =
             coroutineScope {
                 listOf(
@@ -668,6 +686,12 @@ class YouTubeRepository(
             complete = results.all { it.getOrNull()?.complete == true },
             unresolvedPlaylistEditabilityIds = unresolvedPlaylistEditabilityIds,
             uploadedSongs = uploadedSongs,
+            readStarted =
+                results
+                    .last()
+                    .getOrNull()
+                    ?.readStarted
+                    ?.takeIf { it < readStarted } ?: readStarted,
         )
     }
 
@@ -2425,7 +2449,11 @@ class YouTubeRepository(
         val session = innerTube.sessionSnapshot()
         return try {
             val result = getPlaylistLibraryResult(session)
-            val playlists = result.items.filterIsInstance<PlaylistItem>().filter(PlaylistItem::isUserPlaylist)
+            val playlists =
+                result.items
+                    .filterIsInstance<PlaylistItem>()
+                    .filter(PlaylistItem::isUserPlaylist)
+                    .map { PlaylistEditLog.withCurrentName(it, result.readStarted) }
             result.copy(items = LibraryDeletionTracker.filterDeleted(playlists))
         } catch (e: CancellationException) {
             if (canRetrySessionRead(session)) return getUserPlaylistsResult()
@@ -2462,6 +2490,7 @@ class YouTubeRepository(
                 }
             }
             try {
+                val readStarted = TimeSource.Monotonic.markNow()
                 val result = getAllBrowseItems("FEmusic_liked_playlists", requestSession = requestSession, includeRecommendations = false)
                 val unresolvedIds = mutableSetOf<String>()
                 val items =
@@ -2489,7 +2518,7 @@ class YouTubeRepository(
                             }
                     }
                 requireCurrentSession(requestSession)
-                return LibraryItemsResult(items, result.complete, unresolvedIds).also(request::complete)
+                return LibraryItemsResult(items, result.complete, unresolvedIds, readStarted = readStarted).also(request::complete)
             } catch (error: Throwable) {
                 request.completeExceptionally(error)
                 throw error
@@ -2634,12 +2663,15 @@ class YouTubeRepository(
     suspend fun renamePlaylist(
         playlistId: String,
         title: String,
-    ): Result<Unit> = playlistEdits.renamePlaylist(playlistId, title)
+        removeUnavailablePlaylist: Boolean = true,
+        session: PlaybackTrackingSession = playbackTrackingSession(),
+    ): Result<Unit> = playlistEdits.renamePlaylist(playlistId, title, removeUnavailablePlaylist, session.snapshot)
 
     suspend fun setPlaylistDescription(
         playlistId: String,
         description: String,
-    ): Result<Unit> = playlistEdits.setPlaylistDescription(playlistId, description)
+        session: PlaybackTrackingSession = playbackTrackingSession(),
+    ): Result<Unit> = playlistEdits.setPlaylistDescription(playlistId, description, session.snapshot)
 
     suspend fun setPlaylistThumbnail(
         playlistId: String,
@@ -2658,8 +2690,11 @@ class YouTubeRepository(
 
     suspend fun joinPlaylistCollaboration(invite: PlaylistInvite): Result<Unit> = playlistEdits.joinPlaylistCollaboration(invite)
 
-    suspend fun deletePlaylist(playlistId: String): Result<Unit> =
-        editPlaylistMembership(playlistId) { playlistEdits.deletePlaylist(playlistId) }
+    suspend fun deletePlaylist(
+        playlistId: String,
+        ownedOnly: Boolean = false,
+        session: PlaybackTrackingSession = playbackTrackingSession(),
+    ): Result<Unit> = editPlaylistMembership(playlistId) { playlistEdits.deletePlaylist(playlistId, ownedOnly, session.snapshot) }
 
     suspend fun addPlaylistToPlaylist(
         playlistId: String,
@@ -2733,7 +2768,12 @@ class YouTubeRepository(
     suspend fun removePlaylistSongs(
         playlistId: String,
         songs: List<Pair<String, String>>,
-    ): Result<Unit> = editPlaylistMembership(playlistId) { playlistEdits.removePlaylistSongs(playlistId, songs) }
+        removeUnavailablePlaylist: Boolean = true,
+        session: PlaybackTrackingSession = playbackTrackingSession(),
+    ): Result<Unit> =
+        editPlaylistMembership(playlistId) {
+            playlistEdits.removePlaylistSongs(playlistId, songs, removeUnavailablePlaylist, session.snapshot)
+        }
 
     private suspend fun editPlaylistMembership(
         playlistId: String,

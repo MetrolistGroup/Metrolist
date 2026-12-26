@@ -38,6 +38,8 @@ import com.metrolist.shared.network.isHttpTransportException
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.LibraryBookmarkSnapshot
 import com.metrolist.shared.playlist.LibraryDeletionTracker
+import com.metrolist.shared.playlist.PlaylistChanges
+import com.metrolist.shared.playlist.PlaylistEditLog
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -85,6 +87,7 @@ import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.minutes
 import kotlin.time.Duration.Companion.seconds
+import kotlin.time.TimeSource
 
 const val LIBRARY_REFRESH_TTL_MILLIS = 5 * 60 * 1000L
 const val LIBRARY_SEARCH_DEBOUNCE_MILLIS = 300L
@@ -406,8 +409,31 @@ class LibraryViewModel(
         }
     }
 
+    // The cache wins over the stored playlists, so a rename or deletion from outside the Library must reach it too.
+    private suspend fun onPlaylistChanged(id: String) {
+        val dao = database?.dao() ?: return
+        var storedName: String?
+        do {
+            // A refresh that ends during the read has stored and cached a newer name.
+            val revision = cachedRemoteRevision
+            storedName = dao.findPlaylistEntity(id)?.name
+        } while (revision != cachedRemoteRevision)
+        val name = storedName
+        if (name == null) {
+            if (LibraryDeletionTracker.isDeleted("playlist:$id")) onPlaylistDeleted(id)
+            return
+        }
+
+        fun YTItem.isRenamed() = this is PlaylistItem && this.id.removePrefix("VL") == id && title != name
+        if (cachedRemoteItems.none { it.isRenamed() }) return
+        cachedRemoteItems = cachedRemoteItems.map { if (it is PlaylistItem && it.isRenamed()) it.copy(title = name) else it }
+        cachedRemoteRevision++
+        markLocalDirty(setOf(LocalLibraryCollection.PLAYLISTS))
+    }
+
     // Track changes while inactive without running database queries until the Library screen opens.
     private fun startInvalidationObservers() {
+        scope.launch { PlaylistChanges.flow.collect(::onPlaylistChanged) }
         scope.launch {
             PodcastLibrary.libraryChanges.collect {
                 markLocalDirty(setOf(LocalLibraryCollection.PODCASTS, LocalLibraryCollection.EPISODES))
@@ -613,6 +639,7 @@ class LibraryViewModel(
                         podcasts,
                         episodes,
                         reconcile = canReconcile && completeRefresh,
+                        readStarted = musicResult.readStarted,
                         uploadedSongs = musicResult.uploadedSongs.takeIf { canReconcile },
                         bookmarkSnapshot = bookmarkSnapshot,
                     )
@@ -632,7 +659,9 @@ class LibraryViewModel(
                     } else {
                         val retained = LibraryBookmarkMutations.filterRemoved(cachedRemoteItems, cachedBookmarkSnapshot)
                         mergeLibraryItems(retained, hydratedRemote)
-                    }.let(LibraryDeletionTracker::filterDeleted)
+                    }.let(LibraryDeletionTracker::filterDeleted).map {
+                        if (it is PlaylistItem) PlaylistEditLog.withCurrentName(it, musicResult.readStarted) else it
+                    }
                 cachedRemoteAccountKey = accountKey
                 cachedBookmarkSnapshot = bookmarkSnapshot
                 cachedRemoteRevision++
@@ -1267,6 +1296,7 @@ class LibraryViewModel(
         podcasts: List<PodcastItem>,
         episodes: List<EpisodeItem>,
         reconcile: Boolean,
+        readStarted: TimeSource.Monotonic.ValueTimeMark,
         uploadedSongs: List<SongItem>? = null,
         bookmarkSnapshot: LibraryBookmarkSnapshot = LibraryBookmarkMutations.capture(),
     ): Unit =
@@ -1279,7 +1309,7 @@ class LibraryViewModel(
             val dao = database.dao()
             val now = Clock.System.now().toLocalDateTime(TimeZone.UTC)
             PodcastLibrary.synchronize(database, podcasts, episodes)
-            database.syncRemotePlaylists(items.filterIsInstance<PlaylistItem>(), newerChoices.keys)
+            database.syncRemotePlaylists(items.filterIsInstance<PlaylistItem>(), newerChoices.keys, readStarted)
             database.syncRemoteLibraryItems(items, now, newerChoices.keys)
             uploadedSongs?.let { database.synchronizeUploadedSongs(it) }
             if (reconcile) {

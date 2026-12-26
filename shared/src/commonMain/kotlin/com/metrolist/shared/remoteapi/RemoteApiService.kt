@@ -116,6 +116,7 @@ class RemoteApiService(
                             put("name", operation.name)
                             put("description", operation.description)
                             put("input_schema", operation.inputSchema)
+                            put("destructive", operation.effect == ApiEffect.DELETES)
                         },
                     )
                 }

@@ -17,6 +17,7 @@ import com.metrolist.shared.model.isSyncablePlaylistId
 import com.metrolist.shared.model.parseDisplayCount
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.playlist.PlaylistChanges
+import com.metrolist.shared.playlist.PlaylistEditLog
 import com.metrolist.shared.youtube.logging.YtLogger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.flow.first
@@ -27,6 +28,7 @@ import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.minutes
+import kotlin.time.TimeSource
 
 suspend fun MusicDatabase.preserveKnownPlaylistEditability(
     items: List<YTItem>,
@@ -51,12 +53,15 @@ suspend fun MusicDatabase.preserveKnownPlaylistEditability(
 suspend fun MusicDatabase.syncRemotePlaylists(
     remotePlaylists: Iterable<PlaylistItem>,
     preserveBookmarkKeys: Set<String> = emptySet(),
+    readStarted: TimeSource.Monotonic.ValueTimeMark = TimeSource.Monotonic.markNow(),
 ) = withDatabaseTransaction {
     val dao = dao()
     val now = Clock.System.now().toLocalDateTime(TimeZone.UTC)
     remotePlaylists.forEach { item ->
         if (LibraryDeletionTracker.isDeleted(item)) return@forEach
         val existingPlaylists = dao.findRemotePlaylistEntities(item.id)
+        // Read inside the transaction, so a rename that finishes meanwhile is stored after this one or is known here.
+        val name = PlaylistEditLog.nameToStore(item.id, item.title, readStarted)
         for (existing in existingPlaylists.ifEmpty { listOf(null) }) {
             val bookmark =
                 if ("playlist:${item.id.removePrefix("VL")}" in
@@ -68,7 +73,7 @@ suspend fun MusicDatabase.syncRemotePlaylists(
                 }
             dao.upsert(
                 existing?.copy(
-                    name = item.title,
+                    name = name,
                     browseId = item.id.removePrefix("VL"),
                     thumbnailUrl = item.thumbnail ?: existing.thumbnailUrl,
                     remoteSongCount = parseDisplayCount(item.songCount) ?: existing.remoteSongCount,
@@ -78,7 +83,7 @@ suspend fun MusicDatabase.syncRemotePlaylists(
                     description = item.description ?: existing.description,
                     bookmarkedAt = bookmark,
                 ) ?: PlaylistEntity(
-                    name = item.title,
+                    name = name,
                     browseId = item.id.removePrefix("VL"),
                     thumbnailUrl = item.thumbnail,
                     remoteSongCount = parseDisplayCount(item.songCount),
@@ -97,16 +102,22 @@ suspend fun MusicDatabase.cacheRemotePlaylist(
     requestedId: String,
     playlist: PlaylistItem,
     songs: List<SongItem>,
+    readStarted: TimeSource.Monotonic.ValueTimeMark = TimeSource.Monotonic.markNow(),
 ) = withDatabaseTransaction {
+    val name = PlaylistEditLog.nameToStore(playlist.id, playlist.title, readStarted)
     val dao = dao()
     if (LibraryDeletionTracker.isDeleted(playlist) || LibraryDeletionTracker.isDeleted("playlist:${requestedId.removePrefix("VL")}")) {
         return@withDatabaseTransaction false
     }
     val existing = dao.findPlaylistEntity(requestedId)
     if (existing != null && existing.browseId == null) return@withDatabaseTransaction false
+    // The stored songs are newer than this page, which would bring a removed song back.
+    if (PlaylistEditLog.hasRemovalSince(existing?.browseId ?: requestedId, readStarted)) {
+        return@withDatabaseTransaction false
+    }
     val entity =
-        (existing ?: PlaylistEntity(id = requestedId, name = playlist.title, bookmarkedAt = null)).copy(
-            name = playlist.title,
+        (existing ?: PlaylistEntity(id = requestedId, name = name, bookmarkedAt = null)).copy(
+            name = name,
             browseId = (existing?.browseId ?: requestedId).removePrefix("VL"),
             thumbnailUrl = playlist.thumbnail.takeUnless { it == playlist.customThumbnail } ?: existing?.thumbnailUrl,
             isEditable = playlist.canEdit,
@@ -114,7 +125,7 @@ suspend fun MusicDatabase.cacheRemotePlaylist(
             description = playlist.description,
             playEndpointParams = playlist.playEndpointParams,
             radioEndpointParams = playlist.radioEndpointParams,
-            remoteHeader = playlist,
+            remoteHeader = playlist.copy(title = name),
             lastUpdateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC),
             isAutoSync = true,
         )
@@ -233,6 +244,7 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
 
     suspend fun refreshMembership(entity: PlaylistEntity): MembershipRepairResult {
         val browseId = entity.browseId ?: return MembershipRepairResult.SKIPPED
+        val readStarted = TimeSource.Monotonic.markNow()
         return try {
             val firstPage =
                 repository.getPlaylistPageData(
@@ -251,7 +263,7 @@ internal suspend fun MusicDatabase.repairRemotePlaylistMembership(
                     suspend fun occurrences() = dao.playlistSongMaps(entity.id, Int.MIN_VALUE).map { it.songId to it.setVideoId }
                     val current = dao.findPlaylistEntity(entity.id)
                     val before = occurrences()
-                    val written = isCurrent() && current == entity && cacheRemotePlaylist(entity.id, header, page.songs)
+                    val written = isCurrent() && current == entity && cacheRemotePlaylist(entity.id, header, page.songs, readStarted)
                     membershipChanged = written && occurrences() != before
                     written
                 }
@@ -393,17 +405,30 @@ suspend fun MusicDatabase.loadAndCachePlaylistPage(
     onFirstPage: suspend (PlaylistPage) -> Unit = {},
 ): PlaylistPage {
     val remoteId = dao().findPlaylistEntity(id)?.browseId ?: id
-    val firstPage =
-        repository.getPlaylistPageData(
-            remoteId,
-            applyContentFilters = false,
-            removeUnavailablePlaylistOnNotFound = removeUnavailablePlaylistOnNotFound,
+    while (true) {
+        val readStarted = TimeSource.Monotonic.markNow()
+        val firstPage =
+            repository.getPlaylistPageData(
+                remoteId,
+                applyContentFilters = false,
+                removeUnavailablePlaylistOnNotFound = removeUnavailablePlaylistOnNotFound,
+            )
+        val firstHeader = firstPage.sections["header"]?.firstOrNull() as? PlaylistItem
+        onFirstPage(
+            if (firstHeader == null) {
+                firstPage
+            } else {
+                val header = PlaylistEditLog.withCurrentName(firstHeader, readStarted)
+                firstPage.copy(sections = firstPage.sections + ("header" to listOf(header)))
+            },
         )
-    onFirstPage(firstPage)
-    val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
-    val header = checkNotNull(page.sections["header"]?.firstOrNull() as? PlaylistItem)
-    if (!page.isOffline && shouldCache()) cacheRemotePlaylist(id, header, page.songs)
-    return page.copy(sections = page.sections + ("header" to listOf(header)))
+        val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
+        val header = PlaylistEditLog.withCurrentName(checkNotNull(page.sections["header"]?.firstOrNull() as? PlaylistItem), readStarted)
+        if (!page.isOffline && shouldCache()) cacheRemotePlaylist(id, header, page.songs, readStarted)
+        // A removal during the read has made this page outdated, so it is read again.
+        if (!page.isOffline && PlaylistEditLog.hasRemovalSince(remoteId, readStarted)) continue
+        return page.copy(sections = page.sections + ("header" to listOf(header)))
+    }
 }
 
 suspend fun MusicDatabase.removeUnavailableRemotePlaylist(remoteId: String) {
