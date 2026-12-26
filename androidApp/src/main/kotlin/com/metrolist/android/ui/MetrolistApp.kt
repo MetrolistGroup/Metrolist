@@ -936,7 +936,7 @@ fun MetrolistApp(
             } else if (isModernMiniPlayer) {
                 modernMiniPlayerHeight(LocalDensity.current)
             } else {
-                classicMiniPlayerHeight(LocalDensity.current)
+                classicMiniPlayerHeight()
             }
         val miniPlayerInsets =
             calculateMiniPlayerInsets(

@@ -349,7 +349,7 @@ fun MiniPlayer(
             useDesktopLayout -> DesktopMiniPlayerHeight
             isExpressiveMiniPlayer -> expressiveMiniPlayerHeight()
             isModern -> modernMiniPlayerHeight(LocalDensity.current)
-            else -> classicMiniPlayerHeight(LocalDensity.current)
+            else -> classicMiniPlayerHeight()
         }
 
     Box(
@@ -695,7 +695,7 @@ internal fun MiniPlayerCard(
         } else if (isModern) {
             modernMiniPlayerHeight(LocalDensity.current)
         } else {
-            classicMiniPlayerHeight(LocalDensity.current)
+            classicMiniPlayerHeight()
         }
 
     val cornerRadius =

@@ -26,9 +26,12 @@ fun modernMiniPlayerHeight(density: Density): Dp =
     }
 
 /** Classic/vintage mini player height that grows with the title and artist line heights. */
-fun classicMiniPlayerHeight(density: Density): Dp =
-    with(density) {
-        maxOf(MiniPlayerHeight, 16.sp.toDp() + 14.sp.toDp() + 2.dp + 16.dp)
+@Composable
+fun classicMiniPlayerHeight(): Dp =
+    with(LocalDensity.current) {
+        val titleLineHeight = MaterialTheme.typography.titleSmall.lineHeight
+        val subtitleLineHeight = MaterialTheme.typography.bodySmall.lineHeight
+        maxOf(MiniPlayerHeight, titleLineHeight.toDp() + subtitleLineHeight.toDp() + 2.dp + 16.dp)
     }
 
 val ModernMiniPlayerHorizontalPadding = 12.dp

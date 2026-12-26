@@ -883,7 +883,7 @@ fun MobileApp(
         when (Settings.shared.miniPlayerType) {
             MiniPlayerType.MODERN -> modernMiniPlayerHeight(LocalDensity.current)
             MiniPlayerType.EXPRESSIVE -> expressiveMiniPlayerHeight()
-            else -> classicMiniPlayerHeight(LocalDensity.current)
+            else -> classicMiniPlayerHeight()
         }
     var playerSheetSettled by remember { mutableStateOf(false) }
     val playbackState = playerState
