@@ -18,8 +18,6 @@ Características:
 <li>Filtrado amplo de contido</li>
 <li>Canvas de Apple Music, Spotify e YouTube Music</li>
 <li>Múltiples tipos de reprodutor, miniatura, minirreprodutor e fondo para escoller</li>
-</ul>
-•-Compatibilidade con tipos de letra e iconas de aplicación personalizadas
-<ul>
+<li>Compatibilidade con tipos de letra e iconas de aplicación personalizadas</li>
 <li>... e moito máis!</li>
 </ul>

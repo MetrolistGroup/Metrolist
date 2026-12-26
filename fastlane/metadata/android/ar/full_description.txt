@@ -1,7 +1,7 @@
-تشغيل أي أغنية أو فيديو من YouTube Music التشغيل في الخلفية اقتراحات سريعة مخصّصة لك
-دعم تسجيل الدخول إلى حساب YouTube Music
-تصميم Material 3
 <ul>
+<li>تشغيل أي أغنية أو فيديو من YouTube Music التشغيل في الخلفية اقتراحات سريعة مخصّصة لك</li>
+<li>دعم تسجيل الدخول إلى حساب YouTube Music</li>
+<li>تصميم Material 3</li>
 <li>Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz</li>
 <li>No ads</li>
 <li>Listen Together with other people online in real-time</li>

@@ -1,18 +1,18 @@
 <ul>
 <li>Son derece hızlı ve kesintisiz YouTube Music oynatma</li>
 <li>YouTube Music oturum açma desteği.</li>
-<li>**Material 3 Expressive** tasarım</li>
-<li>**Discord Rich Presence**, **Last.fm ve ListenBrainz** üzerinden dinleme geçmişi paylaşımı</li>
+<li><b>Material 3 Expressive</b> tasarım</li>
+<li><b>Discord Rich Presence</b>, <b>Last.fm ve ListenBrainz</b> üzerinden dinleme geçmişi paylaşımı</li>
 <li>No ads</li>
 <li>Diğer kişilerle çevrimiçi olarak gerçek zamanlı birlikte müzik dinleme</li>
-<li>**Google Cast**, F-Cast, SONOS cihazlarına ve DLNA üzerinden yayın yapma</li>
+<li><b>Google Cast</b>, F-Cast, SONOS cihazlarına ve DLNA üzerinden yayın yapma</li>
 <li>29'dan fazla farklı istemciden ve 6 farklı hizmetten yedekleri ve çalma listelerini içe aktarma</li>
-<li>**Shazam** üzerinden müzik tanıma</li>
+<li><b>Shazam</b> üzerinden müzik tanıma</li>
 <li>Hızlı ve özelleştirilebilir şarkı sözü sağlayıcısı, şarkı sözü çevirileri ve Latin harfli okunuş desteği</li>
 <li>15'ten fazla dilde çeviri desteği</li>
-<li>**Video oynatma** desteği</li>
+<li><b>Video oynatma</b> desteği</li>
 <li>Gelişmiş içerik filtreleme</li>
-<li>Apple Music, Spotify ve YouTube Music **Canvas** desteği</li>
+<li>Apple Music, Spotify ve YouTube Music <b>Canvas</b> desteği</li>
 <li>Farklı oynatıcı, küçük resim, mini oynatıcı ve arka plan türleri arasından seçim yapma</li>
 <li>... ve çok daha fazlası!</li>
 </ul>

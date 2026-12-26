@@ -14,5 +14,5 @@
 <li>Catálogo extenso de filtragem de conteúdo</li>
 <li>Pesquise por músicas, álbuns, artistas, vídeos e playlists</li>
 <li>Vários estilos de plano de fundo, reprodutores, miniaturas e mini-players para escolher</li>
+<li>... e muito mais!</li>
 </ul>
-... e muito mais!
