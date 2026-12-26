@@ -422,7 +422,6 @@
     <string name="available_devices">উপলব্ধ ডিভাইস</string>
     <string name="no_device_connected">কোনো ডিভাইস সংযুক্ত নেই</string>
     <string name="no_device_found">কোনো ডিভাইস পাওয়া যায়নি</string>
-    <string name="no_compatible_devices">Google Cast, FCast, DLNA বা Metrolist-এর সাথে সামঞ্জস্যপূর্ণ কোনো ডিভাইস পাওয়া যায়নি।</string>
     <string name="show_player_cast_button">কাস্ট বোতাম দেখান</string>
     <string name="show_player_video_button">অডিও/ভিডিও নির্বাচক দেখান</string>
     <string name="onboarding_language_lyrics_description">অ্যাপের ভাষা ও গানের কথা কীভাবে দেখানো হবে তা বেছে নিন।</string>
