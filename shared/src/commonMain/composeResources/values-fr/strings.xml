@@ -2458,7 +2458,6 @@
     <string name="no_device_connected">Aucun appareil connecté</string>
     <string name="no_other_devices_nearby">Aucun appareil à proximité</string>
     <string name="no_device_found">Aucun appareil trouvé</string>
-    <string name="no_compatible_devices">Aucun appareil compatible avec Metrolist, Google Cast, FCast ou DLNA n’a été trouvé.</string>
     <string name="playlist_order_original">Personnalisé</string>
     <string name="album_order_original">Par défaut</string>
     <string name="show_player_collapse_button">Afficher le bouton de réduction du lecteur</string>
