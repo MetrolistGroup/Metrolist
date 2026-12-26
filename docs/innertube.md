@@ -157,7 +157,11 @@ After a web-token rejection, audio requests try tokenless VISIONOS 0.1 first on 
 
 If the preferred clients fail for any reason, including a redirected watch page or a transport error, automatic playback still tries the deferred visionOS clients. They can request a stream without the watch configuration. Rate limits still stop extraction.
 
-`ExtractionCooldown` pauses extraction after HTTP 429, and after repeated 408 or 5xx answers. Requests that never got an answer do not count, because they point at the connection and not at YouTube.
+`ExtractionCooldown` pauses extraction after HTTP 429, and after repeated 408 or 5xx answers. It watches responses on the shared engine, because InnerTubeX sends anonymous requests through clients that inherit the engine but not our plugins. Requests that never got an answer do not count, because they point at the connection and not at YouTube.
+
+A 403 pauses extraction only when a player request gets Google's HTML page about automated queries. The pause is 30 seconds, then 60 seconds after each further refusal, and the first song resolved after it clears it. Any other 403 can concern one song, the session or a PO token, so it keeps its normal fallbacks. A blocked search does not pause playback, because YouTube can block searches alone.
+
+The client attempts in a playback report are not a count of requests. An extraction makes several passes, and a pass that would repeat a failed request records the earlier failure again without sending it.
 
 Stream URLs carry their deadline in server time. InnerTubeX converts it with the `Date` header of the player response, so `PlaybackResource.expiresAt` is on the device's clock. Compare it with the device clock and do not correct it again.
 
