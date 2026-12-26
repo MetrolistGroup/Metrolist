@@ -16,6 +16,7 @@ actual fun Throwable.isHttpTransportException(): Boolean = false
 actual fun createHttpClient(): HttpClient =
     HttpClient(Darwin) {
         install(ExtractionHttpCooldown)
+        install(OfflineModeGuard)
         install(HttpFailureLog)
         install(ContentNegotiation) {
             json(

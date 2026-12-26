@@ -16,7 +16,9 @@ import com.metrolist.shared.api.bodyLimited
 import com.metrolist.shared.api.toPlaybackTrackingData
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
+import com.metrolist.shared.network.OfflineModeCallTracker
 import com.metrolist.shared.network.isPublicAddress
+import com.metrolist.shared.network.refuseInOfflineMode
 import com.metrolist.shared.playback.ffmpeg.MediaRedirectInterceptor
 import com.metrolist.shared.youtube.logging.YtLogger
 import kotlinx.coroutines.CancellationException
@@ -172,6 +174,8 @@ private val publisherClient by lazy {
                     }
             },
         ).followRedirects(false)
+        .refuseInOfflineMode()
+        .eventListener(OfflineModeCallTracker())
         .addInterceptor(MediaRedirectInterceptor(::isPublisherUrl))
         .build()
 }

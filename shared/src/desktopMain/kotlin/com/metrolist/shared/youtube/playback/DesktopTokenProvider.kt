@@ -91,7 +91,10 @@ class DesktopTokenProvider(
         return withContext(Dispatchers.IO) {
             mutex.withLock {
                 // Loading the browser libraries can block, so it stays off the caller's thread.
-                activeRuntime?.takeIf { it.available }?.let { mintForPlayback(it, videoId, visitorData, cookie) }
+                activeRuntime
+                    ?.takeIf {
+                        it.available && !PlaybackNetworkStateStore.blocked.value
+                    }?.let { mintForPlayback(it, videoId, visitorData, cookie) }
             }
         }
     }
