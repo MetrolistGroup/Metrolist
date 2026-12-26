@@ -132,6 +132,7 @@ import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.FittingText
+import com.metrolist.shared.ui.components.LocalSwipeRowColor
 import com.metrolist.shared.ui.components.PlaylistCoverImage
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -1564,6 +1565,7 @@ private fun TopResultCard(
                                         Modifier
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(12.dp))
+                                            .background(LocalSwipeRowColor.current)
                                             .tvRowActions()
                                             .clickable { onItemClick(mainItem) }
                                             .onSecondaryClick { onItemLongClick(mainItem) }
@@ -1819,6 +1821,7 @@ private fun TopResultItem(
                 .fillMaxWidth()
                 .heightIn(min = 72.dp)
                 .clip(RoundedCornerShape(12.dp))
+                .background(LocalSwipeRowColor.current)
                 .tvRowActions()
                 .clickable(onClick = onClick)
                 .onSecondaryClick(onMenuClick)
@@ -2005,6 +2008,24 @@ private fun SearchResultGroup(
 
             if (items.size > 4) {
                 items.drop(4).forEach { item ->
+                    Box(Modifier.padding(horizontal = 8.dp)) {
+                        itemContainer(item) {
+                            SearchResultItem(
+                                item = item,
+                                currentSongId = currentSongId,
+                                isPlaying = isPlaying,
+                                onClick = { onItemClick(item) },
+                                onMenuClick = { onItemLongClick(item) },
+                                onArtistClick = onArtistClick,
+                                isWide = isWide,
+                            )
+                        }
+                    }
+                }
+            }
+        } else {
+            items.forEach { item ->
+                Box(Modifier.padding(horizontal = 8.dp)) {
                     itemContainer(item) {
                         SearchResultItem(
                             item = item,
@@ -2013,25 +2034,9 @@ private fun SearchResultGroup(
                             onClick = { onItemClick(item) },
                             onMenuClick = { onItemLongClick(item) },
                             onArtistClick = onArtistClick,
-                            modifier = Modifier.padding(horizontal = 8.dp),
                             isWide = isWide,
                         )
                     }
-                }
-            }
-        } else {
-            items.forEach { item ->
-                itemContainer(item) {
-                    SearchResultItem(
-                        item = item,
-                        currentSongId = currentSongId,
-                        isPlaying = isPlaying,
-                        onClick = { onItemClick(item) },
-                        onMenuClick = { onItemLongClick(item) },
-                        onArtistClick = onArtistClick,
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                        isWide = isWide,
-                    )
                 }
             }
         }
@@ -2131,7 +2136,6 @@ private fun SearchResultItem(
     onClick: () -> Unit,
     onMenuClick: () -> Unit,
     onArtistClick: ((String) -> Unit)? = null,
-    modifier: Modifier = Modifier,
     isWide: Boolean = false,
 ) {
     val isCurrentSong = item is SongItem && item.id == currentSongId
@@ -2143,7 +2147,6 @@ private fun SearchResultItem(
         onArtistClick = onArtistClick,
         isCurrent = isCurrentSong,
         isPlaying = isPlaying,
-        modifier = modifier,
         clickableMetadata = isWide,
     )
 }
