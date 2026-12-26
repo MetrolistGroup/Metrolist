@@ -21,6 +21,14 @@ internal fun List<SongItem>.queuedSongsEnd(currentIndex: Int): Int {
     return end
 }
 
+/** The songs the user queued next to the one at [index] in the unshuffled order. Shuffle alone never puts a song in it. */
+internal fun List<SongItem>.queuedBlock(index: Int): IntRange {
+    if (index !in indices) return IntRange.EMPTY
+    var start = index
+    while (start > 0 && this[start - 1].queueSourceTitle == QUEUE_SOURCE_ADDED_MANUALLY) start--
+    return start until queuedSongsEnd(index)
+}
+
 private fun String?.queuePlaylistId(): String? = this?.removePrefix("VL")?.takeIf(String::isNotBlank)
 
 fun SongItem.fromPlaylist(playlistId: String?): SongItem = playlistId.queuePlaylistId()?.let { copy(queuePlaylistId = it) } ?: this
