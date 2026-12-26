@@ -18,6 +18,7 @@ import com.metrolist.shared.auth.hasSupportedYouTubeAuthCookie
 import com.metrolist.shared.backup.AutoBackupFrequency
 import com.metrolist.shared.constants.ActiveLyricsAboveArtworkKey
 import com.metrolist.shared.constants.ActiveLyricsTextPositionKey
+import com.metrolist.shared.constants.AddToQueueBeforeUpcomingKey
 import com.metrolist.shared.constants.AiSlopBlocklistCacheKey
 import com.metrolist.shared.constants.AiSlopBlocklistUpdatedAtKey
 import com.metrolist.shared.constants.AlbumFilter
@@ -942,6 +943,7 @@ class Settings(
 
     var disableLoadMoreWhenRepeatAll by preference(false)
     var preventDuplicateTracksInQueue by preference(false)
+    var addToQueueBeforeUpcoming by preference(AddToQueueBeforeUpcomingKey, true)
     var innerTubeCookie by preference("")
     var isQueueLocked by preference(true)
     var playerConfigRemoteJson by preference("")

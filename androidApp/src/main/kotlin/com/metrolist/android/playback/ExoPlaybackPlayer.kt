@@ -86,6 +86,7 @@ import com.metrolist.shared.playback.asManuallyAddedQueueItem
 import com.metrolist.shared.playback.automix.AUTOMIX_ARM_LEAD_MS
 import com.metrolist.shared.playback.automix.AutomixCache
 import com.metrolist.shared.playback.automix.AutomixTransition
+import com.metrolist.shared.playback.enqueueSongs
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
@@ -1634,7 +1635,13 @@ class ExoPlaybackPlayer(
         songs: List<SongItem>,
         playNext: Boolean,
     ) {
-        enqueueSongs(queue, songs, playNext, Settings.shared.preventDuplicateTracksInQueue)
+        enqueueSongs(
+            queue,
+            songs,
+            playNext,
+            preventDuplicates = Settings.shared.preventDuplicateTracksInQueue,
+            beforeUpcoming = Settings.shared.addToQueueBeforeUpcoming,
+        )
         cancelNextIfQueueTargetChanged()
         prepareEnqueuedCurrent(queue) { song, resume -> request(song, resumePlayback = resume) }
     }

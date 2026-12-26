@@ -1705,12 +1705,7 @@ class PlayerConnection(
                 if (state.currentIndex < 0) return
                 state.currentIndex + 1
             } else {
-                state.entries.indices.firstOrNull {
-                    it > state.currentIndex &&
-                        state.entries[it]
-                            .song.queueSourceTitle
-                            .isRecommendedQueueSource()
-                } ?: return
+                state.addToQueueIndex(Settings.shared.addToQueueBeforeUpcoming)
             }
         moveQueueEntry(
             entry.key,
@@ -1752,7 +1747,12 @@ class PlayerConnection(
             }
         val action = if (playNext) DcPlaybackAction.PLAY_NEXT else DcPlaybackAction.ADD
         if (AndroidDeviceConnect.intercept(
-                DcPlaybackCommand(action, songs = preparedSongs, preventDuplicates = Settings.shared.preventDuplicateTracksInQueue),
+                DcPlaybackCommand(
+                    action,
+                    songs = preparedSongs,
+                    preventDuplicates = Settings.shared.preventDuplicateTracksInQueue,
+                    addBeforeUpcoming = Settings.shared.addToQueueBeforeUpcoming,
+                ),
             )
         ) {
             return

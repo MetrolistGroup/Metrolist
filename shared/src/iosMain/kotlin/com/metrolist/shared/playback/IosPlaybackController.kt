@@ -2412,21 +2412,26 @@ internal class IosPlaybackController(
         ) {
             return
         }
-        editQueue { playNext(songs, Settings.shared.preventDuplicateTracksInQueue) }
+        enqueueSelected(songs, playNext = true, preventDuplicates = Settings.shared.preventDuplicateTracksInQueue)
         selectIdleQueue()
     }
 
     override fun addToQueue(songs: List<SongItem>) {
         if (guestLocked) return
         if (interceptDeviceCommand(
-                DcPlaybackCommand(DcPlaybackAction.ADD, songs = songs, preventDuplicates = Settings.shared.preventDuplicateTracksInQueue),
+                DcPlaybackCommand(
+                    DcPlaybackAction.ADD,
+                    songs = songs,
+                    preventDuplicates = Settings.shared.preventDuplicateTracksInQueue,
+                    addBeforeUpcoming = Settings.shared.addToQueueBeforeUpcoming,
+                ),
             )
         ) {
             return
         }
         // Over AirPlay a suggestion can wait in the queue for most of the song; an added song still plays before it.
         if (player.duration.value - player.currentPosition.value > suggestionPrepareLeadMs()) revokePromotedSuggestion()
-        editQueue { addToQueue(songs, Settings.shared.preventDuplicateTracksInQueue) }
+        enqueueSelected(songs, playNext = false, preventDuplicates = Settings.shared.preventDuplicateTracksInQueue)
         selectIdleQueue()
     }
 
@@ -2438,7 +2443,21 @@ internal class IosPlaybackController(
     }
 
     internal fun addToQueueFromListenTogether(song: SongItem) {
-        if (canApplyListenTogetherPlayback) editQueue { addToQueue(listOf(song), false) }
+        if (canApplyListenTogetherPlayback) enqueueSelected(listOf(song), playNext = false, preventDuplicates = false)
+    }
+
+    private fun enqueueSelected(
+        songs: List<SongItem>,
+        playNext: Boolean,
+        preventDuplicates: Boolean,
+    ) = editQueue {
+        enqueueSongs(
+            this,
+            songs.map(SongItem::asManuallyAddedQueueItem),
+            playNext,
+            preventDuplicates,
+            beforeUpcoming = Settings.shared.addToQueueBeforeUpcoming,
+        )
     }
 
     internal fun setQueueTitleFromListenTogether(title: String?) {

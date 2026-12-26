@@ -96,6 +96,7 @@ import com.metrolist.shared.playback.asManuallyAddedQueueItem
 import com.metrolist.shared.playback.audioQualityOf
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.enqueueOrStartQueue
+import com.metrolist.shared.playback.enqueueSongs
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.isAudioOutputUnavailable
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
@@ -3232,7 +3233,13 @@ object PlayerState {
 
     internal fun addToQueueFromListenTogether(song: SongItem) {
         mixingOrigin = null
-        queue.addToQueue(song, Settings.shared.preventDuplicateTracksInQueue)
+        enqueueSongs(
+            queue,
+            listOf(song.asManuallyAddedQueueItem()),
+            playNext = false,
+            preventDuplicates = Settings.shared.preventDuplicateTracksInQueue,
+            beforeUpcoming = Settings.shared.addToQueueBeforeUpcoming,
+        )
         queueChanged()
     }
 
@@ -4408,6 +4415,7 @@ object PlayerState {
                     DcPlaybackAction.ADD,
                     songs = filteredSongs,
                     preventDuplicates = Settings.shared.preventDuplicateTracksInQueue,
+                    addBeforeUpcoming = Settings.shared.addToQueueBeforeUpcoming,
                 ),
             )
         ) {
@@ -4618,7 +4626,7 @@ object PlayerState {
                 ) {
                     return@enqueueOrStartQueue
                 }
-                replaceQueue(additions)
+                replaceQueue(additions.map(SongItem::asManuallyAddedQueueItem))
                 val track = queue.currentItem() ?: return@enqueueOrStartQueue
                 updateCurrentTrack(track, startArtworkFetch = true)
                 desiredPlayback.value = startPlaying
@@ -4636,11 +4644,13 @@ object PlayerState {
                 ) {
                     return@enqueueOrStartQueue
                 }
-                if (playNext) {
-                    queue.playNext(additions, Settings.shared.preventDuplicateTracksInQueue)
-                } else {
-                    queue.addToQueue(additions, Settings.shared.preventDuplicateTracksInQueue)
-                }
+                enqueueSongs(
+                    queue,
+                    additions,
+                    playNext,
+                    preventDuplicates = Settings.shared.preventDuplicateTracksInQueue,
+                    beforeUpcoming = Settings.shared.addToQueueBeforeUpcoming,
+                )
                 queueChanged()
             },
         )
