@@ -1992,7 +1992,6 @@
     <string name="no_device_connected">Tidak ada perangkat terhubung</string>
     <string name="no_other_devices_nearby">Tidak ada perangkat lain di sekitar</string>
     <string name="no_device_found">Tidak ditemukan perangkat</string>
-    <string name="no_compatible_devices">Tidak ditemukan perangkat yang kompatibel dengan Google Cast, FCast, DLNA, atau Metrolist.</string>
     <string name="playlist_order_original">Urutan playlist</string>
     <string name="album_order_original">Urutan album</string>
     <string name="show_player_cast_button">Tombol cast</string>
