@@ -49,6 +49,7 @@ interface DesktopApplicationScope {
 }
 
 internal val LocalTaoApplicationScope = staticCompositionLocalOf<TaoApplicationScope?> { null }
+internal val LocalDesktopWindowScope = staticCompositionLocalOf<DesktopWindowScope?> { null }
 
 @Stable
 interface DesktopWindowScope {
@@ -201,7 +202,9 @@ internal fun DesktopWindow(
                 repeat(2) { withFrameNanos {} }
                 WaylandFailure.windowSettled()
             }
-            scope.content()
+            CompositionLocalProvider(LocalDesktopWindowScope provides scope) {
+                scope.content()
+            }
         }
         return
     }
@@ -239,7 +242,9 @@ internal fun DesktopWindow(
                     }
                 }
             }
-        scope.content()
+        CompositionLocalProvider(LocalDesktopWindowScope provides scope) {
+            scope.content()
+        }
     }
 }
 

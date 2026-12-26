@@ -794,6 +794,61 @@
           "parameterTypes": []
         }
       ]
+    },
+    {
+      "type": "dev.nucleusframework.window.tao.ffi.NativeTaoBridge",
+      "fields": [
+        {
+          "name": "INSTANCE"
+        }
+      ],
+      "methods": [
+        {
+          "name": "nativeLinuxGtkWindow",
+          "parameterTypes": [
+            "long"
+          ]
+        },
+        {
+          "name": "nativeSetCursorIcon",
+          "parameterTypes": [
+            "long",
+            "int"
+          ]
+        },
+        {
+          "name": "getLastCursorIcon",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.metrolist.desktop.ui.components.WaylandCursorHider$Gtk3",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.metrolist.desktop.ui.components.WaylandCursorHider$Gtk3"
+        ]
+      }
+    },
+    {
+      "type": "com.metrolist.desktop.ui.components.WaylandCursorHider$Gdk3",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.metrolist.desktop.ui.components.WaylandCursorHider$Gdk3"
+        ]
+      }
     }
   ],
   "resources": [
