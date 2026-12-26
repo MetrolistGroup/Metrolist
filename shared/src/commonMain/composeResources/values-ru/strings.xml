@@ -2599,7 +2599,6 @@
     <string name="no_device_connected">Нет подключённых устройств</string>
     <string name="no_other_devices_nearby">Поблизости нет других устройств</string>
     <string name="no_device_found">Устройства не найдены</string>
-    <string name="no_compatible_devices">Совместимые устройства Google Cast, FCast, DLNA или Metrolist не найдены.</string>
     <string name="playlist_order_original">Порядок плейлиста</string>
     <string name="album_order_original">Порядок альбома</string>
     <string name="show_player_collapse_button">Показывать кнопку сворачивания плеера</string>
