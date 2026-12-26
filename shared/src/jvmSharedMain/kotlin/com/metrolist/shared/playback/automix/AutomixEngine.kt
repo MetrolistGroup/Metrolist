@@ -24,7 +24,7 @@ import kotlin.math.abs
 import kotlin.math.roundToLong
 import kotlin.math.sqrt
 
-private const val MODEL_FILE = "files/mix/beats.bin"
+private const val MODEL_FILE = "files/mix/beats.mbm"
 
 // Stored with every analysis. Change it with the file.
 private const val MODEL_ID = "metrolist-beats-1"
