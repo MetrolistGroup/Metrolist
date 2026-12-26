@@ -487,7 +487,6 @@
     <string name="available_devices">Razpoložljive naprave</string>
     <string name="no_device_connected">Nobena naprava ni povezana</string>
     <string name="no_device_found">Ni najdenih naprav</string>
-    <string name="no_compatible_devices">Ni najdene naprave, združljive z Google Cast, FCast, DLNA ali Metrolist.</string>
     <string name="show_player_cast_button">Prikaži gumb za predvajanje na napravi</string>
     <string name="show_player_video_button">Prikaži izbirnik zvoka in videa</string>
     <string name="onboarding_language_lyrics_description">Izberi jezik aplikacije in način prikaza besedil pesmi.</string>
