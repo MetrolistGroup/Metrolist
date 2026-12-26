@@ -15,6 +15,9 @@ import android.os.Environment
 import android.provider.DocumentsContract
 import android.provider.MediaStore
 import android.provider.OpenableColumns
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
 import androidx.core.net.toUri
 import androidx.media3.common.ParserException
 import androidx.media3.exoplayer.offline.Download
@@ -508,7 +511,7 @@ class AudioCacheManager(
                 if (!audioMissing(entry.filePath)) return@withContext null
                 storageLock.song(songId) {
                     val current = database.dao().cachedAudio(songId)
-                    if (current == entry && audioMissing(entry.filePath)) deleteEntry(entry)
+                    if (current == entry) deleteMissingEntry(entry)
                 }
                 return@withContext null
             }
@@ -759,6 +762,42 @@ class AudioCacheManager(
         return true
     }
 
+    // Recheck under the song lock. A confirmed absent raw file needs no deletion:
+    // it may become visible if removable storage returns while the database is updated.
+    private suspend fun deleteMissingEntry(entry: CachedAudioEntity): Boolean {
+        val path = entry.filePath
+        if (!isContentUri(path) && LegacyAudioFile.fromPath(context, path) == null) {
+            return when (rawAudioAvailability(File(path))) {
+                RawAudioAvailability.MISSING -> {
+                    removeEntry(entry)
+                    true
+                }
+
+                RawAudioAvailability.TOO_SMALL -> {
+                    if (!deleteAudio(path) || rawAudioAvailability(File(path)) != RawAudioAvailability.MISSING) return false
+                    removeEntry(entry)
+                    true
+                }
+
+                else -> {
+                    false
+                }
+            }
+        }
+        if (!audioMissing(path)) return false
+        val legacy = LegacyAudioFile.fromPath(context, path)
+        if (legacy != null) {
+            val indexState = rawAudioAvailability(legacy)
+            if (indexState == RawAudioAvailability.UNKNOWN) return false
+            if (indexState != RawAudioAvailability.MISSING) {
+                val audio = runCatching { LegacyAudioFile.read(legacy) }.getOrNull() ?: return false
+                // Never remove surviving spans while another storage location is unreadable.
+                if (audio.spans.any { rawAudioAvailability(File(it.path)) == RawAudioAvailability.UNKNOWN }) return false
+            }
+        }
+        return deleteEntry(entry)
+    }
+
     private suspend fun removeEntry(entry: CachedAudioEntity) {
         database.withDatabaseTransaction {
             database.dao().deleteCachedAudio(entry.songId)
@@ -787,7 +826,7 @@ class AudioCacheManager(
                     if (audioMissing(candidate.filePath)) {
                         storageLock.song(candidate.songId) {
                             val entry = database.dao().cachedAudio(candidate.songId) ?: return@song
-                            if (entry == candidate && audioMissing(entry.filePath)) deleteEntry(entry)
+                            if (entry == candidate) deleteMissingEntry(entry)
                         }
                     }
                 }
@@ -1910,17 +1949,50 @@ class AudioCacheManager(
         readSpanProbe: Boolean = false,
     ): Boolean = audioAvailable(path, readSpanProbe = readSpanProbe) && (isContentUri(path) || File(path).canRead())
 
+    private fun rawAudioAvailability(file: File): RawAudioAvailability =
+        inspectRawAudioFile(
+            file,
+            listOf(context.filesDir, context.cacheDir),
+            MIN_AUDIO_BYTES,
+            mounted = { canonical ->
+                Environment.getExternalStorageState(canonical).let {
+                    it == Environment.MEDIA_MOUNTED || it == Environment.MEDIA_MOUNTED_READ_ONLY
+                }
+            },
+            stat = { path ->
+                try {
+                    val info = Os.lstat(path.path)
+                    when {
+                        OsConstants.S_ISREG(info.st_mode) -> RawAudioFileInfo.Regular(info.st_size)
+                        OsConstants.S_ISDIR(info.st_mode) -> RawAudioFileInfo.Directory
+                        else -> RawAudioFileInfo.Unknown
+                    }
+                } catch (error: ErrnoException) {
+                    if (error.errno == OsConstants.ENOENT) RawAudioFileInfo.Missing else RawAudioFileInfo.Unknown
+                }
+            },
+            canRead = { Os.access(it.path, OsConstants.R_OK) },
+            canList = { Os.access(it.path, OsConstants.R_OK or OsConstants.X_OK) },
+        )
+
     // Keep unreadable files indexed so restored permissions or remounted storage can recover them.
     private fun audioMissing(path: String): Boolean {
+        val legacy = LegacyAudioFile.fromPath(context, path)
+        if (legacy == null && !isContentUri(path)) {
+            return when (rawAudioAvailability(File(path))) {
+                RawAudioAvailability.MISSING, RawAudioAvailability.TOO_SMALL -> true
+                else -> false
+            }
+        }
         val size =
             try {
                 audioSize(path, throwOnError = true)
             } catch (_: FileNotFoundException) {
-                return audioAbsent(path)
+                return audioAbsent(path, requireConfirmedRawAbsence = true)
             } catch (_: Exception) {
                 return false
             }
-        return if (size < 0L) audioAbsent(path) else size < MIN_AUDIO_BYTES
+        return if (size < 0L) audioAbsent(path, requireConfirmedRawAbsence = true) else size < MIN_AUDIO_BYTES
     }
 
     private fun deleteAudio(path: String): Boolean =
@@ -1949,14 +2021,19 @@ class AudioCacheManager(
             }
         }.getOrDefault(false) || audioAbsent(path)
 
-    private fun audioAbsent(path: String): Boolean =
+    private fun audioAbsent(
+        path: String,
+        requireConfirmedRawAbsence: Boolean = false,
+    ): Boolean =
         runCatching {
+            fun absent(file: File) =
+                if (requireConfirmedRawAbsence) rawAudioAvailability(file) == RawAudioAvailability.MISSING else !file.exists()
             val legacy = LegacyAudioFile.fromPath(context, path)
             if (legacy != null) {
-                !legacy.exists() ||
-                    LegacyAudioFile.read(legacy).let { audio -> audio.spans.isEmpty() || audio.spans.any { !File(it.path).exists() } }
+                absent(legacy) ||
+                    LegacyAudioFile.read(legacy).let { audio -> audio.spans.isEmpty() || audio.spans.any { absent(File(it.path)) } }
             } else if (!isContentUri(path)) {
-                !File(path).exists()
+                absent(File(path))
             } else {
                 context.contentResolver
                     .query(path.toUri(), arrayOf(OpenableColumns.SIZE), null, null, null)
