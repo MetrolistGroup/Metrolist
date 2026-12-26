@@ -567,7 +567,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
     val activeImport by PlaylistImportStatusManager.activeImport.collectAsState()
     // Loading another playlist would cancel a running import, or replace the playlist behind an open duplicate warning.
     val canLoadPlaylist =
-        !isBusy && activeImport?.isRunning != true && duplicateWarning == null &&
+        !isBusy && activeImport?.isRunning != true && duplicateWarning == null && errorDetails == null &&
             !showDestinationPicker && pendingImportData?.csv == null && inputDialogTitle == null
     LaunchedEffect(pendingPlaylistLink, canLoadPlaylist) {
         if (pendingPlaylistLink != null &&

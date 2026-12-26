@@ -433,6 +433,23 @@ class PlaylistCopyImportTest {
                 )
                 assertEquals(entries, database.dao().playlistSongMaps(playlist.id, 0))
 
+                // An existing title wins over a different imported one. There is no title write to retry.
+                val preserved = rename.copy(tracks = listOf(tracks[1].copy(customTitle = "Another title")))
+                writer.stageBatch(listOf(preserved), listOf(renameChoice))
+                store.locked {
+                    val entry = read().values.single().copy(writing = true)
+                    write(mapOf(entry.id to entry))
+                }
+                assertTrue(writer.pending().isEmpty())
+                assertEquals(
+                    "My B",
+                    database
+                        .dao()
+                        .getSongById(entries[1].songId)
+                        ?.song
+                        ?.customTitle,
+                )
+
                 // A small selection from a large source must not save the other songs as pending.
                 val large = List(1200) { index -> CsvTrack("Track $index", "Artist", null) }
                 val repeatImport = group.copy(tracks = large, destination = Destination.EXISTING(playlist))
@@ -919,6 +936,66 @@ class PlaylistCopyImportTest {
                 assertEquals(listOf(a.id, c.id, f.id, g.id, d.id, b.id, a.id, e.id), remote)
                 assertEquals(setIds.toList(), database.dao().playlistSongMaps(destination.id, 0).map { it.setVideoId })
                 assertTrue(reopened.pending().isEmpty())
+
+                // Accepting the first successful move must leave it usable as the next move's anchor.
+                val h = a.copy(id = "hhhhhhhhhhh", title = "H")
+                val i = a.copy(id = "iiiiiiiiiii", title = "I")
+                val nextGap = deferBetween(g, d, listOf(h, i))
+                val both = listOf(ReviewChoice(h), ReviewChoice(i))
+                failMove = "set-${setIds.size + 1}"
+                val stagedBoth = writer.stageBatch(listOf(nextGap), listOf(both)).single()
+                assertTrue(writer.save(stagedBoth, both).placementFailed)
+                val keepFirst = listOf(ReviewChoice(skipped = true), ReviewChoice(i))
+                val moveSecond = writer.stageBatch(writer.pending(), listOf(keepFirst)).single()
+                assertFalse(writer.save(moveSecond, keepFirst).placementFailed)
+                assertEquals(listOf(g.id, h.id, i.id, d.id), remote.drop(3).take(4))
+                assertEquals(setIds.toList(), database.dao().playlistSongMaps(destination.id, 0).map { it.setVideoId })
+
+                suspend fun remoteOnly(
+                    song: SongItem,
+                    repeat: Boolean,
+                ): ReviewPlaylist {
+                    val middle = if (repeat) listOf(song, song) else listOf(song)
+                    val deferredRows = deferBetween(h, i, middle)
+                    val choices = middle.mapIndexed { index, value -> if (index == 0) ReviewChoice(value) else ReviewChoice() }
+                    writer.stageBatch(listOf(deferredRows), listOf(choices))
+                    val receipt = "set-${setIds.size}"
+                    remote.add(song.id)
+                    setIds.add(receipt)
+                    PendingImportReviewStore(journal.toFile()).locked {
+                        val entry = read().values.single().copy(remoteReceipts = mapOf(1 to receipt))
+                        write(mapOf(entry.id to entry))
+                    }
+                    return reopened.pending().single()
+                }
+
+                // Another editor replaced the recording. The old receipt cannot identify the new copy.
+                val replacement = a.copy(id = "jjjjjjjjjjj", title = "J")
+                val stale = remoteOnly(replacement, repeat = false)
+                setIds[setIds.lastIndex] = "replacement"
+                val select = listOf(ReviewChoice(replacement))
+                val resumedStale = writer.stageBatch(listOf(stale), listOf(select)).single()
+                val outcome = writer.save(resumedStale, select)
+                assertEquals(0, outcome.pending)
+                assertTrue(outcome.placementFailed)
+                assertEquals(replacement.id, remote.last())
+                assertEquals(1, remote.count { it == replacement.id })
+                assertNull(
+                    database
+                        .dao()
+                        .playlistSongMaps(destination.id, 0)
+                        .single { it.songId == replacement.id }
+                        .setVideoId,
+                )
+
+                // Skipping a remotely saved copy must not consume the following occurrence.
+                val repeated = a.copy(id = "kkkkkkkkkkk", title = "K")
+                val duplicates = remoteOnly(repeated, repeat = true)
+                val lastOnly = listOf(ReviewChoice(skipped = true), ReviewChoice(repeated))
+                val addLast = writer.stageBatch(listOf(duplicates), listOf(lastOnly)).single()
+                assertEquals(0, writer.save(addLast, lastOnly).pending)
+                assertEquals(2, remote.count { it == repeated.id })
+                assertTrue(writer.pending().isEmpty())
             } finally {
                 Settings.replaceSharedForTest(null)
                 tube.close()

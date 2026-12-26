@@ -2712,9 +2712,11 @@ class YouTubeRepository(
         videoIds: List<String>,
         session: PlaybackTrackingSession,
     ): Result<List<String>> =
-        playlistAddMutex.withLock {
-            reconcilePlaylistAttempts(session, playlistId.removePrefix("VL"), videoIds.toSet())
-            addPlaylistBatchLocked(playlistId, videoIds, session = session)
+        playlistMutation {
+            playlistAddMutex.withLock {
+                reconcilePlaylistAttempts(session, playlistId.removePrefix("VL"), videoIds.toSet())
+                addPlaylistBatchLocked(playlistId, videoIds, session = session).getOrThrow()
+            }
         }
 
     internal suspend fun addPlaylistBatchLocked(

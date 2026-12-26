@@ -239,7 +239,7 @@ fun IosPlaylistImportSettings(
                             return@launch
                         }
                     }
-                    val _ =
+                    val completed =
                         UnifiedPlaylistImporter
                             .executeImport(
                                 manager,
@@ -253,7 +253,11 @@ fun IosPlaylistImportSettings(
                                 progress = it
                                 PlaylistImportStatusManager.updateProgress(statusId, it)
                             }.getOrThrow()
-                    tracks = emptyList()
+                    // Keep the partial result visible until retry or dismissal. A queued link
+                    // may replace it only once no source tracks are left to decide on.
+                    tracks = completed.unresolvedTracks
+                    completed.retryDestination?.let { destination = it }
+                    sourceYouTubePlaylistId = null
                 } catch (error: CancellationException) {
                     if (operation === currentJob && progress !is ImportProgressState.Cancelled) progress = ImportProgressState.Idle
                     if (progress !is ImportProgressState.Cancelled) PlaylistImportStatusManager.clear(statusId)

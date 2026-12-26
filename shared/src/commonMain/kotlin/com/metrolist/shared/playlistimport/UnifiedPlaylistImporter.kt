@@ -83,6 +83,7 @@ sealed interface ImportProgressState {
         val destinationName: String,
         val unresolvedTracks: List<PlaylistImportManager.CsvTrack> = emptyList(),
         val searchLimited: Boolean = false,
+        val retryDestination: PlaylistImportManager.Destination? = null,
     ) : ImportProgressState
 
     data class Failed(
@@ -323,6 +324,12 @@ object UnifiedPlaylistImporter {
                     destinationName = destinationName,
                     unresolvedTracks = resolution.unresolved,
                     searchLimited = resolution.searchLimited,
+                    retryDestination =
+                        when {
+                            resolution.unresolved.isEmpty() -> null
+                            destination == PlaylistImportManager.Destination.Favorites -> destination
+                            else -> PlaylistImportManager.Destination.EXISTING(finalResult.playlist)
+                        },
                 )
             onStateUpdate(completed)
             Result.success(completed)

@@ -487,9 +487,10 @@ class PlaylistImportManager(
             val remoteId = playlist.browseId?.removePrefix("VL")?.takeUnless { playlist.isLocal }
             if (destination !is Destination.EXISTING) recovery?.onPlaylistCreated?.invoke(playlist)
             resumablePlaylist = playlist.takeIf { remoteId != null || destination is Destination.EXISTING }
+            val remoteTokens = if (recovery != null && remoteId != null) mutableMapOf<String, String>() else null
             val remoteCounts =
                 if (shouldLoadRemotePlaylistSongs(remoteId, createdRemotePlaylistId)) {
-                    remoteSongCounts(requireNotNull(remoteId)).toMutableMap()
+                    remoteSongCounts(requireNotNull(remoteId), remoteTokens).toMutableMap()
                 } else {
                     mutableMapOf()
                 }
@@ -542,7 +543,7 @@ class PlaylistImportManager(
                         if (result.isFailure) {
                             // The provider may already have applied some or all of the batch.
                             remoteCounts.clear()
-                            remoteCounts.putAll(remoteSongCounts(remoteId))
+                            remoteCounts.putAll(remoteSongCounts(remoteId, remoteTokens))
                             break
                         }
                         val receipts = result.getOrThrow()
@@ -583,7 +584,9 @@ class PlaylistImportManager(
                 importSongs.forEachIndexed { index, song ->
                     val occurrence = nextOccurrence(song)
                     val addedRemotely = remoteCounts.getOrElse(song.id) { 0 } < occurrence
-                    var setVideoId = recovery?.knownReceipt?.invoke(index) ?: batchReceipts[index]
+                    // A removed copy can be replaced by the same video without changing its count.
+                    var setVideoId =
+                        batchReceipts[index] ?: recovery?.knownReceipt?.invoke(index)?.takeIf { remoteTokens?.get(it) == song.id }
                     if (addedRemotely) {
                         val addResult = addRemoteSong(remoteId, song.id, occurrence, session)
                         if (addResult.isFailure) {
@@ -646,9 +649,10 @@ class PlaylistImportManager(
             )
         } finally {
             // Earlier batches stay committed even if a later batch fails or the import is cancelled.
-            val local = resumablePlaylist
-            if (local?.isLocal == true && importedSongCount > 0) {
-                withContext(NonCancellable) { PlaylistChanges.notifyChanged(local.id) }
+            val saved = resumablePlaylist
+            if (saved != null && importedSongCount > 0 && (saved.isLocal || recovery != null)) {
+                val key = if (saved.isLocal) saved.id else saved.browseId
+                if (key != null) withContext(NonCancellable) { PlaylistChanges.notifyChanged(key) }
             }
         }
     }
@@ -690,11 +694,18 @@ class PlaylistImportManager(
             search = limiters::searchRecordings,
         )
 
-    private suspend fun remoteSongCounts(playlistId: String): Map<String, Int> {
+    private suspend fun remoteSongCounts(
+        playlistId: String,
+        tokens: MutableMap<String, String>? = null,
+    ): Map<String, Int> {
+        tokens?.clear()
         val counts = mutableMapOf<String, Int>()
         repository.getPlaylistPages(playlistId, applyContentFilters = false).collect { page ->
             check(!page.isOffline)
-            page.sections.playlistSongOccurrences().forEach { song -> counts[song.id] = counts.getOrElse(song.id) { 0 } + 1 }
+            page.sections.playlistSongOccurrences().forEach { song ->
+                counts[song.id] = counts.getOrElse(song.id) { 0 } + 1
+                song.playlistSetVideoId?.let { tokens?.put(it, song.id) }
+            }
         }
         return counts
     }
