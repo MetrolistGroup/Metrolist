@@ -1040,7 +1040,6 @@
     <string name="available_devices">Доступни уређаји</string>
     <string name="no_device_connected">Нема повезаних уређаја</string>
     <string name="no_device_found">Ниједан уређај није пронађен</string>
-    <string name="no_compatible_devices">Није пронађен уређај компатибилан са Google Cast, FCast, DLNA или Metrolist.</string>
     <string name="show_player_cast_button">Прикажи дугме за емитовање</string>
     <string name="show_player_video_button">Прикажи бирач звука и видеа</string>
     <string name="onboarding_language_lyrics_description">Изабери језик апликације и начин приказа текстова песама.</string>
