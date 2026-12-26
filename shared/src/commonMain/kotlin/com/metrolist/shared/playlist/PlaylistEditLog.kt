@@ -51,9 +51,11 @@ object PlaylistEditLog {
         readStarted: TimeSource.Monotonic.ValueTimeMark,
     ): String =
         synchronized(lock) {
-            val name = currentName(id, receivedName, readStarted)
-            if (name == receivedName) names[id.removePrefix("VL")] = Name(name, readStarted)
-            name
+            val key = id.removePrefix("VL")
+            val known = names[key]
+            if (known != null && readStarted < known.since) return@synchronized known.value
+            names[key] = Name(receivedName, readStarted)
+            receivedName
         }
 
     fun withCurrentName(
