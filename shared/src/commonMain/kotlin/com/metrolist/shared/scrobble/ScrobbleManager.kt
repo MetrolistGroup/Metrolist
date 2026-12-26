@@ -117,7 +117,10 @@ class ScrobbleManager internal constructor(
             scope.launch {
                 SongMetadataState.revision.collect {
                     val song = currentSong ?: return@collect
-                    if (reportingEnabled && lastUpdateMs != null && nowPlayingChanged(song)) updateNowPlaying(song)
+                    if (reportingEnabled && lastUpdateMs != null && nowPlayingChanged(song)) {
+                        updatePlayedTime()
+                        updateNowPlaying(song)
+                    }
                 }
             }
             val settings = Settings.shared
