@@ -192,9 +192,15 @@ class PlaylistViewModel(
             if (presentationOptions.value == options) {
                 sourceIndices = loaded.sourceIndices
                 _presentation.value = loaded.presentation
-                preparedSongs = loaded.songs
-                preparedOptions = options
-                preparedMetadataRevision = metadataRevision
+                if (hasMore && options.requiresCompletePlaylist()) {
+                    preparedSongs = null
+                    preparedOptions = null
+                    preparedMetadataRevision = -1L
+                } else {
+                    preparedSongs = loaded.songs
+                    preparedOptions = options
+                    preparedMetadataRevision = metadataRevision
+                }
             }
             _isLoading.value = false
         }
