@@ -54,6 +54,15 @@ internal class YouTubePlaylistEdits(
         return current
     }
 
+    /** Runs what comes before an edit is sent, so that an account change there is not taken for an unknown outcome. */
+    private suspend inline fun <T> beforeSending(block: () -> T): T =
+        try {
+            block()
+        } catch (_: CancellationException) {
+            currentCoroutineContext().ensureActive()
+            throw PlaylistEditNotSentException()
+        }
+
     /** Sends an edit. Unless YouTube Music refuses it, any failure in [block] leaves open whether the edit was applied. */
     private suspend fun sendEdit(
         playlistId: String,
@@ -125,12 +134,7 @@ internal class YouTubePlaylistEdits(
             val id = playlistId.removePrefix("VL")
             if (requireEditableId) require(id.isEditablePlaylistId())
             runQueuedPlaylistEdit {
-                try {
-                    currentEditSession(session)
-                } catch (_: CancellationException) {
-                    currentCoroutineContext().ensureActive()
-                    throw PlaylistEditNotSentException()
-                }
+                beforeSending { currentEditSession(session) }
                 try {
                     block(requestTube, id, session)
                 } catch (error: CancellationException) {
@@ -345,54 +349,56 @@ internal class YouTubePlaylistEdits(
                 reconcileNotFound = false,
                 session = session,
             ) { requestTube, _, requestSession ->
-                currentEditSession(requestSession)
-                require(innerTube.hasSapCookieAuth(requestSession)) { "YouTube Music sign-in is required" }
-                val ownershipResponse =
-                    try {
-                        requestTube.browse(
-                            YouTubeClient.WEB_REMIX,
-                            browseId = playlistId.toPlaylistBrowseId(),
-                            setLogin = true,
-                        )
-                    } catch (e: InnerTubeHttpException) {
+                val owned =
+                    beforeSending {
+                        currentEditSession(requestSession)
+                        require(innerTube.hasSapCookieAuth(requestSession)) { "YouTube Music sign-in is required" }
+                        val ownershipResponse =
+                            try {
+                                requestTube.browse(
+                                    YouTubeClient.WEB_REMIX,
+                                    browseId = playlistId.toPlaylistBrowseId(),
+                                    setLogin = true,
+                                )
+                            } catch (e: InnerTubeHttpException) {
+                                currentEditSession(requestSession)
+                                if (
+                                    isExpiredYouTubeSessionResponse(
+                                        e.status.value,
+                                        hasAuthenticatedSession = true,
+                                    )
+                                ) {
+                                    invalidateExpiredSession(currentEditSession(requestSession))
+                                    throw YouTubeSessionExpiredException()
+                                }
+                                if (e.status.value == 404) {
+                                    if (ownedOnly) throw PlaylistNotFoundException(playlistId)
+                                    return@runSessionPlaylistEdit
+                                }
+                                throw e
+                            }
                         currentEditSession(requestSession)
                         if (
                             isExpiredYouTubeSessionResponse(
-                                e.status.value,
+                                ownershipResponse.status.value,
                                 hasAuthenticatedSession = true,
                             )
                         ) {
                             invalidateExpiredSession(currentEditSession(requestSession))
                             throw YouTubeSessionExpiredException()
                         }
-                        if (e.status.value == 404) {
+                        if (ownershipResponse.status.value == 404) {
                             if (ownedOnly) throw PlaylistNotFoundException(playlistId)
                             return@runSessionPlaylistEdit
                         }
-                        throw e
+                        check(ownershipResponse.status.isSuccess()) {
+                            "Resolve playlist ownership failed with HTTP ${ownershipResponse.status.value}"
+                        }
+                        val ownershipBody = ownershipResponse.bodyAsTextLimited(FEED_RESPONSE_LIMIT)
+                        val _ = repositoryJson.decodeFromString<BrowseResponse>(ownershipBody)
+                        ownershipBody.contains("deletePlaylistEndpoint") ||
+                            ownershipBody.contains("musicPlaylistEditHeaderRenderer")
                     }
-                currentEditSession(requestSession)
-                if (
-                    isExpiredYouTubeSessionResponse(
-                        ownershipResponse.status.value,
-                        hasAuthenticatedSession = true,
-                    )
-                ) {
-                    invalidateExpiredSession(currentEditSession(requestSession))
-                    throw YouTubeSessionExpiredException()
-                }
-                if (ownershipResponse.status.value == 404) {
-                    if (ownedOnly) throw PlaylistNotFoundException(playlistId)
-                    return@runSessionPlaylistEdit
-                }
-                check(ownershipResponse.status.isSuccess()) {
-                    "Resolve playlist ownership failed with HTTP ${ownershipResponse.status.value}"
-                }
-                val ownershipBody = ownershipResponse.bodyAsTextLimited(FEED_RESPONSE_LIMIT)
-                val _ = repositoryJson.decodeFromString<BrowseResponse>(ownershipBody)
-                val owned =
-                    ownershipBody.contains("deletePlaylistEndpoint") ||
-                        ownershipBody.contains("musicPlaylistEditHeaderRenderer")
                 if (ownedOnly && !owned) throw PlaylistRemovalFailedException()
                 sendEdit(playlistId) { deleteRemotePlaylist(requestTube, owned, ownedOnly, playlistId, requestSession) }
                 currentEditSession(requestSession)
@@ -446,7 +452,10 @@ internal class YouTubePlaylistEdits(
                         invalidateExpiredSession(currentEditSession(requestSession))
                         throw YouTubeSessionExpiredException()
                     }
-                    if (e.status.value == 404) return
+                    if (e.status.value == 404) {
+                        if (ownedOnly) throw PlaylistNotFoundException(playlistId)
+                        return
+                    }
                     if (attempt == 0 && !ownedOnly && e.status.value in 400..499) {
                         isDelete = !isDelete
                         return@repeat
@@ -463,7 +472,10 @@ internal class YouTubePlaylistEdits(
                 invalidateExpiredSession(currentEditSession(requestSession))
                 throw YouTubeSessionExpiredException()
             }
-            if (response.status.value == 404) return
+            if (response.status.value == 404) {
+                if (ownedOnly) throw PlaylistNotFoundException(playlistId)
+                return
+            }
             if (response.status.isSuccess()) return
             if (attempt == 0 && !ownedOnly && response.status.value in 400..499) {
                 isDelete = !isDelete

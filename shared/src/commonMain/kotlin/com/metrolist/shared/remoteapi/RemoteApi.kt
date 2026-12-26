@@ -26,6 +26,7 @@ import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.playlistLibraryKey
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
+import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.playlist.deleteStoredPlaylist
 import com.metrolist.shared.playlist.removeSongFromStoredPlaylist
 import com.metrolist.shared.playlist.updateStoredPlaylist
@@ -41,6 +42,7 @@ import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.viewmodels.currentLibraryAccountKey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
@@ -422,7 +424,8 @@ class RemoteApi(
     // cancels the edit but not this request, and YouTube may already have applied the edit.
     private suspend fun playlistEdit(block: suspend () -> Result<Unit>): Result<Unit> =
         try {
-            val result = block()
+            // Once sent, an edit has to be stored too, even if the server stops meanwhile.
+            val result = withContext(NonCancellable) { block() }
             if (result.exceptionOrNull() is PlaylistEditUnconfirmedException) unconfirmedEdit("Something failed") else result
         } catch (e: CancellationException) {
             currentCoroutineContext().ensureActive()
@@ -472,10 +475,11 @@ class RemoteApi(
         playlistEdit { deleteStoredPlaylist(database, repository, playlist.id, ownedOnly = true, session = session) }
             .onFailure { error ->
                 if (error is PlaylistRemovalFailedException) {
-                    throw ApiException("Playlist ${playlist.id} belongs to someone else, so it was not deleted.")
+                    throw ApiException("Metrolist could not confirm that playlist ${playlist.id} is yours, so it was not deleted.")
                 }
                 if (error is PlaylistNotFoundException) throw ApiException(PLAYLIST_GONE)
             }.getOrThrow()
+        PlaylistChanges.notifyChanged(playlist.browseId ?: playlist.id)
         return buildJsonObject { put("deleted_playlist", playlist.toJson(songCount = null)) }
     }
 

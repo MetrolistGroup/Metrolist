@@ -409,14 +409,20 @@ class LibraryViewModel(
         }
     }
 
-    // The cached YouTube title wins over the stored one, so a rename from outside the Library must reach the cache too.
+    // The cache wins over the stored playlists, so a rename or deletion from outside the Library must reach it too.
     private suspend fun onPlaylistChanged(id: String) {
-        var name: String
+        val dao = database?.dao() ?: return
+        var storedName: String?
         do {
             // A refresh that ends during the read has stored and cached a newer name.
             val revision = cachedRemoteRevision
-            name = database?.dao()?.findPlaylistEntity(id)?.name ?: return
+            storedName = dao.findPlaylistEntity(id)?.name
         } while (revision != cachedRemoteRevision)
+        val name = storedName
+        if (name == null) {
+            if (LibraryDeletionTracker.isDeleted("playlist:$id")) onPlaylistDeleted(id)
+            return
+        }
 
         fun YTItem.isRenamed() = this is PlaylistItem && this.id.removePrefix("VL") == id && title != name
         if (cachedRemoteItems.none { it.isRenamed() }) return
