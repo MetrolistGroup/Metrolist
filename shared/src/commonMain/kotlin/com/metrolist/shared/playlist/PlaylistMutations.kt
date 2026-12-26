@@ -54,9 +54,9 @@ suspend fun setStoredPlaylistBookmarked(
                 repository.setPlaylistSaved(remoteId, bookmarked).getOrThrow()
             }
             LibraryBookmarkMutations.withLock {
-                checkAccount(LibraryBookmarkMutations.capture().accountKey)
                 database.withDatabaseTransaction {
                     val current = dao.findPlaylistEntity(id)
+                    checkAccount(LibraryBookmarkMutations.capture().accountKey)
                     dao.upsert(
                         (current ?: PlaylistEntity(name = playlist.title, browseId = remoteId, isLocal = remoteId == null)).copy(
                             name = playlist.title,
