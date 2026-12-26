@@ -46,7 +46,12 @@ enum class PlaylistCollaborationFailure {
     CHANNEL_REQUIRED,
     LOAD,
     UPDATE,
+    UNLISTED_WITHOUT_LINK,
 }
+
+private class UnlistedWithoutLinkException(
+    cause: Throwable,
+) : Exception(cause)
 
 /** State of the owner's dialog for one playlist. */
 internal class PlaylistCollaborationEditor(
@@ -67,11 +72,17 @@ internal class PlaylistCollaborationEditor(
 
     fun createLink() =
         run(PlaylistCollaborationFailure.UPDATE) {
-            if (sharing?.isPrivate == true) {
+            val wasPrivate = sharing?.isPrivate == true
+            if (wasPrivate) {
                 repository.makePlaylistUnlisted(playlistId).getOrThrow()
                 sharing = sharing?.copy(isPrivate = false)
             }
-            link = repository.createPlaylistInvite(playlistId).getOrThrow()
+            link =
+                repository.createPlaylistInvite(playlistId).getOrElse {
+                    // The owner must learn that the playlist is already open to anyone with its link.
+                    if (wasPrivate) throw UnlistedWithoutLinkException(it)
+                    throw it
+                }
             sharing = sharing?.copy(collaborators = sharing?.collaborators.orEmpty())
             PlaylistChanges.notifyChanged(playlistId)
         }
@@ -99,7 +110,11 @@ internal class PlaylistCollaborationEditor(
             } catch (error: Exception) {
                 Logger.w("PlaylistCollaboration", "Request failed type=${error::class.simpleName}")
                 failure =
-                    if (error is PlaylistChannelRequiredException) PlaylistCollaborationFailure.CHANNEL_REQUIRED else failureKind
+                    when (error) {
+                        is PlaylistChannelRequiredException -> PlaylistCollaborationFailure.CHANNEL_REQUIRED
+                        is UnlistedWithoutLinkException -> PlaylistCollaborationFailure.UNLISTED_WITHOUT_LINK
+                        else -> failureKind
+                    }
             } finally {
                 busy = false
             }
@@ -112,6 +127,26 @@ class JoinedPlaylistNotSavedException(
     cause: Throwable,
 ) : Exception(cause)
 
+/** Loads the playlist an invite opens, so the user knows what they join. */
+suspend fun loadInvitedPlaylist(
+    repository: YouTubeRepository,
+    invite: PlaylistInvite,
+): Result<PlaylistItem> =
+    try {
+        val page =
+            repository.getPlaylistPageData(
+                invite.playlistId,
+                applyContentFilters = false,
+                removeUnavailablePlaylistOnNotFound = false,
+            )
+        check(!page.isOffline) { "Invited playlist has no online page" }
+        Result.success(checkNotNull(page.sections["header"]?.firstOrNull() as? PlaylistItem) { "Invited playlist has no header" })
+    } catch (error: CancellationException) {
+        throw error
+    } catch (error: Exception) {
+        Result.failure(error)
+    }
+
 /** Joins and then stores the playlist, so it shows up in Library as editable without waiting for the next sync. */
 suspend fun joinPlaylist(
     database: MusicDatabase,
@@ -119,28 +154,22 @@ suspend fun joinPlaylist(
     invite: PlaylistInvite,
 ): Result<Unit> =
     playlistMutation {
+        val account = LibraryBookmarkMutations.capture().accountKey
         val joined = repository.joinPlaylistCollaboration(invite)
         val header =
-            try {
-                val page =
-                    repository.getPlaylistPageData(
-                        invite.playlistId,
-                        applyContentFilters = false,
-                        removeUnavailablePlaylistOnNotFound = false,
-                    )
-                check(!page.isOffline) { "Joined playlist has no online page" }
-                checkNotNull(page.sections["header"]?.firstOrNull() as? PlaylistItem) { "Joined playlist has no header" }
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
+            loadInvitedPlaylist(repository, invite).getOrElse {
                 joined.getOrThrow()
-                throw JoinedPlaylistNotSavedException(error)
+                throw JoinedPlaylistNotSavedException(it)
             }
         // YouTube refuses the link for the owner and for people who already joined. Both can edit the playlist.
         if (!header.isEditable) joined.getOrThrow()
+        if (LibraryBookmarkMutations.capture().accountKey != account) {
+            throw JoinedPlaylistNotSavedException(IllegalStateException("Account changed while joining"))
+        }
         val stored = database.dao().findPlaylistEntity(invite.playlistId)
         if (stored?.bookmarkedAt == null || !stored.isEditable) {
-            setStoredPlaylistBookmarked(database, repository, invite.playlistId, header, bookmarked = true, songCount = null)
+            val editable = header.copy(isEditable = true)
+            setStoredPlaylistBookmarked(database, repository, invite.playlistId, editable, bookmarked = true, songCount = null)
                 .onFailure { throw JoinedPlaylistNotSavedException(it) }
         }
         PlaylistChanges.notifyChanged(invite.playlistId)

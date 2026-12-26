@@ -3178,6 +3178,7 @@
     <string name="collaboration_people">Collaborators: %1$s</string>
     <string name="collaboration_make_unlisted">Make unlisted and create link</string>
     <string name="collaboration_create_link">Create invite link</string>
+    <string name="collaboration_unlisted_without_link">The playlist is now unlisted, but the invite link could not be created. Anyone with the playlist link can open it. Try again, or make it private again on YouTube Music.</string>
     <string name="collaboration_stop">Stop collaborating</string>
     <string name="collaboration_stop_description">Your collaborators can no longer edit this playlist, and the invite link stops working.</string>
     <!-- Translators: "Channel" is a YouTube channel. -->

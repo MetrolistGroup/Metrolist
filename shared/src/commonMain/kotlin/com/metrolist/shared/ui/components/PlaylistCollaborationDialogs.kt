@@ -40,6 +40,7 @@ import com.metrolist.shared.generated.resources.collaboration_people
 import com.metrolist.shared.generated.resources.collaboration_private
 import com.metrolist.shared.generated.resources.collaboration_stop
 import com.metrolist.shared.generated.resources.collaboration_stop_description
+import com.metrolist.shared.generated.resources.collaboration_unlisted_without_link
 import com.metrolist.shared.generated.resources.copied
 import com.metrolist.shared.generated.resources.copy
 import com.metrolist.shared.generated.resources.ok
@@ -52,6 +53,7 @@ import com.metrolist.shared.playlist.PlaylistCollaboration
 import com.metrolist.shared.playlist.PlaylistCollaborationEditor
 import com.metrolist.shared.playlist.PlaylistCollaborationFailure
 import com.metrolist.shared.playlist.joinPlaylist
+import com.metrolist.shared.playlist.loadInvitedPlaylist
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.tv.PointerSelectionContainer
 import com.metrolist.shared.ui.utils.setText
@@ -109,6 +111,7 @@ private fun CollaborationDialog(playlist: PlaylistItem) {
                                 PlaylistCollaborationFailure.CHANNEL_REQUIRED -> Res.string.collaboration_channel_required
                                 PlaylistCollaborationFailure.LOAD -> Res.string.youtube_request_failed
                                 PlaylistCollaborationFailure.UPDATE -> Res.string.playlist_update_failed
+                                PlaylistCollaborationFailure.UNLISTED_WITHOUT_LINK -> Res.string.collaboration_unlisted_without_link
                             },
                         ),
                         color = MaterialTheme.colorScheme.error,
@@ -186,11 +189,23 @@ private fun JoinPlaylistDialog(
     val signedIn = GlobalYouTubeRepository.instance.canManagePlaylists()
     var busy by remember(invite) { mutableStateOf(false) }
     var failure by remember(invite) { mutableStateOf<StringResource?>(null) }
+    var playlist by remember(invite) { mutableStateOf<PlaylistItem?>(null) }
+    var loadAttempt by remember(invite) { mutableStateOf(0) }
+    LaunchedEffect(invite, loadAttempt) {
+        if (!signedIn) return@LaunchedEffect
+        busy = true
+        failure = null
+        loadInvitedPlaylist(GlobalYouTubeRepository.instance, invite)
+            .onSuccess { playlist = it }
+            .onFailure { failure = Res.string.youtube_request_failed }
+        busy = false
+    }
     AlertDialog(
-        onDismissRequest = { if (!busy) PlaylistCollaboration.dismissInvite(invite) },
+        onDismissRequest = { if (!busy || playlist == null) PlaylistCollaboration.dismissInvite(invite) },
         title = { Text(stringResource(Res.string.collaboration_join_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                playlist?.let { Text(it.title, style = MaterialTheme.typography.titleMedium) }
                 Text(stringResource(if (signedIn) Res.string.collaboration_join_description else Res.string.collaboration_join_sign_in))
                 if (busy) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
                 failure?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
@@ -201,6 +216,8 @@ private fun JoinPlaylistDialog(
                 onClick = {
                     if (!signedIn) {
                         PlaylistCollaboration.dismissInvite(invite)
+                    } else if (playlist == null) {
+                        loadAttempt++
                     } else if (!busy) {
                         busy = true
                         failure = null
@@ -224,11 +241,25 @@ private fun JoinPlaylistDialog(
                 },
                 enabled = !busy,
                 shapes = ButtonDefaults.shapes(),
-            ) { Text(stringResource(if (signedIn) Res.string.collaboration_join else Res.string.ok)) }
+            ) {
+                Text(
+                    stringResource(
+                        when {
+                            !signedIn -> Res.string.ok
+                            playlist == null && failure != null -> Res.string.retry
+                            else -> Res.string.collaboration_join
+                        },
+                    ),
+                )
+            }
         },
         dismissButton = {
             if (signedIn) {
-                TextButton(onClick = { PlaylistCollaboration.dismissInvite(invite) }, enabled = !busy, shapes = ButtonDefaults.shapes()) {
+                TextButton(
+                    onClick = { PlaylistCollaboration.dismissInvite(invite) },
+                    enabled = !busy || playlist == null,
+                    shapes = ButtonDefaults.shapes(),
+                ) {
                     Text(stringResource(Res.string.cancel))
                 }
             }

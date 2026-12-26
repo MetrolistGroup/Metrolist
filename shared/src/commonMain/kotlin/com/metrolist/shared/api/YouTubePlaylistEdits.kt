@@ -327,18 +327,22 @@ internal class YouTubePlaylistEdits(
 
     /** Turns collaboration on if needed and returns a new invite link. */
     suspend fun createPlaylistInvite(playlistId: String): Result<String> {
-        var result = requestPlaylistInvite(playlistId)
+        val session = innerTube.sessionSnapshot()
+        var result = requestPlaylistInvite(playlistId, session)
         // YouTube refuses invites for a few seconds after a playlist is created or stops being private.
         repeat(INVITE_ATTEMPTS - 1) {
             if ((result.exceptionOrNull() as? InnerTubeHttpException)?.status != HttpStatusCode.BadRequest) return result
             delay(INVITE_RETRY_DELAY_MS.milliseconds)
-            result = requestPlaylistInvite(playlistId)
+            result = requestPlaylistInvite(playlistId, currentEditSession(session))
         }
         return result
     }
 
-    private suspend fun requestPlaylistInvite(playlistId: String): Result<String> =
-        sharingEdit(playlistId, "Create playlist invite") { requestTube, id ->
+    private suspend fun requestPlaylistInvite(
+        playlistId: String,
+        session: InnerTube.SessionSnapshot,
+    ): Result<String> =
+        sharingEdit(playlistId, "Create playlist invite", session) { requestTube, id ->
             requestTube.createPlaylistCollaborationInvite(YouTubeClient.WEB_REMIX, id)
         }.mapCatching { body ->
             val link = body["collaborationInviteLink"]?.jsonPrimitive?.contentOrNull
@@ -359,12 +363,13 @@ internal class YouTubePlaylistEdits(
     private suspend fun sharingEdit(
         playlistId: String,
         operation: String,
+        session: InnerTube.SessionSnapshot = innerTube.sessionSnapshot(),
         request: suspend (InnerTube, String) -> HttpResponse,
     ): Result<JsonObject> =
         try {
             require(canManagePlaylists()) { "YouTube Music sign-in is required" }
             var body = JsonObject(emptyMap())
-            runSessionPlaylistEdit(playlistId, reconcileNotFound = false) { requestTube, id, _ ->
+            runSessionPlaylistEdit(playlistId, reconcileNotFound = false, session = session) { requestTube, id, _ ->
                 val response = request(requestTube, id)
                 if (!response.status.isSuccess()) throw InnerTubeHttpException(operation, response.status)
                 body = response.bodyLimited(SMALL_RESPONSE_LIMIT)
