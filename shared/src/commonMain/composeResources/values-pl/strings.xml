@@ -2512,7 +2512,6 @@
     <string name="no_device_connected">Brak połączonych urządzeń</string>
     <string name="no_other_devices_nearby">Brak urządzeń w pobliżu</string>
     <string name="no_device_found">Nie znaleziono urządzeń</string>
-    <string name="no_compatible_devices">Nie znaleziono urządzenia zgodnego z Google Cast, FCast, DLNA ani Metrolist.</string>
     <string name="playlist_order_original">Kolejność na playliście</string>
     <string name="album_order_original">Kolejność na albumie</string>
     <string name="show_player_collapse_button">Pokazuj przycisk zwijania odtwarzacza</string>
