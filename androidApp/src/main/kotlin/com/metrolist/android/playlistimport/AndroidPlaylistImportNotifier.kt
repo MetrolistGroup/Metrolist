@@ -11,7 +11,6 @@ import androidx.core.app.NotificationManagerCompat
 import com.metrolist.android.MainActivity
 import com.metrolist.android.R
 import com.metrolist.shared.playlistimport.ImportProgressState
-import com.metrolist.shared.playlistimport.PlaylistImportManager
 
 object AndroidPlaylistImportNotifier {
     const val CHANNEL_ID = "playlist_import_progress"
@@ -108,20 +107,33 @@ object AndroidPlaylistImportNotifier {
 
     fun showSuccess(
         context: Context,
-        playlistTitle: String,
-        importedCount: Int,
-        unimportedTracks: List<PlaylistImportManager.CsvTrack>,
-        searchLimited: Boolean,
+        completed: ImportProgressState.Completed,
     ) {
         ensureChannel(context)
         context.getSystemService(NotificationManager::class.java)?.cancel(PROGRESS_NOTIFICATION_ID)
 
+        val playlistTitle = completed.playlistTitle
+        val importedCount = completed.importedTracks
         val text =
-            if (unimportedTracks.isEmpty()) {
-                context.getString(R.string.import_notification_success, importedCount, playlistTitle)
-            } else {
-                val partial = context.getString(R.string.import_notification_partial, importedCount, playlistTitle, unimportedTracks.size)
-                if (searchLimited) partial + "\n" + context.getString(R.string.import_error_search_limited) else partial
+            when {
+                completed.reviewSummary != null -> {
+                    context.getString(R.string.import_notification_review_summary, playlistTitle, completed.reviewSummary)
+                }
+
+                completed.unresolvedTracks.isEmpty() -> {
+                    context.getString(R.string.import_notification_success, importedCount, playlistTitle)
+                }
+
+                else -> {
+                    val partial =
+                        context.getString(
+                            R.string.import_notification_partial,
+                            importedCount,
+                            playlistTitle,
+                            completed.unresolvedTracks.size,
+                        )
+                    if (completed.searchLimited) partial + "\n" + context.getString(R.string.import_error_search_limited) else partial
+                }
             }
 
         val builder =

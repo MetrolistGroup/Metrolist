@@ -24,6 +24,59 @@ import org.junit.Test
 import java.io.ByteArrayInputStream
 
 class UniversalPlaylistParserTest {
+    @Test
+    fun additionalQueriesPreserveVersionAndDoNotOverrideAmbiguityOrDirectIds() =
+        runTest {
+            val source = CsvTrack("Signal (feat. Rio)", "Mira, Rio", null, album = "Collection")
+            val exact = song("studio", "Signal (feat. Rio)")
+            val remix = song("remix", "Signal (Remix)")
+            val live = song("live", "Signal (Live)")
+            val first = "Signal (feat. Rio) Mira, Rio Collection"
+            val second = "Signal (feat. Rio) Mira, Rio"
+            val third = "Signal Mira"
+            val results = mapOf(first to listOf(remix), second to listOf(remix, live), third to listOf(exact))
+            val resolved = reviewTrack(source, null, { null }) { results.getValue(it) }
+            assertEquals("studio", resolved.match?.id)
+            assertEquals(setOf("studio", "remix", "live"), resolved.candidates.map { it.id }.toSet())
+            assertEquals(3, resolved.candidates.size)
+
+            val firstOnly = reviewTrack(source, null, { null }) { mapOf(first to listOf(exact)).getValue(it) }
+            assertEquals("studio", firstOnly.match?.id)
+            val variants = reviewTrack(source, null, { null }) { listOf(live, remix) }
+            assertNull(variants.match)
+            assertEquals(MatchReason.VERSION, variants.reason)
+            val tie = reviewTrack(source, exact.copy(id = "cached"), { null }) { listOf(exact) }
+            assertNull(tie.match)
+            assertEquals(MatchReason.AMBIGUOUS, tie.reason)
+
+            val direct = source.copy(videoId = "studio", customTitle = "Local name")
+            val found = reviewTrack(direct, null, { exact }) { emptyList() }
+            assertEquals("studio", found.match?.id)
+            assertEquals("Local name", found.source.customTitle)
+            val missing = reviewTrack(direct, null, { null }) { listOf(exact.copy(id = "different")) }
+            assertEquals(MatchReason.MISSING, missing.reason)
+            val outage = reviewTrack(direct, null, { throw ImportException(ImportErrorKey.ResolutionFailed) }) { emptyList() }
+            assertEquals(MatchReason.FAILED, outage.reason)
+            assertNull(missing.match)
+            assertEquals("different", missing.candidates.single().id)
+            val noResults = reviewTrack(source, null, { null }) { emptyList() }
+            assertEquals(MatchReason.MISSING, noResults.reason)
+
+            val failed = reviewTrack(source, null, { null }) { error("Offline") }
+            assertNull(failed.match)
+            assertEquals(MatchReason.FAILED, failed.reason)
+            val offline = reviewTrack(source, exact, { null }) { error("offline") }
+            assertNull(offline.match)
+            assertEquals(listOf(exact), offline.candidates)
+            val cancelled = runCatching { reviewTrack(source, null, { null }) { throw CancellationException() } }
+            assertTrue(cancelled.exceptionOrNull() is CancellationException)
+
+            val liveAlbum = exact.copy(album = AlbumTiny(null, "Live at the Garden"))
+            val concert = reviewTrack(source, null, { null }) { listOf(liveAlbum) }
+            assertEquals(MatchReason.VERSION, concert.reason)
+            assertNull(concert.match)
+        }
+
     private suspend fun match(
         source: CsvTrack,
         results: List<SongItem>,

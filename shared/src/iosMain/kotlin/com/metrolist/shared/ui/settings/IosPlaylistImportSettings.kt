@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album
 import com.metrolist.shared.generated.resources.import_action_choose_file
@@ -126,6 +127,8 @@ fun IosPlaylistImportSettings(
     var coverUrl by remember { mutableStateOf<String?>(null) }
     var provider by remember { mutableStateOf<ImportSourceType?>(null) }
     var destination by remember { mutableStateOf<PlaylistImportManager.Destination>(PlaylistImportManager.Destination.NewLocal) }
+    var pendingCreation by remember { mutableStateOf<PlaylistImportManager.PendingCreation?>(null) }
+    var retry by remember { mutableStateOf<ImportProgressState.Completed?>(null) }
     var progress by remember { mutableStateOf<ImportProgressState>(ImportProgressState.Idle) }
     var operation by remember { mutableStateOf<Job?>(null) }
     IosKeepScreenOnEffect(operation != null)
@@ -150,6 +153,8 @@ fun IosPlaylistImportSettings(
             scope.launch {
                 val currentJob = currentCoroutineContext()[Job]
                 tracks = emptyList()
+                retry = null
+                pendingCreation = null
                 pendingCsv = null
                 provider = null
                 sourceYouTubePlaylistId = null
@@ -211,9 +216,10 @@ fun IosPlaylistImportSettings(
     }
 
     val pendingPlaylistLink by PendingPlaylistImport.url.collectAsState()
-    LaunchedEffect(pendingPlaylistLink, operation) {
-        if (pendingPlaylistLink == null || operation != null) return@LaunchedEffect
-        PendingPlaylistImport.take()?.let {
+    val readyForLink = operation == null && tracks.isEmpty() && pendingCsv == null && duplicate == null
+    LaunchedEffect(pendingPlaylistLink, readyForLink) {
+        if (pendingPlaylistLink == null || !readyForLink) return@LaunchedEffect
+        PendingPlaylistImport.take(pendingPlaylistLink)?.let {
             input = it
             loadPlaylist()
         }
@@ -223,6 +229,22 @@ fun IosPlaylistImportSettings(
         target: PlaylistImportManager.Destination,
         skipDuplicateCheck: Boolean = false,
     ) {
+        fun keepPartialPlaylist(
+            playlist: PlaylistEntity,
+            creation: PlaylistImportManager.PendingCreation?,
+        ) {
+            if (target == PlaylistImportManager.Destination.NewLocal || target == PlaylistImportManager.Destination.NewSynced) {
+                pendingCreation = creation
+                destination =
+                    if (creation == null) {
+                        PlaylistImportManager.Destination.EXISTING(playlist)
+                    } else {
+                        PlaylistImportManager.Destination.NewSynced
+                    }
+                sourceYouTubePlaylistId = null
+            }
+        }
+
         duplicate = null
         val statusId = PlaylistImportStatusManager.startImport(title, provider?.name ?: title)
         operation =
@@ -230,35 +252,61 @@ fun IosPlaylistImportSettings(
                 val currentJob = checkNotNull(currentCoroutineContext()[Job])
                 PlaylistImportStatusManager.attachJob(statusId, currentJob)
                 try {
+                    val creation = pendingCreation
+                    val resolvedTarget =
+                        if (creation != null && target == PlaylistImportManager.Destination.NewSynced) {
+                            manager.recoverCreatedPlaylist(creation).also {
+                                destination = it
+                                pendingCreation = null
+                            }
+                        } else {
+                            target
+                        }
                     if (!skipDuplicateCheck) {
-                        val existing = UnifiedPlaylistImporter.checkForDuplicate(database, title, target)
+                        val existing = UnifiedPlaylistImporter.checkForDuplicate(database, title, resolvedTarget)
                         if (existing != null) {
                             duplicate = existing
                             PlaylistImportStatusManager.clear(statusId)
                             return@launch
                         }
                     }
-                    val _ =
+                    val completed =
                         UnifiedPlaylistImporter
                             .executeImport(
                                 manager,
                                 title,
                                 tracks,
-                                target,
+                                resolvedTarget,
                                 provider,
                                 sourceYouTubePlaylistId,
                                 coverUrl,
+                                retry = retry,
                             ) {
                                 progress = it
                                 PlaylistImportStatusManager.updateProgress(statusId, it)
                             }.getOrThrow()
+                    // Keep the partial result visible until retry or dismissal. A queued link
+                    // may replace it only once no source tracks are left to decide on.
+                    tracks = completed.unresolvedTracks
+                    pendingCreation = null
+                    retry = completed.takeIf { it.unresolvedTracks.isNotEmpty() }
+                    completed.retryDestination?.let { destination = it }
+                    sourceYouTubePlaylistId = null
                 } catch (error: CancellationException) {
-                    if (operation === currentJob && progress !is ImportProgressState.Cancelled) progress = ImportProgressState.Idle
+                    if (operation === currentJob) {
+                        if (error is PlaylistImportManager.CancelledImportException) {
+                            keepPartialPlaylist(error.playlist, error.pendingCreation)
+                        }
+                        if (progress !is ImportProgressState.Cancelled) progress = ImportProgressState.Idle
+                    }
                     if (progress !is ImportProgressState.Cancelled) PlaylistImportStatusManager.clear(statusId)
                 } catch (error: Exception) {
                     if (operation ===
                         currentJob
                     ) {
+                        if (error is PlaylistImportManager.IncompleteImportException) {
+                            keepPartialPlaylist(error.playlist, error.pendingCreation)
+                        }
                         val failed =
                             ImportProgressState.Failed(
                                 error.message.orEmpty(),
@@ -368,6 +416,15 @@ fun IosPlaylistImportSettings(
             ) {
                 Text(stringResource(Res.string.import_action_start))
             }
+            TextButton(
+                onClick = {
+                    tracks = emptyList()
+                    retry = null
+                    pendingCreation = null
+                    progress = ImportProgressState.Idle
+                },
+                enabled = operation == null,
+            ) { Text(stringResource(Res.string.import_cancel)) }
         }
 
         if (operation != null) {

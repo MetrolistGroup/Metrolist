@@ -68,6 +68,7 @@ import com.metrolist.android.playlistimport.AndroidPlaylistImportTransfer
 import com.metrolist.android.playlistimport.AppleMusicLoginScreen
 import com.metrolist.android.playlistimport.DeezerLoginScreen
 import com.metrolist.android.playlistimport.PlaylistImportPreparationType
+import com.metrolist.android.playlistimport.PlaylistReviewDialog
 import com.metrolist.android.playlistimport.TidalLoginScreen
 import com.metrolist.android.playlistimport.containsAndroidInaccessibleReference
 import com.metrolist.android.playlistimport.preparePlaylistBatch
@@ -159,7 +160,12 @@ import com.metrolist.shared.generated.resources.import_provider_tidal
 import com.metrolist.shared.generated.resources.import_provider_tidal_desc
 import com.metrolist.shared.generated.resources.import_provider_youtube
 import com.metrolist.shared.generated.resources.import_provider_youtube_desc
+import com.metrolist.shared.generated.resources.import_review_no_pending
+import com.metrolist.shared.generated.resources.import_review_pending
+import com.metrolist.shared.generated.resources.import_review_pending_count
+import com.metrolist.shared.generated.resources.import_review_pending_error
 import com.metrolist.shared.generated.resources.import_review_playlists
+import com.metrolist.shared.generated.resources.import_review_title
 import com.metrolist.shared.generated.resources.import_spotify_account_playlists
 import com.metrolist.shared.generated.resources.imported_playlist
 import com.metrolist.shared.generated.resources.legacy_recovery_export_desc
@@ -205,8 +211,12 @@ import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
+import com.metrolist.shared.playlistimport.ReviewPlaylist
+import com.metrolist.shared.playlistimport.ReviewSession
+import com.metrolist.shared.playlistimport.ReviewWriter
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.playlistimport.importErrorMessage
+import com.metrolist.shared.playlistimport.reviewAccount
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import com.metrolist.shared.spotifyimport.toLoadedPlaylist
@@ -214,11 +224,13 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.tidalimport.TidalImportManager
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
+import com.metrolist.shared.ui.components.PendingReviewDialog
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.menu.CsvColumnMappingDialog
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -316,7 +328,47 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
 
     var isBusy by remember { mutableStateOf(false) }
     val activeImport by PlaylistImportStatusManager.activeImport.collectAsState()
-    val controlsEnabled = !isBusy && activeImport?.isRunning != true
+    val review by AndroidPlaylistImportTransfer.review.collectAsState()
+    val controlsEnabled = !isBusy && !isRestoring && activeImport?.isRunning != true && review == null
+    val appContext = context.applicationContext
+    val reviewWriter =
+        remember(database, appContext) {
+            ReviewWriter(database, GlobalYouTubeRepository.instance, File(appContext.noBackupFilesDir, "import-reviews.json"))
+        }
+    val account = reviewAccount()
+    var pendingJob by remember { mutableStateOf<Job?>(null) }
+    var pendingRetry by remember { mutableIntStateOf(0) }
+    var pendingReviews by remember(reviewWriter, account, controlsEnabled, pendingRetry) { mutableStateOf(emptyList<ReviewPlaylist>()) }
+    var pendingLoadFailed by remember(reviewWriter, account, controlsEnabled, pendingRetry) { mutableStateOf(false) }
+    var checkCreation by remember(pendingReviews) { mutableStateOf(false) }
+    LaunchedEffect(reviewWriter, account, controlsEnabled, pendingRetry) {
+        if (!controlsEnabled) return@LaunchedEffect
+        pendingJob = currentCoroutineContext().job
+        try {
+            pendingReviews = reviewWriter.pending()
+            pendingLoadFailed = false
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            pendingLoadFailed = true
+        }
+    }
+
+    review?.let { session ->
+        LaunchedEffect(session) {
+            if (session.error == null) session.prepare()
+        }
+        PlaylistReviewDialog(
+            session = session,
+            repository = GlobalYouTubeRepository.instance,
+            onDismiss = { AndroidPlaylistImportTransfer.closeReview(session) },
+            onConfirm = {
+                applicationScope.launch(Dispatchers.Main.immediate) {
+                    AndroidPlaylistImportTransfer.confirmReview(appContext, session, reviewWriter)
+                }
+            },
+        )
+    }
 
     var restoreUri by remember { mutableStateOf<Uri?>(null) }
     var automaticBackups by remember { mutableStateOf(emptyList<File>()) }
@@ -563,13 +615,38 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
         filePickerLauncher.launchSafely(context, playlistFileTypes)
     }
 
-    fun startUnifiedImport(
+    fun openReview(playlists: List<ReviewPlaylist>) {
+        pendingImportData = null
+        PlaylistImportStatusManager.activeImport.value
+            ?.id
+            ?.let(PlaylistImportStatusManager::dismiss)
+        clearRetainedPreparationResult()
+        AndroidPlaylistImportTransfer.openReview(ReviewSession(playlists, playlistImportManager))
+    }
+
+    if (checkCreation) {
+        PendingReviewDialog(pendingReviews, editablePlaylists, onDismiss = { checkCreation = false }, onReview = ::openReview)
+    }
+
+    fun ImportedPlaylistData.forReview(
+        destination: PlaylistImportManager.Destination,
+        name: String = title,
+    ) = ReviewPlaylist(
+        name,
+        tracks,
+        destination,
+        provider,
+        coverUrl = coverUrl,
+        sourceYouTubePlaylistId = sourceYouTubePlaylistId,
+    )
+
+    fun reviewImport(
         data: ImportedPlaylistData,
         destination: PlaylistImportManager.Destination,
         ignoreDuplicate: Boolean = false,
     ) {
         val targetTitle = customPlaylistTitle.text.toString().ifBlank { data.title }
-        applicationScope.launch(Dispatchers.Main.immediate) {
+        scope.launch {
             isBusy = true
             try {
                 if (!ignoreDuplicate) {
@@ -580,17 +657,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         return@launch
                     }
                 }
-                pendingImportData = null
-                PlaylistImportStatusManager.activeImport.value
-                    ?.id
-                    ?.let(PlaylistImportStatusManager::dismiss)
-                clearRetainedPreparationResult()
-                AndroidPlaylistImportTransfer
-                    .start(context, playlistImportManager, data, targetTitle, destination)
-                    .onFailure { error ->
-                        val message = importErrorMessage(error)
-                        errorDetails = message to emptyList()
-                    }
+                openReview(listOf(data.forReview(destination, targetTitle)))
             } finally {
                 isBusy = false
             }
@@ -603,17 +670,13 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
         provider: ImportSourceType,
     ) {
         val imports = preparePlaylistBatch(loaded, source, provider)
-        applicationScope.launch(Dispatchers.Main.immediate) {
-            isBusy = true
-            try {
-                clearRetainedPreparationResult()
-                AndroidPlaylistImportTransfer
-                    .startBatch(context, playlistImportManager, imports)
-                    .onFailure { error -> errorDetails = importErrorMessage(error) to emptyList() }
-            } finally {
-                isBusy = false
+        val destination =
+            if (GlobalYouTubeRepository.instance.canManagePlaylists()) {
+                PlaylistImportManager.Destination.NewSynced
+            } else {
+                PlaylistImportManager.Destination.NewLocal
             }
-        }
+        openReview(imports.map { it.forReview(destination) })
     }
 
     fun openLinkOrTextInput(
@@ -704,8 +767,22 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     }
 
     val pendingPlaylistLink by PendingPlaylistImport.url.collectAsState()
-    LaunchedEffect(pendingPlaylistLink, controlsEnabled) {
-        if (pendingPlaylistLink != null && controlsEnabled) PendingPlaylistImport.take()?.let(::handleLinkOrTextSubmitted)
+    val canPrepareLink by AndroidPlaylistImportTransfer.canPrepareLink.collectAsState()
+    val canLoadPlaylist =
+        controlsEnabled && canPrepareLink && errorDetails == null && !showInputDialog && !showDestinationPicker &&
+            pendingImportData?.csv == null &&
+            duplicateWarning == null &&
+            !showSpotifyPlaylistPicker && !showSpotifyPreviewSheet && !showAppleMusicPlaylistPicker && !showAppleMusicPreviewSheet &&
+            accountPlaylists == null && !checkCreation && !showBackupWarning &&
+            !showSpotifyProviderDialog && !showAppleMusicProviderDialog && !showDeezerProviderDialog &&
+            !showTidalProviderDialog && !showAmazonProviderDialog &&
+            !showSpotifyLogin && !showAppleMusicLogin && !showDeezerLogin && !showTidalLogin && !showAmazonLogin &&
+            !isSpotifyAuthenticating && !isAppleMusicAuthenticating && !isDeezerAuthenticating && !isTidalAuthenticating &&
+            !isAmazonAuthenticating
+    LaunchedEffect(pendingPlaylistLink, canLoadPlaylist) {
+        if (pendingPlaylistLink != null && canLoadPlaylist && AndroidPlaylistImportTransfer.canPrepareLink.value) {
+            PendingPlaylistImport.take(pendingPlaylistLink)?.let(::handleLinkOrTextSubmitted)
+        }
     }
 
     LaunchedEffect(Unit) {
@@ -863,6 +940,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             isBusy = true
                             isRestoring = true
                             playlistCollectionJob?.cancelAndJoin()
+                            pendingJob?.cancelAndJoin()
                             val result = manager.restore(uri)
                             isBusy = false
                             isRestoring = false
@@ -937,6 +1015,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                             isBusy = true
                             isRestoring = true
                             playlistCollectionJob?.cancelAndJoin()
+                            pendingJob?.cancelAndJoin()
                             val result = manager.restore(backup)
                             isBusy = false
                             isRestoring = false
@@ -1301,11 +1380,11 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                                     }
                                 }
                             showDestinationPicker = false
-                            startUnifiedImport(data, destination)
+                            reviewImport(data, destination)
                         },
                         shapes = ButtonDefaults.shapes(),
                     ) {
-                        Text(stringResource(Res.string.import_action_start))
+                        Text(stringResource(Res.string.import_review_title))
                     }
                 }
             }
@@ -1376,7 +1455,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         val data = pendingImportData ?: return@TextButton
                         duplicateWarning = null
                         pendingDuplicateDestination = null
-                        startUnifiedImport(data, dest, ignoreDuplicate = true)
+                        reviewImport(data, dest, ignoreDuplicate = true)
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) {
@@ -1991,6 +2070,35 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
             title = stringResource(Res.string.playlist_imports_title),
             items =
                 listOf(
+                    SettingsSubScreenItem(
+                        title = stringResource(Res.string.import_review_pending),
+                        description =
+                            when {
+                                pendingLoadFailed -> {
+                                    stringResource(Res.string.import_review_pending_error)
+                                }
+
+                                pendingReviews.isEmpty() -> {
+                                    stringResource(Res.string.import_review_no_pending)
+                                }
+
+                                else -> {
+                                    stringResource(
+                                        Res.string.import_review_pending_count,
+                                        pendingReviews.sumOf { it.tracks.size },
+                                        pendingReviews.size,
+                                    )
+                                }
+                            },
+                        enabled = controlsEnabled && (pendingLoadFailed || pendingReviews.isNotEmpty()),
+                        onClick = {
+                            when {
+                                pendingLoadFailed -> pendingRetry++
+                                pendingReviews.any { it.creationUncertain } -> checkCreation = true
+                                else -> openReview(pendingReviews)
+                            }
+                        },
+                    ),
                     SettingsSubScreenItem(
                         title = stringResource(Res.string.import_provider_spotify),
                         description = stringResource(Res.string.import_provider_spotify_desc),

@@ -355,6 +355,13 @@ internal fun appMayTakeAudioFocus(context: Context): Boolean =
         mode != AppOpsManager.MODE_IGNORED && mode != AppOpsManager.MODE_ERRORED
     }.getOrDefault(true)
 
+// Cars only route media audio from the app holding focus, including during an import preview.
+internal fun shouldHandlePlaybackAudioFocus(
+    context: Context,
+    carConnected: Boolean = false,
+    automotive: Boolean = context.packageManager.hasSystemFeature(PackageManager.FEATURE_AUTOMOTIVE),
+): Boolean = (!Settings.shared.playAlongsideOtherApps || automotive || carConnected) && appMayTakeAudioFocus(context)
+
 private const val OPSTR_TAKE_AUDIO_FOCUS = "android:take_audio_focus"
 
 internal fun transferPlaybackAudioFocus(
@@ -460,10 +467,7 @@ class ExoPlaybackPlayer(
     private var outputRecoveryState = AudioOutputRecoveryState()
     private val a2dpMonitor = BluetoothA2dpMonitor(this.context) { maybeRecoverAudioOutput(a2dpStateChanged = true) }
 
-    // Cars only route media audio from the app holding focus, so a car overrides mixing.
-    private fun wantsAudioFocus() = !Settings.shared.playAlongsideOtherApps || isAutomotive || carConnected.value
-
-    private fun shouldHandleAudioFocus() = wantsAudioFocus() && appMayTakeAudioFocus(context)
+    internal fun shouldHandleAudioFocus() = shouldHandlePlaybackAudioFocus(context, carConnected.value, isAutomotive)
 
     private fun createPlayer(
         bufferForPlaybackMs: Int = 750,

@@ -82,7 +82,10 @@ sealed interface ImportProgressState {
         val importedTracks: Int,
         val destinationName: String,
         val unresolvedTracks: List<PlaylistImportManager.CsvTrack> = emptyList(),
+        val reviewSummary: String? = null,
         val searchLimited: Boolean = false,
+        val retryDestination: PlaylistImportManager.Destination? = null,
+        val completedOccurrences: Map<String, Int> = emptyMap(),
     ) : ImportProgressState
 
     data class Failed(
@@ -249,6 +252,7 @@ object UnifiedPlaylistImporter {
         provider: ImportSourceType? = null,
         sourceYouTubePlaylistId: String? = null,
         coverUrl: String? = null,
+        retry: ImportProgressState.Completed? = null,
         onStateUpdate: (ImportProgressState) -> Unit,
     ): Result<ImportProgressState.Completed> {
         return try {
@@ -293,6 +297,15 @@ object UnifiedPlaylistImporter {
 
             onStateUpdate(ImportProgressState.SavingToLibrary(0, resolvedCount))
 
+            val priorCounts =
+                retry
+                    ?.takeIf {
+                        val previous = (it.retryDestination as? PlaylistImportManager.Destination.EXISTING)?.playlist
+                        previous != null && destination is PlaylistImportManager.Destination.EXISTING &&
+                            destination.playlist.id == previous.id && destination.playlist.browseId == previous.browseId &&
+                            destination.playlist.isLocal == previous.isLocal && it.unresolvedTracks == tracks
+                    }?.completedOccurrences
+                    .orEmpty()
             val importResult =
                 manager.importResolvedTracks(
                     name = title,
@@ -301,6 +314,7 @@ object UnifiedPlaylistImporter {
                     provider = provider,
                     sourceYouTubePlaylistId = sourceYouTubePlaylistId,
                     coverUrl = coverUrl,
+                    completedOccurrences = priorCounts,
                 ) { imported, total, _ ->
                     onStateUpdate(ImportProgressState.SavingToLibrary(imported, total))
                 }
@@ -322,7 +336,20 @@ object UnifiedPlaylistImporter {
                     importedTracks = finalResult.importedSongCount,
                     destinationName = destinationName,
                     unresolvedTracks = resolution.unresolved,
+                    completedOccurrences =
+                        if (resolution.unresolved.isEmpty() || destination == PlaylistImportManager.Destination.Favorites) {
+                            emptyMap()
+                        } else {
+                            // Existing copies count too, even when no new rows were inserted on this pass.
+                            resolution.matches.groupingBy { it.second.id }.eachCountTo(priorCounts.toMutableMap())
+                        },
                     searchLimited = resolution.searchLimited,
+                    retryDestination =
+                        when {
+                            resolution.unresolved.isEmpty() -> null
+                            destination == PlaylistImportManager.Destination.Favorites -> destination
+                            else -> PlaylistImportManager.Destination.EXISTING(finalResult.playlist)
+                        },
                 )
             onStateUpdate(completed)
             Result.success(completed)

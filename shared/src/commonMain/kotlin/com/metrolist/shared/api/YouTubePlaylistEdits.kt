@@ -36,6 +36,12 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlin.time.Duration.Companion.milliseconds
 
+internal class PlaylistCreationRejectedException(
+    cause: Throwable? = null,
+) : Exception(cause)
+
+private fun creationRejected(status: Int): Boolean = status in setOf(400, 401, 403, 404, 405, 413, 422, 429)
+
 internal class YouTubePlaylistEdits(
     private val innerTube: InnerTube,
     private val invalidateExpiredSession: (InnerTube.SessionSnapshot) -> Unit,
@@ -151,14 +157,16 @@ internal class YouTubePlaylistEdits(
 
     suspend fun createPlaylist(title: String): Result<String> =
         try {
-            require(canManagePlaylists()) { "YouTube Music sign-in is required" }
             val normalizedTitle = title.trim()
-            require(normalizedTitle.isNotEmpty()) { "Playlist name cannot be empty" }
+            if (!canManagePlaylists() || normalizedTitle.isEmpty()) throw PlaylistCreationRejectedException()
             val response = innerTube.createPlaylist(YouTubeClient.WEB_REMIX, normalizedTitle)
+            if (creationRejected(response.status.value)) throw PlaylistCreationRejectedException()
             check(response.status.isSuccess()) { "Create playlist failed with HTTP ${response.status.value}" }
             Result.success(response.bodyLimited<CreatePlaylistResponse>(SMALL_RESPONSE_LIMIT).playlistId)
         } catch (e: CancellationException) {
             throw e
+        } catch (e: InnerTubeHttpException) {
+            Result.failure(if (creationRejected(e.status.value)) PlaylistCreationRejectedException(e) else e)
         } catch (e: Exception) {
             Result.failure(e)
         }
@@ -573,9 +581,10 @@ internal class YouTubePlaylistEdits(
         playlistId: String,
         setVideoId: String,
         successorSetVideoId: String?,
+        session: InnerTube.SessionSnapshot = innerTube.sessionSnapshot(),
     ): Result<Unit> =
         try {
-            runSessionPlaylistEdit(playlistId) { requestTube, id, _ ->
+            runSessionPlaylistEdit(playlistId, session = session) { requestTube, id, _ ->
                 val response = requestTube.movePlaylistSong(YouTubeClient.WEB_REMIX, id, setVideoId, successorSetVideoId)
                 if (response.status.value == 404) throw PlaylistNotFoundException(id)
                 if (!response.status.isSuccess()) {
