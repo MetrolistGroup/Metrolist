@@ -368,7 +368,6 @@
     <string name="available_devices">ലഭ്യമായ ഉപകരണങ്ങൾ</string>
     <string name="no_device_connected">ഉപകരണമൊന്നും കണക്റ്റ് ചെയ്തിട്ടില്ല</string>
     <string name="no_device_found">ഉപകരണമൊന്നും കണ്ടെത്തിയില്ല</string>
-    <string name="no_compatible_devices">Google Cast, FCast, DLNA അല്ലെങ്കിൽ Metrolist എന്നിവയുമായി പൊരുത്തപ്പെടുന്ന ഉപകരണമൊന്നും കണ്ടെത്തിയില്ല.</string>
     <string name="show_player_cast_button">കാസ്റ്റ് ബട്ടൺ കാണിക്കുക</string>
     <string name="show_player_video_button">ഓഡിയോ/വീഡിയോ തിരഞ്ഞെടുപ്പ് കാണിക്കുക</string>
     <string name="onboarding_language_lyrics_description">ആപ്പിന്റെ ഭാഷയും വരികൾ കാണിക്കേണ്ട രീതിയും തിരഞ്ഞെടുക്കുക.</string>
