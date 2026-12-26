@@ -1,16 +1,18 @@
-- Pemutaran YouTube Music yang sangat cepat dan tanpa gangguan
-- Dukungan login YouTube Music, pengguna yang tidak login pun tetap dapat menikmati aplikasi ini
-- Desain ekspresif Material 3
-- Discord Rich Presence, Scrobbling melalui Last.fm dan Listenbrainz
-- Tanpa Iklan
-- Dengar Bersama dengan orang lain secara online dan real-time
-- Casting ke Google Cast, F-Cast, speaker SONOS, serta melalui DLNA
-- Impor cadangan/playlist dari 30+ klien lain dan 6 layanan berbeda
-- Pengenalan musik melalui Shazam
-- Penyedia lirik kustom yang cepat, serta terjemahan dan romanisasi lirik
-- Terjemahan lebih dari 15 bahasa
-- Dukungan pemutaran Video
-- Opsi penyaringan konten yang ekstensif
-- Canvas dari Apple Music, Spotify, dan Youtube Music
-- Beragam pilihan tipe pemutar, thumbnail, pemutar mini, dan latar belakang
-- ... dan masih banyak lagi!
+<ul>
+<li>Blazingly fast interruption-free YouTube Music playback</li>
+<li>YouTube Music login support, logged-out users can also enjoy the app</li>
+<li>Material 3 Expressive design</li>
+<li>Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz</li>
+<li>No ads</li>
+<li>Listen Together with other people online in real-time</li>
+<li>Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA</li>
+<li>Importing backups/playlists from 30+ other clients and 6 different services</li>
+<li>Music recognition thru Shazam</li>
+<li>Fast custom lyrics provider, lyrics translations and romanization</li>
+<li>Translations in over 15 languages</li>
+<li>Video playback support</li>
+<li>Extensive content filtering options</li>
+<li>Canvas from Apple Music, Spotify, and YouTube Music</li>
+<li>Multiple player, thumbnail, miniplayer, and background types to choose from</li>
+<li>... and much more!</li>
+</ul>
