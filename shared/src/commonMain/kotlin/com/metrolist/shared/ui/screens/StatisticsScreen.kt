@@ -1068,7 +1068,7 @@ private fun StatisticsCarousel(
                     Modifier
                         .fillMaxWidth()
                         .padding(horizontal = 16.dp)
-                        .clip(RoundedCornerShape(CarouselItemCornerRadius))
+                        .clip(RoundedCornerShape(topStart = CarouselItemCornerRadius, topEnd = CarouselItemCornerRadius))
                         .carouselScroll(carouselState, carouselFling),
                 contentPadding = PaddingValues(0.dp),
             ) { index ->
