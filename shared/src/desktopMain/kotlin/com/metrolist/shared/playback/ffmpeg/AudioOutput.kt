@@ -10,6 +10,7 @@ import java.util.concurrent.atomic.AtomicBoolean
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioSystem
 import javax.sound.sampled.DataLine
+import javax.sound.sampled.Line
 import javax.sound.sampled.LineUnavailableException
 import javax.sound.sampled.Mixer
 import javax.sound.sampled.SourceDataLine
@@ -121,7 +122,7 @@ internal fun openAudioLine(
                     }
 
                     configuredLine.isNullOrBlank() -> {
-                        defaultPlaybackMixer(info).getLine(info)
+                        defaultPlaybackLine(info)
                     }
 
                     else -> {
@@ -164,17 +165,29 @@ private fun MixerProvider.playbackMixer(info: Mixer.Info): Mixer? =
         null
     }
 
-/** Picks the same mixer as AudioSystem.getLine: the first that can play several lines at once, or else the first that fits. */
-private fun defaultPlaybackMixer(info: DataLine.Info): Mixer {
+/**
+ * Searches in the order of AudioSystem.getLine: mixers that can play several lines at once, then every mixer that fits.
+ * A mixer that has no free line does not end the search.
+ */
+private fun defaultPlaybackLine(info: DataLine.Info): Line {
     // Lazy, because creating a mixer can open its device.
     val mixers =
         playbackMixerProviders()
             .asSequence()
             .flatMap { provider -> provider.playbackMixerInfo().asSequence().mapNotNull(provider::playbackMixer) }
             .filter { it.isLineSupported(info) }
-    return mixers.firstOrNull { it.getMaxLines(info) == AudioSystem.NOT_SPECIFIED || it.getMaxLines(info) > 1 }
-        ?: mixers.firstOrNull()
-        ?: throw IllegalArgumentException("No audio output supports $info")
+    val shared = mixers.filter { it.getMaxLines(info) == AudioSystem.NOT_SPECIFIED || it.getMaxLines(info) > 1 }
+    var unavailable: LineUnavailableException? = null
+    for (mixer in shared + mixers) {
+        try {
+            return mixer.getLine(info)
+        } catch (error: LineUnavailableException) {
+            unavailable = error
+        } catch (_: IllegalArgumentException) {
+            // The mixer no longer supports this line, such as after its device was removed.
+        }
+    }
+    throw unavailable ?: IllegalArgumentException("No audio output supports $info")
 }
 
 internal fun openAudioLine(
