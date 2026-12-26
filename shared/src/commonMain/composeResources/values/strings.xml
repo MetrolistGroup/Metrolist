@@ -3499,6 +3499,29 @@
     <!-- Translators: Label for DLNA in the Cast device dialog. -->
     <string name="dlna" translatable="false">DLNA</string>
     <string name="sonos" translatable="false">Sonos</string>
+    <!-- Translators: Name of an open protocol for speakers. -->
+    <string name="sendspin" translatable="false">Sendspin</string>
+    <!-- Translators: Type of a casting target, such as Music Assistant, that distributes the music to its own speakers. Sendspin is a protocol name. -->
+    <string name="sendspin_server">Sendspin server</string>
+    <!-- Translators: %1$s is the name of a speaker or of a server such as Music Assistant. -->
+    <string name="sendspin_pair_title">Pair with %1$s</string>
+    <string name="sendspin_confirm_on_speaker">Start pairing on the speaker, for example by pressing its pairing button.</string>
+    <!-- Translators: %1$s is a message that the speaker sent. -->
+    <string name="sendspin_speaker_message">The speaker says: %1$s</string>
+    <string name="sendspin_enter_code">Enter the code that the speaker shows or speaks. Use the code only if it appeared after you started pairing on the speaker.</string>
+    <string name="sendspin_enter_printed_code">Enter the pairing code that came with the speaker.</string>
+    <string name="sendspin_enter_token">Enter the pairing token that came with the speaker. It starts with SP.</string>
+    <string name="sendspin_code">Pairing code</string>
+    <string name="sendspin_token">Pairing token</string>
+    <string name="sendspin_rejected">That did not match. Check it and try again.</string>
+    <!-- Translators: %1$s is the name of a server such as Music Assistant. The token is shown below this text. -->
+    <string name="sendspin_show_token">In %1$s, open the settings of this device and pair it with this token. Keep the token private, because anyone who has it can pair with this device.</string>
+    <!-- Translators: %1$s is the name of a server such as Music Assistant. The code is shown below this text. -->
+    <string name="sendspin_show_code">Enter this code in %1$s.</string>
+    <!-- Translators: %1$s is the name of a server such as Music Assistant. -->
+    <string name="sendspin_choose_input_title">Connected to %1$s</string>
+    <!-- Translators: %1$s is the name of a server such as Music Assistant. Live inputs are devices that send audio to the server. -->
+    <string name="sendspin_choose_input">To hear your music, play Metrolist from the live inputs in %1$s.</string>
     <!-- Translators: Supporting text beneath the google cast option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for romanize as main in the lyrics. -->
     <!-- Translators: Heading for syllable in the lyrics romanization settings. -->
@@ -5472,7 +5495,7 @@
     <string name="no_device_connected">No device connected</string>
     <string name="no_other_devices_nearby">No other devices nearby</string>
     <string name="no_device_found">No device found</string>
-    <string name="no_compatible_devices">No compatible Google Cast, FCast, DLNA, or Metrolist device found.</string>
+    <string name="no_compatible_devices">No compatible Google Cast, FCast, DLNA, Sendspin, or Metrolist device found.</string>
     <string name="playlist_order_original">Playlist order</string>
     <string name="album_order_original">Album order</string>
     <string name="show_player_collapse_button">Show player collapse button</string>

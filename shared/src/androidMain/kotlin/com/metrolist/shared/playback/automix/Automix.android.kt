@@ -433,7 +433,7 @@ private class MonoResampler {
 
 // Sonic interpolates rather than band-limits; fine for beat analysis and same-rate YouTube
 // streams, swap in a windowed-sinc resampler if mixed-rate transitions sound dull.
-private class PcmResampler(
+internal class PcmResampler(
     inputRate: Int,
     outputRate: Int,
     private val sink: (ShortArray) -> Unit,

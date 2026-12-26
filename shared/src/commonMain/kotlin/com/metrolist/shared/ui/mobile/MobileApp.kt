@@ -232,6 +232,7 @@ import com.metrolist.shared.ui.components.PlaylistSnackbarHost
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.RefreshIndicator
+import com.metrolist.shared.ui.components.SendspinPairingHost
 import com.metrolist.shared.ui.components.SongSwipeActions
 import com.metrolist.shared.ui.components.SwipeBackLayout
 import com.metrolist.shared.ui.components.UnavailableSongSnackbar
@@ -908,6 +909,7 @@ fun MobileApp(
         pureBlack = pureBlack,
         seedFromArtwork = artworkSeedColor != null,
     ) {
+        SendspinPairingHost()
         deviceConnectManager?.let { manager ->
             val deviceState by manager.state.collectAsState()
             DeviceConnectPairingHost(deviceState, manager::approvePairing, manager::rejectPairing)

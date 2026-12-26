@@ -112,6 +112,9 @@ internal class IosCastProxy(
         if (hosts.isNotEmpty()) receivers.value = hosts
     }
 
+    /** Sendspin gets decoded audio, so this device reads its own proxy. */
+    fun allowThisDevice() = allowReceivers(setOfNotNull(local))
+
     fun replace(media: CastMedia): String {
         val stream = Stream(NSUUID.UUID().UUIDString, media)
         synchronized(lock) {
