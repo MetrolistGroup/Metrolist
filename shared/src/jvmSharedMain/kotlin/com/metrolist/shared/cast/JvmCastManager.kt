@@ -2,6 +2,7 @@ package com.metrolist.shared.cast
 
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.cast.sendspin.SendspinCredentialStore
+import com.metrolist.shared.cast.sendspin.SendspinPairing
 import com.metrolist.shared.cast.sendspin.SendspinPlayerSession
 import com.metrolist.shared.cast.sendspin.SendspinSourceSession
 import com.metrolist.shared.cast.sendspin.isSendspinPath
@@ -495,6 +496,8 @@ class JvmCastManager(
     suspend fun setVolume(volume: Float) = control { it.setVolume(volume.coerceIn(0f, 1f)) }
 
     suspend fun disconnect(stopRemote: Boolean = true) {
+        // A cast that waits for a pairing code holds the lock until the user answers.
+        SendspinPairing.cancel()
         operationLock.withLock { disconnectLocked(stopRemote) }
     }
 

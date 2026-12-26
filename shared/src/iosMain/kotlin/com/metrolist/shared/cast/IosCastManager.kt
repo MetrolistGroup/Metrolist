@@ -2,6 +2,7 @@ package com.metrolist.shared.cast
 
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.cast.sendspin.SendspinCredentialStore
+import com.metrolist.shared.cast.sendspin.SendspinPairing
 import com.metrolist.shared.cast.sendspin.SendspinPlayerSession
 import com.metrolist.shared.cast.sendspin.SendspinSourceSession
 import com.metrolist.shared.cast.sendspin.isSendspinPath
@@ -581,6 +582,8 @@ internal class IosCastManager(
     ) {
         val disconnectReservation =
             if (reservation == expectedTarget.reservation) {
+                // A cast that waits for a pairing code holds the lock until the user answers.
+                SendspinPairing.cancel()
                 reservedDevice = null
                 ++reservation
             } else {

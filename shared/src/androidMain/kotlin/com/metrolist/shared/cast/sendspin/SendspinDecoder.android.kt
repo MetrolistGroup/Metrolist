@@ -38,6 +38,10 @@ private class ExtractorPcm(
     private var decoder: PacketDecoder? = null
     private var isDone = false
 
+    // Android 7 drops what the data source throws and reports the end of the track instead.
+    @Volatile
+    private var inputFailure: IOException? = null
+
     init {
         try {
             extractor.setDataSource(
@@ -51,7 +55,7 @@ private class ExtractorPcm(
                         try {
                             input.read(position, buffer, offset, size)
                         } catch (error: Exception) {
-                            throw IOException("Media input failed", error)
+                            throw IOException("Media input failed", error).also { inputFailure = it }
                         }
 
                     override fun getSize(): Long {
@@ -118,6 +122,7 @@ private class ExtractorPcm(
         while (decoded.isEmpty()) {
             if (isDone) return -1
             if (!checkNotNull(decoder).decodeNext()) {
+                inputFailure?.let { throw it }
                 isDone = true
                 resampler?.end()
             }

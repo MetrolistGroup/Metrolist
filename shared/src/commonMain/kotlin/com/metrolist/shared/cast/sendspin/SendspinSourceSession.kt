@@ -514,7 +514,6 @@ internal class SendspinSourceSession(
         var capturedAt = sendspinNowUs()
         var idleSince: Long? = null
         while (true) {
-            val generation = state.value.mediaGeneration
             val current = track
             val isPlaying = state.value.isPlaying
             var chunk: ShortArray? = null
@@ -522,13 +521,13 @@ internal class SendspinSourceSession(
                 val result = current.chunks.tryReceive()
                 chunk = result.getOrNull()
                 if (chunk != null) current.playedChunks++
-                // A new track may have replaced this one since the loop read it.
-                if (result.isClosed && track === current) {
-                    mutableState.update {
-                        if (it.mediaGeneration == generation) {
-                            it.copy(isPlaying = false, isBuffering = false, positionMs = it.durationMs, hasEnded = true)
-                        } else {
-                            it
+                if (result.isClosed) {
+                    control.withLock {
+                        // A seek or a new track may have replaced this one since the loop read it.
+                        if (track === current) {
+                            mutableState.update {
+                                it.copy(isPlaying = false, isBuffering = false, positionMs = it.durationMs, hasEnded = true)
+                            }
                         }
                     }
                 } else if (state.value.isBuffering != (chunk == null)) {

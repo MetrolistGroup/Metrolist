@@ -15,8 +15,8 @@ Metrolist does not advertise a Sendspin server. A speaker that only connects to 
 
 Other cast protocols hand the receiver a URL. Sendspin receives the audio itself, so the session reads the track from the local cast proxy, decodes it to 16-bit stereo and sends chunks of 20 ms.
 
-- Speakers get the first format they list that Metrolist can produce: FLAC or PCM at 44.1 or 48 kHz, with 16 or 24 bits. A speaker can ask for another format while it plays. Audio is sent at most 30 seconds ahead and never beyond the buffer size the speaker reports.
-- Servers get 48 kHz FLAC in real time. Pausing sends silence, and after five seconds Metrolist reports that its input has no signal.
+- Metrolist produces FLAC or PCM at 44.1 or 48 kHz, with 16 or 24 bits. A speaker gets the format it asks for, also while it plays, or else the first one it lists. Formats whose chunks do not fit its buffer are skipped. Audio is sent at most 30 seconds ahead and never beyond the buffer size the speaker reports.
+- Servers get 48 kHz FLAC in real time. Pausing sends silence and reports that the input has no signal. After the end of a track that report comes five seconds later.
 - Android decodes Opus with the bundled libopus and everything else with `MediaCodec`. Desktop uses FFmpeg. iOS uses `AVAssetReader`, which reads only local files, so the session copies each track to a temporary file first and asks YouTube for AAC.
 
 A volume change goes to the speaker when it supports one. For a server, Metrolist changes the volume of the audio it sends.
