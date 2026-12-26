@@ -863,10 +863,15 @@ class MusicService :
             if (!sleepTimerController.isStopAfterCurrentSong) queueCoordinator.tryStartPreloadedNextAtEof(completedInstance)
         }
         serviceScope.launch {
-            player.wantsPlaybackState
-                .drop(1)
-                .collect { playing ->
-                    if (!playing) return@collect
+            var wasRequested = player.wantsPlaybackState.value
+            var pendingStart = false
+            combine(player.wantsPlaybackState, player.isPlaying) { requested, playing -> requested to playing }
+                .collect { (requested, playing) ->
+                    if (requested && !wasRequested && !playing) pendingStart = true
+                    if (!requested) pendingStart = false
+                    wasRequested = requested
+                    if (!pendingStart || !playing) return@collect
+                    pendingStart = false
                     if (castManager.state.value.isConnected || AndroidDeviceConnect.manager.remote.isFollowing) return@collect
                     val settings = Settings.shared
                     val start =

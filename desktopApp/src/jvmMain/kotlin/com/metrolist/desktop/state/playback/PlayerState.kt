@@ -1280,6 +1280,7 @@ object PlayerState {
                 attachBackgroundVideoResource(song, generation)
             }
         }
+        startAutomaticSleepTimerIfPending()
     }
 
     internal fun markVideoUnavailable() {
@@ -1355,6 +1356,7 @@ object PlayerState {
                     originalCategory,
                 ) && failureSkipBudget.tryAdvance(playbackTransitionGeneration)
         val generation = playbackTransitionGeneration
+        clearAutomaticSleepTimerPendingStart()
         transitions.cancel()
         player.pause()
         isPlaybackResolving = false
@@ -1504,28 +1506,18 @@ object PlayerState {
         scope.launch { playbackUiVisible.collect(player::setProgressUiVisible) }
         scope.launch { playbackUiVisible.collect(DiscordRpcManager::setForeground) }
         scope.launch {
-            var wasPlaying = false
-            combine(desiredPlayback, player.isPlaying) { desired, playing -> desired && playing }
+            player.isPlaying.collect { playing ->
+                if (playing) startAutomaticSleepTimerIfPending()
+            }
+        }
+        scope.launch {
+            combine(castManager.state, deviceConnect.state) { cast, _ -> cast.isConnected || deviceConnect.isFollowing }
                 .distinctUntilChanged()
-                .collect { playing ->
-                    val started = playing && !wasPlaying
-                    wasPlaying = playing
-                    if (!started) return@collect
-                    if (castManager.state.value.isConnected || deviceConnect.isFollowing) return@collect
-                    val settings = Settings.shared
-                    val start =
-                        automaticSleepTimerStart(
-                            enabled = settings.automaticSleepTimerEnabled,
-                            timerActive = sleepTimerEnabled,
-                            schedule = settings.automaticSleepTimerSchedule,
-                            defaults = settings.sleepTimerDefaults,
-                        ) ?: return@collect
-                    startSleepTimer(
-                        start.durationMs,
-                        stopAfterCurrentSong = false,
-                        fadeOut = start.fadeOut,
-                        finishCurrentSong = start.finishCurrentSong,
-                    )
+                .collect { remote ->
+                    if (remote) {
+                        clearAutomaticSleepTimerPendingStart()
+                        if (sleepTimerAutomatic) clearSleepTimer()
+                    }
                 }
         }
         scope.launch {
@@ -3068,8 +3060,41 @@ object PlayerState {
     internal var sleepTimerJob: Job? = null
     private var sleepTimerPlaylistJob: Job? = null
     private var sleepTimerGain = 1f
+    private var sleepTimerAutomatic = false
+    private var automaticSleepTimerPendingStart = false
     var sleepTimerFadeOut by mutableStateOf(false)
         private set
+
+    private fun markAutomaticSleepTimerStart() {
+        if (castManager.state.value.isConnected || deviceConnect.isFollowing) return
+        automaticSleepTimerPendingStart = true
+    }
+
+    private fun clearAutomaticSleepTimerPendingStart() {
+        automaticSleepTimerPendingStart = false
+    }
+
+    private fun startAutomaticSleepTimerIfPending() {
+        if (!automaticSleepTimerPendingStart || !player.isPlaying.value) return
+        automaticSleepTimerPendingStart = false
+        if (castManager.state.value.isConnected || deviceConnect.isFollowing) return
+        val settings = Settings.shared
+        val start =
+            automaticSleepTimerStart(
+                enabled = settings.automaticSleepTimerEnabled,
+                timerActive = sleepTimerEnabled,
+                schedule = settings.automaticSleepTimerSchedule,
+                defaults = settings.sleepTimerDefaults,
+            ) ?: return
+        startSleepTimer(
+            start.durationMs,
+            stopAfterCurrentSong = false,
+            fadeOut = start.fadeOut,
+            finishCurrentSong = start.finishCurrentSong,
+            automatic = true,
+        )
+    }
+
     private val castTimerVolume = DesktopSleepTimerCastVolume()
 
     private val related =
@@ -3654,6 +3679,7 @@ object PlayerState {
             expectedReplacementGeneration == null || playbackReplacementGeneration == expectedReplacementGeneration
 
         desiredPlayback.value = !startPaused
+        if (!startPaused) markAutomaticSleepTimerStart()
         playbackTransitionJob =
             scope.launch {
                 if (!isCurrentPlaybackTransition(generation) || !isAllowedByReplacement()) return@launch
@@ -3767,8 +3793,10 @@ object PlayerState {
                         }
                     if (played && commitPlaybackHistory(playableTrack)) {
                         attachBackgroundVideoResource(playableTrack, generation)
+                        startAutomaticSleepTimerIfPending()
                         Logger.i("PlayerState", "Started local playback")
                     } else if (!played && isCurrentPlaybackTransition(generation)) {
+                        clearAutomaticSleepTimerPendingStart()
                         video.setResolving(false)
                     }
                 } else if (cachedResource != null) {
@@ -3781,8 +3809,10 @@ object PlayerState {
                         }
                     if (played && commitPlaybackHistory(playableTrack)) {
                         attachBackgroundVideoResource(playableTrack, generation)
+                        startAutomaticSleepTimerIfPending()
                         Logger.i("PlayerState", "Started cached playback")
                     } else if (!played && isCurrentPlaybackTransition(generation)) {
+                        clearAutomaticSleepTimerPendingStart()
                         video.setResolving(false)
                     }
                 } else {
@@ -3813,7 +3843,10 @@ object PlayerState {
                             onTrackPlaybackStarted(liveTrack, resource, generation)
                             Logger.i("PlayerState", "Started playback")
                         }
-                        if (!played && isCurrentPlaybackTransition(generation)) video.setResolving(false)
+                        if (!played && isCurrentPlaybackTransition(generation)) {
+                            clearAutomaticSleepTimerPendingStart()
+                            video.setResolving(false)
+                        }
                     } else if (isCurrentPlaybackTransition(generation)) {
                         video.setResolving(false)
                     }
@@ -4169,6 +4202,9 @@ object PlayerState {
             } else {
                 localSongChangeStartsPlayback()
             }
+        if (!fromEOF && !fromFailure && !fromListenTogether && startPlaying) {
+            markAutomaticSleepTimerStart()
+        }
         if (!castManager.state.value.isConnected && !fromEOF && queue.peekNext()?.let(::isSongBlocked) != true &&
             transitions.promoteNext(startPlaying) {
                 beginPlaybackTransition(preservePreparedNext = true)
@@ -4178,6 +4214,7 @@ object PlayerState {
         ) {
             isPlaybackResolving = false
             playbackTransitions.finish(playbackTransitionGeneration)
+            startAutomaticSleepTimerIfPending()
             val resource = player.currentPlaybackResource.value
             val song = player.currentSong.value
             if (resource?.hasVideo == true && song != null) {
@@ -4380,6 +4417,9 @@ object PlayerState {
         val restartPosition = desktopPreviousRestartPosition(pendingResumePosition, currentPos, isLive, previousIndex != null)
         val generation = beginPlaybackTransition(resumePosition = restartPosition, preserveCast = true)
         desiredPlayback.value = startPlaying
+        if (!fromListenTogether && startPlaying && (previousIndex != null || isLive)) {
+            markAutomaticSleepTimerStart()
+        }
         playbackTransitionJob =
             scope.launch {
                 val previous = if (isLive || currentPos <= 3_000L) previousIndex?.let(queue::skipTo) else null
@@ -4504,6 +4544,7 @@ object PlayerState {
         sleepTimerTimeLeftMs.value = 0L
         sleepTimerStopAtEndOfPlaylist = true
         sleepTimerFadeOut = fadeOut
+        sleepTimerAutomatic = false
         sleepTimerEnabled = true
     }
 
@@ -4514,6 +4555,7 @@ object PlayerState {
         finishCurrentSong: Boolean = false,
         stopAtEndOfPlaylist: Boolean = false,
         cancelTransition: Boolean = true,
+        automatic: Boolean = false,
     ) {
         if (isListenTogetherGuest() || (!stopAfterCurrentSong && durationMs <= 0L)) return
         if (!stopAtEndOfPlaylist) {
@@ -4526,6 +4568,7 @@ object PlayerState {
         sleepTimerStopAtEndOfPlaylist = stopAtEndOfPlaylist
         sleepTimerFinishCurrentSong = finishCurrentSong
         sleepTimerFadeOut = fadeOut
+        sleepTimerAutomatic = automatic
         sleepTimerEnabled = true
         if (stopAfterCurrentSong) {
             // Without a cancel, sleepTimerStopAfterCurrentSong still blocks preparing the song after this one.
@@ -4552,8 +4595,17 @@ object PlayerState {
                     applyGain = ::applySleepTimerGain,
                     finishCurrentSong = finishCurrentSong,
                 )
+                if (sleepTimerAutomatic && (castManager.state.value.isConnected || deviceConnect.isFollowing)) {
+                    clearSleepTimer()
+                    return@launch
+                }
                 if (finishCurrentSong) {
-                    startSleepTimer(0L, stopAfterCurrentSong = true, fadeOut = fadeOut)
+                    startSleepTimer(
+                        0L,
+                        stopAfterCurrentSong = true,
+                        fadeOut = fadeOut,
+                        automatic = sleepTimerAutomatic,
+                    )
                 } else {
                     if (castManager.state.value.isConnected) {
                         _explicitPlaybackGeneration.updateAndGet { it + 1 }
@@ -4593,6 +4645,7 @@ object PlayerState {
         sleepTimerFinishCurrentSong = false
         sleepTimerStopAtEndOfPlaylist = false
         sleepTimerFadeOut = false
+        sleepTimerAutomatic = false
         applySleepTimerGain(1f)
     }
 
@@ -4930,6 +4983,7 @@ object PlayerState {
         if (isListenTogetherGuest() || isSongBlocked(song)) return
 
         cancelCrossfadeForManualAction()
+        if (startPlaying) markAutomaticSleepTimerStart()
         playbackTransitionJob =
             radioPlayback.start(
                 song,
@@ -5066,7 +5120,10 @@ object PlayerState {
             return
         }
         cancelCrossfadeForManualAction()
+        val previousDesiredPlayback = desiredPlayback.value
         val generation = beginPlaybackTransition(preserveCast = true)
+        desiredPlayback.value = true
+        markAutomaticSleepTimerStart()
         initialRecommendationsGeneration = generation
         playbackTransitionJob =
             scope.launch {
@@ -5112,24 +5169,34 @@ object PlayerState {
                                 ?.firstOrNull { it.id == videoId }
                             ?: run {
                                 if (isCurrentPlaybackTransition(generation)) {
+                                    clearAutomaticSleepTimerPendingStart()
+                                    if (!previousDesiredPlayback) desiredPlayback.value = false
                                     reportPlayerError(getString(Res.string.playback_error_track_not_found))
                                 }
                                 return@launch
                             }
-                    if (!isCurrentPlaybackTransition(generation) || isSongBlocked(target)) return@launch
+                    if (!isCurrentPlaybackTransition(generation)) return@launch
+                    if (isSongBlocked(target)) {
+                        clearAutomaticSleepTimerPendingStart()
+                        if (!previousDesiredPlayback) desiredPlayback.value = false
+                        return@launch
+                    }
                     if (isCurrentPlaybackTransition(generation)) {
                         replaceQueue(listOf(target), 0)
                         if (playCastTrack(target, generation, true)) {
+                            clearAutomaticSleepTimerPendingStart()
                             val songs = recommendations.await()
                             if (Settings.shared.autoLoadMore) appendRadioRecommendations(songs, generation)
                             return@launch
                         }
                         val resource = withContext(Dispatchers.IO) { fetchPlaybackResource(target, showError = false) }
                         if (resource != null && isCurrentPlaybackTransition(generation)) {
-                            withContext(Dispatchers.IO) { player.play(target, resource) }
-                            onTrackPlaybackStarted(target, resource, generation)
-                            desiredPlayback.value = true
+                            val startPaused = !playbackTransitions.playbackIntent(desiredPlayback.value)
+                            withContext(Dispatchers.IO) { player.play(target, resource, startPaused = startPaused) }
+                            onTrackPlaybackStarted(target, resource, generation, startedPlaying = !startPaused)
                         } else if (resource == null && isCurrentPlaybackTransition(generation)) {
+                            clearAutomaticSleepTimerPendingStart()
+                            if (!previousDesiredPlayback) desiredPlayback.value = false
                             reportPlayerError(getString(Res.string.playback_error_unable_to_play_link))
                         }
                     }
@@ -5139,6 +5206,8 @@ object PlayerState {
                     throw error
                 } catch (_: Exception) {
                     if (isCurrentPlaybackTransition(generation)) {
+                        clearAutomaticSleepTimerPendingStart()
+                        if (!previousDesiredPlayback) desiredPlayback.value = false
                         reportPlayerError(getString(Res.string.playback_error_unable_to_play_link))
                     }
                 }
@@ -5223,6 +5292,7 @@ object PlayerState {
         playbackTransitionJob?.cancel()
         playbackTransitionJob = null
         isPlaybackResolving = false
+        clearAutomaticSleepTimerPendingStart()
         cancelCrossfadeForManualAction()
         if (castManager.state.value.isConnected) scope.launch { castManager.stop() }
         flushPodcastProgress()
@@ -5240,6 +5310,7 @@ object PlayerState {
     private fun playInternal() {
         clearPendingResumePrompt()
         desiredPlayback.value = true
+        if (!player.isPlaying.value) markAutomaticSleepTimerStart()
         if (castManager.state.value.isConnected) {
             castPlayback.setPlaying(true)
             return
@@ -5267,6 +5338,7 @@ object PlayerState {
     private fun pauseInternal() {
         clearPendingResumePrompt()
         desiredPlayback.value = false
+        clearAutomaticSleepTimerPendingStart()
         if (castManager.state.value.isConnected) {
             castPlayback.setPlaying(false)
             return

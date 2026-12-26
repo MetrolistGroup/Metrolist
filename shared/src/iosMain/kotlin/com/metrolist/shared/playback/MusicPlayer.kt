@@ -274,6 +274,12 @@ class MusicPlayer internal constructor(
         updateNowPlayingInfo()
     }
 
+    private fun notifyPlaybackStartedIfPending(instanceId: Long = playbackInstanceId) {
+        if (instanceId == 0L || pendingPlaybackStartNotificationInstanceId != instanceId) return
+        pendingPlaybackStartNotificationInstanceId = 0L
+        onPlaybackStarted?.invoke()
+    }
+
     internal val sabrPreparationFailures = MutableSharedFlow<IosAudioCaptureFailure>(extraBufferCapacity = 8)
     private val playbackCommandEvents = MutableStateFlow(0L)
     internal val playbackCommands = playbackCommandEvents.asStateFlow()
@@ -418,6 +424,7 @@ class MusicPlayer internal constructor(
         get() = crossfadeStartMs != null || crossfadeAwaitingIncoming || fadingOut != null || bridgeOverlap != null
     private var resourceReloadGeneration = 0L
     private var isResourceReloadSeekPending = false
+    private var pendingPlaybackStartNotificationInstanceId = 0L
     private var audioProcessingReady = true
     private var audioTapInstalled = false
     private var audioTapAttempted = false
@@ -1147,7 +1154,10 @@ class MusicPlayer internal constructor(
         pauseOnMute.cancelResume()
         val wasPlaying = wantsPlayback
         val positionMs = if (preservePlaybackInstance) currentPositionMs() else startPositionMs.coerceAtLeast(0L)
-        if (!preservePlaybackInstance) _loadError.value = null
+        if (!preservePlaybackInstance) {
+            pendingPlaybackStartNotificationInstanceId = 0L
+            _loadError.value = null
+        }
 
         val nsUrl =
             NSURL.URLWithString(url) ?: run {
@@ -1193,6 +1203,9 @@ class MusicPlayer internal constructor(
             cleanupItemObservers()
             playbackInstanceId = ++nextPlaybackInstanceId
             playbackInstanceFlow.value = playbackInstanceId to song
+            if (startPlaying && !wasPlaying && notifyPlaybackStart) {
+                pendingPlaybackStartNotificationInstanceId = playbackInstanceId
+            }
             _currentPosition.value = positionMs
         } else {
             if (resourceReloadFallback == null) {
@@ -1246,6 +1259,7 @@ class MusicPlayer internal constructor(
                 restoreReloadFallback(fallback)
             } else {
                 _loadError.value = "unsupported-audio-representation"
+                if (!preservePlaybackInstance) pendingPlaybackStartNotificationInstanceId = 0L
             }
             return false
         }
@@ -1304,6 +1318,7 @@ class MusicPlayer internal constructor(
                         configureAudioSession()
                         player.play()
                         if (_playbackSpeed.value != 1f) player.rate = _playbackSpeed.value
+                        notifyPlaybackStartedIfPending()
                     }
                 }
             }
@@ -1343,6 +1358,7 @@ class MusicPlayer internal constructor(
                             configureAudioSession()
                             player.play()
                             if (_playbackSpeed.value != 1f) player.rate = _playbackSpeed.value
+                            notifyPlaybackStartedIfPending(instanceId)
                         }
                     }
                 }
@@ -1355,7 +1371,8 @@ class MusicPlayer internal constructor(
             }
             _currentPosition.value = positionMs
         } else {
-            if (startPlaying && audioProcessingReady) {
+            val startedNative = startPlaying && audioProcessingReady
+            if (startedNative) {
                 configureAudioSession()
                 player.play()
                 if (_playbackSpeed.value != 1f) player.rate = _playbackSpeed.value
@@ -1364,11 +1381,9 @@ class MusicPlayer internal constructor(
             }
             wantsPlayback = startPlaying
             _isPlaying.value = startPlaying
+            if (startedNative) notifyPlaybackStartedIfPending()
         }
         updateNowPlayingInfo()
-        if (!preservePlaybackInstance && startPlaying && !wasPlaying && notifyPlaybackStart) {
-            onPlaybackStarted?.invoke()
-        }
         return true
     }
 
@@ -1526,6 +1541,7 @@ class MusicPlayer internal constructor(
     fun pause() {
         val _ = completeCrossfadeBridge()
         playbackCommandEvents.update { it + 1 }
+        pendingPlaybackStartNotificationInstanceId = 0L
         failedPlaybackWanted = false
         _currentPosition.value = currentPositionMs()
         pauseOnMute.cancelResume()
@@ -1590,8 +1606,10 @@ class MusicPlayer internal constructor(
         if (isResourceReloadSeekPending || !audioProcessingReady) {
             wantsPlayback = true
             _isPlaying.value = true
+            if (!wasPlaying && playbackInstanceId > 0L) {
+                pendingPlaybackStartNotificationInstanceId = playbackInstanceId
+            }
             updateNowPlayingInfo()
-            if (!wasPlaying) onPlaybackStarted?.invoke()
             return
         }
         configureAudioSession()
@@ -1602,7 +1620,15 @@ class MusicPlayer internal constructor(
         wantsPlayback = true
         _isPlaying.value = true
         updateNowPlayingInfo()
-        if (!wasPlaying) onPlaybackStarted?.invoke()
+        if (!wasPlaying) {
+            pendingPlaybackStartNotificationInstanceId =
+                if (playbackInstanceId > 0L) playbackInstanceId else pendingPlaybackStartNotificationInstanceId
+            if (pendingPlaybackStartNotificationInstanceId != 0L) {
+                notifyPlaybackStartedIfPending()
+            } else {
+                onPlaybackStarted?.invoke()
+            }
+        }
     }
 
     internal fun outputVolumeChanged() {
@@ -1619,6 +1645,7 @@ class MusicPlayer internal constructor(
 
     fun stop() {
         pendingEofPlaybackInstanceId = null
+        pendingPlaybackStartNotificationInstanceId = 0L
         didEmitEof = false
         pauseOnMute.cancelResume()
         readinessFlow.value = PlaybackReadiness.IDLE
@@ -1716,6 +1743,7 @@ class MusicPlayer internal constructor(
                 if (resumeAfterReloadSeek && wantsPlayback) {
                     configureAudioSession()
                     player.play()
+                    notifyPlaybackStartedIfPending()
                 }
                 if (wantsPlayback && _playbackSpeed.value != 1f) {
                     player.rate = _playbackSpeed.value
@@ -3068,6 +3096,7 @@ class MusicPlayer internal constructor(
                         configureAudioSession()
                         player.play()
                         if (_playbackSpeed.value != 1f) player.rate = _playbackSpeed.value
+                        notifyPlaybackStartedIfPending(instanceId)
                     }
                 }
             }
@@ -3077,6 +3106,7 @@ class MusicPlayer internal constructor(
                 configureAudioSession()
                 player.play()
                 if (_playbackSpeed.value != 1f) player.rate = _playbackSpeed.value
+                notifyPlaybackStartedIfPending(instanceId)
             }
         }
         playbackReporter.onPlaybackRecovered(
@@ -3182,6 +3212,7 @@ class MusicPlayer internal constructor(
                     .take(4)
                     .joinToString(prefix = "playback-failed", separator = "") { " ${it.domain}:${it.code}" }
             readinessFlow.value = PlaybackReadiness.FAILED
+            pendingPlaybackStartNotificationInstanceId = 0L
             cancelPreparedPlayback()
             player.pause()
             wantsPlayback = false
