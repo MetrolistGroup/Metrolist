@@ -291,6 +291,8 @@ After a crash, restart the app once so the previous-exit diagnostic is written. 
 
 If Windows media controls do not appear, look for `SystemMediaManager` warnings in `app.log`. They name the Windows call that failed and its error code. Nucleus itself reports nothing.
 
+Windows delivers media commands to the COM apartment of the thread that registered the callback. `SystemMediaManager` registers from a new thread, because on a pooled thread left in a single-threaded apartment Windows accepts the commands and they never arrive.
+
 ### Account sync failures
 
 For an empty library, capture startup, one library refresh and one title click in `app.log`. `DesktopAuth` records credential availability, the account index and whether a channel identity exists. `Account browse` records the endpoint, HTTP status, continuation stage and auth availability. `LibrarySync` records completeness and item counts. `Song album` and `Album browse` record the supplied/resolved IDs and the failing parse or track stage. These records omit cookies, visitor data, account names, emails and response bodies. Collect the log after normal shutdown or export so buffered records reach disk.

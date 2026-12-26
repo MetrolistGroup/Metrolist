@@ -22,6 +22,7 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.asCoroutineDispatcher
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
@@ -30,6 +31,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
+import java.util.concurrent.Executors
 
 object SystemMediaManager {
     private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -51,14 +53,20 @@ object SystemMediaManager {
                                 AppLogger.warning("SystemMediaManager", "The media control library is unavailable")
                                 return@withLock false
                             }
-                            MediaControlService.configure(
-                                dbusName = "org.mpris.MediaPlayer2.metrolist",
-                                displayName = getString(Res.string.app_name),
-                            )
-                            MediaControlService.attach { event ->
-                                scope.launch(Dispatchers.Main) { handle(event) }
+                            // Windows delivers media commands to the COM apartment that registered the callback. A pooled thread
+                            // left in a single-threaded apartment pumps no messages, so commands sent to it are lost.
+                            Executors.newSingleThreadExecutor().asCoroutineDispatcher().use { newThread ->
+                                withContext(newThread) {
+                                    MediaControlService.configure(
+                                        dbusName = "org.mpris.MediaPlayer2.metrolist",
+                                        displayName = getString(Res.string.app_name),
+                                    )
+                                    MediaControlService.attach { event ->
+                                        scope.launch(Dispatchers.Main) { handle(event) }
+                                    }
+                                    logWindowsMediaControlFailure()
+                                }
                             }
-                            logWindowsMediaControlFailure()
                             true
                         }
                     }
