@@ -16,6 +16,7 @@ import com.metrolist.innertubex.extraction.strategy.PlaybackClientCatalog
 import com.metrolist.innertubex.extraction.strategy.PlaybackTransport
 import com.metrolist.innertubex.extraction.streamingTokenSupplier
 import com.metrolist.innertubex.models.YouTubeClient
+import com.metrolist.shared.api.MusicMembership
 import com.metrolist.shared.api.PLAYER_NEXT_RESPONSE_LIMIT
 import com.metrolist.shared.api.YouTubeResponseParser.asObject
 import com.metrolist.shared.api.YouTubeResponseParser.primitiveText
@@ -25,6 +26,7 @@ import com.metrolist.shared.api.musicvideo.CounterpartPositionMap
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.api.musicvideo.MusicVideoResult
 import com.metrolist.shared.auth.isDelegationInstallationOf
+import com.metrolist.shared.auth.musicMembership
 import com.metrolist.shared.deviceconnect.DeviceCrypto
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
@@ -75,6 +77,20 @@ import kotlin.io.encoding.Base64
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
 
+/** Whether automatic playback may start with the tokenless visionOS client on this platform. */
+internal expect val playbackStartsTokenless: Boolean
+
+/**
+ * Whether automatic audio starts with the tokenless client. That client is anonymous, so it would take the higher bitrate
+ * of a Premium account away. An account counts as Premium until YouTube Music offers it a subscription.
+ */
+fun InnerTube.startsWithTokenlessAudio(audioQuality: AudioQuality): Boolean {
+    if (!playbackStartsTokenless) return false
+    if (audioQuality == AudioQuality.LOW) return true
+    val session = sessionSnapshot()
+    return !hasSapCookieAuth(session) || session.musicMembership() == MusicMembership.FREE
+}
+
 private val hlsBandwidthPattern = Regex("""(?:#EXT-X-STREAM-INF:|,)BANDWIDTH=(\d+)""")
 private val hlsResolutionPattern = Regex("""RESOLUTION=(\d+)x(\d+)""")
 private val hlsCodecsPattern = Regex("""CODECS="([^"]+)"""")
@@ -109,7 +125,9 @@ class DefaultStreamResolver(
         private const val DIRECT_AUDIO_TIMEOUT_MS = 5_000L
 
         private const val PREFERRED_CLIENT_TIMEOUT_MS = 20_000L
-        private val CUTOFF_PROFILES = setOf("VISIONOS_0_1__nopo", "VISIONOS_SABR__nopo")
+
+        // YouTube ends this client's media after about a minute for some visitor IDs.
+        private val CUTOFF_PROFILES = setOf("VISIONOS_SABR__nopo")
         private const val TOKENLESS_AUDIO_TIMEOUT_MS = 8_000L
     }
 
@@ -122,6 +140,8 @@ class DefaultStreamResolver(
         val excludedProfiles: Set<String>,
         val sourceDurationSeconds: Long?,
         val sourceIsLive: Boolean,
+        // An upgrade to Premium must not reuse streams of the anonymous client.
+        val freeAccount: Boolean,
     )
 
     private data class FailureKey(
@@ -167,10 +187,10 @@ class DefaultStreamResolver(
         }
     }
 
-    override suspend fun prewarm() {
+    override suspend fun prewarm(mintPoToken: Boolean) {
         val startTime = Clock.System.now().toEpochMilliseconds()
         try {
-            currentExtractionCooldown().run(resetOnSuccess = false) { extractor.prewarm() }
+            currentExtractionCooldown().run(resetOnSuccess = false) { extractor.prewarm(mintPoToken) }
             YtLogger.d(TAG, "prewarm done elapsed=${Clock.System.now().toEpochMilliseconds() - startTime}ms")
         } catch (e: CancellationException) {
             throw e
@@ -440,6 +460,7 @@ class DefaultStreamResolver(
                 excludedProfiles,
                 sourceSong?.duration?.takeIf { it > 0L },
                 sourceSong?.isLive == true,
+                freeAccount = session.musicMembership() == MusicMembership.FREE,
             )
         val nowMs = Clock.System.now().toEpochMilliseconds()
         var flightMap = if (refresh) refreshFlights else normalFlights
@@ -803,7 +824,12 @@ class DefaultStreamResolver(
             if (extractHints.playbackClientOverrideId == null ||
                 extractHints.playbackClientOverrideId == PlaybackClientCatalog.SABR_FIRST_ID
             ) {
-                CUTOFF_PROFILES
+                if (innerTube.startsWithTokenlessAudio(audioQuality)) {
+                    CUTOFF_PROFILES
+                } else {
+                    CUTOFF_PROFILES +
+                        WebPoTokenHealth.TOKENLESS_AUDIO_PROFILE
+                }
             } else {
                 emptySet()
             }

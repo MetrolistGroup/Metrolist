@@ -983,7 +983,7 @@ class CastProtocolTest {
 
                         override suspend fun refreshPlayerConfigAfterStreamRejection(): Boolean = false
 
-                        override suspend fun prewarm() = Unit
+                        override suspend fun prewarm(mintPoToken: Boolean) = Unit
                     }
                 val resolved =
                     resolveCastResource(

@@ -61,7 +61,10 @@ class PlaylistImportManager(
 
         class Failed(
             override val track: CsvTrack,
+            val errorKey: ImportErrorKey,
         ) : TrackResolution
+
+        val isSearchLimited: Boolean get() = (this as? Failed)?.errorKey == ImportErrorKey.SearchLimited
     }
 
     class Resolution internal constructor(
@@ -73,16 +76,53 @@ class PlaylistImportManager(
         val unmatched get() = outcomes.mapNotNull { (it as? TrackResolution.Unmatched)?.track }
         val failed get() = outcomes.mapNotNull { (it as? TrackResolution.Failed)?.track }
         val hasFailures get() = outcomes.any { it is TrackResolution.Failed }
+
+        /** YouTube refused searches until the pauses ran out, so another import can find more. */
+        val searchLimited get() = outcomes.any(TrackResolution::isSearchLimited)
+
+        /** Why nothing could be imported, once [matches] is empty. */
+        val errorKey: ImportErrorKey
+            get() =
+                when {
+                    searchLimited -> ImportErrorKey.SearchLimited
+                    hasFailures -> ImportErrorKey.ResolutionFailed
+                    else -> ImportErrorKey.NoLibraryMatches
+                }
+    }
+
+    private inner class Limiters(
+        onPaused: (Boolean) -> Unit,
+    ) {
+        // One of them can still be waiting when the other one continues.
+        val search: SearchLimiter = searchLimits.forImport { onPaused(paused) }
+        val lookup: SearchLimiter = lookupLimits.forImport { onPaused(paused) }
+        val paused: Boolean get() = search.paused || lookup.paused
+
+        suspend fun lookupRecording(id: String): SongItem? =
+            try {
+                lookup.run { repository.getSongMetadataForImport(id) }
+            } catch (error: ImportException) {
+                if (error.errorKey != ImportErrorKey.ResolutionFailed && error.errorKey != ImportErrorKey.SearchLimited) throw error
+                repository.getOfflineSongForImport(id) ?: throw error
+            }
+
+        suspend fun searchRecordings(query: String): List<SongItem> =
+            search.run {
+                val page = repository.searchFiltered(query, SearchFilter.SONG, allowOfflineFallback = false)
+                if (page.onlineSearchFailed) throw ImportException(ImportErrorKey.ResolutionFailed)
+                page.items.filterIsInstance<SongItem>()
+            }
     }
 
     suspend fun resolveImportTracks(
         tracks: List<CsvTrack>,
         destination: Destination?,
         provider: ImportSourceType?,
+        onSearchPaused: (Boolean) -> Unit = {},
         onProgress: (resolved: Int, total: Int, currentTrack: CsvTrack?) -> Unit = { _, _, _ -> },
     ): Resolution {
         val session = repository.playbackTrackingSession()
-        return Resolution(resolveRows(tracks, destination, provider, session, onProgress, ::resolveOccurrence), session)
+        return Resolution(resolveRows(tracks, destination, provider, session, onSearchPaused, onProgress, ::resolveOccurrence), session)
     }
 
     /** Read-only matching. Keep misses, failures and repeated occurrences in their original order. */
@@ -91,6 +131,7 @@ class PlaylistImportManager(
         destination: Destination,
         provider: ImportSourceType?,
         selectedIds: List<String?> = emptyList(),
+        onSearchPaused: (Boolean) -> Unit = {},
         onProgress: (resolved: Int, total: Int, currentTrack: CsvTrack?) -> Unit = { _, _, _ -> },
     ): List<TrackReview> {
         require(selectedIds.isEmpty() || selectedIds.size == tracks.size)
@@ -105,11 +146,18 @@ class PlaylistImportManager(
                     track.copy(videoId = id, directReference = null, isResolvedLocalReference = false)
                 }
             }
-        return resolveRows(requests, destination, provider, repository.playbackTrackingSession(), onProgress) { track, cached ->
+        return resolveRows(
+            requests,
+            destination,
+            provider,
+            repository.playbackTrackingSession(),
+            onSearchPaused,
+            onProgress,
+        ) { track, cached, limiters ->
             if (track.isResolvedLocalReference) {
-                TrackReview.direct(track, resolveTrack(track, cached))
+                TrackReview.direct(track, resolveTrack(track, cached, limiters))
             } else {
-                reviewTrack(track, cached, ::lookupRecording, ::searchRecordings)
+                reviewTrack(track, cached, limiters::lookupRecording, limiters::searchRecordings)
             }
         }.mapIndexed { index, review -> review.copy(source = tracks[index]) }
     }
@@ -143,11 +191,13 @@ class PlaylistImportManager(
         destination: Destination?,
         provider: ImportSourceType?,
         session: PlaybackTrackingSession,
+        onSearchPaused: (Boolean) -> Unit,
         onProgress: (Int, Int, CsvTrack?) -> Unit,
-        resolve: suspend (CsvTrack, SongItem?) -> T,
+        resolve: suspend (CsvTrack, SongItem?, Limiters) -> T,
     ): List<T> =
         coroutineScope {
             if (tracks.size > MAX_PLAYLIST_TRACKS) throw ImportException(ImportErrorKey.TooManyTracks)
+            val limiters = Limiters(onSearchPaused)
             val playlist = (destination as? Destination.EXISTING)?.playlist
             val cached =
                 if (playlist != null && provider != null) {
@@ -177,11 +227,13 @@ class PlaylistImportManager(
                         if (index >= tracks.size) break
                         repository.checkPlaylistSession(session)
                         val track = tracks[index]
-                        val result = resolve(track, cached[track.matchKey()])
+                        val result = resolve(track, cached[track.matchKey()], limiters)
                         progressMutex.withLock {
                             results[index] = result
                             completed++
                             onProgress(completed, tracks.size, track)
+                            // A lookup that was already on its way can finish during a pause.
+                            if (limiters.paused) onSearchPaused(true)
                         }
                     }
                 }
@@ -193,13 +245,15 @@ class PlaylistImportManager(
     private suspend fun resolveOccurrence(
         track: CsvTrack,
         cached: SongItem?,
+        limiters: Limiters,
     ): TrackResolution {
         val song =
             try {
-                resolveTrack(track, cached) ?: return TrackResolution.Unmatched(track)
+                resolveTrack(track, cached, limiters) ?: return TrackResolution.Unmatched(track)
             } catch (error: ImportException) {
-                if (error.errorKey != ImportErrorKey.ResolutionFailed) throw error
-                return TrackResolution.Failed(track)
+                if (error.errorKey != ImportErrorKey.ResolutionFailed && error.errorKey != ImportErrorKey.SearchLimited) throw error
+                // A failed request is different from a successful lookup with no recording.
+                return TrackResolution.Failed(track, error.errorKey)
             }
         val customTitle = track.customTitle?.takeIf(String::isNotBlank)
         val selected =
@@ -433,9 +487,10 @@ class PlaylistImportManager(
             val remoteId = playlist.browseId?.removePrefix("VL")?.takeUnless { playlist.isLocal }
             if (destination !is Destination.EXISTING) recovery?.onPlaylistCreated?.invoke(playlist)
             resumablePlaylist = playlist.takeIf { remoteId != null || destination is Destination.EXISTING }
+            val remoteTokens = if (recovery != null && remoteId != null) mutableMapOf<String, String>() else null
             val remoteCounts =
                 if (shouldLoadRemotePlaylistSongs(remoteId, createdRemotePlaylistId)) {
-                    remoteSongCounts(requireNotNull(remoteId)).toMutableMap()
+                    remoteSongCounts(requireNotNull(remoteId), remoteTokens).toMutableMap()
                 } else {
                     mutableMapOf()
                 }
@@ -488,7 +543,7 @@ class PlaylistImportManager(
                         if (result.isFailure) {
                             // The provider may already have applied some or all of the batch.
                             remoteCounts.clear()
-                            remoteCounts.putAll(remoteSongCounts(remoteId))
+                            remoteCounts.putAll(remoteSongCounts(remoteId, remoteTokens))
                             break
                         }
                         val receipts = result.getOrThrow()
@@ -529,7 +584,9 @@ class PlaylistImportManager(
                 importSongs.forEachIndexed { index, song ->
                     val occurrence = nextOccurrence(song)
                     val addedRemotely = remoteCounts.getOrElse(song.id) { 0 } < occurrence
-                    var setVideoId = recovery?.knownReceipt?.invoke(index) ?: batchReceipts[index]
+                    // A removed copy can be replaced by the same video without changing its count.
+                    var setVideoId =
+                        batchReceipts[index] ?: recovery?.knownReceipt?.invoke(index)?.takeIf { remoteTokens?.get(it) == song.id }
                     if (addedRemotely) {
                         val addResult = addRemoteSong(remoteId, song.id, occurrence, session)
                         if (addResult.isFailure) {
@@ -592,9 +649,10 @@ class PlaylistImportManager(
             )
         } finally {
             // Earlier batches stay committed even if a later batch fails or the import is cancelled.
-            val local = resumablePlaylist
-            if (local?.isLocal == true && importedSongCount > 0) {
-                withContext(NonCancellable) { PlaylistChanges.notifyChanged(local.id) }
+            val saved = resumablePlaylist
+            if (saved != null && importedSongCount > 0 && (saved.isLocal || recovery != null)) {
+                val key = if (saved.isLocal) saved.id else saved.browseId
+                if (key != null) withContext(NonCancellable) { PlaylistChanges.notifyChanged(key) }
             }
         }
     }
@@ -602,6 +660,7 @@ class PlaylistImportManager(
     private suspend fun resolveTrack(
         track: CsvTrack,
         cached: SongItem?,
+        limiters: Limiters,
     ): SongItem? {
         if (track.isResolvedLocalReference) {
             val uri = track.directReference ?: return null
@@ -619,44 +678,34 @@ class PlaylistImportManager(
                 isLocal = true,
             )
         }
-        return matchPlaylistTrack(track, cached, ::lookupRecording, ::searchRecordings)
+        if (track.videoId == null) return recentMatches.getOrFind(track, cached?.id) { findTrack(track, cached, limiters) }
+        return findTrack(track, cached, limiters)
     }
 
-    private suspend fun lookupRecording(id: String): SongItem? =
-        try {
-            retryResolution { repository.getSongMetadataForImport(id) }
-        } catch (error: ImportException) {
-            if (error.errorKey != ImportErrorKey.ResolutionFailed) throw error
-            repository.getOfflineSongForImport(id) ?: throw error
-        }
+    private suspend fun findTrack(
+        track: CsvTrack,
+        cached: SongItem?,
+        limiters: Limiters,
+    ): SongItem? =
+        matchPlaylistTrack(
+            source = track,
+            cached = cached,
+            lookup = limiters::lookupRecording,
+            search = limiters::searchRecordings,
+        )
 
-    private suspend fun searchRecordings(query: String): List<SongItem> =
-        retryResolution {
-            val page = repository.searchFiltered(query, SearchFilter.SONG, allowOfflineFallback = false)
-            if (page.onlineSearchFailed) throw ImportException(ImportErrorKey.ResolutionFailed)
-            page.items.filterIsInstance<SongItem>()
-        }
-
-    private suspend fun <T> retryResolution(request: suspend () -> T): T {
-        var attempt = 0
-        while (true) {
-            try {
-                return request()
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                attempt++
-                if (attempt >= RESOLVE_RETRIES) throw ImportException(ImportErrorKey.ResolutionFailed, error)
-                delay((RESOLVE_RETRY_DELAY_MILLIS * attempt).milliseconds)
-            }
-        }
-    }
-
-    private suspend fun remoteSongCounts(playlistId: String): Map<String, Int> {
+    private suspend fun remoteSongCounts(
+        playlistId: String,
+        tokens: MutableMap<String, String>? = null,
+    ): Map<String, Int> {
+        tokens?.clear()
         val counts = mutableMapOf<String, Int>()
         repository.getPlaylistPages(playlistId, applyContentFilters = false).collect { page ->
             check(!page.isOffline)
-            page.sections.playlistSongOccurrences().forEach { song -> counts[song.id] = counts.getOrElse(song.id) { 0 } + 1 }
+            page.sections.playlistSongOccurrences().forEach { song ->
+                counts[song.id] = counts.getOrElse(song.id) { 0 } + 1
+                song.playlistSetVideoId?.let { tokens?.put(it, song.id) }
+            }
         }
         return counts
     }
@@ -818,6 +867,7 @@ class PlaylistImportManager(
         val isResolvedLocalReference: Boolean = false,
         val album: String = "",
         val durationSeconds: Long? = null,
+        val isExplicit: Boolean? = null,
         val customTitle: String? = null,
         val searchAllowed: Boolean = true,
     ) {
@@ -836,11 +886,14 @@ class PlaylistImportManager(
     }
 
     companion object {
+        /** YouTube limits searches by network address, so every import shares what the last one learned. */
+        private val searchLimits = SearchLimits()
+        private val lookupLimits = SearchLimits()
+        private val recentMatches = RecentMatches()
+
         const val MAX_CSV_CHARACTERS = 50 * 1024 * 1024
         const val MAX_PLAYLIST_TRACKS = 100_000
         private const val RESOLVE_CONCURRENCY = 4
-        private const val RESOLVE_RETRIES = 3
-        private const val RESOLVE_RETRY_DELAY_MILLIS = 500L
         private const val REMOTE_ADD_RETRIES = 2
         private const val REMOTE_ADD_RETRY_DELAY_MILLIS = 500L
 

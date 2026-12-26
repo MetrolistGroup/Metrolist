@@ -157,6 +157,7 @@ internal fun DesktopImportStages(
                                 null,
                                 album = it.album,
                                 durationSeconds = it.durationSeconds,
+                                isExplicit = it.isExplicit,
                             )
                         },
                     destination = destination,

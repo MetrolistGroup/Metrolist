@@ -18,6 +18,7 @@ import com.metrolist.shared.auth.hasSupportedYouTubeAuthCookie
 import com.metrolist.shared.backup.AutoBackupFrequency
 import com.metrolist.shared.constants.ActiveLyricsAboveArtworkKey
 import com.metrolist.shared.constants.ActiveLyricsTextPositionKey
+import com.metrolist.shared.constants.AddToQueueBeforeUpcomingKey
 import com.metrolist.shared.constants.AiSlopBlocklistCacheKey
 import com.metrolist.shared.constants.AiSlopBlocklistUpdatedAtKey
 import com.metrolist.shared.constants.AlbumFilter
@@ -54,6 +55,7 @@ import com.metrolist.shared.constants.AutoBackupLastSuccessEpochKey
 import com.metrolist.shared.constants.AutoDownloadPlaylistAdditionsKey
 import com.metrolist.shared.constants.AutoInstallUpdatesKey
 import com.metrolist.shared.constants.AutoPureBlackKey
+import com.metrolist.shared.constants.AutomixMobileDataKey
 import com.metrolist.shared.constants.BlockAiSlopArtistsKey
 import com.metrolist.shared.constants.BlockedArtistsUndoHintShownKey
 import com.metrolist.shared.constants.BlockedSongsUndoHintShownKey
@@ -114,7 +116,6 @@ import com.metrolist.shared.constants.FloatingNavBarKey
 import com.metrolist.shared.constants.FloatingTopBarKey
 import com.metrolist.shared.constants.ForceBottomNavBarKey
 import com.metrolist.shared.constants.GitHubNTransformConfigUrlKey
-import com.metrolist.shared.constants.GitHubNTransformEnabledKey
 import com.metrolist.shared.constants.GlobalLyricsOffsetMsKey
 import com.metrolist.shared.constants.GridItemSizeKey
 import com.metrolist.shared.constants.HasNewUploadsKey
@@ -169,11 +170,14 @@ import com.metrolist.shared.constants.LyricsYoutubeMusicEnabledKey
 import com.metrolist.shared.constants.MatugenThemeKey
 import com.metrolist.shared.constants.MetroEasterEggUnlockedKey
 import com.metrolist.shared.constants.MinimumSongDurationSecondsKey
+import com.metrolist.shared.constants.MixedPlaylistsJsonKey
 import com.metrolist.shared.constants.MonochromePlayerControlsKey
 import com.metrolist.shared.constants.MultilineSongTitlesKey
+import com.metrolist.shared.constants.MusicMembershipKey
 import com.metrolist.shared.constants.MusicVideoCacheJsonKey
 import com.metrolist.shared.constants.MusicVideoPlaybackEnabledKey
 import com.metrolist.shared.constants.MusicVideoQualityKey
+import com.metrolist.shared.constants.OfflineModeKey
 import com.metrolist.shared.constants.PauseOnMuteKey
 import com.metrolist.shared.constants.PendingContinuePlaybackKey
 import com.metrolist.shared.constants.PendingRemoteLibraryRemovalKeysJsonKey
@@ -209,7 +213,9 @@ import com.metrolist.shared.constants.RemoteApiPortKey
 import com.metrolist.shared.constants.ReplaceSystemPreviousWithLikeKey
 import com.metrolist.shared.constants.ResumeOnBluetoothConnectKey
 import com.metrolist.shared.constants.ResumeOnOpenModeKey
+import com.metrolist.shared.constants.ScrobblingEnabledKey
 import com.metrolist.shared.constants.SeekDurationSecondsKey
+import com.metrolist.shared.constants.SendspinCredentialsKey
 import com.metrolist.shared.constants.SentryEnabledKey
 import com.metrolist.shared.constants.ShowBottomNavHomeKey
 import com.metrolist.shared.constants.ShowBottomNavLibraryKey
@@ -376,6 +382,9 @@ class Settings(
     var delegatedSessionId by preference(DelegatedSessionIdKey, "")
     var delegatedSessionDataSyncId by preference(DelegatedSessionDataSyncIdKey, "")
     var innerTubeAuthUser by preference("0")
+
+    // "<session fingerprint>:<MusicMembership>". Read it through InnerTube.SessionSnapshot.musicMembership().
+    var musicMembership by preference(MusicMembershipKey, "")
     var accountName by preference("")
     var accountEmail by preference("")
     var accountChannelHandle by preference("")
@@ -423,13 +432,9 @@ class Settings(
     var iosCustomFontName by preference(IosCustomFontNameKey, "")
     var iosCustomFontRevision by preference(IosCustomFontRevisionKey, 0L)
     var animatedGradient by preference(true)
-    var appIcon by preference(AppIconKey, defaultAppIconKey(), persistWhenUnset = true, defaultProvider = ::defaultAppIconKey)
-    val hasExplicitAppIcon: Boolean
+    var appIcon by preference(AppIconKey, "ORIGINAL")
+    internal val hasSavedAppIcon: Boolean
         get() = settings.hasKey(AppIconKey)
-
-    fun refreshAppIcon() {
-        preferenceRefreshers[AppIconKey]?.invoke()
-    }
 
     var enableHapticFeedback by preference(EnableHapticFeedbackKey, true)
 
@@ -565,6 +570,15 @@ class Settings(
     var crossfadeEnabled by preference(false)
     var crossfadeDuration by preference(10f)
     var crossfadeGapless by preference(true)
+    private var storedOfflineMode by preference(OfflineModeKey, OfflineMode.OFF)
+    var offlineMode: OfflineMode
+        get() = storedOfflineMode
+        set(value) {
+            storedOfflineMode = value
+            PlaybackNetworkStateStore.setOfflineMode(value)
+        }
+
+    var automixMobileData by preference(AutomixMobileDataKey, false)
     var audioOffloadFailedBuild by preference(AudioOffloadFailedBuildKey, "")
     var sponsorBlockEnabled by preference(SponsorBlockEnabledKey, false)
     var skipSilence by preference(false)
@@ -579,7 +593,6 @@ class Settings(
     var replaceSystemPreviousWithLike by preference(ReplaceSystemPreviousWithLikeKey, false)
     var resumeOnBluetoothConnect by preference(ResumeOnBluetoothConnectKey, false)
     var stopMusicOnTaskClear by preference(true)
-    var githubNTransformEnabled by preference(GitHubNTransformEnabledKey, false)
     var githubNTransformConfigUrl by preference(
         GitHubNTransformConfigUrlKey,
         DEFAULT_FARADAY_PLAYER_CONFIG_URL,
@@ -821,6 +834,7 @@ class Settings(
     var androidLastStorageAudit by preference(AndroidLastStorageAuditKey, 0L)
     var androidStorageAuditLocation by preference(AndroidStorageAuditLocationKey, "")
     var androidLastTrackedPlaylistSync by preference(AndroidLastTrackedPlaylistSyncKey, 0L)
+    var mixedPlaylistsJson by preference(MixedPlaylistsJsonKey, "")
 
     var checkForUpdates by preference(true)
     var updateNotifications by preference(true)
@@ -868,15 +882,13 @@ class Settings(
     var discordDeviceVendorId by preference("")
     var discordClientUuid by preference("")
 
+    var scrobblingEnabled by preference(ScrobblingEnabledKey, true)
     var lastFmUsername by preference("")
     var lastFmSession by preference("")
     var lastFmSessionExpired by preference(false)
     var lastFmEnabled by preference(true)
     var lastFmUseNowPlaying by preference(true)
-    var lastFmShowFriends by preference(true)
     var lastFmActivityEnabled by preference(true)
-    var lastFmFriendsCacheUser by preference("")
-    var lastFmFriendsCacheJson by preference("")
     var lastFmDelayPercent by preference(0.5f)
     var lastFmMinDuration by preference(30)
     var lastFmMaxDelay by preference(180)
@@ -922,6 +934,7 @@ class Settings(
     var deviceConnectPairedDevices by preference("")
     var deviceConnectDefaultDeviceId by preference(DeviceConnectDefaultDeviceIdKey, "")
     var deviceConnectServerPort by preference(DeviceConnectServerPortKey, 0)
+    var sendspinCredentials by preference(SendspinCredentialsKey, "")
 
     var remoteApiEnabled by preference(RemoteApiEnabledKey, false)
     var remoteApiMcpEnabled by preference(RemoteApiMcpEnabledKey, false)
@@ -941,6 +954,7 @@ class Settings(
 
     var disableLoadMoreWhenRepeatAll by preference(false)
     var preventDuplicateTracksInQueue by preference(false)
+    var addToQueueBeforeUpcoming by preference(AddToQueueBeforeUpcomingKey, true)
     var innerTubeCookie by preference("")
     var isQueueLocked by preference(true)
     var playerConfigRemoteJson by preference("")
@@ -1232,9 +1246,7 @@ class Settings(
     private fun preference(
         key: String?,
         defaultValue: String,
-        persistWhenUnset: Boolean = false,
-        defaultProvider: (() -> String)? = null,
-    ) = preference(key, defaultValue, SettingType.STRING, settings::get, settings::set, persistWhenUnset, defaultProvider)
+    ) = preference(key, defaultValue, SettingType.STRING, settings::get, settings::set)
 
     private fun preference(defaultValue: Boolean) = preference(null, defaultValue)
 
@@ -1286,13 +1298,11 @@ class Settings(
         type: SettingType,
         getter: (String, T) -> T,
         setter: (String, T) -> Unit,
-        persistWhenUnset: Boolean = false,
-        defaultProvider: (() -> T)? = null,
     ) = PropertyDelegateProvider<Settings, Preference<T>> { _, property ->
         val name = key ?: property.name
         settingTypes[name] = type
         preferenceDefaults[property.name] = defaultValue
-        Preference(name, defaultValue, getter, setter, persistWhenUnset, defaultProvider).also {
+        Preference(name, defaultValue, getter, setter).also {
             preferenceRefreshers[name] = it::refresh
         }
     }
@@ -1304,8 +1314,6 @@ class Settings(
         private val defaultValue: T,
         private val getter: (String, T) -> T,
         private val setter: (String, T) -> Unit,
-        private val persistWhenUnset: Boolean = false,
-        private val defaultProvider: (() -> T)? = null,
     ) {
         private val lock = SynchronizedObject()
 
@@ -1322,8 +1330,7 @@ class Settings(
         fun refresh() {
             synchronized(lock) {
                 if (value.isInitialized()) {
-                    val fallback = defaultProvider?.invoke() ?: defaultValue
-                    val restored = getter(key, fallback)
+                    val restored = getter(key, defaultValue)
                     if (value.value != restored) value = lazyOf(restored)
                 }
             }
@@ -1332,11 +1339,7 @@ class Settings(
         operator fun getValue(
             thisRef: Settings,
             property: KProperty<*>,
-        ): T =
-            synchronized(lock) {
-                val current = value.value
-                if (defaultProvider != null && !thisRef.settings.hasKey(key)) defaultProvider() else current
-            }
+        ): T = synchronized(lock) { value.value }
 
         operator fun setValue(
             thisRef: Settings,
@@ -1344,7 +1347,7 @@ class Settings(
             value: T,
         ) {
             synchronized(lock) {
-                if (this.value.value == value && (!persistWhenUnset || thisRef.settings.hasKey(key))) return
+                if (this.value.value == value) return
                 setter(key, value)
                 this.value = lazyOf(value)
             }
@@ -1640,6 +1643,7 @@ class Settings(
                 setOf(
                     "listenTogetherPairedRoomCode",
                     "deviceConnectPairedDevices",
+                    SendspinCredentialsKey,
                     RemoteApiClientsKey,
                     "spotifySession",
                     LyricsOpenRouterOAuthSessionKey,
@@ -1657,6 +1661,9 @@ class Settings(
                     DownloadQueueJsonKey,
                     AutoDownloadPlaylistAdditionsKey,
                     KeepDownloadedPlaylistsJsonKey,
+                    MixedPlaylistsJsonKey,
+                    AutomixMobileDataKey,
+                    OfflineModeKey,
                     CarLightsDeviceAddressKey,
                     CarLightsDeviceNameKey,
                     AudioOffloadFailedBuildKey,

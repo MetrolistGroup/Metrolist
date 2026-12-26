@@ -38,42 +38,49 @@ object PlayerColorExtractor {
         fallbackColor: Color,
     ): PlayerArtworkColors? {
         val key = artworkColorSourceUrl(artworkUrl)
-        val palette =
+        val cached =
             paletteMutex.withLock {
-                palettes.remove(key)?.also { palettes[key] = it } ?: run {
-                    val request =
-                        ImageRequest
-                            .Builder(context)
-                            .artworkColors(artworkUrl)
-                            .allowHardware(false)
-                            .build()
-                    val result = imageLoader.execute(request) as? SuccessResult ?: return@withLock null
-                    quantize(result.image.toBitmap()).also { palette ->
-                        palettes[key] = palette
-                        while (palettes.size > 32) palettes.remove(palettes.keys.first())
+                palettes.remove(key)?.also { palettes[key] = it }
+            }
+        val palette =
+            cached ?: run {
+                val request =
+                    ImageRequest
+                        .Builder(context)
+                        .artworkColors(artworkUrl)
+                        .allowHardware(false)
+                        .build()
+                val result = imageLoader.execute(request) as? SuccessResult ?: return null
+                val computed =
+                    withContext(Dispatchers.Default) {
+                        quantizeBitmap(result.image.toBitmap())
                     }
+                paletteMutex.withLock {
+                    palettes.remove(key)
+                    palettes[key] = computed
+                    while (palettes.size > 32) palettes.remove(palettes.keys.first())
                 }
-            } ?: return null
+                computed
+            }
         return colorsFromPalette(palette, fallbackColor)
     }
 
-    private suspend fun quantize(bitmap: Bitmap): Map<Int, Int> =
-        withContext(Dispatchers.Default) {
-            val scale = sqrt(10_000.0 / (bitmap.width.toDouble() * bitmap.height)).coerceAtMost(1.0)
-            val source =
-                if (scale < 1.0) {
-                    bitmap.scale(ceil(bitmap.width * scale).toInt(), ceil(bitmap.height * scale).toInt(), false)
-                } else {
-                    bitmap
-                }
-            try {
-                val pixels = IntArray(source.width * source.height)
-                source.getPixels(pixels, 0, source.width, 0, 0, source.width, source.height)
-                quantizePixels(pixels)
-            } finally {
-                if (source !== bitmap) source.recycle()
+    private fun quantizeBitmap(bitmap: Bitmap): Map<Int, Int> {
+        val scale = sqrt(10_000.0 / (bitmap.width.toDouble() * bitmap.height)).coerceAtMost(1.0)
+        val source =
+            if (scale < 1.0) {
+                bitmap.scale(ceil(bitmap.width * scale).toInt(), ceil(bitmap.height * scale).toInt(), false)
+            } else {
+                bitmap
             }
+        return try {
+            val pixels = IntArray(source.width * source.height)
+            source.getPixels(pixels, 0, source.width, 0, 0, source.width, source.height)
+            quantizePixels(pixels)
+        } finally {
+            if (source !== bitmap) source.recycle()
         }
+    }
 
     internal fun extractColors(
         pixels: IntArray,

@@ -86,10 +86,6 @@ private var lastHistorySyncDatabase: MusicDatabase? = null
 private fun Long.historyDay(): LocalDate =
     Instant.fromEpochMilliseconds(this).toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date
 
-const val HISTORY_SNAPSHOT_ARTIST_MATCH_SQL =
-    "((blocked_snapshot.artistNamesJson IS NOT NULL AND instr(lower(blocked_snapshot.artistNamesJson), lower(?)) > 0) " +
-        "OR (blocked_snapshot.artistNamesJson IS NULL AND lower(trim(blocked_snapshot.artists)) = lower(trim(?))))"
-
 data class HistorySyncRow(
     val id: Long,
     val songId: String,

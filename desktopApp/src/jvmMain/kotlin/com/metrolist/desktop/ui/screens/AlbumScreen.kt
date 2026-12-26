@@ -30,7 +30,6 @@ import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -91,6 +90,7 @@ import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.CollectionSongsLoadingPlaceholder
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.LoadingScreen
+import com.metrolist.shared.ui.components.LocalDownloadedSongIds
 import com.metrolist.shared.ui.components.SongSelectionControls
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.cursorContextMenu
@@ -113,10 +113,7 @@ private class RetainedAlbumPage {
 }
 
 @Composable
-fun AlbumScreen(
-    albumId: String,
-    colorScheme: ColorScheme,
-) {
+fun AlbumScreen(albumId: String) {
     val isFavorite by remember(albumId) { AlbumLikeState.albumLiked(albumId) }.collectAsState(false)
 
     val selected = PlaylistAlbumState.selectedAlbumId == albumId
@@ -147,7 +144,7 @@ fun AlbumScreen(
     }
 
     val album = page.album
-    val downloadedSongIds = LibraryState.downloadStates.filterValues { it == DownloadState.DOWNLOADED }.keys
+    val downloadedSongIds = LocalDownloadedSongIds.current
     val resolvedSongs =
         remember(page.songs, downloadedSongIds) {
             page.songs.withDownloadsPlayable(downloadedSongIds)
@@ -301,7 +298,6 @@ fun AlbumScreen(
                 songMenu.open()
             },
             listState = listState,
-            selectionBottomPadding = 0.dp,
             contentPadding = PaddingValues(top = 16.dp, bottom = 24.dp),
             currentSongId = PlayerState.currentTrack?.id,
             isPlaying = PlayerState.isPlaying,

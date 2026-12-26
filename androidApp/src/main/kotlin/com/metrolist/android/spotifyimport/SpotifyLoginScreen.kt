@@ -57,6 +57,7 @@ import com.metrolist.shared.generated.resources.spotify_sign_in_again
 import com.metrolist.shared.playlistimport.awaitProviderCredentials
 import com.metrolist.shared.spotifyimport.spotifySessionCookie
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.signInBlockedByOfflineMode
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.utils.BlockScreenshots
 import kotlinx.coroutines.launch
@@ -74,6 +75,7 @@ fun SpotifyLoginScreen(
     onSessionCookie: (String) -> Unit,
     onNavigateBack: () -> Unit,
 ) {
+    if (signInBlockedByOfflineMode(onNavigateBack)) return
     val scope = rememberCoroutineScope()
     BlockScreenshots()
     val currentOnSessionCookie by rememberUpdatedState(onSessionCookie)

@@ -11,17 +11,18 @@ import com.metrolist.shared.db.upsertHistorySong
 import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistTiny
-import com.metrolist.shared.model.LyricsProvider
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.artworkExplicitness
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.network.ExpectedHttpFailureStatusCodes
 import com.metrolist.shared.network.HttpFailureLog
+import com.metrolist.shared.network.awaitOfflineModeAllowsInternet
 import com.metrolist.shared.network.sharedHttpEngine
 import com.metrolist.shared.network.sharedHttpTransportHandlesFailures
 import com.metrolist.shared.playback.downloadSabrAudio
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.repository.LyricsRepository
+import com.metrolist.shared.repository.prefetchDownloadLyrics
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
@@ -33,6 +34,7 @@ import com.metrolist.shared.utils.WHITESPACE_REGEX
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.moveReplacing
 import com.metrolist.shared.youtube.extraction.models.toContentHints
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
@@ -908,6 +910,7 @@ object DownloadManager {
                         var attempt = 0
 
                         while (attempt < maxRetries && downloadedAudioPath == null) {
+                            awaitOfflineModeAllowsInternet()
                             attempt++
                             try {
                                 val resource =
@@ -946,6 +949,11 @@ object DownloadManager {
                             } catch (e: CancellationException) {
                                 throw e
                             } catch (e: Exception) {
+                                // Offline mode ended the transfer, so it starts over once the internet is allowed again.
+                                if (PlaybackNetworkStateStore.blocked.value) {
+                                    attempt = 0
+                                    continue
+                                }
                                 if (attempt >= maxRetries) {
                                     throw e
                                 }
@@ -1265,15 +1273,3 @@ object DownloadManager {
 internal fun deleteDownloadFiles(files: List<File>) {
     files.forEach { Files.deleteIfExists(it.toPath()) }
 }
-
-internal suspend fun LyricsRepository.prefetchDownloadLyrics(
-    song: SongItem,
-    preferredProviders: List<LyricsProvider>,
-) = getLyrics(
-    videoId = song.id,
-    title = song.title,
-    artist = song.artists.joinToString(", ") { it.name },
-    duration = song.duration?.times(1000L),
-    album = song.album?.name,
-    preferredProviders = preferredProviders,
-)

@@ -38,6 +38,7 @@ import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.import_error_generic
 import com.metrolist.shared.playlistimport.awaitProviderCredentials
 import com.metrolist.shared.ui.components.Dialog
+import com.metrolist.shared.ui.components.signInBlockedByOfflineMode
 import com.metrolist.shared.utils.OsUtil
 import kotlinx.coroutines.CancellationException
 import org.jetbrains.compose.resources.stringResource
@@ -52,6 +53,7 @@ internal fun <T : Any> ProviderLoginDialog(
     extractCredentials: suspend (DesktopBrowser) -> T?,
     onAuthenticated: (T) -> Unit,
 ) {
+    if (signInBlockedByOfflineMode(onDismissRequest)) return
     ProviderLoginWindow(title, onDismissRequest) {
         val webKitAvailable = rememberLinuxWebKitAvailable(waylandHostSupported = true)
         if (webKitAvailable == null) {

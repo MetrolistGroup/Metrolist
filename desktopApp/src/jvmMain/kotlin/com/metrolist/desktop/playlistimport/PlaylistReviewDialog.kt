@@ -54,6 +54,7 @@ import com.metrolist.shared.generated.resources.import_review_synced
 import com.metrolist.shared.generated.resources.import_review_title
 import com.metrolist.shared.generated.resources.import_review_unavailable_choice
 import com.metrolist.shared.generated.resources.import_review_unskip
+import com.metrolist.shared.generated.resources.import_status_search_paused
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.skip
 import com.metrolist.shared.playlistimport.MatchReason
@@ -137,7 +138,7 @@ private fun ReviewProgress(
         if (session.error == null) {
             Text(
                 stringResource(
-                    Res.string.import_review_match,
+                    if (session.searchPaused) Res.string.import_status_search_paused else Res.string.import_review_match,
                     session.progress,
                     total,
                 ),

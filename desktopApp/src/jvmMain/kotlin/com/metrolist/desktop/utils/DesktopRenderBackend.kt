@@ -25,15 +25,22 @@ internal fun desktopRenderBackends(
     }
 }
 
+// Skia's Direct3D 12 renderer reads empty blocks of uploaded textures as filled on Intel's Xe-LP integrated GPUs, which
+// draws boxes around lyrics glyphs and the wavy seek bar.
+private val direct3dArtifactAdapter = Regex("""Intel\(R\) (Iris\(R\) Xe|UHD) Graphics( 7\d\d)?""")
+
 internal fun desktopRenderApiOverride(
     choice: String,
     osName: String,
     osArch: String,
     environment: String?,
     property: String?,
+    primaryAdapterName: () -> String?,
 ): String? {
     if (environment != null || property != null) return null
-    return desktopRenderBackends(osName, osArch)
-        .firstOrNull { it.name == choice && it != DesktopRenderBackend.AUTO }
-        ?.name
+    val backends = desktopRenderBackends(osName, osArch)
+    val selected = backends.firstOrNull { it.name == choice } ?: DesktopRenderBackend.AUTO
+    if (selected != DesktopRenderBackend.AUTO) return selected.name
+    if (DesktopRenderBackend.DIRECT3D !in backends || DesktopRenderBackend.OPENGL !in backends) return null
+    return DesktopRenderBackend.OPENGL.name.takeIf { primaryAdapterName()?.matches(direct3dArtifactAdapter) == true }
 }

@@ -134,13 +134,14 @@ import kotlin.math.absoluteValue
 import kotlin.math.roundToInt
 import kotlin.time.Duration.Companion.milliseconds
 
-private val LocalImportProgress = compositionLocalOf<@Composable () -> Unit> { { PlaylistImportProgressIndicator() } }
+private val LocalImportProgress =
+    compositionLocalOf<@Composable ((SettingsPageId) -> Unit) -> Unit> { { PlaylistImportProgressIndicator() } }
 
 @Composable
 fun SharedSettingsScreen(
     host: SharedSettingsHost,
     modifier: Modifier = Modifier,
-    importProgress: @Composable () -> Unit = { PlaylistImportProgressIndicator() },
+    importProgress: @Composable ((SettingsPageId) -> Unit) -> Unit = { PlaylistImportProgressIndicator() },
 ) {
     val openedForAiSetup = rememberSaveable { host.initialPage == SettingsPageId.LYRICS_AI_SETUP }
     val settingsHost =
@@ -297,7 +298,7 @@ internal fun SharedSettingsRegistryScreen(
                                 )
                             }
                             if (host.platform == SettingsPlatform.DESKTOP) {
-                                LocalImportProgress.current()
+                                LocalImportProgress.current { openPage(it) }
                             }
                             IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
                                 Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
@@ -424,7 +425,7 @@ private fun CompactSettingsHome(
                 },
                 actions = {
                     if (host.platform == SettingsPlatform.DESKTOP) {
-                        LocalImportProgress.current()
+                        LocalImportProgress.current(onPageSelected)
                         IconButton(onClick = host.onClose, shapes = IconButtonDefaults.shapes()) {
                             Icon(MetrolistIcons.Default.Close, stringResource(Res.string.close))
                         }
@@ -511,7 +512,7 @@ private fun CompactSettingsDetail(
                 },
                 actions = {
                     if (platform == SettingsPlatform.DESKTOP) {
-                        LocalImportProgress.current()
+                        LocalImportProgress.current(onNavigate)
                     }
                 },
                 colors =

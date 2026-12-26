@@ -57,21 +57,6 @@ fun createCastTemporaryFile(
 private const val CAST_FILE_PREFIX = "cast-"
 private const val STALE_CAST_FILE_MS = 6L * 60 * 60 * 1000
 
-private val castFileExtensions =
-    mapOf(
-        "audio/mp4" to ".m4a",
-        "audio/x-m4a" to ".m4a",
-        "audio/mpeg" to ".mp3",
-        "audio/flac" to ".flac",
-        "audio/x-flac" to ".flac",
-        "audio/wav" to ".wav",
-        "audio/x-wav" to ".wav",
-        "audio/ogg" to ".ogg",
-        "audio/webm" to ".webm",
-        "video/mp4" to ".mp4",
-        "video/webm" to ".webm",
-    )
-
 private val localAudioTypes =
     mapOf(
         "m4a" to "audio/mp4",
@@ -86,8 +71,6 @@ private val localAudioTypes =
         "webm" to "audio/webm",
         "weba" to "audio/webm",
     )
-
-internal fun castFileExtension(contentType: String): String = castFileExtensions[contentType.lowercase()].orEmpty()
 
 /** A readable file on disk behind this resource; content and legacy-audio URIs need a platform resolver and return null. */
 internal fun PlaybackResource.castLocalFile(): File? {

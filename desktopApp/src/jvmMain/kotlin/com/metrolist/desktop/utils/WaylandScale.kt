@@ -5,6 +5,7 @@
 
 package com.metrolist.desktop.utils
 
+import com.metrolist.desktop.crash.WaylandFailure
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.headlessDisplaySizes
@@ -127,6 +128,11 @@ object WaylandScale {
 
     fun isNativeWaylandActive(): Boolean = nativeWaylandActive
 
+    /** Must match the display checks in the Linux launchers. */
+    fun hasX11Display(): Boolean =
+        !System.getenv("DISPLAY").isNullOrBlank() ||
+            System.getenv("XDG_RUNTIME_DIR")?.let { File(it, "x11-display").isFile } == true
+
     internal fun hasWaylandDisplay(
         environment: Map<String, String> = System.getenv(),
         defaultSocketExists: (File) -> Boolean = File::exists,
@@ -158,6 +164,7 @@ object WaylandScale {
         environment.remove("METROLIST_WAYLAND_SUPERVISOR_PID")
         environment.remove("METROLIST_WAYLAND_ATTEMPT_FILE")
         if (resetWaylandFallback) {
+            environment.remove(WaylandFailure.STATUS_PIPE_VARIABLE)
             environment.remove("METROLIST_WAYLAND_FALLBACK")?.let { original ->
                 if (original.isEmpty()) environment.remove("METROLIST_USE_WAYLAND") else environment["METROLIST_USE_WAYLAND"] = original
             }

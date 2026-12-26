@@ -207,14 +207,12 @@ internal val DesktopTitleBarHeight = 48.dp
 
 @Composable
 fun DesktopWindowScope.CustomTitleBar(
-    title: String,
     colorScheme: ColorScheme,
     searchText: String,
     onSearchChange: (String) -> Unit,
     onSearchFocusChange: (Boolean) -> Unit,
     onMaximize: () -> Unit,
     requestBackgroundFocus: () -> Unit,
-    selectedNavIndex: Int = 0,
     hideSearch: Boolean = false,
     canGoBack: Boolean,
     canGoForward: Boolean,
@@ -291,9 +289,6 @@ fun DesktopWindowScope.CustomTitleBar(
 @Composable
 fun DesktopWindowScope.TopBarWithPlayer(
     colorScheme: ColorScheme,
-    searchText: String,
-    onSearchChange: (String) -> Unit,
-    onSearchFocusChange: (Boolean) -> Unit,
     onMaximized: () -> Unit,
     toggleWindowFullscreen: () -> Unit,
     showSearchInTopBar: Boolean = true,
@@ -368,7 +363,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
                             Row(
                                 modifier = Modifier.width(if (isWindowTight) 128.dp else 280.dp),
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.Center,
+                                horizontalArrangement = Arrangement.Absolute.Center,
                             ) {
                                 if (!isWindowTight) {
                                     IconButton(
@@ -1268,19 +1263,11 @@ fun ExpressiveDownloadIndicatorPill(
     modifier: Modifier = Modifier,
 ) {
     val states = LibraryState.downloadStates
-    val progresses = LibraryState.downloadProgress
     val pendingDownloads =
         remember(states) {
             states.filter { it.value == DownloadState.DOWNLOADING || it.value == DownloadState.QUEUED || it.value == DownloadState.FAILED }
         }
-    val pendingDownloadEntries = remember(pendingDownloads) { pendingDownloads.entries.toList() }
     val isVisible = pendingDownloads.isNotEmpty()
-    val summary = downloadQueueSummary(pendingDownloads, progresses, LibraryState.sessionCompletedCount)
-
-    val animatedProgress by animateFloatAsState(
-        targetValue = summary.progress,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
-    )
 
     var showMenu by remember { mutableStateOf(false) }
 
@@ -1315,6 +1302,13 @@ fun ExpressiveDownloadIndicatorPill(
                     animationSpec = spring(stiffness = Spring.StiffnessMediumLow),
                 ),
     ) {
+        val progresses = LibraryState.downloadProgress
+        val pendingDownloadEntries = remember(pendingDownloads) { pendingDownloads.entries.toList() }
+        val summary = downloadQueueSummary(pendingDownloads, progresses, LibraryState.sessionCompletedCount)
+        val animatedProgress by animateFloatAsState(
+            targetValue = summary.progress,
+            animationSpec = spring(stiffness = Spring.StiffnessLow),
+        )
         Box(modifier = modifier) {
             Surface(
                 onClick = { showMenu = !showMenu },
@@ -1530,7 +1524,6 @@ private fun TopBarPlaybackProgress(color: Color) {
         drawRect(color.copy(alpha = 0.2f))
         drawRect(
             color,
-            topLeft = Offset(if (layoutDirection == LayoutDirection.Rtl) size.width * (1f - progress) else 0f, 0f),
             size = Size(size.width * progress, size.height),
         )
     }

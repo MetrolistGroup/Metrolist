@@ -23,7 +23,7 @@ Linux's PipeWire output uses the existing JNA binding path. Linux reachability m
 
 ## Build locally
 
-The opt-in Gradle init script adds native entry points for that invocation only, exports the original dependency JARs and copies the platform sidecars. ProGuard output cannot be used, because it removes OkHttp's build feature.
+The opt-in Gradle init script adds native entry points for that invocation only, exports the original dependency JARs and copies the platform's bundled native files. ProGuard output cannot be used, because it removes OkHttp's build feature.
 
 Linux x64 example; on Linux ARM64 pass `--platform linux-arm64` to the packager.
 

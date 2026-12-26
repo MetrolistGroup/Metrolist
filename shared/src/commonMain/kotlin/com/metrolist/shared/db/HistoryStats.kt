@@ -801,6 +801,11 @@ fun MusicDatabase.historyChanges(includeSongMetadata: Boolean = true): Flow<Unit
         BlockedContent.version,
     ) { _, _ -> }
 
+data class LocalPlay(
+    val songId: String,
+    val playedAt: Long,
+)
+
 data class LastPlay(
     val id: String,
     val playedAt: Long,
@@ -1155,7 +1160,6 @@ suspend fun MusicDatabase.visibleHistoryPage(
 suspend fun MusicDatabase.visibleHistoryIds(
     query: String,
     catalogArtistIds: Boolean = false,
-    preserveUnicodeOrder: Boolean = false,
 ): Set<Long> =
     withContext(Dispatchers.Default) {
         withHistoryStatExclusions {

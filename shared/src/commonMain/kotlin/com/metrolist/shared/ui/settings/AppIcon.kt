@@ -36,8 +36,12 @@ import com.metrolist.shared.generated.resources.app_icon_train_black
 import com.metrolist.shared.generated.resources.app_icon_train_white
 import com.metrolist.shared.generated.resources.app_icon_zenith_dark
 import com.metrolist.shared.generated.resources.app_icon_zenith_light
-import com.metrolist.shared.settings.defaultAppIconKey
+import kotlinx.datetime.LocalDate
+import kotlinx.datetime.Month
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.todayIn
 import org.jetbrains.compose.resources.StringResource
+import kotlin.time.Clock
 
 /** Launcher icons on Android and iOS. Names are saved as the preference value and match the iOS asset names. */
 enum class AppIcon(
@@ -45,6 +49,7 @@ enum class AppIcon(
     val isPalestineVariant: Boolean = false,
 ) {
     ORIGINAL(Res.string.app_icon_original),
+    CHRISTMAS(Res.string.app_icon_christmas),
     PALESTINE(Res.string.app_icon_palestine),
     PALESTINE_KEFFIYEH_SOFT(Res.string.app_icon_palestine_keffiyeh_soft, isPalestineVariant = true),
     PALESTINE_KEFFIYEH_GRAY(Res.string.app_icon_palestine_keffiyeh_gray, isPalestineVariant = true),
@@ -78,23 +83,23 @@ enum class AppIcon(
     GRADIENT_LIGHT(Res.string.app_icon_gradient_light),
     TRAIN_BLACK(Res.string.app_icon_train_black),
     TRAIN_WHITE(Res.string.app_icon_train_white),
-    CHRISTMAS(Res.string.app_icon_christmas),
     ;
 
+    /** Seasonal icons are only on offer for part of the year. Outside it, whoever picked one keeps it. */
+    private fun isInSeason(date: LocalDate): Boolean =
+        this != CHRISTMAS || date.month == Month.DECEMBER || (date.month == Month.JANUARY && date.day <= 7)
+
     companion object {
-        /**
-         * The alias AndroidManifest.xml ships enabled. IconUtils needs it to tell an alias nobody
-         * touched apart from one the user disabled, so keep it in step with the manifest flags.
-         */
-        val MANIFEST_DEFAULT = CHRISTMAS
+        fun fromPreference(value: String): AppIcon = entries.firstOrNull { it.name == value } ?: ORIGINAL
 
-        /** The icon Settings and the picker start on; seasonal, see isSeasonalIconDefault(). */
-        val DEFAULT: AppIcon
-            get() = entries.firstOrNull { it.name == defaultAppIconKey() } ?: ORIGINAL
-
-        fun fromPreference(value: String): AppIcon = entries.firstOrNull { it.name == value } ?: DEFAULT
-
-        fun available(regionRestricted: Boolean): List<AppIcon> =
-            if (regionRestricted) entries - setOf(PRIDE_SPECIAL, PRIDE_SPECTRUM) else entries
+        /** The icons the picker offers today, including an out-of-season [selected] icon. */
+        fun available(
+            regionRestricted: Boolean,
+            selected: AppIcon,
+        ): List<AppIcon> {
+            val today = Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
+            val restricted = if (regionRestricted) setOf(PRIDE_SPECIAL, PRIDE_SPECTRUM) else emptySet()
+            return entries.filter { it !in restricted && (it == selected || it.isInSeason(today)) }
+        }
     }
 }

@@ -107,7 +107,8 @@ internal class DlnaSession(
     private var handoffSeekJob: Job? = null
     private var mediaDurationMs = 0L
     private var lastPoll: TimeMark? = null
-    private var lastVolumePoll: TimeMark? = null
+
+    @Volatile private var lastVolumePoll: TimeMark? = null
 
     @Volatile private var lastPlayingPositionMs: Long? = null
 
@@ -115,6 +116,7 @@ internal class DlnaSession(
 
     private val pollingLock = Any()
     private val seekLock = Any()
+    private val volumeLock = Any()
     private val seekGeneration = AtomicLong(0L)
 
     private var restartPending = false
@@ -415,10 +417,13 @@ internal class DlnaSession(
                     )
                 }
             }.onSuccess {
-                synchronized(seekLock) {
+                // Readbacks run in order so that an older one cannot replace a newer volume.
+                synchronized(volumeLock) {
                     val actualVolume = readVolume(logFailure = false) ?: requestedVolume / 100f
-                    _state.value = _state.value.copy(volume = actualVolume)
-                    lastVolumePoll = TimeSource.Monotonic.markNow()
+                    synchronized(seekLock) {
+                        _state.value = _state.value.copy(volume = actualVolume)
+                        lastVolumePoll = TimeSource.Monotonic.markNow()
+                    }
                 }
             }.onFailure {
                 Logger.w("DlnaSession", "Volume control failed: ${it::class.simpleName}")
@@ -437,30 +442,33 @@ internal class DlnaSession(
             Unit
         }
 
-    private fun pollState() =
+    private fun pollState() {
+        val pollIntervalMs = lastPoll?.elapsedNow()?.inWholeMilliseconds?.coerceAtLeast(POLL_INTERVAL_MS) ?: POLL_INTERVAL_MS
+        lastPoll = TimeSource.Monotonic.markNow()
+        val (pollGeneration, pollSeekGeneration) = synchronized(seekLock) { mediaGeneration to seekGeneration.get() }
+        val volumePoll = lastVolumePoll
+        // A slow receiver must not hold the lock, or a seek waits for these replies. The seek generation drops stale ones.
+        val position =
+            soap(
+                descriptor.avTransportUrl,
+                descriptor.avTransportType,
+                "GetPositionInfo",
+                "<InstanceID>0</InstanceID>",
+            )
+        val transport =
+            soap(
+                descriptor.avTransportUrl,
+                descriptor.avTransportType,
+                "GetTransportInfo",
+                "<InstanceID>0</InstanceID>",
+            )
+        val volumeDue = volumePoll?.elapsedNow()?.inWholeMilliseconds?.let { it >= VOLUME_POLL_INTERVAL_MS } != false
+        val polledVolume = if (volumeDue) readVolume(logFailure = false) else null
         synchronized(seekLock) {
-            val pollIntervalMs = lastPoll?.elapsedNow()?.inWholeMilliseconds?.coerceAtLeast(POLL_INTERVAL_MS) ?: POLL_INTERVAL_MS
-            lastPoll = TimeSource.Monotonic.markNow()
-            val pollGeneration = mediaGeneration
-            val pollSeekGeneration = seekGeneration.get()
-            val position =
-                soap(
-                    descriptor.avTransportUrl,
-                    descriptor.avTransportType,
-                    "GetPositionInfo",
-                    "<InstanceID>0</InstanceID>",
-                )
-            val transport =
-                soap(
-                    descriptor.avTransportUrl,
-                    descriptor.avTransportType,
-                    "GetTransportInfo",
-                    "<InstanceID>0</InstanceID>",
-                )
-            if (pollGeneration != mediaGeneration || pollSeekGeneration != seekGeneration.get()) return@synchronized
+            if (closed || pollGeneration != mediaGeneration || pollSeekGeneration != seekGeneration.get()) return
             val current = _state.value
             val trackUri = position.text("TrackURI")
-            if (descriptor.isSonos && isForeignSonosTrack(trackUri)) return@synchronized
+            if (descriptor.isSonos && isForeignSonosTrack(trackUri)) return
             val transportState = transport.text("CurrentTransportState")
             val transportStatus = transport.text("CurrentTransportStatus")
             val reportedPositionMs = position.text("RelTime")?.let(::parseDlnaTime)
@@ -483,13 +491,9 @@ internal class DlnaSession(
                 }
             val durationMs = dlnaTrackDurationMs(mediaDurationMs, current.durationMs, position.text("TrackDuration"), descriptor.isSamsung)
             val transportOk = transportStatus.equals("OK", ignoreCase = true)
-            val volume =
-                if (lastVolumePoll?.elapsedNow()?.inWholeMilliseconds?.let { it >= VOLUME_POLL_INTERVAL_MS } != false) {
-                    lastVolumePoll = TimeSource.Monotonic.markNow()
-                    readVolume(logFailure = false) ?: current.volume
-                } else {
-                    current.volume
-                }
+            // setVolume may have finished during this poll and stored a newer volume.
+            val volume = polledVolume?.takeIf { lastVolumePoll == volumePoll } ?: current.volume
+            if (volumeDue) lastVolumePoll = TimeSource.Monotonic.markNow()
             // A speaker that leaves its group stops, while the rest of the group keeps playing under a new coordinator.
             if (descriptor.isSonos && transportState == "STOPPED" && current.isPlaying && !stopRequested &&
                 lastPlayingPositionMs != null &&
@@ -502,12 +506,11 @@ internal class DlnaSession(
                     pollIntervalMs = pollIntervalMs,
                 ) && followSonosMedia()
             ) {
-                return@synchronized
+                return
             }
             val isPlaying = transportState == "PLAYING" || transportState == "TRANSITIONING"
             val isBuffering = transportState == "TRANSITIONING"
-            normalizeSonosPlayMode()
-            if (pollGeneration != mediaGeneration || pollSeekGeneration != seekGeneration.get()) return@synchronized
+            if (closed || pollGeneration != mediaGeneration || pollSeekGeneration != seekGeneration.get()) return
             if (!trackUri.isNullOrEmpty() && lastPlayingTrackUri != null && trackUri != lastPlayingTrackUri) {
                 restartPending = false
                 lastPlayingPositionMs = null
@@ -574,6 +577,8 @@ internal class DlnaSession(
                     movedTo = movedTo,
                 )
         }
+        normalizeSonosPlayMode()
+    }
 
     /** Commands sent to a Sonos speaker that joined or left a group fail, so retry once at the group that has the track. */
     private fun transportCommand(

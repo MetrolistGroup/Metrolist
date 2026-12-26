@@ -273,8 +273,6 @@ fun SpeedDialGrid(
                 onShowMenu = onShowSpeedDialMenu?.takeIf { enabled }?.let { menu -> { menu(item) } },
                 onShowSecondaryMenu =
                     onShowSpeedDialSecondaryMenu?.takeIf { enabled }?.let { menu -> { menu(item) } },
-                isCurrent = playback.isCurrent,
-                isPlaying = playback.isPlaying,
                 enabled = enabled,
                 rollHighlight = if (canonicalHomeItemId(item) == highlightedItemKey) resultHighlight.value else 0f,
             )
@@ -472,8 +470,6 @@ fun SpeedDialGridItem(
     modifier: Modifier = Modifier,
     onShowMenu: (() -> Unit)? = null,
     onShowSecondaryMenu: (() -> Unit)? = null,
-    isCurrent: Boolean = false,
-    isPlaying: Boolean = false,
     enabled: Boolean = true,
     rollHighlight: Float = 0f,
 ) {
@@ -561,8 +557,8 @@ fun SpeedDialGridItem(
         ) {
             if (item is SongItem) {
                 SongStatusBadges(item)
-            } else if (item is AlbumItem && item.isExplicit) {
-                ExplicitBadge()
+            } else if (item is AlbumItem) {
+                AlbumStatusBadges(item)
             }
             Text(
                 text = (item as? SongItem)?.let { SongMetadataState.displayed(it) }?.title ?: displayItem.title,

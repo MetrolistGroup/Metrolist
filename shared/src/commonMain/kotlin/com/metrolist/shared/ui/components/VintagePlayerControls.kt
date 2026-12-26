@@ -137,7 +137,7 @@ fun VintagePlayerControls(
                 Modifier
                     .then(if (hasSecondaryControls) Modifier.widthIn(max = 600.dp).fillMaxWidth() else Modifier)
                     .padding(horizontal = 8.dp),
-            horizontalArrangement = if (hasSecondaryControls) Arrangement.SpaceBetween else Arrangement.spacedBy(spacing),
+            horizontalArrangement = if (hasSecondaryControls) Arrangement.Absolute.SpaceBetween else Arrangement.Absolute.spacedBy(spacing),
             verticalAlignment = Alignment.CenterVertically,
         ) {
             val primaryButtonModifier = if (hasSecondaryControls) Modifier.weight(1f, fill = false) else Modifier

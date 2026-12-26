@@ -24,6 +24,7 @@ import com.metrolist.innertubex.extraction.StreamResolveException
 import com.metrolist.innertubex.sabr.SabrProtocolException
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.network.OfflineModeException
 import com.metrolist.shared.playback.IncompleteAudioDownloadException
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.playbackAudioQuality
@@ -36,6 +37,7 @@ import com.metrolist.shared.storage.trackedDownloadPlaylistId
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.WebPoTokenHealth
 import io.ktor.client.plugins.HttpRequestTimeoutException
@@ -87,6 +89,20 @@ class SongDownloadManager(
     }
 
     private fun readQueue(): List<DownloadRequest> = requestState.value
+
+    // Queued songs that need the internet while offline mode blocks it. Songs in the cache still download from there.
+    private val waitingForInternet = mutableSetOf<String>()
+
+    init {
+        workerScope.launch {
+            PlaybackNetworkStateStore.blocked.collect { blocked ->
+                if (blocked) return@collect
+                val waited =
+                    synchronized(queueLock) { waitingForInternet.isNotEmpty().also { waitingForInternet.clear() } }
+                if (waited && hasRunnableDownloads()) DownloadService.start(context)
+            }
+        }
+    }
 
     fun hasNotificationPermission(): Boolean =
         Build.VERSION.SDK_INT < Build.VERSION_CODES.TIRAMISU ||
@@ -252,7 +268,7 @@ class SongDownloadManager(
 
     internal suspend fun hasRunnableDownloads(): Boolean {
         queueRestored.await()
-        return synchronized(queueLock) { readQueue().any { it.state.isRunnable } }
+        return synchronized(queueLock) { readQueue().any { it.state.isRunnable && it.song.id !in waitingForInternet } }
     }
 
     internal fun queuedRequests(): List<DownloadRequest> = synchronized(queueLock) { readQueue() }
@@ -263,7 +279,9 @@ class SongDownloadManager(
             val (request, task, previousTask) =
                 synchronized(queueLock) {
                     val next =
-                        readQueue().filter { it.state == DownloadQueueState.QUEUED }.minByOrNull { it.enqueuedAt }
+                        readQueue()
+                            .filter { it.state == DownloadQueueState.QUEUED && it.song.id !in waitingForInternet }
+                            .minByOrNull { it.enqueuedAt }
                             ?: return@withContext false
                     val task = DownloadTask(next.song.id, AudioDownloadControl())
                     val previousTask = activeDownloads.putIfAbsent(next.song.id, task)
@@ -304,6 +322,7 @@ class SongDownloadManager(
                     showAggregateNotification()
                 }
                 if (!downloadFromCache(song, task.control, onProgress)) {
+                    if (PlaybackNetworkStateStore.blocked.value) throw OfflineModeException()
                     downloadWithResourceRefresh(
                         resolve = { refresh -> withAudioDownloadControl(task.control) { resolve(song, refresh) } },
                         isCancelled = { task.control.isCancelled },
@@ -348,6 +367,13 @@ class SongDownloadManager(
                 // A cancelled resolver flight must not cancel the queue worker while its own job is still active.
                 currentCoroutineContext().ensureActive()
                 synchronized(queueLock) {
+                    if (!task.control.isCancelled && PlaybackNetworkStateStore.blocked.value) {
+                        waitingForInternet += song.id
+                        updateRequestLocked(song.id) {
+                            it.copy(state = DownloadQueueState.QUEUED, updatedAt = System.currentTimeMillis())
+                        }
+                        return@withContext true
+                    }
                     if (!task.control.isCancelled) {
                         updateRequestLocked(song.id) {
                             it.copy(
@@ -594,7 +620,8 @@ class SongDownloadManager(
         val now = System.currentTimeMillis()
         if (!force && now - lastNotificationAt < NOTIFICATION_THROTTLE_MS) return
         lastNotificationAt = now
-        if (queuedRequests().any { it.state.isRunnable }) notify(NOTIFICATION_ID, aggregateNotification())
+        val active = synchronized(queueLock) { readQueue().any { it.state.isRunnable && it.song.id !in waitingForInternet } }
+        if (active) notify(NOTIFICATION_ID, aggregateNotification())
     }
 
     private fun updateCompletionNotification(summary: Pair<Int, Int>?) {

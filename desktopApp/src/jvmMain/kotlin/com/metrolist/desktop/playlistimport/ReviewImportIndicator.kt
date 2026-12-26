@@ -53,7 +53,13 @@ import org.jetbrains.compose.resources.stringResource
 import kotlin.time.Duration.Companion.seconds
 
 @Composable
-internal fun ReviewImportIndicator(modifier: Modifier = Modifier) {
+internal fun ReviewImportIndicator(
+    modifier: Modifier = Modifier,
+    onOpenPending: () -> Unit = {
+        UiState.openPlaylistImportRequested = true
+        UiState.showSettings = true
+    },
+) {
     val imports = ReviewImports.shared
     val current by imports.status.collectAsState()
     val active by PlaylistImportStatusManager.activeImport.collectAsState()
@@ -140,8 +146,7 @@ internal fun ReviewImportIndicator(modifier: Modifier = Modifier) {
                                 TextButton(onClick = {
                                     expanded = false
                                     imports.dismiss(status)
-                                    UiState.openPlaylistImportRequested = true
-                                    UiState.showSettings = true
+                                    onOpenPending()
                                 }) { Text(stringResource(Res.string.import_review_pending)) }
                             }
                             TextButton(onClick = {

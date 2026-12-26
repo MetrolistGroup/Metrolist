@@ -311,6 +311,46 @@ fun BottomSheet(
                 }.fillMaxSize(),
         content = background,
     )
+    val currentShape =
+        remember {
+            object : Shape {
+                var progress: Float = 0f
+                var cornerRadius: Float = 0f
+                var collapsedHeaderHeightPx: Float = 0f
+                private var cachedShape: BottomSheetClipShape? = null
+
+                fun configure(
+                    progress: Float,
+                    cornerRadius: Float,
+                    collapsedHeaderHeightPx: Float,
+                ): Shape {
+                    if (cachedShape == null ||
+                        this.progress != progress ||
+                        this.cornerRadius != cornerRadius ||
+                        this.collapsedHeaderHeightPx != collapsedHeaderHeightPx
+                    ) {
+                        this.progress = progress
+                        this.cornerRadius = cornerRadius
+                        this.collapsedHeaderHeightPx = collapsedHeaderHeightPx
+                        cachedShape = BottomSheetClipShape(progress, cornerRadius, collapsedHeaderHeightPx)
+                    }
+                    return cachedShape!!
+                }
+
+                override fun createOutline(
+                    size: Size,
+                    layoutDirection: LayoutDirection,
+                    density: Density,
+                ): Outline =
+                    (
+                        cachedShape ?: BottomSheetClipShape(
+                            progress,
+                            cornerRadius,
+                            collapsedHeaderHeightPx,
+                        )
+                    ).createOutline(size, layoutDirection, density)
+            }
+        }
     Box(
         modifier =
             modifier
@@ -323,18 +363,18 @@ fun BottomSheet(
                     translationY = y
                     val bounds = container?.bounds
                     val style = container?.style
+                    val clampedProgress = state.progress.coerceIn(0f, 1f)
                     shape =
                         if (bounds != null && style != null) {
-                            outlineCache.shape(bounds, style, state.progress.coerceIn(0f, 1f))
+                            outlineCache.shape(bounds, style, clampedProgress)
                         } else {
-                            BottomSheetClipShape(
+                            currentShape.configure(
                                 progress = state.progress,
                                 cornerRadius =
                                     if (state.isSettledExpanded) {
                                         0f
                                     } else {
-                                        16.dp.toPx() *
-                                            (1f - state.progress.coerceIn(0f, 1f))
+                                        16.dp.toPx() * (1f - clampedProgress)
                                     },
                                 collapsedHeaderHeightPx = collapsedHeaderHeight.toPx(),
                             )
@@ -350,11 +390,12 @@ fun BottomSheet(
                         if (bounds != null && style != null) {
                             outlineCache.shape(bounds, style, progress).createOutline(size, layoutDirection, this)
                         } else {
-                            BottomSheetClipShape(
-                                progress,
-                                if (state.isSettledExpanded) 0f else 16.dp.toPx() * (1f - progress),
-                                collapsedHeaderHeight.toPx(),
-                            ).createOutline(size, layoutDirection, this)
+                            currentShape
+                                .configure(
+                                    progress = progress,
+                                    cornerRadius = if (state.isSettledExpanded) 0f else 16.dp.toPx() * (1f - progress),
+                                    collapsedHeaderHeightPx = collapsedHeaderHeight.toPx(),
+                                ).createOutline(size, layoutDirection, this)
                         }
                     if (morphCollapsedContainer) {
                         val color = if (style != null) lerp(style.color.copy(alpha = 1f), expandedColor, progress) else expandedColor
@@ -388,9 +429,10 @@ fun BottomSheet(
                             onExit = { if (state.isExpanded) cancelFocusChange() }
                         }.focusGroup()
                         .graphicsLayer {
+                            val currentAlpha = expandedAlpha(state.progress).coerceIn(0f, 1f)
                             compositingStrategy =
-                                if (state.progress > 0f && state.progress < 1f) CompositingStrategy.Offscreen else fadeStrategy
-                            alpha = expandedAlpha(state.progress).coerceIn(0f, 1f)
+                                if (currentAlpha > 0f && currentAlpha < 1f) CompositingStrategy.Offscreen else fadeStrategy
+                            alpha = currentAlpha
                             if (backProgress != null) {
                                 applySheetBackTransform(backProgress.value, (state.expandedBound - state.value).toPx().coerceAtLeast(0f))
                             }
