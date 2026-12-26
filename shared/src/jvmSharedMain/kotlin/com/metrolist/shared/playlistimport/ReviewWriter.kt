@@ -481,7 +481,7 @@ class ReviewWriter(
                 val dao = database.dao()
                 val destination = checkNotNull(item.destination(dao.findPlaylistEntity(playlistId)) as? Destination.EXISTING)
                 val local = localRows(item)
-                val known = local.mapNotNullTo(mutableSetOf()) { it.setVideoId }
+                val known = reconcileCopyIds(item, local, remote, confirmed.values.mapTo(mutableSetOf()) { it.id })
                 val counts = local.groupingBy { it.songId }.eachCount().toMutableMap()
                 val remoteCounts = remote.groupingBy { it.id }.eachCount()
                 val reserved = (item.saved + item.placing).mapNotNullTo(mutableSetOf()) { it.mappingId }
@@ -489,19 +489,9 @@ class ReviewWriter(
                 for ((token, song) in confirmed) {
                     val count = counts[song.id] ?: 0
                     if (token !in known) {
-                        if (count < remoteCounts.getValue(song.id)) {
-                            counts[song.id] = count + 1
-                            inserted += token
-                        } else {
-                            // A sync may already have stored the copy without its server identity.
-                            check(count == remoteCounts.getValue(song.id))
-                            val unclaimed =
-                                local.single {
-                                    it.songId == song.id && it.setVideoId.isNullOrBlank() &&
-                                        it.pendingAccountKey == null && it.id !in reserved
-                                }
-                            dao.recordImportedOccurrence(playlistId, unclaimed.id, song.id, token)
-                        }
+                        check(count < remoteCounts.getValue(song.id))
+                        counts[song.id] = count + 1
+                        inserted += token
                     }
                     manager.persistSong(destination.playlist, song, occurrence = counts.getValue(song.id), setVideoId = token)
                 }
@@ -528,6 +518,37 @@ class ReviewWriter(
             }
         PlaylistChanges.notifyChanged(checkNotNull(item.browseId))
         return accepted
+    }
+
+    // As in playlist sync, match known identities first, then pair the remaining copies of
+    // each recording in playlist order only when both sides have the same number of them.
+    private suspend fun reconcileCopyIds(
+        item: PendingImport,
+        local: List<PlaylistSongMap>,
+        remote: List<SongItem>,
+        songIds: Set<String>,
+    ): Set<String> {
+        val known = local.mapNotNullTo(mutableSetOf()) { it.setVideoId }
+        val reserved = item.saved + item.placing
+        val reservedMappings = reserved.mapNotNullTo(mutableSetOf()) { it.mappingId }
+        val claimed = known + reserved.mapNotNull { it.setVideoId }
+        val available =
+            remote.filter { it.id in songIds && it.playlistSetVideoId !in claimed }.groupBy { it.id }
+        val unidentified =
+            local
+                .filter {
+                    it.songId in songIds && it.setVideoId.isNullOrBlank() && it.pendingAccountKey == null && it.id !in reservedMappings
+                }.groupBy { it.songId }
+        for ((id, rows) in unidentified) {
+            val songs = available[id] ?: continue
+            if (rows.size != songs.size) continue
+            rows.forEachIndexed { index, row ->
+                val token = songs[index].playlistSetVideoId?.takeIf(String::isNotBlank) ?: return@forEachIndexed
+                check(known.add(token))
+                database.dao().recordImportedOccurrence(row.playlistId, row.id, id, token)
+            }
+        }
+        return known
     }
 
     private suspend fun reconcile(
