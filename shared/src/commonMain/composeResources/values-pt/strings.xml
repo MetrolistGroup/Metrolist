@@ -830,7 +830,6 @@
     <string name="available_devices">Dispositivos disponíveis</string>
     <string name="no_device_connected">Nenhum dispositivo ligado</string>
     <string name="no_device_found">Nenhum dispositivo encontrado</string>
-    <string name="no_compatible_devices">Não foi encontrado nenhum dispositivo compatível com Google Cast, FCast, DLNA ou Metrolist.</string>
     <string name="show_player_cast_button">Mostrar botão de transmissão</string>
     <string name="show_player_video_button">Mostrar seletor de áudio/vídeo</string>
     <string name="onboarding_language_lyrics_description">Escolhe o idioma da aplicação e como são apresentadas as letras.</string>
