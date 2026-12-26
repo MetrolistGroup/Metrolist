@@ -376,7 +376,8 @@ android {
         vectorDrawables.useSupportLibrary = true
 
         buildConfigField("Long", "DISCORD_APP_ID", "1447278780795064401L")
-        buildConfigField("Boolean", "UPDATER_ENABLED", "true")
+        // The primitive type makes this a compile-time constant, so foss builds drop the code it guards.
+        buildConfigField("boolean", "UPDATER_ENABLED", "true")
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
     }
 
@@ -390,7 +391,7 @@ android {
         // The free build ships without Sentry, the in-app updater or install permissions.
         create("foss") {
             dimension = "store"
-            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
+            buildConfigField("boolean", "UPDATER_ENABLED", "false")
         }
     }
 
@@ -420,6 +421,8 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            // The embedded git revision would make a rebuild from any other commit, even a store text fix, differ.
+            vcsInfo.include = false
             ndk.debugSymbolLevel = "FULL"
             manifestPlaceholders["appLabel"] = "@string/app_name"
             proguardFiles(
@@ -597,8 +600,8 @@ dependencies {
     implementation(libs.androidx.exifinterface)
     implementation(libs.lifecycle.process)
     implementation(libs.androidx.work.runtime)
-    implementation(libs.shizuku.api)
-    implementation(libs.shizuku.provider)
+    "standardImplementation"(libs.shizuku.api)
+    "standardImplementation"(libs.shizuku.provider)
     implementation(libs.material3)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.navigation3.runtime)

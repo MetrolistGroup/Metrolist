@@ -69,7 +69,7 @@ Full changelog: https://github.com/MetrolistGroup/Metrolist/compare/vA.B.C...vX.
 
 ## F-Droid text
 
-Plain text list, one `- ` item per line with no trailing period, and no mentions or links. List Android changes only: the headline first, then the next biggest changes and the main fixes. Leave out desktop and iOS changes. End with a newline.
+Plain text list without HTML or Markdown, because the F-Droid app prints it as is. One `• ` item per line with no trailing period, and no mentions or links. List Android changes only: the headline first, then the next biggest changes and the main fixes. Leave out desktop and iOS changes. End with a newline.
 
 ## Check
 
