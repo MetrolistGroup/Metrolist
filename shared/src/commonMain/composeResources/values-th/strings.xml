@@ -376,7 +376,6 @@
     <string name="available_devices">อุปกรณ์ที่พร้อมใช้งาน</string>
     <string name="no_device_connected">ไม่มีอุปกรณ์ที่เชื่อมต่อ</string>
     <string name="no_device_found">ไม่พบอุปกรณ์</string>
-    <string name="no_compatible_devices">ไม่พบอุปกรณ์ที่รองรับ Google Cast, FCast, DLNA หรือ Metrolist</string>
     <string name="show_player_cast_button">แสดงปุ่มแคสต์</string>
     <string name="show_player_video_button">แสดงตัวเลือกเสียง/วิดีโอ</string>
     <string name="onboarding_language_lyrics_description">เลือกภาษาของแอปและรูปแบบการแสดงเนื้อเพลง</string>
