@@ -68,17 +68,29 @@ class MixingAnalysisQueue(
     localSources: Flow<Set<String>> = emptyFlow(),
     analyzeAhead: Flow<Boolean> = flowOf(true),
 ) {
+    private sealed interface Owner {
+        data class Playlist(val id: String) : Owner
+
+        data object Global : Owner
+    }
+
+    private fun wants(owner: Owner): Boolean =
+        when (owner) {
+            is Owner.Playlist -> isWanted(owner.id)
+            Owner.Global -> globalMixScope() != null
+        }
+
     private class Entry(
         val song: SongItem,
     ) {
         // The analysis task rechecks the current owners when a paused download resumes.
-        @Volatile var playlists = emptySet<String>()
+        @Volatile var owners = emptySet<Owner>()
         var partial = false
         var deferred = false
         var retryGeneration = 0
         var backingOff = false
         var failures = 0
-        val waiters = mutableMapOf<String, CompletableJob>()
+        val waiters = mutableMapOf<Owner, CompletableJob>()
         val runnable get() = !deferred && !backingOff
 
         fun retry() {
@@ -87,11 +99,11 @@ class MixingAnalysisQueue(
         }
 
         fun waiter(
-            playlistId: String,
+            owner: Owner,
             parent: Job,
         ): Job? {
-            if (partial || playlistId !in playlists) return null
-            return waiters.getOrPut(playlistId) { Job(parent) }
+            if (partial || owner !in owners) return null
+            return waiters.getOrPut(owner) { Job(parent) }
         }
 
         fun complete() {
@@ -118,12 +130,14 @@ class MixingAnalysisQueue(
             localSources.collect { ids -> requests.send { ids.forEach { pending[it]?.retry() } } }
         }
         scope.launch {
-            snapshotFlow { Settings.shared.mixedPlaylistsJson }.collect { requests.send { prune() } }
+            snapshotFlow { Settings.shared.mixedPlaylistsJson to (globalMixScope() != null) }
+                .collect { requests.send { prune() } }
         }
         scope.launch {
             upNext.map { it.take(2) }.distinctUntilChanged().collect { ids ->
                 requests.send {
                     priority = ids
+                    prune(keepOnlyCurrentGlobalPair = true)
                     // Now worth a download, which it was not while it only waited in the playlist.
                     ids.forEach { pending[it]?.retry() }
                 }
@@ -134,14 +148,16 @@ class MixingAnalysisQueue(
         }
     }
 
-    private fun prune() {
-        val removed = pending.values.flatMapTo(mutableSetOf()) { it.playlists }.filterNot(isWanted)
-        if (removed.isEmpty()) return
+    private fun prune(keepOnlyCurrentGlobalPair: Boolean = false) {
         pending.values.removeAll { entry ->
-            entry.playlists -= removed
+            val removed =
+                entry.owners.filter {
+                    !wants(it) || (keepOnlyCurrentGlobalPair && it == Owner.Global && entry.song.id !in priority)
+                }
+            entry.owners -= removed
             removed.forEach { entry.waiters.remove(it)?.complete() }
-            if (entry.playlists.isEmpty()) onAbandoned(entry.song)
-            entry.playlists.isEmpty()
+            if (entry.owners.isEmpty()) onAbandoned(entry.song)
+            entry.owners.isEmpty()
         }
     }
 
@@ -152,7 +168,8 @@ class MixingAnalysisQueue(
 
     // Finish the pair first, while its decoded audio is still cached.
     private fun nextAhead() =
-        priority.firstNotNullOfOrNull { id -> pending[id]?.takeIf { it.runnable } } ?: pending.values.firstOrNull { it.runnable }
+        priority.firstNotNullOfOrNull { id -> pending[id]?.takeIf { it.runnable } }
+            ?: pending.values.firstOrNull { it.runnable && it.owners.any { owner -> owner is Owner.Playlist } }
 
     private val worker =
         scope.launch {
@@ -166,7 +183,7 @@ class MixingAnalysisQueue(
                     continue
                 }
                 val id = entry.song.id
-                if (entry.playlists.none(isWanted)) {
+                if (entry.owners.none(::wants)) {
                     prune()
                     continue
                 }
@@ -235,7 +252,7 @@ class MixingAnalysisQueue(
         try {
             if (isAnalyzed(song.id)) return Outcome.DONE
             val analysis =
-                analyze(song, urgent, full, { entry.playlists.any(isWanted) }) { pulse ->
+                analyze(song, urgent, full, { entry.owners.any(::wants) }) { pulse ->
                     store(pulse)
                     // Let playback render as soon as both grids exist, even if key detection is still running.
                     requests.send { entry.complete() }
@@ -254,14 +271,14 @@ class MixingAnalysisQueue(
     }
 
     private fun add(
-        playlistId: String,
+        owner: Owner,
         songs: List<SongItem>,
     ) {
-        if (!isWanted(playlistId)) return
+        if (!wants(owner)) return
         for (song in songs) {
             if (song.id in done || song.id in unavailable || !song.canAnalyzeMix) continue
             val entry = pending.getOrPut(song.id) { Entry(song) }
-            entry.playlists += playlistId
+            entry.owners += owner
             entry.retry()
         }
     }
@@ -270,7 +287,7 @@ class MixingAnalysisQueue(
         playlistId: String,
         songs: List<SongItem>,
     ) {
-        requests.trySend { add(playlistId, songs) }
+        requests.trySend { add(Owner.Playlist(playlistId), songs) }
     }
 
     /** Analyzes the pair open in the transition editor first, and to the end unless [unfocus] is called. */
@@ -279,7 +296,7 @@ class MixingAnalysisQueue(
         songs: List<SongItem>,
     ) {
         requests.trySend {
-            add(playlistId, songs)
+            add(Owner.Playlist(playlistId), songs)
             focused = songs.map { it.id }
         }
     }
@@ -295,11 +312,29 @@ class MixingAnalysisQueue(
     suspend fun enqueueAndAwait(
         playlistId: String,
         songs: List<SongItem>,
+    ) = enqueueAndAwait(Owner.Playlist(playlistId), songs)
+
+    /** Global Mix requests only the playing pair, with no playlist or background scan. */
+    suspend fun enqueueAndAwait(
+        scope: MixingScope,
+        songs: List<SongItem>,
+    ) =
+        enqueueAndAwait(
+            when (scope) {
+                is MixingScope.Playlist -> Owner.Playlist(scope.id)
+                is MixingScope.Global -> Owner.Global
+            },
+            songs,
+        )
+
+    private suspend fun enqueueAndAwait(
+        owner: Owner,
+        songs: List<SongItem>,
     ) {
         val added = CompletableDeferred<List<Job>>(worker)
         requests.send {
-            add(playlistId, songs)
-            added.complete(songs.mapNotNull { pending[it.id]?.waiter(playlistId, worker) })
+            add(owner, songs)
+            added.complete(songs.mapNotNull { pending[it.id]?.waiter(owner, worker) })
         }
         added.await().joinAll()
     }

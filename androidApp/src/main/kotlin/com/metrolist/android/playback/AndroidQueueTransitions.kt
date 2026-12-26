@@ -12,7 +12,7 @@ import com.metrolist.shared.model.canSwitchToAudioTrack
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.playback.MixingPair
-import com.metrolist.shared.playback.MixingTransitionChanges
+import com.metrolist.shared.playback.MixingScope
 import com.metrolist.shared.playback.PLAYBACK_FORWARD_PRE_CACHE_COUNT
 import com.metrolist.shared.playback.PLAYBACK_PRE_CACHE_DELAY_MS
 import com.metrolist.shared.playback.PlaybackCrossfadeController
@@ -23,12 +23,14 @@ import com.metrolist.shared.playback.automix.AUTOMIX_ARM_LEAD_MS
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
-import com.metrolist.shared.playback.isMixingTransition
+import com.metrolist.shared.playback.globalMixScope
+import com.metrolist.shared.playback.mixingScopeFor
 import com.metrolist.shared.playback.normalizationGain
 import com.metrolist.shared.playback.playbackCrossfadeDurationMs
 import com.metrolist.shared.playback.playbackCrossfadeGains
 import com.metrolist.shared.playback.playbackCrossfadeProgress
 import com.metrolist.shared.playback.songsShareAlbum
+import com.metrolist.shared.playback.transitionChanges
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.settings.Settings
@@ -57,16 +59,25 @@ import timber.log.Timber
 import java.io.File
 import kotlin.time.Duration.Companion.milliseconds
 
-// The coordinator and ExoPlayer must agree on when to use the playlist path instead of ordinary crossfade.
+// The coordinator and ExoPlayer must agree on when to use the splice path instead of ordinary crossfade.
+internal fun AndroidPlaybackPlayer.mixingScope(
+    outgoing: SongItem?,
+    incoming: SongItem,
+    respectGapless: Boolean = true,
+): MixingScope? {
+    if (AndroidListenTogetherManager.playbackRequired.value || AndroidListenTogetherManager.currentManager?.isInRoom?.value == true) {
+        return null
+    }
+    return mixingScopeFor(mixingOrigin, isShuffleEnabled, outgoing, incoming, respectGapless)
+}
+
 internal fun AndroidPlaybackPlayer.isMixingPair(
     outgoing: SongItem?,
     incoming: SongItem,
-): Boolean =
-    Automix.isSupported && isMixingTransition(mixingOrigin, isShuffleEnabled, outgoing, incoming) &&
-        !AndroidListenTogetherManager.playbackRequired.value && AndroidListenTogetherManager.currentManager?.isInRoom?.value != true
+): Boolean = mixingScope(outgoing, incoming) != null
 
 /** Whether [song] can be one side of a blend. */
-internal fun AndroidPlaybackPlayer.isMixing(song: SongItem): Boolean = isMixingPair(song, song)
+internal fun AndroidPlaybackPlayer.isMixing(song: SongItem): Boolean = mixingScope(song, song, respectGapless = false) != null
 
 internal class AndroidQueueTransitions(
     private val player: AndroidPlaybackPlayer,
@@ -78,9 +89,9 @@ internal class AndroidQueueTransitions(
     private val fetchPlaybackResource: suspend (SongItem, Boolean, Boolean) -> PlaybackResource?,
     private val onPreloadFailure: suspend (PlaybackResource, SongItem, Boolean, Throwable) -> Unit,
     private val onAdvance: suspend () -> Unit,
-    /** A mixed playlist's saved transition and stored analyses for a pair. */
+    /** The saved transition, if any, and stored analyses for a pair. */
     private val mixingPair: suspend (
-        playlistId: String,
+        mixScope: MixingScope,
         from: SongItem,
         to: SongItem,
     ) -> MixingPair? = { _, _, _ -> null },
@@ -319,10 +330,12 @@ internal class AndroidQueueTransitions(
 
         scope.launch {
             combine(
-                snapshotFlow { player.mixingOrigin?.let(MixedPlaylists::isMixed) == true },
+                snapshotFlow { player.mixingOrigin?.takeIf(MixedPlaylists::isMixed) to globalMixScope() },
                 player.shuffleEnabled,
                 AndroidListenTogetherManager.playbackRequired,
-            ) { mixed, shuffled, room -> mixed to (mixed && !shuffled && !room) }
+            ) { modes, shuffled, room ->
+                modes to (!room && ((modes.first != null && !shuffled) || modes.second != null))
+            }
                 .distinctUntilChanged()
                 .drop(1)
                 .collect { (_, eligible) ->
@@ -464,7 +477,7 @@ internal class AndroidQueueTransitions(
 
     fun scheduleNextTrackPreload(trigger: NextTrackPreloadTrigger) {
         if (trigger.invalidationGeneration != nextTrackPreloadInvalidation.value) return
-        if (isCasting() && player.mixingOrigin?.let(MixedPlaylists::isMixed) == true) return
+        if (isCasting() && (player.mixingOrigin?.let(MixedPlaylists::isMixed) == true || globalMixScope() != null)) return
         if (AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestPlaybackLocked) return
         val nextVideoId = trigger.nextVideoId ?: return
         val preloadToken = nextTrackPreloadToken
@@ -594,8 +607,8 @@ internal class AndroidQueueTransitions(
         nextTrackPreloadSourceSong = sourceSong
         nextTrackPreloadExpectedInstanceId = trigger.currentPlaybackInstanceId
         nextTrackPreloadAudioQuality = preloadAudioQuality.takeIf { it == Settings.shared.audioQuality }
-        if (wantNextVideo || playbackPositionMs != 0L || !isMixing(player.currentSong.value, nextSong)) return true
-        val origin = queue.mixingOrigin ?: return true
+        if (wantNextVideo || playbackPositionMs != 0L || isCasting()) return true
+        val mixScope = player.mixingScope(player.currentSong.value, nextSong) ?: return true
         val from = player.songQueue.value.getOrNull(player.currentMediaItemIndex.value) ?: return true
         // Never apply playlist edits or beat times to a different recording.
         if (currentVideoId != (from.originalQueueItemId ?: from.id) ||
@@ -604,7 +617,7 @@ internal class AndroidQueueTransitions(
             Timber.tag(AUTOMIX_TAG).d("Mix skipped for %s: %s -> %s plays other recordings", nextSong.id, currentVideoId, resource.videoId)
             return true
         }
-        val edits = MixingTransitionChanges.forPair(origin, from.id, nextSong.id, includeCurrent = attempt != plainOnlyAttempt)
+        val edits = mixScope.transitionChanges(from.id, nextSong.id, includeCurrent = attempt != plainOnlyAttempt)
 
         fun gainRatio() = resource.normalizationGain() / player.currentPlaybackResource.value.normalizationGain()
 
@@ -615,7 +628,7 @@ internal class AndroidQueueTransitions(
         edits.combine(gains) { _, gain -> gain }.collectLatest { gain ->
             fun isCurrentMix() =
                 isCurrentPreloadTarget(sessionId, trigger, currentVideoId, nextSong, wantNextVideo) &&
-                    isMixing(player.currentSong.value, nextSong) && origin == player.mixingOrigin && gain == gainRatio()
+                    !isCasting() && player.mixingScope(player.currentSong.value, nextSong) == mixScope && gain == gainRatio()
 
             try {
                 // The sink can already have written the mix ahead of the playback head.
@@ -635,7 +648,7 @@ internal class AndroidQueueTransitions(
                     Automix.renderForQueue(
                         current = player.currentPlaybackResource.value,
                         next = resource,
-                        pair = { mixingPair(origin, from, nextSong) },
+                        pair = { mixingPair(mixScope, from, nextSong) },
                         outgoingFile = { current ->
                             player.currentSong.value?.let {
                                 audioCacheManager.automixSourceFile(it, current)
@@ -651,6 +664,7 @@ internal class AndroidQueueTransitions(
                         isCurrent = ::isCurrentMix,
                         lead = AUTOMIX_ARM_LEAD_MS,
                         outputSampleRate = { player.automixSpliceSampleRate },
+                        globalMix = mixScope as? MixingScope.Global,
                     ) ?: return@collectLatest
                 if (!isCurrentMix() || !player.canArmAutomixSplice(transition, AUTOMIX_ARM_LEAD_MS)) return@collectLatest
                 val mixToken = prepare(resource, transition.nextStartMs, mixSource)
@@ -760,7 +774,9 @@ internal class AndroidQueueTransitions(
         }
 
     fun invalidateMixForCast() {
-        if (armedAutomix != null || (!isCrossfading && player.mixingOrigin?.let(MixedPlaylists::isMixed) == true)) {
+        if (armedAutomix != null ||
+            (!isCrossfading && (player.mixingOrigin?.let(MixedPlaylists::isMixed) == true || globalMixScope() != null))
+        ) {
             cancelNextTrackPreload(reason = "Cast ownership changed")
         }
     }

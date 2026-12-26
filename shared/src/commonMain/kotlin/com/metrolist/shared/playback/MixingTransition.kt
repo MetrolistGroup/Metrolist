@@ -104,6 +104,16 @@ suspend fun DatabaseDao.mixingPair(
     songAnalysis(toSongId),
 )
 
+suspend fun DatabaseDao.mixingPair(
+    scope: MixingScope,
+    fromSongId: String,
+    toSongId: String,
+): MixingPair =
+    when (scope) {
+        is MixingScope.Playlist -> mixingPair(scope.id, fromSongId, toSongId)
+        is MixingScope.Global -> MixingPair(null, songAnalysis(fromSongId), songAnalysis(toSongId))
+    }
+
 /** A queue observes just its current pair, including edits and better beats while the plain preload stands by. */
 object MixingTransitionChanges {
     private data class Change(
