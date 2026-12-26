@@ -4151,7 +4151,7 @@ object PlayerState {
             _explicitPlaybackGeneration.updateAndGet { it + 1 }
         }
         if ((fromEOF || fromFailure) && deviceConnect.isActive) {
-            deviceConnect.playbackEnded(failed = fromFailure)
+            deviceConnect.playbackEnded(failedTrackId = queue.currentItem()?.id.takeIf { fromFailure })
             return
         }
         if (!fromEOF && !fromFailure && !fromListenTogether && deviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.NEXT))) return

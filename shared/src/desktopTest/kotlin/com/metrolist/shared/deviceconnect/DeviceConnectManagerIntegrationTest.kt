@@ -1399,7 +1399,7 @@ class DeviceConnectManagerIntegrationTest {
                         shouldCommit: () -> Boolean,
                     ) {
                         port.apply(snapshot, positionMs, shouldCommit)
-                        if (snapshot.playback.queue.currentIndex == 1) target.playbackEnded(failed = true)
+                        if (snapshot.playback.queue.currentIndex == 1) target.playbackEnded(failedTrackId = "unavailable")
                     }
                 }
             target = DeviceConnectRemote(backgroundScope, localDeviceId = { LEFT_ID }, send = { _, _ -> true })
@@ -1410,6 +1410,11 @@ class DeviceConnectManagerIntegrationTest {
                 testScheduler.runCurrent()
 
                 target.playbackEnded()
+                testScheduler.runCurrent()
+                assertEquals(2, port.state.value.queue.currentIndex)
+
+                // A late report for the track already skipped must leave the new one alone.
+                target.playbackEnded(failedTrackId = "unavailable")
                 testScheduler.runCurrent()
                 assertEquals(2, port.state.value.queue.currentIndex)
             } finally {
