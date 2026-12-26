@@ -147,7 +147,7 @@
     <string name="create_playlist">재생목록 만들기</string>
     <string name="error_playlist_name_empty">재생목록 이름은 비워둘 수 없습니다.</string>
     <string name="duplicates">중복</string>
-    <string name="add_anyway">무시하고 추가</string>
+    <string name="add_anyway">그래도 추가</string>
     <!-- Noun -->
     <plurals name="n_artist">
         <item quantity="other">아티스트 %1$d명</item>
@@ -165,7 +165,7 @@
         <item quantity="other">%1$d년</item>
     </plurals>
     <!-- Snackbar -->
-    <string name="undo">되돌리기</string>
+    <string name="undo">실행 취소</string>
     <!-- Player -->
     <string name="lyrics_not_found">가사를 찾을 수 없음</string>
     <string name="sleep_timer">수면 타이머</string>
@@ -181,7 +181,7 @@
     <string name="sleep_timer_fade">페이드 아웃</string>
     <string name="sleep_timer_fade_description">마지막 1분 동안 음량을 서서히 줄이기</string>
     <string name="sleep_timer_end_of_playlist_description">수면 타이머: 재생목록이 끝날 때</string>
-    <string name="stopping_at_end_of_playlist">재생목록이 끝나면 정지</string>
+    <string name="stopping_at_end_of_playlist">재생목록이 끝나면 중지</string>
     <string name="error_unknown">알 수 없는 오류</string>
     <string name="external_activity_unavailable">이 작업을 열 수 있는 앱이 없거나 접근이 거부되었습니다.</string>
     <!-- Player action -->
@@ -321,10 +321,10 @@
     <string name="unblock_artist_message">“%1$s” 아티스트를 대기열, 추천, 통계에서 다시 허용할까요?</string>
     <string name="hide_from_library">보관함에서 숨기기</string>
     <string name="hide_from_library_local">이 기기에서 숨기기</string>
-    <string name="hide_explicit">선정적인 콘텐츠 숨기기</string>
-    <string name="hide_explicit_desc">탐색, 검색, 재생에서 선정적인 노래 숨기기</string>
-    <string name="explicit_only">선정적인 노래만</string>
-    <string name="explicit_only_desc">선정적인 노래로 표시되지 않은 노래 숨기기</string>
+    <string name="hide_explicit">성인용 콘텐츠 숨기기</string>
+    <string name="hide_explicit_desc">탐색, 검색, 재생에서 성인용 노래 숨기기</string>
+    <string name="explicit_only">성인용 노래만</string>
+    <string name="explicit_only_desc">성인용으로 표시되지 않은 노래 숨기기</string>
     <string name="action_backup">백업</string>
     <string name="action_restore">복원</string>
     <string name="backup_create_success">백업을 생성했습니다</string>
@@ -403,7 +403,7 @@
     <string name="settings_content_title">콘텐츠</string>
     <string name="settings_content_description">언어, 피드, 탐색</string>
     <string name="settings_lyrics_description">가사 불러오기 및 번역</string>
-    <string name="settings_privacy_security">프라이버시 및 보안</string>
+    <string name="settings_privacy_security">개인정보 보호 및 보안</string>
     <string name="settings_privacy_description">기록, 스크린샷 제한</string>
     <string name="settings_storage_data">저장공간 및 데이터</string>
     <string name="settings_backup_restore_description">보관함을 백업하거나 다른 앱에서 가져오기</string>
@@ -466,6 +466,7 @@
     <string name="app_icon_gradient_light">Gradient 라이트</string>
     <string name="app_icon_train_black">Train 블랙</string>
     <string name="app_icon_train_white">Train 화이트</string>
+    <string name="app_icon_christmas">크리스마스</string>
     <string name="app_font_choose">글꼴 파일 선택</string>
     <string name="app_font_picker_desc">TTF 또는 OTF 파일을 선택하세요. Metrolist가 앱 전용 저장공간에 복사합니다.</string>
     <string name="app_font_system">시스템 기본값</string>
@@ -571,7 +572,7 @@
     <string name="lyrics_plus_lighter">Plus Lighter 블렌딩</string>
     <string name="lyrics_plus_lighter_desc">리퀴드 배경에서 plus-lighter 블렌딩으로 가사를 더 밝게 표시</string>
     <!-- Privacy Settings -->
-    <string name="privacy_settings_title">프라이버시</string>
+    <string name="privacy_settings_title">개인정보 보호</string>
     <string name="privacy_diagnostics">진단</string>
     <string name="sentry_reporting">비정상 종료 및 성능 보고서</string>
     <string name="sentry_reporting_desc">비정상 종료, 오류, 성능 데이터와 곡 정보 같은 재생 세부 정보를 Sentry로 보냅니다. 인증 정보는 앱이 제거한 뒤 보냅니다.</string>
@@ -718,6 +719,7 @@
     <string name="listenbrainz_invalid_server_url">http 또는 https 주소를 입력하세요</string>
     <string name="scrobble_create_account">계정 만들기</string>
     <string name="scrobbling">스크로블</string>
+    <string name="scrobbling_description">켜 둔 모든 서비스로 재생한 곡을 보냅니다</string>
     <string name="scrobble_connected_as">연결된 계정: %1$s</string>
     <string name="sonosphere_enable_description">재생한 곡을 Sonosphere에 전송</string>
     <string name="sonosphere_now_playing_description">현재 재생 중인 곡을 Sonosphere에 표시</string>
@@ -856,6 +858,7 @@
     <string name="updates_changelogs">변경 내역</string>
     <string name="updates_last_check">마지막으로 성공한 업데이트 확인</string>
     <string name="updates_pending_title">대기 중인 업데이트</string>
+    <string name="updates_downloading_title">업데이트 다운로드 중</string>
     <string name="updates_installing_title">업데이트 설치 중</string>
     <string name="updates_installing_description">업데이트를 다운로드하고 설치하는 중</string>
     <string name="updates_installing_prompt_description">시스템 업데이트 확인 창이 표시되면 확인을 누르세요. Android가 업데이트를 적용하는 동안 Metrolist가 잠시 종료됩니다.</string>
@@ -1055,7 +1058,7 @@
     <string name="collapse">접기</string>
     <string name="expanded">펼쳐짐</string>
     <string name="collapsed">접힘</string>
-    <string name="explicit">선정적인 콘텐츠</string>
+    <string name="explicit">성인용</string>
     <string name="export_album">앨범 내보내기</string>
     <string name="export_collection">%1$s 내보내기</string>
     <string name="export_format_csv_description">스프레드시트용 노래 목록</string>
@@ -1454,6 +1457,87 @@
     <string name="keep_screen_on_both">%1$s + %2$s</string>
     <string name="beta_tag">[베타]</string>
     <string name="crossfade">크로스페이드</string>
+    <string name="automix_mobile_data">믹스에 모바일 데이터 사용</string>
+    <string name="automix_mobile_data_confirm">캐시되지 않은 노래는 모바일 데이터로 한 번 더 다운로드됩니다.</string>
+    <string name="mixing_enable">믹스</string>
+    <string name="mixing_bpm">%1$d BPM</string>
+    <string name="mixing_transition_auto">자동</string>
+    <string name="mixing_transition_custom">사용자 지정</string>
+    <string name="mixing_transition_chip_description">전환 편집: %1$s, 다음 곡 %2$s</string>
+    <string name="mixing_discard_title">변경 사항을 버릴까요?</string>
+    <string name="mixing_discard_message">지금 돌아가면 변경 사항이 사라집니다.</string>
+    <string name="mixing_keep_editing">계속 편집</string>
+    <string name="mixing_discard">버리기</string>
+    <string name="mixing_save_failed">전환을 저장하지 못했습니다. 다시 시도하세요.</string>
+    <plurals name="mixing_bars">
+        <item quantity="other">%1$d마디</item>
+    </plurals>
+    <string name="mixing_preview">미리 듣기</string>
+    <string name="mixing_stop_preview">중지</string>
+    <string name="mixing_preset_fade">페이드</string>
+    <string name="mixing_preset_rise">라이즈</string>
+    <string name="mixing_preset_blend">블렌드</string>
+    <string name="mixing_preset_wave">웨이브</string>
+    <string name="mixing_preset_melt">멜트</string>
+    <string name="mixing_preset_slam">슬램</string>
+    <string name="mixing_preset_dissolve">디졸브</string>
+    <string name="mixing_preset_surge">서지</string>
+    <string name="mixing_preset_afterglow">애프터글로</string>
+    <string name="mixing_preset_none">전환 없음</string>
+    <string name="mixing_ingredient_volume">음량</string>
+    <string name="mixing_ingredient_eq">EQ</string>
+    <string name="mixing_ingredient_filter">필터</string>
+    <string name="mixing_ingredient_effects">효과</string>
+    <string name="mixing_style_none">없음</string>
+    <string name="mixing_style_volume_6">부드러운 크로스페이드</string>
+    <string name="mixing_style_volume_7">겹치기</string>
+    <string name="mixing_style_volume_5">페이드 인 후 페이드 아웃</string>
+    <string name="mixing_style_volume_10">컷 인, 페이드 아웃</string>
+    <string name="mixing_style_volume_9">페이드 인, 컷 아웃</string>
+    <string name="mixing_style_volume_1">컷(중간)</string>
+    <string name="mixing_style_volume_2">크로스페이드</string>
+    <string name="mixing_style_volume_11">페이드 인, 빠른 아웃</string>
+    <string name="mixing_style_eq_4">저음 교체(중간)</string>
+    <string name="mixing_style_eq_10">저음 교체(끝)</string>
+    <string name="mixing_style_eq_11">저음 교체(시작)</string>
+    <string name="mixing_style_eq_1">3밴드 페이드</string>
+    <string name="mixing_style_eq_12">짧은 저음 컷</string>
+    <string name="mixing_style_eq_13">긴 저음 컷</string>
+    <string name="mixing_style_eq_15">저음 페이드 아웃</string>
+    <string name="mixing_style_filter_10">로우패스 아웃</string>
+    <string name="mixing_style_filter_9">로우패스 인</string>
+    <string name="mixing_style_filter_11">로우패스 인, 로우패스 아웃</string>
+    <string name="mixing_style_filter_13">로우패스 인, 하이패스 아웃</string>
+    <string name="mixing_style_filter_6">하이패스 아웃</string>
+    <string name="mixing_style_filter_5">하이패스 인</string>
+    <string name="mixing_style_filter_7">하이패스 인, 하이패스 아웃</string>
+    <string name="mixing_style_filter_12">하이패스 인, 로우패스 아웃</string>
+    <string name="mixing_style_filter_14">하이패스 절반 아웃</string>
+    <string name="mixing_style_filter_15">노이즈 아웃(끝)</string>
+    <string name="mixing_style_fx_1">리버브 아웃(중간)</string>
+    <string name="mixing_style_fx_2">리버브 컷(끝)</string>
+    <string name="mixing_style_fx_3">리버브 아웃(끝)</string>
+    <string name="mixing_style_fx_8">딜레이 ½ 컷(끝)</string>
+    <string name="mixing_style_fx_9">딜레이 ¾ 컷(끝)</string>
+    <string name="mixing_style_fx_4">에코 ½ 컷(끝)</string>
+    <string name="mixing_style_fx_5">에코 ½ 아웃(끝)</string>
+    <string name="mixing_style_fx_6">에코 ¾ 컷(끝)</string>
+    <string name="mixing_style_fx_7">에코 ¾ 아웃(끝)</string>
+    <string name="mixing_style_fx_10">에코 1 컷(끝)</string>
+    <string name="mixing_style_fx_11">에코 1 아웃(끝)</string>
+    <string name="mixing_beat_match">비트매칭</string>
+    <string name="mixing_finding_beats">아직 비트를 찾는 중입니다. 비트를 찾으면 매칭을 시작합니다</string>
+    <string name="mixing_no_match_here">여기서는 비트가 맞지 않습니다. 다른 시작 지점을 선택해 보세요</string>
+    <string name="mixing_not_beat_matchable">이 두 곡은 비트를 맞출 수 없습니다</string>
+    <string name="mixing_analyzing">분석 중…</string>
+    <string name="mixing_wait_wifi">Wi-Fi 연결 대기 중</string>
+    <string name="mixing_wait_cool">기기가 식을 때까지 대기 중</string>
+    <string name="mixing_transition_title">전환</string>
+    <string name="mixing_time_position">%1$s\u2003%2$d마디 %3$d박</string>
+    <string name="mixing_move_back_beat">한 비트 앞당기기</string>
+    <string name="mixing_move_forward_beat">한 비트 늦추기</string>
+    <string name="mixing_move_back_bar">한 마디 앞당기기</string>
+    <string name="mixing_move_forward_bar">한 마디 늦추기</string>
     <string name="crossfade_duration">크로스페이드 길이</string>
     <string name="crossfade_gapless">갭리스 앨범에서는 끄기</string>
     <string name="crossfade_gapless_desc">갭리스 앨범에서는 크로스페이드하지 않음</string>
@@ -1625,8 +1709,8 @@
     <string name="uploading">업로드 중…</string>
     <string name="upload_failed">업로드 실패</string>
     <!-- Temporary onboarding design lab -->
-    <string name="onboarding_welcome_description">첫 재생 전에 프라이버시 및 시스템 권한을 설정하세요.</string>
-    <string name="onboarding_welcome_privacy_description">첫 재생 전에 프라이버시 설정을 선택하세요.</string>
+    <string name="onboarding_welcome_description">첫 재생 전에 개인정보 보호 및 시스템 권한을 설정하세요.</string>
+    <string name="onboarding_welcome_privacy_description">첫 재생 전에 개인정보 보호 설정을 선택하세요.</string>
     <string name="onboarding_migration_title">v13 보관함을 찾았습니다</string>
     <string name="onboarding_migration_description">독립형 Metrolist 데이터베이스를 찾았습니다. 재생목록, 기록, 좋아요 및 보관함 데이터를 이 버전으로 이전하세요. 이전이 실패해도 원본 데이터베이스를 복구할 수 있습니다.</string>
     <string name="onboarding_migration_complete_title">계정이 이전되었습니다</string>
@@ -1675,6 +1759,8 @@
     <string name="account_sign_in">로그인</string>
     <string name="account_keyring_required">계정을 복원하려면 시스템 키링의 잠금을 해제하세요.</string>
     <string name="account_linux_keyring_required">계정을 복원하려면 secret-tool(libsecret)을 설치하고 키링의 잠금을 해제하세요.</string>
+    <string name="account_keyring_save_required">계정 정보를 안전하게 저장하려면 시스템 키링의 잠금을 해제하거나 키링을 새로 만드세요.</string>
+    <string name="account_unlock_keyring">키링 잠금 해제</string>
     <string name="account_logout_webview_failed">로그아웃했지만 WebView 로그인 프로필을 제거하지 못했습니다.</string>
     <string name="account_webview_remove_failed">WebView 로그인 프로필을 제거하지 못했습니다.</string>
     <string name="account_retry_cleanup">정리 다시 시도</string>
@@ -1812,7 +1898,7 @@
     <string name="menu_report_issue">문제 신고…</string>
     <string name="menu_about_metrolist">Metrolist 정보</string>
     <string name="menu_song">노래</string>
-    <string name="menu_stop">정지</string>
+    <string name="menu_stop">중지</string>
     <string name="menu_go_to_current_song">현재 노래로 이동</string>
     <string name="menu_set_volume_maximum">음량 최대로</string>
     <string name="menu_set_volume_minimum">음량 최소로</string>
@@ -1985,8 +2071,8 @@
     <string name="show_lyrics">가사 표시</string>
     <string name="show_queue">대기열 표시</string>
     <string name="sleep_label">수면 타이머</string>
-    <string name="stopping_after_current_song">현재 노래가 끝나면 정지</string>
-    <string name="stop_music_after_set_time">설정한 시간이 지나면 음악 정지</string>
+    <string name="stopping_after_current_song">현재 노래가 끝나면 중지</string>
+    <string name="stop_music_after_set_time">설정한 시간이 지나면 음악 중지</string>
     <string name="unsubscribe">구독 취소</string>
     <!-- Desktop media details dialog -->
     <string name="detail_add_token">보관함 추가 토큰</string>
@@ -2136,8 +2222,8 @@
     <string name="downloaded">다운로드됨</string>
     <!-- Playback errors -->
     <string name="playback_error_sabr_attestation">YouTube에서 SABR 스트림 증명을 거부했습니다.</string>
-    <string name="playback_error_explicit_signed_in">현재 YouTube 세션으로는 이 선정적인 곡을 재생할 수 없습니다.</string>
-    <string name="playback_error_explicit_sign_in">이 선정적인 곡을 재생하려면 YouTube Music에 로그인하세요.</string>
+    <string name="playback_error_explicit_signed_in">현재 YouTube 세션으로는 이 성인용 곡을 재생할 수 없습니다.</string>
+    <string name="playback_error_explicit_sign_in">이 성인용 곡을 재생하려면 YouTube Music에 로그인하세요.</string>
     <string name="playback_error_no_playable_stream">재생 가능한 오디오 스트림을 찾을 수 없습니다.</string>
     <string name="playback_error_track_unavailable">이 곡은 이용할 수 없습니다.</string>
     <string name="playback_error_age_restricted">이 곡은 연령 제한이 있습니다.</string>
@@ -2201,14 +2287,19 @@
     <string name="import_status_fetching_metadata">재생목록 메타데이터를 가져오는 중…</string>
     <string name="import_status_fetching_tracks">곡 불러오는 중: %1$d / %2$s…</string>
     <string name="import_status_matching_tracks_short">곡 매칭 중 (%1$d/%2$d)…</string>
+    <string name="import_status_search_paused">YouTube Music에서 검색을 제한하고 있습니다. %2$d곡 중 %1$d곡 확인, 검색 재개 대기 중…</string>
     <string name="import_status_saving_tracks">보관함에 저장 중: %1$d / %2$d…</string>
     <string name="import_status_completed">가져오기 완료</string>
+    <plurals name="import_unresolved_songs">
+        <item quantity="other">%1$d곡을 불러오거나 매칭하지 못했습니다.</item>
+    </plurals>
     <string name="import_status_failed">가져오기 실패</string>
     <string name="import_notification_progress_channel_name">재생목록 가져오기 진행 상황</string>
     <string name="import_notification_channel_name">재생목록 가져오기</string>
     <string name="import_notification_channel_desc">재생목록 가져오기의 진행 상황과 결과를 표시합니다</string>
     <string name="import_notification_in_progress">“%1$s” 가져오는 중</string>
     <string name="import_notification_success">“%2$s”에 %1$d곡을 가져왔습니다</string>
+    <string name="import_notification_partial">“%2$s”에 %1$d곡을 가져왔습니다(%3$d곡은 불러오거나 매칭하지 못함)</string>
     <string name="import_notification_failed">“%1$s” 가져오기 실패: %2$s</string>
     <string name="import_error_unsupported_link">인식할 수 없거나 지원하지 않는 링크입니다.</string>
     <string name="import_error_empty_playlist">재생목록에 가져올 수 있는 노래가 없습니다.</string>
@@ -2304,6 +2395,7 @@
     <string name="csv_column_label">%1$d열</string>
     <string name="csv_named_column">%1$d열: %2$s</string>
     <string name="csv_url_column">YouTube URL 또는 ID</string>
+    <string name="csv_mapping_hint">제목 열이나 YouTube URL 열을 선택하세요. 아티스트가 없으면 제목이 일치하는 곡이 하나뿐일 때만 가져옵니다. 항목마다 다른 열을 사용하세요.</string>
     <string name="display_settings">화면</string>
     <string name="display_density">화면 밀도</string>
     <string name="refresh_rate_title">선호 화면 주사율</string>
@@ -2439,7 +2531,7 @@
     <string name="new_badge">신규</string>
     <string name="ai_badge">AI</string>
     <string name="ai_badge_description">YouTube Music에서 AI 생성으로 표시한 곡</string>
-    <string name="live">실시간</string>
+    <string name="live">라이브</string>
     <string name="application_failure_log_raw_description">재생 이벤트와 앱 오류가 여기에 기록됩니다. UI 이벤트는 제외됩니다.</string>
     <string name="application_failure_log_raw_empty">아직 기록된 이벤트가 없습니다.</string>
     <string name="import_error_playlist_tracks_unavailable">%1$s에서 재생목록의 곡을 불러오지 못했습니다. 재생목록을 내보내고 곡 목록을 붙여넣으세요.</string>
@@ -2543,6 +2635,8 @@
     <string name="learn_more">자세히 알아보기</string>
     <string name="shortcut_toggle_expanded">확장된 플레이어 열기/닫기</string>
     <string name="desktop_display_unavailable">Metrolist가 이 세션의 X 디스플레이에 연결하지 못했습니다. DISPLAY를 설정한 데스크톱 세션에서 실행하세요.</string>
+    <string name="desktop_wayland_unavailable">Metrolist가 Wayland에서 창을 열지 못했고, 대신 사용할 X11도 없습니다. 그래픽 드라이버를 업데이트하거나 X11 세션으로 로그인하세요.</string>
+    <string name="desktop_wayland_unavailable_flatpak">Metrolist가 Wayland에서 창을 열지 못했고, 이 Flatpak에서는 대신 X11을 사용할 수 없습니다. X11을 허용하려면 터미널에서 다음 명령을 실행한 후 Metrolist를 다시 시작하세요:\n\n%1$s</string>
     <string name="webkit_install_hint">앱 내 로그인에는 WebKitGTK 4.1(%1$s)이 필요합니다. 시스템 패키지 관리자로 설치하세요.</string>
     <string name="webkit_install_command">다음 명령으로 설치하세요:\n%1$s</string>
     <string name="webkit_appimage_hint">AppImage 버전도 로그인에 시스템의 WebKitGTK 라이브러리를 사용합니다.</string>
@@ -2591,6 +2685,13 @@
     <string name="listen_together_suggestion_waiting">호스트가 제안을 검토하기를 기다리는 중</string>
     <string name="playlist_update_partially_failed">재생목록 이름은 변경했지만 설명을 저장하지 못했습니다. 설명을 다시 편집해 보세요.</string>
     <string name="import_error_resolution_failed">노래를 검색하지 못했습니다. 연결 상태를 확인한 후 다시 가져오세요.</string>
+    <string name="import_error_search_limited">YouTube Music에서 현재 네트워크의 검색을 일시적으로 제한하고 있습니다. 시간이 좀 지난 후 다시 가져오세요.</string>
+    <string name="import_api_partial">가져오기가 완료되지 않았습니다. 마치려면 반환된 재생목록 ID와 retry_tracks로 add_to_playlist를 사용하세요.</string>
+    <string name="import_api_lookup_failed">추가된 노래가 없습니다. YouTube Music을 사용할 수 있을 때 failed_tracks를 다시 시도하세요.</string>
+    <string name="import_api_no_matches">YouTube Music에서 일치하는 노래를 하나도 찾지 못했습니다.</string>
+    <string name="import_api_missing_track">곡마다 제목이나 유효한 동영상 ID가 있어야 합니다.</string>
+    <string name="import_api_invalid_search">search_allowed는 불리언 값이어야 합니다.</string>
+    <string name="import_api_invalid_duration">길이는 초 단위 정수여야 하며, 알 수 없으면 -1이어야 합니다.</string>
     <string name="import_error_incomplete_source">전체 재생목록을 불러오지 못했습니다. 다시 시도하세요.</string>
     <string name="ios_screen_privacy">화면 미리보기 및 녹화 숨기기</string>
     <string name="ios_screen_privacy_description">앱 전환기와 화면 녹화 또는 미러링 중에 앱 콘텐츠를 숨깁니다. iOS에서는 여전히 스크린샷을 찍을 수 있습니다.</string>
@@ -2643,7 +2744,7 @@
     <string name="device_connect_direct_hint">이 기기는 %1$d번 포트에서 수신 대기합니다. 상대 기기의 LAN 또는 VPN IP와 수신 포트를 IPv4:포트 또는 [IPv6]:포트 형식으로 입력하세요. 두 기기의 페어링 코드가 같은지 확인하세요.</string>
     <string name="device_connect_direct_failed">연결하거나 페어링을 완료하지 못했습니다. 주소, 수신 포트, VPN 접근, 페어링 승인을 확인한 뒤 다시 시도하세요.</string>
     <string name="device_connect_default_device">기본 재생 기기</string>
-    <string name="device_connect_default_device_description">선택한 페어링 기기가 연결되면 그 기기에서 재생을 시작합니다. 기본 기기를 해제하려면 없음을 선택하세요.</string>
+    <string name="device_connect_default_device_description">선택한 페어링 기기가 연결되어 있으면, 재생을 시작할 때 그 기기에서 재생합니다. 기본 기기를 해제하려면 없음을 선택하세요.</string>
     <string name="listen_together_suggestion_auto_approved">노래 제안이 자동 승인되었습니다</string>
     <string name="album_save_to_account">YouTube Music에 저장</string>
     <string name="album_saved_to_account">선택한 YouTube Music 계정에 앨범을 저장했습니다.</string>
@@ -2756,7 +2857,7 @@
     <string name="settings_interface_density_summary">앱 전체의 글자, 아이콘 및 컨트롤 크기</string>
     <string name="settings_initial_tab_summary">앱을 시작할 때 열 탭 선택</string>
     <string name="settings_bottom_navigation_summary">넓은 화면에서도 탐색 바를 아래쪽에 유지</string>
-    <string name="settings_app_layout_summary">창에서 콘텐츠와 플레이어가 차지할 공간 선택</string>
+    <string name="settings_app_layout_summary">창에서 콘텐츠와 플레이어를 배치하는 방식 선택</string>
     <string name="settings_swipe_sensitivity_summary">밀어서 곡을 바꾸는 민감도 조절</string>
     <string name="settings_player_control_summary">확장된 플레이어에 이 컨트롤 표시</string>
     <string name="settings_mini_player_control_summary">미니 플레이어에 이 컨트롤 표시</string>
@@ -2764,7 +2865,7 @@
     <string name="settings_normalization_summary">곡 사이의 음량을 맞춰 큰 차이 방지</string>
     <string name="settings_loudness_target_summary">오디오 음량 평준화가 켜져 있을 때 목표 음량 설정</string>
     <string name="settings_stop_on_close_summary">최근 앱 목록에서 Metrolist를 지우면 재생을 중지합니다. Android TV에서는 앱을 나갈 때도 재생이 일시중지됩니다.</string>
-    <string name="settings_screen_awake_summary">플레이어나 가사가 표시되는 동안 화면을 계속 켜 둘지 선택</string>
+    <string name="settings_screen_awake_summary">재생 중 플레이어나 가사가 표시되는 동안 화면을 계속 켜 둘지 선택</string>
     <string name="settings_translation_mode_summary">단어를 번역하거나 발음을 대상 문자로 표기</string>
     <string name="settings_translation_provider_summary">가사를 번역할 서비스 선택</string>
     <string name="settings_translation_model_summary">가사를 번역하거나 발음을 표기할 모델</string>
