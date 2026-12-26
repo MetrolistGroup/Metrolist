@@ -1065,39 +1065,42 @@ class PlaylistCopyImportTest {
                 assertEquals(1, remote.count { it == only.id })
                 assertTrue(writer.pending().isEmpty())
 
-                // A sync finished between review and confirmation.
-                val synced = a.copy(id = "mmmmmmmmmmm", title = "M")
-                val readyToSkip = remoteOnly(synced, repeat = false)
-                val manager = PlaylistImportManager(database, YouTubeRepository(tube))
-                manager.importVerbose(destination.name, listOf(synced), Destination.EXISTING(destination)).getOrThrow()
-                writer.stageBatch(listOf(readyToSkip), skip)
-                assertEquals(
-                    setIds.last(),
-                    database
-                        .dao()
-                        .playlistSongMaps(destination.id, 0)
-                        .single { it.songId == synced.id }
-                        .setVideoId,
-                )
-                assertEquals(1, remote.count { it == synced.id })
-                assertTrue(writer.pending().isEmpty())
+                suspend fun verifySyncedCopies() {
+                    // A sync finished between review and confirmation.
+                    val synced = a.copy(id = "mmmmmmmmmmm", title = "M")
+                    val readyToSkip = remoteOnly(synced, repeat = false)
+                    val manager = PlaylistImportManager(database, YouTubeRepository(tube))
+                    manager.importVerbose(destination.name, listOf(synced), Destination.EXISTING(destination)).getOrThrow()
+                    writer.stageBatch(listOf(readyToSkip), skip)
+                    assertEquals(
+                        setIds.last(),
+                        database
+                            .dao()
+                            .playlistSongMaps(destination.id, 0)
+                            .single { it.songId == synced.id }
+                            .setVideoId,
+                    )
+                    assertEquals(1, remote.count { it == synced.id })
+                    assertTrue(writer.pending().isEmpty())
 
-                // Two local copies lack their identities. Preserve a known copy between them.
-                val many = a.copy(id = "ooooooooooo", title = "O")
-                val skipMany = remoteOnly(many, repeat = false)
-                val receipt = setIds.last()
-                remote.addAll(remote.lastIndex, listOf(many.id, many.id))
-                setIds.addAll(setIds.lastIndex, listOf("earlier", "known"))
-                manager.importVerbose(destination.name, List(3) { many }, Destination.EXISTING(destination)).getOrThrow()
-                val dao = database.dao()
-                val before = dao.playlistSongMaps(destination.id, 0).filter { it.songId == many.id }
-                dao.recordImportedOccurrence(destination.id, before[1].id, many.id, "known")
-                writer.stageBatch(listOf(skipMany), skip)
-                val after = dao.playlistSongMaps(destination.id, 0).filter { it.songId == many.id }
-                assertEquals(before.map { it.id }, after.map { it.id })
-                assertEquals(listOf("earlier", "known", receipt), after.map { it.setVideoId })
-                assertEquals(3, remote.count { it == many.id })
-                assertTrue(writer.pending().isEmpty())
+                    // Two local copies lack their identities. Preserve a known copy between them.
+                    val many = a.copy(id = "ooooooooooo", title = "O")
+                    val skipMany = remoteOnly(many, repeat = false)
+                    val receipt = setIds.last()
+                    remote.addAll(remote.lastIndex, listOf(many.id, many.id))
+                    setIds.addAll(setIds.lastIndex, listOf("earlier", "known"))
+                    manager.importVerbose(destination.name, List(3) { many }, Destination.EXISTING(destination)).getOrThrow()
+                    val dao = database.dao()
+                    val before = dao.playlistSongMaps(destination.id, 0).filter { it.songId == many.id }
+                    dao.recordImportedOccurrence(destination.id, before[1].id, many.id, "known")
+                    writer.stageBatch(listOf(skipMany), skip)
+                    val after = dao.playlistSongMaps(destination.id, 0).filter { it.songId == many.id }
+                    assertEquals(before.map { it.id }, after.map { it.id })
+                    assertEquals(listOf("earlier", "known", receipt), after.map { it.setVideoId })
+                    assertEquals(3, remote.count { it == many.id })
+                    assertTrue(writer.pending().isEmpty())
+                }
+                verifySyncedCopies()
 
                 // Don't manufacture a copy if another client deleted it before confirmation.
                 val removed = a.copy(id = "nnnnnnnnnnn", title = "N")
