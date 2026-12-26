@@ -1,16 +1,18 @@
-- 매우 빠르고 끊김 없는 YouTube Music 재생
-- YouTube Music 로그인 지원, 로그인하지 않아도 사용 가능
-- Material 3 Expressive 디자인
-- Discord 리치 프레즌스, Last.fm·ListenBrainz 스크로블
-- 광고 없음
-- 같이 듣기: 온라인에서 다른 사람과 실시간으로 함께 감상
-- Google Cast, F-Cast, SONOS 스피커, DLNA로 전송
-- 30개 이상의 다른 클라이언트와 6개 서비스에서 백업·재생목록 가져오기
-- Shazam으로 음악 인식
-- 빠른 자체 가사 제공업체, 가사 번역과 로마자 표기
-- 15개가 넘는 언어로 번역
-- 동영상 재생 지원
-- 폭넓은 콘텐츠 필터 옵션
-- Apple Music, Spotify, YouTube Music의 Canvas 지원
-- 플레이어, 섬네일, 미니 플레이어, 배경을 여러 유형 중에서 선택
-- 그 밖에도 더 많은 기능이 있습니다!
+<ul>
+<li>Blazingly fast interruption-free YouTube Music playback</li>
+<li>YouTube Music login support, logged-out users can also enjoy the app</li>
+<li>Material 3 Expressive design</li>
+<li>Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz</li>
+<li>No ads</li>
+<li>Listen Together with other people online in real-time</li>
+<li>Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA</li>
+<li>Importing backups/playlists from 30+ other clients and 6 different services</li>
+<li>Music recognition thru Shazam</li>
+<li>Fast custom lyrics provider, lyrics translations and romanization</li>
+<li>Translations in over 15 languages</li>
+<li>Video playback support</li>
+<li>Extensive content filtering options</li>
+<li>Canvas from Apple Music, Spotify, and YouTube Music</li>
+<li>Multiple player, thumbnail, miniplayer, and background types to choose from</li>
+<li>... and much more!</li>
+</ul>
