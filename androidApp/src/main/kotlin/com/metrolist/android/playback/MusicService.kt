@@ -67,6 +67,7 @@ import com.metrolist.android.cast.AndroidMdnsCastDiscovery
 import com.metrolist.android.constants.MediaSessionConstants
 import com.metrolist.android.data.PlayHistoryRepository
 import com.metrolist.android.deviceconnect.AndroidDeviceConnect
+import com.metrolist.android.deviceconnect.DeviceConnectMediaRouter
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.models.PersistPlayerState
 import com.metrolist.android.models.PlaybackPersistenceWriter
@@ -775,6 +776,14 @@ class MusicService :
             )
         player.onPreloadedPlaybackCommitted = videoMode::onPreloadedPlaybackCommitted
         automotiveLibrary = AutomotiveMediaLibrary(this, database, audioCacheManager::cachedSongIds)
+        val deviceConnectRoutingControllerId =
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
+                val router = DeviceConnectMediaRouter(this, serviceScope, player.volume)
+                serviceScope.launch { router.followPlayback() }
+                router.controllerId
+            } else {
+                MutableStateFlow(null)
+            }
         media3Player =
             MediaSessionPlayer(
                 artworkUri = { mediaArtworkUri(this, it) },
@@ -816,6 +825,10 @@ class MusicService :
                 automotivePlaybackRequestGate = automotivePlaybackRequestGate,
                 deviceConnectInterceptor = { command, queue -> AndroidDeviceConnect.intercept(command, queue) },
                 isDeviceConnectFollowing = { AndroidDeviceConnect.manager.remote.isFollowing },
+                deviceConnectFollowing =
+                    AndroidDeviceConnect.manager.remote.state
+                        .map { AndroidDeviceConnect.manager.remote.isFollowing },
+                deviceConnectRoutingControllerId = deviceConnectRoutingControllerId,
                 scope = serviceScope,
                 awaitLikes = { (application as App).startup.await() },
                 carConnected = carConnected,
