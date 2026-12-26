@@ -55,7 +55,6 @@ import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledIconButton
-import androidx.compose.material3.FilledTonalToggleButtonDefaults
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LoadingIndicator
@@ -158,6 +157,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.CrossfadeArtwork
 import com.metrolist.shared.ui.components.PlayerConnectedButtonGroup
+import com.metrolist.shared.ui.components.PlayerGroupToggleButton
 import com.metrolist.shared.ui.components.PlayerLikeShareButtons
 import com.metrolist.shared.ui.components.PlayerPrimaryControls
 import com.metrolist.shared.ui.components.VintageAudioVideoModeSwitcher
@@ -187,6 +187,8 @@ import com.metrolist.shared.ui.components.playerAccentContainerColor
 import com.metrolist.shared.ui.components.playerAccentContentColor
 import com.metrolist.shared.ui.components.playerControlBlend
 import com.metrolist.shared.ui.components.playerControlContentColor
+import com.metrolist.shared.ui.components.playerGroupButtonShapes
+import com.metrolist.shared.ui.components.playerGroupButtonWidth
 import com.metrolist.shared.ui.components.playerInactiveControlContainerColor
 import com.metrolist.shared.ui.components.playerOnAccentContentColor
 import com.metrolist.shared.ui.components.previousArtworkUrl
@@ -1595,6 +1597,7 @@ internal fun LandscapePlayerContent(
                                     icon = MetrolistIcons.Default.FullscreenExit,
                                     contentDescription = stringResource(Res.string.collapse),
                                     onClick = { viewModel.setLyricsExpanded(false) },
+                                    size = if (compactHeight) 36.dp else 40.dp,
                                 )
                                 overflowButton()
                             }
@@ -1733,24 +1736,18 @@ internal fun LandscapePlayerContent(
                                         onButtonColor = MaterialTheme.colorScheme.onSecondaryContainer,
                                         showExpandButton = false,
                                     )
-                                } else if (uiState.isLyricsVisible) {
-                                    // Like portrait, lyrics controls replace like/share so the title keeps its width.
-                                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                                        if (canExpandLyrics && overlayControls) {
-                                            LyricsHeaderButton(
-                                                icon = MetrolistIcons.Default.Fullscreen,
-                                                contentDescription = stringResource(Res.string.expand),
-                                                onClick = { viewModel.setLyricsExpanded(true) },
-                                            )
-                                        }
-                                        LyricsHeaderButton(
-                                            icon = MetrolistIcons.Default.MoreHoriz,
-                                            contentDescription = stringResource(Res.string.more_lyrics_options),
-                                            onClick = onShowLyricsMenu,
-                                        )
-                                    }
                                 } else {
-                                    PlayerLikeShareButtons(
+                                    PlayerActionRow(
+                                        isLyricsVisible = uiState.isLyricsVisible,
+                                        isLyricsExpanded = false,
+                                        onToggleLyricsExpanded = {
+                                            hapticManager.perform(HapticEvent.PRESS)
+                                            viewModel.setLyricsExpanded(true)
+                                        },
+                                        onShowLyricsMenu = {
+                                            hapticManager.perform(HapticEvent.PRESS)
+                                            onShowLyricsMenu()
+                                        },
                                         isLiked = isLiked,
                                         onLikeClick = {
                                             hapticManager.perform(HapticEvent.PRESS)
@@ -1767,9 +1764,8 @@ internal fun LandscapePlayerContent(
                                                     copySongLink(onCopied)
                                                 }
                                             },
+                                        showExpandButton = canExpandLyrics && overlayControls,
                                         groupHeight = if (compactHeight) 36.dp else 40.dp,
-                                        buttonWidth = if (compactHeight) 44.dp else 48.dp,
-                                        iconSize = 20.dp,
                                     )
                                 }
                             }
@@ -1997,6 +1993,7 @@ private fun LyricsHeaderButton(
     icon: ImageVector,
     contentDescription: String,
     onClick: () -> Unit,
+    size: Dp,
 ) {
     val hapticManager = rememberMetrolistHaptics()
     FilledIconButton(
@@ -2012,11 +2009,11 @@ private fun LyricsHeaderButton(
             ),
         modifier =
             Modifier
-                .size(40.dp)
+                .size(size)
                 .focusedPlayerBorder(CircleShape, color = MaterialTheme.colorScheme.onSecondaryContainer, borderWidth = 3.dp)
                 .playerControlBlend(),
     ) {
-        Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(24.dp))
+        Icon(icon, contentDescription = contentDescription, modifier = Modifier.size(20.dp))
     }
 }
 
@@ -2032,20 +2029,11 @@ internal fun PlayerActionRow(
     onShareClick: () -> Unit,
     modifier: Modifier = Modifier,
     onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
+    showExpandButton: Boolean = true,
+    groupHeight: Dp = 40.dp,
 ) {
+    val buttonWidth = playerGroupButtonWidth(groupHeight)
     if (isLyricsVisible) {
-        val colors =
-            if (LocalIsTv.current) {
-                FilledTonalToggleButtonDefaults.colors()
-            } else {
-                // Match the share button these replace while lyrics are visible.
-                FilledTonalToggleButtonDefaults.colors(
-                    containerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    checkedContainerColor = MaterialTheme.colorScheme.secondaryContainer,
-                    contentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                    checkedContentColor = MaterialTheme.colorScheme.onSecondaryContainer,
-                )
-            }
         val expandDescription = stringResource(Res.string.expand)
         val collapseDescription = stringResource(Res.string.collapse)
         val moreLyricsOptionsDescription = stringResource(Res.string.more_lyrics_options)
@@ -2057,62 +2045,71 @@ internal fun PlayerActionRow(
             expandedRatio = 1f,
             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
             verticalAlignment = Alignment.CenterVertically,
-            modifier = modifier.height(40.dp).playerControlBlend(),
+            modifier = modifier.height(groupHeight).playerControlBlend(),
         ) {
-            customItem(
-                buttonGroupContent = {
-                    ToggleButton(
-                        checked = isLyricsExpanded,
-                        onCheckedChange = { onToggleLyricsExpanded() },
-                        shapes = staticConnectedLeadingButtonShapes(),
-                        contentPadding = PaddingValues(0.dp),
-                        colors = colors,
-                        interactionSource = expandInteractionSource,
-                        modifier =
-                            Modifier
-                                .animateWidth(expandInteractionSource, 12.dp)
-                                .size(width = 48.dp, height = 40.dp)
-                                .semantics {
-                                    contentDescription = if (isLyricsExpanded) collapseDescription else expandDescription
-                                },
-                    ) {
-                        Icon(
-                            if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
-                            contentDescription = null,
-                            modifier = Modifier.size(20.dp),
-                        )
-                    }
-                },
-                menuContent = { menuState ->
-                    DropdownMenuItem(
-                        leadingIcon = {
+            if (showExpandButton) {
+                customItem(
+                    buttonGroupContent = {
+                        PlayerGroupToggleButton(
+                            // The icon shows the expanded state, so the button keeps the group's resting colour.
+                            checked = false,
+                            onCheckedChange = { onToggleLyricsExpanded() },
+                            leading = true,
+                            trailing = false,
+                            height = groupHeight,
+                            interactionSource = expandInteractionSource,
+                            modifier =
+                                Modifier
+                                    .animateWidth(expandInteractionSource, 12.dp)
+                                    .width(buttonWidth)
+                                    .tvFocusHighlight(
+                                        playerGroupButtonShapes(leading = true, trailing = false).shape,
+                                        bringIntoView = false,
+                                    ).semantics {
+                                        contentDescription = if (isLyricsExpanded) collapseDescription else expandDescription
+                                    },
+                        ) {
                             Icon(
                                 if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
                                 contentDescription = null,
+                                modifier = Modifier.size(20.dp),
                             )
-                        },
-                        text = { Text(stringResource(if (isLyricsExpanded) Res.string.collapse else Res.string.expand)) },
-                        onClick = {
-                            onToggleLyricsExpanded()
-                            menuState.dismiss()
-                        },
-                    )
-                },
-            )
+                        }
+                    },
+                    menuContent = { menuState ->
+                        DropdownMenuItem(
+                            leadingIcon = {
+                                Icon(
+                                    if (isLyricsExpanded) MetrolistIcons.Default.FullscreenExit else MetrolistIcons.Default.Fullscreen,
+                                    contentDescription = null,
+                                )
+                            },
+                            text = { Text(stringResource(if (isLyricsExpanded) Res.string.collapse else Res.string.expand)) },
+                            onClick = {
+                                onToggleLyricsExpanded()
+                                menuState.dismiss()
+                            },
+                        )
+                    },
+                )
+            }
             customItem(
                 buttonGroupContent = {
-                    ToggleButton(
+                    PlayerGroupToggleButton(
                         checked = false,
                         onCheckedChange = { onShowLyricsMenu() },
-                        shapes = staticConnectedTrailingButtonShapes(),
-                        contentPadding = PaddingValues(0.dp),
-                        colors = colors,
+                        leading = !showExpandButton,
+                        trailing = true,
+                        height = groupHeight,
                         interactionSource = menuInteractionSource,
                         modifier =
                             Modifier
                                 .animateWidth(menuInteractionSource, 12.dp)
-                                .size(width = 48.dp, height = 40.dp)
-                                .semantics { contentDescription = moreLyricsOptionsDescription }
+                                .width(buttonWidth)
+                                .tvFocusHighlight(
+                                    playerGroupButtonShapes(leading = !showExpandButton, trailing = true).shape,
+                                    bringIntoView = false,
+                                ).semantics { contentDescription = moreLyricsOptionsDescription }
                                 .navigationPopupSource(),
                     ) {
                         Icon(
@@ -2141,8 +2138,8 @@ internal fun PlayerActionRow(
             onLikeClick = onLikeClick,
             onShareClick = onShareClick,
             onAltShareClick = onAltShareClick,
-            groupHeight = 40.dp,
-            buttonWidth = 48.dp,
+            groupHeight = groupHeight,
+            buttonWidth = buttonWidth,
             iconSize = 20.dp,
             modifier = modifier,
         )
