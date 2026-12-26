@@ -29,6 +29,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.storage.IosPlaybackCache
 import com.metrolist.shared.storage.IosPlaybackCapture
 import com.metrolist.shared.ui.playback.preferredPlaybackDurationMs
@@ -717,6 +718,9 @@ class MusicPlayer internal constructor(
                 }
                 sampleChanges.trySend(Unit)
             }
+        }
+        scope.launch {
+            SongMetadataState.revision.collect { updateNowPlayingInfo() }
         }
         scope.launch {
             combine(songQueue, currentMediaItemIndex) { _, _ -> Unit }.collect { sampleChanges.trySend(Unit) }
@@ -3380,7 +3384,7 @@ class MusicPlayer internal constructor(
 
     private fun updateNowPlayingInfo() {
         if (!hasActiveNowPlayingSession) return
-        val song = nowPlayingSong.value ?: return
+        val song = SongMetadataState.apply(nowPlayingSong.value ?: return)
         val followed = deviceConnectPlayback.takeIf { castPlaybackState == null }
         publishedDurationMs = _duration.value
         val queueList = followed?.queue?.displayedItems ?: queue.songs.value

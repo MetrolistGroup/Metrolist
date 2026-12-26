@@ -51,6 +51,7 @@ import com.metrolist.shared.ui.menu.BuiltinPlaylistMenu
 import com.metrolist.shared.ui.menu.MediaDownloadState
 import com.metrolist.shared.ui.menu.MediaMenuPlaybackActions
 import com.metrolist.shared.ui.menu.MediaMenuSheet
+import com.metrolist.shared.ui.menu.SongMetadataEditorDialog
 import com.metrolist.shared.ui.menu.action
 import com.metrolist.shared.ui.menu.albumMediaMenuModel
 import com.metrolist.shared.ui.menu.artistMediaMenuModel
@@ -133,6 +134,16 @@ internal fun MobileItemMenu(
             val song = rememberSongWithAlbum(item as? SongItem ?: (item as EpisodeItem).toSongItem())
             val pin = rememberSpeedDialToggle(song, database)
             val deleteUploadAction = rememberDeleteUploadAction(song, database, onDismiss)
+            var editing by remember(song.id) { mutableStateOf(false) }
+            if (editing) {
+                SongMetadataEditorDialog(
+                    song = song,
+                    database = database,
+                    onSaved = onDismiss,
+                    onDismiss = { editing = false },
+                )
+                return
+            }
             MediaMenuSheet(
                 onDismiss = { onDismiss() },
                 model =
@@ -217,6 +228,7 @@ internal fun MobileItemMenu(
                                 }
                             },
                         removeLabel = removeLabel,
+                        onEdit = { editing = true },
                     ),
             )
         }
