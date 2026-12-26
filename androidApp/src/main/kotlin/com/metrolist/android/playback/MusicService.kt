@@ -2987,6 +2987,11 @@ class MusicService :
         return true
     }
 
+    internal suspend fun offlinePlayableSongIds(songIds: Set<String>): Set<String> {
+        if (songIds.isEmpty()) return emptySet()
+        return audioCacheManager.cachedSongIds(songIds, readSpanProbe = true)
+    }
+
     private suspend fun offlineAvailability(): suspend (String) -> Boolean {
         val ids =
             if (PlaybackNetworkStateStore.current.connected) {

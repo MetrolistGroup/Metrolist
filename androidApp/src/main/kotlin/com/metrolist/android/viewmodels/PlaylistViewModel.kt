@@ -311,6 +311,13 @@ class PlaylistViewModel(
                         }
 
                         val hadCachedPlaylist = loadLocalPlaylist(id, preferBrowseId = true)
+                        if (!forceRefresh &&
+                            !PlaybackNetworkStateStore.current.connected &&
+                            hadCachedPlaylist &&
+                            _songs.value.isNotEmpty()
+                        ) {
+                            return@launch
+                        }
                         val stored = database.dao().findPlaylistEntity(id)
                         if (!forceRefresh && PlaybackNetworkStateStore.current.connected && hadCachedPlaylist &&
                             stored?.hasCompleteStoredSongs(_durationSongs.value) == true
@@ -473,6 +480,7 @@ class PlaylistViewModel(
     }
 
     private suspend fun completePage(): List<SongItem> {
+        if (!PlaybackNetworkStateStore.current.connected) return _songs.value
         val initial = _page.value?.takeIf { it.hasMore } ?: return _songs.value
         val page =
             withContext(Dispatchers.IO) {
