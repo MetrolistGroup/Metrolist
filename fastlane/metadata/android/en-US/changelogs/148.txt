@@ -1,9 +1,11 @@
 v13.5.0
 Maintenance mode: bug fixes and minor improvements only.
-- Rewrote Discord RPC integration
-- Fixed random playback pauses
-- Fixed liked songs, playlists, albums, search display
-- Toggle for automatic radio queue generation
-- Automatic tablet UI scaling
-- Repeat(1) to repeat(all) after song change
-- Fixed covers, artist names, crashes, normalization, history sync
+<ul>
+<li>Rewrote Discord RPC integration</li>
+<li>Fixed random playback pauses</li>
+<li>Fixed liked songs, playlists, albums, search display</li>
+<li>Toggle for automatic radio queue generation</li>
+<li>Automatic tablet UI scaling</li>
+<li>Repeat(1) to repeat(all) after song change</li>
+<li>Fixed covers, artist names, crashes, normalization, history sync</li>
+</ul>
