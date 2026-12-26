@@ -191,6 +191,8 @@ fun StorageSettingsScreen(
     val imageLoader = context.imageLoader
     var audioCacheLocation by remember { mutableStateOf(Settings.shared.audioCacheLocation) }
     var downloadLocation by remember { mutableStateOf(Settings.shared.downloadLocation) }
+    var downloadExportFormat by remember { mutableStateOf(Settings.shared.downloadExportFormat) }
+    var downloadFormatCopyOnly by remember { mutableStateOf(Settings.shared.downloadFormatCopyOnly) }
     var musicVideoQuality by remember { mutableStateOf(Settings.shared.musicVideoQuality) }
 
     var deviceCapacity by remember { mutableLongStateOf(0L) }
@@ -771,7 +773,7 @@ fun StorageSettingsScreen(
                                 },
                             ),
                         isFirst = false,
-                        isLast = !isCustomLocation,
+                        isLast = false,
                     )
                     if (isCustomLocation) {
                         SettingsSubScreenItemRow(
@@ -782,9 +784,22 @@ fun StorageSettingsScreen(
                                     onClick = { customFolderPickerLauncher.launchSafely(context, null) },
                                 ),
                             isFirst = false,
-                            isLast = true,
+                            isLast = false,
                         )
                     }
+                    DownloadFormatSettingsRows(
+                        downloadLocation = downloadLocation,
+                        downloadExportFormat = downloadExportFormat,
+                        downloadFormatCopyOnly = downloadFormatCopyOnly,
+                        onFormatSelected = { normalized ->
+                            Settings.shared.downloadExportFormat = normalized
+                            downloadExportFormat = normalized
+                        },
+                        onCopyOnlySelected = { keepOriginal ->
+                            Settings.shared.downloadFormatCopyOnly = keepOriginal
+                            downloadFormatCopyOnly = keepOriginal
+                        },
+                    )
                 }
             }
 

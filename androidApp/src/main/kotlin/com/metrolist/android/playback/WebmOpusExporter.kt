@@ -29,16 +29,68 @@ internal fun prepareStoredAudio(
     mimeType: String?,
     publicStorage: Boolean,
     metadata: AudioExportMetadata,
+    exportFormat: String = AudioCacheManager.DOWNLOAD_FORMAT_AUTO,
+    isCancelled: () -> Boolean = { false },
     exportAac: (File, File, AudioExportMetadata) -> Boolean = ::exportAacM4a,
     export: (File, File, AudioExportMetadata) -> Boolean = ::exportWebmOpus,
 ): Pair<File, String?> {
-    if (!publicStorage) return source to mimeType
+    val format = AudioCacheManager.normalizeDownloadFormat(exportFormat)
+    val normalizedMime = mimeType?.substringBefore(';')?.trim()?.lowercase()
+    val isWebmSource = normalizedMime == "audio/webm"
+    val isAacSource = normalizedMime in AAC_SOURCE_MIME_TYPES
+    val isMp3Source = normalizedMime == "audio/mpeg" || normalizedMime == "audio/mp3"
+    if (format == AudioCacheManager.DOWNLOAD_FORMAT_MP3 && isMp3Source) return source to "audio/mpeg"
+    val exportAdts: (File, File, AudioExportMetadata) -> Boolean = { input, output, tags ->
+        exportAacAdts(input, output, tags, isCancelled)
+    }
+    val exportMp3: (File, File, AudioExportMetadata) -> Boolean = { input, output, tags ->
+        exportAudioToMp3(input, output, tags, isCancelled = isCancelled)
+    }
     val (extension, storedMimeType, exporter) =
-        when (mimeType?.substringBefore(';')?.trim()?.lowercase()) {
-            "audio/webm" -> Triple("opus", "audio/ogg", export)
-            "audio/mp4", "audio/x-m4a", "audio/aac", "audio/mp4a-latm" -> Triple("m4a", "audio/mp4", exportAac)
-            else -> return source to mimeType
-        }
+        (
+            when (format) {
+                AudioCacheManager.DOWNLOAD_FORMAT_MP3 -> {
+                    if (normalizedMime?.startsWith("audio/") == true) {
+                        Triple("mp3", "audio/mpeg", exportMp3)
+                    } else {
+                        null
+                    }
+                }
+
+                AudioCacheManager.DOWNLOAD_FORMAT_AAC_ADTS -> {
+                    when {
+                        isAacSource -> Triple("aac", "audio/aac", exportAdts)
+                        isWebmSource -> Triple("opus", "audio/ogg", export)
+                        else -> null
+                    }
+                }
+
+                AudioCacheManager.DOWNLOAD_FORMAT_AAC_M4A -> {
+                    when {
+                        isAacSource -> Triple("m4a", "audio/mp4", exportAac)
+                        isWebmSource -> Triple("opus", "audio/ogg", export)
+                        else -> null
+                    }
+                }
+
+                AudioCacheManager.DOWNLOAD_FORMAT_OPUS -> {
+                    when {
+                        isWebmSource -> Triple("opus", "audio/ogg", export)
+                        isAacSource -> Triple("m4a", "audio/mp4", exportAac)
+                        else -> null
+                    }
+                }
+
+                else -> {
+                    if (!publicStorage) return source to mimeType
+                    when {
+                        isWebmSource -> Triple("opus", "audio/ogg", export)
+                        isAacSource -> Triple("m4a", "audio/mp4", exportAac)
+                        else -> null
+                    }
+                }
+            }
+        ) ?: return source to mimeType
     val target = File(source.parentFile, "${source.nameWithoutExtension}.$extension.tmp")
     try {
         check(exporter(source, target, metadata) && target.length() > 0L) { "Audio export failed" }
@@ -49,6 +101,16 @@ internal fun prepareStoredAudio(
     source.delete()
     return target to storedMimeType
 }
+
+private val AAC_SOURCE_MIME_TYPES =
+    setOf(
+        "audio/mp4",
+        "audio/x-m4a",
+        "audio/m4a",
+        "audio/aac",
+        "audio/x-aac",
+        "audio/mp4a-latm",
+    )
 
 internal fun exportWebmOpus(
     source: File,

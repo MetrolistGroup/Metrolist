@@ -635,6 +635,40 @@
     <string name="podcasts">Podcasts</string>
     <!-- Translators: Imperative action label for location in the downloads. -->
     <string name="download_location">Download location</string>
+    <!-- Translators: Option or section label for download audio format in the settings. -->
+    <string name="download_format">Download audio format</string>
+    <!-- Translators: Option label for automatic download format. -->
+    <string name="download_format_auto">Auto (default)</string>
+    <!-- Translators: Supporting text for automatic download format. -->
+    <string name="download_format_auto_desc">Keeps the source stream in app storage; shared and custom folders remux to Ogg Opus or M4A</string>
+    <!-- Translators: Option label for MP3 download format. -->
+    <string name="download_format_mp3">MP3 (.mp3)</string>
+    <!-- Translators: Supporting text for MP3 download format. -->
+    <string name="download_format_mp3_desc">Saves 192 kbps MP3 files with ID3 tags and cover art</string>
+    <!-- Translators: Option label for AAC ADTS download format. -->
+    <string name="download_format_aac_adts">AAC (.aac)</string>
+    <!-- Translators: Supporting text for AAC ADTS download format. -->
+    <string name="download_format_aac_adts_desc">Saves AAC ADTS files with ID3 tags and cover art; Opus sources stay Ogg Opus</string>
+    <!-- Translators: Option label for AAC M4A download format. -->
+    <string name="download_format_aac_m4a">M4A (.m4a)</string>
+    <!-- Translators: Supporting text for AAC M4A download format. -->
+    <string name="download_format_aac_m4a_desc">Saves M4A files with tags and cover art; Opus sources stay Ogg Opus</string>
+    <!-- Translators: Option label for Ogg Opus download format. -->
+    <string name="download_format_opus">Ogg Opus (.opus)</string>
+    <!-- Translators: Supporting text for Ogg Opus download format. -->
+    <string name="download_format_opus_desc">Saves Ogg Opus files with Vorbis comments and cover art; AAC sources stay M4A</string>
+    <!-- Translators: Option or section label for how the selected download format is used. -->
+    <string name="download_format_usage">Format use</string>
+    <!-- Translators: Option label that keeps the original download audio for playback. -->
+    <string name="download_format_keep_original">Keep original for playback</string>
+    <!-- Translators: Supporting text for keeping the original download audio for playback. -->
+    <string name="download_format_keep_original_desc">Playback keeps the original stream in private app storage; AAC formats request an AAC stream. The selected format is saved as an extra copy in the download location.</string>
+    <!-- Translators: Supporting text warning that internal storage hides the extra transfer copy. -->
+    <string name="download_format_keep_original_internal_desc">Playback keeps the original stream in private app storage. Choose Shared media or Custom folder so the extra copy is accessible for transfers.</string>
+    <!-- Translators: Option label that uses the selected format for playback. -->
+    <string name="download_format_use_for_playback">Use selected format for playback</string>
+    <!-- Translators: Supporting text for using the selected format for playback. -->
+    <string name="download_format_use_for_playback_desc">Playback and transfers use the selected format. Lossy conversion can lower audio quality.</string>
     <!-- Translators: Option or section label for animated cover cache in the settings. -->
     <!-- Translators: Option or section label for max animated cover cache size in the settings. -->
     <!-- Translators: Imperative action label for clear animated cover cache in the settings. -->

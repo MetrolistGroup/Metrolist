@@ -625,6 +625,7 @@ dependencies {
 
     implementation(libs.materialKolor)
     implementation(libs.shimmer)
+    implementation(libs.jump3r)
     implementation(libs.compose.reorderable)
 
     implementation(libs.timber)
