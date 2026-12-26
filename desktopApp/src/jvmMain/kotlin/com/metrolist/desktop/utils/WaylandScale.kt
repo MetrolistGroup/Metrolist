@@ -76,7 +76,17 @@ object WaylandScale {
         ): Int
     }
 
+    @Suppress("FunctionName")
+    interface GLib : Library {
+        fun g_set_prgname(prgname: String)
+    }
+
     private val gtk: Gtk by lazy { Native.load("gtk-3", Gtk::class.java) }
+    private val glib: GLib by lazy { Native.load("glib-2.0", GLib::class.java) }
+
+    internal fun setProgramName(programName: String) {
+        glib.g_set_prgname(programName)
+    }
 
     fun detectAndApply() {
         if (applied) return
