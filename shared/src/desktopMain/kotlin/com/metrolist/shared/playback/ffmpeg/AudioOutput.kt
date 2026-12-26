@@ -4,6 +4,8 @@ import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import java.util.ServiceConfigurationError
+import java.util.ServiceLoader
 import java.util.concurrent.atomic.AtomicBoolean
 import javax.sound.sampled.AudioFormat
 import javax.sound.sampled.AudioSystem
@@ -11,6 +13,7 @@ import javax.sound.sampled.DataLine
 import javax.sound.sampled.LineUnavailableException
 import javax.sound.sampled.Mixer
 import javax.sound.sampled.SourceDataLine
+import javax.sound.sampled.spi.MixerProvider
 
 internal interface AudioSink {
     val isOpen: Boolean
@@ -98,18 +101,81 @@ object LinuxAudioOutput {
 internal fun openAudioLine(
     format: AudioFormat,
     bufferSize: Int,
-): SourceDataLine =
-    openAudioLine(
+): SourceDataLine {
+    val configuredLine = System.getProperty(SourceDataLine::class.java.name)
+    return openAudioLine(
         format,
         bufferSize,
         System.getProperty("os.name"),
-        System.getProperty(SourceDataLine::class.java.name),
-        { AudioSystem.getMixerInfo().toList() },
+        configuredLine,
+        { playbackMixerProviders().flatMap { it.playbackMixerInfo() } },
         { mixer, info ->
-            (if (mixer == null) AudioSystem.getLine(info) else AudioSystem.getMixer(mixer).getLine(info)) as SourceDataLine
+            val line =
+                when {
+                    mixer != null -> {
+                        playbackMixerProviders()
+                            .firstOrNull { mixer in it.playbackMixerInfo() }
+                            ?.playbackMixer(mixer)
+                            ?.getLine(info)
+                            ?: throw IllegalArgumentException("Audio output is unavailable: ${mixer.name}")
+                    }
+
+                    configuredLine.isNullOrBlank() -> {
+                        defaultPlaybackMixer(info).getLine(info)
+                    }
+
+                    else -> {
+                        AudioSystem.getLine(info)
+                    }
+                }
+            line as SourceDataLine
         },
         Thread::sleep,
     )
+}
+
+private const val PORT_MIXER_PROVIDER = "com.sun.media.sound.PortMixerProvider"
+
+/**
+ * Java Sound's mixer providers without the volume controls, which AudioSystem searches first. GraalVM cannot decode a
+ * device name with a character outside the Basic Multilingual Plane, such as an emoji. Java Sound then lists null for that
+ * device and throws a NullPointerException for every lookup that reaches it.
+ */
+private fun playbackMixerProviders(): List<MixerProvider> =
+    ServiceLoader
+        .load(MixerProvider::class.java)
+        .stream()
+        .toList()
+        .filter { it.type().name != PORT_MIXER_PROVIDER }
+        .mapNotNull { provider ->
+            try {
+                provider.get()
+            } catch (_: ServiceConfigurationError) {
+                null
+            }
+        }
+
+private fun MixerProvider.playbackMixerInfo(): List<Mixer.Info> = mixerInfo.asList<Mixer.Info?>().filterNotNull()
+
+private fun MixerProvider.playbackMixer(info: Mixer.Info): Mixer? =
+    try {
+        getMixer(info)
+    } catch (_: NullPointerException) {
+        null
+    }
+
+/** Picks the same mixer as AudioSystem.getLine: the first that can play several lines at once, or else the first that fits. */
+private fun defaultPlaybackMixer(info: DataLine.Info): Mixer {
+    // Lazy, because creating a mixer can open its device.
+    val mixers =
+        playbackMixerProviders()
+            .asSequence()
+            .flatMap { provider -> provider.playbackMixerInfo().asSequence().mapNotNull(provider::playbackMixer) }
+            .filter { it.isLineSupported(info) }
+    return mixers.firstOrNull { it.getMaxLines(info) == AudioSystem.NOT_SPECIFIED || it.getMaxLines(info) > 1 }
+        ?: mixers.firstOrNull()
+        ?: throw IllegalArgumentException("No audio output supports $info")
+}
 
 internal fun openAudioLine(
     format: AudioFormat,
