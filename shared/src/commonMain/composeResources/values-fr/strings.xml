@@ -1640,6 +1640,10 @@
     <string name="mixing_style_filter_12">Filtre passe-haut en sortie du filtre passe-bas</string>
     <string name="mixing_style_filter_14">Filtre passe-haut à demi-bande</string>
     <string name="mixing_style_filter_15">Extrémité anti-bruit</string>
+    <string name="mixing_style_fx_1">Réverbération en dehors du centre</string>
+    <string name="mixing_beat_match">Correspondance rythmique</string>
+    <string name="mixing_wait_wifi">En attente du Wi-Fi</string>
+    <string name="mixing_transition_title">Transition</string>
     <string name="crossfade_duration">Durée du fondu enchaîné</string>
     <string name="crossfade_gapless">Désactiver dans les albums gapless</string>
     <string name="crossfade_gapless_desc">Désactive le fondu enchainé dans les albums gapless</string>
