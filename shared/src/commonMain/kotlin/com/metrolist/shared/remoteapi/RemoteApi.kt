@@ -907,15 +907,13 @@ class RemoteApi(
         // Whether a complete stored copy is returned without asking YouTube Music.
         useStoredCopy: Boolean = true,
     ): List<SongItem> {
-        // A song that still waits to be sent is not on YouTube Music yet, so a page can lack it.
-        suspend fun hasPendingSongs() = database.dao().playlistSongMaps(playlist.id, Int.MIN_VALUE).any { it.pendingAccountKey != null }
-
         val session = repository.playbackTrackingSession()
+        val remoteId = playlist.browseId ?: return storedSongs(playlist)
+        val rows = database.dao().playlistSongMaps(playlist.id, Int.MIN_VALUE)
+        // A song that still waits to be sent is not on YouTube Music yet, and it can be sent while the page is read.
+        if (requireComplete && rows.any { it.pendingAccountKey != null }) throw incompleteRead(playlist)
         val stored = storedSongs(playlist)
-        val remoteId = playlist.browseId ?: return stored
         if (useStoredCopy && playlist.hasCompleteStoredSongs(stored)) return stored
-        // Checked before and after the read, because the song can be sent in between.
-        val hadPendingSongs = hasPendingSongs()
 
         val firstPage =
             try {
@@ -928,15 +926,26 @@ class RemoteApi(
                 throw ApiException(PLAYLIST_GONE)
             }
         val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
-        val isPartial = page.isOffline || !page.hasPlaylistHeader || page.hasMore
-        if (requireComplete && (isPartial || hadPendingSongs || hasPendingSongs())) {
-            throw ApiException("Playlist ${playlist.id} could not be read completely.")
+        if (requireComplete) {
+            val rowIds = rows.mapTo(mutableSetOf()) { it.id }
+            val rowsNow = database.dao().playlistSongMaps(playlist.id, Int.MIN_VALUE)
+            val storedCopies = rowsNow.groupingBy { it.songId }.eachCount()
+            val pageCopies = page.songs.groupingBy { it.id }.eachCount()
+            // A song that was added since the read began can be missing from the page.
+            val lacksNewSong =
+                rowsNow.any { row ->
+                    row.pendingAccountKey != null ||
+                        (row.id !in rowIds && storedCopies.getValue(row.songId) > (pageCopies[row.songId] ?: 0))
+                }
+            if (page.isOffline || !page.hasPlaylistHeader || page.hasMore || lacksNewSong) throw incompleteRead(playlist)
         }
         if (!repository.isPlaybackTrackingSessionCurrent(session) || requirePlaylist(playlist.id).browseId != remoteId) {
             throw ApiException("The playlist or account changed during loading. Try again.")
         }
         return page.songs
     }
+
+    private fun incompleteRead(playlist: PlaylistEntity) = ApiException("Playlist ${playlist.id} could not be read completely.")
 
     private suspend fun songsForVideoIds(videoIds: List<String>): List<SongItem> {
         val known =
