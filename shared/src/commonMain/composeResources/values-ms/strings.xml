@@ -1070,7 +1070,6 @@
     <string name="available_devices">Peranti tersedia</string>
     <string name="no_device_connected">Tiada peranti disambungkan</string>
     <string name="no_device_found">Tiada peranti ditemui</string>
-    <string name="no_compatible_devices">Tiada peranti yang serasi dengan Google Cast, FCast, DLNA atau Metrolist ditemui.</string>
     <string name="show_player_cast_button">Tunjukkan butang penghantaran</string>
     <string name="show_player_video_button">Tunjukkan pemilih audio/video</string>
     <string name="onboarding_language_lyrics_description">Pilih bahasa aplikasi dan cara lirik dipaparkan.</string>
