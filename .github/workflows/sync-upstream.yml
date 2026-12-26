@@ -1,0 +1,98 @@
+name: Sync upstream release
+
+on:
+  schedule:
+    - cron: '17 4 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: sync-upstream-${{ github.repository }}
+  cancel-in-progress: false
+
+jobs:
+  sync:
+    name: Sync custom branch on upstream changes
+    if: github.repository != 'MetrolistGroup/Metrolist'
+    runs-on: ubuntu-latest
+    outputs:
+      updated: ${{ steps.rebase.outputs.updated }}
+      release_tag: ${{ steps.version.outputs.tag }}
+    env:
+      CUSTOM_BRANCH: custom
+      UPSTREAM_REPO: MetrolistGroup/Metrolist
+      UPSTREAM_URL: https://github.com/MetrolistGroup/Metrolist.git
+    steps:
+      - name: Checkout custom branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: ${{ env.CUSTOM_BRANCH }}
+          fetch-depth: 0
+
+      - name: Configure git identity
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+      - name: Get upstream version from gradle.properties
+        id: version
+        run: |
+          set -euo pipefail
+          cd /tmp
+          git clone --depth 1 "https://github.com/${UPSTREAM_REPO}.git" upstream-temp
+          BASE_VERSION="$(sed -n 's/^appVersion=//p' upstream-temp/gradle.properties | head -n 1)"
+          echo "tag=v${BASE_VERSION}" >> "$GITHUB_OUTPUT"
+          echo "version=v${BASE_VERSION}" >> "$GITHUB_STEP_SUMMARY"
+          echo "Upstream version: v${BASE_VERSION}"
+          rm -rf upstream-temp
+
+      - name: Fetch upstream main
+        run: |
+          git remote add upstream "$UPSTREAM_URL"
+          git fetch upstream main
+
+      - name: Rebase custom branch onto upstream main
+        id: rebase
+        run: |
+          if git merge-base --is-ancestor upstream/main HEAD; then
+            echo "updated=false" >> "$GITHUB_OUTPUT"
+            echo "Already up to date with upstream main." >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+
+          if git ls-remote --exit-code --heads origin main >/dev/null 2>&1; then
+            git fetch origin main
+            if git merge-base --is-ancestor origin/main upstream/main; then
+              git push origin "upstream/main:refs/heads/main"
+            else
+              echo "Fork main has diverged; leaving fork main untouched." >> "$GITHUB_STEP_SUMMARY"
+            fi
+          fi
+
+          if ! git rebase upstream/main; then
+            {
+              echo "### Upstream sync conflict"
+              echo ""
+              echo "Rebasing \`$CUSTOM_BRANCH\` onto \`upstream/main\` failed. Conflicting files:"
+              git diff --name-only --diff-filter=U | sed 's/^/- `/' | sed 's/$/`/'
+              echo ""
+              echo "The branch was not modified."
+            } >> "$GITHUB_STEP_SUMMARY"
+            git rebase --abort
+            exit 1
+          fi
+
+          git push origin "HEAD:refs/heads/$CUSTOM_BRANCH" --force-with-lease
+          echo "updated=true" >> "$GITHUB_OUTPUT"
+          echo "Rebased and pushed \`$CUSTOM_BRANCH\` onto upstream main." >> "$GITHUB_STEP_SUMMARY"
+
+  release:
+    name: Build APK release
+    needs: sync
+    if: github.repository != 'MetrolistGroup/Metrolist' && (needs.sync.outputs.updated == 'true' || github.event_name == 'workflow_dispatch')
+    uses: ./.github/workflows/build-fork-apk.yml
+    with:
+      release-tag: ${{ needs.sync.outputs.release_tag }}
+    secrets: inherit

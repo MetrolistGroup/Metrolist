@@ -1,0 +1,94 @@
+name: Build fork APK
+
+on:
+  workflow_call:
+    inputs:
+      release-tag:
+        description: Release tag to publish (defaults to v<appVersion>)
+        required: false
+        type: string
+        default: ''
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: build-fork-apk-${{ github.repository }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build and publish release APK
+    if: github.repository != 'MetrolistGroup/Metrolist'
+    runs-on: ubuntu-latest
+    timeout-minutes: 35
+    steps:
+      - name: Check out custom branch
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          ref: custom
+          submodules: recursive
+          persist-credentials: false
+
+      - name: Set up JDK 25
+        uses: ./.github/actions/setup-jdk
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@e8fca55a592a1b6a1217db26eec54c8faaf5aceb # v6
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@be39fa834029ff78f1a44aa3bb0819b8fc2bd8fd # v4
+        with:
+          accept-android-sdk-licenses: false
+          packages: ''
+
+      - name: Install Android SDK platform-tools
+        shell: bash
+        run: android --sdk="$ANDROID_HOME" --no-metrics sdk install platform-tools < <(yes)
+
+      - name: Restore persistent debug keystore
+        env:
+          DEBUG_KEYSTORE_BASE64: ${{ secrets.DEBUG_KEYSTORE_BASE64 }}
+        run: |
+          if [ -n "$DEBUG_KEYSTORE_BASE64" ]; then
+            mkdir -p "$HOME/.android"
+            printf '%s' "$DEBUG_KEYSTORE_BASE64" | base64 --decode > "$HOME/.android/debug.keystore"
+            echo "Restored persistent debug keystore for seamless in-place updates."
+          else
+            echo "::warning::DEBUG_KEYSTORE_BASE64 secret is not set; Gradle will generate a new debug key on this run."
+          fi
+
+      - name: Assemble standardDebug APK
+        run: ./gradlew :androidApp:assembleStandardDebug --console=plain
+
+      - name: Publish APK to versioned release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          INPUT_TAG: ${{ inputs.release-tag }}
+        run: |
+          set -euo pipefail
+          APK_SRC="androidApp/build/outputs/apk/standard/debug/androidApp-standard-debug.apk"
+          # Named Metrolist.apk so AppUpdateManager recognizes it and skips blocked "debug" markers.
+          APK_OUT="Metrolist.apk"
+          test -f "$APK_SRC"
+          cp "$APK_SRC" "$APK_OUT"
+
+          FULL_SHA="$(git rev-parse HEAD)"
+          BASE_VERSION="$(sed -n 's/^appVersion=//p' gradle.properties | head -n 1)"
+          TAG="${INPUT_TAG:-v${BASE_VERSION}}"
+          BUILT_AT="$(date -u '+%Y-%m-%d %H:%M UTC')"
+          NOTES="MrMalware000 Edition build \`$TAG\` (commit \`$(git rev-parse --short=7 HEAD)\`) built at $BUILT_AT. Includes download audio format export options."
+
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" "$APK_OUT" --clobber
+            gh release edit "$TAG" \
+              --target "$FULL_SHA" \
+              --title "Metrolist $TAG (MrMalware000 Edition)" \
+              --notes "$NOTES"
+          else
+            gh release create "$TAG" "$APK_OUT" \
+              --target "$FULL_SHA" \
+              --title "Metrolist $TAG (MrMalware000 Edition)" \
+              --notes "$NOTES"
+          fi
