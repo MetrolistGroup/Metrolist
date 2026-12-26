@@ -7,6 +7,7 @@
     <!-- Bottom navigation -->
     <string name="home">Home</string>
     <string name="offline_mode">Modalità offline</string>
+    <string name="offline_lyrics_failed">Non è stato possibile scaricare i testi. Prova di nuovo.</string>
     <string name="songs">Brani</string>
     <string name="artists">Artisti</string>
     <string name="verified_artists">Artisti verificati</string>
@@ -1492,6 +1493,7 @@
     <string name="podcast_skip_previous_episode">Salta all'esisodio precedente</string>
     <string name="seek_feedback_description">%1$s, %2$s</string>
     <string name="gradient">Gradiente</string>
+    <string name="add_to_queue_before_upcoming_desc">Aggiungi alla coda mette le canzoni prima dell resto dell' album, playlist o radio</string>
     <string name="prevent_duplicate_tracks_in_queue">Evita brani duplicati nella coda</string>
     <string name="prevent_duplicate_tracks_in_queue_desc">Quando aggiungi un brano già presente nella coda, rimuovi la voce precedente</string>
     <string name="skip_silence_desc">Avanza rapidamente attraverso le parti silenziose dei brani</string>
@@ -1516,6 +1518,13 @@
     <string name="remember_shuffle_and_repeat_desc">Memorizza le impostazioni di riproduzione casuale e ripetizione quando riapri l'app</string>
     <string name="export_playlist">Esporta playlist</string>
     <string name="sync_playlist">Sincronizza playlist</string>
+    <string name="collaboration_private">Questa playlist è privata. Per invitare persone rendila non in elenco. Chiunque abbia il link può poi aprirla.</string>
+    <string name="collaboration_owner_only">Solamente il gestore di questa playlist può invitare persone.</string>
+    <string name="collaboration_make_unlisted">Rendi non in lista e crea il link</string>
+    <string name="collaboration_create_link">Crea il link d'invito</string>
+    <string name="collaboration_unlisted_without_link">Questa playlist è adesso non più in elenco, ma non è stato possibile creare il link d'invito. Chiunque abbia il link della playlist può aprirla. Prova di nuovo, o rendila di nuovo privata su YouTube Music.</string>
+    <string name="collaboration_stop_description">I tuoi collaboratori non potranno più editare la playlist, e il link d'invito smetterà di funzionare.</string>
+    <string name="collaboration_join_description">Puoi aggiungere o rimuovere canzoni. Gli altri collaboratori possono vedere il tuo nome YouTube e immagine profilo.</string>
     <string name="export_failed">Impossibile esportare la playlist</string>
     <string name="auto_download_on_like">Scarica automaticamente quando metti Mi piace</string>
     <string name="auto_download_saved_collections">Scarica automaticamente album e playlist salvate</string>
@@ -1553,6 +1562,13 @@
     <string name="keep_screen_on_both">%1$s + %2$s</string>
     <string name="beta_tag">[BETA]</string>
     <string name="crossfade">Dissolvenza</string>
+    <string name="mixing_discard_title">Ignorare le modifiche?</string>
+    <string name="mixing_discard_message">Se vai indietro adesso perderai le tue modifiche.</string>
+    <string name="mixing_preview">Anteprima</string>
+    <string name="mixing_preset_dissolve">Dissolvenza</string>
+    <string name="mixing_preset_none">Nessuna transizione</string>
+    <string name="mixing_ingredient_volume">Volume</string>
+    <string name="mixing_style_volume_2">Dissolvenza</string>
     <string name="crossfade_duration">Durata dissolvenza</string>
     <string name="crossfade_gapless">Disabilita per gli album senza pause</string>
     <string name="crossfade_gapless_desc">Non applicare la dissolvenza incrociata se l'album è senza pause</string>
@@ -1592,6 +1608,12 @@
     <string name="cast_stream_unreachable">Lo speaker non ha richiesto il flusso audio. Verifica che il firewall consenta le connessioni in ingresso per lo streaming dallo speaker e che entrambi i dispositivi siano sulla stessa rete.</string>
     <string name="cast_sonos_upnp_disabled">Sonos sta bloccando Metrolist. Nell'app di Sonos, vai su Account &gt; Privacy &amp; Sicurezza &gt; Sicurezza della connessione e attiva UPnP.</string>
     <string name="cast_receiver_taken_over">​La trasmissione è terminata perché è iniziata un'altra riproduzione su questo altoparlante.</string>
+    <string name="sendspin_confirm_on_speaker">Inizia l'accoppiamento dello speaker, per esempio premendo il suo pulsante di accoppiamento.</string>
+    <string name="sendspin_enter_code">Digita il codice che lo speaker mostra o riproduce. Utilizza il codice solamente se appare successivamente l'inizio dell' accoppiamento con lo speaker.</string>
+    <string name="sendspin_enter_printed_code">Digita il codice di accoppiamento proveniente della speaker.</string>
+    <string name="sendspin_code">Codice di accoppiamento</string>
+    <string name="sendspin_token">Token di accoppiamento</string>
+    <string name="sendspin_choose_input_title">Connesso a %1$s</string>
     <string name="lyrics_romanization_syllable_title">Sillabe romanizzate sotto le parole</string>
     <string name="lyrics_romanization_syllable_description">Mostra il testo romanizzato sotto ogni parola nei testi sincronizzati per parola (come Apple Music)</string>
     <string name="username">Nome utente</string>
