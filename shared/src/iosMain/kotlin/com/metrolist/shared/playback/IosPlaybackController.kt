@@ -2761,7 +2761,13 @@ internal class IosPlaybackController(
     }
 
     private fun startAutomaticSleepTimerIfDue() {
-        if (guestLocked || controllerPlayback.value != null || !isLocalPlaybackOwner()) return
+        if (guestLocked ||
+            controllerPlayback.value != null ||
+            castOwnsPlayback ||
+            deviceConnectRemote?.isFollowing == true
+        ) {
+            return
+        }
         val settings = Settings.shared
         val start =
             automaticSleepTimerStart(
@@ -3101,6 +3107,17 @@ internal class IosPlaybackController(
         if (Settings.shared.useLocalHomeRecommendations) recordRelatedSongs(song.id)
     }
 
+    private fun consumePlaybackStartNotification(
+        generation: Long,
+        pending: PendingPlayback,
+    ) {
+        if (!pending.startPlaying || !pending.notifyPlaybackStart) return
+        val current = pendingPlayback.value
+        if (current?.generation == generation && current.notifyPlaybackStart) {
+            pendingPlayback.value = current.copy(notifyPlaybackStart = false)
+        }
+    }
+
     private suspend fun recordRelatedSongs(songId: String) {
         try {
             database.recordRelatedSongs(songId) { repository().startRadio(it) }
@@ -3275,16 +3292,15 @@ internal class IosPlaybackController(
                         pendingPlayback.value = pendingPlayback.value?.copy(startPositionMs = position)
                     }
                     var pending = pendingPlayback.value?.takeIf { it.generation == generation } ?: return@launch
-                    var notifyPlaybackStart = pending.notifyPlaybackStart
                     if (player.play(
                             song,
                             resource,
                             startPlaying = pending.startPlaying,
                             startPositionMs = pending.startPositionMs,
-                            notifyPlaybackStart = notifyPlaybackStart,
+                            notifyPlaybackStart = pending.notifyPlaybackStart,
                         )
                     ) {
-                        notifyPlaybackStart = false
+                        consumePlaybackStartNotification(generation, pending)
                     }
                     while (player.loadError.value != null) {
                         val failure = player.audioCaptureFailure?.takeIf { it.resource === resource } ?: break
@@ -3304,10 +3320,10 @@ internal class IosPlaybackController(
                                 resource,
                                 startPlaying = pending.startPlaying,
                                 startPositionMs = pending.startPositionMs,
-                                notifyPlaybackStart = notifyPlaybackStart,
+                                notifyPlaybackStart = pending.notifyPlaybackStart,
                             )
                         ) {
-                            notifyPlaybackStart = false
+                            consumePlaybackStartNotification(generation, pending)
                         }
                     }
                     check(player.loadError.value == null) { "iOS player rejected playback resource" }

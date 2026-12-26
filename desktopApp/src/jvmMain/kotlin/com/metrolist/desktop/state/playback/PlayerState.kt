@@ -1504,27 +1504,29 @@ object PlayerState {
         scope.launch { playbackUiVisible.collect(player::setProgressUiVisible) }
         scope.launch { playbackUiVisible.collect(DiscordRpcManager::setForeground) }
         scope.launch {
-            var wasPlaying = desiredPlayback.value
-            desiredPlayback.collect { playing ->
-                val started = playing && !wasPlaying
-                wasPlaying = playing
-                if (!started) return@collect
-                if (castManager.state.value.isConnected || deviceConnect.isFollowing) return@collect
-                val settings = Settings.shared
-                val start =
-                    automaticSleepTimerStart(
-                        enabled = settings.automaticSleepTimerEnabled,
-                        timerActive = sleepTimerEnabled,
-                        schedule = settings.automaticSleepTimerSchedule,
-                        defaults = settings.sleepTimerDefaults,
-                    ) ?: return@collect
-                startSleepTimer(
-                    start.durationMs,
-                    stopAfterCurrentSong = false,
-                    fadeOut = start.fadeOut,
-                    finishCurrentSong = start.finishCurrentSong,
-                )
-            }
+            var wasPlaying = false
+            combine(desiredPlayback, player.isPlaying) { desired, playing -> desired && playing }
+                .distinctUntilChanged()
+                .collect { playing ->
+                    val started = playing && !wasPlaying
+                    wasPlaying = playing
+                    if (!started) return@collect
+                    if (castManager.state.value.isConnected || deviceConnect.isFollowing) return@collect
+                    val settings = Settings.shared
+                    val start =
+                        automaticSleepTimerStart(
+                            enabled = settings.automaticSleepTimerEnabled,
+                            timerActive = sleepTimerEnabled,
+                            schedule = settings.automaticSleepTimerSchedule,
+                            defaults = settings.sleepTimerDefaults,
+                        ) ?: return@collect
+                    startSleepTimer(
+                        start.durationMs,
+                        stopAfterCurrentSong = false,
+                        fadeOut = start.fadeOut,
+                        finishCurrentSong = start.finishCurrentSong,
+                    )
+                }
         }
         scope.launch {
             observeSponsorBlockSkipping(
@@ -5126,6 +5128,7 @@ object PlayerState {
                         if (resource != null && isCurrentPlaybackTransition(generation)) {
                             withContext(Dispatchers.IO) { player.play(target, resource) }
                             onTrackPlaybackStarted(target, resource, generation)
+                            desiredPlayback.value = true
                         } else if (resource == null && isCurrentPlaybackTransition(generation)) {
                             reportPlayerError(getString(Res.string.playback_error_unable_to_play_link))
                         }

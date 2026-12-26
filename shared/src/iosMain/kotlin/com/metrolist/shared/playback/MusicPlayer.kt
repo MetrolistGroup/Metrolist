@@ -1512,7 +1512,7 @@ class MusicPlayer internal constructor(
         startPlaying: Boolean = true,
         startPositionMs: Long = 0L,
         notifyPlaybackStart: Boolean = true,
-    ) {
+    ): Boolean =
         play(
             song,
             resource.url,
@@ -1522,7 +1522,6 @@ class MusicPlayer internal constructor(
             startPositionMs = startPositionMs,
             notifyPlaybackStart = notifyPlaybackStart,
         )
-    }
 
     fun pause() {
         val _ = completeCrossfadeBridge()
