@@ -337,9 +337,10 @@ class DeviceConnectRemote(
         }
     }
 
-    fun playbackEnded() {
+    fun playbackEnded(failed: Boolean = false) {
         val ended = canonical ?: return
-        if (isFollowing || applyJob?.isActive == true) return
+        // A load failure is reported by the apply that is still running, so it cannot be a stale end of the previous track.
+        if (isFollowing || (!failed && applyJob?.isActive == true)) return
         enqueue {
             val current = canonical ?: return@enqueue
             if (current.trackRevision != ended.trackRevision || current.sessionId != ended.sessionId ||
