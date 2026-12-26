@@ -2,13 +2,16 @@ package com.metrolist.shared.api
 
 import androidx.room3.useWriterConnection
 import com.metrolist.innertubex.InnerTube
+import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.OfflineSongAvailability
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.PlaylistSongMap
 import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
+import com.metrolist.shared.playlistimport.ImportProgressState
 import com.metrolist.shared.playlistimport.PendingImportReviewStore
 import com.metrolist.shared.playlistimport.PlaylistImportFallbackTitles
 import com.metrolist.shared.playlistimport.PlaylistImportManager
@@ -34,8 +37,12 @@ import io.ktor.http.content.TextContent
 import io.ktor.http.headersOf
 import io.ktor.serialization.kotlinx.json.json
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
+import kotlinx.coroutines.async
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
+import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -525,12 +532,17 @@ class PlaylistCopyImportTest {
             val truncated = AtomicBoolean(true)
             val outage = AtomicBoolean(true)
             val refusals = AtomicInteger(2)
+            val availableCopies = AtomicInteger(1)
             val client =
                 HttpClient(
                     MockEngine { request ->
                         val body = (request.body as TextContent).text
                         val payload =
                             when {
+                                "efghijklmno" in body && availableCopies.getAndDecrement() > 0 -> {
+                                    queue.replace("abcdefghijk", "efghijklmno")
+                                }
+
                                 "defghijklmn" in body && refusals.getAndDecrement() > 0 -> {
                                     val page = "<html>Sorry...</html>"
                                     val length = headersOf(HttpHeaders.ContentLength, page.length.toString())
@@ -593,6 +605,37 @@ class PlaylistCopyImportTest {
                 assertEquals(listOf(missing), partial.unmatched)
                 val saved = manager.importResolvedTracks("Partial", partial, destination, null).getOrThrow()
                 assertEquals(2, saved.importedSongCount)
+
+                // Only one more copy resolves on each pass. Reuse the destination even after a rename.
+                val copy = direct.copy(videoId = "efghijklmno")
+
+                suspend fun resume(
+                    previous: ImportProgressState.Completed,
+                    target: Destination,
+                ): ImportProgressState.Completed {
+                    availableCopies.set(1)
+                    val remaining = previous.unresolvedTracks
+                    return UnifiedPlaylistImporter.executeImport(manager, "Copies", remaining, target, retry = previous) {}.getOrThrow()
+                }
+
+                val source = listOf(copy, local, copy, copy)
+                val start = UnifiedPlaylistImporter.executeImport(manager, "Copies", source, destination) {}.getOrThrow()
+                assertEquals(listOf(copy, copy), start.unresolvedTracks)
+                val target = assertIs<Destination.EXISTING>(start.retryDestination)
+                val renamed = Destination.EXISTING(target.playlist.copy(name = "Renamed"))
+                val middle = resume(start, renamed)
+                assertEquals(1, middle.importedTracks)
+                assertEquals(listOf(copy), middle.unresolvedTracks)
+                val end = resume(middle, target)
+                assertEquals(1, end.importedTracks)
+                assertTrue(end.completedOccurrences.isEmpty())
+                assertEquals(3, database.dao().checkInPlaylist(target.playlist.id, checkNotNull(copy.videoId)))
+
+                // A different destination already has its own copy. Don't reuse the first playlist's counts.
+                availableCopies.set(1)
+                UnifiedPlaylistImporter.executeImport(manager, "Fresh", listOf(copy), destination) {}.getOrThrow()
+                val another = Destination.EXISTING(checkNotNull(database.dao().findPlaylistByName("Fresh")))
+                assertEquals(0, resume(middle, another).importedTracks)
 
                 val failed = UnifiedPlaylistImporter.executeImport(manager, "Outage", partial.failed, destination) {}
                 assertEquals(ImportErrorKey.ResolutionFailed, assertIs<ImportException>(failed.exceptionOrNull()).errorKey)
@@ -887,17 +930,8 @@ class PlaylistCopyImportTest {
                 val deferred = deferBetween(c, d, listOf(f))
                 val approve = listOf(ReviewChoice(f))
                 val saveF = writer.stageBatch(listOf(deferred), listOf(approve)).single()
-                database.useWriterConnection { connection ->
-                    connection.usePrepared(
-                        "CREATE TRIGGER reject_mapping BEFORE INSERT ON playlist_song_map BEGIN SELECT RAISE(ABORT, 'test'); END",
-                    ) { it.step() }
-                }
-                try {
+                database.rejectMappingInserts {
                     assertEquals(1, writer.save(saveF, approve).pending)
-                } finally {
-                    database.useWriterConnection { connection ->
-                        connection.usePrepared("DROP TRIGGER reject_mapping") { it.step() }
-                    }
                 }
                 assertEquals(f.id, remote.last())
                 assertTrue(database.dao().playlistSongMaps(destination.id, 0).none { it.songId == f.id })
@@ -995,6 +1029,66 @@ class PlaylistCopyImportTest {
                 val addLast = writer.stageBatch(listOf(duplicates), listOf(lastOnly)).single()
                 assertEquals(0, writer.save(addLast, lastOnly).pending)
                 assertEquals(2, remote.count { it == repeated.id })
+                val copies = database.dao().playlistSongMaps(destination.id, 0).filter { it.songId == repeated.id }
+                assertEquals(setIds.takeLast(2), copies.map { it.setVideoId })
+                assertTrue(writer.pending().isEmpty())
+
+                // No selected rows means there won't be a save() call to repair the local copy.
+                val only = a.copy(id = "lllllllllll", title = "L")
+                val skip = listOf(listOf(ReviewChoice(skipped = true)))
+                val accepted = remoteOnly(only, repeat = false)
+                val token = setIds.removeAt(setIds.lastIndex)
+                remote.removeAt(remote.lastIndex)
+                setIds.add(0, token)
+                remote.add(0, only.id)
+                database.rejectMappingInserts {
+                    assertFailsWith<Exception> { writer.stageBatch(listOf(accepted), skip) }
+                }
+                assertEquals(accepted.revision, reopened.pending().single().revision)
+                writer.stageBatch(listOf(accepted), skip)
+                assertEquals(
+                    token,
+                    database
+                        .dao()
+                        .playlistSongMaps(destination.id, 0)
+                        .single { it.songId == only.id }
+                        .setVideoId,
+                )
+                assertEquals(
+                    token,
+                    database
+                        .dao()
+                        .playlistSongMaps(destination.id, 0)
+                        .first()
+                        .setVideoId,
+                )
+                assertEquals(1, remote.count { it == only.id })
+                assertTrue(writer.pending().isEmpty())
+
+                // A sync finished between review and confirmation.
+                val synced = a.copy(id = "mmmmmmmmmmm", title = "M")
+                val readyToSkip = remoteOnly(synced, repeat = false)
+                val manager = PlaylistImportManager(database, YouTubeRepository(tube))
+                manager.importVerbose(destination.name, listOf(synced), Destination.EXISTING(destination)).getOrThrow()
+                writer.stageBatch(listOf(readyToSkip), skip)
+                assertEquals(
+                    setIds.last(),
+                    database
+                        .dao()
+                        .playlistSongMaps(destination.id, 0)
+                        .single { it.songId == synced.id }
+                        .setVideoId,
+                )
+                assertEquals(1, remote.count { it == synced.id })
+                assertTrue(writer.pending().isEmpty())
+
+                // Don't manufacture a copy if another client deleted it before confirmation.
+                val removed = a.copy(id = "nnnnnnnnnnn", title = "N")
+                val staleSkip = remoteOnly(removed, repeat = false)
+                remote.removeAt(remote.lastIndex)
+                setIds.removeAt(setIds.lastIndex)
+                writer.stageBatch(listOf(staleSkip), skip)
+                assertEquals(0, database.dao().checkInPlaylist(destination.id, removed.id))
                 assertTrue(writer.pending().isEmpty())
             } finally {
                 Settings.replaceSharedForTest(null)
@@ -1021,6 +1115,10 @@ class PlaylistCopyImportTest {
     @Test
     fun reviewedCopySendsOnlyApprovedRecordingsEvenIfTheSourceChanges() =
         verifyCopy("STATUS_SUCCEEDED", copyApplied = true, sourceSongs = listOf("other"), expectedCopies = 0, expectedAdds = 2)
+
+    @Test
+    fun reviewedBatchRefreshesPlaylistWhenFirstLocalInsertFails() =
+        verifyCopy("STATUS_SUCCEEDED", copyApplied = true, rejectLocalInsert = true, expectedCopies = 0, expectedAdds = 2)
 
     @Test
     fun partialSourceSelectionUsesSongs() =
@@ -1050,11 +1148,27 @@ class PlaylistCopyImportTest {
             expectedAdds = 1,
         )
 
+    private suspend fun MusicDatabase.rejectMappingInserts(block: suspend () -> Unit) {
+        useWriterConnection { connection ->
+            connection.usePrepared(
+                "CREATE TRIGGER reject_mapping BEFORE INSERT ON playlist_song_map BEGIN SELECT RAISE(ABORT, 'test'); END",
+            ) { it.step() }
+        }
+        try {
+            block()
+        } finally {
+            useWriterConnection { connection ->
+                connection.usePrepared("DROP TRIGGER reject_mapping") { it.step() }
+            }
+        }
+    }
+
     private fun verifyCopy(
         copyStatus: String,
         copyApplied: Boolean,
         selectedCount: Int = 2,
         reviewed: Boolean = true,
+        rejectLocalInsert: Boolean = false,
         sourceId: String? = "PLsource",
         sourceSongs: List<String> = listOf("song-1", "song-2"),
         existingSongs: List<String> = emptyList(),
@@ -1133,6 +1247,28 @@ class PlaylistCopyImportTest {
             val imported =
                 if (reviewed) {
                     val staged = writer.stageBatch(listOf(source), listOf(choices)).single()
+                    if (rejectLocalInsert) {
+                        database.rejectMappingInserts {
+                            withTimeout(10_000) {
+                                val refresh =
+                                    async(start = CoroutineStart.UNDISPATCHED) {
+                                        PlaylistChanges.flow.first {
+                                            it ==
+                                                destination.browseId
+                                        }
+                                    }
+                                val failed = writer.save(staged, choices)
+                                assertEquals(0, failed.imported)
+                                assertEquals(selectedCount, failed.pending)
+                                assertEquals(expectedCopies, copies)
+                                assertEquals(expectedAdds, adds)
+                                assertEquals(songs.map { it.id }, destinationSongs)
+                                assertTrue(database.dao().playlistSongMaps(destination.id, 0).isEmpty())
+                                assertEquals(destination.browseId, refresh.await())
+                            }
+                        }
+                        return@runBlocking
+                    }
                     val result = writer.save(staged, choices)
                     assertNull(result.error)
                     assertEquals(0, result.pending)

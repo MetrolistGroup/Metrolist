@@ -8,6 +8,7 @@ import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.PlaylistSongMap
 import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
 import com.metrolist.shared.playlistimport.PlaylistImportManager.Destination
 import com.metrolist.shared.playlistimport.PlaylistImportManager.ImportRecovery
@@ -214,15 +215,18 @@ class ReviewWriter(
                     val existing = (playlist.destination as? Destination.EXISTING)?.playlist
                     val retained = songs.mapTo(mutableSetOf()) { it.index }
                     val (placing, acceptedMoves) = committed.values.partition { it.index in retained }
-                    // Skipping a move accepts the copy in its current position. A failed local
-                    // insert can leave just a receipt, but that copy still counts on YouTube.
+                    // Skip accepts the current position. A skipped batch may never reach save().
                     val accepted =
-                        acceptedMoves +
-                            old?.songs.orEmpty().mapNotNull { row ->
-                                if (row.index in retained || row.index in committed) return@mapNotNull null
-                                val token = old?.remoteReceipts?.get(row.index) ?: return@mapNotNull null
-                                SavedOccurrence(row.index, checkNotNull(row.selectedId), null, token, row.source)
-                            }
+                        if (old == null || old.remoteReceipts.isEmpty()) {
+                            acceptedMoves
+                        } else {
+                            val skipped =
+                                old.songs.filter {
+                                    it.index !in retained && it.index !in committed &&
+                                        it.index in old.remoteReceipts
+                                }
+                            acceptedMoves + acceptRemoteCopies(old.copy(account = account), skipped)
+                        }
                     val snapshot =
                         PendingImport(
                             id = old?.id ?: UUID.randomUUID().toString(),
@@ -338,7 +342,6 @@ class ReviewWriter(
                             // Deferred moves need durable identity before the local transaction starts.
                             if (restoring) checkpoint(snapshot.copy(remoteReceipts = receipts.toMap()))
                         },
-                        completedOccurrences = snapshot.saved.groupingBy { it.songId }.eachCount(),
                         onRemoteCreateStarted = {
                             checkpoint(snapshot.copy(writing = true, creatingRemote = true))
                             try {
@@ -363,6 +366,7 @@ class ReviewWriter(
                         sourceYouTubePlaylistId = snapshot.sourceYouTubePlaylistId,
                         coverUrl = playlist.coverUrl,
                         recovery = recovery,
+                        completedOccurrences = snapshot.saved.groupingBy { it.songId }.eachCount(),
                         onProgress = { count, total, song ->
                             imported = count
                             pending = (included - count).coerceAtLeast(0)
@@ -447,6 +451,83 @@ class ReviewWriter(
         } catch (e: Exception) {
             ReviewOutcome(imported, pending, e)
         }
+    }
+
+    private suspend fun acceptRemoteCopies(
+        item: PendingImport,
+        skipped: List<PendingSong>,
+    ): List<SavedOccurrence> {
+        if (skipped.isEmpty()) return emptyList()
+        val playlistId = checkNotNull(item.playlistId)
+        val session = repository.playbackTrackingSession()
+        val remote = loadRemote(item)
+        val byToken = skipped.associateBy { item.remoteReceipts.getValue(it.index) }
+        check(byToken.size == skipped.size)
+        val confirmed =
+            remote
+                .mapNotNull { song ->
+                    val token = song.playlistSetVideoId?.takeIf(String::isNotBlank) ?: return@mapNotNull null
+                    val row = byToken[token]?.takeIf { it.selectedId == song.id } ?: return@mapNotNull null
+                    token to song.withSourceTitle(row.source)
+                }.toMap()
+        // A deleted copy no longer counts. Missing identities, however, require another read.
+        val unidentified = remote.filter { it.playlistSetVideoId.isNullOrBlank() }.mapTo(mutableSetOf()) { it.id }
+        check(byToken.none { (token, row) -> token !in confirmed && row.selectedId in unidentified })
+        if (confirmed.isEmpty()) return emptyList()
+        val accepted =
+            database.withDatabaseTransaction {
+                repository.checkPlaylistSession(session)
+                check(item.account == reviewAccount())
+                val dao = database.dao()
+                val destination = checkNotNull(item.destination(dao.findPlaylistEntity(playlistId)) as? Destination.EXISTING)
+                val local = localRows(item)
+                val known = local.mapNotNullTo(mutableSetOf()) { it.setVideoId }
+                val counts = local.groupingBy { it.songId }.eachCount().toMutableMap()
+                val remoteCounts = remote.groupingBy { it.id }.eachCount()
+                val reserved = (item.saved + item.placing).mapNotNullTo(mutableSetOf()) { it.mappingId }
+                val inserted = mutableSetOf<String>()
+                for ((token, song) in confirmed) {
+                    val count = counts[song.id] ?: 0
+                    if (token !in known) {
+                        if (count < remoteCounts.getValue(song.id)) {
+                            counts[song.id] = count + 1
+                            inserted += token
+                        } else {
+                            // A sync may already have stored the copy without its server identity.
+                            check(count == remoteCounts.getValue(song.id))
+                            val unclaimed =
+                                local.single {
+                                    it.songId == song.id && it.setVideoId.isNullOrBlank() &&
+                                        it.pendingAccountKey == null && it.id !in reserved
+                                }
+                            dao.recordImportedOccurrence(playlistId, unclaimed.id, song.id, token)
+                        }
+                    }
+                    manager.persistSong(destination.playlist, song, occurrence = counts.getValue(song.id), setVideoId = token)
+                }
+                val mappings = localRows(item).associateBy { it.setVideoId }
+                // New copies are appended in server order. Only move those with a known successor.
+                var successor: Int? = null
+                for (song in remote.asReversed()) {
+                    val token = song.playlistSetVideoId?.takeIf(String::isNotBlank) ?: continue
+                    val mapping = mappings[token] ?: continue
+                    if (mapping.songId != song.id || mapping.pendingAccountKey != null) continue
+                    if (token in inserted) {
+                        dao.moveMappingBefore(playlistId, mapping.id, successor ?: continue)
+                    }
+                    successor = mapping.id
+                }
+                repository.checkPlaylistSession(session)
+                check(item.account == reviewAccount())
+                confirmed.map { (token, song) ->
+                    val row = byToken.getValue(token)
+                    val mapping = mappings.getValue(token)
+                    check(mapping.songId == song.id && mapping.pendingAccountKey == null && mapping.id !in reserved)
+                    SavedOccurrence(row.index, song.id, mapping.id, token, row.source)
+                }
+            }
+        PlaylistChanges.notifyChanged(checkNotNull(item.browseId))
+        return accepted
     }
 
     private suspend fun reconcile(
