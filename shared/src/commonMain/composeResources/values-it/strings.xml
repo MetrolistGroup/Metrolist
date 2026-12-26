@@ -2466,7 +2466,6 @@
     <string name="no_device_connected">Nessun dispositivo connesso</string>
     <string name="no_other_devices_nearby">Nessun dispositivo nelle vicinanze</string>
     <string name="no_device_found">Nessun dispositivo trovato</string>
-    <string name="no_compatible_devices">Nessun dispositivo compatibile con Google Cast, FCast, DLNA o Metrolist trovato.</string>
     <string name="playlist_order_original">Ordine playlist</string>
     <string name="album_order_original">Ordine album</string>
     <string name="show_player_collapse_button">Mostra il pulsante per ridurre il lettore</string>
