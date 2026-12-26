@@ -199,6 +199,12 @@ internal fun exportPlaylists(
         }
     }
 
+/** The IDs that occur here more often than in [other], once for each extra copy. */
+private fun List<String>.minusCopies(other: List<String>): List<String> {
+    val copies = other.groupingBy { it }.eachCount()
+    return groupingBy { it }.eachCount().flatMap { (id, count) -> List((count - (copies[id] ?: 0)).coerceAtLeast(0)) { id } }
+}
+
 /** Lists what changed since an export. Unchanged playlists only count. */
 internal fun comparePlaylists(
     exported: JsonArray,
@@ -213,13 +219,14 @@ internal fun comparePlaylists(
             val oldVideoIds = old["video_ids"] as? JsonArray ?: throw ApiException("Each exported playlist needs a video_ids array.")
             if (id in unreadIds) return@mapNotNull null
             val oldSongs = oldVideoIds.mapNotNull { (it as? JsonPrimitive)?.contentOrNull }
-            val oldIds = oldSongs.toSet()
             val now = current[id]
+            val newSongs = now?.songs?.map { it.id }
             val renamed = now != null && now.playlist.name != old.text("name")
-            val added = now?.songIds.orEmpty() - oldIds
-            val removed = if (now == null) emptySet() else oldIds - now.songIds
-            // Also true when a song is repeated more or less often than before.
-            val reordered = now != null && added.isEmpty() && removed.isEmpty() && now.songs.map { it.id } != oldSongs
+            val added = newSongs?.minusCopies(oldSongs).orEmpty()
+            val removed = newSongs?.let { oldSongs.minusCopies(it) }.orEmpty()
+            // Only songs with the same number of copies as before can show whether the order changed.
+            val changedIds = (added + removed).toSet()
+            val reordered = newSongs != null && newSongs.filterNot { it in changedIds } != oldSongs.filterNot { it in changedIds }
             if (now != null && !renamed && !reordered && added.isEmpty() && removed.isEmpty()) return@mapNotNull null
             buildJsonObject {
                 put("playlist_id", id)

@@ -211,6 +211,7 @@ class RemoteApi(
                     description =
                         "Export the names and video IDs of the playlists the user can edit, as a backup for compare_playlists. " +
                             "The answer for a whole library is large, so write it to a file, or pass playlist_ids. " +
+                            "With playlist_ids, synced playlists are read from YouTube Music again instead of from the stored copy. " +
                             "Playlists in unread_playlist_ids are not in the backup.",
                     inputSchema =
                         objectSchema {
@@ -229,6 +230,7 @@ class RemoteApi(
                     description =
                         "Compare the library with an earlier answer of export_playlists. " +
                             "Lists renamed, changed, reordered and missing playlists. " +
+                            "added_video_ids and removed_video_ids name a song once for each copy. " +
                             "Playlists in unread_playlist_ids could not be compared.",
                     inputSchema =
                         objectSchema(required = listOf("playlists")) {
@@ -477,8 +479,9 @@ class RemoteApi(
     }
 
     private suspend fun exportLibrary(arguments: JsonObject): JsonElement {
+        val isSelection = "playlist_ids" in arguments
         val playlists =
-            if ("playlist_ids" in arguments) {
+            if (isSelection) {
                 val ids = arguments["playlist_ids"] as? JsonArray ?: throw ApiException("Expected a playlist_ids array.")
                 ids
                     .map { (it as? JsonPrimitive)?.contentOrNull ?: throw ApiException("Expected playlist IDs in playlist_ids.") }
@@ -487,7 +490,8 @@ class RemoteApi(
             } else {
                 libraryPlaylists(arguments.flag("include_saved"))
             }
-        val (contents, unreadIds) = readCompletely(playlists)
+        // A client checks a few playlists this way before it deletes one, and the stored copy can be older than YouTube Music.
+        val (contents, unreadIds) = readCompletely(playlists, useStoredCopy = !isSelection)
         return exportPlaylists(contents, unreadIds)
     }
 
@@ -499,14 +503,17 @@ class RemoteApi(
     }
 
     /** Reads every song, and returns the IDs of the playlists that could not be read, so one of them does not stop the rest. */
-    private suspend fun readCompletely(playlists: List<PlaylistEntity>): Pair<List<PlaylistContents>, List<String>> {
+    private suspend fun readCompletely(
+        playlists: List<PlaylistEntity>,
+        useStoredCopy: Boolean = true,
+    ): Pair<List<PlaylistContents>, List<String>> {
         val session = repository.playbackTrackingSession()
         val unreadIds = mutableListOf<String>()
         val contents =
             playlists.mapNotNull { playlist ->
                 val songs =
                     try {
-                        playlistSongs(playlist, requireComplete = true)
+                        playlistSongs(playlist, requireComplete = true, useStoredCopy = useStoredCopy)
                     } catch (_: CancellationException) {
                         currentCoroutineContext().ensureActive()
                         null
@@ -885,11 +892,13 @@ class RemoteApi(
         playlist: PlaylistEntity,
         // Otherwise an offline device returns only the songs it can play, and a playlist that YouTube Music no longer has is removed.
         requireComplete: Boolean = false,
+        // Whether a complete stored copy is returned without asking YouTube Music.
+        useStoredCopy: Boolean = true,
     ): List<SongItem> {
         val session = repository.playbackTrackingSession()
         val stored = storedSongs(playlist)
         val remoteId = playlist.browseId ?: return stored
-        if (playlist.hasCompleteStoredSongs(stored)) return stored
+        if (useStoredCopy && playlist.hasCompleteStoredSongs(stored)) return stored
 
         val firstPage =
             try {
@@ -902,7 +911,9 @@ class RemoteApi(
                 throw ApiException(PLAYLIST_GONE)
             }
         val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
-        if (requireComplete && (page.isOffline || !page.hasPlaylistHeader || page.hasMore)) {
+        // A song that still waits to be sent is not on YouTube Music yet, so the page lacks it.
+        val hasPendingSongs = database.dao().playlistSongMaps(playlist.id, Int.MIN_VALUE).any { it.pendingAccountKey != null }
+        if (requireComplete && (page.isOffline || !page.hasPlaylistHeader || page.hasMore || hasPendingSongs)) {
             throw ApiException("Playlist ${playlist.id} could not be read completely.")
         }
         if (!repository.isPlaybackTrackingSessionCurrent(session) || requirePlaylist(playlist.id).browseId != remoteId) {
