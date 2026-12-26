@@ -40,15 +40,13 @@ import org.koin.mp.KoinPlatform
 private const val OFFLINE_QUICK_PICKS = 40
 
 /** Everything that opens and plays from storage. */
-private class OfflineItems(
-    songs: List<SongItem>,
+private data class OfflineItems(
+    val songIds: Set<String>,
+    val quickPicks: List<SongItem>,
     val albumIds: Set<String>,
     val artistIds: Set<String>,
     val playlistIds: Set<String>,
 ) {
-    private val songIds = songs.mapTo(hashSetOf(), SongItem::id)
-    val quickPicks = songs.filterNot { it.isPodcast }.shuffled().take(OFFLINE_QUICK_PICKS)
-
     operator fun contains(item: YTItem): Boolean =
         when (item) {
             is SongItem -> item.isLocal || item.id in songIds
@@ -88,7 +86,12 @@ fun HomeUiState.forOfflineMode(): HomeUiState {
             .cachedAudio()
             .map { rows -> rows.filter(::isAvailableCachedAudio).mapTo(linkedSetOf()) { it.songId } }
             .distinctUntilChanged()
-            .collectLatest { cachedIds -> items = database.loadOfflineItems(cachedIds) }
+            .collectLatest { cachedIds ->
+                val saved = database.loadOfflineItems(cachedIds)
+                database.invalidationTracker.createFlow("playlist", "playlist_song_map").collectLatest {
+                    items = saved.copy(playlistIds = database.offlinePlaylistIds(saved.songIds))
+                }
+            }
     }
     val offline = items ?: return HomeUiState(isRestoringCache = true)
     return remember(this, offline) { limitedTo(offline) }
@@ -103,24 +106,33 @@ fun offlineHomeEmptyText(): String {
 
 private suspend fun MusicDatabase.loadOfflineItems(cachedIds: Set<String>): OfflineItems =
     withContext(Dispatchers.Default) {
-        val dao = dao()
         val ids = KoinPlatform.getKoin().getOrNull<OfflineSongAvailability>()?.songIds() ?: cachedIds
-        val songs = ids.chunked(500).flatMap { dao.getSongsByIds(it) }
-        val playlists = dao.allPlaylists().first()
-        val offlinePlaylistIds =
-            dao
-                .playlistMembersByIds(playlists.map { it.id })
-                .filter { it.songId in ids }
-                .mapTo(hashSetOf()) { it.playlistId }
+        val songs = ids.chunked(500).flatMap { dao().getSongsByIds(it) }
         OfflineItems(
-            songs = songs.map { it.toSongItem() },
+            songIds = songs.mapTo(hashSetOf()) { it.song.id },
+            quickPicks =
+                songs
+                    .map { it.toSongItem() }
+                    .filterNot { it.isPodcast }
+                    .shuffled()
+                    .take(OFFLINE_QUICK_PICKS),
             albumIds = songs.mapNotNullTo(hashSetOf()) { it.song.albumId },
             artistIds = songs.flatMapTo(hashSetOf()) { song -> song.orderedArtists.map { it.id } },
-            playlistIds =
-                playlists
-                    .filter { it.id in offlinePlaylistIds }
-                    .flatMapTo(hashSetOf()) { listOfNotNull(it.id, it.browseId).map { id -> id.removePrefix("VL") } },
+            playlistIds = emptySet(),
         )
+    }
+
+private suspend fun MusicDatabase.offlinePlaylistIds(songIds: Set<String>): Set<String> =
+    withContext(Dispatchers.Default) {
+        val playlists = dao().allPlaylists().first()
+        val offlineIds =
+            dao()
+                .playlistMembersByIds(playlists.map { it.id })
+                .filter { it.songId in songIds }
+                .mapTo(hashSetOf()) { it.playlistId }
+        playlists
+            .filter { it.id in offlineIds }
+            .flatMapTo(hashSetOf()) { listOfNotNull(it.id, it.browseId).map { id -> id.removePrefix("VL") } }
     }
 
 private fun HomeUiState.limitedTo(offline: OfflineItems): HomeUiState {

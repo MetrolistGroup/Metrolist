@@ -1412,6 +1412,15 @@ internal class IosPlaybackController(
             }.collect()
         }
         scope.launch {
+            // AVPlayer loads the video itself, outside the guarded HTTP client.
+            PlaybackNetworkStateStore.blocked.collect { blocked ->
+                if (!blocked || videoPlaybackResource.value?.networkUrl == null) return@collect
+                videoModeRequestId++
+                videoModeJob?.cancel()
+                clearVideoMode()
+            }
+        }
+        scope.launch {
             player.queuePlaybackRequests.collect { request ->
                 val queue = player.songQueue.value
                 val index =

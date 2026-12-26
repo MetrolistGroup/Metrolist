@@ -723,11 +723,7 @@ class MusicPlayer internal constructor(
             SongMetadataState.revision.collect { updateNowPlayingInfo() }
         }
         scope.launch {
-            // AVPlayer loads live streams itself, outside the guarded HTTP client, and stops buffering once paused.
-            PlaybackNetworkStateStore.blocked.collect { blocked ->
-                val resource = _currentPlaybackResource.value
-                if (blocked && resource != null && !resource.isSabr && !resource.isDirectFile) pause()
-            }
+            PlaybackNetworkStateStore.blocked.collect { blocked -> if (blocked) releaseInternetItems() }
         }
         scope.launch {
             combine(songQueue, currentMediaItemIndex) { _, _ -> Unit }.collect { sampleChanges.trySend(Unit) }
@@ -1258,6 +1254,15 @@ class MusicPlayer internal constructor(
             }
             return false
         }
+        if (capture == null && !nsUrl.isFileURL() && PlaybackNetworkStateStore.blocked.value) {
+            val fallback = resourceReloadFallback
+            if (preservePlaybackInstance && fallback != null) {
+                restoreReloadFallback(fallback)
+            } else {
+                _loadError.value = "offline-mode"
+            }
+            return false
+        }
         val asset =
             reusablePrepared?.asset ?: capture?.asset ?: AVURLAsset(
                 uRL = nsUrl,
@@ -1551,6 +1556,21 @@ class MusicPlayer internal constructor(
         updateNowPlayingInfo()
     }
 
+    /** Drops items that AVPlayer loads itself, outside the guarded HTTP client. Play resolves the song again at the same position. */
+    private fun releaseInternetItems() {
+        if (preparedPlayback?.let { it.capture == null && it.resource.networkUrl != null } == true) cancelPreparedPlayback()
+        if (playbackCapture != null || _currentPlaybackResource.value?.networkUrl == null) return
+        pause()
+        resourceReloadGeneration++
+        isResourceReloadSeekPending = false
+        resourceReloadFallback = null
+        cleanupItemObservers()
+        player.replaceCurrentItemWithPlayerItem(null)
+        _currentPlaybackResource.value = null
+        _isWaitingToPlay.value = false
+        readinessFlow.value = PlaybackReadiness.IDLE
+    }
+
     internal fun suspendForQueueTransition(nextVideoId: String? = null) {
         val _ = completeCrossfadeBridge()
         if (preparedPlayback?.song?.id != nextVideoId) cancelPreparedPlayback()
@@ -1836,6 +1856,7 @@ class MusicPlayer internal constructor(
             if (resource.isSabr) sabrPreparationFailures.tryEmit(IosAudioCaptureFailure(resource, wantsPlayback))
             return null
         }
+        if (capture == null && !url.isFileURL() && PlaybackNetworkStateStore.blocked.value) return null
         val asset =
             capture?.asset ?: AVURLAsset(
                 uRL = url,
