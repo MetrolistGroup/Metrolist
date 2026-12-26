@@ -2416,7 +2416,6 @@
     <string name="no_device_connected">Kein Gerät verbunden</string>
     <string name="no_other_devices_nearby">Keine anderen Geräte in der Nähe</string>
     <string name="no_device_found">Kein Gerät gefunden</string>
-    <string name="no_compatible_devices">Kein mit Google Cast, FCast, DLNA oder Metrolist kompatibles Gerät gefunden.</string>
     <string name="playlist_order_original">Playlist-Reihenfolge</string>
     <string name="album_order_original">Albenreihenfolge</string>
     <string name="show_player_collapse_button">Schaltfläche zum Ausblenden des Players anzeigen</string>
