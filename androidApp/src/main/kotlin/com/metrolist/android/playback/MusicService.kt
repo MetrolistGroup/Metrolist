@@ -2036,7 +2036,7 @@ class MusicService :
 
     private fun hasSongAfterCurrent(): Boolean =
         player.currentMediaItemIndex.value < player.songQueue.value.lastIndex || Settings.shared.autoLoadMore ||
-            repeatMode.value == Player.REPEAT_MODE_ALL
+            queueCoordinator.playlistPage?.hasMore == true || repeatMode.value == Player.REPEAT_MODE_ALL
 
     private suspend fun skipFailedTrackOrStop(error: Throwable?) {
         if (!canSkipFailedTrack()) {
