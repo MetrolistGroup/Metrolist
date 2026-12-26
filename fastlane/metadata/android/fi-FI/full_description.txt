@@ -1,16 +1,18 @@
-- Älyttömän nopea katkeamaton toisto Youtube Musicista
-- Tukee sisäänkirjautumista Youtube Musiciin, mutta loistava kirjautumattakin
-- Material 3 Expressive -muotoilu
-- Discord Rich Presense sekä Last.fm:iin ja Listenbrainziin scroblaaminen
-- Ei mainoksia
-- Listen together mahdollistaa reaaliaikaisen yhteiskuuntelun verkossa
-- Google Castillä, F-Castillä, Sonos-kaiuttimiin ja DLNA:lla striimaaminen
-- Soittolistojen/varmuuskopioiden tuonti yli 30:stä muusta sovelluksesta ja 6:sta palvelusta
-- Musiikintunnistus Shazamilla
-- Nopea oma sanoitustarjoaja, sanoitusten käännökset ja latinoiminen
-- Käänetty yli 15:lle kielelle
-- Tuki videotoistolle
-- Laajat mahdollisuudet sisällön suodattamiseen
-- Canvas-taustat Apple Musicista, Spotifysta ja Youtube Musicista
-- Valittavana Useita soittimen, kansikuvien, minisoittimen ja taustakuvien tyylejä
-- ... ja paljon muuta!
+<ul>
+<li>Blazingly fast interruption-free YouTube Music playback</li>
+<li>YouTube Music login support, logged-out users can also enjoy the app</li>
+<li>Material 3 Expressive design</li>
+<li>Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz</li>
+<li>No ads</li>
+<li>Listen Together with other people online in real-time</li>
+<li>Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA</li>
+<li>Importing backups/playlists from 30+ other clients and 6 different services</li>
+<li>Music recognition thru Shazam</li>
+<li>Fast custom lyrics provider, lyrics translations and romanization</li>
+<li>Translations in over 15 languages</li>
+<li>Video playback support</li>
+<li>Extensive content filtering options</li>
+<li>Canvas from Apple Music, Spotify, and YouTube Music</li>
+<li>Multiple player, thumbnail, miniplayer, and background types to choose from</li>
+<li>... and much more!</li>
+</ul>
