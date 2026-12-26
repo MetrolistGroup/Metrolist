@@ -2438,7 +2438,6 @@
     <string name="no_device_connected">연결된 기기 없음</string>
     <string name="no_other_devices_nearby">주변에 다른 기기 없음</string>
     <string name="no_device_found">기기를 찾을 수 없음</string>
-    <string name="no_compatible_devices">Google Cast, FCast, DLNA 또는 Metrolist와 호환되는 기기를 찾을 수 없습니다.</string>
     <string name="playlist_order_original">재생목록 순서</string>
     <string name="album_order_original">앨범 순서</string>
     <string name="show_player_collapse_button">플레이어 접기 버튼 표시</string>
