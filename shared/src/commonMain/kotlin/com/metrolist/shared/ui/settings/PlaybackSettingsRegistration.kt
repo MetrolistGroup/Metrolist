@@ -36,6 +36,7 @@ import kotlin.math.roundToInt
 @Composable
 internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSettingsHost) {
     val settings = Settings.shared
+    var showSleepTimerScheduleDialog by remember { mutableStateOf(false) }
     var confirmAutomixMobileData by remember { mutableStateOf(false) }
 
     val audioQualityChoices =
@@ -315,6 +316,20 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
         }
+        group("sleepTimer", stringResource(Res.string.sleep_timer)) {
+            switch(
+                id = "automaticSleepTimerEnabled",
+                title = stringResource(Res.string.enable_automatic_sleeptimer),
+                description = stringResource(Res.string.sleeptimer_description),
+                checked = settings.automaticSleepTimerEnabled,
+            ) { settings.automaticSleepTimerEnabled = it }
+            action(
+                id = "automaticSleepTimerSchedule",
+                title = stringResource(Res.string.sleep_timer_repeat),
+                description = stringResource(Res.string.sleep_timer_repeat_description),
+                onClick = { showSleepTimerScheduleDialog = true },
+            )
+        }
         group("queue", stringResource(Res.string.queue)) {
             switch(
                 id = "legacyShuffle",
@@ -485,6 +500,18 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             ) { settings.keepScreenOnMode = KeepScreenOnMode.valueOf(it) }
         }
     }
+
+    if (showSleepTimerScheduleDialog) {
+        SleepTimerScheduleDialog(
+            schedule = settings.automaticSleepTimerSchedule,
+            onDismiss = { showSleepTimerScheduleDialog = false },
+            onConfirm = { schedule ->
+                settings.automaticSleepTimerSchedule = schedule
+                showSleepTimerScheduleDialog = false
+            },
+        )
+    }
+
     if (confirmAutomixMobileData) {
         SettingsConfirmDialog(
             title = stringResource(Res.string.automix_mobile_data),

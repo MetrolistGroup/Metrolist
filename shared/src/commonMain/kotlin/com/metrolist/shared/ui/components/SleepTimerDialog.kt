@@ -80,6 +80,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.reset
+import com.metrolist.shared.generated.resources.saved
 import com.metrolist.shared.generated.resources.sleep_timer
 import com.metrolist.shared.generated.resources.sleep_timer_cancel
 import com.metrolist.shared.generated.resources.sleep_timer_end_current_song
@@ -94,7 +95,9 @@ import com.metrolist.shared.generated.resources.sleep_timer_hour
 import com.metrolist.shared.generated.resources.sleep_timer_minute
 import com.metrolist.shared.generated.resources.sleep_timer_remaining
 import com.metrolist.shared.generated.resources.sleep_timer_separator
+import com.metrolist.shared.generated.resources.sleep_timer_set_default
 import com.metrolist.shared.generated.resources.start
+import com.metrolist.shared.playback.SleepTimerDefaults
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
@@ -126,7 +129,7 @@ fun SleepTimerDialog(
     if (popupSession == null || popupSession.state.targetVisible) {
         displayedState = state
     }
-    val defaults = remember { Settings.shared.sleepTimerDefaults }
+    val defaults = Settings.shared.sleepTimerDefaults
     val scope = rememberCoroutineScope()
     val hours = rememberScrollFieldState(itemCount = 24, index = defaults.durationMinutes / 60)
     val minutes = rememberScrollFieldState(itemCount = 60, index = defaults.durationMinutes % 60)
@@ -136,6 +139,18 @@ fun SleepTimerDialog(
     var finishCurrentSong by rememberSaveable { mutableStateOf(defaults.finishCurrentSong) }
     var fadeOut by rememberSaveable { mutableStateOf(defaults.fadeOut) }
     val fadeOutSelected = fadeOut && state.isFadeOutAvailable
+    val selection =
+        if (!displayedState.isActive && quickStop == null && wheelMinutes > 0) {
+            SleepTimerDefaults(
+                durationMinutes = wheelMinutes,
+                finishCurrentSong = finishCurrentSong,
+                fadeOut = fadeOut,
+            )
+        } else {
+            null
+        }
+    var defaultSaved by remember(selection) { mutableStateOf(false) }
+    val canSetDefault = selection != null && selection != defaults
     val canStart = quickStop != null || wheelMinutes > 0
     val canReset = quickStop != null || wheelMinutes != defaults.durationMinutes
 
@@ -251,6 +266,31 @@ fun SleepTimerDialog(
                             shapes = ButtonDefaults.shapes(),
                         ) {
                             Text(stringResource(Res.string.reset), maxLines = 1, softWrap = false)
+                        }
+                        OutlinedButton(
+                            onClick = {
+                                selection?.let { selected ->
+                                    Settings.shared.sleepTimerDefaults = selected
+                                    defaultSaved = true
+                                }
+                            },
+                            enabled = canSetDefault,
+                            modifier = Modifier.tvFocusHighlight(CircleShape),
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            if (defaultSaved) {
+                                Icon(
+                                    MetrolistIcons.Filled.Check,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(ButtonDefaults.IconSize),
+                                )
+                                Spacer(Modifier.size(ButtonDefaults.IconSpacing))
+                            }
+                            Text(
+                                stringResource(if (defaultSaved) Res.string.saved else Res.string.sleep_timer_set_default),
+                                maxLines = 1,
+                                softWrap = false,
+                            )
                         }
                     }
                     Row(

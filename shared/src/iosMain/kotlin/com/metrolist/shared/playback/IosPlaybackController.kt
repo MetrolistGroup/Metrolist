@@ -49,6 +49,7 @@ import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.model.selectRadioQueueChip
 import com.metrolist.shared.playback.QUEUE_SOURCE_AUTO_MIX
+import com.metrolist.shared.playback.automaticSleepTimerStart
 import com.metrolist.shared.playback.sponsorblock.observeSponsorBlockSkipping
 import com.metrolist.shared.scrobble.ScrobbleManager
 import com.metrolist.shared.settings.ResumeOnOpenMode
@@ -212,6 +213,8 @@ internal class IosPlaybackController(
         private set
     internal val deviceConnectOwnsPlayback: Boolean get() = deviceConnectRemote?.willStartRemotePlayback == true
     private val controllerPlayback = MutableStateFlow<DcLocalPlaybackState?>(null)
+    private var pendingCastAutomaticTimer: SleepTimerState? = null
+    private var pendingCastAutomaticTimerRevision: Long = 0L
     private var controllerPlaybackProvisional = false
     private var playbackBeforeController: DcLocalPlaybackState? = null
     private val deviceVolume = MutableStateFlow(player.volume.value)
@@ -520,7 +523,7 @@ internal class IosPlaybackController(
                     if (playing && player.currentPlaybackResource.value == null) {
                         val pending = pendingPlayback.value
                         val song = pending?.song ?: activeSong ?: return@withContext
-                        requestPlayback(song, activeQueue, activeIndex, currentPositionMs(), startPlaying = true)
+                        requestPlayback(song, activeQueue, activeIndex, currentPositionMs(), startPlaying = true, explicitStart = true)
                     } else {
                         setPlayingFromListenTogether(playing)
                     }
@@ -698,6 +701,7 @@ internal class IosPlaybackController(
         val isLoading: Boolean = true,
         val startPlaying: Boolean = true,
         val resumePositionPending: Boolean = false,
+        val notifyPlaybackStart: Boolean = false,
     ) {
         val queue: List<SongItem>
             get() = queueSnapshot.displayedItems
@@ -1031,6 +1035,7 @@ internal class IosPlaybackController(
                 resolveJob?.isActive != true && audioQualityReloadJob?.isActive != true &&
                 !isVideoResolving.value && playbackError.value == null
         }
+        player.onPlaybackStarted = ::startAutomaticSleepTimerIfDue
         player.onRemoteCastPlayPause = { playing ->
             if (castOwnsPlayback) {
                 Settings.shared.pendingContinuePlayback = false
@@ -1063,7 +1068,15 @@ internal class IosPlaybackController(
             val pending = pendingPlayback.value
             if (pending != null && pending.isLoading) {
                 if (!pending.startPlaying) {
-                    pendingPlayback.value = pending.copy(startPlaying = true)
+                    val canNotifyPlaybackStart =
+                        pending.notifyPlaybackStart ||
+                            (
+                                !player.wantsPlayback &&
+                                    !player.isPlaying.value &&
+                                    controllerPlayback.value?.playing != true
+                            )
+                    pendingPlayback.value =
+                        pending.copy(startPlaying = true, notifyPlaybackStart = canNotifyPlaybackStart)
                     savePlaybackState()
                 }
                 true
@@ -1092,6 +1105,9 @@ internal class IosPlaybackController(
             var handledEnd: CastState? = null
             var hadReceiver = false
             castManager.state.collect { cast ->
+                if (cast.isConnected && sleepTimerController.isAutomatic) {
+                    sleepTimerController.cancel()
+                }
                 sleepTimerController.setFadeOutAvailable(cast.status == CastConnectionStatus.DISCONNECTED)
                 player.updateCastPlayback(cast)
                 if (cast.status == CastConnectionStatus.DISCONNECTED && hadReceiver) {
@@ -1434,7 +1450,7 @@ internal class IosPlaybackController(
                     } else {
                         null
                     }
-                requestPlayback(request.song, queue, index.coerceAtLeast(0), resumePositionMs)
+                requestPlayback(request.song, queue, index.coerceAtLeast(0), resumePositionMs, explicitStart = true)
             }
         }
         scope.launch {
@@ -1739,7 +1755,7 @@ internal class IosPlaybackController(
                     return@collect
                 }
                 if (!guestLocked && !(pendingPlayback.value == null && canApplyListenTogetherPlayback && player.finishCrossfadeForSkip())) {
-                    skipToNextFromListenTogether()
+                    skipToNextFromListenTogether(explicitStart = true)
                 }
             }
         }
@@ -1748,7 +1764,7 @@ internal class IosPlaybackController(
                 if (!interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.PREVIOUS, startPlaying = localSongChangeStartsPlayback())) &&
                     !guestLocked
                 ) {
-                    skipToPreviousFromListenTogether()
+                    skipToPreviousFromListenTogether(explicitStart = true)
                 }
             }
         }
@@ -1993,6 +2009,7 @@ internal class IosPlaybackController(
                 songs,
                 index,
                 startPlaying = localSongChangeStartsPlayback(),
+                explicitStart = true,
                 preserveShuffle = false,
                 shuffle = shuffleNewQueue,
             ) ?: return
@@ -2089,6 +2106,7 @@ internal class IosPlaybackController(
                     activeQueue,
                     activeIndex.coerceAtLeast(0),
                     currentPositionMs(),
+                    explicitStart = true,
                 )
             }
         }
@@ -2261,13 +2279,14 @@ internal class IosPlaybackController(
         if (guestLocked) return
         if (interceptDeviceCommand(DcPlaybackCommand(DcPlaybackAction.NEXT, startPlaying = localSongChangeStartsPlayback()))) return
         if (!castOwnsPlayback && pendingPlayback.value == null && canApplyListenTogetherPlayback && player.finishCrossfadeForSkip()) return
-        skipToNextFromListenTogether(startPlaying = localSongChangeStartsPlayback())
+        skipToNextFromListenTogether(startPlaying = localSongChangeStartsPlayback(), explicitStart = true)
     }
 
     internal fun skipToNextFromListenTogether(
         startPlaying: Boolean =
             pendingPlayback.value?.startPlaying
                 ?: if (castOwnsPlayback) castManager.state.value.isPlaying else player.isPlaying.value,
+        explicitStart: Boolean = false,
     ) {
         if (!canApplyListenTogetherPlayback) return
         val queue = activeQueue
@@ -2277,9 +2296,9 @@ internal class IosPlaybackController(
                 ?: if (repeatMode.value == RepeatMode.ALL) queue.firstOrNull() else null
         val nextIndex = if (index <= queue.lastIndex) index else 0
         if (nextSong != null) {
-            requestPlayback(nextSong, queue, nextIndex, startPlaying = startPlaying)
+            requestPlayback(nextSong, queue, nextIndex, startPlaying = startPlaying, explicitStart = explicitStart)
         } else if (!isFiniteQueue || canAutoLoadMore) {
-            suggestedTracks.value.firstOrNull()?.let { playSuggestedTrack(it, startPlaying) }
+            suggestedTracks.value.firstOrNull()?.let { playSuggestedTrack(it, startPlaying, explicitStart) }
         }
     }
 
@@ -2289,7 +2308,7 @@ internal class IosPlaybackController(
         if ((currentPositionMs()) > 3000L) {
             seekTo(0L)
         } else {
-            skipToPreviousFromListenTogether(startPlaying = localSongChangeStartsPlayback())
+            skipToPreviousFromListenTogether(startPlaying = localSongChangeStartsPlayback(), explicitStart = true)
         }
     }
 
@@ -2297,6 +2316,7 @@ internal class IosPlaybackController(
         startPlaying: Boolean =
             pendingPlayback.value?.startPlaying
                 ?: if (castOwnsPlayback) castManager.state.value.isPlaying else player.isPlaying.value,
+        explicitStart: Boolean = false,
     ) {
         if (!canApplyListenTogetherPlayback) return
         if ((currentPositionMs()) > 3000L) {
@@ -2310,7 +2330,14 @@ internal class IosPlaybackController(
                 ?: if (repeatMode.value == RepeatMode.ALL) queue.lastOrNull() else null
         val prevIndex = if (index >= 0) index else queue.lastIndex
         prevSong?.let {
-            requestPlayback(it, queue, prevIndex, startPlaying = startPlaying, backward = prevIndex != activeIndex)
+            requestPlayback(
+                it,
+                queue,
+                prevIndex,
+                startPlaying = startPlaying,
+                explicitStart = explicitStart,
+                backward = prevIndex != activeIndex,
+            )
         }
     }
 
@@ -2592,18 +2619,26 @@ internal class IosPlaybackController(
         }
         val queue = activeQueue
         queue.getOrNull(index)?.let {
-            requestPlayback(it, queue, index, startPlaying = localSongChangeStartsPlayback(), backward = backward)
+            requestPlayback(
+                it,
+                queue,
+                index,
+                startPlaying = localSongChangeStartsPlayback(),
+                explicitStart = true,
+                backward = backward,
+            )
         }
     }
 
     override fun playSuggestedTrack(song: SongItem) {
         reserveExplicitPlaybackGeneration()
-        playSuggestedTrack(song, startPlaying = localSongChangeStartsPlayback())
+        playSuggestedTrack(song, startPlaying = localSongChangeStartsPlayback(), explicitStart = true)
     }
 
     private fun playSuggestedTrack(
         song: SongItem,
         startPlaying: Boolean,
+        explicitStart: Boolean,
     ) {
         if (guestLocked || controllerPlayback.value != null) return
         if (suggestedTracks.value.none { it.id == song.id }) return
@@ -2611,7 +2646,7 @@ internal class IosPlaybackController(
         revokePromotedSuggestion()
         val queue = activeQueue
         suggestedTracks.value = suggestedTracks.value.filterNot { it.id == song.id }
-        requestPlayback(song, queue + song, queue.size, startPlaying = startPlaying)
+        requestPlayback(song, queue + song, queue.size, startPlaying = startPlaying, explicitStart = explicitStart)
     }
 
     // Device Connect applies CLEAR asynchronously and can reject it, so a swipe there snaps back rather than hide live playback.
@@ -2756,6 +2791,31 @@ internal class IosPlaybackController(
         if (guestLocked || controllerPlayback.value != null) return
         sleepTimerController.setFadeOutAvailable(!castOwnsPlayback)
         sleepTimerController.start(durationMs, fadeOut, finishCurrentSong)
+    }
+
+    private fun startAutomaticSleepTimerIfDue() {
+        if (guestLocked ||
+            controllerPlayback.value != null ||
+            castOwnsPlayback ||
+            deviceConnectRemote?.isFollowing == true
+        ) {
+            return
+        }
+        val settings = Settings.shared
+        val start =
+            automaticSleepTimerStart(
+                enabled = settings.automaticSleepTimerEnabled,
+                timerActive = sleepTimerController.state.value.isActive,
+                schedule = settings.automaticSleepTimerSchedule,
+                defaults = settings.sleepTimerDefaults,
+            ) ?: return
+        sleepTimerController.setFadeOutAvailable(!castOwnsPlayback)
+        sleepTimerController.start(
+            start.durationMs,
+            start.fadeOut,
+            start.finishCurrentSong,
+            automatic = true,
+        )
     }
 
     override fun stopSleepTimerAfterCurrentSong(fadeOut: Boolean) {
@@ -3085,6 +3145,17 @@ internal class IosPlaybackController(
         if (Settings.shared.useLocalHomeRecommendations) recordRelatedSongs(song.id)
     }
 
+    private fun consumePlaybackStartNotification(
+        generation: Long,
+        pending: PendingPlayback,
+    ) {
+        if (!pending.startPlaying || !pending.notifyPlaybackStart) return
+        val current = pendingPlayback.value
+        if (current?.generation == generation && current.notifyPlaybackStart) {
+            pendingPlayback.value = current.copy(notifyPlaybackStart = false)
+        }
+    }
+
     private suspend fun recordRelatedSongs(songId: String) {
         try {
             database.recordRelatedSongs(songId) { repository().startRadio(it) }
@@ -3102,6 +3173,7 @@ internal class IosPlaybackController(
         index: Int,
         startPositionMs: Long? = null,
         startPlaying: Boolean = true,
+        explicitStart: Boolean = false,
         preserveShuffle: Boolean = true,
         shuffle: Boolean = false,
         backward: Boolean = false,
@@ -3154,11 +3226,31 @@ internal class IosPlaybackController(
         val refreshFailedUrl =
             failedResource?.videoId == song.id && failedResource === failedCaptureResource &&
                 player.audioCaptureFailure?.category?.let(PlaybackRecoveryPolicy::requiresFreshUrl) == true
+        val existingPending = pendingPlayback.value
+        val shouldNotifyPlaybackStart =
+            startPlaying &&
+                (
+                    existingPending?.notifyPlaybackStart == true ||
+                        (
+                            explicitStart &&
+                                !player.wantsPlayback &&
+                                !player.isPlaying.value &&
+                                existingPending?.startPlaying != true &&
+                                controllerPlayback.value?.playing != true
+                        )
+                )
         player.suspendForQueueTransition(song.id)
         val snapshot = pendingQueue.snapshot()
         backwardDestination = if (backward) snapshot.displayedEntryKeys?.getOrNull(snapshot.currentIndex) else null
         pendingPlayback.value =
-            PendingPlayback(generation, song, snapshot, initialPosition, startPlaying = startPlaying)
+            PendingPlayback(
+                generation,
+                song,
+                snapshot,
+                initialPosition,
+                startPlaying = startPlaying,
+                notifyPlaybackStart = shouldNotifyPlaybackStart,
+            )
         isShuffled.value = pendingQueue.isShuffled
         playbackError.value = null
         resolveJob =
@@ -3238,7 +3330,16 @@ internal class IosPlaybackController(
                         pendingPlayback.value = pendingPlayback.value?.copy(startPositionMs = position)
                     }
                     var pending = pendingPlayback.value?.takeIf { it.generation == generation } ?: return@launch
-                    player.play(song, resource, startPlaying = pending.startPlaying, startPositionMs = pending.startPositionMs)
+                    if (player.play(
+                            song,
+                            resource,
+                            startPlaying = pending.startPlaying,
+                            startPositionMs = pending.startPositionMs,
+                            notifyPlaybackStart = pending.notifyPlaybackStart,
+                        )
+                    ) {
+                        consumePlaybackStartNotification(generation, pending)
+                    }
                     while (player.loadError.value != null) {
                         val failure = player.audioCaptureFailure?.takeIf { it.resource === resource } ?: break
                         if (!audioRecovery.retry(failure)) break
@@ -3252,7 +3353,16 @@ internal class IosPlaybackController(
                         currentCoroutineContext().ensureActive()
                         if (generation != requestGeneration || !shouldCommit() || !deviceAudioOutputEnabled) return@launch
                         pending = pendingPlayback.value?.takeIf { it.generation == generation } ?: return@launch
-                        player.play(song, resource, startPlaying = pending.startPlaying, startPositionMs = pending.startPositionMs)
+                        if (player.play(
+                                song,
+                                resource,
+                                startPlaying = pending.startPlaying,
+                                startPositionMs = pending.startPositionMs,
+                                notifyPlaybackStart = pending.notifyPlaybackStart,
+                            )
+                        ) {
+                            consumePlaybackStartNotification(generation, pending)
+                        }
                     }
                     check(player.loadError.value == null) { "iOS player rejected playback resource" }
                     player.editQueue { restore(pending.queueSnapshot) }
@@ -3375,7 +3485,14 @@ internal class IosPlaybackController(
         val progress = flushPodcastProgress()
         val storedResource = player.currentPlaybackResource.value?.takeIf { it.videoId == song.id }
         val reservation = castManager.reserve(device)
-        sleepTimerController.setFadeOutAvailable(false)
+        val automaticTimerSnapshot =
+            pendingCastAutomaticTimer
+                ?: sleepTimerController.state.value.takeIf { sleepTimerController.isAutomatic }
+        if (pendingCastAutomaticTimer == null && automaticTimerSnapshot != null) {
+            sleepTimerController.cancel()
+            pendingCastAutomaticTimer = automaticTimerSnapshot
+            pendingCastAutomaticTimerRevision = sleepTimerController.revision
+        }
         Settings.shared.pendingContinuePlayback = false
         queuedContinuePlayback?.cancel()
         queuedContinuePlayback = null
@@ -3428,6 +3545,7 @@ internal class IosPlaybackController(
                     val media = CastMedia(song, song.thumbnail, resource, song.duration?.times(1_000L) ?: 0L, entry)
                     if (!castManager.load(device, media, pending.startPositionMs, pending.startPlaying, reservation)) return@launch
                     delivered = true
+                    pendingCastAutomaticTimer = null
                     if (generation != requestGeneration) return@launch
                     val latest = pendingPlayback.value?.takeIf { it.generation == generation } ?: return@launch
                     if (player.currentPlaybackResource.value != null) player.stop()
@@ -3454,13 +3572,28 @@ internal class IosPlaybackController(
                         !delivered
                     ) {
                         pendingPlayback.value = pendingPlayback.value?.copy(isLoading = false, startPlaying = false)
+                        restorePendingCastAutomaticTimer()
                     }
                 }
             }
     }
 
+    private fun restorePendingCastAutomaticTimer() {
+        val snapshot = pendingCastAutomaticTimer
+        pendingCastAutomaticTimer = null
+        if (snapshot != null && sleepTimerController.revision == pendingCastAutomaticTimerRevision) {
+            val remaining = snapshot.remainingMs ?: snapshot.totalDurationMs
+            if (snapshot.stopAfterCurrentSong) {
+                sleepTimerController.stopAfterCurrentSong(snapshot.fadeOut, automatic = true)
+            } else if (remaining != null && remaining > 0L) {
+                sleepTimerController.start(remaining, snapshot.fadeOut, snapshot.finishCurrentSong, automatic = true)
+            }
+        }
+    }
+
     internal suspend fun stopCastForRemotePlayback() {
         if (!castOwnsPlayback) return
+        pendingCastAutomaticTimer = null
         val disconnectTarget = castManager.captureDisconnectTarget()
         val progress = flushPodcastProgress()
         val pending = pendingPlayback.value
@@ -3492,6 +3625,7 @@ internal class IosPlaybackController(
                 player.restoreQueue(queue)
                 pendingPlayback.value = null
                 player.updateCastPlayback(castManager.state.value)
+                restorePendingCastAutomaticTimer()
                 requestPlayback(song, queue.displayedItems, queue.currentIndex, position, autoplay)
             }
     }

@@ -264,6 +264,7 @@ class MusicPlayer internal constructor(
     internal var isDeviceConnectFollower: () -> Boolean = { false }
     internal var canResumeOnBluetoothConnect: () -> Boolean = { false }
     internal var onRemoteCastPlayPause: ((Boolean?) -> Boolean)? = null
+    internal var onPlaybackStarted: (() -> Unit)? = null
     private var castPlaybackState: CastState? = null
 
     internal fun updateCastPlayback(state: CastState) {
@@ -274,6 +275,14 @@ class MusicPlayer internal constructor(
         }
         castPlaybackState = state.takeIf { it.isConnected }
         updateNowPlayingInfo()
+    }
+
+    private fun confirmPlaybackStartedIfPending() {
+        val instanceId = playbackInstanceId
+        if (instanceId == 0L || pendingPlaybackStartNotificationInstanceId != instanceId) return
+        if (player.currentItem == null || player.timeControlStatus != AVPlayerTimeControlStatusPlaying) return
+        pendingPlaybackStartNotificationInstanceId = 0L
+        onPlaybackStarted?.invoke()
     }
 
     internal val sabrPreparationFailures = MutableSharedFlow<IosAudioCaptureFailure>(extraBufferCapacity = 8)
@@ -420,6 +429,7 @@ class MusicPlayer internal constructor(
         get() = crossfadeStartMs != null || crossfadeAwaitingIncoming || fadingOut != null || bridgeOverlap != null
     private var resourceReloadGeneration = 0L
     private var isResourceReloadSeekPending = false
+    private var pendingPlaybackStartNotificationInstanceId = 0L
     private var audioProcessingReady = true
     private var audioTapInstalled = false
     private var audioTapAttempted = false
@@ -810,6 +820,7 @@ class MusicPlayer internal constructor(
                         }
                     }
                 }
+                if (isRendering) confirmPlaybackStartedIfPending()
 
                 val currentlyRendering =
                     if (player == activePlayer) isRendering else player.timeControlStatus == AVPlayerTimeControlStatusPlaying
@@ -1150,11 +1161,15 @@ class MusicPlayer internal constructor(
         startPlaying: Boolean = true,
         startPositionMs: Long = 0L,
         crossfadePlanPositionMs: Long? = null,
+        notifyPlaybackStart: Boolean = true,
     ): Boolean {
         pauseOnMute.cancelResume()
         val wasPlaying = wantsPlayback
         val positionMs = if (preservePlaybackInstance) currentPositionMs() else startPositionMs.coerceAtLeast(0L)
-        if (!preservePlaybackInstance) _loadError.value = null
+        if (!preservePlaybackInstance) {
+            pendingPlaybackStartNotificationInstanceId = 0L
+            _loadError.value = null
+        }
 
         val nsUrl =
             NSURL.URLWithString(url) ?: run {
@@ -1200,6 +1215,9 @@ class MusicPlayer internal constructor(
             cleanupItemObservers()
             playbackInstanceId = ++nextPlaybackInstanceId
             playbackInstanceFlow.value = playbackInstanceId to song
+            if (startPlaying && !wasPlaying && notifyPlaybackStart) {
+                pendingPlaybackStartNotificationInstanceId = playbackInstanceId
+            }
             _currentPosition.value = positionMs
         } else {
             if (resourceReloadFallback == null) {
@@ -1253,6 +1271,7 @@ class MusicPlayer internal constructor(
                 restoreReloadFallback(fallback)
             } else {
                 _loadError.value = "unsupported-audio-representation"
+                if (!preservePlaybackInstance) pendingPlaybackStartNotificationInstanceId = 0L
             }
             return false
         }
@@ -1371,7 +1390,8 @@ class MusicPlayer internal constructor(
             }
             _currentPosition.value = positionMs
         } else {
-            if (startPlaying && audioProcessingReady) {
+            val startedNative = startPlaying && audioProcessingReady
+            if (startedNative) {
                 configureAudioSession()
                 player.play()
                 if (_playbackSpeed.value != 1f) player.rate = _playbackSpeed.value
@@ -1532,13 +1552,22 @@ class MusicPlayer internal constructor(
         resource: PlaybackResource,
         startPlaying: Boolean = true,
         startPositionMs: Long = 0L,
-    ) {
-        play(song, resource.url, resource.headers, resource, startPlaying = startPlaying, startPositionMs = startPositionMs)
-    }
+        notifyPlaybackStart: Boolean = true,
+    ): Boolean =
+        play(
+            song,
+            resource.url,
+            resource.headers,
+            resource,
+            startPlaying = startPlaying,
+            startPositionMs = startPositionMs,
+            notifyPlaybackStart = notifyPlaybackStart,
+        )
 
     fun pause() {
         val _ = completeCrossfadeBridge()
         playbackCommandEvents.update { it + 1 }
+        pendingPlaybackStartNotificationInstanceId = 0L
         failedPlaybackWanted = false
         _currentPosition.value = currentPositionMs()
         pauseOnMute.cancelResume()
@@ -1610,6 +1639,7 @@ class MusicPlayer internal constructor(
         playbackCommandEvents.update { it + 1 }
         pauseOnMute.cancelResume()
         if (isQueueTransitionPending) return
+        val wasPlaying = wantsPlayback
         val _ = completeCrossfadeBridge()
         audioSessionInterrupted = false
         wasPlayingBeforeInterruption = false
@@ -1625,8 +1655,14 @@ class MusicPlayer internal constructor(
         if (isResourceReloadSeekPending || !audioProcessingReady) {
             wantsPlayback = true
             _isPlaying.value = true
+            if (!wasPlaying && playbackInstanceId > 0L) {
+                pendingPlaybackStartNotificationInstanceId = playbackInstanceId
+            }
             updateNowPlayingInfo()
             return
+        }
+        if (!wasPlaying && playbackInstanceId > 0L) {
+            pendingPlaybackStartNotificationInstanceId = playbackInstanceId
         }
         configureAudioSession()
         player.play()
@@ -1652,6 +1688,7 @@ class MusicPlayer internal constructor(
 
     fun stop() {
         pendingEofPlaybackInstanceId = null
+        pendingPlaybackStartNotificationInstanceId = 0L
         didEmitEof = false
         pauseOnMute.cancelResume()
         readinessFlow.value = PlaybackReadiness.IDLE
@@ -3216,6 +3253,7 @@ class MusicPlayer internal constructor(
                     .take(4)
                     .joinToString(prefix = "playback-failed", separator = "") { " ${it.domain}:${it.code}" }
             readinessFlow.value = PlaybackReadiness.FAILED
+            pendingPlaybackStartNotificationInstanceId = 0L
             cancelPreparedPlayback()
             player.pause()
             wantsPlayback = false

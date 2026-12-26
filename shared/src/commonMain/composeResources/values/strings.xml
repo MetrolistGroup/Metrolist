@@ -383,8 +383,48 @@
     <string name="sleep_timer_fade">Fade out</string>
     <!-- Translators: Description of the sleep timer option "Fade out". -->
     <string name="sleep_timer_fade_description">Lower the volume over the last minute</string>
+    <!-- Translators: Action that saves the selected sleep timer duration and options as the default. -->
+    <string name="sleep_timer_set_default">Set as default</string>
     <!-- Translators: Content description of the sleep timer button while the timer stops at the end of the playlist. -->
     <string name="sleep_timer_end_of_playlist_description">Sleep timer: end of playlist</string>
+    <!-- Translators: Label for enabling the automatic sleep timer setting. -->
+    <string name="enable_automatic_sleeptimer">Enable automatic sleep timer</string>
+    <!-- Translators: Description of the automatic sleep timer setting. -->
+    <string name="sleeptimer_description">Starts the sleep timer automatically when playback starts within the scheduled time</string>
+    <!-- Translators: Label for the repeat mode row of the automatic sleep timer. -->
+    <string name="sleep_timer_repeat">Repeat</string>
+    <!-- Translators: Description of the repeat mode row of the automatic sleep timer. -->
+    <string name="sleep_timer_repeat_description">Set a recurring day and time for the sleep timer to activate automatically</string>
+    <!-- Translators: Sleep timer schedule option that activates every day. -->
+    <string name="sleep_timer_daily">Daily</string>
+    <!-- Translators: Sleep timer schedule option that activates Monday through Friday. -->
+    <string name="sleep_timer_weekdays">Monday to Friday</string>
+    <!-- Translators: Sleep timer schedule option that activates on selected weekdays and weekends. -->
+    <string name="sleep_timer_weekdays_weekends">Weekdays / Weekends</string>
+    <!-- Translators: Sleep timer schedule option that activates on Saturday and Sunday. -->
+    <string name="sleep_timer_weekends">Saturday to Sunday</string>
+    <!-- Translators: Sleep timer schedule option that activates on custom selected days. -->
+    <string name="sleep_timer_custom">Custom</string>
+    <!-- Translators: Validation message when the automatic sleep timer has no weekdays or weekends selected. -->
+    <string name="sleep_timer_select_day">Select at least one day</string>
+    <!-- Translators: Label for the start time of an automatic sleep timer range. -->
+    <string name="sleep_timer_start_time">Start time</string>
+    <!-- Translators: Label for the end time of an automatic sleep timer range. -->
+    <string name="sleep_timer_end_time">End time</string>
+    <!-- Translators: Day name Monday in the automatic sleep timer schedule. -->
+    <string name="sleep_timer_monday">Monday</string>
+    <!-- Translators: Day name Tuesday in the automatic sleep timer schedule. -->
+    <string name="sleep_timer_tuesday">Tuesday</string>
+    <!-- Translators: Day name Wednesday in the automatic sleep timer schedule. -->
+    <string name="sleep_timer_wednesday">Wednesday</string>
+    <!-- Translators: Day name Thursday in the automatic sleep timer schedule. -->
+    <string name="sleep_timer_thursday">Thursday</string>
+    <!-- Translators: Day name Friday in the automatic sleep timer schedule. -->
+    <string name="sleep_timer_friday">Friday</string>
+    <!-- Translators: Day name Saturday in the automatic sleep timer schedule. -->
+    <string name="sleep_timer_saturday">Saturday</string>
+    <!-- Translators: Day name Sunday in the automatic sleep timer schedule. -->
+    <string name="sleep_timer_sunday">Sunday</string>
     <!-- Translators: Label in the player menu while the sleep timer stops at the end of the playlist. -->
     <string name="stopping_at_end_of_playlist">Stopping at end of playlist</string>
     <!-- Translators: Error message about unknown in the multiple app screens. -->
