@@ -210,7 +210,6 @@
     <string name="available_devices">Tilgængelige enheder</string>
     <string name="no_device_connected">Ingen enhed tilsluttet</string>
     <string name="no_device_found">Ingen enhed fundet</string>
-    <string name="no_compatible_devices">Ingen kompatibel Google Cast-, FCast-, DLNA- eller Metrolist-enhed fundet.</string>
     <string name="show_player_cast_button">Vis knap til casting</string>
     <string name="show_player_video_button">Vis lyd-/videovælger</string>
     <string name="onboarding_language_lyrics_description">Vælg appens sprog, og hvordan sangtekster vises.</string>
