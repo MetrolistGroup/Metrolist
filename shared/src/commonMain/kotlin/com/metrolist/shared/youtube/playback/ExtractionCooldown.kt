@@ -144,7 +144,7 @@ internal class ExtractionCooldown(
         val delay = maxOf(backoffMs, minimumMs ?: 0L)
         pausedBy = cause
         untilMs = maxOf(untilMs, now + delay.coerceAtMost(Long.MAX_VALUE - now))
-        backoffMs = (backoffMs * 2).coerceAtMost(60_000L)
+        backoffMs = delay.coerceAtMost(30_000L) * 2
         resolveFailures = 0
         failedClients.clear()
         revision++
