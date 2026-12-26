@@ -125,6 +125,7 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.ui.components.AiBadge
+import com.metrolist.shared.ui.components.AlbumStatusBadges
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ArtistSubtitle
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
@@ -698,8 +699,9 @@ private fun RecentSearchItemCard(
         )
         val subtitle = searchItemSubtitle(item, text)
         val aiLabeled = item.isAiLabeled()
-        if (subtitle.isNotEmpty() || aiLabeled) {
+        if (subtitle.isNotEmpty() || aiLabeled || item is AlbumItem) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (item is AlbumItem) AlbumStatusBadges(item)
                 if (aiLabeled) AiBadge(Modifier.padding(end = 4.dp))
                 if (subtitle.isNotEmpty()) {
                     FittingText(
@@ -1655,6 +1657,7 @@ private fun TopResultCard(
                                                     )
                                                 }
                                             } else {
+                                                if (mainItem is AlbumItem) AlbumStatusBadges(mainItem)
                                                 val subtitle = quickSearchItemSubtitle(mainItem, text)
                                                 if (subtitle.isNotEmpty()) {
                                                     Text(
@@ -1871,6 +1874,7 @@ private fun TopResultItem(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (item.isAiLabeled()) AiBadge(Modifier.padding(end = 4.dp))
+                if (item is AlbumItem) AlbumStatusBadges(item)
                 if (item is SongItem && item.isExplicit) {
                     Icon(
                         imageVector = SongStatusIcons.Explicit,
