@@ -486,6 +486,7 @@ fun AutoPlaylistScreen(
         LaunchedEffect(mixedPlaylistId, songs, playerConnection) {
             playerConnection?.enqueueMixingAnalysis(mixedPlaylistId, songs)
         }
+        LaunchedEffect(mixedPlaylistId, songs) { SongLikeState.fillMissingDurations() }
     }
 
     fun mixingOriginFor(

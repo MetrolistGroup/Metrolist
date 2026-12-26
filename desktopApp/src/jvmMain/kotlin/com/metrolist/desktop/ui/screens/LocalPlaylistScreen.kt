@@ -524,6 +524,7 @@ private fun LocalPlaylistLayout(
     val mixedPlaylistId = mixingPlaylistId?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
     if (mixedPlaylistId != null) {
         LaunchedEffect(mixedPlaylistId, songs) { MixingAnalysis.enqueue(mixedPlaylistId, songs) }
+        LaunchedEffect(mixedPlaylistId, songs) { SongLikeState.fillMissingDurations() }
         DisposableEffect(mixedPlaylistId) {
             onDispose { UiState.transitionGuard.request { UiState.transitionEditor = null } }
         }

@@ -853,6 +853,33 @@ object SongLikeState {
         }
     }
 
+    /** Saves the length of likes that were stored without one, which Mix needs. Songs that can't be looked up stay as they are. */
+    suspend fun fillMissingDurations() {
+        val missing = likedSongs.value.filter { !it.isLocal && (it.duration ?: 0L) <= 0L }
+        if (missing.isEmpty()) return
+        val stored = missing.associate { it.id to SongMetadataState.apply(it).duration }
+        val unknown = missing.map(SongItem::id).filter { (stored[it] ?: 0L) <= 0L }
+        val fetched =
+            if (unknown.isEmpty()) {
+                emptyMap()
+            } else {
+                withContext(Dispatchers.Default) {
+                    GlobalYouTubeRepository.instance.getSongsMetadata(unknown).associate { it.id to it.duration }
+                }
+            }
+        val durations = (stored + fetched).mapNotNull { (id, duration) -> duration?.takeIf { it > 0L }?.let { id to it } }.toMap()
+        if (durations.isEmpty()) return
+        remoteSyncGate.withLock {
+            val updated =
+                _likedSongsFlow.value.map { song ->
+                    if ((song.duration ?: 0L) > 0L) song else durations[song.id]?.let { song.copy(duration = it) } ?: song
+                }
+            if (updated == _likedSongsFlow.value) return
+            updateLikedSongs(updated, likedSongIds.value)
+            saveLikedSongs()
+        }
+    }
+
     fun refreshLikesFromRemoteAsync() {
         scope.launch { refreshLikesFromRemote(force = false) }
     }
