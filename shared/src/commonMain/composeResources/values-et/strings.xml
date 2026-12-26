@@ -531,7 +531,6 @@
     <string name="available_devices">Saadaolevad seadmed</string>
     <string name="no_device_connected">Ühtegi seadet pole ühendatud</string>
     <string name="no_device_found">Ühtegi seadet ei leitud</string>
-    <string name="no_compatible_devices">Ühtegi Google Casti, FCasti, DLNA või Metrolistiga ühilduvat seadet ei leitud.</string>
     <string name="show_player_cast_button">Kuva ülekandenupp</string>
     <string name="show_player_video_button">Kuva heli ja video valik</string>
     <string name="onboarding_language_lyrics_description">Vali rakenduse keel ja laulusõnade kuvamise viis.</string>
