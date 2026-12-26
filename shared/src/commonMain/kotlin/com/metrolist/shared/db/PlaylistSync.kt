@@ -61,7 +61,7 @@ suspend fun MusicDatabase.syncRemotePlaylists(
         if (LibraryDeletionTracker.isDeleted(item)) return@forEach
         val existingPlaylists = dao.findRemotePlaylistEntities(item.id)
         // Read inside the transaction, so a rename that finishes meanwhile is stored after this one or is known here.
-        val name = PlaylistEditLog.currentName(item.id, item.title, readStarted)
+        val name = PlaylistEditLog.nameToStore(item.id, item.title, readStarted)
         for (existing in existingPlaylists.ifEmpty { listOf(null) }) {
             val bookmark =
                 if ("playlist:${item.id.removePrefix("VL")}" in
@@ -104,7 +104,7 @@ suspend fun MusicDatabase.cacheRemotePlaylist(
     songs: List<SongItem>,
     readStarted: TimeSource.Monotonic.ValueTimeMark = TimeSource.Monotonic.markNow(),
 ) = withDatabaseTransaction {
-    val name = PlaylistEditLog.currentName(playlist.id, playlist.title, readStarted)
+    val name = PlaylistEditLog.nameToStore(playlist.id, playlist.title, readStarted)
     val dao = dao()
     if (LibraryDeletionTracker.isDeleted(playlist) || LibraryDeletionTracker.isDeleted("playlist:${requestedId.removePrefix("VL")}")) {
         return@withDatabaseTransaction false

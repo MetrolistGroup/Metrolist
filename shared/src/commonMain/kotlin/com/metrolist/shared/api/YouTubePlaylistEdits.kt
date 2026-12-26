@@ -14,11 +14,13 @@ import com.metrolist.shared.utils.Logger
 import io.ktor.client.statement.HttpResponse
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -47,6 +49,11 @@ internal class YouTubePlaylistEdits(
 
     private suspend fun currentEditSession(previous: InnerTube.SessionSnapshot): InnerTube.SessionSnapshot {
         currentCoroutineContext().ensureActive()
+        return checkEditSession(previous)
+    }
+
+    // After an edit was sent, only an account change may stop it. A cancelled caller still has to store the result.
+    private fun checkEditSession(previous: InnerTube.SessionSnapshot): InnerTube.SessionSnapshot {
         val current = innerTube.sessionSnapshot()
         if (current != previous && !current.isDelegationInstallationOf(previous) && !current.isVisitorPublicationOf(previous)) {
             throw CancellationException("InnerTube session changed")
@@ -68,8 +75,9 @@ internal class YouTubePlaylistEdits(
         playlistId: String,
         block: suspend () -> Unit,
     ) {
+        currentCoroutineContext().ensureActive()
         try {
-            block()
+            withContext(NonCancellable) { block() }
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
@@ -142,7 +150,7 @@ internal class YouTubePlaylistEdits(
                 } catch (error: Exception) {
                     // Expiry handling already checked and invalidated the captured account.
                     if (error is YouTubeSessionExpiredException) throw error
-                    currentEditSession(session)
+                    checkEditSession(session)
                     if (reconcileNotFound && id.isEditablePlaylistId() &&
                         (error is PlaylistNotFoundException || (error is InnerTubeHttpException && error.status.value == 404))
                     ) {
@@ -151,7 +159,7 @@ internal class YouTubePlaylistEdits(
                     }
                     throw error
                 }
-                currentEditSession(session)
+                checkEditSession(session)
             }
         } finally {
             requestTube.close()
@@ -401,7 +409,7 @@ internal class YouTubePlaylistEdits(
                     }
                 if (ownedOnly && !owned) throw PlaylistRemovalFailedException()
                 sendEdit(playlistId) { deleteRemotePlaylist(requestTube, owned, ownedOnly, playlistId, requestSession) }
-                currentEditSession(requestSession)
+                checkEditSession(requestSession)
             }
             Result.success(Unit)
         } catch (e: CancellationException) {

@@ -768,6 +768,7 @@ suspend fun deleteStoredPlaylist(
         }
         if (remoteId != null && canManageRemote) {
             repository.deletePlaylist(remoteId, ownedOnly, session).getOrThrow()
+            PlaylistEditLog.recordRemoval(remoteId)
         }
         val mixId = entity?.browseId ?: entity?.id ?: id
         storeEdit(appliedOnYouTube = remoteId != null && canManageRemote) {
