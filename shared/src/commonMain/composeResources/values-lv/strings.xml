@@ -208,7 +208,6 @@
     <string name="available_devices">Pieejamās ierīces</string>
     <string name="no_device_connected">Nav pievienotu ierīču</string>
     <string name="no_device_found">Neviena ierīce nav atrasta</string>
-    <string name="no_compatible_devices">Nav atrasta neviena ar Google Cast, FCast, DLNA vai Metrolist saderīga ierīce.</string>
     <string name="show_player_cast_button">Rādīt apraides pogu</string>
     <string name="show_player_video_button">Rādīt audio/video pārslēgu</string>
     <string name="onboarding_language_lyrics_description">Izvēlieties lietotnes valodu un dziesmu vārdu rādīšanas veidu.</string>
