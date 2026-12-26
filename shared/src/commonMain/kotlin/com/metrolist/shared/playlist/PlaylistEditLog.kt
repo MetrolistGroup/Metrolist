@@ -6,10 +6,10 @@ import kotlinx.atomicfu.locks.synchronized
 import kotlin.time.TimeSource
 
 /**
- * The renames of this session. A library or playlist page that was requested before a rename can still carry the old name, so
- * everything that stores or shows names from YouTube Music asks here first.
+ * The playlist edits of this session. A library or playlist page that was requested before an edit can still carry the old name
+ * or a removed song, so everything that stores or shows playlists from YouTube Music asks here first.
  */
-object PlaylistRenames {
+object PlaylistEditLog {
     private class Rename(
         val name: String,
         val accepted: TimeSource.Monotonic.ValueTimeMark,
@@ -17,12 +17,22 @@ object PlaylistRenames {
 
     private val lock = SynchronizedObject()
     private val renames = mutableMapOf<String, Rename>()
+    private val removals = mutableMapOf<String, TimeSource.Monotonic.ValueTimeMark>()
 
     /** Call this after YouTube Music has accepted the rename and before the new name is stored. */
-    fun record(
+    fun recordRename(
         id: String,
         name: String,
     ) = synchronized(lock) { renames[id.removePrefix("VL")] = Rename(name, TimeSource.Monotonic.markNow()) }
+
+    /** Call this after YouTube Music has removed songs and before the stored rows are deleted. */
+    fun recordRemoval(id: String) = synchronized(lock) { removals[id.removePrefix("VL")] = TimeSource.Monotonic.markNow() }
+
+    /** Whether songs were removed after the request was sent, so that its song list can be outdated. */
+    fun hasRemovalSince(
+        id: String,
+        readStarted: TimeSource.Monotonic.ValueTimeMark,
+    ): Boolean = synchronized(lock) { removals[id.removePrefix("VL")]?.let { readStarted < it } == true }
 
     /** [readStarted] is when the request that returned [receivedName] was sent. */
     fun currentName(

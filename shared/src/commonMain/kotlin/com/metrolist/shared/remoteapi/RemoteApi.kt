@@ -6,6 +6,7 @@
 package com.metrolist.shared.remoteapi
 
 import com.metrolist.shared.api.PlaylistEditUnconfirmedException
+import com.metrolist.shared.api.PlaylistNotFoundException
 import com.metrolist.shared.api.PlaylistRemovalFailedException
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.MusicDatabase
@@ -361,7 +362,8 @@ class RemoteApi(
         val missing = mutableListOf<String>()
         val failed = mutableListOf<String>()
         val unconfirmed = mutableListOf<String>()
-        for (videoId in videoIds) {
+        var playlistIsGone = false
+        for ((index, videoId) in videoIds.withIndex()) {
             if (playlist.isStoredOnlyHere && !isStoredIn(playlist, videoId)) {
                 missing += videoId
                 continue
@@ -369,7 +371,15 @@ class RemoteApi(
             val song = SongItem(id = videoId, title = "", thumbnail = null, artists = emptyList(), album = null)
             val error =
                 playlistEdit {
-                    removeSongFromStoredPlaylist(database, repository, playlist.id, song, readEveryPage = true, session = session)
+                    removeSongFromStoredPlaylist(
+                        database,
+                        repository,
+                        playlist.id,
+                        song,
+                        readEveryPage = true,
+                        removeUnavailablePlaylist = false,
+                        session = session,
+                    )
                 }.exceptionOrNull()
             when (error) {
                 null -> {
@@ -378,6 +388,12 @@ class RemoteApi(
 
                 is NoSuchElementException -> {
                     missing += videoId
+                }
+
+                is PlaylistNotFoundException -> {
+                    playlistIsGone = true
+                    failed += videoIds.drop(index)
+                    break
                 }
 
                 else -> {
@@ -394,8 +410,9 @@ class RemoteApi(
                 putStrings("unconfirmed_video_ids", unconfirmed)
             }
         if (unconfirmed.isNotEmpty()) {
-            throw ApiException("Some removals are unconfirmed. Check the playlist before retrying unconfirmed_video_ids.", result)
+            throw ApiException("Some removals are unconfirmed. $CHECK_FIRST", result)
         }
+        if (playlistIsGone) throw ApiException(PLAYLIST_GONE, result)
         if (failed.isNotEmpty()) throw ApiException("Some songs were not removed. Retry failed_video_ids.", result)
         return result
     }
@@ -411,10 +428,8 @@ class RemoteApi(
             unconfirmedEdit("The YouTube Music session changed")
         }
 
-    private fun unconfirmedEdit(cause: String): Result<Unit> {
-        val message = "$cause during the edit. YouTube Music may have applied the change, so check the playlist before trying again."
-        return Result.failure(ApiException(message, unconfirmed = true))
-    }
+    private fun unconfirmedEdit(cause: String): Result<Unit> =
+        Result.failure(ApiException("$cause during the edit. $CHECK_FIRST", unconfirmed = true))
 
     private suspend fun isStoredIn(
         playlist: PlaylistEntity,
@@ -436,8 +451,11 @@ class RemoteApi(
                 name = name,
                 description = playlist.description.orEmpty(),
                 alwaysSendName = true,
+                removeUnavailablePlaylist = false,
                 session = session,
             )
+        }.onFailure { error ->
+            if (error is PlaylistNotFoundException) throw ApiException(PLAYLIST_GONE)
         }.getOrThrow()
         return buildJsonObject { put("playlist", playlist.copy(name = name.trim()).toJson(songCount = null)) }
     }
@@ -612,7 +630,12 @@ class RemoteApi(
         val remoteId = playlist.browseId ?: return stored
         if (playlist.hasCompleteStoredSongs(stored)) return stored
 
-        val firstPage = repository.getPlaylistPageData(remoteId, applyContentFilters = false)
+        val firstPage =
+            repository.getPlaylistPageData(
+                remoteId,
+                applyContentFilters = false,
+                removeUnavailablePlaylistOnNotFound = false,
+            )
         val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
         if (!repository.isPlaybackTrackingSessionCurrent(session) || requirePlaylist(playlist.id).browseId != remoteId) {
             throw ApiException("The playlist or account changed during loading. Try again.")
@@ -664,6 +687,10 @@ class RemoteApi(
     private companion object {
         const val DEFAULT_SEARCH_RESULTS = 10
         const val MAX_SEARCH_RESULTS = 50
+        const val PLAYLIST_GONE = "The playlist no longer exists on YouTube Music. delete_playlist removes the copy in the library."
+        const val CHECK_FIRST =
+            "YouTube Music may have applied the change. " +
+                "Check it in YouTube Music before trying again, because Metrolist can still show the old state."
         const val MAX_REMOVED_SONGS = 25
         const val STATE_REFRESH_MS = 300L
     }

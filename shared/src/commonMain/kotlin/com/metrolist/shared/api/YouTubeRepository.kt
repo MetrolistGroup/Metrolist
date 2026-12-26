@@ -98,7 +98,7 @@ import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.playlist.PlaylistChanges
-import com.metrolist.shared.playlist.PlaylistRenames
+import com.metrolist.shared.playlist.PlaylistEditLog
 import com.metrolist.shared.playlist.playlistAddMutex
 import com.metrolist.shared.playlist.playlistMutation
 import com.metrolist.shared.playlist.reconcilePlaylistAttempts
@@ -2448,7 +2448,7 @@ class YouTubeRepository(
                 result.items
                     .filterIsInstance<PlaylistItem>()
                     .filter(PlaylistItem::isUserPlaylist)
-                    .map { PlaylistRenames.withCurrentName(it, result.readStarted) }
+                    .map { PlaylistEditLog.withCurrentName(it, result.readStarted) }
             result.copy(items = LibraryDeletionTracker.filterDeleted(playlists))
         } catch (e: CancellationException) {
             if (canRetrySessionRead(session)) return getUserPlaylistsResult()
@@ -2658,8 +2658,9 @@ class YouTubeRepository(
     suspend fun renamePlaylist(
         playlistId: String,
         title: String,
+        removeUnavailablePlaylist: Boolean = true,
         session: PlaybackTrackingSession = playbackTrackingSession(),
-    ): Result<Unit> = playlistEdits.renamePlaylist(playlistId, title, session.snapshot)
+    ): Result<Unit> = playlistEdits.renamePlaylist(playlistId, title, removeUnavailablePlaylist, session.snapshot)
 
     suspend fun setPlaylistDescription(
         playlistId: String,
@@ -2752,8 +2753,12 @@ class YouTubeRepository(
     suspend fun removePlaylistSongs(
         playlistId: String,
         songs: List<Pair<String, String>>,
+        removeUnavailablePlaylist: Boolean = true,
         session: PlaybackTrackingSession = playbackTrackingSession(),
-    ): Result<Unit> = editPlaylistMembership(playlistId) { playlistEdits.removePlaylistSongs(playlistId, songs, session.snapshot) }
+    ): Result<Unit> =
+        editPlaylistMembership(playlistId) {
+            playlistEdits.removePlaylistSongs(playlistId, songs, removeUnavailablePlaylist, session.snapshot)
+        }
 
     private suspend fun editPlaylistMembership(
         playlistId: String,

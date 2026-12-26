@@ -55,12 +55,16 @@ internal class YouTubePlaylistEdits(
     }
 
     /** Sends an edit. Unless YouTube Music refuses it, any failure in [block] leaves open whether the edit was applied. */
-    private suspend fun sendEdit(block: suspend () -> Unit) {
+    private suspend fun sendEdit(
+        playlistId: String,
+        block: suspend () -> Unit,
+    ) {
         try {
             block()
         } catch (e: CancellationException) {
             throw e
         } catch (e: Exception) {
+            if (e is InnerTubeHttpException && e.status.value == 404) throw PlaylistNotFoundException(playlistId)
             val refused =
                 e is PlaylistEditRejectedException || e is PlaylistNotFoundException || e is PlaylistRemovalFailedException ||
                     e is YouTubeSessionExpiredException || (e is InnerTubeHttpException && e.status.value in 400..499)
@@ -185,14 +189,15 @@ internal class YouTubePlaylistEdits(
     suspend fun renamePlaylist(
         playlistId: String,
         title: String,
+        removeUnavailablePlaylist: Boolean = true,
         session: InnerTube.SessionSnapshot = innerTube.sessionSnapshot(),
     ): Result<Unit> =
         try {
             require(canManagePlaylists()) { "YouTube Music sign-in is required" }
             val normalizedTitle = title.trim()
             require(normalizedTitle.isNotEmpty()) { "Playlist name cannot be empty" }
-            runSessionPlaylistEdit(playlistId, session = session) { requestTube, id, _ ->
-                sendEdit { checkEditStatus(requestTube.renamePlaylist(YouTubeClient.WEB_REMIX, id, normalizedTitle), id) }
+            runSessionPlaylistEdit(playlistId, reconcileNotFound = removeUnavailablePlaylist, session = session) { requestTube, id, _ ->
+                sendEdit(id) { checkEditStatus(requestTube.renamePlaylist(YouTubeClient.WEB_REMIX, id, normalizedTitle), id) }
             }
             Result.success(Unit)
         } catch (e: CancellationException) {
@@ -382,7 +387,7 @@ internal class YouTubePlaylistEdits(
                     ownershipBody.contains("deletePlaylistEndpoint") ||
                         ownershipBody.contains("musicPlaylistEditHeaderRenderer")
                 if (ownedOnly && !owned) throw PlaylistRemovalFailedException()
-                sendEdit { deleteRemotePlaylist(requestTube, owned, ownedOnly, playlistId, requestSession) }
+                sendEdit(playlistId) { deleteRemotePlaylist(requestTube, owned, ownedOnly, playlistId, requestSession) }
                 currentEditSession(requestSession)
             }
             Result.success(Unit)
@@ -567,12 +572,13 @@ internal class YouTubePlaylistEdits(
     suspend fun removePlaylistSongs(
         playlistId: String,
         songs: List<Pair<String, String>>,
+        removeUnavailablePlaylist: Boolean = true,
         session: InnerTube.SessionSnapshot = innerTube.sessionSnapshot(),
     ): Result<Unit> =
         try {
             if (songs.isEmpty()) return Result.success(Unit)
-            runSessionPlaylistEdit(playlistId, session = session) { requestTube, id, _ ->
-                sendEdit { checkEditStatus(requestTube.removePlaylistSongs(YouTubeClient.WEB_REMIX, id, songs), id) }
+            runSessionPlaylistEdit(playlistId, reconcileNotFound = removeUnavailablePlaylist, session = session) { requestTube, id, _ ->
+                sendEdit(id) { checkEditStatus(requestTube.removePlaylistSongs(YouTubeClient.WEB_REMIX, id, songs), id) }
             }
             Result.success(Unit)
         } catch (e: CancellationException) {

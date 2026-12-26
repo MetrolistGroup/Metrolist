@@ -129,6 +129,7 @@ suspend fun removeSongsFromStoredPlaylist(
 
                 // A song still waiting to be resent exists only locally.
                 val remotePairs = matchedPairs.filter { it.second?.map?.pendingAccountKey == null }
+                var removedItemIds = emptySet<String>()
                 if (remoteId != null && remotePairs.isNotEmpty()) {
                     check(repository.canManagePlaylists()) { "YouTube Music sign-in is required" }
                     val remoteRemovals =
@@ -139,6 +140,8 @@ suspend fun removeSongsFromStoredPlaylist(
                             checkNotNull(setVideoId) { "Missing playlist item identifier" } to song.id
                         }
                     repository.removePlaylistSongs(remoteId, remoteRemovals).getOrThrow()
+                    PlaylistEditLog.recordRemoval(remoteId)
+                    removedItemIds = remoteRemovals.mapTo(mutableSetOf()) { it.first }
                 }
 
                 val matchedEntities = matchedPairs.mapNotNull { it.second }
@@ -153,7 +156,7 @@ suspend fun removeSongsFromStoredPlaylist(
                                 // Imports can commit new occurrences without taking playlistAddMutex.
                                 allMappings.mapNotNullTo(mutableSetOf()) { if (it.songId in songIds) it.id else null }
                             } else {
-                                matchedIds
+                                matchedIds + allMappings.withItemIds(removedItemIds)
                             }
                         },
                         remoteSongCount = { current, removed ->
@@ -178,6 +181,8 @@ suspend fun removeSongFromStoredPlaylist(
     song: SongItem,
     // The default read stops at the first page with the song, unless the stored copy shows that more exist.
     readEveryPage: Boolean = false,
+    // Whether a playlist that no longer exists on YouTube Music is deleted here too.
+    removeUnavailablePlaylist: Boolean = true,
     session: YouTubeRepository.PlaybackTrackingSession = repository.playbackTrackingSession(),
 ): Result<Unit> =
     playlistMutation {
@@ -194,9 +199,9 @@ suspend fun removeSongFromStoredPlaylist(
         try {
             val attempt = RemovalAttempt()
             val firstError =
-                removeRemoteOccurrences(database, repository, remoteId, entity, song.id, session, attempt) {
+                removeRemoteOccurrences(database, repository, remoteId, entity, song.id, removeUnavailablePlaylist, session, attempt) {
                     if (readEveryPage) {
-                        remotePlaylistItemIds(repository, remoteId, song.id)
+                        remotePlaylistItemIds(repository, remoteId, song.id, removeUnavailablePlaylist)
                     } else {
                         cachedRemoteOccurrences(database, repository, remoteId, entity, song.id)
                             ?: loadRemoteOccurrences(repository, remoteId, song.id)
@@ -205,9 +210,10 @@ suspend fun removeSongFromStoredPlaylist(
             // Any IDs can be stale by the time YouTube applies them, so a failed removal is retried once with IDs read now.
             if (firstError != null) {
                 try {
-                    removeRemoteOccurrences(database, repository, remoteId, entity, song.id, session, attempt) {
-                        if (readEveryPage) {
-                            remotePlaylistItemIds(repository, remoteId, song.id)
+                    removeRemoteOccurrences(database, repository, remoteId, entity, song.id, removeUnavailablePlaylist, session, attempt) {
+                        // After an unknown outcome, only a complete read shows which of the sent IDs are left.
+                        if (readEveryPage || attempt.unconfirmed != null) {
+                            remotePlaylistItemIds(repository, remoteId, song.id, removeUnavailablePlaylist)
                         } else {
                             loadRemoteOccurrences(repository, remoteId, song.id)
                         }
@@ -307,6 +313,7 @@ private suspend fun removeRemoteOccurrences(
     remoteId: String,
     entity: PlaylistEntity?,
     songId: String,
+    removeUnavailablePlaylist: Boolean,
     session: YouTubeRepository.PlaybackTrackingSession,
     attempt: RemovalAttempt,
     read: suspend () -> RemoteOccurrences,
@@ -321,7 +328,11 @@ private suspend fun removeRemoteOccurrences(
             // Duplicates are rare and adds already prompt for them, so every page is read only when the stored copy has more
             // sent rows than the read found.
             val missing = known.count { it.pendingAccountKey == null } > partial.itemIds.size
-            if (missing && !partial.complete) remotePlaylistItemIds(repository, remoteId, songId) else partial
+            if (missing && !partial.complete) {
+                remotePlaylistItemIds(repository, remoteId, songId, removeUnavailablePlaylist)
+            } else {
+                partial
+            }
         }
     return playlistAddMutex.withLock {
         // Re-read, since an add or resend may have committed rows while YouTube was read.
@@ -358,16 +369,20 @@ private suspend fun removeRemoteOccurrences(
         if (itemIds.isNotEmpty()) {
             attempt.unconfirmed?.let { if (!attempt.sentIds.containsAll(itemIds)) throw it }
             attempt.sentIds = itemIds
-            val error = repository.removePlaylistSongs(remoteId, itemIds.map { it to songId }, session).exceptionOrNull()
+            val error =
+                repository
+                    .removePlaylistSongs(remoteId, itemIds.map { it to songId }, removeUnavailablePlaylist, session)
+                    .exceptionOrNull()
             if (error is PlaylistEditUnconfirmedException) attempt.unconfirmed = error
             if (error != null) return@withLock Result.failure(error)
         }
+        PlaylistEditLog.recordRemoval(remoteId)
         storeEdit(appliedOnYouTube = itemIds.isNotEmpty()) {
             if (entity != null) {
                 deletePlaylistOccurrences(
                     database,
                     entity.id,
-                    select = { gone },
+                    select = { gone + it.withItemIds(itemIds) },
                     // Adding a pending row raised the count, so removing one lowers it.
                     // YouTube can also hold copies that were never stored.
                     remoteSongCount = { current, removed ->
@@ -385,8 +400,14 @@ private suspend fun remotePlaylistItemIds(
     repository: YouTubeRepository,
     remoteId: String,
     songId: String,
+    removeUnavailablePlaylist: Boolean = true,
 ): RemoteOccurrences {
-    val initial = repository.getPlaylistPageData(remoteId, applyContentFilters = false)
+    val initial =
+        repository.getPlaylistPageData(
+            remoteId,
+            applyContentFilters = false,
+            removeUnavailablePlaylistOnNotFound = removeUnavailablePlaylist,
+        )
     check(!initial.isOffline) { "Playlist is only available offline" }
     check(initial.hasPlaylistHeader) { "Playlist is unavailable" }
     val ids = mutableListOf<String?>()
@@ -396,6 +417,10 @@ private suspend fun remotePlaylistItemIds(
     check(null !in ids) { "Playlist occurrence has no item identifier" }
     return RemoteOccurrences(ids.filterNotNull().distinct(), complete = true)
 }
+
+// A page can be stored while the removal request is on its way. Its rows are new, but the item IDs are the removed ones.
+private fun List<PlaylistSongMap>.withItemIds(itemIds: Set<String>): Set<Int> =
+    filter { it.setVideoId in itemIds }.mapTo(mutableSetOf()) { it.id }
 
 private suspend fun deletePlaylistOccurrences(
     database: MusicDatabase,
@@ -536,6 +561,8 @@ suspend fun updateStoredPlaylist(
     description: String,
     // For a caller whose current name can be older than the one on YouTube Music.
     alwaysSendName: Boolean = false,
+    // Whether a playlist that no longer exists on YouTube Music is deleted here too.
+    removeUnavailablePlaylist: Boolean = true,
     session: YouTubeRepository.PlaybackTrackingSession = repository.playbackTrackingSession(),
 ): Result<Unit> =
     playlistMutation {
@@ -547,8 +574,8 @@ suspend fun updateStoredPlaylist(
             if (remoteId == null && entity == null) throw NoSuchElementException()
             if (remoteId != null) {
                 if (alwaysSendName || normalizedName != currentName.trim()) {
-                    repository.renamePlaylist(remoteId, normalizedName, session).getOrThrow()
-                    PlaylistRenames.record(remoteId, normalizedName)
+                    repository.renamePlaylist(remoteId, normalizedName, removeUnavailablePlaylist, session).getOrThrow()
+                    PlaylistEditLog.recordRename(remoteId, normalizedName)
                     storeEdit(appliedOnYouTube = true) { updateLocalPlaylist(database, entity, normalizedName, entity?.description) }
                 }
                 if (normalizedDescription != currentDescription.orEmpty().trim()) {
