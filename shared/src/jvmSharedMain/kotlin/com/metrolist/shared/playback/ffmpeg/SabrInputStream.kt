@@ -550,7 +550,8 @@ class SabrInputStream(
             cachedRanges.addMergedRange(chunk.startRange until endRangeExclusive)
             val startMs = chunk.startMs
             val durationMs = chunk.durationMs
-            if (!chunk.isInitialization && startMs != null && durationMs != null &&
+            // The end time belongs to the last piece. Recording it earlier would skip the rest of the segment on a restart.
+            if (!chunk.isInitialization && chunk.isSegmentEnd && startMs != null && durationMs != null &&
                 startMs >= 0L && durationMs > 0L && startMs <= Long.MAX_VALUE - durationMs
             ) {
                 cachedChunkEndTimes[endRangeExclusive] = startMs + durationMs

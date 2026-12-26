@@ -2969,6 +2969,7 @@ class MusicPlayer(
             expectedDurationMs = bootstrap.durationMs,
             streamFactory = { initialPlayerTimeMs, playbackPositionMs ->
                 sabrAudioPlaybackChunks(
+                    partialSegments = true,
                     httpClient = GlobalYouTube.client,
                     bootstrap = bootstrap,
                     tokenSupplier = sabrTokenSupplier,
@@ -2988,6 +2989,7 @@ class MusicPlayer(
             mediaSize = bootstrap.selectedVideoContentLengthBytes ?: resource.videoContentLengthBytes,
             streamFactory = { initialPlayerTimeMs, playbackPositionMs ->
                 sabrVideoPlaybackChunks(
+                    partialSegments = true,
                     httpClient = GlobalYouTube.client,
                     bootstrap = bootstrap,
                     playbackPositionMs = playbackPositionMs,
