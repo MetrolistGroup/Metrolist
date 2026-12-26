@@ -1356,6 +1356,7 @@ object PlayerState {
             playbackTransitions.playbackIntent(desiredPlayback.value),
             PlaybackNetworkStateStore.current.connected,
             repeatMode == RepeatMode.ONE,
+            sleepTimerStopAfterCurrentSong,
         )
 
     private fun handleTerminalPlaybackFailure(category: PlaybackFailureCategory) {
@@ -4335,6 +4336,8 @@ object PlayerState {
                     // Without a recommendation to move to, the failed song stays, so its error must stay with it.
                     if (fromFailure && isCurrentPlaybackTransition(generation) && queue.currentItem()?.id == track?.id) {
                         desiredPlayback.value = false
+                        isPlaybackResolving = false
+                        playbackTransitions.finish(generation)
                         pendingResumePosition = previousResumePosition
                         playerErrorMessage = previousError.first
                         playerErrorDetails = previousError.second

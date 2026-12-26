@@ -9,7 +9,8 @@ fun shouldSkipAfterPlaybackFailure(
     wantsPlayback: Boolean,
     networkConnected: Boolean,
     repeatOne: Boolean,
-): Boolean = autoSkipNextOnError && wantsPlayback && networkConnected && !repeatOne
+    stopsAfterCurrentSong: Boolean,
+): Boolean = autoSkipNextOnError && wantsPlayback && networkConnected && !repeatOne && !stopsAfterCurrentSong
 
 /** Stops after three failed songs in a row, until one plays for 30 seconds or the user makes another selection. */
 class PlaybackFailureSkipBudget {

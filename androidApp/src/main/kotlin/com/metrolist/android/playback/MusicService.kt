@@ -2023,6 +2023,7 @@ class MusicService :
             wantsPlayback = player.wantsPlayback,
             networkConnected = networkConnected,
             repeatOne = repeatMode.value == Player.REPEAT_MODE_ONE,
+            stopsAfterCurrentSong = sleepTimerController.isStopAfterCurrentSong,
         )
 
     private fun canSkipFailedTrack(): Boolean {

@@ -1902,6 +1902,7 @@ internal class IosPlaybackController(
                     wantedPlayback,
                     PlaybackNetworkStateStore.current.connected,
                     repeatMode.value == RepeatMode.ONE,
+                    sleepTimerController.isStopAfterCurrentSong,
                 ) && failureSkipBudget.tryAdvance(requestGeneration, explicitPlaybackGeneration)
         val generation = requestGeneration
         player.pause()
