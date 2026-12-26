@@ -631,11 +631,15 @@ class RemoteApi(
         if (playlist.hasCompleteStoredSongs(stored)) return stored
 
         val firstPage =
-            repository.getPlaylistPageData(
-                remoteId,
-                applyContentFilters = false,
-                removeUnavailablePlaylistOnNotFound = false,
-            )
+            try {
+                repository.getPlaylistPageData(
+                    remoteId,
+                    applyContentFilters = false,
+                    removeUnavailablePlaylistOnNotFound = false,
+                )
+            } catch (_: PlaylistNotFoundException) {
+                throw ApiException(PLAYLIST_GONE)
+            }
         val page = repository.completePlaylistPage(firstPage, applyContentFilters = false)
         if (!repository.isPlaybackTrackingSessionCurrent(session) || requirePlaylist(playlist.id).browseId != remoteId) {
             throw ApiException("The playlist or account changed during loading. Try again.")
