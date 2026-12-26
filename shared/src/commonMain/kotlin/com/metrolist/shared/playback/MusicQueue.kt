@@ -469,17 +469,35 @@ class MusicQueue {
         val queued = queuedAhead(remaining)
         val (first, upcoming) = remaining.partition { it in queued }
         isShuffled = !isShuffled
+        val avoidFirstSongId = prefix.lastOrNull()?.song?.id
         displayedEntries =
             prefix +
             (if (isShuffled) first.shuffled() else first) +
             if (isShuffled) {
                 val (recommendations, explicit) = upcoming.partition { it.song.queueSourceTitle.isRecommendationGeneratedQueueSource() }
-                explicit.shuffled() + recommendations
+                shuffledAvoidingFirst(explicit, avoidFirstSongId) + recommendations
             } else {
                 upcoming
             }
         if (!isShuffled) originalEntries = displayedEntries
         publishItems(prefix.lastIndex)
+    }
+
+    private fun shuffledAvoidingFirst(
+        entries: List<Entry>,
+        avoidFirstSongId: String?,
+    ): List<Entry> {
+        val shuffled = entries.shuffled().toMutableList()
+        if (shuffled.size >= 2 && avoidFirstSongId != null && shuffled[0].song.id == avoidFirstSongId) {
+            val candidates = (1..shuffled.lastIndex).filter { shuffled[it].song.id != avoidFirstSongId }
+            if (candidates.isNotEmpty()) {
+                val swapIndex = candidates.random()
+                val tmp = shuffled[0]
+                shuffled[0] = shuffled[swapIndex]
+                shuffled[swapIndex] = tmp
+            }
+        }
+        return shuffled
     }
 
     /** Moves the songs queued before [end] behind the current one in the unshuffled order, so new additions keep their place with them. */
