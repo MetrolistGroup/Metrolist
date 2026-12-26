@@ -2509,7 +2509,6 @@
     <string name="no_device_connected">Žádné připojené zařízení</string>
     <string name="no_other_devices_nearby">Žádná jiná zařízení v okolí</string>
     <string name="no_device_found">Nebylo nalezeno žádné zařízení</string>
-    <string name="no_compatible_devices">Nebylo nalezeno zařízení kompatibilní s Google Cast, FCast, DLNA nebo Metrolist.</string>
     <string name="playlist_order_original">Pořadí skladeb v playlistu</string>
     <string name="album_order_original">Pořadí alb</string>
     <string name="show_player_collapse_button">Zobrazit tlačítko pro sbalení přehrávače</string>
