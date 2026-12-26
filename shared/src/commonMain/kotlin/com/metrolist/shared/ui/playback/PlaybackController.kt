@@ -124,11 +124,13 @@ interface PlaybackController {
         play(song, songs)
     }
 
+    /** [mixingOrigin] is the playlist whose Mix applies to the queue; platforms without Mix ignore it. */
     fun playQueueAtGeneration(
         expectedGeneration: Long,
         songs: List<SongItem>,
         startIndex: Int = 0,
         queueTitle: String? = null,
+        mixingOrigin: String? = null,
     ) {
         if (explicitPlaybackGeneration == expectedGeneration) playQueue(songs, startIndex, queueTitle)
     }

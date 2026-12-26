@@ -23,6 +23,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -38,9 +39,11 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.AppState
+import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.ArtistState
 import com.metrolist.desktop.state.content.HomeState
 import com.metrolist.desktop.state.content.LibraryState
+import com.metrolist.desktop.state.playback.MixingAnalysis
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.storage.CachedSongEntry
 import com.metrolist.desktop.storage.DownloadManager
@@ -93,15 +96,18 @@ import com.metrolist.shared.generated.resources.uploaded_songs_subtitle
 import com.metrolist.shared.generated.resources.uploaded_songs_title
 import com.metrolist.shared.generated.resources.uploading_action
 import com.metrolist.shared.model.ArtistTiny
+import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.CollectionMeta
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.presentCollectionWithPlayCounts
+import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.HiddenLibraryItem
 import com.metrolist.shared.settings.HiddenLibraryItemType
 import com.metrolist.shared.settings.HiddenLibraryItems
+import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
@@ -111,7 +117,9 @@ import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.localizedErrorMessage
 import com.metrolist.shared.ui.menu.cursorContextMenu
+import com.metrolist.shared.ui.menu.mixingMenuActions
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
+import com.metrolist.shared.ui.mixing.TransitionEditorTarget
 import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.screens.StoredPlaylistContent
 import com.metrolist.shared.ui.screens.rememberPendingCollectionPlayState
@@ -512,6 +520,16 @@ private fun LocalPlaylistLayout(
             }
         }
 
+    val mixingPlaylistId = BuiltinPlaylist.LIKED.id.takeIf { type == "liked" }
+    val mixedPlaylistId = mixingPlaylistId?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
+    if (mixedPlaylistId != null) {
+        LaunchedEffect(mixedPlaylistId, songs) { MixingAnalysis.enqueue(mixedPlaylistId, songs) }
+        LaunchedEffect(mixedPlaylistId, songs) { SongLikeState.fillMissingDurations() }
+        DisposableEffect(mixedPlaylistId) {
+            onDispose { UiState.transitionGuard.request { UiState.transitionEditor = null } }
+        }
+    }
+
     var editingCover by remember(type) { mutableStateOf(false) }
     if (editingCover) CollectionCoverEditor(type, onDismiss = { editingCover = false })
     val navigator = LocalNavigator.current
@@ -572,6 +590,12 @@ private fun LocalPlaylistLayout(
             loadCompleteSongs = loadCompleteSongs,
             onDownload = { DownloadManager.downloadAll(it) },
             onAddToPlaylist = { PlayerState.showAddToPlaylistSongs = it },
+            onEditTransition = { playlistId, from, to ->
+                val target = TransitionEditorTarget(playlistId, from, to)
+                if (target != UiState.transitionEditor) {
+                    UiState.transitionGuard.request { UiState.transitionEditor = target }
+                }
+            },
         )
 
         PlaylistContextMenu(
@@ -584,18 +608,28 @@ private fun LocalPlaylistLayout(
             onDismiss = collectionMenu::dismiss,
             pendingPlayState = pendingPlayState,
             onPlaybackAction = pendingPlayState::cancel,
+            // The menu plays the likes in their own order, whatever the list is sorted by.
+            onPlay =
+                mixingPlaylistId?.takeIf { availableSongs.isNotEmpty() }?.let { origin ->
+                    {
+                        availableSongs.firstOrNull { !it.isUnavailable }?.let {
+                            PlayerState.playTrack(it, availableSongs, mixingOrigin = origin)
+                        }
+                    }
+                },
             onHideFromLibrary = { HiddenLibraryItems.hide(HiddenLibraryItem(HiddenLibraryItemType.AUTO, type, title)) },
             additionalActions =
-                listOf(
-                    PlayerMenuAction(
-                        icon = MetrolistIcons.Default.Edit,
-                        title = stringResource(Res.string.edit_playlist_cover),
-                        onClick = {
-                            collectionMenu.dismiss()
-                            editingCover = true
-                        },
+                mixingPlaylistId?.let { mixingMenuActions(it) }.orEmpty() +
+                    listOf(
+                        PlayerMenuAction(
+                            icon = MetrolistIcons.Default.Edit,
+                            title = stringResource(Res.string.edit_playlist_cover),
+                            onClick = {
+                                collectionMenu.dismiss()
+                                editingCover = true
+                            },
+                        ),
                     ),
-                ),
         )
         menuSong?.let { song ->
             SongContextMenu(

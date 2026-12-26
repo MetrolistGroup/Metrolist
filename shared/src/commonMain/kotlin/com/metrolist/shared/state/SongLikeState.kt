@@ -216,10 +216,13 @@ object SongLikeState {
             }
         }
 
+    // Mix skips songs marked as recommended or manually queued, so a like must not keep the mark of the queue it was liked in.
+    private fun SongItem.withoutQueueOrigin() = copy(originalQueueItemId = null, queuePlaylistId = null, queueSourceTitle = null)
+
     private fun loadLikedSongs(): List<SongItem> {
         val jsonString = Settings.shared.likedSongsJson
         return try {
-            Json.decodeFromString<List<SongItem>>(jsonString)
+            Json.decodeFromString<List<SongItem>>(jsonString).map { it.withoutQueueOrigin() }
         } catch (_: Exception) {
             emptyList()
         }
@@ -581,7 +584,7 @@ object SongLikeState {
         songs: List<SongItem>,
         ids: Set<String> = songs.mapTo(hashSetOf(), SongItem::id),
     ) {
-        val librarySongs = songs.map { it.copy(originalQueueItemId = null, queuePlaylistId = null) }
+        val librarySongs = songs.map { it.withoutQueueOrigin() }
         updateLikedSongRecency(librarySongs)
         _likedSongsFlow.value = librarySongs
         setLikedSongIds(ids)
@@ -853,6 +856,40 @@ object SongLikeState {
         }
     }
 
+    /** Saves the length of likes that were stored without one, which Mix needs. Songs that can't be looked up stay as they are. */
+    suspend fun fillMissingDurations() {
+        val missing = likedSongs.value.filter { !it.isLocal && (it.duration ?: 0L) <= 0L }
+        if (missing.isEmpty()) return
+        val stored = missing.associate { it.id to SongMetadataState.apply(it).duration }
+        val unknown = missing.map(SongItem::id).filter { (stored[it] ?: 0L) <= 0L }
+        val fetched =
+            if (unknown.isEmpty()) {
+                emptyMap()
+            } else {
+                try {
+                    withContext(Dispatchers.Default) {
+                        GlobalYouTubeRepository.instance.getSongsMetadata(unknown).associate { it.id to it.duration }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    YtLogger.w(TAG, "Unable to look up missing song lengths type=${e::class.simpleName}")
+                    emptyMap()
+                }
+            }
+        val durations = (stored + fetched).mapNotNull { (id, duration) -> duration?.takeIf { it > 0L }?.let { id to it } }.toMap()
+        if (durations.isEmpty()) return
+        remoteSyncGate.withLock {
+            val updated =
+                _likedSongsFlow.value.map { song ->
+                    if ((song.duration ?: 0L) > 0L) song else durations[song.id]?.let { song.copy(duration = it) } ?: song
+                }
+            if (updated == _likedSongsFlow.value) return
+            updateLikedSongs(updated, likedSongIds.value)
+            saveLikedSongs()
+        }
+    }
+
     fun refreshLikesFromRemoteAsync() {
         scope.launch { refreshLikesFromRemote(force = false) }
     }
@@ -864,7 +901,7 @@ object SongLikeState {
             val index = currentList.indexOfFirst { it.id == song.id }
             val liked = !isLiked(song.id)
 
-            val likedSong = song.copy(originalQueueItemId = null, queuePlaylistId = null)
+            val likedSong = song.withoutQueueOrigin()
             if (liked) {
                 currentList.add(0, likedSong)
                 removeDislike(song.id, sync = false)
@@ -886,7 +923,7 @@ object SongLikeState {
             activateOrderAccount()
             val ids = _likedSongsFlow.value.mapTo(hashSetOf(), SongItem::id)
             val added =
-                songs.map { it.copy(originalQueueItemId = null, queuePlaylistId = null) }.filter { it.id.isNotBlank() && ids.add(it.id) }
+                songs.map { it.withoutQueueOrigin() }.filter { it.id.isNotBlank() && ids.add(it.id) }
             if (added.isEmpty()) return 0
             updateLikedSongs(added.asReversed() + _likedSongsFlow.value, ids)
             added.forEach { removeDislike(it.id, sync = false) }
