@@ -126,7 +126,8 @@ internal fun MobilePlaylistActions(
                         .preserveKnownPlaylistEditability(result.items, result.unresolvedPlaylistEditabilityIds)
                         .filterIsInstance<PlaylistItem>()
                 LibraryBookmarkMutations.withLock {
-                    database.syncRemotePlaylists(playlists, LibraryBookmarkMutations.newerChoices(bookmarkSnapshot).keys)
+                    val newerChoices = LibraryBookmarkMutations.newerChoices(bookmarkSnapshot)
+                    database.syncRemotePlaylists(playlists, newerChoices.keys, result.readStarted)
                 }
             } catch (error: CancellationException) {
                 throw error

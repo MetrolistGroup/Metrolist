@@ -43,11 +43,20 @@ curl -H "Authorization: Bearer <token>" -d '{"query":"Daft Punk One More Time"}'
 | `get_playlist` | Songs stored for a library playlist. |
 | `create_playlist` | New local playlist, or synced with `sync_to_youtube`. |
 | `add_to_playlist` | Adds songs to an editable library playlist. |
+| `remove_from_playlist` | Removes every copy of up to 25 songs, given as `video_ids`, from an editable library playlist. |
+| `rename_playlist` | Renames an editable library playlist. |
+| `delete_playlist` | Permanently deletes an editable library playlist. |
 | `play` | Replaces the queue with a playlist or video IDs, optionally shuffled. The count excludes blocked and unavailable songs. A newer selection or stop cancels a pending request. Rejected requests leave pending playback alone. |
 | `playback_control` | `pause`, `resume`, `toggle`, `next` or `previous`. `pause` and `resume` act on the playback intent, so they are safe while a track loads. |
 | `now_playing` | Current song, play state, position and queue length. |
 
-Creating or editing a synced playlist requires YouTube Music sign-in. Local playlists work while signed out.
+Creating, editing or deleting a synced playlist requires YouTube Music sign-in and also changes it on YouTube Music. Local playlists work while signed out.
+
+`remove_from_playlist` returns `removed_video_ids`, `missing_video_ids`, `failed_video_ids` and `unconfirmed_video_ids`. A song that was not in the playlist is missing, not failed. Any failed or unconfirmed song returns an error even if others were removed. Failed songs can be retried. An unconfirmed removal may have reached YouTube Music although Metrolist could not finish it, for example because the connection broke. Check it in YouTube Music first, because `get_playlist` can still return the stored copy.
+
+`rename_playlist` and `delete_playlist` also say in the error when a change may have reached YouTube Music.
+
+`remove_from_playlist` and `delete_playlist` cannot be undone. If YouTube Music cannot find a synced playlist, removing songs, renaming and deleting return an error and leave the copy in the library as it is. `GET /api/v1/operations` marks them with `"destructive": true`, and the MCP adapter sends `destructiveHint` and `readOnlyHint` tool annotations, so clients can ask before running them. Metrolist does not ask itself: any client with a token can run every operation.
 
 `create_playlist` and `add_to_playlist` accept a `tracks` array, playlist `text` (`Artist - Title` lines, CSV, M3U, JSON), or both. Supply a `video_id` to request a particular YouTube recording. For a search, give the `title` and include `artist`, `album` and `duration_seconds` when available. Duration is a non-negative integer in seconds. Zero, null and an omitted duration all mean unknown. The legacy sentinel `-1` also means unknown. The optional `custom_title` sets a display name after matching.
 

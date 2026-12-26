@@ -121,6 +121,8 @@ object DownloadedPlaylists {
                 removeUnavailablePlaylistOnNotFound = false,
             )
         check(!page.isOffline) { "Playlist is only available offline" }
+        // The playlist can have been deleted while it was read.
+        if (stored != null && database.dao().findPlaylistEntity(normalized) == null) return emptyList()
         return BlockedContent.filterItemSections(page.sections).playlistSongs()
     }
 
