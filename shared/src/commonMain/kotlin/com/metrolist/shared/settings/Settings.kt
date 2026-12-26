@@ -572,6 +572,7 @@ class Settings(
     var automixMobileData by preference(AutomixMobileDataKey, false)
     var audioOffloadFailedBuild by preference(AudioOffloadFailedBuildKey, "")
     var sponsorBlockEnabled by preference(SponsorBlockEnabledKey, false)
+    var audioOutputDevice by preference("")
     var skipSilence by preference(false)
     var skipSilenceInstant by preference(false)
     var keepPausedOnSongChange by preference(KeepPausedOnSongChangeKey, false)

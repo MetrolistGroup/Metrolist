@@ -127,6 +127,7 @@ data class SharedSettingsHost(
     val editSidebarEnabled: Boolean = true,
     val onSeedColorSelected: (Long) -> Unit = {},
     val lyricsPreview: @Composable (Modifier) -> Unit = { LyricsSettingsPreview(it) },
+    val audioOutputDevices: List<String> = emptyList(),
     val playbackSpeedEnabled: Boolean = true,
     val isAudioProcessingAvailable: Boolean = true,
     val playbackSpeedOverride: Float? = null,

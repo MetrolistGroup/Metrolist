@@ -866,7 +866,7 @@ object PlayerState {
         MusicPlayer(
             playbackCacheCapture = SongCacheManager::capturePlayback,
             playbackCompleteStream = SongCacheManager::openCapturedPlayback,
-        )
+        ).apply { setPreferredDevice(Settings.shared.audioOutputDevice.ifEmpty { null }) }
     val queue = MusicQueue()
     internal val playbackConnected = MutableStateFlow(true)
     internal val desiredPlayback = MutableStateFlow(false)

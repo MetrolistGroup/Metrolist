@@ -58,6 +58,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 ),
             )
         }
+    val systemDefaultOutput = stringResource(Res.string.audio_output_system_default)
     page(
         id = SettingsPageId.PLAYER,
         title = stringResource(Res.string.player_settings_title),
@@ -100,6 +101,20 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             ) {
                 settings.audioQuality = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
+            }
+            if (host.audioOutputDevices.isNotEmpty()) {
+                choice(
+                    id = "audioOutputDevice",
+                    title = stringResource(Res.string.audio_output_device),
+                    valueLabel = settings.audioOutputDevice.ifEmpty { systemDefaultOutput },
+                    choices =
+                        listOf(SettingsChoice("", systemDefaultOutput)) +
+                            host.audioOutputDevices.map { SettingsChoice(it, it) },
+                    selectedChoiceId = settings.audioOutputDevice,
+                ) {
+                    settings.audioOutputDevice = it
+                    host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
+                }
             }
             switch(
                 id = "sponsorBlockEnabled",
