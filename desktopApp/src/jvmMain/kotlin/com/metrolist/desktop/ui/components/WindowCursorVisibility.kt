@@ -9,8 +9,11 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.PointerIcon
 import androidx.compose.ui.input.pointer.pointerHoverIcon
+import androidx.compose.ui.input.pointer.pointerInput
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.desktop.window.LocalDesktopWindowScope
 import com.metrolist.desktop.window.runOnDesktopUiThread
@@ -25,9 +28,10 @@ import java.awt.image.BufferedImage
 
 @Composable
 internal fun rememberHidePointerCursorModifier(hidden: Boolean): Modifier {
+    val isNativeWayland = WaylandScale.isNativeWaylandActive()
     val blankCursor =
-        remember {
-            if (WaylandScale.isNativeWaylandActive()) {
+        remember(isNativeWayland) {
+            if (isNativeWayland) {
                 PointerIcon.Default
             } else {
                 runCatching {
@@ -37,11 +41,13 @@ internal fun rememberHidePointerCursorModifier(hidden: Boolean): Modifier {
             }
         }
     val taoWindow = LocalDesktopWindowScope.current?.taoWindow
+    var isPointerInside by remember { mutableStateOf(false) }
     var appliedNativeHide by remember { mutableStateOf(false) }
+    val shouldHideNative = hidden && isPointerInside
 
-    LaunchedEffect(taoWindow, hidden) {
-        if (taoWindow == null || !WaylandScale.isNativeWaylandActive()) return@LaunchedEffect
-        if (hidden) {
+    LaunchedEffect(taoWindow, isNativeWayland, shouldHideNative) {
+        if (taoWindow == null || !isNativeWayland) return@LaunchedEffect
+        if (shouldHideNative) {
             // Wait for Compose to flush pointerHoverIcon(Default, overrideDescendants = true) to Tao first.
             repeat(2) { withFrameNanos {} }
             appliedNativeHide = true
@@ -52,19 +58,44 @@ internal fun rememberHidePointerCursorModifier(hidden: Boolean): Modifier {
         }
     }
 
-    DisposableEffect(taoWindow) {
+    DisposableEffect(taoWindow, isNativeWayland) {
         onDispose {
-            if (appliedNativeHide && taoWindow != null && WaylandScale.isNativeWaylandActive()) {
+            if (appliedNativeHide && taoWindow != null && isNativeWayland) {
                 appliedNativeHide = false
                 runOnDesktopUiThread { WaylandCursorHider.setHidden(taoWindow, false) }
             }
         }
     }
 
-    return Modifier.pointerHoverIcon(
-        icon = if (hidden) blankCursor else PointerIcon.Default,
-        overrideDescendants = hidden,
-    )
+    val nativeBoundsTracker =
+        if (isNativeWayland) {
+            Modifier.pointerInput(Unit) {
+                awaitPointerEventScope {
+                    while (true) {
+                        val event = awaitPointerEvent(PointerEventPass.Initial)
+                        when (event.type) {
+                            PointerEventType.Exit -> isPointerInside = false
+
+                            PointerEventType.Enter,
+                            PointerEventType.Move,
+                            PointerEventType.Press,
+                            PointerEventType.Release,
+                            PointerEventType.Scroll,
+                            -> isPointerInside = true
+                        }
+                    }
+                }
+            }
+        } else {
+            Modifier
+        }
+
+    return Modifier
+        .then(nativeBoundsTracker)
+        .pointerHoverIcon(
+            icon = if (hidden) blankCursor else PointerIcon.Default,
+            overrideDescendants = hidden,
+        )
 }
 
 private object WaylandCursorHider {
