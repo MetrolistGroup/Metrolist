@@ -1041,9 +1041,16 @@ class PlayerConnection(
     ) {
         val playableSongs = playableQueueSongs(songs)
         if (playableSongs.isEmpty()) return
+        val currentSongId = _currentSong.value?.id
+        val startIndex =
+            playableSongs.indices
+                .filter { currentSongId != null && playableSongs[it].id != currentSongId }
+                .takeIf { it.isNotEmpty() }
+                ?.random()
+                ?: playableSongs.indices.random()
         playQueue(
             playableSongs,
-            playableSongs.indices.random(),
+            startIndex,
             queueTitle,
             finite,
             shuffleModeEnabled = true,
