@@ -54,19 +54,23 @@ data class AutomixTransition(
 }
 
 class AutomixEngine {
-    /** Called by the single analysis worker. */
-    internal suspend fun analyze(
+    private suspend fun loadModel() = MixBeatModel(Res.readBytes(MODEL_FILE), MODEL_ID)
+
+    /** The beats around both ends of a song, or null when they don't settle its tempo. Called by the single analysis worker. */
+    internal suspend fun analyzeEdges(
+        mono: MonoPcm,
+        isCancelled: () -> Boolean,
+    ): TransitionPulse? = loadModel().transitionPulse(mono) { if (isCancelled()) throw MixCancelledException() }
+
+    /** The beats of a whole song. Called by the single analysis worker. */
+    internal suspend fun analyzeWhole(
         mono: FloatArray,
-        quick: Boolean,
         isCancelled: () -> Boolean,
     ): TransitionPulse {
-        val model = MixBeatModel(Res.readBytes(MODEL_FILE), MODEL_ID)
-
-        fun checkCancelled() {
-            if (isCancelled()) throw MixCancelledException()
-        }
-        if (quick) model.transitionPulse(mono, ::checkCancelled)?.let { return it }
-        val audio = LocalSongAnalyzer(model).analyze(mono, cancellationCheck = ::checkCancelled).audio
+        val audio =
+            LocalSongAnalyzer(loadModel())
+                .analyze(mono, cancellationCheck = { if (isCancelled()) throw MixCancelledException() })
+                .audio
         val beats = audio.beats.map { it.seconds }
         return TransitionPulse(
             fitTempo(beats.toDoubleArray(), audio.bpm)?.bpm,
