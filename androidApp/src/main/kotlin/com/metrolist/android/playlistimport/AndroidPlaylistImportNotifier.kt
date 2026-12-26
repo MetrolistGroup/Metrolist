@@ -117,7 +117,7 @@ object AndroidPlaylistImportNotifier {
         val text =
             when {
                 completed.reviewSummary != null -> {
-                    "$playlistTitle · ${completed.reviewSummary}"
+                    context.getString(R.string.import_notification_review_summary, playlistTitle, completed.reviewSummary)
                 }
 
                 completed.unresolvedTracks.isEmpty() -> {

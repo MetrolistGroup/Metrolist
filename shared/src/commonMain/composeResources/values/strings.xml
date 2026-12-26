@@ -5329,6 +5329,7 @@
     <string name="import_review_empty">This playlist has no tracks.</string>
     <string name="import_review_saved">Import results</string>
     <string name="import_review_result">%1$d added    ·    %2$d pending</string>
+    <string name="import_notification_review_summary">%1$s · %2$s</string>
     <string name="import_review_placement">Songs were added, but some positions could not be restored. Check Pending reviews for unfinished moves.</string>
     <string name="import_review_save_error">Could not save all choices. Check pending reviews before retrying.</string>
     <string name="import_review_desc">Checked songs will be added. A dash means pending. Unchecked songs will be skipped.</string>
