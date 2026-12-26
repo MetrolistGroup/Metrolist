@@ -1347,7 +1347,7 @@
     <string name="top_period_past_week">Letzte Woche</string>
     <string name="top_period_past_month">Letzter Monat</string>
     <string name="top_period_past_year">Letztes Jahr</string>
-    <string name="playlist_lock">gesperrt</string>
+    <string name="playlist_lock">Sperren</string>
     <string name="playlist_reorder">Neu sortieren</string>
     <string name="statistics_no_data">Keine Daten</string>
     <string name="repeat">Wiederholen</string>
@@ -1516,6 +1516,7 @@
     <string name="keep_screen_on_both">%1$s + %2$s</string>
     <string name="beta_tag">[BETA]</string>
     <string name="crossfade">Überblendung</string>
+    <string name="mixing_enable">Mix</string>
     <string name="crossfade_duration">Crossfade-Dauer</string>
     <string name="crossfade_gapless">Für lückenlose Alben deaktivieren</string>
     <string name="crossfade_gapless_desc">Crossfade nicht verwenden, wenn das Album lückenlose Wiedergabe unterstützt</string>
@@ -2912,6 +2913,7 @@
     <string name="lyrics_share_square_image">Quadratbild</string>
     <string name="lyrics_share_story_image">Story-Bild (9:16)</string>
     <string name="discord_presence_listening_to">Hört</string>
+    <string name="discord_presence_competing_in">Teilnahme an</string>
     <string name="discord_preview_edit_hint">Tippe auf eine Zeile in der Vorschau, um sie zu bearbeiten</string>
     <string name="discord_time_left">%1$s</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
