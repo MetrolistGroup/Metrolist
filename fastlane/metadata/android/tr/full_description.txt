@@ -1,16 +1,18 @@
-- Son derece hızlı ve kesintisiz YouTube Music oynatma
-- YouTube Music oturum açma desteği.
-- **Material 3 Expressive** tasarım
-- **Discord Rich Presence**, **Last.fm ve ListenBrainz** üzerinden dinleme geçmişi paylaşımı
-- No ads
-- Diğer kişilerle çevrimiçi olarak gerçek zamanlı birlikte müzik dinleme
-- **Google Cast**, F-Cast, SONOS cihazlarına ve DLNA üzerinden yayın yapma
-- 29'dan fazla farklı istemciden ve 6 farklı hizmetten yedekleri ve çalma listelerini içe aktarma
-- **Shazam** üzerinden müzik tanıma
-- Hızlı ve özelleştirilebilir şarkı sözü sağlayıcısı, şarkı sözü çevirileri ve Latin harfli okunuş desteği
-- 15'ten fazla dilde çeviri desteği
-- **Video oynatma** desteği
-- Gelişmiş içerik filtreleme
-- Apple Music, Spotify ve YouTube Music **Canvas** desteği
-- Farklı oynatıcı, küçük resim, mini oynatıcı ve arka plan türleri arasından seçim yapma
-- ... ve çok daha fazlası!
+<ul>
+<li>Blazingly fast interruption-free YouTube Music playback</li>
+<li>YouTube Music login support, logged-out users can also enjoy the app</li>
+<li>Material 3 Expressive design</li>
+<li>Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz</li>
+<li>No ads</li>
+<li>Listen Together with other people online in real-time</li>
+<li>Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA</li>
+<li>Importing backups/playlists from 30+ other clients and 6 different services</li>
+<li>Music recognition thru Shazam</li>
+<li>Fast custom lyrics provider, lyrics translations and romanization</li>
+<li>Translations in over 15 languages</li>
+<li>Video playback support</li>
+<li>Extensive content filtering options</li>
+<li>Canvas from Apple Music, Spotify, and YouTube Music</li>
+<li>Multiple player, thumbnail, miniplayer, and background types to choose from</li>
+<li>... and much more!</li>
+</ul>
