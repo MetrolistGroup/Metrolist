@@ -616,7 +616,8 @@ class MediaSessionPlayer(
             combine(deviceConnectFollowing, deviceConnectRoutingControllerId, ::Pair)
                 .distinctUntilChanged()
                 .collect { (following, _) ->
-                    if (!following) clearRequestedDeviceConnectVolume()
+                    // The volume flow stays silent when the followed device uses the volume already shown.
+                    if (following) remoteVolumeTracker.observe(musicPlayer.volume.value) else clearRequestedDeviceConnectVolume()
                     publishDeviceInfo()
                 }
         }
