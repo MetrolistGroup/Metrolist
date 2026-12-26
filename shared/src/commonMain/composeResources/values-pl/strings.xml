@@ -7,6 +7,24 @@
     <!-- Bottom navigation -->
     <string name="home">Główna</string>
     <string name="offline_mode">Tryb offline</string>
+    <string name="offline_mode_off">Wyłączony</string>
+    <string name="offline_mode_wifi_only">Tylko Wi-Fi</string>
+    <string name="offline_mode_wifi_only_desc">Aplikacja Metrolist przechodzi w tryb offline, gdy urządzenie korzysta z danych mobilnych.</string>
+    <string name="offline_mode_no_internet">Brak internetu</string>
+    <string name="offline_mode_no_internet_desc">Odtwarza tylko pobrane utwory i utwory z pamięci podręcznej. Urządzenia w sieci lokalnej pozostają dostępne.</string>
+    <string name="offline_mode_sign_in">Logowanie wymaga połączenia z internetem. Wyłącz tryb offline, aby kontynuować.</string>
+    <string name="playback_error_offline_mode">Ten utwór nie jest zapisany na Twoim urządzeniu. Wyłącz tryb offline, aby go odtworzyć.</string>
+    <string name="offline_mode_turn_off">Wyłącz</string>
+    <string name="offline_lyrics_download">Pobierz teksty</string>
+    <string name="offline_lyrics_desc">Zapisuje teksty pobranych utworów i utworów z pamięci podręcznej, zanim przejdziesz w tryb offline.</string>
+    <string name="offline_lyrics_progress">Sprawdzono %1$d z %2$d utworów</string>
+    <plurals name="offline_lyrics_saved">
+        <item quantity="one">Zapisano tekst dla %1$d utworu</item>
+        <item quantity="few">Zapisano teksty dla %1$d utworów</item>
+        <item quantity="many">Zapisano teksty dla %1$d utworów</item>
+        <item quantity="other">Zapisano teksty dla %1$d utworów</item>
+    </plurals>
+    <string name="offline_lyrics_failed">Nie udało się pobrać tekstów. Spróbuj ponownie.</string>
     <string name="songs">Utwory</string>
     <string name="artists">Wykonawcy</string>
     <string name="verified_artists">Zweryfikowani wykonawcy</string>
@@ -2824,6 +2842,7 @@
     <string name="recognition_history_save_failed">Nie udało się zapisać tego utworu w historii rozpoznawania.</string>
     <string name="device_connect_server_failed">Nie udało się uruchomić Device Connect. Sprawdź sieć i spróbuj ponownie.</string>
     <string name="device_connect_discovery_failed">Nie udało się wykryć urządzeń. Sprawdź dostęp do sieci lokalnej i wyszukaj ponownie.</string>
+    <string name="home_offline_mode_empty">Na ekranie głównym nie ma jeszcze nic dostępnego offline. Pobrane utwory i utwory z pamięci podręcznej znajdziesz w bibliotece.</string>
     <string name="home_offline_empty">Jesteś offline i nie ma zapisanej zawartości strony głównej. Połącz się z internetem i odśwież, aby wczytać rekomendacje.</string>
     <string name="home_load_failed">Nie udało się wczytać strony głównej. Sprawdź połączenie i spróbuj ponownie.</string>
     <string name="library_load_failed">Nie udało się wczytać biblioteki. Sprawdź połączenie i spróbuj ponownie.</string>
