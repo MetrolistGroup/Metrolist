@@ -297,6 +297,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
+import com.metrolist.shared.playlist.PlaylistCollaboration
 import com.metrolist.shared.playlistimport.PlaylistImportProgressCard
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
 import com.metrolist.shared.remoteapi.RemoteApiHost
@@ -321,6 +322,7 @@ import com.metrolist.shared.ui.components.DynamicNotificationPill
 import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.HomeTitle
 import com.metrolist.shared.ui.components.LocalDownloadedSongIds
+import com.metrolist.shared.ui.components.PlaylistCollaborationDialogs
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
 import com.metrolist.shared.ui.components.PlaylistSnackbarHost
 import com.metrolist.shared.ui.components.PopupContent
@@ -761,6 +763,7 @@ fun MetrolistApp(
         HiddenHomeItemsSnackbar(snackbarHostState)
         UnavailableSongSnackbar(snackbarHostState)
         YouTubeSyncSnackbar(snackbarHostState)
+        PlaylistCollaborationDialogs(database)
         LyricsTranslationSnackbar(snackbarHostState, playerViewModel.lyricsTranslationFailures)
         listenTogetherManager?.let { manager ->
             ListenTogetherGlobalEvents(manager) { snackbarHostState.showSnackbar(it) }
@@ -1363,6 +1366,7 @@ fun MetrolistApp(
                             }
 
                             is IncomingDestination.Playlist -> {
+                                destination.link?.let(PlaylistCollaboration::offerInvite)
                                 navigator.navigate(Screen.Playlist(destination.id))
                             }
 
@@ -2409,6 +2413,7 @@ sealed class IncomingDestination {
 
     data class Playlist(
         val id: String,
+        val link: String? = null,
     ) : IncomingDestination()
 
     data class AutoPlaylist(
@@ -2529,7 +2534,7 @@ private fun incomingUrlDestination(rawUri: String): IncomingDestination? {
         }
 
         is YouTubeUrlParser.ParsedUrl.Playlist -> {
-            return IncomingDestination.Playlist(parsed.id)
+            return IncomingDestination.Playlist(parsed.id, link = rawUri)
         }
 
         is YouTubeUrlParser.ParsedUrl.Album -> {

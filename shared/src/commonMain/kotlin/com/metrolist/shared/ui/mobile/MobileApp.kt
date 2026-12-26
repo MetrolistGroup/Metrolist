@@ -190,6 +190,7 @@ import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.playback.SleepTimerState
+import com.metrolist.shared.playlist.PlaylistCollaboration
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.playlist.deleteStoredPlaylist
 import com.metrolist.shared.playlist.loadPlaylistDescription
@@ -223,6 +224,7 @@ import com.metrolist.shared.ui.components.EXPANDED_ANCHOR
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.HomeTitle
 import com.metrolist.shared.ui.components.MiniPlayer
+import com.metrolist.shared.ui.components.PlaylistCollaborationDialogs
 import com.metrolist.shared.ui.components.PlaylistEditDialog
 import com.metrolist.shared.ui.components.PlaylistEditor
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
@@ -764,6 +766,7 @@ fun MobileApp(
                     }
 
                     is YouTubeUrlParser.ParsedUrl.Playlist -> {
+                        PlaylistCollaboration.offerInvite(callback)
                         if (parsed.id.startsWith("MPSP")) {
                             open(MobileRoute.Podcast(id = parsed.id, title = ""))
                         } else {
@@ -1345,6 +1348,7 @@ fun MobileApp(
                                             }
 
                                             is YouTubeUrlParser.ParsedUrl.Playlist -> {
+                                                PlaylistCollaboration.offerInvite(query)
                                                 if (parsed.id.startsWith("MPSP")) {
                                                     open(MobileRoute.Podcast(id = parsed.id, title = ""))
                                                 } else {
@@ -2067,6 +2071,7 @@ fun MobileApp(
             }
 
             YouTubeSyncSnackbar(snackbarHostState)
+            PlaylistCollaborationDialogs(database)
             PopupVisibility(visible = YouTubeSessionState.showExpiredSessionNotice.collectAsState().value) {
                 AlertDialog(
                     onDismissRequest = YouTubeSessionState::dismissExpiredSessionNotice,

@@ -1,0 +1,224 @@
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+
+package com.metrolist.shared.ui.components
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.LinearWavyProgressIndicator
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboard
+import androidx.compose.ui.unit.dp
+import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.cancel
+import com.metrolist.shared.generated.resources.collaborate
+import com.metrolist.shared.generated.resources.collaboration_channel_required
+import com.metrolist.shared.generated.resources.collaboration_create_link
+import com.metrolist.shared.generated.resources.collaboration_description
+import com.metrolist.shared.generated.resources.collaboration_join
+import com.metrolist.shared.generated.resources.collaboration_join_description
+import com.metrolist.shared.generated.resources.collaboration_join_failed
+import com.metrolist.shared.generated.resources.collaboration_join_sign_in
+import com.metrolist.shared.generated.resources.collaboration_join_title
+import com.metrolist.shared.generated.resources.collaboration_make_unlisted
+import com.metrolist.shared.generated.resources.collaboration_owner_only
+import com.metrolist.shared.generated.resources.collaboration_people
+import com.metrolist.shared.generated.resources.collaboration_private
+import com.metrolist.shared.generated.resources.collaboration_stop
+import com.metrolist.shared.generated.resources.collaboration_stop_description
+import com.metrolist.shared.generated.resources.copied
+import com.metrolist.shared.generated.resources.copy
+import com.metrolist.shared.generated.resources.ok
+import com.metrolist.shared.generated.resources.playlist_update_failed
+import com.metrolist.shared.generated.resources.retry
+import com.metrolist.shared.generated.resources.youtube_request_failed
+import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.playlist.PlaylistCollaboration
+import com.metrolist.shared.playlist.PlaylistCollaborationEditor
+import com.metrolist.shared.playlist.PlaylistCollaborationFailure
+import com.metrolist.shared.playlist.joinPlaylist
+import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.ui.tv.PointerSelectionContainer
+import com.metrolist.shared.ui.utils.setText
+import com.metrolist.shared.utils.PlaylistInvite
+import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.stringResource
+
+/** Mount once at the root of each app, because menus and links open these dialogs from anywhere. */
+@Composable
+fun PlaylistCollaborationDialogs(database: MusicDatabase) {
+    PopupContent(PlaylistCollaboration.playlist) { CollaborationDialog(it) }
+    PopupContent(PlaylistCollaboration.invite) { JoinPlaylistDialog(it, database) }
+}
+
+@Composable
+private fun CollaborationDialog(playlist: PlaylistItem) {
+    val scope = rememberCoroutineScope()
+    val clipboard = LocalClipboard.current
+    val editor = remember(playlist.id) { PlaylistCollaborationEditor(scope, playlist.id) }
+    var copied by remember(editor.link) { mutableStateOf(false) }
+    var confirmingStop by remember(playlist.id) { mutableStateOf(false) }
+    LaunchedEffect(editor) { editor.load() }
+    val sharing = editor.sharing
+    val link = editor.link
+    val collaborators = sharing?.collaborators
+    AlertDialog(
+        onDismissRequest = { if (!editor.busy || sharing == null) PlaylistCollaboration.dismissPlaylist() },
+        title = { Text(stringResource(if (confirmingStop) Res.string.collaboration_stop else Res.string.collaborate)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                if (confirmingStop) {
+                    Text(stringResource(Res.string.collaboration_stop_description))
+                } else if (sharing != null) {
+                    Text(
+                        stringResource(
+                            when {
+                                !sharing.isOwner -> Res.string.collaboration_owner_only
+                                sharing.isPrivate -> Res.string.collaboration_private
+                                else -> Res.string.collaboration_description
+                            },
+                        ),
+                    )
+                    if (!collaborators.isNullOrBlank()) Text(stringResource(Res.string.collaboration_people, collaborators))
+                    if (link != null) PointerSelectionContainer { Text(link, color = MaterialTheme.colorScheme.primary) }
+                }
+                if (editor.busy) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
+                editor.failure?.let { failure ->
+                    Text(
+                        stringResource(
+                            when (failure) {
+                                PlaylistCollaborationFailure.CHANNEL_REQUIRED -> Res.string.collaboration_channel_required
+                                PlaylistCollaborationFailure.LOAD -> Res.string.youtube_request_failed
+                                PlaylistCollaborationFailure.UPDATE -> Res.string.playlist_update_failed
+                            },
+                        ),
+                        color = MaterialTheme.colorScheme.error,
+                    )
+                }
+                if (sharing?.isOwner == true && collaborators != null && !confirmingStop) {
+                    TextButton(
+                        onClick = { confirmingStop = true },
+                        enabled = !editor.busy,
+                        shapes = ButtonDefaults.shapes(),
+                    ) {
+                        Text(stringResource(Res.string.collaboration_stop), color = MaterialTheme.colorScheme.error)
+                    }
+                }
+            }
+        },
+        confirmButton = {
+            val (label, action) =
+                when {
+                    confirmingStop -> {
+                        Res.string.collaboration_stop to {
+                            confirmingStop = false
+                            editor.stop()
+                        }
+                    }
+
+                    sharing == null -> {
+                        Res.string.retry to editor::load
+                    }
+
+                    !sharing.isOwner -> {
+                        Res.string.ok to PlaylistCollaboration::dismissPlaylist
+                    }
+
+                    link != null -> {
+                        (if (copied) Res.string.copied else Res.string.copy) to {
+                            val _ =
+                                scope.launch {
+                                    clipboard.setText(link)
+                                    copied = true
+                                }
+                        }
+                    }
+
+                    sharing.isPrivate -> {
+                        Res.string.collaboration_make_unlisted to editor::createLink
+                    }
+
+                    else -> {
+                        Res.string.collaboration_create_link to editor::createLink
+                    }
+                }
+            TextButton(onClick = { action() }, enabled = !editor.busy, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(label))
+            }
+        },
+        dismissButton = {
+            if (sharing == null || sharing.isOwner) {
+                TextButton(
+                    onClick = { if (confirmingStop) confirmingStop = false else PlaylistCollaboration.dismissPlaylist() },
+                    enabled = !editor.busy || sharing == null,
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(Res.string.cancel)) }
+            }
+        },
+    )
+}
+
+@Composable
+private fun JoinPlaylistDialog(
+    invite: PlaylistInvite,
+    database: MusicDatabase,
+) {
+    val scope = rememberCoroutineScope()
+    val signedIn = GlobalYouTubeRepository.instance.canManagePlaylists()
+    var busy by remember(invite) { mutableStateOf(false) }
+    var failed by remember(invite) { mutableStateOf(false) }
+    AlertDialog(
+        onDismissRequest = { if (!busy) PlaylistCollaboration.dismissInvite() },
+        title = { Text(stringResource(Res.string.collaboration_join_title)) },
+        text = {
+            Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                Text(stringResource(if (signedIn) Res.string.collaboration_join_description else Res.string.collaboration_join_sign_in))
+                if (busy) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
+                if (failed) Text(stringResource(Res.string.collaboration_join_failed), color = MaterialTheme.colorScheme.error)
+            }
+        },
+        confirmButton = {
+            TextButton(
+                onClick = {
+                    if (!signedIn) {
+                        PlaylistCollaboration.dismissInvite()
+                    } else if (!busy) {
+                        busy = true
+                        failed = false
+                        scope.launch {
+                            try {
+                                joinPlaylist(database, GlobalYouTubeRepository.instance, invite)
+                                    .onSuccess { PlaylistCollaboration.dismissInvite() }
+                                    .onFailure { failed = true }
+                            } finally {
+                                busy = false
+                            }
+                        }
+                    }
+                },
+                enabled = !busy,
+                shapes = ButtonDefaults.shapes(),
+            ) { Text(stringResource(if (signedIn) Res.string.collaboration_join else Res.string.ok)) }
+        },
+        dismissButton = {
+            if (signedIn) {
+                TextButton(onClick = PlaylistCollaboration::dismissInvite, enabled = !busy, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.cancel))
+                }
+            }
+        },
+    )
+}
