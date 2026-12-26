@@ -1,0 +1,31 @@
+name: Laporan Bug
+description: Laporkan crash atau bug tampilan/pemutar.
+title: "[Bug] "
+labels: ["bug"]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: Versi Donnify
+      placeholder: mis. v35.3.1
+    validations:
+      required: true
+  - type: input
+    id: device
+    attributes:
+      label: Perangkat & Android
+      placeholder: mis. Redmi Note 12 / Android 14
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Langkah Reproduksi
+    validations:
+      required: true
+  - type: textarea
+    id: expected
+    attributes:
+      label: Seharusnya vs Terjadi
+    validations:
+      required: true

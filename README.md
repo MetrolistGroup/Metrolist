@@ -71,7 +71,7 @@ Semua fitur bawaan Metrolist tetap ada: login atau tanpa login, scrobbling, List
 3. **Update**: unduh APK terbaru dan pasang di atas yang lama. Data tetap aman selama tanda tangannya sama.
 
 > [!NOTE]
-> Rilis dibuat otomatis oleh GitHub Actions setiap ada build baru. Nomor build sama dengan nomor rilisnya (`v<nomor>.0.0`). Sebelum diterbitkan, sertifikat APK dicocokkan dengan rilis sebelumnya supaya update di atas versi lama tetap bisa dipasang.
+> Rilis dibuat otomatis oleh GitHub Actions setiap ada build baru. Memakai format versi `MAJOR.MINOR.PATCH` (`v<major>.<minor>.<patch>`). Sebelum diterbitkan, sertifikat APK dicocokkan dengan rilis sebelumnya supaya update di atas versi lama tetap bisa dipasang.
 
 <details>
 <summary><b>Build sendiri</b></summary>

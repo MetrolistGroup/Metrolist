@@ -1,0 +1,15 @@
+name: Usul Fitur
+description: Usulkan fitur baru untuk Donnify.
+title: "[Fitur] "
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: idea
+    attributes:
+      label: Ide Fitur
+    validations:
+      required: true
+  - type: textarea
+    id: reference
+    attributes:
+      label: Referensi (Opsional)
