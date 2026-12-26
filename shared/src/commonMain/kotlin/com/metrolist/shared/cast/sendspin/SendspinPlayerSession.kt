@@ -180,7 +180,7 @@ internal class SendspinPlayerSession(
         if (isPaired || (hello.allowsUnpaired && store.speakerPsk(channel.peerId) == null)) {
             channel.send("server/activate", activation)
         } else {
-            val psk = SendspinSpeakerPairing(channel, pairingMessages, device.name, hello.pairMethods).pair()
+            val psk = SendspinSpeakerPairing(channel, pairingMessages, device.name, hello.pairMethods, cancelCount).pair()
             store.pairSpeaker(channel.peerId, psk)
             channel.rekey(psk, activation)
         }
@@ -381,6 +381,8 @@ internal class SendspinPlayerSession(
         }
     }
 
+    override suspend fun stopReading() = control.withLock { stopPump() }
+
     private suspend fun stopPump() {
         // Cancelled first, so the pump does not take the aborted read for a playback error.
         pump?.cancel()
@@ -527,11 +529,13 @@ internal class SendspinPlayerSession(
         while (true) {
             // Playback is heard only once the speaker's lead time is over.
             delay(if (state.value.isBuffering) BUFFERING_INTERVAL else POSITION_INTERVAL)
-            if (!state.value.isPlaying) continue
-            val position = currentPosition()
-            val isBuffering = sendspinNowUs() < anchorUs
-            // Playback may have stopped while the position was read.
-            mutableState.update { if (it.isPlaying) it.copy(positionMs = position, isBuffering = isBuffering) else it }
+            control.withLock {
+                if (!state.value.isPlaying) return@withLock
+                val position = currentPosition()
+                val isBuffering = sendspinNowUs() < anchorUs
+                // The track may have ended while the position was read.
+                mutableState.update { if (it.isPlaying) it.copy(positionMs = position, isBuffering = isBuffering) else it }
+            }
         }
     }
 

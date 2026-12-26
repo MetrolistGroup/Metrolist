@@ -4,6 +4,7 @@ import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.cast.sendspin.SendspinCredentialStore
 import com.metrolist.shared.cast.sendspin.SendspinPairing
 import com.metrolist.shared.cast.sendspin.SendspinPlayerSession
+import com.metrolist.shared.cast.sendspin.SendspinSession
 import com.metrolist.shared.cast.sendspin.SendspinSourceSession
 import com.metrolist.shared.cast.sendspin.isSendspinPath
 import com.metrolist.shared.settings.Settings
@@ -360,6 +361,8 @@ internal class IosCastManager(
                             }
                         }
                 }
+                // A disconnect that ran before the session existed could not cancel its pairing.
+                if (reservation != expectedReservation) throw CancellationException("Superseded receiver connection")
                 activeDeviceId = device.id
                 val loadingSession = checkNotNull(session).also { active = it }
                 val loadingProxy = checkNotNull(proxy).also { activeProxy = it }
@@ -369,6 +372,8 @@ internal class IosCastManager(
                 streamCheck = null
                 stopRequested = false
                 val previousMedia = media
+                // The proxy drops the old track's connections at once, which must not count as a playback error.
+                (loadingSession as? SendspinSession)?.stopReading()
                 val url = loadingProxy.replace(next)
                 // replace() rotates the token immediately, so this resource belongs to the proxy even if LOAD is cancelled.
                 media = next

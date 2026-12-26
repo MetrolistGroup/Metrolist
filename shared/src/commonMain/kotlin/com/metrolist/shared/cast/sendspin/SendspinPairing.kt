@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.selects.select
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.time.Duration.Companion.minutes
@@ -57,7 +58,11 @@ object SendspinPairing {
     val prompt: StateFlow<SendspinPrompt?> = currentPrompt.asStateFlow()
 
     private val answers = MutableSharedFlow<String>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
-    private val cancellations = MutableSharedFlow<Unit>(extraBufferCapacity = 1, onBufferOverflow = BufferOverflow.DROP_OLDEST)
+    private val cancellations = MutableStateFlow(0)
+
+    /** Goes up with every [cancel], so a connection can tell that it was cancelled before it began to pair. */
+    internal val cancelCount: Int
+        get() = cancellations.value
 
     fun submit(text: String) {
         val _ = answers.tryEmit(text)
@@ -65,7 +70,7 @@ object SendspinPairing {
 
     fun cancel() {
         currentPrompt.value = null
-        val _ = cancellations.tryEmit(Unit)
+        cancellations.update { it + 1 }
     }
 
     internal fun show(prompt: SendspinPrompt?) {
@@ -84,21 +89,24 @@ object SendspinPairing {
             answer.await().also { currentPrompt.value = SendspinPrompt.WaitForSpeaker(prompt.deviceName) }
         }
 
-    /** Runs [block], which may show prompts, until it returns or the user cancels. */
-    internal suspend fun <T> run(block: suspend () -> T): T =
+    /** Runs [block], which may show prompts, until it returns or the user has cancelled since [cancelCount] was [since]. */
+    internal suspend fun <T> run(
+        since: Int,
+        block: suspend () -> T,
+    ): T =
         try {
             withTimeoutOrNull(PROMPT_TIMEOUT) {
                 coroutineScope {
-                    val cancelled = async(start = CoroutineStart.UNDISPATCHED) { cancellations.first() }
+                    val cancelled = async(start = CoroutineStart.UNDISPATCHED) { cancellations.first { it != since } }
                     val work = async { block() }
                     select<Result<T>> {
-                        work.onAwait { result ->
-                            cancelled.cancel()
-                            Result.success(result)
-                        }
                         cancelled.onAwait {
                             work.cancel()
                             Result.failure<T>(SendspinException(null, "Pairing cancelled"))
+                        }
+                        work.onAwait { result ->
+                            cancelled.cancel()
+                            Result.success(result)
                         }
                     }
                 }

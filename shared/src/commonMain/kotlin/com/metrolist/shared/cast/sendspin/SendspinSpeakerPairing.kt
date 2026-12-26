@@ -27,6 +27,7 @@ internal class SendspinSpeakerPairing(
     private val messages: Channel<SendspinMessage>,
     private val speakerName: String,
     private val methods: JsonObject,
+    private val cancelCount: Int,
 ) {
     private var index = 0
 
@@ -39,7 +40,7 @@ internal class SendspinSpeakerPairing(
     /** Returns the long-term key the speaker issued, which the caller stores and then switches to. */
     suspend fun pair(): SendspinPsk =
         try {
-            SendspinPairing.run {
+            SendspinPairing.run(cancelCount) {
                 val dynamic = runCatching { methods.objectOrNull("dynamic_pairing_code") }.getOrNull()
                 val offersDigits =
                     dynamic != null && "digits" in dynamic.strings("formats") &&

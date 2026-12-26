@@ -23,7 +23,7 @@ internal interface SendspinPcm {
 internal interface SendspinDecoder {
     /**
      * Opens the audio that [input] reads at [positionMs] and resamples it to [sampleRate]. Blocks.
-     * Aborting [input] makes this call and [SendspinPcm.read] fail.
+     * Aborting [input] makes every read of it fail, here or in [SendspinPcm.read].
      */
     fun open(
         input: SendspinHttpInput,

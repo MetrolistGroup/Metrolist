@@ -20,6 +20,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.channels.BufferOverflow
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -49,7 +50,10 @@ internal abstract class SendspinSession(
 
     /** Serializes the user's commands with the ones the other side sends. */
     protected val control = Mutex()
-    protected val pairingMessages = Channel<SendspinMessage>(Channel.UNLIMITED)
+
+    /** Pairing takes turns, so a peer that sends more than this is not pairing. */
+    protected val pairingMessages = Channel<SendspinMessage>(16, BufferOverflow.DROP_OLDEST)
+    protected val cancelCount = SendspinPairing.cancelCount
     private val ended = CompletableDeferred<Exception>()
     private val httpClient = createDeviceConnectHttpClient().config { followRedirects = false }
     private var socket: DefaultClientWebSocketSession? = null
@@ -60,6 +64,9 @@ internal abstract class SendspinSession(
 
     protected val localName =
         "$SENDSPIN_APP_NAME (${Settings.shared.deviceConnectDeviceName.ifBlank(::getDefaultDeviceName)})".truncateUtf8(64)
+
+    /** Stops reading the current track, whose media is about to go away. The connection stays open for the next one. */
+    abstract suspend fun stopReading()
 
     protected abstract suspend fun handshake(socket: DefaultClientWebSocketSession): SendspinChannel
 

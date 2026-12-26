@@ -156,7 +156,7 @@ internal class SendspinSourceSession(
             sendspinTimeout(SETUP_TIMEOUT) { isSourceActive.first { it } }
         } else {
             // Servers take inputs only from paired devices. The server starts the pairing.
-            SendspinPairing.run {
+            SendspinPairing.run(cancelCount) {
                 showToken()
                 isSourceActive.first { it }
             }
@@ -581,13 +581,16 @@ internal class SendspinSourceSession(
             sendSignal()
         }
 
-    override suspend fun stop() {
-        pause()
+    override suspend fun stopReading() =
         control.withLock {
             track?.stop()
             track = null
-            media = null
         }
+
+    override suspend fun stop() {
+        pause()
+        stopReading()
+        control.withLock { media = null }
     }
 
     override suspend fun seekTo(positionMs: Long) =
@@ -604,8 +607,10 @@ internal class SendspinSourceSession(
     private suspend fun reportPosition() {
         while (true) {
             delay(POSITION_INTERVAL)
-            val position = track?.positionMs ?: continue
-            mutableState.update { if (it.isPlaying) it.copy(positionMs = position) else it }
+            control.withLock {
+                val position = track?.positionMs ?: return@withLock
+                mutableState.update { if (it.isPlaying) it.copy(positionMs = position) else it }
+            }
         }
     }
 

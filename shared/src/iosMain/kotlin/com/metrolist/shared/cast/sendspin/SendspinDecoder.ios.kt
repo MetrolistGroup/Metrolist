@@ -5,6 +5,7 @@ package com.metrolist.shared.cast.sendspin
 import com.metrolist.shared.cast.CastMedia
 import com.metrolist.shared.cast.castData
 import com.metrolist.shared.cast.castFileExtension
+import com.metrolist.shared.cast.iosCastFileBudget
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.readValue
@@ -75,11 +76,14 @@ private class AssetSendspinDecoder : SendspinDecoder {
         try {
             val output = checkNotNull(NSFileHandle.fileHandleForWritingAtPath(path))
             try {
+                val budget = iosCastFileBudget()
                 val buffer = ByteArray(COPY_BYTES)
                 var position = 0L
                 while (true) {
                     val count = input.read(position, buffer, 0, buffer.size)
                     if (count < 0) break
+                    // The first read reports the size.
+                    check(input.size <= budget) { "Not enough storage" }
                     check(output.writeData(buffer.copyOf(count).castData(), error = null))
                     position += count
                 }

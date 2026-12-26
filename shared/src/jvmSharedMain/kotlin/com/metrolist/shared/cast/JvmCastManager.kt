@@ -178,6 +178,7 @@ class JvmCastManager(
         shouldCommit: () -> Boolean = { true },
     ): Boolean {
         var proxyOwnsMedia = false
+        val cancelCount = SendspinPairing.cancelCount
         try {
             return operationLock.withLock {
                 if (!settings.castEnabled || !shouldCommit()) return@withLock false
@@ -230,7 +231,8 @@ class JvmCastManager(
                             session = nextSession
                             nextProxy to nextSession
                         }
-                    if (!settings.castEnabled || !shouldCommit()) {
+                    // A disconnect that ran before the session existed could not cancel its pairing.
+                    if (!settings.castEnabled || !shouldCommit() || SendspinPairing.cancelCount != cancelCount) {
                         disconnectLocked(stopRemote = false)
                         return@withLock false
                     }
