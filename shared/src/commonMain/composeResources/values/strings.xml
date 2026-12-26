@@ -16,6 +16,30 @@
     <string name="home">Home</string>
     <!-- Translators: Label for offline mode in the app-wide dialogs. -->
     <string name="offline_mode">Offline mode</string>
+    <!-- Translators: Offline mode choice that uses the internet normally. -->
+    <string name="offline_mode_off">Off</string>
+    <!-- Translators: Offline mode choice that keeps the app off mobile data. -->
+    <string name="offline_mode_wifi_only">Wi-Fi only</string>
+    <string name="offline_mode_wifi_only_desc">Metrolist goes offline while your device uses mobile data.</string>
+    <!-- Translators: Offline mode choice that keeps the app off the internet. -->
+    <string name="offline_mode_no_internet">No internet</string>
+    <string name="offline_mode_no_internet_desc">Play downloaded and cached songs only. Devices on your local network stay available.</string>
+    <string name="offline_mode_sign_in">Signing in needs the internet. Turn off offline mode to continue.</string>
+    <!-- Translators: Shown when offline mode is on and the chosen song is not downloaded or cached. -->
+    <string name="playback_error_offline_mode">This song is not saved on your device. Turn off offline mode to play it.</string>
+    <!-- Translators: Button that switches offline mode off. -->
+    <string name="offline_mode_turn_off">Turn off</string>
+    <!-- Translators: Button that saves lyrics for songs that play offline. -->
+    <string name="offline_lyrics_download">Download lyrics</string>
+    <string name="offline_lyrics_desc">Save lyrics for your downloaded and cached songs before you go offline.</string>
+    <!-- Translators: Progress of a lyrics download. %1$d is the number of songs checked, %2$d is the total. -->
+    <string name="offline_lyrics_progress">Checked %1$d of %2$d songs</string>
+    <!-- Translators: %1$d is the number of songs that got lyrics. -->
+    <plurals name="offline_lyrics_saved">
+        <item quantity="one">Saved lyrics for %1$d song</item>
+        <item quantity="other">Saved lyrics for %1$d songs</item>
+    </plurals>
+    <string name="offline_lyrics_failed">Could not download the lyrics. Try again.</string>
     <!-- Translators: Label for songs in the multiple app screens. -->
     <string name="songs">Songs</string>
     <!-- Translators: Bottom-navigation destination for the artist library. -->
@@ -1528,6 +1552,10 @@
     <string name="automatic_backup_restore">Restore an automatic backup</string>
     <string name="automatic_backup_restore_empty">No automatic backups are available.</string>
     <string name="automatic_backup_restore_desc">Choose a saved automatic backup to restore.</string>
+    <!-- Translators: Title of the Backup & Restore option that adds a Metrolist backup from another device to the current library. -->
+    <string name="metrolist_merge_title">Merge a Metrolist backup</string>
+    <!-- Translators: Supporting text beneath the merge option in the Backup & Restore. -->
+    <string name="metrolist_merge_desc">Add the likes, playlists, followed artists, saved albums and listening history from another device. Your current library and settings stay.</string>
     <!-- Translators: Title of the Backup & Restore option that imports a backup made by a different YouTube Music app. -->
     <string name="foreign_import_title">Import from another app</string>
     <!-- Translators: Supporting text beneath the import-from-another-app option in the Backup & Restore. App names are product names. -->
@@ -3121,6 +3149,10 @@
     <string name="gradient">Gradient</string>
     <!-- Translators: Imperative action label for shuffle playlist first; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Supporting text beneath the shuffle playlist first option; retained for translation compatibility but not currently referenced by app code. -->
+    <!-- Translators: Option in the queue settings. Added songs are the ones the user picked with "Add to queue". -->
+    <string name="add_to_queue_before_upcoming">Play added songs first</string>
+    <!-- Translators: Supporting text beneath the "Play added songs first" option. "Add to queue" is the menu action with that name. -->
+    <string name="add_to_queue_before_upcoming_desc">Add to queue puts songs before the rest of the album, playlist or radio</string>
     <!-- Translators: Option or section label for prevent duplicate tracks in queue in the settings. -->
     <string name="prevent_duplicate_tracks_in_queue">Prevent duplicate tracks in queue</string>
     <!-- Translators: Supporting text beneath the prevent duplicate tracks in queue option in the settings. -->
@@ -3168,6 +3200,28 @@
     <!-- Translators: Imperative action label for export playlist in the media item menus and playlist screen. -->
     <string name="export_playlist">Export playlist</string>
     <string name="sync_playlist">Sync playlist</string>
+    <!-- Translators: Imperative menu label and dialog title. Lets the owner of a playlist invite other people to edit it. -->
+    <string name="collaborate">Collaborate</string>
+    <string name="collaboration_description">Anyone who joins with your invite link can add and remove songs.</string>
+    <!-- Translators: Shown for a private playlist. "Unlisted" is the YouTube privacy option for playlists that only people with the link can find. -->
+    <string name="collaboration_private">This playlist is private. To invite people, make it unlisted. Anyone with the link can then open it.</string>
+    <string name="collaboration_owner_only">Only the owner of this playlist can invite people.</string>
+    <!-- Translators: %1$s is the names of the people who share the playlist, already formatted by YouTube. -->
+    <string name="collaboration_people">Collaborators: %1$s</string>
+    <string name="collaboration_make_unlisted">Make unlisted and create link</string>
+    <string name="collaboration_create_link">Create invite link</string>
+    <string name="collaboration_unlisted_without_link">The playlist is now unlisted, but the invite link could not be created. Anyone with the playlist link can open it. Try again, or make it private again on YouTube Music.</string>
+    <string name="collaboration_stop">Stop collaborating</string>
+    <string name="collaboration_stop_description">Your collaborators can no longer edit this playlist, and the invite link stops working.</string>
+    <!-- Translators: "Channel" is a YouTube channel. -->
+    <string name="collaboration_channel_required">YouTube only allows unlisted playlists on accounts with a channel. Create a channel on YouTube, then try again.</string>
+    <string name="collaboration_join_title">Join this playlist?</string>
+    <string name="collaboration_join_description">You can add and remove songs. The other collaborators can see your YouTube name and picture.</string>
+    <string name="collaboration_join_sign_in">You were invited to edit this playlist. Sign in to YouTube Music, then open the link again to join.</string>
+    <!-- Translators: Imperative button label for joining a shared playlist. -->
+    <string name="collaboration_join">Join</string>
+    <string name="collaboration_join_failed">Could not join the playlist. The invite link may no longer work.</string>
+    <string name="collaboration_join_not_saved">You joined the playlist, but it could not be saved to your library. Try joining again.</string>
     <!-- Translators: Error message about export in the collection export dialog. -->
     <string name="export_failed">Failed to export playlist</string>
     <!-- Translators: Option or section label for auto download on like in the settings. -->
@@ -3473,6 +3527,29 @@
     <!-- Translators: Label for DLNA in the Cast device dialog. -->
     <string name="dlna" translatable="false">DLNA</string>
     <string name="sonos" translatable="false">Sonos</string>
+    <!-- Translators: Name of an open protocol for speakers. -->
+    <string name="sendspin" translatable="false">Sendspin</string>
+    <!-- Translators: Type of a casting target, such as Music Assistant, that distributes the music to its own speakers. Sendspin is a protocol name. -->
+    <string name="sendspin_server">Sendspin server</string>
+    <!-- Translators: %1$s is the name of a speaker or of a server such as Music Assistant. -->
+    <string name="sendspin_pair_title">Pair with %1$s</string>
+    <string name="sendspin_confirm_on_speaker">Start pairing on the speaker, for example by pressing its pairing button.</string>
+    <!-- Translators: %1$s is a message that the speaker sent. -->
+    <string name="sendspin_speaker_message">The speaker says: %1$s</string>
+    <string name="sendspin_enter_code">Enter the code that the speaker shows or speaks. Use the code only if it appeared after you started pairing on the speaker.</string>
+    <string name="sendspin_enter_printed_code">Enter the pairing code that came with the speaker.</string>
+    <string name="sendspin_enter_token">Enter the pairing token that came with the speaker. It starts with SP.</string>
+    <string name="sendspin_code">Pairing code</string>
+    <string name="sendspin_token">Pairing token</string>
+    <string name="sendspin_rejected">That did not match. Check it and try again.</string>
+    <!-- Translators: %1$s is the name of a server such as Music Assistant. The token is shown below this text. -->
+    <string name="sendspin_show_token">In %1$s, open the settings of this device and pair it with this token. Keep the token private, because anyone who has it can pair with this device.</string>
+    <!-- Translators: %1$s is the name of a server such as Music Assistant. The code is shown below this text. -->
+    <string name="sendspin_show_code">Enter this code in %1$s.</string>
+    <!-- Translators: %1$s is the name of a server such as Music Assistant. -->
+    <string name="sendspin_choose_input_title">Connected to %1$s</string>
+    <!-- Translators: %1$s is the name of a server such as Music Assistant. Live inputs are devices that send audio to the server. -->
+    <string name="sendspin_choose_input">To hear your music, play Metrolist from the live inputs in %1$s.</string>
     <!-- Translators: Supporting text beneath the google cast option; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative action label for romanize as main in the lyrics. -->
     <!-- Translators: Heading for syllable in the lyrics romanization settings. -->
@@ -5446,7 +5523,7 @@
     <string name="no_device_connected">No device connected</string>
     <string name="no_other_devices_nearby">No other devices nearby</string>
     <string name="no_device_found">No device found</string>
-    <string name="no_compatible_devices">No compatible Google Cast, FCast, DLNA, or Metrolist device found.</string>
+    <string name="no_compatible_devices">No compatible Google Cast, FCast, DLNA, Sendspin, or Metrolist device found.</string>
     <string name="playlist_order_original">Playlist order</string>
     <string name="album_order_original">Album order</string>
     <string name="show_player_collapse_button">Show player collapse button</string>
@@ -5663,6 +5740,8 @@
     <string name="recognition_history_save_failed">This song could not be saved to recognition history.</string>
     <string name="device_connect_server_failed">Device Connect could not start. Check your network and try again.</string>
     <string name="device_connect_discovery_failed">Device discovery failed. Check local-network access and rescan.</string>
+    <!-- Translators: Shown on Home when offline mode is on and none of its items are saved on the device. -->
+    <string name="home_offline_mode_empty">Nothing on Home plays offline yet. Your downloaded and cached songs are in your library.</string>
     <string name="home_offline_empty">You are offline and no Home content is saved. Connect to the internet and refresh to load recommendations.</string>
     <string name="home_load_failed">Could not load Home. Check your connection and try again.</string>
     <string name="library_load_failed">Could not load your library. Check your connection and try again.</string>

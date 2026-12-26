@@ -43,19 +43,24 @@ suspend fun setStoredPlaylistBookmarked(
     playlist: PlaylistItem,
     bookmarked: Boolean,
     songCount: Int?,
+    requiredAccountKey: String? = null,
 ): Result<Unit> =
     playlistMutation {
+        fun checkAccount(current: String) = check(requiredAccountKey == null || current == requiredAccountKey) { "Account changed" }
         playlistBookmarkMutex.withLock {
             val accountKey = LibraryBookmarkMutations.capture().accountKey
+            checkAccount(accountKey)
             val dao = database.dao()
             val existing = dao.findPlaylistEntity(id)
             val remoteId = if (playlist.isLocal) null else remotePlaylistId(existing, id)
             if (remoteId != null && repository.canManagePlaylists()) {
+                checkAccount(LibraryBookmarkMutations.capture().accountKey)
                 repository.setPlaylistSaved(remoteId, bookmarked).getOrThrow()
             }
             LibraryBookmarkMutations.withLock {
                 database.withDatabaseTransaction {
                     val current = dao.findPlaylistEntity(id)
+                    checkAccount(LibraryBookmarkMutations.capture().accountKey)
                     dao.upsert(
                         (current ?: PlaylistEntity(name = playlist.title, browseId = remoteId, isLocal = remoteId == null)).copy(
                             name = playlist.title,

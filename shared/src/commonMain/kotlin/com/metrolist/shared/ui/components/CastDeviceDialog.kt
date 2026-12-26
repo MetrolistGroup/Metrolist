@@ -54,6 +54,8 @@ import com.metrolist.shared.generated.resources.cast_unsupported_stream
 import com.metrolist.shared.generated.resources.dlna
 import com.metrolist.shared.generated.resources.fcast
 import com.metrolist.shared.generated.resources.google_cast
+import com.metrolist.shared.generated.resources.sendspin
+import com.metrolist.shared.generated.resources.sendspin_server
 import com.metrolist.shared.generated.resources.sonos
 import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.settings.Settings
@@ -185,6 +187,8 @@ internal fun protocolName(protocol: CastProtocol): String =
             CastProtocol.GOOGLE_CAST -> Res.string.google_cast
             CastProtocol.DLNA -> Res.string.dlna
             CastProtocol.SONOS -> Res.string.sonos
+            CastProtocol.SENDSPIN -> Res.string.sendspin
+            CastProtocol.SENDSPIN_SERVER -> Res.string.sendspin_server
         },
     )
 

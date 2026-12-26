@@ -103,6 +103,7 @@ import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.AiBadge
+import com.metrolist.shared.ui.components.AlbumStatusBadges
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ListItemTitle
 import com.metrolist.shared.ui.components.animateCurrentSongColors
@@ -454,13 +455,16 @@ fun YTListItem(
                                 }
                             }
                         }
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodyMedium.copy(color = colorScheme.onSurfaceVariant),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.playbackMarquee(),
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (item is AlbumItem) AlbumStatusBadges(item)
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodyMedium.copy(color = colorScheme.onSurfaceVariant),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.playbackMarquee(),
+                        )
+                    }
                 }
             }
 

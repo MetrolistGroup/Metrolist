@@ -1,6 +1,7 @@
 package com.metrolist.shared.playback
 
 import com.metrolist.shared.api.artwork.CanvasPlaybackWatchdog
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CoroutineScope
 import platform.AVFoundation.AVLayerVideoGravityResizeAspectFill
@@ -40,7 +41,7 @@ internal class IosAnimatedCoverPlayer(
         player.preventsDisplaySleepDuringVideoPlayback = false
         layer.videoGravity = AVLayerVideoGravityResizeAspectFill
         looper =
-            NSURL.URLWithString(url)?.let { nativeUrl ->
+            NSURL.URLWithString(url)?.takeIf { it.isFileURL() || !PlaybackNetworkStateStore.blocked.value }?.let { nativeUrl ->
                 val asset =
                     AVURLAsset(
                         uRL = nativeUrl,

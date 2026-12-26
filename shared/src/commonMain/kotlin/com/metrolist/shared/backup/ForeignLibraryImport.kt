@@ -8,7 +8,10 @@ package com.metrolist.shared.backup
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.SQLiteStatement
 import androidx.sqlite.execSQL
+import com.metrolist.shared.api.YouTubeHistoryEntry
+import com.metrolist.shared.db.LocalPlay
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.RemoteHistoryDate
 import com.metrolist.shared.db.entities.AlbumEntity
 import com.metrolist.shared.db.entities.ArtistEntity
 import com.metrolist.shared.db.entities.Event
@@ -16,6 +19,7 @@ import com.metrolist.shared.db.entities.HistoryProvenance
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.db.entities.PlaylistSongMap
 import com.metrolist.shared.db.entities.toSongItem
+import com.metrolist.shared.db.historySyncIndex
 import com.metrolist.shared.db.upsertHistorySongs
 import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.generated.resources.Res
@@ -95,6 +99,16 @@ data class ForeignPlaylist(
     val createdAt: Long? = null,
     val updatedAt: Long? = null,
     val thumbnailUrl: String? = null,
+    // Set when the source app had itself imported this playlist from a third app.
+    val importSourceId: String? = null,
+)
+
+/** A play that the source app copied from the YouTube history of [accountKey]. YouTube reports its day, not its time. */
+data class ForeignRemotePlay(
+    val feedbackToken: String?,
+    val accountKey: String?,
+    val dateLabel: String?,
+    val order: Int,
 )
 
 data class ForeignPlay(
@@ -102,6 +116,9 @@ data class ForeignPlay(
     val playedAt: Long,
     val playTimeMs: Long,
     val playTimeKnown: Boolean = true,
+    val utcOffsetMinutes: Int? = null,
+    val playlistId: String? = null,
+    val remote: ForeignRemotePlay? = null,
 )
 
 data class ForeignBookmark(
@@ -230,10 +247,13 @@ private fun SQLiteConnection.readInnerTune(tables: Map<String, Set<String>>): Fo
     rows("SELECT playlistId, songId FROM playlist_song_map ORDER BY playlistId, position$tieBreaker") { row ->
         members.getOrPut(row.text("playlistId").orEmpty()) { mutableListOf() } += row.text("songId").orEmpty()
     }
+    val marksSavedPlaylists = "bookmarkedat" in tables.getValue("playlist")
     val playlists =
         rows("SELECT * FROM playlist") { row ->
             val id = row.text("id")
             val browseId = row.text("browseId").playlistBrowseId()?.takeIf { row.long("isLocal") != 1L }
+            // Opening a YouTube playlist caches it here without saving it to the library.
+            if (browseId != null && marksSavedPlaylists && row.long("bookmarkedAt") == null) return@rows null
             ForeignPlaylist(
                 name = row.text("name").orEmpty(),
                 browseId = browseId,
@@ -244,16 +264,27 @@ private fun SQLiteConnection.readInnerTune(tables: Map<String, Set<String>>): Fo
                 createdAt = row.long("createdAt") ?: row.long("createDate"),
                 updatedAt = row.long("lastUpdateTime"),
                 thumbnailUrl = row.text("thumbnailUrl").remoteArtwork(),
+                importSourceId = row.text("importSourceId"),
             )
-        }
+        }.filterNotNull()
     val plays =
         if ("event" in tables) {
             rows("SELECT * FROM event ORDER BY timestamp, id") { row ->
+                val fromYouTube = row.text("source") == "YOUTUBE"
                 ForeignPlay(
                     row.text("songId").orEmpty(),
                     row.long("timestamp") ?: 0,
                     row.long("playTime") ?: 0,
-                    playTimeKnown = row.long("playTimeKnown") != 0L,
+                    playTimeKnown = row.long("playTimeKnown")?.let { it != 0L } ?: !fromYouTube,
+                    utcOffsetMinutes = row.long("utcOffsetMinutes")?.toInt(),
+                    playlistId = row.text("playlistId"),
+                    remote =
+                        ForeignRemotePlay(
+                            feedbackToken = row.text("remoteFeedbackToken")?.takeIf(String::isNotBlank),
+                            accountKey = row.text("remoteAccountKey"),
+                            dateLabel = row.text("remoteDateLabel"),
+                            order = row.long("remoteOrder")?.toInt() ?: 0,
+                        ).takeIf { fromYouTube },
                 )
             }
         } else {
@@ -719,6 +750,7 @@ private fun SQLiteConnection.bookmarks(
 
 suspend fun MusicDatabase.importForeignLibrary(
     library: ForeignLibrary,
+    isLiked: (String) -> Boolean = SongLikeState::isLiked,
     onNewLikes: (List<SongItem>) -> Unit = SongLikeState.captureLikeImporter(),
 ): ForeignImportSummary {
     val now = Clock.System.now().toEpochMilliseconds()
@@ -731,6 +763,7 @@ suspend fun MusicDatabase.importForeignLibrary(
         }
     val imported = wanted.filter(sourceSongs::containsKey).toSet()
     val newLikes = mutableListOf<Pair<Long, SongItem>>()
+    val previousPlayTimes = mutableMapOf<String, Long>()
     var playCount = 0
     var playlistCount = 0
     withDatabaseTransaction {
@@ -746,6 +779,7 @@ suspend fun MusicDatabase.importForeignLibrary(
                 ids.mapNotNull { id ->
                     val source = sourceSongs.getValue(id)
                     val stored = storedSongs.getValue(id)
+                    previousPlayTimes[id] = stored.totalPlayTime
                     val likedAt = source.likedAt?.takeIf { it > 0 } ?: now
                     val merged =
                         stored.copy(
@@ -760,29 +794,40 @@ suspend fun MusicDatabase.importForeignLibrary(
                     merged.takeIf { it != stored }
                 }
             if (changed.isNotEmpty()) dao.upsertSongEntities(changed)
-            val likedIds = changed.filter { it.liked && !storedSongs.getValue(it.id).liked }.map { it.id }
+            val likedIds = changed.filter { it.liked && !storedSongs.getValue(it.id).liked && !isLiked(it.id) }.map { it.id }
             val likes = dao.getSongsByIds(likedIds).associateBy { it.id }
             likedIds.forEach { id ->
                 val likedAt = sourceSongs.getValue(id).likedAt?.takeIf { it > 0 } ?: now
                 newLikes += likedAt to likes.getValue(id).toSongItem()
             }
         }
-        library.plays.forEach { play ->
-            if (play.songId !in imported || play.playedAt <= 0) return@forEach
-            val key = stableHistoryKey(play)
-            if (dao.historyProvenance(FOREIGN_HISTORY_SOURCE, key) != null) return@forEach
-            val eventId =
-                dao.insert(
-                    Event(
-                        songId = play.songId,
-                        timestamp = play.playedAt.timestamp(),
-                        playTime = play.playTimeMs.coerceAtLeast(0),
-                        playTimeKnown = play.playTimeKnown,
-                    ),
-                )
-            check(eventId > 0) { "Failed to import play history" }
-            dao.insert(HistoryProvenance(FOREIGN_HISTORY_SOURCE, key, play.songId, play.playedAt, null, eventId))
+        val plays = library.plays.filter { it.songId in imported && it.playedAt > 0 }
+        val (remotePlays, localPlays) = plays.partition { it.remote != null }
+        // A device restored from the same backup already has these plays without any import record.
+        val knownPlays =
+            localPlays
+                .map(ForeignPlay::songId)
+                .distinct()
+                .chunked(999)
+                .flatMapTo(hashSetOf()) { dao.localPlays(it) }
+        val addedPlayTimes = mutableMapOf<String, Long>()
+        localPlays.forEach { play ->
+            if (LocalPlay(play.songId, play.playedAt) in knownPlays) return@forEach
+            if (!insertForeignPlay(play)) return@forEach
+            if (play.playTimeKnown) {
+                addedPlayTimes[play.songId] = (addedPlayTimes[play.songId] ?: 0) + play.playTimeMs.coerceAtLeast(0)
+            }
             playCount++
+        }
+        playCount += importRemotePlays(remotePlays, sourceSongs)
+        // Other app families share no history with Metrolist to compare, so for those the larger total stands.
+        if (library.family == ForeignLibraryFamily.INNERTUNE) {
+            addedPlayTimes.forEach { (songId, added) ->
+                // The source total can already cover the added plays along with plays that were deleted there.
+                val previous = previousPlayTimes.getValue(songId)
+                val missing = previous + added - maxOf(previous, sourceSongs.getValue(songId).totalPlayTimeMs)
+                if (missing > 0) dao.incrementTotalPlayTime(songId, missing)
+            }
         }
         if (playCount > 0 && library.plays.any { it.playTimeKnown }) dao.repairSongPlayTimes()
         library.playlists.forEach { source ->
@@ -790,14 +835,24 @@ suspend fun MusicDatabase.importForeignLibrary(
             val songIds = source.songIds.filter(imported::contains)
             val remoteId = source.browseId.takeUnless { source.localCopy }
             val sourceId = source.importSourceId(library)
+            // InnerTune apps give each playlist a random ID. Keeping it lets devices that merge each other's backups match playlists.
+            val ownId =
+                source.sourceLocalId?.takeIf {
+                    library.family == ForeignLibraryFamily.INNERTUNE && it.startsWith("LP") && !it.startsWith("LP_")
+                }
             val existing =
                 if (remoteId == null) {
                     // A name match alone cannot establish which profile owns a playlist.
                     val legacyName = name.takeIf { library.profileId == null }
-                    val copy = dao.findImportedPlaylistCopy(sourceId, legacyName, source.browseId)
+                    val samePlaylist =
+                        ownId?.let { dao.findPlaylistEntity(it) }
+                            ?: source.importSourceId?.let { dao.findImportedPlaylistCopy(it, null, null) }
+                    val copy = samePlaylist ?: dao.findImportedPlaylistCopy(sourceId, legacyName, source.browseId)
                     if (copy != null) {
                         if (!copy.isEditable || (!copy.isLocal && copy.browseId != null)) return@forEach
-                        if (sourceId != null && copy.importSourceId == null) dao.bindPlaylistImportSource(copy.id, sourceId)
+                        if (samePlaylist == null && sourceId != null && copy.importSourceId == null) {
+                            dao.bindPlaylistImportSource(copy.id, sourceId)
+                        }
                     }
                     copy
                 } else {
@@ -806,7 +861,8 @@ suspend fun MusicDatabase.importForeignLibrary(
                 }
             val target =
                 existing ?: PlaylistEntity(
-                    importSourceId = sourceId,
+                    id = ownId ?: PlaylistEntity.generatePlaylistId(),
+                    importSourceId = source.importSourceId ?: sourceId,
                     name = name,
                     browseId = remoteId,
                     isEditable = remoteId == null || source.isEditable,
@@ -876,15 +932,82 @@ suspend fun MusicDatabase.importForeignLibrary(
     )
 }
 
+/** Returns false when an earlier import already handled this play, even if the user has since deleted it. */
+private suspend fun MusicDatabase.insertForeignPlay(
+    play: ForeignPlay,
+    identity: String = "${play.songId}:${play.playedAt}",
+): Boolean {
+    val dao = dao()
+    val key = stableHistoryKey(identity)
+    if (dao.historyProvenance(FOREIGN_HISTORY_SOURCE, key) != null) return false
+    val eventId =
+        dao.insert(
+            Event(
+                songId = play.songId,
+                timestamp = play.playedAt.timestamp(),
+                playTime = play.playTimeMs.coerceAtLeast(0),
+                playTimeKnown = play.playTimeKnown,
+                source = if (play.remote == null) "LOCAL" else "YOUTUBE",
+                remoteFeedbackToken = play.remote?.feedbackToken,
+                remoteSynced = play.remote != null,
+                remoteDateLabel = play.remote?.dateLabel,
+                remoteAccountKey = play.remote?.accountKey,
+                remoteOrder = play.remote?.order ?: 0,
+                utcOffsetMinutes = play.utcOffsetMinutes,
+                playlistId = play.playlistId,
+            ),
+        )
+    check(eventId > 0) { "Failed to import play history" }
+    dao.insert(HistoryProvenance(FOREIGN_HISTORY_SOURCE, key, play.songId, play.playedAt, play.remote?.feedbackToken, eventId))
+    return true
+}
+
+/** Adds YouTube history that this device has not synced itself, matching plays the way a history sync does. */
+private suspend fun MusicDatabase.importRemotePlays(
+    plays: List<ForeignPlay>,
+    songs: Map<String, ForeignSong>,
+): Int {
+    val dao = dao()
+    var added = 0
+    plays.groupBy { it.remote?.accountKey }.forEach { (accountKey, accountPlays) ->
+        val known =
+            historySyncIndex(
+                accountPlays.map { play ->
+                    val label = play.remote?.dateLabel.orEmpty()
+                    YouTubeHistoryEntry(songs.getValue(play.songId).toSongItem(), label, play.remote?.feedbackToken) to
+                        RemoteHistoryDate(play.playedAt, label)
+                },
+                accountKey,
+            )
+        // Several plays of one song share the start of their day as timestamp, and older backups give them no token or order.
+        val occurrences = mutableMapOf<String, Int>()
+        accountPlays.forEach { play ->
+            val remote = play.remote ?: return@forEach
+            val day = "${play.songId}:${play.playedAt}"
+            val occurrence = (occurrences[day] ?: 0) + 1
+            occurrences[day] = occurrence
+            if (known.match(remote.feedbackToken, play.songId, play.playedAt, remote.order) != null) return@forEach
+            // The index skips other accounts, but a token is unique across all of them.
+            val tokenUsed =
+                remote.feedbackToken?.let { dao.eventIdForToken(it) ?: dao.snapshotEventIdForToken(it) } != null
+            val identity = "$day:${remote.feedbackToken ?: "$accountKey:$occurrence"}"
+            if (!tokenUsed && insertForeignPlay(play, identity)) added++
+        }
+    }
+    return added
+}
+
 suspend fun Result<ForeignImportSummary>.foreignImportMessage(): String =
     fold(
         { getString(Res.string.foreign_import_success, it.songs, it.likes, it.playlists, it.plays) },
         {
-            if (it is UnsupportedForeignLibraryException) {
-                getString(Res.string.foreign_import_unsupported)
-            } else {
-                getString(Res.string.foreign_import_error_generic)
-            }
+            getString(
+                when (it) {
+                    is UnsupportedForeignLibraryException -> Res.string.foreign_import_unsupported
+                    is BackupValidationException -> it.reason.messageResource()
+                    else -> Res.string.foreign_import_error_generic
+                },
+            )
         },
     )
 
@@ -924,9 +1047,9 @@ private fun ForeignPlaylist.importSourceId(library: ForeignLibrary): String? {
     return key.encodeUtf8().sha256().hex()
 }
 
-private fun stableHistoryKey(play: ForeignPlay): Long {
+private fun stableHistoryKey(identity: String): Long {
     var hash = -0x340d631b7bdddcdbL
-    "${play.songId}:${play.playedAt}".encodeToByteArray().forEach { byte ->
+    identity.encodeToByteArray().forEach { byte ->
         hash = (hash xor (byte.toLong() and 0xff)) * 0x100000001b3L
     }
     return hash

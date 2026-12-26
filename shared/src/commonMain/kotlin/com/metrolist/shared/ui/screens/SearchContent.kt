@@ -125,6 +125,7 @@ import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.ui.components.AiBadge
+import com.metrolist.shared.ui.components.AlbumStatusBadges
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ArtistSubtitle
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
@@ -132,6 +133,7 @@ import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.FittingText
+import com.metrolist.shared.ui.components.LocalSwipeRowColor
 import com.metrolist.shared.ui.components.PlaylistCoverImage
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -698,8 +700,9 @@ private fun RecentSearchItemCard(
         )
         val subtitle = searchItemSubtitle(item, text)
         val aiLabeled = item.isAiLabeled()
-        if (subtitle.isNotEmpty() || aiLabeled) {
+        if (subtitle.isNotEmpty() || aiLabeled || item is AlbumItem) {
             Row(verticalAlignment = Alignment.CenterVertically) {
+                if (item is AlbumItem) AlbumStatusBadges(item)
                 if (aiLabeled) AiBadge(Modifier.padding(end = 4.dp))
                 if (subtitle.isNotEmpty()) {
                     FittingText(
@@ -1564,6 +1567,7 @@ private fun TopResultCard(
                                         Modifier
                                             .fillMaxWidth()
                                             .clip(RoundedCornerShape(12.dp))
+                                            .background(LocalSwipeRowColor.current)
                                             .tvRowActions()
                                             .clickable { onItemClick(mainItem) }
                                             .onSecondaryClick { onItemLongClick(mainItem) }
@@ -1655,6 +1659,7 @@ private fun TopResultCard(
                                                     )
                                                 }
                                             } else {
+                                                if (mainItem is AlbumItem) AlbumStatusBadges(mainItem)
                                                 val subtitle = quickSearchItemSubtitle(mainItem, text)
                                                 if (subtitle.isNotEmpty()) {
                                                     Text(
@@ -1819,6 +1824,7 @@ private fun TopResultItem(
                 .fillMaxWidth()
                 .heightIn(min = 72.dp)
                 .clip(RoundedCornerShape(12.dp))
+                .background(LocalSwipeRowColor.current)
                 .tvRowActions()
                 .clickable(onClick = onClick)
                 .onSecondaryClick(onMenuClick)
@@ -1871,6 +1877,7 @@ private fun TopResultItem(
 
             Row(verticalAlignment = Alignment.CenterVertically) {
                 if (item.isAiLabeled()) AiBadge(Modifier.padding(end = 4.dp))
+                if (item is AlbumItem) AlbumStatusBadges(item)
                 if (item is SongItem && item.isExplicit) {
                     Icon(
                         imageVector = SongStatusIcons.Explicit,
@@ -2005,6 +2012,24 @@ private fun SearchResultGroup(
 
             if (items.size > 4) {
                 items.drop(4).forEach { item ->
+                    Box(Modifier.padding(horizontal = 8.dp)) {
+                        itemContainer(item) {
+                            SearchResultItem(
+                                item = item,
+                                currentSongId = currentSongId,
+                                isPlaying = isPlaying,
+                                onClick = { onItemClick(item) },
+                                onMenuClick = { onItemLongClick(item) },
+                                onArtistClick = onArtistClick,
+                                isWide = isWide,
+                            )
+                        }
+                    }
+                }
+            }
+        } else {
+            items.forEach { item ->
+                Box(Modifier.padding(horizontal = 8.dp)) {
                     itemContainer(item) {
                         SearchResultItem(
                             item = item,
@@ -2013,25 +2038,9 @@ private fun SearchResultGroup(
                             onClick = { onItemClick(item) },
                             onMenuClick = { onItemLongClick(item) },
                             onArtistClick = onArtistClick,
-                            modifier = Modifier.padding(horizontal = 8.dp),
                             isWide = isWide,
                         )
                     }
-                }
-            }
-        } else {
-            items.forEach { item ->
-                itemContainer(item) {
-                    SearchResultItem(
-                        item = item,
-                        currentSongId = currentSongId,
-                        isPlaying = isPlaying,
-                        onClick = { onItemClick(item) },
-                        onMenuClick = { onItemLongClick(item) },
-                        onArtistClick = onArtistClick,
-                        modifier = Modifier.padding(horizontal = 8.dp),
-                        isWide = isWide,
-                    )
                 }
             }
         }
@@ -2131,7 +2140,6 @@ private fun SearchResultItem(
     onClick: () -> Unit,
     onMenuClick: () -> Unit,
     onArtistClick: ((String) -> Unit)? = null,
-    modifier: Modifier = Modifier,
     isWide: Boolean = false,
 ) {
     val isCurrentSong = item is SongItem && item.id == currentSongId
@@ -2143,7 +2151,6 @@ private fun SearchResultItem(
         onArtistClick = onArtistClick,
         isCurrent = isCurrentSong,
         isPlaying = isPlaying,
-        modifier = modifier,
         clickableMetadata = isWide,
     )
 }
