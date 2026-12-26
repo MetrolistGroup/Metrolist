@@ -2380,7 +2380,6 @@
     <string name="no_device_connected">No device connekted</string>
     <string name="no_other_devices_nearby">No othr devicez nearby</string>
     <string name="no_device_found">Cant find a device</string>
-    <string name="no_compatible_devices">No compatible Google Cast, FCast, DLNA or Metrolist device found.</string>
     <string name="playlist_order_original">Playlist order</string>
     <string name="album_order_original">Album order</string>
     <string name="show_player_cast_button">Cast button</string>
