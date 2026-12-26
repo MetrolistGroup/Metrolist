@@ -211,7 +211,6 @@
     <string name="available_devices">Pasiekiami įrenginiai</string>
     <string name="no_device_connected">Nėra prijungtų įrenginių</string>
     <string name="no_device_found">Įrenginių nerasta</string>
-    <string name="no_compatible_devices">Nerasta su „Google Cast“, „FCast“, „DLNA“ ar „Metrolist“ suderinamų įrenginių.</string>
     <string name="show_player_cast_button">Rodyti perdavimo mygtuką</string>
     <string name="show_player_video_button">Rodyti garso ir vaizdo parinkiklį</string>
     <string name="onboarding_language_lyrics_description">Pasirinkite programėlės kalbą ir dainų žodžių rodymo būdą.</string>
