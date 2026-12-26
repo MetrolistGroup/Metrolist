@@ -1384,6 +1384,45 @@ class DeviceConnectManagerIntegrationTest {
         }
 
     @Test
+    fun aLoadFailureReportedDuringApplyAdvancesTheTarget() =
+        runTest {
+            val first = playingState()
+            val song = first.queue.displayedItems.single()
+            val songs = listOf(song, song.copy(id = "unavailable"), song.copy(id = "third"))
+            val port = MemoryPlaybackPort(first.copy(queue = MusicQueueSnapshot(songs, songs, 0)))
+            lateinit var target: DeviceConnectRemote
+            val playback =
+                object : DeviceConnectPlaybackPort by port {
+                    override suspend fun apply(
+                        snapshot: DcPlaybackSnapshot,
+                        positionMs: Long,
+                        shouldCommit: () -> Boolean,
+                    ) {
+                        port.apply(snapshot, positionMs, shouldCommit)
+                        if (snapshot.playback.queue.currentIndex == 1) target.playbackEnded(failedTrackId = "unavailable")
+                    }
+                }
+            target = DeviceConnectRemote(backgroundScope, localDeviceId = { LEFT_ID }, send = { _, _ -> true })
+            try {
+                target.attach(playback)
+                target.onPeerConnected(RIGHT_ID)
+                target.onMessage(RIGHT_ID, DcSyncMessage(DcSyncMessageType.ATTACH))
+                testScheduler.runCurrent()
+
+                target.playbackEnded()
+                testScheduler.runCurrent()
+                assertEquals(2, port.state.value.queue.currentIndex)
+
+                // A late report for the track already skipped must leave the new one alone.
+                target.playbackEnded(failedTrackId = "unavailable")
+                testScheduler.runCurrent()
+                assertEquals(2, port.state.value.queue.currentIndex)
+            } finally {
+                target.close()
+            }
+        }
+
+    @Test
     fun targetQueueEditsReportExplicitSelectionsWhileNaturalAdvancesKeepTheRevision() =
         runTest {
             val first = playingState()

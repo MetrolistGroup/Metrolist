@@ -2969,6 +2969,7 @@ object PlayerState {
         }
         if (needsTrackLoad) {
             syncSession.setReady(false)
+            var fetchFailure: Throwable? = null
             val loaded =
                 playTrackInternalSuspend(
                     track,
@@ -2978,10 +2979,17 @@ object PlayerState {
                     // Outside a session this runs on the Device Connect event loop, which must not wait for the network.
                     wantsPlayback = { state.playing && deviceConnect.isActive },
                     shouldCommit = shouldCommit,
+                    onFetchFailure = { fetchFailure = it },
                 )
             if (!shouldCommit()) return@withContext
             syncSession.setReady(loaded)
-            if (!loaded) return@withContext
+            if (!loaded) {
+                fetchFailure?.let {
+                    desiredPlayback.value = state.playing
+                    handleTerminalPlaybackFailure(PlaybackFailureClassifier.fromThrowable(it))
+                }
+                return@withContext
+            }
             seekToPositionInternal(positionMs)
         }
         if (!shouldCommit()) return@withContext
@@ -3847,6 +3855,7 @@ object PlayerState {
         wantsPlayback: () -> Boolean = { true },
         onSelection: (Long) -> Unit = {},
         shouldCommit: () -> Boolean = { true },
+        onFetchFailure: (Throwable) -> Unit = {},
     ): Boolean {
         val generation =
             withContext(Dispatchers.Main) {
@@ -3948,7 +3957,7 @@ object PlayerState {
                 Logger.i("PlayerState", "Started cached playback (suspend)")
             } else {
                 val resource =
-                    fetchPlaybackResourceWhenReachable(playableTrack, ::isCurrent, wantsPlayback)
+                    fetchPlaybackResourceWhenReachable(playableTrack, ::isCurrent, wantsPlayback, onFetchFailure)
                 if (resource != null && isCurrent()) {
                     val liveTrack = playableTrack.matchingLiveState(resource)
                     if (liveTrack !== playableTrack) (stagedQueue ?: queue).replaceCurrent(liveTrack)
@@ -4142,7 +4151,7 @@ object PlayerState {
             _explicitPlaybackGeneration.updateAndGet { it + 1 }
         }
         if ((fromEOF || fromFailure) && deviceConnect.isActive) {
-            deviceConnect.playbackEnded()
+            deviceConnect.playbackEnded(failedTrackId = queue.currentItem()?.id.takeIf { fromFailure })
             return
         }
         if (!fromEOF && !fromFailure && !fromListenTogether && deviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.NEXT))) return
