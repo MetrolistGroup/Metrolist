@@ -74,6 +74,9 @@ open class SleepTimerController(
     var isAutomatic: Boolean = false
         private set
 
+    var revision: Long = 0L
+        private set
+
     val isStopAfterCurrentSong: Boolean
         get() = _state.value.stopAfterCurrentSong
 
@@ -174,13 +177,16 @@ open class SleepTimerController(
             )
     }
 
-    fun stopAfterCurrentSong(fadeOut: Boolean) {
+    fun stopAfterCurrentSong(
+        fadeOut: Boolean,
+        automatic: Boolean = false,
+    ) {
         cancel()
         armStopAfterCurrentSong(
             fadeOut,
             stopAtEndOfPlaylist = false,
             cancelTransition = true,
-            automatic = false,
+            automatic = automatic,
         )
     }
 
@@ -234,6 +240,7 @@ open class SleepTimerController(
         playlistJob = null
         resetTimer()
         isAutomatic = false
+        revision++
         _state.value = SleepTimerState(isFadeOutAvailable = _state.value.isFadeOutAvailable)
     }
 

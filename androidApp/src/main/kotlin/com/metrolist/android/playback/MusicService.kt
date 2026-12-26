@@ -1298,12 +1298,9 @@ class MusicService :
                 previousCastState?.let { castDisconnectSuppression.beginReplacement() }
                 handedOff = true
                 pendingCastHandoffs++
-                val automaticTimer =
-                    sleepTimerController.state.value.takeIf { sleepTimerController.isAutomatic }?.let { state ->
-                        val remaining = state.remainingMs ?: state.totalDurationMs
-                        remaining?.takeIf { it > 0L }?.let { Triple(it, state.fadeOut, state.finishCurrentSong) }
-                    }
-                if (automaticTimer != null) sleepTimerController.cancel()
+                val automaticTimerSnapshot = sleepTimerController.state.value.takeIf { sleepTimerController.isAutomatic }
+                if (automaticTimerSnapshot != null) sleepTimerController.cancel()
+                val revisionAfterCancel = sleepTimerController.revision
                 val connected =
                     try {
                         castManager.cast(
@@ -1330,8 +1327,14 @@ class MusicService :
                     }
                 if (!connected && isCurrentHandoff()) {
                     restoreLocalPlaybackAfterCast(position, playing)
-                    automaticTimer?.let { (remaining, fadeOut, finishCurrentSong) ->
-                        sleepTimerController.start(remaining, fadeOut, finishCurrentSong, automatic = true)
+                    val snapshot = automaticTimerSnapshot
+                    if (snapshot != null && sleepTimerController.revision == revisionAfterCancel) {
+                        val remaining = snapshot.remainingMs ?: snapshot.totalDurationMs
+                        if (snapshot.stopAfterCurrentSong) {
+                            sleepTimerController.stopAfterCurrentSong(snapshot.fadeOut, automatic = true)
+                        } else if (remaining != null && remaining > 0L) {
+                            sleepTimerController.start(remaining, snapshot.fadeOut, snapshot.finishCurrentSong, automatic = true)
+                        }
                     }
                 }
             } finally {
