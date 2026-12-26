@@ -55,12 +55,12 @@ object OfflineLyricsDownload {
             scope.launch {
                 try {
                     downloadMissing()
-                    _state.update { State.Finished((it as? State.Running)?.saved ?: 0) }
+                    updateRun { State.Finished(it.saved) }
                 } catch (cancelled: CancellationException) {
                     throw cancelled
                 } catch (error: Exception) {
                     Logger.w("OfflineLyricsDownload", "Could not download lyrics", error)
-                    _state.value = State.Failed
+                    updateRun { State.Failed }
                 }
             }
     }
@@ -69,6 +69,9 @@ object OfflineLyricsDownload {
         job?.cancel()
         _state.value = State.Idle
     }
+
+    /** Leaves the state alone after [cancel], which can overtake a worker that is about to report. */
+    private fun updateRun(change: (State.Running) -> State) = _state.update { state -> (state as? State.Running)?.let(change) ?: state }
 
     private suspend fun downloadMissing() {
         val koin = KoinPlatform.getKoin()
@@ -83,7 +86,7 @@ object OfflineLyricsDownload {
                 .filterNot { it.song.isLocal || it.song.isEpisode }
                 .map(Song::toSongItem)
                 .filter { lyrics.getCachedLyrics(it.id, providers) == null }
-        _state.value = State.Running(total = missing.size)
+        updateRun { it.copy(total = missing.size) }
         val permits = Semaphore(CONCURRENT_SONGS)
         coroutineScope {
             missing.forEach { song ->
@@ -92,10 +95,7 @@ object OfflineLyricsDownload {
                         // Without a connection a lookup finds nothing, so the song stays available for the next run.
                         if (!PlaybackNetworkStateStore.current.connected) return@withPermit
                         val saved = saveLyrics(lyrics, song, providers)
-                        _state.update { state ->
-                            (state as? State.Running)?.copy(checked = state.checked + 1, saved = state.saved + if (saved) 1 else 0)
-                                ?: state
-                        }
+                        updateRun { it.copy(checked = it.checked + 1, saved = it.saved + if (saved) 1 else 0) }
                     }
                 }
             }
@@ -108,7 +108,8 @@ object OfflineLyricsDownload {
         providers: List<LyricsProvider>,
     ): Boolean =
         try {
-            lyrics.prefetchDownloadLyrics(song, providers) != null
+            // Incomplete lyrics are returned but not stored, so only stored ones count.
+            lyrics.prefetchDownloadLyrics(song, providers) != null && lyrics.getCachedLyrics(song.id, providers) != null
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {

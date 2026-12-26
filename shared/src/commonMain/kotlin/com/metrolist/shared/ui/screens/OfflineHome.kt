@@ -24,14 +24,21 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isPodcast
+import com.metrolist.shared.settings.BlockedContent
+import com.metrolist.shared.settings.HiddenHomeItems
+import com.metrolist.shared.settings.HomeContentFilter
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.storage.isAvailableCachedAudio
 import com.metrolist.shared.utils.isDesktop
 import com.metrolist.shared.viewmodels.HomeViewModel.HomeUiState
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flowOf
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
@@ -42,7 +49,7 @@ private const val OFFLINE_QUICK_PICKS = 40
 /** Everything that opens and plays from storage. */
 private data class OfflineItems(
     val songIds: Set<String>,
-    val quickPicks: List<SongItem>,
+    val shuffledSongs: List<SongItem>,
     val albumIds: Set<String>,
     val artistIds: Set<String>,
     val playlistIds: Set<String>,
@@ -80,21 +87,29 @@ fun HomeUiState.forOfflineMode(): HomeUiState {
     if (!blocked) return this
     var items by remember { mutableStateOf<OfflineItems?>(null) }
     LaunchedEffect(Unit) {
-        val database = KoinPlatform.getKoin().get<MusicDatabase>()
-        database
-            .dao()
-            .cachedAudio()
-            .map { rows -> rows.filter(::isAvailableCachedAudio).mapTo(linkedSetOf()) { it.songId } }
+        val koin = KoinPlatform.getKoin()
+        val database = koin.get<MusicDatabase>()
+        val availability = koin.getOrNull<OfflineSongAvailability>()
+        val cachedIds =
+            database
+                .dao()
+                .cachedAudio()
+                .map { rows -> rows.filter(::isAvailableCachedAudio).mapTo(linkedSetOf()) { it.songId } }
+        combine(cachedIds, availability?.changes ?: flowOf(Unit)) { ids, _ -> availability?.songIds() ?: ids }
             .distinctUntilChanged()
-            .collectLatest { cachedIds ->
-                val saved = database.loadOfflineItems(cachedIds)
+            // Checking the saved files reads the disk.
+            .flowOn(Dispatchers.Default)
+            .collectLatest { ids ->
+                val saved = database.loadOfflineItems(ids)
                 database.invalidationTracker.createFlow("playlist", "playlist_song_map").collectLatest {
                     items = saved.copy(playlistIds = database.offlinePlaylistIds(saved.songIds))
                 }
             }
     }
     val offline = items ?: return HomeUiState(isRestoringCache = true)
-    return remember(this, offline) { limitedTo(offline) }
+    val blockedContentVersion by BlockedContent.version.collectAsState()
+    val hiddenItems = Settings.shared.hiddenHomeItemsJson
+    return remember(this, offline, blockedContentVersion, hiddenItems) { limitedTo(offline) }
 }
 
 /** Why Home is empty without an internet connection. */
@@ -104,18 +119,16 @@ fun offlineHomeEmptyText(): String {
     return stringResource(if (blocked) Res.string.home_offline_mode_empty else Res.string.home_offline_empty)
 }
 
-private suspend fun MusicDatabase.loadOfflineItems(cachedIds: Set<String>): OfflineItems =
+private suspend fun MusicDatabase.loadOfflineItems(ids: Set<String>): OfflineItems =
     withContext(Dispatchers.Default) {
-        val ids = KoinPlatform.getKoin().getOrNull<OfflineSongAvailability>()?.songIds() ?: cachedIds
         val songs = ids.chunked(500).flatMap { dao().getSongsByIds(it) }
         OfflineItems(
             songIds = songs.mapTo(hashSetOf()) { it.song.id },
-            quickPicks =
+            shuffledSongs =
                 songs
                     .map { it.toSongItem() }
                     .filterNot { it.isPodcast }
-                    .shuffled()
-                    .take(OFFLINE_QUICK_PICKS),
+                    .shuffled(),
             albumIds = songs.mapNotNullTo(hashSetOf()) { it.song.albumId },
             artistIds = songs.flatMapTo(hashSetOf()) { song -> song.orderedArtists.map { it.id } },
             playlistIds = emptySet(),
@@ -154,9 +167,14 @@ private fun HomeUiState.limitedTo(offline: OfflineItems): HomeUiState {
             if (isDesktop || selectedChip != null) {
                 savedQuickPicks
             } else {
-                (savedQuickPicks + offline.quickPicks)
-                    .distinctBy(SongItem::id)
+                val feedBlocks = BlockedContent.feedSnapshot()
+                val hidden = HomeContentFilter(HiddenHomeItems.all())
+                (
+                    savedQuickPicks.asSequence() +
+                        offline.shuffledSongs.asSequence().filterNot { feedBlocks.isBlocked(it) || hidden.hides(it) }
+                ).distinctBy(SongItem::id)
                     .take(OFFLINE_QUICK_PICKS)
+                    .toList()
             },
         speedDialItems = speedDialItems.filter { it in offline },
         newReleases = newReleases.filter { it in offline },

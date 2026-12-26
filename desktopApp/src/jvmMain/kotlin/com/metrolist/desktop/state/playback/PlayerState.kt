@@ -4155,7 +4155,17 @@ object PlayerState {
         }
         if (!fromEOF && !fromFailure && !castManager.state.value.isConnected && transitions.finishCrossfadeForSkip()) return
         if (!(fromEOF && repeatMode == RepeatMode.ONE) &&
-            skipToSavedSong(backward = false, stopWithoutTarget = fromEOF || fromFailure)
+            skipToSavedSong(
+                backward = false,
+                startPlaying =
+                    when {
+                        fromEOF || fromFailure -> true
+                        fromListenTogether || fromRemoteControl -> player.wantsPlayback
+                        else -> null
+                    },
+                stopWithoutTarget = fromEOF || fromFailure,
+                canRepeatCurrent = fromEOF,
+            )
         ) {
             return
         }
@@ -4355,25 +4365,36 @@ object PlayerState {
      */
     private fun skipToSavedSong(
         backward: Boolean,
+        startPlaying: Boolean?,
         stopWithoutTarget: Boolean = false,
+        canRepeatCurrent: Boolean = false,
     ): Boolean {
         if (!PlaybackNetworkStateStore.blocked.value || castManager.state.value.isConnected) return false
         val state = queue.state.value
         val neighbor = state.currentIndex + if (backward) -1 else 1
         if (neighbor !in state.entries.indices && repeatMode != RepeatMode.ALL) return false
-        val target = savedQueueIndex(backward)
+        val target =
+            savedQueueIndex(backward)
+                ?: state.currentIndex.takeIf { index ->
+                    canRepeatCurrent && repeatMode == RepeatMode.ALL &&
+                        state.entries
+                            .getOrNull(index)
+                            ?.song
+                            ?.let(::playsFromStorage) == true
+                }
         when {
             target == neighbor -> return false
-            target != null -> playQueueOccurrence(state.entries[target].key, startPlayingOverride = stopWithoutTarget.takeIf { it })
+            target != null -> playQueueOccurrence(state.entries[target].key, startPlayingOverride = startPlaying)
             stopWithoutTarget -> setPlaybackPlaying(false)
         }
         return true
     }
 
     private fun savedQueueIndex(backward: Boolean): Int? =
-        nextOfflineQueueIndex(queue.items.value, queue.currentIndex.value, repeatMode == RepeatMode.ALL, backward) { song ->
-            song.isLocal || DownloadManager.getLocalAudioPath(song.id) != null || SongCacheManager.getCachedFilePath(song.id) != null
-        }
+        nextOfflineQueueIndex(queue.items.value, queue.currentIndex.value, repeatMode == RepeatMode.ALL, backward, ::playsFromStorage)
+
+    private fun playsFromStorage(song: SongItem): Boolean =
+        song.isLocal || DownloadManager.getLocalAudioPath(song.id) != null || SongCacheManager.getCachedFilePath(song.id) != null
 
     fun skipPrevious(
         fromListenTogether: Boolean = false,
@@ -4393,7 +4414,11 @@ object PlayerState {
         if (!fromListenTogether && deviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.PREVIOUS))) return
         if (!fromListenTogether && isListenTogetherGuest()) return
 
-        if ((isLiveStream || currentPos <= 3_000L) && previousIndex != null && skipToSavedSong(backward = true)) return
+        if ((isLiveStream || currentPos <= 3_000L) && previousIndex != null &&
+            skipToSavedSong(backward = true, startPlaying = player.wantsPlayback.takeIf { fromListenTogether || fromRemoteControl })
+        ) {
+            return
+        }
 
         val startPlaying =
             if (fromListenTogether || fromRemoteControl ||

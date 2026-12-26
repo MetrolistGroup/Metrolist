@@ -7,6 +7,7 @@ import io.ktor.client.plugins.api.createClientPlugin
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
+import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.io.IOException
@@ -24,6 +25,22 @@ fun ensureAllowedByOfflineMode(host: String) {
 suspend fun awaitOfflineModeAllowsInternet() {
     PlaybackNetworkStateStore.blocked.first { !it }
 }
+
+/** Runs [block], and ends it with an [OfflineModeException] as soon as offline mode blocks the internet. */
+suspend fun <T> endWhenOfflineModeBlocks(block: suspend () -> T): T =
+    coroutineScope {
+        if (PlaybackNetworkStateStore.blocked.value) throw OfflineModeException()
+        val watcher =
+            launch {
+                PlaybackNetworkStateStore.blocked.first { it }
+                throw OfflineModeException()
+            }
+        try {
+            block()
+        } finally {
+            watcher.cancel()
+        }
+    }
 
 internal fun isLocalNetworkHost(host: String): Boolean {
     val name = host.removeSurrounding("[", "]").lowercase()
