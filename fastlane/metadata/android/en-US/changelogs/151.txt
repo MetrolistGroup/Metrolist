@@ -1,9 +1,7 @@
 v13.6.2
-<ul>
-<li>Fixed playback issues from YouTube player changes</li>
-<li>Fixed playlist sync duplication and OOM crashes</li>
-<li>Improved automatic player configuration updates</li>
-<li>Support for updates and migration to the multiplatform app</li>
-<li>Android Auto voice search and radio queue improvements</li>
-<li>Fixed podcasts, crossfade timing, background linger, shuffle</li>
-</ul>
+- Fixed playback issues from YouTube player changes
+- Fixed playlist sync duplication and OOM crashes
+- Improved automatic player configuration updates
+- Support for updates and migration to the multiplatform app
+- Android Auto voice search and radio queue improvements
+- Fixed podcasts, crossfade timing, background linger, shuffle

@@ -1,9 +1,7 @@
 v13.4.2
 Maintenance mode: bug fixes and minor improvements only.
-<ul>
-<li>Fixed crashes, memory leaks, song uploads and playback</li>
-<li>EQ redesign and guided AutoEQ profile import</li>
-<li>Auto database backups before updates</li>
-<li>Improved Android Auto; Listen Together fix</li>
-<li>Account picker on login restored; lyrics fetch improvements</li>
-</ul>
+- Fixed crashes, memory leaks, song uploads and playback
+- EQ redesign and guided AutoEQ profile import
+- Auto database backups before updates
+- Improved Android Auto; Listen Together fix
+- Account picker on login restored; lyrics fetch improvements
