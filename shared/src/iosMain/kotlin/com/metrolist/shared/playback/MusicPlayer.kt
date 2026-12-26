@@ -723,6 +723,13 @@ class MusicPlayer internal constructor(
             SongMetadataState.revision.collect { updateNowPlayingInfo() }
         }
         scope.launch {
+            // AVPlayer loads live streams itself, outside the guarded HTTP client, and stops buffering once paused.
+            PlaybackNetworkStateStore.blocked.collect { blocked ->
+                val resource = _currentPlaybackResource.value
+                if (blocked && resource != null && !resource.isSabr && !resource.isDirectFile) pause()
+            }
+        }
+        scope.launch {
             combine(songQueue, currentMediaItemIndex) { _, _ -> Unit }.collect { sampleChanges.trySend(Unit) }
         }
         scope.launch {

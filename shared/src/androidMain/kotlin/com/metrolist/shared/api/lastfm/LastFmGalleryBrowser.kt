@@ -9,6 +9,7 @@ import android.webkit.WebSettings
 import android.webkit.WebView
 import android.webkit.WebViewClient
 import com.metrolist.shared.youtube.playback.AndroidContextProvider
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
@@ -27,6 +28,7 @@ object LastFmGalleryBrowser {
     @SuppressLint("SetJavaScriptEnabled")
     suspend fun load(url: String): String? {
         require(isLastFmUrl(url))
+        if (PlaybackNetworkStateStore.blocked.value) return null
         return withTimeoutOrNull(20.seconds) {
             mutex.withLock {
                 withContext(Dispatchers.Main.immediate) {

@@ -16,6 +16,7 @@ import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.desktop.utils.isLinuxWebKitAvailable
 import com.metrolist.desktop.utils.isWebKitGtkLibraryAvailable
 import com.metrolist.desktop.web.rememberDesktopBrowser
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -38,6 +39,7 @@ internal class LastFmArtistBrowser {
 
     suspend fun load(url: String): String? {
         require(isLastFmArtistUrl(url))
+        if (PlaybackNetworkStateStore.blocked.value) return null
         return withTimeoutOrNull(20_000L) {
             mutex.withLock {
                 withContext(Dispatchers.Main) {

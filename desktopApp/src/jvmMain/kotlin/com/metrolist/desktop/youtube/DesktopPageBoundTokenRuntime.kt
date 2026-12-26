@@ -21,6 +21,7 @@ import com.metrolist.innertubex.extraction.potoken.PAGE_BOUND_PO_TOKEN_SCRIPT
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.youtube.playback.DesktopPoTokenJavaScriptRuntime
 import com.metrolist.shared.youtube.playback.PAGE_BOUND_PO_TOKEN_USER_AGENT
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import io.github.kdroidfilter.webview.web.WebContent
 import io.github.kdroidfilter.webview.web.WebViewState
 import io.github.kdroidfilter.webview.web.rememberWebViewNavigator
@@ -269,6 +270,10 @@ fun DesktopPageBoundTokenHost(runtime: DesktopPageBoundTokenRuntime) {
         creationFailure?.let(runtime::failInitialization)
     }
     val hostRequested by runtime.hostRequested.collectAsState()
+    LaunchedEffect(runtime) {
+        // The page keeps its own connections, which the app's network guards cannot end.
+        PlaybackNetworkStateStore.blocked.collect { blocked -> if (blocked && runtime.hostRequested.value) runtime.reset() }
+    }
     if (!hostRequested || creationFailure != null || !runtime.available) return
     // Wry's native WebViews can survive disposal. Reuse one view and unload the attestation page on idle.
     DesktopPageBoundTokenView(runtime)

@@ -1,5 +1,6 @@
 package com.metrolist.shared.playback
 
+import com.metrolist.shared.network.ensureAllowedByOfflineMode
 import com.metrolist.shared.playback.ffmpeg.FFmpegFrameGrabber
 import com.metrolist.shared.playback.ffmpeg.Frame
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
@@ -37,6 +38,7 @@ import org.jetbrains.skia.ColorType
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageInfo
 import java.io.InputStream
+import java.net.URI
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
@@ -460,6 +462,8 @@ actual class VideoPlayer actual constructor(
         FFmpegFrameGrabber(url).apply {
             configureVideoDecoder()
             if (url.startsWith("http://") || url.startsWith("https://")) {
+                // FFmpeg opens the URL with its own network code.
+                ensureAllowedByOfflineMode(URI(url).host.orEmpty())
                 options["reconnect"] = "1"
                 options["reconnect_streamed"] = "1"
                 options["reconnect_delay_max"] = "5"
