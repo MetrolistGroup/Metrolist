@@ -5,6 +5,7 @@ import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import io.ktor.client.plugins.api.Send
 import io.ktor.client.plugins.api.createClientPlugin
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.coroutineScope
@@ -30,8 +31,9 @@ suspend fun awaitOfflineModeAllowsInternet() {
 suspend fun <T> endWhenOfflineModeBlocks(block: suspend () -> T): T =
     coroutineScope {
         if (PlaybackNetworkStateStore.blocked.value) throw OfflineModeException()
+        // Undispatched, so the watcher is active before the block runs.
         val watcher =
-            launch {
+            launch(start = CoroutineStart.UNDISPATCHED) {
                 PlaybackNetworkStateStore.blocked.first { it }
                 throw OfflineModeException()
             }

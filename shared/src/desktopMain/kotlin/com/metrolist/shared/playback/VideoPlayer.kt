@@ -467,7 +467,9 @@ actual class VideoPlayer actual constructor(
             configureVideoDecoder()
             if (url.startsWith("http://") || url.startsWith("https://")) {
                 // FFmpeg opens the URL with its own network code.
-                ensureAllowedByOfflineMode(URI(url).host.orEmpty())
+                val host = URI(url).host.orEmpty()
+                ensureAllowedByOfflineMode(host)
+                endsWhenOfflineModeBlocks = !isLocalNetworkHost(host)
                 options["reconnect"] = "1"
                 options["reconnect_streamed"] = "1"
                 options["reconnect_delay_max"] = "5"
