@@ -2121,7 +2121,6 @@
     <string name="no_device_connected">Ei yhdistettyjä laitteita</string>
     <string name="no_other_devices_nearby">Lähistöltä ei löydetty muita laitteita</string>
     <string name="no_device_found">Laitteita ei löytynyt</string>
-    <string name="no_compatible_devices">Google Cast-, FCast-, DLNA- tai Metrolist-yhteensopivia laiteita ei löytynyt.</string>
     <string name="playlist_order_original">Soittolistan järjestys</string>
     <string name="show_player_cast_button">Suoratoistopainike</string>
     <string name="show_player_video_button">Äänen ja videon valitsin</string>
