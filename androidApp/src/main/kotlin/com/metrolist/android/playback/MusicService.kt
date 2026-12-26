@@ -2034,6 +2034,10 @@ class MusicService :
         return startsNewRun || consecutiveFailureSkips < MAX_CONSECUTIVE_FAILURE_SKIPS
     }
 
+    private fun hasSongAfterCurrent(): Boolean =
+        player.currentMediaItemIndex.value < player.songQueue.value.lastIndex || Settings.shared.autoLoadMore ||
+            repeatMode.value == Player.REPEAT_MODE_ALL
+
     private suspend fun skipFailedTrackOrStop(error: Throwable?) {
         if (!canSkipFailedTrack()) {
             publishTerminalPlaybackError(error)
@@ -2348,7 +2352,7 @@ class MusicService :
                     positionMs = player::getRealtimePositionMs,
                     onReconnecting = { isReconnecting.value = it },
                     connectedStallLimitMs = {
-                        if (skipsFailedSongs() && canSkipFailedTrack()) {
+                        if (skipsFailedSongs() && canSkipFailedTrack() && hasSongAfterCurrent()) {
                             PlaybackNetworkRecovery.START_STALL_LIMIT_MS
                         } else {
                             PlaybackNetworkRecovery.INTERRUPTED_STALL_LIMIT_MS
