@@ -1,10 +1,8 @@
-<ul>
-<li>Mix (beta) blends playlist songs together like a DJ</li>
-<li>Songs start faster when signed out or on a free account</li>
-<li>Smoother app, better Android TV remote navigation</li>
-<li>Open Spotify and Apple Music links from search</li>
-<li>Pick your Home sections and reorder Speed Dial pins</li>
-<li>Save podcasts and translate lyrics with AI without an account</li>
-<li>Christmas and Palestine app icons</li>
-<li>Playback recovers after network failures; imports finish</li>
-</ul>
+• Mix (beta) blends playlist songs together like a DJ
+• Songs start faster when signed out or on a free account
+• Smoother app, better Android TV remote navigation
+• Open Spotify and Apple Music links from search
+• Pick your Home sections and reorder Speed Dial pins
+• Save podcasts and translate lyrics with AI without an account
+• Christmas and Palestine app icons
+• Playback recovers after network failures; imports finish
