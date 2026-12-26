@@ -1228,7 +1228,7 @@ fun ListCard(
     subtitleBadge: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        Modifier.fillMaxWidth().height(48.dp),
+        Modifier.fillMaxWidth().heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Artwork(

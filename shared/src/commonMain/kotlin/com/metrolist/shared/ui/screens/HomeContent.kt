@@ -880,7 +880,14 @@ private fun HomeGridShelf(
         if (useCards) {
             imageSize + gridCaptionHeight(isWide)
         } else {
-            maxOf(48.dp, with(LocalDensity.current) { 36.sp.toDp() })
+            with(LocalDensity.current) {
+                val titleLineHeight = MaterialTheme.typography.bodyMedium.lineHeight
+                val subtitleLineHeight = MaterialTheme.typography.labelSmall.lineHeight
+                maxOf(
+                    48.dp,
+                    titleLineHeight.toDp() + subtitleLineHeight.toDp() + 8.dp,
+                )
+            }
         }
 
     @Composable
@@ -1019,7 +1026,12 @@ private fun HomeMoodsShelf(
     isWide: Boolean = false,
 ) {
     val cardWidth = if (isWide) 240.dp else 185.dp
-    HomeGallery(shelf, 4, cardWidth, 52.dp, 5.dp, rowSpacing = 5.dp, isWide = isWide) { index, item ->
+    val moodTitleLineHeight = MaterialTheme.typography.titleSmall.lineHeight
+    val rowHeight =
+        with(LocalDensity.current) {
+            maxOf(52.dp, moodTitleLineHeight.toDp() + 8.dp)
+        }
+    HomeGallery(shelf, 4, cardWidth, rowHeight, 5.dp, rowSpacing = 5.dp, isWide = isWide) { index, item ->
         MoodsItem(item, index, shelf.items.size, cardWidth, isItemEnabled, onItemClick)
     }
 }
