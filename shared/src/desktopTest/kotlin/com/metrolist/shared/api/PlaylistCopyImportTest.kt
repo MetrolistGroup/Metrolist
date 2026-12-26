@@ -86,7 +86,11 @@ class PlaylistCopyImportTest {
 
                             else -> {
                                 creates++
-                                respond("{}", status = HttpStatusCode.Forbidden, headers = headers)
+                                if (creates > 1) {
+                                    respond("""{"playlistId":"PLconfirmed"}""", headers = headers)
+                                } else {
+                                    respond("{}", status = HttpStatusCode.Forbidden, headers = headers)
+                                }
                             }
                         }
                     },
@@ -173,6 +177,36 @@ class PlaylistCopyImportTest {
                 assertEquals(0, writer.save(adopted, approval).pending)
                 assertTrue(writer.pending().isEmpty())
                 assertEquals(1, creates)
+                assertEquals(0, adds)
+
+                // The server created this playlist, but the very first local write failed.
+                val manager = PlaylistImportManager(database, YouTubeRepository(tube))
+                database.useWriterConnection { connection ->
+                    connection.usePrepared(
+                        "CREATE TRIGGER reject_playlist BEFORE INSERT ON playlist BEGIN SELECT RAISE(ABORT, 'test'); END",
+                    ) { it.step() }
+                }
+                val partial =
+                    try {
+                        val failedCreate = manager.importVerbose("Confirmed", listOf(song), Destination.NewSynced)
+                        val failure = assertIs<PlaylistImportManager.IncompleteImportException>(failedCreate.exceptionOrNull())
+                        val creation = checkNotNull(failure.pendingCreation)
+                        assertFailsWith<Exception> { manager.recoverCreatedPlaylist(creation) }
+                        failure
+                    } finally {
+                        database.useWriterConnection { connection ->
+                            connection.usePrepared("DROP TRIGGER reject_playlist") { it.step() }
+                        }
+                    }
+                val pendingCreation = checkNotNull(partial.pendingCreation)
+                assertNull(database.dao().findPlaylistEntity("PLconfirmed"))
+                val restored = manager.recoverCreatedPlaylist(pendingCreation)
+                assertEquals(partial.playlist.id, restored.playlist.id)
+                assertEquals("PLconfirmed", restored.playlist.browseId)
+                assertEquals(restored.playlist.id, manager.recoverCreatedPlaylist(pendingCreation).playlist.id)
+                manager.importVerbose("Confirmed", listOf(song), restored).getOrThrow()
+                assertEquals(1, database.dao().checkInPlaylist(restored.playlist.id, song.id))
+                assertEquals(2, creates)
                 assertEquals(0, adds)
             } finally {
                 Settings.replaceSharedForTest(null)
