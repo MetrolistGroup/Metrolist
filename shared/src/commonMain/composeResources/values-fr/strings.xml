@@ -1686,6 +1686,7 @@
     <string name="cast_stream_unreachable">Le haut-parleur n'a pas demandé le flux audio. Vérifiez que votre pare-feu autorise les connexions de streaming entrantes provenant du haut-parleur et que les deux appareils se trouvent sur le même réseau.</string>
     <string name="cast_sonos_upnp_disabled">Sonos bloque Metrolist. Dans l'application Sonos, ouvrez Compte &gt; Confidentialité et sécurité &gt; Sécurité de la connexion, puis activez UPnP.</string>
     <string name="cast_receiver_taken_over">La diffusion s'est arrêtée car une autre lecture a démarré sur cette enceinte.</string>
+    <string name="sendspin_server">Serveur Sendspin</string>
     <string name="sendspin_pair_title">Appairer avec %1$s</string>
     <string name="sendspin_confirm_on_speaker">Lancez la procédure d'appairage sur l'enceinte, par exemple en appuyant sur son bouton d'appairage.</string>
     <string name="sendspin_speaker_message">L'enceinte dit : %1$s</string>
