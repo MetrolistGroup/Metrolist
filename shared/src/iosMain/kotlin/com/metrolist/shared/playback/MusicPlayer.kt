@@ -1415,7 +1415,7 @@ class MusicPlayer internal constructor(
             switchMs?.let { prepared.item.forwardPlaybackEndTime = crossfadeSwitchTime(it) }
             var committed = false
 
-            fun isBlocked() = prepared.capture == null && resource.networkUrl != null && PlaybackNetworkStateStore.blocked.value
+            fun isBlocked() = loadsFromInternet(resource, prepared.capture) && PlaybackNetworkStateStore.blocked.value
 
             fun isCurrent() = shouldCommit() && player === source && playbackInstanceId == instance && !isBlocked()
             try {
@@ -1558,10 +1558,18 @@ class MusicPlayer internal constructor(
         updateNowPlayingInfo()
     }
 
-    /** Drops items that AVPlayer loads itself, outside the guarded HTTP client. Play resolves the song again at the same position. */
+    /** Whether AVPlayer loads the item itself, outside the guarded HTTP client. */
+    private fun loadsFromInternet(
+        resource: PlaybackResource?,
+        capture: IosPlaybackCapture?,
+    ): Boolean = capture == null && resource?.networkUrl != null
+
+    /** Drops every item that [loadsFromInternet]. Play resolves the song again at the same position. */
     private fun releaseInternetItems() {
-        if (preparedPlayback?.let { it.capture == null && it.resource.networkUrl != null } == true) cancelPreparedPlayback()
-        if (playbackCapture != null || _currentPlaybackResource.value?.networkUrl == null) return
+        if (preparedPlayback?.let { loadsFromInternet(it.resource, it.capture) } == true) cancelPreparedPlayback()
+        if (fadingOut?.let { loadsFromInternet(it.resource, it.capture) } == true) finishFadeOut()
+        if (resourceReloadFallback?.let { loadsFromInternet(it.resource, it.capture) } == true) resourceReloadFallback = null
+        if (!loadsFromInternet(_currentPlaybackResource.value, playbackCapture)) return
         pause()
         resourceReloadGeneration++
         isResourceReloadSeekPending = false
