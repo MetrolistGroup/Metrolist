@@ -42,7 +42,6 @@ import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.viewmodels.currentLibraryAccountKey
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
@@ -424,9 +423,7 @@ class RemoteApi(
     // cancels the edit but not this request, and YouTube may already have applied the edit.
     private suspend fun playlistEdit(block: suspend () -> Result<Unit>): Result<Unit> =
         try {
-            currentCoroutineContext().ensureActive()
-            // Once sent, an edit has to be stored too, even if the server stops meanwhile. No further edit starts then.
-            val result = withContext(NonCancellable) { block() }
+            val result = block()
             if (result.exceptionOrNull() is PlaylistEditUnconfirmedException) unconfirmedEdit("Something failed") else result
         } catch (e: CancellationException) {
             currentCoroutineContext().ensureActive()

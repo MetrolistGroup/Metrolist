@@ -250,7 +250,8 @@ private suspend fun storeEdit(
     block: suspend () -> Unit,
 ) {
     try {
-        block()
+        // YouTube Music has answered, so the stored copy has to follow even if the caller is cancelled now.
+        if (appliedOnYouTube) withContext(NonCancellable) { block() } else block()
     } catch (e: CancellationException) {
         throw e
     } catch (e: Exception) {
@@ -386,7 +387,7 @@ private suspend fun removeRemoteOccurrences(
         }
         if (itemIds.isNotEmpty()) {
             attempt.unconfirmed?.let { if (!attempt.sentIds.containsAll(itemIds)) throw it }
-            attempt.sentIds = itemIds
+            attempt.sentIds += itemIds
             val error =
                 repository
                     .removePlaylistSongs(remoteId, itemIds.map { it to songId }, removeUnavailablePlaylist, session)
