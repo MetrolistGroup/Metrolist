@@ -2098,7 +2098,6 @@
     <string name="no_device_connected">Cap dispositiu connectat</string>
     <string name="no_other_devices_nearby">No hi ha altres dispositius a prop</string>
     <string name="no_device_found">No s’ha trobat cap dispositiu</string>
-    <string name="no_compatible_devices">No s’ha trobat cap dispositiu compatible amb Google Cast, FCast, DLNA o Metrolist.</string>
     <string name="playlist_order_original">Ordre de la llista</string>
     <string name="album_order_original">Ordre de l’àlbum</string>
     <string name="show_player_cast_button">Mostra el botó de transmissió</string>
