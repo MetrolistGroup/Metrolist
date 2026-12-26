@@ -127,6 +127,7 @@ fun IosPlaylistImportSettings(
     var coverUrl by remember { mutableStateOf<String?>(null) }
     var provider by remember { mutableStateOf<ImportSourceType?>(null) }
     var destination by remember { mutableStateOf<PlaylistImportManager.Destination>(PlaylistImportManager.Destination.NewLocal) }
+    var pendingCreation by remember { mutableStateOf<PlaylistImportManager.PendingCreation?>(null) }
     var retry by remember { mutableStateOf<ImportProgressState.Completed?>(null) }
     var progress by remember { mutableStateOf<ImportProgressState>(ImportProgressState.Idle) }
     var operation by remember { mutableStateOf<Job?>(null) }
@@ -153,6 +154,7 @@ fun IosPlaylistImportSettings(
                 val currentJob = currentCoroutineContext()[Job]
                 tracks = emptyList()
                 retry = null
+                pendingCreation = null
                 pendingCsv = null
                 provider = null
                 sourceYouTubePlaylistId = null
@@ -227,9 +229,18 @@ fun IosPlaylistImportSettings(
         target: PlaylistImportManager.Destination,
         skipDuplicateCheck: Boolean = false,
     ) {
-        fun keepPartialPlaylist(playlist: PlaylistEntity) {
+        fun keepPartialPlaylist(
+            playlist: PlaylistEntity,
+            creation: PlaylistImportManager.PendingCreation?,
+        ) {
             if (target == PlaylistImportManager.Destination.NewLocal || target == PlaylistImportManager.Destination.NewSynced) {
-                destination = PlaylistImportManager.Destination.EXISTING(playlist)
+                pendingCreation = creation
+                destination =
+                    if (creation == null) {
+                        PlaylistImportManager.Destination.EXISTING(playlist)
+                    } else {
+                        PlaylistImportManager.Destination.NewSynced
+                    }
                 sourceYouTubePlaylistId = null
             }
         }
@@ -241,8 +252,18 @@ fun IosPlaylistImportSettings(
                 val currentJob = checkNotNull(currentCoroutineContext()[Job])
                 PlaylistImportStatusManager.attachJob(statusId, currentJob)
                 try {
+                    val creation = pendingCreation
+                    val resolvedTarget =
+                        if (creation != null && target == PlaylistImportManager.Destination.NewSynced) {
+                            manager.recoverCreatedPlaylist(creation).also {
+                                destination = it
+                                pendingCreation = null
+                            }
+                        } else {
+                            target
+                        }
                     if (!skipDuplicateCheck) {
-                        val existing = UnifiedPlaylistImporter.checkForDuplicate(database, title, target)
+                        val existing = UnifiedPlaylistImporter.checkForDuplicate(database, title, resolvedTarget)
                         if (existing != null) {
                             duplicate = existing
                             PlaylistImportStatusManager.clear(statusId)
@@ -255,7 +276,7 @@ fun IosPlaylistImportSettings(
                                 manager,
                                 title,
                                 tracks,
-                                target,
+                                resolvedTarget,
                                 provider,
                                 sourceYouTubePlaylistId,
                                 coverUrl,
@@ -267,12 +288,15 @@ fun IosPlaylistImportSettings(
                     // Keep the partial result visible until retry or dismissal. A queued link
                     // may replace it only once no source tracks are left to decide on.
                     tracks = completed.unresolvedTracks
+                    pendingCreation = null
                     retry = completed.takeIf { it.unresolvedTracks.isNotEmpty() }
                     completed.retryDestination?.let { destination = it }
                     sourceYouTubePlaylistId = null
                 } catch (error: CancellationException) {
                     if (operation === currentJob) {
-                        if (error is PlaylistImportManager.CancelledImportException) keepPartialPlaylist(error.playlist)
+                        if (error is PlaylistImportManager.CancelledImportException) {
+                            keepPartialPlaylist(error.playlist, error.pendingCreation)
+                        }
                         if (progress !is ImportProgressState.Cancelled) progress = ImportProgressState.Idle
                     }
                     if (progress !is ImportProgressState.Cancelled) PlaylistImportStatusManager.clear(statusId)
@@ -280,7 +304,9 @@ fun IosPlaylistImportSettings(
                     if (operation ===
                         currentJob
                     ) {
-                        if (error is PlaylistImportManager.IncompleteImportException) keepPartialPlaylist(error.playlist)
+                        if (error is PlaylistImportManager.IncompleteImportException) {
+                            keepPartialPlaylist(error.playlist, error.pendingCreation)
+                        }
                         val failed =
                             ImportProgressState.Failed(
                                 error.message.orEmpty(),
@@ -394,6 +420,7 @@ fun IosPlaylistImportSettings(
                 onClick = {
                     tracks = emptyList()
                     retry = null
+                    pendingCreation = null
                     progress = ImportProgressState.Idle
                 },
                 enabled = operation == null,

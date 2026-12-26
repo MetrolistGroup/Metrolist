@@ -13,6 +13,7 @@ import com.metrolist.shared.db.entities.PlaylistSongMap
 import com.metrolist.shared.db.entities.SongArtistMap
 import com.metrolist.shared.db.entities.SongEntity
 import com.metrolist.shared.db.entities.toSongItem
+import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.favorites
 import com.metrolist.shared.generated.resources.import_source_youtube_music
@@ -179,6 +180,32 @@ class PlaylistImportManager(
             }
         check(isCurrentReviewAccount(review.account))
         return ids
+    }
+
+    // Only a confirmed create whose first local write failed can restore a missing playlist.
+    // A normal existing destination may have been deliberately deleted.
+    internal suspend fun recoverCreatedPlaylist(creation: PendingCreation): Destination.EXISTING {
+        val playlist = creation.playlist
+        val browseId = checkNotNull(playlist.browseId)
+        repository.checkPlaylistSession(creation.session)
+        check(repository.canManagePlaylists())
+        val size = remoteSongCounts(browseId).values.sum()
+        return database.withDatabaseTransaction {
+            repository.checkPlaylistSession(creation.session)
+            val dao = database.dao()
+            val existing = dao.findPlaylistEntity(browseId)
+            val target =
+                if (existing == null) {
+                    check(dao.findPlaylistEntity(playlist.id) == null)
+                    dao.insert(playlist.copy(remoteSongCount = size))
+                    currentDestination(playlist)
+                } else {
+                    check(existing.isEditable && !existing.isLocal && existing.browseId?.removePrefix("VL") == browseId)
+                    existing
+                }
+            repository.checkPlaylistSession(creation.session)
+            Destination.EXISTING(target)
+        }
     }
 
     private suspend fun currentDestination(playlist: PlaylistEntity): PlaylistEntity =
@@ -386,6 +413,7 @@ class PlaylistImportManager(
         var importedSongCount = 0
         var remoteBatchChanged = false
         var resumablePlaylist: PlaylistEntity? = null
+        var pendingCreation: PendingCreation? = null
         return try {
             if (name.isBlank()) throw ImportException(ImportErrorKey.EmptyInput)
             if (songs.isEmpty()) throw ImportException(ImportErrorKey.NoTracksToImport)
@@ -501,6 +529,7 @@ class PlaylistImportManager(
             val remoteId = playlist.browseId?.removePrefix("VL")?.takeUnless { playlist.isLocal }
             if (destination !is Destination.EXISTING) recovery?.onPlaylistCreated?.invoke(playlist)
             resumablePlaylist = playlist.takeIf { remoteId != null || destination is Destination.EXISTING }
+            if (destination == Destination.NewSynced && recovery == null) pendingCreation = PendingCreation(playlist, session)
             val remoteTokens = if (recovery != null && remoteId != null) mutableMapOf<String, String>() else null
             val remoteCounts =
                 if (shouldLoadRemotePlaylistSongs(remoteId, createdRemotePlaylistId)) {
@@ -542,6 +571,7 @@ class PlaylistImportManager(
                     playlist = currentDestination(playlist)
                 } else {
                     database.dao().upsert(playlist)
+                    pendingCreation = null
                     recovery?.onRemotePlaylistStored?.invoke()
                 }
                 val originalRemoteCounts = remoteCounts.toMap()
@@ -650,7 +680,7 @@ class PlaylistImportManager(
             Result.success(ImportResult(playlist, importedSongCount))
         } catch (error: CancellationException) {
             val partial = resumablePlaylist
-            if (partial != null) throw CancelledImportException(partial, importedSongCount, error)
+            if (partial != null) throw CancelledImportException(partial, importedSongCount, error, pendingCreation)
             throw error
         } catch (error: Exception) {
             val partial = resumablePlaylist
@@ -661,6 +691,7 @@ class PlaylistImportManager(
                         importedSongCount = importedSongCount,
                         failedSongCount = (importSongs.size - importedSongCount).coerceAtLeast(1),
                         cause = error,
+                        pendingCreation = pendingCreation,
                     )
                 } else {
                     error
@@ -853,10 +884,16 @@ class PlaylistImportManager(
         val importedSongCount: Int,
     )
 
+    class PendingCreation internal constructor(
+        internal val playlist: PlaylistEntity,
+        internal val session: PlaybackTrackingSession,
+    )
+
     class CancelledImportException(
         val playlist: PlaylistEntity,
         val importedSongCount: Int,
         override val cause: CancellationException,
+        internal val pendingCreation: PendingCreation? = null,
     ) : CancellationException("Playlist import cancelled")
 
     class IncompleteImportException(
@@ -864,6 +901,7 @@ class PlaylistImportManager(
         val importedSongCount: Int,
         val failedSongCount: Int,
         cause: Throwable?,
+        internal val pendingCreation: PendingCreation? = null,
     ) : Exception(cause?.message, cause)
 
     class ImportRecovery(
