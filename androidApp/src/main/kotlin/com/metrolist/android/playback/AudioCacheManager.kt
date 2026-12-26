@@ -296,6 +296,7 @@ class AudioCacheManager(
     private val client: OkHttpClient = sharedOkHttpClient,
 ) {
     private val downloadedArtwork = DownloadedArtwork(context)
+    private val transferExports = DownloadExportStore(File(context.filesDir, "download-exports.json"))
     private val activeDownloads = mutableSetOf<String>()
     private val temporaryAudioIds = AtomicLong(0L)
     private val activeAudioFiles = mutableSetOf<File>()
@@ -698,7 +699,11 @@ class AudioCacheManager(
                 AutomixCache.size(context.cacheDir)
         }
 
-    suspend fun getDownloadSizeBytes(): Long = withContext(Dispatchers.IO) { database.dao().cachedAudioSize(KIND_DOWNLOAD) }
+    suspend fun getDownloadSizeBytes(): Long =
+        withContext(Dispatchers.IO) {
+            val downloadIds = database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD).mapTo(mutableSetOf()) { it.songId }
+            database.dao().cachedAudioSize(KIND_DOWNLOAD) + transferExports.totalBytesFor(downloadIds)
+        }
 
     suspend fun clearCache(): Boolean =
         withContext(Dispatchers.IO) {
@@ -755,6 +760,14 @@ class AudioCacheManager(
             Timber.tag(TAG).w("Could not delete audio songId=%s", entry.songId)
             return false
         }
+        if (entry.kind == KIND_DOWNLOAD) {
+            val exportPath = transferExports.get(entry.songId)?.path
+            if (exportPath != null && exportPath != entry.filePath && !deleteAudio(exportPath)) {
+                Timber.tag(TAG).w("Could not delete exported audio songId=%s", entry.songId)
+                return false
+            }
+            transferExports.remove(entry.songId)
+        }
         removeEntry(entry)
         return true
     }
@@ -784,10 +797,19 @@ class AudioCacheManager(
             DirectPlaybackCache.reconcileDirectory(playbackCaptureDirectory(context))
             listOf(KIND_CACHE, KIND_DOWNLOAD).forEach { kind ->
                 database.dao().cachedAudioByLastAccessed(kind).forEach { candidate ->
+                    val candidateExportPath = if (kind == KIND_DOWNLOAD) transferExports.get(candidate.songId)?.path else null
                     if (audioMissing(candidate.filePath)) {
                         storageLock.song(candidate.songId) {
                             val entry = database.dao().cachedAudio(candidate.songId) ?: return@song
                             if (entry == candidate && audioMissing(entry.filePath)) deleteEntry(entry)
+                        }
+                    } else if (candidateExportPath != null && audioMissing(candidateExportPath)) {
+                        storageLock.song(candidate.songId) {
+                            val entry = database.dao().cachedAudio(candidate.songId) ?: return@song
+                            val entryExportPath = transferExports.get(entry.songId)?.path
+                            if (entry == candidate && entryExportPath != null && audioMissing(entryExportPath)) {
+                                transferExports.remove(entry.songId)
+                            }
                         }
                     }
                 }
@@ -796,6 +818,8 @@ class AudioCacheManager(
             migrateDownloadsToConfiguredLocation()
             storageLock.all {
                 listOf(KIND_CACHE, KIND_DOWNLOAD).forEach { sweepInternalAudio(it) }
+                val downloadIds = database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD).mapTo(mutableSetOf()) { it.songId }
+                transferExports.pruneMissing(downloadIds)
                 pruneDownloadedArtwork()
             }
             // Fail the audit so the next startup retries the remaining legacy downloads.
@@ -804,8 +828,14 @@ class AudioCacheManager(
 
     private suspend fun sweepInternalAudio(kind: String): Boolean {
         val indexed =
-            database.dao().cachedAudio().first().mapNotNullTo(mutableSetOf()) {
-                if (isContentUri(it.filePath)) null else runCatching { File(it.filePath).canonicalFile }.getOrNull()
+            (
+                database
+                    .dao()
+                    .cachedAudio()
+                    .first()
+                    .map { it.filePath } + transferExports.allPaths()
+            ).mapNotNullTo(mutableSetOf()) {
+                if (isContentUri(it)) null else runCatching { File(it).canonicalFile }.getOrNull()
             }
         val exportName = if (kind == KIND_DOWNLOAD) "download-export" else "cache-export"
         val directories = listOf(internalDirectory(kind), File(context.cacheDir, exportName))
@@ -1013,99 +1043,192 @@ class AudioCacheManager(
     suspend fun migrateDownloadsToConfiguredLocation() =
         withContext(Dispatchers.IO) {
             storageLock.all {
+                val exportFormat = normalizeDownloadFormat(Settings.shared.downloadExportFormat)
+                val keepOriginal = exportFormat != DOWNLOAD_FORMAT_AUTO && Settings.shared.downloadFormatCopyOnly
                 var failure: Exception? = null
                 database.dao().cachedAudioByLastAccessed(KIND_DOWNLOAD).forEach { entry ->
-                    val targetCustom = isCustom(KIND_DOWNLOAD)
-                    val targetShared = isShared(KIND_DOWNLOAD)
-                    val alreadyMigrated =
-                        when {
-                            targetCustom -> {
-                                audioBelongsToTree(entry.filePath, Settings.shared.customDownloadPath)
-                            }
-
-                            targetShared -> {
-                                (isContentUri(entry.filePath) && entry.cacheLocation == audioLocation(KIND_DOWNLOAD)) ||
-                                    (
-                                        Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
-                                            File(entry.filePath).parentFile == sharedMediaDirectory(KIND_DOWNLOAD)
-                                    )
-                            }
-
-                            else -> {
-                                LegacyAudioFile.fromPath(context, entry.filePath) != null ||
-                                    (!isContentUri(entry.filePath) && File(entry.filePath).parentFile == internalDirectory(KIND_DOWNLOAD))
-                            }
-                        }
-                    if (alreadyMigrated) return@forEach
-
-                    val safeId = entry.songId.replace(UNSAFE_FILE_ID_CHARACTER, "_")
-                    val tempDir = File(context.cacheDir, "download-export").also(File::mkdirs)
-                    val copiedFile = File(tempDir, "$safeId.migrate.tmp")
                     try {
-                        copyAudioTo(entry.filePath, copiedFile)
-                        check(copiedFile.length() >= MIN_AUDIO_BYTES) { "Downloaded audio is too small" }
-                        val (sourceFile, mimeType) =
-                            prepareStoredAudio(
-                                copiedFile,
-                                entry.mimeType,
-                                publicStorage = targetShared || targetCustom,
-                                metadata =
-                                    AudioExportMetadata(
-                                        entry.title,
-                                        entry.artist,
-                                        entry.album,
-                                        artwork =
-                                            if (targetShared || targetCustom) downloadedArtwork.exportArtwork(entry.thumbnailUrl) else null,
-                                    ),
-                            )
-
-                        val extension = extensionForMimeType(mimeType)
-                        val baseName = downloadFileBaseName(entry.artist, entry.title, safeId)
-                        publishStoredAudio(entry, {
-                            when {
-                                targetCustom -> {
-                                    publishCustomAudio(sourceFile, "$baseName$extension", mimeType)
-                                }
-
-                                targetShared -> {
-                                    publishSharedAudio(
-                                        sourceFile,
-                                        "$baseName$extension",
-                                        mimeType,
-                                        entry.title,
-                                        entry.artist,
-                                        entry.album,
-                                    )
-                                }
-
-                                else -> {
-                                    moveAudioToDirectory(sourceFile, internalDirectory(KIND_DOWNLOAD), "$safeId$extension")
-                                }
-                            }
-                        }) { storedPath ->
-                            database.dao().upsert(
-                                entry.copy(
-                                    filePath = storedPath,
-                                    mimeType = mimeType,
-                                    fileSize = audioSize(storedPath).takeIf { it >= 0 } ?: entry.fileSize,
-                                    cacheLocation = audioLocation(KIND_DOWNLOAD),
-                                ),
-                            )
+                        when {
+                            keepOriginal && transferExports.get(entry.songId) != null -> migrateTransferCopy(entry)
+                            keepOriginal -> Unit
+                            else -> migratePlaybackDownload(entry, exportFormat)
                         }
                     } catch (cancelled: CancellationException) {
                         throw cancelled
                     } catch (error: Exception) {
                         Timber.tag(TAG).w(error, "Failed to migrate download songId=%s", entry.songId)
                         if (failure == null) failure = error
-                    } finally {
-                        copiedFile.delete()
-                        File(tempDir, "$safeId.migrate.opus.tmp").delete()
-                        File(tempDir, "$safeId.migrate.m4a.tmp").delete()
                     }
                 }
                 failure?.let { throw it }
             }
         }
+
+    private suspend fun migrateTransferCopy(entry: CachedAudioEntity) {
+        val exportRecord = transferExports.get(entry.songId) ?: return
+        val exportPath = exportRecord.path
+        if (audioMissing(exportPath)) {
+            transferExports.remove(entry.songId)
+            return
+        }
+        val targetLocation = downloadExportLocation()
+        val targetCustom = isCustom(KIND_DOWNLOAD)
+        val destinationMatches =
+            exportRecord.location == targetLocation &&
+                (!targetCustom || audioBelongsToTree(exportPath, Settings.shared.customDownloadPath))
+        if (destinationMatches) return
+
+        val mimeType = exportRecord.mimeType ?: "application/octet-stream"
+        val safeId = entry.songId.replace(UNSAFE_FILE_ID_CHARACTER, "_")
+        val tempDir = File(context.cacheDir, "download-export").also(File::mkdirs)
+        val copiedFile = File(tempDir, "$safeId.migrate-export.tmp")
+        try {
+            copyAudioTo(exportPath, copiedFile)
+            check(copiedFile.length() >= MIN_AUDIO_BYTES) { "Exported audio is too small" }
+            val extension = extensionForMimeType(mimeType)
+            val baseName = downloadFileBaseName(entry.artist, entry.title, safeId)
+            withContext(NonCancellable) {
+                val publication =
+                    publishTransferAudio(
+                        copiedFile,
+                        "$baseName$extension",
+                        mimeType,
+                        entry.title,
+                        entry.artist,
+                        entry.album,
+                    )
+                val previousExportPath = transferExports.get(entry.songId)?.path
+                val persisted = transferExports.put(entry.songId, publication)
+                if (!persisted) {
+                    if (publication.path != previousExportPath) deleteAudio(publication.path)
+                    error("Could not persist download export index")
+                }
+                if (previousExportPath != null && previousExportPath != publication.path && !deleteAudio(previousExportPath)) {
+                    Timber.tag(TAG).w("Could not remove previous exported audio songId=%s", entry.songId)
+                }
+            }
+        } finally {
+            copiedFile.delete()
+        }
+    }
+
+    private suspend fun migratePlaybackDownload(
+        entry: CachedAudioEntity,
+        exportFormat: String,
+    ) {
+        val targetCustom = isCustom(KIND_DOWNLOAD)
+        val targetShared = isShared(KIND_DOWNLOAD)
+        val shouldExport = exportFormat != DOWNLOAD_FORMAT_AUTO || targetShared || targetCustom
+        val alreadyMigrated =
+            when {
+                targetCustom -> {
+                    audioBelongsToTree(entry.filePath, Settings.shared.customDownloadPath)
+                }
+
+                targetShared -> {
+                    (isContentUri(entry.filePath) && entry.cacheLocation == audioLocation(KIND_DOWNLOAD)) ||
+                        (
+                            Build.VERSION.SDK_INT < Build.VERSION_CODES.Q &&
+                                File(entry.filePath).parentFile == sharedMediaDirectory(KIND_DOWNLOAD)
+                        )
+                }
+
+                else -> {
+                    LegacyAudioFile.fromPath(context, entry.filePath) != null ||
+                        (!isContentUri(entry.filePath) && File(entry.filePath).parentFile == internalDirectory(KIND_DOWNLOAD))
+                }
+            }
+        if (alreadyMigrated) {
+            // When switching back to AUTO mode, preserve existing export copies
+            // that were created under a different format setting.
+            val exportPath = transferExports.get(entry.songId)?.path
+            if (exportPath != null && exportPath != entry.filePath && !audioMissing(exportPath)) {
+                // Export copy exists and is still valid - keep it for now.
+                // It will be cleaned up when the download is explicitly deleted.
+            } else {
+                // No valid export copy - clean up stale records
+                withContext(NonCancellable) {
+                    transferExports.remove(entry.songId)
+                    if (exportPath != null && exportPath != entry.filePath && !deleteAudio(exportPath)) {
+                        Timber.tag(TAG).w("Could not remove stale exported audio songId=%s", entry.songId)
+                    }
+                }
+            }
+            return
+        }
+
+        val safeId = entry.songId.replace(UNSAFE_FILE_ID_CHARACTER, "_")
+        val tempDir = File(context.cacheDir, "download-export").also(File::mkdirs)
+        val copiedFile = File(tempDir, "$safeId.migrate.tmp")
+        try {
+            copyAudioTo(entry.filePath, copiedFile)
+            check(copiedFile.length() >= MIN_AUDIO_BYTES) { "Downloaded audio is too small" }
+            val (sourceFile, mimeType) =
+                prepareStoredAudio(
+                    copiedFile,
+                    entry.mimeType,
+                    publicStorage = targetShared || targetCustom,
+                    metadata =
+                        AudioExportMetadata(
+                            entry.title,
+                            entry.artist,
+                            entry.album,
+                            artwork = if (shouldExport) downloadedArtwork.exportArtwork(entry.thumbnailUrl) else null,
+                        ),
+                    exportFormat = exportFormat,
+                )
+
+            val extension = extensionForMimeType(mimeType)
+            val baseName = downloadFileBaseName(entry.artist, entry.title, safeId)
+            val previousExportPath = transferExports.get(entry.songId)?.path
+            val storedPath =
+                publishStoredAudio(entry, {
+                    when {
+                        targetCustom -> {
+                            publishCustomAudio(sourceFile, "$baseName$extension", mimeType)
+                        }
+
+                        targetShared -> {
+                            publishSharedAudio(
+                                sourceFile,
+                                "$baseName$extension",
+                                mimeType,
+                                entry.title,
+                                entry.artist,
+                                entry.album,
+                            )
+                        }
+
+                        else -> {
+                            moveAudioToDirectory(sourceFile, internalDirectory(KIND_DOWNLOAD), "$safeId$extension")
+                        }
+                    }
+                }) { storedPath ->
+                    database.dao().upsert(
+                        entry.copy(
+                            filePath = storedPath,
+                            mimeType = mimeType,
+                            fileSize = audioSize(storedPath).takeIf { it >= 0 } ?: entry.fileSize,
+                            cacheLocation = audioLocation(KIND_DOWNLOAD),
+                        ),
+                    )
+                }
+            if (previousExportPath != null) {
+                withContext(NonCancellable) {
+                    transferExports.remove(entry.songId)
+                    if (previousExportPath != storedPath && !deleteAudio(previousExportPath)) {
+                        Timber.tag(TAG).w("Could not remove previous exported audio songId=%s", entry.songId)
+                    }
+                }
+            }
+        } finally {
+            copiedFile.delete()
+            File(tempDir, "$safeId.migrate.opus.tmp").delete()
+            File(tempDir, "$safeId.migrate.m4a.tmp").delete()
+            File(tempDir, "$safeId.migrate.mp3.tmp").delete()
+            File(tempDir, "$safeId.migrate.aac.tmp").delete()
+        }
+    }
 
     fun cacheDirectory(): File = audioDirectory(KIND_CACHE)
 
@@ -1161,6 +1284,16 @@ class AudioCacheManager(
         cacheMayPublish: () -> Boolean = { true },
         promoteCache: Boolean = false,
     ) {
+        val exportFormat =
+            if (kind == KIND_DOWNLOAD) {
+                normalizeDownloadFormat(Settings.shared.downloadExportFormat)
+            } else {
+                DOWNLOAD_FORMAT_AUTO
+            }
+        val transferCopy =
+            kind == KIND_DOWNLOAD &&
+                exportFormat != DOWNLOAD_FORMAT_AUTO &&
+                Settings.shared.downloadFormatCopyOnly
         val existing = database.dao().cachedAudio(song.id)
         if (existing?.kind == kind) {
             val available =
@@ -1180,10 +1313,10 @@ class AudioCacheManager(
         }
         if (kind == KIND_CACHE && existing?.kind == KIND_DOWNLOAD && audioAvailable(existing.filePath, readSpanProbe = true)) return
 
-        val cacheDir = audioDirectory(kind)
+        val cacheDir = if (transferCopy) internalDirectory(KIND_DOWNLOAD) else audioDirectory(kind)
         val safeId = song.id.replace(UNSAFE_FILE_ID_CHARACTER, "_")
         val tempDir =
-            if (isShared(kind) || isCustom(kind)) {
+            if (transferCopy || isShared(kind) || isCustom(kind)) {
                 File(context.cacheDir, if (kind == KIND_DOWNLOAD) "download-export" else "cache-export")
             } else {
                 cacheDir
@@ -1193,7 +1326,18 @@ class AudioCacheManager(
         val tempName = "$safeId-${temporaryAudioIds.incrementAndGet()}"
         val tempFile = File(tempDir, "$tempName.tmp")
         val temporaryFiles =
-            listOf(tempFile, File(tempDir, "$tempName.opus.tmp"), File(tempDir, "$tempName.m4a.tmp")).map { it.canonicalFile }
+            listOf(
+                tempFile,
+                File(tempDir, "$tempName.opus.tmp"),
+                File(tempDir, "$tempName.m4a.tmp"),
+                File(tempDir, "$tempName.mp3.tmp"),
+                File(tempDir, "$tempName.aac.tmp"),
+                File(tempDir, "$tempName.export.tmp"),
+                File(tempDir, "$tempName.export.opus.tmp"),
+                File(tempDir, "$tempName.export.m4a.tmp"),
+                File(tempDir, "$tempName.export.mp3.tmp"),
+                File(tempDir, "$tempName.export.aac.tmp"),
+            ).map { it.canonicalFile }
         synchronized(activeAudioFiles) { activeAudioFiles.addAll(temporaryFiles) }
 
         try {
@@ -1265,80 +1409,166 @@ class AudioCacheManager(
                     throw DownloadTransferException(e)
                 }
 
+            val playbackFormat = if (transferCopy) DOWNLOAD_FORMAT_AUTO else exportFormat
+            val needsArtwork =
+                transferCopy || playbackFormat != DOWNLOAD_FORMAT_AUTO || isShared(kind) || isCustom(kind)
+            val artistName = song.artists.joinToString(", ") { it.name }
+            val displayArtist = artistName.ifBlank { getString(Res.string.unknown_artist) }
+            val metadata =
+                AudioExportMetadata(
+                    song.title,
+                    artistName,
+                    song.album?.name,
+                    artwork = if (needsArtwork) downloadedArtwork.exportArtwork(song.thumbnail) else null,
+                )
             val (sourceFile, storedMimeType) =
                 prepareStoredAudio(
                     tempFile,
                     mimeType,
-                    publicStorage = isShared(kind) || isCustom(kind),
-                    metadata =
-                        AudioExportMetadata(
-                            song.title,
-                            song.artists.joinToString(", ") { it.name },
-                            song.album?.name,
-                            artwork = if (isShared(kind) || isCustom(kind)) downloadedArtwork.exportArtwork(song.thumbnail) else null,
-                        ),
+                    publicStorage = !transferCopy && (isShared(kind) || isCustom(kind)),
+                    metadata = metadata,
+                    exportFormat = playbackFormat,
+                    isCancelled = { control?.isCancelled == true },
                 )
 
             currentCoroutineContext().ensureActive()
             control?.awaitIfPaused()
             check(control?.isCancelled != true) { "Download cancelled" }
             val sourceBytes = sourceFile.length()
+            val transferSource: Pair<File, String?>? =
+                if (transferCopy) {
+                    val exportInput = File(tempDir, "$tempName.export.tmp")
+                    sourceFile.copyTo(exportInput, overwrite = true)
+                    val (exportFile, exportMimeType) =
+                        prepareStoredAudio(
+                            exportInput,
+                            storedMimeType,
+                            publicStorage = isShared(KIND_DOWNLOAD) || isCustom(KIND_DOWNLOAD),
+                            metadata = metadata,
+                            exportFormat = exportFormat,
+                            isCancelled = { control?.isCancelled == true },
+                        )
+                    currentCoroutineContext().ensureActive()
+                    control?.awaitIfPaused()
+                    check(control?.isCancelled != true) { "Download cancelled" }
+                    exportFile to exportMimeType
+                } else {
+                    null
+                }
             val publish: suspend () -> String = {
                 val extension = extensionForMimeType(storedMimeType)
-                val baseName = if (kind == KIND_DOWNLOAD && (isShared(kind) || isCustom(kind))) downloadFileBaseName(song) else safeId
+                val baseName =
+                    if (kind == KIND_DOWNLOAD && !transferCopy && (isShared(kind) || isCustom(kind))) {
+                        downloadFileBaseName(song)
+                    } else {
+                        safeId
+                    }
+                val previousExportPath = if (kind == KIND_DOWNLOAD) transferExports.get(song.id)?.path else null
+                var transferPublication: DownloadExportRecord? = null
                 val storedPath =
-                    publishStoredAudio(existing, {
-                        if (kind == KIND_DOWNLOAD && isShared(kind)) {
-                            publishSharedAudio(
-                                sourceFile,
-                                "$baseName$extension",
-                                storedMimeType,
-                                song.title,
-                                song.artists.joinToString(", ") {
-                                    it.name
-                                },
-                                song.album?.name,
-                            )
-                        } else if (kind == KIND_DOWNLOAD && isCustom(kind)) {
-                            publishCustomAudio(
-                                sourceFile,
-                                "$baseName$extension",
-                                storedMimeType,
-                            )
-                        } else {
-                            moveAudioToDirectory(sourceFile, cacheDir, "$baseName$extension")
+                    try {
+                        transferSource?.let { (exportFile, exportMimeType) ->
+                            transferPublication =
+                                publishTransferAudio(
+                                    exportFile,
+                                    "${downloadFileBaseName(song)}${extensionForMimeType(exportMimeType)}",
+                                    exportMimeType,
+                                    song.title,
+                                    artistName,
+                                    song.album?.name,
+                                )
                         }
-                    }) { path ->
-                        val now = System.currentTimeMillis()
-                        val storedBytes = audioSize(path).takeIf { it >= 0 } ?: sourceBytes
-                        val artist = song.artists.joinToString(", ") { it.name }.ifBlank { getString(Res.string.unknown_artist) }
-                        database.withDatabaseTransaction {
-                            database.dao().upsertHistorySong(song)
-                            database.dao().upsert(
-                                CachedAudioEntity(
-                                    songId = song.id,
-                                    title = song.title,
-                                    artist = artist,
-                                    album = song.album?.name,
-                                    thumbnailUrl = song.thumbnail,
-                                    filePath = path,
-                                    mimeType = storedMimeType,
-                                    fileSize = storedBytes,
-                                    cachedAt = now,
-                                    lastAccessedAt = now,
-                                    cacheLocation = audioLocation(kind),
-                                    kind = kind,
-                                ),
-                            )
-                            resource.toCachedFormatEntity(song.id, storedMimeType, storedBytes)?.let { database.dao().upsert(it) }
-                            if (kind == KIND_DOWNLOAD) {
-                                database.dao().updateDownloadedInfo(song.id, true, Clock.System.now().toLocalDateTime(TimeZone.UTC))
-                                database.dao().updateCachedInfo(song.id, false)
-                            } else {
-                                database.dao().updateCachedInfo(song.id, true)
+                        publishStoredAudio(existing, {
+                            when {
+                                kind == KIND_DOWNLOAD && transferCopy -> {
+                                    moveAudioToDirectory(sourceFile, cacheDir, "$baseName$extension")
+                                }
+
+                                kind == KIND_DOWNLOAD && isShared(kind) -> {
+                                    publishSharedAudio(
+                                        sourceFile,
+                                        "$baseName$extension",
+                                        storedMimeType,
+                                        song.title,
+                                        artistName,
+                                        song.album?.name,
+                                    )
+                                }
+
+                                kind == KIND_DOWNLOAD && isCustom(kind) -> {
+                                    publishCustomAudio(sourceFile, "$baseName$extension", storedMimeType)
+                                }
+
+                                else -> {
+                                    moveAudioToDirectory(sourceFile, cacheDir, "$baseName$extension")
+                                }
+                            }
+                        }) { path ->
+                            val now = System.currentTimeMillis()
+                            val storedBytes = audioSize(path).takeIf { it >= 0 } ?: sourceBytes
+                            database.withDatabaseTransaction {
+                                database.dao().upsertHistorySong(song)
+                                database.dao().upsert(
+                                    CachedAudioEntity(
+                                        songId = song.id,
+                                        title = song.title,
+                                        artist = displayArtist,
+                                        album = song.album?.name,
+                                        thumbnailUrl = song.thumbnail,
+                                        filePath = path,
+                                        mimeType = storedMimeType,
+                                        fileSize = storedBytes,
+                                        cachedAt = now,
+                                        lastAccessedAt = now,
+                                        cacheLocation = if (transferCopy) "DOWNLOAD_$LOCATION_INTERNAL" else audioLocation(kind),
+                                        kind = kind,
+                                    ),
+                                )
+                                resource.toCachedFormatEntity(song.id, storedMimeType, storedBytes)?.let { database.dao().upsert(it) }
+                                if (kind == KIND_DOWNLOAD) {
+                                    database.dao().updateDownloadedInfo(song.id, true, Clock.System.now().toLocalDateTime(TimeZone.UTC))
+                                    database.dao().updateCachedInfo(song.id, false)
+                                } else {
+                                    database.dao().updateCachedInfo(song.id, true)
+                                }
                             }
                         }
+                    } catch (error: Exception) {
+                        val publication = transferPublication
+                        if (publication != null && publication.path != previousExportPath) {
+                            deleteAudio(publication.path)
+                        }
+                        throw error
                     }
+                if (kind == KIND_DOWNLOAD) {
+                    withContext(NonCancellable) {
+                        val publication = transferPublication
+                        val indexUpdated =
+                            if (publication != null) {
+                                transferExports.put(song.id, publication)
+                            } else {
+                                transferExports.remove(song.id)
+                                true
+                            }
+                        if (!indexUpdated && publication != null && publication.path != previousExportPath) {
+                            deleteAudio(publication.path)
+                        } else if (indexUpdated &&
+                            previousExportPath != null &&
+                            previousExportPath != publication?.path &&
+                            !deleteAudio(previousExportPath)
+                        ) {
+                            Timber.tag(TAG).w("Could not remove previous exported audio songId=%s", song.id)
+                        }
+                        // If export tracking failed, we need to roll back the DB update since the download
+                        // would be marked as complete but the export copy wouldn't be tracked.
+                        if (!indexUpdated && publication != null) {
+                            database.dao().deleteCachedAudio(song.id)
+                            database.dao().updateDownloadedInfo(song.id, false, null)
+                            Timber.tag(TAG).w("Could not persist download export index, rolled back DB entry songId=%s", song.id)
+                            error("Could not persist download export index")
+                        }
+                    }
+                }
                 storedPath
             }
             val storedPath =
@@ -1352,7 +1582,7 @@ class AudioCacheManager(
                 } else {
                     publish()
                 } ?: return
-            scanIfShared(storedPath, storedMimeType, kind, song)
+            if (!transferCopy) scanIfShared(storedPath, storedMimeType, kind, song)
             if (kind == KIND_DOWNLOAD) {
                 downloadedArtwork.retain(song.thumbnail)
             } else if (Settings.shared.maxImageCacheSize > 0) {
@@ -1773,6 +2003,37 @@ class AudioCacheManager(
             Settings.shared.downloadLocation == LOCATION_CUSTOM &&
             Settings.shared.customDownloadPath.isNotBlank()
 
+    private fun downloadExportLocation(): String =
+        when {
+            isCustom(KIND_DOWNLOAD) -> "DOWNLOAD_$LOCATION_CUSTOM"
+            isShared(KIND_DOWNLOAD) -> "DOWNLOAD_$LOCATION_SHARED_MEDIA"
+            else -> "DOWNLOAD_$LOCATION_INTERNAL"
+        }
+
+    private fun publishTransferAudio(
+        source: File,
+        fileName: String,
+        mimeType: String?,
+        title: String,
+        artist: String,
+        album: String?,
+    ): DownloadExportRecord {
+        val sourceBytes = source.length()
+        val location = downloadExportLocation()
+        val path =
+            when {
+                isCustom(KIND_DOWNLOAD) -> publishCustomAudio(source, fileName, mimeType)
+                isShared(KIND_DOWNLOAD) -> publishSharedAudio(source, fileName, mimeType, title, artist, album)
+                else -> moveAudioToDirectory(source, internalDirectory(KIND_DOWNLOAD), fileName)
+            }
+        return DownloadExportRecord(
+            path = path,
+            mimeType = mimeType,
+            fileSize = audioSize(path).takeIf { it >= 0L } ?: sourceBytes,
+            location = location,
+        )
+    }
+
     private fun publishCustomAudio(
         source: File,
         fileName: String,
@@ -1993,10 +2254,11 @@ class AudioCacheManager(
     }
 
     private fun extensionForMimeType(mimeType: String?): String =
-        when (mimeType?.lowercase()) {
+        when (mimeType?.substringBefore(';')?.trim()?.lowercase()) {
             "audio/webm" -> ".webm"
             "audio/mpeg", "audio/mp3" -> ".mp3"
-            "audio/mp4", "audio/x-m4a", "audio/aac", "audio/mp4a-latm" -> ".m4a"
+            "audio/aac", "audio/x-aac" -> ".aac"
+            "audio/mp4", "audio/x-m4a", "audio/m4a", "audio/mp4a-latm" -> ".m4a"
             "audio/ogg", "audio/opus" -> ".opus"
             "audio/flac" -> ".flac"
             else -> ".audio"
@@ -2006,6 +2268,21 @@ class AudioCacheManager(
         const val LOCATION_INTERNAL = "INTERNAL"
         const val LOCATION_SHARED_MEDIA = "SHARED_MEDIA"
         const val LOCATION_CUSTOM = "CUSTOM"
+
+        const val DOWNLOAD_FORMAT_AUTO = "AUTO"
+        const val DOWNLOAD_FORMAT_MP3 = "MP3"
+        const val DOWNLOAD_FORMAT_AAC_ADTS = "AAC_ADTS"
+        const val DOWNLOAD_FORMAT_AAC_M4A = "AAC_M4A"
+        const val DOWNLOAD_FORMAT_OPUS = "OPUS"
+
+        fun normalizeDownloadFormat(value: String?): String =
+            when (value?.trim()?.uppercase()) {
+                DOWNLOAD_FORMAT_MP3 -> DOWNLOAD_FORMAT_MP3
+                DOWNLOAD_FORMAT_AAC_ADTS -> DOWNLOAD_FORMAT_AAC_ADTS
+                DOWNLOAD_FORMAT_AAC_M4A -> DOWNLOAD_FORMAT_AAC_M4A
+                DOWNLOAD_FORMAT_OPUS -> DOWNLOAD_FORMAT_OPUS
+                else -> DOWNLOAD_FORMAT_AUTO
+            }
 
         fun formatDocumentTreeUriLabel(
             uriString: String,

@@ -19,6 +19,7 @@ import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.metrolist.android.MainActivity
 import com.metrolist.android.R
+import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.innertubex.extraction.StreamResolveException
 import com.metrolist.innertubex.sabr.SabrProtocolException
@@ -559,7 +560,20 @@ class SongDownloadManager(
     ): PlaybackResource? {
         val resolver = GlobalYouTubeRepository.streamResolver ?: return null
         val hints = song.toContentHints().forAudioDownload(preferSabr = refresh && !WebPoTokenHealth.tokensRejected())
-        val quality = playbackAudioQuality()
+        val format = AudioCacheManager.normalizeDownloadFormat(Settings.shared.downloadExportFormat)
+        val keepOriginal = format != AudioCacheManager.DOWNLOAD_FORMAT_AUTO && Settings.shared.downloadFormatCopyOnly
+        val quality =
+            when (format) {
+                AudioCacheManager.DOWNLOAD_FORMAT_AAC_ADTS,
+                AudioCacheManager.DOWNLOAD_FORMAT_AAC_M4A,
+                -> AudioQuality.MP4
+
+                AudioCacheManager.DOWNLOAD_FORMAT_MP3 -> if (keepOriginal) playbackAudioQuality() else AudioQuality.MP4
+
+                AudioCacheManager.DOWNLOAD_FORMAT_OPUS -> if (keepOriginal) playbackAudioQuality() else AudioQuality.HIGH
+
+                else -> playbackAudioQuality()
+            }
         return resolver.resolveRemote(song.id, hints, quality, sourceSong = song, refresh = refresh)
     }
 

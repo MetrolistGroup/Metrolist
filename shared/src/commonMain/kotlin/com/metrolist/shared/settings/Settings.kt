@@ -99,6 +99,8 @@ import com.metrolist.shared.constants.DevtoolsUnlockedKey
 import com.metrolist.shared.constants.DisableAnimatedArtworkOnMobileDataKey
 import com.metrolist.shared.constants.DiscordAlbumTemplateKey
 import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
+import com.metrolist.shared.constants.DownloadExportFormatKey
+import com.metrolist.shared.constants.DownloadFormatCopyOnlyKey
 import com.metrolist.shared.constants.DownloadQueueJsonKey
 import com.metrolist.shared.constants.DownloadedCollectionSortDirectionKey
 import com.metrolist.shared.constants.DownloadedCollectionSortKey
@@ -826,6 +828,8 @@ class Settings(
     var audioCacheLocation by preference("INTERNAL")
     var downloadLocation by preference("INTERNAL")
     var customDownloadPath by preference("")
+    var downloadExportFormat by preference(DownloadExportFormatKey, "AUTO")
+    var downloadFormatCopyOnly by preference(DownloadFormatCopyOnlyKey, true)
     var autoDownloadOnLike by preference(false)
     var autoDownloadSavedCollections by preference(false)
     var autoDownloadPlaylistAdditions by preference(AutoDownloadPlaylistAdditionsKey, false)

@@ -10,6 +10,9 @@
 -dontwarn java.lang.management.ManagementFactory
 -dontwarn java.lang.management.RuntimeMXBean
 
+# Jump3r's desktop AudioSystem helper is not used on Android.
+-dontwarn javax.sound.**
+
 # Ktor 3.6.0's unused named-module loader and receive(KClass) overload.
 # Keep this list narrow so new reflection helper classes fail the release build.
 -dontwarn kotlin.reflect.full.KCallables
