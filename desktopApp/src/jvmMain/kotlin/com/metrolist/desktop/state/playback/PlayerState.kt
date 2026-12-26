@@ -5221,9 +5221,9 @@ object PlayerState {
                                 ?.firstOrNull { it.id == videoId }
                             ?: run {
                                 if (isCurrentPlaybackTransition(generation)) {
-                                    clearAutomaticSleepTimerPendingStart()
-                                    if (explicitPlaybackGeneration == commandGeneration && !previousDesiredPlayback) {
-                                        desiredPlayback.value = false
+                                    if (explicitPlaybackGeneration == commandGeneration) {
+                                        clearAutomaticSleepTimerPendingStart()
+                                        if (!previousDesiredPlayback) desiredPlayback.value = false
                                     }
                                     reportPlayerError(getString(Res.string.playback_error_track_not_found))
                                 }
@@ -5231,9 +5231,9 @@ object PlayerState {
                             }
                     if (!isCurrentPlaybackTransition(generation)) return@launch
                     if (isSongBlocked(target)) {
-                        clearAutomaticSleepTimerPendingStart()
-                        if (explicitPlaybackGeneration == commandGeneration && !previousDesiredPlayback) {
-                            desiredPlayback.value = false
+                        if (explicitPlaybackGeneration == commandGeneration) {
+                            clearAutomaticSleepTimerPendingStart()
+                            if (!previousDesiredPlayback) desiredPlayback.value = false
                         }
                         return@launch
                     }
@@ -5264,9 +5264,9 @@ object PlayerState {
                                 onTrackPlaybackStarted(target, resource, generation, startedPlaying = !startPaused)
                             }
                         } else if (resource == null && isCurrentPlaybackTransition(generation)) {
-                            clearAutomaticSleepTimerPendingStart()
-                            if (explicitPlaybackGeneration == commandGeneration && !previousDesiredPlayback) {
-                                desiredPlayback.value = false
+                            if (explicitPlaybackGeneration == commandGeneration) {
+                                clearAutomaticSleepTimerPendingStart()
+                                if (!previousDesiredPlayback) desiredPlayback.value = false
                             }
                             reportPlayerError(getString(Res.string.playback_error_unable_to_play_link))
                         }
@@ -5277,9 +5277,9 @@ object PlayerState {
                     throw error
                 } catch (_: Exception) {
                     if (isCurrentPlaybackTransition(generation)) {
-                        clearAutomaticSleepTimerPendingStart()
-                        if (explicitPlaybackGeneration == commandGeneration && !previousDesiredPlayback) {
-                            desiredPlayback.value = false
+                        if (explicitPlaybackGeneration == commandGeneration) {
+                            clearAutomaticSleepTimerPendingStart()
+                            if (!previousDesiredPlayback) desiredPlayback.value = false
                         }
                         reportPlayerError(getString(Res.string.playback_error_unable_to_play_link))
                     }

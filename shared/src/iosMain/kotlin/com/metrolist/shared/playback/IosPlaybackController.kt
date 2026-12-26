@@ -3544,23 +3544,28 @@ internal class IosPlaybackController(
                         !delivered
                     ) {
                         pendingPlayback.value = pendingPlayback.value?.copy(isLoading = false, startPlaying = false)
-                        val snapshot = pendingCastAutomaticTimer
-                        pendingCastAutomaticTimer = null
-                        if (snapshot != null && sleepTimerController.revision == pendingCastAutomaticTimerRevision) {
-                            val remaining = snapshot.remainingMs ?: snapshot.totalDurationMs
-                            if (snapshot.stopAfterCurrentSong) {
-                                sleepTimerController.stopAfterCurrentSong(snapshot.fadeOut, automatic = true)
-                            } else if (remaining != null && remaining > 0L) {
-                                sleepTimerController.start(remaining, snapshot.fadeOut, snapshot.finishCurrentSong, automatic = true)
-                            }
-                        }
+                        restorePendingCastAutomaticTimer()
                     }
                 }
             }
     }
 
+    private fun restorePendingCastAutomaticTimer() {
+        val snapshot = pendingCastAutomaticTimer
+        pendingCastAutomaticTimer = null
+        if (snapshot != null && sleepTimerController.revision == pendingCastAutomaticTimerRevision) {
+            val remaining = snapshot.remainingMs ?: snapshot.totalDurationMs
+            if (snapshot.stopAfterCurrentSong) {
+                sleepTimerController.stopAfterCurrentSong(snapshot.fadeOut, automatic = true)
+            } else if (remaining != null && remaining > 0L) {
+                sleepTimerController.start(remaining, snapshot.fadeOut, snapshot.finishCurrentSong, automatic = true)
+            }
+        }
+    }
+
     internal suspend fun stopCastForRemotePlayback() {
         if (!castOwnsPlayback) return
+        pendingCastAutomaticTimer = null
         val disconnectTarget = castManager.captureDisconnectTarget()
         val progress = flushPodcastProgress()
         val pending = pendingPlayback.value
@@ -3592,6 +3597,7 @@ internal class IosPlaybackController(
                 player.restoreQueue(queue)
                 pendingPlayback.value = null
                 player.updateCastPlayback(castManager.state.value)
+                restorePendingCastAutomaticTimer()
                 requestPlayback(song, queue.displayedItems, queue.currentIndex, position, autoplay)
             }
     }
