@@ -1234,7 +1234,6 @@
     <string name="available_devices">Beschikbare apparaten</string>
     <string name="no_device_connected">Geen apparaat verbonden</string>
     <string name="no_device_found">Geen apparaat gevonden</string>
-    <string name="no_compatible_devices">Geen apparaat gevonden dat compatibel is met Google Cast, FCast, DLNA of Metrolist.</string>
     <string name="show_player_cast_button">Castknop tonen</string>
     <string name="show_player_video_button">Audio-/videokiezer tonen</string>
     <string name="onboarding_language_lyrics_description">Kies de taal van de app en hoe songteksten worden getoond.</string>
