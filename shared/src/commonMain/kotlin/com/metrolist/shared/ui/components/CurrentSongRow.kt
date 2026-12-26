@@ -32,7 +32,7 @@ data class CurrentSongColors(
 fun animateCurrentSongColors(
     isCurrent: Boolean,
     colorScheme: ColorScheme = MaterialTheme.colorScheme,
-    container: Color = Color.Transparent,
+    container: Color = LocalSwipeRowColor.current,
     content: Color = colorScheme.onSurface,
     subtitle: Color = colorScheme.onSurfaceVariant,
 ): CurrentSongColors {
