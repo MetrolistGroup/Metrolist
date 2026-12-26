@@ -145,6 +145,8 @@ Auris, BitChard, ChordPlay, Dial, Laya, ReChord, Sonara, TuneTable and Zenith al
 
 ## Diagnostics and privacy
 
+`SENTRY_DSN` selects the Sentry project that receives crash reports. Gradle reads it from the Gradle property, the environment or the untracked `local.properties`, in that order, and compiles it into the shared `BuildConfig`. The build fails on a malformed value. It is empty by default: the app then never initializes Sentry, and onboarding and settings omit crash reporting. FOSS builds always leave it empty. To test reporting, use the DSN of your own Sentry project and build a stable version.
+
 Builds whose version contains `+` build metadata, including nightlies, never initialize Sentry and keep the saved consent for later stable builds. Android and desktop share event scrubbing and playback error capture in `jvmSharedMain`; Android debug builds use no-op adapters. Every platform passes reports and breadcrumbs through `redactDiagnosticText` and `redactDiagnosticUrl`. Route new diagnostics through them, and never log cookies, tokens, account names or response bodies.
 
 ## Troubleshooting

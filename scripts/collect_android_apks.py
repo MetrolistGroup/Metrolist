@@ -23,6 +23,8 @@ FOSS_FORBIDDEN_CLASSES = (
     b"Lcom/google/firebase/",
     b"Lio/sentry/",
     b"Lrikka/shizuku/",
+    # The host in every Sentry DSN.
+    b".sentry.io/",
 )
 
 

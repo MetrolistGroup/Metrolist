@@ -64,6 +64,7 @@ class CollectAndroidApksTest(unittest.TestCase):
             for entries, accepted in (
                 ({"classes.dex": b"Lcom/metrolist/android/App;"}, True),
                 ({"classes.dex": b"", "classes2.dex": b"Lrikka/shizuku/Shizuku;"}, False),
+                ({"classes.dex": b"https://key@o1.ingest.de.sentry.io/2"}, False),
                 ({"META-INF/version-control-info.textproto": b"revision"}, False),
             ):
                 with self.subTest(entries=entries):
