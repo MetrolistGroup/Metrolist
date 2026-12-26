@@ -427,9 +427,47 @@
     <string name="discord_refresh_rpc">تحديث RPC</string>
     <string name="discord_refresh_rpc_description">أرسل حضورك الحالي إلى Discord مرة أخرى</string>
     <string name="discord_refresh_rate_limited">انتظر لحظة قبل التحديث مرة أخرى</string>
+    <string name="discord_refresh_error">تعذّر تحديث الحضور</string>
     <!-- Integrations Screen -->
+    <string name="advanced">متقدّم</string>
+    <string name="integration_on">مفعّل</string>
+    <string name="integration_off">متوقف</string>
+    <string name="integration_on_account">مفعّل · %1$s</string>
+    <string name="integration_on_signed_out">مفعّل · لم تسجّل الدخول</string>
+    <string name="discord_integration_description">اعرض الموسيقى التي تشغّلها في ملفك على Discord</string>
+    <string name="device_connect_peer_details">%1$s
+%2$s</string>
+    <string name="listen_together_server_label">%1$s · %2$s</string>
+    <string name="integrations">التكاملات</string>
     <!-- Settings Screen -->
+    <string name="settings_interface">الواجهة</string>
+    <string name="settings_playback">التشغيل</string>
+    <string name="settings_player_audio_description">الصوت والانتقالات وقائمة التشغيل</string>
+    <string name="settings_sound">الصوت</string>
+    <string name="track_transition_fade_desc">انتقال سلس بين المقطع الحالي والتالي</string>
     <string name="settings_content_title">محتوى</string>
+    <string name="settings_content_description">اللغة والتغذية والاستكشاف</string>
+    <string name="settings_lyrics_description">جلب الكلمات وترجمتها</string>
+    <string name="settings_privacy_security">الخصوصية والأمان</string>
+    <string name="settings_privacy_description">السجل وقيود لقطات الشاشة</string>
+    <string name="settings_storage_data">التخزين والبيانات</string>
+    <string name="settings_backup_restore_description">انسخ مكتبتك احتياطيًا أو استوردها من تطبيقات أخرى</string>
+    <string name="settings_application_about">التطبيق وحول</string>
+    <string name="settings_open_supported_links_title">فتح الروابط المدعومة</string>
+    <string name="settings_updates_title">التحديثات</string>
+    <string name="settings_updates_available_description">يتوفّر تحديث جديد لـ Metrolist</string>
+    <string name="settings_about_title">حول Metrolist</string>
+    <string name="metro_easter_egg_enabled">🚇 مرحبًا بك في المترو! احترس من الفجوة.</string>
+    <string name="metro_easter_egg_disabled">وضع المترو متوقف</string>
+    <string name="metro_easter_egg_title">وضع المترو</string>
+    <string name="metro_easter_egg_description">اركب قطار MP14 على شريط تقدّم التشغيل. تصميم القطار من @ipsumhh (x.com/ipsumhh).</string>
+    <string name="devtools_render_backend">خلفية العرض</string>
+    <string name="devtools_render_backend_description">تسري التغييرات بعد إعادة التشغيل. لتجاوزات متغيّرات البيئة وJVM الأولوية، وقد يعود Skiko إلى البديل إذا تعذّر تهيئة الخلفية المختارة.</string>
+    <string name="devtools_render_backend_auto">تلقائي</string>
+    <string name="devtools_render_backend_direct3d">Direct3D</string>
+    <string name="devtools_render_backend_opengl">OpenGL</string>
+    <string name="devtools_render_backend_software">برمجي</string>
+    <string name="devtools_render_backend_metal">Metal</string>
     <!-- Appearance Settings -->
     <string name="appearance_title">مظهر</string>
     <string name="appearance_theme">سمة</string>
