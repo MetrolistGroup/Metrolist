@@ -24,6 +24,8 @@ import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.listentogether.PlaybackReadiness
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.artworkExplicitness
+import com.metrolist.shared.network.OfflineModeException
+import com.metrolist.shared.network.endWhenOfflineModeBlocks
 import com.metrolist.shared.settings.AnimatedCoverResolution
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
@@ -1418,6 +1420,19 @@ class MusicPlayer internal constructor(
             fun isBlocked() = loadsFromInternet(resource, prepared.capture) && PlaybackNetworkStateStore.blocked.value
 
             fun isCurrent() = shouldCommit() && player === source && playbackInstanceId == instance && !isBlocked()
+
+            suspend fun awaitPlayer(start: (onFinished: (Boolean) -> Unit) -> Unit): Boolean {
+                suspend fun await() =
+                    suspendCancellableCoroutine<Boolean> { continuation ->
+                        start { finished -> if (continuation.isActive) continuation.resume(finished) }
+                    }
+                if (!loadsFromInternet(resource, prepared.capture)) return await()
+                return try {
+                    endWhenOfflineModeBlocks { await() }
+                } catch (_: OfflineModeException) {
+                    false
+                }
+            }
             try {
                 withTimeoutOrNull(if (resource.isSabr) IOS_SABR_PREPARATION_TIMEOUT_MS else 5_000L) {
                     while (isCurrent() && (prepared.item.status != AVPlayerItemStatusReadyToPlay || !prepared.audioProcessingReady)) {
@@ -1433,20 +1448,13 @@ class MusicPlayer internal constructor(
                         val playing = advancing()
                         val targetMs = currentPositionMs() + if (playing) 1_000L else 0L
                         val sought =
-                            suspendCancellableCoroutine<Boolean> { continuation ->
+                            awaitPlayer { onFinished ->
                                 val time = CMTimeMakeWithSeconds(targetMs.toDouble() / 1000.0, 600)
                                 val zero = CMTimeMakeWithSeconds(0.0, 600)
-                                prepared.player.seekToTime(time, toleranceBefore = zero, toleranceAfter = zero) { finished ->
-                                    if (continuation.isActive) continuation.resume(finished)
-                                }
+                                prepared.player.seekToTime(time, zero, zero, onFinished)
                             }
                         if (!sought || !isCurrent()) return@withTimeoutOrNull false
-                        val ready =
-                            suspendCancellableCoroutine<Boolean> { continuation ->
-                                prepared.player.prerollAtRate(_playbackSpeed.value) { finished ->
-                                    if (continuation.isActive) continuation.resume(finished)
-                                }
-                            }
+                        val ready = awaitPlayer { onFinished -> prepared.player.prerollAtRate(_playbackSpeed.value, onFinished) }
                         if (!ready) return@withTimeoutOrNull false
                         var lastPositionMs = currentPositionMs()
                         var lastProgress = TimeSource.Monotonic.markNow()
