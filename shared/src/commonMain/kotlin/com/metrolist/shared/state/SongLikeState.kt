@@ -866,8 +866,15 @@ object SongLikeState {
             if (unknown.isEmpty()) {
                 emptyMap()
             } else {
-                withContext(Dispatchers.Default) {
-                    GlobalYouTubeRepository.instance.getSongsMetadata(unknown).associate { it.id to it.duration }
+                try {
+                    withContext(Dispatchers.Default) {
+                        GlobalYouTubeRepository.instance.getSongsMetadata(unknown).associate { it.id to it.duration }
+                    }
+                } catch (e: CancellationException) {
+                    throw e
+                } catch (e: Exception) {
+                    YtLogger.w(TAG, "Unable to look up missing song lengths type=${e::class.simpleName}")
+                    emptyMap()
                 }
             }
         val durations = (stored + fetched).mapNotNull { (id, duration) -> duration?.takeIf { it > 0L }?.let { id to it } }.toMap()
