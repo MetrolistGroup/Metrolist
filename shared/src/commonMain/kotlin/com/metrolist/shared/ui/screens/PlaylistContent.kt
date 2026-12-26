@@ -5,6 +5,7 @@ package com.metrolist.shared.ui.screens
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -39,6 +40,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
@@ -80,11 +82,14 @@ import com.metrolist.shared.ui.components.MixingAnalysisLabel
 import com.metrolist.shared.ui.components.PlaylistHeader
 import com.metrolist.shared.ui.components.PlaylistHeaderActions
 import com.metrolist.shared.ui.components.ReorderMenu
+import com.metrolist.shared.ui.components.ScrollJumpDirection
 import com.metrolist.shared.ui.components.ScrollingAddButton
+import com.metrolist.shared.ui.components.ScrollingJumpButton
 import com.metrolist.shared.ui.components.SongListItem
 import com.metrolist.shared.ui.components.mediumCollectionArtworkSize
 import com.metrolist.shared.ui.components.rememberItemPlayback
 import com.metrolist.shared.ui.components.rememberScrollingFabState
+import com.metrolist.shared.ui.components.rememberScrollingJumpState
 import com.metrolist.shared.ui.components.rememberSongTempos
 import com.metrolist.shared.ui.components.totalDurationText
 import com.metrolist.shared.ui.haptics.HapticEvent
@@ -106,6 +111,7 @@ import com.metrolist.shared.ui.utils.desktopArrowScroll
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.isDesktop
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -268,6 +274,8 @@ fun PlaylistContent(
     RestoreScrollPosition(listState, hasSongs = songs.isNotEmpty())
     val searchListState = rememberLazyListState()
     val activeListState = if (effectiveQuery.isBlank()) listState else searchListState
+    val jumpScope = rememberCoroutineScope()
+    val jumpState = rememberScrollingJumpState(activeListState)
     val updateQuery: (String) -> Unit = { newQuery ->
         if (onSearchQueryChange != null) {
             onSearchQueryChange(newQuery)
@@ -887,21 +895,37 @@ fun PlaylistContent(
                 }
             }
         }
-        if (onAddSong != null) {
-            ScrollingAddButton(
-                label = stringResource(Res.string.add_a_song),
-                onClick = onAddSong,
-                state = rememberScrollingFabState(activeListState),
-                visible = !isSearchOpen && !selectionActive,
-                modifier =
-                    Modifier
-                        .align(Alignment.BottomEnd)
-                        .padding(
-                            end = contentPadding.calculateEndPadding(layoutDirection) + 16.dp,
-                            bottom =
-                                contentPadding.calculateBottomPadding() + 16.dp,
-                        ),
+        Column(
+            modifier =
+                Modifier
+                    .align(Alignment.BottomEnd)
+                    .padding(
+                        end = contentPadding.calculateEndPadding(layoutDirection) + 16.dp,
+                        bottom = contentPadding.calculateBottomPadding() + 16.dp,
+                    ),
+            horizontalAlignment = Alignment.End,
+            verticalArrangement = Arrangement.spacedBy(12.dp),
+        ) {
+            ScrollingJumpButton(
+                state = jumpState,
+                visible = !isTv && !isSearchOpen && !selectionActive && !reorderMode && displayedSongs.isNotEmpty(),
+                onClick = {
+                    val targetIndex =
+                        when (jumpState.direction) {
+                            ScrollJumpDirection.Top -> 0
+                            ScrollJumpDirection.Bottom -> (activeListState.layoutInfo.totalItemsCount - 1).coerceAtLeast(0)
+                        }
+                    jumpScope.launch { activeListState.scrollToItem(targetIndex) }
+                },
             )
+            if (onAddSong != null) {
+                ScrollingAddButton(
+                    label = stringResource(Res.string.add_a_song),
+                    onClick = onAddSong,
+                    state = rememberScrollingFabState(activeListState),
+                    visible = !isSearchOpen && !selectionActive,
+                )
+            }
         }
         if (isLoading) {
             ContainedLoadingIndicator(

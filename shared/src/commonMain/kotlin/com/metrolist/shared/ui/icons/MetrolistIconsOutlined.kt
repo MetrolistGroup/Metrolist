@@ -55,6 +55,13 @@ object MetrolistIconsOutlined {
         )
     }
 
+    val ArrowDownward: ImageVector by lazy {
+        materialSymbol(
+            name = "Outlined.ArrowDownward",
+            pathData = "M440-800v487L216-537l-56 57 320 320 320-320-56-57-224 224v-487h-80Z",
+        )
+    }
+
     val AudioCapture: ImageVector by lazy {
         materialSymbol(
             name = "Outlined.AudioCapture",

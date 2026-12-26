@@ -6290,4 +6290,8 @@
     <string name="remote_api_revoke">Revoke</string>
     <!-- Translators: %1$s is the name of a client. -->
     <string name="remote_api_revoke_message">%1$s is disconnected and can no longer connect. This cannot be undone.</string>
+    <!-- Translators: Content description for the floating button that jumps to the top of a playlist. -->
+    <string name="jump_to_top">Jump to top</string>
+    <!-- Translators: Content description for the floating button that jumps to the bottom of a playlist. -->
+    <string name="jump_to_bottom">Jump to bottom</string>
 </resources>
