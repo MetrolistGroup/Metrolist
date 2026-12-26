@@ -7,6 +7,22 @@
     <!-- Bottom navigation -->
     <string name="home">Startseite</string>
     <string name="offline_mode">Offline-Modus</string>
+    <string name="offline_mode_off">Aus</string>
+    <string name="offline_mode_wifi_only">Nur WLAN</string>
+    <string name="offline_mode_wifi_only_desc">Metrolist geht offline, während dein Gerät mobile Daten nutzt.</string>
+    <string name="offline_mode_no_internet">Kein Internet</string>
+    <string name="offline_mode_no_internet_desc">Spiele nur heruntergeladene und gecachte Songs ab. Geräte in deinem lokalen Netzwerk bleiben verfügbar.</string>
+    <string name="offline_mode_sign_in">Anmelden benötigt das Internet. Schalte Offline-Modus aus, um fortzufahren.</string>
+    <string name="playback_error_offline_mode">Dieser Song ist nicht auf deinem Gerät gespeichert. Schalte Offline-Modus auf, um ihn abzuspielen.</string>
+    <string name="offline_mode_turn_off">Ausschalten</string>
+    <string name="offline_lyrics_download">Lyrics herunterladen</string>
+    <string name="offline_lyrics_desc">Speichere Lyrics für deine heruntergeladene und gecachte Songs bevor du offline gehst.</string>
+    <string name="offline_lyrics_progress">%1$d von %2$d Songs überprüft</string>
+    <plurals name="offline_lyrics_saved">
+        <item quantity="one">Lyrics für %1$d Song gespeichert</item>
+        <item quantity="other">Lyrics für %1$d Songs gespeichert</item>
+    </plurals>
+    <string name="offline_lyrics_failed">Konnte die Lyrics nicht herunterladen. Versuche es erneut.</string>
     <string name="songs">Songs</string>
     <string name="artists">Künstler</string>
     <string name="verified_artists">Verifizierte Künstler</string>
@@ -706,6 +722,7 @@
     <string name="automatic_backup_restore">Eine automatische Sicherung wiederherstellen</string>
     <string name="automatic_backup_restore_empty">Es stehen keine automatischen Sicherungen zur Verfügung.</string>
     <string name="automatic_backup_restore_desc">Wählen Sie eine gespeicherte automatische Sicherung aus, die Sie wiederherstellen möchten.</string>
+    <string name="metrolist_merge_title">Ein Metrolist-Backup zusammenführen</string>
     <string name="foreign_import_title">Aus einer anderen App importieren</string>
     <string name="foreign_import_desc">Likes, Playlists und Hörverlauf aus einem Backup von InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic oder Prism importieren. Deine aktuelle Bibliothek bleibt erhalten.</string>
     <string name="legacy_recovery_export_title">Alte Bibliothek exportieren</string>
@@ -1556,6 +1573,8 @@
     <string name="cast_stream_unreachable">Der Lautsprecher hat den Audiostream nicht angefordert. Überprüfen Sie, ob Ihre Firewall eingehende Streaming-Verbindungen vom Lautsprecher zulässt und ob sich beide Geräte im selben Netzwerk befinden.</string>
     <string name="cast_sonos_upnp_disabled">Sonos blockiert Metrolist. Öffnen Sie in der Sonos-App „Konto“ &gt; „Datenschutz &amp; Sicherheit“ &gt; „Verbindungssicherheit“ und aktivieren Sie UPnP.</string>
     <string name="cast_receiver_taken_over">Casting wurde beendet, da auf diesem Lautsprecher etwas anderes wiedergegeben wurde.</string>
+    <string name="sendspin_code">Kopplungscode</string>
+    <string name="sendspin_token">Kopplungstoken</string>
     <string name="lyrics_romanization_syllable_title">Romanisierte Silben unter den Wörtern</string>
     <string name="lyrics_romanization_syllable_description">Romanisierung unter jedem Wort in wortsynchronen Lyrics anzeigen (Apple Music-Stil)</string>
     <string name="username">Benutzername</string>
@@ -2599,6 +2618,7 @@
     <string name="recognition_history_save_failed">Dieser Song konnte nicht im Erkennungsverlauf gespeichert werden.</string>
     <string name="device_connect_server_failed">Geräteverbindung konnte nicht gestartet werden. Prüfe dein Netzwerk und versuche es erneut.</string>
     <string name="device_connect_discovery_failed">Gerätesuche fehlgeschlagen. Prüfe den Zugriff auf das lokale Netzwerk und suche erneut.</string>
+    <string name="home_offline_mode_empty">Noch nichts auf der Startseite kann offline abgespielt werden. Deine heruntergeladenen und gecachten Songs sind in deiner Bibliothek.</string>
     <string name="home_offline_empty">Du bist offline und es sind keine Inhalte für die Startseite gespeichert. Stelle eine Internetverbindung her und aktualisiere die Seite, um Empfehlungen zu laden.</string>
     <string name="home_load_failed">Die Startseite konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.</string>
     <string name="library_load_failed">Deine Bibliothek konnte nicht geladen werden. Prüfe deine Verbindung und versuche es erneut.</string>
@@ -2615,6 +2635,7 @@
     <string name="learn_more">Mehr erfahren</string>
     <string name="shortcut_toggle_expanded">Erweiterten Player ein-/ausblenden</string>
     <string name="desktop_display_unavailable">Metrolist konnte keine Verbindung zum X-Display dieser Sitzung herstellen. Starte die App aus deiner Desktopsitzung mit gesetzter DISPLAY-Variable.</string>
+    <string name="desktop_wayland_unavailable">Metrolist konnte sein Fenster nicht in Wayland öffnen und X11 ist nicht als Ausweichlösung verfügbar. Aktualisiere deine Grafiktreiber oder melde dich bei einer X11-Sitzung an.</string>
     <string name="webkit_install_hint">Die integrierte Anmeldung benötigt WebKitGTK 4.1 (%1$s). Installiere es mit der Paketverwaltung deines Systems.</string>
     <string name="webkit_install_command">Installiere es mit:\n%1$s</string>
     <string name="webkit_appimage_hint">Auch AppImage-Versionen nutzen für die Anmeldung die WebKitGTK-Bibliotheken des Systems.</string>
@@ -2975,6 +2996,8 @@
     <string name="car_lights_permission_needed">Erlaube Bluetooth-Berechtigung, um deine Lichter zu finden und zu kontrollieren</string>
     <string name="car_lights_grant_permission">Bluetooth-Berechtigung zulassen</string>
     <string name="car_lights_bluetooth_off">Bluetooth ist ausgeschaltet</string>
+    <string name="car_lights_turn_on_bluetooth">Bluetooth einschalten</string>
+    <string name="car_lights_turn_on_location">Standort einschalten</string>
     <string name="car_lights_location_off">Android 11 und älter benötigen Standort für Bluetooth-Scans</string>
     <string name="car_lights_zones_section">Zonen</string>
     <string name="car_lights_zone_central">Mittelkonsole</string>
