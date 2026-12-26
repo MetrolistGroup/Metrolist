@@ -24,6 +24,13 @@ data class MusicQueueState(
         if (index <= currentIndex || !song.queueSourceTitle.isRecommendedQueueSource()) return null
         return song.asManuallyAddedQueueItem()
     }
+
+    fun addToQueueIndex(beforeUpcoming: Boolean): Int {
+        val songs = entries.map { it.song }
+        if (beforeUpcoming && currentIndex in songs.indices) return songs.queuedSongsEnd(currentIndex)
+        return songs.indices.firstOrNull { it > currentIndex && songs[it].queueSourceTitle.isRecommendationGeneratedQueueSource() }
+            ?: songs.size
+    }
 }
 
 class MusicQueue {
@@ -193,9 +200,9 @@ class MusicQueue {
         originalEntries = originalEntries + entries
         displayedEntries =
             if (isShuffled) {
-                // Inserting each song at a random upcoming position keeps later pages mixed with the loaded ones.
+                // Inserting each song at a random position behind the queued songs keeps later pages mixed with the loaded ones.
                 displayedEntries.toMutableList().apply {
-                    val firstUpcoming = (_currentIndex.value + 1).coerceIn(0, size)
+                    val firstUpcoming = _items.value.queuedSongsEnd(_currentIndex.value)
                     entries.forEach { add(Random.nextInt(firstUpcoming, size + 1), it) }
                 }
             } else {
@@ -455,10 +462,12 @@ class MusicQueue {
                 listOfNotNull(displayedEntries.getOrNull(_currentIndex.value))
             }
         val retained = prefix.toSet()
-        val upcoming = originalEntries.filterNot { it in retained }
+        val queued = queuedBeforeUpcoming()
+        val (first, upcoming) = originalEntries.filterNot { it in retained }.partition { it in queued }
         isShuffled = !isShuffled
         displayedEntries =
             prefix +
+            (if (isShuffled) first.shuffled() else first) +
             if (isShuffled) {
                 val (recommendations, explicit) = upcoming.partition { it.song.queueSourceTitle.isRecommendationGeneratedQueueSource() }
                 explicit.shuffled() + recommendations
@@ -467,6 +476,13 @@ class MusicQueue {
             }
         if (!isShuffled) originalEntries = displayedEntries
         publishItems(prefix.lastIndex)
+    }
+
+    /** Songs the user queued ahead of other upcoming songs. They stay ahead of them when shuffle changes. */
+    private fun queuedBeforeUpcoming(): Set<Entry> {
+        val end = _items.value.queuedSongsEnd(_currentIndex.value)
+        val hasOtherSongs = displayedEntries.drop(end).any { !it.song.queueSourceTitle.isRecommendationGeneratedQueueSource() }
+        return if (hasOtherSongs) displayedEntries.subList((_currentIndex.value + 1).coerceAtLeast(0), end).toSet() else emptySet()
     }
 
     private fun publishItems(index: Int = _currentIndex.value) {
@@ -529,7 +545,8 @@ data class MusicQueueSnapshot(
             }
         val index = currentIndex.coerceIn(-1, displayedItems.lastIndex)
         if (!rememberShuffle && isShuffled && displayedItems.isNotEmpty()) {
-            val prefix = indices.take(index + 1)
+            // Songs queued behind the current one stay ahead of the rest, as in toggleShuffle.
+            val prefix = indices.take(index + 1) + indices.subList(index + 1, displayedItems.queuedSongsEnd(index)).sorted()
             val retained = prefix.toSet()
             val orderedIndices = prefix + canonical.indices.filterNot { it in retained }
             val ordered = orderedIndices.map(canonical::get)
