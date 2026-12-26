@@ -501,6 +501,7 @@ class RemoteApi(
         if (destination.isRemote && !repository.canManagePlaylists()) {
             throw ApiException("Sign in to YouTube Music to create or edit a synced playlist.")
         }
+        if (destination.isRemote && PlaybackNetworkStateStore.blocked.value) throw ApiException(OFFLINE_MODE)
         val resolution = importManager.resolveImportTracks(tracks, destination, provider = null)
         if (destination != PlaylistImportManager.Destination.NewLocal && !repository.isPlaybackTrackingSessionCurrent(session)) {
             throw ApiException("The account changed during matching. Try again.")
