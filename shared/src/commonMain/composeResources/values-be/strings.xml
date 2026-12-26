@@ -356,7 +356,6 @@
     <string name="available_devices">Даступныя прылады</string>
     <string name="no_device_connected">Няма падключаных прылад</string>
     <string name="no_device_found">Прылады не знойдзены</string>
-    <string name="no_compatible_devices">Сумяшчальныя прылады Google Cast, FCast, DLNA або Metrolist не знойдзены.</string>
     <string name="show_player_cast_button">Паказваць кнопку трансляцыі</string>
     <string name="show_player_video_button">Паказваць пераключальнік аўдыя і відэа</string>
     <string name="onboarding_language_lyrics_description">Выберыце мову праграмы і выгляд тэкстаў песень.</string>
