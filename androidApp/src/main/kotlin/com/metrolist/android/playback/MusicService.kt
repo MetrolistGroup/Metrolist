@@ -140,6 +140,7 @@ import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.PlaybackSnackbarEvents
 import com.metrolist.shared.playback.QueuePlaybackRequest
 import com.metrolist.shared.playback.SleepTimerController
+import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.playback.TokenlessStreamRenewal
 import com.metrolist.shared.playback.asManuallyAddedQueueItem
 import com.metrolist.shared.playback.automaticSleepTimerStart
@@ -416,6 +417,8 @@ class MusicService :
         private set
     private val castSelectionGeneration = AtomicLong(0L)
     private var pendingCastHandoffs = 0
+    private var pendingCastAutomaticTimer: SleepTimerState? = null
+    private var pendingCastAutomaticTimerRevision: Long = 0L
     private var castWakeLock: PowerManager.WakeLock? = null
     private var castWifiLock: WifiManager.WifiLock? = null
     var media3Player: Player? = null
@@ -1298,9 +1301,15 @@ class MusicService :
                 previousCastState?.let { castDisconnectSuppression.beginReplacement() }
                 handedOff = true
                 pendingCastHandoffs++
-                val automaticTimerSnapshot = sleepTimerController.state.value.takeIf { sleepTimerController.isAutomatic }
-                if (automaticTimerSnapshot != null) sleepTimerController.cancel()
-                val revisionAfterCancel = sleepTimerController.revision
+                val automaticTimerSnapshot =
+                    pendingCastAutomaticTimer
+                        ?: sleepTimerController.state.value.takeIf { sleepTimerController.isAutomatic }
+                if (pendingCastAutomaticTimer == null && automaticTimerSnapshot != null) {
+                    sleepTimerController.cancel()
+                    pendingCastAutomaticTimer = automaticTimerSnapshot
+                    pendingCastAutomaticTimerRevision = sleepTimerController.revision
+                }
+                val revisionAfterCancel = pendingCastAutomaticTimerRevision
                 val connected =
                     try {
                         castManager.cast(
@@ -1325,7 +1334,9 @@ class MusicService :
                             )
                         }
                     }
-                if (!connected && isCurrentHandoff()) {
+                if (connected) {
+                    pendingCastAutomaticTimer = null
+                } else if (isCurrentHandoff()) {
                     restoreLocalPlaybackAfterCast(position, playing)
                     val snapshot = automaticTimerSnapshot
                     if (snapshot != null && sleepTimerController.revision == revisionAfterCancel) {
@@ -1336,13 +1347,17 @@ class MusicService :
                             sleepTimerController.start(remaining, snapshot.fadeOut, snapshot.finishCurrentSong, automatic = true)
                         }
                     }
+                    pendingCastAutomaticTimer = null
                 }
             } finally {
                 if (handedOff) {
                     pendingCastHandoffs--
                     // A newer local request may have reached its preload delay during the old transfer.
-                    if (pendingCastHandoffs == 0 && castManager.state.value.status == CastConnectionStatus.DISCONNECTED) {
-                        transitions.invalidateMixForCast()
+                    if (pendingCastHandoffs == 0) {
+                        pendingCastAutomaticTimer = null
+                        if (castManager.state.value.status == CastConnectionStatus.DISCONNECTED) {
+                            transitions.invalidateMixForCast()
+                        }
                     }
                 } else {
                     resource?.discardCastTemporaryFile()

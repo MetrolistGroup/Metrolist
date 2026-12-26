@@ -5168,6 +5168,7 @@ object PlayerState {
         }
         cancelCrossfadeForManualAction()
         val previousDesiredPlayback = desiredPlayback.value
+        val commandGeneration = explicitPlaybackGeneration
         val generation = beginPlaybackTransition(preserveCast = true)
         desiredPlayback.value = true
         initialRecommendationsGeneration = generation
@@ -5214,7 +5215,7 @@ object PlayerState {
                                 ?.songs
                                 ?.firstOrNull { it.id == videoId }
                             ?: run {
-                                if (isCurrentPlaybackTransition(generation)) {
+                                if (isCurrentPlaybackTransition(generation) && explicitPlaybackGeneration == commandGeneration) {
                                     clearAutomaticSleepTimerPendingStart()
                                     if (!previousDesiredPlayback) desiredPlayback.value = false
                                     reportPlayerError(getString(Res.string.playback_error_track_not_found))
@@ -5224,7 +5225,9 @@ object PlayerState {
                     if (!isCurrentPlaybackTransition(generation)) return@launch
                     if (isSongBlocked(target)) {
                         clearAutomaticSleepTimerPendingStart()
-                        if (!previousDesiredPlayback) desiredPlayback.value = false
+                        if (explicitPlaybackGeneration == commandGeneration && !previousDesiredPlayback) {
+                            desiredPlayback.value = false
+                        }
                         return@launch
                     }
                     if (isCurrentPlaybackTransition(generation)) {
@@ -5246,17 +5249,18 @@ object PlayerState {
                             if (!isCurrentPlaybackTransition(generation)) {
                                 clearAutomaticSleepTimerPendingStart()
                             } else {
-                                if (!startPaused && playbackTransitions.playbackIntent(desiredPlayback.value)) {
+                                if (!startPaused && playbackTransitions.playbackIntent(desiredPlayback.value) && player.playbackReady) {
                                     markAutomaticSleepTimerStart()
-                                }
-                                if (player.loadError.value != null) {
+                                } else {
                                     clearAutomaticSleepTimerPendingStart()
                                 }
                                 onTrackPlaybackStarted(target, resource, generation, startedPlaying = !startPaused)
                             }
                         } else if (resource == null && isCurrentPlaybackTransition(generation)) {
                             clearAutomaticSleepTimerPendingStart()
-                            if (!previousDesiredPlayback) desiredPlayback.value = false
+                            if (explicitPlaybackGeneration == commandGeneration && !previousDesiredPlayback) {
+                                desiredPlayback.value = false
+                            }
                             reportPlayerError(getString(Res.string.playback_error_unable_to_play_link))
                         }
                     }
@@ -5265,7 +5269,7 @@ object PlayerState {
                 } catch (error: CancellationException) {
                     throw error
                 } catch (_: Exception) {
-                    if (isCurrentPlaybackTransition(generation)) {
+                    if (isCurrentPlaybackTransition(generation) && explicitPlaybackGeneration == commandGeneration) {
                         clearAutomaticSleepTimerPendingStart()
                         if (!previousDesiredPlayback) desiredPlayback.value = false
                         reportPlayerError(getString(Res.string.playback_error_unable_to_play_link))
