@@ -33,6 +33,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album
 import com.metrolist.shared.generated.resources.import_action_choose_file
@@ -226,6 +227,13 @@ fun IosPlaylistImportSettings(
         target: PlaylistImportManager.Destination,
         skipDuplicateCheck: Boolean = false,
     ) {
+        fun keepPartialPlaylist(playlist: PlaylistEntity) {
+            if (target == PlaylistImportManager.Destination.NewLocal || target == PlaylistImportManager.Destination.NewSynced) {
+                destination = PlaylistImportManager.Destination.EXISTING(playlist)
+                sourceYouTubePlaylistId = null
+            }
+        }
+
         duplicate = null
         val statusId = PlaylistImportStatusManager.startImport(title, provider?.name ?: title)
         operation =
@@ -263,12 +271,16 @@ fun IosPlaylistImportSettings(
                     completed.retryDestination?.let { destination = it }
                     sourceYouTubePlaylistId = null
                 } catch (error: CancellationException) {
-                    if (operation === currentJob && progress !is ImportProgressState.Cancelled) progress = ImportProgressState.Idle
+                    if (operation === currentJob) {
+                        if (error is PlaylistImportManager.CancelledImportException) keepPartialPlaylist(error.playlist)
+                        if (progress !is ImportProgressState.Cancelled) progress = ImportProgressState.Idle
+                    }
                     if (progress !is ImportProgressState.Cancelled) PlaylistImportStatusManager.clear(statusId)
                 } catch (error: Exception) {
                     if (operation ===
                         currentJob
                     ) {
+                        if (error is PlaylistImportManager.IncompleteImportException) keepPartialPlaylist(error.playlist)
                         val failed =
                             ImportProgressState.Failed(
                                 error.message.orEmpty(),
