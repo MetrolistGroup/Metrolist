@@ -72,7 +72,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.db.entities.toSongItem as storedSongToSongItem
 
-private suspend fun loadPlaylistMenuSongs(
+internal suspend fun loadPlaylistMenuSongs(
     item: PlaylistItem,
     database: MusicDatabase,
 ): List<SongItem> {
@@ -101,6 +101,7 @@ internal fun MobileItemMenu(
     removeLabel: String?,
     onEditPlaylist: (PlaylistItem) -> Unit,
     onDeletePlaylist: (PlaylistItem) -> Unit,
+    onExportPlaylist: (PlaylistItem) -> Unit,
     database: MusicDatabase,
     playbackController: PlaybackController,
     playerSession: PlayerSession,
@@ -293,6 +294,7 @@ internal fun MobileItemMenu(
                         isPinned = pin.isPinned,
                         downloadState = playlistDownloadState,
                         onDownload = downloadPlaylistAction,
+                        onExport = { onExportPlaylist(item) },
                         onPlay = playbackActions::play,
                         onShuffle = playbackActions::shuffle,
                         onPlayNext = playbackActions::playNext,

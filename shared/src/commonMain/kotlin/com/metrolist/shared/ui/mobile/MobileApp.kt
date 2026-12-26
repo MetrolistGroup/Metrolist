@@ -145,7 +145,9 @@ import com.metrolist.shared.generated.resources.downloaded
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.error_unknown
+import com.metrolist.shared.generated.resources.export_failed
 import com.metrolist.shared.generated.resources.export_logs
+import com.metrolist.shared.generated.resources.export_saved
 import com.metrolist.shared.generated.resources.filter_library
 import com.metrolist.shared.generated.resources.home
 import com.metrolist.shared.generated.resources.home_load_failed
@@ -309,6 +311,7 @@ import com.metrolist.shared.ui.utils.setText
 import com.metrolist.shared.ui.wrapped.WrappedHomeCard
 import com.metrolist.shared.ui.wrapped.WrappedScreen
 import com.metrolist.shared.utils.BlockScreenshots
+import com.metrolist.shared.utils.CollectionExportFormat
 import com.metrolist.shared.utils.openUrl
 import com.metrolist.shared.utils.parseYouTubeUrl
 import com.metrolist.shared.utils.runCatchingCancellable
@@ -334,6 +337,7 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.PluralStringResource
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.rememberResourceEnvironment
 import org.jetbrains.compose.resources.stringResource
@@ -360,6 +364,7 @@ fun MobileApp(
     playerServices: PlayerPlatformServices,
     lyricsShareAction: @Composable (PlayerViewModel) -> ((String) -> Unit)?,
     onExportStatistics: suspend (ImageBitmap) -> Boolean,
+    onExportPlaylist: suspend (title: String, CollectionExportFormat, List<SongItem>) -> Boolean,
     onPickPlaylistCover: suspend () -> ByteArray?,
     onSavePlaylistCover: suspend (PlaylistItem, ByteArray?, Boolean) -> Result<Unit>,
     touchExplorationEnabled: Boolean,
@@ -574,6 +579,7 @@ fun MobileApp(
     var showAccountMenu by remember { mutableStateOf(false) }
 
     var menuItem by remember { mutableStateOf<MobileMenuSelection?>(null) }
+    var playlistToExport by remember { mutableStateOf<PlaylistItem?>(null) }
     val playlistWorkflow = rememberMobilePlaylistWorkflow(database, scope)
     val pickPlaylistCover = rememberUpdatedState(onPickPlaylistCover)
     val savePlaylistCover = rememberUpdatedState(onSavePlaylistCover)
@@ -2012,6 +2018,7 @@ fun MobileApp(
                     removeLabel = selection.removeLabel,
                     onEditPlaylist = { playlistEditor.show(it) },
                     onDeletePlaylist = { playlistEditor.show(it, deleting = true) },
+                    onExportPlaylist = { playlistToExport = it },
                     database = database,
                     playbackController = playbackController,
                     playerSession = playerSession,
@@ -2032,6 +2039,21 @@ fun MobileApp(
                     onCopyText = { text -> scope.launch { clipboard.setText(text) } },
                     onShareText = playerServices::shareText,
                     scope = scope,
+                )
+            }
+
+            PopupContent(playlistToExport) { playlist ->
+                MobilePlaylistExportDialog(
+                    playlist = playlist,
+                    database = database,
+                    onDismiss = { playlistToExport = null },
+                    onLoaded = { format, songs ->
+                        scope.launch {
+                            runCatchingCancellable { onExportPlaylist(playlist.title, format, songs.getOrThrow()) }
+                                .onSuccess { saved -> if (saved) onSwipeFeedback(getString(Res.string.export_saved)) }
+                                .onFailure { onSwipeFeedback(getString(Res.string.export_failed)) }
+                        }
+                    },
                 )
             }
 
