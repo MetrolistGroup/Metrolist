@@ -3,7 +3,7 @@
 <li>YouTube Music login support, logged-out users can also enjoy the app</li>
 <li>Material 3 Expressive design</li>
 <li>Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz</li>
-<li>No ads</li>
+<li>Pas de publicité</li>
 <li>Listen Together with other people online in real-time</li>
 <li>Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA</li>
 <li>Importing backups/playlists from 30+ other clients and 6 different services</li>
@@ -12,7 +12,7 @@
 <li>Translations in over 15 languages</li>
 <li>Video playback support</li>
 <li>Extensive content filtering options</li>
-<li>Canvas from Apple Music, Spotify, and YouTube Music</li>
-<li>Multiple player, thumbnail, miniplayer, and background types to choose from</li>
-<li>... and much more!</li>
+<li>Canvas provenant d’Apple Music, Spotify et YouTube Music</li>
+<li>Plusieurs types de lecteurs, de vignettes, de mini-lecteurs et d'arrière-plans au choix</li>
+<li>... et bien plus encore !</li>
 </ul>
