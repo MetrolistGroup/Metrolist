@@ -38,20 +38,20 @@ private const val SOURCE_ROLE = "source@v1"
 /** The track that feeds the input. [chunks] closes after the last one. */
 private class SourceTrack(
     val startMs: Long,
+    val input: SendspinHttpInput,
 ) {
     val chunks = Channel<ShortArray>(BUFFERED_CHUNKS)
     var playedChunks = 0L
     var job: Job? = null
 
-    @Volatile
-    var pcm: SendspinPcm? = null
-
     val positionMs: Long
         get() = startMs + playedChunks * SENDSPIN_CHUNK_MS
 
     suspend fun stop() {
-        pcm?.abort()
-        job?.cancelAndJoin()
+        // Cancelled first, so the job does not take the aborted read for a playback error.
+        job?.cancel()
+        input.abort()
+        job?.join()
     }
 
     private companion object {
@@ -79,6 +79,9 @@ internal class SendspinSourceSession(
     /** Pairing activations since the handshake that [pairingHash] identifies. */
     private var pairingIndex = 0
     private var pairingHash: ByteArray? = null
+
+    /** Code entries over all attempts of this connection, which limits how often a server can guess. */
+    private var codeRounds = 0
     private var pairing: ServerPairing? = null
 
     private var media: CastMedia? = null
@@ -127,6 +130,9 @@ internal class SendspinSourceSession(
     ) = untilEnded {
         if (channel == null) connect()
         control.withLock {
+            // Without a track, the running stream cannot end the new one because the old one is over.
+            track?.stop()
+            track = null
             this.media = media
             this.mediaUrl = mediaUrl
             mutableState.update {
@@ -283,6 +289,10 @@ internal class SendspinSourceSession(
             abortPairing("method_not_supported")
             return
         }
+        if (isDynamic && codeRounds >= MAX_ROUNDS) {
+            channel.send("client/pair-pending", buildJsonObject { put("pairing_index", pairingIndex) })
+            return
+        }
         val attempt = ServerPairing(isDynamic, pairingIndex)
         pairing = attempt
         channel.send(
@@ -336,6 +346,7 @@ internal class SendspinSourceSession(
             "server/pair-init" -> {
                 if (!attempt.isDynamic || attempt.isFinalized) throw SendspinProtocolException("Unexpected pair-init")
                 attempt.round++
+                codeRounds++
                 attempt.cpace = null
                 val code =
                     attempt.code ?: SendspinPairingCode.digits(channel.handshakeHash, payload.bytes("nonce_A"), attempt.clientNonce)
@@ -356,7 +367,7 @@ internal class SendspinSourceSession(
             "server/pair-confirm" -> {
                 val cpace = attempt.cpace?.takeIf { !attempt.isFinalized } ?: throw SendspinProtocolException("Unexpected pair-confirm")
                 if (!cpace.verifyPeer(payload.bytes("server_kc", 64))) {
-                    if (attempt.round < MAX_ROUNDS) {
+                    if (codeRounds < MAX_ROUNDS) {
                         channel.send("client/pair-retry")
                     } else {
                         endPairing()
@@ -454,22 +465,20 @@ internal class SendspinSourceSession(
     private suspend fun startTrack(positionMs: Long) {
         track?.stop()
         val media = media ?: return
-        val url = mediaUrl
-        val next = SourceTrack(positionMs)
+        val next = SourceTrack(positionMs, SendspinHttpInput(mediaUrl))
         track = next
         next.job =
             launchStep {
                 withContext(Dispatchers.IO) {
                     var source: SendspinPcm? = null
                     try {
-                        source = decoder.open(url, media, positionMs, FORMAT.sampleRate).also { next.pcm = it }
+                        source = decoder.open(next.input, media, positionMs, FORMAT.sampleRate)
                         while (true) next.chunks.send(source.readChunk(SAMPLES_PER_CHUNK) ?: break)
                         val _ = next.chunks.close()
                     } catch (error: Exception) {
                         // Aborting the decoder makes its read fail, which is not an error of the track.
                         if (isActive) throw SendspinException(CastError.PLAYBACK_FAILED, "Playback failed: ${error::class.simpleName}")
                     } finally {
-                        next.pcm = null
                         source?.close()
                     }
                 }
@@ -505,6 +514,7 @@ internal class SendspinSourceSession(
         var capturedAt = sendspinNowUs()
         var idleSince: Long? = null
         while (true) {
+            val generation = state.value.mediaGeneration
             val current = track
             val isPlaying = state.value.isPlaying
             var chunk: ShortArray? = null
@@ -514,7 +524,13 @@ internal class SendspinSourceSession(
                 if (chunk != null) current.playedChunks++
                 // A new track may have replaced this one since the loop read it.
                 if (result.isClosed && track === current) {
-                    mutableState.update { it.copy(isPlaying = false, isBuffering = false, positionMs = it.durationMs, hasEnded = true) }
+                    mutableState.update {
+                        if (it.mediaGeneration == generation) {
+                            it.copy(isPlaying = false, isBuffering = false, positionMs = it.durationMs, hasEnded = true)
+                        } else {
+                            it
+                        }
+                    }
                 } else if (state.value.isBuffering != (chunk == null)) {
                     val isBuffering = chunk == null
                     mutableState.update { if (it.isPlaying) it.copy(isBuffering = isBuffering) else it }
@@ -595,7 +611,7 @@ internal class SendspinSourceSession(
     }
 
     override fun releaseMedia() {
-        track?.pcm?.abort()
+        track?.input?.abort()
         decoder.close()
     }
 

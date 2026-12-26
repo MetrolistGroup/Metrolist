@@ -32,6 +32,9 @@ private fun keyOf(value: String): ByteArray = checkNotNull(value.decodeBase64Url
 internal class SendspinCredentialStore(
     private val settings: Settings,
 ) {
+    // While the keyring is locked the stored keys look absent. Saving new ones would replace them after the unlock.
+    private val canSave = !settings.credentialsPending
+
     private var credentials: SendspinCredentials =
         settings.sendspinCredentials.takeIf(String::isNotBlank)?.let {
             runCatching { json.decodeFromString<SendspinCredentials>(it) }.getOrNull()
@@ -62,7 +65,7 @@ internal class SendspinCredentialStore(
 
     private fun save(next: SendspinCredentials) {
         credentials = next
-        settings.sendspinCredentials = json.encodeToString(next)
+        if (canSave) settings.sendspinCredentials = json.encodeToString(next)
     }
 
     private fun List<SendspinPairingRecord>.find(id: String) =

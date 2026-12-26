@@ -27,6 +27,7 @@ import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.text.font.FontFamily
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
@@ -160,7 +161,8 @@ private fun EntryDialog(
             supportingText = if (wasRejected) ({ Text(stringResource(Res.string.sendspin_rejected)) }) else null,
             isError = wasRejected,
             lineLimits = TextFieldLineLimits.SingleLine,
-            keyboardOptions = keyboardOptions,
+            // Without an action, Enter on a physical keyboard does nothing.
+            keyboardOptions = keyboardOptions.copy(imeAction = ImeAction.Done),
             onKeyboardAction = { answer?.let(SendspinPairing::submit) },
             modifier = Modifier.fillMaxWidth().focusRequester(focus),
         )

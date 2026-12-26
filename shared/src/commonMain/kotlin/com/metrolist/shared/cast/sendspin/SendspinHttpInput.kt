@@ -8,7 +8,7 @@ import kotlin.concurrent.Volatile
 
 /** Reads media from this device's own cast proxy at any position. One thread reads, any thread may [abort]. */
 internal class SendspinHttpInput(
-    mediaUrl: String,
+    val mediaUrl: String,
 ) {
     private val url = Url(mediaUrl)
 
@@ -16,7 +16,8 @@ internal class SendspinHttpInput(
     private var socket: CastSocket? = null
 
     @Volatile
-    private var isAborted = false
+    var isAborted = false
+        private set
     private var position = 0L
 
     /** Known after the first [read]. */
@@ -60,7 +61,11 @@ internal class SendspinHttpInput(
         closeSocket()
         val next = openCastSocket(url.host, url.port, tls = false, CONNECT_TIMEOUT_MS, READ_TIMEOUT_MS)
         socket = next
-        if (isAborted) closeSocket()
+        // An abort that ran before the assignment did not see this socket.
+        if (isAborted) {
+            next.close()
+            error("Media input closed")
+        }
         next.write(
             "GET ${url.encodedPath} HTTP/1.1\r\nHost: ${url.host}:${url.port}\r\nRange: bytes=$from-\r\nConnection: close\r\n\r\n"
                 .encodeToByteArray(),

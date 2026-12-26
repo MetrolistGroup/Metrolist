@@ -67,7 +67,8 @@ internal fun JsonObject.bytes(
 
 /** Cuts [this] to [maxBytes] of UTF-8 without splitting a character. */
 internal fun String.truncateUtf8(maxBytes: Int): String {
-    var length = length
+    // Every character takes at least one byte.
+    var length = minOf(length, maxBytes)
     while (substring(0, length).encodeToByteArray().size > maxBytes) length--
     if (length in 1..<this.length && this[length - 1].isHighSurrogate()) length--
     return substring(0, length)
@@ -215,7 +216,9 @@ internal class SendspinChannel private constructor(
             }
             // Pairing messages sent before the peer saw the new handshake belong to the session it replaces.
             if (pendingRekey != null && ("/pair-" in message.type || message.type == "pair/abort")) continue
-            if (awaitsActivation && message.type == "server/activate") {
+            if (awaitsActivation) {
+                // A handler that answers would wait for the lock that only the activation releases.
+                if (message.type != "server/activate") throw SendspinProtocolException("Expected an activation")
                 awaitsActivation = false
                 sendLock.unlock(this)
             }

@@ -13,7 +13,6 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNotNull
@@ -110,7 +109,7 @@ internal class SendspinPlayerSession(
     private var activeFormat: SendspinFormat? = null
 
     @Volatile
-    private var pcm: SendspinPcm? = null
+    private var input: SendspinHttpInput? = null
 
     /** The server time at which [anchorPositionMs] is heard. */
     @Volatile
@@ -383,8 +382,10 @@ internal class SendspinPlayerSession(
     }
 
     private suspend fun stopPump() {
-        pcm?.abort()
-        pump?.cancelAndJoin()
+        // Cancelled first, so the pump does not take the aborted read for a playback error.
+        pump?.cancel()
+        input?.abort()
+        pump?.join()
         pump = null
     }
 
@@ -418,7 +419,8 @@ internal class SendspinPlayerSession(
             }
         }
         sent = SentAudio(hello.bufferCapacity)
-        pump = launchStep { pumpAudio(channel, media, mediaUrl, encoder, positionMs) }
+        val next = SendspinHttpInput(mediaUrl).also { input = it }
+        pump = launchStep { pumpAudio(channel, media, next, encoder, positionMs) }
     }
 
     private suspend fun openStream(
@@ -444,14 +446,14 @@ internal class SendspinPlayerSession(
     private suspend fun pumpAudio(
         channel: SendspinChannel,
         media: CastMedia,
-        url: String,
+        input: SendspinHttpInput,
         encoder: SendspinEncoder,
         startMs: Long,
     ) = withContext(Dispatchers.IO) {
         val rate = encoder.format.sampleRate
         var source: SendspinPcm? = null
         try {
-            source = decoder.open(url, media, startMs, rate).also { pcm = it }
+            source = decoder.open(input, media, startMs, rate)
             val samples = encoder.framesPerChunk * 2
             var frames = 0L
             var baseUs = 0L
@@ -494,7 +496,6 @@ internal class SendspinPlayerSession(
             if (error is SendspinException) throw error
             throw SendspinException(CastError.PLAYBACK_FAILED, "Playback failed: ${error::class.simpleName}")
         } finally {
-            pcm = null
             source?.close()
         }
     }
@@ -589,7 +590,7 @@ internal class SendspinPlayerSession(
     }
 
     override fun releaseMedia() {
-        pcm?.abort()
+        input?.abort()
         decoder.close()
     }
 

@@ -27,7 +27,7 @@ Every connection is encrypted with Noise KKpsk2. A device that is not paired yet
 
 - A speaker shows or speaks a six-digit code, has a printed eight-digit code, or comes with a token that starts with `SP:`. The user enters it in Metrolist.
 - A speaker that allows unpaired access plays without pairing.
-- A server asks for a code or token that Metrolist shows. Paste the token in the settings of the device in Music Assistant. Then play Metrolist from the live inputs.
+- A server pairs with a token or a code. Metrolist shows the token first: paste it in the settings of the device in Music Assistant. If the server asks for a code instead, Metrolist shows that code to enter there. Then play Metrolist from the live inputs.
 
 `SendspinCredentialStore` keeps the device keys, the token and up to 32 pairings of each kind in one secret setting. They are left out of backups, because a restored copy would let two devices use the same identity.
 

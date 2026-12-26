@@ -14,11 +14,11 @@ internal actual val canDecodeSendspinWebm = true
 
 private object FfmpegSendspinDecoder : SendspinDecoder {
     override fun open(
-        mediaUrl: String,
+        input: SendspinHttpInput,
         media: CastMedia,
         positionMs: Long,
         sampleRate: Int,
-    ): SendspinPcm = FfmpegPcm(SendspinInputStream(SendspinHttpInput(mediaUrl)), positionMs * 1_000, sampleRate)
+    ): SendspinPcm = FfmpegPcm(SendspinInputStream(input), positionMs * 1_000, sampleRate)
 }
 
 /** swresample converts to interleaved 16-bit stereo at the requested rate. */
@@ -65,8 +65,6 @@ private class FfmpegPcm(
         pending.get(target, offset, length)
         return length
     }
-
-    override fun abort() = input.close()
 
     override fun close() {
         input.close()

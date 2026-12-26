@@ -19,11 +19,11 @@ internal actual val canDecodeSendspinWebm = true
 
 private object ExtractorSendspinDecoder : SendspinDecoder {
     override fun open(
-        mediaUrl: String,
+        input: SendspinHttpInput,
         media: CastMedia,
         positionMs: Long,
         sampleRate: Int,
-    ): SendspinPcm = ExtractorPcm(SendspinHttpInput(mediaUrl), positionMs * 1_000, sampleRate)
+    ): SendspinPcm = ExtractorPcm(input, positionMs * 1_000, sampleRate)
 }
 
 private class ExtractorPcm(
@@ -132,8 +132,6 @@ private class ExtractorPcm(
         }
         return length
     }
-
-    override fun abort() = input.abort()
 
     override fun close() {
         input.abort()

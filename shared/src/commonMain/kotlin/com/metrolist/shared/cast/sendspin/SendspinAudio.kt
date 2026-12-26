@@ -17,22 +17,21 @@ internal interface SendspinPcm {
         count: Int,
     ): Int
 
-    /** Makes a blocked [read] fail. May be called from any thread. */
-    fun abort()
-
     fun close()
 }
 
 internal interface SendspinDecoder {
-    /** Opens the audio at [mediaUrl], which this device serves, at [positionMs] and resamples it to [sampleRate]. Blocks. */
+    /**
+     * Opens the audio that [input] reads at [positionMs] and resamples it to [sampleRate]. Blocks.
+     * Aborting [input] makes this call and [SendspinPcm.read] fail.
+     */
     fun open(
-        mediaUrl: String,
+        input: SendspinHttpInput,
         media: CastMedia,
         positionMs: Long,
         sampleRate: Int,
     ): SendspinPcm
 
-    /** Also makes a blocked [open] fail where that can take long. */
     fun close() = Unit
 }
 

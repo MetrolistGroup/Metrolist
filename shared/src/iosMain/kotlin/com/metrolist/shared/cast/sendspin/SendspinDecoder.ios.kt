@@ -7,6 +7,7 @@ import com.metrolist.shared.cast.castData
 import com.metrolist.shared.cast.castFileExtension
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.readValue
 import kotlinx.cinterop.usePinned
 import platform.AVFoundation.AVAssetReader
 import platform.AVFoundation.AVAssetReaderStatusFailed
@@ -41,23 +42,22 @@ internal actual val canDecodeSendspinWebm = false
 /** AVAssetReader reads only local files, so this copies the track before it decodes. Seeks reuse the copy. */
 private class AssetSendspinDecoder : SendspinDecoder {
     private var cachedUrl: String? = null
-    private var cachedPath: String? = null
 
     @Volatile
-    private var download: SendspinHttpInput? = null
+    private var cachedPath: String? = null
 
     override fun open(
-        mediaUrl: String,
+        input: SendspinHttpInput,
         media: CastMedia,
         positionMs: Long,
         sampleRate: Int,
     ): SendspinPcm {
-        val path = cachedPath?.takeIf { cachedUrl == mediaUrl } ?: copy(mediaUrl, media)
+        val path = cachedPath?.takeIf { cachedUrl == input.mediaUrl } ?: copy(input, media)
         return AssetPcm(path, positionMs / 1_000.0, sampleRate)
     }
 
     private fun copy(
-        mediaUrl: String,
+        input: SendspinHttpInput,
         media: CastMedia,
     ): String {
         close()
@@ -72,7 +72,6 @@ private class AssetSendspinDecoder : SendspinDecoder {
             )
         val path = "${NSTemporaryDirectory()}metrolist-sendspin-${NSUUID.UUID().UUIDString}$extension"
         check(files.createFileAtPath(path, null, null))
-        val input = SendspinHttpInput(mediaUrl).also { download = it }
         try {
             val output = checkNotNull(NSFileHandle.fileHandleForWritingAtPath(path))
             try {
@@ -86,20 +85,20 @@ private class AssetSendspinDecoder : SendspinDecoder {
                 }
             } finally {
                 output.closeFile()
-                input.abort()
-                download = null
             }
+            cachedPath = path
+            // A disconnect aborts the input before it closes this decoder, which may have been too early to see the path.
+            check(!input.isAborted) { "Media input closed" }
         } catch (error: Exception) {
+            cachedPath = null
             files.removeItemAtPath(path, null)
             throw error
         }
-        cachedUrl = mediaUrl
-        cachedPath = path
+        cachedUrl = input.mediaUrl
         return path
     }
 
     override fun close() {
-        download?.abort()
         cachedPath?.let { NSFileManager.defaultManager.removeItemAtPath(it, null) }
         cachedPath = null
         cachedUrl = null
@@ -139,7 +138,7 @@ private class AssetPcm(
             )
         check(reader.canAddOutput(output)) { "Unsupported audio" }
         reader.addOutput(output)
-        reader.timeRange = CMTimeRangeMake(CMTimeMakeWithSeconds(startSeconds, 1_000_000), kCMTimePositiveInfinity)
+        reader.timeRange = CMTimeRangeMake(CMTimeMakeWithSeconds(startSeconds, 1_000_000), kCMTimePositiveInfinity.readValue())
         check(reader.startReading()) { "Unreadable audio" }
     }
 
@@ -180,9 +179,6 @@ private class AssetPcm(
         }
         return true
     }
-
-    // Reads are local, so they finish on their own.
-    override fun abort() = Unit
 
     override fun close() = reader.cancelReading()
 
