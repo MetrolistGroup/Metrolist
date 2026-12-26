@@ -386,7 +386,6 @@
     <string name="available_devices">מכשירים זמינים</string>
     <string name="no_device_connected">אין מכשיר מחובר</string>
     <string name="no_device_found">לא נמצא מכשיר</string>
-    <string name="no_compatible_devices">לא נמצא מכשיר תואם ל־Google Cast, ל־FCast, ל־DLNA או ל־Metrolist.</string>
     <string name="show_player_cast_button">הצגת כפתור העברה</string>
     <string name="show_player_video_button">הצגת בורר שמע ווידאו</string>
     <string name="onboarding_language_lyrics_description">בחירת שפת האפליקציה ואופן הצגת מילות השירים.</string>
