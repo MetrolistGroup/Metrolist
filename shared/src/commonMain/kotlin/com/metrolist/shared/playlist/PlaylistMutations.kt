@@ -599,11 +599,13 @@ suspend fun updateStoredPlaylist(
             val nameChanged = alwaysSendName || normalizedName != currentName.trim()
             val descriptionChanged = normalizedDescription != currentDescription.orEmpty().trim()
             if (remoteId == null && entity == null) throw NoSuchElementException()
+            // A sync can store the playlist while a request is on its way, so the row is looked up again for every write.
+            val storedId = entity?.id ?: remoteId ?: id
             if (remoteId != null) {
                 if (nameChanged) {
                     repository.renamePlaylist(remoteId, normalizedName, removeUnavailablePlaylist, session).getOrThrow()
                     PlaylistEditLog.recordRename(remoteId, normalizedName)
-                    storeEdit(appliedOnYouTube = true) { updateLocalPlaylist(database, entity) { it.copy(name = normalizedName) } }
+                    storeEdit(appliedOnYouTube = true) { updateLocalPlaylist(database, storedId) { it.copy(name = normalizedName) } }
                 }
                 if (descriptionChanged) {
                     val result = repository.setPlaylistDescription(remoteId, normalizedDescription, session)
@@ -618,7 +620,7 @@ suspend fun updateStoredPlaylist(
             // Callers may not know the stored values, and a refresh can store newer ones during the requests, so only what was
             // edited is written. The name of a synced playlist was already stored after its rename.
             storeEdit(appliedOnYouTube = remoteId != null) {
-                updateLocalPlaylist(database, entity) { current ->
+                updateLocalPlaylist(database, storedId) { current ->
                     current.copy(
                         name = if (nameChanged && remoteId == null) normalizedName else current.name,
                         description = if (descriptionChanged) normalizedDescription.ifEmpty { null } else current.description,
@@ -813,16 +815,15 @@ internal fun remotePlaylistId(
 
 private suspend fun updateLocalPlaylist(
     database: MusicDatabase,
-    entity: PlaylistEntity?,
+    id: String,
     edit: (PlaylistEntity) -> PlaylistEntity,
 ) {
-    if (entity == null) return
     database.withDatabaseTransaction {
-        val current = database.dao().findPlaylistEntity(entity.id) ?: return@withDatabaseTransaction
+        val current = database.dao().findPlaylistEntity(id) ?: return@withDatabaseTransaction
         val edited = edit(current)
         database.dao().update(edited.copy(lastUpdateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC)))
         // A pin has the YouTube ID, while a synced playlist can have an ID of its own.
-        setOfNotNull(entity.id, entity.browseId).forEach { database.speedDialDao().updatePlaylistTitle(it, edited.name) }
+        setOfNotNull(current.id, current.browseId).forEach { database.speedDialDao().updatePlaylistTitle(it, edited.name) }
     }
 }
 
