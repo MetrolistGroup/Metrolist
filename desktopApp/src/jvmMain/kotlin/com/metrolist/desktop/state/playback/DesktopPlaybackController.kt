@@ -153,9 +153,17 @@ class DesktopPlaybackController(
         songs: List<SongItem>,
         startIndex: Int,
         queueTitle: String?,
+        mixingOrigin: String?,
     ) {
+        if (explicitPlaybackGeneration != expectedGeneration) return
         val song = songs.getOrNull(startIndex) ?: return
-        playAtGeneration(expectedGeneration, song, songs)
+        PlayerState.playTrack(
+            song,
+            songs,
+            advanceGeneration = false,
+            expectedReplacementGeneration = playbackReplacementGeneration,
+            mixingOrigin = mixingOrigin,
+        )
     }
 
     override fun shuffleQueue(
