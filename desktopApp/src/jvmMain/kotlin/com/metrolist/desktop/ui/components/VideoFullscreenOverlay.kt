@@ -331,7 +331,11 @@ private fun VideoPlayerArea(
         }
     }
 
-    val hideCursorModifier = rememberHidePointerCursorModifier(hidden = !areControlsVisible)
+    val hideCursorModifier =
+        rememberHidePointerCursorModifier(
+            hidden = !areControlsVisible,
+            assumeInsideUntilExit = !UiState.showVideoFullscreenQueue && !UiState.showVideoFullscreenLyrics,
+        )
 
     Box(
         modifier =

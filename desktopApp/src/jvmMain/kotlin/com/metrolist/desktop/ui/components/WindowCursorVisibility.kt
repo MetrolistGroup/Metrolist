@@ -27,7 +27,10 @@ import java.awt.Toolkit
 import java.awt.image.BufferedImage
 
 @Composable
-internal fun rememberHidePointerCursorModifier(hidden: Boolean): Modifier {
+internal fun rememberHidePointerCursorModifier(
+    hidden: Boolean,
+    assumeInsideUntilExit: Boolean = true,
+): Modifier {
     val isNativeWayland = WaylandScale.isNativeWaylandActive()
     val blankCursor =
         remember(isNativeWayland) {
@@ -41,8 +44,9 @@ internal fun rememberHidePointerCursorModifier(hidden: Boolean): Modifier {
             }
         }
     val taoWindow = LocalDesktopWindowScope.current?.taoWindow
-    var isPointerInside by remember { mutableStateOf(false) }
+    var pointerInside by remember { mutableStateOf<Boolean?>(null) }
     var appliedNativeHide by remember { mutableStateOf(false) }
+    val isPointerInside = pointerInside ?: assumeInsideUntilExit
     val shouldHideNative = hidden && isPointerInside
 
     LaunchedEffect(taoWindow, isNativeWayland, shouldHideNative) {
@@ -74,14 +78,14 @@ internal fun rememberHidePointerCursorModifier(hidden: Boolean): Modifier {
                     while (true) {
                         val event = awaitPointerEvent(PointerEventPass.Initial)
                         when (event.type) {
-                            PointerEventType.Exit -> isPointerInside = false
+                            PointerEventType.Exit -> pointerInside = false
 
                             PointerEventType.Enter,
                             PointerEventType.Move,
                             PointerEventType.Press,
                             PointerEventType.Release,
                             PointerEventType.Scroll,
-                            -> isPointerInside = true
+                            -> pointerInside = true
                         }
                     }
                 }
