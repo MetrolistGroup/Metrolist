@@ -269,8 +269,10 @@ composeCompiler {
 }
 
 val sentryAuthToken = providers.environmentVariable("SENTRY_AUTH_TOKEN").filter(String::isNotBlank)
+// Without a DSN the app never reports, so its symbols are useless to Sentry.
+val uploadSentryFiles = sentryAuthToken.isPresent && providers.environmentVariable("SENTRY_DSN").orNull?.isNotBlank() == true
 val appVersion = providers.gradleProperty("appVersion").get()
-// Match isCrashReportingAvailable. Nightlies never initialize Sentry.
+// Match the version check in isCrashReportingAvailable. Nightlies never initialize Sentry.
 val includeCrashReporting = '+' !in appVersion
 val bundledLanguageXmlFactory =
     XMLInputFactory.newInstance().apply {
@@ -323,11 +325,11 @@ sentry {
     // The plugin starts telemetry for the whole build when it configures standardRelease.
     telemetry.set(gradle.startParameter.taskNames.none { it.contains("foss", ignoreCase = true) })
     includeProguardMapping.set(true)
-    includeSourceContext.set(sentryAuthToken.isPresent)
-    autoUploadSourceContext.set(sentryAuthToken.isPresent)
-    autoUploadProguardMapping.set(sentryAuthToken.isPresent)
-    uploadNativeSymbols.set(sentryAuthToken.isPresent)
-    autoUploadNativeSymbols.set(sentryAuthToken.isPresent)
+    includeSourceContext.set(uploadSentryFiles)
+    autoUploadSourceContext.set(uploadSentryFiles)
+    autoUploadProguardMapping.set(uploadSentryFiles)
+    uploadNativeSymbols.set(uploadSentryFiles)
+    autoUploadNativeSymbols.set(uploadSentryFiles)
     additionalSourceDirsForSourceContext.set(
         setOf(
             rootProject.file("shared/src/commonMain/kotlin").absolutePath,
