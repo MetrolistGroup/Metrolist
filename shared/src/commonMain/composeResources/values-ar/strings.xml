@@ -145,7 +145,12 @@
     <string name="lyrics_song_artist">فنان الأغنية</string>
     <string name="lyrics_capability_line_syllable">سطر ومقطع</string>
     <string name="lyrics_capability_line_syllable_unsynced">سطر ومقطع وغير متزامن</string>
+    <string name="lyrics_capability_line_unsynced">سطر وغير متزامن</string>
+    <string name="lyrics_capability_line">سطر</string>
+    <string name="lyrics_capability_unsynced">غير متزامن</string>
+    <string name="lyrics_youtube_captions">ترجمة يوتيوب</string>
     <string name="search_lyrics">ابحث عن الكلمات</string>
+    <string name="lyrics_search_online_query">%1$s %2$s كلمات</string>
     <string name="select_songs">حدد الأغاني</string>
     <string name="edit_song">عدل الأغنية</string>
     <string name="song_title">اسم الأغنية</string>
@@ -213,6 +218,15 @@
     <string name="sleep_timer_fade_out_enabled">سيتم تخفيت الصوت في الدقيقة الأخيرة</string>
     <string name="sleep_timer_remaining">تبقى: %1$s</string>
     <string name="sleep_timer_cancel">إلغاء مؤقِت النوم</string>
+    <string name="sleep_timer_hour">ساعة</string>
+    <string name="sleep_timer_minute">دقيقة</string>
+    <string name="sleep_timer_end_of_playlist">نهاية قائمة التشغيل</string>
+    <string name="sleep_timer_finish_song">إكمال الأغنية الحالية</string>
+    <string name="sleep_timer_finish_song_description">يستمر التشغيل حتى تنتهي الأغنية الأخيرة</string>
+    <string name="sleep_timer_fade">تلاشٍ تدريجي</string>
+    <string name="sleep_timer_fade_description">خفض مستوى الصوت في الدقيقة الأخيرة</string>
+    <string name="sleep_timer_end_of_playlist_description">مؤقّت النوم: نهاية قائمة التشغيل</string>
+    <string name="stopping_at_end_of_playlist">سيتوقف عند نهاية قائمة التشغيل</string>
     <string name="error_unknown">خطأ غير معروف</string>
     <string name="external_activity_unavailable">لا يوجد تطبيق متاح يمكنه تنفيذ هذا الإجراء، أو أن الوصول قد رُفض.</string>
     <!-- Player action -->
