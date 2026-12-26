@@ -7,6 +7,23 @@
     <!-- Bottom navigation -->
     <string name="home">Accueil</string>
     <string name="offline_mode">Hors ligne</string>
+    <string name="offline_mode_off">Désactivé</string>
+    <string name="offline_mode_wifi_only">Wi-Fi uniquement</string>
+    <string name="offline_mode_wifi_only_desc">Metrolist se déconnecte lorsque votre appareil utilise les données mobiles.</string>
+    <string name="offline_mode_no_internet">Aucun accès Internet</string>
+    <string name="offline_mode_no_internet_desc">Écoutez uniquement les titres téléchargés et mis en cache. Les appareils de votre réseau local restent accessibles.</string>
+    <string name="offline_mode_sign_in">Une connexion Internet est nécessaire pour vous connecter. Désactivez le mode hors ligne pour continuer.</string>
+    <string name="playback_error_offline_mode">Ce titre n'est pas enregistré sur votre appareil. Désactivez le mode hors ligne pour l'écouter.</string>
+    <string name="offline_mode_turn_off">Désactiver</string>
+    <string name="offline_lyrics_download">Télécharger les paroles</string>
+    <string name="offline_lyrics_desc">Enregistrez les paroles des morceaux que vous avez téléchargés et mis en cache avant de vous déconnecter d'Internet.</string>
+    <string name="offline_lyrics_progress">%1$d titres sur %2$d ont été vérifiés</string>
+    <plurals name="offline_lyrics_saved">
+        <item quantity="one">Paroles enregistrées pour %1$d titre</item>
+        <item quantity="many">Paroles enregistrées pour %1$d titres</item>
+        <item quantity="other">Paroles enregistrées pour %1$d titres</item>
+    </plurals>
+    <string name="offline_lyrics_failed">Impossible de télécharger les paroles. Réessayez.</string>
     <string name="songs">Titres</string>
     <string name="artists">Artistes</string>
     <string name="verified_artists">Artistes vérifié·e·s</string>
@@ -710,6 +727,8 @@
     <string name="automatic_backup_restore">Restaurer une sauvegarde automatique</string>
     <string name="automatic_backup_restore_empty">Aucune sauvegarde automatique disponible.</string>
     <string name="automatic_backup_restore_desc">Sélectionnez une sauvegarde automatique à restaurer.</string>
+    <string name="metrolist_merge_title">Importer une sauvegarde Metrolist</string>
+    <string name="metrolist_merge_desc">Importez vos favoris, vos playlists, les artistes que vous suivez, vos albums enregistrés et votre historique d'écoute depuis un autre appareil. Votre bibliothèque et vos paramètres actuels sont conservés.</string>
     <string name="foreign_import_title">Importer depuis une autre application</string>
     <string name="foreign_import_desc">Importer vos titres favoris, playlists et historique d'écoute depuis une sauvegarde InnerTune, OuterTune, ViMusiv, RiMusic, Kreate, SimpMusic ou Prism. Votre bibliothèque actuelle est conservée.</string>
     <string name="legacy_recovery_export_title">Exporter votre ancienne bibliothèque</string>
@@ -761,6 +780,7 @@
     <string name="listenbrainz_invalid_server_url">Entrez une adresse HTTP ou HTTPS</string>
     <string name="scrobble_create_account">Créer un compte</string>
     <string name="scrobbling">Scrobbling</string>
+    <string name="scrobbling_description">Envoyer les titres écoutés à tous les services que vous activez</string>
     <string name="scrobble_connected_as">Connecté en tant que %1$s</string>
     <string name="sonosphere_enable_description">Envoyez les morceaux écoutés à Sonosphere</string>
     <string name="sonosphere_now_playing_description">Affichez le morceau en cours de lecture sur Sonosphere</string>
@@ -1505,6 +1525,9 @@
     <string name="remember_shuffle_and_repeat_desc">Mémorise l'état des modes de lecture aléatoire et en boucle au redémarrage de l'application</string>
     <string name="export_playlist">Exporter la playlist</string>
     <string name="sync_playlist">Synchroniser la playlist</string>
+    <string name="collaborate">Collaborer</string>
+    <string name="collaboration_description">Toute personne qui s'inscrit via votre lien d'invitation peut ajouter et supprimer des morceaux.</string>
+    <string name="collaboration_private">Cette playlist est privée. Pour inviter des personnes, rendez-la « non répertoriée ». Toute personne disposant du lien pourra alors y accéder.</string>
     <string name="export_failed">Impossible d'exporter la playlist</string>
     <string name="auto_download_on_like">Télécharger automatiquement les titres favoris</string>
     <string name="auto_download_saved_collections">Télécharger automatiquement les playlists et albums sauvegardés</string>
