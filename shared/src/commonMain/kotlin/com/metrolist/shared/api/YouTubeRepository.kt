@@ -928,6 +928,22 @@ class YouTubeRepository(
             Result.failure(error)
         }
 
+    fun offlinePlaylistPage(
+        header: PlaylistItem?,
+        songs: List<SongItem>,
+    ): PlaylistPage =
+        PlaylistPage(
+            sections =
+                buildMap {
+                    header?.let { put("header", listOf(it)) }
+                    if (songs.isNotEmpty()) put("Tracks", songs)
+                },
+            pending = emptyList(),
+            seen = emptySet(),
+            session = innerTube.sessionSnapshot(),
+            isOffline = true,
+        )
+
     suspend fun getPlaylistPageData(
         playlistId: String,
         applyContentFilters: Boolean = true,

@@ -76,6 +76,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -211,10 +212,11 @@ class PlaylistViewModel(
             combine(
                 snapshotFlow { Triple(_songs.value, presentationOptions.value, _page.value?.hasMore == true) },
                 SongMetadataState.revision,
-            ) { (songs, options, hasMore), revision ->
-                PlaylistPresentationInput(songs, options, hasMore, revision)
-            }.collectLatest { (songs, options, hasMore, revision) ->
-                if (hasMore && options.requiresCompletePlaylist()) {
+                PlaybackNetworkStateStore.state.map { it.connected }.distinctUntilChanged(),
+            ) { (songs, options, hasMore), revision, connected ->
+                PlaylistPresentationInput(songs, options, hasMore, revision, connected)
+            }.collectLatest { (songs, options, hasMore, revision, connected) ->
+                if (hasMore && options.requiresCompletePlaylist() && connected) {
                     _isLoadingMore.value = true
                     try {
                         playlistLoadJob?.join()
@@ -226,7 +228,7 @@ class PlaylistViewModel(
                     } finally {
                         _isLoadingMore.value = false
                     }
-                    return@collectLatest
+                    if (_page.value?.hasMore != true) return@collectLatest
                 }
                 if (songs === preparedSongs && options == preparedOptions && revision == preparedMetadataRevision) return@collectLatest
                 val (prepared, indices) =
@@ -316,6 +318,7 @@ class PlaylistViewModel(
                             hadCachedPlaylist &&
                             _songs.value.isNotEmpty()
                         ) {
+                            _page.value = repositoryProvider().offlinePlaylistPage(_playlistInfo.value, _songs.value)
                             return@launch
                         }
                         val stored = database.dao().findPlaylistEntity(id)
@@ -495,11 +498,21 @@ class PlaylistViewModel(
         return _songs.value
     }
 
-    fun withAllSongs(action: suspend (List<SongItem>) -> Unit) {
+    fun withAllSongs(
+        allowPartialWhenOffline: Boolean = false,
+        action: suspend (List<SongItem>) -> Unit,
+    ) {
         viewModelScope.launch {
             _isLoadingMore.value = true
             try {
-                val songs = mutationMutex.withLock { completePage() }
+                val (songs, incomplete) =
+                    mutationMutex.withLock {
+                        completePage() to (_page.value?.hasMore == true)
+                    }
+                if (incomplete && !allowPartialWhenOffline) {
+                    _operationState.value = PlaylistOperationState(message = getString(Res.string.error_unknown))
+                    return@launch
+                }
                 action(songs)
             } catch (e: CancellationException) {
                 throw e
@@ -516,14 +529,14 @@ class PlaylistViewModel(
         options: PlaylistPresentationOptions,
     ): Boolean =
         displayed === _presentation.value && preparedOptions == options && preparedSongs === _songs.value &&
-            !(_page.value?.hasMore == true && options.requiresCompletePlaylist())
+            !(_page.value?.hasMore == true && options.requiresCompletePlaylist() && PlaybackNetworkStateStore.current.connected)
 
     fun withPlaybackSongs(
         options: PlaylistPresentationOptions,
         action: suspend (List<SongItem>, PlaylistPage?) -> Unit,
     ) {
         if (options.requiresCompletePlaylist()) {
-            withAllSongs { action(it, null) }
+            withAllSongs(allowPartialWhenOffline = true) { action(it, null) }
         } else {
             val (songs, page) = Snapshot.withMutableSnapshot { _songs.value to _page.value }
             viewModelScope.launch {
@@ -1183,6 +1196,7 @@ private data class PlaylistPresentationInput(
     val options: PlaylistPresentationOptions,
     val hasMore: Boolean,
     val revision: Long,
+    val connected: Boolean,
 )
 
 private fun PlaylistPresentationOptions.requiresCompletePlaylist(): Boolean = !reorder && sort != PlaylistSongSort.ORIGINAL

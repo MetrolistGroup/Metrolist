@@ -2989,7 +2989,16 @@ class MusicService :
 
     internal suspend fun offlinePlayableSongIds(songIds: Set<String>): Set<String> {
         if (songIds.isEmpty()) return emptySet()
-        return audioCacheManager.cachedSongIds(songIds, readSpanProbe = true)
+        val cached = audioCacheManager.cachedSongIds(songIds, readSpanProbe = true)
+        val remaining = songIds - cached
+        if (remaining.isEmpty()) return cached
+        val acceptsSessionCapture =
+            Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.AUTOMATIC_ID ||
+                Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.SABR_FIRST_ID
+        if (!acceptsSessionCapture) return cached
+        val sessionFingerprint = GlobalYouTube.innerTube.sessionSnapshot().playbackSessionIdentityFingerprint()
+        val captured = audioCacheManager.sessionPreCachedSongIds(remaining, playbackAudioQuality(), sessionFingerprint)
+        return if (captured.isEmpty()) cached else cached + captured
     }
 
     private suspend fun offlineAvailability(): suspend (String) -> Boolean {

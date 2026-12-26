@@ -613,7 +613,7 @@ fun PlaylistScreen(
         val generation = playerConnection?.reserveExplicitPlaybackGeneration() ?: return
         val options = presentationOptions
         val title = playlistInfo?.title
-        viewModel.withAllSongs { all ->
+        viewModel.withAllSongs(allowPartialWhenOffline = true) { all ->
             val queue =
                 withContext(
                     Dispatchers.Default,
@@ -1196,7 +1196,7 @@ fun PlaylistScreen(
                         context.shareText(ShareUrls.playlist(playlist.id), sharePlaylistText)
                     },
                     onPlayNext = {
-                        viewModel.withAllSongs { all ->
+                        viewModel.withAllSongs(allowPartialWhenOffline = true) { all ->
                             all
                                 .sortedForPlaylist(
                                     sortType,
@@ -1207,7 +1207,7 @@ fun PlaylistScreen(
                         }
                     },
                     onAddToQueue = {
-                        viewModel.withAllSongs { all ->
+                        viewModel.withAllSongs(allowPartialWhenOffline = true) { all ->
                             all
                                 .sortedForPlaylist(
                                     sortType,
