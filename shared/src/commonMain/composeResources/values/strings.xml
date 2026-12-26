@@ -3188,6 +3188,7 @@
     <!-- Translators: Imperative button label for joining a shared playlist. -->
     <string name="collaboration_join">Join</string>
     <string name="collaboration_join_failed">Could not join the playlist. The invite link may no longer work.</string>
+    <string name="collaboration_join_not_saved">You joined the playlist, but it could not be saved to your library. Try joining again.</string>
     <!-- Translators: Error message about export in the collection export dialog. -->
     <string name="export_failed">Failed to export playlist</string>
     <!-- Translators: Option or section label for auto download on like in the settings. -->

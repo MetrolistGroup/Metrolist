@@ -27,17 +27,18 @@ object PlaylistCollaboration {
         this.playlist = playlist
     }
 
-    /** Asks before joining, because opening a link must not change the account by itself. */
+    /** Asks before joining, because opening a link must not change the account by itself. Other links withdraw the offer. */
     fun offerInvite(link: String) {
-        parsePlaylistInvite(link)?.let { invite = it }
+        invite = parsePlaylistInvite(link)
     }
 
     fun dismissPlaylist() {
         playlist = null
     }
 
-    fun dismissInvite() {
-        invite = null
+    /** Leaves a newer invite open when an earlier one finishes joining. */
+    fun dismissInvite(finished: PlaylistInvite) {
+        if (invite == finished) invite = null
     }
 }
 
@@ -106,6 +107,11 @@ internal class PlaylistCollaborationEditor(
     }
 }
 
+/** The account can edit the playlist, but Library does not have it yet. Joining again retries that part. */
+class JoinedPlaylistNotSavedException(
+    cause: Throwable,
+) : Exception(cause)
+
 /** Joins and then stores the playlist, so it shows up in Library as editable without waiting for the next sync. */
 suspend fun joinPlaylist(
     database: MusicDatabase,
@@ -114,24 +120,28 @@ suspend fun joinPlaylist(
 ): Result<Unit> =
     playlistMutation {
         val joined = repository.joinPlaylistCollaboration(invite)
-        val page =
+        val header =
             try {
-                repository.getPlaylistPageData(
-                    invite.playlistId,
-                    applyContentFilters = false,
-                    removeUnavailablePlaylistOnNotFound = false,
-                )
+                val page =
+                    repository.getPlaylistPageData(
+                        invite.playlistId,
+                        applyContentFilters = false,
+                        removeUnavailablePlaylistOnNotFound = false,
+                    )
+                check(!page.isOffline) { "Joined playlist has no online page" }
+                checkNotNull(page.sections["header"]?.firstOrNull() as? PlaylistItem) { "Joined playlist has no header" }
             } catch (error: CancellationException) {
                 throw error
-            } catch (_: Exception) {
-                null
+            } catch (error: Exception) {
+                joined.getOrThrow()
+                throw JoinedPlaylistNotSavedException(error)
             }
-        val header = (page?.sections?.get("header")?.firstOrNull() as? PlaylistItem)?.takeUnless { page.isOffline }
         // YouTube refuses the link for the owner and for people who already joined. Both can edit the playlist.
-        if (header?.isEditable != true) joined.getOrThrow()
-        if (header != null) {
+        if (!header.isEditable) joined.getOrThrow()
+        val stored = database.dao().findPlaylistEntity(invite.playlistId)
+        if (stored?.bookmarkedAt == null || !stored.isEditable) {
             setStoredPlaylistBookmarked(database, repository, invite.playlistId, header, bookmarked = true, songCount = null)
-                .onFailure { Logger.w("PlaylistCollaboration", "Joined playlist not stored type=${it::class.simpleName}") }
+                .onFailure { throw JoinedPlaylistNotSavedException(it) }
         }
         PlaylistChanges.notifyChanged(invite.playlistId)
     }

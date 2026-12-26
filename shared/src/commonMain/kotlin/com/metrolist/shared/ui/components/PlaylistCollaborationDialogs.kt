@@ -31,6 +31,7 @@ import com.metrolist.shared.generated.resources.collaboration_description
 import com.metrolist.shared.generated.resources.collaboration_join
 import com.metrolist.shared.generated.resources.collaboration_join_description
 import com.metrolist.shared.generated.resources.collaboration_join_failed
+import com.metrolist.shared.generated.resources.collaboration_join_not_saved
 import com.metrolist.shared.generated.resources.collaboration_join_sign_in
 import com.metrolist.shared.generated.resources.collaboration_join_title
 import com.metrolist.shared.generated.resources.collaboration_make_unlisted
@@ -46,6 +47,7 @@ import com.metrolist.shared.generated.resources.playlist_update_failed
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.youtube_request_failed
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.playlist.JoinedPlaylistNotSavedException
 import com.metrolist.shared.playlist.PlaylistCollaboration
 import com.metrolist.shared.playlist.PlaylistCollaborationEditor
 import com.metrolist.shared.playlist.PlaylistCollaborationFailure
@@ -55,6 +57,7 @@ import com.metrolist.shared.ui.tv.PointerSelectionContainer
 import com.metrolist.shared.ui.utils.setText
 import com.metrolist.shared.utils.PlaylistInvite
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** Mount once at the root of each app, because menus and links open these dialogs from anywhere. */
@@ -179,30 +182,37 @@ private fun JoinPlaylistDialog(
     val scope = rememberCoroutineScope()
     val signedIn = GlobalYouTubeRepository.instance.canManagePlaylists()
     var busy by remember(invite) { mutableStateOf(false) }
-    var failed by remember(invite) { mutableStateOf(false) }
+    var failure by remember(invite) { mutableStateOf<StringResource?>(null) }
     AlertDialog(
-        onDismissRequest = { if (!busy) PlaylistCollaboration.dismissInvite() },
+        onDismissRequest = { if (!busy) PlaylistCollaboration.dismissInvite(invite) },
         title = { Text(stringResource(Res.string.collaboration_join_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
                 Text(stringResource(if (signedIn) Res.string.collaboration_join_description else Res.string.collaboration_join_sign_in))
                 if (busy) LinearWavyProgressIndicator(Modifier.fillMaxWidth())
-                if (failed) Text(stringResource(Res.string.collaboration_join_failed), color = MaterialTheme.colorScheme.error)
+                failure?.let { Text(stringResource(it), color = MaterialTheme.colorScheme.error) }
             }
         },
         confirmButton = {
             TextButton(
                 onClick = {
                     if (!signedIn) {
-                        PlaylistCollaboration.dismissInvite()
+                        PlaylistCollaboration.dismissInvite(invite)
                     } else if (!busy) {
                         busy = true
-                        failed = false
+                        failure = null
                         scope.launch {
                             try {
                                 joinPlaylist(database, GlobalYouTubeRepository.instance, invite)
-                                    .onSuccess { PlaylistCollaboration.dismissInvite() }
-                                    .onFailure { failed = true }
+                                    .onSuccess { PlaylistCollaboration.dismissInvite(invite) }
+                                    .onFailure {
+                                        failure =
+                                            if (it is JoinedPlaylistNotSavedException) {
+                                                Res.string.collaboration_join_not_saved
+                                            } else {
+                                                Res.string.collaboration_join_failed
+                                            }
+                                    }
                             } finally {
                                 busy = false
                             }
@@ -215,7 +225,7 @@ private fun JoinPlaylistDialog(
         },
         dismissButton = {
             if (signedIn) {
-                TextButton(onClick = PlaylistCollaboration::dismissInvite, enabled = !busy, shapes = ButtonDefaults.shapes()) {
+                TextButton(onClick = { PlaylistCollaboration.dismissInvite(invite) }, enabled = !busy, shapes = ButtonDefaults.shapes()) {
                     Text(stringResource(Res.string.cancel))
                 }
             }

@@ -151,7 +151,7 @@ internal object YouTubePlaylistParser {
         val linkedAuthor = subtitle?.get("runs").asArray()?.firstOrNull { it.asObject()?.findFirstObject("browseEndpoint") != null }
         val name =
             facepile?.get("text").textContent()
-                ?: facepile?.collaboratorNames()
+                ?: facepile?.collaboratorNames()?.takeIf(String::isNotBlank)
                 ?: strapline.textContent()
                 ?: linkedAuthor?.asObject()?.get("text").primitiveText()
                 ?: subtitle.metadataParts().let { parts ->
