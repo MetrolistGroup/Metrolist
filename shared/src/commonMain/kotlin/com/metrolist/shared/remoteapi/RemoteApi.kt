@@ -42,6 +42,7 @@ import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.PlaybackUiState
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.viewmodels.currentLibraryAccountKey
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
@@ -562,7 +563,7 @@ class RemoteApi(
     private suspend fun removeFromPlaylist(arguments: JsonObject): JsonElement {
         val session = repository.playbackTrackingSession()
         val playlist = requireEditablePlaylist(arguments)
-        requireSignInIfSynced(playlist)
+        requireYouTubeMusicIfSynced(playlist)
         val videoIds = arguments.videoIds().distinct()
         if (videoIds.isEmpty()) throw ApiException("Pass video_ids.")
         if (videoIds.size > MAX_REMOVED_SONGS) throw ApiException("Too many video_ids; the limit is $MAX_REMOVED_SONGS.")
@@ -633,7 +634,7 @@ class RemoteApi(
             val result = block()
             when (result.exceptionOrNull()) {
                 is PlaylistEditUnconfirmedException -> unconfirmedEdit("Something failed")
-                is OfflineModeException -> Result.failure(ApiException("Offline mode is on in Metrolist. Nothing was changed."))
+                is OfflineModeException -> Result.failure(ApiException(OFFLINE_MODE))
                 else -> result
             }
         } catch (e: CancellationException) {
@@ -657,7 +658,7 @@ class RemoteApi(
         val session = repository.playbackTrackingSession()
         val playlist = requireEditablePlaylist(arguments)
         val name = arguments.requireString("name")
-        requireSignInIfSynced(playlist)
+        requireYouTubeMusicIfSynced(playlist)
         rename(playlist, name, session)
             .onFailure { error ->
                 if (error is PlaylistNotFoundException) throw ApiException(PLAYLIST_GONE)
@@ -694,7 +695,7 @@ class RemoteApi(
         val targets =
             renames.map { element ->
                 val entry = element as? JsonObject ?: throw ApiException("Expected a rename object.")
-                requireEditablePlaylist(entry).also(::requireSignInIfSynced) to entry.requireString("name")
+                requireEditablePlaylist(entry).also(::requireYouTubeMusicIfSynced) to entry.requireString("name")
             }
         if (targets.distinctBy { it.first.id }.size < targets.size) throw ApiException("Two renames name the same playlist.")
 
@@ -739,7 +740,7 @@ class RemoteApi(
     private suspend fun deletePlaylist(arguments: JsonObject): JsonElement {
         val session = repository.playbackTrackingSession()
         val playlist = requireEditablePlaylist(arguments)
-        requireSignInIfSynced(playlist)
+        requireYouTubeMusicIfSynced(playlist)
         playlistEdit { deleteStoredPlaylist(database, repository, playlist.id, ownedOnly = true, session = session) }
             .onFailure { error ->
                 if (error is PlaylistRemovalFailedException) {
@@ -892,10 +893,10 @@ class RemoteApi(
     private val PlaylistEntity.isStoredOnlyHere: Boolean
         get() = isLocal || browseId == null
 
-    private fun requireSignInIfSynced(playlist: PlaylistEntity) {
-        if (!playlist.isStoredOnlyHere && !repository.canManagePlaylists()) {
-            throw ApiException("Sign in to YouTube Music to edit a synced playlist.")
-        }
+    private fun requireYouTubeMusicIfSynced(playlist: PlaylistEntity) {
+        if (playlist.isStoredOnlyHere) return
+        if (!repository.canManagePlaylists()) throw ApiException("Sign in to YouTube Music to edit a synced playlist.")
+        if (PlaybackNetworkStateStore.blocked.value) throw ApiException(OFFLINE_MODE)
     }
 
     private suspend fun storedSongs(playlist: PlaylistEntity): List<SongItem> =
@@ -996,6 +997,7 @@ class RemoteApi(
     private companion object {
         const val DEFAULT_SEARCH_RESULTS = 10
         const val MAX_SEARCH_RESULTS = 50
+        const val OFFLINE_MODE = "Offline mode is on in Metrolist. Nothing was changed."
         const val PLAYLIST_GONE = "YouTube Music cannot find this playlist. Refresh the library in Metrolist to update it."
         const val CHECK_FIRST =
             "YouTube Music may have applied the change. " +
