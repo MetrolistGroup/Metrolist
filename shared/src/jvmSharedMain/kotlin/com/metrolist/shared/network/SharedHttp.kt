@@ -19,6 +19,7 @@ import okhttp3.Authenticator
 import okhttp3.Call
 import okhttp3.ConnectionPool
 import okhttp3.EventListener
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import java.io.IOException
 import java.io.InterruptedIOException
@@ -75,11 +76,15 @@ internal fun shouldLogHttpCallFailure(
         )
 
 /** Refuses new calls to the internet while offline mode blocks it. Pair it with [OfflineModeCallTracker] to end open ones. */
-fun OkHttpClient.Builder.refuseInOfflineMode(): OkHttpClient.Builder =
-    addInterceptor { chain ->
-        ensureAllowedByOfflineMode(chain.request().url.host)
-        chain.proceed(chain.request())
-    }
+fun OkHttpClient.Builder.refuseInOfflineMode(): OkHttpClient.Builder {
+    val guard =
+        Interceptor { chain ->
+            ensureAllowedByOfflineMode(chain.request().url.host)
+            chain.proceed(chain.request())
+        }
+    // The second one also checks where a local service redirects to.
+    return addInterceptor(guard).addNetworkInterceptor(guard)
+}
 
 /** Tracks calls until their body closes, which OkHttp's dispatcher does not, so [cancelCallsInOfflineMode] can end them. */
 open class OfflineModeCallTracker : EventListener() {

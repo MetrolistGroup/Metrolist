@@ -1415,7 +1415,9 @@ class MusicPlayer internal constructor(
             switchMs?.let { prepared.item.forwardPlaybackEndTime = crossfadeSwitchTime(it) }
             var committed = false
 
-            fun isCurrent() = shouldCommit() && player === source && playbackInstanceId == instance
+            fun isBlocked() = prepared.capture == null && resource.networkUrl != null && PlaybackNetworkStateStore.blocked.value
+
+            fun isCurrent() = shouldCommit() && player === source && playbackInstanceId == instance && !isBlocked()
             try {
                 withTimeoutOrNull(if (resource.isSabr) IOS_SABR_PREPARATION_TIMEOUT_MS else 5_000L) {
                     while (isCurrent() && (prepared.item.status != AVPlayerItemStatusReadyToPlay || !prepared.audioProcessingReady)) {
