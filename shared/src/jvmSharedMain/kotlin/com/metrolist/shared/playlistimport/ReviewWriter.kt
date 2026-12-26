@@ -213,7 +213,16 @@ class ReviewWriter(
                         }
                     val existing = (playlist.destination as? Destination.EXISTING)?.playlist
                     val retained = songs.mapTo(mutableSetOf()) { it.index }
-                    val (placing, accepted) = committed.values.partition { it.index in retained }
+                    val (placing, acceptedMoves) = committed.values.partition { it.index in retained }
+                    // Skipping a move accepts the copy in its current position. A failed local
+                    // insert can leave just a receipt, but that copy still counts on YouTube.
+                    val accepted =
+                        acceptedMoves +
+                            old?.songs.orEmpty().mapNotNull { row ->
+                                if (row.index in retained || row.index in committed) return@mapNotNull null
+                                val token = old?.remoteReceipts?.get(row.index) ?: return@mapNotNull null
+                                SavedOccurrence(row.index, checkNotNull(row.selectedId), null, token, row.source)
+                            }
                     val snapshot =
                         PendingImport(
                             id = old?.id ?: UUID.randomUUID().toString(),
@@ -227,8 +236,8 @@ class ReviewWriter(
                             browseId = existing?.browseId,
                             songs = songs,
                             saved = old?.saved.orEmpty() + accepted,
-                            beforeMappings = old?.beforeMappings,
-                            beforeRemote = old?.beforeRemote,
+                            beforeMappings = old?.beforeMappings?.plus(accepted.mapNotNull { it.mappingId }),
+                            beforeRemote = old?.beforeRemote?.plus(accepted.mapNotNull { it.setVideoId }),
                             placing = placing,
                             remoteReceipts = old?.remoteReceipts.orEmpty().filterKeys { it in retained },
                             sourceYouTubePlaylistId =
@@ -546,7 +555,7 @@ private fun PendingImport.reconcileRows(
     val placed = placing.associateBy { it.index }
     val reservedLocal = (saved + placing).mapNotNullTo(mutableSetOf()) { it.mappingId }
     val reservedRemote = (saved + placing).mapNotNullTo(mutableSetOf()) { it.setVideoId }
-    val localById = local.filterNot { it.id in reservedLocal }.groupBy { it.songId }
+    val localById = local.filterNot { it.id in reservedLocal || it.setVideoId in reservedRemote }.groupBy { it.songId }
     val localByMapping = local.associateBy { it.id }
     val remoteBySet = server.orEmpty().associateBy { it.playlistSetVideoId }
     val remoteById = server.orEmpty().filterNot { it.playlistSetVideoId in reservedRemote }.groupBy { it.id }
@@ -571,7 +580,8 @@ private fun PendingImport.reconcileRows(
         songs.filter { row ->
             if (!row.attempted || row.index in failedIndices) return@filter true
             val id = row.selectedId ?: return@filter true
-            if (!success && !favorites && row.source.reviewTitle()?.let { it != titled[id] } == true) return@filter true
+            // persistImportedTitle preserves any existing title, even if the source differs.
+            if (!success && !favorites && row.source.reviewTitle() != null && titled[id] == null) return@filter true
             val recorded = placed[row.index]?.takeIf { it.songId == id }
             val occurrence = counts[id] ?: 0
             if (recorded == null) counts[id] = occurrence + 1
@@ -601,7 +611,7 @@ private fun PendingImport.reconcileRows(
                 }
             if (present && !favorites) {
                 val remoteId =
-                    acknowledged ?: remoteRow?.playlistSetVideoId?.takeIf { token ->
+                    acknowledged?.takeIf { server == null || remoteRow != null } ?: remoteRow?.playlistSetVideoId?.takeIf { token ->
                         beforeRemote == null || token in beforeRemote || unclaimed[id]?.singleOrNull()?.playlistSetVideoId == token
                     }
                 completed += SavedOccurrence(row.index, id, localRow?.id, remoteId, row.source)

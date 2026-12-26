@@ -96,3 +96,17 @@ The file names identify the request pairs. They cover en/US, de/DE, fr/FR, es/ES
 The backend wiring tests serve them through Ktor MockEngine and install them in temporary storage. Only test runtimes include these fixtures; production still downloads them on demand.
 
 The Mandarin table combines Unicode Unihan 17.0.0 and houbb/pinyin 0.4.0 data. Core contains romanization lookup tables, Unicode data and the model derived from Tatoeba and FLORES-200. Their attribution and retained license texts are in [glyphmind's bundled notice](../shared/src/commonMain/composeResources/files/licenses/glyphmind/NOTICE.md) and the adjacent `licenses/` directory. Replacing a fixture requires verifying the published pack against glyphmind's pinned manifest. Regenerate core in the Glyphmind repository with its pack builder, then copy `build/dict-packs/core.gmd` only after verifying its size and SHA-256 against `Dictionaries.core`.
+
+## Sendspin vectors
+
+`SendspinCryptoTest` embeds these vectors as hexadecimal text:
+
+| Subject | Source |
+| --- | --- |
+| X25519 | [RFC 7748](https://www.rfc-editor.org/rfc/rfc7748), section 5.2, and the low-order points of Curve25519 |
+| ChaCha20-Poly1305 | [RFC 8439](https://www.rfc-editor.org/rfc/rfc8439), section 2.8.2 |
+| CPace | [draft-irtf-cfrg-cpace-21](https://datatracker.ietf.org/doc/draft-irtf-cfrg-cpace/21/) |
+| Pairing token and sentinel key | [Sendspin spec at ab78a8f](https://github.com/Sendspin/spec/tree/ab78a8fbfb7d55c72010c25ccbffebe814371fed) |
+| Noise KKpsk2 handshakes with both ciphers | `NoiseTests.swift` in [sendspin-mac at 32444d6](https://github.com/Sendspin/sendspin-mac/tree/32444d6efbea3208b9b7b373091ea6c38447a4e9), Apache-2.0 |
+
+They contain no credentials of a real device.

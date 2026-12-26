@@ -143,18 +143,21 @@ import com.metrolist.shared.generated.resources.statistics_plays_label
 import com.metrolist.shared.generated.resources.statistics_time
 import com.metrolist.shared.generated.resources.wrapped
 import com.metrolist.shared.generated.resources.wrapped_short
+import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AiBadge
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.HeaderPlaybackButtons
+import com.metrolist.shared.ui.components.LikedBadge
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.ScrollingFabState
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isAiLabeled
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.rememberScrollingFabState
 import com.metrolist.shared.ui.components.withStaticCorners
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -910,6 +913,8 @@ private fun StatisticsSubtitle(
     val aiLabeled = item.id.startsWith("track:") && isAiLabeled(item.id.removePrefix("track:"))
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         if (aiLabeled) AiBadge(Modifier.padding(end = 4.dp))
+        val albumId = item.album?.id
+        if (albumId != null && AlbumLikeState.isLikedAsState(albumId)) LikedBadge(Modifier.padding(end = 4.dp))
         Text(
             item.subtitle,
             maxLines = 1,

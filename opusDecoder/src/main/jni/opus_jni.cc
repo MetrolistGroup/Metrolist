@@ -192,6 +192,40 @@ jstring opusGetVersion(JNIEnv* env, jobject thiz) {
   return env->NewStringUTF(opus_get_version_string());
 }
 
+// OpusPcmDecoder: one packet in, PCM16 out, without the buffer queues of a playback decoder.
+jlong opusPcmOpen(JNIEnv* env, jclass clazz, jint channelCount, jint gain) {
+  int status = OPUS_INVALID_STATE;
+  OpusDecoder* decoder = opus_decoder_create(48000, channelCount, &status);
+  if (!decoder || status != OPUS_OK) {
+    LOGE("Failed to create Opus PCM decoder; status=%s", opus_strerror(status));
+    return 0;
+  }
+  if (opus_decoder_ctl(decoder, OPUS_SET_GAIN(gain)) != OPUS_OK) {
+    opus_decoder_destroy(decoder);
+    return 0;
+  }
+  return reinterpret_cast<intptr_t>(decoder);
+}
+
+jint opusPcmDecode(JNIEnv* env, jclass clazz, jlong jDecoder, jobject jInput,
+                   jint inputSize, jobject jOutput) {
+  const uint8_t* input =
+      reinterpret_cast<const uint8_t*>(env->GetDirectBufferAddress(jInput));
+  int16_t* output =
+      reinterpret_cast<int16_t*>(env->GetDirectBufferAddress(jOutput));
+  if (!input || !output || inputSize <= 0) return OPUS_BAD_ARG;
+  return opus_decode(reinterpret_cast<OpusDecoder*>(jDecoder), input, inputSize,
+                     output, kMaxOpusOutputPacketSizeSamples, 0);
+}
+
+void opusPcmReset(JNIEnv* env, jclass clazz, jlong jDecoder) {
+  opus_decoder_ctl(reinterpret_cast<OpusDecoder*>(jDecoder), OPUS_RESET_STATE);
+}
+
+void opusPcmClose(JNIEnv* env, jclass clazz, jlong jDecoder) {
+  opus_decoder_destroy(reinterpret_cast<OpusDecoder*>(jDecoder));
+}
+
 extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
   JNIEnv* env;
   if (vm->GetEnv(reinterpret_cast<void**>(&env), JNI_VERSION_1_6) != JNI_OK) {
@@ -225,6 +259,14 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
        reinterpret_cast<void*>(opusIsSecureDecodeSupported)},
   };
 
+  static const JNINativeMethod kOpusPcmDecoderMethods[] = {
+      {"opusPcmOpen", "(II)J", reinterpret_cast<void*>(opusPcmOpen)},
+      {"opusPcmDecode", "(JLjava/nio/ByteBuffer;ILjava/nio/ByteBuffer;)I",
+       reinterpret_cast<void*>(opusPcmDecode)},
+      {"opusPcmReset", "(J)V", reinterpret_cast<void*>(opusPcmReset)},
+      {"opusPcmClose", "(J)V", reinterpret_cast<void*>(opusPcmClose)},
+  };
+
   jclass decoderClazz =
       env->FindClass("androidx/media3/decoder/opus/OpusDecoder");
   if (!decoderClazz) {
@@ -248,6 +290,20 @@ extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM* vm, void* reserved) {
           libraryClazz, kOpusLibraryMethods,
           sizeof(kOpusLibraryMethods) / sizeof(kOpusLibraryMethods[0])) < 0) {
     LOGE("JNI_OnLoad: RegisterNatives failed for OpusLibrary");
+    return -1;
+  }
+
+  jclass pcmDecoderClazz =
+      env->FindClass("androidx/media3/decoder/opus/OpusPcmDecoder");
+  if (!pcmDecoderClazz) {
+    LOGE("JNI_OnLoad: FindClass failed for OpusPcmDecoder");
+    return -1;
+  }
+  if (env->RegisterNatives(
+          pcmDecoderClazz, kOpusPcmDecoderMethods,
+          sizeof(kOpusPcmDecoderMethods) / sizeof(kOpusPcmDecoderMethods[0])) <
+      0) {
+    LOGE("JNI_OnLoad: RegisterNatives failed for OpusPcmDecoder");
     return -1;
   }
 

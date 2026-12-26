@@ -237,7 +237,7 @@ private final class CastDiscovery: NSObject, IosCastHandle, NetServiceBrowserDel
     }
     func start() {
         guard !stopped else { return }
-        for type in ["_googlecast._tcp.", "_fcast._tcp.", "_sonos._tcp."] {
+        for type in ["_googlecast._tcp.", "_fcast._tcp.", "_sonos._tcp.", "_sendspin._tcp.", "_sendspin-server._tcp."] {
             let browser = NetServiceBrowser(); browser.delegate = self; browsers.append(browser)
             browser.searchForServices(ofType: type, inDomain: "local.")
         }
@@ -284,7 +284,8 @@ private final class CastDiscovery: NSObject, IosCastHandle, NetServiceBrowserDel
         } ?? []
         guard var host = hosts.first else { return }
         let txt = sender.txtRecordData().map(NetService.dictionary(fromTXTRecord:)) ?? [:]
-        let name = txt["fn"].flatMap { String(data: $0, encoding: .utf8) } ?? sender.name
+        let isSendspin = sender.type.hasPrefix("_sendspin")
+        let name = txt[isSendspin ? "name" : "fn"].flatMap { String(data: $0, encoding: .utf8) }.flatMap { $0.isEmpty ? nil : $0 } ?? sender.name
         var typeOrLocation = sender.type
         if sender.type.hasPrefix("_sonos") {
             guard let location = txt["location"].flatMap({ String(data: $0, encoding: .utf8) }),
@@ -293,6 +294,11 @@ private final class CastDiscovery: NSObject, IosCastHandle, NetServiceBrowserDel
                   (1...65535).contains(endpoint.port ?? 80) else { return }
             host = locationHost
             typeOrLocation = location
+        }
+        if isSendspin {
+            // The Kotlin side checks the path before it connects.
+            guard let path = txt["path"].flatMap({ String(data: $0, encoding: .utf8) }) else { return }
+            typeOrLocation = sender.type + " " + path
         }
         _ = found(id, name, host, KotlinInt(int: Int32(sender.port)), typeOrLocation)
     }

@@ -14,6 +14,8 @@ import com.metrolist.shared.model.artworkExplicitness
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.network.HttpFailureLog
+import com.metrolist.shared.network.OfflineModeGuard
+import com.metrolist.shared.network.awaitOfflineModeAllowsInternet
 import com.metrolist.shared.playback.canReuseCachedAudio
 import com.metrolist.shared.playback.hasSameStoredAudio
 import com.metrolist.shared.playback.playbackAudioQuality
@@ -25,6 +27,7 @@ import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.toCachedFormatEntity
 import com.metrolist.shared.youtube.playback.withCachedFormat
@@ -113,6 +116,7 @@ class IosAudioDownloadManager(
         }
     private val httpClient =
         HttpClient(Darwin) {
+            install(OfflineModeGuard)
             install(HttpFailureLog)
             expectSuccess = false
             followRedirects = false
@@ -703,15 +707,19 @@ class IosAudioDownloadManager(
 
     private suspend fun downloadWithRefresh(song: SongItem) {
         var lastFailure: Exception? = null
-        repeat(2) { attempt ->
+        var attempt = 0
+        while (attempt < 2) {
+            awaitOfflineModeAllowsInternet()
+            val refresh = attempt++ > 0
             val resource =
                 try {
-                    resolvePlaybackResource(song, refresh = attempt > 0)
+                    resolvePlaybackResource(song, refresh)
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
                     lastFailure = error
-                    return@repeat
+                    if (PlaybackNetworkStateStore.blocked.value) attempt = 0
+                    continue
                 }
             try {
                 saveAudio(song, resource, KIND_DOWNLOAD)
@@ -720,6 +728,8 @@ class IosAudioDownloadManager(
                 throw error
             } catch (error: Exception) {
                 lastFailure = error
+                // Offline mode ended the transfer, so it starts over once the internet is allowed again.
+                if (PlaybackNetworkStateStore.blocked.value) attempt = 0
             }
         }
         throw lastFailure ?: IllegalStateException("No direct audio resource available")

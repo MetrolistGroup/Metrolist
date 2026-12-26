@@ -17,6 +17,7 @@ import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
 import com.metrolist.shared.playlistimport.ReviewBatch
 import com.metrolist.shared.playlistimport.ReviewSession
 import com.metrolist.shared.playlistimport.ReviewWriter
+import com.metrolist.shared.playlistimport.importErrorMessage
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
@@ -481,9 +482,7 @@ class AndroidPlaylistImportService : Service() {
                         PlaylistImportStatusManager.complete(request.statusId, completed)
                         AndroidPlaylistImportNotifier.showSuccess(
                             this@AndroidPlaylistImportService,
-                            completed.playlistTitle,
-                            completed.importedTracks,
-                            completed.reviewSummary,
+                            completed,
                         )
                     } ?: run {
                         PlaylistImportStatusManager.clear(request.statusId)
@@ -509,7 +508,7 @@ class AndroidPlaylistImportService : Service() {
                         replayPreparation = false,
                     )
                 } catch (error: Throwable) {
-                    failRequest(request, error)
+                    failRequest(request, error, importErrorMessage(error))
                 }
             }
         runningJob = job
@@ -551,8 +550,8 @@ class AndroidPlaylistImportService : Service() {
     private fun failRequest(
         request: AndroidPlaylistImportTransfer.PendingRequest,
         error: Throwable,
+        message: String = error.message ?: getString(R.string.import_error_generic),
     ) {
-        val message = error.message ?: getString(R.string.import_error_generic)
         val failed = ImportProgressState.Failed(message, error)
         PlaylistImportStatusManager.fail(request.statusId, failed)
         AndroidPlaylistImportNotifier.showFailure(this, request.playlistTitle, message)
@@ -582,6 +581,7 @@ class AndroidPlaylistImportService : Service() {
             statusText = state.notificationText(),
             current = current,
             total = total,
+            searchPaused = (state as? ImportProgressState.ResolvingTracks)?.searchPaused == true,
         )
     }
 
@@ -608,7 +608,11 @@ class AndroidPlaylistImportService : Service() {
             }
 
             is ImportProgressState.ResolvingTracks -> {
-                getString(R.string.import_status_matching_tracks_short, resolved, total)
+                getString(
+                    if (searchPaused) R.string.import_status_search_paused else R.string.import_status_matching_tracks_short,
+                    resolved,
+                    total,
+                )
             }
 
             is ImportProgressState.SavingToLibrary -> {

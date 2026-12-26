@@ -50,6 +50,7 @@ import com.metrolist.shared.generated.resources.spotify_session_sign_in
 import com.metrolist.shared.generated.resources.webview_runtime_unavailable
 import com.metrolist.shared.playlistimport.awaitProviderCredentials
 import com.metrolist.shared.spotifyimport.spotifySessionCookie
+import com.metrolist.shared.ui.components.signInBlockedByOfflineMode
 import com.metrolist.shared.utils.OsUtil
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -68,6 +69,7 @@ internal fun SpotifyLoginDialog(
     onDismissRequest: () -> Unit,
     onSessionCookie: (String) -> Unit,
 ) {
+    if (signInBlockedByOfflineMode(onDismissRequest)) return
     ProviderLoginWindow(stringResource(Res.string.spotify_login_title), onDismissRequest) {
         val webKitAvailable = rememberLinuxWebKitAvailable(waylandHostSupported = true)
         if (OsUtil.isWindows) {

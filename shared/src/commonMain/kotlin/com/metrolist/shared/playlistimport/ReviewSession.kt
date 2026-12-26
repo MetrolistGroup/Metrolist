@@ -211,6 +211,8 @@ class ReviewSession(
     private val preparing = Mutex()
     var step by mutableStateOf(ReviewStep.MATCHING)
         private set
+    var searchPaused by mutableStateOf(false)
+        private set
     var progress by mutableIntStateOf(0)
         private set
     var error by mutableStateOf<String?>(null)
@@ -242,6 +244,7 @@ class ReviewSession(
         try {
             if (step != ReviewStep.MATCHING) return
             error = null
+            searchPaused = false
             progress = 0
             groups =
                 withContext(Dispatchers.Default) {
@@ -258,6 +261,7 @@ class ReviewSession(
                                         playlist.destination,
                                         playlist.provider,
                                         playlist.selectedIds,
+                                        onSearchPaused = { searchPaused = it },
                                     ) { count, _, _ ->
                                         progress = completed + count
                                     }.mapIndexed { index, review ->

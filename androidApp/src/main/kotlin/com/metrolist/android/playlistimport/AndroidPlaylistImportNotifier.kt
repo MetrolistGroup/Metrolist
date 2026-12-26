@@ -19,6 +19,7 @@ object AndroidPlaylistImportNotifier {
     private const val RESULT_NOTIFICATION_ID = 4102
 
     private var lastProgressNotificationTime = 0L
+    private var lastSearchPaused = false
     private const val NOTIFICATION_THROTTLE_MS = 300L
 
     fun ensureChannel(context: Context) {
@@ -46,10 +47,14 @@ object AndroidPlaylistImportNotifier {
         statusText: String,
         current: Int,
         total: Int?,
+        searchPaused: Boolean,
     ) {
         val now = System.currentTimeMillis()
-        if (now - lastProgressNotificationTime < NOTIFICATION_THROTTLE_MS && current < (total ?: 0)) return
+        val throttled = now - lastProgressNotificationTime < NOTIFICATION_THROTTLE_MS && current < (total ?: 0)
+        // No later update corrects a pause that the throttle dropped.
+        if (throttled && searchPaused == lastSearchPaused) return
         lastProgressNotificationTime = now
+        lastSearchPaused = searchPaused
         context.getSystemService(NotificationManager::class.java)?.notify(
             PROGRESS_NOTIFICATION_ID,
             progressNotification(context, requestId, playlistTitle, statusText, current, total),
@@ -102,16 +107,34 @@ object AndroidPlaylistImportNotifier {
 
     fun showSuccess(
         context: Context,
-        playlistTitle: String,
-        importedCount: Int,
-        reviewSummary: String?,
+        completed: ImportProgressState.Completed,
     ) {
         ensureChannel(context)
         context.getSystemService(NotificationManager::class.java)?.cancel(PROGRESS_NOTIFICATION_ID)
 
+        val playlistTitle = completed.playlistTitle
+        val importedCount = completed.importedTracks
         val text =
-            reviewSummary?.let { "$playlistTitle · $it" }
-                ?: context.getString(R.string.import_notification_success, importedCount, playlistTitle)
+            when {
+                completed.reviewSummary != null -> {
+                    "$playlistTitle · ${completed.reviewSummary}"
+                }
+
+                completed.unresolvedTracks.isEmpty() -> {
+                    context.getString(R.string.import_notification_success, importedCount, playlistTitle)
+                }
+
+                else -> {
+                    val partial =
+                        context.getString(
+                            R.string.import_notification_partial,
+                            importedCount,
+                            playlistTitle,
+                            completed.unresolvedTracks.size,
+                        )
+                    if (completed.searchLimited) partial + "\n" + context.getString(R.string.import_error_search_limited) else partial
+                }
+            }
 
         val builder =
             NotificationCompat

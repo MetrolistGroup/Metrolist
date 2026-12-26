@@ -18,6 +18,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -71,15 +72,19 @@ import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.screens.HomeContent
+import com.metrolist.shared.ui.screens.forOfflineMode
 import com.metrolist.shared.ui.screens.homeContentText
+import com.metrolist.shared.ui.screens.offlineHomeEmptyText
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.toHomeSection
 import com.metrolist.shared.ui.theme.MdSpacing
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun HomeScreen() {
-    val uiState = HomeState.uiState
+    val uiState = HomeState.uiState.forOfflineMode()
+    val networkState by PlaybackNetworkStateStore.state.collectAsState()
     val listState = rememberLazyListState()
     val contextMenu = rememberCursorContextMenuState()
     var selectedMenuItem by remember { mutableStateOf<YTItem?>(null) }
@@ -98,16 +103,6 @@ fun HomeScreen() {
     if (homeError != null && uiState.hasNoHomeContent()) {
         RetryableError(homeError, HomeState::refresh)
         return
-    }
-
-    LaunchedEffect(listState) {
-        snapshotFlow {
-            if (listState.firstVisibleItemIndex > 0) {
-                Int.MAX_VALUE
-            } else {
-                listState.firstVisibleItemScrollOffset
-            }
-        }.collect { ArtistState.topBarScrollOffset = it }
     }
 
     Box(
@@ -151,8 +146,6 @@ fun HomeScreen() {
             onLoadMore = HomeState::loadMoreSections,
             shelves = if (uiState.isContentLoading) emptyList() else null,
             onArtistClick = ArtistState::fetchArtistData,
-            onAlbumClick = PlaylistAlbumState::fetchAlbumData,
-            onPlayAlbum = { PlaylistAlbumState.playAlbum(it.id) },
             currentSongId = remember { derivedStateOf { PlayerState.currentTrack?.id } },
             isPlaying = remember { derivedStateOf { PlayerState.isPlaying } },
             listState = listState,
@@ -180,6 +173,10 @@ fun HomeScreen() {
                 if (uiState.isContentLoading) {
                     item(key = "home_loading") {
                         HomeLoadingPlaceholder(Modifier.fillMaxWidth().height(600.dp), horizontalShelves)
+                    }
+                } else if (!networkState.connected && uiState.hasNoHomeContent()) {
+                    item(key = "home_offline") {
+                        Text(offlineHomeEmptyText(), modifier = Modifier.padding(32.dp))
                     }
                 } else if (homeError != null && uiState.showLoadError) {
                     item(key = "home_error") {

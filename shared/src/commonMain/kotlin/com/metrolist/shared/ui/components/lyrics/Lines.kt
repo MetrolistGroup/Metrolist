@@ -338,7 +338,6 @@ fun ActiveLyricsLineContent(
     maxLines: Int = Int.MAX_VALUE,
     fillWidth: Boolean = true,
     mainLineOnly: Boolean = false,
-    useFixedTone: Boolean = true,
     mainLineMinFontSize: TextUnit? = null,
     animateWords: Boolean = !mainLineOnly,
 ) {
@@ -513,7 +512,6 @@ fun ActiveLyricsLineContent(
                     textMeasurer = textMeasurer,
                     isPlaying = isPlaying,
                     animationStyle = animationStyle,
-                    useFixedTone = useFixedTone,
                     romanizedWords = secondaryWords,
                     romanizedText = secondaryText,
                     showSyllableRomanization = showSyllableRomanization,
@@ -554,7 +552,6 @@ fun ActiveLyricsLineContent(
                         textMeasurer = textMeasurer,
                         isPlaying = isPlaying,
                         animationStyle = animationStyle,
-                        useFixedTone = useFixedTone,
                         showSyllableRomanization = false,
                     )
                 } else if (remember(displayedSecondary) { isJoiningScript(displayedSecondary) }) {

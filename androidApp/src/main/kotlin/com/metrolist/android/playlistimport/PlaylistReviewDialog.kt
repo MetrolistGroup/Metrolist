@@ -67,6 +67,7 @@ import com.metrolist.shared.generated.resources.import_review_synced
 import com.metrolist.shared.generated.resources.import_review_title
 import com.metrolist.shared.generated.resources.import_review_unavailable_choice
 import com.metrolist.shared.generated.resources.import_review_unskip
+import com.metrolist.shared.generated.resources.import_status_search_paused
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.skip
 import com.metrolist.shared.playlistimport.MatchReason
@@ -180,7 +181,13 @@ private fun MatchingProgress(
             Text(error, color = MaterialTheme.colorScheme.error)
             Button(onClick = onRetry, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.retry)) }
         } else {
-            Text(stringResource(Res.string.import_review_match, session.progress, session.totalTracks))
+            Text(
+                stringResource(
+                    if (session.searchPaused) Res.string.import_status_search_paused else Res.string.import_review_match,
+                    session.progress,
+                    session.totalTracks,
+                ),
+            )
             LinearProgressIndicator(
                 progress = { session.progress.toFloat() / session.totalTracks.coerceAtLeast(1) },
                 modifier = Modifier.fillMaxWidth(),

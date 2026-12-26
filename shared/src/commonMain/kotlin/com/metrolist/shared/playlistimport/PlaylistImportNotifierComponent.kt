@@ -42,6 +42,7 @@ import com.metrolist.shared.generated.resources.import_error_no_library_matches
 import com.metrolist.shared.generated.resources.import_error_no_tracks_recognized
 import com.metrolist.shared.generated.resources.import_error_no_tracks_to_import
 import com.metrolist.shared.generated.resources.import_error_resolution_failed
+import com.metrolist.shared.generated.resources.import_error_search_limited
 import com.metrolist.shared.generated.resources.import_error_track_limit
 import com.metrolist.shared.generated.resources.import_error_unsupported_playlist_entries
 import com.metrolist.shared.generated.resources.import_error_youtube_dedicated_flow
@@ -52,6 +53,7 @@ import com.metrolist.shared.generated.resources.import_status_fetching_metadata
 import com.metrolist.shared.generated.resources.import_status_fetching_tracks
 import com.metrolist.shared.generated.resources.import_status_matching_tracks_short
 import com.metrolist.shared.generated.resources.import_status_saving_tracks
+import com.metrolist.shared.generated.resources.import_status_search_paused
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import kotlinx.coroutines.delay
@@ -98,9 +100,10 @@ fun PlaylistImportProgressCard(
     val importInfo = current ?: return
     val terminal = !importInfo.isRunning
     val failed = importInfo.state is ImportProgressState.Failed
+    val searchLimited = (importInfo.state as? ImportProgressState.Completed)?.searchLimited == true
 
     LaunchedEffect(importInfo.id, importInfo.state) {
-        if (importInfo.state is ImportProgressState.Completed) {
+        if (importInfo.state is ImportProgressState.Completed && !searchLimited) {
             delay(6000.milliseconds)
             PlaylistImportStatusManager.dismiss(importInfo.id)
         }
@@ -142,7 +145,7 @@ fun PlaylistImportProgressCard(
             maxLines =
                 when (val state = importInfo.state) {
                     is ImportProgressState.Cancelled -> Int.MAX_VALUE
-                    is ImportProgressState.Completed -> if (state.reviewSummary != null) Int.MAX_VALUE else 2
+                    is ImportProgressState.Completed -> if (state.reviewSummary != null || state.searchLimited) Int.MAX_VALUE else 2
                     else -> 2
                 },
             overflow = TextOverflow.Ellipsis,
@@ -157,9 +160,10 @@ fun PlaylistImportProgressIndicator(modifier: Modifier = Modifier) {
     val importInfo = current ?: return
     val terminal = !importInfo.isRunning
     val failed = importInfo.state is ImportProgressState.Failed
+    val searchLimited = (importInfo.state as? ImportProgressState.Completed)?.searchLimited == true
 
     LaunchedEffect(importInfo.id, importInfo.state) {
-        if (importInfo.state is ImportProgressState.Completed) {
+        if (importInfo.state is ImportProgressState.Completed && !searchLimited) {
             delay(6000.milliseconds)
             PlaylistImportStatusManager.dismiss(importInfo.id)
         }
@@ -224,7 +228,11 @@ private fun ImportProgressState.statusText(): String =
         }
 
         is ImportProgressState.ResolvingTracks -> {
-            stringResource(Res.string.import_status_matching_tracks_short, resolved, total)
+            stringResource(
+                if (searchPaused) Res.string.import_status_search_paused else Res.string.import_status_matching_tracks_short,
+                resolved,
+                total,
+            )
         }
 
         is ImportProgressState.SavingToLibrary -> {
@@ -237,7 +245,8 @@ private fun ImportProgressState.statusText(): String =
 
         is ImportProgressState.Completed -> {
             reviewSummary ?: if (unresolvedTracks.isNotEmpty()) {
-                stringResource(Res.string.import_notification_partial, importedTracks, destinationName, unresolvedTracks.size)
+                val partial = stringResource(Res.string.import_notification_partial, importedTracks, destinationName, unresolvedTracks.size)
+                if (searchLimited) partial + "\n" + stringResource(Res.string.import_error_search_limited) else partial
             } else {
                 stringResource(Res.string.import_status_completed)
             }
@@ -268,6 +277,10 @@ private fun ImportProgressState.statusText(): String =
 
                     ImportErrorKey.ResolutionFailed -> {
                         stringResource(Res.string.import_error_resolution_failed)
+                    }
+
+                    ImportErrorKey.SearchLimited -> {
+                        stringResource(Res.string.import_error_search_limited)
                     }
 
                     ImportErrorKey.IncompleteSource -> {

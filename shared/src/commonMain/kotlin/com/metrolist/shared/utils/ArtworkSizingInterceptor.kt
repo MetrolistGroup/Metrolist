@@ -83,16 +83,7 @@ class ArtworkSizingInterceptor(
                 }
             }
             for (candidate in memoryCandidates) {
-                val cached =
-                    chain
-                        .withRequest(
-                            request
-                                .newBuilder()
-                                .data(candidate)
-                                .precision(request.defined.precision ?: Precision.INEXACT)
-                                .networkCachePolicy(CachePolicy.DISABLED)
-                                .build(),
-                        ).proceed()
+                val cached = chain.proceedFromCache(candidate)
                 if (cached is SuccessResult) {
                     if (!needsSourceRefresh(cached)) return cached
                     keepLargerFallback(cached)
@@ -101,21 +92,8 @@ class ArtworkSizingInterceptor(
             if (request.diskCachePolicy.readEnabled) {
                 for (candidate in candidates) {
                     if (candidate in memoryCandidates) continue
-                    val onDisk =
-                        withContext(Dispatchers.IO) {
-                            loader.diskCache?.openSnapshot(candidate)?.use { true } == true
-                        }
-                    if (!onDisk) continue
-                    val cached =
-                        chain
-                            .withRequest(
-                                request
-                                    .newBuilder()
-                                    .data(candidate)
-                                    .precision(request.defined.precision ?: Precision.INEXACT)
-                                    .networkCachePolicy(CachePolicy.DISABLED)
-                                    .build(),
-                            ).proceed()
+                    if (!loader.hasOnDisk(candidate)) continue
+                    val cached = chain.proceedFromCache(candidate)
                     if (cached is SuccessResult) {
                         if (!needsSourceRefresh(cached)) return cached
                         keepLargerFallback(cached)
@@ -162,22 +140,25 @@ class ArtworkSizingInterceptor(
             }
         }
         for (candidate in (listOf(url) + artworkCacheCandidates(url, 1).reversed()).distinct()) {
-            val onDisk = withContext(Dispatchers.IO) { loader.diskCache?.openSnapshot(candidate)?.use { true } == true }
-            if (!onDisk) continue
-            val cached =
-                chain
-                    .withRequest(
-                        request
-                            .newBuilder()
-                            .data(candidate)
-                            .precision(request.defined.precision ?: Precision.INEXACT)
-                            .networkCachePolicy(CachePolicy.DISABLED)
-                            .build(),
-                    ).proceed()
+            if (!loader.hasOnDisk(candidate)) continue
+            val cached = chain.proceedFromCache(candidate)
             if (cached is SuccessResult) return cached
         }
         return sizedRequest.withVideoArtworkFallback(result)
     }
+
+    private suspend fun ImageLoader.hasOnDisk(key: String): Boolean =
+        withContext(Dispatchers.IO) { diskCache?.openSnapshot(key)?.use { true } == true }
+
+    private suspend fun Interceptor.Chain.proceedFromCache(url: String): ImageResult =
+        withRequest(
+            request
+                .newBuilder()
+                .data(url)
+                .precision(request.defined.precision ?: Precision.INEXACT)
+                .networkCachePolicy(CachePolicy.DISABLED)
+                .build(),
+        ).proceed()
 
     private suspend fun Interceptor.Chain.refreshPlaylistCover(
         playlistId: String,

@@ -60,16 +60,9 @@ private fun resolveLocaleAwareSystemFontFamily(languageTag: String): FontFamily 
 
 actual class ThemeColorExtractor {
     actual fun extractSeedColor(image: Any): Color = (image as? Bitmap)?.artworkSeedColor() ?: DefaultThemeColor
-
-    actual fun isArtworkBright(image: Any): Boolean = (image as? Bitmap)?.argbPixels()?.let(::isArtworkBright) ?: false
 }
 
 private fun Bitmap.artworkSeedColor(): Color = selectArtworkSeedColor(width, height, ::getColor)
-
-private fun Bitmap.argbPixels(): List<Int> =
-    List(width * height) { index ->
-        getColor(index % width, index / width)
-    }
 
 @Composable
 internal actual fun rememberReducedMotion(): Boolean {

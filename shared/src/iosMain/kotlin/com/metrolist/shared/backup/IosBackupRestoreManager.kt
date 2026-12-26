@@ -167,6 +167,7 @@ class IosBackupRestoreManager(
                 }
                 val databases = mutableListOf<String>()
                 val prismDataFiles = mutableMapOf<String, String>()
+                val metadata = mutableMapOf<String, String>()
                 validateZipEntryCount(
                     sourcePath,
                     MAX_FOREIGN_ARCHIVE_ENTRIES,
@@ -177,6 +178,13 @@ class IosBackupRestoreManager(
                     requireBackupSize(archive.entries.size.toLong(), MAX_FOREIGN_ARCHIVE_ENTRIES.toLong())
                     var total = 0L
                     archive.entries.forEach { entry ->
+                        if (entry.name in METROLIST_MERGE_ENTRIES) {
+                            val bytes = readEntry(archive, entry, BackupArchiveLimits.SETTINGS_BYTES)
+                            if (metadata.put(entry.name, bytes.decodeToString()) != null) throw UnsupportedForeignLibraryException()
+                            total += bytes.size
+                            requireBackupSize(total, BackupArchiveLimits.TOTAL_UNCOMPRESSED_BYTES)
+                            return@forEach
+                        }
                         val prismEntry = entry.name.removePrefix(PRISM_ARCHIVE_DIRECTORY)
                         if (isPrismBackupDataEntry(prismEntry) || prismEntry == PRISM_ARTIST_PREFERENCES) {
                             check(prismEntry !in prismDataFiles) { "Backup contains duplicate Prism library files" }
@@ -242,6 +250,7 @@ class IosBackupRestoreManager(
                         }
                     }
                 }
+                val isMetrolist = isReadableMetrolistBackup(metadata[BACKUP_MANIFEST_ENTRY])
                 val library =
                     databases.firstNotNullOfOrNull { candidate ->
                         runCatching {
@@ -251,7 +260,7 @@ class IosBackupRestoreManager(
                         }.getOrNull()
                     } ?: throw UnsupportedForeignLibraryException()
                 val enhanced =
-                    library.withPrismBackupData { entry ->
+                    library.withMetrolistLikes(metadata[BACKUP_SETTINGS_ENTRY].takeIf { isMetrolist }).withPrismBackupData { entry ->
                         prismDataFiles[entry]?.let { path -> fs.read(path.toPath()) { readUtf8() } }
                     }
                 val favorites =

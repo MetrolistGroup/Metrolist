@@ -120,6 +120,7 @@ import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayTitle
+import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -528,7 +529,6 @@ fun YTGridItem(
     onLongClick: (() -> Unit)? = null,
     onShowMenu: ((YTItem) -> Unit)? = null,
     onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
     imageSize: Dp = currentGridThumbnailHeight(),
     imageShape: Shape? = null,
     artworkModifier: Modifier = Modifier,
@@ -543,7 +543,6 @@ fun YTGridItem(
     largeText: Boolean = false,
     clickableMetadata: Boolean = true,
     enabled: Boolean = !item.isUnavailable,
-    onAlbumPlay: (() -> Unit)? = null,
     menuActionLabel: String = stringResource(Res.string.more_options),
     showAlbumYear: Boolean = false,
     artwork: AlbumArtworkSource? = null,
@@ -763,7 +762,8 @@ fun YTGridItem(
 
             // Checked outside the subtitle guard so songs without artist metadata still get labeled.
             val aiLabeled = (displayedSong ?: item).isAiLabeled()
-            if (useRichArtistSubtitle || plainSubtitle.isNotEmpty() || aiLabeled) {
+            val albumLiked = item is AlbumItem && AlbumLikeState.isLikedAsState(item.id)
+            if (useRichArtistSubtitle || plainSubtitle.isNotEmpty() || aiLabeled || albumLiked) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Top,
@@ -837,7 +837,6 @@ fun YTListItem(
     onLongClick: (() -> Unit)? = null,
     onShowMenu: (() -> Unit)? = null,
     onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
     trailingContent: @Composable (() -> Unit)? = null,
@@ -845,7 +844,6 @@ fun YTListItem(
     enabled: Boolean = !item.isUnavailable,
     compactSongSubtitle: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-    onAlbumPlay: (() -> Unit)? = null,
 ) {
     val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }
     val pageArtwork = rememberAlbumArtworkSource(item, onClick)
@@ -1232,7 +1230,7 @@ fun ListCard(
     subtitleBadge: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        Modifier.fillMaxWidth().height(48.dp),
+        Modifier.fillMaxWidth().heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Artwork(

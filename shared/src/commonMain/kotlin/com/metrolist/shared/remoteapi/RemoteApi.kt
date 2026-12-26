@@ -18,6 +18,7 @@ import com.metrolist.shared.generated.resources.import_api_missing_track
 import com.metrolist.shared.generated.resources.import_api_no_matches
 import com.metrolist.shared.generated.resources.import_api_partial
 import com.metrolist.shared.generated.resources.import_api_replay_limit
+import com.metrolist.shared.generated.resources.import_error_search_limited
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.playlistLibraryKey
@@ -51,6 +52,7 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 
 /** One operation of the remote API. Both the JSON endpoints and the MCP adapter run these handlers. */
@@ -303,7 +305,7 @@ class RemoteApi(
         if (resolution.matches.isEmpty() || (resolution.hasFailures && destination !is PlaylistImportManager.Destination.EXISTING)) {
             val message =
                 if (resolution.hasFailures) {
-                    getString(Res.string.import_api_lookup_failed)
+                    importFailure(Res.string.import_api_lookup_failed, resolution.outcomes)
                 } else {
                     getString(Res.string.import_api_no_matches)
                 }
@@ -318,7 +320,7 @@ class RemoteApi(
                 val partial = error as? PlaylistImportManager.IncompleteImportException ?: throw error
                 // The playlist exists, so the client needs its ID to finish the import instead of creating a second one.
                 throw ApiException(
-                    getString(Res.string.import_api_partial),
+                    importFailure(Res.string.import_api_partial, resolution.outcomes),
                     buildJsonObject {
                         put("playlist", partial.playlist.toJson(songCount = null))
                         put("added_songs", partial.importedSongCount)
@@ -518,6 +520,17 @@ internal suspend fun JsonObject.toPlaylistTrack(): PlaylistImportManager.CsvTrac
     )
 }
 
+/** Clients that retry right away during a search block only run into it again, so name it. */
+private suspend fun importFailure(
+    message: StringResource,
+    outcomes: List<TrackResolution>,
+): String =
+    if (outcomes.any(TrackResolution::isSearchLimited)) {
+        getString(message) + " " + getString(Res.string.import_error_search_limited)
+    } else {
+        getString(message)
+    }
+
 internal suspend fun playlistImportResponse(
     playlist: PlaylistEntity,
     addedSongs: Int,
@@ -532,7 +545,7 @@ internal suspend fun playlistImportResponse(
             putImportTracks(outcomes, replay.takeIf { outcomes.any { it !is TrackResolution.Matched } })
         }
     // Both transports expose ApiException details. Legacy clients still see a failed lookup as an error.
-    if (incomplete) throw ApiException(getString(Res.string.import_api_partial), details)
+    if (incomplete) throw ApiException(importFailure(Res.string.import_api_partial, outcomes), details)
     return details
 }
 

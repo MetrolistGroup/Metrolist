@@ -55,6 +55,7 @@ import com.metrolist.shared.generated.resources.import_error_no_library_matches
 import com.metrolist.shared.generated.resources.import_error_no_tracks_recognized
 import com.metrolist.shared.generated.resources.import_error_no_tracks_to_import
 import com.metrolist.shared.generated.resources.import_error_resolution_failed
+import com.metrolist.shared.generated.resources.import_error_search_limited
 import com.metrolist.shared.generated.resources.import_error_track_limit
 import com.metrolist.shared.generated.resources.import_error_unsupported_playlist_entries
 import com.metrolist.shared.generated.resources.import_error_youtube_dedicated_flow
@@ -65,6 +66,7 @@ import com.metrolist.shared.generated.resources.import_status_fetching_metadata
 import com.metrolist.shared.generated.resources.import_status_fetching_tracks
 import com.metrolist.shared.generated.resources.import_status_matching_tracks_short
 import com.metrolist.shared.generated.resources.import_status_saving_tracks
+import com.metrolist.shared.generated.resources.import_status_search_paused
 import com.metrolist.shared.generated.resources.import_tracks_found
 import com.metrolist.shared.generated.resources.load_playlist
 import com.metrolist.shared.generated.resources.local_playlist
@@ -237,7 +239,7 @@ fun IosPlaylistImportSettings(
                             return@launch
                         }
                     }
-                    val _ =
+                    val completed =
                         UnifiedPlaylistImporter
                             .executeImport(
                                 manager,
@@ -251,7 +253,11 @@ fun IosPlaylistImportSettings(
                                 progress = it
                                 PlaylistImportStatusManager.updateProgress(statusId, it)
                             }.getOrThrow()
-                    tracks = emptyList()
+                    // Keep the partial result visible until retry or dismissal. A queued link
+                    // may replace it only once no source tracks are left to decide on.
+                    tracks = completed.unresolvedTracks
+                    completed.retryDestination?.let { destination = it }
+                    sourceYouTubePlaylistId = null
                 } catch (error: CancellationException) {
                     if (operation === currentJob && progress !is ImportProgressState.Cancelled) progress = ImportProgressState.Idle
                     if (progress !is ImportProgressState.Cancelled) PlaylistImportStatusManager.clear(statusId)
@@ -470,7 +476,7 @@ private fun ImportProgressMessage(state: ImportProgressState) {
 
             is ImportProgressState.ResolvingTracks -> {
                 stringResource(
-                    Res.string.import_status_matching_tracks_short,
+                    if (state.searchPaused) Res.string.import_status_search_paused else Res.string.import_status_matching_tracks_short,
                     state.resolved,
                     state.total,
                 )
@@ -486,12 +492,14 @@ private fun ImportProgressMessage(state: ImportProgressState) {
 
             is ImportProgressState.Completed -> {
                 if (state.unresolvedTracks.isNotEmpty()) {
-                    stringResource(
-                        Res.string.import_notification_partial,
-                        state.importedTracks,
-                        state.destinationName,
-                        state.unresolvedTracks.size,
-                    )
+                    val partial =
+                        stringResource(
+                            Res.string.import_notification_partial,
+                            state.importedTracks,
+                            state.destinationName,
+                            state.unresolvedTracks.size,
+                        )
+                    if (state.searchLimited) partial + "\n" + stringResource(Res.string.import_error_search_limited) else partial
                 } else {
                     pluralStringResource(Res.plurals.playlist_import_success, state.importedTracks, state.importedTracks)
                 }
@@ -533,6 +541,10 @@ private fun ImportProgressMessage(state: ImportProgressState) {
 
                     ImportErrorKey.ResolutionFailed -> {
                         stringResource(Res.string.import_error_resolution_failed)
+                    }
+
+                    ImportErrorKey.SearchLimited -> {
+                        stringResource(Res.string.import_error_search_limited)
                     }
 
                     ImportErrorKey.IncompleteSource -> {

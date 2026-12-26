@@ -5,12 +5,38 @@ import android.graphics.Bitmap
 internal class CanvasFrameSampler(
     private val intervalMs: Long = 100L,
     private val maxSide: Int = 48,
+    private val maxLetterboxChecks: Int = 4,
+    private val revalidateIntervalMs: Long = 2_000L,
 ) {
     private var lastSampleMs: Long? = null
-    private var pixelBuffer = IntArray(0)
+    private var lastLetterboxCheckMs: Long = 0L
+    private var nextUnsettledProbeMs: Long = 0L
+    private var letterboxSamplesChecked = 0
+    private var consecutiveDarkSamples = 0
+    private var resetGeneration = 0
+
+    @Volatile
+    private var letterboxSettled = false
+
+    val generation: Int
+        get() = resetGeneration
 
     fun reset() {
+        resetGeneration++
         lastSampleMs = null
+        lastLetterboxCheckMs = 0L
+        nextUnsettledProbeMs = 0L
+        letterboxSamplesChecked = 0
+        consecutiveDarkSamples = 0
+        letterboxSettled = false
+    }
+
+    fun shouldAnalyzeLetterbox(
+        nowMs: Long,
+        allowPeriodicRevalidate: Boolean,
+    ): Boolean {
+        if (!letterboxSettled) return nowMs >= nextUnsettledProbeMs
+        return allowPeriodicRevalidate && nowMs - lastLetterboxCheckMs >= revalidateIntervalMs
     }
 
     fun sampleSize(
@@ -27,15 +53,68 @@ internal class CanvasFrameSampler(
             (sampleSide * height / longestSide).toInt().coerceAtLeast(1)
     }
 
-    fun detectLetterboxZoom(bitmap: Bitmap): Float {
+    fun detectLetterboxZoom(
+        bitmap: Bitmap,
+        nowMs: Long = 0L,
+    ): Float {
+        val (zoom, isNonBlack) = analyzeLetterbox(bitmap)
+        recordLetterboxResult(isNonBlack, nowMs)
+        return zoom
+    }
+
+    /** Thread-safe pure analysis safe to call from a background PixelCopy handler thread. */
+    fun analyzeLetterbox(bitmap: Bitmap): Pair<Float, Boolean> {
         val w = bitmap.width
         val h = bitmap.height
-        if (w <= 0 || h < 6) return 1f
+        if (w <= 0 || h < 6) return 1f to false
+        val pixels = IntArray(w * h)
+        bitmap.getPixels(pixels, 0, w, 0, 0, w, h)
+        val zoom = detectLetterboxZoom(pixels, w, h)
+        return zoom to !isCenterRowBlack(pixels, w, h)
+    }
 
-        val required = w * h
-        if (pixelBuffer.size < required) pixelBuffer = IntArray(required)
-        bitmap.getPixels(pixelBuffer, 0, w, 0, 0, w, h)
-        return detectLetterboxZoom(pixelBuffer, w, h)
+    /** Records a letterbox sample on the main thread so state updates never race with [reset]. */
+    fun recordLetterboxResult(
+        isNonBlack: Boolean,
+        nowMs: Long = 0L,
+    ) {
+        if (isNonBlack) {
+            lastLetterboxCheckMs = nowMs
+            nextUnsettledProbeMs = 0L
+            consecutiveDarkSamples = 0
+            letterboxSamplesChecked++
+            if (letterboxSamplesChecked >= maxLetterboxChecks) {
+                letterboxSettled = true
+            }
+        } else if (!letterboxSettled) {
+            // Back off dark probes up to revalidateIntervalMs without settling, so later bright scenes still crop.
+            consecutiveDarkSamples = (consecutiveDarkSamples + 1).coerceAtMost(8)
+            val backoffShift = (consecutiveDarkSamples - 3).coerceIn(0, 5)
+            val backoffMs = (intervalMs shl backoffShift).coerceAtMost(revalidateIntervalMs)
+            nextUnsettledProbeMs = nowMs + backoffMs
+        } else {
+            lastLetterboxCheckMs = nowMs
+        }
+    }
+
+    private fun isCenterRowBlack(
+        pixels: IntArray,
+        w: Int,
+        h: Int,
+    ): Boolean {
+        val rowOffset = (h / 2) * w
+        val step = maxOf(1, w / 16)
+        var sumLum = 0
+        var count = 0
+        for (x in 0 until w step step) {
+            val color = pixels[rowOffset + x]
+            val r = (color shr 16) and 0xFF
+            val g = (color shr 8) and 0xFF
+            val b = color and 0xFF
+            sumLum += (r * 77 + g * 150 + b * 29) shr 8
+            count++
+        }
+        return if (count > 0) (sumLum / count) < 24 else true
     }
 
     internal fun detectLetterboxZoom(

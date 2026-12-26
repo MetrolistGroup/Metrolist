@@ -95,6 +95,9 @@ class CsvPlaylist(
             } else {
                 emptyList()
             }
+        // Exportify writes true or false here.
+        val explicitColumn =
+            if (mapping.hasHeader) rows.firstOrNull().orEmpty().indexOfFirst { it.trim().equals("explicit", ignoreCase = true) } else -1
         return rows
             .asSequence()
             .drop(if (mapping.hasHeader) 1 else 0)
@@ -118,6 +121,7 @@ class CsvPlaylist(
                             .asSequence()
                             .takeWhile { (index, _) -> index < row.size }
                             .firstNotNullOfOrNull { (index, format) -> format.parse(cell(index)) },
+                    isExplicit = cell(explicitColumn).lowercase().toBooleanStrictOrNull(),
                     customTitle = title.takeIf(String::isNotBlank),
                 )
             }.take(trackLimit + 1)

@@ -25,12 +25,15 @@ import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.calculateStartPadding
+import androidx.compose.foundation.layout.displayCutout
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.ime
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.statusBars
+import androidx.compose.foundation.layout.systemBars
+import androidx.compose.foundation.layout.union
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -87,6 +90,7 @@ import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_link
 import com.metrolist.shared.generated.resources.artist_link
+import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.playlist_link
 import com.metrolist.shared.generated.resources.recognize_music
 import com.metrolist.shared.generated.resources.search_history_removal_failed
@@ -106,6 +110,7 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.musiclink.MusicLinkTarget
 import com.metrolist.shared.musiclink.PendingPlaylistImport
+import com.metrolist.shared.playlist.PlaylistCollaboration
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
@@ -220,7 +225,8 @@ fun SearchScreen(
                 .toDp()
         }
     val safeStartPadding =
-        WindowInsets.safeDrawing
+        WindowInsets.systemBars
+            .union(WindowInsets.displayCutout)
             .asPaddingValues()
             .calculateStartPadding(LocalLayoutDirection.current)
     val imeBottomInset = with(density) { WindowInsets.ime.getBottom(this).toDp() }
@@ -303,6 +309,7 @@ fun SearchScreen(
 
             is YouTubeUrlParser.ParsedUrl.Playlist -> {
                 searchViewModel.shared.resetSearch()
+                PlaylistCollaboration.offerInvite(text)
                 navigator.navigate(Screen.Playlist(parsed.id))
                 true
             }
@@ -546,10 +553,6 @@ fun SearchScreen(
                             dismissKeyboardAndFocus()
                             navigator.navigate(Screen.Artist(artistId))
                         },
-                        onAlbumClick = { albumId ->
-                            dismissKeyboardAndFocus()
-                            navigator.navigate(Screen.Album(albumId))
-                        },
                         onShuffleClick = { item ->
                             dismissKeyboardAndFocus()
                             if (item is ArtistItem) {
@@ -564,8 +567,11 @@ fun SearchScreen(
                             dismissKeyboardAndFocus()
                             if (item is ArtistItem) {
                                 scope.launch {
-                                    GlobalYouTubeRepository.instance.startArtistRadio(item.id).takeIf { it.isNotEmpty() }?.let {
-                                        playerConnection?.playQueue(it, 0, "${item.title} Radio")
+                                    val songs = GlobalYouTubeRepository.instance.startArtistRadio(item.id)
+                                    if (songs.isEmpty()) {
+                                        Toast.makeText(context, getString(Res.string.error_occurred), Toast.LENGTH_SHORT).show()
+                                    } else {
+                                        playerConnection?.playQueue(songs, 0, "${item.title} Radio")
                                     }
                                 }
                             }
