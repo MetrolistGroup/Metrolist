@@ -1509,7 +1509,7 @@ object PlayerState {
                 val started = playing && !wasPlaying
                 wasPlaying = playing
                 if (!started) return@collect
-                if (castManager.state.value.isConnected || deviceConnect.isActive) return@collect
+                if (castManager.state.value.isConnected || deviceConnect.isFollowing) return@collect
                 val settings = Settings.shared
                 val start =
                     automaticSleepTimerStart(

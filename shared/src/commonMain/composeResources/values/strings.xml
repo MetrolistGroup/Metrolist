@@ -381,6 +381,8 @@
     <string name="sleep_timer_weekends">Saturday to Sunday</string>
     <!-- Translators: Sleep timer schedule option that activates on custom selected days. -->
     <string name="sleep_timer_custom">Custom</string>
+    <!-- Translators: Validation message when the automatic sleep timer has no weekdays or weekends selected. -->
+    <string name="sleep_timer_select_day">Select at least one day</string>
     <!-- Translators: Label for the start time of an automatic sleep timer range. -->
     <string name="sleep_timer_start_time">Start time</string>
     <!-- Translators: Label for the end time of an automatic sleep timer range. -->

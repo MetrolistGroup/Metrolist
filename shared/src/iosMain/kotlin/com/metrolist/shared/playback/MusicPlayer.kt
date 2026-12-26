@@ -1142,10 +1142,10 @@ class MusicPlayer internal constructor(
         startPlaying: Boolean = true,
         startPositionMs: Long = 0L,
         crossfadePlanPositionMs: Long? = null,
+        notifyPlaybackStart: Boolean = true,
     ): Boolean {
         pauseOnMute.cancelResume()
         val wasPlaying = wantsPlayback
-        val queueTransition = isQueueTransitionPending
         val positionMs = if (preservePlaybackInstance) currentPositionMs() else startPositionMs.coerceAtLeast(0L)
         if (!preservePlaybackInstance) _loadError.value = null
 
@@ -1366,7 +1366,7 @@ class MusicPlayer internal constructor(
             _isPlaying.value = startPlaying
         }
         updateNowPlayingInfo()
-        if (!preservePlaybackInstance && startPlaying && !wasPlaying && !queueTransition) {
+        if (!preservePlaybackInstance && startPlaying && !wasPlaying && notifyPlaybackStart) {
             onPlaybackStarted?.invoke()
         }
         return true
@@ -1511,8 +1511,17 @@ class MusicPlayer internal constructor(
         resource: PlaybackResource,
         startPlaying: Boolean = true,
         startPositionMs: Long = 0L,
+        notifyPlaybackStart: Boolean = true,
     ) {
-        play(song, resource.url, resource.headers, resource, startPlaying = startPlaying, startPositionMs = startPositionMs)
+        play(
+            song,
+            resource.url,
+            resource.headers,
+            resource,
+            startPlaying = startPlaying,
+            startPositionMs = startPositionMs,
+            notifyPlaybackStart = notifyPlaybackStart,
+        )
     }
 
     fun pause() {

@@ -503,6 +503,9 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 settings.automaticSleepTimerSchedule = schedule
                 showSleepTimerScheduleDialog = false
             },
+        )
+    }
+
     if (confirmAutomixMobileData) {
         SettingsConfirmDialog(
             title = stringResource(Res.string.automix_mobile_data),

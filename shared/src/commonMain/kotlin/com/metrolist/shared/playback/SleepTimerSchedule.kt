@@ -31,12 +31,14 @@ data class SleepTimerRange(
     val start: LocalTime = SLEEP_TIMER_DEFAULT_START,
     val end: LocalTime = SLEEP_TIMER_DEFAULT_END,
 ) {
-    fun contains(time: LocalTime): Boolean =
-        if (start <= end) {
-            time >= start && time < end
-        } else {
-            time >= start || time < end
+    fun isActiveDuringDay(time: LocalTime): Boolean =
+        when {
+            start < end -> time >= start && time < end
+            start > end -> time >= start
+            else -> false
         }
+
+    fun isActiveAfterMidnight(time: LocalTime): Boolean = start > end && time < end
 }
 
 data class SleepTimerSchedule(
@@ -48,15 +50,17 @@ data class SleepTimerSchedule(
 ) {
     fun isActiveAt(now: LocalDateTime): Boolean {
         val dayIndex = now.dayOfWeek.ordinal
-        if (!allows(dayIndex)) return false
-        val range =
-            if (repeat == SleepTimerRepeat.DAILY) {
-                SleepTimerRange(startTime, endTime)
-            } else {
-                dayTimes[dayIndex] ?: SleepTimerRange(startTime, endTime)
-            }
-        return range.contains(now.time)
+        val previousDayIndex = (dayIndex + SLEEP_TIMER_DAY_COUNT - 1) % SLEEP_TIMER_DAY_COUNT
+        if (allows(dayIndex) && rangeFor(dayIndex).isActiveDuringDay(now.time)) return true
+        return allows(previousDayIndex) && rangeFor(previousDayIndex).isActiveAfterMidnight(now.time)
     }
+
+    private fun rangeFor(dayIndex: Int): SleepTimerRange =
+        if (repeat == SleepTimerRepeat.DAILY) {
+            SleepTimerRange(startTime, endTime)
+        } else {
+            dayTimes[dayIndex] ?: SleepTimerRange(startTime, endTime)
+        }
 
     private fun allows(dayIndex: Int): Boolean =
         when (repeat) {

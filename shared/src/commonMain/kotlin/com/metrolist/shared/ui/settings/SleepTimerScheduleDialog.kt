@@ -145,6 +145,7 @@ fun SleepTimerScheduleDialog(
             Res.string.sleep_timer_saturday,
             Res.string.sleep_timer_sunday,
         )
+    val canConfirm = mode != ScheduleMode.WEEKDAYS_WEEKENDS || weekdaysEnabled || weekendsEnabled
 
     SettingsDialogSurface(onDismiss) {
         Column(
@@ -255,6 +256,14 @@ fun SleepTimerScheduleDialog(
                 }
             }
 
+            if (!canConfirm) {
+                Text(
+                    text = stringResource(Res.string.sleep_timer_select_day),
+                    style = MaterialTheme.typography.bodySmall,
+                    color = MaterialTheme.colorScheme.error,
+                )
+            }
+
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.End),
@@ -265,7 +274,8 @@ fun SleepTimerScheduleDialog(
                 }
                 Button(
                     onClick = {
-                        val updated =
+                        if (!canConfirm) return@Button
+                        val updated: SleepTimerSchedule? =
                             when (mode) {
                                 ScheduleMode.DAILY -> {
                                     schedule.copy(
@@ -278,29 +288,32 @@ fun SleepTimerScheduleDialog(
                                 }
 
                                 ScheduleMode.WEEKDAYS_WEEKENDS -> {
-                                    val repeat =
-                                        when {
-                                            weekdaysEnabled && weekendsEnabled -> SleepTimerRepeat.WEEKDAYS_WEEKENDS
-                                            weekdaysEnabled -> SleepTimerRepeat.WEEKDAYS
-                                            weekendsEnabled -> SleepTimerRepeat.WEEKENDS
-                                            else -> SleepTimerRepeat.DAILY
-                                        }
-                                    val dayTimes =
-                                        buildMap {
-                                            if (weekdaysEnabled) {
-                                                for (dayIndex in 0..4) put(dayIndex, weekdayRange)
+                                    if (!weekdaysEnabled && !weekendsEnabled) {
+                                        null
+                                    } else {
+                                        val repeat =
+                                            when {
+                                                weekdaysEnabled && weekendsEnabled -> SleepTimerRepeat.WEEKDAYS_WEEKENDS
+                                                weekdaysEnabled -> SleepTimerRepeat.WEEKDAYS
+                                                else -> SleepTimerRepeat.WEEKENDS
                                             }
-                                            if (weekendsEnabled) {
-                                                for (dayIndex in 5..6) put(dayIndex, weekendRange)
+                                        val dayTimes =
+                                            buildMap {
+                                                if (weekdaysEnabled) {
+                                                    for (dayIndex in 0..4) put(dayIndex, weekdayRange)
+                                                }
+                                                if (weekendsEnabled) {
+                                                    for (dayIndex in 5..6) put(dayIndex, weekendRange)
+                                                }
                                             }
-                                        }
-                                    schedule.copy(
-                                        repeat = repeat,
-                                        startTime = dailyRange.start,
-                                        endTime = dailyRange.end,
-                                        customDays = customDays,
-                                        dayTimes = dayTimes,
-                                    )
+                                        schedule.copy(
+                                            repeat = repeat,
+                                            startTime = dailyRange.start,
+                                            endTime = dailyRange.end,
+                                            customDays = customDays,
+                                            dayTimes = dayTimes,
+                                        )
+                                    }
                                 }
 
                                 ScheduleMode.CUSTOM -> {
@@ -313,8 +326,9 @@ fun SleepTimerScheduleDialog(
                                     )
                                 }
                             }
-                        onConfirm(updated)
+                        updated?.let(onConfirm)
                     },
+                    enabled = canConfirm,
                     shapes = ButtonDefaults.shapes(),
                 ) {
                     Text(stringResource(Res.string.done))
