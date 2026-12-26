@@ -2205,7 +2205,6 @@
     <string name="no_device_connected">Chưa kết nối thiết bị nào</string>
     <string name="no_other_devices_nearby">Không có thiết bị nào khác ở gần</string>
     <string name="no_device_found">Không tìm thấy thiết bị</string>
-    <string name="no_compatible_devices">Không tìm thấy thiết bị tương thích với Google Cast, FCast, DLNA hoặc Metrolist.</string>
     <string name="playlist_order_original">Thứ tự danh sách phát</string>
     <string name="album_order_original">Thứ tự album</string>
     <string name="show_player_cast_button">Hiển thị nút truyền</string>
