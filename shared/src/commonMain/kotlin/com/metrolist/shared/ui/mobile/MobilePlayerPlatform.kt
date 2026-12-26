@@ -52,6 +52,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.LyricsMenu
 import com.metrolist.shared.ui.menu.MediaDownloadState
 import com.metrolist.shared.ui.menu.MediaMenuSheet
+import com.metrolist.shared.ui.menu.SongMetadataEditorDialog
 import com.metrolist.shared.ui.menu.equalizerMenuAction
 import com.metrolist.shared.ui.menu.listenTogetherMenuAction
 import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
@@ -177,6 +178,16 @@ internal class MobilePlayerPlatform(
         val menuSheetState = rememberModalSheetState()
         var showEqualizer by remember { mutableStateOf(false) }
         var showTempoPitch by remember { mutableStateOf(false) }
+        var editingSong by remember { mutableStateOf<SongItem?>(null) }
+        editingSong?.let { edited ->
+            SongMetadataEditorDialog(
+                song = edited,
+                database = database,
+                onSaved = onDismiss,
+                onDismiss = { editingSong = null },
+            )
+            return
+        }
         if (showEqualizer) {
             EqualizerDialog(
                 onDismiss = onDismiss,
@@ -293,6 +304,8 @@ internal class MobilePlayerPlatform(
                     onAltShare = { viewModel.copySongLink() },
                     isPlayerMenu = true,
                     onShowDetails = onShowSongDetails,
+                    // The queue entry keeps library fields that the player's display model drops.
+                    onEdit = { editingSong = playbackState.currentSong?.takeIf { it.id == song.id } ?: song },
                     additionalActions =
                         extraActions +
                             listOfNotNull(

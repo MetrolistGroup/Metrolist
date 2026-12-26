@@ -87,6 +87,7 @@ import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLibraryState
+import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.Material3MenuGroup
@@ -349,12 +350,13 @@ fun songMediaMenuModel(
             additional = listOfNotNull(detailsAction.takeUnless { isPlayerMenu }) + additionalActions,
         )
 
+    val displayedSong = SongMetadataState.displayed(song)
     return MediaMenuModel(
-        title = song.title,
-        subtitle = song.artists.displayNames(),
+        title = displayedSong.title,
+        subtitle = displayedSong.artists.displayNames(),
         subtitleLinks =
             artistLinksText(
-                song.artists,
+                displayedSong.artists,
                 onGoToArtist?.let { go ->
                     { id ->
                         go(id)
