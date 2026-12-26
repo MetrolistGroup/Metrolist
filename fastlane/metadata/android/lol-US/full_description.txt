@@ -1,16 +1,18 @@
-- Supah fast YouTube Music playback wif no interruptionz
-- Log in to YouTube Music or enjoy teh app signed out
-- Material 3 Expressive design
-- Discord Rich Presence, scrobblin thru Last.fm an ListenBrainz
-- No adz
-- Listen togethr wif othr peeps online in real time
-- Cast to Google Cast, F-Cast, SONOS speakerz an ovr DLNA
-- Import backupz/playlistz frum 30+ othr clientz an 6 different servicez
-- Recognize music thru Shazam
-- Fast custom lyricz provider, lyricz translationz an romanization
-- Translationz in ovr 15 languagez
-- Vid playback support
-- Lotsa content filterin optionz
-- Canvas frum Apple Music, Spotify an YouTube Music
-- Pick frum lotsa player, thumbnail, mini player an background typez
-- ... an lots moar!
+<ul>
+<li>Blazingly fast interruption-free YouTube Music playback</li>
+<li>YouTube Music login support, logged-out users can also enjoy the app</li>
+<li>Material 3 Expressive design</li>
+<li>Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz</li>
+<li>No ads</li>
+<li>Listen Together with other people online in real-time</li>
+<li>Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA</li>
+<li>Importing backups/playlists from 30+ other clients and 6 different services</li>
+<li>Music recognition thru Shazam</li>
+<li>Fast custom lyrics provider, lyrics translations and romanization</li>
+<li>Translations in over 15 languages</li>
+<li>Video playback support</li>
+<li>Extensive content filtering options</li>
+<li>Canvas from Apple Music, Spotify, and YouTube Music</li>
+<li>Multiple player, thumbnail, miniplayer, and background types to choose from</li>
+<li>... and much more!</li>
+</ul>
