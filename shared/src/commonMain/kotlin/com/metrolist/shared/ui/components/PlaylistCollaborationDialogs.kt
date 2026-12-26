@@ -52,12 +52,12 @@ import com.metrolist.shared.playlist.JoinedPlaylistNotSavedException
 import com.metrolist.shared.playlist.PlaylistCollaboration
 import com.metrolist.shared.playlist.PlaylistCollaborationEditor
 import com.metrolist.shared.playlist.PlaylistCollaborationFailure
+import com.metrolist.shared.playlist.PlaylistInviteOffer
 import com.metrolist.shared.playlist.joinPlaylist
 import com.metrolist.shared.playlist.loadInvitedPlaylist
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.tv.PointerSelectionContainer
 import com.metrolist.shared.ui.utils.setText
-import com.metrolist.shared.utils.PlaylistInvite
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
@@ -69,7 +69,7 @@ fun PlaylistCollaborationDialogs(database: MusicDatabase) {
     PopupContent(PlaylistCollaboration.playlist) { CollaborationDialog(it) }
     // A join that YouTube accepted must still reach Library when another link closes its dialog.
     val joinScope = rememberCoroutineScope()
-    PopupContent(PlaylistCollaboration.invite) { JoinPlaylistDialog(it, database, joinScope) }
+    PopupContent(PlaylistCollaboration.offer) { JoinPlaylistDialog(it, database, joinScope) }
 }
 
 @Composable
@@ -182,26 +182,29 @@ private fun CollaborationDialog(playlist: PlaylistItem) {
 
 @Composable
 private fun JoinPlaylistDialog(
-    invite: PlaylistInvite,
+    offer: PlaylistInviteOffer,
     database: MusicDatabase,
     scope: CoroutineScope,
 ) {
     val signedIn = GlobalYouTubeRepository.instance.canManagePlaylists()
-    var busy by remember(invite) { mutableStateOf(false) }
-    var failure by remember(invite) { mutableStateOf<StringResource?>(null) }
-    var playlist by remember(invite) { mutableStateOf<PlaylistItem?>(null) }
-    var loadAttempt by remember(invite) { mutableStateOf(0) }
-    LaunchedEffect(invite, loadAttempt) {
+    var busy by remember(offer) { mutableStateOf(false) }
+    var failure by remember(offer) { mutableStateOf<StringResource?>(null) }
+    var playlist by remember(offer) { mutableStateOf<PlaylistItem?>(null) }
+    var loadAttempt by remember(offer) { mutableStateOf(0) }
+    LaunchedEffect(offer, loadAttempt) {
         if (!signedIn) return@LaunchedEffect
         busy = true
         failure = null
-        loadInvitedPlaylist(GlobalYouTubeRepository.instance, invite)
-            .onSuccess { playlist = it }
-            .onFailure { failure = Res.string.youtube_request_failed }
-        busy = false
+        try {
+            loadInvitedPlaylist(GlobalYouTubeRepository.instance, offer.invite)
+                .onSuccess { playlist = it }
+                .onFailure { failure = Res.string.youtube_request_failed }
+        } finally {
+            busy = false
+        }
     }
     AlertDialog(
-        onDismissRequest = { if (!busy || playlist == null) PlaylistCollaboration.dismissInvite(invite) },
+        onDismissRequest = { if (!busy || playlist == null) PlaylistCollaboration.dismissOffer(offer) },
         title = { Text(stringResource(Res.string.collaboration_join_title)) },
         text = {
             Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
@@ -215,7 +218,7 @@ private fun JoinPlaylistDialog(
             TextButton(
                 onClick = {
                     if (!signedIn) {
-                        PlaylistCollaboration.dismissInvite(invite)
+                        PlaylistCollaboration.dismissOffer(offer)
                     } else if (playlist == null) {
                         loadAttempt++
                     } else if (!busy) {
@@ -223,8 +226,8 @@ private fun JoinPlaylistDialog(
                         failure = null
                         scope.launch {
                             try {
-                                joinPlaylist(database, GlobalYouTubeRepository.instance, invite)
-                                    .onSuccess { PlaylistCollaboration.dismissInvite(invite) }
+                                joinPlaylist(database, GlobalYouTubeRepository.instance, offer.invite)
+                                    .onSuccess { PlaylistCollaboration.dismissOffer(offer) }
                                     .onFailure {
                                         failure =
                                             if (it is JoinedPlaylistNotSavedException) {
@@ -246,7 +249,7 @@ private fun JoinPlaylistDialog(
                     stringResource(
                         when {
                             !signedIn -> Res.string.ok
-                            playlist == null && failure != null -> Res.string.retry
+                            playlist == null && !busy -> Res.string.retry
                             else -> Res.string.collaboration_join
                         },
                     ),
@@ -256,7 +259,7 @@ private fun JoinPlaylistDialog(
         dismissButton = {
             if (signedIn) {
                 TextButton(
-                    onClick = { PlaylistCollaboration.dismissInvite(invite) },
+                    onClick = { PlaylistCollaboration.dismissOffer(offer) },
                     enabled = !busy || playlist == null,
                     shapes = ButtonDefaults.shapes(),
                 ) {

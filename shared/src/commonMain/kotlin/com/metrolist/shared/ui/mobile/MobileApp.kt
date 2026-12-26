@@ -734,9 +734,9 @@ fun MobileApp(
 
     LaunchedEffect(oauthCallbackUrls) {
         oauthCallbackUrls.collect { callback ->
+            PlaylistCollaboration.offerInvite(callback)
             val link = resolveMobileDeepLink(callback)
             if (account.handleDiscordCallback(callback)) return@collect
-            PlaylistCollaboration.offerInvite(callback)
             if (link != null) {
                 when (link) {
                     is MobileDeepLink.Tab -> {

@@ -16,11 +16,16 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.launch
 
+/** One opened invite link. Opening the same link again is a new offer. */
+class PlaylistInviteOffer(
+    val invite: PlaylistInvite,
+)
+
 /** Holds the collaboration dialogs above the menu or link that opened them, which closes first. */
 object PlaylistCollaboration {
     var playlist by mutableStateOf<PlaylistItem?>(null)
         private set
-    var invite by mutableStateOf<PlaylistInvite?>(null)
+    var offer by mutableStateOf<PlaylistInviteOffer?>(null)
         private set
 
     fun manage(playlist: PlaylistItem) {
@@ -29,16 +34,16 @@ object PlaylistCollaboration {
 
     /** Asks before joining, because opening a link must not change the account by itself. Other links withdraw the offer. */
     fun offerInvite(link: String?) {
-        invite = link?.let(::parsePlaylistInvite)
+        offer = link?.let(::parsePlaylistInvite)?.let(::PlaylistInviteOffer)
     }
 
     fun dismissPlaylist() {
         playlist = null
     }
 
-    /** Leaves a newer invite open when an earlier one finishes joining. */
-    fun dismissInvite(finished: PlaylistInvite) {
-        if (invite == finished) invite = null
+    /** Leaves a newer offer open when an earlier one finishes joining. */
+    fun dismissOffer(finished: PlaylistInviteOffer) {
+        if (offer === finished) offer = null
     }
 }
 
@@ -78,10 +83,13 @@ internal class PlaylistCollaborationEditor(
                 sharing = sharing?.copy(isPrivate = false)
             }
             link =
-                repository.createPlaylistInvite(playlistId).getOrElse {
-                    // The owner must learn that the playlist is already open to anyone with its link.
-                    if (wasPrivate) throw UnlistedWithoutLinkException(it)
-                    throw it
+                try {
+                    repository.createPlaylistInvite(playlistId).getOrThrow()
+                } catch (error: Exception) {
+                    // The owner must learn that the playlist is already open to anyone with its link, even when a session
+                    // change cancelled the invite.
+                    if (wasPrivate) throw UnlistedWithoutLinkException(error)
+                    throw error
                 }
             sharing = sharing?.copy(collaborators = sharing?.collaborators.orEmpty())
             PlaylistChanges.notifyChanged(playlistId)
@@ -139,7 +147,7 @@ suspend fun loadInvitedPlaylist(
                 applyContentFilters = false,
                 removeUnavailablePlaylistOnNotFound = false,
             )
-        check(!page.isOffline) { "Invited playlist has no online page" }
+        check(!page.isOffline && page.hasPlaylistHeader) { "Invited playlist has no online page" }
         Result.success(checkNotNull(page.sections["header"]?.firstOrNull() as? PlaylistItem) { "Invited playlist has no header" })
     } catch (error: CancellationException) {
         throw error
@@ -163,14 +171,17 @@ suspend fun joinPlaylist(
             }
         // YouTube refuses the link for the owner and for people who already joined. Both can edit the playlist.
         if (!header.isEditable) joined.getOrThrow()
-        if (LibraryBookmarkMutations.capture().accountKey != account) {
-            throw JoinedPlaylistNotSavedException(IllegalStateException("Account changed while joining"))
-        }
         val stored = database.dao().findPlaylistEntity(invite.playlistId)
         if (stored?.bookmarkedAt == null || !stored.isEditable) {
-            val editable = header.copy(isEditable = true)
-            setStoredPlaylistBookmarked(database, repository, invite.playlistId, editable, bookmarked = true, songCount = null)
-                .onFailure { throw JoinedPlaylistNotSavedException(it) }
+            setStoredPlaylistBookmarked(
+                database,
+                repository,
+                invite.playlistId,
+                header.copy(isEditable = true),
+                bookmarked = true,
+                songCount = null,
+                requiredAccountKey = account,
+            ).onFailure { throw JoinedPlaylistNotSavedException(it) }
         }
         PlaylistChanges.notifyChanged(invite.playlistId)
     }

@@ -120,6 +120,7 @@ object DesktopUrlHandler {
 
     private fun executeOpenUrl(url: String) {
         ComposeTrayManager.showWindow()
+        PlaylistCollaboration.offerInvite(url)
         if (parseDiscordLoginCallback(url) != null && DesktopDiscordLogin.flow.handleCallback(url)) return
 
         val roomCode = extractListenTogetherRoomCode(url)
@@ -139,7 +140,6 @@ object DesktopUrlHandler {
         UiState.showSwitchChannel = false
         PlaylistAlbumState.selectedLocalPlaylist = null
         SearchState.reset()
-        PlaylistCollaboration.offerInvite(url)
 
         if (isMusicLink) {
             SearchState.search(url)
