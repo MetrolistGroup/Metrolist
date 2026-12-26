@@ -116,6 +116,10 @@ The Linux miniplayer and player top bar use the main window's X11 drag handler, 
 
 Linux backup, restore and playlist-file imports use FileKit on native Wayland or when the XDG file-chooser portal is available, so Flatpak can grant access to files outside its sandbox. Under X11 or XWayland without the portal, Swing and AWT fallback dialogs run on the Swing event dispatch thread. Onboarding restore uses the same picker. Other platforms keep FileKit. File reads and backup work run off the UI thread.
 
+## Review playlist imports
+
+[Review the recordings](playlist-imports.md) before confirming an import. After confirmation, you can close Settings and keep listening. Select the progress bar beside your profile to see how many songs have been saved. Open the result for a summary of each playlist and any songs left for later.
+
 ## Linux ARM64
 
 Build on ARM64 with ARM64 Temurin 25. Gradle builds the Compose WebView native from pinned Rust sources and packages it at JNA's `linux-aarch64` resource path. Renaming an x64 package cannot produce it.

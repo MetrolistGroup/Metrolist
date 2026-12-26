@@ -353,7 +353,7 @@ object UniversalPlaylistParser {
 
     internal fun isReferenceTitle(
         value: String,
-        explicitMetadata: Boolean,
+        explicitMetadata: Boolean = false,
     ): Boolean {
         val text = value.trim()
         val path = text.replace('\\', '/')

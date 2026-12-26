@@ -51,13 +51,14 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.metrolist.desktop.backup.DesktopAutomaticBackupScheduler
 import com.metrolist.desktop.backup.DesktopBackupRestoreManager
+import com.metrolist.desktop.playlistimport.PlaylistReviewDialog
+import com.metrolist.desktop.playlistimport.ReviewImports
 import com.metrolist.desktop.spotifyimport.DesktopAmazonMusicImportFlow
 import com.metrolist.desktop.spotifyimport.DesktopAppleMusicImportFlow
 import com.metrolist.desktop.spotifyimport.DesktopDeezerImportFlow
 import com.metrolist.desktop.spotifyimport.DesktopSpotifyImportFlow
 import com.metrolist.desktop.spotifyimport.DesktopTidalImportFlow
 import com.metrolist.desktop.state.app.AppState
-import com.metrolist.desktop.state.content.LibraryContentState
 import com.metrolist.desktop.state.playback.validatedLocalMediaUrl
 import com.metrolist.desktop.utils.pickDesktopFile
 import com.metrolist.desktop.utils.saveDesktopFile
@@ -107,11 +108,9 @@ import com.metrolist.shared.generated.resources.import_duplicate_playlist_import
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_message
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_skip
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_title
-import com.metrolist.shared.generated.resources.import_error_details_summary
 import com.metrolist.shared.generated.resources.import_error_details_title
 import com.metrolist.shared.generated.resources.import_error_empty_playlist
 import com.metrolist.shared.generated.resources.import_error_file_read_failed
-import com.metrolist.shared.generated.resources.import_error_search_limited
 import com.metrolist.shared.generated.resources.import_paste_amazon_hint
 import com.metrolist.shared.generated.resources.import_paste_amazon_prompt
 import com.metrolist.shared.generated.resources.import_paste_apple_music_hint
@@ -140,6 +139,11 @@ import com.metrolist.shared.generated.resources.import_provider_tidal
 import com.metrolist.shared.generated.resources.import_provider_tidal_desc
 import com.metrolist.shared.generated.resources.import_provider_youtube
 import com.metrolist.shared.generated.resources.import_provider_youtube_desc
+import com.metrolist.shared.generated.resources.import_review_pending
+import com.metrolist.shared.generated.resources.import_review_pending_count
+import com.metrolist.shared.generated.resources.import_review_pending_error
+import com.metrolist.shared.generated.resources.import_review_saving
+import com.metrolist.shared.generated.resources.import_review_title
 import com.metrolist.shared.generated.resources.import_tracks_found
 import com.metrolist.shared.generated.resources.local_playlist
 import com.metrolist.shared.generated.resources.menu_paste
@@ -168,15 +172,21 @@ import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
+import com.metrolist.shared.playlistimport.ReviewImportStatus
+import com.metrolist.shared.playlistimport.ReviewPlaylist
+import com.metrolist.shared.playlistimport.ReviewWriter
 import com.metrolist.shared.playlistimport.UnifiedPlaylistImporter
 import com.metrolist.shared.playlistimport.UniversalPlaylistParser
 import com.metrolist.shared.playlistimport.importErrorMessage
+import com.metrolist.shared.playlistimport.isCurrentReviewAccount
 import com.metrolist.shared.playlistimport.readPlaylistText
+import com.metrolist.shared.playlistimport.reviewAccount
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
+import com.metrolist.shared.ui.components.PendingReviewDialog
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.menu.CsvColumnMappingDialog
@@ -324,18 +334,61 @@ private fun ProviderImportDialog(
 
 @Composable
 @Suppress("FunctionName")
-fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
+fun BackupRestoreSettingsScreen(
+    colorScheme: ColorScheme,
+    onClose: () -> Unit,
+) {
     val scope = rememberCoroutineScope()
     val appSettings = Settings.shared
     val database: MusicDatabase = koinInject()
 
-    val playlistImportManager =
+    val playlistImportManager = remember(database) { PlaylistImportManager(database, GlobalYouTubeRepository.instance) }
+    val reviewWriter =
         remember(database) {
-            PlaylistImportManager(database, GlobalYouTubeRepository.instance)
+            ReviewWriter(database, GlobalYouTubeRepository.instance, File(XdgUtils.getXdgStateHome(), "metrolist/import-reviews.json"))
         }
+    val account = reviewAccount()
+    var review by remember { mutableStateOf<List<ReviewPlaylist>?>(null) }
+    LaunchedEffect(account) {
+        if (review?.any { !isCurrentReviewAccount(it.account) } == true) review = null
+    }
+    var refreshPending by remember { mutableIntStateOf(0) }
 
+    val importStatus by ReviewImports.shared.status.collectAsState()
+    val saving = importStatus as? ReviewImportStatus.Saving
+    var pendingReviews by remember(account, review, refreshPending, saving != null) { mutableStateOf<List<ReviewPlaylist>>(emptyList()) }
+    var pendingLoadFailed by remember(account, review, refreshPending, saving != null) { mutableStateOf(false) }
+    var checkCreation by remember(pendingReviews) { mutableStateOf(false) }
     val playlists by database.dao().allPlaylists().collectAsState(emptyList())
     val editablePlaylists = remember(playlists) { playlists.filter { it.isEditable } }
+    if (checkCreation) {
+        PendingReviewDialog(pendingReviews, editablePlaylists, onDismiss = { checkCreation = false }, onReview = { review = it })
+    }
+    LaunchedEffect(account, review, refreshPending, saving != null) {
+        if (review == null && saving == null) {
+            try {
+                pendingReviews = withContext(Dispatchers.IO) { reviewWriter.pending() }
+                pendingLoadFailed = false
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                pendingLoadFailed = true
+            }
+        }
+    }
+
+    review?.let { batch ->
+        PlaylistReviewDialog(
+            playlistImportManager,
+            reviewWriter,
+            batch,
+            onDismiss = { review = null },
+            onStarted = {
+                review = null
+                onClose()
+            },
+        )
+    }
 
     var showBackupWarning by remember { mutableStateOf(false) }
     var warningSeconds by remember { mutableIntStateOf(5) }
@@ -368,7 +421,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
     var onInputSubmitted by remember { mutableStateOf<((String) -> Unit)?>(null) }
 
     var isBusy by remember { mutableStateOf(false) }
-    var liveProgressState by remember { mutableStateOf<ImportProgressState>(ImportProgressState.Idle) }
+    val canImport = !isBusy && !isRestoring && saving == null && !checkCreation && review == null
 
     var pendingImportFile by remember { mutableStateOf<File?>(null) }
     var pendingImportData by remember { mutableStateOf<ImportedPlaylistData?>(null) }
@@ -377,7 +430,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
     var selectedDestinationPlaylist by remember { mutableStateOf<PlaylistEntity?>(null) }
     var customPlaylistTitle by remember { mutableStateOf("") }
 
-    var errorDetails by remember { mutableStateOf<Pair<String, List<PlaylistImportManager.CsvTrack>>?>(null) }
+    var errorDetails by remember { mutableStateOf<String?>(null) }
 
     var duplicateWarning by remember { mutableStateOf<ImportProgressState.DuplicateDetected?>(null) }
     var pendingDuplicateDestination by remember { mutableStateOf<PlaylistImportManager.Destination?>(null) }
@@ -399,7 +452,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
     }
 
     fun importLibrary() {
-        if (isBusy) return
+        if (!canImport) return
         isBusy = true
         scope.launch {
             try {
@@ -434,7 +487,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
         destination: PlaylistImportManager.Destination,
         ignoreDuplicate: Boolean = false,
     ) {
-        if (isBusy) return
+        if (!canImport) return
         isBusy = true
         val targetTitle = customPlaylistTitle.ifBlank { data.title }
         val statusId = PlaylistImportStatusManager.startImport(targetTitle, data.source)
@@ -456,49 +509,28 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                     }
                     pendingImportData = null
 
-                    val result =
-                        UnifiedPlaylistImporter.executeImport(
-                            manager = playlistImportManager,
-                            title = targetTitle,
-                            tracks = data.tracks,
-                            destination = destination,
-                            provider = data.provider,
-                            sourceYouTubePlaylistId = data.sourceYouTubePlaylistId,
-                            coverUrl = data.coverUrl,
-                        ) { state ->
-                            liveProgressState = state
-                            PlaylistImportStatusManager.updateProgress(statusId, state)
-                        }
-
-                    result
-                        .onSuccess { completed ->
-                            PlaylistImportStatusManager.complete(statusId, completed)
-                            if (completed.importedTracks > 0) {
-                                LibraryContentState.fetchLibraryData(force = true)
-                            }
-                            if (completed.unresolvedTracks.isNotEmpty()) {
-                                val summary =
-                                    getString(
-                                        Res.string.import_error_details_summary,
-                                        completed.unresolvedTracks.size,
-                                    )
-                                val reason = if (completed.searchLimited) "\n" + getString(Res.string.import_error_search_limited) else ""
-                                errorDetails = summary + reason to completed.unresolvedTracks
-                            }
-                        }.onFailure { err ->
-                            val failMsg = importErrorMessage(err)
-                            PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(failMsg, err))
-                            errorDetails = failMsg to emptyList()
-                        }
+                    withContext(Dispatchers.Main) {
+                        review =
+                            listOf(
+                                ReviewPlaylist(
+                                    name = targetTitle,
+                                    tracks = data.tracks,
+                                    destination = destination,
+                                    provider = data.provider,
+                                    coverUrl = data.coverUrl,
+                                    sourceYouTubePlaylistId = data.sourceYouTubePlaylistId,
+                                ),
+                            )
+                    }
+                    PlaylistImportStatusManager.clear(statusId)
                 } catch (e: Exception) {
                     if (e !is CancellationException) {
                         val failMsg = importErrorMessage(e)
                         PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(failMsg, e))
-                        errorDetails = failMsg to emptyList()
+                        errorDetails = failMsg
                     }
                 } finally {
                     isBusy = false
-                    liveProgressState = ImportProgressState.Idle
                 }
             }
         PlaylistImportStatusManager.attachJob(statusId, job)
@@ -506,14 +538,13 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
 
     fun handleLinkOrTextSubmitted(rawInput: String) {
         val trimmed = rawInput.trim()
-        if (trimmed.isBlank()) return
+        if (trimmed.isBlank() || !canImport) return
 
         if (trimmed.contains("collection/tracks")) {
             showSpotifyAccountFlow = true
             return
         }
 
-        if (isBusy) return
         isBusy = true
         AppState.scope.launch(Dispatchers.Default) {
             val initialSource =
@@ -536,13 +567,11 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                     .ifBlank { getString(Res.string.playlist_type) }
             val statusId = PlaylistImportStatusManager.startImport(guessedTitle, initialSource)
             PlaylistImportStatusManager.attachJob(statusId, coroutineContext[Job]!!)
-            liveProgressState = ImportProgressState.FetchingMetadata(initialSource)
             try {
                 val data =
                     playlistImportManager
                         .prepareFromInput(trimmed) { loaded, total ->
                             val state = ImportProgressState.LoadingTracks(initialSource, loaded, total)
-                            liveProgressState = state
                             PlaylistImportStatusManager.updateProgress(statusId, state)
                         }.getOrThrow()
                 customPlaylistTitle = data.title
@@ -555,20 +584,30 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
             } catch (e: Exception) {
                 val msg = importErrorMessage(e)
                 PlaylistImportStatusManager.fail(statusId, ImportProgressState.Failed(msg, e))
-                errorDetails = msg to emptyList()
+                errorDetails = msg
             } finally {
                 isBusy = false
-                liveProgressState = ImportProgressState.Idle
             }
         }
     }
 
     val pendingPlaylistLink by PendingPlaylistImport.url.collectAsState()
     val activeImport by PlaylistImportStatusManager.activeImport.collectAsState()
-    // Loading another playlist would cancel a running import, or replace the playlist behind an open duplicate warning.
-    val canLoadPlaylist = !isBusy && activeImport?.isRunning != true && duplicateWarning == null
+    // A link opened from search must wait for the current destination, review or background save.
+    val canLoadPlaylist =
+        canImport && !checkCreation && activeImport?.isRunning != true && duplicateWarning == null && review == null &&
+            !showDestinationPicker && pendingImportData?.csv == null && inputDialogTitle == null &&
+            !showSpotifyAccountFlow && !showAppleMusicAccountFlow && !showDeezerAccountFlow &&
+            !showTidalAccountFlow && !showAmazonAccountFlow &&
+            !showSpotifyProviderDialog && !showAppleMusicProviderDialog && !showDeezerProviderDialog &&
+            !showTidalProviderDialog && !showAmazonProviderDialog && !showBackupWarning && !showAutomaticBackupPicker &&
+            errorDetails == null
     LaunchedEffect(pendingPlaylistLink, canLoadPlaylist) {
-        if (pendingPlaylistLink != null && canLoadPlaylist) PendingPlaylistImport.take()?.let(::handleLinkOrTextSubmitted)
+        if (pendingPlaylistLink != null &&
+            canLoadPlaylist
+        ) {
+            PendingPlaylistImport.take(pendingPlaylistLink)?.let(::handleLinkOrTextSubmitted)
+        }
     }
 
     fun openLinkOrTextInput(
@@ -651,6 +690,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         ),
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.restore_backup)) },
+                            enabled = canImport,
                             description = { Text(stringResource(Res.string.restore_backup_desc)) },
                             onClick = {
                                 scope.launch {
@@ -663,6 +703,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         ),
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.automatic_backup_restore)) },
+                            enabled = canImport,
                             description = { Text(stringResource(Res.string.automatic_backup_restore_desc)) },
                             onClick = {
                                 scope.launch {
@@ -674,15 +715,15 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.metrolist_merge_title)) },
                             description = { Text(stringResource(Res.string.metrolist_merge_desc)) },
-                            enabled = !isBusy,
+                            enabled = canImport,
                             onClick = ::importLibrary,
                         ),
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.foreign_import_title)) },
                             description = {
-                                Text(stringResource(if (isBusy) Res.string.backup_restore_busy else Res.string.foreign_import_desc))
+                                Text(stringResource(if (canImport) Res.string.foreign_import_desc else Res.string.backup_restore_busy))
                             },
-                            enabled = !isBusy,
+                            enabled = canImport,
                             onClick = ::importLibrary,
                         ),
                     ),
@@ -693,9 +734,44 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 colorScheme = colorScheme,
                 searchKeywords = listOf("playlist", "import", "spotify", "apple music", "youtube", "deezer", "tidal", "amazon", "csv"),
                 items =
-                    listOf(
+                    listOfNotNull(
+                        if (saving != null) {
+                            Material3SettingsItem(
+                                title = { Text(stringResource(Res.string.import_review_saving, saving.number, saving.count)) },
+                                description = { Text(saving.name) },
+                                onClick = onClose,
+                            )
+                        } else if (pendingLoadFailed || pendingReviews.isNotEmpty()) {
+                            Material3SettingsItem(
+                                title = { Text(stringResource(Res.string.import_review_pending)) },
+                                description = {
+                                    Text(
+                                        if (pendingLoadFailed) {
+                                            stringResource(Res.string.import_review_pending_error)
+                                        } else {
+                                            stringResource(
+                                                Res.string.import_review_pending_count,
+                                                pendingReviews.sumOf { it.tracks.size },
+                                                pendingReviews.size,
+                                            )
+                                        },
+                                    )
+                                },
+                                enabled = canImport,
+                                onClick = {
+                                    when {
+                                        pendingLoadFailed -> refreshPending++
+                                        pendingReviews.any { it.creationUncertain } -> checkCreation = true
+                                        else -> review = pendingReviews
+                                    }
+                                },
+                            )
+                        } else {
+                            null
+                        },
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_spotify)) },
+                            enabled = canImport,
                             description = { Text(stringResource(Res.string.import_provider_spotify_desc)) },
                             onClick = {
                                 spotifyInputUrl = ""
@@ -704,6 +780,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         ),
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_apple_music)) },
+                            enabled = canImport,
                             description = { Text(stringResource(Res.string.import_provider_apple_music_desc)) },
                             onClick = {
                                 appleMusicInputUrl = ""
@@ -712,6 +789,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         ),
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_youtube)) },
+                            enabled = canImport,
                             description = { Text(stringResource(Res.string.import_provider_youtube_desc)) },
                             onClick = {
                                 openLinkOrTextInput(
@@ -723,6 +801,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         ),
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_deezer)) },
+                            enabled = canImport,
                             description = { Text(stringResource(Res.string.import_provider_deezer_desc)) },
                             onClick = {
                                 deezerInputUrl = ""
@@ -731,6 +810,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         ),
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_tidal)) },
+                            enabled = canImport,
                             description = { Text(stringResource(Res.string.import_provider_tidal_desc)) },
                             onClick = {
                                 tidalInputUrl = ""
@@ -739,6 +819,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         ),
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_amazon)) },
+                            enabled = canImport,
                             description = { Text(stringResource(Res.string.import_provider_amazon_desc)) },
                             onClick = {
                                 amazonInputUrl = ""
@@ -747,18 +828,20 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         ),
                         Material3SettingsItem(
                             title = { Text(stringResource(Res.string.import_provider_file)) },
+                            enabled = canImport,
                             description = { Text(stringResource(Res.string.import_provider_file_desc)) },
                             onClick = {
+                                if (!canImport) return@Material3SettingsItem
+                                isBusy = true
                                 scope.launch {
-                                    runCatching {
-                                        pickDesktopFile(
-                                            getString(Res.string.import_action_choose_file),
-                                            listOf("csv", "tsv", "m3u", "m3u8", "json", "txt"),
-                                        )
-                                    }.onSuccess { selected ->
-                                        val file = selected ?: return@onSuccess
-                                        scope.launch(Dispatchers.Default) {
-                                            runCatching {
+                                    try {
+                                        val file =
+                                            pickDesktopFile(
+                                                getString(Res.string.import_action_choose_file),
+                                                listOf("csv", "tsv", "m3u", "m3u8", "json", "txt"),
+                                            ) ?: return@launch
+                                        val data =
+                                            withContext(Dispatchers.Default) {
                                                 val content = withContext(Dispatchers.IO) { file.inputStream().use(::readPlaylistText) }
                                                 UniversalPlaylistParser.prepareFile(
                                                     content,
@@ -768,19 +851,21 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                                 ) { reference ->
                                                     validatedLocalMediaUrl(reference, file.parentFile?.toPath())
                                                 }
-                                            }.onSuccess { data ->
-                                                if (data.csv == null && data.tracks.isEmpty()) {
-                                                    errorDetails = getString(Res.string.import_error_empty_playlist) to emptyList()
-                                                } else {
-                                                    customPlaylistTitle = file.nameWithoutExtension
-                                                    pendingImportFile = file
-                                                    pendingImportData = data
-                                                    showDestinationPicker = true
-                                                }
-                                            }.onFailure {
-                                                errorDetails = getString(Res.string.import_error_file_read_failed) to emptyList()
                                             }
+                                        if (data.csv == null && data.tracks.isEmpty()) {
+                                            errorDetails = getString(Res.string.import_error_empty_playlist)
+                                        } else {
+                                            customPlaylistTitle = file.nameWithoutExtension
+                                            pendingImportFile = file
+                                            pendingImportData = data
+                                            showDestinationPicker = true
                                         }
+                                    } catch (error: CancellationException) {
+                                        throw error
+                                    } catch (_: Exception) {
+                                        errorDetails = getString(Res.string.import_error_file_read_failed)
+                                    } finally {
+                                        isBusy = false
                                     }
                                 }
                             },
@@ -858,6 +943,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
             },
             confirmButton = {
                 Button(
+                    enabled = canImport,
                     onClick = {
                         restoreFile = null
                         isRestoring = true
@@ -951,7 +1037,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
         DesktopSpotifyImportFlow(
             database = database,
             onDismissRequest = { showSpotifyAccountFlow = false },
-            onStatus = { status = it },
+            onReviewReady = { review = it },
         )
     }
 
@@ -978,7 +1064,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
         DesktopAppleMusicImportFlow(
             database = database,
             onDismissRequest = { showAppleMusicAccountFlow = false },
-            onStatus = { status = it },
+            onReviewReady = { review = it },
         )
     }
 
@@ -1005,7 +1091,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
         DesktopDeezerImportFlow(
             database = database,
             onDismissRequest = { showDeezerAccountFlow = false },
-            onStatus = { status = it },
+            onReviewReady = { review = it },
         )
     }
 
@@ -1032,7 +1118,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
         DesktopTidalImportFlow(
             database = database,
             onDismissRequest = { showTidalAccountFlow = false },
-            onStatus = { status = it },
+            onReviewReady = { review = it },
         )
     }
 
@@ -1059,7 +1145,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
         DesktopAmazonMusicImportFlow(
             database = database,
             onDismissRequest = { showAmazonAccountFlow = false },
-            onStatus = { status = it },
+            onReviewReady = { review = it },
         )
     }
 
@@ -1088,7 +1174,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
             },
             confirmButton = {
                 Button(
-                    enabled = inputDialogValue.isNotBlank(),
+                    enabled = canImport && inputDialogValue.isNotBlank(),
                     onClick = {
                         val value = inputDialogValue
                         val callback = onInputSubmitted
@@ -1142,7 +1228,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                         result.onSuccess { pendingImportData = it }.onFailure { error ->
                             pendingImportData = null
                             showDestinationPicker = false
-                            errorDetails = importErrorMessage(error) to emptyList()
+                            errorDetails = importErrorMessage(error)
                         }
                     }
                 },
@@ -1251,7 +1337,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
             },
             confirmButton = {
                 Button(
-                    enabled = !isBusy,
+                    enabled = canImport,
                     onClick = {
                         val destination =
                             selectedDestinationPlaylist?.let(PlaylistImportManager.Destination::EXISTING)
@@ -1267,7 +1353,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                     },
                     shapes = ButtonDefaults.shapes(),
                 ) {
-                    Text(stringResource(Res.string.import_action_start))
+                    Text(stringResource(Res.string.import_review_title))
                 }
             },
             dismissButton = {
@@ -1288,26 +1374,12 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
         )
     }
 
-    errorDetails?.let { (summary, failedTracks) ->
+    errorDetails?.let { summary ->
         AlertDialog(
             onDismissRequest = { errorDetails = null },
             title = { Text(stringResource(Res.string.import_error_details_title)) },
             text = {
-                Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                    Text(summary, style = MaterialTheme.typography.bodyMedium)
-                    if (failedTracks.isNotEmpty()) {
-                        Spacer(Modifier.height(8.dp))
-                        DragScrollableColumn(modifier = Modifier.heightIn(max = 200.dp)) {
-                            items(failedTracks) { track ->
-                                Text(
-                                    "• ${track.title} -\u00a0${track.artist}",
-                                    style = MaterialTheme.typography.bodySmall,
-                                    color = colorScheme.onSurfaceVariant,
-                                )
-                            }
-                        }
-                    }
-                }
+                Text(summary, style = MaterialTheme.typography.bodyMedium)
             },
             confirmButton = {
                 TextButton(onClick = { errorDetails = null }, shapes = ButtonDefaults.shapes()) {
@@ -1332,7 +1404,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
             },
             confirmButton = {
                 TextButton(
-                    enabled = !isBusy,
+                    enabled = canImport,
                     onClick = {
                         val dest = pendingDuplicateDestination ?: return@TextButton
                         val data = pendingImportData ?: return@TextButton

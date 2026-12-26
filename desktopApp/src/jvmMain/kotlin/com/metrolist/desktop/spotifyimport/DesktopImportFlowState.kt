@@ -16,22 +16,16 @@ import androidx.compose.runtime.setValue
 import com.metrolist.desktop.state.auth.AuthState
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.import_destination_favorites
 import com.metrolist.shared.generated.resources.ok
 import com.metrolist.shared.generated.resources.spotify_import_alert_title
-import com.metrolist.shared.generated.resources.spotify_import_all_already_in_destination
-import com.metrolist.shared.generated.resources.spotify_import_canceled
-import com.metrolist.shared.generated.resources.spotify_import_error_import_failed
-import com.metrolist.shared.generated.resources.spotify_import_error_no_matched_songs
-import com.metrolist.shared.generated.resources.spotify_import_imported_all
-import com.metrolist.shared.generated.resources.spotify_import_imported_none
-import com.metrolist.shared.generated.resources.spotify_import_imported_partial
 import com.metrolist.shared.playlistimport.ImportProgressState
 import com.metrolist.shared.playlistimport.ImportSourceType
-import com.metrolist.shared.playlistimport.PlaylistImportManager
+import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
 import com.metrolist.shared.playlistimport.PlaylistImportManager.Destination
 import com.metrolist.shared.playlistimport.PlaylistImportStatusManager
+import com.metrolist.shared.playlistimport.ReviewPlaylist
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
-import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.PopupContent
 import kotlinx.coroutines.CancellationException
@@ -40,7 +34,6 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
-import java.util.logging.Logger
 
 internal enum class DesktopImportStage {
     LOGIN,
@@ -99,17 +92,7 @@ internal class DesktopImportFlowState(
                             ImportProgressState.LoadingTracks(source, current, total),
                         )
                     }
-                    PlaylistImportStatusManager.complete(
-                        statusId,
-                        ImportProgressState.Completed(
-                            playlistTitle = "",
-                            totalSourceTracks = 0,
-                            resolvedTracks = 0,
-                            importedTracks = 0,
-                            destinationName = "",
-                            unresolvedTracks = emptyList(),
-                        ),
-                    )
+                    PlaylistImportStatusManager.clear(statusId)
                 } catch (_: CancellationException) {
                     PlaylistImportStatusManager.cancel(statusId)
                     onStopped()
@@ -144,31 +127,47 @@ internal fun DesktopImportStages(
     database: MusicDatabase,
     providerName: String,
     provider: ImportSourceType,
-    logger: Logger,
     onDismissRequest: () -> Unit,
-    onStatus: (String) -> Unit,
+    onReviewReady: (List<ReviewPlaylist>) -> Unit,
     includeFavorites: Boolean = false,
     loginContent: @Composable () -> Unit,
     pickerContent: @Composable () -> Unit,
 ) {
-    val playlistManager = remember(database) { PlaylistImportManager(database, GlobalYouTubeRepository.instance) }
     val playlists by remember(database) { database.dao().allPlaylists() }.collectAsState(emptyList())
-    val importExecutor =
-        DesktopPlaylistImportExecutor(
-            playlistManager = playlistManager,
-            providerName = providerName,
-            provider = provider,
-            logger = logger,
-            onDismissRequest = onDismissRequest,
-            onStatus = onStatus,
-            noMatchedSongs = stringResource(Res.string.spotify_import_error_no_matched_songs),
-            importFailed = stringResource(Res.string.spotify_import_error_import_failed),
-            importedAll = stringResource(Res.string.spotify_import_imported_all),
-            importedPartial = stringResource(Res.string.spotify_import_imported_partial),
-            importedNone = stringResource(Res.string.spotify_import_imported_none),
-            canceled = stringResource(Res.string.spotify_import_canceled),
-            allAlreadyInDestination = stringResource(Res.string.spotify_import_all_already_in_destination),
+    val favorites = stringResource(Res.string.import_destination_favorites)
+
+    fun review(
+        destination: Destination,
+        name: String? = null,
+    ) {
+        onReviewReady(
+            state.previewPlaylists.map { playlist ->
+                ReviewPlaylist(
+                    name =
+                        when (destination) {
+                            Destination.Favorites -> favorites
+                            is Destination.EXISTING -> destination.playlist.name
+                            Destination.NewLocal, Destination.NewSynced -> name ?: playlist.name
+                        },
+                    tracks =
+                        playlist.tracks.map {
+                            CsvTrack(
+                                it.title,
+                                it.artist,
+                                null,
+                                album = it.album,
+                                durationSeconds = it.durationSeconds,
+                                isExplicit = it.isExplicit,
+                            )
+                        },
+                    destination = destination,
+                    provider = provider,
+                    coverUrl = playlist.image,
+                )
+            },
         )
+        onDismissRequest()
+    }
 
     when (state.stage) {
         DesktopImportStage.LOGIN -> {
@@ -181,6 +180,7 @@ internal fun DesktopImportStages(
 
         DesktopImportStage.PREVIEW -> {
             SpotifyPlaylistPreviewDialog(
+                providerName = providerName,
                 playlists = state.previewPlaylists,
                 selectedUri = state.previewedUri,
                 onPlaylistSelected = { state.previewedUri = it },
@@ -192,7 +192,7 @@ internal fun DesktopImportStages(
                         state.destination = if (AuthState.isSignedIn) Destination.NewSynced else Destination.NewLocal
                         state.stage = DesktopImportStage.DESTINATION
                     } else {
-                        importExecutor.importBatch(state.previewPlaylists)
+                        review(if (AuthState.isSignedIn) Destination.NewSynced else Destination.NewLocal)
                     }
                 },
                 onDismissRequest = onDismissRequest,
@@ -207,7 +207,7 @@ internal fun DesktopImportStages(
                 includeFavorites = includeFavorites,
                 onNameChange = { state.destinationName = it },
                 onDestinationSelected = { state.destination = it },
-                onImport = { importExecutor.importSingle(state.previewPlaylists, state.destination, state.destinationName) },
+                onReview = { review(state.destination, state.destinationName) },
                 onBack = { state.stage = DesktopImportStage.PREVIEW },
                 onDismissRequest = onDismissRequest,
             )

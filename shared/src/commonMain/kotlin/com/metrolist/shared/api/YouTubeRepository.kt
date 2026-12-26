@@ -2682,9 +2682,17 @@ class YouTubeRepository(
         allowDuplicate: Boolean = true,
         notifyChange: Boolean = true,
         session: PlaybackTrackingSession = playbackTrackingSession(),
-    ): Result<Unit> =
+    ): Result<Unit> = addPlaylistOccurrence(playlistId, videoId, allowDuplicate, notifyChange, session).map { }
+
+    internal suspend fun addPlaylistOccurrence(
+        playlistId: String,
+        videoId: String,
+        allowDuplicate: Boolean = true,
+        notifyChange: Boolean = true,
+        session: PlaybackTrackingSession,
+    ): Result<String?> =
         playlistAddMutex.withLock {
-            addToPlaylistLocked(playlistId, videoId, allowDuplicate, notifyChange, session).map { }
+            addToPlaylistLocked(playlistId, videoId, allowDuplicate, notifyChange, session)
         }
 
     internal suspend fun addToPlaylistLocked(
@@ -2697,6 +2705,18 @@ class YouTubeRepository(
         playlistMutation {
             reconcilePlaylistAttempts(session, playlistId.removePrefix("VL"), setOf(videoId))
             addPlaylistBatchLocked(playlistId, listOf(videoId), allowDuplicate, notifyChange, session).getOrThrow().singleOrNull()
+        }
+
+    internal suspend fun addReviewedSongs(
+        playlistId: String,
+        videoIds: List<String>,
+        session: PlaybackTrackingSession,
+    ): Result<List<String>> =
+        playlistMutation {
+            playlistAddMutex.withLock {
+                reconcilePlaylistAttempts(session, playlistId.removePrefix("VL"), videoIds.toSet())
+                addPlaylistBatchLocked(playlistId, videoIds, session = session).getOrThrow()
+            }
         }
 
     internal suspend fun addPlaylistBatchLocked(
@@ -2722,7 +2742,8 @@ class YouTubeRepository(
         playlistId: String,
         setVideoId: String,
         successorSetVideoId: String?,
-    ): Result<Unit> = playlistEdits.movePlaylistSong(playlistId, setVideoId, successorSetVideoId)
+        session: PlaybackTrackingSession = playbackTrackingSession(),
+    ): Result<Unit> = playlistEdits.movePlaylistSong(playlistId, setVideoId, successorSetVideoId, session.snapshot)
 
     suspend fun removePlaylistSong(
         playlistId: String,

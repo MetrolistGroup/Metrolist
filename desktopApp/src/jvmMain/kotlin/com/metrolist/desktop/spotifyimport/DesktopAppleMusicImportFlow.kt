@@ -13,6 +13,7 @@ import com.metrolist.shared.generated.resources.import_provider_apple_music
 import com.metrolist.shared.generated.resources.import_status_fetching_metadata
 import com.metrolist.shared.playlistimport.AppleMusicPlaylistImporter
 import com.metrolist.shared.playlistimport.ImportSourceType
+import com.metrolist.shared.playlistimport.ReviewPlaylist
 import com.metrolist.shared.spotifyimport.toLoadedPlaylist
 import meow.nyx.spotlib.PlaylistMeta
 import org.jetbrains.compose.resources.stringResource
@@ -23,7 +24,7 @@ import java.util.logging.Logger
 internal fun DesktopAppleMusicImportFlow(
     database: MusicDatabase,
     onDismissRequest: () -> Unit,
-    onStatus: (String) -> Unit,
+    onReviewReady: (List<ReviewPlaylist>) -> Unit,
 ) {
     val providerName = stringResource(Res.string.import_provider_apple_music)
     val fetchingMetadata = stringResource(Res.string.import_status_fetching_metadata)
@@ -45,7 +46,7 @@ internal fun DesktopAppleMusicImportFlow(
         authenticationFailureLog = "Apple Music authentication/load failed",
         playlistFailureLog = "Failed to load selected Apple Music playlists",
         onDismissRequest = onDismissRequest,
-        onStatus = onStatus,
+        onReviewReady = onReviewReady,
         loginContent = { onCredentials ->
             AppleMusicLoginDialog(onDismissRequest) { token ->
                 userToken = token

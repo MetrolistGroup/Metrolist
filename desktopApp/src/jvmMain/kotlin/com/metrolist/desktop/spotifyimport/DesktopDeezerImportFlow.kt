@@ -18,6 +18,7 @@ import com.metrolist.shared.generated.resources.liked_songs
 import com.metrolist.shared.generated.resources.spotify_import_error_no_playlists
 import com.metrolist.shared.generated.resources.spotify_import_error_sign_in_failed
 import com.metrolist.shared.playlistimport.ImportSourceType
+import com.metrolist.shared.playlistimport.ReviewPlaylist
 import com.metrolist.shared.spotifyimport.toLoadedPlaylist
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -28,7 +29,7 @@ import java.util.logging.Logger
 internal fun DesktopDeezerImportFlow(
     database: MusicDatabase,
     onDismissRequest: () -> Unit,
-    onStatus: (String) -> Unit,
+    onReviewReady: (List<ReviewPlaylist>) -> Unit,
 ) {
     val providerName = stringResource(Res.string.import_provider_deezer)
     val fetchingMetadata = stringResource(Res.string.import_status_fetching_metadata)
@@ -51,7 +52,7 @@ internal fun DesktopDeezerImportFlow(
         authenticationFailureLog = "Deezer authentication failed",
         playlistFailureLog = "Failed to load selected Deezer playlists",
         onDismissRequest = onDismissRequest,
-        onStatus = onStatus,
+        onReviewReady = onReviewReady,
         onClose = manager::close,
         loginContent = { onCredentials ->
             DeezerLoginDialog(onDismissRequest) { arl ->

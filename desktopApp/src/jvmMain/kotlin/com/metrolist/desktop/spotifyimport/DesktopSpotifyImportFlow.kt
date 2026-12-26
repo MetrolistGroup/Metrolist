@@ -21,6 +21,7 @@ import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.playlistimport.PlaylistImportManager
+import com.metrolist.shared.playlistimport.ReviewPlaylist
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.spotifyimport.SpotifyImportManager
 import meow.nyx.spotlib.LogLevel
@@ -37,7 +38,7 @@ import java.util.logging.Logger
 internal fun DesktopSpotifyImportFlow(
     database: MusicDatabase,
     onDismissRequest: () -> Unit,
-    onStatus: (String) -> Unit,
+    onReviewReady: (List<ReviewPlaylist>) -> Unit,
 ) {
     val loadingLibrary = stringResource(Res.string.spotify_import_loading_library)
     val loadingPlaylists = stringResource(Res.string.spotify_import_loading_playlists)
@@ -134,9 +135,8 @@ internal fun DesktopSpotifyImportFlow(
         database = database,
         providerName = providerName,
         provider = ImportSourceType.SPOTIFY,
-        logger = logger,
         onDismissRequest = onDismissRequest,
-        onStatus = onStatus,
+        onReviewReady = onReviewReady,
         includeFavorites = true,
         loginContent = {
             SpotifyLoginDialog(

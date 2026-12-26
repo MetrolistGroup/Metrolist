@@ -704,8 +704,14 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
     }
 
     val pendingPlaylistLink by PendingPlaylistImport.url.collectAsState()
-    LaunchedEffect(pendingPlaylistLink, controlsEnabled) {
-        if (pendingPlaylistLink != null && controlsEnabled) PendingPlaylistImport.take()?.let(::handleLinkOrTextSubmitted)
+    val prepared by AndroidPlaylistImportTransfer.preparationResult.collectAsState()
+    val canLoadPlaylist =
+        controlsEnabled && prepared == null && !showDestinationPicker && pendingImportData?.csv == null &&
+            !showInputDialog && errorDetails == null && duplicateWarning == null
+    LaunchedEffect(pendingPlaylistLink, canLoadPlaylist) {
+        if (pendingPlaylistLink != null && canLoadPlaylist && AndroidPlaylistImportTransfer.preparationResult.value == null) {
+            PendingPlaylistImport.take(pendingPlaylistLink)?.let(::handleLinkOrTextSubmitted)
+        }
     }
 
     LaunchedEffect(Unit) {

@@ -17,6 +17,7 @@ import com.metrolist.shared.generated.resources.import_api_lookup_failed
 import com.metrolist.shared.generated.resources.import_api_missing_track
 import com.metrolist.shared.generated.resources.import_api_no_matches
 import com.metrolist.shared.generated.resources.import_api_partial
+import com.metrolist.shared.generated.resources.import_api_replay_limit
 import com.metrolist.shared.generated.resources.import_error_search_limited
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
@@ -300,15 +301,18 @@ class RemoteApi(
         if (destination != PlaylistImportManager.Destination.NewLocal && !repository.isPlaybackTrackingSessionCurrent(session)) {
             throw ApiException("The account changed during matching. Try again.")
         }
-        if (resolution.matches.isEmpty()) {
+        // A legacy client may repeat create_playlist on a lookup error. Do not create anything in that case.
+        if (resolution.matches.isEmpty() || (resolution.hasFailures && destination !is PlaylistImportManager.Destination.EXISTING)) {
             val message =
                 if (resolution.hasFailures) {
                     importFailure(Res.string.import_api_lookup_failed, resolution.outcomes)
                 } else {
                     getString(Res.string.import_api_no_matches)
                 }
-            throw ApiException(message, buildJsonObject { putImportTracks(resolution.outcomes) })
+            throw ApiException(message, buildJsonObject { putImportTracks(resolution.outcomes, null) })
         }
+        // A failed write can require a full replay even if all lookups succeeded.
+        val replay = retryTracks(resolution.outcomes)
         if (destination is PlaylistImportManager.Destination.EXISTING) requirePlaylist(destination.playlist.id)
         val result =
             importManager.importResolvedTracks(name, resolution, destination, provider = null).getOrElse { error ->
@@ -321,11 +325,11 @@ class RemoteApi(
                         put("playlist", partial.playlist.toJson(songCount = null))
                         put("added_songs", partial.importedSongCount)
                         put("failed_songs", partial.failedSongCount)
-                        putImportTracks(resolution.outcomes)
+                        putImportTracks(resolution.outcomes, replay)
                     },
                 )
             }
-        return playlistImportResponse(result.playlist, result.importedSongCount, resolution.outcomes)
+        return playlistImportResponse(result.playlist, result.importedSongCount, resolution.outcomes, replay)
     }
 
     // Main orders overlapping lookups without cancelling playback until a request has playable songs.
@@ -489,7 +493,6 @@ internal suspend fun JsonObject.toPlaylistTrack(): PlaylistImportManager.CsvTrac
     val videoId = reference?.let(UniversalPlaylistParser::extractVideoId)
     val directReference = reference?.takeIf { videoId == null && UniversalPlaylistParser.looksLikeDirectReference(it) }
     val artist = string("artist").orEmpty()
-    val malformedId = reference != null && videoId == null && directReference == null
     val searchAllowed =
         if ("search_allowed" in this) {
             boolean("search_allowed") ?: throw ApiException(getString(Res.string.import_api_invalid_search))
@@ -513,7 +516,7 @@ internal suspend fun JsonObject.toPlaylistTrack(): PlaylistImportManager.CsvTrac
         album = string("album").orEmpty(),
         durationSeconds = duration?.takeIf { it > 0 }?.toLong(),
         customTitle = string("custom_title"),
-        searchAllowed = searchAllowed && (!malformedId || artist.isNotBlank()),
+        searchAllowed = searchAllowed,
     )
 }
 
@@ -532,13 +535,14 @@ internal suspend fun playlistImportResponse(
     playlist: PlaylistEntity,
     addedSongs: Int,
     outcomes: List<TrackResolution>,
+    replay: JsonArray,
 ): JsonObject {
     val incomplete = outcomes.any { it is TrackResolution.Failed }
     val details =
         buildJsonObject {
             put("playlist", playlist.toJson(songCount = null))
             put("added_songs", addedSongs)
-            putImportTracks(outcomes, includeRetry = outcomes.any { it !is TrackResolution.Matched })
+            putImportTracks(outcomes, replay.takeIf { outcomes.any { it !is TrackResolution.Matched } })
         }
     // Both transports expose ApiException details. Legacy clients still see a failed lookup as an error.
     if (incomplete) throw ApiException(importFailure(Res.string.import_api_partial, outcomes), details)
@@ -547,7 +551,7 @@ internal suspend fun playlistImportResponse(
 
 private fun JsonObjectBuilder.putImportTracks(
     outcomes: List<TrackResolution>,
-    includeRetry: Boolean = true,
+    replay: JsonArray?,
 ) {
     putJsonArray("unmatched_tracks") {
         outcomes.forEach { if (it is TrackResolution.Unmatched) add(it.track.toUnmatchedTrack()) }
@@ -555,22 +559,28 @@ private fun JsonObjectBuilder.putImportTracks(
     putJsonArray("failed_tracks") {
         outcomes.forEach { if (it is TrackResolution.Failed) add(it.track.toUnmatchedTrack()) }
     }
-    if (includeRetry) {
-        // Keep every occurrence in source order. Replaying a successful row must never rematch its metadata.
-        putJsonArray("retry_tracks") {
-            for (outcome in outcomes) {
-                val track = outcome.track
-                add(
-                    if (outcome is TrackResolution.Matched) {
-                        track
-                            .copy(
-                                videoId = outcome.song.id,
-                            ).toUnmatchedTrack()
-                    } else {
-                        track.toUnmatchedTrack()
-                    },
-                )
-            }
+    if (replay != null) put("retry_tracks", replay)
+}
+
+// Leave space for the playlist ID and the HTTP or MCP envelope. Separate requests cannot
+// preserve the occurrence count of the same recording across a split.
+internal suspend fun retryTracks(outcomes: List<TrackResolution>): JsonArray {
+    var remaining = REMOTE_API_MAX_BODY_BYTES - 4096
+    return buildJsonArray {
+        for (outcome in outcomes) {
+            val track = outcome.track
+            val entry =
+                if (outcome is TrackResolution.Matched) {
+                    buildJsonObject {
+                        put("video_id", outcome.song.id)
+                        track.customTitle?.takeUnless { it == track.title && track.titleIsReference }?.let { put("custom_title", it) }
+                    }
+                } else {
+                    track.toUnmatchedTrack()
+                }
+            remaining -= entry.toString().encodeToByteArray().size + 1
+            if (remaining < 0) throw ApiException(getString(Res.string.import_api_replay_limit))
+            add(entry)
         }
     }
 }
