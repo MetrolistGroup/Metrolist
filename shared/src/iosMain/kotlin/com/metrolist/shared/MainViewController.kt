@@ -101,6 +101,7 @@ import com.metrolist.shared.ui.crash.CrashTheme
 import com.metrolist.shared.ui.listentogether.listenTogetherPresentationMessages
 import com.metrolist.shared.ui.mobile.IosLoginScreen
 import com.metrolist.shared.ui.mobile.MobileApp
+import com.metrolist.shared.ui.mobile.exportIosPlaylist
 import com.metrolist.shared.ui.mobile.iosLyricsShareAction
 import com.metrolist.shared.ui.mobile.pickIosPlaylistCover
 import com.metrolist.shared.ui.mobile.rememberVoiceOverEnabled
@@ -592,6 +593,7 @@ private fun MetrolistIOSContent() {
             key(appGeneration) {
                 MobileApp(
                     onExportStatistics = { IosNativeFiles.shareImage(presenter, it) },
+                    onExportPlaylist = { title, format, songs -> exportIosPlaylist(presenter, title, format, songs) },
                     onPickPlaylistCover = { pickIosPlaylistCover(presenter) },
                     onSavePlaylistCover = { playlist, bytes, uploadToYouTube ->
                         try {
