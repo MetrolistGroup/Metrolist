@@ -1041,7 +1041,7 @@ private fun ForeignPlaylist.importSourceId(library: ForeignLibrary): String? {
 private fun stableHistoryKey(play: ForeignPlay): Long {
     var hash = -0x340d631b7bdddcdbL
     // Several YouTube plays of one song share the start of their day as timestamp.
-    val occurrence = play.remote?.let { ":${it.feedbackToken ?: it.order}" }.orEmpty()
+    val occurrence = play.remote?.let { ":${it.feedbackToken ?: "${it.accountKey}:${it.order}"}" }.orEmpty()
     "${play.songId}:${play.playedAt}$occurrence".encodeToByteArray().forEach { byte ->
         hash = (hash xor (byte.toLong() and 0xff)) * 0x100000001b3L
     }
