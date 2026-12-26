@@ -658,6 +658,8 @@ class ForeignLibraryImportTest {
                 dao.insert(shared)
                 dao.insert(shared.copy(timestamp = at(2), playTime = 40_000, utcOffsetMinutes = 60))
                 repeat(2) { dao.insert(synced.copy(remoteOrder = -it, remoteFeedbackToken = "source-token-$it")) }
+                // Databases older than version 60 have neither a token nor an order for these.
+                repeat(2) { dao.insert(synced.copy(timestamp = at(11), remoteFeedbackToken = null)) }
                 dao.insert(PlaylistEntity(id = "LPshared01", name = "Renamed there", isLocal = true))
                 dao.insert(PlaylistSongMap(playlistId = "LPshared01", songId = second))
                 dao.insert(PlaylistEntity(id = "LPsource01", name = "Only there", isLocal = true))
@@ -707,7 +709,7 @@ class ForeignLibraryImportTest {
 
                 val summary = merge()
                 assertEquals(1, summary.likes)
-                assertEquals(2, summary.plays)
+                assertEquals(4, summary.plays)
                 val liked = assertNotNull(dao.getSongById("ccccccccccc")).song
                 assertTrue(liked.liked)
                 assertEquals("Settings like", liked.title)
@@ -716,7 +718,7 @@ class ForeignLibraryImportTest {
                 val events = dao.events().first().map { it.event }
                 assertEquals(listOf(at(1), at(2), at(3)), events.filter { it.source == "LOCAL" }.map { it.timestamp }.sorted())
                 assertEquals(60, events.single { it.timestamp == at(2) }.utcOffsetMinutes)
-                assertEquals(listOf("account", "account"), events.filter { it.source == "YOUTUBE" }.map { it.remoteAccountKey })
+                assertEquals(List(4) { "account" }, events.filter { it.source == "YOUTUBE" }.map { it.remoteAccountKey })
                 assertEquals(
                     mapOf("LPshared01" to "Named here", "LPsource01" to "Only there"),
                     dao.allPlaylists().first().associate { it.id to it.name },

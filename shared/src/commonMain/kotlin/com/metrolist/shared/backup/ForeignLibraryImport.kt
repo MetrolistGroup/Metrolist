@@ -933,9 +933,12 @@ suspend fun MusicDatabase.importForeignLibrary(
 }
 
 /** Returns false when an earlier import already handled this play, even if the user has since deleted it. */
-private suspend fun MusicDatabase.insertForeignPlay(play: ForeignPlay): Boolean {
+private suspend fun MusicDatabase.insertForeignPlay(
+    play: ForeignPlay,
+    identity: String = "${play.songId}:${play.playedAt}",
+): Boolean {
     val dao = dao()
-    val key = stableHistoryKey(play)
+    val key = stableHistoryKey(identity)
     if (dao.historyProvenance(FOREIGN_HISTORY_SOURCE, key) != null) return false
     val eventId =
         dao.insert(
@@ -976,13 +979,19 @@ private suspend fun MusicDatabase.importRemotePlays(
                 },
                 accountKey,
             )
+        // Several plays of one song share the start of their day as timestamp, and older backups give them no token or order.
+        val occurrences = mutableMapOf<String, Int>()
         accountPlays.forEach { play ->
             val remote = play.remote ?: return@forEach
+            val day = "${play.songId}:${play.playedAt}"
+            val occurrence = (occurrences[day] ?: 0) + 1
+            occurrences[day] = occurrence
             if (known.match(remote.feedbackToken, play.songId, play.playedAt, remote.order) != null) return@forEach
             // The index skips other accounts, but a token is unique across all of them.
             val tokenUsed =
                 remote.feedbackToken?.let { dao.eventIdForToken(it) ?: dao.snapshotEventIdForToken(it) } != null
-            if (!tokenUsed && insertForeignPlay(play)) added++
+            val identity = "$day:${remote.feedbackToken ?: "$accountKey:$occurrence"}"
+            if (!tokenUsed && insertForeignPlay(play, identity)) added++
         }
     }
     return added
@@ -1038,11 +1047,9 @@ private fun ForeignPlaylist.importSourceId(library: ForeignLibrary): String? {
     return key.encodeUtf8().sha256().hex()
 }
 
-private fun stableHistoryKey(play: ForeignPlay): Long {
+private fun stableHistoryKey(identity: String): Long {
     var hash = -0x340d631b7bdddcdbL
-    // Several YouTube plays of one song share the start of their day as timestamp.
-    val occurrence = play.remote?.let { ":${it.feedbackToken ?: "${it.accountKey}:${it.order}"}" }.orEmpty()
-    "${play.songId}:${play.playedAt}$occurrence".encodeToByteArray().forEach { byte ->
+    identity.encodeToByteArray().forEach { byte ->
         hash = (hash xor (byte.toLong() and 0xff)) * 0x100000001b3L
     }
     return hash
