@@ -24,7 +24,10 @@ fun mixingQueueOrigin(
             )
     }
 
-/** [mixingQueueOrigin] for [queue] played from Liked songs, whose own order lists the newest of [likes] first. */
+/**
+ * [mixingQueueOrigin] for [queue] played from Liked songs, whose own order lists the newest of [likes] first.
+ * The screens sort in the background, so [queue] can still be in the previous order after [sort] changes.
+ */
 fun likedMixingQueueOrigin(
     queue: List<SongItem>,
     likes: List<SongItem>,
@@ -38,9 +41,9 @@ fun likedMixingQueueOrigin(
         direction,
         searchActive,
         shuffled = false,
-        matchesPlaylistOrder = queue.map(SongItem::id) == likes.map(SongItem::id),
+        matchesPlaylistOrder = true,
         dateAddedOrder = SortDirection.DESCENDING,
-    )
+    )?.takeIf { queue.map(SongItem::id) == likes.map(SongItem::id) }
 
 /**
  * Whether [outgoing] to [incoming] is a Mixing transition: the queue started from a playlist that is still mixed,
