@@ -419,6 +419,7 @@ class MusicService :
     private var pendingCastHandoffs = 0
     private var pendingCastAutomaticTimer: SleepTimerState? = null
     private var pendingCastAutomaticTimerRevision: Long = 0L
+    private var pendingCastAutomaticTimerDeadline: Long? = null
     private var castWakeLock: PowerManager.WakeLock? = null
     private var castWifiLock: WifiManager.WifiLock? = null
     var media3Player: Player? = null
@@ -1305,6 +1306,7 @@ class MusicService :
                     pendingCastAutomaticTimer
                         ?: sleepTimerController.state.value.takeIf { sleepTimerController.isAutomatic }
                 if (pendingCastAutomaticTimer == null && automaticTimerSnapshot != null) {
+                    pendingCastAutomaticTimerDeadline = sleepTimerController.activeDeadlineRealtimeMs
                     sleepTimerController.cancel()
                     pendingCastAutomaticTimer = automaticTimerSnapshot
                     pendingCastAutomaticTimerRevision = sleepTimerController.revision
@@ -1335,6 +1337,7 @@ class MusicService :
                     }
                 if (connected) {
                     pendingCastAutomaticTimer = null
+                    pendingCastAutomaticTimerDeadline = null
                 } else if (isCurrentHandoff()) {
                     restoreLocalPlaybackAfterCast(position, playing)
                 }
@@ -1344,13 +1347,19 @@ class MusicService :
                     // A newer local request may have reached its preload delay during the old transfer.
                     if (pendingCastHandoffs == 0) {
                         val snapshot = pendingCastAutomaticTimer
+                        val deadline = pendingCastAutomaticTimerDeadline
                         pendingCastAutomaticTimer = null
+                        pendingCastAutomaticTimerDeadline = null
                         if (snapshot != null && sleepTimerController.revision == pendingCastAutomaticTimerRevision) {
-                            val remaining = snapshot.remainingMs ?: snapshot.totalDurationMs
                             if (snapshot.stopAfterCurrentSong) {
                                 sleepTimerController.stopAfterCurrentSong(snapshot.fadeOut, automatic = true)
-                            } else if (remaining != null && remaining > 0L) {
-                                sleepTimerController.start(remaining, snapshot.fadeOut, snapshot.finishCurrentSong, automatic = true)
+                            } else {
+                                val remaining =
+                                    deadline?.let { sleepTimerController.remainingUntilRealtimeMs(it) }
+                                        ?: (snapshot.remainingMs ?: snapshot.totalDurationMs)
+                                if (remaining != null && remaining > 0L) {
+                                    sleepTimerController.start(remaining, snapshot.fadeOut, snapshot.finishCurrentSong, automatic = true)
+                                }
                             }
                         }
                         if (castManager.state.value.status == CastConnectionStatus.DISCONNECTED) {

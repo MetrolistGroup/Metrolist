@@ -215,6 +215,7 @@ internal class IosPlaybackController(
     private val controllerPlayback = MutableStateFlow<DcLocalPlaybackState?>(null)
     private var pendingCastAutomaticTimer: SleepTimerState? = null
     private var pendingCastAutomaticTimerRevision: Long = 0L
+    private var pendingCastAutomaticTimerDeadline: Long? = null
     private var controllerPlaybackProvisional = false
     private var playbackBeforeController: DcLocalPlaybackState? = null
     private val deviceVolume = MutableStateFlow(player.volume.value)
@@ -295,7 +296,9 @@ internal class IosPlaybackController(
                     preResolveKey = null
                     player.cancelCrossfadeTransition()
                     revokePromotedSuggestion()
-                    if (pendingCastAutomaticTimer == null) sleepTimerController.cancel()
+                    pendingCastAutomaticTimer = null
+                    pendingCastAutomaticTimerDeadline = null
+                    sleepTimerController.cancel()
                 } else if (pendingPlayback.value == null && player.loadError.value == null) {
                     playbackError.value = null
                 }
@@ -3462,6 +3465,7 @@ internal class IosPlaybackController(
             pendingCastAutomaticTimer
                 ?: sleepTimerController.state.value.takeIf { sleepTimerController.isAutomatic }
         if (pendingCastAutomaticTimer == null && automaticTimerSnapshot != null) {
+            pendingCastAutomaticTimerDeadline = sleepTimerController.activeDeadlineRealtimeMs
             sleepTimerController.cancel()
             pendingCastAutomaticTimer = automaticTimerSnapshot
             pendingCastAutomaticTimerRevision = sleepTimerController.revision
@@ -3519,6 +3523,7 @@ internal class IosPlaybackController(
                     if (!castManager.load(device, media, pending.startPositionMs, pending.startPlaying, reservation)) return@launch
                     delivered = true
                     pendingCastAutomaticTimer = null
+                    pendingCastAutomaticTimerDeadline = null
                     if (generation != requestGeneration) return@launch
                     val latest = pendingPlayback.value?.takeIf { it.generation == generation } ?: return@launch
                     if (player.currentPlaybackResource.value != null) player.stop()
@@ -3553,13 +3558,19 @@ internal class IosPlaybackController(
 
     private fun restorePendingCastAutomaticTimer() {
         val snapshot = pendingCastAutomaticTimer
+        val deadline = pendingCastAutomaticTimerDeadline
         pendingCastAutomaticTimer = null
+        pendingCastAutomaticTimerDeadline = null
         if (snapshot != null && sleepTimerController.revision == pendingCastAutomaticTimerRevision) {
-            val remaining = snapshot.remainingMs ?: snapshot.totalDurationMs
             if (snapshot.stopAfterCurrentSong) {
                 sleepTimerController.stopAfterCurrentSong(snapshot.fadeOut, automatic = true)
-            } else if (remaining != null && remaining > 0L) {
-                sleepTimerController.start(remaining, snapshot.fadeOut, snapshot.finishCurrentSong, automatic = true)
+            } else {
+                val remaining =
+                    deadline?.let { sleepTimerController.remainingUntilRealtimeMs(it) }
+                        ?: (snapshot.remainingMs ?: snapshot.totalDurationMs)
+                if (remaining != null && remaining > 0L) {
+                    sleepTimerController.start(remaining, snapshot.fadeOut, snapshot.finishCurrentSong, automatic = true)
+                }
             }
         }
     }

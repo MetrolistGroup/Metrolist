@@ -68,6 +68,7 @@ open class SleepTimerController(
     private var playlistJob: Job? = null
     private var appliedGain = 1f
     private var fadeDurationMs: Long? = null
+    private var deadlineRealtimeMs: Long? = null
     private val _state = MutableStateFlow(SleepTimerState())
     val state: StateFlow<SleepTimerState> = _state.asStateFlow()
 
@@ -79,6 +80,11 @@ open class SleepTimerController(
 
     val isStopAfterCurrentSong: Boolean
         get() = _state.value.stopAfterCurrentSong
+
+    val activeDeadlineRealtimeMs: Long?
+        get() = deadlineRealtimeMs
+
+    fun remainingUntilRealtimeMs(deadline: Long): Long = (deadline - elapsedRealtimeMs()).coerceAtLeast(0L)
 
     fun setFadeOutAvailable(available: Boolean) {
         _state.value = _state.value.copy(isFadeOutAvailable = available, fadeOut = _state.value.fadeOut && available)
@@ -95,6 +101,7 @@ open class SleepTimerController(
         cancel()
         isAutomatic = automatic
         val deadline = elapsedRealtimeMs() + durationMs
+        deadlineRealtimeMs = deadline
         fadeDurationMs = minOf(FADE_DURATION_MS, durationMs)
         _state.value =
             SleepTimerState(
@@ -208,6 +215,7 @@ open class SleepTimerController(
         automatic: Boolean = false,
     ) {
         resetTimer()
+        deadlineRealtimeMs = null
         isAutomatic = automatic
         // Without a cancel, isStopAfterCurrentSong still blocks preparing the song after this one.
         if (cancelTransition) player.cancelCrossfadeTransition()
@@ -239,6 +247,7 @@ open class SleepTimerController(
         playlistJob?.cancel()
         playlistJob = null
         resetTimer()
+        deadlineRealtimeMs = null
         isAutomatic = false
         revision++
         _state.value = SleepTimerState(isFadeOutAvailable = _state.value.isFadeOutAvailable)
