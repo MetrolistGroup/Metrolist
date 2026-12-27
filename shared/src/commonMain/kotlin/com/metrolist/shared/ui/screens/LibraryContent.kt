@@ -829,8 +829,13 @@ private fun LibraryHeader(
     var gridSizeMenuOffset by remember { mutableStateOf(IntOffset.Zero) }
     val sortingFilter = selectedFilter?.let { LibraryFilterType.valueOf(it.name) } ?: LibraryFilterType.ALL
     val sorting = Settings.shared.librarySorting(sortingFilter)
+    val isSongSelected = selectedFilter?.isSongFilter == true
     val filterOptions =
         when {
+            isSongSelected -> {
+                listOf(LibraryFilter.TRACKS)
+            }
+
             selectedFilter == LibraryFilter.ALBUMS || selectedFilter == LibraryFilter.ARTISTS -> {
                 listOf(selectedFilter)
             }
@@ -841,11 +846,11 @@ private fun LibraryHeader(
 
             else -> {
                 LibraryFilter.entries
-                    .filterNot { it == LibraryFilter.TRACKS || (it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts) } +
+                    .filterNot { it.isSongFilter || (it == LibraryFilter.PODCASTS && Settings.shared.hidePodcasts) } +
                     LibraryFilter.TRACKS
             }
         }
-    val visibleFilter = selectedFilter.takeIf { it in filterOptions }
+    val visibleFilter = if (isSongSelected) LibraryFilter.TRACKS else selectedFilter.takeIf { it in filterOptions }
     Column(Modifier.fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         ChipShelf(
             options = filterOptions,
@@ -855,6 +860,19 @@ private fun LibraryHeader(
             modifier = Modifier.padding(top = 1.dp),
             contentPadding = PaddingValues(horizontal = 2.dp),
             trailingContent = {
+                if (isSongSelected) {
+                    listOf(
+                        LibraryFilter.LIKED to Res.string.liked,
+                        LibraryFilter.TRACKS to Res.string.filter_library,
+                        LibraryFilter.DOWNLOADED to Res.string.filter_downloaded,
+                    ).forEach { (filter, label) ->
+                        LibrarySourceChip(
+                            label = label,
+                            selected = selectedFilter == filter,
+                            onClick = { onFilterChange(filter) },
+                        )
+                    }
+                }
                 if (selectedFilter == LibraryFilter.ALBUMS) {
                     AlbumFilter.entries.forEach { filter ->
                         LibrarySourceChip(
