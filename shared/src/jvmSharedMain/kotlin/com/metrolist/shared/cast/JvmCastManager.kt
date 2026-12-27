@@ -213,6 +213,7 @@ class JvmCastManager(
                                     localAddress,
                                     media,
                                     streamPort = streamPort,
+                                    progressiveMp4 = device.protocol == CastProtocol.DLNA,
                                     refreshResource = { current ->
                                         runBlocking { refreshCastResource(current, device.protocol, streamResolver()) }
                                     },
