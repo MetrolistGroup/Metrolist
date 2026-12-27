@@ -99,9 +99,14 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayer
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.LiquidGlassTokens
+import com.metrolist.shared.ui.theme.LiquidGlassVariant
 import com.metrolist.shared.ui.theme.getGradientColors
+import com.metrolist.shared.ui.theme.liquidGlassPress
+import com.metrolist.shared.ui.theme.liquidGlassRim
 import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
 import com.metrolist.shared.ui.utils.artworkBlur
+import com.metrolist.shared.ui.utils.liquidGlassLens
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -170,20 +175,34 @@ fun MiniPlayer(
     val isModern = Settings.shared.miniPlayerType == MiniPlayerType.MODERN
     val isVideoSong = song.isVideoSong
     val cornerRadius = if (isModern) modernMiniPlayerHeight(LocalDensity.current) / 2 else 16.dp
+    val surfaceShape = remember(cornerRadius) { RoundedCornerShape(cornerRadius) }
 
+    val scheme = MaterialTheme.colorScheme
+    val isDarkScheme = LiquidGlassTokens.isDark(scheme)
     val bgStyle = Settings.shared.miniPlayerBackgroundStyle
     val useSolidBlack = bgStyle == "SOLID_BLACK"
     val useBlur = bgStyle == "BLURRED_ARTWORK" && song.thumbnail != null
     val useGradient = bgStyle == "GRADIENT"
-    val baseSeedColor = MaterialTheme.colorScheme.primary
+    val baseSeedColor = scheme.primary
     val artworkSeedColor = if (useGradient && active) rememberArtworkSeedColor(song.thumbnail) else null
     val effectiveSeedColor = artworkSeedColor ?: baseSeedColor
     val gradientColors = remember(effectiveSeedColor) { getGradientColors(effectiveSeedColor) }
 
-    val backgroundColor = if (useSolidBlack) Color.Black else MaterialTheme.colorScheme.surfaceContainer
-    val contentColor = if (useSolidBlack || useBlur || useGradient) Color.White else MaterialTheme.colorScheme.onSurface
-    val secondaryContentColor = if (useBlur) contentColor else contentColor.copy(alpha = 0.7f)
-    val buttonBorderColor = contentColor.copy(alpha = 0.25f)
+    val glassDarkBackdrop = useSolidBlack || useBlur || useGradient || isDarkScheme
+    val backgroundColor =
+        if (useSolidBlack) {
+            Color.Black.copy(alpha = 0.86f)
+        } else {
+            LiquidGlassTokens.containerColor(
+                colorScheme = scheme,
+                variant = LiquidGlassVariant.REGULAR,
+                darkBackdrop = isDarkScheme,
+                accentTint = effectiveSeedColor,
+            )
+        }
+    val contentColor = if (useSolidBlack || useBlur || useGradient) Color.White else scheme.onSurface
+    val secondaryContentColor = if (useBlur) contentColor.copy(alpha = 0.82f) else contentColor.copy(alpha = 0.72f)
+    val buttonBorderColor = contentColor.copy(alpha = 0.28f)
 
     val layoutDirection = LocalLayoutDirection.current
     val playbackAction = stringResource(if (isPlaying) Res.string.pause else Res.string.play)
@@ -201,8 +220,19 @@ fun MiniPlayer(
                 .height(if (isModern) modernMiniPlayerHeight(LocalDensity.current) else MiniPlayerHeight)
                 .padding(horizontal = if (isModern) ModernMiniPlayerHorizontalPadding else 0.dp)
                 .graphicsLayer {
-                    translationX = dragOffsetX
-                }.pointerInput(canSkipNext, canSkipPrevious, layoutDirection, swipeThreshold) {
+                    val dragFraction = (dragOffsetX / swipeThreshold.coerceAtLeast(1f)).coerceIn(-1.5f, 1.5f)
+                    translationX = dragOffsetX * 0.85f
+                    rotationZ = dragFraction * 1.4f
+                    val stretch = 1f - dragFraction.absoluteValue.coerceAtMost(1f) * 0.018f
+                    scaleX = stretch
+                    scaleY = stretch
+                }.liquidGlassPress(
+                    shape = surfaceShape,
+                    darkBackdrop = glassDarkBackdrop,
+                    glowColor = if (glassDarkBackdrop) Color.White else effectiveSeedColor,
+                    pressedScale = 0.972f,
+                    glowAlpha = 0.18f,
+                ).pointerInput(canSkipNext, canSkipPrevious, layoutDirection, swipeThreshold) {
                     detectHorizontalDragGestures(
                         onDragStart = {
                             returnAnimation?.cancel()
@@ -245,15 +275,27 @@ fun MiniPlayer(
                 },
         onClick = onExpand,
         cornerRadius = cornerRadius,
-        elevation = 8.dp,
+        elevation = 14.dp,
         color = backgroundColor,
         border =
             BorderStroke(
-                width = 1.dp,
-                color = MaterialTheme.colorScheme.outline.copy(alpha = 0.25f),
+                width = 0.75.dp,
+                color = if (glassDarkBackdrop) Color.White.copy(alpha = 0.16f) else Color.White.copy(alpha = 0.65f),
             ),
     ) {
-        Box(modifier = Modifier.fillMaxSize()) {
+        Box(
+            modifier =
+                Modifier
+                    .fillMaxSize()
+                    .liquidGlassRim(
+                        shape = surfaceShape,
+                        darkBackdrop = glassDarkBackdrop,
+                        variant = if (useBlur) LiquidGlassVariant.CLEAR else LiquidGlassVariant.REGULAR,
+                        accentTint = effectiveSeedColor,
+                        borderWidth = 1.dp,
+                        intensity = 1.1f,
+                    ),
+        ) {
             if (useBlur) {
                 if (!supportsNativeBlur()) {
                     BlurredArtworkBackground(
@@ -266,20 +308,34 @@ fun MiniPlayer(
                     AsyncImage(
                         url = song.previewThumbnailUrl,
                         contentDescription = null,
-                        modifier = Modifier.fillMaxSize().artworkBlur(24.dp, backgroundColor),
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .artworkBlur(28.dp, backgroundColor)
+                                .liquidGlassLens(
+                                    cornerRadius = cornerRadius,
+                                    rimWidth = 22.dp,
+                                    refraction = 7.dp,
+                                    dispersion = 1.6.dp,
+                                ),
                         contentScale = ContentScale.Crop,
                     )
                 }
                 Box(
-                    modifier = Modifier.fillMaxSize().background(Color.Black.copy(alpha = 0.55f)),
+                    modifier = Modifier.fillMaxSize().background(LiquidGlassTokens.ClearMediaDimmingColor),
                 )
             } else if (useGradient) {
                 Box(
                     modifier =
                         Modifier
                             .fillMaxSize()
-                            .background(Brush.horizontalGradient(gradientColors))
-                            .background(Color.Black.copy(alpha = 0.2f)),
+                            .background(Brush.horizontalGradient(gradientColors.map { it.copy(alpha = 0.82f) }))
+                            .liquidGlassLens(
+                                cornerRadius = cornerRadius,
+                                rimWidth = 18.dp,
+                                refraction = 5.dp,
+                                dispersion = 1.2.dp,
+                            ).background(Color.Black.copy(alpha = 0.18f)),
                 )
             }
 

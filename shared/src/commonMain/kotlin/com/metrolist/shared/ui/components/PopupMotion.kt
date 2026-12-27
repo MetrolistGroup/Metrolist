@@ -3,7 +3,6 @@ package com.metrolist.shared.ui.components
 import androidx.compose.animation.core.Animatable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
@@ -39,6 +38,7 @@ import com.metrolist.shared.ui.navigation.LocalNavigationContainerState
 import com.metrolist.shared.ui.navigation.NavigationPopupOrigin
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.resetPopupSource
+import com.metrolist.shared.ui.theme.LiquidGlassMotion
 import com.metrolist.shared.ui.theme.currentAppearanceLocals
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.launch
@@ -48,7 +48,7 @@ import androidx.compose.ui.window.Popup as PlatformPopup
 internal class PopupSession {
     val state = PopupTransitionState()
     val alpha = Animatable(0f)
-    val scale = Animatable(0.95f)
+    val scale = Animatable(0.90f)
     val sheetVisible = mutableStateOf(false)
     var origin: NavigationPopupOrigin? = null
 }
@@ -74,13 +74,11 @@ private fun rememberPopupSession(visible: Boolean): PopupSession {
     val session = remember { PopupSession() }
     val containers = LocalNavigationContainerState.current
     if (session.state.request(visible) && visible) session.origin = containers?.takePopupSource()
-    val effects = MaterialTheme.motionScheme.fastEffectsSpec<Float>()
-    val spatial = MaterialTheme.motionScheme.fastSpatialSpec<Float>()
     LaunchedEffect(visible) {
         session.state.animate {
             coroutineScope {
-                launch { session.alpha.animateTo(if (visible) 1f else 0f, effects) }
-                launch { session.scale.animateTo(if (visible) 1f else 0.95f, spatial) }
+                launch { session.alpha.animateTo(if (visible) 1f else 0f, LiquidGlassMotion.MaterializeFadeSpec) }
+                launch { session.scale.animateTo(if (visible) 1f else 0.90f, LiquidGlassMotion.MaterializeScaleSpec) }
             }
         }
     }

@@ -102,20 +102,25 @@ fun MetrolistTheme(
     val darkPlayerColorScheme =
         playerDarkColorScheme
             ?: if (darkTheme && colorScheme == null) baseColorScheme else rememberDynamicColorScheme(seedColor, true, seedFromArtwork)
+    val refinedPlayerDarkColorScheme =
+        remember(darkPlayerColorScheme) {
+            darkPlayerColorScheme.withLiquidGlassPalette(isDark = true, pureBlack = false)
+        }
 
     val colorScheme =
         remember(baseColorScheme, pureBlack, darkTheme) {
+            val refined = baseColorScheme.withLiquidGlassPalette(isDark = darkTheme, pureBlack = darkTheme && pureBlack)
             if (darkTheme && pureBlack) {
-                baseColorScheme.pureBlack()
+                refined.pureBlack()
             } else {
-                baseColorScheme
+                refined
             }
         }
 
     val motionScheme = remember { MotionScheme.expressive() }
     val animatedColorScheme = animateColorScheme(colorScheme, motionScheme)
 
-    CompositionLocalProvider(LocalPlayerDarkThemeColorScheme provides darkPlayerColorScheme) {
+    CompositionLocalProvider(LocalPlayerDarkThemeColorScheme provides refinedPlayerDarkColorScheme) {
         IosAppearanceProvider {
             MaterialExpressiveTheme(
                 colorScheme = animatedColorScheme,
