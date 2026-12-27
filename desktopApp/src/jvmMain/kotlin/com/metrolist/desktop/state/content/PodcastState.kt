@@ -7,10 +7,11 @@ import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.DesktopNavigation
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.innertubex.InnerTube
+import com.metrolist.shared.api.PodcastUnavailableException
+import com.metrolist.shared.api.podcastLoadErrorMessage
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error_occurred
-import com.metrolist.shared.generated.resources.unable_to_load_podcast
 import com.metrolist.shared.generated.resources.unable_to_update_podcast
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PodcastPage
@@ -89,7 +90,7 @@ object PodcastState {
                 loader.state.collect { state ->
                     page = state.page
                     isLoading = state.isLoading
-                    error = state.error?.let { getString(Res.string.unable_to_load_podcast) }
+                    error = state.error?.let { getString(it.podcastLoadErrorMessage) }
                 }
             }
         loader.loadMore()
@@ -100,7 +101,13 @@ object PodcastState {
     }
 
     fun retry() {
-        pager?.retry()
+        val podcastId = selectedPodcastId
+        // The pager belongs to the account it started with, so signing in needs a new one.
+        if (page == null && podcastId != null && pagerSession != GlobalYouTube.innerTube.sessionSnapshot()) {
+            fetch(podcastId, addToHistory = false)
+        } else {
+            pager?.retry()
+        }
     }
 
     fun playAll() {
@@ -109,11 +116,16 @@ object PodcastState {
         val generation = PlayerState.reserveExplicitPlaybackGeneration()
         AppState.scope.launch {
             val complete =
-                loadPodcastForPlayback(current) { loaded ->
-                    withContext(Dispatchers.IO) {
-                        val initial = loaded.takeIf { loadedSession == GlobalYouTube.innerTube.sessionSnapshot() }
-                        GlobalYouTubeRepository.instance.getPodcast(loaded.podcast.id, initial)
+                try {
+                    loadPodcastForPlayback(current) { loaded ->
+                        withContext(Dispatchers.IO) {
+                            val initial = loaded.takeIf { loadedSession == GlobalYouTube.innerTube.sessionSnapshot() }
+                            GlobalYouTubeRepository.instance.getPodcast(loaded.podcast.id, initial)
+                        }
                     }
+                } catch (failure: PodcastUnavailableException) {
+                    AppState.snackbarHostState.showSnackbar(getString(failure.podcastLoadErrorMessage))
+                    return@launch
                 }
             if (PlayerState.explicitPlaybackGeneration != generation) return@launch
             val songs = complete?.episodes?.map { it.toSongItem(current.podcast.title) }.orEmpty()

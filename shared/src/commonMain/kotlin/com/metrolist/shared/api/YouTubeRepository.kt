@@ -1371,6 +1371,15 @@ class YouTubeRepository(
         }
     }
 
+    private suspend fun HttpResponse.podcastResponse(session: InnerTube.SessionSnapshot): BrowseResponse {
+        val raw = withContext(responseDecodeDispatcher) { bodyLimited<JsonObject>(FEED_RESPONSE_LIMIT) }
+        if (innerTube.hasSapCookieAuth(session) && raw.isYouTubeLoggedOut()) {
+            recheckRejectedAuthentication(currentPageSession(session))
+            throw YouTubeSessionExpiredException()
+        }
+        return withContext(responseDecodeDispatcher) { repositoryJson.decodeFromJsonElement<BrowseResponse>(raw) }
+    }
+
     fun getPodcastPages(
         podcastId: String,
         savedEpisodes: List<EpisodeItem> = emptyList(),
@@ -1386,9 +1395,7 @@ class YouTubeRepository(
                 return try {
                     val next = innerTube.browse(YouTubeClient.WEB_REMIX, continuation = token, setLogin = true)
                     check(next.status.isSuccess()) { "Podcast continuation failed with HTTP ${next.status.value}" }
-                    withContext(responseDecodeDispatcher) {
-                        next.bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT)
-                    }.also { session = currentPageSession(session) }
+                    next.podcastResponse(session).also { session = currentPageSession(session) }
                 } catch (error: CancellationException) {
                     if (!canRetrySessionRead(requestSession)) throw error
                     continuation(token)
@@ -1408,15 +1415,13 @@ class YouTubeRepository(
                     initialPage ?: cached ?: run {
                         val response = innerTube.browse(YouTubeClient.WEB_REMIX, browseId = podcastId, setLogin = true)
                         check(response.status.isSuccess()) { "Podcast browse failed with HTTP ${response.status.value}" }
+                        val body = response.podcastResponse(session)
                         val parsed =
                             withContext(responseDecodeDispatcher) {
-                                YouTubePodcastParser.parsePodcast(
-                                    response.bodyLimited<BrowseResponse>(FEED_RESPONSE_LIMIT),
-                                    podcastId,
-                                    emptyList(),
-                                )
+                                YouTubePodcastParser.parsePodcast(body, podcastId, emptyList())
                             }
                         session = currentPageSession(session)
+                        if (parsed == null) throw PodcastUnavailableException(signedOut = !innerTube.hasSapCookieAuth(session))
                         synchronized(podcastCacheLock) {
                             podcastFirstPages[session to podcastId] = now to parsed
                             while (podcastFirstPages.size > 8) podcastFirstPages.remove(podcastFirstPages.keys.first())
@@ -1476,6 +1481,8 @@ class YouTubeRepository(
             last?.copy(episodes = episodes.toList())
         } catch (e: CancellationException) {
             if (initialPage == null && canRetrySessionRead(session)) return getPodcast(podcastId)
+            throw e
+        } catch (e: PodcastUnavailableException) {
             throw e
         } catch (e: Exception) {
             YtLogger.e(TAG, "getPodcast failed type=${e::class.simpleName ?: "unknown"}")

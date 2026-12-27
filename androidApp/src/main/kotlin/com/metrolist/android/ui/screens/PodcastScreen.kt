@@ -11,6 +11,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -24,12 +25,12 @@ import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.PodcastMenu
 import com.metrolist.android.utils.shareText
+import com.metrolist.shared.api.podcastLoadErrorMessage
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.removed_from_library
 import com.metrolist.shared.generated.resources.saved_to_library
-import com.metrolist.shared.generated.resources.unable_to_load_podcast
 import com.metrolist.shared.generated.resources.unable_to_update_podcast
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.SongItem
@@ -61,8 +62,10 @@ fun PodcastScreen(
     val database: MusicDatabase = koinInject()
     val downloadManager: SongDownloadManager = koinInject()
     val requireDownloadPermission = rememberDownloadPermissionGate()
+    // The pager belongs to the account it started with, so a retry after signing in needs a new one.
+    var loadAttempt by remember(podcastId) { mutableIntStateOf(0) }
     val pager =
-        remember(podcastId) {
+        remember(podcastId, loadAttempt) {
             PodcastPager(scope, GlobalYouTubeRepository.instance.podcastPageLoader(podcastId))
         }
     val paging by pager.state.collectAsState()
@@ -110,7 +113,7 @@ fun PodcastScreen(
                 throw cancelled
             } catch (failure: Exception) {
                 Logger.w("PodcastScreen", "Podcast loading failed", failure)
-                snackbarHostState.showSnackbar(getString(Res.string.unable_to_load_podcast))
+                snackbarHostState.showSnackbar(getString(failure.podcastLoadErrorMessage))
             }
         }
     }
@@ -123,10 +126,10 @@ fun PodcastScreen(
             page = currentPage,
             isLoading = paging.isLoading || (page == null && paging.error == null),
             isSaving = isSaving,
-            error = paging.error?.let { stringResource(Res.string.unable_to_load_podcast) },
+            error = paging.error?.let { stringResource(it.podcastLoadErrorMessage) },
             onBackClick = onNavigateBack,
             onChannelClick = onChannelClick,
-            onRetry = pager::retry,
+            onRetry = { if (page == null) loadAttempt++ else pager.retry() },
             onLoadMore = pager::loadMore,
             onPlay = { withAllEpisodes { playerConnection?.playQueue(it, queueTitle = currentPage?.podcast?.title, finite = true) } },
             onToggleSaved = {

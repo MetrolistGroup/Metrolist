@@ -87,6 +87,7 @@ import com.metrolist.android.utils.copyToClipboard
 import com.metrolist.android.utils.shareText
 import com.metrolist.android.viewmodels.SearchViewModel
 import com.metrolist.innertubex.utils.YouTubeUrlParser
+import com.metrolist.shared.api.podcastLoadErrorMessage
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_link
 import com.metrolist.shared.generated.resources.artist_link
@@ -211,8 +212,8 @@ fun SearchScreen(
                 }
             } catch (cancelled: CancellationException) {
                 throw cancelled
-            } catch (_: Exception) {
-                Toast.makeText(context, getString(Res.string.unable_to_load_podcast), Toast.LENGTH_SHORT).show()
+            } catch (failure: Exception) {
+                Toast.makeText(context, getString(failure.podcastLoadErrorMessage), Toast.LENGTH_LONG).show()
             }
         }
     }
