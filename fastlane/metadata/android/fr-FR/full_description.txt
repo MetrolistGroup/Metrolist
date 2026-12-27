@@ -1,18 +1,18 @@
 <ul>
-<li>Lecture YouTube Music ultrarapide et sans interruption</li>
-<li>Prise en charge de la connexion à YouTube Music (il est aussi possible de profiter pleinement de l'application sans se connecter)</li>
-<li>Design Material 3 Expressive</li>
-<li>Discord Rich Presence, Scrobbling via Last.fm et Listenbrainz</li>
-<li>Sans publicité, pour toujours</li>
-<li>Partagez vos écoutes avec d'autres personnes en ligne en temps réel avec Listen Together</li>
-<li>Diffusion vers Google Cast, F-Cast, des appareils SONOS et via DLNA</li>
-<li>Importation de sauvegardes et playlists depuis plus de 30 autres clients et 6 services différents</li>
+<li>Lecture ultra-rapide et sans interruption de YouTube Music</li>
+<li>Prise en charge de la connexion à YouTube Music ; les utilisateurs non connectés peuvent également profiter de l’application</li>
+<li>Matériel 3 : Conception expressive</li>
+<li>Présence enrichie sur Discord, scrobbling via Last.fm et Listenbrainz</li>
+<li>Pas de publicité</li>
+<li>Écoutez en direct avec d'autres personnes en ligne</li>
+<li>Diffusion sur Google Cast, F-Cast, des enceintes SONOS et via DLNA</li>
+<li>Importation de sauvegardes/listes de lecture provenant de plus de 30 autres clients et 6 services différents</li>
 <li>Reconnaissance musicale via Shazam</li>
-<li>Fournisseur de paroles rapide et personnalisé, avec traduction et romanisation des paroles</li>
-<li>Traduction dans plus de 15 langues</li>
+<li>Fournisseur rapide de paroles personnalisées, traductions et romanisation des paroles</li>
+<li>Traductions dans plus de 15 langues</li>
 <li>Prise en charge de la lecture vidéo</li>
-<li>Paramètres de filtrage du contenu</li>
-<li>Canvas (visuels animés) provenant d'Apple Music, Spotify et YouTube Music</li>
-<li>Plusieurs styles de lecteur, de miniature, de mini-lecteur et d'arrière-plan au choix</li>
-<li>... et bien plus encore !</li>
+<li>Options étendues de filtrage de contenu</li>
+<li>Canvas provenant d’Apple Music, Spotify et YouTube Music</li>
+<li>Plusieurs types de lecteurs, de vignettes, de mini-lecteurs et d'arrière-plans au choix</li>
+<li>... et bien plus encore !</li>
 </ul>

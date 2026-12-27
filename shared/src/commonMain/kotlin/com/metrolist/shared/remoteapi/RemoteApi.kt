@@ -55,9 +55,9 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 
 /**
- * The operations for remote clients. Search and playlists are here, the rest is split by area. Descriptions and errors are protocol text read by the
- * client or its model, not app UI, so they are not localized. Authorization happens before an operation runs, in
- * [RemoteApiService].
+ * The operations for remote clients. Search and playlists are here, the other areas have a file each. Descriptions
+ * and errors are protocol text read by the client or its model, not app UI, so they are not localized. Authorization
+ * happens before an operation runs, in [RemoteApiService].
  */
 class RemoteApi(
     private val database: MusicDatabase,

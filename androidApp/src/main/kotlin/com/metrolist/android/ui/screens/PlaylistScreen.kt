@@ -89,6 +89,7 @@ import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.readPlaylistCover
 import com.metrolist.android.utils.shareText
 import com.metrolist.android.viewmodels.PlaylistViewModel
+import com.metrolist.android.viewmodels.requiresCompletePlaylist
 import com.metrolist.shared.api.PlaylistRemovalFailedException
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.playlistRecommendationBatch
@@ -177,6 +178,7 @@ import com.metrolist.shared.ui.selection.rememberSelectionState
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.ArtworkPrefetchWindow
 import com.metrolist.shared.utils.ShareUrls
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -523,7 +525,9 @@ fun PlaylistScreen(
         showRenameDialog = false
     }
     // Observe options during composition so control changes also schedule this effect.
-    val playbackValues = SongMetadataState.playbackValues(sortType.takeUnless { page?.hasMore == true })
+    val network by PlaybackNetworkStateStore.state.collectAsState()
+    // While online, the rest of the playlist loads first and gets sorted as a whole.
+    val playbackValues = SongMetadataState.playbackValues(sortType.takeUnless { page?.hasMore == true && network.connected })
     val presentationOptions = PlaylistPresentationOptions(sortType, sortDirection, reorderMode, searchQuery, playbackValues.orEmpty())
     SideEffect {
         viewModel.presentationOptions.value = presentationOptions
@@ -566,7 +570,8 @@ fun PlaylistScreen(
                         index ?: 0,
                         title,
                         finite = true,
-                        playlistPage = page.takeIf { searchQuery.isBlank() },
+                        // Later pages arrive in the original order, so a sorted queue must not load them.
+                        playlistPage = page.takeIf { searchQuery.isBlank() && !presentationOptions.requiresCompletePlaylist() },
                         mixingOrigin = mixingOrigin,
                     )
             }
@@ -613,7 +618,7 @@ fun PlaylistScreen(
         val generation = playerConnection?.reserveExplicitPlaybackGeneration() ?: return
         val options = presentationOptions
         val title = playlistInfo?.title
-        viewModel.withAllSongs { all ->
+        viewModel.withAllSongs(allowPartialWhenOffline = true) { all ->
             val queue =
                 withContext(
                     Dispatchers.Default,
@@ -1196,7 +1201,7 @@ fun PlaylistScreen(
                         context.shareText(ShareUrls.playlist(playlist.id), sharePlaylistText)
                     },
                     onPlayNext = {
-                        viewModel.withAllSongs { all ->
+                        viewModel.withAllSongs(allowPartialWhenOffline = true) { all ->
                             all
                                 .sortedForPlaylist(
                                     sortType,
@@ -1207,7 +1212,7 @@ fun PlaylistScreen(
                         }
                     },
                     onAddToQueue = {
-                        viewModel.withAllSongs { all ->
+                        viewModel.withAllSongs(allowPartialWhenOffline = true) { all ->
                             all
                                 .sortedForPlaylist(
                                     sortType,

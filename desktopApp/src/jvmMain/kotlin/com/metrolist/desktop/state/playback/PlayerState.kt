@@ -110,6 +110,7 @@ import com.metrolist.shared.playback.nextOfflineQueueIndex
 import com.metrolist.shared.playback.observePlaybackCheckpoints
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.playback.playbackCrossfadeDurationMs
+import com.metrolist.shared.playback.randomShuffleStartIndex
 import com.metrolist.shared.playback.shouldPlayAfterSongChange
 import com.metrolist.shared.playback.shouldSkipAfterPlaybackFailure
 import com.metrolist.shared.playback.songsShareAlbum
@@ -3349,16 +3350,16 @@ object PlayerState {
         expectedReplacementGeneration: Long? = null,
     ) {
         val playable = BlockedContent.filterPlayableSongs(songs)
-        playable.randomOrNull()?.let {
-            playTrack(
-                it,
-                playable,
-                songsOnly,
-                shuffleModeEnabled = true,
-                advanceGeneration = advanceGeneration,
-                expectedReplacementGeneration = expectedReplacementGeneration,
-            )
-        }
+        val startIndex = playable.randomShuffleStartIndex(currentTrack?.id) ?: return
+        playTrack(
+            playable[startIndex],
+            playable,
+            songsOnly,
+            shuffleModeEnabled = true,
+            startIndex = startIndex,
+            advanceGeneration = advanceGeneration,
+            expectedReplacementGeneration = expectedReplacementGeneration,
+        )
     }
 
     fun playTrack(

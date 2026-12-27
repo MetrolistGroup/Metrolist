@@ -940,7 +940,7 @@ class YouTubeRepository(
         val membershipSnapshot = if (applyContentFilters) null else playlistMembership.snapshot(requestSession, playlistId)
         if (!PlaybackNetworkStateStore.current.connected) {
             databaseProvider()
-                ?.loadOfflinePlaylist(playlistId, offlineSongAvailabilityProvider()?.songIds())
+                ?.loadOfflinePlaylist(playlistId, offlineSongAvailabilityProvider()?.songIds(), fallBackToAllSongs = true)
                 ?.let { sections ->
                     return PlaylistPage(
                         if (applyContentFilters) BlockedContent.filterItemSections(sections) else sections,
