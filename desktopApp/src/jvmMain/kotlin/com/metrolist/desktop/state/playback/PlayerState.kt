@@ -3139,15 +3139,19 @@ object PlayerState {
         persistPlaybackState()
     }
 
-    fun cycleRepeatMode() {
-        if (isListenTogetherGuest()) return
-        invalidatePersistedRestore()
-        repeatMode =
+    fun cycleRepeatMode() =
+        selectRepeatMode(
             when (repeatMode) {
                 RepeatMode.OFF -> RepeatMode.ALL
                 RepeatMode.ALL -> RepeatMode.ONE
                 RepeatMode.ONE -> RepeatMode.OFF
-            }
+            },
+        )
+
+    fun selectRepeatMode(mode: RepeatMode) {
+        if (isListenTogetherGuest()) return
+        invalidatePersistedRestore()
+        repeatMode = mode
         persistPlaybackState()
     }
 

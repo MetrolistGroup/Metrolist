@@ -34,129 +34,37 @@ import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportManager.TrackResolution
 import com.metrolist.shared.playlistimport.UniversalPlaylistParser
-import com.metrolist.shared.settings.BlockedContent
+import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.playback.PlaybackController
-import com.metrolist.shared.ui.playback.PlaybackUiState
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.viewmodels.currentLibraryAccountKey
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
-import kotlinx.coroutines.withContext
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonObjectBuilder
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.contentOrNull
-import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
-import kotlinx.serialization.json.putJsonObject
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 
-/** What an operation does, so that a client can ask its user before it runs one. */
-enum class ApiEffect {
-    READS,
-
-    /** Adds something, or changes something that another call can change back. */
-    CHANGES,
-
-    /** Removes data that the API cannot restore. */
-    DELETES,
-}
-
-/** One operation of the remote API. Both the JSON endpoints and the MCP adapter run these handlers. */
-class ApiOperation(
-    val name: String,
-    val description: String,
-    val inputSchema: JsonObject,
-    val effect: ApiEffect,
-    val handler: suspend (arguments: JsonObject) -> JsonElement,
-)
-
-/** Thrown by operations for invalid input or unavailable state; the message and details are shown to the client. */
-class ApiException(
-    message: String,
-    val details: JsonObject? = null,
-) : Exception(message)
-
-/** Fixed text for unexpected failures; the cause is logged locally and never sent to the client. */
-internal const val API_INTERNAL_ERROR_MESSAGE = "The operation failed."
-
-internal fun errorJson(
-    message: String,
-    details: JsonObject?,
-): JsonObject =
-    buildJsonObject {
-        put("error", message)
-        details?.forEach { (key, value) -> put(key, value) }
-    }
-
-/** The operations a transport can run, looked up by name. */
-class ApiOperations(
-    val list: List<ApiOperation>,
-) {
-    private val byName = list.associateBy { it.name }
-
-    suspend fun call(
-        name: String,
-        arguments: JsonObject,
-    ): ApiCallResult {
-        val operation = byName[name] ?: return ApiCallResult.UnknownOperation
-        return try {
-            ApiCallResult.Success(operation.handler(arguments))
-        } catch (_: CancellationException) {
-            // The request itself is still active when an account change cancels the YouTube Music calls of an operation.
-            currentCoroutineContext().ensureActive()
-            ApiCallResult.Rejected("The YouTube Music account changed during the operation. Check the result before retrying.", null)
-        } catch (error: ApiException) {
-            ApiCallResult.Rejected(error.message.orEmpty(), error.details)
-        } catch (error: Exception) {
-            Logger.e(LOG_TAG, "Operation $name failed", error)
-            ApiCallResult.Failed
-        }
-    }
-}
-
-private const val LOG_TAG = "RemoteApi"
-
-/** The outcome of running an operation, shared by every transport. */
-sealed interface ApiCallResult {
-    data class Success(
-        val value: JsonElement,
-    ) : ApiCallResult
-
-    /** An error the operation reported on purpose, safe to show to the client. */
-    data class Rejected(
-        val message: String,
-        val details: JsonObject?,
-    ) : ApiCallResult
-
-    data object UnknownOperation : ApiCallResult
-
-    /** An unexpected failure; the client only learns that it happened. */
-    data object Failed : ApiCallResult
-}
-
 /**
- * Library and playback operations for remote clients. Descriptions and errors are protocol text read by the
+ * The operations for remote clients. Search and playlists are here, the rest is split by area. Descriptions and errors are protocol text read by the
  * client or its model, not app UI, so they are not localized. Authorization happens before an operation runs, in
  * [RemoteApiService].
  */
 class RemoteApi(
     private val database: MusicDatabase,
     private val repository: YouTubeRepository,
-    private val playback: PlaybackController,
+    playback: PlaybackController,
+    downloads: ApiDownloads,
+    lyrics: LyricsRepository,
 ) {
     private val importManager = PlaylistImportManager(database, repository)
 
@@ -190,6 +98,19 @@ class RemoteApi(
                         },
                     effect = ApiEffect.READS,
                     handler = ::getPlaylist,
+                ),
+                ApiOperation(
+                    name = "get_playlists",
+                    description =
+                        "Get the songs of several library playlists. Each answer has whole playlists with up to $PLAYLISTS_PAGE_SONGS songs " +
+                            "in total. A playlist that could not be read has an error.",
+                    inputSchema =
+                        objectSchema {
+                            arrayProperty("playlist_ids", "string", "Defaults to the whole library.")
+                            integerProperty("offset", "Playlists to skip. Use next_offset of the previous answer.")
+                        },
+                    effect = ApiEffect.READS,
+                    handler = ::getPlaylists,
                 ),
                 ApiOperation(
                     name = "create_playlist",
@@ -258,39 +179,11 @@ class RemoteApi(
                     effect = ApiEffect.DELETES,
                     handler = ::deletePlaylist,
                 ),
-                ApiOperation(
-                    name = "play",
-                    description = "Replace the queue and start playback, either with a library playlist or with a list of video IDs.",
-                    inputSchema =
-                        objectSchema {
-                            stringProperty("playlist_id", "Library playlist to play.")
-                            videoIdsProperty("Video IDs to play in order, used when playlist_id is absent.")
-                            booleanProperty("shuffle", "Shuffle the songs. Defaults to false.")
-                        },
-                    effect = ApiEffect.CHANGES,
-                    handler = ::play,
-                ),
-                ApiOperation(
-                    name = "playback_control",
-                    description = "Control the current playback.",
-                    inputSchema =
-                        objectSchema(required = listOf("action")) {
-                            objectProperty("action") {
-                                put("type", "string")
-                                putJsonArray("enum") { PlaybackAction.entries.forEach { add(JsonPrimitive(it.id)) } }
-                            }
-                        },
-                    effect = ApiEffect.CHANGES,
-                    handler = ::playbackControl,
-                ),
-                ApiOperation(
-                    name = "now_playing",
-                    description = "Get the current song, playback state and queue length.",
-                    inputSchema = objectSchema {},
-                    effect = ApiEffect.READS,
-                    handler = { nowPlaying() },
-                ),
-            ),
+            ) +
+                PlaybackOperations(database, repository, playback) { playlistSongs(requirePlaylist(it)) }.list +
+                LibraryOperations(database, repository, playback, lyrics).list +
+                DownloadOperations(database, repository, downloads).list +
+                SettingOperations(Settings.shared).list,
         )
 
     private suspend fun searchSongs(arguments: JsonObject): JsonElement {
@@ -328,6 +221,66 @@ class RemoteApi(
             putJsonArray("songs") { songs.forEach { add(it.toJson()) } }
         }
     }
+
+    private suspend fun getPlaylists(arguments: JsonObject): JsonElement {
+        val ids =
+            arguments.strings("playlist_ids").distinct().ifEmpty {
+                database
+                    .dao()
+                    .libraryPlaylistsWithCounts()
+                    .map { it.playlist }
+                    .filter(::isVisible)
+                    .map { it.id }
+            }
+        val offset = arguments.checkedInt("offset", 0..Int.MAX_VALUE) ?: 0
+        var next = offset
+        var songCount = 0
+        return buildJsonObject {
+            put("total", ids.size)
+            putJsonArray("playlists") {
+                while (next < ids.size) {
+                    val id = ids[next]
+                    val row = playlistRow(id)
+                    val size = (row["songs"] as? JsonArray)?.size ?: 0
+                    // Always answer with one playlist, or a long one would block the paging.
+                    if (next > offset && songCount + size > PLAYLISTS_PAGE_SONGS) break
+                    add(row)
+                    songCount += size
+                    next++
+                }
+            }
+            if (next < ids.size) put("next_offset", next)
+        }
+    }
+
+    private suspend fun playlistRow(id: String): JsonObject =
+        try {
+            val playlist = requirePlaylist(id)
+            val songs = playlistSongs(playlist)
+            buildJsonObject {
+                playlist.toJson(songs.size).forEach { (key, value) -> put(key, value) }
+                putJsonArray("songs") {
+                    // Short rows, because one answer can have hundreds of them.
+                    songs.forEach { song ->
+                        add(
+                            buildJsonObject {
+                                put("video_id", song.id)
+                                put("title", song.title)
+                                put("artists", song.artists.joinToString(", ") { it.name })
+                            },
+                        )
+                    }
+                }
+            }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (error: Exception) {
+            if (error !is ApiException) Logger.e(REMOTE_API_LOG_TAG, "Reading a playlist failed", error)
+            buildJsonObject {
+                put("playlist_id", id)
+                put("error", (error as? ApiException)?.message ?: "The playlist could not be read.")
+            }
+        }
 
     private suspend fun createPlaylist(arguments: JsonObject): JsonElement {
         val name = arguments.requireString("name")
@@ -420,7 +373,7 @@ class RemoteApi(
             edit()
         } catch (error: Exception) {
             if (!playlist.isSynced || error is CancellationException || error is ApiException) throw error
-            Logger.e(LOG_TAG, "Editing a synced playlist failed", error)
+            Logger.e(REMOTE_API_LOG_TAG, "Editing a synced playlist failed", error)
             throw ApiException(
                 when (error) {
                     is OfflineModeException -> "Offline mode is on in Metrolist, so the synced playlist was not changed."
@@ -474,83 +427,6 @@ class RemoteApi(
                 )
             }
         return playlistImportResponse(result.playlist, result.importedSongCount, resolution.outcomes)
-    }
-
-    // Main orders overlapping lookups without cancelling playback until a request has playable songs.
-    private var nextPlayId = 0L
-    private var appliedPlayId = 0L
-    private var appliedGeneration: Long? = null
-
-    private suspend fun play(arguments: JsonObject): JsonElement {
-        val playlistId = arguments.string("playlist_id")
-        val videoIds = arguments.videoIds()
-        if (playlistId == null && videoIds.isEmpty()) throw ApiException("Pass playlist_id or video_ids.")
-
-        val (requestId, initialGeneration) =
-            withContext(Dispatchers.Main) {
-                nextPlayId++
-                nextPlayId to playback.explicitPlaybackGeneration
-            }
-        val songs =
-            if (playlistId != null) {
-                playlistSongs(requirePlaylist(playlistId))
-            } else {
-                songsForVideoIds(videoIds)
-            }
-        val playable = BlockedContent.filterPlayableSongs(songs)
-        if (playable.isEmpty()) throw ApiException("There are no playable songs.")
-        // Without "shuffle" the queue plays in order, even when the player keeps shuffle on across queues.
-        val shuffle = arguments.boolean("shuffle") == true
-        withContext(Dispatchers.Main) {
-            val current = playback.explicitPlaybackGeneration
-            // Only an earlier API request may have advanced playback during this lookup.
-            if (requestId <= appliedPlayId || (current != initialGeneration && current != appliedGeneration)) {
-                throw ApiException("Playback was changed before this request finished, so it was not applied.")
-            }
-            val generation = playback.reserveExplicitPlaybackGeneration()
-            appliedPlayId = requestId
-            appliedGeneration = generation
-            playback.playQueueAtGeneration(generation, playable, shuffle)
-        }
-        return buildJsonObject { put("queued_songs", playable.size) }
-    }
-
-    private suspend fun playbackControl(arguments: JsonObject): JsonElement {
-        val id = arguments.requireString("action")
-        val action =
-            PlaybackAction.entries.firstOrNull { it.id == id }
-                ?: throw ApiException("Unknown action: $id")
-        withContext(Dispatchers.Main) {
-            when (action) {
-                PlaybackAction.PAUSE -> playback.pausePlayback()
-                PlaybackAction.RESUME -> playback.resumePlayback()
-                PlaybackAction.TOGGLE -> playback.togglePlayPause()
-                PlaybackAction.NEXT -> playback.skipToNext()
-                PlaybackAction.PREVIOUS -> playback.skipToPrevious()
-            }
-        }
-        return nowPlaying()
-    }
-
-    private suspend fun nowPlaying(): JsonElement {
-        val state = currentPlaybackState()
-        val cast = state.castState.takeIf { it.isConnected }
-        val durationMs = cast?.durationMs ?: state.durationMs
-        return buildJsonObject {
-            state.currentSong?.let { put("song", it.toJson()) }
-            put("is_playing", cast?.isPlaying ?: state.isPlaying)
-            put("position_seconds", (cast?.positionMs ?: state.positionMs) / 1000)
-            if (durationMs > 0) put("duration_seconds", durationMs / 1000)
-            put("queue_length", state.queue.size)
-            put("queue_index", state.currentQueueIndex)
-            state.queueTitle?.let { put("queue_title", it) }
-        }
-    }
-
-    // Android only updates the playback state while something collects it, so collect briefly before reading it.
-    private suspend fun currentPlaybackState(): PlaybackUiState {
-        withTimeoutOrNull(STATE_REFRESH_MS) { playback.state.collect {} }
-        return playback.state.value
     }
 
     private suspend fun requirePlaylist(id: String): PlaylistEntity =
@@ -609,20 +485,6 @@ class RemoteApi(
         return page.songs
     }
 
-    private suspend fun songsForVideoIds(videoIds: List<String>): List<SongItem> {
-        val known =
-            videoIds.associateWith { id ->
-                database
-                    .dao()
-                    .song(id)
-                    .first()
-                    ?.toSongItem()
-            }
-        val missing = known.filterValues { it == null }.keys.toList()
-        val fetched = if (missing.isEmpty()) emptyMap() else repository.getSongsMetadata(missing).associateBy { it.id }
-        return videoIds.mapNotNull { id -> known[id] ?: fetched[id] }
-    }
-
     private suspend fun JsonObject.tracks(): List<PlaylistImportManager.CsvTrack> {
         val listed =
             this["tracks"]
@@ -640,21 +502,11 @@ class RemoteApi(
         return listed + parsed
     }
 
-    private enum class PlaybackAction(
-        val id: String,
-    ) {
-        PAUSE("pause"),
-        RESUME("resume"),
-        TOGGLE("toggle"),
-        NEXT("next"),
-        PREVIOUS("previous"),
-    }
-
     private companion object {
         const val DEFAULT_SEARCH_RESULTS = 10
         const val MAX_SEARCH_RESULTS = 50
+        const val PLAYLISTS_PAGE_SONGS = 500
         const val SIGN_IN_REQUIRED = "Sign in to YouTube Music to create or edit a synced playlist."
-        const val STATE_REFRESH_MS = 300L
     }
 }
 
@@ -759,124 +611,3 @@ internal fun PlaylistImportManager.CsvTrack.toUnmatchedTrack(): JsonObject =
         customTitle?.takeUnless { it == title && titleIsReference }?.let { put("custom_title", it) }
         if (!searchAllowed || (videoId == null && !canSearchByMetadata)) put("search_allowed", false)
     }
-
-private fun SongItem.toJson(): JsonObject =
-    buildJsonObject {
-        put("video_id", id)
-        put("title", title)
-        put("artists", artists.joinToString(", ") { it.name })
-        album?.let { put("album", it.name) }
-        duration?.let { put("duration_seconds", it) }
-    }
-
-private fun PlaylistEntity.toJson(songCount: Int?): JsonObject =
-    buildJsonObject {
-        put("playlist_id", id)
-        put("name", name)
-        songCount?.let { put("song_count", it) }
-        put("editable", isEditable)
-        browseId?.let { put("youtube_playlist_id", it) }
-    }
-
-private fun JsonObject.string(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf(String::isNotEmpty)
-
-private fun JsonObject.requireString(key: String): String = string(key) ?: throw ApiException("Missing required argument: $key")
-
-private fun JsonObject.videoIds(): List<String> =
-    (this["video_ids"] as? JsonArray)
-        ?.mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.takeIf(String::isNotEmpty) }
-        .orEmpty()
-
-private fun JsonObject.int(key: String): Int? = (this[key] as? JsonPrimitive)?.intOrNull
-
-private fun JsonObject.boolean(key: String): Boolean? = (this[key] as? JsonPrimitive)?.booleanOrNull
-
-private class SchemaBuilder {
-    val properties = mutableMapOf<String, JsonElement>()
-
-    fun objectProperty(
-        name: String,
-        content: JsonObjectBuilder.() -> Unit,
-    ) {
-        properties[name] = buildJsonObject(content)
-    }
-
-    fun stringProperty(
-        name: String,
-        description: String,
-    ) = property(name, "string", description)
-
-    fun integerProperty(
-        name: String,
-        description: String,
-    ) = property(name, "integer", description)
-
-    fun booleanProperty(
-        name: String,
-        description: String,
-    ) = property(name, "boolean", description)
-
-    fun videoIdsProperty(description: String) {
-        objectProperty("video_ids") {
-            put("type", "array")
-            put("description", description)
-            putJsonObject("items") { put("type", "string") }
-        }
-    }
-
-    fun tracksProperty() {
-        objectProperty("tracks") {
-            put("type", "array")
-            put("description", "Songs to add. Give a video ID or a title. Artist, album and duration help identify the recording.")
-            putJsonObject("items") {
-                put("type", "object")
-                putJsonObject("properties") {
-                    putJsonObject("title") { put("type", "string") }
-                    putJsonObject("custom_title") {
-                        put("type", "string")
-                        put("description", "Display name to keep after matching. Use title for the recording search.")
-                    }
-                    putJsonObject("search_allowed") {
-                        put("type", "boolean")
-                        put("description", "Keep false on unsupported references to skip a title search when retrying.")
-                    }
-                    putJsonObject("artist") { put("type", "string") }
-                    putJsonObject("album") { put("type", "string") }
-                    putJsonObject("duration_seconds") {
-                        putJsonArray("type") {
-                            add(JsonPrimitive("integer"))
-                            add(JsonPrimitive("null"))
-                        }
-                        put("minimum", -1)
-                        put("description", "Recording length in seconds. Zero, -1 or null means unknown.")
-                        put("maximum", Int.MAX_VALUE)
-                    }
-                    putJsonObject("video_id") { put("type", "string") }
-                }
-            }
-        }
-    }
-
-    private fun property(
-        name: String,
-        type: String,
-        description: String,
-    ) {
-        objectProperty(name) {
-            put("type", type)
-            put("description", description)
-        }
-    }
-}
-
-private fun objectSchema(
-    required: List<String> = emptyList(),
-    content: SchemaBuilder.() -> Unit,
-): JsonObject {
-    val builder = SchemaBuilder().apply(content)
-    return buildJsonObject {
-        put("type", "object")
-        put("properties", JsonObject(builder.properties))
-        if (required.isNotEmpty()) putJsonArray("required") { required.forEach { add(JsonPrimitive(it)) } }
-    }
-}
