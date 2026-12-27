@@ -2872,8 +2872,6 @@
     <string name="lyrics_editor_revert">Ripristina il testo del provider</string>
     <string name="lyrics_editor_revert_message">Eliminare il testo personalizzato e la bozza per questo brano? Verrà ripristinato il testo del provider.</string>
     <string name="lyrics_editor_export">Esporta/Copia come MLX JSON</string>
-    <string name="lyrics_editor_import">Importa/Incolla JSON o LRC</string>
-    <string name="lyrics_editor_import_error">Impossibile importare questi testi. Usa MLX v2 JSON o LRC.</string>
     <string name="lyrics_editor_invalid_timestamp">Timestamp non valido alla riga %1$d. Usa il formato [mm:ss.cc]. La bozza verrà conservata finché non verrà corretto.</string>
     <string name="lyrics_editor_save_error">Impossibile salvare i testi. Riprova prima di lasciare l'editor.</string>
     <string name="lyrics_editor_limit_error">Questi testi superano la dimensione supportata. La bozza è stata conservata. Accorciali prima di esportare o sincronizzare.</string>
