@@ -157,10 +157,10 @@ object SentryPlaybackErrorReporter {
         events: List<PlaybackEvent>,
         network: String,
     ) {
-        val category = PlaybackFailureClassifier.fromThrowable(error).name
+        val category = tags["playback.category"] ?: PlaybackFailureClassifier.fromThrowable(error).name
+        val expected = isExpectedFailure(error, category, network)
         val eventId =
             Sentry.captureException(error) { scope ->
-                val expected = isExpectedFailure(error, tags["playback.category"] ?: category, network)
                 scope.level = if (expected) SentryLevel.WARNING else SentryLevel.ERROR
                 scope.setTag("error.domain", "playback")
                 scope.setTag("playback.stage", context.stage)
@@ -192,7 +192,7 @@ object SentryPlaybackErrorReporter {
             }
         if (eventId != SentryId.EMPTY_ID) {
             Sentry.logger().log(
-                SentryLogLevel.ERROR,
+                if (expected) SentryLogLevel.WARN else SentryLogLevel.ERROR,
                 SentryLogParameters.create(
                     SentryAttributes.of(
                         SentryAttribute.stringAttribute("playback.event_id", eventId.toString()),
