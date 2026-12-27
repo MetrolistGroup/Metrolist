@@ -472,7 +472,7 @@ fun QueueScreen(
             listOfNotNull(
                 state.tracks
                     .firstOrNull { it.entryKey in state.selectedEntryKeys }
-                    ?.takeIf { canControlPlayback }
+                    ?.takeIf { canControlPlayback && state.selectedEntryKeys.size == 1 }
                     ?.let { track ->
                         PlayerMenuAction(MetrolistIcons.Rounded.PlayArrow, stringResource(Res.string.play)) {
                             onEvent(QueueEvent.PlayTrack(track.entryKey))
