@@ -15,9 +15,6 @@ internal expect fun defaultMinimizeToTrayOnClose(): Boolean
 
 internal expect fun isDesktopMac(): Boolean
 
-/** Preference value of the launcher icon a fresh install shows; the manifest enables that alias. */
-internal expect fun defaultAppIconKey(): String
-
 internal val largeSettingKeys =
     setOf(
         "aiSlopBlocklistCache",

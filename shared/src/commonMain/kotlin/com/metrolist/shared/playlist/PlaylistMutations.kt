@@ -10,12 +10,17 @@ import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canEdit
+import com.metrolist.shared.playback.mixingPlaylistKey
 import com.metrolist.shared.playlist.LibraryDeletionTracker
+import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Clock
@@ -34,19 +39,24 @@ suspend fun setStoredPlaylistBookmarked(
     playlist: PlaylistItem,
     bookmarked: Boolean,
     songCount: Int?,
+    requiredAccountKey: String? = null,
 ): Result<Unit> =
     playlistMutation {
+        fun checkAccount(current: String) = check(requiredAccountKey == null || current == requiredAccountKey) { "Account changed" }
         playlistBookmarkMutex.withLock {
             val accountKey = LibraryBookmarkMutations.capture().accountKey
+            checkAccount(accountKey)
             val dao = database.dao()
             val existing = dao.findPlaylistEntity(id)
             val remoteId = if (playlist.isLocal) null else remotePlaylistId(existing, id)
             if (remoteId != null && repository.canManagePlaylists()) {
+                checkAccount(LibraryBookmarkMutations.capture().accountKey)
                 repository.setPlaylistSaved(remoteId, bookmarked).getOrThrow()
             }
             LibraryBookmarkMutations.withLock {
                 database.withDatabaseTransaction {
                     val current = dao.findPlaylistEntity(id)
+                    checkAccount(LibraryBookmarkMutations.capture().accountKey)
                     dao.upsert(
                         (current ?: PlaylistEntity(name = playlist.title, browseId = remoteId, isLocal = remoteId == null)).copy(
                             name = playlist.title,
@@ -462,22 +472,6 @@ suspend fun moveSongInLocalPlaylist(
         }
     }
 
-suspend fun renameStoredPlaylist(
-    database: MusicDatabase,
-    repository: YouTubeRepository,
-    id: String,
-    name: String,
-): Result<Unit> =
-    playlistMutation {
-        val entity = database.dao().findPlaylistEntity(id)
-        val remoteId = remotePlaylistId(entity, id)
-        if (remoteId == null && entity == null) throw NoSuchElementException()
-        val normalizedName = name.trim()
-        if (remoteId != null) repository.renamePlaylist(remoteId, normalizedName).getOrThrow()
-        updateLocalPlaylist(database, entity, normalizedName, entity?.description)
-        PlaylistChanges.notifyChanged(remoteId ?: entity?.id ?: id)
-    }
-
 suspend fun updateStoredPlaylist(
     database: MusicDatabase,
     repository: YouTubeRepository,
@@ -508,13 +502,34 @@ suspend fun updateStoredPlaylist(
                 result.getOrThrow()
             }
         }
-        updateLocalPlaylist(database, entity, normalizedName, normalizedDescription.ifEmpty { null })
+        // Callers may not know the stored description, so an untouched one must survive a rename.
+        val storedDescription =
+            if (normalizedDescription == currentDescription.orEmpty().trim()) {
+                entity?.description
+            } else {
+                normalizedDescription.ifEmpty { null }
+            }
+        updateLocalPlaylist(database, entity, normalizedName, storedDescription)
         PlaylistChanges.notifyChanged(remoteId ?: entity?.id ?: id)
     }
 
-suspend fun setStoredPlaylistCover(
+/** Library lists carry no description for a playlist that was never opened, so this asks YouTube Music for it. */
+suspend fun loadPlaylistDescription(
     database: MusicDatabase,
     repository: YouTubeRepository,
+    playlist: PlaylistItem,
+): String? {
+    val entity = database.dao().findPlaylistEntity(playlist.id)
+    entity?.description?.let { return it }
+    val remoteId = remotePlaylistId(entity, playlist.id) ?: return null
+    val page = repository.getPlaylistPageData(remoteId, applyContentFilters = false, removeUnavailablePlaylistOnNotFound = false)
+    // Without a header the description is unknown, not empty.
+    check(!page.isOffline && page.hasPlaylistHeader) { "Playlist description is unavailable" }
+    return (page.sections["header"]?.firstOrNull() as? PlaylistItem)?.description
+}
+
+suspend fun setStoredPlaylistCover(
+    database: MusicDatabase,
     id: String,
     coverUrl: String,
     playlist: PlaylistItem? = null,
@@ -639,6 +654,7 @@ suspend fun deleteStoredPlaylist(
         if (remoteId != null && canManageRemote) {
             repository.deletePlaylist(remoteId).getOrThrow()
         }
+        val mixId = entity?.browseId ?: entity?.id ?: id
         database.withDatabaseTransaction {
             if (remoteId != null && canManageRemote) {
                 LibraryDeletionTracker.trackDeletedPlaylist(id)
@@ -654,6 +670,12 @@ suspend fun deleteStoredPlaylist(
             database.dao().deletePlaylistById(normalizedId)
             database.dao().deletePlaylistById(id)
             database.dao().deletePlaylistById("VL$normalizedId")
+            // A successful remote removal can also mean an unlike or a missing playlist.
+            if (remoteId == null) database.dao().deleteMixingTransitions(mixingPlaylistKey(mixId))
+        }
+        if (MixedPlaylists.isMixed(mixId)) {
+            // Serialize the read-modify-write with playlist menu toggles after deletion commits.
+            withContext(NonCancellable + Dispatchers.Main.immediate) { MixedPlaylists.setMixed(mixId, false) }
         }
     }
 

@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.calculateEndPadding
 import androidx.compose.foundation.layout.fillMaxHeight
@@ -65,6 +66,9 @@ import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.model.playlistSearchIndices
 import com.metrolist.shared.model.playlistTotalDuration
 import com.metrolist.shared.model.withLocalArtwork
+import com.metrolist.shared.playback.automix.Automix
+import com.metrolist.shared.playback.canMix
+import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.CollectionHeaderHorizontalPadding
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
@@ -72,6 +76,7 @@ import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.GroupedListItem
 import com.metrolist.shared.ui.components.InlineSearchRow
 import com.metrolist.shared.ui.components.LazyListScrollbar
+import com.metrolist.shared.ui.components.MixingAnalysisLabel
 import com.metrolist.shared.ui.components.PlaylistHeader
 import com.metrolist.shared.ui.components.PlaylistHeaderActions
 import com.metrolist.shared.ui.components.ReorderMenu
@@ -80,12 +85,15 @@ import com.metrolist.shared.ui.components.SongListItem
 import com.metrolist.shared.ui.components.mediumCollectionArtworkSize
 import com.metrolist.shared.ui.components.rememberItemPlayback
 import com.metrolist.shared.ui.components.rememberScrollingFabState
+import com.metrolist.shared.ui.components.rememberSongTempos
 import com.metrolist.shared.ui.components.totalDurationText
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.artworkMenuActions
 import com.metrolist.shared.ui.menu.onSecondaryClick
+import com.metrolist.shared.ui.mixing.MixingTransitionChip
+import com.metrolist.shared.ui.mixing.rememberMixingTransitions
 import com.metrolist.shared.ui.navigation.AdaptivePanes
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
@@ -211,6 +219,10 @@ fun PlaylistContent(
     onMoreOptions: (() -> Unit)? = null,
     onEdit: (() -> Unit)? = null,
     onAddSong: (() -> Unit)? = null,
+    /** Opens the transition editor for a pair; non-null only while a mixed playlist is shown in its own order. */
+    onEditTransition: ((SongItem, SongItem) -> Unit)? = null,
+    /** Shows the Mix toggle in the header, for playlists whose queue can be mixed. */
+    canMix: Boolean = false,
 ) {
     val currentSongIdState = rememberUpdatedState(currentSongId)
     val currentQueueItemIdState = rememberUpdatedState(currentQueueItemId)
@@ -310,6 +322,41 @@ fun PlaylistContent(
 
     val showPlayback = displayedSongs.isNotEmpty()
     val onAddToLibrary = onFavorite.takeUnless { playlist?.isEditable == true || playlist?.isLocal == true }
+    val isMixed = Automix.isSupported && playlist?.id?.let(MixedPlaylists::isMixed) == true
+    val onMixedChange: ((Boolean) -> Unit)? =
+        playlist?.id?.takeIf { canMix && Automix.isSupported && (isMixed || artworkSongs.size > 1) }?.let { id ->
+            { mixed -> MixedPlaylists.setMixed(id, mixed) }
+        }
+    val transitions = if (isMixed && onEditTransition != null) rememberMixingTransitions(playlist?.id, enabled = true) else emptyMap()
+    val tempos = if (isMixed) rememberSongTempos(remember(songs) { songs.map(SongItem::id) }) else emptyMap()
+
+    fun transitionChip(index: Int): (@Composable () -> Unit)? {
+        val edit = onEditTransition?.takeIf { isMixed && !reorderMode } ?: return null
+        val song = displayedSongs[index]
+        if (song.isUnavailable) return null
+        var nextIndex = index + 1
+        while (nextIndex < displayedSongs.size && displayedSongs[nextIndex].isUnavailable) nextIndex++
+        val next = displayedSongs.getOrNull(nextIndex)?.takeIf { song.canMix && it.canMix } ?: return null
+        return {
+            MixingTransitionChip(
+                from = song,
+                to = next,
+                custom = (song.id to next.id) in transitions,
+                onClick = { edit(song, next) },
+            )
+        }
+    }
+    val rowTrailingContent: (@Composable (SongItem, Int) -> Unit)? =
+        if (isMixed) {
+            { song, sourceIndex ->
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    MixingAnalysisLabel(song, tempos[song.id])
+                    trackTrailingContent?.invoke(song, sourceIndex)
+                }
+            }
+        } else {
+            trackTrailingContent
+        }
     val layoutDirection = LocalLayoutDirection.current
     var titleBottom by remember(playlist?.id) { mutableFloatStateOf(Float.POSITIVE_INFINITY) }
     var listTop by remember { mutableFloatStateOf(0f) }
@@ -468,6 +515,8 @@ fun PlaylistContent(
                                         loadingHeader()
                                     } else {
                                         PlaylistHeader(
+                                            isMixed = isMixed,
+                                            onMixedChange = onMixedChange,
                                             modifier = Modifier.onSecondaryClick(onMoreOptions),
                                             playlist = headerPlaylist,
                                             onEdit = onEdit,
@@ -565,7 +614,8 @@ fun PlaylistContent(
                                                         onTrackLongClick = onTrackLongClick,
                                                         onArtistClick = onArtistClick,
                                                         trackContainer = trackContainer,
-                                                        trackTrailingContent = trackTrailingContent,
+                                                        trackTrailingContent = rowTrailingContent,
+                                                        transitionChip = transitionChip(index),
                                                         reorderableState = reorderableState.takeIf { reorderMode },
                                                         onReorderDragStarted = onReorderDragStarted,
                                                         onMove = moveAndCommit,
@@ -668,6 +718,8 @@ fun PlaylistContent(
                                         loadingHeader()
                                     } else {
                                         PlaylistHeader(
+                                            isMixed = isMixed,
+                                            onMixedChange = onMixedChange,
                                             modifier = Modifier.onSecondaryClick(onMoreOptions),
                                             playlist = headerPlaylist,
                                             titleModifier =
@@ -767,7 +819,8 @@ fun PlaylistContent(
                                         onTrackLongClick = onTrackLongClick,
                                         onArtistClick = onArtistClick,
                                         trackContainer = trackContainer,
-                                        trackTrailingContent = trackTrailingContent,
+                                        trackTrailingContent = rowTrailingContent,
+                                        transitionChip = transitionChip(index),
                                         reorderableState = reorderableState.takeIf { reorderMode },
                                         onReorderDragStarted = onReorderDragStarted,
                                         onMove = moveAndCommit,
@@ -965,6 +1018,7 @@ private fun LazyItemScope.PlaylistSongItem(
     }
 }
 
+// The chip stays inside the row's lazy item: a separate item would shift the reorder keys.
 @Composable
 private fun LazyItemScope.PlaylistSongItemRow(
     song: SongItem,
@@ -985,6 +1039,7 @@ private fun LazyItemScope.PlaylistSongItemRow(
     onArtistClick: ((String) -> Unit)?,
     trackContainer: @Composable (SongItem, Boolean, @Composable () -> Unit) -> Unit,
     trackTrailingContent: (@Composable (SongItem, Int) -> Unit)?,
+    transitionChip: (@Composable () -> Unit)?,
     reorderableState: ReorderableLazyListState?,
     onReorderDragStarted: () -> Unit,
     onMove: (Int, Int) -> Unit,
@@ -1000,40 +1055,42 @@ private fun LazyItemScope.PlaylistSongItemRow(
             occurrenceKey = song.playlistOccurrenceIdentity(),
             currentOccurrenceKey = currentSongOccurrenceKey,
         )
-    PlaylistSongItem(
-        song = song,
-        key = itemKey,
-        modifier = Modifier.fillMaxWidth(),
-        container = { content ->
-            trackContainer(song, reorderableState != null) {
+    Column {
+        PlaylistSongItem(
+            song = song,
+            key = itemKey,
+            modifier = Modifier.fillMaxWidth(),
+            container = { content ->
                 GroupedListItem(
                     index = index,
                     count = count,
                     modifier = modifier,
                     isSelected = isSelected,
                     isCurrent = playback.isCurrent,
+                    container = { row -> trackContainer(song, reorderableState != null, row) },
                     content = content,
                 )
-            }
-        },
-        currentSongId = currentSongId,
-        currentQueueItemId = currentQueueItemId,
-        preferQueueItemId = preferQueueItemId,
-        currentSongOccurrenceKey = currentSongOccurrenceKey,
-        isPlaying = isPlaying,
-        isDownloaded = isDownloaded,
-        onClick = { onTrackClick(song, sourceIndex) },
-        onShowMenu = { onTrackMenuClick(song, sourceIndex) },
-        onLongClick = onTrackLongClick?.let { { it(song) } },
-        onArtistClick = onArtistClick,
-        trailingContent = trackTrailingContent?.let { { it(song, sourceIndex) } },
-        reorderableState = reorderableState,
-        onReorderDragStarted = onReorderDragStarted,
-        onMoveUp = if (index > 0) ({ onMove(index, index - 1) }) else null,
-        onMoveDown = if (index < count - 1) ({ onMove(index, index + 1) }) else null,
-        onMoveToTop = if (index > 0) ({ onMove(index, 0) }) else null,
-        onMoveToBottom = if (index < count - 1) ({ onMove(index, count - 1) }) else null,
-    )
+            },
+            currentSongId = currentSongId,
+            currentQueueItemId = currentQueueItemId,
+            preferQueueItemId = preferQueueItemId,
+            currentSongOccurrenceKey = currentSongOccurrenceKey,
+            isPlaying = isPlaying,
+            isDownloaded = isDownloaded,
+            onClick = { onTrackClick(song, sourceIndex) },
+            onShowMenu = { onTrackMenuClick(song, sourceIndex) },
+            onLongClick = onTrackLongClick?.let { { it(song) } },
+            onArtistClick = onArtistClick,
+            trailingContent = trackTrailingContent?.let { { it(song, sourceIndex) } },
+            reorderableState = reorderableState,
+            onReorderDragStarted = onReorderDragStarted,
+            onMoveUp = if (index > 0) ({ onMove(index, index - 1) }) else null,
+            onMoveDown = if (index < count - 1) ({ onMove(index, index + 1) }) else null,
+            onMoveToTop = if (index > 0) ({ onMove(index, 0) }) else null,
+            onMoveToBottom = if (index < count - 1) ({ onMove(index, count - 1) }) else null,
+        )
+        transitionChip?.invoke()
+    }
 }
 
 @Composable
@@ -1056,38 +1113,42 @@ private fun PlaylistSuggestionItemRow(
     trackContainer: @Composable (SongItem, Boolean, @Composable () -> Unit) -> Unit,
 ) {
     val playback by rememberItemPlayback(song.id, currentSongId, isPlaying, currentQueueItemId, preferQueueItemId)
-    trackContainer(song, true) {
-        GroupedListItem(index = index, count = count, modifier = modifier, isCurrent = playback.isCurrent) {
-            SongListItem(
-                song = song,
-                index = null,
-                isCurrent = playback.isCurrent,
-                isPlaying = playback.isPlaying,
-                isDownloaded = isDownloaded,
-                onClick = { onTrackClick(song, offset + index) },
-                // Suggestion rows are not playlist members, so their menu cannot remove them.
-                onShowMenu = if (onAddSuggestion != null) ({}) else ({ onTrackMenuClick(song, offset + index) }),
-                longClickEnabled = onAddSuggestion == null,
-                onArtistClick = onArtistClick,
-                showThumbnail = true,
-                clickableMetadata = isDesktop,
-                trailingContent =
-                    onAddSuggestion?.let { add ->
-                        {
-                            IconButton(
-                                onClick = { add(song) },
-                                enabled = !isAddingSuggestion && !song.isUnavailable,
-                                shapes = IconButtonDefaults.shapes(),
-                            ) {
-                                Icon(
-                                    MetrolistIcons.Default.Add,
-                                    contentDescription = stringResource(Res.string.add_to_playlist),
-                                    modifier = Modifier.size(20.dp),
-                                )
-                            }
+    GroupedListItem(
+        index = index,
+        count = count,
+        modifier = modifier,
+        isCurrent = playback.isCurrent,
+        container = { row -> trackContainer(song, true, row) },
+    ) {
+        SongListItem(
+            song = song,
+            index = null,
+            isCurrent = playback.isCurrent,
+            isPlaying = playback.isPlaying,
+            isDownloaded = isDownloaded,
+            onClick = { onTrackClick(song, offset + index) },
+            // Suggestion rows are not playlist members, so their menu cannot remove them.
+            onShowMenu = if (onAddSuggestion != null) ({}) else ({ onTrackMenuClick(song, offset + index) }),
+            longClickEnabled = onAddSuggestion == null,
+            onArtistClick = onArtistClick,
+            showThumbnail = true,
+            clickableMetadata = isDesktop,
+            trailingContent =
+                onAddSuggestion?.let { add ->
+                    {
+                        IconButton(
+                            onClick = { add(song) },
+                            enabled = !isAddingSuggestion && !song.isUnavailable,
+                            shapes = IconButtonDefaults.shapes(),
+                        ) {
+                            Icon(
+                                MetrolistIcons.Default.Add,
+                                contentDescription = stringResource(Res.string.add_to_playlist),
+                                modifier = Modifier.size(20.dp),
+                            )
                         }
-                    },
-            )
-        }
+                    }
+                },
+        )
     }
 }

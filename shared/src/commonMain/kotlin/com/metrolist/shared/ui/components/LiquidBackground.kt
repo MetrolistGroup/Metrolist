@@ -76,7 +76,6 @@ fun clearLiquidBackgroundArtCache() {
 fun LiquidBackground(
     artworkUrl: String?,
     modifier: Modifier = Modifier,
-    isLyricsVisible: Boolean = false,
     animate: Boolean = true,
     isPlaying: Boolean = true,
     visible: Boolean = true,

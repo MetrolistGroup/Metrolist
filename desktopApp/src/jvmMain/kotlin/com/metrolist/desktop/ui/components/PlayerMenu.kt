@@ -118,6 +118,7 @@ import com.metrolist.shared.ui.menu.CursorDropdownMenu
 import com.metrolist.shared.ui.menu.LyricsProviderDialog
 import com.metrolist.shared.ui.menu.LyricsSearchDialog
 import com.metrolist.shared.ui.menu.MediaContextMenu
+import com.metrolist.shared.ui.menu.SongMetadataEditorDialog
 import com.metrolist.shared.ui.menu.albumNavigationMenuAction
 import com.metrolist.shared.ui.menu.artistLinksText
 import com.metrolist.shared.ui.menu.artistNavigationMenuAction
@@ -534,6 +535,7 @@ fun PlayerMenuPanel(
     editingSong?.let { song ->
         SongMetadataEditorDialog(
             song = song,
+            database = remember { GlobalContext.get().get<MusicDatabase>() },
             onSaved = {
                 editingSong = null
                 onDismiss()

@@ -44,7 +44,6 @@ import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import com.metrolist.shared.constants.QueuePeekHeight
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.collapse
 import com.metrolist.shared.generated.resources.hours
@@ -98,9 +97,6 @@ internal fun PlayerBottomControls(
     onShowPlayerMenu: () -> Unit,
     isLyricsVisible: Boolean,
     onIsLyricsVisibleChange: (Boolean) -> Unit,
-    isVideoAvailable: Boolean = false,
-    onFullscreenClick: (() -> Unit)? = null,
-    isFullscreen: Boolean = false,
     onDeviceConnectClick: (() -> Unit)? = null,
     isDeviceConnectActive: Boolean = false,
     onCastClick: (() -> Unit)? = null,
@@ -114,7 +110,6 @@ internal fun PlayerBottomControls(
     compactHandleSpace: Boolean = false,
     modifier: Modifier = Modifier,
     isListenTogetherGuest: Boolean = false,
-    controlHeight: Dp = QueuePeekHeight,
     touchTarget: Dp = 40.dp,
     showQueueHandle: Boolean = true,
 ) {
@@ -209,8 +204,6 @@ internal fun PlayerBottomControls(
                     isLyricsActive = isLyricsVisible,
                     isQueueActive = false,
                     compact = false,
-                    volume = volume,
-                    onVolumeChange = { newVolume -> playerConnection?.setVolume(newVolume) },
                     onShuffleClick =
                         onToggleShuffle?.takeUnless { isListenTogetherGuest }?.let { toggleShuffle ->
                             {
@@ -327,7 +320,6 @@ internal fun shouldShowVideoButton(
     hideVideoSongs: Boolean,
     videoPlaybackEnabled: Boolean,
     songId: String?,
-    musicVideoType: String?,
     isLocalSong: Boolean,
     isUploadedSong: Boolean,
 ): Boolean {

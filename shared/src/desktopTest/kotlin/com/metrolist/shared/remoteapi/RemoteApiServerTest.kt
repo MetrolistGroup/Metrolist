@@ -2,6 +2,7 @@ package com.metrolist.shared.remoteapi
 
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.PlaylistImportManager.TrackResolution
 import com.metrolist.shared.playlistimport.UniversalPlaylistParser
 import com.metrolist.shared.settings.Settings
@@ -112,7 +113,11 @@ class RemoteApiServerTest {
             val playlist = PlaylistEntity(id = "destination", name = "Test", isLocal = true)
             val incomplete =
                 assertFailsWith<ApiException> {
-                    playlistImportResponse(playlist, 2, listOf(resolved, TrackResolution.Failed(retry), resolved))
+                    playlistImportResponse(
+                        playlist,
+                        2,
+                        listOf(resolved, TrackResolution.Failed(retry, ImportErrorKey.ResolutionFailed), resolved),
+                    )
                 }
             val details = checkNotNull(incomplete.details)
             assertEquals(JsonPrimitive(2), details["added_songs"])

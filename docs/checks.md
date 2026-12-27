@@ -52,9 +52,9 @@ Enable both hooks with `./scripts/setup-hooks.sh` in each checkout. Python 3 mus
 
 Build tasks run their integrity checks automatically, except gated release packaging, which sets `metrolist.verifyPackaging=false` and relies on the [release gate](build-performance.md#release-verification-gate). When one fails, read its diagnostic instead of bypassing it:
 
-- Android string generation rejects referenced keys missing from the shared catalog. APK verification requires the Compose `strings.commonMain.cvr` asset.
+- Android string generation rejects referenced keys missing from the shared catalog. APK verification requires the Compose `strings.commonMain.cvr` asset and the [Mix notices](../shared/src/commonMain/composeResources/files/licenses/beatweave/NOTICE.md).
 - Desktop checks require compiled application classes, readable JARs, the target platform's natives and the Java 25 runtime with its CDS archive and launcher options. They reject QuickJS, reflection and pinyin dependencies. See [desktop.md](desktop.md) and [kotlin-reflect.md](kotlin-reflect.md).
-- `:shared:verifyDesktopJarIntegrity` checks the shared desktop JAR for retired romanization assets and the glyphmind licenses. `:desktopApp:verifyReleaseDistributableJars` checks the final packaged JARs. See [romanization.md](romanization.md).
+- `:shared:verifyDesktopJarIntegrity` checks the shared desktop JAR for retired romanization assets and bundled licenses, including [glyphmind](romanization.md) and BeatWeave. `:desktopApp:verifyReleaseDistributableJars` checks the final packaged JARs. The native backend smoke test checks the Mix model and notices inside the executable.
 
 ## Desktop smoke test
 

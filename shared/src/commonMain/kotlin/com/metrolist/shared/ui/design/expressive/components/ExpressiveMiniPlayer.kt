@@ -57,12 +57,14 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -100,9 +102,20 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
 val ExpressiveMiniPlayerHeight = 64.dp
-private val ExpressiveMiniPlayerCornerRadius = 32.dp
 private val ExpressiveMiniPlayerRingedArtworkSize = 38.dp
 private val ExpressiveMiniPlayerProgressRingSize = 54.dp
+
+/** Height that grows with the expressive mini player title and artist line heights. */
+@Composable
+fun expressiveMiniPlayerHeight(): Dp =
+    with(LocalDensity.current) {
+        val titleLineHeight = MaterialTheme.typography.titleSmall.lineHeight
+        val subtitleLineHeight = MaterialTheme.typography.bodySmall.lineHeight
+        maxOf(
+            ExpressiveMiniPlayerHeight,
+            titleLineHeight.toDp() + subtitleLineHeight.toDp() + 4.dp + 16.dp,
+        )
+    }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
@@ -158,6 +171,7 @@ fun ExpressiveMiniPlayer(
     var dragOffsetX by remember { mutableFloatStateOf(0f) }
     val playLabel = playbackActionLabel ?: stringResource(if (isPlaying) Res.string.pause else Res.string.play)
     var isFocused by remember { mutableStateOf(false) }
+    val playerHeight = expressiveMiniPlayerHeight()
 
     PlayerSheetSurface(
         modifier =
@@ -172,7 +186,7 @@ fun ExpressiveMiniPlayer(
                     } else {
                         false
                     }
-                }.height(ExpressiveMiniPlayerHeight)
+                }.height(playerHeight)
                 .graphicsLayer {
                     translationX = dragOffsetX
                     alpha = if (isVisible) 1f else 0f
@@ -212,7 +226,7 @@ fun ExpressiveMiniPlayer(
                     },
                 ),
         onClick = onExpand,
-        cornerRadius = ExpressiveMiniPlayerCornerRadius,
+        cornerRadius = playerHeight / 2,
         expressive = true,
         color = containerColor,
         elevation = 3.dp,
@@ -220,7 +234,7 @@ fun ExpressiveMiniPlayer(
         BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 10.dp, end = 12.dp)) {
             val controlsMaxWidth = maxWidth * 0.5f
             Row(
-                modifier = Modifier.fillMaxWidth().height(ExpressiveMiniPlayerHeight),
+                modifier = Modifier.fillMaxWidth().height(playerHeight),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 val showProgress = settings.showExpressiveMiniPlayerProgress && progressAvailable
@@ -320,8 +334,13 @@ fun ExpressiveMiniPlayer(
                 if (buttons.isNotEmpty()) {
                     Spacer(Modifier.width(8.dp))
                     Row(
-                        modifier = Modifier.widthIn(max = controlsMaxWidth).height(48.dp).horizontalScroll(rememberScrollState()),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                        // The buttons stay left to right in RTL languages, so an overflowing row also starts at its left end.
+                        modifier =
+                            Modifier
+                                .widthIn(max = controlsMaxWidth)
+                                .height(48.dp)
+                                .horizontalScroll(rememberScrollState(), reverseScrolling = layoutDirection == LayoutDirection.Rtl),
+                        horizontalArrangement = Arrangement.Absolute.spacedBy(8.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         buttons.forEach { button ->

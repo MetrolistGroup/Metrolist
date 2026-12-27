@@ -21,6 +21,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.mediacodec.MediaCodecSelector
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
+import com.metrolist.shared.network.OfflineModeDataSourceFactory
 import com.metrolist.shared.youtube.playback.AndroidContextProvider
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -80,12 +81,14 @@ actual class VideoPlayer actual constructor(
     ): Boolean =
         prepare(
             dataSourceFactory =
-                DefaultHttpDataSource
-                    .Factory()
-                    .setDefaultRequestProperties(headers)
-                    .setConnectTimeoutMs(8_000)
-                    .setReadTimeoutMs(15_000)
-                    .setAllowCrossProtocolRedirects(true),
+                OfflineModeDataSourceFactory(
+                    DefaultHttpDataSource
+                        .Factory()
+                        .setDefaultRequestProperties(headers)
+                        .setConnectTimeoutMs(8_000)
+                        .setReadTimeoutMs(15_000)
+                        .setAllowCrossProtocolRedirects(true),
+                ),
             mediaItem = MediaItem.fromUri(url),
             source = null,
             positionProvider = positionProvider,

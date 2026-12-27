@@ -13,6 +13,7 @@ import androidx.compose.foundation.layout.wrapContentSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.State
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -38,7 +39,8 @@ fun SubtitleOverlay(
     val latestOffset by rememberUpdatedState(offset)
     val latestOnOffsetChange by rememberUpdatedState(onOffsetChange)
     val lyrics = LyricsState.currentLyricsEntries
-    if (!LyricsUtils.hasPlaybackTiming(lyrics)) return
+    val hasPlaybackTiming = remember(lyrics) { LyricsUtils.hasPlaybackTiming(lyrics) }
+    if (!hasPlaybackTiming) return
 
     val cue = rememberSubtitleCue(lyrics, lyricsPositionState)
 

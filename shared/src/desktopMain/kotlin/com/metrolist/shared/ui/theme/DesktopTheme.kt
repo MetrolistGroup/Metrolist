@@ -85,29 +85,6 @@ actual class ThemeColorExtractor {
             }
         }
 
-    actual fun isArtworkBright(image: Any): Boolean =
-        withImage(image) { skiaImage ->
-            Bitmap().use { bitmap ->
-                val imageInfo = ImageInfo(skiaImage.width, skiaImage.height, ColorType.RGBA_8888, ColorAlphaType.PREMUL)
-                bitmap.allocPixels(imageInfo)
-                Canvas(bitmap).use { it.drawImage(skiaImage, 0f, 0f) }
-                val pixels = bitmap.readPixels(imageInfo, bitmap.rowBytes, 0, 0) ?: return@withImage false
-                val step = (skiaImage.width * skiaImage.height / 1000).coerceAtLeast(1)
-                var total = 0.0
-                var count = 0
-                for (i in 0 until (skiaImage.width * skiaImage.height) step step) {
-                    val off = i * 4
-                    if (off + 2 >= pixels.size) break
-                    val r = (pixels[off].toInt() and 0xFF) / 255f
-                    val g = (pixels[off + 1].toInt() and 0xFF) / 255f
-                    val b = (pixels[off + 2].toInt() and 0xFF) / 255f
-                    total += 0.299 * r + 0.587 * g + 0.114 * b
-                    count++
-                }
-                count > 0 && (total / count) > 0.4
-            }
-        }
-
     private fun <T> withImage(
         image: Any,
         block: (Image) -> T,

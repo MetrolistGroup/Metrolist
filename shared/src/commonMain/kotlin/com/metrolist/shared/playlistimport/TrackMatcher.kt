@@ -43,6 +43,9 @@ private val versionSuffix =
 // Keep diacritics and combining marks, including vowels.
 private fun key(text: String): String = composeCanonical(text.lowercase()).replace(apostrophe, "$1").replace(punctuation, " ").trim()
 
+// One service lists "The Goo Goo Dolls", the other "Goo Goo Dolls".
+private fun artistKey(name: String): String = key(name).let { it.removePrefix("the ").ifEmpty { it } }
+
 private data class Version(
     val kind: String,
     val detail: String,
@@ -120,7 +123,10 @@ private class Recording(
     artists: List<String>,
     album: String,
     val duration: Long?,
+    private val isExplicit: Boolean? = null,
 ) {
+    fun matchesRating(song: SongItem): Boolean = isExplicit == null || song.isExplicit == isExplicit
+
     private val featured = mutableSetOf<String>()
     private val uncredited =
         title.replace(spaces, " ").replace(decoration, " ").replace(credit) { match ->
@@ -138,7 +144,7 @@ private class Recording(
             names
                 .substring(0, boundary?.range?.first ?: names.length)
                 .split(separator)
-                .map(::key)
+                .map(::artistKey)
                 .filterTo(featured, String::isNotBlank)
             val remaining = boundary?.let { names.substring(it.range.last + 1) }.orEmpty()
             if (bracketed && remaining.isNotEmpty()) " ($remaining) " else " $remaining "
@@ -149,8 +155,8 @@ private class Recording(
     private val normalizedArtists = artists.map { it.replace(spaces, " ") }
     private val credits = normalizedArtists.flatMap { it.split(separator) }.filter(String::isNotBlank)
     val primary = credits.firstOrNull().orEmpty()
-    val artist = key(primary)
-    private val splitNames = credits.map(::key).toSet()
+    val artist = artistKey(primary)
+    private val splitNames = credits.map(::artistKey).toSet()
     private val performers = splitNames + featured
     val guests = performers - artist
     private val rolesKnown = featured.isNotEmpty() || normalizedArtists.any(featuredRole::containsMatchIn)
@@ -164,7 +170,7 @@ private class Recording(
     }
 
     // Preserve whole structured names for ties, even when the input also permits "Mira&Rio" as a duet.
-    val creditedNames = artists.map(::key).toSet() + (featured - splitNames)
+    val creditedNames = artists.map(::artistKey).toSet() + (featured - splitNames)
     private val release = RecordingName(album, album = true)
     val albumName = release.name
     private val labels = titleName.versions + release.versions
@@ -175,6 +181,7 @@ private class Recording(
             label.detail.isEmpty() && labels.any { it.kind == label.kind && it.detail.isNotEmpty() }
         }
     val live = versions.any { it.kind == "live" }
+    val isRemaster = versions.any { it.kind == "remaster" }
 
     // Only interpret a bare final word as a label when the other title marks it explicitly.
     private fun hasBareLabelOf(other: Recording): Boolean =
@@ -218,6 +225,7 @@ private class Candidate(
     val matchingVersions: Set<Version>?,
     val sameAlbum: Boolean,
     val durationGap: Long?,
+    val sameRating: Boolean,
 ) {
     val albumName = recording.albumName
 }
@@ -250,11 +258,19 @@ private fun Recording.candidate(
             null
         }
     if (gap != null && gap > DURATION_TOLERANCE_SECONDS) return null
-    return Candidate(song, other, matched, matched != null && albumName.isNotEmpty() && albumName == other.albumName, gap)
+    return Candidate(
+        song,
+        other,
+        matched,
+        matched != null && albumName.isNotEmpty() && albumName == other.albumName,
+        gap,
+        matchesRating(song),
+    )
 }
 
 private val evidence =
     compareByDescending<Candidate> { it.sameAlbum }
+        .thenByDescending { it.sameRating }
         .thenBy { it.durationGap ?: Long.MAX_VALUE }
 
 // Different releases can carry one recording. Compare the full tie before choosing a copy.
@@ -291,7 +307,7 @@ private fun Recording.preferredCopy(
         }
         for (credit in song.canonicalArtists ?: song.artists) {
             val id = credit.id?.takeIf(String::isNotBlank) ?: continue
-            val previous = artistIds.put(key(credit.name), id)
+            val previous = artistIds.put(artistKey(credit.name), id)
             if (previous != null && previous != id) return null
         }
     }
@@ -322,7 +338,7 @@ internal fun bestTrackMatch(
     allowMissingRemaster: Boolean = false,
     localizedArtist: Boolean = false,
 ): SongItem? {
-    val recording = Recording(source.title, listOf(source.artist), source.album, source.durationSeconds)
+    val recording = Recording(source.title, listOf(source.artist), source.album, source.durationSeconds, source.isExplicit)
     if (recording.name.isBlank() || (source.artist.isNotBlank() && recording.artist.isBlank())) return null
     val ranked = songs.mapNotNull { recording.candidate(it, allowMissingRemaster) }.distinctBy { it.song.id }.sortedWith(evidence)
     if (ranked.isEmpty()) return null
@@ -354,12 +370,13 @@ internal suspend fun matchPlaylistTrack(
     }
     if (!source.canSearchByMetadata) return null
     val titleOnly = source.artist.isBlank()
-    val recording = Recording(source.title, listOf(source.artist), source.album, source.durationSeconds)
+    val recording = Recording(source.title, listOf(source.artist), source.album, source.durationSeconds, source.isExplicit)
     if (recording.name.isBlank() || (!titleOnly && recording.artist.isBlank())) return null
 
     // The persistent cache key can omit duration. A cached result may expose ambiguity,
     // but a fresh search must independently return the selected recording.
     val candidates = mutableMapOf<String, Candidate>()
+    val found = mutableListOf<SongItem>()
     if (cached != null) recording.candidate(cached)?.let { candidates[cached.id] = it }
     var cachedOnly = cached?.id
     val queries = recording.searchQueries(source)
@@ -370,6 +387,7 @@ internal suspend fun matchPlaylistTrack(
                 cachedOnly = null
             }
             recording.candidate(song)?.let { candidates[song.id] = it }
+            found += song
         }
         if (candidates.isEmpty()) continue
         // Without a source artist, require one distinct recording across all searches.
@@ -381,5 +399,9 @@ internal suspend fun matchPlaylistTrack(
         val selected = recording.preferredCopy(ranked, cachedOnly, cached?.id)?.song ?: continue
         if (selected.id != cachedOnly) return selected
     }
-    return null
+    // YouTube Music often leaves out a remaster label that the source has. The length must then identify the recording.
+    if (titleOnly || source.durationSeconds == null || candidates.isNotEmpty() || !recording.isRemaster) return null
+    val sameLength =
+        found.filter { song -> song.duration?.let { abs(source.durationSeconds - it) <= DUPLICATE_DURATION_SPREAD_SECONDS } == true }
+    return bestTrackMatch(source, sameLength, allowMissingRemaster = true)
 }

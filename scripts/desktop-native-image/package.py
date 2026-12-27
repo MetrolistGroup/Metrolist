@@ -212,7 +212,7 @@ def package(image, target, destination, version, graal=None):
                 'LSMinimumSystemVersion': macos_minimum_version(binaries),
                 'CFBundleURLTypes': [{'CFBundleURLName': 'Metrolist URL', 'CFBundleURLSchemes': ['metrolist', 'metrolist-auth']}],
                 'NSLocalNetworkUsageDescription': 'Metrolist uses the local network to find and control casting devices.',
-                'NSBonjourServices': ['_fcast._tcp', '_googlecast._tcp'],
+                'NSBonjourServices': ['_fcast._tcp', '_googlecast._tcp', '_sendspin._tcp', '_sendspin-server._tcp'],
             }, stream)
         for path in sorted(binaries, key=lambda path: (path == app / 'MacOS/Metrolist', -len(path.parts), str(path))):
             subprocess.run(['codesign', '--force', '--sign', '-', str(path)], check=True)

@@ -352,7 +352,6 @@ private fun UploadedPlaylistScreen() {
             },
         headerActionLabel = stringResource(if (pendingUploads > 0) Res.string.uploading_action else Res.string.upload_action),
         headerActionIcon = MetrolistIcons.Outlined.CloudUpload,
-        isHeaderActionLoading = pendingUploads > 0,
         onHeaderAction = {
             scope.launch {
                 val files =
@@ -412,7 +411,6 @@ private fun LocalPlaylistLayout(
     extraInfo: (@Composable (Int, SongItem) -> Unit)? = null,
     headerActionLabel: String? = null,
     headerActionIcon: ImageVector? = null,
-    isHeaderActionLoading: Boolean = false,
     onHeaderAction: (() -> Unit)? = null,
     collectionMetadata: Map<String, CollectionMeta>? = null,
     onRemoveSongs: (suspend (Set<String>) -> Unit)? = null,

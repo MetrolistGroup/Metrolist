@@ -131,10 +131,9 @@ fun ShortcutsOverlay(
     onDismiss: () -> Unit,
 ) {
     val modKey = if (OsUtil.isMac) "⌘" else "Ctrl"
-    val altKey = if (OsUtil.isMac) "⌥" else "Alt"
     val shiftKey = if (OsUtil.isMac) "⇧" else "Shift"
 
-    val categories = shortcutCategories(modKey, altKey, shiftKey)
+    val categories = shortcutCategories(modKey, shiftKey)
 
     val searchState = rememberTextFieldState()
     val searchQuery = searchState.text.toString()
@@ -403,7 +402,6 @@ private fun KeyBadge(
 @Composable
 private fun shortcutCategories(
     modKey: String,
-    altKey: String,
     shiftKey: String,
 ): List<ShortcutCategory> =
     listOf(

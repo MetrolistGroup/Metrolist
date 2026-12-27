@@ -202,6 +202,48 @@
       }
     },
     {
+      "type": "com.metrolist.desktop.crash.WaylandFailure$Gtk",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.metrolist.desktop.crash.WaylandFailure$Gtk"
+        ]
+      }
+    },
+    {
+      "type": "com.metrolist.desktop.utils.LinuxPortalStartup$Gio",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.metrolist.desktop.utils.LinuxPortalStartup$Gio"
+        ]
+      }
+    },
+    {
+      "type": "com.metrolist.desktop.utils.LinuxPortalStartup$MessageFilter",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": "com.metrolist.desktop.utils.LinuxPortalStartup$GtkInhibitFilter",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
       "type": "com.metrolist.desktop.utils.WaylandScale$Gtk",
       "jniAccessible": true,
       "allDeclaredFields": true,

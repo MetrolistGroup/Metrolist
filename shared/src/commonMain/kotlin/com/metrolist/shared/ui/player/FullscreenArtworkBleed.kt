@@ -7,7 +7,7 @@ package com.metrolist.shared.ui.player
 
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
-import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -16,6 +16,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.drawWithCache
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.geometry.Size
@@ -140,13 +141,16 @@ private class BleedLayout(
     artWidth: Int,
     artHeight: Int,
 ) {
+    // Wide covers such as video thumbnails are cropped to a centered square; tall ones keep their shape.
+    val cropSize = IntSize(min(artWidth, artHeight), artHeight)
+    val cropOffset = IntOffset((artWidth - cropSize.width) / 2, 0)
     val inset = topInset.coerceIn(0, viewport.height / 4)
-    private val coverHeight = viewport.width * artHeight / artWidth.toFloat()
+    private val coverHeight = viewport.width * artHeight / cropSize.width.toFloat()
 
     // The cover's bottom stays where it was without the inset, so moving it down zooms and crops it less.
     private val zoom = ((viewport.height * COVER_HEIGHT_FRACTION - inset) / coverHeight).coerceIn(1f, MAX_COVER_ZOOM)
     val displayWidth = (viewport.width * zoom).roundToInt()
-    val displayArtHeight = (displayWidth * artHeight / artWidth.toFloat()).roundToInt().coerceAtLeast(1)
+    val displayArtHeight = (displayWidth * artHeight / cropSize.width.toFloat()).roundToInt().coerceAtLeast(1)
 
     // Bound every intermediate canvas, including tall covers, independently of display density.
     val renderScale = min(1f, REFERENCE_WIDTH / maxOf(displayWidth, viewport.height, displayArtHeight))
@@ -166,7 +170,7 @@ private class BleedLayout(
 
 /**
  * Where [FullscreenArtworkBleed] draws a [artWidth] x [artHeight] cover, so an animated cover can play over it exactly.
- * The rect is centered and can be wider than [viewport].
+ * The rect covers the square crop of a wide cover, is centered and can be wider than [viewport].
  */
 internal fun fullscreenCoverRect(
     viewport: IntSize,
@@ -189,7 +193,7 @@ internal fun fullscreenTextTop(
  * Static artwork for the portrait Full screen style: the cover starts [topInset] below the top and is zoomed so it fills
  * most of the player, continuing below into a stretched copy of its bottom rows under a progressive blur, so no sharp
  * layer ghosts over the blur. Above it a mirrored copy of its top rows blurs out under the status bar and top buttons.
- * The bleed is built at the zoomed width and centered, which crops the cover's sides.
+ * Wide covers are cropped to a square first. The bleed is built at the zoomed width and centered, which crops the sides.
  * Text and controls over it stay white, so a scrim in the cover's shadow colour darkens the area from just above
  * [textBounds] down to the bottom, and a lighter one sits under the status bar.
  * [coverAlpha] hides the sharp cover while an animated cover plays over it.
@@ -227,13 +231,13 @@ internal fun FullscreenArtworkBleed(
         if (container.height <= detailTop || (current?.detail != null && current.sourceWidth >= artwork.width)) return@LaunchedEffect
         val coarse =
             current ?: withContext(Dispatchers.Default) {
-                bleedRenderMutex.withLock { renderCoarseBleed(artwork, container, artHeight, detailTop, topRows) }
+                bleedRenderMutex.withLock { renderCoarseBleed(artwork, layout, container, artHeight, detailTop, topRows) }
             }
         bleed = coarse
         bleed =
             withContext(Dispatchers.Default) {
                 bleedRenderMutex.withLock {
-                    val art = artwork.downscaled(container.width, artHeight)
+                    val art = artwork.downscaled(layout, container.width, artHeight)
                     renderBleedBitmaps(art, container, artHeight, detailTop, softTop, topRows, coarse, artwork.width)
                 }
             }.also {
@@ -241,64 +245,93 @@ internal fun FullscreenArtworkBleed(
                 if (bleedCache.size > BLEED_CACHE_SIZE) bleedCache.remove(bleedCache.keys.first())
             }
     }
-    val previewAlpha by animateFloatAsState(if (bleed?.preview != null) 1f else 0f, tween(CANVAS_CROSSFADE_DURATION_MS))
-    val bleedAlpha by animateFloatAsState(if (bleed?.detail != null) 1f else 0f, tween(CANVAS_CROSSFADE_DURATION_MS))
+    val previewAlphaState = animateFloatAsState(if (bleed?.preview != null) 1f else 0f, tween(CANVAS_CROSSFADE_DURATION_MS))
+    val bleedAlphaState = animateFloatAsState(if (bleed?.detail != null) 1f else 0f, tween(CANVAS_CROSSFADE_DURATION_MS))
 
-    Canvas(Modifier.fillMaxSize()) {
-        val tone = bleed?.tone
-        tone?.let { drawRect(it) }
-        translate(left = (size.width - displayWidth) / 2f) {
-            translate(top = coverTop) {
-                drawImage(
-                    artwork,
-                    dstSize = IntSize(displayWidth, displayArtHeight),
-                    alpha = coverAlpha(),
-                    filterQuality = FilterQuality.High,
-                )
-                scale(displayScale, displayScale, pivot = Offset.Zero) {
-                    drawBleed(container.width, detailTop, softTop, bleed, previewAlpha, bleedAlpha)
-                }
-            }
-            // The band starts at the top edge and overlaps the cover's first rows, where it fades out.
-            scale(displayScale, displayScale, pivot = Offset.Zero) {
-                bleed?.topPreview?.let {
-                    drawImage(
-                        it,
-                        dstSize = IntSize(it.width * SOFT_DIVISOR, it.height * SOFT_DIVISOR),
-                        alpha = previewAlpha * (1f - bleedAlpha),
-                        filterQuality = FilterQuality.Low,
-                    )
-                }
-                bleed?.top?.let { drawImage(it, alpha = bleedAlpha) }
-            }
-        }
-        // A viewport too short for a continuation never builds a bleed, so its scrim falls back to plain dark.
-        val needsBleed = container.height > detailTop
-        if (tone != null || !needsBleed) {
-            val scrim = lerp(tone ?: Color.Black, Color.Black, SCRIM_DARKEN)
-            val scrimAlpha = if (needsBleed) previewAlpha else 1f
+    Spacer(
+        Modifier.fillMaxSize().drawWithCache {
+            val tone = bleed?.tone
+            // A viewport too short for a continuation never builds a bleed, so its scrim falls back to plain dark.
+            val needsBleed = container.height > detailTop
+            val showScrim = tone != null || !needsBleed
             val textTop = fullscreenTextTop(textBounds, size.height)
             val fadeTop = textTop - size.height * SCRIM_FADE
-            drawRect(
-                easedScrim(scrim, fadeTop, textTop, 0f, SCRIM_TEXT_ALPHA),
-                topLeft = Offset(0f, fadeTop),
-                size = Size(size.width, size.height * SCRIM_FADE),
-                alpha = scrimAlpha,
-            )
-            drawRect(
-                easedScrim(scrim, textTop, size.height, SCRIM_TEXT_ALPHA, SCRIM_BOTTOM_ALPHA),
-                topLeft = Offset(0f, textTop),
-                size = Size(size.width, size.height - textTop),
-                alpha = scrimAlpha,
-            )
             val topFade = inset * SCRIM_TOP_REACH
-            drawRect(
-                easedScrim(scrim, 0f, topFade, SCRIM_TOP_ALPHA, 0f),
-                size = Size(size.width, topFade),
-                alpha = scrimAlpha,
-            )
-        }
-    }
+            val fadeBrush =
+                if (showScrim) {
+                    val scrim = lerp(tone ?: Color.Black, Color.Black, SCRIM_DARKEN)
+                    easedScrim(scrim, fadeTop, textTop, 0f, SCRIM_TEXT_ALPHA)
+                } else {
+                    null
+                }
+            val bottomBrush =
+                if (showScrim) {
+                    val scrim = lerp(tone ?: Color.Black, Color.Black, SCRIM_DARKEN)
+                    easedScrim(scrim, textTop, size.height, SCRIM_TEXT_ALPHA, SCRIM_BOTTOM_ALPHA)
+                } else {
+                    null
+                }
+            val topBrush =
+                if (showScrim) {
+                    val scrim = lerp(tone ?: Color.Black, Color.Black, SCRIM_DARKEN)
+                    easedScrim(scrim, 0f, topFade, SCRIM_TOP_ALPHA, 0f)
+                } else {
+                    null
+                }
+            onDrawBehind {
+                val previewAlpha = previewAlphaState.value
+                val bleedAlpha = bleedAlphaState.value
+                tone?.let { drawRect(it) }
+                translate(left = (size.width - displayWidth) / 2f) {
+                    translate(top = coverTop) {
+                        drawImage(
+                            artwork,
+                            srcOffset = layout.cropOffset,
+                            srcSize = layout.cropSize,
+                            dstSize = IntSize(displayWidth, displayArtHeight),
+                            alpha = coverAlpha(),
+                            filterQuality = FilterQuality.High,
+                        )
+                        scale(displayScale, displayScale, pivot = Offset.Zero) {
+                            drawBleed(container.width, detailTop, softTop, bleed, previewAlpha, bleedAlpha)
+                        }
+                    }
+                    // The band starts at the top edge and overlaps the cover's first rows, where it fades out.
+                    scale(displayScale, displayScale, pivot = Offset.Zero) {
+                        bleed?.topPreview?.let {
+                            drawImage(
+                                it,
+                                dstSize = IntSize(it.width * SOFT_DIVISOR, it.height * SOFT_DIVISOR),
+                                alpha = previewAlpha * (1f - bleedAlpha),
+                                filterQuality = FilterQuality.Low,
+                            )
+                        }
+                        bleed?.top?.let { drawImage(it, alpha = bleedAlpha) }
+                    }
+                }
+                if (showScrim && fadeBrush != null && bottomBrush != null && topBrush != null) {
+                    val scrimAlpha = if (needsBleed) previewAlpha else 1f
+                    drawRect(
+                        fadeBrush,
+                        topLeft = Offset(0f, fadeTop),
+                        size = Size(size.width, size.height * SCRIM_FADE),
+                        alpha = scrimAlpha,
+                    )
+                    drawRect(
+                        bottomBrush,
+                        topLeft = Offset(0f, textTop),
+                        size = Size(size.width, size.height - textTop),
+                        alpha = scrimAlpha,
+                    )
+                    drawRect(
+                        topBrush,
+                        size = Size(size.width, topFade),
+                        alpha = scrimAlpha,
+                    )
+                }
+            }
+        },
+    )
 }
 
 // Many eased stops instead of a linear ramp, so the scrim has no visible start or end line.
@@ -323,7 +356,7 @@ internal fun fullscreenArtworkDetailTop(
     width: Int,
     artHeight: Int,
 ): Int {
-    // Wide video thumbnails can end before the usual blur start; overlap the fade with their bottom edge.
+    // The blur has to start inside the cover, so its fade overlaps the bottom edge.
     val start = min(BLUR_START * width, (artHeight - CROSSFADE_ROWS).coerceAtLeast(0).toFloat())
     return (start / SOFT_DIVISOR).toInt() * SOFT_DIVISOR
 }
@@ -396,6 +429,7 @@ private suspend fun renderBleedBitmaps(
 // while the detailed version is still being generated.
 private suspend fun renderCoarseBleed(
     artwork: ImageBitmap,
+    layout: BleedLayout,
     container: IntSize,
     artHeight: Int,
     detailTop: Int,
@@ -404,7 +438,7 @@ private suspend fun renderCoarseBleed(
     val width = (container.width + SOFT_DIVISOR - 1) / SOFT_DIVISOR
     val artRows = (artHeight + SOFT_DIVISOR - 1) / SOFT_DIVISOR
     val height = (container.height + SOFT_DIVISOR - 1) / SOFT_DIVISOR
-    val small = artwork.downscaled(width, artRows)
+    val small = artwork.downscaled(layout, width, artRows)
     val tone = bleedTone(small)
     val canvas = bleedCanvas(small, width, artRows, height)
     val preview = softBitmap(canvas, width, height, container.width, detailTop / SOFT_DIVISOR, tone, CROSSFADE_ROWS / SOFT_DIVISOR)
@@ -473,12 +507,19 @@ private fun fadeInTopRows(
 }
 
 private fun ImageBitmap.downscaled(
+    layout: BleedLayout,
     width: Int,
     height: Int,
 ): IntArray {
     val target = ImageBitmap(width, height)
     CanvasDrawScope().draw(Density(1f), LayoutDirection.Ltr, GraphicsCanvas(target), Size(width.toFloat(), height.toFloat())) {
-        drawImage(this@downscaled, dstSize = IntSize(width, height), filterQuality = FilterQuality.High)
+        drawImage(
+            this@downscaled,
+            srcOffset = layout.cropOffset,
+            srcSize = layout.cropSize,
+            dstSize = IntSize(width, height),
+            filterQuality = FilterQuality.High,
+        )
     }
     return IntArray(width * height).also { target.readPixels(it) }
 }

@@ -11,6 +11,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -43,6 +44,7 @@ object DirectPlaybackCache {
     )
 
     private val captures = LinkedHashMap<Key, Capture>()
+    internal val completions = MutableSharedFlow<String>(extraBufferCapacity = MAX_CAPTURES)
     private val contentRangePattern = Regex("bytes ([0-9]+)-([0-9]+)/([0-9]+)")
     private val initializedDirectories = mutableSetOf<File>()
     private var cacheGeneration = 0L
@@ -230,6 +232,7 @@ object DirectPlaybackCache {
                 synchronized(this@DirectPlaybackCache) { captures.remove(key, discarded) }
             }
         captures[key] = capture
+        completions.tryEmit(audioResource.videoId)
         return true
     }
 
@@ -519,6 +522,7 @@ object DirectPlaybackCache {
                                 complete = true
                                 output!!.close()
                                 output = null
+                                resource?.let { completions.tryEmit(it.videoId) }
                             }
                             notifyChanged()
                             false

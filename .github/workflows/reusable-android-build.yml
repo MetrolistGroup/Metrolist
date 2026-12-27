@@ -71,6 +71,8 @@ on:
         required: false
       SENTRY_AUTH_TOKEN:
         required: false
+      SENTRY_DSN:
+        required: false
       LASTFM_API_KEY:
         required: false
       LASTFM_SECRET:
@@ -105,6 +107,7 @@ jobs:
           APP_VERSION_OVERRIDE: ${{ inputs.app-version }}
           BUILD_VARIANT: ${{ inputs.variant }}
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_DSN: ${{ inputs.variant != 'foss' && secrets.SENTRY_DSN || '' }}
           UPLOAD_SENTRY: ${{ inputs.upload-sentry }}
           LASTFM_API_KEY: ${{ inputs.variant != 'foss' && secrets.LASTFM_API_KEY || '' }}
           LASTFM_SECRET: ${{ inputs.variant != 'foss' && secrets.LASTFM_SECRET || '' }}
@@ -136,6 +139,7 @@ jobs:
 
           if [[ "$UPLOAD_SENTRY" == "true" ]]; then
             test -n "$SENTRY_AUTH_TOKEN" || { echo "SENTRY_AUTH_TOKEN is required when Sentry upload is enabled" >&2; exit 1; }
+            test -n "$SENTRY_DSN" || { echo "SENTRY_DSN is required when Sentry upload is enabled" >&2; exit 1; }
           fi
           # FOSS reads Last.fm constants from lastfm.properties for reproducible builds.
           if [[ "$BUILD_VARIANT" == "release" ]]; then
@@ -193,7 +197,8 @@ jobs:
         env:
           BUILD_VARIANT: ${{ inputs.variant }}
           ASSEMBLE: ${{ inputs.assemble }}
-          SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+          SENTRY_AUTH_TOKEN: ${{ inputs.upload-sentry && secrets.SENTRY_AUTH_TOKEN || '' }}
+          SENTRY_DSN: ${{ inputs.variant != 'foss' && secrets.SENTRY_DSN || '' }}
           # FOSS compiles committed Last.fm constants and must not see CI overrides.
           LASTFM_API_KEY: ${{ inputs.variant != 'foss' && secrets.LASTFM_API_KEY || '' }}
           LASTFM_SECRET: ${{ inputs.variant != 'foss' && secrets.LASTFM_SECRET || '' }}

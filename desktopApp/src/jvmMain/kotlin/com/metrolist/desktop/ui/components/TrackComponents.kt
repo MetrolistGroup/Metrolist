@@ -103,6 +103,7 @@ import com.metrolist.shared.settings.displayTitle
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.AiBadge
+import com.metrolist.shared.ui.components.AlbumStatusBadges
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ListItemTitle
 import com.metrolist.shared.ui.components.animateCurrentSongColors
@@ -198,14 +199,14 @@ private fun SongDownloadBadge(
     colorScheme: ColorScheme,
 ) {
     val downloadState by remember(songId) { derivedStateOf { LibraryState.downloadStates[songId] } }
-    val rawProgress by remember(songId) { derivedStateOf { LibraryState.downloadProgress[songId] ?: 0f } }
-    val animatedProgress by animateFloatAsState(
-        targetValue = rawProgress,
-        animationSpec = spring(stiffness = Spring.StiffnessLow),
-    )
 
     when (downloadState) {
         DownloadState.DOWNLOADING -> {
+            val rawProgress by remember(songId) { derivedStateOf { LibraryState.downloadProgress[songId] ?: 0f } }
+            val animatedProgress by animateFloatAsState(
+                targetValue = rawProgress,
+                animationSpec = spring(stiffness = Spring.StiffnessLow),
+            )
             Row(
                 verticalAlignment = Alignment.CenterVertically,
                 horizontalArrangement = Arrangement.spacedBy(3.dp),
@@ -263,7 +264,6 @@ fun YTListItem(
     colorScheme: ColorScheme,
     modifier: Modifier = Modifier,
     trailingContent: @Composable (() -> Unit)? = null,
-    onRenamePlaylist: ((PlaylistItem) -> Unit)? = null,
     onDeletePlaylist: ((PlaylistItem) -> Unit)? = null,
     onClick: () -> Unit,
 ) {
@@ -273,7 +273,8 @@ fun YTListItem(
     val isHovered by hoverIS.collectIsHoveredAsState()
     val isFocused by hoverIS.collectIsFocusedAsState()
     val showActions = isHovered || isFocused
-    val iconAlpha by animateFloatAsState(if (showActions) 1f else 0f, label = "iconAlpha")
+    val iconAlphaState = animateFloatAsState(if (showActions) 1f else 0f, label = "iconAlpha")
+    val showPlayOverlay by remember(iconAlphaState) { derivedStateOf { iconAlphaState.value > 0f } }
 
     val finalOnClick = {
         if (enabled) {
@@ -354,12 +355,12 @@ fun YTListItem(
                                 .graphicsLayer { rotationZ = -artworkRotation.value },
                     )
                 }
-                if (enabled && !isCurrentTrack && item is SongItem) {
+                if (enabled && !isCurrentTrack && item is SongItem && showPlayOverlay) {
                     Box(
                         modifier =
                             Modifier
                                 .matchParentSize()
-                                .alpha(iconAlpha)
+                                .graphicsLayer { alpha = iconAlphaState.value }
                                 .clip(shape)
                                 .background(Color.Black.copy(alpha = 0.6f)),
                         contentAlignment = Alignment.Center,
@@ -454,19 +455,26 @@ fun YTListItem(
                                 }
                             }
                         }
-                    Text(
-                        text = subtitle,
-                        style = MaterialTheme.typography.bodyMedium.copy(color = colorScheme.onSurfaceVariant),
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.playbackMarquee(),
-                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        if (item is AlbumItem) AlbumStatusBadges(item)
+                        Text(
+                            text = subtitle,
+                            style = MaterialTheme.typography.bodyMedium.copy(color = colorScheme.onSurfaceVariant),
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            modifier = Modifier.playbackMarquee(),
+                        )
+                    }
                 }
             }
 
             IconButton(
                 onClick = contextMenu::open,
-                modifier = Modifier.alpha(iconAlpha).size(48.dp).navigationPopupSource(),
+                modifier =
+                    Modifier
+                        .graphicsLayer { alpha = iconAlphaState.value }
+                        .size(48.dp)
+                        .navigationPopupSource(),
                 shapes = IconButtonDefaults.shapes(),
             ) {
                 Icon(
@@ -502,7 +510,6 @@ fun YTListItem(
                     expanded = contextMenu.expanded,
                     offset = contextMenu.offset,
                     onDismiss = contextMenu::dismiss,
-                    onRename = onRenamePlaylist?.let { action -> { action(item) } },
                     onDelete = onDeletePlaylist?.let { action -> { action(item) } },
                 )
             }

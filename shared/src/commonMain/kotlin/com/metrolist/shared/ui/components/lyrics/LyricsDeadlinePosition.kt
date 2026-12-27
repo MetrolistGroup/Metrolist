@@ -21,10 +21,8 @@ import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.lyrics.words.LyricsAnimationStyle
 import com.metrolist.shared.utils.pacesLyricsFrames
 import kotlinx.coroutines.delay
-import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
-import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlin.math.ceil
 import kotlin.time.TimeSource
@@ -64,42 +62,6 @@ internal fun nextLyricsDeadlineDelay(
     val next = deadlines.getOrNull(nextLyricsDeadlineIndex(deadlines, positionMs)) ?: return null
     return ceil((next.toDouble() - positionMs.toDouble()) / playbackSpeed).toLong().coerceAtLeast(1L)
 }
-
-internal fun deadlineLyricsPositions(
-    positionFlow: StateFlow<Long>,
-    deadlines: List<Long>,
-    initial: LyricsDeadlinePosition,
-    isPlaying: Boolean,
-    isCasting: Boolean,
-    playbackSpeed: Float,
-    timingOffsetMs: Int,
-    visibility: StateFlow<Boolean>,
-    isBuffering: Boolean = false,
-    timeSource: TimeSource = TimeSource.Monotonic,
-    anchor: LyricsPlaybackAnchor =
-        LyricsPlaybackAnchor(initial.positionMs, isPlaying && !isBuffering, if (isCasting) 1f else playbackSpeed, timeSource),
-    positionReader: (() -> Long)? = null,
-    displayLeadMs: (Long) -> Long = { 0L },
-): Flow<LyricsDeadlinePosition> =
-    channelFlow {
-        collectDeadlineLyricsPositions(
-            positionFlow = positionFlow,
-            deadlines = deadlines,
-            initial = initial,
-            isPlaying = isPlaying,
-            isCasting = isCasting,
-            playbackSpeed = playbackSpeed,
-            timingOffsetMs = timingOffsetMs,
-            visibility = visibility,
-            isBuffering = isBuffering,
-            timeSource = timeSource,
-            anchor = anchor,
-            positionReader = positionReader,
-            displayLeadMs = displayLeadMs,
-            awaitFrame = null,
-            onPosition = { trySend(it) },
-        )
-    }
 
 private suspend fun collectDeadlineLyricsPositions(
     positionFlow: StateFlow<Long>,

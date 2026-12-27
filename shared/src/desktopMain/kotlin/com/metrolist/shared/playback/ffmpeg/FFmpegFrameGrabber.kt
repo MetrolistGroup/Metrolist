@@ -7,6 +7,7 @@
 package com.metrolist.shared.playback.ffmpeg
 
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import org.bytedeco.ffmpeg.avcodec.*
 import org.bytedeco.ffmpeg.avformat.*
 import org.bytedeco.ffmpeg.avutil.*
@@ -19,6 +20,7 @@ import org.bytedeco.ffmpeg.swresample.*
 import org.bytedeco.ffmpeg.swscale.*
 import org.bytedeco.javacpp.*
 import java.io.*
+import java.net.URI
 import java.net.URL
 import java.nio.*
 import java.util.*
@@ -42,6 +44,14 @@ internal fun canDirectCopyPlanar(
 ): Boolean =
     sourceWidth > 0 && sourceHeight > 0 &&
         sourceWidth == destinationWidth && sourceHeight == destinationHeight
+
+/** FFmpeg takes `file:` URLs literally, so an escaped space or accent would name a file that does not exist. */
+private fun ffmpegPath(source: String): String =
+    if (source.startsWith("file:", ignoreCase = true)) {
+        runCatching { File(URI(source)).path }.getOrDefault(source)
+    } else {
+        source
+    }
 
 class FFmpegFrameGrabber : FrameGrabber {
     companion object {
@@ -127,6 +137,13 @@ class FFmpegFrameGrabber : FrameGrabber {
                     }
                 }
             }.retainReference<Read_packet_Pointer_BytePointer_int>()
+        }
+
+        /** FFmpeg calls this while it waits for the network. A nonzero result ends the wait. */
+        private val offlineModeCallback by lazy {
+            object : AVIOInterruptCB.Callback_Pointer() {
+                override fun call(opaque: Pointer?): Int = if (PlaybackNetworkStateStore.blocked.value) 1 else 0
+            }.retainReference<AVIOInterruptCB.Callback_Pointer>()
         }
 
         private val seekCallback by lazy {
@@ -256,7 +273,7 @@ class FFmpegFrameGrabber : FrameGrabber {
     constructor(url: URL) : this(url.toString())
     constructor(file: File) : this(file.absolutePath)
     constructor(filename: String) {
-        this.filename = filename
+        this.filename = ffmpegPath(filename)
         super.pixelFormat = AV_PIX_FMT_NONE
         super.sampleFormat = AV_SAMPLE_FMT_NONE
     }
@@ -275,6 +292,10 @@ class FFmpegFrameGrabber : FrameGrabber {
     var hardwareDeviceName: String? = null
         private set
     private var hw_device_ctx: AVBufferRef? = null
+
+    /** Ends network reads of an internet URL as soon as offline mode blocks them. Set it before [start]. */
+    var endsWhenOfflineModeBlocks = false
+
     private var get_format_callback: AVCodecContext.Get_format_AVCodecContext_IntPointer? = null
 
     override fun release() {
@@ -730,10 +751,12 @@ class FFmpegFrameGrabber : FrameGrabber {
             val retryWithoutPixelFormat = sourceInputStream == null && av_dict_get(options, "pixel_format", null, 0) != null
             var ret: Int
             try {
+                if (sourceInputStream == null) oc = newUrlContext()
                 ret = avformat_open_input(oc, filename, f, options)
                 // A failed open frees the format context, so a retry would lose custom IO.
                 if (ret < 0 && retryWithoutPixelFormat) {
                     av_dict_set(options, "pixel_format", null, 0)
+                    oc = newUrlContext()
                     ret = avformat_open_input(oc, filename, f, options)
                 }
                 if (ret < 0) {
@@ -1012,6 +1035,14 @@ class FFmpegFrameGrabber : FrameGrabber {
             }
         }
     }
+
+    /** Without offline mode's callback, avformat_open_input allocates the context itself. */
+    private fun newUrlContext(): AVFormatContext =
+        if (endsWhenOfflineModeBlocks) {
+            avformat_alloc_context().apply { interrupt_callback().callback(offlineModeCallback) }
+        } else {
+            AVFormatContext(null)
+        }
 
     override fun stop() {
         release()

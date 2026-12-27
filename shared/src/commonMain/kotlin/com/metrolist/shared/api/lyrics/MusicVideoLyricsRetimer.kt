@@ -685,7 +685,6 @@ object MusicVideoLyricsRetimer {
     private const val MATCH_SIMILARITY_THRESHOLD = 0.75
     private const val DUP_TOKEN_WINDOW_MS = 300L
 
-    const val SCORE_HIGH_CONFIDENCE = 0.50f
     const val SCORE_PRECISE_CONFIDENCE = 0.85f
     const val SCORE_MEDIUM_CONFIDENCE = 0.25f
 }

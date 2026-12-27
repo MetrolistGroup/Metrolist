@@ -59,6 +59,7 @@ internal data class PlaybackStateWrite(
     val title: String? = null,
     val wasPlaying: Boolean = false,
     val force: Boolean = false,
+    val mixingOrigin: String? = null,
 )
 
 internal class PlaybackStateWriteQueue(
@@ -163,6 +164,7 @@ internal class PlaybackStatePersistence(
         title: String? = null,
         wasPlaying: Boolean = false,
         force: Boolean = false,
+        mixingOrigin: String? = null,
     ) {
         if (!store.persistentQueue) {
             clear()
@@ -172,12 +174,14 @@ internal class PlaybackStatePersistence(
             clear()
             return
         }
+        val orderedOrigin = mixingOrigin?.takeUnless { snapshot.isShuffled || explicitRadioQueue }
         var state = lastState
         if (state == null ||
             !state.queue.hasSameStructure(snapshot) ||
             state.finite != finite ||
             state.explicitRadioQueue != explicitRadioQueue ||
             state.recommendationsLocked != recommendationsLocked ||
+            state.mixingOrigin != orderedOrigin ||
             state.title != title
         ) {
             state =
@@ -191,6 +195,7 @@ internal class PlaybackStatePersistence(
                     recommendationsLocked,
                     title,
                     wasPlaying,
+                    orderedOrigin,
                 )
             store.persistentPlaybackState = json.encodeToString(PersistedPlaybackState.serializer(), state)
             lastState = state
@@ -233,6 +238,12 @@ internal class PlaybackStatePersistence(
         return state.copy(
             positionMs = checkpoint?.positionMs ?: state.positionMs,
             wasPlaying = checkpoint?.wasPlaying ?: state.wasPlaying,
+            mixingOrigin =
+                state.mixingOrigin?.takeIf {
+                    it.isNotBlank() && !state.explicitRadioQueue && !state.queue.isShuffled &&
+                        state.queue.displayedItems.indices
+                            .all { index -> state.queue.originalIndices.getOrNull(index) == index }
+                },
             queue =
                 state.queue
                     .copy(

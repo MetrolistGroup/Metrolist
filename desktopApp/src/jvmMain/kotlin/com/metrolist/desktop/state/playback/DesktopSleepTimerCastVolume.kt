@@ -14,7 +14,7 @@ internal class DesktopSleepTimerCastVolume {
         if (gain == 1f) {
             val expectedVolume =
                 when (state.device?.protocol) {
-                    CastProtocol.DLNA, CastProtocol.SONOS -> dlnaVolumePercent(original) / 100f
+                    CastProtocol.DLNA, CastProtocol.SONOS, CastProtocol.SENDSPIN -> dlnaVolumePercent(original) / 100f
                     else -> original
                 }
             if (state.volume == expectedVolume) {

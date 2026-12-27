@@ -14,7 +14,12 @@ package com.metrolist.shared.ui.settings
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import com.metrolist.shared.generated.resources.*
+import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.settings.KeepScreenOnMode
 import com.metrolist.shared.settings.LoudnessLevel
 import com.metrolist.shared.settings.ResumeOnOpenMode
@@ -31,6 +36,8 @@ import kotlin.math.roundToInt
 @Composable
 internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSettingsHost) {
     val settings = Settings.shared
+    var confirmAutomixMobileData by remember { mutableStateOf(false) }
+
     val audioQualityChoices =
         listOf(
             SettingsChoice("LOW", stringResource(Res.string.audio_quality_low)),
@@ -260,6 +267,16 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     description = stringResource(Res.string.settings_equalizer_overview),
                 )
             }
+            // Desktop networks are never reported as mobile data.
+            if (Automix.isSupported && host.platform != SettingsPlatform.DESKTOP) {
+                switch(
+                    id = "automixMobileData",
+                    title = stringResource(Res.string.automix_mobile_data),
+                    checked = settings.automixMobileData,
+                ) {
+                    if (it) confirmAutomixMobileData = true else settings.automixMobileData = false
+                }
+            }
             switch(
                 id = "crossfadeEnabled",
                 title = stringResource(Res.string.crossfade),
@@ -333,6 +350,12 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 description = stringResource(Res.string.persistent_shuffle_desc),
                 checked = settings.persistentShuffleAcrossQueues,
             ) { settings.persistentShuffleAcrossQueues = it }
+            switch(
+                id = "addToQueueBeforeUpcoming",
+                title = stringResource(Res.string.add_to_queue_before_upcoming),
+                description = stringResource(Res.string.add_to_queue_before_upcoming_desc),
+                checked = settings.addToQueueBeforeUpcoming,
+            ) { settings.addToQueueBeforeUpcoming = it }
             switch(
                 id = "preventDuplicates",
                 title = stringResource(Res.string.prevent_duplicate_tracks_in_queue),
@@ -461,5 +484,14 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 description = stringResource(Res.string.settings_screen_awake_summary),
             ) { settings.keepScreenOnMode = KeepScreenOnMode.valueOf(it) }
         }
+    }
+    if (confirmAutomixMobileData) {
+        SettingsConfirmDialog(
+            title = stringResource(Res.string.automix_mobile_data),
+            message = stringResource(Res.string.automix_mobile_data_confirm),
+            confirmLabel = stringResource(Res.string.continue_action),
+            onConfirm = { settings.automixMobileData = true },
+            onDismiss = { confirmAutomixMobileData = false },
+        )
     }
 }

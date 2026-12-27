@@ -3,15 +3,20 @@ package com.metrolist.shared.api
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.InnerTubeHttpException
 import com.metrolist.innertubex.bodyAsTextLimited
+import com.metrolist.innertubex.models.PlaylistPrivacy
 import com.metrolist.innertubex.models.YouTubeClient
 import com.metrolist.innertubex.models.response.BrowseResponse
 import com.metrolist.innertubex.models.response.CreatePlaylistResponse
 import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.isExpiredYouTubeSessionResponse
 import com.metrolist.shared.auth.isVisitorPublicationOf
+import com.metrolist.shared.model.PlaylistSharing
 import com.metrolist.shared.model.isEditablePlaylistId
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.utils.PlaylistInvite
+import com.metrolist.shared.utils.parsePlaylistInvite
 import io.ktor.client.statement.HttpResponse
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -40,6 +45,8 @@ internal class YouTubePlaylistEdits(
 ) {
     private companion object {
         const val PLAYLIST_EDIT_THROTTLE_MS = 500L
+        const val INVITE_ATTEMPTS = 5
+        const val INVITE_RETRY_DELAY_MS = 4_000L
     }
 
     private val playlistEditMutex = Mutex()
@@ -297,6 +304,87 @@ internal class YouTubePlaylistEdits(
         visit(element)
         return bestUrl
     }
+
+    suspend fun playlistSharing(playlistId: String): Result<PlaylistSharing> =
+        try {
+            val session = innerTube.sessionSnapshot()
+            require(innerTube.hasSapCookieAuth(session)) { "YouTube Music sign-in is required" }
+            val response = innerTube.browse(YouTubeClient.WEB_REMIX, browseId = playlistId.toPlaylistBrowseId(), setLogin = true)
+            currentEditSession(session)
+            check(response.status.isSuccess()) { "Load playlist sharing failed with HTTP ${response.status.value}" }
+            val page = response.bodyLimited<JsonObject>(FEED_RESPONSE_LIMIT)
+            Result.success(YouTubePlaylistParser.sharing(page))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+
+    suspend fun makePlaylistUnlisted(playlistId: String): Result<Unit> =
+        sharingEdit(playlistId, "Make playlist unlisted") { requestTube, id ->
+            requestTube.setPlaylistPrivacy(YouTubeClient.WEB_REMIX, id, PlaylistPrivacy.UNLISTED)
+        }.map { }
+
+    /** Turns collaboration on if needed and returns a new invite link. */
+    suspend fun createPlaylistInvite(playlistId: String): Result<String> {
+        val session = innerTube.sessionSnapshot()
+        var result = requestPlaylistInvite(playlistId, session)
+        // YouTube refuses invites for a few seconds after a playlist is created or stops being private.
+        repeat(INVITE_ATTEMPTS - 1) {
+            if ((result.exceptionOrNull() as? InnerTubeHttpException)?.status != HttpStatusCode.BadRequest) return result
+            delay(INVITE_RETRY_DELAY_MS.milliseconds)
+            result = requestPlaylistInvite(playlistId, currentEditSession(session))
+        }
+        return result
+    }
+
+    private suspend fun requestPlaylistInvite(
+        playlistId: String,
+        session: InnerTube.SessionSnapshot,
+    ): Result<String> =
+        sharingEdit(playlistId, "Create playlist invite", session) { requestTube, id ->
+            requestTube.createPlaylistCollaborationInvite(YouTubeClient.WEB_REMIX, id)
+        }.mapCatching { body ->
+            val link = body["collaborationInviteLink"]?.jsonPrimitive?.contentOrNull
+            checkNotNull(link?.takeIf { parsePlaylistInvite(it) != null }) { "Playlist invite has no link" }
+        }
+
+    /** Turns collaboration off, which also removes the collaborators. */
+    suspend fun stopPlaylistCollaboration(playlistId: String): Result<Unit> =
+        sharingEdit(playlistId, "Stop playlist collaboration") { requestTube, id ->
+            requestTube.stopPlaylistCollaboration(YouTubeClient.WEB_REMIX, id)
+        }.map { }
+
+    suspend fun joinPlaylistCollaboration(invite: PlaylistInvite): Result<Unit> =
+        sharingEdit(invite.playlistId, "Join playlist") { requestTube, id ->
+            requestTube.joinPlaylistCollaboration(YouTubeClient.WEB_REMIX, id, invite.token)
+        }.map { }
+
+    private suspend fun sharingEdit(
+        playlistId: String,
+        operation: String,
+        session: InnerTube.SessionSnapshot = innerTube.sessionSnapshot(),
+        request: suspend (InnerTube, String) -> HttpResponse,
+    ): Result<JsonObject> =
+        try {
+            require(canManagePlaylists()) { "YouTube Music sign-in is required" }
+            var body = JsonObject(emptyMap())
+            runSessionPlaylistEdit(playlistId, reconcileNotFound = false, session = session) { requestTube, id, _ ->
+                val response = request(requestTube, id)
+                if (!response.status.isSuccess()) throw InnerTubeHttpException(operation, response.status)
+                body = response.bodyLimited(SMALL_RESPONSE_LIMIT)
+                val status = body["status"]?.jsonPrimitive?.contentOrNull
+                if (status != "STATUS_SUCCEEDED") {
+                    if (body.anyJsonText { it == "channelCreationFormEndpoint" }) throw PlaylistChannelRequiredException()
+                    error("$operation failed with status ${status ?: "missing"}")
+                }
+            }
+            Result.success(body)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
 
     suspend fun deletePlaylist(playlistId: String): Result<Unit> =
         try {

@@ -11,8 +11,9 @@ import kotlin.time.Clock
  */
 object WebPoTokenHealth {
     const val TOKENLESS_AUDIO_CLIENT = "VISIONOS_0_1"
+    const val TOKENLESS_AUDIO_PROFILE = "${TOKENLESS_AUDIO_CLIENT}__nopo"
     const val TOKENLESS_PROGRESSIVE_CLIENT = "IOS_PRODUCER"
-    val TOKENLESS_PROFILES = setOf("${TOKENLESS_AUDIO_CLIENT}__nopo", "${TOKENLESS_PROGRESSIVE_CLIENT}__nopo")
+    val TOKENLESS_PROFILES = setOf(TOKENLESS_AUDIO_PROFILE, "${TOKENLESS_PROGRESSIVE_CLIENT}__nopo")
     private const val REJECTION_TTL_MS = 30 * 60_000L
 
     @Volatile

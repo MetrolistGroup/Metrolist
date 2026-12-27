@@ -6,6 +6,8 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -103,6 +105,8 @@ internal fun CancellableContinuation<String>.completeJavaScriptEvaluation(
 @OptIn(ExperimentalForeignApi::class)
 @Composable
 internal fun IosPageBoundTokenHost() {
+    val blocked by PlaybackNetworkStateStore.blocked.collectAsState()
+    if (blocked) return
     val scope = rememberCoroutineScope()
     val delegate = remember(scope) { IosPageBoundNavigationDelegate(scope) }
     Box(Modifier.size(1.dp).alpha(0f)) {

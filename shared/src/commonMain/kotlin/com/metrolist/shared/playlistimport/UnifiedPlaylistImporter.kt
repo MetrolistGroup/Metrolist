@@ -16,6 +16,7 @@ enum class ImportErrorKey {
     NoTracksToImport,
     NoLibraryMatches,
     ResolutionFailed,
+    SearchLimited,
     IncompleteSource,
     UnsupportedPlaylistEntries,
     LocalFilesRequireLocalPlaylist,
@@ -61,6 +62,7 @@ sealed interface ImportProgressState {
         val total: Int,
         val currentTrackTitle: String,
         val currentTrackArtist: String,
+        val searchPaused: Boolean = false,
     ) : ImportProgressState
 
     data class SavingToLibrary(
@@ -80,6 +82,7 @@ sealed interface ImportProgressState {
         val importedTracks: Int,
         val destinationName: String,
         val unresolvedTracks: List<PlaylistImportManager.CsvTrack> = emptyList(),
+        val searchLimited: Boolean = false,
     ) : ImportProgressState
 
     data class Failed(
@@ -259,32 +262,34 @@ object UnifiedPlaylistImporter {
                 return Result.failure(ImportException(ImportErrorKey.NoTracksToImport))
             }
 
-            onStateUpdate(
+            var matching =
                 ImportProgressState.ResolvingTracks(
                     resolved = 0,
                     total = tracks.size,
                     currentTrackTitle = tracks.firstOrNull()?.title.orEmpty(),
                     currentTrackArtist = tracks.firstOrNull()?.artist.orEmpty(),
-                ),
-            )
+                )
+            onStateUpdate(matching)
 
             val resolution =
-                manager.resolveImportTracks(tracks, destination, provider) { completed, total, currentTrack ->
-                    onStateUpdate(
+                manager.resolveImportTracks(
+                    tracks,
+                    destination,
+                    provider,
+                    onSearchPaused = { onStateUpdate(matching.copy(searchPaused = it)) },
+                ) { completed, total, currentTrack ->
+                    matching =
                         ImportProgressState.ResolvingTracks(
                             resolved = completed,
                             total = total,
                             currentTrackTitle = currentTrack?.title.orEmpty(),
                             currentTrackArtist = currentTrack?.artist.orEmpty(),
-                        ),
-                    )
+                        )
+                    onStateUpdate(matching)
                 }
 
             val resolvedCount = resolution.matches.size
-            if (resolvedCount == 0) {
-                val key = if (resolution.hasFailures) ImportErrorKey.ResolutionFailed else ImportErrorKey.NoLibraryMatches
-                throw ImportException(key)
-            }
+            if (resolvedCount == 0) throw ImportException(resolution.errorKey)
 
             onStateUpdate(ImportProgressState.SavingToLibrary(0, resolvedCount))
 
@@ -317,6 +322,7 @@ object UnifiedPlaylistImporter {
                     importedTracks = finalResult.importedSongCount,
                     destinationName = destinationName,
                     unresolvedTracks = resolution.unresolved,
+                    searchLimited = resolution.searchLimited,
                 )
             onStateUpdate(completed)
             Result.success(completed)

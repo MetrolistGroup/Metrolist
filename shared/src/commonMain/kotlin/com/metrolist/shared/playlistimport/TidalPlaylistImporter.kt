@@ -17,6 +17,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.longOrNull
@@ -93,7 +94,7 @@ object TidalPlaylistImporter {
     ): Result<ImportedPlaylistData> {
         val embedUrl = "https://embed.tidal.com/playlists/$playlistId"
         val response =
-            withImportRequestTimeout {
+            importRequest {
                 httpClient.get(embedUrl) {
                     header("User-Agent", IMPORT_USER_AGENT)
                 }
@@ -150,7 +151,7 @@ object TidalPlaylistImporter {
     ): Result<ImportedPlaylistData> {
         val embedUrl = "https://embed.tidal.com/albums/$albumId"
         val response =
-            withImportRequestTimeout {
+            importRequest {
                 httpClient.get(embedUrl) {
                     header("User-Agent", IMPORT_USER_AGENT)
                 }
@@ -231,7 +232,7 @@ object TidalPlaylistImporter {
     ): Result<ImportedPlaylistData> {
         val embedUrl = "https://embed.tidal.com/tracks/$trackId"
         val response =
-            withImportRequestTimeout {
+            importRequest {
                 httpClient.get(embedUrl) {
                     header("User-Agent", IMPORT_USER_AGENT)
                 }
@@ -362,5 +363,6 @@ internal fun JsonObject.tidalTrack(albumName: String? = null): PlaylistImportMan
         videoId = null,
         album = (this["album"] as? JsonObject)?.trackText("title") ?: trackText("album") ?: albumName.orEmpty(),
         durationSeconds = (this["duration"] as? JsonPrimitive)?.longOrNull?.takeIf { it > 0 },
+        isExplicit = (this["explicit"] as? JsonPrimitive)?.booleanOrNull,
     )
 }

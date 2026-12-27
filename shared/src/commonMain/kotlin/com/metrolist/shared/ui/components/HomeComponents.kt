@@ -51,7 +51,7 @@ fun GenreCard(
 ) {
     Surface(
         onClick = onClick,
-        modifier = modifier.height(52.dp),
+        modifier = modifier.heightIn(min = 52.dp),
         shape = shape,
         color = MaterialTheme.colorScheme.secondaryContainer,
         tonalElevation = 1.dp,

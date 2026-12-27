@@ -11,6 +11,7 @@ import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthSessionKey
 import com.metrolist.shared.constants.RemoteApiClientsKey
+import com.metrolist.shared.constants.SendspinCredentialsKey
 import com.metrolist.shared.constants.SonosphereTokenKey
 import com.metrolist.shared.constants.TealAppPasswordKey
 import com.metrolist.shared.utils.LogBridge
@@ -24,7 +25,9 @@ import com.metrolist.shared.youtube.playback.PlaybackEventLevel
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.sun.jna.platform.win32.Crypt32Util
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.withTimeoutOrNull
 import java.io.ByteArrayOutputStream
 import java.io.File
 import java.io.IOException
@@ -66,8 +69,6 @@ internal actual fun defaultMinimizeToTrayOnClose(): Boolean = OsUtil.isMac
 
 internal actual fun isDesktopMac(): Boolean = OsUtil.isMac
 
-internal actual fun defaultAppIconKey(): String = "ORIGINAL"
-
 private val secretKeys =
     setOf(
         DiscordPendingAuthSessionKey,
@@ -95,6 +96,7 @@ private val secretKeys =
         "discordRefreshToken",
         "listenTogetherDesktopSession",
         "deviceConnectPairedDevices",
+        SendspinCredentialsKey,
         RemoteApiClientsKey,
         "listenTogetherPairedRoomCode",
         "listenTogetherAutoJoinPairedRoom",
@@ -180,6 +182,17 @@ fun recoverDesktopCredentials(): Boolean? =
 
 /** Returns false when no Linux keyring journal exists, so no later change can need recovery. */
 suspend fun awaitDesktopCredentialChanges(): Boolean = desktopSettings?.awaitPendingSecrets() ?: false
+
+/** Waits for the next recovery attempt, which starts early when the user answers or requests a keyring prompt. */
+suspend fun awaitDesktopCredentialRetry(delayMs: Long) {
+    withTimeoutOrNull(delayMs) { LinuxKeyringPrompts.awaitFinished() }
+}
+
+/** True while a closed keyring prompt keeps credentials from being loaded or saved. */
+val desktopKeyringPromptClosed: StateFlow<Boolean> get() = LinuxKeyringPrompts.isClosed
+
+/** Lets the next recovery attempt open the keyring prompt again after the user closed it. */
+fun requestDesktopKeyringPrompt() = LinuxKeyringPrompts.allowAgain()
 
 private val pendingCredentialWarnings = ConcurrentLinkedQueue<String>()
 
@@ -1291,6 +1304,8 @@ internal fun <T> withStartupCredentialDeadline(
         startupCredentialDeadline.remove()
     }
 }
+
+internal fun isStartupCredentialLoad(): Boolean = startupCredentialDeadline.get() != null
 
 private class CredentialServiceTimeoutException : IllegalStateException("Credential service timed out")
 

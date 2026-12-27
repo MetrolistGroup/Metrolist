@@ -25,6 +25,7 @@ import com.metrolist.shared.generated.resources.add_to_queue
 import com.metrolist.shared.generated.resources.artists
 import com.metrolist.shared.generated.resources.block_artist
 import com.metrolist.shared.generated.resources.cancel
+import com.metrolist.shared.generated.resources.collaborate
 import com.metrolist.shared.generated.resources.delete_downloaded_episodes
 import com.metrolist.shared.generated.resources.delete_playlist
 import com.metrolist.shared.generated.resources.details
@@ -32,6 +33,7 @@ import com.metrolist.shared.generated.resources.download_desc
 import com.metrolist.shared.generated.resources.downloading_percent
 import com.metrolist.shared.generated.resources.edit
 import com.metrolist.shared.generated.resources.edit_artist
+import com.metrolist.shared.generated.resources.edit_playlist
 import com.metrolist.shared.generated.resources.edit_song_description
 import com.metrolist.shared.generated.resources.export_album
 import com.metrolist.shared.generated.resources.export_playlist
@@ -52,8 +54,6 @@ import com.metrolist.shared.generated.resources.remove_download
 import com.metrolist.shared.generated.resources.remove_from_library
 import com.metrolist.shared.generated.resources.remove_from_playlist
 import com.metrolist.shared.generated.resources.remove_from_saved_podcasts
-import com.metrolist.shared.generated.resources.rename
-import com.metrolist.shared.generated.resources.rename_playlist_description
 import com.metrolist.shared.generated.resources.save_podcast
 import com.metrolist.shared.generated.resources.select_songs
 import com.metrolist.shared.generated.resources.share
@@ -76,14 +76,18 @@ import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
+import com.metrolist.shared.playlist.PlaylistCollaboration
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.HiddenHomeItems
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.displayTitle
+import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLibraryState
+import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.Material3MenuGroup
@@ -346,12 +350,13 @@ fun songMediaMenuModel(
             additional = listOfNotNull(detailsAction.takeUnless { isPlayerMenu }) + additionalActions,
         )
 
+    val displayedSong = SongMetadataState.displayed(song)
     return MediaMenuModel(
-        title = song.title,
-        subtitle = song.artists.displayNames(),
+        title = displayedSong.title,
+        subtitle = displayedSong.artists.displayNames(),
         subtitleLinks =
             artistLinksText(
-                song.artists,
+                displayedSong.artists,
                 onGoToArtist?.let { go ->
                     { id ->
                         go(id)
@@ -407,7 +412,6 @@ fun albumMediaMenuModel(
     onTogglePin: (() -> Unit)? = null,
     pinMoves: SpeedDialPinMoves = SpeedDialPinMoves(),
     onDownload: (() -> Unit)? = null,
-    onBlockArtist: (() -> Unit)? = null,
     onHideFromLibrary: (() -> Unit)? = null,
     onExport: (() -> Unit)? = null,
     onGoToArtist: ((String) -> Unit)? = null,
@@ -580,15 +584,16 @@ fun playlistMediaMenuModel(
     hideFromLibraryLabel: String? = null,
     onExport: (() -> Unit)? = null,
     onSelect: (() -> Unit)? = null,
-    onRename: (() -> Unit)? = null,
+    onEdit: (() -> Unit)? = null,
     onDelete: (() -> Unit)? = null,
     additionalActions: List<PlayerMenuAction> = emptyList(),
 ): MediaMenuModel {
     val exportPlaylistLabel = stringResource(Res.string.export_playlist)
     val syncPlaylistAction = rememberPlaylistSyncAction(playlist, onDismiss)
+    val collaborateLabel = stringResource(Res.string.collaborate)
+    val canCollaborate = !playlist.isLocal && playlist.canEdit && GlobalYouTubeRepository.instance.canManagePlaylists()
     val selectSongsLabel = stringResource(Res.string.select_songs)
-    val renameLabel = stringResource(Res.string.rename)
-    val renameDesc = stringResource(Res.string.rename_playlist_description)
+    val editPlaylistLabel = stringResource(Res.string.edit_playlist)
     val deletePlaylistLabel = stringResource(Res.string.delete_playlist)
     val removeFromLibraryLabel = stringResource(Res.string.remove_from_library)
 
@@ -627,14 +632,13 @@ fun playlistMediaMenuModel(
                     onSelect?.let {
                         action(MetrolistIcons.Outlined.LibraryMusic, selectSongsLabel, onDismiss, it)
                     },
-                    onRename?.let {
-                        action(
-                            MetrolistIcons.Outlined.Edit,
-                            renameLabel,
-                            onDismiss,
-                            it,
-                            renameDesc,
-                        )
+                    onEdit?.let {
+                        action(MetrolistIcons.Outlined.Edit, editPlaylistLabel, onDismiss, it)
+                    },
+                    if (canCollaborate) {
+                        action(MetrolistIcons.Outlined.Group, collaborateLabel, onDismiss, { PlaylistCollaboration.manage(playlist) })
+                    } else {
+                        null
                     },
                     onDelete?.takeIf { onFavorite == null || playlist.isLocal || playlist.isEditable }?.let {
                         action(

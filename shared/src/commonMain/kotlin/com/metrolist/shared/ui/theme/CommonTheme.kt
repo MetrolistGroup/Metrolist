@@ -252,8 +252,6 @@ fun ColorScheme.pureBlack() =
 
 expect class ThemeColorExtractor() {
     fun extractSeedColor(image: Any): Color
-
-    fun isArtworkBright(image: Any): Boolean
 }
 
 fun Color.toHsv(): FloatArray {
@@ -308,19 +306,6 @@ fun selectArtworkSeedColor(
     val colors = LinkedHashMap<Int, Int>(unique * 2)
     for (i in 0 until unique) colors[keys[i]] = counts[i]
     return Color(Score.score(colors, fallbackColorArgb = ArtworkFallbackSeedColor.toArgb()).first())
-}
-
-internal fun isArtworkBright(argbPixels: List<Int>): Boolean {
-    if (argbPixels.isEmpty()) return false
-    val opaque = argbPixels.filter { it ushr 24 and 0xFF >= 128 }
-    if (opaque.isEmpty()) return false
-    return opaque
-        .map { pixel ->
-            val red = pixel ushr 16 and 0xFF
-            val green = pixel ushr 8 and 0xFF
-            val blue = pixel and 0xFF
-            (red * 299 + green * 587 + blue * 114) / 1_000
-        }.average() >= 160.0
 }
 
 fun getGradientColors(accentColor: Color): List<Color> {

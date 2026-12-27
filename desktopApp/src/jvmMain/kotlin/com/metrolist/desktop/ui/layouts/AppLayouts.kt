@@ -90,8 +90,10 @@ import com.metrolist.desktop.ui.components.LyricsDrawer
 import com.metrolist.desktop.ui.components.PersistentPlayerDrawer
 import com.metrolist.desktop.ui.components.StandardBottomPlayer
 import com.metrolist.desktop.ui.components.TopBarWithPlayer
+import com.metrolist.desktop.ui.components.TransitionEditorSideSheet
 import com.metrolist.desktop.ui.components.VideoMiniViewer
 import com.metrolist.desktop.ui.components.deviceConnectSideSheetWidth
+import com.metrolist.desktop.ui.components.transitionEditorSideSheetWidth
 import com.metrolist.desktop.window.DesktopWindowScope
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.desktop_navigation_together
@@ -127,23 +129,15 @@ import kotlin.reflect.KMutableProperty0
 data class LayoutState(
     val searchText: String,
     val onSearchChange: (String) -> Unit,
-    val isSearchFocused: Boolean,
     val onSearchFocusChange: (Boolean) -> Unit,
     val requestBackgroundFocus: () -> Unit,
-    val selectedNavIndex: Int,
 )
 
 private var searchText by mutableStateOf("")
-private var isSearchFocused by mutableStateOf(false)
 private var selectedNavId by
     mutableStateOf(
         if (defaultOpenTabRoot(Settings.shared.desktopDefaultOpenTab()) == "LIBRARY") NavigationId.LIBRARY else NavigationId.HOME,
     )
-
-private fun currentSelectedNavIndex(
-    visibleItems: List<NavItem>,
-    navigationId: String?,
-): Int = visibleItems.indexOfFirst { it.id == navigationId }.coerceAtLeast(0)
 
 private fun navIcons(navId: String): Pair<ImageVector, ImageVector> =
     when (navId) {
@@ -168,7 +162,6 @@ internal fun reorderSidebarNavItems(
 
 @Composable
 private fun DesktopNavigationScaffold(
-    layoutState: LayoutState,
     adaptiveLayout: AdaptiveLayout,
     colorScheme: ColorScheme,
     onLibraryReselect: () -> Unit,
@@ -307,14 +300,11 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
     playerInTopBar: Boolean,
 ) {
     val colorScheme = MaterialTheme.colorScheme
-    val visibleItems by LayoutUtils.rememberVisibleNavItems()
     val navigator = LocalNavigator.current
     val libraryGridState = rememberLazyGridState()
     var activeLibraryGridState by remember { mutableStateOf(libraryGridState) }
     val route = navigator.state.currentRoute
     val routeNavigationId = route.navigationId
-    val currentNavIndex = currentSelectedNavIndex(visibleItems, routeNavigationId ?: selectedNavId)
-    val currentTitle by LayoutUtils.rememberCurrentTitle(route, visibleItems, currentNavIndex)
     val adaptiveLayout = currentAdaptiveLayout(AdaptiveFormFactor.DESKTOP, Settings.shared.forceBottomNavBar)
     val isNavigationRail = !adaptiveLayout.navigationSuiteType.isNavigationBar
 
@@ -345,22 +335,14 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
                     navigator.navigate(Screen.Search)
                 }
             },
-            isSearchFocused = isSearchFocused,
-            onSearchFocusChange = {
-                isSearchFocused = it
-                UiState.isSearchFocused = it
-            },
+            onSearchFocusChange = { UiState.isSearchFocused = it },
             requestBackgroundFocus = requestBackgroundFocus,
-            selectedNavIndex = currentNavIndex,
         )
 
     Column(Modifier.fillMaxSize()) {
         if (playerInTopBar) {
             TopBarWithPlayer(
                 colorScheme = colorScheme,
-                searchText = layoutState.searchText,
-                onSearchChange = layoutState.onSearchChange,
-                onSearchFocusChange = layoutState.onSearchFocusChange,
                 onMaximized = onMaximized,
                 toggleWindowFullscreen = toggleWindowFullscreen,
                 showSearchInTopBar = true,
@@ -372,13 +354,11 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
         } else {
             CustomTitleBar(
                 requestBackgroundFocus = requestBackgroundFocus,
-                title = currentTitle,
                 colorScheme = colorScheme,
                 searchText = layoutState.searchText,
                 onSearchChange = layoutState.onSearchChange,
                 onSearchFocusChange = layoutState.onSearchFocusChange,
                 onMaximize = onMaximized,
-                selectedNavIndex = layoutState.selectedNavIndex,
                 hideSearch = adaptiveLayout.widthBreakpoint < AdaptiveWidthBreakpoint.MEDIUM,
                 canGoBack = navigator.canGoBack,
                 canGoForward = navigator.canGoForward,
@@ -388,7 +368,6 @@ private fun DesktopWindowScope.AdaptiveDesktopLayout(
         }
 
         DesktopNavigationScaffold(
-            layoutState = layoutState,
             adaptiveLayout = adaptiveLayout,
             colorScheme = colorScheme,
             onLibraryReselect = { activeLibraryGridState.requestScrollToItem(0) },
@@ -484,7 +463,10 @@ private fun ColumnScope.MainLayoutContent(
 ) {
     BoxWithConstraints(modifier = Modifier.weight(1f).fillMaxSize()) {
         val overlayWidth = maxWidth
-        val availableSupportingWidth = overlayWidth - LayoutConstants.MinimumPrimaryPaneWidth - startPadding - MainContentPadding
+        val transitionEditorWidth = transitionEditorSideSheetWidth(maxWidth, LayoutConstants.MinimumPrimaryPaneWidth)
+        val dockedEditorWidth = if (UiState.transitionEditor != null) transitionEditorWidth else 0.dp
+        val availableSupportingWidth =
+            overlayWidth - LayoutConstants.MinimumPrimaryPaneWidth - startPadding - MainContentPadding - dockedEditorWidth
         val playerDrawersOverlayContent = availableSupportingWidth < MinimumPlayerPaneWidth + ResizeHandleWidth
         val canShowBoth = availableSupportingWidth >= (MinimumPlayerPaneWidth + ResizeHandleWidth) * 2
         val deviceConnectWidth = deviceConnectSideSheetWidth(maxWidth)
@@ -612,19 +594,23 @@ private fun ColumnScope.MainLayoutContent(
                 if (!deviceConnectOverlaysContent) {
                     DeviceConnectSideSheet(panelWidth = deviceConnectWidth)
                 }
+
+                // Always docked, so a resize never recreates the editor and drops its draft.
+                TransitionEditorSideSheet(panelWidth = transitionEditorWidth)
             }
 
             if (playerDrawersOverlayContent) {
-                Row(Modifier.align(Alignment.CenterEnd).fillMaxHeight()) {
+                // The drawers slide over the content, never over the docked editor.
+                Row(Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(end = dockedEditorWidth)) {
                     PersistentPlayerDrawer(
                         colorScheme = colorScheme,
                         preferredWidth = preferredQueueWidth,
-                        availableWidth = overlayWidth,
+                        availableWidth = overlayWidth - dockedEditorWidth,
                     )
                     LyricsDrawer(
                         colorScheme = colorScheme,
                         preferredWidth = preferredLyricsWidth,
-                        availableWidth = overlayWidth,
+                        availableWidth = overlayWidth - dockedEditorWidth,
                     )
                 }
             }
