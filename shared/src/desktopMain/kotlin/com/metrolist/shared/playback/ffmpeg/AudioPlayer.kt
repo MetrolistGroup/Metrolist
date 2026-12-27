@@ -74,6 +74,10 @@ class AudioPlayer(
     @Volatile
     private var atEnd = false
 
+    // The stream is fully decoded and only the output has audio left, so a standing position is not a stall.
+    @Volatile
+    private var draining = false
+
     // This player's stream ended and its output now belongs to the next song's player.
     @Volatile
     private var outputHandedOff = false
@@ -454,13 +458,18 @@ class AudioPlayer(
                         if (frame.data == null || atAutomixHandoff) {
                             endedAtAutomixHandoff = atAutomixHandoff
                             val completionSeekVersion = frame.seekVersion
-                            if (handOffOutput(r, completionSeekVersion)) {
-                                if (!closeStarted.get()) onPlaybackCompleted(this)
-                                break
-                            }
+                            draining = true
                             val drained =
-                                r.drain {
-                                    isRunning && renderer === r && !isSeeking && seekRequestVersion == completionSeekVersion
+                                try {
+                                    if (handOffOutput(r, completionSeekVersion)) {
+                                        if (!closeStarted.get()) onPlaybackCompleted(this)
+                                        break
+                                    }
+                                    r.drain {
+                                        isRunning && renderer === r && !isSeeking && seekRequestVersion == completionSeekVersion
+                                    }
+                                } finally {
+                                    draining = false
                                 }
                             if (drained && claimCompletion(completionSeekVersion, r)) {
                                 signalStateChanged()
@@ -997,6 +1006,17 @@ class AudioPlayer(
         reportPlaybackFailure(error, AudioPlayerFailureSource.STREAM)
     }
 
+    /** Ends a song whose last moments never arrived the way its end of stream would. */
+    internal fun finishStalledPlayback(): Boolean {
+        val r = renderer ?: return false
+        if (!claimCompletion(seekRequestVersion, r)) return false
+        failureSource = null
+        playbackFailed.set(false)
+        signalStateChanged()
+        onPlaybackCompleted(this)
+        return true
+    }
+
     internal val shouldResumeAfterFailure: Boolean
         get() = playbackWasRequested
 
@@ -1005,6 +1025,9 @@ class AudioPlayer(
 
     internal val needsProgressSampling: Boolean
         get() = isRunning && !isPaused && playbackWasRequested
+
+    internal val waitsForStream: Boolean
+        get() = needsProgressSampling && !draining
 
     internal val isPrepared: Boolean
         get() = decoder != null
@@ -1112,6 +1135,8 @@ class AudioPlayer(
         error: Throwable,
         source: AudioPlayerFailureSource,
     ) {
+        // A song that finished without its last moments still has a read waiting for them.
+        if (atEnd && source != AudioPlayerFailureSource.RENDERER) return
         if (playbackFailed.compareAndSet(false, true)) {
             failureSource = source
             if (source != AudioPlayerFailureSource.STREAM) {
