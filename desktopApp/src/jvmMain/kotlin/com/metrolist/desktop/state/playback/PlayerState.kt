@@ -159,6 +159,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -1347,6 +1348,14 @@ object PlayerState {
         showPlayerError = true
     }
 
+    private suspend fun Flow<PlaybackFailure>.collectUntilResumed(recover: suspend (PlaybackFailure) -> Unit) =
+        collect { failure ->
+            PlaybackNetworkRecovery.untilResumed(
+                positionMs = player::currentPlaybackPositionMs,
+                keepStream = { failure.playbackInstanceId?.let(player::keepResumedStream) == true },
+            ) { recover(failure) }
+        }
+
     private fun canAdvanceAfterFailure(): Boolean =
         !isListenTogetherGuest() && !deviceConnect.isFollowing &&
             (
@@ -1764,7 +1773,7 @@ object PlayerState {
         }
 
         scope.launch {
-            player.streamFailure.collect { failure ->
+            player.streamFailure.collectUntilResumed collect@{ failure ->
                 val failedVideoId = failure.videoId
                 val failedPlaybackInstanceId = failure.playbackInstanceId ?: return@collect
                 if (!transitions.acceptsPlaybackEvent(failedPlaybackInstanceId) ||
