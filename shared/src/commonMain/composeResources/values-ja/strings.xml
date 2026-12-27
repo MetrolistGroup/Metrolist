@@ -1405,19 +1405,101 @@
     <string name="auto_download_playlist_additions_desc">ダウンロード済みのプレイリストから、新しく追加された曲や未ダウンロードの曲を自動でダウンロードします。</string>
     <string name="clear_song_cache_dialog">キャッシュされたすべての曲を削除しますか？</string>
     <string name="clear_image_cache_dialog">キャッシュされたすべての画像を削除しますか？</string>
+    <string name="clear_music_video_cache_dialog" tools:ignore="MissingTranslation">キャッシュされたミュージックビデオの画質情報をすべて削除しますか？</string>
+    <string name="disable">無効</string>
+    <string name="history_duration">履歴の記録時間</string>
+    <string name="information">情報</string>
+    <string name="description">説明</string>
+    <string name="views">視聴回数</string>
+    <string name="likes">高評価</string>
+    <string name="upload_date">アップロード日</string>
+    <string name="dislikes">低評価 (Return YouTube Dislikeによる推定)</string>
     <string name="subscribe">登録</string>
+    <string name="subscribed">登録済み</string>
+    <string name="artist_metadata_pair">%1$s • %2$s</string>
+    <string name="artist_subscriber_count">チャンネル登録者数 %1$s</string>
+    <plurals name="seconds">
+        <item quantity="other">%1$d 秒</item>
+    </plurals>
     <!-- Sleep timer -->
     <!-- Player Settings -->
+    <string name="pause_music_when_media_is_muted">メディアのミュート時に一時停止</string>
+    <string name="pause_music_when_media_is_muted_desc">端末のメディア音量がミュートされたときに再生を一時停止します。音量が戻ると再生を再開します。</string>
+    <string name="resume_on_bluetooth_connect">Bluetooth接続時に再開</string>
+    <string name="resume_on_bluetooth_connect_desc">プレーヤーの実行中にBluetoothオーディオデバイスが接続されたとき、一時停止中の再生を再開します。</string>
+    <string name="replace_system_previous_with_like">「前へ」を「高評価」に置き換え</string>
+    <string name="replace_system_previous_with_like_desc">Androidのメインのメディアコントロールに「高評価」を配置します。「前へ」は追加アクションに移動し、一部の端末では非表示になる場合があります。</string>
+    <string name="keep_screen_on">画面を常にオンにする</string>
+    <string name="keep_screen_on_both">%1$s + %2$s</string>
+    <string name="beta_tag">[ベータ]</string>
+    <string name="crossfade">クロスフェード</string>
+    <string name="crossfade_duration">クロスフェード時間</string>
+    <string name="crossfade_gapless">ギャップレスアルバムでは無効にする</string>
+    <string name="crossfade_gapless_desc">アルバムがギャップレスの場合はクロスフェードしません</string>
     <!-- Romanization Settings -->
     <string name="lyrics_show_translations">翻訳を表示</string>
+    <string name="lyrics_romanize_title">ローマ字表記</string>
     <!-- Lyrics Offset Settings -->
+    <string name="lyrics_offset">歌詞のオフセット</string>
     <!-- Settings home items -->
+    <string name="settings_ai_lyrics_translation">AI歌詞翻訳</string>
     <!-- Updater -->
+    <string name="update_available_title">更新あり</string>
     <!-- Casting -->
     <string name="cast">テレビやスピーカーで再生</string>
+    <string name="disconnect_cast">接続解除</string>
+    <string name="cast_add_device_url">URLでデバイスを追加</string>
+    <string name="cast_keep_app_open">途切れずにキャストするには、Metrolistを開いたままにしてください。</string>
+    <string name="cast_background_expired">バックグラウンドでのキャストが終了しました。再接続して、Metrolistを開いたままにしてください。</string>
+    <string name="cast_listen_together_active">キャストする前にListen Togetherから退出してください。</string>
+    <string name="cast_device_description_url">デバイス説明URL</string>
+    <string name="cast_device_description_url_hint">プライベートIPv4アドレスを含む、レンダラーのHTTPデバイス説明URLを使用してください。ホスト名はサポートされていません。</string>
+    <string name="cast_permission_required">キャストデバイスを検出するには、ローカルネットワークへのアクセスが必要です。</string>
+    <string name="cast_no_media">キャストする前に曲を選択してください。</string>
+    <string name="cast_unsupported_stream">この曲にはキャストに対応したストリームがありません。</string>
+    <string name="cast_connection_failed">キャストデバイスに接続できませんでした。</string>
+    <string name="cast_playback_failed">キャストデバイスがその再生操作を完了できませんでした。</string>
+    <string name="cast_stream_port_unavailable">キャスト用のローカルストリーミングポートを開けませんでした。このネットワークが利用可能か確認してください。</string>
+    <string name="cast_stream_unreachable">スピーカーから音声ストリームが要求されませんでした。ファイアウォールがスピーカーからの着信ストリーミング接続を許可していること、および両方のデバイスが同じネットワーク上にあることを確認してください。</string>
+    <string name="lyrics_romanization_syllable_title">単語の下に音節ごとのローマ字を表示</string>
+    <string name="lyrics_romanization_syllable_description">単語単位の同期歌詞で各単語の下にローマ字表記を表示します（Apple Musicスタイル）</string>
+    <string name="username">ユーザー名</string>
+    <string name="password">パスワード</string>
+    <string name="download_desc">オフライン再生できるようにします</string>
+    <string name="refetch_desc">YouTube Musicから最新のメタデータを取得します</string>
+    <string name="cache_size_warning_title">キャッシュの上限を下げますか？</string>
+    <string name="cache_size_warning_message">新しいキャッシュ上限が現在の使用量（%1$s）より小さくなっています。新しい上限に合わせるため、%2$sから一部のファイルが削除される場合があります。続行しますか？</string>
     <!-- Lyrics Animation Styles -->
+    <string name="lyrics_animation_style">単語ごとのアニメーションスタイル</string>
+    <string name="none">なし</string>
+    <string name="expressive_style">エクスプレッシブ</string>
+    <string name="simple_style">シンプル</string>
+    <string name="lyrics_text_color">歌詞の文字色</string>
+    <string name="lyrics_color_follow_theme">テーマに従う</string>
+    <string name="lyrics_text_size">歌詞の文字サイズ</string>
+    <string name="lyrics_line_spacing">歌詞の行間</string>
+    <string name="subtitle_text_size">動画字幕の文字サイズ</string>
+    <string name="lyrics_always_show_background_lines">バックボーカルを常に表示</string>
+    <string name="lyrics_always_show_background_lines_description">メインの歌詞行が非アクティブなときもバックグラウンドボーカルを表示したままにします</string>
+    <string name="error_title">エラー</string>
     <!-- Widget strings -->
+    <string name="album_art">アルバムアート</string>
+    <string name="previous">前へ</string>
+    <string name="play_pause">再生/一時停止</string>
+    <string name="next">次へ</string>
+    <string name="not_playing">再生中の曲はありません</string>
+    <string name="tap_to_play">タップしてMetrolistを開く</string>
+    <string name="widget_description">再生コントロール付きの音楽プレーヤーウィジェット</string>
+    <string name="turntable_widget_description">再生コントロール付きの円形アートワークウィジェット</string>
     <string name="widget_music_player">音楽プレーヤー</string>
+    <string name="widget_expressive_player">Expressiveプレーヤー</string>
+    <string name="widget_expressive_description">カプセル型アートワークと波型の再生コントロール</string>
+    <string name="widget_duration_hours">%1$s:%2$s:%3$s</string>
+    <string name="widget_duration_minutes">%1$s:%2$s</string>
+    <string name="widget_time_pair">%1$s / %2$s</string>
+    <string name="widget_track_description">%1$s、%2$s</string>
+    <string name="widget_play_item">%1$sを再生</string>
+    <string name="widget_turntable">ターンテーブル</string>
     <string name="widget_recognizer_name">楽曲認識</string>
     <string name="widget_recognizer_description">周囲で流れている曲を認識できるウィジェット</string>
     <string name="widget_recognizer_tap_to_search">タップして曲を特定</string>
@@ -1428,13 +1510,86 @@
     <string name="widget_recognizer_channel_desc">ウィジェットから曲を認識している間、通知を表示します</string>
     <string name="widget_recognizer_notification_text">曲を特定するために録音中…</string>
     <!-- Listen Together -->
+    <string name="listen_together">Listen Together</string>
+    <string name="listen_together_server_url">サーバーURL</string>
+    <string name="listen_together_invalid_server_url">wss:// アドレス、またはローカルネットワーク上の ws:// アドレスを入力してください</string>
+    <string name="listen_together_insecure_server_title">暗号化されていない接続を使用しますか？</string>
+    <string name="listen_together_insecure_server_message">このネットワーク上の通信を監視または改ざんできる第三者が、あなたとしてルームに参加し、再生を変更できる可能性があります。このサーバーは信頼できるネットワーク上でのみ使用してください。</string>
+    <string name="listen_together_server_name">サーバー名</string>
+    <string name="listen_together_server_maintainer">運営者</string>
+    <string name="listen_together_location_poland">ポーランド</string>
+    <string name="listen_together_location_custom">カスタム</string>
+    <string name="listen_together_custom_server_name">カスタムサーバー</string>
+    <string name="listen_together_custom_server_maintainer">ユーザー</string>
+    <string name="listen_together_edit_server">サーバーの詳細を編集</string>
+    <string name="listen_together_connected">接続済み</string>
+    <string name="listen_together_reconnecting">再接続中…</string>
+    <string name="listen_together_disconnected">未接続</string>
+    <string name="listen_together_error">接続エラー</string>
+    <string name="listen_together_room_code">ルームコード</string>
+    <string name="mute">ミュート</string>
+    <string name="unmute">ミュート解除</string>
+    <string name="listen_together_logs">接続ログ</string>
+    <string name="listen_together_no_logs">ログはまだありません</string>
+    <string name="listen_together_auto_approval_joins">参加リクエストを自動承認</string>
+    <string name="listen_together_auto_approval_suggestions">曲の提案を自動承認</string>
+    <string name="listen_together_auto_approval_suggestions_desc">ゲストからの曲の提案を自動で承認し、キューに追加します</string>
+    <string name="listen_together_sync_volume">ホストの音量に同期</string>
+    <string name="listen_together_sync_volume_desc">ゲストの音量をホストの音量レベルに合わせます</string>
+    <string name="listen_together_not_configured">Listen Togetherが設定されていません。「設定」の「連携」にある「Listen Together」でサーバーURLを設定してください。</string>
+    <string name="listen_together_room_created">ルームを作成しました: %1$s</string>
+    <string name="invalid_room_code">無効なルームコードです</string>
+    <string name="connect">接続</string>
+    <string name="approve">承認</string>
+    <string name="reject">拒否</string>
+    <string name="clear">クリア</string>
+    <string name="copy">コピー</string>
+    <string name="not_set">未設定</string>
+    <string name="suggest_to_host">ホストに提案</string>
+    <string name="kick_user">強制退出</string>
+    <string name="listen_together_blocked_users">ブロックしたユーザー</string>
+    <plurals name="listen_together_blocked_users_count">
+        <item quantity="other">%1$d人のユーザーをブロック中</item>
+    </plurals>
+    <string name="listen_together_no_blocked_users">ブロックしたユーザーはいません</string>
+    <string name="unblock">ブロックを解除</string>
     <!-- AI Lyrics Translation -->
+    <string name="ai_provider">プロバイダー</string>
+    <string name="ai_base_url">翻訳モデル</string>
+    <string name="ai_translation_model">翻訳モデル</string>
+    <string name="ai_target_language">翻訳先の言語</string>
+    <string name="ai_deepl_formality">文体の丁寧さ</string>
     <string name="ai_deepl_formality_default">標準</string>
+    <string name="ai_deepl_formality_more">より丁寧</string>
+    <string name="ai_deepl_formality_less">よりくだけた表現</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
+    <string name="recognize_music">曲を認識</string>
+    <string name="listening">聴き取り中…</string>
+    <string name="recognition_history">認識履歴</string>
+    <string name="recognition_notification_no_match">一致する結果が見つかりませんでした</string>
+    <string name="continue_action">続行</string>
     <!-- Discord Integration Redesign -->
+    <string name="discord_button_1">ボタン1</string>
+    <string name="discord_button_2">ボタン2</string>
+    <string name="discord_activity_type">アクティビティの種類</string>
+    <string name="discord_activity_playing">プレイ中</string>
+    <string name="discord_activity_listening">再生中</string>
+    <string name="discord_activity_watching">視聴中</string>
+    <string name="discord_activity_competing">参戦中</string>
+    <string name="discord_activity_name">アクティビティ名</string>
+    <string name="discord_advanced_mode">詳細モード</string>
+    <string name="speed_dial">スピードダイヤル</string>
+    <string name="pin_to_speed_dial">スピードダイヤルに固定</string>
+    <string name="unpin_from_speed_dial">スピードダイヤルの固定を解除</string>
+    <string name="view_podcast">ポッドキャストを表示</string>
+    <string name="auto_playlist">自動プレイリスト</string>
     <!-- Restore confirmation dialog -->
+    <string name="restore_confirm_title">バックアップを復元しますか？</string>
+    <string name="restore_confirm_message">バックアップからアプリデータを復元します。</string>
     <!-- Upload songs -->
+    <string name="uploading">アップロード中…</string>
+    <string name="upload_failed">アップロードに失敗しました</string>
     <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">初めて聴く前に、プライバシーとシステムの権限を設定しましょう。</string>
     <string name="onboarding_welcome_privacy_description">聴き始める前に、プライバシー設定を行いましょう。</string>
@@ -1457,57 +1612,481 @@
     <string name="onboarding_step_of">ステップ %1$d / %2$d</string>
     <string name="onboarding_finish_title">準備が整いました</string>
     <string name="onboarding_finish_description">設定が完了しました。音楽を聴き始めるか、先にアカウントとデータを引き継いでください。</string>
+    <string name="finish">完了</string>
     <string name="onboarding_restore_backup">バックアップから復元</string>
     <string name="onboarding_settings_hint">右上のメニューから「設定」を開いて、Metrolist をカスタマイズできます。</string>
     <string name="onboarding_no_saved_accounts">連携済みのアカウントが見つかりませんでした。</string>
     <string name="onboarding_account_picture">%1$s のプロフィール画像</string>
+    <string name="migrated">移行済み</string>
+    <string name="ready_to_migrate">移行の準備完了</string>
     <!-- Discord Rich Presence (Gateway) -->
+    <string name="discord_logout">ログアウト</string>
+    <string name="discord_logout_message">Discordからログアウトされ、リッチプレゼンスの更新が停止します。</string>
     <!-- Last.fm Activity -->
+    <string name="new_episodes">新着エピソード</string>
+    <string name="episodes_for_later">後で再生するエピソード</string>
+    <string name="downloaded_episodes">ダウンロードしたエピソード</string>
+    <string name="no_subscribed_channels">登録しているチャンネルはありません</string>
+    <string name="no_downloaded_episodes">ダウンロードしたエピソードはありません</string>
     <string name="filter_episodes">エピソード</string>
+    <string name="filter_channels">チャンネル</string>
     <!-- Shared desktop strings -->
     <string name="app_language">アプリの言語</string>
+    <string name="app_language_system">システムに従う</string>
+    <string name="search_placeholder">音楽を検索&#8230;</string>
+    <string name="action_import">インポート</string>
+    <string name="account_user_icon">ユーザー</string>
+    <string name="account_logout_confirm">ログアウトしますか？</string>
+    <string name="account_logout_message">この端末のYouTube Musicアカウントからログアウトします。ダウンロード済みのコンテンツとローカルのコンテンツは引き続き利用できます。</string>
+    <string name="account_sign_in">ログイン</string>
+    <string name="account_logout_webview_failed">ログアウトしましたが、WebViewのログインプロファイルを削除できませんでした。</string>
+    <string name="account_webview_remove_failed">WebViewのログインプロファイルを削除できませんでした。</string>
+    <string name="account_retry_cleanup">クリーンアップを再試行</string>
+    <string name="account_login_with_token">トークンでログイン</string>
+    <string name="account_login_with_token_hint">タップしてトークンを表示・編集</string>
+    <string name="account_downloading_update">v%1$sをダウンロード中</string>
+    <string name="account_downloading_nightly_update">Nightly版の更新をダウンロード中</string>
+    <string name="account_update_available">v%1$sが利用可能</string>
+    <string name="account_nightly_update_available">新しいNightly版が利用可能</string>
+    <string name="cd_playback_position">再生位置</string>
+    <string name="cd_account_menu">アカウントメニュー</string>
+    <string name="playback_error">再生エラー</string>
+    <string name="spotify_login_title">Spotifyにログイン</string>
+    <string name="spotify_login_unavailable">Spotifyログインを利用できません</string>
+    <string name="webview_runtime_unavailable">組み込みブラウザを起動できませんでした。Microsoft Edge WebView2 Runtimeをインストールまたは修復してから、Metrolistを再起動してください。</string>
+    <string name="spotify_session_read_failed">Spotifyのセッションを読み取れませんでした。</string>
+    <string name="spotify_session_sign_in">続行するにはSpotifyにログインしてください</string>
+    <string name="spotify_login_sign_in">Spotifyログイン</string>
+    <string name="spotify_login_ready">Spotifyのログイン画面を開く準備ができました。</string>
+    <string name="spotify_login_waiting">Spotifyへのログインを待機しています&#8230;</string>
+    <string name="spotify_login_open">ログイン画面を表示中</string>
+    <string name="spotify_login_button">Spotifyログインを開く</string>
+    <string name="spotify_import_picker_title">Spotifyプレイリストを選択</string>
+    <string name="spotify_import_picker_description">1つのプレイリストを選択すると既存の追加先に追加し、複数選択するとそれぞれ別々に作成します。</string>
+    <string name="spotify_import_selected_count">%1$d件選択中</string>
+    <string name="spotify_import_playlist_label">Spotifyプレイリスト</string>
+    <string name="spotify_import_review">確認 (%1$d)</string>
+    <string name="spotify_import_limit_warning">Spotifyからのインポートは、各プレイリストの最初の5,000件までに制限されています。</string>
+    <string name="spotify_import_choose_destination">インポート先を選択</string>
+    <string name="spotify_import_destination_description">同期されるYouTube Musicプレイリストを新規作成するか、編集可能なプレイリストにこれらの曲を追加します。</string>
+    <string name="spotify_import_create_new_playlist">新しいYouTube Musicプレイリストを作成</string>
+    <string name="spotify_import_create_new_local_playlist">新しいローカルプレイリストを作成</string>
+    <string name="spotify_import_existing_playlists">既存のプレイリスト</string>
+    <string name="spotify_import_loading_library">Spotifyライブラリを読み込んでいます</string>
+    <string name="spotify_import_loading_playlists">Spotifyプレイリストを読み込んでいます</string>
+    <string name="spotify_import_error_no_playlists">プレイリストが見つかりませんでした。</string>
+    <string name="spotify_import_error_sign_in_failed">Spotifyへのサインインに失敗しました。</string>
+    <string name="spotify_import_error_load_playlists">選択したSpotifyプレイリストを読み込めませんでした。</string>
+    <string name="spotify_import_error_no_matched_songs">このプレイリストから一致する曲が見つかりませんでした。</string>
+    <string name="spotify_import_error_import_failed">Spotifyプレイリストのインポートに失敗しました。</string>
+    <plurals name="spotify_import_skipped_playlists">
+        <item quantity="other">インポート可能な曲がない%1$d件のSpotifyプレイリストをスキップしました。</item>
+    </plurals>
+    <string name="spotify_import_imported_all">%1$d件のSpotifyプレイリスト（%2$d曲）をインポートしました。</string>
+    <string name="spotify_import_imported_partial">%1$d/%2$d件のプレイリスト（%3$d曲）をインポートしました。%4$d件が失敗しました。</string>
+    <string name="spotify_import_imported_none">選択したSpotifyプレイリストを1件もインポートできませんでした。</string>
+    <string name="spotify_import_canceled">%1$d/%2$d件のプレイリストを処理した後にSpotifyインポートをキャンセルしました。</string>
+    <string name="spotify_import_all_already_in_destination">一致した曲はすべて移行先のプレイリストにすでに含まれていました。</string>
+    <string name="spotify_import_alert_title">Spotifyインポート</string>
     <!-- Shared settings UI -->
+    <string name="settings_localization">言語と地域</string>
+    <string name="settings_content_language">デフォルトのコンテンツ言語</string>
+    <string name="settings_content_country">デフォルトのコンテンツの地域</string>
+    <string name="settings_layouts">レイアウト</string>
+    <string name="settings_app_layout">アプリのレイアウト</string>
+    <string name="settings_layout_canvas">キャンバス</string>
+    <string name="settings_layout_stage">ステージ</string>
+    <string name="settings_floating_search">フローティング検索</string>
+    <string name="settings_floating_search_description">スポットライト形式のポップアップで検索を開きます</string>
+    <string name="settings_system_window_frame">システムのウィンドウフレーム</string>
+    <string name="settings_system_window_frame_description">カスタム装飾の代わりにシステムのウィンドウフレームを使用します。再起動が必要です。</string>
+    <string name="settings_disable_wayland_fix">Waylandのスケーリング修正を無効にする</string>
+    <string name="settings_disable_wayland_fix_description">Waylandセッションの自動スケーリング検出をオフにします。再起動が必要です。</string>
+    <string name="settings_crop_album_art">アルバムアートを切り抜く</string>
+    <string name="settings_crop_album_art_description">プレーヤーの画面に合わせてアルバムアートワークを切り抜きます</string>
+    <string name="settings_solid">単色</string>
+    <string name="settings_swap_player_controls">プレーヤーボタンと曲情報を入れ替える</string>
+    <string name="settings_swap_player_controls_description">プレーヤーの操作ボタンを中央に、曲情報を左側に配置します</string>
+    <string name="settings_artist_sources">アーティストのアートワーク取得元</string>
+    <string name="settings_artist_icon_source">アーティストアイコンの取得元</string>
+    <string name="settings_artist_banner_source">アーティストバナーの取得元</string>
+    <string name="settings_artist_source_custom">カスタム</string>
+    <string name="settings_seconds_value">%1$d 秒</string>
+    <string name="settings_playback_speed_locked_listen_together">Listen Togetherの利用中は再生速度が固定されます</string>
+    <string name="settings_diagnostic_logging">診断ログの記録</string>
+    <string name="settings_diagnostic_logging_description">アプリの診断情報をローカルのログファイルに保存します</string>
+    <string name="settings_view_application_logs">アプリのログを表示</string>
+    <string name="settings_open_log_folder">ログフォルダーを開く</string>
+    <string name="settings_theme_color">テーマカラー</string>
+    <string name="settings_theme_color_description">アプリのカラーパレット生成に使用する色を選択します</string>
+    <string name="settings_color_hex">16進カラーコード（Hex）</string>
+    <string name="settings_home_sections">ホームのセクション</string>
+    <string name="settings_home_sections_description">ホーム画面に表示するセクションを選択します</string>
+    <string name="settings_home_section_items">%1$d件の項目</string>
+    <string name="settings_home_section_dynamic">ホーム画面の動的セクション</string>
     <!-- macOS Application Menu Bar strings -->
+    <string name="menu_file">ファイル</string>
+    <string name="menu_edit">編集</string>
     <string name="menu_controls">操作</string>
+    <string name="menu_account">アカウント</string>
+    <string name="menu_view">表示</string>
+    <string name="menu_window">ウィンドウ</string>
+    <string name="menu_help">ヘルプ</string>
+    <string name="menu_reload">再読み込み</string>
+    <string name="menu_close_window">ウィンドウを閉じる</string>
+    <string name="menu_undo">元に戻す</string>
+    <string name="menu_redo">やり直す</string>
+    <string name="menu_cut">切り取り</string>
+    <string name="menu_copy">コピー</string>
+    <string name="menu_paste">貼り付け</string>
+    <string name="menu_select_all">すべて選択</string>
+    <string name="menu_play">再生</string>
+    <string name="menu_pause">一時停止</string>
+    <string name="menu_next">次へ</string>
+    <string name="menu_previous">前へ</string>
+    <string name="menu_seek_forward">早送り</string>
+    <string name="menu_seek_backward">巻き戻し</string>
+    <string name="menu_shuffle">シャッフル</string>
+    <string name="menu_repeat">リピート</string>
+    <string name="menu_repeat_off">オフ</string>
+    <string name="menu_repeat_all">すべて</string>
+    <string name="menu_repeat_one">1曲</string>
+    <string name="menu_increase_volume">音量を上げる</string>
+    <string name="menu_decrease_volume">音量を下げる</string>
+    <string name="menu_mute">ミュート</string>
+    <string name="menu_unmute">ミュート解除</string>
+    <string name="menu_switch_account">アカウントを切り替え…</string>
+    <string name="menu_sign_out">ログアウト</string>
+    <string name="menu_sign_in">ログイン…</string>
+    <string name="menu_show_lyrics">歌詞を表示</string>
+    <string name="menu_hide_lyrics">歌詞を非表示</string>
+    <string name="menu_show_playing_next">次に再生を表示</string>
+    <string name="menu_hide_playing_next">次に再生を非表示</string>
+    <string name="menu_fullscreen_player">フルスクリーンプレーヤー</string>
+    <string name="menu_library">ライブラリ</string>
+    <string name="menu_enter_full_screen">フルスクリーンにする</string>
+    <string name="menu_exit_full_screen">フルスクリーンを解除</string>
+    <string name="menu_minimize">最小化</string>
+    <string name="menu_zoom">拡大/縮小</string>
+    <string name="menu_miniplayer">ミニプレーヤー</string>
+    <string name="menu_keyboard_shortcuts">キーボードショートカット</string>
+    <string name="menu_application_logs">アプリケーションログ</string>
+    <string name="menu_report_issue">問題を報告…</string>
+    <string name="menu_about_metrolist">Metrolistについて</string>
+    <string name="menu_song">曲</string>
+    <string name="menu_stop">停止</string>
+    <string name="menu_go_to_current_song">再生中の曲へ移動</string>
+    <string name="menu_set_volume_maximum">音量を最大にする</string>
+    <string name="menu_set_volume_minimum">音量を最小にする</string>
+    <string name="menu_shuffle_on">オン</string>
+    <string name="menu_shuffle_off">オフ</string>
+    <string name="menu_back">戻る</string>
+    <string name="menu_forward">進む</string>
+    <string name="menu_new_playlist">新しいプレイリスト</string>
+    <string name="menu_add_to_playlist">プレイリストに追加</string>
+    <string name="menu_share">共有</string>
+    <string name="menu_copy_link">リンクをコピー</string>
+    <string name="menu_create_station">ラジオを作成</string>
+    <string name="menu_play_next">次に再生</string>
+    <string name="menu_add_to_queue">キューに追加</string>
+    <string name="menu_show_artist_in_library">ライブラリでアーティストを表示</string>
+    <string name="menu_show_album_in_library">ライブラリでアルバムを表示</string>
+    <string name="menu_show_in_youtube_music">YouTube Musicで表示</string>
+    <string name="menu_love_song">高評価した曲に追加</string>
+    <string name="menu_unlove_song">高評価した曲から削除</string>
+    <string name="menu_download">ダウンロード</string>
+    <string name="menu_remove_download">ダウンロードを削除</string>
+    <string name="menu_history">履歴</string>
     <!-- Desktop: player / sleep timer -->
+    <string name="sleep_timer_end_of_song">曲の終了時</string>
+    <string name="sign_in_to_add_playlists">プレイリストに追加するにはログインしてください</string>
+    <string name="sign_in">ログイン</string>
+    <string name="stats_for_nerds">詳細統計情報</string>
+    <string name="copy_debug_info">デバッグ情報をコピー</string>
+    <string name="copy_url_at_current_time">現在の再生位置のURLをコピー</string>
+    <string name="offset_ms">%1$d ミリ秒</string>
+    <string name="retry_cleanup">クリーンアップを再試行</string>
+    <string name="windows_login_helper">Windows ログインヘルパー</string>
+    <string name="start_login_process">ログインを開始</string>
+    <string name="complete_sign_in">ログインを完了</string>
+    <string name="youtube_login_webview_unwritable">WebViewのデータディレクトリに書き込めないため、YouTubeログインを開始できません。</string>
+    <string name="discord_login_webview_unwritable">WebViewのデータディレクトリに書き込めないため、Discordログインを開始できません。</string>
+    <string name="confirm_delete_stored_audio">選択した保存済み音声ファイルが削除されます。</string>
+    <string name="clear_collection_confirm">%1$sを削除しますか？</string>
+    <string name="confirm_clear_collection">このコレクション内の保存済み音声ファイルがすべて削除されます。</string>
+    <string name="logout">ログアウト</string>
+    <string name="library">ライブラリ</string>
+    <string name="lyrics">歌詞</string>
+    <string name="error">エラー</string>
+    <string name="start">開始</string>
+    <plurals name="remove_songs_from_device_confirm">
+        <item quantity="other">この端末から%1$d曲を削除しますか？</item>
+    </plurals>
     <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
+    <string name="server_logs">サーバーログ</string>
+    <string name="server_logs_desc">デバッグ・接続のログ</string>
+    <string name="username_to_block">ブロックするユーザー名</string>
     <!-- Desktop: storage settings -->
+    <string name="enable_song_cache">曲のキャッシュ</string>
+    <string name="enable_song_cache_desc">再生中に曲を自動でキャッシュします</string>
     <!-- Desktop: application logs -->
+    <string name="app_logs">アプリログ</string>
+    <string name="no_logs_available">利用可能なログはありません</string>
+    <string name="export_logs">ログをエクスポート</string>
     <!-- Desktop: backup & restore -->
+    <string name="create_backup">バックアップを作成</string>
+    <string name="create_backup_desc">すべての設定、アカウント、認証情報、ライブラリデータをエクスポートします</string>
+    <string name="restore_backup">バックアップを復元</string>
+    <string name="restore_backup_desc">Android版またはデスクトップ版のMetrolistバックアップをインポートして再起動します</string>
+    <string name="sensitive_backup">機密情報を含むバックアップ</string>
+    <string name="restore_backup_confirm">バックアップを復元しますか？</string>
+    <string name="restore">復元</string>
+    <string name="restoring_backup">バックアップを復元しています…\nMetrolistは自動的に再起動します。</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
+    <string name="hidden_items_count">非表示の項目 (%1$d)</string>
+    <string name="hidden_library_items">非表示のライブラリ項目</string>
+    <string name="delete_playlist_confirm">プレイリストを削除しますか？</string>
     <!-- Desktop: Listen Together -->
+    <string name="join_room">ルームに参加</string>
     <!-- Desktop: onboarding -->
+    <string name="privacy_policy">プライバシーポリシーを読む</string>
+    <string name="log_in">ログイン</string>
+    <string name="restore_from_backup">バックアップから復元</string>
     <string name="onboarding_backup_picker_title">Metrolist のバックアップを復元</string>
     <string name="onboarding_backup_picker_error">バックアップ選択画面を開けませんでした: %1$s</string>
     <string name="onboarding_backup_restore_failed">復元に失敗しました: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
+    <string name="edit_sidebar">サイドバーを編集</string>
+    <string name="exit_fullscreen">フルスクリーンを終了</string>
+    <string name="fullscreen">フルスクリーン</string>
+    <string name="go_back">戻る</string>
+    <string name="go_forward">進む</string>
+    <string name="search_music">音楽を検索</string>
+    <string name="clear_search">検索をクリア</string>
+    <string name="remove_from_search_history">%1$sを検索履歴から削除</string>
     <string name="downloading">ダウンロード中</string>
+    <string name="downloading_count">ダウンロード中 (%1$d)</string>
+    <string name="queued">待機中</string>
+    <string name="stop_downloading">ダウンロードを停止</string>
+    <string name="drag_to_reorder_x">ドラッグして%1$sを並べ替え</string>
+    <string name="close_fullscreen_player">フルスクリーンプレーヤーを閉じる</string>
+    <string name="exit_expanded_mode">拡大モードを終了</string>
+    <string name="close_search">検索を閉じる</string>
+    <string name="search_for_music">音楽を検索…</string>
+    <string name="close_video_fullscreen">動画のフルスクリーン表示を閉じる</string>
+    <string name="switch_to_audio">音声に切り替え</string>
+    <string name="switch_to_video">動画に切り替え</string>
+    <string name="prefer_word_synced_lyrics">単語同期歌詞を優先</string>
+    <string name="prefer_word_synced_lyrics_description">行同期歌詞やプレーン歌詞を使用する前に、有効なソースから単語タイミングを検索します</string>
+    <string name="thumbnail">サムネイル</string>
+    <string name="miniplayer">ミニプレーヤー</string>
+    <string name="pin_miniplayer_on_hyprland">ワークスペース間でミニプレーヤーを常に表示</string>
+    <string name="pin_miniplayer_on_hyprland_description">次回ミニプレーヤーを開くときに、Hyprland上でフローティングウィンドウを固定します</string>
+    <string name="no_track_playing">再生していません</string>
+    <string name="enter_focus_mode">フォーカスモードに入る</string>
+    <string name="close_miniplayer">ミニプレーヤーを閉じる</string>
+    <string name="exit_focus_mode">フォーカスモードを終了</string>
+    <string name="more_options_for">%1$s のその他のオプション</string>
+    <string name="keyboard_shortcuts_sheet">キーボードショートカット一覧</string>
+    <string name="keyboard_shortcuts">キーボードショートカット</string>
+    <string name="press_x_or_esc_to_dismiss">%1$s ` または Esc で閉じます</string>
+    <string name="search_shortcuts">ショートカットを検索…</string>
+    <string name="no_shortcuts_matching">「%1$s」に一致するショートカットはありません</string>
+    <string name="or">または</string>
+    <string name="no_lyrics_for_this_track">この曲の歌詞はありません</string>
     <!-- Desktop: keyboard shortcuts sheet -->
+    <string name="shortcuts_playback">再生</string>
+    <string name="shortcuts_volume">音量</string>
+    <string name="shortcuts_music_video">ミュージックビデオ</string>
+    <string name="shortcuts_navigation_interface">ナビゲーション&amp;画面操作</string>
+    <string name="shortcut_play_pause">再生 / 一時停止</string>
+    <string name="shortcut_seek_backward_forward">5秒戻る / 進む</string>
+    <string name="shortcut_jump_percent" formatted="false">0\u0025 – 90\u0025 に移動</string>
+    <string name="shortcut_next_track">次の曲</string>
+    <string name="shortcut_previous_track">前の曲</string>
+    <string name="shortcut_toggle_shuffle">シャッフルの切り替え</string>
+    <string name="shortcut_cycle_repeat">リピートモードの切り替え</string>
+    <string name="shortcut_volume_up_down">音量を 10\u0025 上げる / 下げる</string>
+    <string name="shortcut_volume_step">音量を段階的に上げる / 下げる</string>
+    <string name="shortcut_mute_unmute">ミュート / ミュート解除</string>
+    <string name="shortcut_toggle_video">動画モード / ビューアーの切り替え</string>
+    <string name="shortcut_toggle_fullscreen_video">動画のフルスクリーン切り替え</string>
+    <string name="shortcut_toggle_captions">文字起こし / 字幕の切り替え</string>
+    <string name="shortcut_open_search">検索を開く</string>
+    <string name="shortcut_toggle_lyrics">歌詞パネル / ドロワーの切り替え</string>
+    <string name="shortcut_toggle_queue">キューパネル / ドロワーの切り替え</string>
+    <string name="shortcut_toggle_device_connect">デバイス接続パネルの切り替え</string>
+    <string name="shortcut_open_settings">設定を開く</string>
+    <string name="shortcut_toggle_shortcuts">ショートカット一覧の切り替え</string>
+    <string name="shortcut_developer_log">開発者ログビューアー</string>
+    <string name="shortcut_dismiss_dialogs">ダイアログや全画面を非表示 / 閉じる</string>
     <!-- Desktop player & lyrics menu -->
+    <string name="add_romanization_below_lyrics">歌詞の下にローマ字表記を追加</string>
+    <string name="allow_song_to_be_liked_again">この曲を再び高評価できるようにする</string>
+    <string name="display_gaps_between_sections">歌詞のセクション間の間隔を表示します</string>
+    <string name="downloading_percent">ダウンロード中… %1$d%2$s</string>
+    <string name="follow_agent_positioning_hints">パートの配置ヒントに従います</string>
+    <string name="hide_lyrics">歌詞を非表示</string>
+    <string name="hide_queue">キューを非表示</string>
+    <string name="lyrics_menu">歌詞メニュー</string>
+    <string name="make_available_offline">オフラインで再生できるようにする</string>
+    <string name="media_details">メディアの詳細</string>
+    <string name="no_provider_results_found">プロバイダーの結果が見つかりません</string>
     <string name="remove_from_playlist">プレイリストから削除</string>
+    <string name="remove_from_saved_podcasts">保存済みポッドキャストから削除</string>
+    <string name="romanize_track">曲をローマ字表記にする</string>
+    <string name="save_podcast">ポッドキャストを保存</string>
+    <string name="select_to_cancel">選択してキャンセル</string>
+    <string name="show_interval_indicator">間隔インジケーター</string>
+    <string name="show_lyrics">歌詞を表示</string>
+    <string name="show_queue">キューを表示</string>
+    <string name="sleep_label">スリープ</string>
+    <string name="stopping_after_current_song">現在の曲の後に停止</string>
+    <string name="stop_music_after_set_time">指定した時間後に音楽を停止</string>
     <string name="unsubscribe">登録解除</string>
     <!-- Desktop media details dialog -->
+    <string name="detail_add_token">追加トークン</string>
+    <string name="detail_available">利用可能</string>
+    <string name="detail_in_library">ライブラリ内</string>
+    <string name="detail_remove_token">削除トークン</string>
+    <string name="dislike_this_song_on_youtube_music">YouTube Musicでこの曲を低評価にする</string>
+    <string name="technical_information">技術情報</string>
     <!-- Desktop queue / context menu descriptions -->
+    <string name="song_count_with_hidden">%1$s、%2$s</string>
+    <plurals name="n_hidden_song">
+        <item quantity="other">%1$d曲非表示</item>
+    </plurals>
+    <plurals name="n_song">
+        <item quantity="other">%1$d曲</item>
+    </plurals>
     <!-- Desktop: misc additions for i18n -->
+    <string name="app_data">アプリデータ</string>
+    <string name="backup_picker_title">Metrolistのバックアップを復元</string>
+    <string name="create_backup_dialog_title">Metrolistのバックアップを作成</string>
+    <string name="backup_created">バックアップを作成しました</string>
+    <string name="backup_failed">バックアップに失敗しました: %1$s</string>
+    <string name="could_not_open_file_picker">ファイルピッカーを開けませんでした: %1$s</string>
+    <string name="restore_replaces_data">現在の設定、認証情報、アカウント、ライブラリデータが置き換わります。Metrolistは自動的に再起動します。</string>
+    <string name="create_backup_countdown">バックアップを作成 (%1$d)</string>
     <!-- Desktop: Listen Together settings -->
+    <string name="listen_together_how_it_works">仕組み</string>
+    <string name="listen_together_how_it_works_body">友達と同期して音楽を聴けます。ホストが再生を操作し、ゲストは自動的に追従します。</string>
+    <string name="listen_together_how_it_works_bullets">• ルームを作成してホストになります\n• ルームコードを友達に共有します\n• ゲストはルームコードを使って参加できます\n• 再生を操作できるのはホストのみです</string>
+    <string name="remove_server">サーバーを削除</string>
     <!-- Desktop: integrations overlay -->
+    <string name="discord_disconnected">切断済み</string>
+    <string name="discord_logged_in">ログイン済み</string>
+    <string name="lastfm_logged_in_as">%1$sとしてログイン中</string>
+    <string name="lastfm_scrobble_percentage">割合: %1$d%2$s</string>
+    <string name="lastfm_invalid_credentials">ユーザー名またはパスワードが無効です。Last.fmの認証情報を確認してください。</string>
+    <string name="lastfm_session_expired_title">Last.fmのログインが無効です</string>
+    <string name="lastfm_session_expired">Last.fmに再ログイン</string>
+    <string name="lastfm_session_expired_description">Last.fmのログインが無効になりました。再生記録は保存され、ログイン後に送信されます。</string>
+    <string name="lastfm_login_session_invalid">無効なセッション応答</string>
+    <string name="listenbrainz_description">ListenBrainzを接続してScrobble設定を調整します</string>
+    <string name="listenbrainz_connected_as">%1$sとして接続済み</string>
+    <string name="update_downloading_manager">更新マネージャーをダウンロード中</string>
+    <string name="update_failed">更新に失敗しました</string>
+    <string name="listenbrainz_connect_failed">接続に失敗しました</string>
     <!-- Desktop: history screen -->
     <!-- Desktop: artist screen -->
+    <string name="monthly_audience_short">月間視聴者</string>
     <string name="top_tracks">人気の曲</string>
     <string name="radio">ラジオ</string>
+    <string name="artist_actions">アーティストの操作</string>
     <!-- Desktop: library screen -->
+    <string name="create_playlist_dialog_title">プレイリストを作成</string>
+    <string name="playlist_create_action">作成</string>
     <!-- Desktop: local playlist screens -->
+    <string name="liked_songs_title">高評価した曲</string>
+    <string name="liked_songs_subtitle">お気に入りの曲</string>
+    <string name="liked_songs_empty">高評価した曲はありません</string>
+    <string name="liked_songs_empty_hint">高評価した曲はここに表示されます。\n曲のハートアイコンをタップして高評価した曲に追加してください。</string>
+    <string name="top_playlist_title">マイトップ100</string>
+    <string name="top_playlist_subtitle">再生履歴をもとに作成</string>
+    <string name="top_playlist_empty">まだ曲がありません</string>
+    <string name="top_playlist_empty_hint">音楽を再生するとマイトップ100が作成されます。</string>
+    <string name="downloaded_songs_title">ダウンロードした曲</string>
+    <string name="downloaded_songs_subtitle">オフラインで再生可能</string>
+    <string name="downloaded_songs_empty">ダウンロードした曲はありません</string>
+    <string name="downloaded_songs_empty_hint">曲のダウンロードボタンをクリックして、オフライン再生用に保存してください。</string>
+    <string name="cached_songs_title">キャッシュされた曲</string>
+    <string name="cached_songs_subtitle">ストリーミング中に%1$s MBキャッシュ済み</string>
+    <string name="cached_songs_empty">キャッシュされた曲はありません</string>
+    <string name="cached_songs_empty_hint">再生中にキャッシュされた曲はここに表示されます。</string>
+    <string name="uploaded_songs_title">アップロードした曲</string>
+    <string name="uploaded_songs_subtitle">YouTube Musicにアップロードした曲</string>
+    <string name="uploaded_songs_empty">アップロードした曲はありません</string>
+    <string name="uploaded_songs_empty_hint">YouTube Musicにアップロードした曲はここに表示されます。</string>
+    <string name="upload_action">アップロード</string>
+    <string name="uploading_action">アップロード中</string>
+    <string name="menu">メニュー</string>
+    <string name="remove_from_device_desc">端末から削除</string>
     <!-- Desktop: podcast screen -->
+    <string name="podcast_actions">ポッドキャストの操作</string>
+    <string name="no_episode_description">このエピソードの説明はありません。</string>
+    <plurals name="episode_duration_hours">
+        <item quantity="other">%1$d 時間</item>
+    </plurals>
+    <plurals name="episode_duration_minutes">
+        <item quantity="other">%1$d 分</item>
+    </plurals>
     <!-- Desktop: overlay scaffold -->
     <!-- Desktop: tray menu / system (limited: requires @Composable) -->
+    <string name="tray_unknown">不明</string>
+    <string name="tray_unknown_title">不明なタイトル</string>
+    <string name="tray_by">アーティスト: %1$s</string>
+    <string name="tray_tooltip_playing">再生中: %1$s • %2$s</string>
+    <string name="tray_tooltip_paused">一時停止中: %1$s • %2$s</string>
+    <string name="window_title_now_playing">%1$s • %2$s</string>
+    <string name="tray_pause">一時停止</string>
+    <string name="tray_play">再生</string>
+    <string name="tray_next_track">次の曲</string>
+    <string name="tray_previous_track">前の曲</string>
+    <string name="tray_hide_window">ウィンドウを非表示</string>
+    <string name="tray_show_window">ウィンドウを表示</string>
+    <string name="desktop_minimize_to_tray">トレイに最小化</string>
+    <string name="desktop_minimize_to_tray_desc">ウィンドウを閉じると、代わりにMetrolistをトレイに最小化します</string>
+    <string name="desktop_tray_toggle_on_click">トレイクリックで表示・非表示を切り替え</string>
+    <string name="desktop_tray_toggle_on_click_desc">トレイアイコンを左クリックするとMetrolistのウィンドウを開閉します</string>
+    <string name="desktop_tray_toggle_on_click_desc_mac">トレイアイコンを右クリックするとMetrolistのウィンドウを開閉します</string>
+    <string name="desktop_show_taskbar_progress">タスクバーに再生進捗を表示</string>
+    <string name="desktop_show_taskbar_progress_desc">タスクバーアイコンに現在の曲の進行状況を表示します</string>
+    <string name="tray_show_miniplayer">ミニプレーヤーを表示</string>
+    <string name="tray_hide_miniplayer">ミニプレーヤーを非表示</string>
+    <string name="tray_settings">設定</string>
+    <string name="tray_quit_metrolist">Metrolistを終了</string>
     <!-- Desktop: Discord login -->
+    <string name="sign_in_discord">Discordにログイン</string>
+    <string name="discord_continue_in_browser">ブラウザでDiscordへのログインを続けてください。完了したらMetrolistに戻ってください。</string>
+    <string name="discord_open_browser_again">もう一度開く</string>
+    <string name="discord_browser_open_failed">ブラウザを開けませんでした。もう一度開いてみてください。</string>
+    <string name="discord_sign_in_unavailable">Discordログインを利用できません</string>
     <!-- Desktop: YouTube login -->
+    <string name="sign_in_youtube_music">YouTube Musicにログイン</string>
+    <string name="webview_cleanup_failed">WebViewのログインプロファイルを削除できませんでした。</string>
+    <string name="clearing_signin_session">未完了のログインセッションを削除しています…</string>
+    <string name="signin_cleanup_failed">ログインセッションの削除に失敗しました。</string>
+    <string name="channel_switch_unavailable">チャンネルの切り替えを利用できません</string>
+    <string name="channel_switch_recovery_hint">YouTubeチャンネルを読み込めませんでした。もう一度ログインしてセッションを更新してから、チャンネルを選択してください。</string>
+    <string name="channel_switch_sign_in_again">もう一度ログイン</string>
+    <string name="channel_switch_browse_hint">YouTube Musicのページでプロフィール画像メニューを開いてチャンネルを選び、「%1$s」を選択してください。</string>
+    <string name="youtube_signin_unavailable">YouTubeログインを利用できません</string>
+    <string name="ready_to_start_login">ログインを開始する準備ができました。</string>
+    <string name="launching_external_login">外部ログインウィンドウを起動しています…</string>
+    <string name="login_helper_not_found">エラー: ヘルパーが見つかりませんでした。リソースおよびフォールバックパスを検索しました。</string>
+    <string name="login_successful_syncing">ログインしました。同期しています…</string>
+    <string name="login_window_closed_unfinished">完了する前にログインウィンドウが閉じられました。</string>
+    <string name="login_window_closed_or_failed">ログインウィンドウが閉じられたか、失敗しました。</string>
+    <string name="login_webview2_unavailable">このコンピューターにMicrosoft Edge WebView2がないかブロックされているため、ログインウィンドウを開けません。代わりにトークンログインを使用してサインインしてください。</string>
+    <string name="login_helper_failed">ヘルパーが失敗しました: %1$s</string>
     <!-- Desktop: Listen Together -->
     <!-- Desktop: Storage settings -->
+    <string name="default_app_storage">デフォルトのアプリストレージ</string>
     <!-- Shared UI components -->
     <!-- Playback errors -->
     <!-- Desktop state / cache / update / sidebar / logs -->
