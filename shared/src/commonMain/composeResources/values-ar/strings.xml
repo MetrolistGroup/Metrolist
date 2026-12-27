@@ -715,7 +715,33 @@
     <string name="legacy_recovery_export_desc">احفظ المكتبة التي تعذّر نقلها من الإصدار 13 كملف نسخة احتياطية. استعد ذلك الملف لمحاولة النقل مرة أخرى.</string>
     <string name="legacy_recovery_export_success">صُدّرت المكتبة القديمة</string>
     <string name="legacy_recovery_export_failed">تعذّر تصدير المكتبة القديمة</string>
+    <string name="foreign_import_success">تم استيراد %1$d أغنية و%2$d إعجاب و%3$d قائمة تشغيل و%4$d تشغيل</string>
+    <string name="foreign_import_unsupported">هذا الملف ليس نسخة احتياطية من تطبيق موسيقى مدعوم</string>
     <string name="foreign_import_error_generic">تعذّر استيراد النسخة الاحتياطية</string>
+    <string name="backup_sensitive_title">نسخة احتياطية حساسة</string>
+    <string name="backup_sensitive_message">تحتوي النسخ الاحتياطية على مفاتيح API وبيانات اعتماد الحساب وملفات تعريف الارتباط ورموز الجلسة ومعلومات حساسة أخرى. أي شخص يملك هذا الملف يمكنه الوصول إلى حساباتك. احفظه بأمان ولا تشاركه أبدًا.</string>
+    <string name="restore_in_progress">جارٍ استعادة نسختك الاحتياطية…
+سيعيد Metrolist التشغيل تلقائيًا.</string>
+    <string name="scrobble_tap_to_disconnect">اضغط للفصل</string>
+    <string name="scrobble_enable">التسجيل في الخدمات</string>
+    <string name="scrobble_now_playing">تحديثات «قيد التشغيل»</string>
+    <string name="scrobble_connecting">جارٍ الاتصال…</string>
+    <string name="scrobble_connection_failed">فشل الاتصال</string>
+    <string name="scrobble_delay">تأخير التسجيل</string>
+    <string name="scrobble_delay_description">نسبة من مدّة الأغنية للانتظار قبل التسجيل</string>
+    <string name="scrobble_min_duration_description">أقل مدّة للمقطع بالثواني ليُسجَّل</string>
+    <string name="scrobble_max_delay">أقصى تأخير</string>
+    <string name="scrobble_max_delay_description">أقصى عدد ثوانٍ قبل التسجيل القسري</string>
+    <string name="lastfm_connect_account">اربط حسابك في Last.fm</string>
+    <string name="lastfm_enable_description">سجّل المقاطع المشغّلة في حسابك على Last.fm</string>
+    <string name="lastfm_now_playing_description">أظهر المقطع المشغّل حاليًا على Last.fm</string>
+    <string name="lastfm_connect_title">ربط Last.fm</string>
+    <string name="lastfm_connect_description">أدخل بيانات حسابك في Last.fm لتفعيل التسجيل</string>
+    <string name="listenbrainz_connect_token">الاتصال برمز مستخدم ListenBrainz</string>
+    <string name="listenbrainz_enable_description">أرسل المقاطع المشغّلة إلى ListenBrainz</string>
+    <string name="listenbrainz_now_playing_description">أظهر المقطع المشغّل حاليًا على ListenBrainz</string>
+    <string name="listenbrainz_connect_title">ربط ListenBrainz</string>
+    <string name="listenbrainz_user_token">رمز المستخدم</string>
     <string name="fetched_lyrics">الكلمات المجلوبة</string>
     <string name="clear_fetched_lyrics">مسح الكلمات المجلوبة</string>
     <string name="clear_fetched_lyrics_description">أعد جلب الكلمات من مصادرك الحالية. تبقى كلماتك التي أدخلتها والكلمات التي اخترتها لأغنية وإزاحات الكلمات.</string>
@@ -733,9 +759,51 @@
     <string name="listenbrainz_server_url">عنوان URL للخادم</string>
     <string name="listenbrainz_server_url_description">اتركه فارغًا لـ ListenBrainz. لخادم متوافق مثل Koito، أدخل عنوان API الخاص به.</string>
     <string name="listenbrainz_invalid_server_url">أدخل عنوان http أو https</string>
+    <string name="scrobble_create_account">إنشاء حساب</string>
+    <string name="scrobbling">التسجيل</string>
+    <string name="scrobble_connected_as">متصل باسم %1$s</string>
+    <string name="sonosphere_enable_description">أرسل المقاطع المشغّلة إلى Sonosphere</string>
+    <string name="sonosphere_now_playing_description">أظهر المقطع المشغّل حاليًا على Sonosphere</string>
+    <string name="sonosphere_connect_token">الاتصال برمز Sonosphere</string>
+    <string name="sonosphere_connect_description">أنشئ رمزًا في Sonosphere ضمن Settings ثم Applications</string>
+    <string name="sonosphere_connect_title">ربط Sonosphere</string>
+    <string name="sonosphere_token">الرمز</string>
+    <string name="teal_enable_description">احفظ المقاطع المشغّلة في حساب Atmosphere الخاص بك لـ teal.fm</string>
+    <string name="teal_now_playing_description">أظهر المقطع المشغّل حاليًا على teal.fm</string>
+    <string name="teal_connect_account">اربط حساب Atmosphere</string>
+    <string name="teal_connect_description">سجّل الدخول بمعرّفك وكلمة مرور تطبيق</string>
+    <string name="teal_connect_title">ربط teal.fm</string>
+    <string name="teal_handle">المعرّف</string>
+    <string name="teal_app_password">كلمة مرور التطبيق</string>
+    <string name="teal_public_notice">يحفظ teal.fm تشغيلاتك في حسابك حيث يستطيع أي شخص رؤيتها.</string>
+    <string name="teal_invalid_credentials">تحقّق من معرّفك وكلمة مرور التطبيق</string>
+    <string name="restore_database_incompatible">تستخدم هذه النسخة إصدار قاعدة البيانات %1$d، لكن التطبيق يدعم حتى الإصدار %2$d. حدّث Metrolist وحاول مرة أخرى.</string>
+    <string name="restore_failed_detail">تعذّرت استعادة النسخة الاحتياطية أثناء %1$s.
+
+السبب: %2$s</string>
+    <string name="restore_error_unknown">لا تفاصيل إضافية متاحة.</string>
+    <string name="restore_stage_reading_backup">قراءة ملف النسخة الاحتياطية</string>
+    <string name="restore_stage_reading_settings">قراءة الإعدادات القديمة</string>
+    <string name="restore_stage_validating_database">التحقّق من قاعدة بيانات النسخة الاحتياطية</string>
+    <string name="restore_stage_converting_database">تحويل قاعدة البيانات القديمة</string>
+    <string name="restore_stage_stopping_app">تهيئة التطبيق للاستعادة</string>
+    <string name="restore_stage_installing_database">تثبيت قاعدة البيانات المستعادة</string>
+    <string name="restore_stage_verifying_database">فتح قاعدة البيانات المستعادة</string>
+    <string name="restore_stage_applying_settings">تطبيق الإعدادات المستعادة</string>
+    <string name="restore_stage_restarting_app">إعادة تشغيل التطبيق</string>
+    <string name="widget_playlists_description">اختصارات قوائم التشغيل مع أدوات المشغّل المصغّر</string>
+    <string name="choose_something_below">اختر شيئًا ممّا يلي</string>
     <!-- Settings: Content Filters -->
+    <string name="content_filters_filtering">التصفية</string>
+    <string name="hide_video_songs">إخفاء أغاني الفيديو</string>
+    <string name="hide_video_songs_desc">إخفاء نسخ الفيديو من الأغاني في البحث وقوائم التشغيل</string>
+    <string name="hide_non_musical_videos">إخفاء الفيديوهات غير الموسيقية</string>
+    <string name="hide_non_musical_videos_desc">أبقِ الفيديوهات الموسيقية الرسمية وأخفِ محتوى الفيديو الآخر مثل الفلوقات والإعلانات</string>
+    <string name="hide_podcasts">إخفاء البودكاست</string>
+    <string name="hide_podcasts_desc">إخفاء البودكاست والحلقات من التصفّح والبحث والتشغيل</string>
     <string name="hide_playlist_recommendations">إخفاء توصيات قوائم التشغيل</string>
     <string name="hide_playlist_recommendations_desc">أخفِ الأغاني الموصى بها المعروضة أسفل قوائم التشغيل</string>
+    <string name="hide_short_songs">إخفاء الأغاني القصيرة</string>
     <!-- Settings: Listen Together -->
     <!-- Verb for the tab that starts a room. listen_together_host names the host role. -->
     <!-- Settings: Player Style -->
