@@ -1,5 +1,5 @@
 <ul>
-<li>Blazingly fast interruption-free YouTube Music playback</li>
+<li>Imekiire ja katkestuseta Youtube Music'u esitus</li>
 <li>YouTube Music login support, logged-out users can also enjoy the app</li>
 <li>Material 3 Expressive design</li>
 <li>Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz</li>
