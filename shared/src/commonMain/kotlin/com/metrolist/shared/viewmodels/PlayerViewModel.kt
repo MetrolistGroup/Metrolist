@@ -66,7 +66,6 @@ import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.PlayerThumbnailStyle
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.targetHeight
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.SongMetadataState
@@ -146,7 +145,10 @@ interface PlayerPlatformServices {
         primaryArtist: String?,
     ): String?
 
-    fun musicVideoCanvasHints(song: SongItem): ContentHints
+    fun musicVideoCanvasHints(
+        song: SongItem,
+        quality: MusicVideoQuality,
+    ): ContentHints
 
     suspend fun cachedMusicVideoCanvas(
         songId: String,
@@ -765,7 +767,7 @@ class PlayerViewModel(
                                         clientName = failedResource.clientName,
                                         responseCode = null,
                                         profileId = failedResource.profileId,
-                                        hints = platform.musicVideoCanvasHints(song),
+                                        hints = platform.musicVideoCanvasHints(song, Settings.shared.youtubeCanvasQuality),
                                     )
                                 },
                                 refresh = {
@@ -843,10 +845,7 @@ class PlayerViewModel(
         val resource =
             withContext(Dispatchers.IO) {
                 val resolver = GlobalYouTubeRepository.streamResolver ?: return@withContext null
-                val hints =
-                    platform.musicVideoCanvasHints(target).let { hints ->
-                        hints.copy(maxVideoHeight = quality.targetHeight ?: hints.maxVideoHeight)
-                    }
+                val hints = platform.musicVideoCanvasHints(target, quality)
                 if (refresh) {
                     resolver.refresh(target.id, hints, AudioQuality.AUTO, sourceSong = target)
                 } else {

@@ -127,11 +127,9 @@
     <string name="select_songs">Izaberi pesme</string>
     <string name="edit_song">Izmeni pesmu</string>
     <string name="song_title">Naziv pesme</string>
-    <string name="song_artists">Izvođači pesme</string>
     <string name="save">Sačuvaj</string>
     <string name="edit_playlist">Izmeni plejlistu</string>
     <string name="edit_playlist_cover">Promeni omot plejliste</string>
-    <string name="edit_playlist_cover_note_wait">Nakon izbora slike, sačekajte trenutak da se nova slika pojavi na vašoj plejlisti</string>
     <string name="choose_from_library">Izaberi iz biblioteke</string>
     <string name="remove_custom_image">Ukloni prilagođenu sliku</string>
     <string name="create_playlist">Napravi plejlistu</string>
@@ -531,8 +529,6 @@
     <string name="clear_section">Obriši %1$s</string>
     <string name="clear_selection">Obriši selekciju</string>
     <string name="client">Klijent</string>
-    <string name="collection_sort_newest">Najnovije</string>
-    <string name="collection_sort_oldest">Najstarije</string>
     <string name="compact_rounded">Kompaktno zakrivljeno</string>
     <string name="configured">Konfigurisano</string>
     <string name="delete_failed">Brisanje nije uspelo</string>
@@ -598,8 +594,6 @@
     <string name="local_file">Lokalni fajl</string>
     <string name="lock_queue">Zaključaj red</string>
     <string name="lyrics_romanization_display">Displej</string>
-    <string name="lyrics_romanization_enable">Текстови песама латиницом</string>
-    <string name="lyrics_romanization_enable_description">Прикажи латиницом како се изговарају речи песама на језицима попут јапанског, корејског или руског</string>
     <string name="manual">Ručno</string>
     <string name="metadata_refreshed">Metapodaci su osveženi</string>
     <string name="microphone_unavailable">Mikrofon nije dostupan</string>
@@ -613,7 +607,6 @@
     <string name="play_latest">Pusti najnovije</string>
     <string name="playlist">Plejlista</string>
     <string name="playlist_link">Link plejliste</string>
-    <string name="play_playlist">Pusti plejlistu</string>
     <string name="podcast">Podkast</string>
     <string name="profile">Profil</string>
     <string name="profiles">Profili</string>
@@ -629,10 +622,8 @@
     <string name="removed_download">Preuzimanje je uklonjeno</string>
     <string name="remove_dislike">Ukloni oznaku "ne sviđa mi se"</string>
     <string name="remove_from_favorites">Уклони из омиљених</string>
-    <string name="remove_from_speed_dial">Ukloni iz brzog pristupa</string>
     <string name="remove_selected_count">Ukloni (%1$d)</string>
     <string name="rename">Preimenuj</string>
-    <string name="rename_playlist">Preimenuj plejlistu</string>
     <string name="replace">Zameni</string>
     <string name="required">Obavezno</string>
     <string name="saved">Sačuvano</string>
@@ -942,8 +933,6 @@
     <string name="downloading">Preuzima se</string>
     <string name="queued">U redu</string>
     <string name="stop_downloading">Zaustavi preuzimanje</string>
-    <string name="refresh_home">Osveži Početnu</string>
-    <string name="search_ellipsis">Pretraži…</string>
     <string name="close_search">Zatvori pretragu</string>
     <string name="thumbnail">Sličica</string>
     <string name="miniplayer">Miniplejer</string>
@@ -969,14 +958,12 @@
     <string name="discord_disconnected">Nije povezano</string>
     <string name="lastfm_scrobble_percentage">Procenat: %1$d%2$s</string>
     <string name="update_failed">Ažuriranje nije uspelo</string>
-    <string name="update_available">Ažuriranje je dostupno</string>
     <string name="listenbrainz_connect_failed">Povezivanje nije uspelo</string>
     <!-- Desktop: history screen -->
     <!-- Desktop: artist screen -->
     <string name="top_tracks">Најпопуларније нумере</string>
     <!-- Desktop: library screen -->
     <string name="playlist_create_action">Napravi</string>
-    <string name="playlist_rename_action">Preimenuj</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_empty">Nema lajkovanih pesama</string>
     <string name="downloaded_songs_title">Preuzete pesme</string>
@@ -1017,7 +1004,6 @@
     <string name="import_duplicate_playlist_skip">Preskoči</string>
     <string name="import_action_choose_file">Izaberi datoteku</string>
     <string name="import_destination_favorites">Omiljeni</string>
-    <string name="startup_error_title">Грешка при покретању апликације Metrolist</string>
     <!-- Player control button labels -->
     <string name="video_viewer">Pregledač videa</string>
     <string name="subtitles">Titlovi</string>
@@ -1054,7 +1040,6 @@
     <string name="available_devices">Доступни уређаји</string>
     <string name="no_device_connected">Нема повезаних уређаја</string>
     <string name="no_device_found">Ниједан уређај није пронађен</string>
-    <string name="no_compatible_devices">Није пронађен уређај компатибилан са Google Cast, FCast, DLNA или Metrolist.</string>
     <string name="show_player_cast_button">Прикажи дугме за емитовање</string>
     <string name="show_player_video_button">Прикажи бирач звука и видеа</string>
     <string name="onboarding_language_lyrics_description">Изабери језик апликације и начин приказа текстова песама.</string>
@@ -1093,8 +1078,6 @@
     <string name="import_error_playlist_tracks_unavailable">Није могуће учитати песме плејлисте са %1$s. Извезите плејлисту и налепите списак песама.</string>
     <string name="import_error_album_tracks_unavailable">Није могуће учитати песме албума са %1$s. Извезите албум и налепите списак песама.</string>
     <string name="equalizer_create_custom">Napravi prilagođeni EQ</string>
-    <string name="auto_playlist_liked_subtitle">Omiljene pesme</string>
-    <string name="auto_playlist_top_title">Mojih top 100</string>
     <string name="cast_discovery_failed">Nije moguće tražiti Cast uređaje. Zatvorite i ponovo otvorite birač uređaja da pokušate ponovo.</string>
     <string name="listen_together_pending_approvals">Odobrenja na čekanju</string>
     <string name="onboarding_library_migrated_title">Vaša biblioteka je preneta.</string>
@@ -1219,7 +1202,6 @@
     <string name="settings_devtools_overview">Klijenti reprodukcije i dijagnostički dnevnici</string>
     <string name="settings_discord_overview">Aktivnost profila, šabloni i dugmad sa vezama</string>
     <string name="settings_lastfm_overview">Izveštaji o slušanju, status reprodukcije i intervali</string>
-    <string name="settings_listenbrainz_overview">Izveštaji o slušanju i status reprodukcije</string>
     <string name="settings_listen_together_overview">Server, zahtevi za pridruživanje i predlozi pesama</string>
     <string name="settings_device_connect_overview">Uređaji u blizini, uparivanje i daljinska reprodukcija</string>
     <string name="settings_release_overview">Beleške o izdanju i opcije instalacije</string>
@@ -1250,7 +1232,6 @@
     <string name="settings_translation_formality_summary">Izaberite formalan ili neformalan jezik za DeepL prevode</string>
     <string name="settings_discord_advanced_summary">Prikaži šablone aktivnosti i sopstvenu dugmad sa vezama</string>
     <string name="settings_discord_activity_type_summary">Izaberite kako Discord opisuje vašu muzičku aktivnost</string>
-    <string name="settings_discord_activity_name_summary">Naziv prikazan pored vrste aktivnosti na Discord</string>
     <string name="settings_discord_link_button_summary">Prikaži dugme sa vezom na svom Discord profilu</string>
     <string name="settings_quick_add_summary">Plejlista za dugme Dodaj u plejlistu u Android Auto</string>
     <string name="settings_room_server_summary">Izaberite server koji povezuje članove sobe</string>

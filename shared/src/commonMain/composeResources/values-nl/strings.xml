@@ -138,7 +138,6 @@
     <string name="select_songs">Selecteer liedjes</string>
     <string name="edit_song">Bewerk nummer</string>
     <string name="song_title">Titel nummer</string>
-    <string name="song_artists">Artiesten nummer</string>
     <string name="save">Opslaan</string>
     <string name="edit_playlist">Bewerk afspeellijst</string>
     <string name="edit_playlist_cover">Bewerk afspeellijst omslag</string>
@@ -146,7 +145,6 @@
     <string name="playlist_cover_local_description">Verander de omslag op die apparaat zonder veranderingen op YouTube Music.</string>
     <string name="playlist_cover_youtube">Synchroniseer met YouTube Music</string>
     <string name="edit_playlist_cover_note">Het synchroniseren van een afspeellijst omslag met YouTube Music, verijst een Googleaccount geverifieerd met een telefoon nummer.</string>
-    <string name="edit_playlist_cover_note_wait">Na het selecteren van een plaatje, wacht een momentje voor dat het op je afspeellijst verschijnt</string>
     <string name="choose_from_library">Kies van bibliotheek</string>
     <string name="remove_custom_image">Verwijder aangepaste plaatje</string>
     <string name="playlist_cover_update_failed">Kon niet de afspeellijst omslag veranderen</string>
@@ -558,7 +556,6 @@
     <string name="openrouter_auth_instruction">Plak de autorisatiecode die OpenRouter in je browser toont.</string>
     <string name="openrouter_auth_code">Autorisatiecode</string>
     <string name="ai_translation_enable">Songteksten vertalen</string>
-    <string name="already_in_playlist_name">Al in %1$s</string>
     <string name="animated_gradient">Geanimeerde gradiënt</string>
     <string name="artist">Artiest</string>
     <string name="artist_latest_release">Nieuwste uitgave</string>
@@ -578,8 +575,6 @@
     <string name="clear_recognition_history_question">Herkenningsgeschiedenis verwijderen?</string>
     <string name="clear_section">Verwijder %1$s</string>
     <string name="clear_selection">Verwijder selectie</string>
-    <string name="collection_sort_newest">Nieuwste</string>
-    <string name="collection_sort_oldest">Oudste</string>
     <string name="configured">Geconfigureerd</string>
     <string name="could_not_add_to_playlist">Kon niet toevoegen aan %1$s: %2$s</string>
     <string name="could_not_finish_adding_song">Het toevoegen van %1$s is niet voltooid: %2$s</string>
@@ -671,12 +666,9 @@
     <string name="local_file">Lokaal bestand</string>
     <string name="lock_queue">Wachtrij vergrendelen</string>
     <string name="login_failed_with_error">Inloggen mislukt: %1$s</string>
-    <string name="lyrics_romanization_as_main_description">Geeft de originele regel eronder weer. De markering op woordniveau blijft alleen op de originele tekst staan.</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line">Detecteer Cyrillisch per regel</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">Handig voor nummers die meerdere Cyrillische talen gebruiken</string>
     <string name="lyrics_romanization_display">Weergave</string>
-    <string name="lyrics_romanization_enable">Songteksten in Latijnse letters</string>
-    <string name="lyrics_romanization_enable_description">Toon in Latijnse letters hoe je songteksten uitspreekt in talen zoals Japans, Koreaans of Russisch</string>
     <string name="manual">Manueel</string>
     <string name="metadata_refreshed">Metadata herladen</string>
     <string name="microphone_unavailable">Microfoon onbereikbaar</string>
@@ -688,7 +680,6 @@
     <string name="move_down">Naaronder bewegen</string>
     <string name="move_up">Naarboven bewegen</string>
     <string name="no_editable_playlists">Geen aanpasbare afspeellijsten</string>
-    <string name="no_lyrics_provider_results">Geen aanbieder gevonden</string>
     <string name="no_matches">Geen overeenkomsten</string>
     <string name="no_newer_metadata">Geen nieuwere metadata gevonden</string>
     <string name="no_playable_items">Geen afspeelbare items gevonden</string>
@@ -702,7 +693,6 @@
     <string name="playlist_metadata_unavailable">Afspeellijst metadata is niet beschikbaar</string>
     <string name="playlist_unavailable">Afspeellijst is niet beschikbaar</string>
     <string name="playlist_update_failed">Afspeellijst update mislukt</string>
-    <string name="play_playlist">Speel afspeellijst af</string>
     <string name="play_track_by_artist">Speel %1$s van %2$s af</string>
     <string name="profile">Profiel</string>
     <string name="profiles">Profielen</string>
@@ -727,7 +717,6 @@
     <string name="remove_from_favorites">Verwijder van favorieten</string>
     <string name="remove_from_recent_question">Uit recent verwijderen?</string>
     <string name="remove_from_saved_episodes">Verwijder van opgeslagen afleveringen</string>
-    <string name="remove_from_speed_dial">Verwijder van Snelkiezer</string>
     <string name="remove_recent_search_description">Verwijder %1$s van recente zoekopdrachten?</string>
     <string name="remove_recent_search_item_description">Verwijder %1$s van recente zoekopdrachten?</string>
     <string name="remove_recent_search_question">Verwijder recente zoekopdracht?</string>
@@ -735,8 +724,6 @@
     <string name="remove_recent_search_item_action">Verwijder van recente zoekopdrachten</string>
     <string name="remove_selected_count">Verwijder (%1$d)</string>
     <string name="rename">Naam wijzigen</string>
-    <string name="rename_playlist">Naam van afspeellijst wijzigen</string>
-    <string name="rename_playlist_description">Verander naam van afspeellijst</string>
     <string name="replace">Vervangen</string>
     <string name="required">Verplicht</string>
     <string name="saved">Opgeslagen</string>
@@ -753,7 +740,6 @@
     <string name="share_playlist">Deel afspeellijst</string>
     <string name="share_podcast">Deel podcast</string>
     <string name="share_song">Deel nummer</string>
-    <string name="shuffle_playlist">Afspeellijst in willekeurige volgorde afspelen</string>
     <string name="sign_in_on_tv">Meld je aan op TV</string>
     <string name="sign_in_to_youtube_music">Meld je aan op Youtube Music</string>
     <string name="choose_youtube_channel">Kies een Youtube kanaal</string>
@@ -899,10 +885,6 @@
         <item quantity="one">%1$d nummer</item>
         <item quantity="other">%1$d nummers</item>
     </plurals>
-    <plurals name="statistics_tracks">
-        <item quantity="one">%1$d nummer</item>
-        <item quantity="other">%1$d nummers</item>
-    </plurals>
     <plurals name="stored_remove_selected_title">
         <item quantity="one">%1$d nummer verwijderen van dit apparaat?</item>
         <item quantity="other">%1$d nummers verwijderen van dit apparaat?</item>
@@ -979,7 +961,6 @@
     <string name="cast_unsupported_stream">Voor dit nummer is er geen stream beschikbaar die compatibel is met de cast.</string>
     <string name="cast_connection_failed">Er kon geen verbinding worden gemaakt met het castingsapparaat.</string>
     <string name="cast_playback_failed">Het castingapparaat kon die afspeelactie niet voltooien.</string>
-    <string name="lyrics_romanize_as_main">Romaniseerde songteksten als hoofdweergave tonen</string>
     <string name="username">Gebruikersnaam</string>
     <string name="password">Wachtwoord</string>
     <string name="download_desc">Beschikbaar maken voor offline afspelen</string>
@@ -1224,7 +1205,6 @@
     <string name="imported_playlist">Afspeellijst geimporteerd</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Voortgang van afspeellijstimport</string>
-    <string name="startup_error_title">Opstartfout van Metrolist</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <string name="video_stats_resolution">Resolutie</string>
@@ -1254,7 +1234,6 @@
     <string name="available_devices">Beschikbare apparaten</string>
     <string name="no_device_connected">Geen apparaat verbonden</string>
     <string name="no_device_found">Geen apparaat gevonden</string>
-    <string name="no_compatible_devices">Geen apparaat gevonden dat compatibel is met Google Cast, FCast, DLNA of Metrolist.</string>
     <string name="show_player_cast_button">Castknop tonen</string>
     <string name="show_player_video_button">Audio-/videokiezer tonen</string>
     <string name="onboarding_language_lyrics_description">Kies de taal van de app en hoe songteksten worden getoond.</string>
@@ -1409,7 +1388,6 @@
     <string name="settings_devtools_overview">Afspeelclients en diagnostische logboeken</string>
     <string name="settings_discord_overview">Profielactiviteit, sjablonen en linkknoppen</string>
     <string name="settings_lastfm_overview">Luisterrapporten, afspeelstatus en tijdsinstellingen</string>
-    <string name="settings_listenbrainz_overview">Luisterrapporten en afspeelstatus</string>
     <string name="settings_listen_together_overview">Server, deelnameverzoeken en nummervoorstellen</string>
     <string name="settings_device_connect_overview">Apparaten in de buurt, koppeling en afspelen op afstand</string>
     <string name="settings_release_overview">Versieopmerkingen en installatieopties</string>
@@ -1440,7 +1418,6 @@
     <string name="settings_translation_formality_summary">Kies formele of informele taal voor DeepL-vertalingen</string>
     <string name="settings_discord_advanced_summary">Toon activiteitssjablonen en eigen linkknoppen</string>
     <string name="settings_discord_activity_type_summary">Kies hoe Discord je muziekactiviteit benoemt</string>
-    <string name="settings_discord_activity_name_summary">Naam naast het activiteitstype op Discord</string>
     <string name="settings_discord_link_button_summary">Toon een linkknop op je Discord-profiel</string>
     <string name="settings_quick_add_summary">Playlist voor de knop Toevoegen aan playlist in Android Auto</string>
     <string name="settings_room_server_summary">Kies de server die de kamerleden verbindt</string>
