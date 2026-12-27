@@ -39,7 +39,6 @@ import com.metrolist.shared.playback.PlaybackClientStats
 import com.metrolist.shared.playback.PlaybackFailureCategory
 import com.metrolist.shared.playback.PlaybackFailureClassifier
 import com.metrolist.shared.settings.Settings
-import com.metrolist.shared.settings.targetHeight
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.strategy.ClientHealthTracker
 import io.ktor.client.HttpClient
@@ -1205,10 +1204,9 @@ class DefaultStreamResolver(
                                     compareByDescending<HlsStreamVariant> { it.height }
                                         .thenByDescending { it.bandwidth },
                                 )
-                            val targetHeight = Settings.shared.musicVideoQuality.targetHeight ?: maxVideoHeight
                             val chosenVideo =
-                                if (targetHeight != null) {
-                                    sorted.firstOrNull { it.height <= targetHeight } ?: sorted.last()
+                                if (maxVideoHeight != null) {
+                                    sorted.firstOrNull { it.height <= maxVideoHeight } ?: sorted.last()
                                 } else {
                                     sorted.firstOrNull { it.height <= 1080 } ?: sorted.first()
                                 }
