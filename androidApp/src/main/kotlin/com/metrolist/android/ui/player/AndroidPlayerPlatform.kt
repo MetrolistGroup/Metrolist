@@ -19,7 +19,6 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.SheetValue
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
-import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -211,16 +210,12 @@ class AndroidPlayerPlatform(
             SystemBarAppearance.playerLightStatusBars = lightStatusBars
             onPauseOrDispose { SystemBarAppearance.playerLightStatusBars = null }
         }
-        LaunchedEffect(lockLandscape, isTv) {
-            if (!isTv) {
-                activity?.requestedOrientation =
-                    if (lockLandscape) ActivityInfo.SCREEN_ORIENTATION_LANDSCAPE else ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-            }
-        }
-        DisposableEffect(isTv) {
-            onDispose {
-                if (!isTv) activity?.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_UNSPECIFIED
-            }
+        DisposableEffect(activity, lockLandscape, isTv) {
+            if (activity == null || !lockLandscape || isTv) return@DisposableEffect onDispose {}
+            val previousOrientation = activity.requestedOrientation
+            // USER_LANDSCAPE would keep the video upside down while the system's auto-rotate is off.
+            activity.requestedOrientation = ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+            onDispose { activity.requestedOrientation = previousOrientation }
         }
         DisposableEffect(hostView, hideSystemBars) {
             val window = activity?.window ?: return@DisposableEffect onDispose {}
