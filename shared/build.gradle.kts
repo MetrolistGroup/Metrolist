@@ -573,13 +573,6 @@ tasks.named<Test>("desktopTest") {
         inputs.property(flag, value)
         environment(flag, value.get())
     }
-    environment(
-        "XDG_DATA_HOME",
-        layout.buildDirectory
-            .dir("test-data/xdg")
-            .get()
-            .asFile.absolutePath,
-    )
 }
 
 compose.resources {
@@ -1197,13 +1190,6 @@ val testServerWithoutReflection =
         val desktopTest = tasks.named<Test>("desktopTest").get()
         testClassesDirs = desktopTest.testClassesDirs
         classpath = desktopTest.classpath
-        environment(
-            "XDG_DATA_HOME",
-            layout.buildDirectory
-                .dir("test-data/no-reflect/xdg")
-                .get()
-                .asFile.absolutePath,
-        )
         systemProperty("metrolist.test.withoutReflection", "true")
         systemProperty("io.ktor.development", "true")
         filter {
