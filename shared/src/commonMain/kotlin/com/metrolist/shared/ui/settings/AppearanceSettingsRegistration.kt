@@ -303,6 +303,12 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     checked = settings.forceBottomNavBar,
                     description = stringResource(Res.string.settings_bottom_navigation_summary),
                 ) { settings.forceBottomNavBar = it }
+                switch(
+                    id = "iconOnlySidebar",
+                    title = stringResource(Res.string.icon_only_sidebar),
+                    description = stringResource(Res.string.icon_only_sidebar_summary),
+                    checked = settings.iconOnlySidebar,
+                ) { settings.iconOnlySidebar = it }
                 host.onEditSidebar?.let { onEditSidebar ->
                     action(
                         id = "editSidebar",

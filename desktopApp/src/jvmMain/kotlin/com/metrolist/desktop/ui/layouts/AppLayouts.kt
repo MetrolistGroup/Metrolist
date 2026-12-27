@@ -248,6 +248,7 @@ private fun DesktopNavigationScaffold(
                 }
             }
         },
+        iconOnlyRail = Settings.shared.iconOnlySidebar,
         isEditing = LibraryState.isEditingSidebar,
         onReorderFinished = { order ->
             LibraryState.saveSidebarNavItems(reorderSidebarNavItems(LibraryState.sidebarNavItems, order))

@@ -1213,6 +1213,7 @@ class Settings(
     var desktopOnboardingInitialized by preference(false)
     var desktopPendingOnboardingSentryConsent by preference("")
     var iosOnboardingComplete by preference(IosOnboardingCompleteKey, false)
+    var iconOnlySidebar by preference(false)
     var sidebarNavItems by preference(
         listOf(
             NavItem(NavigationId.HOME),

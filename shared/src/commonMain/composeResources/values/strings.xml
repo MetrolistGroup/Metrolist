@@ -4561,6 +4561,10 @@
     <string name="edit_sidebar">Edit sidebar</string>
     <!-- Translators: Supporting text beneath the edit sidebar action in the desktop Appearance settings. -->
     <string name="edit_sidebar_summary">Show, hide or reorder sidebar items</string>
+    <!-- Translators: Switch in the desktop Appearance settings that narrows the sidebar and hides its text labels. -->
+    <string name="icon_only_sidebar">Icon-only sidebar</string>
+    <!-- Translators: Supporting text beneath the icon-only sidebar switch. -->
+    <string name="icon_only_sidebar_summary">Use a narrower sidebar without text labels</string>
     <!-- Translators: Label for exit fullscreen in the connected-player controls and player menu. -->
     <string name="exit_fullscreen">Exit fullscreen</string>
     <!-- Translators: Label for fullscreen in the connected-player controls and player menu. -->

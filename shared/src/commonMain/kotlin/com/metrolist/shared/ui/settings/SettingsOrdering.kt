@@ -73,6 +73,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "showLibraryTab",
                         "slimNavigation",
                         "forceBottomNavBar",
+                        "iconOnlySidebar",
                         "editSidebar",
                         "voiceSearch",
                     )

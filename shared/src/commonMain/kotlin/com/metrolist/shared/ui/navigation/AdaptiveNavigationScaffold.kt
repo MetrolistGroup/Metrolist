@@ -1,4 +1,4 @@
-@file:OptIn(ExperimentalMaterial3ExpressiveApi::class)
+@file:OptIn(ExperimentalMaterial3ExpressiveApi::class, ExperimentalMaterial3Api::class)
 
 package com.metrolist.shared.ui.navigation
 
@@ -41,17 +41,22 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.CheckboxDefaults
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.NavigationItemIconPosition
+import androidx.compose.material3.PlainTooltip
 import androidx.compose.material3.ShortNavigationBar
 import androidx.compose.material3.ShortNavigationBarArrangement
 import androidx.compose.material3.ShortNavigationBarDefaults
 import androidx.compose.material3.ShortNavigationBarItem
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TooltipAnchorPosition
+import androidx.compose.material3.TooltipBox
+import androidx.compose.material3.TooltipDefaults
 import androidx.compose.material3.WideNavigationRailDefaults
 import androidx.compose.material3.WideNavigationRailItem
 import androidx.compose.material3.WideNavigationRailItemDefaults
@@ -63,6 +68,7 @@ import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffo
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteScaffoldValue
 import androidx.compose.material3.adaptive.navigationsuite.NavigationSuiteType
 import androidx.compose.material3.adaptive.navigationsuite.rememberNavigationSuiteScaffoldState
+import androidx.compose.material3.rememberTooltipState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.Immutable
@@ -83,6 +89,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.window.core.layout.WindowSizeClass
+import com.metrolist.shared.constants.IconOnlyNavigationRailWidth
 import com.metrolist.shared.constants.WideNavigationRailCollapsedWidth
 import com.metrolist.shared.constants.WideNavigationRailExpandedWidth
 import com.metrolist.shared.generated.resources.Res
@@ -304,6 +311,7 @@ fun <T> AdaptiveNavigationScaffold(
     isEditing: Boolean = false,
     onReorderFinished: ((List<T>) -> Unit)? = null,
     onToggleVisibility: ((T) -> Unit)? = null,
+    iconOnlyRail: Boolean = false,
     content: @Composable () -> Unit,
 ) {
     val visibleItems = if (isEditing) items else items.filter { it.visible }
@@ -377,6 +385,7 @@ fun <T> AdaptiveNavigationScaffold(
                     isEditing = isEditing,
                     onReorderFinished = onReorderFinished,
                     onToggleVisibility = onToggleVisibility,
+                    iconOnly = iconOnlyRail,
                 )
             }
             Column(Modifier.weight(1f).fillMaxHeight()) {
@@ -436,10 +445,16 @@ private fun <T> DesktopWideNavigationRail(
     isEditing: Boolean,
     onReorderFinished: ((List<T>) -> Unit)?,
     onToggleVisibility: ((T) -> Unit)?,
+    iconOnly: Boolean,
 ) {
     val showEditor = isEditing && onReorderFinished != null && onToggleVisibility != null
     val animatedWidth by animateDpAsState(
-        targetValue = if (showEditor) WideNavigationRailExpandedWidth else WideNavigationRailCollapsedWidth,
+        targetValue =
+            when {
+                showEditor -> WideNavigationRailExpandedWidth
+                iconOnly -> IconOnlyNavigationRailWidth
+                else -> WideNavigationRailCollapsedWidth
+            },
         animationSpec =
             spring(
                 dampingRatio = 0.82f,
@@ -476,11 +491,24 @@ private fun <T> DesktopWideNavigationRail(
                     horizontalAlignment = Alignment.CenterHorizontally,
                 ) {
                     visibleItems.forEach { item ->
-                        RailItem(
-                            item = item,
-                            selected = item.key == selectedKey,
-                            onClick = { onSelect(item.key) },
-                        )
+                        val railItem: @Composable () -> Unit = {
+                            RailItem(
+                                item = item,
+                                selected = item.key == selectedKey,
+                                onClick = { onSelect(item.key) },
+                                iconOnly = iconOnly,
+                            )
+                        }
+                        if (iconOnly) {
+                            TooltipBox(
+                                positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.End),
+                                tooltip = { PlainTooltip { Text(item.label) } },
+                                state = rememberTooltipState(),
+                                content = railItem,
+                            )
+                        } else {
+                            railItem()
+                        }
                     }
                 }
             }
@@ -493,6 +521,7 @@ private fun <T> RailItem(
     item: AdaptiveNavigationItem<T>,
     selected: Boolean,
     onClick: () -> Unit,
+    iconOnly: Boolean,
 ) {
     WideNavigationRailItem(
         selected = selected,
@@ -524,18 +553,23 @@ private fun <T> RailItem(
             ) { isSelected ->
                 Icon(
                     imageVector = if (isSelected) item.selectedIcon else item.icon,
-                    contentDescription = null,
+                    contentDescription = if (iconOnly) item.label else null,
                 )
             }
         },
-        label = {
-            Text(
-                text = item.label,
-                textAlign = TextAlign.Center,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-            )
-        },
+        label =
+            if (iconOnly) {
+                null
+            } else {
+                {
+                    Text(
+                        text = item.label,
+                        textAlign = TextAlign.Center,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            },
         railExpanded = false,
         iconPosition = NavigationItemIconPosition.Top,
         colors =
@@ -547,7 +581,7 @@ private fun <T> RailItem(
                 unselectedIconColor = MaterialTheme.colorScheme.onSurfaceVariant,
                 unselectedTextColor = MaterialTheme.colorScheme.onSurfaceVariant,
             ),
-        modifier = Modifier.heightIn(min = 64.dp).padding(vertical = 4.dp),
+        modifier = Modifier.heightIn(min = if (iconOnly) 48.dp else 64.dp).padding(vertical = 4.dp),
     )
 }
 

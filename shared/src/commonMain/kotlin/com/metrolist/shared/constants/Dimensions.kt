@@ -69,6 +69,7 @@ val ThumbnailCornerRadius = 4.dp
 
 val WideNavigationRailExpandedWidth = 220.dp
 val WideNavigationRailCollapsedWidth = 96.dp
+val IconOnlyNavigationRailWidth = 64.dp
 
 val GridItemSize.thumbnailHeight: Dp
     get() = if (this == GridItemSize.BIG) GridThumbnailHeight else SmallGridThumbnailHeight
