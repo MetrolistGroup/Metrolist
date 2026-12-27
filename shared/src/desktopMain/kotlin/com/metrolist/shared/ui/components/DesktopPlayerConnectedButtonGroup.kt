@@ -35,6 +35,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.VerticalSlider
 import androidx.compose.material3.rememberSliderState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
@@ -126,6 +127,7 @@ fun DesktopPlayerConnectedButtonGroup(
     isDeviceConnectActive: Boolean = false,
     touchTarget: Dp = 40.dp,
     sectioned: Boolean = false,
+    onPopupOpenChange: (Boolean) -> Unit = {},
 ) {
     val height = if (compact) 36.dp else touchTarget
     val iconSize = if (compact) 20.dp else touchTarget * 0.6f
@@ -238,6 +240,9 @@ fun DesktopPlayerConnectedButtonGroup(
         delay(if (hovered || popupHovered || dragging) 200 else 300)
         showVolume = hovered || popupHovered || dragging
     }
+    var overflowOpen by remember { mutableStateOf(false) }
+    val popupOpen = showVolume || keyboardVolume || overflowOpen
+    LaunchedEffect(popupOpen) { onPopupOpenChange(popupOpen) }
     val volumeAction =
         PlayerControlAction(
             when {
@@ -297,6 +302,10 @@ fun DesktopPlayerConnectedButtonGroup(
                 }
             ButtonGroup(
                 overflowIndicator = { menuState ->
+                    DisposableEffect(menuState.isShowing) {
+                        overflowOpen = menuState.isShowing
+                        onDispose { overflowOpen = false }
+                    }
                     ButtonGroupDefaults.OverflowIndicator(
                         menuState = menuState,
                         // Square, so it is a circle like the other icon-only buttons.

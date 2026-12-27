@@ -905,6 +905,29 @@
           "parameterTypes": []
         }
       ]
+    },
+    {
+      "type": "androidx.compose.ui.input.pointer.AwtCursor",
+      "methods": [
+        {
+          "name": "getCursor",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.metrolist.desktop.ui.components.GdkCursor$Gdk",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.metrolist.desktop.ui.components.GdkCursor$Gdk"
+        ]
+      }
     }
   ],
   "resources": [
