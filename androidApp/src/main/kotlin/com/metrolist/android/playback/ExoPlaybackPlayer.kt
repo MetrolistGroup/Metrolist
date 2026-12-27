@@ -167,6 +167,7 @@ private const val SWITCH_READY_BUFFER_MS = 500L
 private const val CATCH_UP_LEAD_MS = 40L
 private const val STARVED_BUFFER_MS = 1_000L
 private const val FAILED_LOAD_STALL_MS = 2_000L
+private const val STALL_DETAILS_DELAY_MS = 1_000L
 private const val SWITCH_RETARGET_THRESHOLD_MS = 100L
 private const val MAX_SWITCH_RETARGETS = 3
 private const val STATE_UPDATE_INTERVAL_MS = 100L
@@ -4017,6 +4018,13 @@ class ExoPlaybackPlayer(
                     playbackState = exo.playbackState,
                     bufferedAheadMs = exo.totalBufferedDuration,
                     loading = exo.isLoading,
+                    // Media3 releases the output before it reports an error, and its details go with it.
+                    audioDetails =
+                        if (progressWatchdog.stalledForMs(now) >= STALL_DETAILS_DELAY_MS) {
+                            silenceSupport[exo]?.audioDiagnosticDetails().orEmpty()
+                        } else {
+                            emptyMap()
+                        },
                 )
         }
         val playbackProgressTimedOut =
@@ -4169,7 +4177,7 @@ class ExoPlaybackPlayer(
                 lastOutputSample
                     ?.takeIf { playerError.isStalledOutput() && it.playbackInstanceId == currentInstance }
                     ?.let {
-                        silenceSupport[exo]?.audioDiagnosticDetails().orEmpty() +
+                        it.audioDetails +
                             mapOf(
                                 "stalledPlayerState" to playbackStateName(it.playbackState),
                                 "stalledBufferedAheadMs" to it.bufferedAheadMs.toString(),
@@ -5162,6 +5170,7 @@ private class OutputSample(
     val playbackState: Int,
     val bufferedAheadMs: Long,
     val loading: Boolean,
+    val audioDetails: Map<String, String>,
 )
 
 private fun Throwable.isStalledOutput(): Boolean =
