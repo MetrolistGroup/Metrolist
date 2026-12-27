@@ -49,6 +49,7 @@ import com.metrolist.shared.ui.theme.pureBlack
 import com.metrolist.shared.ui.theme.rememberDynamicColorScheme
 import com.metrolist.shared.ui.theme.shouldUseSystemDynamicColors
 import com.metrolist.shared.ui.theme.themeColorScheme
+import com.metrolist.shared.ui.theme.withLiquidGlassPalette
 import timber.log.Timber
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -68,13 +69,18 @@ fun MetrolistTheme(
     val baseColorScheme = rememberAppColorScheme(darkTheme, themeColor, themeColorFromArtwork, dynamicColor)
     val playerDarkColorScheme =
         if (darkTheme) baseColorScheme else rememberAppColorScheme(true, themeColor, themeColorFromArtwork, dynamicColor)
+    val refinedPlayerDarkColorScheme =
+        remember(playerDarkColorScheme) {
+            playerDarkColorScheme.withLiquidGlassPalette(isDark = true, pureBlack = false)
+        }
 
     val colorScheme =
         remember(baseColorScheme, pureBlack, darkTheme) {
+            val refined = baseColorScheme.withLiquidGlassPalette(isDark = darkTheme, pureBlack = darkTheme && pureBlack)
             if (darkTheme && pureBlack) {
-                baseColorScheme.pureBlack()
+                refined.pureBlack()
             } else {
-                baseColorScheme
+                refined
             }
         }
 
@@ -86,7 +92,7 @@ fun MetrolistTheme(
         onDispose { }
     }
 
-    CompositionLocalProvider(LocalPlayerDarkThemeColorScheme provides playerDarkColorScheme) {
+    CompositionLocalProvider(LocalPlayerDarkThemeColorScheme provides refinedPlayerDarkColorScheme) {
         MaterialExpressiveTheme(
             colorScheme = animatedColorScheme,
             typography = getAppTypography(),

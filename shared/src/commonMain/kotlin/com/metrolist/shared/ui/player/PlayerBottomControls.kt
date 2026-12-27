@@ -63,6 +63,7 @@ import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.SleepTimerState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerConnectedButtonGroup
+import com.metrolist.shared.ui.components.adaptiveBackdropIsDark
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.formatSleepTimerRemaining
 import com.metrolist.shared.ui.components.playerControlBlend
@@ -72,6 +73,9 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.LiquidGlassVariant
+import com.metrolist.shared.ui.theme.liquidGlassPress
+import com.metrolist.shared.ui.theme.liquidGlassRim
 import com.metrolist.shared.utils.Logger
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -164,6 +168,7 @@ internal fun PlayerBottomControls(
             horizontalArrangement = if (onCollapse != null) Arrangement.spacedBy(8.dp) else Arrangement.SpaceBetween,
         ) {
             if (onCollapse != null) {
+                val darkBackdrop = adaptiveBackdropIsDark()
                 FilledTonalIconButton(
                     onClick = {
                         hapticManager.perform(HapticEvent.PRESS)
@@ -173,7 +178,18 @@ internal fun PlayerBottomControls(
                     modifier =
                         Modifier
                             .size(touchTarget)
-                            .focusedPlayerBorder(CircleShape)
+                            .liquidGlassPress(
+                                shape = CircleShape,
+                                darkBackdrop = darkBackdrop,
+                                pressedScale = 0.91f,
+                            ).liquidGlassRim(
+                                shape = CircleShape,
+                                darkBackdrop = darkBackdrop,
+                                variant = LiquidGlassVariant.CLEAR,
+                                accentTint = MaterialTheme.colorScheme.primary,
+                                borderWidth = 0.85.dp,
+                                intensity = 0.95f,
+                            ).focusedPlayerBorder(CircleShape)
                             .playerControlBlend(),
                     colors =
                         IconButtonDefaults.filledTonalIconButtonColors(
@@ -286,6 +302,7 @@ internal fun PlayerBottomControls(
                     }
                 }
 
+                val moreDarkBackdrop = adaptiveBackdropIsDark()
                 FilledTonalIconButton(
                     onClick = {
                         hapticManager.perform(HapticEvent.PRESS)
@@ -295,7 +312,18 @@ internal fun PlayerBottomControls(
                     modifier =
                         Modifier
                             .size(touchTarget)
-                            .focusedPlayerBorder(CircleShape)
+                            .liquidGlassPress(
+                                shape = CircleShape,
+                                darkBackdrop = moreDarkBackdrop,
+                                pressedScale = 0.91f,
+                            ).liquidGlassRim(
+                                shape = CircleShape,
+                                darkBackdrop = moreDarkBackdrop,
+                                variant = LiquidGlassVariant.CLEAR,
+                                accentTint = MaterialTheme.colorScheme.primary,
+                                borderWidth = 0.85.dp,
+                                intensity = 0.95f,
+                            ).focusedPlayerBorder(CircleShape)
                             .navigationPopupSource()
                             .playerControlBlend(),
                     colors =

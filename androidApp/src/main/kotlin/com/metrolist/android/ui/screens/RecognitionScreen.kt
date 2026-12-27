@@ -196,6 +196,10 @@ import com.metrolist.shared.ui.navigation.LocalRootContentActive
 import com.metrolist.shared.ui.navigation.Navigator
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.LiquidGlassTokens
+import com.metrolist.shared.ui.theme.LiquidGlassVariant
+import com.metrolist.shared.ui.theme.liquidGlassPress
+import com.metrolist.shared.ui.theme.liquidGlassRim
 import com.metrolist.shared.ui.theme.morphSafe
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.tv.tvRowActions
@@ -830,6 +834,21 @@ private fun RecognitionHero(
                 modifier = Modifier.size(240.dp),
                 contentAlignment = Alignment.Center,
             ) {
+                val blobDark = LiquidGlassTokens.isDark(MaterialTheme.colorScheme)
+                val outerShape =
+                    MorphingBlobShape(
+                        amplitude2 = 0.035f + 0.02f * smoothLevel,
+                        amplitude3 = 0.03f + 0.02f * smoothLevel,
+                        phase2 = phaseA * (2 * PI).toFloat(),
+                        phase3 = -phaseB * (2 * PI).toFloat(),
+                    )
+                val innerShape =
+                    MorphingBlobShape(
+                        amplitude2 = 0.02f + 0.015f * smoothLevel,
+                        amplitude3 = 0.025f + 0.015f * smoothLevel,
+                        phase2 = -phaseB * (2 * PI).toFloat(),
+                        phase3 = phaseA * (2 * PI).toFloat(),
+                    )
                 Box(
                     modifier =
                         Modifier
@@ -840,14 +859,16 @@ private fun RecognitionHero(
                                 scaleY = 1f + smoothLevel * 0.06f
                             }.graphicsLayer {
                                 clip = true
-                                shape =
-                                    MorphingBlobShape(
-                                        amplitude2 = 0.035f + 0.02f * smoothLevel,
-                                        amplitude3 = 0.03f + 0.02f * smoothLevel,
-                                        phase2 = phaseA * (2 * PI).toFloat(),
-                                        phase3 = -phaseB * (2 * PI).toFloat(),
-                                    )
-                            }.background(outerColor),
+                                shape = outerShape
+                            }.background(outerColor.copy(alpha = 0.58f))
+                            .liquidGlassRim(
+                                shape = outerShape,
+                                darkBackdrop = blobDark,
+                                variant = LiquidGlassVariant.CLEAR,
+                                accentTint = MaterialTheme.colorScheme.primary,
+                                borderWidth = 1.dp,
+                                intensity = 0.95f,
+                            ),
                 )
                 Box(
                     modifier =
@@ -856,18 +877,25 @@ private fun RecognitionHero(
                             .graphicsLayer {
                                 rotationZ = -innerPhase * 360f
                                 clip = true
-                                shape =
-                                    MorphingBlobShape(
-                                        amplitude2 = 0.02f + 0.015f * smoothLevel,
-                                        amplitude3 = 0.025f + 0.015f * smoothLevel,
-                                        phase2 = -phaseB * (2 * PI).toFloat(),
-                                        phase3 = phaseA * (2 * PI).toFloat(),
-                                    )
+                                shape = innerShape
                             }.background(MaterialTheme.colorScheme.primary)
-                            .then(
+                            .liquidGlassRim(
+                                shape = innerShape,
+                                darkBackdrop = blobDark,
+                                variant = LiquidGlassVariant.CLEAR,
+                                accentTint = MaterialTheme.colorScheme.primary,
+                                borderWidth = 1.15.dp,
+                                intensity = 1.1f,
+                            ).then(
                                 if (kind == HeroKind.Capture) {
                                     Modifier
-                                        .tvFocusHighlight(CircleShape, outlined = true)
+                                        .liquidGlassPress(
+                                            shape = innerShape,
+                                            darkBackdrop = true,
+                                            glowColor = Color.White,
+                                            pressedScale = 0.94f,
+                                            glowAlpha = 0.28f,
+                                        ).tvFocusHighlight(CircleShape, outlined = true)
                                         .semantics { contentDescription = captureLabel }
                                         .clickable(role = Role.Button, onClickLabel = captureLabel, onClick = onCapture)
                                 } else {

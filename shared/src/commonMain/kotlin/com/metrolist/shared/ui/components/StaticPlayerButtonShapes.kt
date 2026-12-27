@@ -22,6 +22,9 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.player.asStaticShape
+import com.metrolist.shared.ui.theme.LiquidGlassVariant
+import com.metrolist.shared.ui.theme.liquidGlassPress
+import com.metrolist.shared.ui.theme.liquidGlassRim
 import com.metrolist.shared.ui.theme.morphSafe
 
 internal fun ToggleButtonShapes.withStaticCorners(): ToggleButtonShapes =
@@ -83,6 +86,7 @@ fun PlayerGroupToggleButton(
     content: @Composable RowScope.() -> Unit,
 ) {
     val monochrome = usesAdaptiveMonochromePlayerControls()
+    val darkBackdrop = adaptiveBackdropIsDark()
     // ToggleButton morphs its shape but swaps colours instantly, so fade them alongside the morph.
     val colorSpec = MaterialTheme.motionScheme.fastEffectsSpec<Color>()
     val containerColor by animateColorAsState(
@@ -106,13 +110,33 @@ fun PlayerGroupToggleButton(
     // Material's shape morph extrapolates past its target, so retargeting it mid-flight when the group moves this
     // button to another position can produce negative corners and crash. A new position starts a fresh morph.
     key(leading, trailing) {
+        val shapes = playerGroupButtonShapes(leading, trailing)
+        val activeShape = if (checked) shapes.checkedShape else shapes.shape
         ToggleButton(
             checked = checked,
             onCheckedChange = onCheckedChange,
             // A fixed height: the button's 40dp minimum would overflow a shorter group and be clipped by the blend layer.
-            modifier = modifier.height(height),
+            modifier =
+                modifier
+                    .height(height)
+                    .liquidGlassPress(
+                        shape = activeShape,
+                        enabled = enabled,
+                        darkBackdrop = darkBackdrop,
+                        glowColor = if (checked) contentColor else Color.White,
+                        pressedScale = 0.93f,
+                        glowAlpha = 0.24f,
+                    ).liquidGlassRim(
+                        shape = activeShape,
+                        darkBackdrop = darkBackdrop,
+                        variant = LiquidGlassVariant.CLEAR,
+                        accentTint = if (checked) containerColor else MaterialTheme.colorScheme.primary,
+                        borderWidth = if (checked) 0.9.dp else 0.75.dp,
+                        intensity = if (checked) 1.0f else 0.8f,
+                        drawInnerSheen = !checked,
+                    ),
             enabled = enabled,
-            shapes = playerGroupButtonShapes(leading, trailing),
+            shapes = shapes,
             colors =
                 ToggleButtonDefaults.colors(
                     containerColor = containerColor,

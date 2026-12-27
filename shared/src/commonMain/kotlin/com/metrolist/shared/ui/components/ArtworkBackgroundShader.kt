@@ -87,8 +87,10 @@ internal val artworkBackgroundShader =
             p = (p-viewport*0.5)/1.3+viewport*0.5;
             half4 color = layers(p, ratios.x, 0.0, crossfade);
             if (crossfade < 1.0) color = over(color, layers(p, ratios.y, 1.0, 1.0-crossfade));
-            color = over(half4(0.0,0.0,0.0,128.0/255.0), color);
-            return over(half4(13.0/255.0),color);
+            half luma = dot(color.rgb, half3(0.299, 0.587, 0.114));
+            color = half4(clamp(mix(half3(luma), color.rgb, 1.28), half3(0.0), half3(1.0)), color.a);
+            color = over(half4(0.012,0.018,0.032,120.0/255.0), color);
+            return over(half4(9.0/255.0,12.0/255.0,19.0/255.0,1.0),color);
         }
         // Below the seam the artwork is mirrored. The reflection starts identical to the sharp edge, then blurs more
         // with distance and settles into the bottom edge's muted average colour, so elements seem to leave the frame.

@@ -91,15 +91,21 @@ import com.metrolist.shared.ui.components.currentSongArtworkShape
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.rememberArtworkShapeRotation
 import com.metrolist.shared.ui.components.rememberTrackMarquee
+import com.metrolist.shared.ui.design.expressive.theme.ExpressiveMiniPlayerShape
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.LiquidGlassTokens
+import com.metrolist.shared.ui.theme.LiquidGlassVariant
+import com.metrolist.shared.ui.theme.liquidGlassPress
+import com.metrolist.shared.ui.theme.liquidGlassRim
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.turn
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.absoluteValue
 
 val ExpressiveMiniPlayerHeight = 64.dp
 private val ExpressiveMiniPlayerRingedArtworkSize = 38.dp
@@ -153,8 +159,16 @@ fun ExpressiveMiniPlayer(
     val buttons = settings.expressiveMiniPlayerButtons
     val haptics = rememberMetrolistHaptics()
     val scheme = MaterialTheme.colorScheme
-    val containerColor = scheme.primaryContainer
-    val onContainer = scheme.onPrimaryContainer
+    val darkBackdrop = LiquidGlassTokens.isDark(scheme)
+    val containerColor =
+        LiquidGlassTokens.containerColor(
+            colorScheme = scheme,
+            variant = LiquidGlassVariant.REGULAR,
+            darkBackdrop = darkBackdrop,
+            accentTint = scheme.primary,
+        )
+    val onContainer = scheme.onSurface
+    val expressiveShape = remember { ExpressiveMiniPlayerShape(ExpressiveMiniPlayerCornerRadius, smoothnessPercent = 60) }
     val artworkShape = if (settings.expressiveMiniPlayerCookieArtwork) currentSongArtworkShape() else CircleShape
     val marquee = rememberTrackMarquee(song.id, active, 3_000L)
     val layoutDirection = LocalLayoutDirection.current
@@ -188,9 +202,20 @@ fun ExpressiveMiniPlayer(
                     }
                 }.height(playerHeight)
                 .graphicsLayer {
-                    translationX = dragOffsetX
+                    val dragFraction = (dragOffsetX / swipeThresholdPx.coerceAtLeast(1f)).coerceIn(-1.5f, 1.5f)
+                    translationX = dragOffsetX * 0.85f
+                    rotationZ = dragFraction * 1.4f
+                    val stretch = 1f - dragFraction.absoluteValue.coerceAtMost(1f) * 0.018f
+                    scaleX = stretch
+                    scaleY = stretch
                     alpha = if (isVisible) 1f else 0f
-                }.then(
+                }.liquidGlassPress(
+                    shape = expressiveShape,
+                    darkBackdrop = darkBackdrop,
+                    glowColor = if (darkBackdrop) Color.White else scheme.primary,
+                    pressedScale = 0.972f,
+                    glowAlpha = 0.18f,
+                ).then(
                     if (swipeEnabled) {
                         Modifier.pointerInput(canSkipNext, canSkipPrevious, layoutDirection, swipeThresholdPx) {
                             detectHorizontalDragGestures(
@@ -229,9 +254,21 @@ fun ExpressiveMiniPlayer(
         cornerRadius = playerHeight / 2,
         expressive = true,
         color = containerColor,
-        elevation = 3.dp,
+        elevation = 14.dp,
     ) {
-        BoxWithConstraints(Modifier.fillMaxWidth().padding(start = 10.dp, end = 12.dp)) {
+        BoxWithConstraints(
+            Modifier
+                .fillMaxWidth()
+                .liquidGlassRim(
+                    shape = expressiveShape,
+                    darkBackdrop = darkBackdrop,
+                    variant = LiquidGlassVariant.REGULAR,
+                    accentTint = scheme.primary,
+                    borderWidth = 1.dp,
+                    intensity = 1.1f,
+                    drawOuterContrastHairline = true,
+                ).padding(start = 10.dp, end = 12.dp),
+        ) {
             val controlsMaxWidth = maxWidth * 0.5f
             Row(
                 modifier = Modifier.fillMaxWidth().height(playerHeight),
@@ -454,14 +491,28 @@ private fun ExpressiveMiniButton(
     enabled: Boolean,
     onClick: () -> Unit,
 ) {
+    val darkBackdrop = LiquidGlassTokens.isDark(MaterialTheme.colorScheme)
     Box(
         modifier =
             Modifier
                 .size(36.dp)
-                .tvFocusHighlight(CircleShape, scale = 1f, outlined = true)
+                .liquidGlassPress(
+                    shape = CircleShape,
+                    enabled = enabled,
+                    darkBackdrop = darkBackdrop,
+                    glowColor = tint,
+                    pressedScale = 0.90f,
+                ).tvFocusHighlight(CircleShape, scale = 1f, outlined = true)
                 .clip(CircleShape)
-                .background(background)
-                .clickable(enabled = enabled, role = Role.Button, onClick = onClick),
+                .background(background.copy(alpha = if (enabled) 0.88f else 0.45f))
+                .liquidGlassRim(
+                    shape = CircleShape,
+                    darkBackdrop = darkBackdrop,
+                    variant = LiquidGlassVariant.CLEAR,
+                    accentTint = tint,
+                    borderWidth = 0.75.dp,
+                    intensity = if (enabled) 0.95f else 0.4f,
+                ).clickable(enabled = enabled, role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
         Icon(

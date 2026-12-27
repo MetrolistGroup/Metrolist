@@ -38,6 +38,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
@@ -46,12 +47,17 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.components.focusOutline
+import com.metrolist.shared.ui.theme.LiquidGlassMotion
+import com.metrolist.shared.ui.theme.LiquidGlassTokens
+import com.metrolist.shared.ui.theme.LiquidGlassVariant
+import com.metrolist.shared.ui.theme.liquidGlassPress
+import com.metrolist.shared.ui.theme.liquidGlassRim
 
 val LocalFloatingNavBar = compositionLocalOf { false }
 
 private val FloatingBarHeight = 64.dp
 private val FloatingItemHeight = 48.dp
-private val FloatingBarShadow = 6.dp
+private val FloatingBarShadow = 14.dp
 
 @Composable
 internal fun <T> FloatingNavigation(
@@ -92,6 +98,15 @@ private fun <T> FloatingNavigationBar(
 ) {
     val pillItems = items.filter { it.key != separateKey }
     val separateItem = items.firstOrNull { it.key == separateKey }
+    val scheme = MaterialTheme.colorScheme
+    val darkBackdrop = LiquidGlassTokens.isDark(scheme)
+    val glassContainer =
+        LiquidGlassTokens.containerColor(
+            colorScheme = scheme,
+            variant = LiquidGlassVariant.REGULAR,
+            darkBackdrop = darkBackdrop,
+            accentTint = scheme.primary,
+        )
 
     Row(
         modifier =
@@ -103,10 +118,22 @@ private fun <T> FloatingNavigationBar(
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Surface(
-            modifier = Modifier.wrapContentWidth().height(FloatingBarHeight),
+            modifier =
+                Modifier
+                    .wrapContentWidth()
+                    .height(FloatingBarHeight)
+                    .liquidGlassRim(
+                        shape = CircleShape,
+                        darkBackdrop = darkBackdrop,
+                        variant = LiquidGlassVariant.REGULAR,
+                        accentTint = scheme.primary,
+                        borderWidth = 1.dp,
+                        intensity = 1.05f,
+                        drawOuterContrastHairline = true,
+                    ),
             shape = CircleShape,
-            color = MaterialTheme.colorScheme.surfaceContainer,
-            contentColor = MaterialTheme.colorScheme.onSurface,
+            color = glassContainer,
+            contentColor = scheme.onSurface,
             shadowElevation = FloatingBarShadow,
         ) {
             Row(
@@ -118,6 +145,7 @@ private fun <T> FloatingNavigationBar(
                     FloatingNavigationItem(
                         item = item,
                         selected = item.key == selectedKey,
+                        darkBackdrop = darkBackdrop,
                         onClick = { onSelect(item.key) },
                         modifier = itemModifier(item.key),
                     )
@@ -127,17 +155,43 @@ private fun <T> FloatingNavigationBar(
 
         if (separateItem != null) {
             val selected = separateItem.key == selectedKey
+            val targetContainer =
+                LiquidGlassTokens.containerColor(
+                    colorScheme = scheme,
+                    variant = LiquidGlassVariant.REGULAR,
+                    selected = selected,
+                    darkBackdrop = darkBackdrop,
+                    accentTint = scheme.primary,
+                )
             val container by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.surfaceContainer,
+                targetContainer,
+                animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
                 label = "floatingSearchContainer",
             )
             val content by animateColorAsState(
-                if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurface,
+                if (selected) scheme.primary else scheme.onSurface,
+                animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
                 label = "floatingSearchContent",
             )
             Surface(
                 onClick = { onSelect(separateItem.key) },
-                modifier = Modifier.size(FloatingBarHeight).then(itemModifier(separateItem.key)),
+                modifier =
+                    Modifier
+                        .size(FloatingBarHeight)
+                        .liquidGlassPress(
+                            shape = CircleShape,
+                            darkBackdrop = darkBackdrop,
+                            glowColor = if (selected) scheme.primary else Color.White,
+                            pressedScale = 0.93f,
+                        ).liquidGlassRim(
+                            shape = CircleShape,
+                            darkBackdrop = darkBackdrop,
+                            variant = LiquidGlassVariant.REGULAR,
+                            accentTint = scheme.primary,
+                            borderWidth = 1.dp,
+                            intensity = if (selected) 1.25f else 1.05f,
+                            drawOuterContrastHairline = true,
+                        ).then(itemModifier(separateItem.key)),
                 shape = CircleShape,
                 color = container,
                 contentColor = content,
@@ -158,24 +212,60 @@ private fun <T> FloatingNavigationBar(
 private fun <T> FloatingNavigationItem(
     item: AdaptiveNavigationItem<T>,
     selected: Boolean,
+    darkBackdrop: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
 ) {
+    val scheme = MaterialTheme.colorScheme
+    val indicatorTarget =
+        if (selected) {
+            LiquidGlassTokens.containerColor(
+                colorScheme = scheme,
+                variant = LiquidGlassVariant.REGULAR,
+                selected = true,
+                darkBackdrop = darkBackdrop,
+                accentTint = scheme.primary,
+            )
+        } else {
+            Color.Transparent
+        }
     val indicator by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.secondaryContainer else MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0f),
+        indicatorTarget,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "floatingItemIndicator",
     )
     val contentColor by animateColorAsState(
-        if (selected) MaterialTheme.colorScheme.onSecondaryContainer else MaterialTheme.colorScheme.onSurfaceVariant,
+        if (selected) scheme.onSurface else scheme.onSurfaceVariant,
+        animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
         label = "floatingItemContent",
     )
     Row(
         modifier =
             modifier
                 .height(FloatingItemHeight)
-                .clip(CircleShape)
+                .liquidGlassPress(
+                    shape = CircleShape,
+                    darkBackdrop = darkBackdrop,
+                    glowColor = if (selected) scheme.primary else Color.White,
+                    pressedScale = 0.95f,
+                    glowAlpha = 0.22f,
+                ).clip(CircleShape)
                 .background(indicator)
-                .focusOutline(CircleShape)
+                .then(
+                    if (selected) {
+                        Modifier.liquidGlassRim(
+                            shape = CircleShape,
+                            darkBackdrop = darkBackdrop,
+                            variant = LiquidGlassVariant.CLEAR,
+                            accentTint = scheme.primary,
+                            borderWidth = 0.75.dp,
+                            intensity = 0.85f,
+                            drawInnerSheen = true,
+                        )
+                    } else {
+                        Modifier
+                    },
+                ).focusOutline(CircleShape)
                 .selectable(
                     selected = selected,
                     onClick = onClick,
@@ -188,11 +278,11 @@ private fun <T> FloatingNavigationItem(
     ) {
         AnimatedVisibility(
             visible = selected,
-            enter = fadeIn() + expandHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
-            exit = fadeOut() + shrinkHorizontally(spring(dampingRatio = 0.9f, stiffness = 700f)),
+            enter = fadeIn(LiquidGlassMotion.MaterializeFadeSpec) + expandHorizontally(spring(dampingRatio = 0.72f, stiffness = 500f)),
+            exit = fadeOut(LiquidGlassMotion.MaterializeFadeSpec) + shrinkHorizontally(spring(dampingRatio = 0.78f, stiffness = 560f)),
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Icon(imageVector = item.selectedIcon, contentDescription = null, tint = contentColor)
+                Icon(imageVector = item.selectedIcon, contentDescription = null, tint = if (selected) scheme.primary else contentColor)
                 Spacer(Modifier.width(8.dp))
             }
         }
@@ -200,7 +290,7 @@ private fun <T> FloatingNavigationItem(
             text = item.label,
             color = contentColor,
             style = MaterialTheme.typography.labelLarge,
-            fontWeight = FontWeight.Medium,
+            fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Medium,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )

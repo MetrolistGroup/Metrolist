@@ -122,6 +122,9 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
+import com.metrolist.shared.ui.theme.LiquidGlassVariant
+import com.metrolist.shared.ui.theme.liquidGlassPress
+import com.metrolist.shared.ui.theme.liquidGlassRim
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -145,13 +148,17 @@ internal fun playerInactiveControlContainerColor(): Color {
     if (usesAdaptiveMonochromePlayerControls()) return adaptivePlayerControlContainerColor()
     if (usesSolidMonochromePlayerControls()) {
         return if (LocalPlayerDarkBackdrop.current) {
-            Color.White.copy(alpha = 0.14f)
+            Color.White.copy(alpha = 0.16f)
         } else {
-            Color.Black.copy(alpha = 0.14f)
+            Color.Black.copy(alpha = 0.12f)
         }
     }
     val darkTheme = MaterialTheme.colorScheme.surface.luminance() < 0.5f
-    return MaterialTheme.colorScheme.secondaryContainer.copy(alpha = if (darkTheme) 0.5f else 1f)
+    return if (darkTheme) {
+        MaterialTheme.colorScheme.surfaceContainerHighest.copy(alpha = 0.44f)
+    } else {
+        MaterialTheme.colorScheme.surfaceContainerLowest.copy(alpha = 0.68f)
+    }
 }
 
 internal fun usesSolidMonochromePlayerControls(): Boolean =
@@ -178,10 +185,10 @@ internal val LocalPlayerBackdropIsDark = staticCompositionLocalOf<State<Boolean>
 @Composable
 internal fun adaptiveBackdropIsDark(): Boolean = LocalPlayerBackdropIsDark.current?.value ?: LocalPlayerDarkBackdrop.current
 
-/** Container shared by every player button: a light tint on a dark backdrop, the solid-light dark tint on a light one. */
+/** Container shared by every player button: luminous clear glass tint on dark backdrops, cool frost on light ones. */
 @Composable
 internal fun adaptivePlayerControlContainerColor(): Color =
-    if (adaptiveBackdropIsDark()) Color.White.copy(alpha = 0.22f) else Color.Black.copy(alpha = 0.14f)
+    if (adaptiveBackdropIsDark()) Color.White.copy(alpha = 0.17f) else Color.Black.copy(alpha = 0.11f)
 
 /** Icon colour paired with [adaptivePlayerControlContainerColor]: white on a dark backdrop, black on a light one. */
 @Composable
@@ -776,6 +783,7 @@ private fun PlayerPrimaryControlButton(
     val contentColor = if (enabled) colors.contentColor else colors.disabledContentColor
     val rippleColor = rememberUpdatedState(configuration?.color?.takeOrElse { contentColor } ?: contentColor)
     val indication = remember(rippleAlpha.pressedAlpha) { PlayerControlRipple(rippleColor, rippleAlpha.pressedAlpha) }
+    val darkBackdrop = adaptiveBackdropIsDark()
     CompositionLocalProvider(LocalRippleConfiguration provides null) {
         FilledTonalButton(
             onClick = onClick,
@@ -783,7 +791,17 @@ private fun PlayerPrimaryControlButton(
             interactionSource = interactionSource,
             colors = colors,
             contentPadding = contentPadding,
-            modifier = modifier,
+            modifier =
+                modifier.liquidGlassRim(
+                    shape = shapes.shape,
+                    darkBackdrop = darkBackdrop,
+                    variant = LiquidGlassVariant.CLEAR,
+                    accentTint = colors.containerColor,
+                    borderWidth = 0.9.dp,
+                    intensity = if (enabled) 0.95f else 0.4f,
+                    drawInnerSheen = true,
+                    dynamicShape = true,
+                ),
             enabled = enabled,
         ) {
             // Keep Material hover and focus feedback inside the animated surface clip.
@@ -817,6 +835,7 @@ fun PlayerLikeShareButtons(
     onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
 ) {
     val isTv = LocalIsTv.current
+    val darkBackdrop = adaptiveBackdropIsDark()
 
     var isCopied by remember { mutableStateOf(false) }
     var copyAttempt by remember { mutableStateOf(0L) }
@@ -890,7 +909,18 @@ fun PlayerLikeShareButtons(
                             modifier =
                                 Modifier
                                     .size(width = buttonWidth, height = groupHeight)
-                                    .pointerInput(Unit) {
+                                    .liquidGlassPress(
+                                        shape = shareShape,
+                                        darkBackdrop = darkBackdrop,
+                                        pressedScale = 0.92f,
+                                    ).liquidGlassRim(
+                                        shape = shareShape,
+                                        darkBackdrop = darkBackdrop,
+                                        variant = LiquidGlassVariant.CLEAR,
+                                        accentTint = MaterialTheme.colorScheme.primary,
+                                        borderWidth = 0.75.dp,
+                                        intensity = 0.85f,
+                                    ).pointerInput(Unit) {
                                         awaitPointerEventScope {
                                             while (true) {
                                                 val event = awaitPointerEvent(PointerEventPass.Initial)
