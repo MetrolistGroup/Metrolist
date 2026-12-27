@@ -24,7 +24,7 @@ def listings(revision):
 
 def english_versions(revisions, source):
     commits = subprocess.check_output(
-        ["git", "log", "--full-history", "--diff-filter=d", "--format=%H", *revisions, "--", f":/{source}"], text=True,
+        ["git", "log", "-m", "--full-history", "--diff-filter=d", "--format=%H", *revisions, "--", f":/{source}"], text=True,
     ).split()
     return {subprocess.check_output(["git", "show", f"{commit}:{source}"], text=True).strip() for commit in commits}
 
