@@ -104,7 +104,7 @@ class DesktopPlaybackController(
     override val state: StateFlow<PlaybackUiState> =
         object : StateFlow<PlaybackUiState> {
             override val value: PlaybackUiState
-                get() = presentationState.value.withSamples(position.value, PlayerState.sleepTimerTimeLeftMs.value)
+                get() = presentationState.value.withSamples(position.value, PlayerState.currentSleepTimerTimeLeftMs)
 
             override val replayCache: List<PlaybackUiState>
                 get() = listOf(value)
