@@ -771,6 +771,7 @@ private val uiDisposed = CompletableDeferred<Unit>()
 private val startup = DesktopStartup()
 private var startupJob: Job? = null
 private const val UI_DISPOSE_TIMEOUT_MS = 500L
+private const val BACKGROUND_STOP_TIMEOUT_MS = 5_000L
 
 private fun showStartupErrorDialog(
     message: String,
@@ -846,8 +847,13 @@ private fun shutdownApp(onComplete: () -> Unit) {
                 withContext(Dispatchers.Main) { uiVisible = false }
                 uiDisposed.await()
             }
-            startupJob?.cancelAndJoin()
-            val _ = runCatching { applicationScope.coroutineContext[Job]?.cancelAndJoin() }
+            // Bounded: work that never ends would keep this process and its instance lock, and the next launch would only signal it.
+            val stopped =
+                withTimeoutOrNull(BACKGROUND_STOP_TIMEOUT_MS) {
+                    startupJob?.cancelAndJoin()
+                    val _ = runCatching { applicationScope.coroutineContext[Job]?.cancelAndJoin() }
+                }
+            if (stopped == null) AppLogger.warning("Main", "Background work did not stop in time")
             if (startup.initialized) {
                 val deviceConnectRelease = launch { val _ = runCatching { DesktopDeviceConnect.manager.release() } }
                 val _ = runCatching { PlayerState.release() }
