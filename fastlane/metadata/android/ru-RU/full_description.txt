@@ -1,18 +1,18 @@
 <ul>
-<li>Blazingly fast interruption-free YouTube Music playback</li>
-<li>YouTube Music login support, logged-out users can also enjoy the app</li>
-<li>Material 3 Expressive design</li>
-<li>Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz</li>
-<li>No ads</li>
-<li>Listen Together with other people online in real-time</li>
-<li>Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA</li>
-<li>Importing backups/playlists from 30+ other clients and 6 different services</li>
-<li>Music recognition thru Shazam</li>
-<li>Fast custom lyrics provider, lyrics translations and romanization</li>
-<li>Translations in over 15 languages</li>
-<li>Video playback support</li>
-<li>Extensive content filtering options</li>
-<li>Canvas from Apple Music, Spotify, and YouTube Music</li>
-<li>Multiple player, thumbnail, miniplayer, and background types to choose from</li>
-<li>... and much more!</li>
+<li>Молниеносное воспроизведение YouTube Music без прерываний</li>
+<li>Поддержка входа в аккаунт YouTube Music, при этом приложением можно пользоваться и без авторизации</li>
+<li>Дизайн Material 3 Expressive</li>
+<li>Discord Rich Presence, скробблинг через Last.fm и ListenBrainz</li>
+<li>Без рекламы</li>
+<li>Совместное прослушивание музыки с другими пользователями по сети в реальном времени</li>
+<li>Трансляция на устройства Google Cast и F-Cast, колонки SONOS, а также через DLNA</li>
+<li>Импорт резервных копий и плейлистов более чем из 30 других клиентов и 6 различных сервисов</li>
+<li>Распознавание музыки через Shazam</li>
+<li>Быстрый настраиваемый источник текстов песен, их перевод и транслитерация</li>
+<li>Перевод интерфейса более чем на 15 языков</li>
+<li>Поддержка воспроизведения видео</li>
+<li>Расширенные возможности фильтрации контента</li>
+<li>Canvas из Apple Music, Spotify и YouTube Music</li>
+<li>Различные варианты оформления плеера, обложек, мини-плеера и фона на выбор</li>
+<li>... - ...и многое другое!</li>
 </ul>
