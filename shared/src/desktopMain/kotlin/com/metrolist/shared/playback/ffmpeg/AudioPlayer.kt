@@ -997,7 +997,7 @@ class AudioPlayer(
         get() = atEnd
 
     internal fun reportPlaybackStall(error: Throwable) {
-        stallReported = !hasFailed
+        if (!hasFailed) stallReported = true
         reportPlaybackFailure(error, AudioPlayerFailureSource.STREAM)
     }
 
