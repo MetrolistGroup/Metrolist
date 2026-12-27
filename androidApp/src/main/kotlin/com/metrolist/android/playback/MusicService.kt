@@ -721,6 +721,7 @@ class MusicService :
             ExoPlaybackPlayer(
                 this,
                 onPlaybackCommand = ::onPlaybackCommand,
+                onAudioFocusLost = pauseOnMute::cancelResume,
                 isVideoTransitionPending = { ::videoMode.isInitialized && videoMode.isVideoModeResolving.value },
                 isCasting = { castManager.state.value.isConnected },
                 sabrPlaybackCache = audioCacheManager.sabrPlaybackCache,
@@ -1142,6 +1143,32 @@ class MusicService :
             resume = { if (ownsLocalPlayback()) player.resume() },
         )
     }
+
+    /** Lets the volume keys end a pause caused by muting, and drops that pause once raising the volume must not resume. */
+    private suspend fun awaitVolumeRestored(): Unit =
+        coroutineScope {
+            launch {
+                // The speaker has its own volume, so unplugging muted headphones looks like the volume was raised.
+                audioBecomingNoisy(this@MusicService).first()
+                pauseOnMute.cancelResume()
+            }
+            launch {
+                combine(
+                    castManager.state.map { it.isConnected },
+                    AndroidDeviceConnect.manager.remote.state
+                        .map { AndroidDeviceConnect.manager.remote.isFollowing },
+                    AndroidListenTogetherManager.isGuestPlaybackLockedFlow,
+                ) { casting, following, guest -> casting || following || guest }.first { it }
+                pauseOnMute.cancelResume()
+            }
+            try {
+                keepVolumeKeysActive()
+            } catch (error: CancellationException) {
+                throw error
+            } catch (error: RuntimeException) {
+                Timber.w(error, "Volume keys stay inactive with the screen off")
+            }
+        }
 
     private fun castNetworkAddresses(): List<InetAddress> {
         val connectivityManager = getSystemService(ConnectivityManager::class.java)
@@ -1582,7 +1609,14 @@ class MusicService :
         serviceScope.launch {
             snapshotFlow { Settings.shared.pauseOnMute }.collectLatest { enabled ->
                 pauseOnMute.reset()
-                if (enabled) observeDeviceMute()
+                if (enabled) {
+                    coroutineScope {
+                        launch { observeDeviceMute() }
+                        launch {
+                            pauseOnMute.isPausedByMute.collectLatest { paused -> if (paused) awaitVolumeRestored() }
+                        }
+                    }
+                }
             }
         }
         serviceScope.launch {
