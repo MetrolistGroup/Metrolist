@@ -165,7 +165,7 @@ class SongUploadService : Service() {
 
         private fun Context.uploadFile(uri: Uri) =
             SongUploadFile(
-                name = { displayName(uri) ?: uri.lastPathSegment?.substringAfterLast('/').orEmpty() },
+                name = { runCatching { displayName(uri) }.getOrNull() ?: uri.lastPathSegment?.substringAfterLast('/').orEmpty() },
                 length = { contentLength(uri) ?: 0L },
                 open = { requireNotNull(contentResolver.openInputStream(uri)).toByteReadChannel(Dispatchers.IO) },
             )
