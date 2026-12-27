@@ -3047,8 +3047,6 @@
     <string name="lyrics_editor_revert">Przywróć tekst od dostawcy</string>
     <string name="lyrics_editor_revert_message">Usunąć Twój tekst i wersję roboczą dla tego utworu? Zostanie przywrócony tekst od dostawcy.</string>
     <string name="lyrics_editor_export">Eksportuj/skopiuj jako MLX JSON</string>
-    <string name="lyrics_editor_import">Importuj/wklej JSON lub LRC</string>
-    <string name="lyrics_editor_import_error">Nie udało się zaimportować tego tekstu. Użyj formatu MLX v2 JSON lub LRC.</string>
     <string name="lyrics_editor_invalid_timestamp">Nieprawidłowy znacznik czasu w wierszu %1$d. Użyj formatu [mm:ss.cc]. Twoja wersja robocza zostanie zachowana do momentu poprawienia błędu.</string>
     <string name="lyrics_editor_save_error">Nie udało się zapisać Twojego tekstu. Spróbuj ponownie przed opuszczeniem edytora.</string>
     <string name="lyrics_editor_limit_error">Ten tekst przekracza obsługiwany rozmiar. Twoja wersja robocza została zachowana. Skróć go przed wyeksportowaniem lub synchronizacją.</string>
