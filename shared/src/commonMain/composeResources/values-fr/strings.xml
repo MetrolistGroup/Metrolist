@@ -2976,8 +2976,6 @@
     <string name="lyrics_editor_revert">Rétablir les paroles d'origine</string>
     <string name="lyrics_editor_revert_message">Ceci va effacer vos modifications pour ce titre et rétablir les paroles d'origines du fournisseur.</string>
     <string name="lyrics_editor_export">Exporter au format JSON MLX</string>
-    <string name="lyrics_editor_import">Importer des paroles au format JSON ou LRC</string>
-    <string name="lyrics_editor_import_error">Impossible d'importer les paroles. Utilisez le format JSON MLX v2 ou LRC.</string>
     <string name="lyrics_editor_invalid_timestamp">Horodatage non valide à la ligne %1$d. Utilisez le format [mm:ss.cc]. Le brouillon est sauvegardé en attendant.</string>
     <string name="lyrics_editor_save_error">Impossible de sauvegarder les paroles. Réessayez avant de quitter l'éditeur.</string>
     <string name="lyrics_editor_limit_error">Ces paroles dépassent la taille maximale supportée, veuillez les raccourcir avant de les exporter. Le brouillon est sauvegardé.</string>
