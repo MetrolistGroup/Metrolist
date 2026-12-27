@@ -4018,6 +4018,7 @@ class ExoPlaybackPlayer(
                     playbackState = exo.playbackState,
                     bufferedAheadMs = exo.totalBufferedDuration,
                     loading = exo.isLoading,
+                    offloadRequested = offloadRequested(),
                     // Media3 releases the output before it reports an error, and its details go with it.
                     audioDetails =
                         if (progressWatchdog.stalledForMs(now) >= STALL_DETAILS_DELAY_MS) {
@@ -4036,6 +4037,8 @@ class ExoPlaybackPlayer(
                 nowMs = now,
             )
         val playbackProgressStalledMs = progressWatchdog.stalledForMs(now)
+        // Only a new position ends the stall. The watchdog also restarts after a failed recovery attempt.
+        if (expectProgress && exo.currentPosition != stalledOutputPositionMs) stalledOutputPositionMs = null
         if (sleepingForOffloadState.value && offloadRequested() &&
             offloadSleepStallTracker.shouldDisableOffload(
                 sample = silenceSupport[exo]?.pollPlaybackHead(),
@@ -4182,7 +4185,7 @@ class ExoPlaybackPlayer(
                                 "stalledPlayerState" to playbackStateName(it.playbackState),
                                 "stalledBufferedAheadMs" to it.bufferedAheadMs.toString(),
                                 "stalledLoading" to it.loading.toString(),
-                                "offloadRequested" to offloadRequested().toString(),
+                                "offloadRequested" to it.offloadRequested.toString(),
                             )
                     }.orEmpty(),
         )
@@ -5170,6 +5173,7 @@ private class OutputSample(
     val playbackState: Int,
     val bufferedAheadMs: Long,
     val loading: Boolean,
+    val offloadRequested: Boolean,
     val audioDetails: Map<String, String>,
 )
 
