@@ -473,7 +473,7 @@ class SettingsGroupRegistryBuilder internal constructor(
         description: String,
     ) = custom(id, title, description) {
         // A remote scrolls only by moving focus, so on TV the text needs to take it.
-        val focus = if (LocalIsTv.current) Modifier.tvFocusHighlight(MaterialTheme.shapes.medium).focusable() else Modifier
+        val focus = if (LocalIsTv.current) Modifier.tvFocusHighlight(MaterialTheme.shapes.medium, outlined = true).focusable() else Modifier
         Column(Modifier.fillMaxWidth().then(focus).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(
