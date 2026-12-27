@@ -3071,6 +3071,10 @@ object PlayerState {
     var sleepTimerEnabled by mutableStateOf(false)
         private set
     val sleepTimerTimeLeftMs = MutableStateFlow(0L)
+    private var sleepTimerDeadline: SleepTimerDeadline? = null
+
+    /** The time left now. [sleepTimerTimeLeftMs] only counts down while a window shows it. */
+    val currentSleepTimerTimeLeftMs: Long get() = sleepTimerDeadline?.remainingMs() ?: sleepTimerTimeLeftMs.value
     var sleepTimerStopAfterCurrentSong by mutableStateOf(false)
         private set
     var sleepTimerFinishCurrentSong by mutableStateOf(false)
@@ -3146,15 +3150,19 @@ object PlayerState {
         persistPlaybackState()
     }
 
-    fun cycleRepeatMode() {
-        if (isListenTogetherGuest()) return
-        invalidatePersistedRestore()
-        repeatMode =
+    fun cycleRepeatMode() =
+        selectRepeatMode(
             when (repeatMode) {
                 RepeatMode.OFF -> RepeatMode.ALL
                 RepeatMode.ALL -> RepeatMode.ONE
                 RepeatMode.ONE -> RepeatMode.OFF
-            }
+            },
+        )
+
+    fun selectRepeatMode(mode: RepeatMode) {
+        if (isListenTogetherGuest()) return
+        invalidatePersistedRestore()
+        repeatMode = mode
         persistPlaybackState()
     }
 
@@ -4589,6 +4597,7 @@ object PlayerState {
     private fun waitForPlaylistEnd(fadeOut: Boolean) {
         sleepTimerJob?.cancel()
         sleepTimerJob = null
+        sleepTimerDeadline = null
         applySleepTimerGain(1f)
         sleepTimerStopAfterCurrentSong = false
         sleepTimerTimeLeftMs.value = 0L
@@ -4611,6 +4620,7 @@ object PlayerState {
             sleepTimerPlaylistJob = null
         }
         sleepTimerJob?.cancel()
+        sleepTimerDeadline = null
         applySleepTimerGain(1f)
         sleepTimerStopAfterCurrentSong = stopAfterCurrentSong
         sleepTimerStopAtEndOfPlaylist = stopAtEndOfPlaylist
@@ -4631,6 +4641,7 @@ object PlayerState {
             return
         }
         val deadline = SleepTimerDeadline(durationMs)
+        sleepTimerDeadline = deadline
         sleepTimerTimeLeftMs.value = durationMs
         sleepTimerJob =
             scope.launch {
@@ -4678,6 +4689,7 @@ object PlayerState {
         sleepTimerJob?.cancel()
         sleepTimerJob = null
         sleepTimerEnabled = false
+        sleepTimerDeadline = null
         sleepTimerTimeLeftMs.value = 0L
         sleepTimerStopAfterCurrentSong = false
         sleepTimerFinishCurrentSong = false

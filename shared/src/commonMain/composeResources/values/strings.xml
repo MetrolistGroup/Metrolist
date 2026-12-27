@@ -3298,6 +3298,21 @@
     <string name="beta_tag">[BETA]</string>
     <!-- Translators: Option or section label for crossfade in the settings. -->
     <string name="crossfade">Crossfade</string>
+    <!-- Translators: Summary of the Mix settings page. "Mix" is the name of the feature that blends a playlist's songs. -->
+    <string name="settings_mix_description">What Mix does, where to turn it on and how to edit a transition</string>
+    <!-- Translators: Heading in the Mix settings, above the text that explains the feature. -->
+    <string name="settings_mix_about">What Mix does</string>
+    <string name="settings_mix_about_desc">Mix blends the end of a song into the start of the next one, like a DJ. It lines up the beats when it can match them. Otherwise it plays a short crossfade.</string>
+    <!-- Translators: Heading in the Mix settings, above the text that says where the switch is. -->
+    <string name="settings_mix_turn_on">Turn it on</string>
+    <string name="settings_mix_turn_on_desc">Open a playlist, select Mix at the top or in its menu, then play the playlist from that page. Each playlist has its own switch.</string>
+    <!-- Translators: Heading in the Mix settings, above the text that says how to open the transition editor. -->
+    <string name="settings_mix_edit">Edit a transition</string>
+    <!-- Translators: %1$s and %2$s are the labels of the button between two songs, "Auto" and "Custom". -->
+    <string name="settings_mix_edit_desc">While Mix is on, the playlist has a button between songs. It says %1$s, or %2$s after you change it. Select it to open the transition editor.</string>
+    <!-- Translators: Heading in the Mix settings, above the list of cases without a blend. -->
+    <string name="settings_mix_skipped">When songs do not blend</string>
+    <string name="settings_mix_skipped_desc">Mix needs the playlist's own order, so it does nothing while you shuffle, sort another way or play search results. It also skips video playback, live streams, songs you add to the queue, recommended songs and Listen Together.</string>
     <!-- Translators: Switch and dialog title allowing Mix to download songs over mobile data. "Mix" is the name of the feature that blends a playlist's songs. -->
     <string name="automix_mobile_data">Use mobile data for Mix</string>
     <!-- Translators: Dialog message shown when allowing Mix to use mobile data. -->

@@ -302,6 +302,14 @@ class PlayerConnection(
             queue.copy(hasQueueContinuation = page?.hasMore == true)
         }.stateIn(scope, SharingStarted.Eagerly, _queueState.value)
 
+    /** The queue as the player has it now. [queueState] follows a moment later. */
+    val liveQueueState: MusicQueueState
+        get() =
+            musicService
+                ?.player
+                ?.queueState
+                ?.value ?: queueState.value
+
     private val _currentMediaItemIndex = MutableStateFlow(-1)
     override val currentMediaItemIndex: StateFlow<Int> = _currentMediaItemIndex.asStateFlow()
 

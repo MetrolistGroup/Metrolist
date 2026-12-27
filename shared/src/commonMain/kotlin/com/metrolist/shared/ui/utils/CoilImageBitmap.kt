@@ -9,7 +9,11 @@ internal expect fun ImageRequest.Builder.configurePreparedArtwork(): ImageReques
 
 expect fun Image.toImageBitmap(): ImageBitmap
 
-internal expect fun ImageBitmap.markPixelsImmutable()
+/**
+ * Finalizes a mask whose pixels are final. Returns the bitmap to draw from, which may be a copy; the receiver
+ * must not be used afterwards. Never changes size, pixel format or pixels.
+ */
+internal expect fun ImageBitmap.finalizeMaskPixels(): ImageBitmap
 
 /**
  * Clamped image shader with bilinear sampling, for masks drawn at a scale. Null when the platform
