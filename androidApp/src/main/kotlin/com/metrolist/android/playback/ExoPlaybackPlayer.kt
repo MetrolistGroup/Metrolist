@@ -862,6 +862,7 @@ class ExoPlaybackPlayer(
     override val repeatLoopCount: StateFlow<Long> = _repeatLoopCount.asStateFlow()
     private var playbackRecoveryCounter = 0L
     private var pendingNetworkRecovery: PlaybackFailure? = null
+    private var failedBufferPositionMs = 0L
     private var queueTrackChangePending = false
     private var speculativeQueueReplacementPreparation = false
     private var controllerClock: DeviceConnectControllerClock? = null
@@ -2085,6 +2086,20 @@ class ExoPlaybackPlayer(
 
     override fun finishPlaybackRecovery(transitionId: Long) {
         playbackTransitions.finishRecovery(transitionId)
+    }
+
+    override fun keepResumedStream(failure: PlaybackFailure): Boolean {
+        if (!PlaybackNetworkRecovery.handles(failure.category) || currentInstance != failure.playbackInstanceId ||
+            exo.playerError != null || failedLoad() != null || (activeAudioSource as? SabrInputStream)?.streamFailure != null
+        ) {
+            return false
+        }
+        // Audio buffered before the failure keeps playing, so only new audio shows that the stream loads again.
+        val bufferedMs = exo.bufferedPosition
+        if (bufferedMs <= failedBufferPositionMs && (exo.duration <= 0L || bufferedMs < exo.duration)) return false
+        pendingNetworkRecovery = null
+        recordPlaybackState("The interrupted stream plays again; dropping its replacement.")
+        return true
     }
 
     override fun finishInterruptedPlayback(
@@ -4245,6 +4260,7 @@ class ExoPlaybackPlayer(
     ) {
         if (streamFailureState.subscriptionCount.value == 0 || playbackTransitions.recovering) return
         if (PlaybackNetworkRecovery.handles(failure.category)) pendingNetworkRecovery = failure
+        failedBufferPositionMs = exo.bufferedPosition
         val transitionId = ++playbackRecoveryCounter
         playbackTransitions.beginRecovery(transitionId)
         if (!streamFailureState.tryEmit(AndroidPlaybackRecoveryRequest(transitionId, failure, freshAudioSession))) {

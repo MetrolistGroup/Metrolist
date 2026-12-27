@@ -159,6 +159,7 @@ import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -1347,6 +1348,14 @@ object PlayerState {
         showPlayerError = true
     }
 
+    private suspend fun Flow<PlaybackFailure>.collectUntilResumed(recover: suspend (PlaybackFailure) -> Unit) =
+        collect { failure ->
+            PlaybackNetworkRecovery.untilResumed(
+                positionMs = player::currentPlaybackPositionMs,
+                keepStream = { failure.playbackInstanceId?.let(player::keepResumedStream) == true },
+            ) { recover(failure) }
+        }
+
     private fun canAdvanceAfterFailure(): Boolean =
         !isListenTogetherGuest() && !deviceConnect.isFollowing &&
             (
@@ -1764,20 +1773,20 @@ object PlayerState {
         }
 
         scope.launch {
-            player.streamFailure.collect { failure ->
+            player.streamFailure.collectUntilResumed { failure ->
                 val failedVideoId = failure.videoId
-                val failedPlaybackInstanceId = failure.playbackInstanceId ?: return@collect
+                val failedPlaybackInstanceId = failure.playbackInstanceId ?: return@collectUntilResumed
                 if (!transitions.acceptsPlaybackEvent(failedPlaybackInstanceId) ||
                     interruptedNetworkPlaybackInstanceId == failedPlaybackInstanceId
                 ) {
-                    return@collect
+                    return@collectUntilResumed
                 }
                 val track =
                     transitions.failedOutgoingTrack(failedVideoId, failedPlaybackInstanceId)
                         ?: if (failedVideoId != null) {
-                            player.currentSong.value?.takeIf { it.id == failedVideoId } ?: return@collect
+                            player.currentSong.value?.takeIf { it.id == failedVideoId } ?: return@collectUntilResumed
                         } else {
-                            currentTrack ?: return@collect
+                            currentTrack ?: return@collectUntilResumed
                         }
                 val videoId = track.id
                 val incompleteCachedAudio = failure.cause is IncompleteCachedAudioException
@@ -1786,7 +1795,7 @@ object PlayerState {
                     reportPlayerError(failure.message, failure.cause, failure)
                     handleTerminalPlaybackFailure(failure.category)
                     player.finishInterruptedPlayback(failedPlaybackInstanceId, failure.playbackPositionMs)
-                    return@collect
+                    return@collectUntilResumed
                 }
 
                 val generation = playbackTransitionGeneration
@@ -1795,7 +1804,7 @@ object PlayerState {
                 fun isCurrentRecovery() =
                     collectorContext.isActive && isCurrentPlaybackTransition(generation) &&
                         player.currentPlaybackInstanceId == failedPlaybackInstanceId && currentTrack?.id == videoId
-                val resolver = GlobalYouTubeRepository.streamResolver ?: return@collect
+                val resolver = GlobalYouTubeRepository.streamResolver ?: return@collectUntilResumed
                 var resource = player.currentPlaybackResource.value
                 var hints =
                     track.toContentHints(
@@ -1825,7 +1834,7 @@ object PlayerState {
                 ) {
                     var resolvedResource = pendingResource ?: player.takeRecoveryResource(failedPlaybackInstanceId, ::isCurrentRecovery)
                     pendingResource = null
-                    if (!isCurrentRecovery()) return@collect
+                    if (!isCurrentRecovery()) return@collectUntilResumed
                     if (resolvedResource == null) {
                         val recoveryNowMs = System.nanoTime() / 1_000_000L
                         val decision =
@@ -1861,7 +1870,7 @@ object PlayerState {
                         if (action == PlaybackRecoveryAction.NONE) {
                             pendingResource = player.takeRecoveryResource(failedPlaybackInstanceId, ::isCurrentRecovery)
                             if (pendingResource != null) continue
-                            if (!isCurrentRecovery()) return@collect
+                            if (!isCurrentRecovery()) return@collectUntilResumed
                             break
                         }
                         attempts++
@@ -1980,7 +1989,7 @@ object PlayerState {
                         }
                     if (recovered) {
                         showPlayerError = false
-                        return@collect
+                        return@collectUntilResumed
                     }
                     resource = nextResource
                     recoveryError = prepareFailure ?: IllegalStateException("Refreshed stream could not be prepared")
@@ -2089,15 +2098,15 @@ object PlayerState {
                             }
                         // A commit records its instance before the attempt can be cancelled, so it still counts as recovered.
                         if (recovered || recoveredPlaybackInstanceId != null) {
-                            if (!isCurrentPlaybackTransition(generation) || currentTrack?.id != videoId) return@collect
+                            if (!isCurrentPlaybackTransition(generation) || currentTrack?.id != videoId) return@collectUntilResumed
                             player.resetRecoveryBudget(
-                                recoveredPlaybackInstanceId ?: return@collect,
+                                recoveredPlaybackInstanceId ?: return@collectUntilResumed,
                                 System.nanoTime() / 1_000_000L,
                             )
                             interruptedNetworkPlaybackInstanceId = null
                             pendingResumePosition = null
                             showPlayerError = false
-                            return@collect
+                            return@collectUntilResumed
                         }
                     } finally {
                         player.reopenRecoveryRenewalAdmission(failedPlaybackInstanceId)
