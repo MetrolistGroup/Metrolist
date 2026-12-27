@@ -7,11 +7,14 @@ import com.metrolist.shared.db.synchronizeUploadedSongs
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.logging.YtLogger
 import io.ktor.utils.io.ByteReadChannel
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
 import kotlinx.coroutines.cancelChildren
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -24,7 +27,6 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.koin.mp.KoinPlatform
-import kotlin.concurrent.Volatile
 
 /** A picked file. The queue reads its details off the main thread when its turn comes. */
 class SongUploadFile(
@@ -68,7 +70,7 @@ object SongUploadQueue {
                     var name = ""
                     val result =
                         try {
-                            name = withContext(Dispatchers.Default) { file.name() }
+                            name = readDetail(file.name)
                             _state.update { it.copy(currentName = name) }
                             withContext(Dispatchers.Default) { upload(file, name, account) }
                         } catch (e: CancellationException) {
@@ -98,10 +100,13 @@ object SongUploadQueue {
         account: UploadAccount,
     ): UploadSongResult {
         // A document provider can take a while to answer, so the account check comes last.
-        val length = file.length()
+        val length = readDetail(file.length)
         if (!account.isCurrent()) return UploadSongResult(false, UploadFailure.UNKNOWN)
         return GlobalYouTubeRepository.instance.uploadSong(name, length, file.open)
     }
+
+    // A provider can block for long. Awaiting a separate job lets Cancel free the queue at once.
+    private suspend fun <T> readDetail(read: () -> T): T = scope.async(Dispatchers.Default) { read() }.await()
 
     // Each check reads the whole upload list, so one job after the latest upload covers the earlier ones.
     private fun syncProcessedUploads(account: UploadAccount) {
@@ -123,21 +128,23 @@ object SongUploadQueue {
 
     /** The account that was signed in when the files were picked. */
     private class UploadAccount {
-        @Volatile private var identity = Identity()
+        private val lock = SynchronizedObject()
+        private var identity = Identity()
 
         // The app can fill in a missing data sync ID or email later. Keep them, so a later channel switch is noticed.
-        fun isCurrent(): Boolean {
-            val current = Identity()
-            val same =
-                identity.authUser == current.authUser &&
-                    when {
-                        identity.dataSyncId.isNotBlank() -> identity.dataSyncId == current.dataSyncId
-                        identity.email.isNotBlank() -> identity.email == current.email
-                        else -> identity.cookie == current.cookie
-                    }
-            if (same) identity = current
-            return same
-        }
+        fun isCurrent(): Boolean =
+            synchronized(lock) {
+                val current = Identity()
+                val same =
+                    identity.authUser == current.authUser &&
+                        when {
+                            identity.dataSyncId.isNotBlank() -> identity.dataSyncId == current.dataSyncId
+                            identity.email.isNotBlank() -> identity.email == current.email
+                            else -> identity.cookie == current.cookie
+                        }
+                if (same) identity = current
+                same
+            }
     }
 
     private class Identity {
