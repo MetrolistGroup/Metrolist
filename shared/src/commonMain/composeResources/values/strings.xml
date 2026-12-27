@@ -137,6 +137,7 @@
     <!-- Button -->
     <!-- Translators: Imperative action label for retry in the multiple app screens. -->
     <string name="retry">Retry</string>
+    <string name="retry_all">Retry all</string>
     <!-- Translators: Imperative action label for try again; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative playback action shown on buttons and menus. -->
     <string name="shuffle">Shuffle</string>
