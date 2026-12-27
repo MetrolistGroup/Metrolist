@@ -2832,8 +2832,6 @@
     <string name="lyrics_editor_revert">Revino la versurile furnizorului</string>
     <string name="lyrics_editor_revert_message">Ștergi versurile și ciorna ta pentru această melodie? Vor fi restaurate versurile furnizorului.</string>
     <string name="lyrics_editor_export">Exportă/Copiază ca JSON MLX</string>
-    <string name="lyrics_editor_import">Importă/Lipește JSON sau LRC</string>
-    <string name="lyrics_editor_import_error">Nu s-au putut importa aceste versuri. Folosește formatul JSON MLX v2 sau LRC.</string>
     <string name="lyrics_editor_invalid_timestamp">Marcaj temporal nevalid la linia %1$d. Folosește formatul [mm:ss.cc]. Ciorna este păstrată până când corectezi valoarea.</string>
     <string name="lyrics_editor_save_error">Nu s-au putut salva versurile. Încearcă din nou înainte de a părăsi editorul.</string>
     <string name="lyrics_editor_limit_error">Aceste versuri depășesc dimensiunea acceptată. Ciorna este păstrată. Scurteaz-o înainte de export sau sincronizare.</string>
