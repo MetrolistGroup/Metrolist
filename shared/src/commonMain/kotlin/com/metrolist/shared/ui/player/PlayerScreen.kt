@@ -2347,7 +2347,7 @@ fun PlayerScreen(
                                                         } else if (playerType == PlayerType.CLASSIC) {
                                                             classicPlayerControlContainerColor().copy(alpha = 0.8f)
                                                         } else {
-                                                            playerInactiveControlContainerColor().copy(alpha = 0.8f)
+                                                            playerInactiveControlContainerColor()
                                                         }
                                                     val topActionContentColor =
                                                         if (protectTopActionContrast) {
