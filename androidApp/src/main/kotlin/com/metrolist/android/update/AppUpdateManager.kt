@@ -130,6 +130,16 @@ sealed interface AppUpdateState {
     ) : AppUpdateState
 }
 
+val AppUpdateState.pendingRelease: GitHubRelease?
+    get() =
+        when (this) {
+            is AppUpdateState.Available -> release
+            is AppUpdateState.Downloading -> release
+            is AppUpdateState.Downloaded -> release
+            is AppUpdateState.Error -> release
+            else -> null
+        }
+
 enum class UpdateFailure { CHECK, NO_APK, DOWNLOAD, DIGEST, INSTALL }
 
 object AppUpdateManager {

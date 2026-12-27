@@ -121,6 +121,7 @@ data class SharedSettingsHost(
     val bottomContentPadding: Dp = 0.dp,
     val storageSummary: String? = null,
     val updateSummary: String? = null,
+    val updateAvailable: Boolean = false,
     val availablePages: Set<SettingsPageId> = emptySet(),
     val externalPages: Set<SettingsPageId> = emptySet(),
     val initialPage: SettingsPageId? = null,

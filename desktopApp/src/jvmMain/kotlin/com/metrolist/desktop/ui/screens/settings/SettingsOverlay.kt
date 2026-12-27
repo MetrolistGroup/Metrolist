@@ -467,6 +467,7 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
                             UiState.showSettings = false
                             DesktopNavigation.navigate(Screen.Artist(artistId))
                         },
+                        updateAvailable = UiState.availableUpdate != null,
                         availablePages = availablePages,
                         initialPage =
                             when {
