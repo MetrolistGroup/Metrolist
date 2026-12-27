@@ -108,84 +108,99 @@ class YouTubeSubtitleLyricsProvider(
             val events = response["events"]?.jsonArray.orEmpty()
             var totalTextLength = 0
             var totalWords = 0
-            events.take(MAX_CUES_PER_TRACK).mapNotNull { event ->
-                val obj = event.jsonObject
-                val startMs = obj["tStartMs"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: return@mapNotNull null
-                val durationMs = obj["dDurationMs"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0L
-                val segs = obj["segs"]?.jsonArray
-                if (segs.isNullOrEmpty() || segs.size > MAX_SEGMENTS_PER_CUE) return@mapNotNull null
+            buildList {
+                for (event in events) {
+                    if (size >= MAX_CUES_PER_TRACK) break
+                    val obj = event.jsonObject
+                    val startMs = obj["tStartMs"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: continue
+                    val durationMs = obj["dDurationMs"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0L
+                    val segs = obj["segs"]?.jsonArray
+                    if (segs.isNullOrEmpty() || segs.size > MAX_SEGMENTS_PER_CUE) continue
 
-                val hasWordOffsets =
-                    segs.size > 1 &&
-                        segs.any {
-                            (
-                                it.jsonObject["tOffsetMs"]
-                                    ?.jsonPrimitive
-                                    ?.contentOrNull
-                                    ?.toLongOrNull() ?: 0L
-                            ) > 0L
+                    val hasWordOffsets =
+                        segs.size > 1 &&
+                            segs.any {
+                                (
+                                    it.jsonObject["tOffsetMs"]
+                                        ?.jsonPrimitive
+                                        ?.contentOrNull
+                                        ?.toLongOrNull() ?: 0L
+                                ) > 0L
+                            }
+
+                    var words = if (hasWordOffsets) mutableListOf<YouTubeTranscriptWord>() else null
+                    val textBuilder = StringBuilder()
+                    var cueTooLarge = false
+
+                    for (segElement in segs) {
+                        val segObj = segElement.jsonObject
+                        val segUtf8 = segObj["utf8"]?.jsonPrimitive?.contentOrNull.orEmpty()
+                        if (textBuilder.length + segUtf8.length > MAX_CUE_TEXT_LENGTH ||
+                            totalTextLength + textBuilder.length + segUtf8.length > MAX_TEXT_CHARS_PER_TRACK
+                        ) {
+                            cueTooLarge = true
+                            break
                         }
+                        textBuilder.append(segUtf8)
 
-                val words = if (hasWordOffsets) mutableListOf<YouTubeTranscriptWord>() else null
-                val textBuilder = StringBuilder()
-
-                for (segElement in segs) {
-                    val segObj = segElement.jsonObject
-                    val segUtf8 = segObj["utf8"]?.jsonPrimitive?.contentOrNull.orEmpty()
-                    if (textBuilder.length + segUtf8.length > MAX_CUE_TEXT_LENGTH ||
-                        totalTextLength + textBuilder.length + segUtf8.length > MAX_TEXT_CHARS_PER_TRACK
-                    ) {
-                        return@mapNotNull null
-                    }
-                    textBuilder.append(segUtf8)
-
-                    if (words != null) {
-                        val tOffsetMs = segObj["tOffsetMs"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0L
-                        val wordStartMs = startMs + tOffsetMs
-                        val cleanSeg = segUtf8.replace('\n', ' ').trim()
-                        if (cleanSeg.isNotBlank() && cleanSeg != "♪" && cleanSeg != "♫") {
-                            val splitWords = cleanSeg.split(WHITESPACE_REGEX).filter { it.isNotBlank() }
-                            if (splitWords.isNotEmpty()) {
-                                val remainingWords =
-                                    minOf(MAX_WORDS_PER_CUE - words.size, MAX_WORDS_PER_TRACK - totalWords)
-                                splitWords.take(remainingWords).forEach { w ->
-                                    words.add(
-                                        YouTubeTranscriptWord(
-                                            text = w,
-                                            startMs = wordStartMs,
-                                            durationMs = 0L,
-                                        ),
-                                    )
-                                    totalWords++
+                        val cueWords = words
+                        if (cueWords != null) {
+                            val tOffsetMs = segObj["tOffsetMs"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0L
+                            val wordStartMs = startMs + tOffsetMs
+                            val cleanSeg = segUtf8.replace('\n', ' ').trim()
+                            if (cleanSeg.isNotBlank() && cleanSeg != "♪" && cleanSeg != "♫") {
+                                val splitWords = cleanSeg.split(WHITESPACE_REGEX).filter { it.isNotBlank() }
+                                if (splitWords.isNotEmpty()) {
+                                    val remainingWords =
+                                        minOf(MAX_WORDS_PER_CUE - cueWords.size, MAX_WORDS_PER_TRACK - totalWords)
+                                    if (remainingWords < splitWords.size) {
+                                        // Fall back to line-synced text instead of truncating a cue mid-sentence.
+                                        totalWords -= cueWords.size
+                                        words = null
+                                    } else {
+                                        splitWords.forEach { w ->
+                                            cueWords.add(
+                                                YouTubeTranscriptWord(
+                                                    text = w,
+                                                    startMs = wordStartMs,
+                                                    durationMs = 0L,
+                                                ),
+                                            )
+                                            totalWords++
+                                        }
+                                    }
                                 }
                             }
                         }
                     }
+                    if (cueTooLarge) continue
+
+                    val text =
+                        textBuilder
+                            .toString()
+                            .replace('\n', ' ')
+                            .trim('♪')
+                            .trim()
+                            .takeIf { it.isNotBlank() }
+                            ?: continue
+
+                    totalTextLength += text.length
+                    add(
+                        YouTubeTranscriptCue(
+                            text = text,
+                            startMs = startMs,
+                            durationMs = durationMs,
+                            words = words?.takeIf { it.isNotEmpty() },
+                        ),
+                    )
                 }
-
-                val text =
-                    textBuilder
-                        .toString()
-                        .replace('\n', ' ')
-                        .trim('♪')
-                        .trim()
-                        .takeIf { it.isNotBlank() }
-                        ?: return@mapNotNull null
-
-                totalTextLength += text.length
-                YouTubeTranscriptCue(
-                    text = text,
-                    startMs = startMs,
-                    durationMs = durationMs,
-                    words = words?.takeIf { it.isNotEmpty() },
-                )
             }
         }.getOrThrow()
 
     private companion object {
         const val MAX_ADVERTISED_TRACKS = 64
         const val MAX_CAPTION_TRACKS = 8
-        const val MAX_CUES_PER_TRACK = 5_000
+        const val MAX_CUES_PER_TRACK = 20_000
         const val MAX_TOTAL_CUES = 20_000
         const val MAX_SEGMENTS_PER_CUE = 256
         const val MAX_WORDS_PER_CUE = 512
@@ -264,7 +279,8 @@ class YouTubeSubtitleLyricsProvider(
         var hasLyrics = false
         var totalTextLength = 0
         for (cue in cues.take(MAX_CUES_PER_TRACK)) {
-            if (cue.text.length > MAX_CUE_TEXT_LENGTH || totalTextLength + cue.text.length > MAX_TEXT_CHARS_PER_TRACK) break
+            if (cue.text.length > MAX_CUE_TEXT_LENGTH) continue
+            if (totalTextLength + cue.text.length > MAX_TEXT_CHARS_PER_TRACK) break
             val cueEndMs = (cue.startMs + cue.durationMs).coerceAtLeast(cue.startMs + 1L)
             val timedWords = cue.words?.takeIf { it.isNotEmpty() }?.toMlxWords(cue.startMs, cueEndMs)
             if (!timedWords.isNullOrEmpty()) {
