@@ -8,6 +8,7 @@ import com.metrolist.shared.cast.CastDevice
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.playlistOccurrenceIdentity
+import com.metrolist.shared.playback.randomShuffleStartIndex
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.PlaybackListState
 import com.metrolist.shared.ui.playback.PlaybackUiState
@@ -194,11 +195,13 @@ class DesktopPlaybackController(
         shuffle: Boolean,
     ) {
         if (explicitPlaybackGeneration != expectedGeneration) return
-        val song = (if (shuffle) songs.randomOrNull() else songs.firstOrNull()) ?: return
+        if (songs.isEmpty()) return
+        val startIndex = songs.randomShuffleStartIndex(PlayerState.currentTrack?.id).takeIf { shuffle } ?: 0
         PlayerState.playTrack(
-            song,
+            songs[startIndex],
             songs,
             shuffleModeEnabled = shuffle,
+            startIndex = startIndex,
             startPlayingOverride = true,
             advanceGeneration = false,
             expectedReplacementGeneration = playbackReplacementGeneration,

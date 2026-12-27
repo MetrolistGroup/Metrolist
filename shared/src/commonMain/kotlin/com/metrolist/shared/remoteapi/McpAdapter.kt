@@ -85,6 +85,14 @@ class McpAdapter(
                                 put("name", tool.name)
                                 put("description", tool.description)
                                 put("inputSchema", tool.inputSchema)
+                                // Without these, a client has to assume that every tool can delete data.
+                                put(
+                                    "annotations",
+                                    buildJsonObject {
+                                        put("readOnlyHint", tool.effect == ApiEffect.READS)
+                                        put("destructiveHint", tool.effect == ApiEffect.DELETES)
+                                    },
+                                )
                             },
                         )
                     }

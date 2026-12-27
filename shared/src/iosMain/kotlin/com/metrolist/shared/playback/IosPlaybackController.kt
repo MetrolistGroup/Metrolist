@@ -1888,19 +1888,13 @@ internal class IosPlaybackController(
                         startPlaying = pending?.startPlaying ?: failure.startPlaying,
                     )
                 } else {
-                    handleTerminalPlaybackFailure(
-                        pending?.startPlaying ?: player.failedPlaybackWanted,
-                        failure?.category ?: player.failedPlaybackCategory,
-                    )
+                    handleTerminalPlaybackFailure(pending?.startPlaying ?: player.failedPlaybackWanted)
                 }
             }
         }
     }
 
-    private fun handleTerminalPlaybackFailure(
-        wantedPlayback: Boolean,
-        category: PlaybackFailureCategory,
-    ) {
+    private fun handleTerminalPlaybackFailure(wantedPlayback: Boolean) {
         val advance =
             !guestLocked &&
                 shouldSkipAfterPlaybackFailure(
@@ -1908,8 +1902,8 @@ internal class IosPlaybackController(
                     wantedPlayback,
                     PlaybackNetworkStateStore.current.connected,
                     repeatMode.value == RepeatMode.ONE,
-                    category,
-                ) && failureSkipBudget.tryAdvance(requestGeneration)
+                    sleepTimerController.isStopAfterCurrentSong,
+                ) && failureSkipBudget.tryAdvance(requestGeneration, explicitPlaybackGeneration)
         val generation = requestGeneration
         player.pause()
         pendingPlayback.value = pendingPlayback.value?.copy(isLoading = false, startPlaying = false)
@@ -2037,7 +2031,7 @@ internal class IosPlaybackController(
         songsOnly: Boolean,
     ) {
         val playable = songs.filterNot { it.isUnavailable }
-        val index = playable.indices.randomOrNull() ?: return
+        val index = playable.randomShuffleStartIndex(activeSong?.id) ?: return
         if (guestLocked) return
         if (interceptDeviceCommand(
                 DcPlaybackCommand(
@@ -3268,17 +3262,7 @@ internal class IosPlaybackController(
                     if (generation != requestGeneration || !shouldCommit() || !deviceAudioOutputEnabled) return@launch
                     if (deferredVideoModeSongId == song.id) deferredVideoModeSongId = null
                     logIosPlaybackError("Playback resolution failed for ${song.id}", error)
-                    handleTerminalPlaybackFailure(
-                        pendingPlayback.value?.startPlaying == true,
-                        player.audioCaptureFailure?.category
-                            ?: if (player.loadError.value !=
-                                null
-                            ) {
-                                player.failedPlaybackCategory
-                            } else {
-                                PlaybackFailureClassifier.fromThrowable(error)
-                            },
-                    )
+                    handleTerminalPlaybackFailure(pendingPlayback.value?.startPlaying == true)
                     previousSong?.let { previous ->
                         val currentQueue = player.songQueue.value
                         val previousIndex =

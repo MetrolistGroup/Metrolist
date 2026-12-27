@@ -10,7 +10,6 @@ internal fun pageAttestationHttpClient(client: HttpClient): HttpClient =
     HttpClient(client.engine) {
         install(OfflineModeGuard)
         install(HttpFailureLog) { transportHandledByEngine = sharedHttpTransportHandlesFailures }
-        install(ExtractionHttpCooldown)
         expectSuccess = false
         followRedirects = false
     }

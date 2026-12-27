@@ -1,5 +1,6 @@
 package com.metrolist.shared.playback.automix
 
+import com.metrolist.shared.playback.loudnessEnvelope
 import java.io.File
 import java.util.WeakHashMap
 import kotlin.math.roundToInt
@@ -57,13 +58,20 @@ object AutomixCache {
 
 internal fun safeFileName(id: String) = id.replace(Regex("[^A-Za-z0-9._-]"), "_")
 
-/** A decoded part of a song in memory: interleaved 16-bit stereo on the song's own frames, silent outside the part. */
+// Room for a decoder that returns slightly more than was asked for. Growing would hold two copies of the audio at once.
+private const val SPARE_PCM_SECONDS = 0.5
+
+/**
+ * A decoded part of a song in memory, about [seconds] long: interleaved 16-bit stereo on the song's own frames, silent
+ * outside the part.
+ */
 internal class SongPcm(
     val sampleRate: Int,
     startSeconds: Double,
+    seconds: Double,
 ) {
     val startFrame = (startSeconds * sampleRate).roundToLong()
-    private var samples = ShortArray(sampleRate * 2 * 60)
+    private var samples = ShortArray(((seconds + SPARE_PCM_SECONDS) * sampleRate).roundToInt() * 2)
     private var size = 0
     val endFrame get() = startFrame + size / 2
 
@@ -83,23 +91,52 @@ internal class SongPcm(
         return output
     }
 
-    fun mono() = FloatArray(size / 2) { (samples[2 * it] + samples[2 * it + 1]) / 65536f }
+    fun loudness() = loudnessEnvelope(size / 2, sampleRate) { (samples[2 * it] + samples[2 * it + 1]) / 65536f }
 }
 
-/** Growable mono float buffer for analysis audio. */
-class MonoPcmBuffer {
-    private var data = FloatArray(AUTOMIX_ANALYSIS_SAMPLE_RATE * 60 * 5)
+private const val MONO_BLOCK_BITS = 18
+private const val MONO_BLOCK = 1 shl MONO_BLOCK_BITS
+
+/**
+ * A whole song as 16-bit mono at [AUTOMIX_ANALYSIS_SAMPLE_RATE], 2.6 MB per minute. It sits on the heap next to the player
+ * and the UI, and phones may cap that heap at 128 MB, so it grows by blocks and never copies what it already has.
+ */
+internal class MonoPcm {
+    private val blocks = ArrayList<ShortArray>()
+    private var last = ShortArray(0)
     var size = 0
         private set
 
-    fun add(sample: Float) {
-        if (size == data.size) data = data.copyOf(data.size * 2)
-        data[size++] = sample
+    fun add(sample: Short) {
+        val index = size and (MONO_BLOCK - 1)
+        if (index == 0) last = ShortArray(MONO_BLOCK).also(blocks::add)
+        last[index] = sample
+        size++
     }
 
-    /** BeatWeave rejects analysis whose clock differs from the stereo source by more than 2 ms. */
-    fun toAnalysisArray(
+    /** Ends where the stereo source does. BeatWeave rejects analysis whose clock differs from it by more than 2 ms. */
+    fun alignTo(
         stereoFrames: Long,
         stereoRate: Int,
-    ): FloatArray = data.copyOf((stereoFrames.toDouble() * AUTOMIX_ANALYSIS_SAMPLE_RATE / stereoRate).roundToInt())
+    ) {
+        val target = (stereoFrames.toDouble() * AUTOMIX_ANALYSIS_SAMPLE_RATE / stereoRate).roundToInt()
+        while (size < target) add(0)
+        size = target
+    }
+
+    operator fun get(index: Int): Float = blocks[index shr MONO_BLOCK_BITS][index and (MONO_BLOCK - 1)] / 32768f
+
+    fun read(
+        from: Int,
+        to: Int,
+    ) = FloatArray(to - from) { this[from + it] }
+
+    /** All samples in one array, for the pass that needs that. Empties this buffer, so only one copy stays in memory. */
+    fun drain(): FloatArray {
+        val samples = read(0, size)
+        blocks.clear()
+        last = ShortArray(0)
+        size = 0
+        return samples
+    }
 }

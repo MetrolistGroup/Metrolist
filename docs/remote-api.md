@@ -6,7 +6,7 @@ The server runs inside the app process while the main UI exists, so it stops whe
 
 ## Structure
 
-`RemoteApi` owns the operations (search, playlists, playback). `RemoteApiService` owns routing and authorization and is independent of the transport. The HTTP server only turns requests into `ApiRequest` objects. `/api/v1/*` runs operations directly, and `McpAdapter` maps MCP `tools/call` onto the same operations, so errors, limits and authorization behave the same on both.
+`RemoteApi` owns the operations (search, playlists, playback). `RemoteApiService` owns routing and authorization and is independent of the transport. The HTTP server only turns requests into `ApiRequest` objects. `/api/v1/*` runs operations directly, and `McpAdapter` maps MCP `tools/call` onto the same operations, so errors, limits and authorization behave the same on both. To add an operation, add an `ApiOperation` to the list in `RemoteApi` and call the function that the app's own screens use. Its `effect` states whether it reads, changes or deletes data.
 
 ## Enable, authenticate and disconnect
 
@@ -43,11 +43,18 @@ curl -H "Authorization: Bearer <token>" -d '{"query":"Daft Punk One More Time"}'
 | `get_playlist` | Songs stored for a library playlist. |
 | `create_playlist` | New local playlist, or synced with `sync_to_youtube`. |
 | `add_to_playlist` | Adds songs to an editable library playlist. |
+| `remove_from_playlist` | Removes every copy of the songs in `video_ids` from an editable library playlist. |
+| `rename_playlist` | Renames an editable library playlist. |
+| `delete_playlist` | Permanently deletes an editable library playlist. A synced one must belong to the signed-in account. |
 | `play` | Replaces the queue with a playlist or video IDs, optionally shuffled. The count excludes blocked and unavailable songs. A newer selection or stop cancels a pending request. Rejected requests leave pending playback alone. |
 | `playback_control` | `pause`, `resume`, `toggle`, `next` or `previous`. `pause` and `resume` act on the playback intent, so they are safe while a track loads. |
 | `now_playing` | Current song, play state, position and queue length. |
 
-Creating or editing a synced playlist requires YouTube Music sign-in. Local playlists work while signed out.
+Creating, editing or deleting a synced playlist requires YouTube Music sign-in and also changes it on YouTube Music. Local playlists work while signed out.
+
+`remove_from_playlist` removes all the songs in one edit and returns `removed_video_ids`, plus `missing_video_ids` for songs that were not in the playlist. If YouTube Music does not confirm an edit, the request fails and Metrolist keeps its copy. Retrying `rename_playlist`, `remove_from_playlist` or `delete_playlist` is safe.
+
+`remove_from_playlist` and `delete_playlist` cannot be undone. `GET /api/v1/operations` marks them with `"destructive": true`, and the MCP adapter sends the `destructiveHint` and `readOnlyHint` tool annotations, so clients can ask before running them. Metrolist does not ask itself: any client with a token can run every operation.
 
 `create_playlist` and `add_to_playlist` accept a `tracks` array, playlist `text` (`Artist - Title` lines, CSV, M3U, JSON), or both. Supply a `video_id` to request a particular YouTube recording. For a search, give the `title` and include `artist`, `album` and `duration_seconds` when available. Duration is a non-negative integer in seconds. Zero, null and an omitted duration all mean unknown. The legacy sentinel `-1` also means unknown. The optional `custom_title` sets a display name after matching.
 
