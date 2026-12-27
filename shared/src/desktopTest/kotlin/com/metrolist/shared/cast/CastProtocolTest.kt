@@ -7,11 +7,19 @@ import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.playback.PlaybackFailureCategory
+import com.metrolist.shared.storage.downloadAudioWithRanges
 import com.metrolist.shared.utils.LogBridge
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.StreamResolver
 import com.sun.net.httpserver.HttpServer
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.mock.MockEngine
+import io.ktor.client.engine.mock.respond
+import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.headersOf
+import io.ktor.utils.io.ByteReadChannel
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
@@ -34,6 +42,8 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import org.w3c.dom.Element
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.DataOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -55,10 +65,12 @@ import java.util.concurrent.TimeUnit
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.concurrent.thread
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Instant
@@ -993,6 +1005,7 @@ class CastProtocolTest {
                         audioQuality = AudioQuality.HIGH,
                         workDirectory = directory,
                         resolver = resolver,
+                        downloadRemote = { _, _ -> throw IOException("offline") },
                     )
                 assertEquals(direct, resolved)
             } finally {
@@ -1309,4 +1322,225 @@ class CastProtocolTest {
             directory.deleteRecursively()
         }
     }
+
+    private val mp4Samples = List(5) { index -> ByteArray(300 + index) { (it + index).toByte() } }
+
+    @Test
+    fun fragmentsBecomeOneIndexedMediaBox() =
+        withDirectory { directory ->
+            val source = File(directory, "source.m4a").apply { writeBytes(fragmentedMp4()) }
+            val target = File(directory, "target.m4a")
+            assertTrue(isFragmentedMp4(source))
+
+            writeProgressiveMp4(source, target)
+
+            assertFalse(isFragmentedMp4(target))
+            val bytes = target.readBytes()
+            assertEquals(listOf("ftyp", "moov", "mdat"), topLevelTypes(bytes))
+            val media = mp4Samples.fold(ByteArray(0)) { all, sample -> all + sample }
+            assertContentEquals(media, bytes.copyOfRange(bytes.size - media.size, bytes.size))
+        }
+
+    @Test
+    fun aFragmentDeclaringEndlessSamplesIsRejected() =
+        withDirectory { directory ->
+            val bytes = fragmentedMp4()
+            val run = bytes.toString(Charsets.ISO_8859_1).indexOf("trun")
+            ByteBuffer.wrap(bytes, run + 8, 4).putInt(Int.MAX_VALUE)
+            val source = File(directory, "source.m4a").apply { writeBytes(bytes) }
+
+            assertFailsWith<IllegalStateException> { writeProgressiveMp4(source, File(directory, "target.m4a")) }
+        }
+
+    @Test
+    fun aFileMadeOfEndlessTinyBoxesIsRejected() =
+        withDirectory { directory ->
+            val boxes = ByteArrayOutputStream().apply { repeat(20_000) { write(box("free")) } }.toByteArray()
+            val source = File(directory, "source.m4a").apply { writeBytes(fragmentedMp4() + boxes) }
+
+            assertFailsWith<IllegalStateException> { isFragmentedMp4(source) }
+        }
+
+    @Test
+    fun dlnaResourceIsRepackagedWithoutTouchingTheStoredFile() =
+        withDirectory { directory ->
+            val stored = File(directory, "stored.m4a").apply { writeBytes(fragmentedMp4()) }
+            val resolved = resolveStored(stored, CastProtocol.DLNA, directory)
+
+            assertNotEquals(stored.absolutePath, resolved.url)
+            assertTrue(resolved.isCastTemporaryFile())
+            assertEquals(File(resolved.url).length(), resolved.contentLengthBytes)
+            assertTrue(stored.isFile)
+            resolved.discardCastTemporaryFile()
+            assertFalse(File(resolved.url).exists())
+        }
+
+    @Test
+    fun otherReceiversKeepTheStoredFile() =
+        withDirectory { directory ->
+            val stored = File(directory, "stored.m4a").apply { writeBytes(fragmentedMp4()) }
+
+            assertEquals(stored.absolutePath, resolveStored(stored, CastProtocol.SONOS, directory).url)
+        }
+
+    @Test
+    fun unsupportedInitialSamplesDescriptionsAndEditListsAreRejected() =
+        withDirectory { directory ->
+            val variants =
+                mapOf(
+                    "initial.m4a" to fragmentedMp4(initialSamples = 1),
+                    "description.m4a" to fragmentedMp4(descriptionIndex = 2),
+                    "edited.m4a" to fragmentedMp4(withEditList = true),
+                )
+            for ((name, bytes) in variants) {
+                val source = File(directory, name).apply { writeBytes(bytes) }
+                assertFailsWith<IllegalStateException> { writeProgressiveMp4(source, File(directory, "target.m4a")) }
+            }
+        }
+
+    @Test
+    fun shortRangeResponsesStillCompleteTheDownload() =
+        runBlocking {
+            val data = ByteArray(300_000) { (it * 31).toByte() }
+            val ranges = mutableListOf<String>()
+            val engine =
+                MockEngine { request ->
+                    val range = request.headers[HttpHeaders.Range].orEmpty()
+                    ranges += range
+                    val match = Regex("bytes=(\\d+)-(\\d+)").find(range) ?: error("Missing Range header")
+                    val start = match.groupValues[1].toLong()
+                    val end = minOf(match.groupValues[2].toLong(), start + 39_999L, data.size - 1L)
+                    respond(
+                        ByteReadChannel(data.copyOfRange(start.toInt(), end.toInt() + 1)),
+                        HttpStatusCode.PartialContent,
+                        headersOf(
+                            HttpHeaders.ContentRange to listOf("bytes $start-$end/${data.size}"),
+                            HttpHeaders.ContentLength to listOf("${end - start + 1}"),
+                            HttpHeaders.ContentType to listOf("audio/mp4"),
+                        ),
+                    )
+                }
+            val client = HttpClient(engine)
+            try {
+                val output = ByteArray(data.size)
+                var written = 0L
+                val resource =
+                    PlaybackResource(
+                        "id",
+                        "https://r1---sn.example.googlevideo.com/videoplayback?id=media",
+                        emptyMap(),
+                        null,
+                        null,
+                        contentLengthBytes = data.size.toLong(),
+                        mimeType = "audio/mp4",
+                    )
+                val (mimeType, downloaded) =
+                    downloadAudioWithRanges(client, resource, maxBytes = 2_000_000L, allowShortRanges = true) { offset, bytes, length ->
+                        bytes.copyInto(output, offset.toInt(), 0, length)
+                        written += length
+                    }
+                assertEquals("audio/mp4", mimeType)
+                assertEquals(data.size.toLong(), downloaded)
+                assertEquals(data.size.toLong(), written)
+                assertContentEquals(data, output)
+                assertTrue(ranges.size > 1, "responses=${ranges.size}")
+            } finally {
+                client.close()
+            }
+        }
+
+    private suspend fun resolveStored(
+        file: File,
+        protocol: CastProtocol,
+        directory: File,
+    ): PlaybackResource =
+        requireNotNull(
+            resolveCastResource(
+                song = SongItem("id", "Title", null, emptyList(), null),
+                protocol = protocol,
+                hints = ContentHints(wantVideo = false),
+                audioQuality = AudioQuality.HIGH,
+                workDirectory = directory,
+                storedResources = {
+                    listOf(PlaybackResource("id", file.absolutePath, emptyMap(), null, null, mimeType = "audio/mp4"))
+                },
+                resolver = null,
+            ),
+        )
+
+    private fun withDirectory(block: suspend (File) -> Unit) {
+        val directory = Files.createTempDirectory("cast-mp4-test").toFile()
+        try {
+            runBlocking { block(directory) }
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    /** Two fragments laid out like YouTube's AAC files, holding three and two samples. */
+    private fun fragmentedMp4(
+        initialSamples: Int = 0,
+        descriptionIndex: Int = 0,
+        withEditList: Boolean = false,
+    ): ByteArray {
+        val sampleTable = box("stbl", box("stsd", ints(0, 0)), box("stsz", ints(0, initialSamples)))
+        val information = box("minf", box("smhd", ints(0, 0)), box("dinf"), sampleTable)
+        val media =
+            box(
+                "mdia",
+                box("mdhd", ints(0, 0, 0, 44_100, 0, 0)),
+                box("hdlr", ints(0, 0), "soun".toByteArray(), ints(0, 0, 0)),
+                information,
+            )
+        val edits = if (withEditList) box("edts", box("elst", ints(0, 1))) else ByteArray(0)
+        val track = box("trak", box("tkhd", ints(0, 0, 0, 1, 0)), edits, media)
+        val movie = box("moov", track, box("mvex", box("trex", ints(0, 1, 1, 1_024, 0, 0))))
+        return box("ftyp", "dash".toByteArray(), ints(0)) +
+            movie +
+            fragment(mp4Samples.take(3), descriptionIndex) +
+            fragment(mp4Samples.drop(3), descriptionIndex)
+    }
+
+    private fun fragment(
+        samples: List<ByteArray>,
+        descriptionIndex: Int = 0,
+    ): ByteArray {
+        val headerFields =
+            if (descriptionIndex == 0) ints(0x020000, 1) else ints(0x020002, 1, descriptionIndex)
+
+        fun header(dataOffset: Int) =
+            box(
+                "moof",
+                box(
+                    "traf",
+                    box("tfhd", headerFields),
+                    box("trun", ints(0x000201, samples.size, dataOffset), ints(*samples.map { it.size }.toIntArray())),
+                ),
+            )
+        return header(header(0).size + 8) + box("mdat", *samples.toTypedArray())
+    }
+
+    private fun box(
+        type: String,
+        vararg parts: ByteArray,
+    ): ByteArray {
+        val bytes = ByteArrayOutputStream()
+        DataOutputStream(bytes).apply {
+            writeInt(8 + parts.sumOf { it.size })
+            writeBytes(type)
+            parts.forEach(::write)
+        }
+        return bytes.toByteArray()
+    }
+
+    private fun ints(vararg values: Int): ByteArray = ByteBuffer.allocate(values.size * 4).apply { values.forEach(::putInt) }.array()
+
+    private fun topLevelTypes(bytes: ByteArray): List<String> =
+        buildList {
+            var position = 0
+            while (position < bytes.size) {
+                add(String(bytes, position + 4, 4))
+                position += ByteBuffer.wrap(bytes, position, 4).int
+            }
+        }
 }
