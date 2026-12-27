@@ -1328,7 +1328,6 @@ private fun SettingsItemRow(
             }
         }
         if (item.control == SettingsControl.CHOICE) {
-            LaunchedEffect(choiceMenuExpanded) { if (choiceMenuExpanded) item.onChoicesOpened?.invoke() }
             ExpressiveSelectionMenu(
                 expanded = choiceMenuExpanded,
                 onDismissRequest = { choiceMenuExpanded = false },

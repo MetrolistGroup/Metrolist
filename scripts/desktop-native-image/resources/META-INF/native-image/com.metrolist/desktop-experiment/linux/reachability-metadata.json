@@ -22,6 +22,26 @@
       "allDeclaredMethods": true
     },
     {
+      "type": "com.metrolist.shared.playback.ffmpeg.PipeWireGlobalCallback",
+      "jniAccessible": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.metrolist.shared.playback.ffmpeg.PipeWireGlobalRemoveCallback",
+      "jniAccessible": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.metrolist.shared.playback.ffmpeg.PipeWireDoneCallback",
+      "jniAccessible": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.metrolist.shared.playback.ffmpeg.PipeWireErrorCallback",
+      "jniAccessible": true,
+      "allDeclaredMethods": true
+    },
+    {
       "type": "com.metrolist.desktop.input.LinuxPhysicalKeyCapture$callback$1",
       "methods": [
         {

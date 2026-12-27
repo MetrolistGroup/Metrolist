@@ -2,11 +2,19 @@
 
 Desktop Kotlin is in `desktopApp/src/jvmMain/kotlin/`; resources belong in `desktopApp/src/desktopMain/resources/`. Packaging, runtime, logs and platform requirements are below. Native Image builds are in [desktop-native-image.md](desktop-native-image.md).
 
+## Output device
+
+"Audio output device" under Player and audio stores a device ID and the name to show while that device is disconnected. Backups leave both out, because they belong to one computer. An empty ID follows the system default. `audioOutputDevices()` lists the devices and updates while the settings are open. Playback, Mix previews and Wrapped use the chosen device.
+
+On Linux the ID is the PipeWire node name, read from PipeWire's registry and passed as `target.object`. The session manager plays on the default sink while that node is missing and moves the stream back when it returns. The Java Sound fallback plays through an ALSA plugin, which reads its target from `PIPEWIRE_NODE` or `PULSE_SINK`, so Metrolist sets both only while it opens the line. Systems without PipeWire offer only the system default.
+
+On Windows and macOS the ID is the Java Sound mixer name, because Java Sound exposes no other identifier. Devices with the same name get a number in listing order, so two identical devices can swap after a reconnect. Java Sound does not report device changes. While a device is chosen, `MusicPlayer` checks the list every two seconds and reopens the output when the device disappears or returns. Java Sound refreshes its Windows list at most every three seconds, so playback can pause for about five seconds when the chosen device is unplugged.
+
 ## Linux audio setup
 
 Desktop uses bundled FFmpeg to decode audio. On Linux, both JVM and native builds send PCM16 directly to the host's `libpipewire-0.3.so.0` through JNA, requiring PipeWire 1.2.7 or newer. Each player owns a PipeWire stream and thread loop, including both players during crossfade. The renderer writes to a bounded 150 ms PCM ring, and a feeder queues up to 150 ms of native PCM. PipeWire consumes those buffers on its native data loop without entering Java. State and drain callbacks run on the separate thread loop. A newly started stream outputs two graph cycles of silence before its first buffer plays, so a paused player that will take over output starts its empty stream early. This applies to a stream-renewal replacement while it waits to take over, and to the preloaded next track while the current one plays. Pausing stops both early streams. Windows and macOS continue to use Java Sound.
 
-PipeWire uses the system's default sink unless `PIPEWIRE_NODE` names a target node or object serial. The desktop player's `setPreferredDevice` accepts the same identifiers and switches output while retaining unplayed audio. The selected device reaches preloads and replacement players. PipeWire session managers can also move an existing stream between sinks.
+PipeWire uses the system's default sink unless the user chose a device (see [Output device](#output-device)) or `PIPEWIRE_NODE` names a target node or object serial. The desktop player's `setPreferredDevice` accepts the same identifiers and switches output while retaining unplayed audio. The selected device reaches preloads and replacement players. PipeWire session managers can also move an existing stream between sinks.
 
 Linux FFmpeg JARs exclude ALSA, PulseAudio, JACK and PipeWire libraries. JVM distributions, AppImages and native-image builds use the host's audio libraries, configuration and plugins. No Linux target keeps a bundled ALSA fallback. `verifyLinuxAudioLibraries` checks JVM package directories and JARs after packaging, including when other packaging checks are disabled. Native builds check their input classpath before compilation and their output directory before packaging. To check a directory, JAR or tarball directly, run `python3 scripts/desktop-native-image/verify_linux_audio.py <path>`.
 

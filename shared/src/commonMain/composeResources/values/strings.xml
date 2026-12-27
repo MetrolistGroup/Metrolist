@@ -555,9 +555,13 @@
     <string name="classic_recommendations">Classic recommendations</string>
     <string name="classic_recommendations_desc">Build Quick picks from your own listening history and play your personal YouTube up next in order, like Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">Play your personal YouTube up next in order, like Metrolist 13</string>
-    <!-- Translators: Imperative action label for skip silence in the settings. -->
+    <!-- Translators: Desktop setting for the speakers or headphones that play the music. -->
     <string name="audio_output_device">Audio output device</string>
+    <!-- Translators: Choice that plays through the output selected in the operating system. -->
     <string name="audio_output_system_default">System default</string>
+    <!-- Translators: Chosen audio output that is currently unplugged or turned off. %1$s is the device name. -->
+    <string name="audio_output_disconnected">%1$s (not connected)</string>
+    <!-- Translators: Imperative action label for skip silence in the settings. -->
     <string name="skip_silence">Skip silence</string>
     <!-- Translators: Option or section label for audio normalization in the settings. -->
     <string name="audio_normalization">Audio normalization</string>

@@ -28,6 +28,7 @@ val SleepTimerDefaultMinutesKey = "sleepTimerDefaultMinutes"
 val SleepTimerDefaultFinishCurrentSongKey = "sleepTimerDefaultFinishCurrentSong"
 val SleepTimerDefaultFadeOutKey = "sleepTimerDefaultFadeOut"
 val AudioOutputDeviceKey = "audioOutputDevice"
+val AudioOutputDeviceNameKey = "audioOutputDeviceName"
 
 val CastEnabledKey = "castEnabled"
 val CastVolumeStepKey = "castVolumeStep"

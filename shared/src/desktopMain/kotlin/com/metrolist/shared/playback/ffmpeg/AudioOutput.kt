@@ -1,7 +1,9 @@
 package com.metrolist.shared.playback.ffmpeg
 
+import com.metrolist.shared.playback.AudioOutputDevice
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
+import com.sun.jna.NativeLibrary
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import java.util.ServiceConfigurationError
@@ -84,7 +86,7 @@ object LinuxAudioOutput {
         bufferSize: Int,
         target: String?,
     ): AudioSink {
-        if (System.getProperty("os.name").equals("Linux", ignoreCase = true) && !legacyOutput.value) {
+        if (isLinux && !legacyOutput.value) {
             try {
                 return PipeWireAudioSink(format, bufferSize, target)
             } catch (error: LinkageError) {
@@ -95,13 +97,26 @@ object LinuxAudioOutput {
             }
         }
         // PipeWire queues its ring plus native PCM; a Java Sound line only has its own buffer, and DirectSound replays stale audio when it runs dry.
-        return JavaSoundSink(openAudioLine(format, bufferSize * 2, target))
+        val lineBufferSize = bufferSize * 2
+        val line =
+            if (isLinux && target != null) {
+                try {
+                    AlsaPluginTarget.open(target) { openAudioLine(format, lineBufferSize) }
+                } catch (_: LineUnavailableException) {
+                    // PulseAudio refuses a stream for a missing sink. PipeWire plays it on the default sink.
+                    openAudioLine(format, lineBufferSize)
+                }
+            } else {
+                openAudioLine(format, lineBufferSize, target)
+            }
+        return JavaSoundSink(line)
     }
 }
 
 internal fun openAudioLine(
     format: AudioFormat,
     bufferSize: Int,
+    target: String? = null,
 ): SourceDataLine {
     val configuredLine = System.getProperty(SourceDataLine::class.java.name)
     return openAudioLine(
@@ -132,6 +147,7 @@ internal fun openAudioLine(
             line as SourceDataLine
         },
         Thread::sleep,
+        { target?.let { id -> javaSoundOutputs().firstOrNull { (device, _) -> device.id == id }?.second } },
     )
 }
 
@@ -190,35 +206,57 @@ private fun defaultPlaybackLine(info: DataLine.Info): Line {
     throw unavailable ?: IllegalArgumentException("No audio output supports $info")
 }
 
-fun javaSoundOutputDevices(): List<String> =
-    AudioSystem
-        .getMixerInfo()
-        .filter { AudioSystem.getMixer(it).isLineSupported(Line.Info(SourceDataLine::class.java)) }
-        .map { it.name }
-        .distinct()
+/**
+ * The Java Sound mixers that play audio. Java Sound exposes no device ID, so the name identifies the device.
+ * The first mixer on Windows and macOS is the system default, which plays through whatever device is the default at the time.
+ */
+internal fun javaSoundOutputs(): List<Pair<AudioOutputDevice, Mixer.Info>> =
+    playbackMixerProviders()
+        .flatMap { provider ->
+            provider
+                .playbackMixerInfo()
+                .drop(1)
+                .filter { info ->
+                    // A device can disappear between listing it and asking for its mixer.
+                    try {
+                        provider.playbackMixer(info)?.isLineSupported(Line.Info(SourceDataLine::class.java)) == true
+                    } catch (_: IllegalArgumentException) {
+                        false
+                    }
+                }
+        }.withUniqueNames { it.name }
+        .map { (name, info) -> AudioOutputDevice(name, name) to info }
 
-// Falls back to the default route when the chosen device is unplugged or busy.
-private fun openAudioLine(
-    format: AudioFormat,
-    bufferSize: Int,
-    device: String?,
-): SourceDataLine = device?.let { openDeviceLine(format, bufferSize, it) } ?: openAudioLine(format, bufferSize)
+/**
+ * PipeWire's and PulseAudio's ALSA plugins take the target of a new stream from the environment. Java Sound has no way
+ * to pass one.
+ */
+private object AlsaPluginTarget {
+    private val variables = listOf("PIPEWIRE_NODE", "PULSE_SINK")
 
-private fun openDeviceLine(
-    format: AudioFormat,
-    bufferSize: Int,
-    device: String,
-): SourceDataLine? {
-    val mixer = AudioSystem.getMixerInfo().firstOrNull { it.name == device } ?: return null
-    var line: SourceDataLine? = null
-    return runCatching {
-        val info = DataLine.Info(SourceDataLine::class.java, format)
-        (AudioSystem.getMixer(mixer).getLine(info) as SourceDataLine).also {
-            line = it
-            it.open(format, bufferSize)
+    @Synchronized
+    fun <T> open(
+        target: String,
+        openLine: () -> T,
+    ): T {
+        val libc = NativeLibrary.getInstance("c")
+        try {
+            for (name in variables) {
+                val _ = libc.getFunction("setenv").invokeInt(arrayOf<Any>(name, target, 1))
+            }
+            return openLine()
+        } finally {
+            for (name in variables) {
+                val previous = System.getenv(name)
+                val _ =
+                    if (previous == null) {
+                        libc.getFunction("unsetenv").invokeInt(arrayOf<Any>(name))
+                    } else {
+                        libc.getFunction("setenv").invokeInt(arrayOf<Any>(name, previous, 1))
+                    }
+            }
         }
-    }.onFailure { val _ = runCatching { line?.close() } }
-        .getOrNull()
+    }
 }
 
 internal fun openAudioLine(
@@ -229,12 +267,13 @@ internal fun openAudioLine(
     mixers: () -> List<Mixer.Info>,
     getLine: (Mixer.Info?, DataLine.Info) -> SourceDataLine,
     sleep: (Long) -> Unit,
+    chosenMixer: () -> Mixer.Info? = { null },
 ): SourceDataLine {
     val info = DataLine.Info(SourceDataLine::class.java, format)
     var failure: Exception? = null
     for (attempt in 0..3) {
         if (attempt > 0) sleep(100L shl (attempt - 1))
-        for (mixer in audioOutputMixers(osName, configuredLine, mixers())) {
+        for (mixer in listOfNotNull(chosenMixer()) + audioOutputMixers(osName, configuredLine, mixers())) {
             var line: SourceDataLine? = null
             var opened = false
             try {
