@@ -70,6 +70,7 @@
     <string name="downloaded_songs">Heruntergeladene Songs</string>
     <!-- Button -->
     <string name="retry">Erneut versuchen</string>
+    <string name="retry_all">Alle erneut versuchen</string>
     <string name="shuffle">Shuffle</string>
     <string name="reset">Zurücksetzen</string>
     <string name="settings_reset_to_default">Auf Standardeinstellung zurücksetzen</string>
@@ -240,7 +241,7 @@
     <string name="youtube_session_expired_title">Du wurdest möglicherweise abgemeldet</string>
     <string name="youtube_session_expired_message">Melde dich erneut an, um YouTube-Konto-Funktionen wiederherzustellen. Du kannst weiterhin heruntergeladene und gecachte Inhalte offline nutzen.</string>
     <string name="audio_quality">Audioqualität</string>
-    <string name="audio_quality_auto">Automatisch</string>
+    <string name="audio_quality_auto">Autom.</string>
     <string name="audio_quality_high">Hoch</string>
     <string name="audio_quality_low">Niedrig</string>
     <string name="queue">Warteschlange</string>
@@ -252,6 +253,8 @@
     <string name="classic_recommendations">Klassische Empfehlungen</string>
     <string name="classic_recommendations_desc">Baue die Kurzwahl basierend auf deinem eigenen Hörverlauf und spiele deine persönliche YouTube „Als nächstes“ der Reihe nach ab. Wie bei Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">Spiele deine Persönliche YouTube „Als nächstes“ der Reihe nach ab. Wie bei Metrolist 13</string>
+    <string name="audio_output_device">Audioausgabegerät</string>
+    <string name="audio_output_system_default">Systemstandard</string>
     <string name="skip_silence">Stille überspringen</string>
     <string name="audio_normalization">Audio-Normalisierung</string>
     <string name="auto_skip_next_on_error">Bei Fehlern zum nächsten Song springen</string>
@@ -518,7 +521,7 @@
     <string name="app_icon_grape">Traube</string>
     <string name="app_font_choose">Schriftartdatei auswählen</string>
     <string name="app_font_picker_desc">Wähle eine TTF- oder OTF-Datei aus. Metrolist kopiert sie in den privaten App-Speicher.</string>
-    <string name="app_font_system">System-Standard</string>
+    <string name="app_font_system">Systemstandard</string>
     <string name="app_font_applied">%1$s wird verwendet</string>
     <string name="app_font_invalid">Diese Schriftart kann nicht verwendet werden. Wähle eine gültige TTF- oder OTF-Datei, die kleiner als 20 MB ist.</string>
     <string name="app_font_downloads">Schnelle Schriftart-Downloads</string>
@@ -766,7 +769,7 @@
     <string name="updates_install_method_shizuku">Shizuku</string>
     <string name="updates_root_unavailable">Der Root-Zugriff wurde verweigert oder ist nicht verfügbar</string>
     <string name="updates_shizuku_unavailable">Shizuku läuft nicht.</string>
-    <string name="updates_shizuku_denied">Shizuku-Zugriff verweigert</string>
+    <string name="updates_shizuku_denied">Shizuku-Zugri verweigert</string>
     <string name="updates_auto_install">Updates automatisch installieren</string>
     <string name="updates_auto_install_desc">Laden Sie Updates herunter und installieren Sie sie, während nichts abgespielt wird. Erfordert Root-Rechte, Shizuku oder Android 12 oder neuer mit der Berechtigung zum Installieren von Apps.</string>
     <string name="listenbrainz_server_url">Server URL</string>
@@ -1497,6 +1500,9 @@
     <string name="remember_shuffle_and_repeat_desc">Shuffle- und Wiederholmodus beim Neustart der App merken</string>
     <string name="export_playlist">Playlist exportieren</string>
     <string name="sync_playlist">Playlist synchronisieren</string>
+    <string name="collaboration_join_title">Dieser Playlist beitreten?</string>
+    <string name="collaboration_join_description">Du kannst Songs hinzufügen oder entfernen. Der andere Mitbearbeiter kann deinen YouTube-Namen und -Profilbild sehen.</string>
+    <string name="collaboration_join">Beitreten</string>
     <string name="export_failed">Playlist konnte nicht exportiert werden</string>
     <string name="auto_download_on_like">Beim Liken automatisch herunterladen</string>
     <string name="auto_download_saved_collections">Gespeicherte Alben und Playlisten automatisch herunterladen</string>
@@ -1533,7 +1539,35 @@
     <string name="keep_screen_on_both">%1$s + %2$s</string>
     <string name="beta_tag">[BETA]</string>
     <string name="crossfade">Überblendung</string>
+    <string name="settings_mix_about">Was Mix macht</string>
+    <string name="settings_mix_turn_on">Einschalten</string>
+    <string name="settings_mix_turn_on_desc">Öffne eine Playlist, aktiviere Mix oben im Menü und spiele die Playlist dann von da aus ab. Jede Playlist hat ihren eigenen Schalter.</string>
+    <string name="settings_mix_edit">Einen Übergang bearbeiten</string>
+    <string name="settings_mix_skipped">Wenn Songs nicht ineinander übergehen</string>
+    <string name="automix_mobile_data">Mobile Daten für Mix nutzen</string>
+    <string name="automix_mobile_data_confirm">Songs, die nicht gecacht sind werden ein zweites Mal über mobile Daten heruntergeladen.</string>
     <string name="mixing_enable">Mix</string>
+    <string name="mixing_bpm">%1$d BPM</string>
+    <string name="mixing_transition_auto">Autom.</string>
+    <string name="mixing_transition_custom">Benutzerdefiniert</string>
+    <string name="mixing_discard_title">Änderungen verwerfen?</string>
+    <string name="mixing_discard_message">Wenn du jetzt zurück gehst, wirst du deine Änderungen verlieren.</string>
+    <string name="mixing_keep_editing">Weiter bearbeiten</string>
+    <string name="mixing_discard">Verwerfen</string>
+    <string name="mixing_save_failed">Übergang konnte nicht gespeichert werden. Versuche es erneut.</string>
+    <string name="mixing_preview">Vorschau</string>
+    <string name="mixing_stop_preview">Stop</string>
+    <string name="mixing_preset_none">Kein Übergang</string>
+    <string name="mixing_ingredient_volume">Lautstärke</string>
+    <string name="mixing_ingredient_eq">EQ</string>
+    <string name="mixing_ingredient_filter">Filter</string>
+    <string name="mixing_ingredient_effects">Effekte</string>
+    <string name="mixing_style_none">Keiner</string>
+    <string name="mixing_style_volume_6">Sanfte Überblendung</string>
+    <string name="mixing_style_volume_7">Überlappen</string>
+    <string name="mixing_style_volume_2">Überblendung</string>
+    <string name="mixing_analyzing">Analysiert…</string>
+    <string name="mixing_wait_wifi">Wartet auf WLAN</string>
     <string name="crossfade_duration">Crossfade-Dauer</string>
     <string name="crossfade_gapless">Für lückenlose Alben deaktivieren</string>
     <string name="crossfade_gapless_desc">Crossfade nicht verwenden, wenn das Album lückenlose Wiedergabe unterstützt</string>
@@ -2813,6 +2847,8 @@
     <string name="lyrics_editor_revert">Zu Anbieter-Lyrics zurücksetzen</string>
     <string name="lyrics_editor_revert_message">Deine Lyrics und den Entwurf für diesen Song löschen? Die Anbieter-Lyrics werden dann verwendet.</string>
     <string name="lyrics_editor_export">Als MLX JSON exportieren/kopieren</string>
+    <string name="lyrics_editor_import_error">Konnte diese Lyrics nicht importieren. Verwende TTML, LRC oder MLX v2 JSON.</string>
+    <string name="lyrics_editor_import_paste">Oder füge Lyrics ein</string>
     <string name="lyrics_editor_invalid_timestamp">Ungültiger Zeitstempel bei Zeile %1$d. Verwende [mm:ss.cc]. Dein Entwurf wird gespeichert, bis du es korrigierst.</string>
     <string name="lyrics_editor_save_error">Konnte deine Lyrics nicht speichern. Versuche es erneut, bevor du den Editor verlässt.</string>
     <string name="lyrics_editor_limit_error">Diese Lyrics überschreiten die unterstützte Länge. Dein Entwurf wird gespeichert. Kürze ihn, bevor du ihn exportiertst oder synchronisierst.</string>
@@ -2936,6 +2972,7 @@
     <string name="discord_time_left">%1$s</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <string name="discord_example_playlist_name">Roadtrip</string>
     <string name="wrapped">Metrolist Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">Du hast auf „Play“ gedrückt.</string>
