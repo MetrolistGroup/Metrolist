@@ -38,7 +38,7 @@ import kotlin.time.Duration.Companion.milliseconds
 
 internal class YouTubePlaylistEdits(
     private val innerTube: InnerTube,
-    private val invalidateExpiredSession: (InnerTube.SessionSnapshot) -> Unit,
+    private val recheckRejectedAuthentication: suspend (InnerTube.SessionSnapshot) -> Unit,
     private val playlistContainsSong: suspend (String, String) -> Boolean,
     private val onPlaylistNotFound: suspend (String) -> Unit = {},
     private val playlistMembership: YouTubePlaylistMembership,
@@ -108,7 +108,7 @@ internal class YouTubePlaylistEdits(
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
-                    // Expiry handling already checked and invalidated the captured account.
+                    // The account was already checked, and signed out if YouTube confirmed the rejection.
                     if (error is YouTubeSessionExpiredException) throw error
                     currentEditSession(session)
                     if (reconcileNotFound && id.isEditablePlaylistId() &&
@@ -418,7 +418,7 @@ internal class YouTubePlaylistEdits(
                                 hasAuthenticatedSession = true,
                             )
                         ) {
-                            invalidateExpiredSession(currentEditSession(requestSession))
+                            recheckRejectedAuthentication(currentEditSession(requestSession))
                             throw YouTubeSessionExpiredException()
                         }
                         if (e.status.value == 404) {
@@ -433,7 +433,7 @@ internal class YouTubePlaylistEdits(
                         hasAuthenticatedSession = true,
                     )
                 ) {
-                    invalidateExpiredSession(currentEditSession(requestSession))
+                    recheckRejectedAuthentication(currentEditSession(requestSession))
                     throw YouTubeSessionExpiredException()
                 }
                 if (ownershipResponse.status.value == 404) {
@@ -496,7 +496,7 @@ internal class YouTubePlaylistEdits(
                             hasAuthenticatedSession = true,
                         )
                     ) {
-                        invalidateExpiredSession(currentEditSession(requestSession))
+                        recheckRejectedAuthentication(currentEditSession(requestSession))
                         throw YouTubeSessionExpiredException()
                     }
                     if (e.status.value == 404) return
@@ -513,7 +513,7 @@ internal class YouTubePlaylistEdits(
                     hasAuthenticatedSession = true,
                 )
             ) {
-                invalidateExpiredSession(currentEditSession(requestSession))
+                recheckRejectedAuthentication(currentEditSession(requestSession))
                 throw YouTubeSessionExpiredException()
             }
             if (response.status.value == 404) return
