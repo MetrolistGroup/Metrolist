@@ -4,6 +4,7 @@ import com.metrolist.innertubex.sabr.SabrChunk
 import com.metrolist.innertubex.sabr.SabrProtocolException
 import com.metrolist.innertubex.sabr.findSabrProtocolException
 import com.metrolist.shared.playback.SeekableMediaSource
+import com.metrolist.shared.playback.transportFailureCategory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -81,6 +82,7 @@ class SabrInputStream(
     private var producerSuspended = false
     private var producerInitialPlayerTimeMs = 0L
     private var awaitingInitialMidSongProbe = false
+    private var gapRestartPosition: Long? = null
     private var startupDeadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(startupTimeoutMs)
 
     init {
@@ -258,7 +260,22 @@ class SabrInputStream(
                 } else {
                     startupDeadlineNanos
                 }
-            while (!closed && failure == null && availableEnd == null && (!completed || canRestartInitialMidSongProbe())) {
+
+            // A producer that started mid-song finishes without the bytes before its start, which a repeated song reads next.
+            fun canFillGap(): Boolean =
+                completed && !producerSuspended && gapRestartPosition != position &&
+                    (mediaSize != null || cachedRanges.any { it.first > position })
+
+            while (!closed && failure == null && availableEnd == null &&
+                (!completed || canRestartInitialMidSongProbe() || canFillGap())
+            ) {
+                if (canFillGap()) {
+                    gapRestartPosition = position
+                    startProducer(cachedChunkEndTimes[position] ?: 0L)
+                    readDeadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(readTimeoutMs)
+                    availableEnd = cachedEndAt(position)
+                    continue
+                }
                 if (canRestartInitialMidSongProbe()) {
                     // Sequential container probes past the init segment need bytes before a nonzero startup offset.
                     startProducer(0L)
@@ -326,7 +343,7 @@ class SabrInputStream(
         synchronized(stateLock) {
             check(!closed) { "SABR stream is closed" }
             readPosition = position
-            if (failure?.findSabrProtocolException() != null) return position
+            if (failure?.findSabrProtocolException()?.let { it.transportFailureCategory() == null } == true) return position
             if (producerSuspended) return position
             if (producer == null) {
                 if (position < (mediaSize ?: Long.MAX_VALUE)) startIfNeeded(position)

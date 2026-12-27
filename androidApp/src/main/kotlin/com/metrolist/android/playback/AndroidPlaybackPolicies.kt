@@ -466,7 +466,7 @@ internal fun androidVideoMaxHeight(
     if (quality == MusicVideoQuality.AUTO) {
         resolvedMaxHeight?.coerceAtMost(ANDROID_AUTO_VIDEO_MAX_HEIGHT)
     } else {
-        resolvedMaxHeight
+        resolvedMaxHeight?.let(::decodableVideoHeight)
     }
 
 /** SABR pacing understates capacity; only stalls step down, to at most half the current bitrate. */
