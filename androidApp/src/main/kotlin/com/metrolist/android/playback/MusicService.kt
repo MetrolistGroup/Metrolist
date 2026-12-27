@@ -3896,6 +3896,8 @@ class MusicService :
         queueCoordinator.playMix(seed, startPlaying, remoteRepeatMode)
     }
 
+    fun startRadioAfterCurrent(seed: SongItem) = queueCoordinator.startRadioAfterCurrent(seed)
+
     fun updatePendingRestorePosition(position: Long) = queueCoordinator.updatePendingRestorePosition(position)
 
     private fun bootstrapRecommendations(seedSongId: String) = queueCoordinator.bootstrapRecommendations(seedSongId)

@@ -164,6 +164,8 @@ class AndroidPlaybackController(
 
     override fun startRadio(song: SongItem) = connection.startRadio(song)
 
+    override fun startRadioAfterCurrent(song: SongItem) = connection.startRadioAfterCurrent(song)
+
     override fun playNext(songs: List<SongItem>) {
         connection.addToQueue(songs, playNext = true)
     }

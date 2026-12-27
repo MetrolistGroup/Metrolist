@@ -1685,6 +1685,15 @@ class PlayerConnection(
         }
     }
 
+    fun startRadioAfterCurrent(song: SongItem) {
+        if (song.isUnavailable) return
+        val currentId = _currentSong.value?.id
+        if (currentId == null || currentId == song.id) return startRadio(song)
+        playWhenConnected(reserveExplicitPlaybackGeneration()) {
+            if (!AndroidListenTogetherManager.isGuestPlaybackLocked) musicService?.startRadioAfterCurrent(song)
+        }
+    }
+
     override fun selectQueueChip(chipId: String) {
         if (deferUntilConnected { selectQueueChip(chipId) }) return
         musicService?.selectQueueChip(chipId)

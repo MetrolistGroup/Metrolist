@@ -33,6 +33,7 @@ import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.isAutoMixQueueSource
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.isRecommendedQueueSource
+import com.metrolist.shared.playback.radioUpcoming
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -113,6 +114,7 @@ internal class AndroidQueueCoordinator(
     private var recommendationRequestGeneration = 0L
     var recommendationBootstrapJob: Job? = null
         private set
+    private var radioAfterCurrentJob: Job? = null
 
     @Volatile private var pendingRadioBootstrapSeedId: String? = null
     private var autoLoadMoreJob: Job? = null
@@ -684,6 +686,48 @@ internal class AndroidQueueCoordinator(
         radioQueueParams = null
         bootstrapRecommendations(seed.id, allowRepeatMode = true)
         onSave()
+    }
+
+    fun startRadioAfterCurrent(seed: SongItem) {
+        if (isSongBlocked(seed)) return
+        val generation = PlaybackSelections.current
+        val sessionId = queueSessionId
+        radioAfterCurrentJob?.cancel()
+        radioAfterCurrentJob =
+            scope.launch {
+                val upcoming = withContext(Dispatchers.IO) { radioUpcoming(seed) }
+                if (generation == PlaybackSelections.current && sessionId == queueSessionId) queueRadioAfterCurrent(seed, upcoming)
+            }
+    }
+
+    private fun queueRadioAfterCurrent(
+        seed: SongItem,
+        upcoming: List<SongItem>,
+    ) {
+        val state = player.queueState.value
+        val current = state.entries.getOrNull(state.currentIndex)?.song ?: return
+        val songs = upcoming.filterNot { it.id == current.id || isSongBlocked(it) }
+        if (songs.isEmpty()) return
+        val history = state.entries.take(state.currentIndex + 1).map { it.song }
+        val title = context.getString(R.string.song_mix_title, seed.title)
+        if (AndroidDeviceConnect.intercept(
+                DcPlaybackCommand(
+                    DcPlaybackAction.REPLACE_QUEUE,
+                    songs = history + songs,
+                    index = state.currentIndex,
+                    title = title,
+                    finite = false,
+                    preserveCurrentTrack = true,
+                ),
+            )
+        ) {
+            return
+        }
+        replaceQueueSession(history + songs, history.size, title, finite = false) {
+            player.mixingOrigin = null
+            player.replaceUpcomingQueue(songs)
+        }
+        bootstrapRecommendations(seed.id)
     }
 
     // A single song starts its own radio so repeat mode or the similar-songs setting cannot leave it alone in the queue.

@@ -155,6 +155,7 @@
     <string name="edit">Edit</string>
     <!-- Translators: Imperative action label for start radio in the multiple app screens. -->
     <string name="start_radio">Start radio</string>
+    <string name="start_radio_after_current">Start radio after current song</string>
     <!-- Translators: Imperative action label for play in the multiple app screens. -->
     <string name="play">Play</string>
     <!-- Translators: Imperative action label for pause in the multiple app screens. -->

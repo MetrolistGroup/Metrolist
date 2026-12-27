@@ -224,6 +224,9 @@ interface PlaybackController {
 
     fun startRadio(song: SongItem)
 
+    /** Lets the current song finish, then replaces the upcoming queue with [song] and its radio. */
+    fun startRadioAfterCurrent(song: SongItem)
+
     fun playNext(songs: List<SongItem>)
 
     fun playNextAtGeneration(

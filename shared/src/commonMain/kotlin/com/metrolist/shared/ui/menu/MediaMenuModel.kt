@@ -62,6 +62,7 @@ import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.song_details
 import com.metrolist.shared.generated.resources.speed_dial_move_earlier
 import com.metrolist.shared.generated.resources.speed_dial_move_later
+import com.metrolist.shared.generated.resources.start_radio_after_current
 import com.metrolist.shared.generated.resources.subscribe
 import com.metrolist.shared.generated.resources.subscribers
 import com.metrolist.shared.generated.resources.unblock
@@ -97,6 +98,7 @@ import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.isInLibraryAsState
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.monthlyAudienceText
 import com.metrolist.shared.utils.parseAudienceCount
@@ -279,6 +281,23 @@ fun songMediaMenuModel(
             onAltShare = onAltShare,
         )
 
+    val playback = LocalPlaybackController.current
+    val currentSongId =
+        playback.state.value.currentSong
+            ?.id
+    // With nothing else playing this would do the same as "Start radio".
+    val radioAfterCurrentAction =
+        if (onStartRadio != null && currentSongId != null && currentSongId != song.id) {
+            action(
+                MetrolistIcons.Outlined.Sensors,
+                stringResource(Res.string.start_radio_after_current),
+                onDismiss,
+                { playback.startRadioAfterCurrent(song) },
+            )
+        } else {
+            null
+        }
+
     val detailsAction =
         onShowDetails?.let {
             PlayerMenuAction(
@@ -298,7 +317,7 @@ fun songMediaMenuModel(
                         },
                     )
                 } else {
-                    queueActions(onDismiss, onPlayNext, onAddToQueue)
+                    queueActions(onDismiss, onPlayNext, onAddToQueue) + listOfNotNull(radioAfterCurrentAction)
                 }.map { it.copy(enabled = it.enabled && !song.isUnavailable) },
             removal =
                 entryActions +

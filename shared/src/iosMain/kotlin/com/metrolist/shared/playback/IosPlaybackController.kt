@@ -988,6 +988,7 @@ internal class IosPlaybackController(
     private var preResolveJob: Job? = null
     private val recommendationHistory = RadioRecommendationHistory()
     private var radioJob: Deferred<Exception?>? = null
+    private var radioAfterCurrentJob: Job? = null
     private var radioContinuation: String? = null
     private var radioContinuationClassic: Boolean = Settings.shared.classicRecommendations
     private var radioExplicitFeed = false
@@ -2383,6 +2384,52 @@ internal class IosPlaybackController(
         recommendationsSongsOnly = false
         editQueue { syncQueue(listOf(current), 0, Settings.shared.persistentShuffleAcrossQueues, Settings.shared.useLegacyShuffle) }
         bootstrapRecommendations(song.id)
+    }
+
+    override fun startRadioAfterCurrent(song: SongItem) {
+        if (guestLocked) return
+        val currentId = player.currentSong.value?.id
+        if (currentId == null || currentId == song.id) return startRadio(song)
+        val generation = explicitPlaybackGeneration
+        radioAfterCurrentJob?.cancel()
+        radioAfterCurrentJob =
+            scope.launch {
+                val upcoming = radioUpcoming(song)
+                val title = getString(Res.string.song_mix_title, song.title)
+                if (generation == explicitPlaybackGeneration && !guestLocked) queueRadioAfterCurrent(song, upcoming, title)
+            }
+    }
+
+    private fun queueRadioAfterCurrent(
+        seed: SongItem,
+        upcoming: List<SongItem>,
+        title: String,
+    ) {
+        val queue = connectedQueue()
+        val current = queue.displayedItems.getOrNull(queue.currentIndex) ?: return
+        val songs = upcoming.filterNot { it.id == current.id }
+        if (songs.isEmpty()) return
+        if (interceptDeviceCommand(
+                DcPlaybackCommand(
+                    DcPlaybackAction.REPLACE_QUEUE,
+                    songs = queue.displayedItems.take(queue.currentIndex + 1) + songs,
+                    index = queue.currentIndex,
+                    title = title,
+                    finite = false,
+                    preserveCurrentTrack = true,
+                ),
+            )
+        ) {
+            return
+        }
+        deviceRecommendationsLocked = false
+        preResolveJob?.cancel()
+        preResolveKey = null
+        player.cancelCrossfadeTransition()
+        clearRadioState()
+        setQueueSource(title, explicitRadio = false)
+        editQueue { replaceUpcomingQueue(songs) }
+        bootstrapRecommendations(seed.id)
     }
 
     override fun selectQueueChip(chipId: String) {

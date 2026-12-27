@@ -307,6 +307,8 @@ class DesktopPlaybackController(
 
     override fun startRadio(song: SongItem) = PlayerState.startRadio(song)
 
+    override fun startRadioAfterCurrent(song: SongItem) = PlayerState.startRadioAfterCurrent(song)
+
     override fun playNext(songs: List<SongItem>) = PlayerState.playNext(songs)
 
     override fun playNextAtGeneration(

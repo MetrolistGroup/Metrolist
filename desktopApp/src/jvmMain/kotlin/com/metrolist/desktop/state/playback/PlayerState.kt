@@ -112,6 +112,7 @@ import com.metrolist.shared.playback.nextOfflineQueueIndex
 import com.metrolist.shared.playback.observePlaybackCheckpoints
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.playback.playbackCrossfadeDurationMs
+import com.metrolist.shared.playback.radioUpcoming
 import com.metrolist.shared.playback.randomShuffleStartIndex
 import com.metrolist.shared.playback.shouldPlayAfterSongChange
 import com.metrolist.shared.playback.shouldSkipAfterPlaybackFailure
@@ -5069,6 +5070,52 @@ object PlayerState {
 
     fun startRadio(song: SongItem) =
         startRadio(song, title = runBlocking { getString(Res.string.song_mix_title, song.title) }, startPlaying = true)
+
+    private var radioAfterCurrentJob: Job? = null
+
+    fun startRadioAfterCurrent(song: SongItem) {
+        val currentId = currentTrack?.id
+        if (currentId == null || currentId == song.id) return startRadio(song)
+        if (isListenTogetherGuest() || isSongBlocked(song)) return
+        val generation = playbackReplacementGeneration
+        radioAfterCurrentJob?.cancel()
+        radioAfterCurrentJob =
+            scope.launch {
+                val upcoming = withContext(Dispatchers.IO) { radioUpcoming(song) }
+                val title = getString(Res.string.song_mix_title, song.title)
+                if (generation == playbackReplacementGeneration) queueRadioAfterCurrent(upcoming, title)
+            }
+    }
+
+    private fun queueRadioAfterCurrent(
+        upcoming: List<SongItem>,
+        title: String,
+    ) {
+        val index = queue.currentIndex.value
+        val current = queue.currentItem() ?: return
+        val songs = BlockedContent.filterPlayableSongs(upcoming.filterNot { it.id == current.id }, BlockedContent.snapshot())
+        if (songs.isEmpty()) return
+        if (deviceConnect.intercept(
+                DcPlaybackCommand(
+                    DcPlaybackAction.REPLACE_QUEUE,
+                    songs = queue.items.value.take(index + 1) + songs,
+                    index = index,
+                    title = title,
+                    finite = false,
+                    preserveCurrentTrack = true,
+                ),
+            )
+        ) {
+            return
+        }
+        radio.reset()
+        mixingOrigin = null
+        deviceRadioBootstrapPending = false
+        deviceRadioBootstrapJob?.cancel()
+        syncSession.setPersistedQueueFlags(finite = false, explicitRadioQueue = false, recommendationsLocked = false, title = title)
+        queue.replaceUpcomingQueue(songs)
+        queueChanged()
+    }
 
     private fun startRadio(
         song: SongItem,
