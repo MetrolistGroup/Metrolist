@@ -167,6 +167,10 @@ internal class YouTubeRefusedNetworkException(
     status: HttpStatusCode,
 ) : IllegalStateException("YouTube refuses requests from this network", InnerTubeHttpException("player", status))
 
+/** True when the failure is about this network and not the song, so other songs fail as well until YouTube lets up. */
+fun Throwable.isYouTubeRefusingNetwork(): Boolean =
+    generateSequence(this) { it.cause?.takeUnless { cause -> cause === it } }.any { it is YouTubeRefusedNetworkException }
+
 // InnerTubeX catches ordinary failures to try another client; cancellation must escape that loop.
 internal class ExtractionDeferred(
     cause: Exception?,
