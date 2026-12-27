@@ -55,6 +55,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -63,6 +64,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -320,6 +322,11 @@ class MusicPlayer(
     val isPlaying: StateFlow<Boolean> = _isPlaying.asStateFlow()
     private val _isStalled = MutableStateFlow(false)
     val isStalled: StateFlow<Boolean> = _isStalled.asStateFlow()
+
+    /** Whether the listener hears the song. [isPlaying] stays true while a stalled stream leaves the output empty. */
+    val isAudible: Boolean get() = isPlaying.value && !isStalled.value
+    val audibleChanges: Flow<Boolean> =
+        combine(isPlaying, isStalled) { playing, stalled -> playing && !stalled }.distinctUntilChanged()
 
     @Volatile
     private var pendingPlaybackIntent: Boolean? = null
@@ -652,10 +659,9 @@ class MusicPlayer(
                                         playbackInstanceId = currentPlaybackInstanceId,
                                         positionMs = position,
                                         durationMs = duration,
-                                        expectProgress =
-                                            playbackPlayer.needsProgressSampling &&
-                                                activeDirectRenewals[playbackPlayer] == null,
+                                        expectProgress = playbackPlayer.needsProgressSampling,
                                         nowMs = nowMs,
+                                        deferTimeout = activeDirectRenewals[playbackPlayer] != null,
                                     )
                                 ) {
                                     stalledPlayer = playbackPlayer
@@ -1454,6 +1460,7 @@ class MusicPlayer(
             _playbackSpeed.value = playback.speed
             playback.pitch?.let { _playbackPitch.value = it }
             _isPlaying.value = playback.playing && playback.ready
+            _isStalled.value = false
         }
     }
 
