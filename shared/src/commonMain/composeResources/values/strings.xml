@@ -3031,6 +3031,8 @@
     <string name="duration_two_units">%1$s, %2$s</string>
     <!-- Translators: Total duration of a playlist or album made of three units, e.g. "1 day, 2 hours, 45 minutes". %1$s, %2$s and %3$s are the localized units, largest first. -->
     <string name="duration_three_units">%1$s, %2$s, %3$s</string>
+    <!-- Translators: Approximate total duration of a playlist when the length of some songs is unknown. %1$s is the localized duration of the other songs, e.g. "3 hours, 20 minutes". -->
+    <string name="partial_duration">~%1$s</string>
     <!-- Translators: Pluralized count or status for hours in the song details. %1$d is the hour count. -->
     <plurals name="hours">
         <item quantity="one">%1$d hour</item>
