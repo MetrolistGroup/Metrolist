@@ -74,6 +74,10 @@ class AudioPlayer(
     @Volatile
     private var atEnd = false
 
+    // The seek version whose playback already completed. Playing again always starts with a new seek.
+    @Volatile
+    private var endedSeekVersion = -1L
+
     // The stream is fully decoded and only the output has audio left, so a standing position is not a stall.
     @Volatile
     private var draining = false
@@ -590,11 +594,13 @@ class AudioPlayer(
                 renderer !== expectedRenderer ||
                 isSeeking ||
                 seekRequestVersion != expectedSeekVersion ||
+                endedSeekVersion == expectedSeekVersion ||
                 closeStarted.get()
             ) {
                 false
             } else {
                 atEnd = true
+                endedSeekVersion = expectedSeekVersion
                 isPaused = true
                 playbackWasRequested = false
                 expectedRenderer.pause()
@@ -1137,7 +1143,7 @@ class AudioPlayer(
         source: AudioPlayerFailureSource,
     ) {
         // A song that finished without its last moments still has a read waiting for them.
-        if (atEnd && source != AudioPlayerFailureSource.RENDERER) return
+        if (endedSeekVersion == seekRequestVersion && source != AudioPlayerFailureSource.RENDERER) return
         if (playbackFailed.compareAndSet(false, true)) {
             failureSource = source
             if (source != AudioPlayerFailureSource.STREAM) {
