@@ -342,7 +342,8 @@ class RemoteApi(
                 database = database,
                 repository = repository,
                 id = playlist.id,
-                currentName = playlist.name,
+                // The name on YouTube Music can differ from the stored one, so always send the new one.
+                currentName = "",
                 currentDescription = playlist.description,
                 name = name,
                 description = playlist.description.orEmpty(),
@@ -460,6 +461,8 @@ class RemoteApi(
         playlist: PlaylistEntity,
         session: YouTubeRepository.PlaybackTrackingSession,
     ): List<SongItem> {
+        // Loading with another account would find no playlist and remove the stored one.
+        repository.checkPlaylistSession(session)
         val page =
             database.loadAndCachePlaylistPage(
                 repository,
