@@ -2301,8 +2301,6 @@
     <string name="lyrics_editor_revert">Kembali menggunakan provider lirik</string>
     <string name="lyrics_editor_revert_message">Hapus lirik dan draf Anda untuk lagu ini? Lirik dari penyedia akan dipulihkan.</string>
     <string name="lyrics_editor_export">Ekspor/Salin sebagai MLX JSON</string>
-    <string name="lyrics_editor_import">impor/Tempel JSON atau LRC</string>
-    <string name="lyrics_editor_import_error">Tidak dapat mengimpor lirik ini. Gunakan MLX v2 JSON atau LRC.</string>
     <string name="lyrics_editor_invalid_timestamp">Timestamp tidak valid pada baris %1$d. Gunakan [mm:ss.cc]. Draf akan tetap tersimpan sampai Anda memperbaikinya.</string>
     <string name="lyrics_editor_save_error">Tidak dapat menyimpan lirik Anda. Coba lagi sebelum keluar dari editor.</string>
     <string name="lyrics_editor_limit_error">Lirik ini melebihi ukuran yang didukung. Draf telah disimpan. Persingkat lirik sebelum mengekspor atau menyinkronkannya.</string>
