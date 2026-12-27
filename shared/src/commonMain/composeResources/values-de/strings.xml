@@ -2813,8 +2813,6 @@
     <string name="lyrics_editor_revert">Zu Anbieter-Lyrics zurücksetzen</string>
     <string name="lyrics_editor_revert_message">Deine Lyrics und den Entwurf für diesen Song löschen? Die Anbieter-Lyrics werden dann verwendet.</string>
     <string name="lyrics_editor_export">Als MLX JSON exportieren/kopieren</string>
-    <string name="lyrics_editor_import">JSON oder LRC importieren/einfügen</string>
-    <string name="lyrics_editor_import_error">Konnte diese Lyrics nicht importieren. Verwende MLX v2 JSON oder LRC.</string>
     <string name="lyrics_editor_invalid_timestamp">Ungültiger Zeitstempel bei Zeile %1$d. Verwende [mm:ss.cc]. Dein Entwurf wird gespeichert, bis du es korrigierst.</string>
     <string name="lyrics_editor_save_error">Konnte deine Lyrics nicht speichern. Versuche es erneut, bevor du den Editor verlässt.</string>
     <string name="lyrics_editor_limit_error">Diese Lyrics überschreiten die unterstützte Länge. Dein Entwurf wird gespeichert. Kürze ihn, bevor du ihn exportiertst oder synchronisierst.</string>
