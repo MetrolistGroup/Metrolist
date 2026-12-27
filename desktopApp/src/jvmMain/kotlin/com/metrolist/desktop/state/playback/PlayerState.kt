@@ -1773,20 +1773,20 @@ object PlayerState {
         }
 
         scope.launch {
-            player.streamFailure.collectUntilResumed { failure ->
+            player.streamFailure.collectUntilResumed collect@{ failure ->
                 val failedVideoId = failure.videoId
-                val failedPlaybackInstanceId = failure.playbackInstanceId ?: return@collectUntilResumed
+                val failedPlaybackInstanceId = failure.playbackInstanceId ?: return@collect
                 if (!transitions.acceptsPlaybackEvent(failedPlaybackInstanceId) ||
                     interruptedNetworkPlaybackInstanceId == failedPlaybackInstanceId
                 ) {
-                    return@collectUntilResumed
+                    return@collect
                 }
                 val track =
                     transitions.failedOutgoingTrack(failedVideoId, failedPlaybackInstanceId)
                         ?: if (failedVideoId != null) {
-                            player.currentSong.value?.takeIf { it.id == failedVideoId } ?: return@collectUntilResumed
+                            player.currentSong.value?.takeIf { it.id == failedVideoId } ?: return@collect
                         } else {
-                            currentTrack ?: return@collectUntilResumed
+                            currentTrack ?: return@collect
                         }
                 val videoId = track.id
                 val incompleteCachedAudio = failure.cause is IncompleteCachedAudioException
@@ -1795,7 +1795,7 @@ object PlayerState {
                     reportPlayerError(failure.message, failure.cause, failure)
                     handleTerminalPlaybackFailure(failure.category)
                     player.finishInterruptedPlayback(failedPlaybackInstanceId, failure.playbackPositionMs)
-                    return@collectUntilResumed
+                    return@collect
                 }
 
                 val generation = playbackTransitionGeneration
@@ -1804,7 +1804,7 @@ object PlayerState {
                 fun isCurrentRecovery() =
                     collectorContext.isActive && isCurrentPlaybackTransition(generation) &&
                         player.currentPlaybackInstanceId == failedPlaybackInstanceId && currentTrack?.id == videoId
-                val resolver = GlobalYouTubeRepository.streamResolver ?: return@collectUntilResumed
+                val resolver = GlobalYouTubeRepository.streamResolver ?: return@collect
                 var resource = player.currentPlaybackResource.value
                 var hints =
                     track.toContentHints(
@@ -1834,7 +1834,7 @@ object PlayerState {
                 ) {
                     var resolvedResource = pendingResource ?: player.takeRecoveryResource(failedPlaybackInstanceId, ::isCurrentRecovery)
                     pendingResource = null
-                    if (!isCurrentRecovery()) return@collectUntilResumed
+                    if (!isCurrentRecovery()) return@collect
                     if (resolvedResource == null) {
                         val recoveryNowMs = System.nanoTime() / 1_000_000L
                         val decision =
@@ -1870,7 +1870,7 @@ object PlayerState {
                         if (action == PlaybackRecoveryAction.NONE) {
                             pendingResource = player.takeRecoveryResource(failedPlaybackInstanceId, ::isCurrentRecovery)
                             if (pendingResource != null) continue
-                            if (!isCurrentRecovery()) return@collectUntilResumed
+                            if (!isCurrentRecovery()) return@collect
                             break
                         }
                         attempts++
@@ -1989,7 +1989,7 @@ object PlayerState {
                         }
                     if (recovered) {
                         showPlayerError = false
-                        return@collectUntilResumed
+                        return@collect
                     }
                     resource = nextResource
                     recoveryError = prepareFailure ?: IllegalStateException("Refreshed stream could not be prepared")
@@ -2098,15 +2098,15 @@ object PlayerState {
                             }
                         // A commit records its instance before the attempt can be cancelled, so it still counts as recovered.
                         if (recovered || recoveredPlaybackInstanceId != null) {
-                            if (!isCurrentPlaybackTransition(generation) || currentTrack?.id != videoId) return@collectUntilResumed
+                            if (!isCurrentPlaybackTransition(generation) || currentTrack?.id != videoId) return@collect
                             player.resetRecoveryBudget(
-                                recoveredPlaybackInstanceId ?: return@collectUntilResumed,
+                                recoveredPlaybackInstanceId ?: return@collect,
                                 System.nanoTime() / 1_000_000L,
                             )
                             interruptedNetworkPlaybackInstanceId = null
                             pendingResumePosition = null
                             showPlayerError = false
-                            return@collectUntilResumed
+                            return@collect
                         }
                     } finally {
                         player.reopenRecoveryRenewalAdmission(failedPlaybackInstanceId)
