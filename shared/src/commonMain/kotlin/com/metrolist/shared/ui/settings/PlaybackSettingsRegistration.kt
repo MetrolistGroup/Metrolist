@@ -22,6 +22,7 @@ import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.settings.KeepScreenOnMode
 import com.metrolist.shared.settings.LoudnessLevel
+import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.mixingTitle
@@ -112,6 +113,7 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 settings.audioQuality = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
             }
+            if (host.platform != SettingsPlatform.IOS) musicVideoQualitySetting()
             if (host.platform == SettingsPlatform.DESKTOP) {
                 choice(
                     id = "audioOutputDevice",
@@ -534,5 +536,34 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             onConfirm = { settings.automixMobileData = true },
             onDismiss = { confirmAutomixMobileData = false },
         )
+    }
+}
+
+@Composable
+private fun SettingsGroupRegistryBuilder.musicVideoQualitySetting() {
+    val settings = Settings.shared
+    val choices =
+        MusicVideoQuality.entries.map { quality ->
+            SettingsChoice(
+                quality.name,
+                if (quality == MusicVideoQuality.AUTO) {
+                    stringResource(Res.string.music_video_quality_auto)
+                } else {
+                    stringResource(Res.string.music_video_quality_resolution, quality.name.drop(1))
+                },
+            )
+        }
+    choice(
+        id = "musicVideoQuality",
+        title = stringResource(Res.string.music_video_quality),
+        description = stringResource(Res.string.music_video_quality_desc),
+        valueLabel = choices.firstOrNull { it.id == settings.musicVideoQuality.name }?.label,
+        choices = choices,
+        selectedChoiceId = settings.musicVideoQuality.name,
+        enabled = settings.musicVideoPlaybackEnabled,
+    ) { choiceId ->
+        runCatching { MusicVideoQuality.valueOf(choiceId) }.getOrNull()?.let {
+            settings.musicVideoQuality = it
+        }
     }
 }
