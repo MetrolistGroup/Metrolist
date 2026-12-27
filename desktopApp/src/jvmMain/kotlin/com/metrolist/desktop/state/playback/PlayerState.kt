@@ -1802,7 +1802,8 @@ object PlayerState {
                                         (UiState.showVideoViewer || UiState.showVideoFullscreen || isVideoActive)
                                 ),
                     )
-                var recoveryError = failure.cause ?: IllegalStateException(failure.message)
+                val playbackError = failure.cause ?: IllegalStateException(failure.message)
+                var recoveryError = playbackError
                 var category =
                     failure.category.takeUnless { it == PlaybackFailureCategory.UNKNOWN }
                         ?: PlaybackFailureClassifier.fromThrowable(recoveryError)
@@ -2106,7 +2107,12 @@ object PlayerState {
                     currentTrack?.id == videoId
                 ) {
                     PlaybackErrorReporter.report(
-                        failure = failure.copy(cause = recoveryError),
+                        failure =
+                            if (recoveryError === playbackError) {
+                                failure
+                            } else {
+                                failure.copy(cause = recoveryError, category = PlaybackFailureClassifier.fromThrowable(recoveryError))
+                            },
                         context =
                             PlaybackErrorContext(
                                 stage = "stream_retry_exhausted",
