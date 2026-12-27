@@ -6,6 +6,7 @@
 package com.metrolist.shared.constants
 
 import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalWindowInfo
@@ -22,6 +23,15 @@ val ModernMiniPlayerHeight = 66.dp
 fun modernMiniPlayerHeight(density: Density): Dp =
     with(density) {
         maxOf(ModernMiniPlayerHeight, 16.sp.toDp() + 14.sp.toDp() + 2.dp + 16.dp)
+    }
+
+/** Classic/vintage mini player height that grows with the title and artist line heights. */
+@Composable
+fun classicMiniPlayerHeight(): Dp =
+    with(LocalDensity.current) {
+        val titleLineHeight = MaterialTheme.typography.titleSmall.lineHeight
+        val subtitleLineHeight = MaterialTheme.typography.bodySmall.lineHeight
+        maxOf(MiniPlayerHeight, titleLineHeight.toDp() + subtitleLineHeight.toDp() + 2.dp + 16.dp)
     }
 
 val ModernMiniPlayerHorizontalPadding = 12.dp
@@ -50,8 +60,9 @@ val GridCaptionSafeSpace = 8.dp
 @Composable
 fun gridCaptionHeight(largeText: Boolean): Dp =
     with(LocalDensity.current) {
-        val lines = if (largeText) 56.sp.toDp() else 44.sp.toDp()
-        4.dp + lines + GridCaptionSafeSpace
+        val titleStyle = if (largeText) MaterialTheme.typography.titleMedium else MaterialTheme.typography.titleSmall
+        val subtitleLineHeight = if (largeText) 16.sp else 12.sp
+        4.dp + titleStyle.lineHeight.toDp() + subtitleLineHeight.toDp() + GridCaptionSafeSpace
     }
 
 val ThumbnailCornerRadius = 4.dp

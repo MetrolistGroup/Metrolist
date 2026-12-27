@@ -1,6 +1,7 @@
 """Package a native application image without changing JVM distributions."""
 
 import argparse
+from datetime import datetime, timezone
 import hashlib
 import json
 import os
@@ -125,6 +126,13 @@ def macos_rpath(launcher):
     subprocess.run(['install_name_tool', '-add_rpath', '@executable_path/.', str(launcher)], check=True)
 
 
+def linux_identity(version):
+    # desktopApp/build.gradle.kts applies the same rule to the ID it bakes into the app.
+    if re.search(r'\+[0-9a-f]{7,}$', version):
+        return 'com.metrolist.desktop.nightly', 'Metrolist (nightly)'
+    return 'com.metrolist.desktop', 'Metrolist'
+
+
 def package(image, target, destination, version, graal=None):
     name = f'metrolist-desktop-native-{target}-{version}'
     destination.mkdir(parents=True, exist_ok=True)
@@ -133,17 +141,28 @@ def package(image, target, destination, version, graal=None):
             raise ValueError('Unsupported native package platform')
         verify_linux_audio([image])
         validate_posix(image, target)
+        app_id, app_name = linux_identity(version)
         app = destination / (name + '.AppDir')
         if app.exists():
             shutil.rmtree(app)
         (app / 'lib').mkdir(parents=True)
+        # Do not name the executable after the app ID: deepin-turbo's binfmt_misc rule hijacks files ending in .desktop.
         shutil.copytree(image, app / 'lib/native')
         (app / 'bin').mkdir()
         shutil.copy2(Path(__file__).with_name('linux-launcher.sh'), app / 'bin/Metrolist')
         (app / 'bin/Metrolist').chmod(0o755)
         shutil.copy2(ROOT / 'scripts/linux-appimage-apprun.sh', app / 'AppRun')
         (app / 'AppRun').chmod(0o755)
-        (app / 'Metrolist.desktop').write_text('[Desktop Entry]\nType=Application\nName=Metrolist\nExec=Metrolist %u\nIcon=Metrolist\nStartupWMClass=Metrolist\nComment=Metrolist music client\nCategories=AudioVideo;Player;\nTerminal=false\nMimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;\n')
+        # AppStream validation requires the desktop file and metainfo to be named after the component ID.
+        applications = app / 'usr/share/applications'
+        applications.mkdir(parents=True)
+        (applications / f'{app_id}.desktop').write_text(f'[Desktop Entry]\nType=Application\nName={app_name}\nExec=Metrolist %u\nIcon=Metrolist\nStartupWMClass={app_id}\nComment=Metrolist music client\nCategories=AudioVideo;Player;\nTerminal=false\nMimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;\n')
+        (app / f'{app_id}.desktop').symlink_to(f'usr/share/applications/{app_id}.desktop')
+        metainfo = (ROOT / 'flatpak/com.metrolist.desktop.metainfo.xml').read_text()
+        metainfo = metainfo.replace('com.metrolist.desktop', app_id).replace('<name>Metrolist</name>', f'<name>{app_name}</name>')
+        metainfo = metainfo.replace('@VERSION@', version).replace('@DATE@', datetime.now(timezone.utc).date().isoformat())
+        (app / 'usr/share/metainfo').mkdir(parents=True)
+        (app / f'usr/share/metainfo/{app_id}.metainfo.xml').write_text(metainfo)
         shutil.copy2(ROOT / 'desktopApp/src/desktopMain/resources/logo.png', app / 'Metrolist.png')
         (app / 'resources').symlink_to('lib/native/resources', target_is_directory=True)
         output = destination / (name + '.AppImage')
@@ -191,7 +210,7 @@ def package(image, target, destination, version, graal=None):
                 'LSMinimumSystemVersion': macos_minimum_version(binaries),
                 'CFBundleURLTypes': [{'CFBundleURLName': 'Metrolist URL', 'CFBundleURLSchemes': ['metrolist', 'metrolist-auth']}],
                 'NSLocalNetworkUsageDescription': 'Metrolist uses the local network to find and control casting devices.',
-                'NSBonjourServices': ['_fcast._tcp', '_googlecast._tcp'],
+                'NSBonjourServices': ['_fcast._tcp', '_googlecast._tcp', '_sendspin._tcp', '_sendspin-server._tcp'],
             }, stream)
         for path in sorted(binaries, key=lambda path: (path == app / 'MacOS/Metrolist', -len(path.parts), str(path))):
             subprocess.run(['codesign', '--force', '--sign', '-', str(path)], check=True)

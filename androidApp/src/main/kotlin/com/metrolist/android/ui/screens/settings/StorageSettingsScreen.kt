@@ -21,7 +21,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentWidth
-import androidx.compose.foundation.text.selection.SelectionContainer
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -55,6 +54,7 @@ import com.metrolist.android.R
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.ui.player.CanvasCache
+import com.metrolist.android.utils.calculateDirectorySize
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.shared.api.artwork.AnimatedArtworkService
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
@@ -96,7 +96,6 @@ import com.metrolist.shared.generated.resources.music_video_quality_desc
 import com.metrolist.shared.generated.resources.music_video_quality_resolution
 import com.metrolist.shared.generated.resources.ok
 import com.metrolist.shared.generated.resources.retry
-import com.metrolist.shared.generated.resources.select_download_directory
 import com.metrolist.shared.generated.resources.settings_download_folder_summary
 import com.metrolist.shared.generated.resources.song_cache
 import com.metrolist.shared.generated.resources.song_cache_directory
@@ -124,6 +123,7 @@ import com.metrolist.shared.ui.settings.StorageSliderRow
 import com.metrolist.shared.ui.settings.StorageSummary
 import com.metrolist.shared.ui.settings.StorageUsageRow
 import com.metrolist.shared.ui.settings.settingsPageSubtitle
+import com.metrolist.shared.ui.tv.PointerSelectionContainer
 import com.metrolist.shared.ui.utils.rememberFileSizeFormatter
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -132,7 +132,6 @@ import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import timber.log.Timber
-import java.io.File
 import kotlin.math.roundToInt
 import androidx.compose.ui.res.stringResource as androidStringResource
 
@@ -189,7 +188,7 @@ fun StorageSettingsScreen(
     var cacheSliderRevision by remember { mutableIntStateOf(0) }
 
     val coilDir = remember { context.cacheDir.resolve("coil") }
-    val imageDiskCache = context.imageLoader.diskCache
+    val imageLoader = context.imageLoader
     var audioCacheLocation by remember { mutableStateOf(Settings.shared.audioCacheLocation) }
     var downloadLocation by remember { mutableStateOf(Settings.shared.downloadLocation) }
     var musicVideoQuality by remember { mutableStateOf(Settings.shared.musicVideoQuality) }
@@ -312,7 +311,7 @@ fun StorageSettingsScreen(
 
     suspend fun readImageCacheSize(): Long =
         withContext(Dispatchers.IO) {
-            imageDiskCache?.size ?: coilDir.calculateDirectorySize()
+            imageLoader.diskCache?.size ?: coilDir.calculateDirectorySize()
         }
 
     suspend fun readAnimatedCoverCacheSize(): Long = withContext(Dispatchers.IO) { CanvasCache.get(context).sizeBytes() }
@@ -424,8 +423,8 @@ fun StorageSettingsScreen(
                 clearImageCacheDialog = false
                 launchStorageOperation {
                     withContext(Dispatchers.IO) {
-                        imageDiskCache?.clear()
-                        context.imageLoader.memoryCache?.clear()
+                        imageLoader.diskCache?.clear()
+                        imageLoader.memoryCache?.clear()
                     }
                     refreshStorageSizes()
                 }
@@ -603,7 +602,7 @@ fun StorageSettingsScreen(
         AlertDialog(
             onDismissRequest = { showCacheDirectory = false },
             title = { Text(stringResource(Res.string.song_cache_directory)) },
-            text = { SelectionContainer { Text(audioCacheManager.cacheDirectoryLabel()) } },
+            text = { PointerSelectionContainer { Text(audioCacheManager.cacheDirectoryLabel()) } },
             confirmButton = {
                 TextButton(
                     onClick = { showCacheDirectory = false },
@@ -950,7 +949,7 @@ fun StorageSettingsScreen(
                                     updateSize = { it -> imageCacheSize = it },
                                     applyLimit = {
                                         withContext(Dispatchers.IO) {
-                                            (imageDiskCache as ResizableImageDiskCache).resize(newValue * 1024L * 1024L)
+                                            (imageLoader.diskCache as ResizableImageDiskCache).resize(newValue * 1024L * 1024L)
                                             Settings.shared.maxImageCacheSize = newValue
                                         }
                                         maxImageCacheSize = newValue
@@ -983,11 +982,15 @@ fun StorageSettingsScreen(
                         title = stringResource(Res.string.max_animated_artwork_cache_size),
                         subtitle =
                             when (maxAnimatedCoverCacheSize) {
-                                0 -> "$animatedCoverCacheSizeText/${stringResource(Res.string.disable)}"
+                                0 -> {
+                                    "$animatedCoverCacheSizeText/${stringResource(Res.string.disable)}"
+                                }
 
-                                else -> "$animatedCoverCacheSizeText/${formatFileSize(
-                                    maxAnimatedCoverCacheSize * 1024 * 1024L,
-                                )}"
+                                else -> {
+                                    "$animatedCoverCacheSizeText/${formatFileSize(
+                                        maxAnimatedCoverCacheSize * 1024 * 1024L,
+                                    )}"
+                                }
                             },
                         value =
                             animatedCoverCacheValues
@@ -1051,18 +1054,4 @@ private fun CacheSliderCard(
     Box(Modifier.fillMaxWidth().padding(horizontal = 16.dp)) {
         StorageSliderRow(title, subtitle, value, onValueChangeFinished, steps, revision, enabled, isFirst, isLast)
     }
-}
-
-private fun File.calculateDirectorySize(): Long {
-    if (!exists()) return 0L
-    var size = 0L
-    listFiles()?.forEach { file ->
-        size +=
-            if (file.isDirectory) {
-                file.calculateDirectorySize()
-            } else {
-                file.length()
-            }
-    }
-    return size
 }

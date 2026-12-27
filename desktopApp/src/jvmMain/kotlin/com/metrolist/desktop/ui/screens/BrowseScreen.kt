@@ -8,11 +8,11 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.ColorScheme
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
@@ -28,6 +28,7 @@ import com.metrolist.desktop.state.content.PodcastState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.components.AlbumContextMenu
 import com.metrolist.desktop.ui.components.SongContextMenu
+import com.metrolist.desktop.ui.layouts.LayoutUtils
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.play
@@ -53,10 +54,7 @@ import org.jetbrains.compose.resources.stringResource
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable
-fun BrowseScreen(
-    colorScheme: ColorScheme,
-    section: Screen.HomeSection? = null,
-) {
+fun BrowseScreen(section: Screen.HomeSection? = null) {
     val navigator = LocalNavigator.current
     val menu = rememberCursorContextMenuState()
     val selectedSong = remember { mutableStateOf<SongItem?>(null) }
@@ -69,9 +67,17 @@ fun BrowseScreen(
                 BrowseViewModel(it.browseId, it.params, it.title, scope, initialSection = it)
             }
         }
+    val loadedRefreshKey = remember(sectionModel) { LayoutUtils.contentRefreshKey }
+    LaunchedEffect(sectionModel, LayoutUtils.contentRefreshKey) {
+        if (LayoutUtils.contentRefreshKey != loadedRefreshKey) sectionModel?.load()
+    }
     val blockedVersion by BlockedContent.version.collectAsState()
     val page = if (section == null) BrowseState.browsePageData else sectionModel?.page ?: BrowsePageData(title = section.title)
-    val visiblePage = remember(page, blockedVersion) { page.copy(sections = BlockedContent.filterSections(page.sections)) }
+    val artistId = if (section == null) BrowseState.selectedArtistId else null
+    val visiblePage =
+        remember(page, blockedVersion, artistId) {
+            page.copy(sections = BlockedContent.filterSections(page.sections, BlockedContent.browseSnapshot(artistId)))
+        }
     val songs =
         visiblePage.sections
             .flatMap { it.items }

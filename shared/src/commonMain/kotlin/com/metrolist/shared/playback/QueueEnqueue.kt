@@ -16,3 +16,26 @@ fun enqueueOrStartQueue(
         enqueue(songs)
     }
 }
+
+fun enqueueSongs(
+    queue: MusicQueue,
+    songs: List<SongItem>,
+    playNext: Boolean,
+    preventDuplicates: Boolean,
+    beforeUpcoming: Boolean,
+) {
+    if (playNext) {
+        queue.playNext(songs.map(SongItem::asManuallyAddedQueueItem), preventDuplicates)
+        return
+    }
+    val playable = songs.filterNot { it.isUnavailable }
+    val additions = if (preventDuplicates) playable.asReversed().distinctBy { it.id }.asReversed() else playable
+    val (recommended, selected) = additions.partition { it.queueSourceTitle.isRecommendationGeneratedQueueSource() }
+    if (preventDuplicates) queue.removeSongs(additions.mapTo(mutableSetOf()) { it.id }, keepCurrent = true)
+    queue.addToQueue(
+        selected.map(SongItem::asManuallyAddedQueueItem),
+        preventDuplicates,
+        queue.state.value.addToQueueIndex(beforeUpcoming),
+    )
+    queue.addToQueue(recommended, preventDuplicates)
+}

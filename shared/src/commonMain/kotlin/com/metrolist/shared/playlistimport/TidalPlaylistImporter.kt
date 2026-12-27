@@ -14,18 +14,16 @@ import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.contentOrNull
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
-import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import org.jetbrains.compose.resources.getString
 
 object TidalPlaylistImporter {
-    private const val UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
     private const val MAX_RESPONSE_BYTES = 4 * 1024 * 1024
 
     // The public embed server caps collections at 50 without exposing the original total.
@@ -34,11 +32,6 @@ object TidalPlaylistImporter {
     private val defaultHttpClient: HttpClient by lazy { createHttpClient() }
     internal var clientProvider: () -> HttpClient = { defaultHttpClient }
     private val httpClient: HttpClient get() = clientProvider()
-    private val json =
-        Json {
-            ignoreUnknownKeys = true
-            isLenient = true
-        }
 
     fun canHandle(url: String): Boolean {
         val lower = url.lowercase().trim()
@@ -101,9 +94,9 @@ object TidalPlaylistImporter {
     ): Result<ImportedPlaylistData> {
         val embedUrl = "https://embed.tidal.com/playlists/$playlistId"
         val response =
-            withImportRequestTimeout {
+            importRequest {
                 httpClient.get(embedUrl) {
-                    header("User-Agent", UA)
+                    header("User-Agent", IMPORT_USER_AGENT)
                 }
             }
         val html = response.bodyAsTextLimited(MAX_RESPONSE_BYTES)
@@ -111,16 +104,13 @@ object TidalPlaylistImporter {
             return Result.failure(IllegalStateException("Tidal playlist not found (HTTP ${response.status.value})"))
         }
 
-        currentCollection(html)?.let { collection ->
+        currentCollection(html, Type.PLAYLIST)?.let { collection ->
             onProgress(collection.tracks.size, collection.tracks.size)
             return Result.success(collection)
         }
 
         val title =
-            Regex("""<meta\s+property="og:title"\s+content="([^"]+)"""", RegexOption.IGNORE_CASE)
-                .find(html)
-                ?.groupValues
-                ?.get(1)
+            metaContent(html, "title")
                 ?: Regex("""<title>([^<]+)</title>""", RegexOption.IGNORE_CASE)
                     .find(html)
                     ?.groupValues
@@ -130,57 +120,9 @@ object TidalPlaylistImporter {
                     ?.trim()
                 ?: fallbackTitles?.playlist ?: getString(Res.string.playlist)
         val coverUrl =
-            Regex("""<meta\s+property="og:image"\s+content="([^"]+)""", RegexOption.IGNORE_CASE)
-                .find(html)
-                ?.groupValues
-                ?.get(1)
+            metaContent(html, "image")
 
-        val tracks = mutableListOf<PlaylistImportManager.CsvTrack>()
-
-        val nextDataMatch =
-            Regex("""<script id="__NEXT_DATA__"[^>]*>(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)
-                .find(html)
-        if (nextDataMatch != null) {
-            val root = json.parseToJsonElement(nextDataMatch.groupValues[1]).jsonObject
-            val trackList =
-                root["props"]
-                    ?.jsonObject
-                    ?.get("pageProps")
-                    ?.jsonObject
-                    ?.get("playlist")
-                    ?.jsonObject
-                    ?.get("tracks")
-                    ?.jsonArray
-                    ?: root["props"]
-                        ?.jsonObject
-                        ?.get("pageProps")
-                        ?.jsonObject
-                        ?.get("tracks")
-                        ?.jsonArray
-                    ?: JsonArray(emptyList())
-
-            for (item in trackList) {
-                val obj = item.jsonObject
-                val trackTitle = obj["title"]?.jsonPrimitive?.content?.trim() ?: continue
-                val artistName =
-                    obj["artists"]
-                        ?.jsonArray
-                        ?.firstOrNull()
-                        ?.jsonObject
-                        ?.get("name")
-                        ?.jsonPrimitive
-                        ?.content
-                        ?.trim()
-                        ?: obj["artist"]
-                            ?.jsonObject
-                            ?.get("name")
-                            ?.jsonPrimitive
-                            ?.content
-                            ?.trim()
-                        ?: ""
-                tracks += PlaylistImportManager.CsvTrack(trackTitle, artistName, null)
-            }
-        }
+        val tracks = nextDataTracks(html, "playlist")
 
         onProgress(tracks.size, tracks.size)
 
@@ -209,9 +151,9 @@ object TidalPlaylistImporter {
     ): Result<ImportedPlaylistData> {
         val embedUrl = "https://embed.tidal.com/albums/$albumId"
         val response =
-            withImportRequestTimeout {
+            importRequest {
                 httpClient.get(embedUrl) {
-                    header("User-Agent", UA)
+                    header("User-Agent", IMPORT_USER_AGENT)
                 }
             }
         val html = response.bodyAsTextLimited(MAX_RESPONSE_BYTES)
@@ -219,58 +161,15 @@ object TidalPlaylistImporter {
             return Result.failure(IllegalStateException("Tidal album not found (HTTP ${response.status.value})"))
         }
 
-        currentCollection(html)?.let { collection ->
+        currentCollection(html, Type.ALBUM)?.let { collection ->
             onProgress(collection.tracks.size, collection.tracks.size)
             return Result.success(collection)
         }
 
-        val title =
-            Regex("""<meta\s+property="og:title"\s+content="([^"]+)"""", RegexOption.IGNORE_CASE)
-                .find(html)
-                ?.groupValues
-                ?.get(1)
-                ?: fallbackTitles?.album ?: getString(Res.string.album)
+        val albumName = metaContent(html, "title")?.trim()?.takeIf(String::isNotEmpty)
+        val title = albumName ?: fallbackTitles?.album ?: getString(Res.string.album)
 
-        val tracks = mutableListOf<PlaylistImportManager.CsvTrack>()
-
-        val nextDataMatch =
-            Regex("""<script id="__NEXT_DATA__"[^>]*>(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)
-                .find(html)
-        if (nextDataMatch != null) {
-            val root = json.parseToJsonElement(nextDataMatch.groupValues[1]).jsonObject
-            val trackList =
-                root["props"]
-                    ?.jsonObject
-                    ?.get("pageProps")
-                    ?.jsonObject
-                    ?.get("album")
-                    ?.jsonObject
-                    ?.get("tracks")
-                    ?.jsonArray
-                    ?: root["props"]
-                        ?.jsonObject
-                        ?.get("pageProps")
-                        ?.jsonObject
-                        ?.get("tracks")
-                        ?.jsonArray
-                    ?: JsonArray(emptyList())
-
-            for (item in trackList) {
-                val obj = item.jsonObject
-                val trackTitle = obj["title"]?.jsonPrimitive?.content?.trim() ?: continue
-                val artistName =
-                    obj["artists"]
-                        ?.jsonArray
-                        ?.firstOrNull()
-                        ?.jsonObject
-                        ?.get("name")
-                        ?.jsonPrimitive
-                        ?.content
-                        ?.trim()
-                        ?: ""
-                tracks += PlaylistImportManager.CsvTrack(trackTitle, artistName, null)
-            }
-        }
+        val tracks = nextDataTracks(html, "album", albumName)
 
         onProgress(tracks.size, tracks.size)
 
@@ -291,15 +190,51 @@ object TidalPlaylistImporter {
         )
     }
 
+    private fun metaContent(
+        html: String,
+        property: String,
+    ): String? =
+        Regex("""<meta\s+property="og:$property"\s+content="([^"]+)"""", RegexOption.IGNORE_CASE)
+            .find(html)
+            ?.groupValues
+            ?.get(1)
+
+    /** Tracks of the older embed page, which ships its state in a `__NEXT_DATA__` script. */
+    private fun nextDataTracks(
+        html: String,
+        collectionKey: String,
+        albumName: String? = null,
+    ): List<PlaylistImportManager.CsvTrack> {
+        val nextData =
+            Regex("""<script id="__NEXT_DATA__"[^>]*>(.*?)</script>""", RegexOption.DOT_MATCHES_ALL)
+                .find(html) ?: return emptyList()
+        val pageProps =
+            importJson
+                .parseToJsonElement(nextData.groupValues[1])
+                .jsonObject["props"]
+                ?.jsonObject
+                ?.get("pageProps")
+                ?.jsonObject
+        val trackList =
+            pageProps
+                ?.get(collectionKey)
+                ?.jsonObject
+                ?.get("tracks")
+                ?.jsonArray
+                ?: pageProps?.get("tracks")?.jsonArray
+                ?: return emptyList()
+        return trackList.mapNotNull { it.jsonObject.tidalTrack(albumName) }
+    }
+
     private suspend fun loadSingleTrack(
         trackId: String,
         onProgress: (loaded: Int, total: Int?) -> Unit,
     ): Result<ImportedPlaylistData> {
         val embedUrl = "https://embed.tidal.com/tracks/$trackId"
         val response =
-            withImportRequestTimeout {
+            importRequest {
                 httpClient.get(embedUrl) {
-                    header("User-Agent", UA)
+                    header("User-Agent", IMPORT_USER_AGENT)
                 }
             }
         val html = response.bodyAsTextLimited(MAX_RESPONSE_BYTES)
@@ -308,32 +243,21 @@ object TidalPlaylistImporter {
         }
 
         val metadata = trackMetadata(html, trackId)
-        val title =
+        val track =
             if (metadata != null) {
-                (metadata["title"] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
+                metadata.tidalTrack() ?: throw ImportException(ImportErrorKey.NoTracksRecognized)
             } else {
-                Regex("""<meta\s+property="og:title"\s+content="([^"]+)"""", RegexOption.IGNORE_CASE)
-                    .find(html)
-                    ?.groupValues
-                    ?.get(1)
-            }?.trim()?.takeIf(String::isNotEmpty)
-                ?: throw ImportException(ImportErrorKey.NoTracksRecognized)
-        val artistName =
-            if (metadata != null) {
-                (metadata["artist"] as? JsonPrimitive)?.takeIf { it.isString }?.contentOrNull
-            } else {
-                Regex("""<meta\s+property="og:description"\s+content="([^"]+)"""", RegexOption.IGNORE_CASE)
-                    .find(html)
-                    ?.groupValues
-                    ?.get(1)
-            }.orEmpty().trim()
-        val tracks = listOf(PlaylistImportManager.CsvTrack(title, artistName, null))
+                val title =
+                    metaContent(html, "title")?.trim()?.takeIf(String::isNotEmpty)
+                        ?: throw ImportException(ImportErrorKey.NoTracksRecognized)
+                PlaylistImportManager.CsvTrack(title, metaContent(html, "description").orEmpty().trim(), null)
+            }
         onProgress(1, 1)
 
         return Result.success(
             ImportedPlaylistData(
-                title = title,
-                tracks = tracks,
+                title = track.title,
+                tracks = listOf(track),
                 source = "Tidal",
             ),
         )
@@ -347,7 +271,10 @@ object TidalPlaylistImporter {
         return metadata[trackId] as? JsonObject ?: throw ImportException(ImportErrorKey.NoTracksRecognized)
     }
 
-    private fun currentCollection(html: String): ImportedPlaylistData? {
+    private fun currentCollection(
+        html: String,
+        type: Type,
+    ): ImportedPlaylistData? {
         val metadata = embedMetadata(html) ?: return null
         val list =
             Regex("""<media-item-list\b[^>]*>(.*?)</media-item-list\s*>""", RegexOption.DOT_MATCHES_ALL)
@@ -371,30 +298,17 @@ object TidalPlaylistImporter {
                     ?: throw ImportException(ImportErrorKey.IncompleteSource)
             }
         if (metadata.keys != ids.toSet()) throw ImportException(ImportErrorKey.IncompleteSource)
-        val tracks =
-            ids.map { id ->
-                val item = metadata[id] as? JsonObject ?: throw ImportException(ImportErrorKey.IncompleteSource)
-                val title =
-                    (item["title"] as? JsonPrimitive)
-                        ?.takeIf { it.isString }
-                        ?.contentOrNull
-                        ?.trim()
-                        ?.takeIf(String::isNotEmpty)
-                        ?: throw ImportException(ImportErrorKey.IncompleteSource)
-                val artist =
-                    (item["artist"] as? JsonPrimitive)
-                        ?.takeIf { it.isString }
-                        ?.contentOrNull
-                        .orEmpty()
-                        .trim()
-                PlaylistImportManager.CsvTrack(title, artist, null)
-            }
         val heading =
             Regex("""<h1\b[^>]*>.*?</h1\s*>""", RegexOption.DOT_MATCHES_ALL).findAll(html).singleOrNull()?.value
                 ?: throw ImportException(ImportErrorKey.NoTracksRecognized)
         val title =
             parseXml(heading).textContent.trim().takeIf(String::isNotEmpty)
                 ?: throw ImportException(ImportErrorKey.NoTracksRecognized)
+        val albumName = title.takeIf { type == Type.ALBUM }
+        val tracks =
+            ids.map { id ->
+                (metadata[id] as? JsonObject)?.tidalTrack(albumName) ?: throw ImportException(ImportErrorKey.IncompleteSource)
+            }
         return ImportedPlaylistData(title = title, tracks = tracks, source = "Tidal")
     }
 
@@ -427,7 +341,7 @@ object TidalPlaylistImporter {
                     '}' -> {
                         depth--
                         if (depth == 0) {
-                            return json.parseToJsonElement(html.substring(start, index + 1)).jsonObject
+                            return importJson.parseToJsonElement(html.substring(start, index + 1)).jsonObject
                         }
                     }
                 }
@@ -435,4 +349,20 @@ object TidalPlaylistImporter {
         }
         throw ImportException(ImportErrorKey.NoTracksRecognized)
     }
+}
+
+internal fun JsonObject.tidalTrack(albumName: String? = null): PlaylistImportManager.CsvTrack? {
+    val artists =
+        (this["artists"] as? JsonArray)
+            .orEmpty()
+            .mapNotNull { (it as? JsonObject)?.trackText("name") }
+            .joinToString(", ")
+    return PlaylistImportManager.CsvTrack(
+        title = trackText("title") ?: return null,
+        artist = artists.ifEmpty { (this["artist"] as? JsonObject)?.trackText("name") ?: trackText("artist").orEmpty() },
+        videoId = null,
+        album = (this["album"] as? JsonObject)?.trackText("title") ?: trackText("album") ?: albumName.orEmpty(),
+        durationSeconds = (this["duration"] as? JsonPrimitive)?.longOrNull?.takeIf { it > 0 },
+        isExplicit = (this["explicit"] as? JsonPrimitive)?.booleanOrNull,
+    )
 }

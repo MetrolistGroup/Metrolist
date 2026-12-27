@@ -38,7 +38,7 @@ Other script tests run in their own jobs or not at all:
 
 The isolated Gradle tests (`test_generate_android_strings.py`, `test_dmg_packaging.py`) accept `GRADLE` to choose the Gradle command. Dispatch `verify-repository-checks.yml` to parse the Flatpak manifest and dry-run its Makefile targets.
 
-The escape check rejects Android-only `\'` and `%%`, which Compose renders literally. Weblate and catalog pruning are in [strings.md](strings.md).
+The escape check rejects Android-only `\'` and `%%`, which Compose renders literally. Crowdin and catalog pruning are in [strings.md](strings.md).
 
 ## Hooks
 
@@ -52,9 +52,9 @@ Enable both hooks with `./scripts/setup-hooks.sh` in each checkout. Python 3 mus
 
 Build tasks run their integrity checks automatically, except gated release packaging, which sets `metrolist.verifyPackaging=false` and relies on the [release gate](build-performance.md#release-verification-gate). When one fails, read its diagnostic instead of bypassing it:
 
-- Android string generation rejects referenced keys missing from the shared catalog. APK verification requires the Compose `strings.commonMain.cvr` asset.
+- Android string generation rejects referenced keys missing from the shared catalog. APK verification requires the Compose `strings.commonMain.cvr` asset and the [Mix notices](../shared/src/commonMain/composeResources/files/licenses/beatweave/NOTICE.md).
 - Desktop checks require compiled application classes, readable JARs, the target platform's natives and the Java 25 runtime with its CDS archive and launcher options. They reject QuickJS, reflection and pinyin dependencies. See [desktop.md](desktop.md) and [kotlin-reflect.md](kotlin-reflect.md).
-- `:shared:verifyDesktopJarIntegrity` checks the shared desktop JAR for retired romanization assets and the glyphmind licenses. `:desktopApp:verifyReleaseDistributableJars` checks the final packaged JARs. See [romanization.md](romanization.md).
+- `:shared:verifyDesktopJarIntegrity` checks the shared desktop JAR for retired romanization assets and bundled licenses, including [glyphmind](romanization.md) and BeatWeave. `:desktopApp:verifyReleaseDistributableJars` checks the final packaged JARs. The native backend smoke test checks the Mix model and notices inside the executable.
 
 ## Desktop smoke test
 
@@ -79,3 +79,9 @@ Android runs ktlint, lint and unit tests, and PRs also assemble the debug APK. D
 ARM64 desktop, Windows JVM packaging, Arch builds, Flatpak validation and packaged launch checks run only through manual workflows or releases. Dispatch `build-desktop.yml`, `verify-aur-package.yml` or `verify-repository-checks.yml` when you change their inputs. Run `python3 -m unittest discover -s .github/tests` and `actionlint` after workflow edits.
 
 Runner sizes, Blacksmith scheduling, cache rules and the release gate are in [build-performance.md](build-performance.md).
+
+## PR AI disclosure
+
+The [disclosure workflow](../.github/workflows/pr-ai-disclosure.yml) uses `pull_request_target` so it can comment on PRs from forks. It reads PR text through the GitHub API. Never check out or run contributor code in this workflow.
+
+GitHub [blocks this event by default](https://docs.github.com/en/actions/reference/security/securely-using-pull_request_target#default-policy-for-pull_request_target) in public repositories. If a run reports `startup_failure` before any job starts, check the run annotations. The repository's `PR AI disclosure` Actions policy allows only `pull_request_target` for `.github/workflows/pr-ai-disclosure.yml`. Update the policy path if you rename the file.

@@ -67,7 +67,7 @@ class ArtistTracksLoader(
                         val repository = repository()
                         when {
                             continuation == null -> {
-                                val page = repository.getBrowsePageData(browseId, params, title)
+                                val page = repository.getBrowsePageData(browseId, params, title, hideAiLabeled = false)
                                 val shelfToken = page.sections.firstNotNullOfOrNull { it.continuation }
                                 Triple(
                                     page.sections.flatMap { it.items },
@@ -92,6 +92,7 @@ class ArtistTracksLoader(
                                         continuation,
                                         isPersonal = true,
                                         visitorData = cursor?.visitorData,
+                                        hideAiLabeled = false,
                                     )
                                 Triple(sections.flatMap { it.items }, nextToken, cursor)
                             }

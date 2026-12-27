@@ -94,7 +94,13 @@ object BrowseState {
                 try {
                     val pageData =
                         withContext(Dispatchers.IO) {
-                            GlobalYouTubeRepository.instance.getBrowsePageData(browseId, params, title, loadAllPages = false)
+                            GlobalYouTubeRepository.instance.getBrowsePageData(
+                                browseId,
+                                params,
+                                title,
+                                loadAllPages = false,
+                                hideAiLabeled = artistId == null,
+                            )
                         }
                     if (generation == requestGeneration) {
                         unfilteredBrowsePageData = pageData
@@ -142,6 +148,7 @@ object BrowseState {
                                         isPersonal = requestLogin,
                                         loadAllPages = false,
                                         visitorData = current.visitorData,
+                                        hideAiLabeled = selectedArtistId == null,
                                     )
                                 },
                                 loadShelf = {
@@ -183,6 +190,6 @@ object BrowseState {
         val artistId = selectedArtistId
         val sections =
             if (artistId == null) sections else sections.map { it.copy(items = it.items.withoutUncreditedArtistVideos(artistId)) }
-        return copy(sections = BlockedContent.filterSections(sections))
+        return copy(sections = BlockedContent.filterSections(sections, BlockedContent.browseSnapshot(artistId)))
     }
 }

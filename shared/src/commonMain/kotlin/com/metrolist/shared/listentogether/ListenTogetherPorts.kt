@@ -18,6 +18,9 @@ interface ListenTogetherPlayback {
     val connected: StateFlow<Boolean>
     val currentSong: StateFlow<SongItem?>
     val playing: StateFlow<Boolean>
+
+    // Desktop can request playback while the previous song is still selected.
+    val actualPlaying: StateFlow<Boolean> get() = playing
     val positionMs: StateFlow<Long>
     val durationMs: StateFlow<Long>
     val volume: StateFlow<Float>
@@ -39,13 +42,21 @@ interface ListenTogetherPlayback {
 
     fun playbackSpeed(): Float
 
+    val playbackSelectionGeneration: Long?
+
     fun playbackInstanceId(): Long? = null
 
-    /** Returns the track selected after filtering. Readiness is reported separately. */
+    /**
+     * Return the track selected after filtering. Readiness is reported separately.
+     * Guests pass null for expectedSelection because a suggestion can reserve a selection without changing playback.
+     * Report any selection reserved by this load so the caller can distinguish it from a newer local choice.
+     */
     suspend fun playQueueFromRemote(
         songs: List<SongItem>,
         startIndex: Int = 0,
         title: String? = null,
+        expectedSelection: Long? = playbackSelectionGeneration,
+        onSelection: (Long) -> Unit = {},
     ): String?
 
     fun setQueueTitleFromRemote(title: String?)

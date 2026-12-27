@@ -83,36 +83,7 @@ object AudioSpectrumMeter {
         channels: Int,
         rate: Int,
         gainReductionDb: Float = 0f,
-    ) {
-        if (!collecting) return
-        synchronized(lock) {
-            if (!collecting) return@synchronized
-            if (channels <= 0 || rate <= 0) return@synchronized
-            this.gainReductionDb = gainReductionDb
-            val capturedChannels = if (channels > MAX_CHANNELS) 1 else channels
-            if (sampleRate != rate || frameChannels != capturedChannels) {
-                sampleRate = rate
-                frameChannels = capturedChannels
-                framePosition = 0
-                frameReady = false
-            }
-            var i = 0
-            while (i + channels <= count && !frameReady) {
-                if (channels <= MAX_CHANNELS) {
-                    for (channel in 0 until channels) {
-                        frame[channel * FRAME_SIZE + framePosition] = samples[i + channel] / 32768.0
-                    }
-                } else {
-                    var mono = 0.0
-                    for (channel in 0 until channels) mono += samples[i + channel] / 32768.0
-                    frame[framePosition] = mono / channels
-                }
-                framePosition++
-                i += channels
-                if (framePosition == FRAME_SIZE) frameReady = true
-            }
-        }
-    }
+    ) = capture(count, channels, rate, gainReductionDb) { index -> samples[index] / 32768.0 }
 
     /** Captures only the needed frames from interleaved little-endian PCM16 bytes. */
     fun accept(
@@ -121,36 +92,7 @@ object AudioSpectrumMeter {
         channels: Int,
         rate: Int,
         gainReductionDb: Float = 0f,
-    ) {
-        if (!collecting) return
-        synchronized(lock) {
-            if (!collecting) return@synchronized
-            if (channels <= 0 || rate <= 0) return@synchronized
-            this.gainReductionDb = gainReductionDb
-            val capturedChannels = if (channels > MAX_CHANNELS) 1 else channels
-            if (sampleRate != rate || frameChannels != capturedChannels) {
-                sampleRate = rate
-                frameChannels = capturedChannels
-                framePosition = 0
-                frameReady = false
-            }
-            var i = 0
-            while (i + channels <= count && !frameReady) {
-                if (channels <= MAX_CHANNELS) {
-                    for (channel in 0 until channels) {
-                        frame[channel * FRAME_SIZE + framePosition] = pcm16Sample(samples, i + channel)
-                    }
-                } else {
-                    var mono = 0.0
-                    for (channel in 0 until channels) mono += pcm16Sample(samples, i + channel)
-                    frame[framePosition] = mono / channels
-                }
-                framePosition++
-                i += channels
-                if (framePosition == FRAME_SIZE) frameReady = true
-            }
-        }
-    }
+    ) = capture(count, channels, rate, gainReductionDb) { index -> pcm16Sample(samples, index) }
 
     private fun pcm16Sample(
         samples: ByteArray,
@@ -164,6 +106,15 @@ object AudioSpectrumMeter {
         channels: Int,
         rate: Int,
         gainReductionDb: Float = 0f,
+    ) = capture(count, channels, rate, gainReductionDb) { index -> samples[index].toDouble() }
+
+    // Inlined so the audio thread reads each sample without boxing.
+    private inline fun capture(
+        count: Int,
+        channels: Int,
+        rate: Int,
+        gainReductionDb: Float,
+        sampleAt: (Int) -> Double,
     ) {
         if (!collecting) return
         synchronized(lock) {
@@ -181,11 +132,11 @@ object AudioSpectrumMeter {
             while (i + channels <= count && !frameReady) {
                 if (channels <= MAX_CHANNELS) {
                     for (channel in 0 until channels) {
-                        frame[channel * FRAME_SIZE + framePosition] = samples[i + channel].toDouble()
+                        frame[channel * FRAME_SIZE + framePosition] = sampleAt(i + channel)
                     }
                 } else {
                     var mono = 0.0
-                    for (channel in 0 until channels) mono += samples[i + channel].toDouble()
+                    for (channel in 0 until channels) mono += sampleAt(i + channel)
                     frame[framePosition] = mono / channels
                 }
                 framePosition++

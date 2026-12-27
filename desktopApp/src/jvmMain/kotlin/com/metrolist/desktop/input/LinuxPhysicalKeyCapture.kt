@@ -444,9 +444,9 @@ internal class LinuxPhysicalKeyCapture : PlatformPhysicalKeyCapture {
         const val MODIFIER_COUNT = 8
         const val MAX_KEYS_PER_MODIFIER = 255
         const val KEYSYMS_PER_KEYCODE = 4
-        const val MODIFIER_REFRESH_INTERVAL_MILLIS = 5_000L
+        const val MODIFIER_REFRESH_INTERVAL_MILLIS = 60_000L
         const val REFRESH_RETRY_MILLIS = 500L
-        const val MAX_POLL_WAIT_MILLIS = 1_000
+        const val MAX_POLL_WAIT_MILLIS = 30_000
         const val POLLIN = 0x1
         const val POLLERR = 0x8
         const val POLLHUP = 0x10

@@ -1,1 +1,1 @@
-పలు ప్లాట్‌ఫారమ్‌ల కోసం Material Designతో రూపొందించిన YouTube Music యాప్
+A multi-platform Material Design YouTube Music client

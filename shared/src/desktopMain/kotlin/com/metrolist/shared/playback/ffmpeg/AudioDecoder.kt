@@ -8,9 +8,16 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.nio.ShortBuffer
 
+/** PCM layout a decoder must produce, so its samples can follow another stream on the same output line. */
+data class AudioOutputFormat(
+    val sampleRate: Int,
+    val channels: Int,
+)
+
 class AudioDecoder private constructor(
     val frameGrabber: FFmpegFrameGrabber,
     internal val inputStream: InputStream? = null,
+    requestedFormat: AudioOutputFormat? = null,
     private val copySamples: (Buffer?) -> ByteArray? = ::copyPcmSamples,
 ) {
     var wantVideo: Boolean = false
@@ -23,6 +30,7 @@ class AudioDecoder private constructor(
     constructor(
         path: String,
         headers: Map<String, String> = emptyMap(),
+        outputFormat: AudioOutputFormat? = null,
     ) : this(
         FFmpegFrameGrabber(path).apply {
             if (path.startsWith("http://") || path.startsWith("https://")) {
@@ -46,11 +54,13 @@ class AudioDecoder private constructor(
             }
         },
         null,
+        outputFormat,
     )
 
     internal constructor(
         inputStream: InputStream,
         maximumSize: Int,
+        outputFormat: AudioOutputFormat? = null,
         copySamples: (Buffer?) -> ByteArray? = ::copyPcmSamples,
     ) : this(
         FFmpegFrameGrabber(inputStream, maximumSize).apply {
@@ -58,6 +68,7 @@ class AudioDecoder private constructor(
             options["analyzeduration"] = "500000"
         },
         inputStream,
+        outputFormat,
         copySamples,
     )
 
@@ -66,6 +77,10 @@ class AudioDecoder private constructor(
             frameGrabber.videoStream = if (wantVideo) -1 else -2
             frameGrabber.sampleFormat = AV_SAMPLE_FMT_S16
             frameGrabber.pixelFormat = AV_PIX_FMT_RGBA
+            requestedFormat?.let {
+                frameGrabber.sampleRate = it.sampleRate
+                frameGrabber.audioChannels = it.channels
+            }
             frameGrabber.start()
         } catch (error: Throwable) {
             val _ = runCatching { frameGrabber.stop() }
@@ -76,6 +91,7 @@ class AudioDecoder private constructor(
 
     val sampleRate = frameGrabber.sampleRate
     val audioChannels = frameGrabber.audioChannels
+    val outputFormat = AudioOutputFormat(sampleRate, audioChannels)
 
     val duration = frameGrabber.getLengthInTime() / 1000
 

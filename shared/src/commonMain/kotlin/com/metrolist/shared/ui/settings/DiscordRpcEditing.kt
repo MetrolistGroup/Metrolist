@@ -59,6 +59,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.discord.DiscordActivity
 import com.metrolist.shared.discord.DiscordDefaults
 import com.metrolist.shared.discord.DiscordPresence
+import com.metrolist.shared.discord.DiscordTemplateIds
 import com.metrolist.shared.discord.DiscordTemplateRenderer
 import com.metrolist.shared.discord.resolveDiscordButtonLabel
 import com.metrolist.shared.generated.resources.Res
@@ -118,7 +119,6 @@ internal enum class DiscordEditTarget {
 }
 
 private const val ACTIVITY_TYPE_PLAYING = 0
-private const val ACTIVITY_TYPE_LISTENING = 2
 private const val ACTIVITY_TYPE_WATCHING = 3
 private const val ACTIVITY_TYPE_COMPETING = 5
 
@@ -160,6 +160,7 @@ internal fun DiscordTemplateContext(
     unknownAlbum: String,
 ): DiscordTemplateContext {
     val song = playback?.song
+    val ids = DiscordTemplateIds(song)
     return DiscordTemplateContext(
         title = song?.title.orEmpty(),
         artist =
@@ -169,14 +170,9 @@ internal fun DiscordTemplateContext(
                 ?.takeIf { it.isNotBlank() }
                 ?: unknownArtist,
         album = song?.album?.name,
-        songId = song?.id.orEmpty(),
-        artistId =
-            song
-                ?.artists
-                ?.firstOrNull()
-                ?.id
-                .orEmpty(),
-        albumId = song?.album?.id.orEmpty(),
+        songId = ids.songId,
+        artistId = ids.artistId,
+        albumId = ids.albumId,
         unknownArtist = unknownArtist,
         unknownAlbum = unknownAlbum,
     )
@@ -632,7 +628,7 @@ internal fun DiscordTemplateEditorRow(
                 .clickable(
                     enabled = enabled,
                     interactionSource = interactionSource,
-                    indication = ripple(),
+                    indication = ripple(enableFocusIndication = false),
                     onClick = onClick,
                 ).padding(horizontal = 16.dp, vertical = 16.dp),
         verticalAlignment = Alignment.CenterVertically,

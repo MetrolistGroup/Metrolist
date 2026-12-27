@@ -54,6 +54,15 @@
   ],
   "reflection": [
     {
+      "type": "dev.nucleusframework.window.tao.event.TaoSyntheticKeyKt$SyntheticAwtKeyEventSource$1"
+    },
+    {
+      "type": "dev.nucleusframework.window.tao.event.TaoSyntheticMouseWheelEvent$source$1"
+    },
+    {
+      "type": "dev.nucleusframework.window.tao.dnd.TaoSyntheticDropContext$shadowComponent$1"
+    },
+    {
       "type": "io.sentry.opentelemetry.OtelContextScopesStorage"
     },
     {

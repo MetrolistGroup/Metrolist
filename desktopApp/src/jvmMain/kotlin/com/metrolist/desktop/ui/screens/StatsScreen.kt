@@ -24,6 +24,7 @@ import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.components.AlbumContextMenu
 import com.metrolist.desktop.ui.components.ArtistContextMenu
 import com.metrolist.desktop.ui.components.SongContextMenu
+import com.metrolist.desktop.ui.layouts.LayoutUtils
 import com.metrolist.desktop.utils.saveImage
 import com.metrolist.shared.api.lastfm.LastFmHistoryCache
 import com.metrolist.shared.api.lastfm.LastFmListen
@@ -107,11 +108,12 @@ fun StatsScreen() {
             onExport = { saveImage(it, exportLabel, "metrolist-wrapped.png") },
             exportLabel = exportLabel,
             desktopLayout = true,
+            refreshKey = LayoutUtils.contentRefreshKey,
         )
         return
     }
 
-    LaunchedEffect(period, mode, dateRange, refreshKey) {
+    LaunchedEffect(period, mode, dateRange, refreshKey, LayoutUtils.contentRefreshKey) {
         isLoading = true
         loadFailed = false
         artistLookupGeneration++

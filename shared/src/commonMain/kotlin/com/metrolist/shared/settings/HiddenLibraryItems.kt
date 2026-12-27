@@ -26,8 +26,6 @@ object HiddenLibraryItems {
 
     fun keys(): Set<HiddenLibraryItemKey> = store.keys()
 
-    fun isHidden(item: YTItem): Boolean = store.isHidden(HiddenLibraryItem.from(item).key)
-
     fun hide(item: YTItem) {
         hide(HiddenLibraryItem.from(item))
     }
@@ -61,8 +59,6 @@ class HiddenLibraryItemStore(
         }
 
     fun keys(): Set<HiddenLibraryItemKey> = all().mapTo(mutableSetOf(), HiddenLibraryItem::key)
-
-    fun isHidden(key: HiddenLibraryItemKey): Boolean = key.normalized() in keys()
 
     fun hide(item: HiddenLibraryItem) {
         val normalized = item.normalized()

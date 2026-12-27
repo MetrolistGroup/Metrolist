@@ -3,7 +3,6 @@ package com.metrolist.android.ui.menu
 import android.content.ClipData
 import android.content.ClipboardManager
 import android.content.Context
-import android.content.Intent
 import android.widget.Toast
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -20,7 +19,7 @@ import com.metrolist.android.LocalListenTogetherManager
 import com.metrolist.android.LocalPlaylistAdder
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.playback.PlayerConnection
-import com.metrolist.android.utils.startActivitySafely
+import com.metrolist.android.utils.shareText
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.blocked_artists_count
@@ -33,27 +32,22 @@ import com.metrolist.shared.generated.resources.song_updated
 import com.metrolist.shared.generated.resources.suggested_to_host
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
-import com.metrolist.shared.model.editSongMetadata
 import com.metrolist.shared.model.isPodcast
-import com.metrolist.shared.model.resetSongMetadata
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.state.SongLikeState
-import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.isDislikedAsState
 import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.icons.MetrolistIcons
-import com.metrolist.shared.ui.menu.EditSongDialog
 import com.metrolist.shared.ui.menu.LocalContextMenuAnchor
 import com.metrolist.shared.ui.menu.MediaDownloadState
 import com.metrolist.shared.ui.menu.MediaMenuSheetContent
+import com.metrolist.shared.ui.menu.SongMetadataEditorDialog
 import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
 import com.metrolist.shared.ui.menu.songMediaMenuModel
 import com.metrolist.shared.utils.ShareUrls
-import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -158,14 +152,7 @@ fun SongMenu(
             },
             onShare =
                 onShare ?: {
-                    val intent =
-                        Intent(Intent.ACTION_SEND).apply {
-                            type = "text/plain"
-                            putExtra(Intent.EXTRA_TEXT, ShareUrls.song(song.id))
-                        }
-                    val chooser = Intent.createChooser(intent, shareSongText).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
-                    context.startActivitySafely(chooser)
-                    Unit
+                    context.shareText(ShareUrls.song(song.id), shareSongText)
                 },
             onAltShare =
                 onAltShare ?: {
@@ -180,6 +167,7 @@ fun SongMenu(
             onPlayNext = onPlayNext,
             onAddToQueue = onAddToQueue,
             onTogglePin = speedDialToggle.toggle,
+            pinMoves = speedDialToggle.moves,
             onDownload = downloadAction.invoke,
             onBlockArtist =
                 song.artists.firstOrNull { it.id != null }?.let { artist ->
@@ -218,24 +206,15 @@ fun SongMenu(
     if (showDetails) {
         SongDetailsSheet(song = song, onDismiss = onDismiss)
     } else if (showEditDialog) {
-        val effectiveSong = SongMetadataState.displayed(song)
-        EditSongDialog(
-            title = effectiveSong.title,
-            artist =
-                effectiveSong.artists
-                    .firstOrNull()
-                    ?.name
-                    .orEmpty(),
-            onSave = { title, artist ->
-                withContext(Dispatchers.IO) { editSongMetadata(database, song, title, artist) }
-                Toast.makeText(context, getString(Res.string.song_updated), Toast.LENGTH_SHORT).show()
-            },
+        SongMetadataEditorDialog(
+            song = song,
+            database = database,
+            onEdited = { Toast.makeText(context, getString(Res.string.song_updated), Toast.LENGTH_SHORT).show() },
             onSaved = {
                 showEditDialog = false
                 onDismiss()
             },
             onDismiss = { showEditDialog = false },
-            onReset = { withContext(Dispatchers.IO) { resetSongMetadata(database, song.id) } },
         )
     }
     if (!showEditDialog) {

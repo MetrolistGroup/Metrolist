@@ -11,15 +11,17 @@ appimageTools.wrapType2 {
   nativeBuildInputs = [ makeWrapper ];
   # alsa-plugins would hide the host's /etc/alsa and its PipeWire configuration in the FHS sandbox.
   extraPkgs = pkgs: with pkgs; [
-    gtk3 webkitgtk_4_1 libsecret dbus glib-networking pipewire
+    gtk3 webkitgtk_4_1 libsoup_3 libsecret dbus glib-networking pipewire
   ];
   profile = ''
     export GIO_EXTRA_MODULES="${glib-networking}/lib/gio/modules''${GIO_EXTRA_MODULES:+:$GIO_EXTRA_MODULES}"
   '';
   extraInstallCommands = ''
     wrapProgram "$out/bin/metrolist" --set METROLIST_LAUNCHER "$out/bin/metrolist"
-    install -Dm644 ${contents}/Metrolist.desktop $out/share/applications/Metrolist.desktop
-    sed -i "s|^Exec=.*|Exec=$out/bin/metrolist %u|" $out/share/applications/Metrolist.desktop
+    # Desktops match windows to the entry by app ID, which releases after 14.2.0 changed.
+    appId="$(sed -n 's/^StartupWMClass=//p' ${contents}/*.desktop)"
+    install -Dm644 ${contents}/*.desktop "$out/share/applications/$appId.desktop"
+    sed -i "s|^Exec=.*|Exec=$out/bin/metrolist %u|" "$out/share/applications/$appId.desktop"
     install -Dm644 ${contents}/Metrolist.png $out/share/icons/hicolor/512x512/apps/Metrolist.png
   '';
   meta = {

@@ -11,6 +11,7 @@ import androidx.lifecycle.compose.currentStateAsState
 import coil3.SingletonImageLoader
 import coil3.compose.LocalPlatformContext
 import coil3.request.ImageRequest
+import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.viewmodels.PlayerViewModel.PlayerUiState
 import kotlinx.coroutines.launch
 
@@ -18,7 +19,7 @@ internal val LocalPlayerArtworkPrefetchUrls = compositionLocalOf { emptyList<Str
 
 internal fun PlayerUiState.adjacentArtworkUrls(): List<String> = listOfNotNull(nextArtworkUrl(), previousArtworkUrl()).distinct()
 
-private fun PlayerUiState.nextQueueIndex(): Int? {
+internal fun PlayerUiState.nextQueueIndex(): Int? {
     if (currentQueueIndex !in 0 until playbackQueueSize) return null
     // A continuation loads before repeat-all wrapping.
     if (currentQueueIndex == playbackQueueSize - 1 && hasQueueContinuation) return null
@@ -26,7 +27,7 @@ private fun PlayerUiState.nextQueueIndex(): Int? {
     return nextIndex.takeIf { it != currentQueueIndex && it in queueItems.indices }
 }
 
-private fun PlayerUiState.previousQueueIndex(): Int? {
+internal fun PlayerUiState.previousQueueIndex(): Int? {
     if (currentQueueIndex !in 0 until playbackQueueSize) return null
     val previousIndex = if (currentQueueIndex == 0 && repeatMode == 2) playbackQueueSize - 1 else currentQueueIndex - 1
     return previousIndex.takeIf { it != currentQueueIndex && it in queueItems.indices }
@@ -35,11 +36,25 @@ private fun PlayerUiState.previousQueueIndex(): Int? {
 // The first track stays swipeable without repeat because previous() restarts it once playback passes the restart point.
 internal fun PlayerUiState.hasPreviousTrack(): Boolean = currentQueueIndex in 0 until playbackQueueSize
 
+/**
+ * Swipe-to-previous goes to the queue entry the preview shows, even past the restart point where the previous button
+ * restarts the current song. Without a previous entry (first track) it keeps the regular previous behavior.
+ */
+internal fun PlayerViewModel.previousTrackFromSwipe() {
+    val state = uiState.value
+    val entryKey = state.previousQueueIndex()?.let { state.queueEntryKeys.getOrNull(it) }
+    if (entryKey != null) playQueueEntry(entryKey, backward = true) else previousTrack()
+}
+
 // Preview URLs are best-effort; URL deduplication for prefetching lives in artworkPrefetchRequests.
 internal fun PlayerUiState.nextArtworkUrl(): String? = nextQueueIndex()?.let { queueItems[it].thumbnail?.takeIf(String::isNotBlank) }
 
 internal fun PlayerUiState.previousArtworkUrl(): String? =
     previousQueueIndex()?.let { queueItems[it].thumbnail?.takeIf(String::isNotBlank) }
+
+internal fun PlayerUiState.nextQueueItem(): PlayerViewModel.QueueItemUiModel? = nextQueueIndex()?.let { queueItems[it] }
+
+internal fun PlayerUiState.previousQueueItem(): PlayerViewModel.QueueItemUiModel? = previousQueueIndex()?.let { queueItems[it] }
 
 internal fun artworkPrefetchRequests(
     request: ImageRequest,

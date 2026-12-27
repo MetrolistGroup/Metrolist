@@ -13,6 +13,7 @@ import androidx.compose.material3.Typography
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.produceState
+import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.font.FontFamily
 import com.metrolist.desktop.state.app.UiState
@@ -55,24 +56,26 @@ fun AppTypography(): Typography {
     val sharedTypography = MetrolistTypography(localeList)
     val systemFamily = sharedTypography.bodyLarge.fontFamily ?: FontFamily.Default
     val family = appFontFamily(systemFamily, localeList[0].toLanguageTag())
-    return Typography(
-        fontFamily = family,
-        displayLarge = sharedTypography.displayLarge.copy(fontFamily = family),
-        displayMedium = sharedTypography.displayMedium.copy(fontFamily = family),
-        displaySmall = sharedTypography.displaySmall.copy(fontFamily = family),
-        headlineLarge = sharedTypography.headlineLarge.copy(fontFamily = family),
-        headlineMedium = sharedTypography.headlineMedium.copy(fontFamily = family),
-        headlineSmall = sharedTypography.headlineSmall.copy(fontFamily = family),
-        titleLarge = sharedTypography.titleLarge.copy(fontFamily = family),
-        titleMedium = sharedTypography.titleMedium.copy(fontFamily = family),
-        titleSmall = sharedTypography.titleSmall.copy(fontFamily = family),
-        bodyLarge = sharedTypography.bodyLarge.copy(fontFamily = family),
-        bodyMedium = sharedTypography.bodyMedium.copy(fontFamily = family),
-        bodySmall = sharedTypography.bodySmall.copy(fontFamily = family),
-        labelLarge = sharedTypography.labelLarge.copy(fontFamily = family),
-        labelMedium = sharedTypography.labelMedium.copy(fontFamily = family),
-        labelSmall = sharedTypography.labelSmall.copy(fontFamily = family),
-    )
+    return remember(sharedTypography, family) {
+        Typography(
+            fontFamily = family,
+            displayLarge = sharedTypography.displayLarge.copy(fontFamily = family),
+            displayMedium = sharedTypography.displayMedium.copy(fontFamily = family),
+            displaySmall = sharedTypography.displaySmall.copy(fontFamily = family),
+            headlineLarge = sharedTypography.headlineLarge.copy(fontFamily = family),
+            headlineMedium = sharedTypography.headlineMedium.copy(fontFamily = family),
+            headlineSmall = sharedTypography.headlineSmall.copy(fontFamily = family),
+            titleLarge = sharedTypography.titleLarge.copy(fontFamily = family),
+            titleMedium = sharedTypography.titleMedium.copy(fontFamily = family),
+            titleSmall = sharedTypography.titleSmall.copy(fontFamily = family),
+            bodyLarge = sharedTypography.bodyLarge.copy(fontFamily = family),
+            bodyMedium = sharedTypography.bodyMedium.copy(fontFamily = family),
+            bodySmall = sharedTypography.bodySmall.copy(fontFamily = family),
+            labelLarge = sharedTypography.labelLarge.copy(fontFamily = family),
+            labelMedium = sharedTypography.labelMedium.copy(fontFamily = family),
+            labelSmall = sharedTypography.labelSmall.copy(fontFamily = family),
+        )
+    }
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)

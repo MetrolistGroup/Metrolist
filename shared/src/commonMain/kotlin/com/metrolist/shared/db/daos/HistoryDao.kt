@@ -20,6 +20,7 @@ import com.metrolist.shared.db.HistoryStatGroup
 import com.metrolist.shared.db.HistorySyncRow
 import com.metrolist.shared.db.HistoryTotals
 import com.metrolist.shared.db.LastPlay
+import com.metrolist.shared.db.LocalPlay
 import com.metrolist.shared.db.entities.Event
 import com.metrolist.shared.db.entities.EventWithSong
 import com.metrolist.shared.db.entities.HistoryProvenance
@@ -35,9 +36,6 @@ interface HistoryDao {
     @Query("SELECT encodedValue FROM history_stat_exclusion WHERE kind = 'prepared' AND value = 'scope'")
     suspend fun historyExclusionScope(): String?
 
-    @Query("SELECT DISTINCT songId FROM event WHERE songId IN (:ids)")
-    suspend fun playedSongIds(ids: List<String>): List<String>
-
     @Query("DELETE FROM history_stat_exclusion")
     suspend fun clearHistoryStatExclusions()
 
@@ -49,6 +47,9 @@ interface HistoryDao {
 
     @RawQuery
     suspend fun lastPlays(query: RoomRawQuery): List<LastPlay>
+
+    @Query("SELECT songId, timestamp AS playedAt FROM event WHERE source != 'YOUTUBE' AND songId IN (:songIds)")
+    suspend fun localPlays(songIds: List<String>): List<LocalPlay>
 
     @RawQuery
     suspend fun historySongCounts(query: RoomRawQuery): List<HistorySongCount>
@@ -131,16 +132,6 @@ interface HistoryDao {
     @Transaction
     @Query("SELECT * FROM recognition_history ORDER BY recognizedAt DESC")
     fun recognitionHistory(): Flow<List<RecognitionHistory>>
-
-    @Transaction
-    @Query(
-        """
-        SELECT * FROM recognition_history
-        WHERE instr(lower(title), lower(:query)) > 0 OR instr(lower(artist), lower(:query)) > 0
-        ORDER BY recognizedAt DESC
-        """,
-    )
-    fun searchRecognitionHistory(query: String): Flow<List<RecognitionHistory>>
 
     @Transaction
     @Query("DELETE FROM recognition_history")

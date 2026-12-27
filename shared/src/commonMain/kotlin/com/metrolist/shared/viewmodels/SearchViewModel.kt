@@ -4,6 +4,7 @@ import com.metrolist.innertubex.utils.YouTubeUrlParser
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.isVisitorPublicationOf
+import com.metrolist.shared.model.SearchContinuation
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SearchResultPage
 import com.metrolist.shared.model.SearchSuggestions
@@ -11,12 +12,20 @@ import com.metrolist.shared.model.SearchSummaryPage
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.filterAvailableSearchFilters
+import com.metrolist.shared.musiclink.ExternalMusicLink
+import com.metrolist.shared.musiclink.MusicLinkResolver
+import com.metrolist.shared.musiclink.MusicLinkTarget
+import com.metrolist.shared.musiclink.parseExternalMusicLink
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.youtube.playback.PlaybackEventKind
+import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Deferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.async
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -40,7 +49,7 @@ class SearchViewModel(
     val uiState: StateFlow<SearchUiState> = _uiState.asStateFlow()
 
     private var sessionJob: Job? = null
-    private var suggestionsJob: Job? = null
+    private val suggestionLoader = SearchSuggestionLoader(scope, repository::getSearchSuggestions, ::showSuggestions)
     private var searchJob: Job? = null
     private var filterJob: Job? = null
     private var loadMoreJob: Job? = null
@@ -50,12 +59,15 @@ class SearchViewModel(
     private val searchHistoryRevisions = mutableMapOf<String, Long>()
     private val removedRemoteSearchQueries = mutableSetOf<String>()
     private var nextSearchHistoryRevision = 0L
-    private var loadingContinuation: String? = null
+    private var loadingContinuation: SearchContinuation? = null
     private var loadMoreGeneration = 0
     private val consumedContinuations = mutableSetOf<String>()
     private var unfilteredRecentSearchItems = emptyList<YTItem>()
     private var localSearchHistory = emptyList<String>()
     private var historySession = repository.sessionSnapshot()
+    private val musicLinkResolver = MusicLinkResolver(repository)
+    private var musicLinkPreviewJob: Job? = null
+    private var musicLinkResolution: Pair<ExternalMusicLink, Deferred<MusicLinkTarget?>>? = null
 
     init {
         sessionJob =
@@ -101,28 +113,40 @@ class SearchViewModel(
     }
 
     fun onQueryChange(newQuery: String) {
-        suggestionsJob?.cancel()
         searchJob?.cancel()
         filterJob?.cancel()
         cancelLoadMore()
         _uiState.update { queryChangeState(it, newQuery) }
-        if (newQuery.length >= 2) {
-            suggestionsJob =
-                scope.launch {
-                    delay(300L.milliseconds)
-                    val result = repository.getSearchSuggestions(newQuery) ?: return@launch
-                    if (isCurrentSearchRequest(_uiState.value, newQuery, submitted = false)) {
-                        _uiState.update { state ->
-                            state.copy(
-                                searchSuggestions =
-                                    result.copy(
-                                        recommendedItems = BlockedContent.filterItems(result.recommendedItems),
-                                    ),
-                            )
-                        }
-                    }
-                }
+        musicLinkPreviewJob?.cancel()
+        val link = parseExternalMusicLink(newQuery)
+        when {
+            link != null -> {
+                suggestionLoader.stop()
+                previewMusicLink(link)
+            }
+
+            hasSuggestions(newQuery) -> {
+                suggestionLoader.load(newQuery.trim())
+            }
+
+            else -> {
+                suggestionLoader.stop()
+            }
         }
+    }
+
+    private fun previewMusicLink(link: ExternalMusicLink) {
+        _uiState.update { it.copy(searchSuggestions = null) }
+        musicLinkPreviewJob =
+            scope.launch {
+                delay(MUSIC_LINK_PREVIEW_DELAY)
+                resolveMusicLink(link)?.asSuggestions()?.let(::showSuggestions)
+            }
+    }
+
+    private fun showSuggestions(suggestions: SearchSuggestions) {
+        val visibleItems = BlockedContent.filterItems(suggestions.recommendedItems, BlockedContent.feedSnapshot())
+        _uiState.update { it.copy(searchSuggestions = suggestions.copy(recommendedItems = visibleItems)) }
     }
 
     fun searchQuery(newQuery: String) {
@@ -134,13 +158,16 @@ class SearchViewModel(
     }
 
     private fun submitQuery(query: String) {
-        suggestionsJob?.cancel()
+        suggestionLoader.stop()
+        musicLinkPreviewJob?.cancel()
         _uiState.update {
             it.copy(
                 query = query,
                 isQuerySubmitted = true,
                 isSearching = true,
                 searchFailed = false,
+                musicLinkFailed = false,
+                musicLinkTarget = null,
                 searchSuggestions = null,
                 searchSummary = null,
                 unfilteredSearchSummary = null,
@@ -155,6 +182,10 @@ class SearchViewModel(
     fun search(recordSearchHistory: Boolean = false) {
         val currentQuery = _uiState.value.query
         if (currentQuery.isEmpty()) return
+        parseExternalMusicLink(currentQuery)?.let { link ->
+            openMusicLink(currentQuery, link)
+            return
+        }
         if (recordSearchHistory) addSearchHistory(currentQuery)
         val pendingHistoryMutation = historyMutationJob.takeIf { recordSearchHistory }
 
@@ -202,9 +233,82 @@ class SearchViewModel(
             }
     }
 
+    private fun openMusicLink(
+        query: String,
+        link: ExternalMusicLink,
+    ) {
+        searchJob?.cancel()
+        filterJob?.cancel()
+        cancelLoadMore()
+        clearResults()
+        _uiState.update {
+            it.copy(isSearching = true, searchFailed = false, musicLinkFailed = false, musicLinkTarget = null, hasSearched = true)
+        }
+        searchJob =
+            scope.launch {
+                val target = resolveMusicLink(link)
+                if (!isCurrentSearchRequest(_uiState.value, query, filter = null, submitted = true)) return@launch
+                when (target) {
+                    // The loading state stays until the platform has opened the target and reset the search.
+                    is MusicLinkTarget.Item, is MusicLinkTarget.Playlist -> {
+                        _uiState.update { it.copy(musicLinkTarget = target) }
+                    }
+
+                    is MusicLinkTarget.Search -> {
+                        submitQuery(target.query)
+                    }
+
+                    null -> {
+                        _uiState.update { it.copy(isSearching = false, searchFailed = true, musicLinkFailed = true) }
+                    }
+                }
+            }
+    }
+
+    /** Shares one lookup between the preview shown on paste and the submitted link. Returns null when it fails. */
+    private suspend fun resolveMusicLink(link: ExternalMusicLink): MusicLinkTarget? {
+        val running = musicLinkResolution?.takeIf { it.first == link }?.second
+        val resolution =
+            running ?: scope
+                .async {
+                    try {
+                        musicLinkResolver.resolve(link)
+                    } catch (e: CancellationException) {
+                        throw e
+                    } catch (e: Exception) {
+                        PlaybackEventLog.error(PlaybackEventKind.NETWORK, "MusicLink", "Could not resolve a music link", e)
+                        null
+                    }
+                }.also {
+                    musicLinkResolution?.second?.cancel()
+                    musicLinkResolution = link to it
+                }
+        val target = resolution.await()
+        // Forget a failure so that Retry sends the request again.
+        if (target == null && musicLinkResolution?.second === resolution) musicLinkResolution = null
+        return target
+    }
+
+    private fun MusicLinkTarget.asSuggestions(): SearchSuggestions =
+        when (this) {
+            is MusicLinkTarget.Item -> SearchSuggestions(queries = emptyList(), recommendedItems = listOf(item))
+            is MusicLinkTarget.Search -> SearchSuggestions(queries = listOf(query), recommendedItems = emptyList())
+            is MusicLinkTarget.Playlist -> SearchSuggestions(queries = emptyList(), recommendedItems = emptyList())
+        }
+
+    /** Drops a submitted link that is still loading, so it cannot start playing after the user left the search page. */
+    fun cancelMusicLink() {
+        val state = _uiState.value
+        if (state.isSearching && parseExternalMusicLink(state.query) != null) resetSearch()
+    }
+
     fun searchFiltered(filter: SearchFilter) {
         val currentQuery = _uiState.value.query
         if (currentQuery.isEmpty()) return
+        parseExternalMusicLink(currentQuery)?.let { link ->
+            openMusicLink(currentQuery, link)
+            return
+        }
         val recordSearchHistory = !Settings.shared.pauseSearchHistory
         if (recordSearchHistory) addSearchHistory(currentQuery)
         val pendingHistoryMutation = historyMutationJob.takeIf { recordSearchHistory }
@@ -287,7 +391,7 @@ class SearchViewModel(
                     ) {
                         return@launch
                     }
-                    consumedContinuations += continuation
+                    consumedContinuations += continuation.token
                     _uiState.update { current ->
                         if (!isCurrentSearchRequest(current, query, filter, submitted) ||
                             current.filteredResults?.continuation != continuation
@@ -358,7 +462,10 @@ class SearchViewModel(
             if (currentHistory.size > 10) {
                 currentHistory.removeAt(currentHistory.size - 1)
             }
-            state.copy(searchHistory = currentHistory)
+            state.copy(
+                searchHistory = currentHistory,
+                remoteSearchHistoryFeedbackTokens = state.remoteSearchHistoryFeedbackTokens - query,
+            )
         }
     }
 
@@ -611,7 +718,8 @@ class SearchViewModel(
     )
 
     fun resetSearch() {
-        suggestionsJob?.cancel()
+        suggestionLoader.stop()
+        musicLinkPreviewJob?.cancel()
         searchJob?.cancel()
         filterJob?.cancel()
         cancelLoadMore()
@@ -621,6 +729,8 @@ class SearchViewModel(
                 isQuerySubmitted = false,
                 hasSearched = false,
                 searchFailed = false,
+                musicLinkFailed = false,
+                musicLinkTarget = null,
                 searchSummary = null,
                 unfilteredSearchSummary = null,
                 filteredResults = null,
@@ -647,12 +757,14 @@ class SearchViewModel(
 
     fun close() {
         sessionJob?.cancel()
-        suggestionsJob?.cancel()
+        suggestionLoader.stop()
+        musicLinkPreviewJob?.cancel()
         searchJob?.cancel()
         filterJob?.cancel()
         loadMoreJob?.cancel()
         historySyncJob?.cancel()
         historyMutationJob?.cancel()
+        musicLinkResolution?.second?.cancel()
     }
 
     data class SearchUiState(
@@ -674,6 +786,10 @@ class SearchViewModel(
         val searchSuggestions: SearchSuggestions? = null,
         val isLoadingMore: Boolean = false,
         val searchFailed: Boolean = false,
+        /** The failed search was a Spotify or Apple Music link that could not be read. */
+        val musicLinkFailed: Boolean = false,
+        /** What a submitted link leads to. The platform opens it, then calls [resetSearch]. */
+        val musicLinkTarget: MusicLinkTarget? = null,
         val loadMoreFailed: Boolean = false,
     ) {
         val isClearingSearchHistory: Boolean get() = searchHistoryRemovalCount != null
@@ -727,6 +843,11 @@ fun isCurrentSearchRequest(
         state.selectedFilter == filter &&
         state.isQuerySubmitted == submitted
 
+/** Waits for a link typed by hand to be complete. */
+private val MUSIC_LINK_PREVIEW_DELAY = 300.milliseconds
+
+private fun hasSuggestions(query: String): Boolean = query.trim().length >= 2
+
 fun queryChangeState(
     state: SearchViewModel.SearchUiState,
     query: String,
@@ -735,8 +856,10 @@ fun queryChangeState(
         query = query,
         isQuerySubmitted = false,
         isSearching = false,
-        searchSuggestions = state.searchSuggestions.takeIf { query.length >= 2 },
+        searchSuggestions = state.searchSuggestions.takeIf { hasSuggestions(query) },
         searchFailed = false,
+        musicLinkFailed = false,
+        musicLinkTarget = null,
         loadMoreFailed = false,
     )
 
@@ -757,19 +880,19 @@ internal fun SearchViewModel.SearchUiState.clearUnavailableSearchFilter(
 internal fun appendSearchResultPage(
     current: SearchResultPage?,
     next: SearchResultPage,
-    requestedContinuation: String,
+    requestedContinuation: SearchContinuation,
     consumedContinuations: Set<String> = emptySet(),
 ): SearchResultPage {
     val items = (current?.items.orEmpty() + next.items).distinctBy(YTItem::id)
     return SearchResultPage(
         items = items,
-        continuation = next.continuation?.takeUnless { it == requestedContinuation || it in consumedContinuations },
+        continuation = next.continuation?.takeUnless { it.token == requestedContinuation.token || it.token in consumedContinuations },
     )
 }
 
 internal fun canLoadMoreFilteredResults(
     state: SearchViewModel.SearchUiState,
-    loadingContinuation: String?,
+    loadingContinuation: SearchContinuation?,
 ): Boolean =
     state.selectedFilter != null &&
         state.filteredResults?.continuation != null &&
@@ -781,4 +904,4 @@ internal fun canLoadMoreFilteredResults(
 internal fun shouldAddSearchHistory(
     query: String,
     paused: Boolean,
-): Boolean = !paused && !YouTubeUrlParser.isYouTubeUrl(query)
+): Boolean = !paused && !YouTubeUrlParser.isYouTubeUrl(query) && parseExternalMusicLink(query) == null

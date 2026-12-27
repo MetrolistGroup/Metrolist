@@ -7,6 +7,7 @@ import com.metrolist.shared.api.scrobbleStatusDisposition
 import com.metrolist.shared.network.readTextLimited
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.utils.md5Hex
+import com.metrolist.shared.utils.runCatchingCancellable
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpRequestTimeoutException
 import io.ktor.client.request.forms.submitForm
@@ -34,6 +35,11 @@ import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+
+private val imageSizeRegex = Regex("i/u/[a-zA-Z0-9]+/")
+private val bracketedSuffixRegex = Regex("""\s*[(\[][^)\]]*[)\]]""")
+private val dashSuffixRegex = Regex("""\s+-\s+.*$""")
+private val htmlTagRegex = Regex("<[^>]+>")
 
 internal enum class LastFmLoginFailure { INVALID_CREDENTIALS, CONNECTION, SERVICE }
 
@@ -72,28 +78,6 @@ data class LastFmUserInfo(
 @Serializable
 private data class LastFmUserInfoResponse(
     val user: LastFmUserInfo = LastFmUserInfo(),
-)
-
-@Serializable
-data class LastFmRankAttr(
-    val rank: String = "",
-)
-
-@Serializable
-data class LastFmTopTrack(
-    val name: String = "",
-    val playcount: String? = null,
-    val listeners: String? = null,
-    val url: String = "",
-    val image: List<LastFmUserImage> = emptyList(),
-    val artist: LastFmTrackArtist? = null,
-    @SerialName("@attr")
-    val attr: LastFmRankAttr? = null,
-)
-
-@Serializable
-data class LastFmTrackArtist(
-    val name: String = "",
 )
 
 @Serializable
@@ -141,7 +125,7 @@ fun List<LastFmUserImage>.largest(): String? =
 
 const val LASTFM_PLACEHOLDER_HASH = "2a96cbd8b46e442fc41c2b86b821562f"
 
-fun toFullResolution(url: String): String = url.replace(Regex("i/u/[a-zA-Z0-9]+/"), "i/u/ar0/")
+fun toFullResolution(url: String): String = url.replace(imageSizeRegex, "i/u/ar0/")
 
 object LastFM {
     private const val MAX_SCRAPED_HTML_BYTES = 2 * 1_024 * 1_024
@@ -174,7 +158,7 @@ object LastFM {
         username: String,
         apiKey: String,
     ): Result<LastFmUserInfo> =
-        catchingApi {
+        runCatchingCancellable {
             val response =
                 httpClient.get("https://ws.audioscrobbler.com/2.0/") {
                     parameter("method", "user.getinfo")
@@ -196,7 +180,7 @@ object LastFM {
         username: String,
         password: String,
     ): Result<LastFmAuthResponse> =
-        catchingApi {
+        runCatchingCancellable {
             if (apiKey.isBlank() || secret.isBlank()) {
                 throw ScrobbleApiException(
                     "Last.fm API key or secret is missing. Please configure LASTFM_API_KEY and LASTFM_SECRET in local.properties or gradle.properties.",
@@ -245,7 +229,7 @@ object LastFM {
         duration: Long? = null,
         session: String? = sessionKey,
     ): Result<Unit> =
-        catchingApi {
+        runCatchingCancellable {
             val sk = session ?: throw ScrobbleApiException("No Last.fm session", ScrobbleFailureDisposition.AUTHENTICATION)
             val params =
                 mutableMapOf(
@@ -273,7 +257,7 @@ object LastFM {
         duration: Long? = null,
         session: String? = sessionKey,
     ): Result<Unit> =
-        catchingApi {
+        runCatchingCancellable {
             val sk = session ?: throw ScrobbleApiException("No Last.fm session", ScrobbleFailureDisposition.AUTHENTICATION)
             val params =
                 mutableMapOf(
@@ -312,7 +296,7 @@ object LastFM {
         love: Boolean = true,
         session: String? = sessionKey,
     ): Result<Unit> =
-        catchingApi {
+        runCatchingCancellable {
             val sk = session ?: throw ScrobbleApiException("No Last.fm session", ScrobbleFailureDisposition.AUTHENTICATION)
             val params =
                 mutableMapOf(
@@ -396,35 +380,6 @@ object LastFM {
             }
         }
 
-    private suspend inline fun <T> catchingApi(crossinline block: suspend () -> T): Result<T> =
-        try {
-            Result.success(block())
-        } catch (error: CancellationException) {
-            throw error
-        } catch (error: Throwable) {
-            Result.failure(error)
-        }
-
-    suspend fun getRecentTracks(
-        httpClient: HttpClient,
-        user: String,
-        limit: Int = 50,
-    ): Result<JsonObject> =
-        runCatching {
-            val response =
-                httpClient.get("https://ws.audioscrobbler.com/2.0/") {
-                    parameter("method", "user.getRecentTracks")
-                    parameter("user", user)
-                    parameter("api_key", apiKey)
-                    parameter("limit", limit)
-                    parameter("format", "json")
-                    parameter("extended", 1)
-                }
-            val body = response.bodyAsText()
-            json.parseToJsonElement(body).jsonObject["recenttracks"]?.jsonObject
-                ?: throw Exception("No recent tracks found")
-        }
-
     private const val HISTORY_PAGE_SIZE = 200
     private const val MAX_HISTORY_SCROBBLES = 250_000
     private const val MAX_HISTORY_RESPONSE_BYTES = 64 * 1_024 * 1_024
@@ -435,7 +390,7 @@ object LastFM {
         sinceMs: Long,
         untilMs: Long,
     ): Result<List<LastFmListen>> =
-        catchingApi {
+        runCatchingCancellable {
             check(apiKeyConfigured() && user.isNotBlank() && sinceMs <= untilMs)
             val listens = mutableListOf<LastFmListen>()
             var page = 1
@@ -612,8 +567,8 @@ object LastFM {
     internal fun normalizeCatalogTitle(title: String): String =
         title
             .lowercase()
-            .replace(Regex("""\s*[(\[][^)\]]*[)\]]"""), "")
-            .replace(Regex("""\s+-\s+.*$"""), "")
+            .replace(bracketedSuffixRegex, "")
+            .replace(dashSuffixRegex, "")
             .filter(Char::isLetterOrDigit)
 
     /** Last.fm merges same-name artists; require shared chart titles to verify the YouTube Music match. */
@@ -834,7 +789,7 @@ object LastFM {
     ): String? =
         ((info?.get("bio") as? JsonObject)?.get("summary") as? JsonPrimitive)
             ?.contentOrNull
-            ?.replace(Regex("<[^>]+>"), "")
+            ?.replace(htmlTagRegex, "")
             ?.replace(Regex("\\s*Read more on Last\\.fm\\s*$"), "")
             ?.trim()
             ?.ifBlank { null }
@@ -858,7 +813,7 @@ object LastFM {
                             ?.get(1)
                     }?.let { raw ->
                         raw
-                            .replace(Regex("<[^>]+>"), "")
+                            .replace(htmlTagRegex, "")
                             .replace(Regex("\\s*read more\\s*$", RegexOption.IGNORE_CASE), "")
                             .replace(Regex("\\s*…\\s*$"), "")
                             .replace("&amp;", "&")
@@ -910,27 +865,5 @@ object LastFM {
             throw e
         } catch (_: Exception) {
             ScrapedArtistPage()
-        }
-
-    suspend fun getTopTracks(
-        httpClient: HttpClient,
-        user: String,
-        period: String = "7day",
-        limit: Int = 10,
-    ): Result<List<LastFmTopTrack>> =
-        runCatching {
-            val response =
-                httpClient.get("https://ws.audioscrobbler.com/2.0/") {
-                    parameter("method", "user.getTopTracks")
-                    parameter("user", user)
-                    parameter("api_key", apiKey)
-                    parameter("period", period)
-                    parameter("limit", limit)
-                    parameter("format", "json")
-                }
-            val payload = validateResponse(response.status.value, response.bodyAsText())
-            json.decodeFromJsonElement<List<LastFmTopTrack>>(
-                payload.jsonObject["toptracks"]!!.jsonObject["track"]!!,
-            )
         }
 }

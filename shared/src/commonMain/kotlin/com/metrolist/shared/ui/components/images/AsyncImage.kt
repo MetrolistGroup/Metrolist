@@ -15,6 +15,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.painter.Painter
 import androidx.compose.ui.layout.ContentScale
@@ -59,7 +60,13 @@ fun AsyncImage(
                 .crossfade(true)
                 .build()
         }
-    val painter = rememberAsyncImagePainter(model = request, contentScale = contentScale)
+    val painter =
+        rememberAsyncImagePainter(
+            model = request,
+            contentScale = contentScale,
+            // A cached cover can be several times larger than its slot, and Low skips mipmaps on Skia.
+            filterQuality = FilterQuality.Medium,
+        )
     ShareMiniPlayerArtwork(url, painter)
     if (onImageLoaded != null) {
         LaunchedEffect(painter, url) {

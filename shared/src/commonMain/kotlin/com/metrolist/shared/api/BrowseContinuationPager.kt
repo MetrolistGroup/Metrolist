@@ -1,6 +1,7 @@
 package com.metrolist.shared.api
 
 import com.metrolist.innertubex.models.response.BrowseResponse
+import com.metrolist.shared.api.YouTubeResponseParser.continuationActionItems
 import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
@@ -88,11 +89,7 @@ internal class BrowseContinuationPager<T>(
             response.onResponseReceivedEndpoints,
         ).forEach { actions ->
             actions.forEach { element ->
-                val action = element.jsonObject
-                val continuationItems =
-                    action["appendContinuationItemsAction"]?.jsonObject?.get("continuationItems")?.jsonArray
-                        ?: action["reloadContinuationItemsCommand"]?.jsonObject?.get("continuationItems")?.jsonArray
-                        ?: action["appendContinuationItemsCommand"]?.jsonObject?.get("continuationItems")?.jsonArray
+                val continuationItems = element.jsonObject.continuationActionItems()
                 if (continuationItems != null) {
                     continuationItems.forEach { itemParser(it.jsonObject)?.let(pageItems::add) }
                     next = continuationItems.findContinuationToken() ?: next

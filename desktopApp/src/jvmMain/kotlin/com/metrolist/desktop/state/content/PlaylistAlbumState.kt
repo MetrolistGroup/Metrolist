@@ -51,11 +51,13 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.navigation.Screen
+import com.metrolist.shared.utils.runCatchingCancellable
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.drop
@@ -589,7 +591,6 @@ object PlaylistAlbumState {
                 withContext(Dispatchers.IO) {
                     setStoredPlaylistCover(
                         database,
-                        GlobalYouTubeRepository.instance,
                         id,
                         coverUrl,
                         playlistData["header"]?.firstOrNull() as? PlaylistItem,
@@ -743,8 +744,14 @@ object PlaylistAlbumState {
         val pending = pendingPlaylistReorder ?: return
         pendingPlaylistReorder = null
         isPlaylistReordering = true
+        val olderLoad = playlistLoadJob?.takeIf { it.isActive && selectedPlaylistId == pending.playlistId }
         AppState.scope.launch {
             try {
+                // A load that started before this move would store the old order over it.
+                if (olderLoad != null) {
+                    olderLoad.cancelAndJoin()
+                    if (playlistLoadJob === olderLoad) isPlaylistLoading = false
+                }
                 val result =
                     withContext(Dispatchers.IO) {
                         try {
@@ -842,22 +849,22 @@ object PlaylistAlbumState {
         val generation = PlayerState.reserveExplicitPlaybackGeneration()
         val replacementGeneration = PlayerState.playbackReplacementGeneration
         AppState.scope.launch(Dispatchers.IO) {
-            try {
-                val albumPage = GlobalYouTubeRepository.instance.getAlbum(albumId)
-                val songs = albumPage?.songs ?: emptyList()
-                if (songs.isNotEmpty()) {
-                    withContext(Dispatchers.Main) {
-                        if (generation == PlayerState.explicitPlaybackGeneration) {
-                            PlayerState.playTrack(
-                                songs.first(),
-                                songs,
-                                advanceGeneration = false,
-                                expectedReplacementGeneration = replacementGeneration,
-                            )
-                        }
-                    }
+            val songs =
+                runCatchingCancellable { GlobalYouTubeRepository.instance.getAlbum(albumId)?.songs }
+                    .getOrNull()
+                    .orEmpty()
+            withContext(Dispatchers.Main) {
+                if (generation != PlayerState.explicitPlaybackGeneration) return@withContext
+                if (songs.isEmpty()) {
+                    AppState.snackbarHostState.showSnackbar(getString(Res.string.error_occurred))
+                } else {
+                    PlayerState.playTrack(
+                        songs.first(),
+                        songs,
+                        advanceGeneration = false,
+                        expectedReplacementGeneration = replacementGeneration,
+                    )
                 }
-            } catch (e: Exception) {
             }
         }
     }

@@ -1,6 +1,7 @@
 package com.metrolist.shared.backup
 
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.time.Instant
@@ -18,7 +19,7 @@ class BackupFilenameTest {
     fun timestampUsesLocalDateAcrossTheYearBoundary() {
         assertEquals(
             "metrolist-backup-20270101-000203",
-            defaultBackupFilename("metrolist-backup", Instant.parse("2026-12-31T23:02:03Z"), TimeZone.of("Europe/Warsaw")),
+            defaultBackupFilename("metrolist-backup", Instant.parse("2026-12-31T23:02:03Z"), TimeZoneContext.System.get("Europe/Warsaw")),
         )
     }
 }

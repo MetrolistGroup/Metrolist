@@ -6,6 +6,7 @@
 package com.metrolist.shared.equalizer
 
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.utils.WHITESPACE_REGEX
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 import kotlin.concurrent.Volatile
@@ -419,7 +420,7 @@ fun parseParametricEq(content: String): Pair<Double, List<ParametricEqBand>>? {
     var preamp = 0.0
     val bands = mutableListOf<ParametricEqBand>()
     for (line in content.removePrefix("\uFEFF").lineSequence()) {
-        val tokens = line.trim().split(Regex("\\s+"))
+        val tokens = line.trim().split(WHITESPACE_REGEX)
 
         fun after(key: String) =
             tokens

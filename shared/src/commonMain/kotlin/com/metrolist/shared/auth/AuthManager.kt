@@ -14,6 +14,7 @@ import com.metrolist.shared.state.GlobalInnerTube
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.ui.sanitizeAuthUser
 import com.metrolist.shared.ui.sanitizeDataSyncId
 import com.metrolist.shared.utils.clearWebCookies
 import com.metrolist.shared.youtube.logging.YtLogger
@@ -616,6 +617,4 @@ class AuthManager {
             useLoginForBrowse = useLoginForBrowse,
         )
     }
-
-    private fun sanitizeAuthUser(authUser: String): String = authUser.filter { it.isDigit() }.ifBlank { "0" }
 }

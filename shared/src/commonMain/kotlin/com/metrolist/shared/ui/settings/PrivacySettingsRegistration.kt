@@ -46,7 +46,6 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.screens.localizedHiddenLibraryItem
-import com.metrolist.shared.utils.isCrashReportingAvailable
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -142,7 +141,7 @@ internal fun SettingsUiRegistryBuilder.registerPrivacySettings(host: SharedSetti
             }
         }
         group("diagnostics", stringResource(Res.string.privacy_diagnostics)) {
-            if (isCrashReportingAvailable()) {
+            if (host.crashReportingAvailable) {
                 switch(
                     id = "sentry",
                     title = stringResource(Res.string.sentry_reporting),

@@ -17,4 +17,5 @@ data class PersistedPlaybackState(
     val recommendationsLocked: Boolean = false,
     val title: String? = null,
     val wasPlaying: Boolean = false,
+    val mixingOrigin: String? = null,
 )

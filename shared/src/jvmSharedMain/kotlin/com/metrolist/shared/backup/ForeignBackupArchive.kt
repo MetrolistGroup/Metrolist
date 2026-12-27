@@ -13,7 +13,6 @@ import java.io.BufferedInputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
-import java.io.OutputStream
 import java.io.RandomAccessFile
 import java.nio.channels.FileLock
 import java.nio.channels.OverlappingFileLockException
@@ -36,13 +35,17 @@ suspend fun MusicDatabase.importForeignBackup(
     try {
         val buffered = input.source().buffer()
         buffered.readBitChordBackupOrNull()?.let { return importForeignLibrary(it) }
+        val metadata = mutableMapOf<String, String>()
+        val databases = stageForeignDatabases(buffered.inputStream(), importStaging.directory, metadata)
+        val isMetrolist = isReadableMetrolistBackup(metadata[BACKUP_MANIFEST_ENTRY])
         val library =
-            stageForeignDatabases(buffered.inputStream(), importStaging.directory).firstNotNullOfOrNull { candidate ->
+            databases.firstNotNullOfOrNull { candidate ->
                 driver.open(candidate.path).use { connection ->
                     connection.readForeignLibraryOrNull()
                 }
             } ?: throw UnsupportedForeignLibraryException()
-        return importForeignLibrary(library.withPrismArchive(importStaging.directory))
+        val settings = metadata[BACKUP_SETTINGS_ENTRY].takeIf { isMetrolist }
+        return importForeignLibrary(library.withMetrolistLikes(settings).withPrismArchive(importStaging.directory))
     } finally {
         importStaging.close()
         importStaging.directory.deleteRecursively()
@@ -140,9 +143,11 @@ private fun cleanupStaleLegacyStagingDirectories(
     }
 }
 
+/** Extracts the databases to [directory]. Metrolist's settings contain credentials, so they only go to [metadata] in memory. */
 internal fun stageForeignDatabases(
     input: InputStream,
     directory: File,
+    metadata: MutableMap<String, String> = mutableMapOf(),
 ): List<File> {
     val buffered = BufferedInputStream(input)
     buffered.mark(SQLITE_HEADER.size)
@@ -160,6 +165,13 @@ internal fun stageForeignDatabases(
         while (true) {
             val entry = zip.nextEntry ?: break
             check(++entries <= MAX_FOREIGN_ARCHIVE_ENTRIES) { "Backup contains too many entries" }
+            if (entry.name in METROLIST_MERGE_ENTRIES) {
+                val bytes = zip.readLimited(BackupArchiveLimits.SETTINGS_BYTES)
+                if (metadata.put(entry.name, bytes.decodeToString()) != null) throw UnsupportedForeignLibraryException()
+                total += bytes.size
+                check(total <= BackupArchiveLimits.TOTAL_UNCOMPRESSED_BYTES) { "Backup is too large" }
+                continue
+            }
             val prismFile = prismArchiveFile(directory, entry.name)
             if (!entry.isDirectory && prismFile != null) {
                 if (prismFile.exists()) throw UnsupportedForeignLibraryException()
@@ -173,7 +185,7 @@ internal fun stageForeignDatabases(
             val isSidecar = name.endsWith("-wal") || name.endsWith("-shm")
             val target = File(directory, name)
             if (entry.isDirectory || name.isBlank() || name.startsWith(".") || target.exists() || "exoplayer" in name.lowercase()) {
-                total += zip.copyLimited(DiscardingOutputStream, BackupArchiveLimits.UNKNOWN_ENTRY_BYTES)
+                total += zip.discard(BackupArchiveLimits.UNKNOWN_ENTRY_BYTES)
             } else {
                 total += target.outputStream().buffered().use { zip.copyLimited(it, BackupArchiveLimits.DATABASE_BYTES) }
                 val isDatabase = !isSidecar && target.inputStream().use { it.readHeader() }.contentEquals(SQLITE_HEADER)
@@ -190,16 +202,6 @@ internal fun stageForeignDatabases(
     return databases
 }
 
-private object DiscardingOutputStream : OutputStream() {
-    override fun write(value: Int) = Unit
-
-    override fun write(
-        bytes: ByteArray,
-        offset: Int,
-        length: Int,
-    ) = Unit
-}
-
 private fun InputStream.readHeader(): ByteArray {
     val header = ByteArray(SQLITE_HEADER.size)
     var read = 0
@@ -209,19 +211,4 @@ private fun InputStream.readHeader(): ByteArray {
         read += count
     }
     return header.copyOf(read)
-}
-
-private fun InputStream.copyLimited(
-    output: OutputStream,
-    maxBytes: Long,
-): Long {
-    val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-    var total = 0L
-    while (true) {
-        val read = read(buffer)
-        if (read < 0) return total
-        total += read
-        check(total <= maxBytes) { "Backup entry is too large" }
-        output.write(buffer, 0, read)
-    }
 }

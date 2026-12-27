@@ -38,7 +38,7 @@ internal fun registerDesktopDiscordCallback(displayName: String): Boolean =
                 if (!System.getenv("FLATPAK_ID").isNullOrBlank()) return@runCatching true
                 val query = listOf("xdg-mime", "query", "default", DISCORD_MIME_TYPE)
                 // Flatpak cannot restore its host association after another install replaces it.
-                if (runRegistrationCommand(query)?.trim() == "com.metrolist.desktop.desktop") return@runCatching false
+                if (runRegistrationCommand(query)?.trim()?.let(::isFlatpakDesktopEntry) == true) return@runCatching false
                 val executable =
                     linuxDiscordLauncher(
                         appImage = System.getenv("APPIMAGE"),
@@ -64,6 +64,16 @@ internal fun registerDesktopDiscordCallback(displayName: String): Boolean =
             }
         }
     }.onFailure { AppLogger.warning("DiscordLogin", "Unable to register Discord callback handler", it) }.getOrDefault(false)
+
+/** AppImages and packages install the same entry name as the Flatpak, so only the exported file's key tells them apart. */
+private fun isFlatpakDesktopEntry(name: String): Boolean {
+    val dataDirectories = System.getenv("XDG_DATA_DIRS")?.takeIf(String::isNotBlank) ?: "/usr/local/share:/usr/share"
+    val entry =
+        (listOf(XdgUtils.getSystemXdgDataHome()) + dataDirectories.split(':').filter(String::isNotEmpty).map(::File))
+            .map { File(it, "applications/$name") }
+            .firstOrNull(File::isFile) ?: return false
+    return entry.useLines { lines -> lines.any { it.startsWith("X-Flatpak=") } }
+}
 
 internal fun linuxDiscordLauncher(
     appImage: String?,

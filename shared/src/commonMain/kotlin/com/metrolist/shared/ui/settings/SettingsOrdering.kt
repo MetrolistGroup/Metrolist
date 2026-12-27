@@ -73,6 +73,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "showLibraryTab",
                         "slimNavigation",
                         "forceBottomNavBar",
+                        "editSidebar",
                         "voiceSearch",
                     )
                 }
@@ -107,6 +108,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "rememberShuffleRepeat",
                         "persistentShuffle",
                         "legacyShuffle",
+                        "addToQueueBeforeUpcoming",
                         "preventDuplicates",
                     )
                 }
@@ -175,6 +177,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "monochromePlayerControls",
                         "immersivePlayer",
                         "showPlayerCastButton",
+                        "showPlayerCollapseButton",
                         "musicVideoPlaybackEnabled",
                         "showPlayerVideoButton",
                         "musicVideoQuality",

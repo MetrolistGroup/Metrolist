@@ -1,16 +1,18 @@
-- Phát nhạc từ YouTube Music tức thì, không gián đoạn
-- Đăng nhập vào YouTube Music hoặc dùng ứng dụng mà không cần đăng nhập
-- Giao diện Material 3 Expressive
-- Hỗ trợ Discord Rich Presence và tự động ghi lại lịch sử nghe nhạc trên Last.fm và ListenBrainz
-- Không có quảng cáo
-- Nghe nhạc trực tuyến cùng người khác theo thời gian thực
-- Truyền nhạc đến thiết bị Google Cast và F-Cast, loa SONOS hoặc qua DLNA
-- Nhập bản sao lưu và danh sách phát từ ít nhất 30 ứng dụng khác và 6 dịch vụ khác nhau
-- Nhận diện bài hát bằng Shazam
-- Tìm nhanh lời bài hát bằng dịch vụ riêng của ứng dụng, xem bản dịch và bản phiên âm bằng chữ Latinh
-- Giao diện được dịch sang hơn 15 ngôn ngữ
-- Phát video
-- Nhiều tùy chọn lọc nội dung
-- Video Canvas từ Apple Music, Spotify và YouTube Music
-- Chọn kiểu hiển thị cho trình phát, hình thu nhỏ, trình phát thu gọn và hình nền
-- ... và nhiều tính năng khác!
+<ul>
+<li>Blazingly fast interruption-free YouTube Music playback</li>
+<li>YouTube Music login support, logged-out users can also enjoy the app</li>
+<li>Material 3 Expressive design</li>
+<li>Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz</li>
+<li>No ads</li>
+<li>Listen Together with other people online in real-time</li>
+<li>Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA</li>
+<li>Importing backups/playlists from 30+ other clients and 6 different services</li>
+<li>Music recognition thru Shazam</li>
+<li>Fast custom lyrics provider, lyrics translations and romanization</li>
+<li>Translations in over 15 languages</li>
+<li>Video playback support</li>
+<li>Extensive content filtering options</li>
+<li>Canvas from Apple Music, Spotify, and YouTube Music</li>
+<li>Multiple player, thumbnail, miniplayer, and background types to choose from</li>
+<li>... and much more!</li>
+</ul>

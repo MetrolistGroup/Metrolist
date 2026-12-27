@@ -41,5 +41,6 @@ internal actual fun pixelsToImageBitmap(
     }
     val bitmap = Bitmap()
     bitmap.installPixels(ImageInfo(width, height, ColorType.BGRA_8888, ColorAlphaType.UNPREMUL), bytes, width * Int.SIZE_BYTES)
+    bitmap.setImmutable()
     return bitmap.asComposeImageBitmap()
 }

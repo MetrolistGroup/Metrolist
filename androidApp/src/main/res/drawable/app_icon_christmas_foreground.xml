@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <!-- Metrolist note (same path and stroke as ic_launcher_foreground.xml) with a santa hat. -->
+    <!-- The pair is nudged down 4.88dp so the hat stays inside the 66dp adaptive-icon safe circle. -->
+    <group
+        android:translateY="4.88">
+        <group
+            android:scaleX="1.692"
+            android:scaleY="1.6875"
+            android:translateX="28.08"
+            android:translateY="27.0">
+            <path
+                android:fillColor="#00000000"
+                android:strokeColor="#FFFFFF"
+                android:strokeWidth="5.0"
+                android:pathData="M9.5,15.5L3.707,21.293C3.317,21.684 3.317,22.317 3.707,22.707L9.293,28.293C9.683,28.684 10.317,28.684 10.707,28.293L16.707,22.293C16.895,22.105 17,21.851 17,21.586V4.468C17,3.578 18.074,3.132 18.705,3.759L28,13" />
+        </group>
+        <group
+            android:pivotX="58"
+            android:pivotY="31.975"
+            android:rotation="-6">
+            <path
+                android:fillColor="#FFD8263E"
+                android:pathData="M40.9,31.975 A12.255,13.727 0 0 1 65.41,31.975 Z" />
+            <path
+                android:fillColor="#FF000000"
+                android:pathData="M50.59,27.91 H65.41 A4.065,4.065 0 0 1 65.41,36.04 H50.59 A4.065,4.065 0 0 1 50.59,27.91 Z" />
+            <path
+                android:fillColor="#FFF4F1EA"
+                android:pathData="M50.59,29.41 H65.41 A2.565,2.565 0 0 1 65.41,34.54 H50.59 A2.565,2.565 0 0 1 50.59,29.41 Z" />
+            <path
+                android:fillColor="#FF000000"
+                android:pathData="M36.74,34.35 a5.015,5.015 0 1 0 10.03,0 a5.015,5.015 0 1 0 -10.03,0" />
+            <path
+                android:fillColor="#FFF4F1EA"
+                android:pathData="M38.24,34.35 a3.515,3.515 0 1 0 7.03,0 a3.515,3.515 0 1 0 -7.03,0" />
+        </group>
+    </group>
+</vector>

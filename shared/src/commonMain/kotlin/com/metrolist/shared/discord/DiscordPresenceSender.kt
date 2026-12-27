@@ -20,11 +20,12 @@ internal enum class DiscordPresenceKind { BROWSING, LOADING, PLAYING, PAUSED, CL
 
 internal class DiscordPresenceSender(
     scope: CoroutineScope,
-    private val send: suspend (String) -> Boolean,
+    private val send: suspend (String, ActivityPayload?) -> Boolean,
     private val nowMs: () -> Long = monotonicClock(),
 ) {
     private class Request(
         val frame: String,
+        val source: ActivityPayload?,
         val kind: DiscordPresenceKind,
         val onSuccess: () -> Unit,
         val onFailure: () -> Unit,
@@ -57,7 +58,7 @@ internal class DiscordPresenceSender(
                 }
                 // A send already running when playback pauses must also leave time to clear.
                 val sendTimeout = sendDeadline?.let { -it.elapsedNow() } ?: PRESENCE_SEND_INTERVAL_MS.milliseconds
-                val sent = withTimeoutOrNull(sendTimeout) { send(request.frame) }
+                val sent = withTimeoutOrNull(sendTimeout) { send(request.frame, request.source) }
                 // Leave margin under Discord's five presence updates per twenty seconds, including retries.
                 nextSendAt = nowMs() + PRESENCE_SEND_INTERVAL_MS
                 if (sent == true) {
@@ -73,13 +74,14 @@ internal class DiscordPresenceSender(
 
     fun submit(
         frame: String,
+        source: ActivityPayload?,
         kind: DiscordPresenceKind,
         onSuccess: () -> Unit,
         onFailure: () -> Unit,
         expiresAt: TimeMark? = null,
     ) {
         PlaybackEventLog.info(PlaybackEventKind.SYNC, "Discord presence queued ($kind).")
-        state.update { it.copy(request = Request(frame, kind, onSuccess, onFailure, expiresAt)) }
+        state.update { it.copy(request = Request(frame, source, kind, onSuccess, onFailure, expiresAt)) }
     }
 
     fun setReady(ready: Boolean) {

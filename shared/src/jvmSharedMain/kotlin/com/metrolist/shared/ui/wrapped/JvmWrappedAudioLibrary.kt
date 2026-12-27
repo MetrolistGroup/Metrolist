@@ -1,9 +1,8 @@
 package com.metrolist.shared.ui.wrapped
 
-import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.downloadSabrAudio
-import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.storage.downloadAudioWithRanges
@@ -27,7 +26,7 @@ internal open class JvmWrappedAudioLibrary(
         withContext(Dispatchers.IO) {
             check(!closed)
             val resolver = checkNotNull(GlobalYouTubeRepository.streamResolver)
-            val quality = runCatching { AudioQuality.valueOf(Settings.shared.audioQuality) }.getOrDefault(AudioQuality.AUTO)
+            val quality = playbackAudioQuality()
             val hints = song.toContentHints(wantVideo = false).withStreamCapabilities(allowHls = false, allowSabr = true)
             val resource = resolver.resolve(song.id, hints, quality, song)
             currentCoroutineContext().ensureActive()

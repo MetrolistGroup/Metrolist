@@ -2,10 +2,10 @@
 Type=Application
 Name=Metrolist
 Comment=Stream and manage your YouTube Music library
-Exec=com.metrolist.desktop %u
+Exec=metrolist %u
 Icon=com.metrolist.desktop
 Terminal=false
 Categories=AudioVideo;Player;Music;
-StartupWMClass=Metrolist
+StartupWMClass=com.metrolist.desktop
 Keywords=music;player;youtube;streaming;
 MimeType=x-scheme-handler/metrolist;x-scheme-handler/metrolist-auth;

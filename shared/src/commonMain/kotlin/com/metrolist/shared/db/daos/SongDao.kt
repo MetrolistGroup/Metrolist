@@ -27,6 +27,7 @@ import com.metrolist.shared.db.entities.SongAlbumMap
 import com.metrolist.shared.db.entities.SongArtistMap
 import com.metrolist.shared.db.entities.SongEntity
 import com.metrolist.shared.extensions.reversed
+import com.metrolist.shared.storage.IOS_QUARANTINED_DOWNLOAD_LOCATION
 import com.metrolist.shared.utils.containsNormalized
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -217,25 +218,6 @@ interface SongDao {
         "SELECT song.* FROM song JOIN song_artist_map ON song.id = song_artist_map.songId WHERE artistId = :artistId ORDER BY song.rowid",
     )
     fun storedArtistSongs(artistId: String): Flow<List<Song>>
-
-    @Transaction
-    @Query(
-        """
-        SELECT song.* FROM song
-        WHERE instr(lower(song.title), lower(:query)) > 0
-           OR instr(lower(song.customTitle), lower(:query)) > 0
-           OR instr(lower(song.albumName), lower(:query)) > 0
-           OR instr(lower(song.customArtist), lower(:query)) > 0
-           OR EXISTS (
-               SELECT 1 FROM song_artist_map
-               JOIN artist ON artist.id = song_artist_map.artistId
-               WHERE song_artist_map.songId = song.id
-                 AND instr(lower(artist.name), lower(:query)) > 0
-           )
-        ORDER BY song.rowid
-        """,
-    )
-    fun storedSearchSongs(query: String): Flow<List<Song>>
 
     @Query("SELECT * FROM song_album_map WHERE albumId = :albumId ORDER BY `index`")
     suspend fun albumSongMaps(albumId: String): List<SongAlbumMap>
@@ -686,6 +668,19 @@ interface SongDao {
         "SELECT * FROM song WHERE isDownloaded = 1 AND (isEpisode = 0 OR isEpisode IS NULL) ORDER BY dateDownload",
     )
     fun downloadedSongsByCreateDateAsc(): Flow<List<Song>>
+
+    // Reads the stored audio itself, so a stale isDownloaded flag cannot list songs that have no download.
+    @Transaction
+    @Query(
+        """
+        SELECT s.* FROM song s
+        JOIN cached_audio c ON c.songId = s.id AND c.kind = 'DOWNLOAD' AND c.fileSize > 0
+            AND c.cacheLocation != '$IOS_QUARANTINED_DOWNLOAD_LOCATION'
+        WHERE s.isEpisode = 0 OR s.isEpisode IS NULL
+        ORDER BY c.cachedAt
+        """,
+    )
+    suspend fun storedDownloadSongs(): List<Song>
 
     @Transaction
     @Query(

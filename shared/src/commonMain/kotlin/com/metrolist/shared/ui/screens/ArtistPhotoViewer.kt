@@ -79,6 +79,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -218,7 +219,7 @@ internal fun ArtistPhotoImage(
 ) {
     val context = LocalPlatformContext.current
     val request = remember(url, context) { artistPhotoRequest(context, url) }
-    val painter = rememberAsyncImagePainter(request, contentScale = ContentScale.Crop)
+    val painter = rememberAsyncImagePainter(request, contentScale = ContentScale.Crop, filterQuality = FilterQuality.Medium)
     val state by painter.state.collectAsState()
     Box(modifier) {
         if (state !is AsyncImagePainter.State.Success) {
@@ -589,6 +590,7 @@ private fun ViewerPhoto(
             contentDescription = contentDescription,
             imageLoader = imageLoader,
             contentScale = ContentScale.Crop,
+            filterQuality = FilterQuality.Medium,
             modifier =
                 Modifier
                     .size(width, width / ratio)
@@ -646,6 +648,7 @@ private fun PhotoDetailsSheet(
                                     avatar,
                                     contentDescription = null,
                                     contentScale = ContentScale.Crop,
+                                    filterQuality = FilterQuality.Medium,
                                     modifier = Modifier.fillMaxSize(),
                                 )
                             }

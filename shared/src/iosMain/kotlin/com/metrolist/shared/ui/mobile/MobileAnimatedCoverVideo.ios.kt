@@ -3,6 +3,7 @@ package com.metrolist.shared.ui.mobile
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
@@ -13,6 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.viewinterop.UIKitInteropProperties
 import androidx.compose.ui.viewinterop.UIKitView
 import com.metrolist.shared.playback.IosAnimatedCoverPlayer
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.delay
@@ -38,7 +40,9 @@ internal actual fun MobileAnimatedCoverVideo(
     onReadyChanged: ((Boolean) -> Unit)?,
     modifier: Modifier,
 ) {
-    val cover = remember(url, headers) { IosAnimatedCoverPlayer(url, headers) }
+    // A new player refuses internet URLs while offline mode blocks them, and the old one is closed.
+    val blocked by PlaybackNetworkStateStore.blocked.collectAsState()
+    val cover = remember(url, headers, blocked && !url.startsWith("file:")) { IosAnimatedCoverPlayer(url, headers) }
     val currentOnError by rememberUpdatedState(onError)
     val currentOnReadyChanged by rememberUpdatedState(onReadyChanged)
     var foreground by remember {

@@ -253,9 +253,11 @@ private fun ProfilesPage(
             ),
         )
     }
-    DisposableEffect(visible) {
-        if (visible) AudioSpectrumMeter.addConsumer()
-        onDispose { if (visible) AudioSpectrumMeter.removeConsumer() }
+    if (visible) {
+        DisposableEffect(Unit) {
+            AudioSpectrumMeter.addConsumer()
+            onDispose { AudioSpectrumMeter.removeConsumer() }
+        }
     }
     LaunchedEffect(visible, isPlaying) {
         if (!visible) {

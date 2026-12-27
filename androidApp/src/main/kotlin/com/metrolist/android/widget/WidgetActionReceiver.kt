@@ -50,7 +50,8 @@ class WidgetActionReceiver : BroadcastReceiver() {
                 else -> null
             } ?: return
 
-        launchAsync {
+        val dispatcher = if (serviceAction == MusicWidgetReceiver.ACTION_UPDATE_WIDGET) Dispatchers.IO else Dispatchers.Main
+        launchAsync(dispatcher) {
             try {
                 val app = context.applicationContext as App
                 app.startup.await()

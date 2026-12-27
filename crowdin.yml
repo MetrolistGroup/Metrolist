@@ -1,0 +1,51 @@
+pull_request_title: "chore(i18n): update translations from Crowdin"
+pull_request_labels:
+  - crowdin-sync
+commit_message: "chore(i18n): update %language% translations from Crowdin"
+append_commit_message: false
+preserve_hierarchy: true
+
+files:
+  - source: /shared/src/commonMain/composeResources/values/strings.xml
+    translation: /shared/src/commonMain/composeResources/values-%osx_locale%/%original_file_name%
+    type: android
+    skip_untranslated_strings: true
+    # osx_locale is unique per Crowdin language, unlike two_letters_code, which Crowdin rejects as ambiguous.
+    languages_mapping:
+      osx_locale:
+        bn-IN: bn-rIN
+        en-CA: en-rCA
+        es-US: es-rUS
+        he: iw
+        hi-Latn: b+hi+Latn
+        id: in
+        nb: nb-rNO
+        nn-NO: nn
+        pt-BR: pt-rBR
+        sr-CS: sr
+        zh-CN: zh-rCN
+        zh-TW: zh-rTW
+
+  - source: /fastlane/metadata/android/en-US/*.txt
+    # Untranslated text files are exported in English whatever is set here. See docs/strings.md#store-descriptions.
+    translation: /fastlane/metadata/android/%locale%/%original_file_name%
+    languages_mapping:
+      locale:
+        af: af
+        ar: ar
+        bg: bg
+        bn: bn
+        ca: ca
+        es-ES: es
+        et: et
+        fil: fil
+        id: id
+        it: it
+        lt: lt
+        pt-PT: pt
+        ro: ro
+        sk: sk
+        sl: sl
+        sq: sq
+        tr: tr
+        vi: vi

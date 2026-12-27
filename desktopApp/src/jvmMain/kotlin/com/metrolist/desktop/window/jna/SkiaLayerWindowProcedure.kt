@@ -32,6 +32,7 @@ class SkiaLayerWindowProcedure(
         User32Extend.instance?.setWindowLong(contentHandle, WinUser.GWL_WNDPROC, this) ?: BaseTSD.LONG_PTR(-1)
 
     private var hitResult = 1
+    private val mousePoint = POINT()
 
     override fun callback(
         hwnd: HWND,
@@ -70,13 +71,10 @@ class SkiaLayerWindowProcedure(
 
     internal inline fun <T> WinDef.LPARAM.useMousePoint(crossinline block: (x: Int, y: Int) -> T): T {
         val lParamValue = toInt()
-        val x = lParamValue.lowWord.toShort().toInt()
-        val y = lParamValue.highWord.toShort().toInt()
-        val point = POINT(x, y)
-        User32Extend.instance?.ScreenToClient(windowHandle, point)
-        point.read()
-        val result = block(point.x, point.y)
-        point.clear()
-        return result
+        mousePoint.x = lParamValue.lowWord.toShort().toInt()
+        mousePoint.y = lParamValue.highWord.toShort().toInt()
+        User32Extend.instance?.ScreenToClient(windowHandle, mousePoint)
+        mousePoint.read()
+        return block(mousePoint.x, mousePoint.y)
     }
 }

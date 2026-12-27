@@ -52,6 +52,7 @@ class AboutArtistViewModel(
     private var loadJob: Job? = null
     private var loadLanguage: String? = null
     private var loadCatalogTitles: List<String>? = null
+    private var loadForced = false
 
     init {
         scope.launch {
@@ -61,18 +62,26 @@ class AboutArtistViewModel(
         }
     }
 
-    fun load(catalogTitles: List<String>) {
+    fun load(
+        catalogTitles: List<String>,
+        force: Boolean = false,
+    ) {
         val language = cache.currentLanguage()
-        if (loadJob?.isActive == true && loadLanguage == language && loadCatalogTitles == catalogTitles) return
+        val isLoading = loadJob?.isActive == true
+        val coversRequest = loadLanguage == language && loadCatalogTitles == catalogTitles && (loadForced || !force)
+        if (isLoading && coversRequest) return
+        // New catalog titles must not turn an unfinished forced load into a cached one.
+        val forceLoad = force || (isLoading && loadForced)
         loadJob?.cancel()
         loadLanguage = language
         loadCatalogTitles = catalogTitles
+        loadForced = forceLoad
         _uiState.update { AboutArtistUiState(lastFmData = cache.get(artistId), isLoading = true) }
         loadJob =
             scope.launch {
                 Logger.d(TAG, "load start artistId=$artistId cached=${_uiState.value.lastFmData != null}")
                 try {
-                    cache.refresh(artistId, artistName, catalogTitles, client)
+                    cache.refresh(artistId, artistName, catalogTitles, client, forceLoad)
                     _uiState.update { it.copy(lastFmData = cache.get(artistId) ?: LastFmArtistData(), isLoading = false, hasError = false) }
                 } catch (e: CancellationException) {
                     throw e

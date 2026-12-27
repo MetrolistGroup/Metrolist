@@ -29,6 +29,10 @@ class PodcastPager(
     private var cancelled = false
     private val consumedTokens = mutableSetOf<String>()
     private var savedEpisodes: Map<String, EpisodeItem>? = null
+    private var savedPodcast: Boolean? = null
+
+    // The account's saved state hidden by [savedPodcast], restored when the override clears.
+    private var accountSaved: Boolean? = null
 
     fun loadMore() {
         if (cancelled || state.value.isLoading || state.value.error != null) return
@@ -57,6 +61,7 @@ class PodcastPager(
                                 continuations = next.continuations.filter { it.isNotBlank() && it !in consumedTokens },
                             ) ?: current.page?.copy(continuations = emptyList())
                         check(page != null) { "Podcast returned no first page" }
+                        if (current.page == null) accountSaved = page.saved
                         current.copy(page = applySaved(page), isLoading = false)
                     }
                 } catch (failure: CancellationException) {
@@ -79,7 +84,17 @@ class PodcastPager(
         updatePage(::applySaved)
     }
 
-    private fun applySaved(page: PodcastPage): PodcastPage {
+    /** Overrides the podcast's saved state while [saved] is not null. */
+    fun updateSavedPodcast(saved: Boolean?) {
+        val previous = savedPodcast
+        if (previous == null && saved != null) state.value.page?.let { accountSaved = it.saved }
+        savedPodcast = saved
+        val restored = accountSaved.takeIf { previous != null && saved == null }
+        updatePage { page -> applySaved(restored?.let { page.copy(saved = it) } ?: page) }
+    }
+
+    private fun applySaved(loaded: PodcastPage): PodcastPage {
+        val page = savedPodcast?.let { loaded.copy(saved = it) } ?: loaded
         val saved = savedEpisodes ?: return page
         return page.copy(
             episodes =

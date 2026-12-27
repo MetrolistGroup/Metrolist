@@ -18,8 +18,9 @@ data class PlaybackRecoveryBudget(
     val attemptsRemaining: Int,
     val deadlineAtMs: Long,
     val lastFailurePositionMs: Long? = null,
+    val lastFailureAtMs: Long? = null,
     val sameUrlRetried: Boolean = false,
-    val urlRefreshesRemaining: Int = 2,
+    val urlRefreshesRemaining: Int = URL_REFRESHES,
     val playerConfigReloaded: Boolean = false,
 ) {
     fun canStart(nowMs: Long): Boolean = requestsRemaining > 0 && attemptsRemaining > 0 && nowMs < deadlineAtMs
@@ -28,18 +29,23 @@ data class PlaybackRecoveryBudget(
         positionMs: Long,
         nowMs: Long,
         category: PlaybackFailureCategory = PlaybackFailureCategory.UNKNOWN,
+        duringRecovery: Boolean = false,
     ): PlaybackRecoveryBudget {
         if (PlaybackRecoveryPolicy.requiresFreshUrl(category) && urlRefreshesRemaining > 0) {
             return copy(
                 requestsRemaining = maxOf(requestsRemaining, urlRefreshesRemaining),
                 attemptsRemaining = maxOf(attemptsRemaining, urlRefreshesRemaining),
-                deadlineAtMs = nowMs + 30_000L,
+                deadlineAtMs = nowMs + WINDOW_MS,
                 lastFailurePositionMs = positionMs,
+                lastFailureAtMs = nowMs,
             )
         }
         val progressed = lastFailurePositionMs?.let { positionMs - it >= 30_000L } == true
-        return (if (progressed) starting(nowMs) else this).copy(
+        // The deadline bounds one run of failures. A later failure, such as one after a long pause, starts a new run.
+        val newRun = !duringRecovery && lastFailureAtMs?.let { nowMs - it >= WINDOW_MS } != false
+        return (if (progressed || newRun) starting(nowMs) else this).copy(
             lastFailurePositionMs = positionMs,
+            lastFailureAtMs = nowMs,
             urlRefreshesRemaining = urlRefreshesRemaining,
             playerConfigReloaded = playerConfigReloaded,
         )
@@ -50,11 +56,14 @@ data class PlaybackRecoveryBudget(
     fun consumeAttempt(): PlaybackRecoveryBudget = copy(attemptsRemaining = (attemptsRemaining - 1).coerceAtLeast(0))
 
     companion object {
+        const val URL_REFRESHES = 4
+        private const val WINDOW_MS = 60_000L
+
         fun starting(nowMs: Long): PlaybackRecoveryBudget =
             PlaybackRecoveryBudget(
-                requestsRemaining = 2,
-                attemptsRemaining = 3,
-                deadlineAtMs = nowMs + 30_000L,
+                requestsRemaining = 4,
+                attemptsRemaining = 6,
+                deadlineAtMs = nowMs + WINDOW_MS,
             )
     }
 }

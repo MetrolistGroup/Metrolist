@@ -360,16 +360,12 @@ private fun title(item: MediaItem): CharSequence = requireNotNull(item.mediaMeta
 private fun artwork(uri: Uri?): CarIcon? =
     uri
         ?.takeIf { it.scheme == "content" }
-        ?.let { CarIcon.Builder(IconCompat.createWithContentUri(it)).build() }
+        ?.let { CarIcon.createOriginalIcon(IconCompat.createWithContentUri(it)) }
 
 private fun carIcon(
     carContext: CarContext,
     @DrawableRes icon: Int,
-): CarIcon =
-    CarIcon
-        .Builder(IconCompat.createWithResource(carContext, icon))
-        .setTint(CarColor.DEFAULT)
-        .build()
+): CarIcon = CarIcon.createTintedIcon(IconCompat.createWithResource(carContext, icon), CarColor.DEFAULT)
 
 private fun mediaRow(
     item: MediaItem,

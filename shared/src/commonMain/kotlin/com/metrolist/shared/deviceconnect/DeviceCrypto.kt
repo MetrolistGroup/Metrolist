@@ -38,6 +38,14 @@ expect object DeviceCrypto {
         associatedData: ByteArray,
     ): ByteArray
 
+    /** As above with a caller-chosen IV, which must never repeat for a key. Output = ciphertext (with GCM tag). */
+    fun aesGcmEncrypt(
+        key: ByteArray,
+        plaintext: ByteArray,
+        associatedData: ByteArray,
+        iv: ByteArray,
+    ): ByteArray
+
     fun aesGcmDecrypt(
         key: ByteArray,
         data: ByteArray,
@@ -50,6 +58,8 @@ expect object DeviceCrypto {
     ): ByteArray
 
     fun sha256(data: ByteArray): ByteArray
+
+    fun sha512(data: ByteArray): ByteArray
 
     fun secureRandomBytes(n: Int): ByteArray
 }
