@@ -1642,11 +1642,16 @@
     <string name="mixing_style_filter_15">Extrémité anti-bruit</string>
     <string name="mixing_style_fx_1">Réverbération en dehors du centre</string>
     <string name="mixing_beat_match">Correspondance rythmique</string>
+    <string name="mixing_no_match_here">Il n'y a pas de synchronisation des rythmes ici. Essayez un autre point de départ.</string>
+    <string name="mixing_not_beat_matchable">Il n'est pas possible de synchroniser les rythmes entre ces morceaux</string>
     <string name="mixing_analyzing">Analyse en cours…</string>
     <string name="mixing_wait_wifi">En attente du Wi-Fi</string>
+    <string name="mixing_wait_cool">En attendant que ça refroidisse</string>
     <string name="mixing_transition_title">Transition</string>
     <string name="mixing_move_back_beat">Reculez d’un temps</string>
     <string name="mixing_move_forward_beat">Avancez d’un temps</string>
+    <string name="mixing_move_back_bar">Reculer d'une mesure</string>
+    <string name="mixing_move_forward_bar">Avancer d'une mesure</string>
     <string name="crossfade_duration">Durée du fondu enchaîné</string>
     <string name="crossfade_gapless">Désactiver dans les albums gapless</string>
     <string name="crossfade_gapless_desc">Désactive le fondu enchainé dans les albums gapless</string>
@@ -2366,6 +2371,8 @@
     <string name="playback_error_age_restricted">Ce titre est soumis à une limite d'âge.</string>
     <string name="playback_error_no_music_video">Aucun clip vidéo correspondant n'a été trouvé.</string>
     <string name="playback_error_network">Échec de la récupération des données de streaming auprès de YouTube.</string>
+    <string name="playback_error_youtube_blocked">YouTube refuse temporairement les requêtes provenant de votre réseau. Veuillez patienter quelques minutes, puis réessayez.</string>
+    <string name="playback_error_youtube_server">YouTube a renvoyé une erreur à la place de ce morceau. Veuillez réessayer plus tard.</string>
     <string name="playback_error_unknown_resolution">Erreur de résolution de flux inconnue.</string>
     <string name="playback_error_unknown">Erreur de lecture inconnue.</string>
     <string name="playback_error_track_not_found">Le titre demandé n'a pas été trouvé.</string>
@@ -2812,6 +2819,7 @@
     <string name="music_link_failed">Impossible d'ouvrir ce lien Spotify ou Apple Music. Vérifiez le lien et votre connexion, puis réessayez.</string>
     <string name="youtube_request_failed">Impossible de charger le contenu depuis YouTube Music. Veuillez réessayer.</string>
     <string name="youtube_request_failed_http">YouTube Music n'a pas pu traiter la requête (HTTP %1$d). Réessayez plus tard.</string>
+    <string name="youtube_request_refused_http">YouTube Music a rejeté la requête (HTTP %1$d). Il se peut que votre connexion réseau soit temporairement limitée. Patientez quelques minutes, puis réessayez.</string>
     <string name="search_load_more_failed">Impossible de charger plus de résultats.</string>
     <string name="discord_error_activity_rejected">Discord n'a pas pu lire cette activité. Modifiez vos paramètres « Rich Presence », puis actualisez la page.</string>
     <string name="discord_error_gateway_configuration">Discord a rejeté la connexion. Mettez à jour Metrolist puis réessayez.</string>
