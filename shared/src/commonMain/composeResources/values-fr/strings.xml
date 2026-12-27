@@ -72,6 +72,7 @@
     <string name="downloaded_songs">Titres téléchargés</string>
     <!-- Button -->
     <string name="retry">Réessayer</string>
+    <string name="retry_all">Réessayer tout</string>
     <string name="shuffle">Aléatoire</string>
     <string name="reset">Réinitialiser</string>
     <string name="settings_reset_to_default">Rétablir les valeurs par défaut</string>
@@ -263,6 +264,9 @@
     <string name="classic_recommendations">Recommandations classiques</string>
     <string name="classic_recommendations_desc">Créez des sélections rapides à partir de votre historique d'écoute et écoutez vos vidéos YouTube préférées les unes après les autres, comme sur Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">Écoutez vos vidéos YouTube préférées les unes après les autres, comme sur Metrolist 13</string>
+    <string name="audio_output_device">Périphérique de sortie audio</string>
+    <string name="audio_output_system_default">Paramètres par défaut du système</string>
+    <string name="audio_output_disconnected">%1$s (non connecté)</string>
     <string name="skip_silence">Sauter les silences</string>
     <string name="audio_normalization">Normalisation audio</string>
     <string name="auto_skip_next_on_error">Passer au titre suivant en cas d'erreur</string>
@@ -1360,6 +1364,7 @@
     <string name="library_sort_updated">Modifié récemment</string>
     <string name="library_empty">Votre bibliothèque est vide</string>
     <string name="library_albums_liked_empty">Aucun album n'a été ajouté à vos favoris. Sélectionnez « Bibliothèque » pour afficher les albums contenant les titres de votre bibliothèque.</string>
+    <string name="library_artists_subscribed_empty">Aucun artiste abonné. Sélectionnez « Bibliothèque » pour afficher les artistes présents dans votre bibliothèque musicale.</string>
     <string name="new_playlist">Nouvelle playlist</string>
     <string name="new_label">Nouveau</string>
     <string name="sort_options">Options de tri</string>
@@ -1581,6 +1586,15 @@
     <string name="keep_screen_on_both">%1$s + %2$s</string>
     <string name="beta_tag">[BÊTA]</string>
     <string name="crossfade">Fondu enchaîné</string>
+    <string name="settings_mix_description">Fonctionnalités de Mix, où l'activer et comment modifier une transition</string>
+    <string name="settings_mix_about">Que ce que fait le Mix</string>
+    <string name="settings_mix_about_desc">La fonction « Mix » enchaîne la fin d'une chanson avec le début de la suivante, comme le ferait un DJ. Elle aligne les temps lorsqu'elle parvient à les faire coïncider. Sinon, elle effectue un court fondu enchaîné.</string>
+    <string name="settings_mix_turn_on">Allumez-le</string>
+    <string name="settings_mix_turn_on_desc">Ouvrez une playlist, sélectionnez « Mix » en haut de la page ou dans son menu, puis lancez la lecture de la playlist depuis cette page. Chaque playlist dispose de son propre bouton.</string>
+    <string name="settings_mix_edit">Modifier une transition</string>
+    <string name="settings_mix_edit_desc">Lorsque Mix est activé, la playlist comporte un bouton entre les morceaux. Il indique %1$s, ou %2$s une fois que vous l'avez modifié. Sélectionnez-le pour ouvrir l'éditeur de transitions.</string>
+    <string name="settings_mix_skipped">Quand les morceaux ne s'harmonisent pas</string>
+    <string name="settings_mix_skipped_desc">Mix a besoin de l'ordre propre à la playlist ; il ne fait donc rien lorsque vous activez le mode aléatoire, que vous triez les titres selon un autre critère ou que vous écoutez les résultats de recherche. Il ignore également la lecture de vidéos, les diffusions en direct, les titres que vous ajoutez à la file d'attente, les titres recommandés et la fonction « Listen Together ».</string>
     <string name="automix_mobile_data">Utiliser les données mobiles pour Mix</string>
     <string name="automix_mobile_data_confirm">Les morceaux qui ne sont pas mis en cache seront téléchargés une deuxième fois via les données mobiles.</string>
     <string name="mixing_enable">Mix</string>
@@ -2976,6 +2990,9 @@
     <string name="lyrics_editor_revert">Rétablir les paroles d'origine</string>
     <string name="lyrics_editor_revert_message">Ceci va effacer vos modifications pour ce titre et rétablir les paroles d'origines du fournisseur.</string>
     <string name="lyrics_editor_export">Exporter au format JSON MLX</string>
+    <string name="lyrics_editor_import">Importer des fichiers TTML, LRC ou JSON</string>
+    <string name="lyrics_editor_import_error">Impossible d'importer ces paroles. Utilisez les formats TTML, LRC ou MLX v2 JSON.</string>
+    <string name="lyrics_editor_import_paste">Ou collez les paroles</string>
     <string name="lyrics_editor_invalid_timestamp">Horodatage non valide à la ligne %1$d. Utilisez le format [mm:ss.cc]. Le brouillon est sauvegardé en attendant.</string>
     <string name="lyrics_editor_save_error">Impossible de sauvegarder les paroles. Réessayez avant de quitter l'éditeur.</string>
     <string name="lyrics_editor_limit_error">Ces paroles dépassent la taille maximale supportée, veuillez les raccourcir avant de les exporter. Le brouillon est sauvegardé.</string>
@@ -3099,6 +3116,7 @@
     <string name="discord_time_left">%1$s restant</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <string name="discord_example_playlist_name">Voyage en voiture</string>
     <string name="wrapped">Rétrospective Metrolist</string>
     <string name="wrapped_short">Rétrospective</string>
     <string name="wrapped_cover_heading">Vous avez appuyé sur « Lecture ».</string>
