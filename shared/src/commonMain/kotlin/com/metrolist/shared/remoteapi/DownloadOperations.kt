@@ -98,7 +98,8 @@ internal class DownloadOperations(
             putPage("downloads", rows, page) { download ->
                 buildJsonObject {
                     put("video_id", download.videoId)
-                    put("title", download.title)
+                    // The platform learns the title of a new song when its download starts.
+                    if (download.title.isNotBlank()) put("title", download.title)
                     download.artists?.let { put("artists", it) }
                     put("state", download.state.name.lowercase())
                     download.progress?.let { put("percent", (it * 100).roundToInt()) }
@@ -122,14 +123,16 @@ internal class DownloadOperations(
     }
 
     private suspend fun retryDownloads(arguments: JsonObject): JsonElement {
-        val failed = matching(arguments.videoIds()) { it == ApiDownloadState.FAILED }
-        if (failed.isNotEmpty()) downloads.retryFailed(failed.takeIf { arguments.videoIds().isNotEmpty() })
+        val videoIds = arguments.optionalStrings("video_ids")
+        val failed = matching(videoIds) { it == ApiDownloadState.FAILED }
+        if (failed.isNotEmpty()) downloads.retryFailed(failed.takeIf { videoIds != null })
         return buildJsonObject { putIds("retried_video_ids", failed) }
     }
 
     private suspend fun cancelDownloads(arguments: JsonObject): JsonElement {
-        val unfinished = matching(arguments.videoIds()) { it != ApiDownloadState.DOWNLOADED }
-        if (unfinished.isNotEmpty()) downloads.cancel(unfinished.takeIf { arguments.videoIds().isNotEmpty() })
+        val videoIds = arguments.optionalStrings("video_ids")
+        val unfinished = matching(videoIds) { it != ApiDownloadState.DOWNLOADED }
+        if (unfinished.isNotEmpty()) downloads.cancel(unfinished.takeIf { videoIds != null })
         return buildJsonObject { putIds("cancelled_video_ids", unfinished) }
     }
 
@@ -144,14 +147,14 @@ internal class DownloadOperations(
         }
     }
 
-    /** The downloads in a wanted state, restricted to [videoIds] unless that is empty. */
+    /** The downloads in a wanted state, restricted to [videoIds] when given. */
     private suspend fun matching(
-        videoIds: List<String>,
+        videoIds: List<String>?,
         wanted: (ApiDownloadState) -> Boolean,
     ): Set<String> =
         downloads
             .list()
-            .filter { wanted(it.state) && (videoIds.isEmpty() || it.videoId in videoIds) }
+            .filter { wanted(it.state) && (videoIds == null || it.videoId in videoIds) }
             .mapTo(linkedSetOf()) { it.videoId }
 
     private companion object {

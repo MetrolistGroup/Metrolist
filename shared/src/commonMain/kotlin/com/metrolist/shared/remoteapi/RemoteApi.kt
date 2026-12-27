@@ -102,8 +102,8 @@ class RemoteApi(
                 ApiOperation(
                     name = "get_playlists",
                     description =
-                        "Get the songs of several library playlists. Each answer has whole playlists with up to $PLAYLISTS_PAGE_SONGS songs " +
-                            "in total. A playlist that could not be read has an error.",
+                        "Get the songs of several library playlists. Each answer has whole playlists with up to " +
+                            "$PLAYLISTS_PAGE_SONGS songs in total. A playlist that could not be read has an error.",
                     inputSchema =
                         objectSchema {
                             arrayProperty("playlist_ids", "string", "Defaults to the whole library.")
@@ -224,14 +224,13 @@ class RemoteApi(
 
     private suspend fun getPlaylists(arguments: JsonObject): JsonElement {
         val ids =
-            arguments.strings("playlist_ids").distinct().ifEmpty {
-                database
+            arguments.optionalStrings("playlist_ids")?.distinct()
+                ?: database
                     .dao()
                     .libraryPlaylistsWithCounts()
                     .map { it.playlist }
                     .filter(::isVisible)
                     .map { it.id }
-            }
         val offset = arguments.checkedInt("offset", 0..Int.MAX_VALUE) ?: 0
         var next = offset
         var songCount = 0

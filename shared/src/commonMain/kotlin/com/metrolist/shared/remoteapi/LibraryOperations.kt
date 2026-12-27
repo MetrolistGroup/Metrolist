@@ -119,7 +119,7 @@ internal class LibraryOperations(
             ),
             ApiOperation(
                 name = "get_history",
-                description = "List the played songs, newest first.",
+                description = "List the played songs, the last played first. Each song appears once, with its last play.",
                 inputSchema = objectSchema { pageProperties(DEFAULT_PAGE, MAX_PAGE) },
                 effect = ApiEffect.READS,
                 handler = ::getHistory,
@@ -276,7 +276,7 @@ internal class LibraryOperations(
                 catalogArtistIds = true,
             )
         return buildJsonObject {
-            putJsonArray("plays") { rows.take(page.limit).forEach { add(it.toJson()) } }
+            putJsonArray("songs") { rows.take(page.limit).forEach { add(it.toJson()) } }
             if (rows.size > page.limit) put("next_offset", page.offset + page.limit)
         }
     }

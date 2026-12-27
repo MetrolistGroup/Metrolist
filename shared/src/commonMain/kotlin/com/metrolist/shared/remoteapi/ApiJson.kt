@@ -80,15 +80,8 @@ internal fun JsonObject.checkedInt(
     key: String,
     range: IntRange,
 ): Int? {
-    val expected =
-        if (range.last ==
-            Int.MAX_VALUE
-        ) {
-            "an integer of at least ${range.first}"
-        } else {
-            "an integer from ${range.first} to ${range.last}"
-        }
-    return checked(key, expected) { value -> value.intOrNull?.takeIf { it in range } }
+    val limits = if (range.last == Int.MAX_VALUE) "of at least ${range.first}" else "from ${range.first} to ${range.last}"
+    return checked(key, "an integer $limits") { value -> value.intOrNull?.takeIf { it in range } }
 }
 
 internal fun JsonObject.checkedBoolean(key: String): Boolean? = checked(key, "true or false") { it.booleanOrNull }
@@ -102,6 +95,13 @@ internal fun JsonObject.checkedChoice(
     key: String,
     values: List<String>,
 ): String? = checked(key, "one of ${values.joinToString(", ")}") { value -> value.contentOrNull?.takeIf { it in values } }
+
+/** Null when the list is not given. A list without a usable entry is an error, so it is never taken for "all". */
+internal fun JsonObject.optionalStrings(key: String): List<String>? =
+    when (this[key]) {
+        null, JsonNull -> null
+        else -> strings(key).ifEmpty { throw ApiException("$key must be a list with at least one ID.") }
+    }
 
 internal fun JsonObject.requireVideoIds(): List<String> = videoIds().ifEmpty { throw ApiException("Pass video_ids.") }
 
