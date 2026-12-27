@@ -1,15 +1,17 @@
 package com.metrolist.shared.cast
 
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.coroutineScope
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
-import java.io.File
-import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 
 // YouTube serves AAC as fragmented (DASH) MP4. Small DLNA renderers, internet radios in particular, accept the track but
-// never start playing it, so the samples are moved, without re-encoding, into a plain MP4 with its index at the front.
+// never start playing it, so they get the same samples behind a plain MP4 index.
 
 private const val MOVIE_TIMESCALE = 1_000L
+private const val WINDOW_BYTES = 4 * 1024
 private const val MAX_INDEX_BOX_BYTES = 8L * 1024 * 1024
 private const val MAX_MP4_BYTES = 0xFFFF_FFFFL
 
@@ -78,93 +80,198 @@ private class SampleTable {
     fun duration(index: Int) = durations[index]
 }
 
-/** True for an MP4 whose samples are spread over movie fragments. */
-internal fun isFragmentedMp4(file: File): Boolean =
-    RandomAccessFile(file, "r").use { source ->
-        val boxes = topBoxes(source)
-        boxes.firstOrNull()?.type == "ftyp" && boxes.any { it.type == "moof" }
+/**
+ * A progressive MP4 made of a new [header] and byte ranges of the fragmented source, so the proxy can serve it without
+ * storing a copy. The [runs] of sample data are in source order.
+ */
+internal class ProgressiveMp4(
+    val header: ByteArray,
+    private val runs: List<ByteRange>,
+) {
+    val length: Long = header.size + runs.sumOf { it.length }
+
+    /** The source bytes that hold the sample data of [range], or null when the header covers all of it. */
+    fun sourceRange(range: ByteRange): ByteRange? {
+        if (range.endInclusive < header.size) return null
+        return ByteRange(sourceOffset(maxOf(range.start, header.size.toLong())), sourceOffset(range.endInclusive))
     }
 
-/** Writes the single audio track of the fragmented MP4 [source] to [target] as a progressive MP4. */
-internal fun writeProgressiveMp4(
-    source: File,
-    target: File,
-    ensureActive: () -> Unit = {},
-) {
-    RandomAccessFile(source, "r").use { input ->
-        val boxes = topBoxes(input)
-        val movie = boxes.firstOrNull { it.type == "moov" } ?: error("MP4 has no movie header")
-        val track = readTrack(readBox(input, movie))
-        val samples = SampleTable()
-        val chunks = ArrayList<Chunk>()
-        boxes.filter { it.type == "moof" }.forEach { fragment ->
-            ensureActive()
-            readFragment(readBox(input, fragment), fragment.offset, track, samples, chunks)
+    /** Passes on the sample data among [count] source bytes read from [position], without the fragment headers between it. */
+    fun copySamples(
+        position: Long,
+        count: Int,
+        write: (offset: Int, count: Int) -> Unit,
+    ) {
+        val end = position + count
+        // The first run that ends behind the position.
+        var index = runs.binarySearch { if (it.endInclusive < position) -1 else 1 }.inv()
+        while (index < runs.size && runs[index].start < end) {
+            val run = runs[index++]
+            val from = maxOf(run.start, position)
+            write((from - position).toInt(), (minOf(run.endInclusive + 1L, end) - from).toInt())
         }
-        check(samples.count > 0) { "MP4 fragments hold no samples" }
-        chunks.forEach { check(it.sourceOffset >= 0L && it.sourceOffset + it.length <= input.length()) { "MP4 sample data is truncated" } }
+    }
 
-        val fileType = box("ftyp", "M4A ".ascii(), ints(0x200), "M4A mp42isom".ascii())
-        val mediaLength = chunks.sumOf { it.length }
-        // The index size does not depend on the offsets it holds, so build it once to learn where the media starts.
-        val indexSize = movieBox(track, samples, chunks, firstSampleOffset = 0L).size
-        val mediaStart = fileType.size + indexSize + 8L
-        // Chunk offsets are 32-bit, and they count the index in front of the media.
-        check(mediaStart + mediaLength <= MAX_MP4_BYTES) { "MP4 is too large" }
-        val movieHeader = movieBox(track, samples, chunks, firstSampleOffset = mediaStart)
-
-        target.outputStream().buffered().use { output ->
-            output.write(fileType)
-            output.write(movieHeader)
-            output.write(ints((mediaLength + 8L).toInt()))
-            output.write("mdat".ascii())
-            val buffer = ByteArray(64 * 1024)
-            chunks.forEach { chunk ->
-                input.seek(chunk.sourceOffset)
-                var remaining = chunk.length
-                while (remaining > 0L) {
-                    ensureActive()
-                    val count = minOf(buffer.size.toLong(), remaining).toInt()
-                    input.readFully(buffer, 0, count)
-                    output.write(buffer, 0, count)
-                    remaining -= count
-                }
-            }
+    private fun sourceOffset(position: Long): Long {
+        var remaining = position - header.size
+        runs.forEach { run ->
+            if (remaining < run.length) return run.start + remaining
+            remaining -= run.length
         }
+        error("Position is outside the MP4")
     }
 }
 
-private fun topBoxes(source: RandomAccessFile): List<TopBox> {
-    val boxes = ArrayList<TopBox>()
-    val length = source.length()
-    var offset = 0L
-    while (offset + 8L <= length) {
-        source.seek(offset)
-        var size = source.readInt().toLong() and 0xFFFF_FFFFL
-        val type = ByteArray(4).also(source::readFully).toString(Charsets.ISO_8859_1)
+/**
+ * Builds the progressive form of the MP4 behind [read], or returns null when it is not fragmented. Only the index boxes
+ * are read. The segment index of YouTube's files locates every fragment, so these reads run in parallel.
+ */
+internal suspend fun readProgressiveMp4(
+    length: Long,
+    maxFragments: Int = Int.MAX_VALUE,
+    read: (offset: Long, count: Int) -> ByteArray,
+): ProgressiveMp4? {
+    val reader = BoxReader(length, read)
+    var movie: ByteArray? = null
+    var position = 0L
+    while (position < length) {
+        val box = reader.box(position)
+        check(position > 0L || box.type == "ftyp") { "File is not an MP4" }
+        when (box.type) {
+            "moov" -> {
+                movie = reader.payload(box)
+                if (movie.children().none { it.type == "mvex" }) return null
+            }
+
+            "sidx", "moof" -> {
+                break
+            }
+        }
+        position += box.size
+    }
+    if (position >= length) return null
+    val track = readTrack(movie ?: error("MP4 has no movie header"))
+    val index = reader.box(position)
+    val segments =
+        if (index.type == "sidx") {
+            segmentOffsets(reader.payload(index), position + index.size)
+        } else {
+            listOf(position)
+        }
+    check(segments.size <= maxFragments) { "MP4 has too many fragments" }
+    check(segments.last() <= length) { "MP4 is truncated" }
+    val fragments =
+        coroutineScope {
+            segments
+                .mapIndexed { number, start ->
+                    async { readFragments(BoxReader(length, read), start, segments.getOrElse(number + 1) { length }) }
+                }.awaitAll()
+        }.flatten()
+
+    val samples = SampleTable()
+    val chunks = ArrayList<Chunk>()
+    fragments.forEach { (box, payload) -> readFragment(payload, box, track, samples, chunks) }
+    check(samples.count > 0) { "MP4 fragments hold no samples" }
+
+    val runs = ArrayList<ByteRange>()
+    chunks.forEach { chunk ->
+        val last = runs.lastOrNull()
+        check(last == null || chunk.sourceOffset > last.endInclusive) { "MP4 samples are out of order" }
+        val end = chunk.sourceOffset + chunk.length - 1L
+        check(end < length) { "MP4 sample data is truncated" }
+        if (last?.endInclusive == chunk.sourceOffset - 1L) {
+            runs[runs.lastIndex] = ByteRange(last.start, end)
+        } else {
+            runs += ByteRange(chunk.sourceOffset, end)
+        }
+    }
+
+    val fileType = box("ftyp", "M4A ".ascii(), ints(0x200), "M4A mp42isom".ascii())
+    val mediaLength = runs.sumOf { it.length }
+    // The index size does not depend on the offsets it holds, so build it once to learn where the media starts.
+    val mediaStart = fileType.size + movieBox(track, samples, chunks, firstSampleOffset = 0L).size + 8L
+    // Chunk offsets are 32-bit, and they count the index in front of the media.
+    check(mediaStart + mediaLength <= MAX_MP4_BYTES) { "MP4 is too large" }
+    val movieHeader = movieBox(track, samples, chunks, firstSampleOffset = mediaStart)
+    return ProgressiveMp4(fileType + movieHeader + ints((mediaLength + 8L).toInt()) + "mdat".ascii(), runs)
+}
+
+/** Reads boxes through a small window, because a fragment header and the media header behind it fit in one request. */
+private class BoxReader(
+    private val length: Long,
+    private val read: (offset: Long, count: Int) -> ByteArray,
+) {
+    private var windowStart = 0L
+    private var window = ByteArray(0)
+
+    fun box(offset: Long): TopBox {
+        val header = bytes(offset, minOf(16L, length - offset).toInt())
+        check(header.size >= 8) { "MP4 is truncated" }
+        var size = header.uint(0)
         var headerSize = 8
         if (size == 1L) {
-            size = source.readLong()
+            check(header.size == 16) { "MP4 is truncated" }
+            size = header.long(8)
             headerSize = 16
         } else if (size == 0L) {
             size = length - offset
         }
-        if (size < headerSize || size > length - offset) break
-        check(boxes.size < MAX_BOXES) { "MP4 has too many boxes" }
-        boxes += TopBox(type, offset, headerSize, size)
-        offset += size
+        check(size in headerSize..length - offset) { "MP4 is truncated" }
+        return TopBox(String(header, 4, 4, Charsets.ISO_8859_1), offset, headerSize, size)
     }
-    return boxes
+
+    fun payload(box: TopBox): ByteArray {
+        check(box.size <= MAX_INDEX_BOX_BYTES) { "MP4 index box is too large" }
+        return bytes(box.offset + box.headerSize, (box.size - box.headerSize).toInt())
+    }
+
+    private fun bytes(
+        offset: Long,
+        count: Int,
+    ): ByteArray {
+        if (offset < windowStart || offset + count > windowStart + window.size) {
+            window = read(offset, minOf(maxOf(count, WINDOW_BYTES).toLong(), length - offset).toInt())
+            windowStart = offset
+        }
+        val from = (offset - windowStart).toInt()
+        return window.copyOfRange(from, from + count)
+    }
 }
 
-/** The payload of a top-level index box. */
-private fun readBox(
-    source: RandomAccessFile,
-    box: TopBox,
-): ByteArray {
-    check(box.size <= MAX_INDEX_BOX_BYTES) { "MP4 index box is too large" }
-    source.seek(box.offset + box.headerSize)
-    return ByteArray((box.size - box.headerSize).toInt()).also(source::readFully)
+/** Where each segment listed in a segment index starts, plus the end of the last one when bytes may follow it. */
+private fun segmentOffsets(
+    index: ByteArray,
+    indexEnd: Long,
+): List<Long> {
+    val longTimes = index[0].toInt() == 1
+    var offset = indexEnd + if (longTimes) index.long(20) else index.uint(16)
+    val countAt = if (longTimes) 30 else 22
+    val count = index.int(countAt - 2) and 0xFFFF
+    return buildList {
+        repeat(count) { number ->
+            add(offset)
+            offset += index.uint(countAt + 2 + number * 12) and 0x7FFF_FFFFL
+        }
+        add(offset)
+    }
+}
+
+private fun readFragments(
+    reader: BoxReader,
+    start: Long,
+    end: Long,
+): List<Pair<TopBox, ByteArray>> {
+    val fragments = ArrayList<Pair<TopBox, ByteArray>>()
+    var position = start
+    var boxes = 0
+    while (position < end) {
+        check(boxes++ < MAX_BOXES) { "MP4 has too many boxes" }
+        val box = reader.box(position)
+        if (box.type == "moof") fragments += box to reader.payload(box)
+        position += box.size
+    }
+    check(position == end) { "MP4 segment index does not match its fragments" }
+    return fragments
 }
 
 private fun ByteArray.children(
@@ -217,7 +324,7 @@ private fun readTrack(movie: ByteArray): SourceTrack {
     check(movie.children(track).none { it.type == "edts" }) { "MP4 edit lists are not supported" }
     val tableBoxes = movie.children(table)
     check(
-        listOf("stts", "stsc", "stsz", "stco", "co64").none { type ->
+        listOf("stts", "stsc", "stco", "co64").none { type ->
             val box = tableBoxes.firstOrNull { it.type == type } ?: return@none false
             movie.uint(box.start + 4) != 0L
         },
@@ -243,17 +350,18 @@ private fun readTrack(movie: ByteArray): SourceTrack {
 
 private fun readFragment(
     fragment: ByteArray,
-    fragmentOffset: Long,
+    box: TopBox,
     track: SourceTrack,
     samples: SampleTable,
     chunks: MutableList<Chunk>,
 ) {
-    fragment.children().filter { it.type == "traf" }.forEach { trackFragment ->
+    fragment.children().filter { it.type == "traf" }.forEachIndexed { number, trackFragment ->
         val header = fragment.child(trackFragment, "tfhd")
         val headerFlags = fragment.int(header.start) and 0xFF_FFFF
-        if (fragment.int(header.start + 4) != track.id) return@forEach
+        if (fragment.int(header.start + 4) != track.id) return@forEachIndexed
+        check(number == 0 || headerFlags and 0x020001 != 0) { "MP4 fragment has no data base" }
         var cursor = header.start + 8
-        var base = fragmentOffset
+        var base = box.offset
         var defaultDuration = track.defaultDuration
         var defaultSize = track.defaultSize
         var description = 1L
@@ -282,7 +390,8 @@ private fun readFragment(
                 position += 4
             }
             if (flags and 0x000004 != 0) position += 4
-            check(count <= MAX_SAMPLES - samples.count) { "MP4 has too many samples" }
+            check(count in 0..MAX_SAMPLES - samples.count) { "MP4 has too many samples" }
+            check(dataPosition >= box.offset + box.size) { "MP4 sample data overlaps its index" }
             var chunk: Chunk? = null
             repeat(count) {
                 var duration = defaultDuration
@@ -325,7 +434,7 @@ private fun movieBox(
 ): ByteArray {
     val mediaDuration = chunks.sumOf { it.duration }
     val movieDuration = mediaDuration * MOVIE_TIMESCALE / track.timescale
-    check(mediaDuration <= 0xFFFF_FFFFL) { "MP4 is too long" }
+    check(mediaDuration in 1L..0xFFFF_FFFFL) { "MP4 has an invalid duration" }
     val matrix = ints(0x10000, 0, 0, 0, 0x10000, 0, 0, 0, 0x40000000)
 
     val durationRuns = ArrayList<Pair<Int, Int>>()

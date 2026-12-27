@@ -26,7 +26,6 @@ internal suspend fun downloadAudioWithRanges(
     client: HttpClient,
     resource: PlaybackResource,
     maxBytes: Long,
-    allowShortRanges: Boolean = false,
     write: (offset: Long, bytes: ByteArray, length: Int) -> Unit,
 ): Pair<String?, Long> {
     require(resource.isDirectFile && isTrustedAudioDownloadUrl(resource.url)) { "Audio resource is not a trusted media file" }
@@ -36,34 +35,10 @@ internal suspend fun downloadAudioWithRanges(
     suspend fun fetch(
         start: Long,
         totalBytes: Long?,
-    ): AudioRangeResult {
-        var position = start
-        var total = totalBytes
-        var mimeType: String? = null
-        var partial = false
-        var remaining = minOf(chunkSize, (total ?: Long.MAX_VALUE) - start)
-        while (remaining > 0L) {
-            val result =
-                fetchAudioRange(
-                    client,
-                    resource.copy(rangeChunkSizeBytes = remaining),
-                    position,
-                    total,
-                    maxBytes,
-                    allowShortRanges = allowShortRanges,
-                ) { offset, bytes, length ->
-                    writerMutex.withLock { write(offset, bytes, length) }
-                }
-            mimeType = result.mimeType ?: mimeType
-            total = result.total
-            partial = result.partial
-            position += result.received
-            if (!partial) break
-            val targetEnd = minOf(start + chunkSize, total)
-            remaining = targetEnd - position
+    ): AudioRangeResult =
+        fetchAudioRange(client, resource, start, totalBytes, maxBytes) { offset, bytes, length ->
+            writerMutex.withLock { write(offset, bytes, length) }
         }
-        return AudioRangeResult(mimeType, total ?: position, position - start, partial)
-    }
 
     val expectedBytes = resource.contentLengthBytes?.takeIf { it > 0L }
     check(
@@ -98,7 +73,6 @@ internal suspend fun fetchAudioRange(
     start: Long,
     totalBytes: Long?,
     maxBytes: Long,
-    allowShortRanges: Boolean = false,
     onResponse: suspend (String?, Long?, Boolean) -> Unit = { _, _, _ -> },
     write: suspend (Long, ByteArray, Int) -> Unit,
 ): AudioRangeResult {
@@ -134,17 +108,13 @@ internal suspend fun fetchAudioRange(
                         if (partial) {
                             val range = AUDIO_CONTENT_RANGE.matchEntire(response.headers[HttpHeaders.ContentRange].orEmpty())
                             checkNotNull(range) { "Missing or invalid audio Content-Range" }
-                            val rangeStart = checkNotNull(range.groupValues[1].toLongOrNull()) { "Invalid audio range start" }
-                            val rangeEnd = checkNotNull(range.groupValues[2].toLongOrNull()) { "Invalid audio range end" }
+                            val rangeStart = range.groupValues[1].toLongOrNull()
+                            val rangeEnd = range.groupValues[2].toLongOrNull()
                             size = range.groupValues[3].toLongOrNull()
                             check(size != null && size > start && (totalBytes == null || size == totalBytes)) {
                                 "Audio range total does not match the resource"
                             }
-                            val expectedEnd = minOf(end, size - 1L)
-                            check(
-                                rangeStart == start &&
-                                    if (allowShortRanges) rangeEnd in rangeStart..expectedEnd else rangeEnd == expectedEnd,
-                            ) { "Audio range does not match the request" }
+                            check(rangeStart == start && rangeEnd == minOf(end, size - 1L)) { "Audio range does not match the request" }
                             responseBytes = rangeEnd - start + 1L
                             check(contentLength == null || contentLength == responseBytes) { "Audio range length does not match" }
                         } else {
