@@ -132,7 +132,7 @@ class DeviceConnectManager
             val deviceName: String,
             val model: String = "",
             val deviceType: DeviceConnectDeviceType = DeviceConnectDeviceType.UNKNOWN,
-            internal val directEndpoint: DeviceConnectEndpoint? = null,
+            val directEndpoint: DeviceConnectEndpoint? = null,
         )
 
         data class State(
@@ -584,7 +584,7 @@ class DeviceConnectManager
                 logInfo("Forgot local Device Connect grant for $deviceId.")
             }
 
-        /** Called when the user opens a Device Connect screen, so offline devices are tried again without waiting. */
+        /** Called when the user opens a Device Connect screen or rescans, so offline devices are tried again without waiting. */
         suspend fun refreshPairingState() {
             refreshAccountIdentity()
             stateMutex.withLock { autoConnectRetry.clear() }
@@ -601,7 +601,7 @@ class DeviceConnectManager
                 lifecycleMutex.withLock {
                     val info = localInfo ?: return@withLock
                     if (!_state.value.serverRunning || _state.value.serverPort != port) return@withLock
-                    refreshAccountIdentity()
+                    refreshPairingState()
                     logInfo("Rescanning for devices…")
                     stopDiscovery()
                     startDiscovery(info, port)
@@ -1182,9 +1182,13 @@ class DeviceConnectManager
                         refreshDiscoveryAfterNetworkChange()
                         if (!_state.value.serverRunning) break
                         refreshAccountIdentity()
-                        stateMutex.withLock {
-                            peerById.keys + _state.value.pairedDevices.filter { it.directEndpoint != null }.map { it.deviceId }
-                        }.forEach(::autoConnect)
+                        stateMutex
+                            .withLock {
+                                peerById.keys +
+                                    _state.value.pairedDevices
+                                        .filter { it.directEndpoint != null }
+                                        .map { it.deviceId }
+                            }.forEach(::autoConnect)
                         restartDiscoveryIfPairedDeviceMissing()
                         remote.discoverPlayback()
                         val now =

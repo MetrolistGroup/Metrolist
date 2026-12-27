@@ -132,8 +132,14 @@ class DeviceConnectManagerIntegrationTest {
                 reopened.enable(null)
                 reopened.awaitConnectedAndPaired(RIGHT_ID)
                 right.awaitConnectedAndPaired(LEFT_ID)
-                assertTrue(reopened.state.value.pairingRequests.isEmpty())
-                assertTrue(right.state.value.pairingRequests.isEmpty())
+                assertTrue(
+                    reopened.state.value.pairingRequests
+                        .isEmpty(),
+                )
+                assertTrue(
+                    right.state.value.pairingRequests
+                        .isEmpty(),
+                )
 
                 reopened.disable()
                 reopened.awaitState { !it.enabled && it.peers.isEmpty() }
@@ -144,13 +150,29 @@ class DeviceConnectManagerIntegrationTest {
                 assertEquals(port, impostor.state.value.serverPort)
                 reopened.enable(null)
                 reopened.awaitState { state -> state.log.any { "invalid HELLO commitment" in it.message } }
-                assertTrue(reopened.state.value.pairingRequests.isEmpty())
-                assertTrue(impostor.state.value.pairingRequests.isEmpty())
-                assertTrue(impostor.state.value.pairedDevices.isEmpty())
-                assertEquals(listOf(RIGHT_ID), reopened.state.value.pairedDevices.map { it.deviceId })
+                assertTrue(
+                    reopened.state.value.pairingRequests
+                        .isEmpty(),
+                )
+                assertTrue(
+                    impostor.state.value.pairingRequests
+                        .isEmpty(),
+                )
+                assertTrue(
+                    impostor.state.value.pairedDevices
+                        .isEmpty(),
+                )
+                assertEquals(
+                    listOf(RIGHT_ID),
+                    reopened.state.value.pairedDevices
+                        .map { it.deviceId },
+                )
 
                 reopened.forget(RIGHT_ID)
-                assertTrue(reopened.state.value.pairedDevices.none { it.deviceId == RIGHT_ID })
+                assertTrue(
+                    reopened.state.value.pairedDevices
+                        .none { it.deviceId == RIGHT_ID },
+                )
                 assertTrue(DevicePairStore(leftSettings).pairsFor(anonymousIdentity()).none { it.peerDeviceId == RIGHT_ID })
             } finally {
                 release(left, right, reopened, impostor)
