@@ -10,6 +10,8 @@ import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackResource
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.runBlocking
 import okhttp3.Call
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
 import okhttp3.Request
@@ -35,6 +37,7 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ThreadPoolExecutor
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.concurrent.thread
 
 internal fun runCastProxyWorker(
@@ -76,13 +79,15 @@ internal class CastProxyServer(
     /** Returns a fresh resource for the same media after googlevideo rejects an expired or edge-bound URL. */
     private val refreshResource: (CastMedia) -> PlaybackResource? = { null },
     private val retryDelayMillis: Long = 500L,
+    /** Serves fragmented MP4 audio as a progressive file, for renderers that cannot play fragments. */
+    private val progressiveMp4: Boolean = false,
 ) : Closeable {
     private data class UpstreamEndpoint(
         val url: String,
         val headers: Map<String, String>,
     )
 
-    private class Stream(
+    private inner class Stream(
         val media: CastMedia,
     ) {
         val localFile: File? = media.resource.castLocalFile()
@@ -91,7 +96,7 @@ internal class CastProxyServer(
             if (localFile == null) UpstreamEndpoint(validatedGoogleVideoUrl(media.resource.url), media.resource.headers) else null
 
         @Volatile var refreshCount = 0
-        val contentLength =
+        val sourceLength =
             requireNotNull(media.resource.contentLengthBytes).also {
                 require(it > 0L)
                 require(localFile == null || localFile.length() == it)
@@ -103,6 +108,11 @@ internal class CastProxyServer(
 
         val sockets = ConcurrentHashMap.newKeySet<Socket>()
         val calls = ConcurrentHashMap.newKeySet<Call>()
+
+        /** Null when the source is served as it is. The first request waits for the index to be read. */
+        val progressive: ProgressiveMp4? by lazy { if (progressiveMp4) readProgressive(this) else null }
+        val contentLength: Long
+            get() = progressive?.length ?: sourceLength
 
         @Volatile var active = true
 
@@ -169,11 +179,16 @@ internal class CastProxyServer(
             }
         }
 
+    init {
+        prepareProgressive(currentStream)
+    }
+
     fun mediaUrl(): String = mediaUrl(currentStream)
 
     fun stageMedia(media: CastMedia): String {
         val stream = Stream(media)
         streams[stream.token] = stream
+        prepareProgressive(stream)
         return mediaUrl(stream)
     }
 
@@ -189,6 +204,67 @@ internal class CastProxyServer(
 
     val hasMediaRequest: Boolean
         get() = currentStream.requested
+
+    /** Reads the index while the receiver is still loading the URL. */
+    private fun prepareProgressive(stream: Stream) {
+        if (!progressiveMp4) return
+        try {
+            workers.execute { runCastProxyWorker(isClosed = { closed || !stream.active }) { stream.progressive } }
+        } catch (_: RejectedExecutionException) {
+            // The first request reads the index instead.
+        }
+    }
+
+    private fun readProgressive(stream: Stream): ProgressiveMp4? {
+        if (stream.contentType.lowercase() !in fragmentedAudioTypes) return null
+        val file = stream.localFile
+        return try {
+            runBlocking(Dispatchers.IO.limitedParallelism(PARALLEL_INDEX_READS)) {
+                if (file != null) {
+                    RandomAccessFile(file, "r").use { source ->
+                        readProgressiveMp4(stream.sourceLength) { offset, count ->
+                            synchronized(source) {
+                                source.seek(offset)
+                                ByteArray(count).also(source::readFully)
+                            }
+                        }
+                    }
+                } else {
+                    readProgressiveMp4(stream.sourceLength, MAX_REMOTE_FRAGMENTS, upstreamIndexReader(stream))
+                }
+            }
+        } catch (error: InterruptedException) {
+            throw error
+        } catch (error: Exception) {
+            if (!closed && stream.active) {
+                PlaybackEventLog.warn(
+                    kind = PlaybackEventKind.NETWORK,
+                    message = "[CastProxy] Serving fragmented MP4 unchanged",
+                    details = mapOf("reason" to (error.message ?: error.javaClass.simpleName)),
+                )
+            }
+            null
+        }
+    }
+
+    /** Googlevideo answers 401 for a while after about 100 requests in quick succession, so later reads are spaced out. */
+    private fun upstreamIndexReader(stream: Stream): (Long, Int) -> ByteArray {
+        val started = System.nanoTime()
+        val deadline = started + TimeUnit.MILLISECONDS.toNanos(INDEX_TIMEOUT_MS)
+        val reads = AtomicInteger()
+        return { offset, count ->
+            val dueMs = (reads.getAndIncrement() - INDEX_READ_BURST) * INDEX_READ_INTERVAL_MS
+            val waitMs = dueMs - TimeUnit.NANOSECONDS.toMillis(System.nanoTime() - started)
+            if (waitMs > 0L) Thread.sleep(waitMs)
+            val bytes = ByteArray(count)
+            val complete =
+                copyUpstream(stream, ByteRange(offset, offset + count - 1L), deadline) { position, buffer, copied ->
+                    buffer.copyInto(bytes, (position - offset).toInt(), 0, copied)
+                }
+            if (!complete) throw IOException("MP4 index could not be read in time")
+            bytes
+        }
+    }
 
     private fun mediaUrl(stream: Stream): String {
         val rawHost = requireNotNull(localAddress.hostAddress).substringBefore('%')
@@ -258,54 +334,86 @@ internal class CastProxyServer(
                     downstreamSink(it).write(responseHeaders).flush()
                     return
                 }
-                val file = stream.localFile
-                if (file != null) {
-                    serveFile(it, file, range, responseHeaders, stream)
-                } else {
-                    proxyRange(it, range, responseHeaders, stream)
-                }
+                serve(it, range, responseHeaders, stream)
             } finally {
                 stream.sockets.remove(it)
             }
         }
     }
 
-    private fun serveFile(
-        socket: Socket,
-        file: File,
-        range: ByteRange,
-        responseHeaders: ByteArray,
-        stream: Stream,
-    ) {
-        RandomAccessFile(file, "r").use { source ->
-            source.seek(range.start)
-            socket.soTimeout = 0
-            val output = downstreamSink(socket)
-            output.write(responseHeaders).flush()
-            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
-            var remaining = range.length
-            while (remaining > 0L && stream.active) {
-                val count = source.read(buffer, 0, minOf(buffer.size.toLong(), remaining).toInt())
-                if (count < 0) break
-                output.write(buffer, 0, count)
-                remaining -= count
-            }
-            output.flush()
-        }
-    }
-
-    private fun proxyRange(
+    private fun serve(
         socket: Socket,
         range: ByteRange,
         responseHeaders: ByteArray,
         stream: Stream,
     ) {
         var output: BufferedSink? = null
+
+        fun sink(): BufferedSink =
+            output ?: downstreamSink(socket).also { sink ->
+                socket.soTimeout = 0
+                sink.write(responseHeaders).flush()
+                output = sink
+            }
+
+        val progressive = stream.progressive
+        if (progressive != null && range.start < progressive.header.size) {
+            val start = range.start.toInt()
+            sink().write(progressive.header, start, minOf(range.length, progressive.header.size - range.start).toInt())
+        }
+        val source = if (progressive == null) range else progressive.sourceRange(range)
+        val write = { position: Long, buffer: ByteArray, count: Int ->
+            if (progressive == null) {
+                val _ = sink().write(buffer, 0, count)
+            } else {
+                progressive.copySamples(position, count) { offset, length -> sink().write(buffer, offset, length) }
+            }
+        }
+        if (source != null) {
+            val file = stream.localFile
+            if (file != null) copyFile(file, source, stream, write) else copyUpstream(stream, source, write = write)
+        }
+        val started = output
+        when {
+            started != null -> started.flush()
+            closed || !stream.active -> Unit
+            else -> writeError(socket, 502, "Bad Gateway")
+        }
+    }
+
+    private fun copyFile(
+        file: File,
+        range: ByteRange,
+        stream: Stream,
+        write: (position: Long, buffer: ByteArray, count: Int) -> Unit,
+    ) {
+        RandomAccessFile(file, "r").use { source ->
+            source.seek(range.start)
+            val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
+            var position = range.start
+            while (position <= range.endInclusive && stream.active) {
+                val count = source.read(buffer, 0, minOf(buffer.size.toLong(), range.endInclusive - position + 1L).toInt())
+                if (count < 0) break
+                write(position, buffer, count)
+                position += count
+            }
+        }
+    }
+
+    /** Copies [range] of the googlevideo source and returns whether all of it arrived before [deadlineNanos]. */
+    private fun copyUpstream(
+        stream: Stream,
+        range: ByteRange,
+        deadlineNanos: Long? = null,
+        write: (position: Long, buffer: ByteArray, count: Int) -> Unit,
+    ): Boolean {
         var position = range.start
         var failures = 0
         val buffer = ByteArray(DEFAULT_BUFFER_SIZE)
         while (position <= range.endInclusive) {
-            if (closed || !stream.active) return
+            if (closed || !stream.active) return false
+            val remainingNanos = deadlineNanos?.let { it - System.nanoTime() }
+            if (remainingNanos != null && remainingNanos <= 0L) return false
             val requestEnd = stream.chunkSize?.let { minOf(range.endInclusive, position + it - 1L) } ?: range.endInclusive
             val upstream = requireNotNull(stream.upstream)
             val builder =
@@ -318,6 +426,7 @@ internal class CastProxyServer(
                 if (!name.equals("Range", ignoreCase = true)) builder.header(name, value)
             }
             val call = client.newCall(builder.build())
+            if (remainingNanos != null) call.timeout().timeout(remainingNanos, TimeUnit.NANOSECONDS)
             calls.add(call)
             stream.calls.add(call)
             var copied = 0L
@@ -325,13 +434,13 @@ internal class CastProxyServer(
             try {
                 if (closed || !stream.active) {
                     call.cancel()
-                    return
+                    return false
                 }
                 val response =
                     try {
                         call.execute()
                     } catch (_: IOException) {
-                        if (closed || !stream.active) return
+                        if (closed || !stream.active) return false
                         null
                     }
                 response?.use { upstreamResponse ->
@@ -343,7 +452,7 @@ internal class CastProxyServer(
                             upstreamResponse.header("Content-Range"),
                             position,
                             requestEnd,
-                            stream.contentLength,
+                            stream.sourceLength,
                             bodyLength,
                         )
                     if (available == null) {
@@ -363,18 +472,12 @@ internal class CastProxyServer(
                             try {
                                 source.read(buffer, 0, minOf(buffer.size.toLong(), available - copied).toInt())
                             } catch (_: IOException) {
-                                if (closed || !stream.active) return
+                                if (closed || !stream.active) return false
                                 -1
                             }
                         if (count < 0) break
                         if (count == 0) continue
-                        val sink =
-                            output ?: downstreamSink(socket).also { sink ->
-                                socket.soTimeout = 0
-                                sink.write(responseHeaders).flush()
-                                output = sink
-                            }
-                        sink.write(buffer, 0, count)
+                        write(position + copied, buffer, count)
                         copied += count
                     }
                     if (copied == 0L) {
@@ -398,15 +501,14 @@ internal class CastProxyServer(
             }
             failures++
             if (failures > MAX_UPSTREAM_RETRIES) break
-            if (status == 401 || status == 403 || status == 410) refreshUpstream(stream, upstream.url)
+            if (status == 401 || status == 403 || status == 410) {
+                // A refresh can take far longer than the deadline, and playback needs the few that are allowed.
+                if (deadlineNanos != null) return false
+                refreshUpstream(stream, upstream.url)
+            }
             if (retryDelayMillis > 0L) Thread.sleep(retryDelayMillis * failures)
         }
-        val sink = output
-        when {
-            sink != null -> sink.flush()
-            position > range.endInclusive -> Unit
-            else -> writeError(socket, 502, "Bad Gateway")
-        }
+        return position > range.endInclusive
     }
 
     private fun refreshUpstream(
@@ -425,7 +527,7 @@ internal class CastProxyServer(
                     Logger.w("CastProxy", "Stream refresh failed (${error.javaClass.simpleName})")
                     null
                 } ?: return
-            if (refreshed.contentLengthBytes != stream.contentLength || refreshed.isSabr) {
+            if (refreshed.contentLengthBytes != stream.sourceLength || refreshed.isSabr) {
                 Logger.w("CastProxy", "Stream refresh returned a different rendition")
                 return
             }
@@ -531,6 +633,15 @@ private const val PROXY_BACKLOG = 16
 private const val ACCEPT_THREAD_JOIN_TIMEOUT_MS = 2_000L
 private const val MAX_UPSTREAM_RETRIES = 3
 private const val MAX_UPSTREAM_REFRESHES = 2
+private const val PARALLEL_INDEX_READS = 8
+private const val INDEX_READ_BURST = 60
+private const val INDEX_READ_INTERVAL_MS = 25L
+
+// Receivers give up on a request that stays unanswered. YouTube's fragments last ten seconds, so this is 25 minutes.
+private const val MAX_REMOTE_FRAGMENTS = 150
+private const val INDEX_TIMEOUT_MS = 5_000L
+
+private val fragmentedAudioTypes = setOf("audio/mp4", "audio/x-m4a")
 
 private val castMediaHttpClient by lazy {
     sharedOkHttpClient

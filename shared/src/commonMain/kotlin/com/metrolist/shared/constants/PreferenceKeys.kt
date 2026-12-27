@@ -27,6 +27,8 @@ val SponsorBlockEnabledKey = "sponsorBlockEnabled"
 val SleepTimerDefaultMinutesKey = "sleepTimerDefaultMinutes"
 val SleepTimerDefaultFinishCurrentSongKey = "sleepTimerDefaultFinishCurrentSong"
 val SleepTimerDefaultFadeOutKey = "sleepTimerDefaultFadeOut"
+val AudioOutputDeviceKey = "audioOutputDevice"
+val AudioOutputDeviceNameKey = "audioOutputDeviceName"
 
 val CastEnabledKey = "castEnabled"
 val CastVolumeStepKey = "castVolumeStep"
@@ -202,6 +204,7 @@ val AutoDownloadPlaylistAdditionsKey = "autoDownloadPlaylistAdditions"
 val KeepDownloadedPlaylistsJsonKey = "keepDownloadedPlaylistsJson"
 val DesktopStoppedDownloadIdsJsonKey = "desktopStoppedDownloadIdsJson"
 val MixedPlaylistsJsonKey = "mixedPlaylistsJson"
+val OfflineModeKey = "offlineMode"
 val AutomixMobileDataKey = "automixMobileData"
 val LastLibraryRefreshEpochKey = "lastLibraryRefreshEpoch"
 val LastLibraryRefreshAccountKey = "lastLibraryRefreshAccount"
@@ -256,6 +259,12 @@ enum class ArtistSortType {
     PLAY_TIME,
 }
 
+// Entry names match 13.x so its settings backups restore; LIKED is shown as "Subscribed".
+enum class ArtistFilter {
+    LIKED,
+    LIBRARY,
+}
+
 enum class AlbumFilter {
     LIKED,
     LIBRARY,
@@ -300,6 +309,7 @@ val PlaylistCollectionSortingsKey = "playlistCollectionSortingsJson"
 val LibraryViewsByFilterKey = "library_views_by_filter"
 val LibrarySortingByFilterKey = "library_sorting_by_filter"
 val AlbumFilterKey = "albumFilter"
+val ArtistFilterKey = "artistFilter"
 val LibrarySortDirectionKey = "library_sort_direction"
 val GridItemSizeKey = "grid_item_size"
 

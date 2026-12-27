@@ -150,6 +150,7 @@ import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
+import com.metrolist.shared.model.QueuePlaylist
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.presentCollectionWithPlayCounts
@@ -286,7 +287,7 @@ fun SongContextMenu(
     onHideFromLibrary: (() -> Unit)? = null,
     additionalActions: List<PlayerMenuAction> = emptyList(),
     onPlaybackAction: () -> Unit = {},
-    queuePlaylistId: String? = null,
+    queuePlaylist: QueuePlaylist? = null,
     onDismiss: () -> Unit,
 ) {
     var showDetails by remember(song.id) { mutableStateOf(false) }
@@ -317,7 +318,7 @@ fun SongContextMenu(
         val isGuest = PlayerState.isListenTogetherGuest()
         val downloadState = mediaDownloadState(song.id)
         val isPinned = song.id in HomeState.uiState.speedDialPinnedIds
-        val queueSong = song.fromPlaylist(queuePlaylistId)
+        val queueSong = song.fromPlaylist(queuePlaylist)
         songMediaMenuModel(
             song = song,
             deleteUploadAction = deleteUploadAction,

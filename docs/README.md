@@ -20,6 +20,7 @@ Read these when working on the corresponding feature. They are not prerequisites
 | YouTube integration, pagination and live tests | [InnerTube](innertube.md) |
 | Cache, downloads and storage safety | [Audio caching](audio-cache.md) |
 | Crash recovery, saved reports and downgrade safety | [Crash recovery](crash-recovery.md) |
+| Offline mode and guards for network code | [Offline mode](offline-mode.md) |
 | Android service binding and startup | [Android startup](android-startup.md) |
 | Android TV detection and remote-control focus | [Android TV](android-tv.md) |
 | Device pairing and remote playback | [Device Connect](device-connect.md) |

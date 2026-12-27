@@ -2,22 +2,24 @@ Material 3 YouTube Music klient për Android
 
 Karakteristikat:
 
-- Luaj çdo këngë ose video nga YT Music
-- Luajtje në sfond
-- Zgjedhje të shpejta të personalizuara
-- Menaxhim i bibliotekës
-- Shkarko dhe ruaj këngë në memorje për luajtje jashtë linje
-- Kërko këngë, albume, artistë, video dhe lista dëgjimi
-- Tekste live
-- Mbështetje për hyrje në llogarinë e YouTube Music
-- Sinkronizim i këngëve, artistëve, albumeve dhe listave dëgjimi, nga dhe në llogarinë tuaj
-- Kapërce heshtjen
-- Importo lista dëgjimi
-- Normalizim i audios
-- Rregullo tempo/tonalitetin
-- Menaxhim i listës dëgjimi lokale
-- Rirendit këngët në listën dëgjimi ose radhë
-- E bardh - E errët - E zezë - Temë dinamike
-- Kohëmatësi i gjumit
-- Material 3
-- etj.
+<ul>
+<li>Luaj çdo këngë ose video nga YT Music</li>
+<li>Luajtje në sfond</li>
+<li>Zgjedhje të shpejta të personalizuara</li>
+<li>Menaxhim i bibliotekës</li>
+<li>Shkarko dhe ruaj këngë në memorje për luajtje jashtë linje</li>
+<li>Kërko këngë, albume, artistë, video dhe lista dëgjimi</li>
+<li>Tekste live</li>
+<li>Mbështetje për hyrje në llogarinë e YouTube Music</li>
+<li>Sinkronizim i këngëve, artistëve, albumeve dhe listave dëgjimi, nga dhe në llogarinë tuaj</li>
+<li>Kapërce heshtjen</li>
+<li>Importo lista dëgjimi</li>
+<li>Normalizim i audios</li>
+<li>Rregullo tempo/tonalitetin</li>
+<li>Menaxhim i listës dëgjimi lokale</li>
+<li>Rirendit këngët në listën dëgjimi ose radhë</li>
+<li>E bardh - E errët - E zezë - Temë dinamike</li>
+<li>Kohëmatësi i gjumit</li>
+<li>Material 3</li>
+<li>etj.</li>
+</ul>

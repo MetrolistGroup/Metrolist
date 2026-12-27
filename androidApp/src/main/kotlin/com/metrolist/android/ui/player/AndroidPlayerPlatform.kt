@@ -4,9 +4,11 @@ import android.Manifest
 import android.app.Activity
 import android.app.SearchManager
 import android.content.ActivityNotFoundException
+import android.content.ContentResolver
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.view.accessibility.AccessibilityManager
 import android.widget.Toast
@@ -27,6 +29,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
@@ -52,11 +55,14 @@ import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.android.ui.screens.PlayerDeviceConnectSheet
 import com.metrolist.android.ui.theme.SystemBarAppearance
 import com.metrolist.android.ui.utils.downloadAllWithToast
+import com.metrolist.android.utils.launchSafely
+import com.metrolist.android.utils.readBoundedBytes
 import com.metrolist.android.utils.shareImage
 import com.metrolist.android.utils.shareText
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.api.lyrics.LyricsUtils
+import com.metrolist.shared.api.lyrics.MAX_LYRICS_FILE_BYTES
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.generated.resources.Res
@@ -81,9 +87,12 @@ import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.viewmodels.LyricsUiState
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.youtube.playback.PlaybackResource
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import timber.log.Timber
 import com.metrolist.android.ui.components.AnimatedCoverVideo as AndroidAnimatedCoverVideo
 import com.metrolist.android.ui.menu.PlayerMenu as AndroidPlayerMenu
 import com.metrolist.android.ui.menu.SongDetailsSheet as AndroidSongDetailsSheet
@@ -183,6 +192,13 @@ class AndroidPlayerPlatform(
         }
     }
 
+    // The system may keep the bars on screen while another app shares it.
+    @Composable
+    override fun canHideSystemBars(): Boolean {
+        val configuration = LocalConfiguration.current
+        return remember(configuration) { activity?.isInMultiWindowMode == false }
+    }
+
     @Composable
     override fun PlayerWindowEffects(
         hideSystemBars: Boolean,
@@ -259,6 +275,7 @@ class AndroidPlayerPlatform(
         cacheKey: String?,
         videoBytes: ByteArray?,
         clips: List<YouTubeCanvasClip>,
+        cropLetterbox: Boolean,
         playing: Boolean,
         onError: (() -> Unit)?,
         onReadyChanged: ((Boolean) -> Unit)?,
@@ -272,6 +289,7 @@ class AndroidPlayerPlatform(
         cacheKey = cacheKey,
         playing = playing,
         clips = clips,
+        cropLetterbox = cropLetterbox,
         dataSourceFactory = remember(videoBytes) { videoBytes?.let { bytes -> DataSource.Factory { ByteArrayDataSource(bytes) } } },
         onError = onError,
         onReadyChanged = onReadyChanged,
@@ -352,6 +370,19 @@ class AndroidPlayerPlatform(
             )
         }
         return { selectedText = it }
+    }
+
+    @Composable
+    override fun rememberLyricsFilePicker(onPicked: (ByteArray?) -> Unit): () -> Unit {
+        val context = LocalContext.current
+        val scope = rememberCoroutineScope()
+        val launcher =
+            rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                if (uri == null) return@rememberLauncherForActivityResult
+                scope.launch { onPicked(withContext(Dispatchers.IO) { readLyricsFile(context.contentResolver, uri) }) }
+            }
+        // Apps label TTML files with many MIME types, so any filter would hide some of them.
+        return { launcher.launchSafely(context, arrayOf("*/*")) { onPicked(null) } }
     }
 
     @Composable
@@ -521,3 +552,14 @@ class AndroidPlayerPlatform(
         manager.prepareQueueImport(title, songs)
     }
 }
+
+private fun readLyricsFile(
+    resolver: ContentResolver,
+    uri: Uri,
+): ByteArray? =
+    try {
+        resolver.openInputStream(uri)?.use { it.readBoundedBytes(MAX_LYRICS_FILE_BYTES) }
+    } catch (error: Exception) {
+        Timber.w(error, "Could not read the lyrics file")
+        null
+    }

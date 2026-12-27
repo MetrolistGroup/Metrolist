@@ -110,6 +110,7 @@ import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.musiclink.MusicLinkTarget
 import com.metrolist.shared.musiclink.PendingPlaylistImport
+import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playlist.PlaylistCollaboration
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -571,7 +572,8 @@ fun SearchScreen(
                                     if (songs.isEmpty()) {
                                         Toast.makeText(context, getString(Res.string.error_occurred), Toast.LENGTH_SHORT).show()
                                     } else {
-                                        playerConnection?.playQueue(songs, 0, "${item.title} Radio")
+                                        val title = "${item.title} Radio"
+                                        playerConnection?.playQueue(songs.fromPlaylist(id = null, title = title), 0, title)
                                     }
                                 }
                             }

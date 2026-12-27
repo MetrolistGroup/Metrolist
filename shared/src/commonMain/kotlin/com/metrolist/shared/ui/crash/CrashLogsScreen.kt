@@ -6,6 +6,7 @@ import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -72,6 +73,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.setText
+import com.metrolist.shared.ui.utils.smoothWheelScroll
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -296,6 +298,7 @@ private fun CrashLogDetail(
             Modifier
                 .fillMaxSize()
                 .padding(padding)
+                .smoothWheelScroll(pageScroll, Orientation.Vertical)
                 .verticalScroll(pageScroll)
                 .padding(horizontal = 16.dp, vertical = 8.dp),
             verticalArrangement = Arrangement.spacedBy(20.dp),

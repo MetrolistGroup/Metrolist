@@ -18,13 +18,14 @@ internal data class DesktopRadioBootstrap(
 internal class DesktopRadioPlayback(
     private val scope: CoroutineScope,
     private val beginTransition: (preserveCurrent: Boolean) -> Long,
-    private val replaceQueue: (SongItem, Long) -> Unit,
+    private val replaceQueue: (song: SongItem, title: String?, generation: Long) -> Unit,
     private val play: suspend (SongItem, Long, Boolean, Long) -> Unit,
     private val recommendations: suspend (SongItem, Long) -> DesktopRadioBootstrap?,
     private val appendRecommendations: (DesktopRadioBootstrap?, Long) -> Unit,
 ) {
     fun start(
         song: SongItem,
+        title: String?,
         localPrepared: Boolean,
         remote: CastState,
         startPlaying: Boolean = true,
@@ -32,7 +33,7 @@ internal class DesktopRadioPlayback(
         val preserveCurrent = localPrepared && !remote.isConnected
         val preserveCastPosition = remote.isConnected && remote.queueEntry?.song?.id == song.id
         val generation = beginTransition(preserveCurrent)
-        replaceQueue(song, generation)
+        replaceQueue(song, title, generation)
         return scope.launch {
             val next =
                 async(Dispatchers.IO) {

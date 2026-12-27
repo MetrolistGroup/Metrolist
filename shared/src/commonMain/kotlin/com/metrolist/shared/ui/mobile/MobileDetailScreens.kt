@@ -70,6 +70,7 @@ import com.metrolist.shared.model.withPlayedUpdate
 import com.metrolist.shared.model.withSavedUpdate
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.fullArtistShelfQueue
+import com.metrolist.shared.playback.queuePlaylist
 import com.metrolist.shared.playlist.PlaylistChanges
 import com.metrolist.shared.playlist.addSongToStoredPlaylist
 import com.metrolist.shared.playlist.moveSongInStoredPlaylist
@@ -452,7 +453,7 @@ internal fun MobilePlaylistScreen(
     onArtistClick: (String) -> Unit,
     onMoreOptions: (PlaylistItem) -> Unit,
     onEdit: (PlaylistItem) -> Unit,
-    onSongMenu: (SongItem) -> Unit,
+    onSongMenu: (song: SongItem, playlistTitle: String) -> Unit,
     onDownload: (List<SongItem>) -> Unit,
     onAddToPlaylist: (List<SongItem>) -> Unit,
     onSwipeFeedback: (String) -> Unit,
@@ -767,7 +768,7 @@ internal fun MobilePlaylistScreen(
                     content,
                     ->
                     SongSwipeActions(
-                        song.fromPlaylist(playlistId.takeUnless { isSuggestion }),
+                        song.fromPlaylist(queuePlaylist(playlistId, playlist.title).takeUnless { isSuggestion }),
                         onSwipeFeedback,
                         enabled = !reorderMode && !selection.active,
                         onRemoveFromPlaylist =
@@ -870,13 +871,14 @@ internal fun MobilePlaylistScreen(
                 text = playlistContentText(),
                 onPlayAll = {
                     withPlaybackSongs { ordered ->
-                        val queue = ordered.filterForPlaylistSearch(selectionQuery).fromPlaylist(playlistId)
+                        val queue = ordered.filterForPlaylistSearch(selectionQuery).fromPlaylist(playlistId, playlist.title)
                         queue.firstOrNull { !it.isUnavailable }?.let { playbackController.play(it, queue) }
                     }
                 },
                 onShuffle = {
                     withPlaybackSongs { ordered ->
-                        playbackController.shuffleQueue(ordered.filterForPlaylistSearch(selectionQuery).fromPlaylist(playlistId))
+                        playbackController
+                            .shuffleQueue(ordered.filterForPlaylistSearch(selectionQuery).fromPlaylist(playlistId, playlist.title))
                     }
                 },
                 onMoreOptions = { onMoreOptions(playlist) },
@@ -887,7 +889,7 @@ internal fun MobilePlaylistScreen(
                     } else {
                         withPlaybackSongs { queue ->
                             val target = queue.indexOfPlaylistOccurrence(song)
-                            if (target >= 0) playbackController.playQueue(queue.fromPlaylist(playlistId), target)
+                            if (target >= 0) playbackController.playQueue(queue.fromPlaylist(playlistId, playlist.title), target)
                         }
                     }
                 },
@@ -900,11 +902,11 @@ internal fun MobilePlaylistScreen(
                         selectedCount = selectedSongs.size,
                         selectedSongs = selectedSongs,
                         onPlay = {
-                            val queue = selectedSongs.fromPlaylist(playlistId)
+                            val queue = selectedSongs.fromPlaylist(playlistId, playlist.title)
                             queue.firstOrNull { !it.isUnavailable }?.let { playbackController.play(it, queue) }
                         },
                         onShuffle = {
-                            playbackController.shuffleQueue(selectedSongs.fromPlaylist(playlistId))
+                            playbackController.shuffleQueue(selectedSongs.fromPlaylist(playlistId, playlist.title))
                         },
                         allSelected = selection.allSelected(displayedKeys),
                         onDone = selection::exit,
@@ -917,8 +919,8 @@ internal fun MobilePlaylistScreen(
                                 )
                             }
                         },
-                        onPlayNext = { playbackController.playNext(selectedSongs.fromPlaylist(playlistId)) },
-                        onAddToQueue = { playbackController.addToQueue(selectedSongs.fromPlaylist(playlistId)) },
+                        onPlayNext = { playbackController.playNext(selectedSongs.fromPlaylist(playlistId, playlist.title)) },
+                        onAddToQueue = { playbackController.addToQueue(selectedSongs.fromPlaylist(playlistId, playlist.title)) },
                         onDownload = { onDownload(selectedSongs) },
                         onAddToPlaylist = { onAddToPlaylist(selectedSongs) },
                         onRemove =
@@ -949,7 +951,7 @@ internal fun MobilePlaylistScreen(
                         } else {
                             IconButton(
                                 modifier = Modifier.navigationPopupSource(),
-                                onClick = { onSongMenu(song) },
+                                onClick = { onSongMenu(song, playlist.title) },
                                 enabled = !reorderMode,
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
@@ -958,7 +960,7 @@ internal fun MobilePlaylistScreen(
                         }
                     }
                 },
-                onTrackMenuClick = { song, _ -> onSongMenu(song) },
+                onTrackMenuClick = { song, _ -> onSongMenu(song, playlist.title) },
                 onBackClick = onBack,
                 onArtistClick = onArtistClick,
                 currentSongId = playbackState.currentSongId,

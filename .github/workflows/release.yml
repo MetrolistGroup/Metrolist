@@ -88,7 +88,7 @@ jobs:
       upload-artifact: true
       artifact-name: release-android
       require-signing: true
-      upload-sentry: true
+      upload-sentry: ${{ github.repository == 'MetrolistGroup/Metrolist' }}
     secrets:
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       KEYSTORE_PATH: ${{ secrets.KEYSTORE_PATH || secrets.KEYSTORE }}
@@ -96,6 +96,7 @@ jobs:
       KEY_ALIAS: ${{ secrets.KEY_ALIAS }}
       KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
       LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
@@ -132,9 +133,10 @@ jobs:
       platform: windows-x64
       artifact-name: release-desktop-windows
       verify-launch: true
-      upload-sentry: true
+      upload-sentry: ${{ github.repository == 'MetrolistGroup/Metrolist' }}
     secrets:
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
       LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
@@ -151,10 +153,11 @@ jobs:
       run-verification: false
       upload-artifact: true
       artifact-prefix: release-
-      upload-sentry: true
+      upload-sentry: ${{ github.repository == 'MetrolistGroup/Metrolist' }}
     secrets:
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
       LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
@@ -170,10 +173,11 @@ jobs:
       platform: linux-x64
       artifact-name: release-desktop-linux-x64
       verify-launch: true
-      upload-sentry: true
+      upload-sentry: ${{ github.repository == 'MetrolistGroup/Metrolist' }}
       appimage-update-information: gh-releases-zsync|${{ github.repository_owner }}|${{ github.event.repository.name }}|latest|metrolist-desktop-linux-x64-*.AppImage.zsync
     secrets:
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
       LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
@@ -190,11 +194,12 @@ jobs:
       run-verification: false
       upload-artifact: true
       artifact-prefix: release-
-      upload-sentry: true
+      upload-sentry: ${{ github.repository == 'MetrolistGroup/Metrolist' }}
       appimage-update-information: gh-releases-zsync|${{ github.repository_owner }}|${{ github.event.repository.name }}|latest|metrolist-desktop-linux-{0}-*.AppImage.zsync
     secrets:
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
       LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
@@ -211,10 +216,11 @@ jobs:
       x64-use-intel-runner: ${{ vars.MACOS_X64_USE_INTEL_RUNNER == 'true' }}
       upload-artifact: true
       artifact-prefix: release-
-      upload-sentry: true
+      upload-sentry: ${{ github.repository == 'MetrolistGroup/Metrolist' }}
     secrets:
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
       LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
@@ -228,12 +234,13 @@ jobs:
       contents: read
     with:
       run-verification: false
-      upload-sentry: true
+      upload-sentry: ${{ github.repository == 'MetrolistGroup/Metrolist' }}
       build-ipa: true
       upload-artifact: true
       artifact-name: release-ios
     secrets:
       SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
+      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
       GRADLE_ENCRYPTION_KEY: ${{ secrets.GRADLE_ENCRYPTION_KEY }}
       LASTFM_API_KEY: ${{ secrets.LASTFM_API_KEY }}
       LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
@@ -580,6 +587,8 @@ jobs:
 
   finalize-sentry:
     name: Finalize Sentry releases
+    # Forks release without our Sentry project, so they need no credentials and upload no symbols.
+    if: github.repository == 'MetrolistGroup/Metrolist'
     needs:
       - prepare
       - publish

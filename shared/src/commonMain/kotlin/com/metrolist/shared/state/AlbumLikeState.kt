@@ -133,15 +133,17 @@ internal suspend fun <T> withAlbumBookmarkLock(
     }
 }
 
+/** Saves or removes the album, or switches between the two when [saved] is null. */
 internal suspend fun MusicDatabase.toggleAlbumLiked(
     album: AlbumItem,
     songs: List<SongItem>,
     repository: YouTubeRepository,
+    saved: Boolean? = null,
 ): Boolean =
     withAlbumBookmarkLock(album.id) {
         val accountKey = LibraryBookmarkMutations.capture().accountKey
         val existing = dao().album(album.id).first()?.album
-        val liked = existing?.bookmarkedAt == null
+        val liked = saved ?: (existing?.bookmarkedAt == null)
         var playlistId = album.playlistId?.takeIf { it.isNotBlank() } ?: existing?.playlistId?.takeIf { it.isNotBlank() }
         if (repository.canManagePlaylists()) {
             if (playlistId == null) {
@@ -179,7 +181,7 @@ internal suspend fun MusicDatabase.toggleAlbumLiked(
                         playlistId = playlistId ?: entity.playlistId,
                         songCount = entity.songCount.takeIf { it > 0 } ?: songs.size,
                         duration = entity.duration.takeIf { it > 0 } ?: duration,
-                        bookmarkedAt = if (liked) Clock.System.now().toLocalDateTime(TimeZone.UTC) else null,
+                        bookmarkedAt = if (liked) entity.bookmarkedAt ?: Clock.System.now().toLocalDateTime(TimeZone.UTC) else null,
                     ),
                 )
                 if (album.artists.isNotEmpty()) {

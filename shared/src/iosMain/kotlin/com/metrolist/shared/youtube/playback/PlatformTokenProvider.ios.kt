@@ -6,6 +6,7 @@ import com.metrolist.innertubex.extraction.TokenProviderCapabilities
 import com.metrolist.innertubex.extraction.potoken.PageBoundPoTokenMinter
 import com.metrolist.innertubex.extraction.strategy.PoTokenProviderKind
 import com.metrolist.shared.network.HttpFailureLog
+import com.metrolist.shared.network.OfflineModeGuard
 import com.metrolist.shared.youtube.logging.YtLogger
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.darwin.Darwin
@@ -14,7 +15,11 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
 class IosTokenProvider : TokenProvider {
-    private val client = HttpClient(Darwin) { install(HttpFailureLog) }
+    private val client =
+        HttpClient(Darwin) {
+            install(OfflineModeGuard)
+            install(HttpFailureLog)
+        }
     private val attestationClient = pageAttestationHttpClient(client)
     private val mutex = Mutex()
     private val failureCooldown = TokenFailureCooldown()
@@ -41,7 +46,7 @@ class IosTokenProvider : TokenProvider {
         cookie: String?,
     ): PoTokenResult? =
         mutex.withLock {
-            if (failureCooldown.isCoolingDown(visitorData, cookie)) return@withLock null
+            if (PlaybackNetworkStateStore.blocked.value || failureCooldown.isCoolingDown(visitorData, cookie)) return@withLock null
             try {
                 val activeMinter = getOrCreateMinter(visitorData, cookie, videoId)
                 PoTokenResult(

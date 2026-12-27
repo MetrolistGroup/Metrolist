@@ -1223,13 +1223,20 @@ internal class WindowsEncryptedSecretStore(
     private val file: File,
     private val encrypt: (ByteArray) -> ByteArray = ::encryptWindowsSecrets,
     private val decrypt: (ByteArray) -> ByteArray = ::decryptWindowsSecrets,
+    private val read: (File) -> ByteArray = File::readBytes,
 ) : SecretStore {
     private val properties = Properties()
 
     init {
         if (!Files.notExists(file.toPath())) {
             try {
-                decrypt(file.readBytes()).inputStream().use { properties.load(it) }
+                // Virus scanners can hold the file, and DPAPI can fail while Windows is still signing the user in.
+                val payload = retryCredentialRead { decrypt(read(file)) }
+                payload.inputStream().use { properties.load(it) }
+            } catch (error: IOException) {
+                // The credentials may be intact, so moving the file aside would sign the user out for good.
+                keepUnreadableFile(file, error)
+                credentialWarning("Windows credentials could not be read (${error.javaClass.simpleName}); keeping the file.")
             } catch (error: Exception) {
                 preserveUnreadableSecrets(file, error, "Windows")
                 properties.clear()
@@ -1270,6 +1277,20 @@ internal class WindowsEncryptedSecretStore(
     override fun asMutableMap(): MutableMap<String, String> = properties.asMutableStringMap()
 }
 
+private fun <T> retryCredentialRead(read: () -> T): T {
+    repeat(CREDENTIAL_READ_ATTEMPTS - 1) {
+        try {
+            return read()
+        } catch (_: Exception) {
+            Thread.sleep(CREDENTIAL_READ_RETRY_MS)
+        }
+    }
+    return read()
+}
+
+private const val CREDENTIAL_READ_ATTEMPTS = 4
+private const val CREDENTIAL_READ_RETRY_MS = 100L
+
 private fun preserveUnreadableSecrets(
     file: File,
     error: Exception,
@@ -1277,6 +1298,7 @@ private fun preserveUnreadableSecrets(
 ) {
     preserveCorruptSettingsFile(file, error)
     settingsRecoveryWarning("Starting with empty $platform credentials after an unreadable file.")
+    credentialWarning("Starting with empty $platform credentials after an unreadable file (${error.javaClass.simpleName}).")
 }
 
 private fun encryptWindowsSecrets(input: ByteArray): ByteArray =
@@ -1450,10 +1472,17 @@ private fun readProperties(file: File): Properties? {
         preserveCorruptSettingsFile(file, error)
         null
     } catch (error: IOException) {
-        unpreservedSettingsFiles.add(settingsPath(file))
-        settingsRecoveryWarning("Cannot read ${file.name} (${error.javaClass.simpleName}); keeping the original and blocking replacement.")
+        keepUnreadableFile(file, error)
         null
     }
+}
+
+private fun keepUnreadableFile(
+    file: File,
+    error: IOException,
+) {
+    unpreservedSettingsFiles.add(settingsPath(file))
+    settingsRecoveryWarning("Cannot read ${file.name} (${error.javaClass.simpleName}); keeping the original and blocking replacement.")
 }
 
 private fun loadProperties(file: File): Properties = readProperties(file) ?: Properties()

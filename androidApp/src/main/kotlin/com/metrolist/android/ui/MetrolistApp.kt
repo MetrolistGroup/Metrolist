@@ -32,7 +32,6 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.captionBar
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.displayCutout
@@ -174,6 +173,7 @@ import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.locale.AppLocale
+import com.metrolist.android.playback.AndroidApiDownloads
 import com.metrolist.android.playback.AndroidPlaybackController
 import com.metrolist.android.playback.ListenTogetherPlaybackRequest
 import com.metrolist.android.playback.LocalPlayerConnection
@@ -376,6 +376,7 @@ import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.theme.resolveThemeSeedColor
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.utils.LocalMouseScrollFactors
+import com.metrolist.shared.ui.utils.derivedInset
 import com.metrolist.shared.utils.BlockScreenshots
 import com.metrolist.shared.utils.WHITESPACE_REGEX
 import com.metrolist.shared.utils.extractListenTogetherRoomCode
@@ -754,7 +755,12 @@ fun MetrolistApp(
         val playerViewModel: PlayerViewModel = koinInject()
         val downloadManager: SongDownloadManager = koinInject()
         val database: MusicDatabase = koinInject()
-        RemoteApiHost(database, playbackController)
+        RemoteApiHost(
+            database,
+            playbackController,
+            remember(database, downloadManager) { AndroidApiDownloads(database, downloadManager) },
+            koinInject(),
+        )
         val downloadedSongIds by
             remember(database) {
                 database.observeDownloadedSongIds().distinctUntilChanged().map { ids ->
@@ -831,9 +837,13 @@ fun MetrolistApp(
         val useDesktopUi = adaptiveLayout.formFactor == AdaptiveFormFactor.DESKTOP
         val useDesktopMiniPlayer =
             shouldUseDesktopMiniPlayer(useDesktopUi, LocalConfiguration.current.smallestScreenWidthDp, Settings.shared.miniPlayerType)
-        val captionHeight = WindowInsets.captionBar.getTop(LocalDensity.current)
-        val statusBarHeight = WindowInsets.statusBars.getTop(LocalDensity.current)
-        val hasDesktopCaption = shouldUseDesktopCaption(Build.VERSION.SDK_INT, captionHeight, useDesktopLayout, statusBarHeight)
+        val captionBar = WindowInsets.captionBar
+        val statusBars = WindowInsets.statusBars
+        val captionHeight = derivedInset(captionBar) { captionBar.getTop(this) }
+        val hasDesktopCaption =
+            derivedInset(captionBar, statusBars, useDesktopLayout) {
+                shouldUseDesktopCaption(Build.VERSION.SDK_INT, captionBar.getTop(this), useDesktopLayout, statusBars.getTop(this))
+            }
         // A remote reaches the rail and the mini player only through the page's edge, so TV pages always keep the rail.
         val shouldShowNavigationBar =
             isAndroidTv ||
@@ -896,20 +906,22 @@ fun MetrolistApp(
         }
 
         // Reserve navigation space while system bars return from immersive playback.
-        val navigationBarBottomPadding = WindowInsets.navigationBarsIgnoringVisibility.asPaddingValues().calculateBottomPadding()
+        val stableNavigationBars = WindowInsets.navigationBarsIgnoringVisibility
+        val navigationBarBottomPadding = derivedInset(stableNavigationBars) { stableNavigationBars.getBottom(this).toDp() }
         var navigationBarContentInset by remember(navigationSuiteType, useFloatingNavBar, density) { mutableStateOf(0.dp) }
         var floatingNavBarHeight by remember(navigationSuiteType, useFloatingNavBar, density) { mutableStateOf(0.dp) }
-        val nonImeSafeBottom =
-            WindowInsets.systemBars
-                .union(WindowInsets.displayCutout)
-                .asPaddingValues()
-                .calculateBottomPadding()
+        val systemBars = WindowInsets.systemBars
+        val displayCutout = WindowInsets.displayCutout
+        val mandatoryGestures = WindowInsets.mandatorySystemGestures
         val safeBottomPadding =
-            maxOf(
-                navigationBarBottomPadding,
-                nonImeSafeBottom,
-                WindowInsets.mandatorySystemGestures.asPaddingValues().calculateBottomPadding(),
-            )
+            derivedInset(stableNavigationBars, systemBars, displayCutout, mandatoryGestures) {
+                maxOf(
+                    stableNavigationBars.getBottom(this),
+                    systemBars.getBottom(this),
+                    displayCutout.getBottom(this),
+                    mandatoryGestures.getBottom(this),
+                ).toDp()
+            }
         val navigationVisibilityProgress =
             animateFloatAsState(
                 targetValue = if (shouldShowNavigationBar) 1f else 0f,
@@ -2496,10 +2508,14 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
         }
 
         MainActivity.ACTION_UPDATES -> {
-            IncomingDestination.Updates(
-                installError = getStringExtra(MainActivity.EXTRA_UPDATE_INSTALL_ERROR),
-                attemptToken = getStringExtra(MainActivity.EXTRA_UPDATE_INSTALL_ATTEMPT),
-            )
+            if (BuildConfig.UPDATER_ENABLED) {
+                IncomingDestination.Updates(
+                    installError = getStringExtra(MainActivity.EXTRA_UPDATE_INSTALL_ERROR),
+                    attemptToken = getStringExtra(MainActivity.EXTRA_UPDATE_INSTALL_ATTEMPT),
+                )
+            } else {
+                null
+            }
         }
 
         MainActivity.ACTION_LOGIN -> {
@@ -2894,15 +2910,24 @@ fun getEntryProvider(
             )
         }
 
+        // State saved by a standard build can restore these screens in the foss build that replaced it.
         entry<Screen.Updates>(metadata = navTabMetadata) {
-            UpdatesScreen(
-                onNavigateBack = { navigator.goBack() },
-                onOpenDetails = { navigator.navigate(Screen.UpdateDetails) },
-            )
+            if (BuildConfig.UPDATER_ENABLED) {
+                UpdatesScreen(
+                    onNavigateBack = { navigator.goBack() },
+                    onOpenDetails = { navigator.navigate(Screen.UpdateDetails) },
+                )
+            } else {
+                LaunchedEffect(Unit) { navigator.goBack() }
+            }
         }
 
         entry<Screen.UpdateDetails>(metadata = navTabMetadata) {
-            UpdateDetailsScreen(onNavigateBack = { navigator.goBack() })
+            if (BuildConfig.UPDATER_ENABLED) {
+                UpdateDetailsScreen(onNavigateBack = { navigator.goBack() })
+            } else {
+                LaunchedEffect(Unit) { navigator.goBack() }
+            }
         }
 
         entry<Screen.LastFm>(metadata = navTabMetadata) {

@@ -259,6 +259,37 @@ class HomePageParsingTest {
         }
 
     @Test
+    fun onlyAccountMenuRejectionEndsTheSession() =
+        runBlocking {
+            for ((menuStatus, menuType, kept) in listOf(
+                Triple(HttpStatusCode.OK, "application/json", true),
+                Triple(HttpStatusCode.Forbidden, "text/html; charset=utf-8", true),
+                Triple(HttpStatusCode.Forbidden, "application/json", false),
+                Triple(HttpStatusCode.Unauthorized, "application/json", false),
+            )) {
+                val client =
+                    HttpClient(
+                        MockEngine { request ->
+                            if (request.url.encodedPath.endsWith("account_menu")) {
+                                respond("{}", menuStatus, headersOf(HttpHeaders.ContentType, menuType))
+                            } else {
+                                respond("{}", HttpStatusCode.Unauthorized, headersOf(HttpHeaders.ContentType, "application/json"))
+                            }
+                        },
+                    ) { install(ContentNegotiation) { json(Json { ignoreUnknownKeys = true }) } }
+                val innerTube =
+                    InnerTube(client, retryDelay = {}).apply { replaceSession("SAPISID=session", "visitor", "sync", "0", true) }
+                try {
+                    assertTrue(YouTubeRepository(innerTube).getAccountsList(publishExpiredSessionNotice = false).isEmpty())
+                    assertEquals(kept, innerTube.hasSapCookieAuth(), "account menu $menuStatus $menuType")
+                } finally {
+                    innerTube.close()
+                    client.close()
+                }
+            }
+        }
+
+    @Test
     fun intentionallyAnonymousHomeStillAcceptsSignedOutResponses() =
         runBlocking {
             val client =

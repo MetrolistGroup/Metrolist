@@ -9,32 +9,28 @@ import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
 import com.metrolist.android.App
-import kotlinx.coroutines.CoroutineScope
+import com.metrolist.android.utils.launchAsync
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import org.koin.core.context.GlobalContext
+import kotlin.time.Duration
 
 class DownloadNotificationReceiver : BroadcastReceiver() {
     override fun onReceive(
         context: Context,
         intent: Intent,
     ) {
-        val pendingResult = goAsync()
-        CoroutineScope(Dispatchers.IO).launch {
-            try {
-                (context.applicationContext as App).startup.await()
-                val manager = GlobalContext.get().get<SongDownloadManager>()
-                val action =
-                    when (intent.action) {
-                        SongDownloadManager.ACTION_PAUSE_ALL -> manager.pauseAll()
-                        SongDownloadManager.ACTION_RESUME_ALL -> manager.resumeAll()
-                        else -> return@launch
-                    }
-                action.join()
-                manager.flushQueue()
-            } finally {
-                pendingResult.finish()
-            }
+        // The queue write must complete even when it outlasts the broadcast.
+        launchAsync(Dispatchers.IO, workLimit = Duration.INFINITE) {
+            (context.applicationContext as App).startup.await()
+            val manager = GlobalContext.get().get<SongDownloadManager>()
+            val action =
+                when (intent.action) {
+                    SongDownloadManager.ACTION_PAUSE_ALL -> manager.pauseAll()
+                    SongDownloadManager.ACTION_RESUME_ALL -> manager.resumeAll()
+                    else -> return@launchAsync
+                }
+            action.join()
+            manager.flushQueue()
         }
     }
 }

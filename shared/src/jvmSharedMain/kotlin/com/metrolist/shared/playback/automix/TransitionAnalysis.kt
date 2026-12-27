@@ -27,7 +27,7 @@ private const val CHUNK = 1500
 private const val BORDER = 6
 
 internal fun BeatThisBackend.transitionPulse(
-    mono: FloatArray,
+    mono: MonoPcm,
     checkCancelled: () -> Unit,
 ): TransitionPulse? {
     val duration = mono.size.toDouble() / AUTOMIX_ANALYSIS_SAMPLE_RATE
@@ -46,7 +46,7 @@ internal fun BeatThisBackend.transitionPulse(
         val start = if (tail) frames - CHUNK + BORDER - shift else shift - BORDER
         val from = (start - 2).coerceAtLeast(0)
         val to = minOf(mono.size, (start + CHUNK + 2) * hop)
-        val mel = frontend.transform(mono.copyOfRange(from * hop, to), checkCancelled)
+        val mel = frontend.transform(mono.read(from * hop, to), checkCancelled)
         val input = FloatArray(CHUNK * BINS)
         val skip = (start - from).coerceAtLeast(0) * BINS
         val offset = (-start).coerceAtLeast(0) * BINS

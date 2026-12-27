@@ -2,20 +2,34 @@ package com.metrolist.shared.youtube.playback
 
 import com.metrolist.innertubex.InnerTubeHttpException
 import com.metrolist.innertubex.extraction.StreamResolveException
-import io.ktor.client.plugins.api.Send
-import io.ktor.client.plugins.api.createClientPlugin
+import io.ktor.client.HttpClient
+import io.ktor.client.call.HttpClientCall
+import io.ktor.client.engine.HttpClientEngine
+import io.ktor.client.engine.HttpClientEngineConfig
+import io.ktor.client.engine.HttpClientEngineFactory
+import io.ktor.client.request.HttpSendPipeline
+import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
+import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
 import io.ktor.http.encodedPath
 import io.ktor.http.fromHttpToGmtDate
+import io.ktor.http.isSuccess
+import io.ktor.utils.io.InternalAPI
+import io.ktor.utils.io.readBuffer
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.withTimeoutOrNull
+import kotlinx.io.readString
 import kotlin.coroutines.AbstractCoroutineContextElement
 import kotlin.coroutines.CoroutineContext
 import kotlin.time.Clock
+import kotlin.time.Duration.Companion.seconds
 import kotlin.time.TimeSource
 
 private val playbackTimeOrigin = TimeSource.Monotonic.markNow()
@@ -28,6 +42,7 @@ internal class ExtractionCooldown(
 ) {
     private val mutex = Mutex()
     private var untilMs = 0L
+    private var pausedBy: Exception? = null
     private var backoffMs = 5_000L
     private var revision = 0L
     private var resolveFailures = 0
@@ -66,7 +81,7 @@ internal class ExtractionCooldown(
                         val now = elapsedMs()
                         if (now - lastResolveFailureMs >= 120_000L) resolveFailures = 0
                         lastResolveFailureMs = now
-                        if (++resolveFailures >= 2) trip()
+                        if (++resolveFailures >= 2) trip(error.innerTubeFailure())
                     }
                 }
             }
@@ -77,21 +92,27 @@ internal class ExtractionCooldown(
     suspend fun beforeRequest() = mutex.withLock { checkAllowed() }
 
     suspend fun response(
-        status: Int,
+        status: HttpStatusCode,
         retryAfter: String?,
         client: String?,
+        blocked: Boolean = false,
     ) = mutex.withLock {
         when {
-            status == 429 -> {
-                trip(retryAfterDelayMs(retryAfter, wallTimeMs()))
+            blocked -> {
+                trip(YouTubeRefusedNetworkException(status), BLOCK_PAUSE_MS)
                 throw deferred()
             }
 
-            status in setOf(408, 500, 502, 503, 504) -> {
-                transientFailure(client)
+            status == HttpStatusCode.TooManyRequests -> {
+                trip(YouTubeRefusedNetworkException(status), retryAfterDelayMs(retryAfter, wallTimeMs()))
+                throw deferred()
             }
 
-            status in 200..299 && client != null -> {
+            status.value in setOf(408, 500, 502, 503, 504) -> {
+                transientFailure(client, status)
+            }
+
+            status.isSuccess() && client != null -> {
                 failedClients.clear()
             }
 
@@ -101,22 +122,29 @@ internal class ExtractionCooldown(
         }
     }
 
-    private fun transientFailure(client: String?) {
+    private fun transientFailure(
+        client: String?,
+        status: HttpStatusCode,
+    ) {
         if (client == null) return
         val now = elapsedMs()
         failedClients.entries.removeAll { now - it.value >= 30_000L }
         failedClients[client] = now
         if (failedClients.size >= 2) {
-            trip()
+            trip(InnerTubeHttpException("player", status))
             throw deferred()
         }
     }
 
-    private fun trip(retryAfterMs: Long? = null) {
+    private fun trip(
+        cause: Exception?,
+        minimumMs: Long? = null,
+    ) {
         val now = elapsedMs()
-        val delay = maxOf(backoffMs, retryAfterMs ?: 0L)
+        val delay = maxOf(backoffMs, minimumMs ?: 0L)
+        pausedBy = cause
         untilMs = maxOf(untilMs, now + delay.coerceAtMost(Long.MAX_VALUE - now))
-        backoffMs = (backoffMs * 2).coerceAtMost(60_000L)
+        backoffMs = delay.coerceAtMost(30_000L) * 2
         resolveFailures = 0
         failedClients.clear()
         revision++
@@ -126,12 +154,29 @@ internal class ExtractionCooldown(
         if (elapsedMs() < untilMs) throw deferred()
     }
 
-    private fun deferred() = ExtractionDeferred()
+    private fun deferred() = ExtractionDeferred(pausedBy)
+
+    private companion object {
+        // A block lasts minutes. Without a success, the pause after the next refusal reaches the maximum backoff.
+        const val BLOCK_PAUSE_MS = 30_000L
+    }
 }
 
+/** YouTube refuses every request from this network address for a while, whichever song or client asks. */
+internal class YouTubeRefusedNetworkException(
+    status: HttpStatusCode,
+) : IllegalStateException("YouTube refuses requests from this network", InnerTubeHttpException("player", status))
+
+/** True when the failure is about this network and not the song, so other songs fail as well until YouTube lets up. */
+fun Throwable.isYouTubeRefusingNetwork(): Boolean =
+    generateSequence(this) { it.cause?.takeUnless { cause -> cause === it } }.any { it is YouTubeRefusedNetworkException }
+
 // InnerTubeX catches ordinary failures to try another client; cancellation must escape that loop.
-internal class ExtractionDeferred : CancellationException() {
-    val failure = StreamResolveException(StreamResolveException.Reason.NETWORK, "Unable to fetch stream data from YouTube.")
+internal class ExtractionDeferred(
+    cause: Exception?,
+) : CancellationException() {
+    val failure =
+        StreamResolveException(StreamResolveException.Reason.NETWORK, "Stream requests are paused after YouTube refused them.", cause)
 }
 
 private class ExtractionAttempt(
@@ -140,27 +185,49 @@ private class ExtractionAttempt(
     companion object Key : CoroutineContext.Key<ExtractionAttempt>
 }
 
-internal val ExtractionHttpCooldown =
-    createClientPlugin("ExtractionHttpCooldown") {
-        on(Send) { request ->
+/**
+ * Applies the cooldown to every client on this engine. InnerTubeX sends anonymous requests through clients that share only
+ * the engine of ours, so a client plugin would miss them.
+ */
+internal fun <T : HttpClientEngineConfig> HttpClientEngineFactory<T>.withExtractionCooldown(): HttpClientEngineFactory<T> {
+    val factory = this
+    return object : HttpClientEngineFactory<T> {
+        override fun create(block: T.() -> Unit): HttpClientEngine = ExtractionCooldownEngine(factory.create(block))
+    }
+}
+
+@OptIn(InternalAPI::class)
+internal class ExtractionCooldownEngine(
+    private val delegate: HttpClientEngine,
+) : HttpClientEngine by delegate {
+    override fun install(client: HttpClient) {
+        // The engine itself runs outside the caller's coroutine context, which carries the attempt.
+        client.sendPipeline.intercept(HttpSendPipeline.Before) {
             val cooldown = currentCoroutineContext()[ExtractionAttempt]?.cooldown
-            val host = request.url.host
+            val host = context.url.host
             if (cooldown == null || !(host == "youtube.com" || host.endsWith(".youtube.com") || host == "youtubei.googleapis.com")) {
-                return@on proceed(request)
+                return@intercept
             }
             cooldown.beforeRequest()
             val playerClient =
-                request.headers["X-YouTube-Client-Name"].takeIf { request.url.encodedPath.endsWith("/player") }
-            val call = proceed(request)
+                context.headers["X-YouTube-Client-Name"].takeIf { context.url.encodedPath.endsWith("/player") }
+            val response = (proceed() as? HttpClientCall)?.response ?: return@intercept
             try {
-                cooldown.response(call.response.status.value, call.response.headers[HttpHeaders.RetryAfter], playerClient)
+                cooldown.response(
+                    status = response.status,
+                    retryAfter = response.headers[HttpHeaders.RetryAfter],
+                    client = playerClient,
+                    // YouTube can block searches alone, so only a refused player request pauses playback.
+                    blocked = playerClient != null && response.isAutomatedQueriesPage(),
+                )
             } catch (error: ExtractionDeferred) {
-                call.response.bodyAsChannel().cancel(null)
+                response.bodyAsChannel().cancel(null)
                 throw error
             }
-            call
         }
+        delegate.install(client)
     }
+}
 
 internal fun retryAfterDelayMs(
     value: String?,
@@ -172,6 +239,32 @@ internal fun retryAfterDelayMs(
     }
     return runCatching { (text.fromHttpToGmtDate().timestamp - nowMs).coerceAtLeast(0L) }.getOrNull()
 }
+
+/**
+ * Google's front end answers a blocked network address with this page before the request reaches YouTube. YouTube's own
+ * refusals, such as those about a song, session or PO token, are JSON and must not pause the other songs.
+ */
+@OptIn(InternalAPI::class)
+private suspend fun HttpResponse.isAutomatedQueriesPage(): Boolean {
+    if (status != HttpStatusCode.Forbidden || contentType()?.match(ContentType.Text.Html) != true) return false
+    val page =
+        try {
+            // Unlike bodyAsChannel(), this lets InnerTubeX receive the same response afterwards.
+            withTimeoutOrNull(BLOCK_PAGE_TIMEOUT) { rawContent.readBuffer(MAX_BLOCK_PAGE_BYTES).readString() }
+        } catch (error: CancellationException) {
+            throw error
+        } catch (_: Exception) {
+            null
+        } ?: return false
+    // The help link stays the same when Google translates the page.
+    return "automated queries" in page || "answer/86640" in page
+}
+
+private val BLOCK_PAGE_TIMEOUT = 3.seconds
+private const val MAX_BLOCK_PAGE_BYTES = 65_536L
+
+internal fun Throwable.innerTubeFailure(): InnerTubeHttpException? =
+    generateSequence(this) { it.cause?.takeUnless { cause -> cause === it } }.filterIsInstance<InnerTubeHttpException>().firstOrNull()
 
 // Only an answer from YouTube says that it is overloaded. A request that never got one points at the connection, and
 // backing off then refuses the retries that would work once the connection returns.

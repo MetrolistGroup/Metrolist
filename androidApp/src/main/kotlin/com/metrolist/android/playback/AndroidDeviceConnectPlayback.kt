@@ -127,7 +127,7 @@ internal class AndroidDeviceConnectPlayback(
                                     .getOrNull(player.currentMediaItemIndex.value)
                                     ?.id,
                         finite = queue.isFiniteQueue,
-                        explicitRadioQueue = queue.explicitRadioQueue,
+                        explicitRadioQueue = queue.explicitRadioQueue.value,
                         recommendationsLocked = queue.recommendationsLocked,
                         canExtendQueue =
                             !queue.isFiniteQueue && !queue.recommendationsLocked && Settings.shared.autoLoadMore &&
@@ -169,10 +169,10 @@ internal class AndroidDeviceConnectPlayback(
                 val seedId = desiredQueue.originalItems.firstOrNull()?.id
                 val startsExplicitRadio =
                     desired.explicitRadioQueue && desiredQueue.displayedItems.size == 1 &&
-                        (pendingExplicitRadioRequest || !queue.explicitRadioQueue || appliedSyncSessionId != snapshot.sessionId)
+                        (pendingExplicitRadioRequest || !queue.explicitRadioQueue.value || appliedSyncSessionId != snapshot.sessionId)
                 pendingExplicitRadioRequest = false
                 if (AndroidDeviceConnect.manager.remote.isFollowing || desired.finite != queue.isFiniteQueue ||
-                    seedId != queue.recommendationSeedSongId || desired.explicitRadioQueue != queue.explicitRadioQueue ||
+                    seedId != queue.recommendationSeedSongId || desired.explicitRadioQueue != queue.explicitRadioQueue.value ||
                     startsExplicitRadio
                 ) {
                     queue.resetQueueSession(seedId, desired.title, desired.finite)

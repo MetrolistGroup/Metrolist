@@ -45,6 +45,7 @@ import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.asManuallyAddedQueueItem
+import com.metrolist.shared.playback.randomShuffleStartIndex
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
@@ -142,12 +143,10 @@ internal fun mediaSessionTimeline(
     entries: List<MusicQueueEntry>,
     currentIndex: Int,
     currentDurationMs: Long,
-    isSeekable: Boolean = true,
-    artworkUri: (String?) -> Uri? = { it?.let(::canonicalArtworkUrl)?.toUri() },
+    isSeekable: Boolean,
+    mediaItems: List<Lazy<MediaItem>>,
 ): Timeline =
     object : Timeline() {
-        private val mediaItems = entries.map { entry -> lazy { entry.song.toMediaItem(entry.key, artworkUri) } }
-
         override fun getWindowCount(): Int = entries.size
 
         override fun getWindow(
@@ -231,12 +230,18 @@ internal class MediaSessionTimelineCache(
         val networkConnected: Boolean,
     )
 
+    private class CachedItem(
+        val song: SongItem,
+        val mediaItem: Lazy<MediaItem>,
+    )
+
     private var key: Key? = null
     private var timeline: Timeline = Timeline.EMPTY
     private var sourceEntries: List<MusicQueueEntry>? = null
     private var fallbackSong: SongItem? = null
     private var metadataRevision = -1L
     private var resolvedEntries: List<MusicQueueEntry> = emptyList()
+    private var itemsByEntry: Map<Long, CachedItem> = emptyMap()
 
     fun get(
         entries: List<MusicQueueEntry>,
@@ -260,10 +265,25 @@ internal class MediaSessionTimelineCache(
         val nextKey =
             Key(resolvedEntries, currentIndex, currentDurationMs, isSeekable, artistAliases, PlaybackNetworkStateStore.current.connected)
         if (nextKey != key) {
-            timeline = mediaSessionTimeline(resolvedEntries, currentIndex, currentDurationMs, isSeekable, artworkUri)
+            val reusable =
+                itemsByEntry.takeIf {
+                    key?.artistAliases == nextKey.artistAliases && key?.networkConnected == nextKey.networkConnected
+                }
+            timeline = mediaSessionTimeline(resolvedEntries, currentIndex, currentDurationMs, isSeekable, mediaItems(reusable.orEmpty()))
             key = nextKey
         }
         return timeline
+    }
+
+    // Media3 reads every item whenever it compares two timelines, and building one hashes its artwork URL on Main.
+    private fun mediaItems(previous: Map<Long, CachedItem>): List<Lazy<MediaItem>> {
+        val items =
+            resolvedEntries.map { entry ->
+                previous[entry.key]?.takeIf { it.song == entry.song }
+                    ?: CachedItem(entry.song, lazy { entry.song.toMediaItem(entry.key, artworkUri) })
+            }
+        itemsByEntry = resolvedEntries.map { it.key }.zip(items).toMap()
+        return items.map { it.mediaItem }
     }
 }
 
@@ -1345,7 +1365,7 @@ class MediaSessionPlayer(
         }
         val appliedStartIndex =
             if (automotiveSelection?.shuffleModeEnabled == true) {
-                playableSongs.indices.random()
+                playableSongs.randomShuffleStartIndex(musicPlayer.currentSong.value?.id) ?: return
             } else if (automotiveSelection == null) {
                 startIndex
             } else {

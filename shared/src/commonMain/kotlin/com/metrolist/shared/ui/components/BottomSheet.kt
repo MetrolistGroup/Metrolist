@@ -221,7 +221,7 @@ fun BottomSheet(
     val fadeStrategy = CompositingStrategy.Auto
     val focusManager = LocalFocusManager.current
     val keyboardController = LocalSoftwareKeyboardController.current
-    val mandatoryGestureBottom by rememberUpdatedState(WindowInsets.mandatorySystemGestures.getBottom(density))
+    val mandatoryGestures = WindowInsets.mandatorySystemGestures
     val currentHeaderHeight by rememberUpdatedState(collapsedHeaderHeight)
     val currentPrepareDismissal by rememberUpdatedState(prepareDismissal)
 
@@ -251,7 +251,7 @@ fun BottomSheet(
                     val headerHeightPx = with(density) { currentHeaderHeight.toPx() }
                     if (state.isCollapsed && down.position.y > headerHeightPx) return@awaitEachGesture
                     val translationY = with(density) { (state.expandedBound - state.value).toPx().coerceAtLeast(0f) }
-                    val dragAccepted = down.position.y + translationY < size.height - mandatoryGestureBottom
+                    val dragAccepted = down.position.y + translationY < size.height - mandatoryGestures.getBottom(density)
                     if (!dragAccepted) return@awaitEachGesture
 
                     val onDismiss = currentPrepareDismissal?.invoke()

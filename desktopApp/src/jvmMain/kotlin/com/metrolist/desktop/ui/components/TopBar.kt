@@ -180,6 +180,7 @@ import com.metrolist.shared.generated.resources.refresh
 import com.metrolist.shared.generated.resources.remove_from_search_history
 import com.metrolist.shared.generated.resources.repeat
 import com.metrolist.shared.generated.resources.retry
+import com.metrolist.shared.generated.resources.retry_all
 import com.metrolist.shared.generated.resources.search
 import com.metrolist.shared.generated.resources.search_history_keyboard_hint
 import com.metrolist.shared.generated.resources.search_music
@@ -236,7 +237,6 @@ fun DesktopWindowScope.CustomTitleBar(
                 if (isMacOS) {
                     Spacer(Modifier.width(12.dp))
                 }
-                AccountMenuButton()
                 TopBarNavigationButtons(
                     canGoBack = canGoBack,
                     canGoForward = canGoForward,
@@ -270,6 +270,7 @@ fun DesktopWindowScope.CustomTitleBar(
                     PlaylistImportProgressIndicator()
                 }
                 ExpressiveDownloadIndicatorPill(colorScheme)
+                AccountMenuButton()
             },
         )
     }
@@ -329,7 +330,6 @@ fun DesktopWindowScope.TopBarWithPlayer(
             background = colorScheme.surfaceContainer,
             startSpacing = 4.dp,
             start = {
-                AccountMenuButton()
                 TopBarNavigationButtons(
                     canGoBack = canGoBack,
                     canGoForward = canGoForward,
@@ -688,6 +688,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
                     PlaylistImportProgressIndicator()
                 }
                 ExpressiveDownloadIndicatorPill(colorScheme)
+                AccountMenuButton()
             },
         )
     }
@@ -1352,7 +1353,7 @@ fun ExpressiveDownloadIndicatorPill(
                 modifier =
                     Modifier
                         .width(300.dp)
-                        .heightIn(max = 320.dp)
+                        .heightIn(max = 440.dp)
                         .background(colorScheme.surfaceContainerHigh, RoundedCornerShape(16.dp))
                         .border(1.dp, colorScheme.outlineVariant.copy(alpha = 0.5f), RoundedCornerShape(16.dp))
                         .padding(12.dp),
@@ -1395,6 +1396,46 @@ fun ExpressiveDownloadIndicatorPill(
                         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
                             Text(stringResource(label), style = MaterialTheme.typography.labelSmall, color = colorScheme.onSurfaceVariant)
                             Text(count.toString(), style = MaterialTheme.typography.labelSmall, color = colorScheme.onSurfaceVariant)
+                        }
+                    }
+
+                    if (summary.active > 0) {
+                        Surface(
+                            onClick = {
+                                DownloadManager.stopActiveDownloads()
+                                showMenu = false
+                            },
+                            shape = RoundedCornerShape(10.dp),
+                            color = colorScheme.errorContainer.copy(alpha = 0.85f),
+                            modifier = Modifier.fillMaxWidth().height(34.dp),
+                        ) {
+                            Row(
+                                modifier = Modifier.fillMaxSize(),
+                                horizontalArrangement = Arrangement.Center,
+                                verticalAlignment = Alignment.CenterVertically,
+                            ) {
+                                Icon(
+                                    MetrolistIcons.Default.Close,
+                                    contentDescription = null,
+                                    tint = colorScheme.onErrorContainer,
+                                    modifier = Modifier.size(14.dp),
+                                )
+                                Spacer(Modifier.width(6.dp))
+                                Text(
+                                    stringResource(Res.string.stop_downloading),
+                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
+                                    color = colorScheme.onErrorContainer,
+                                )
+                            }
+                        }
+                    }
+
+                    if (summary.failed > 0) {
+                        TextButton(
+                            onClick = { DownloadManager.retryAllFailedDownloads() },
+                            shapes = ButtonDefaults.shapes(),
+                        ) {
+                            Text(stringResource(Res.string.retry_all))
                         }
                     }
 
@@ -1475,37 +1516,6 @@ fun ExpressiveDownloadIndicatorPill(
                                         trackColor = colorScheme.primary.copy(alpha = 0.2f),
                                     )
                                 }
-                            }
-                        }
-                    }
-
-                    if (summary.active > 0) {
-                        Surface(
-                            onClick = {
-                                DownloadManager.stopActiveDownloads()
-                                showMenu = false
-                            },
-                            shape = RoundedCornerShape(10.dp),
-                            color = colorScheme.errorContainer.copy(alpha = 0.85f),
-                            modifier = Modifier.fillMaxWidth().height(34.dp),
-                        ) {
-                            Row(
-                                modifier = Modifier.fillMaxSize(),
-                                horizontalArrangement = Arrangement.Center,
-                                verticalAlignment = Alignment.CenterVertically,
-                            ) {
-                                Icon(
-                                    MetrolistIcons.Default.Close,
-                                    contentDescription = null,
-                                    tint = colorScheme.onErrorContainer,
-                                    modifier = Modifier.size(14.dp),
-                                )
-                                Spacer(Modifier.width(6.dp))
-                                Text(
-                                    stringResource(Res.string.stop_downloading),
-                                    style = MaterialTheme.typography.labelMedium.copy(fontWeight = FontWeight.Bold),
-                                    color = colorScheme.onErrorContainer,
-                                )
                             }
                         }
                     }

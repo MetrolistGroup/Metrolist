@@ -573,13 +573,6 @@ tasks.named<Test>("desktopTest") {
         inputs.property(flag, value)
         environment(flag, value.get())
     }
-    environment(
-        "XDG_DATA_HOME",
-        layout.buildDirectory
-            .dir("test-data/xdg")
-            .get()
-            .asFile.absolutePath,
-    )
 }
 
 compose.resources {
@@ -849,10 +842,23 @@ val generateBuildConfig =
                 "LYPRIO_HMAC_KEY must be a base64-encoded 32-byte key"
             }
         }
+        val sentryDsn =
+            providers
+                .gradleProperty("SENTRY_DSN")
+                .filter { it.isNotBlank() }
+                .orElse(providers.environmentVariable("SENTRY_DSN").filter { it.isNotBlank() })
+                .orElse(providers.provider { localProperties.getProperty("SENTRY_DSN").orEmpty() })
+                .get()
+                .trim()
+        // The Sentry SDKs throw on a malformed DSN when the app starts. Keep the value out of the build log.
+        require(sentryDsn.isEmpty() || sentryDsn.matches(Regex("""https?://\w+(:\w+)?@[\w.-]+(:\d+)?(/[\w.-]+)*/\d+"""))) {
+            "SENTRY_DSN is not a valid Sentry DSN"
+        }
         inputs.property("lastFmKey", buildsFoss.map { if (it) committedLastFmKey else lastFmKey })
         inputs.property("lastFmSecret", buildsFoss.map { if (it) committedLastFmSecret else lastFmSecret })
         inputs.property("lyprioBaseUrl", buildsFoss.map { if (it) "" else lyprioBaseUrl })
         inputs.property("lyprioHmacKey", buildsFoss.map { if (it) "" else lyprioHmacKey })
+        inputs.property("sentryDsn", buildsFoss.map { if (it) "" else sentryDsn })
         inputs.property("appVersion", appVersion)
         inputs.property("bundledLanguageTags", bundledLanguageTags.joinToString(","))
 
@@ -878,6 +884,7 @@ val generateBuildConfig =
                     const val LASTFM_SECRET = "${inputs.properties["lastFmSecret"]}"
                     const val LYPRIO_BASE_URL = "${inputs.properties["lyprioBaseUrl"]}"
                     const val LYPRIO_HMAC_KEY = "${inputs.properties["lyprioHmacKey"]}"
+                    const val SENTRY_DSN = "${inputs.properties["sentryDsn"]}"
                     const val APP_VERSION = "${inputs.properties["appVersion"]}"
                     const val BUNDLED_LANGUAGE_TAGS = "${inputs.properties["bundledLanguageTags"]}"
                     const val DEBUG = ${inputs.properties["debug"]}
@@ -1183,13 +1190,6 @@ val testServerWithoutReflection =
         val desktopTest = tasks.named<Test>("desktopTest").get()
         testClassesDirs = desktopTest.testClassesDirs
         classpath = desktopTest.classpath
-        environment(
-            "XDG_DATA_HOME",
-            layout.buildDirectory
-                .dir("test-data/no-reflect/xdg")
-                .get()
-                .asFile.absolutePath,
-        )
         systemProperty("metrolist.test.withoutReflection", "true")
         systemProperty("io.ktor.development", "true")
         filter {

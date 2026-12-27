@@ -77,11 +77,15 @@ internal class MobilePlayerPlatform(
     private val listenTogether: ListenTogetherManager,
     private val touchExplorationEnabled: Boolean,
     private val shareLyrics: @Composable (PlayerViewModel) -> ((String) -> Unit)?,
+    private val lyricsFilePicker: @Composable ((ByteArray?) -> Unit) -> () -> Unit,
     private val deviceConnect: DeviceConnectManager? = null,
     supportsCasting: Boolean,
 ) : PlayerPlatform {
     @Composable
     override fun lyricsShareAction(viewModel: PlayerViewModel): ((String) -> Unit)? = shareLyrics(viewModel)
+
+    @Composable
+    override fun rememberLyricsFilePicker(onPicked: (ByteArray?) -> Unit): () -> Unit = lyricsFilePicker(onPicked)
 
     override val supportsVideoPlayback = true
     override val supportsCasting = supportsCasting || deviceConnect != null
@@ -134,6 +138,7 @@ internal class MobilePlayerPlatform(
         cacheKey: String?,
         videoBytes: ByteArray?,
         clips: List<YouTubeCanvasClip>,
+        cropLetterbox: Boolean,
         playing: Boolean,
         onError: (() -> Unit)?,
         onReadyChanged: ((Boolean) -> Unit)?,

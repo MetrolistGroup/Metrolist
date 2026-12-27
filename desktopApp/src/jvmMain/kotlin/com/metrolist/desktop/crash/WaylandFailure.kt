@@ -10,6 +10,7 @@ import com.metrolist.shared.settings.Settings
 import com.sun.jna.Library
 import com.sun.jna.Native
 import com.sun.jna.Pointer
+import dev.nucleusframework.core.runtime.NucleusApp
 import kotlinx.coroutines.runBlocking
 import org.jetbrains.compose.resources.getString
 import java.io.File
@@ -78,6 +79,7 @@ internal object WaylandFailure {
         System.err.println(message)
         val gtk = Native.load("gtk-3", Gtk::class.java, mapOf(Library.OPTION_STRING_ENCODING to "UTF-8"))
         if (gtk.gtk_init_check(null, null) == 0) return
+        (flatpakId ?: NucleusApp.linuxDesktopEntryId)?.let(gtk::g_set_prgname)
         val dialog = gtk.gtk_message_dialog_new(null, 0, GTK_MESSAGE_ERROR, GTK_BUTTONS_CLOSE, "%s", message) ?: return
         gtk.gtk_window_set_title(dialog, runBlocking { getString(Res.string.app_name) })
         val _ = gtk.gtk_dialog_run(dialog)
@@ -90,6 +92,8 @@ internal object WaylandFailure {
             argc: Pointer?,
             argv: Pointer?,
         ): Int
+
+        fun g_set_prgname(prgname: String)
 
         fun gtk_message_dialog_new(
             parent: Pointer?,
