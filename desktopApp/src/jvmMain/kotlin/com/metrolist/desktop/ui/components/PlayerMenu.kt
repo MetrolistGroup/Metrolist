@@ -160,6 +160,7 @@ fun LyricsActionsMenuCard(
                     showEditDialog = false
                     onDismiss()
                 },
+                rememberFilePicker = { onPicked -> rememberLyricsFilePicker(onPicked) },
             )
         }
     }

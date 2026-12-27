@@ -6053,8 +6053,9 @@
     <string name="lyrics_editor_revert">Revert to provider lyrics</string>
     <string name="lyrics_editor_revert_message">Delete your lyrics and draft for this song? The provider lyrics will return.</string>
     <string name="lyrics_editor_export">Export/Copy as MLX JSON</string>
-    <string name="lyrics_editor_import">Import/Paste JSON or LRC</string>
-    <string name="lyrics_editor_import_error">Could not import these lyrics. Use MLX v2 JSON or LRC.</string>
+    <string name="lyrics_editor_import">Import TTML, LRC or JSON</string>
+    <string name="lyrics_editor_import_error">Could not import these lyrics. Use TTML, LRC or MLX v2 JSON.</string>
+    <string name="lyrics_editor_import_paste">Or paste lyrics</string>
     <string name="lyrics_editor_invalid_timestamp">Invalid timestamp on line %1$d. Use [mm:ss.cc]. Your draft is kept until you correct it.</string>
     <string name="lyrics_editor_save_error">Could not save your lyrics. Retry before leaving the editor.</string>
     <string name="lyrics_editor_limit_error">These lyrics exceed the supported size. Your draft is kept. Shorten it before exporting or syncing.</string>
