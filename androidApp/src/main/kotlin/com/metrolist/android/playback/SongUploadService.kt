@@ -158,13 +158,14 @@ class SongUploadService : Service() {
             val state = SongUploadQueue.state.value
             if (!state.isUploading) return
             SongUploadQueue.cancel()
-            failures += listOfNotNull(state.currentName, "${state.finished}/${state.total}").joinToString(" · ")
+            val name = state.currentName?.takeIf(String::isNotBlank)
+            failures += listOfNotNull(name, "${state.finished}/${state.total}").joinToString(" · ")
             notify(context, FAILURE_NOTIFICATION_ID, failureNotification(context))
         }
 
         private fun Context.uploadFile(uri: Uri) =
             SongUploadFile(
-                name = { displayName(uri) ?: uri.lastPathSegment?.substringAfterLast('/') ?: "upload" },
+                name = { displayName(uri) ?: uri.lastPathSegment?.substringAfterLast('/').orEmpty() },
                 length = { contentLength(uri) ?: 0L },
                 open = { requireNotNull(contentResolver.openInputStream(uri)).toByteReadChannel(Dispatchers.IO) },
             )

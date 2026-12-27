@@ -24,6 +24,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.koin.mp.KoinPlatform
+import kotlin.concurrent.Volatile
 
 /** A picked file. The queue reads its details off the main thread when its turn comes. */
 class SongUploadFile(
@@ -59,7 +60,7 @@ object SongUploadQueue {
         onResult: suspend (name: String, result: UploadSongResult) -> Unit,
     ) {
         if (files.isEmpty()) return
-        val account = UploadAccount.current()
+        val account = UploadAccount()
         _state.update { if (it.isUploading) it.copy(total = it.total + files.size) else State(total = files.size) }
         scope.launch {
             mutex.withLock {
@@ -121,31 +122,28 @@ object SongUploadQueue {
     }
 
     /** The account that was signed in when the files were picked. */
-    private class UploadAccount(
-        val dataSyncId: String,
-        val email: String,
-        val cookie: String,
-        val authUser: String,
-    ) {
-        // The app can fill in a missing data sync ID or email later without an account change.
-        fun isCurrent(): Boolean {
-            val current = current()
-            return authUser == current.authUser &&
-                when {
-                    dataSyncId.isNotBlank() -> dataSyncId == current.dataSyncId
-                    email.isNotBlank() -> email == current.email
-                    else -> cookie == current.cookie
-                }
-        }
+    private class UploadAccount {
+        @Volatile private var identity = Identity()
 
-        companion object {
-            fun current() =
-                UploadAccount(
-                    dataSyncId = Settings.shared.dataSyncId,
-                    email = Settings.shared.accountEmail,
-                    cookie = Settings.shared.innerTubeCookie,
-                    authUser = Settings.shared.innerTubeAuthUser,
-                )
+        // The app can fill in a missing data sync ID or email later. Keep them, so a later channel switch is noticed.
+        fun isCurrent(): Boolean {
+            val current = Identity()
+            val same =
+                identity.authUser == current.authUser &&
+                    when {
+                        identity.dataSyncId.isNotBlank() -> identity.dataSyncId == current.dataSyncId
+                        identity.email.isNotBlank() -> identity.email == current.email
+                        else -> identity.cookie == current.cookie
+                    }
+            if (same) identity = current
+            return same
         }
+    }
+
+    private class Identity {
+        val dataSyncId = Settings.shared.dataSyncId
+        val email = Settings.shared.accountEmail
+        val cookie = Settings.shared.innerTubeCookie
+        val authUser = Settings.shared.innerTubeAuthUser
     }
 }
