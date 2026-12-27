@@ -1164,12 +1164,12 @@ fun PlayerScreen(
 
     val platform = LocalPlayerPlatform.current
     val addToPlaylist = platform.rememberPlaylistAdder()
-    val displayedSongState = rememberUpdatedState(currentSong)
+    val actionableSongState = rememberUpdatedState(currentSong.takeIf { displaysPlayingSong })
     val playlistHaptics = rememberMetrolistHaptics()
     val addDisplayedSongToPlaylist: () -> Unit =
         remember(addToPlaylist, playlistHaptics) {
             {
-                displayedSongState.value?.let { song ->
+                actionableSongState.value?.let { song ->
                     playlistHaptics.perform(HapticEvent.PRESS)
                     addToPlaylist(listOf(song.toSongItem()))
                 }

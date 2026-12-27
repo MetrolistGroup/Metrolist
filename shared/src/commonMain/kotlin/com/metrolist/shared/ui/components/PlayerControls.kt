@@ -5,6 +5,7 @@ package com.metrolist.shared.ui.components
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.spring
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
@@ -958,25 +959,30 @@ fun PlayerLikeShareButtons(
             if (onAddToPlaylist != null) {
                 customItem(
                     buttonGroupContent = {
-                        PlayerGroupToggleButton(
-                            checked = false,
-                            onCheckedChange = { onAddToPlaylist() },
-                            leading = isTv,
-                            trailing = false,
-                            height = groupHeight,
+                        // An action, not a toggle, so screen readers do not announce a checked state.
+                        val addShape = playerGroupButtonShapes(leading = isTv, trailing = false).shape
+                        Surface(
+                            shape = addShape,
+                            color = playerInactiveControlContainerColor(),
+                            contentColor = playerControlContentColor(),
                             modifier =
                                 Modifier
-                                    .width(buttonWidth)
-                                    .tvFocusHighlight(
-                                        playerGroupButtonShapes(leading = isTv, trailing = false).shape,
-                                        scale = 1f,
-                                    ).semantics { contentDescription = addToPlaylistDesc },
+                                    .size(width = buttonWidth, height = groupHeight)
+                                    .clip(addShape)
+                                    .clickable(role = Role.Button, onClick = onAddToPlaylist)
+                                    .tvFocusHighlight(addShape, scale = 1f)
+                                    .semantics { contentDescription = addToPlaylistDesc },
                         ) {
-                            Icon(
-                                MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
-                                contentDescription = null,
-                                modifier = Modifier.size(iconSize),
-                            )
+                            Box(
+                                contentAlignment = Alignment.Center,
+                                modifier = Modifier.fillMaxSize(),
+                            ) {
+                                Icon(
+                                    MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                                    contentDescription = null,
+                                    modifier = Modifier.size(iconSize),
+                                )
+                            }
                         }
                     },
                     menuContent = { menuState ->

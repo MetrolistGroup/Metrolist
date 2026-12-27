@@ -693,12 +693,12 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                         title = stringResource(Res.string.show_player_collapse_button),
                         checked = settings.showPlayerCollapseButton,
                     ) { settings.showPlayerCollapseButton = it }
-                    switch(
-                        id = "showPlayerAddToPlaylistButton",
-                        title = stringResource(Res.string.show_player_add_to_playlist_button),
-                        checked = settings.showPlayerAddToPlaylistButton,
-                    ) { settings.showPlayerAddToPlaylistButton = it }
                 }
+                switch(
+                    id = "showPlayerAddToPlaylistButton",
+                    title = stringResource(Res.string.show_player_add_to_playlist_button),
+                    checked = settings.showPlayerAddToPlaylistButton,
+                ) { settings.showPlayerAddToPlaylistButton = it }
                 switch(
                     id = "showPlayerCastButton",
                     title = stringResource(Res.string.show_player_cast_button),

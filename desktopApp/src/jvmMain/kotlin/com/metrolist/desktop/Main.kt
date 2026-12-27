@@ -248,6 +248,7 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.LocalDownloadedSongIds
+import com.metrolist.shared.ui.components.LocalPlayerAddToPlaylist
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.PlaylistCollaborationDialogs
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
@@ -755,6 +756,10 @@ private fun DesktopWindowScope.ThemeWindowBackground(color: Color) {
             layer.canvas.background = background
         }
     }
+}
+
+private val addCurrentTrackToPlaylist: () -> Unit = {
+    PlayerState.currentTrack?.let { PlayerState.showAddToPlaylistSong = it }
 }
 
 private val isShuttingDown = AtomicBoolean(false)
@@ -1964,7 +1969,11 @@ private fun runDesktopApp(args: Array<String>) {
                             darkTheme = areWeInDarkMode.value,
                             state = windowState,
                         ) { _, contentInset, onMaximized, toggleFullscreen ->
-                            CompositionLocalProvider(LocalCaptionBarInsets provides contentInset) {
+                            CompositionLocalProvider(
+                                LocalCaptionBarInsets provides contentInset,
+                                LocalPlayerAddToPlaylist provides
+                                    addCurrentTrackToPlaylist.takeIf { Settings.shared.showPlayerAddToPlaylistButton },
+                            ) {
                                 App(
                                     navigator = navigator,
                                     playbackController = appPlaybackController,
