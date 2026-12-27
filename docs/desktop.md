@@ -174,6 +174,10 @@ The Arch recipe is in [`aur/`](../aur/). `make aur-install` builds from the loca
 
 Windows login uses `metro-wv2-helper`. With the .NET SDK selected by `metro-wv2-helper/global.json`, run `metro-wv2-helper/build_helper.bat`. It copies the self-contained x64 helper into desktop resources. Run `dotnet run --project metro-wv2-helper/tests/LoginCompletion.Tests.csproj` for backend checks.
 
+The helper turns off [Device Bound Session Credentials](https://developer.chrome.com/docs/web-platform/device-bound-session-credentials) in WebView2, which are on by default on Windows. They tie short-lived login cookies to a key that only that browser can use. Metrolist closes the browser after login and sends the cookies itself, so it could not renew them. Cookies pasted into Token login from Chrome or Edge on Windows can be bound this way and expire early.
+
+For a sign-in that ends early, compare `Credentials saved`, `DesktopAuth: Restore` and `YouTube refused the session twice` in `app.log`. They record the time, the reason and which login cookies were present, without values.
+
 The built helper is gitignored. `generateLoginHelperChecksum` records its SHA-256 when it is present during packaging.
 
 ### macOS package verification
@@ -241,7 +245,7 @@ At startup, `PortableMode` looks for `portable.txt` next to the launcher: the Ap
 
 `shared/src/desktopMain/kotlin/com/metrolist/shared/settings/PlatformSettings.desktop.kt` owns settings persistence. Public preferences use `$XDG_CONFIG_HOME/metrolist/settings.properties`, defaulting to `~/.config/metrolist/settings.properties`. A complete pending snapshot takes precedence after failed replacement. See [corrupt-file recovery](crash-recovery.md#settings-recovery).
 
-Windows protects credentials with DPAPI. macOS uses AES-GCM with a Keychain key. An unavailable Keychain is retried; never replace an existing encrypted file with plaintext. Authentication failure preserves a unique encrypted backup. Only the original key can decrypt it.
+Windows protects credentials with DPAPI. A failed read is retried for 300 ms. If the file still cannot be opened, Metrolist leaves it untouched, blocks writes to it and starts signed out until the next launch. macOS uses AES-GCM with a Keychain key. An unavailable Keychain is retried; never replace an existing encrypted file with plaintext. Authentication failure preserves a unique encrypted backup. Only the original key can decrypt it.
 
 Linux uses the credential backend selected by libsecret. Inside Flatpak, the Secret portal can select an encrypted app keyring file. Reads, writes and verification use that backend without querying the host Secret Service. When libsecret selects Secret Service, duplicate selection and collection locking checks still apply. Missing tools, locked collections, timeouts and failed reads leave recovery pending. They do not imply sign-out. The account menu explains that a running, unlocked keyring and the package providing `secret-tool` are needed instead of showing an indefinite loading indicator. Recovery retries automatically without restart.
 

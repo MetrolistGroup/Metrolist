@@ -1,6 +1,7 @@
 package com.metrolist.shared.auth
 
 import com.metrolist.innertubex.InnerTube
+import com.metrolist.innertubex.utils.parseCookieString
 import com.metrolist.shared.api.MusicMembership
 import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
 import com.metrolist.shared.constants.DelegatedSessionIdKey
@@ -27,6 +28,13 @@ object YouTubeSessionState {
     fun dismissExpiredSessionNotice() {
         _showExpiredSessionNotice.value = false
     }
+}
+
+/** Describes login cookies for the log without their values, to tell an expired sign-in from an incomplete one. */
+internal fun String.sessionCookieSummary(): String {
+    val names = parseCookieString(this).filterValues(String::isNotBlank).keys
+    return listOf("SID", "SAPISID", "__Secure-1PSIDTS", "__Secure-3PSIDTS")
+        .joinToString(prefix = "cookies=${names.size} ", separator = " ") { "$it=${it in names}" }
 }
 
 internal fun isExpiredYouTubeSessionResponse(

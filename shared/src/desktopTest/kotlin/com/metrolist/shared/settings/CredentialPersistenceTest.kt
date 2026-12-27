@@ -3,6 +3,7 @@ package com.metrolist.shared.settings
 import com.metrolist.shared.utils.OsUtil
 import org.junit.Assume.assumeTrue
 import java.io.File
+import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.StandardWatchEventKinds.ENTRY_CREATE
 import java.util.Properties
@@ -330,6 +331,26 @@ class CredentialPersistenceTest {
             val backups = directory.listFiles()!!.filter { it.extension == "bak" }
             assertEquals(2, backups.size)
             backups.forEach { assertContentEquals(original, it.readBytes()) }
+        } finally {
+            directory.deleteRecursively()
+        }
+    }
+
+    @Test
+    fun lockedWindowsCredentialFileIsNeverReplaced() {
+        val directory = createTempDirectory("metrolist-windows-locked").toFile()
+        try {
+            val file = File(directory, "secrets.properties").apply { writeText("innerTubeCookie=saved") }
+            var failures = 1
+            val read = { target: File -> if (failures-- > 0) throw IOException("locked") else target.readBytes() }
+            assertEquals("saved", WindowsEncryptedSecretStore(file, { it }, { it }, read).get("innerTubeCookie"))
+
+            failures = Int.MAX_VALUE
+            val locked = WindowsEncryptedSecretStore(file, { it }, { it }, read)
+            locked.put("visitorData", "new")
+            assertFailsWith<IllegalStateException> { locked.flush() }
+            assertEquals("innerTubeCookie=saved", file.readText())
+            assertEquals(listOf(file.name), directory.list()!!.toList())
         } finally {
             directory.deleteRecursively()
         }

@@ -40,12 +40,12 @@ import com.metrolist.shared.api.musicvideo.parseAllMusicVideoCounterparts
 import com.metrolist.shared.api.musicvideo.parseMusicVideoCounterpart
 import com.metrolist.shared.auth.YouTubeSessionState
 import com.metrolist.shared.auth.YouTubeSyncState
-import com.metrolist.shared.auth.invalidateYouTubeSession
 import com.metrolist.shared.auth.invalidateYouTubeSessionIfCurrent
 import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.isExpiredYouTubeSessionResponse
 import com.metrolist.shared.auth.isVisitorPublicationOf
 import com.metrolist.shared.auth.saveMusicMembership
+import com.metrolist.shared.auth.sessionCookieSummary
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.OfflineSongAvailability
 import com.metrolist.shared.db.cachedRemotePlaylistSections
@@ -118,6 +118,9 @@ import io.ktor.client.plugins.ResponseException
 import io.ktor.client.request.get
 import io.ktor.client.statement.HttpResponse
 import io.ktor.client.statement.bodyAsChannel
+import io.ktor.http.ContentType
+import io.ktor.http.HttpStatusCode
+import io.ktor.http.contentType
 import io.ktor.http.isSuccess
 import io.ktor.utils.io.ByteReadChannel
 import io.ktor.utils.io.cancel
@@ -339,7 +342,7 @@ class YouTubeRepository(
     private val playlistEdits =
         YouTubePlaylistEdits(
             innerTube,
-            { invalidateExpiredSession(it) },
+            { recheckRejectedAuthentication(it) },
             { playlistId, songId -> playlistContainsSong(playlistId, songId, allowOfflineFallback = false) },
             ::onPlaylistNotFound,
             playlistMembership,
@@ -368,43 +371,21 @@ class YouTubeRepository(
             }
         }
         return try {
-            var httpResponse = innerTube.accountMenu(YouTubeClient.WEB_REMIX)
-            requireCurrentSession(requestSession)
-            if (isExpiredYouTubeSessionResponse(
-                    httpResponse.status.value,
-                    innerTube.hasSapCookieAuth(requestSession),
-                    forbiddenExpiresSession = true,
-                )
-            ) {
-                httpResponse.bodyAsChannel().cancel()
+            var menu = readAccountMenu(requestSession)
+            if (menu.rejection != null) {
                 delay(1.seconds)
                 requireCurrentSession(requestSession)
-                httpResponse = innerTube.accountMenu(YouTubeClient.WEB_REMIX)
-                requireCurrentSession(requestSession)
-                if (isExpiredYouTubeSessionResponse(
-                        httpResponse.status.value,
-                        innerTube.hasSapCookieAuth(requestSession),
-                        forbiddenExpiresSession = true,
-                    )
-                ) {
-                    invalidateExpiredSession(requestSession, publishExpiredSessionNotice)
+                menu = readAccountMenu(requestSession)
+            }
+            menu.rejection?.let { reason ->
+                expireSession(requestSession, reason, publishExpiredSessionNotice)
+                return null
+            }
+            val raw =
+                menu.body ?: run {
+                    failed()
                     return null
                 }
-            }
-            YtLogger.w(
-                TAG,
-                "Account menu status=${httpResponse.status.value} authUser=${requestSession.authUser} " +
-                    "hasDataSyncId=${!requestSession.dataSyncId.isNullOrBlank()}",
-            )
-            if (!httpResponse.status.isSuccess()) {
-                failed()
-                return null
-            }
-            val raw = httpResponse.bodyAsTextLimited(SMALL_RESPONSE_LIMIT)
-            if (innerTube.hasSapCookieAuth(requestSession) && repositoryJson.parseToJsonElement(raw).jsonObject.isYouTubeLoggedOut()) {
-                invalidateExpiredSession(requestSession, publishExpiredSessionNotice)
-                return null
-            }
             val (info, membership) = withContext(responseDecodeDispatcher) { parseAccountInfoResponse(raw) to parseMusicMembership(raw) }
             if (innerTube.sessionSnapshot() != requestSession) throw CancellationException("YouTube session changed")
             if (info != null) {
@@ -427,6 +408,35 @@ class YouTubeRepository(
         }
     }
 
+    /** [rejection] says how YouTube refused the credentials; a null [body] without it means the check was inconclusive. */
+    private class AccountMenu(
+        val body: String?,
+        val rejection: String?,
+    )
+
+    private suspend fun readAccountMenu(session: InnerTube.SessionSnapshot): AccountMenu {
+        val response = innerTube.accountMenu(YouTubeClient.WEB_REMIX)
+        requireCurrentSession(session)
+        val status = response.status
+        // Google blocks a network address with an HTML 403 page, which says nothing about the account.
+        val addressBlocked = status == HttpStatusCode.Forbidden && response.contentType()?.match(ContentType.Text.Html) == true
+        YtLogger.w(
+            TAG,
+            "Account menu status=${status.value} addressBlocked=$addressBlocked authUser=${session.authUser} " +
+                "hasDataSyncId=${!session.dataSyncId.isNullOrBlank()}",
+        )
+        val authenticated = innerTube.hasSapCookieAuth(session)
+        if (!status.isSuccess()) {
+            response.bodyAsChannel().cancel()
+            val rejected =
+                !addressBlocked && isExpiredYouTubeSessionResponse(status.value, authenticated, forbiddenExpiresSession = true)
+            return AccountMenu(body = null, rejection = "HTTP ${status.value}".takeIf { rejected })
+        }
+        val body = response.bodyAsTextLimited(SMALL_RESPONSE_LIMIT)
+        val signedOut = authenticated && repositoryJson.parseToJsonElement(body).jsonObject.isYouTubeLoggedOut()
+        return AccountMenu(body, rejection = "signed-out response".takeIf { signedOut })
+    }
+
     suspend fun getAccountsList(publishExpiredSessionNotice: Boolean = true): List<AccountsListResponse.Account> {
         var status: Int? = null
         val requestSession = innerTube.sessionSnapshot()
@@ -439,7 +449,7 @@ class YouTubeRepository(
             if (!httpResponse.status.isSuccess()) {
                 httpResponse.bodyAsChannel().cancel()
                 if (isExpiredYouTubeSessionResponse(status, innerTube.hasSapCookieAuth(responseSession))) {
-                    invalidateExpiredSession(responseSession, publishExpiredSessionNotice)
+                    recheckRejectedAuthentication(responseSession, publishExpiredSessionNotice)
                 }
                 return emptyList()
             }
@@ -486,22 +496,16 @@ class YouTubeRepository(
         return current
     }
 
-    private fun invalidateExpiredSession(
-        expectedSession: InnerTube.SessionSnapshot? = null,
-        publishExpiredSessionNotice: Boolean = true,
+    private fun expireSession(
+        session: InnerTube.SessionSnapshot,
+        reason: String,
+        publishExpiredSessionNotice: Boolean,
     ) {
-        YtLogger.w(TAG, "YouTube session appears expired (401/403 received). Invalidating...")
-        val invalidated =
-            if (expectedSession == null) {
-                invalidateYouTubeSession(innerTube)
-                true
-            } else {
-                invalidateYouTubeSessionIfCurrent(innerTube, expectedSession)
-            }
-        if (!invalidated) return
+        YtLogger.w(TAG, "YouTube refused the session twice reason=$reason ${session.cookie.orEmpty().sessionCookieSummary()}")
+        if (!invalidateYouTubeSessionIfCurrent(innerTube, session)) return
         lastAccountInfo = null
         if (publishExpiredSessionNotice) {
-            YtLogger.w(TAG, "YouTube session successfully invalidated; prompting user for re-login")
+            YtLogger.w(TAG, "YouTube session ended; prompting user for re-login")
             YouTubeSessionState.notifyExpiredSession()
         }
     }
@@ -557,12 +561,16 @@ class YouTubeRepository(
             }
         }
 
-    private suspend fun recheckRejectedAuthentication(session: InnerTube.SessionSnapshot) {
+    // Only the account menu decides that a session is over. One endpoint can answer 401 while the account still works.
+    private suspend fun recheckRejectedAuthentication(
+        session: InnerTube.SessionSnapshot,
+        publishExpiredSessionNotice: Boolean = true,
+    ) {
         requireCurrentSession(session)
-        getAccountInfo()
+        getAccountInfo(publishExpiredSessionNotice)
     }
 
-    private val browseOperations = YouTubeBrowseOperations(innerTube, ::recheckRejectedAuthentication)
+    private val browseOperations = YouTubeBrowseOperations(innerTube) { recheckRejectedAuthentication(it) }
 
     suspend fun getHomePageData(
         params: String? = null,
@@ -994,7 +1002,7 @@ class YouTubeRepository(
                     innerTube,
                     requestSession,
                     voteRevision,
-                    onAuthenticationRejected = ::recheckRejectedAuthentication,
+                    onAuthenticationRejected = { recheckRejectedAuthentication(it) },
                 )
             val parsed = parseBrowseResponse(response, classifyPlaylistSuggestions = true)
             val sections = YouTubePlaylistParser.parsePlaylistSections(response, parsed, playlistId)
@@ -1235,7 +1243,7 @@ class YouTubeRepository(
                     innerTube,
                     page.session,
                     voteRevision,
-                    onAuthenticationRejected = ::recheckRejectedAuthentication,
+                    onAuthenticationRejected = { recheckRejectedAuthentication(it) },
                 ),
                 classifyPlaylistSuggestions = true,
             )
@@ -2226,15 +2234,15 @@ class YouTubeRepository(
                 request(requestSession)
             } catch (error: ResponseException) {
                 if (isExpiredYouTubeSessionResponse(error.response.status.value, hasAuthenticatedSession = true)) {
-                    invalidateExpiredSession(requestSession)
-                    return false
+                    recheckRejectedAuthentication(requestSession)
+                    if (innerTube.sessionSnapshot() != requestSession) return false
                 }
                 throw error
             }
         if (innerTube.sessionSnapshot() != requestSession) throw CancellationException("YouTube session changed")
         if (isExpiredYouTubeSessionResponse(response.status.value, hasAuthenticatedSession = true)) {
-            invalidateExpiredSession(requestSession)
-            return false
+            recheckRejectedAuthentication(requestSession)
+            if (innerTube.sessionSnapshot() != requestSession) return false
         }
         check(response.status.isSuccess()) { "Song vote failed with HTTP ${response.status.value}" }
         return true
@@ -2596,7 +2604,7 @@ class YouTubeRepository(
                         innerTube.hasSapCookieAuth(requestSession),
                     )
                 ) {
-                    invalidateExpiredSession(requestSession)
+                    recheckRejectedAuthentication(requestSession)
                     throw YouTubeSessionExpiredException()
                 }
                 requireCurrentSession(requestSession)
@@ -2614,7 +2622,7 @@ class YouTubeRepository(
                 innerTube.hasSapCookieAuth(requestSession),
             )
         ) {
-            invalidateExpiredSession(requestSession)
+            recheckRejectedAuthentication(requestSession)
             throw YouTubeSessionExpiredException()
         }
         if (!response.status.isSuccess()) return null
