@@ -16,6 +16,17 @@ import kotlinx.serialization.json.longOrNull
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
+private val artistBrackets = listOf("\\(.*\\)", "（.*）").map(::Regex)
+private val titleBrackets =
+    artistBrackets + listOf("「.*」", "『.*』", "<.*>", "《.*》", "〈.*〉", "＜.*＞").map(::Regex)
+private val creditLineRegex =
+    Regex(
+        "^(?:作词|作曲|词|曲|编曲|制作人|词曲|填词|混音|录音|监制|Lyrics|Composer|Composed by|Written by|Arranger|Producer)\\s*[:：]",
+        RegexOption.IGNORE_CASE,
+    )
+
+private fun String.without(patterns: List<Regex>) = patterns.fold(this) { text, pattern -> text.replace(pattern, "") }
+
 class KuGouLyricsProvider(
     private val httpClient: HttpClient,
 ) {
@@ -126,14 +137,7 @@ class KuGouLyricsProvider(
 
     private fun normalizeTitle(title: String) =
         title
-            .replace(Regex("\\(.*\\)"), "")
-            .replace(Regex("（.*）"), "")
-            .replace(Regex("「.*」"), "")
-            .replace(Regex("『.*』"), "")
-            .replace(Regex("<.*>"), "")
-            .replace(Regex("《.*》"), "")
-            .replace(Regex("〈.*〉"), "")
-            .replace(Regex("＜.*＞"), "")
+            .without(titleBrackets)
             .trim()
 
     private fun normalizeArtist(artist: String) =
@@ -142,21 +146,14 @@ class KuGouLyricsProvider(
             .replace(" & ", "、")
             .replace(".", "")
             .replace("和", "、")
-            .replace(Regex("\\(.*\\)"), "")
-            .replace(Regex("（.*）"), "")
+            .without(artistBrackets)
             .trim()
 
-    private fun String.normalize(): String {
-        val credits =
-            Regex(
-                "^(?:作词|作曲|词|曲|编曲|制作人|词曲|填词|混音|录音|监制|Lyrics|Composer|Composed by|Written by|Arranger|Producer)\\s*[:：]",
-                RegexOption.IGNORE_CASE,
-            )
-        return lineSequence()
+    private fun String.normalize(): String =
+        lineSequence()
             .filter { it.contains(lrcTimestampRegex) }
-            .filterNot { credits.containsMatchIn(it.replace(lrcTimestampRegex, "").trim()) }
+            .filterNot { creditLineRegex.containsMatchIn(it.replace(lrcTimestampRegex, "").trim()) }
             .joinToString("\n")
-    }
 }
 
 data class Keyword(

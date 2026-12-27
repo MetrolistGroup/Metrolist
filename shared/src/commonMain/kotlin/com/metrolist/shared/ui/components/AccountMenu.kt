@@ -80,14 +80,18 @@ import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.integrations
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.menu_history
+import com.metrolist.shared.generated.resources.offline_mode
 import com.metrolist.shared.generated.resources.settings
 import com.metrolist.shared.generated.resources.statistics
 import com.metrolist.shared.generated.resources.switch_youtube_channel
+import com.metrolist.shared.settings.OfflineMode
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.settings.SettingsNavigationRow
+import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.rememberCopyAppDiagnostics
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import com.metrolist.shared.ui.utils.toPolygonShape
@@ -238,6 +242,7 @@ internal fun AccountMenuContent(
 ) {
     val colorScheme = MaterialTheme.colorScheme
     var showLogoutDialog by remember { mutableStateOf(false) }
+    var showOfflineModeDialog by remember { mutableStateOf(false) }
     val showHistory = onNavigateToHistory != null
     val statisticsVisible = showStatistics && onNavigateToStatistics != null
     val copyDiagnostics = rememberCopyAppDiagnostics(isSignedIn = isSignedIn)
@@ -272,9 +277,14 @@ internal fun AccountMenuContent(
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
                         .then(focusModifier(tokenShape))
+                        .focusOutline(tokenShape)
                         .clip(tokenShape)
                         .background(colorScheme.surfaceContainer)
-                        .clickable(interactionSource = tokenInteraction, indication = ripple(), role = Role.Button) {
+                        .clickable(
+                            interactionSource = tokenInteraction,
+                            indication = ripple(enableFocusIndication = false),
+                            role = Role.Button,
+                        ) {
                             onDismiss(onTokenLogin)
                         }.padding(horizontal = 16.dp, vertical = 12.dp),
                 horizontalArrangement = Arrangement.spacedBy(12.dp),
@@ -294,6 +304,22 @@ internal fun AccountMenuContent(
                     color = colorScheme.onSurfaceVariant,
                 )
             }
+        }
+
+        AccountMenuGroup(Modifier.expressiveEntrance(1)) {
+            val offlineMode = Settings.shared.offlineMode
+            SettingsNavigationRow(
+                title = stringResource(Res.string.offline_mode),
+                subtitle = stringResource(offlineMode.label()).takeUnless { offlineMode == OfflineMode.OFF },
+                icon = MetrolistIcons.Outlined.CloudOff,
+                iconSize = 28.dp,
+                iconTint = colorScheme.primary,
+                trailingContent = null,
+                first = true,
+                last = true,
+                onClick = { showOfflineModeDialog = true },
+                focusModifier = focusModifier,
+            )
         }
 
         if (showHistory || statisticsVisible) {
@@ -385,6 +411,9 @@ internal fun AccountMenuContent(
         }
     }
 
+    PopupVisibility(visible = showOfflineModeDialog) {
+        OfflineModeDialog(onDismiss = { showOfflineModeDialog = false })
+    }
     PopupVisibility(visible = showLogoutDialog) {
         AlertDialog(
             onDismissRequest = { showLogoutDialog = false },
@@ -492,10 +521,13 @@ private fun AccountMenuHero(
         modifier =
             modifier
                 .fillMaxWidth()
+                .then(initialFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
                 .then(focusModifier(heroShape))
+                .focusOutline(heroShape)
                 .clip(heroShape)
                 .background(colorScheme.surfaceContainer)
-                .clickable(interactionSource = interactionSource, indication = ripple(), onClick = onClick)
+                .tvRowActions()
+                .clickable(interactionSource = interactionSource, indication = ripple(enableFocusIndication = false), onClick = onClick)
                 .padding(start = 16.dp, top = 16.dp, bottom = 16.dp, end = if (isSignedIn) 4.dp else 16.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
@@ -503,7 +535,8 @@ private fun AccountMenuHero(
             modifier =
                 Modifier
                     .size(64.dp)
-                    .then(initialFocusRequester?.let { Modifier.focusRequester(it) } ?: Modifier)
+                    // Signed out, the avatar does the same as the row around it.
+                    .focusProperties { canFocus = isSignedIn }
                     .then(focusModifier(avatarShape))
                     .clip(avatarShape)
                     .clickable(role = Role.Button, onClickLabel = avatarAction, onClick = onAvatarClick)

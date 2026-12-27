@@ -161,6 +161,8 @@ private fun YTItem.withLibraryMetadata(local: YTItem?): YTItem =
 
         this is PlaylistItem && local is PlaylistItem -> {
             copy(
+                // Every refresh stores the remote name, so a different stored name is from a later rename.
+                title = local.title,
                 thumbnail = local.customThumbnail ?: thumbnail ?: local.thumbnail,
                 isLocal = local.isLocal,
                 artworkThumbnails = local.artworkThumbnails,
@@ -279,7 +281,11 @@ class LibraryViewModel(
     private var cachedBookmarkSnapshot = LibraryBookmarkMutations.capture()
 
     fun setActive(active: Boolean) {
+        val wasActive = localActive.value
         localActive.value = active
+        if (active && !wasActive && PlaybackNetworkStateStore.current.connected && repository.canManagePlaylists()) {
+            refresh(force = false)
+        }
         if (!active) {
             searchPageJob?.cancel()
             loadedSearchRequest = null
@@ -514,8 +520,6 @@ class LibraryViewModel(
         force: Boolean,
         retryAttempt: Int,
     ) {
-        syncRetryJob?.cancel()
-        syncRetryJob = null
         val accountKey = currentLibraryAccountKey()
         val pageId = currentLibraryPageId()
         // A retry before the first complete sync is still on the same account.
@@ -540,7 +544,11 @@ class LibraryViewModel(
             }
         }
         if (refreshInProgress) {
-            if (force || accountChanged) pendingRefresh = true
+            if (force || accountChanged) {
+                syncRetryJob?.cancel()
+                syncRetryJob = null
+                pendingRefresh = true
+            }
             return
         }
         if (!force && !accountChanged && Settings.shared.lastLibraryRefreshAccount == accountKey &&
@@ -548,6 +556,8 @@ class LibraryViewModel(
         ) {
             return
         }
+        syncRetryJob?.cancel()
+        syncRetryJob = null
         refreshInProgress = true
         val generation = ++refreshGeneration
 
@@ -705,9 +715,23 @@ class LibraryViewModel(
                             val savedPlaylists =
                                 loadLocalItems(db, setOf(LocalLibraryCollection.PLAYLISTS), groupDownloads = false)
                                     .filterIsInstance<PlaylistItem>()
-                            db.repairRemotePlaylistMembership(repository, savedPlaylists) {
-                                isCurrentRefresh()
-                            }
+                            val currentRemotePlaylistIds =
+                                if (canReconcile) {
+                                    musicItems.filterIsInstance<PlaylistItem>().mapTo(mutableSetOf()) { it.id.removePrefix("VL") }
+                                } else {
+                                    emptySet()
+                                }
+                            db.repairRemotePlaylistMembership(
+                                repository,
+                                savedPlaylists,
+                                currentRemotePlaylistIds,
+                                remotePlaylistIdsComplete = canReconcile && musicResult.complete,
+                                retryCurrentSession = {
+                                    if (currentLibraryAccountKey() == accountKey && currentLibraryPageId() == pageId) {
+                                        refresh(force = true)
+                                    }
+                                },
+                            ) { isCurrentRefresh() }
                         }
                     }
             } catch (e: CancellationException) {

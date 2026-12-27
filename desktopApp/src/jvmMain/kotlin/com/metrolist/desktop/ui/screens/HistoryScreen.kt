@@ -13,6 +13,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.history.HistoryScreenState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.components.SongContextMenu
+import com.metrolist.desktop.ui.layouts.LayoutUtils
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.delete_failed
@@ -49,6 +50,7 @@ fun HistoryScreen() {
     }
     LaunchedEffect(
         state.refreshKey,
+        LayoutUtils.contentRefreshKey,
         state.debouncedQuery,
         state.sortMode,
         state.sortDirection,
@@ -110,7 +112,6 @@ fun HistoryScreen() {
             state.deleteEntries(ids.mapTo(mutableSetOf(), String::toLong), alsoRemote, scope)
         },
         formatMonth = { formatHistoryMonth(it) },
-        selectionBottomPadding = 0.dp,
         contentPadding = PaddingValues(bottom = 100.dp),
     )
     menuSong?.let { song ->

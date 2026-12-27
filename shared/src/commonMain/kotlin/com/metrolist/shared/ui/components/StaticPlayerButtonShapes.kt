@@ -22,6 +22,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.player.asStaticShape
+import com.metrolist.shared.ui.theme.morphSafe
 
 internal fun ToggleButtonShapes.withStaticCorners(): ToggleButtonShapes =
     copy(
@@ -59,7 +60,7 @@ internal fun playerGroupButtonShapes(
         else -> {
             ButtonGroupDefaults.connectedMiddleButtonShapes()
         }
-    }
+    }.morphSafe()
 
 /** Width of an icon-only button in a player group of the given height. */
 internal fun playerGroupButtonWidth(height: Dp): Dp = height + 8.dp

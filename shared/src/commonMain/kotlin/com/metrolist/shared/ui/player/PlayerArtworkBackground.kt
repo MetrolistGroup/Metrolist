@@ -14,7 +14,6 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.rememberTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -58,7 +57,6 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
-import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.Outline
 import androidx.compose.ui.graphics.Shape
@@ -66,8 +64,10 @@ import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.luminance
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.layout
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
@@ -81,12 +81,13 @@ import coil3.request.SuccessResult
 import coil3.size.Scale
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.settings.PlayerBackgroundStyle
+import com.metrolist.shared.ui.components.ArtworkCropRect
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.LiquidBackground
+import com.metrolist.shared.ui.components.LocalDecorativeAnimationInterval
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
 import com.metrolist.shared.ui.components.PrefetchPlayerArtwork
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.components.lyrics.lyricsContrastScrimAlpha
 import com.metrolist.shared.ui.components.playbackAnimationDelayMillis
 import com.metrolist.shared.ui.components.playbackAnimationOrigin
 import com.metrolist.shared.ui.utils.artworkHorizontalProgressiveBlur
@@ -164,7 +165,6 @@ internal fun LyricsPlayerBackground(
                 PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade) { currentUrl ->
                     PlayerBlurredArtworkBackground(
                         thumbnailUrl = currentUrl,
-                        alpha = alpha,
                     )
                 }
             } else {
@@ -221,7 +221,6 @@ internal fun LyricsPlayerBackground(
                     artworkUrl = thumbnailUrl,
                     modifier = Modifier.fillMaxSize().alpha(alpha),
                     animate = LocalPlayerBackgroundAnimating.current,
-                    isLyricsVisible = true,
                 )
             } else {
                 Box(
@@ -239,7 +238,6 @@ internal fun LyricsPlayerBackground(
 @Composable
 internal fun PlayerBlurredArtworkBackground(
     thumbnailUrl: String,
-    alpha: Float,
     isLyricsVisible: Boolean = true,
 ) {
     val density = LocalDensity.current
@@ -261,7 +259,6 @@ fun PlayerFullscreenArtworkBackground(
     playerBackground: PlayerBackgroundStyle,
     backgroundColor: Color,
     gradientColors: List<Color>,
-    isLandscape: Boolean,
     active: Boolean,
     textBounds: Rect?,
     canvasKey: Pair<String, String>?,
@@ -276,8 +273,7 @@ fun PlayerFullscreenArtworkBackground(
             gradientColorStops = playerGradientStops(gradientColors),
             alpha = 1f,
             transitionBounds = null,
-            isLandscape = isLandscape,
-            controlsBesideArtwork = isLandscape,
+            isLandscape = false,
             textBounds = textBounds,
             canvasKey = canvasKey,
             canvasReady = canvasReady,
@@ -310,7 +306,6 @@ internal fun FullscreenThumbnailBackground(
     artworkCrossfade: PlayerArtworkCrossfade = PlayerArtworkCrossfade(),
     snapTransition: Boolean = false,
     textBounds: Rect? = null,
-    favoriteBounds: Rect? = null,
 ) {
     if (isLandscape) {
         LandscapeFullscreenThumbnailBackground(
@@ -337,36 +332,18 @@ internal fun FullscreenThumbnailBackground(
     }
 
     var coverReady by remember(thumbnailUrl, animatedCoverUrl) { mutableStateOf(false) }
-    var canvasFrame by remember(animatedCoverUrl, canvasKey, canvasContent != null) { mutableStateOf<ImageBitmap?>(null) }
-    // Reading the bitmap here would recompose the whole background for every video frame.
-    val hasClipFrame by remember(animatedCoverUrl, canvasKey, canvasContent != null) { derivedStateOf { canvasFrame != null } }
-    val clipBleedAlpha by animateFloatAsState(if (hasClipFrame) 1f else 0f, tween(CANVAS_CROSSFADE_DURATION_MS))
     val videoVisible by key(thumbnailUrl, canvasKey, animatedCoverUrl) {
         animateFloatAsState(if (canvasReady || coverReady) 1f else 0f, tween(CANVAS_CROSSFADE_DURATION_MS))
     }
     val hasVideo = animatedCoverUrl != null || canvasContent != null
     val rawStart = transitionBounds?.bottomTransitionStartFraction ?: 0.58f
     val rawEnd = transitionBounds?.bottomTransitionEndFraction ?: 0.66f
-    val fadeStart = rawStart.coerceIn(0f, 0.75f)
     val mirrorSeam =
         rawEnd
-            .coerceAtLeast(fadeStart + 0.06f)
+            .coerceAtLeast(rawStart.coerceIn(0f, 0.75f) + 0.06f)
             .coerceIn(0f, 0.85f)
     val statusBarFadeHeight = WindowInsets.systemBars.asPaddingValues().calculateTopPadding() + 56.dp
 
-    fun fadeMask(
-        start: Float,
-        seam: Float,
-    ) = Brush.verticalGradient(
-        colorStops =
-            arrayOf(
-                0.0f to Color.Black,
-                (start - 0.03f).coerceAtLeast(0f) to Color.Black,
-                start to Color.Black,
-                seam to Color.Transparent,
-                1.0f to Color.Transparent,
-            ),
-    )
     BoxWithConstraints(
         modifier =
             Modifier
@@ -375,166 +352,69 @@ internal fun FullscreenThumbnailBackground(
                 .alpha(alpha),
     ) {
         val density = LocalDensity.current
-        val seam = if (canvasTall) (maxWidth * (4f / 3f) / maxHeight).coerceIn(0.3f, 0.85f) else mirrorSeam
-        val seamFadeStart = if (canvasTall) (seam - (mirrorSeam - fadeStart)).coerceAtLeast(0f) else fadeStart
-        val artworkFadeMask = fadeMask(seamFadeStart, seam)
-        val artworkHeight = maxHeight * seam
+        val viewport = with(density) { IntSize(maxWidth.roundToPx(), maxHeight.roundToPx()) }
+        val topInset = with(density) { statusBarFadeHeight.roundToPx() }
         val artworkSize =
             with(density) {
-                IntSize(maxWidth.roundToPx().coerceAtLeast(1), artworkHeight.roundToPx().coerceAtLeast(1))
+                IntSize(maxWidth.roundToPx().coerceAtLeast(1), (maxHeight * mirrorSeam).roundToPx().coerceAtLeast(1))
             }
-        val isStaticArtwork = !hasVideo && !canvasTall
-        if (!isStaticArtwork) {
-            when (playerBackground) {
-                PlayerBackgroundStyle.GRADIENT,
-                PlayerBackgroundStyle.ANIMATED_GRADIENT,
-                -> {
-                    val stops =
-                        rememberAnimatedGradientStops(
-                            gradientColorStops,
-                            playerBackground == PlayerBackgroundStyle.ANIMATED_GRADIENT,
-                        )
-                    if (gradientColorStops.isNotEmpty()) {
-                        Box(
-                            Modifier
-                                .fillMaxSize()
-                                .drawBehind { drawRect(Brush.verticalGradient(colorStops = stops())) },
-                        )
-                    }
-                }
-
-                PlayerBackgroundStyle.LIQUID -> {
-                    LiquidBackground(
-                        artworkUrl = thumbnailUrl,
-                        modifier = Modifier.fillMaxSize(),
-                        animate = LocalPlayerBackgroundAnimating.current,
-                    )
-                }
-
-                PlayerBackgroundStyle.SOLID,
-                PlayerBackgroundStyle.BLURRED_ARTWORK,
-                -> {}
-            }
-        }
 
         PlayerBackgroundArtwork(thumbnailUrl, artworkCrossfade, snapTransition = snapTransition) { currentUrl ->
             val artworkBitmap = rememberFullscreenArtworkBitmap(currentUrl, artworkSize)
-            val fitWideArtwork = isStaticArtwork && artworkBitmap != null && artworkBitmap.width > artworkBitmap.height
-            if (isStaticArtwork && !fitWideArtwork) {
-                FullscreenArtworkBleed(
-                    url = currentUrl,
-                    artwork = artworkBitmap,
-                    viewport = with(density) { IntSize(maxWidth.roundToPx(), maxHeight.roundToPx()) },
-                    topInset = with(density) { statusBarFadeHeight.roundToPx() },
-                    textBounds = textBounds.takeIf { currentUrl == thumbnailUrl },
-                )
-                return@PlayerBackgroundArtwork
-            }
-            val backdropBitmap = if (canvasTall) null else canvasFrame ?: artworkBitmap
-            if (backdropBitmap != null && (hasVideo || fitWideArtwork)) {
-                FullscreenBlurredBackdropCanvas(
-                    artwork = backdropBitmap,
-                    scrimAlpha = if (fitWideArtwork) WideArtworkScrimAlpha else BLURRED_ARTWORK_SCRIM_ALPHA,
-                )
-            }
-
-            if (artworkBitmap != null) {
-                Box(Modifier.fillMaxSize().graphicsLayer { this.alpha = 1f - videoVisible }) {
-                    if (fitWideArtwork) {
-                        val fitHeight =
-                            with(density) {
-                                minOf(
-                                    artworkHeight,
-                                    textBounds?.takeUnless { it.isEmpty }?.top?.toDp() ?: artworkHeight,
-                                    favoriteBounds?.takeUnless { it.isEmpty }?.top?.toDp() ?: artworkHeight,
-                                ).coerceAtLeast(0.dp)
-                            }
-                        Image(
-                            bitmap = artworkBitmap,
-                            contentDescription = null,
-                            modifier = Modifier.fillMaxWidth().height(fitHeight),
-                            contentScale = ContentScale.Fit,
-                            filterQuality = FilterQuality.High,
-                        )
-                    } else {
-                        FullscreenSharpArtworkCanvas(
-                            artwork = artworkBitmap,
-                            mirrorSeamFraction = seam,
-                            alphaMask = artworkFadeMask,
-                        )
-                    }
-                }
-
-                if (playerBackground == PlayerBackgroundStyle.BLURRED_ARTWORK) {
-                    Box(
-                        modifier =
-                            Modifier
-                                .fillMaxSize()
-                                .drawWithContent {
-                                    drawRect(
-                                        brush =
-                                            Brush.verticalGradient(
-                                                colorStops =
-                                                    arrayOf(
-                                                        0.0f to Color.Transparent,
-                                                        seam to Color.Transparent,
-                                                        0.92f to Color.Black.copy(alpha = 0.18f),
-                                                        1.0f to Color.Black.copy(alpha = 0.38f),
-                                                    ),
-                                            ),
-                                    )
-                                },
-                    )
-                }
-
-                if (canvasTall) {
-                    FullscreenMirroredBlurCanvas(
-                        artwork = artworkBitmap,
-                        mirrorSeamFraction = seam,
-                        mirrorFadeStart = seamFadeStart,
-                        scrimAlpha = BLURRED_ARTWORK_SCRIM_ALPHA,
-                    )
-                    ClipFrameBleed(
-                        frame = { canvasFrame },
-                        alpha = { clipBleedAlpha },
-                        seam = seam,
-                        fadeStart = seamFadeStart,
-                    )
-                }
-            } else {
-                AsyncImage(
-                    url = currentUrl,
-                    contentDescription = null,
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                            .drawWithContent {
-                                drawContent()
-                                drawRect(brush = artworkFadeMask, blendMode = BlendMode.DstIn)
-                            },
-                    contentScale = ContentScale.Crop,
-                )
-            }
+            FullscreenArtworkBleed(
+                url = currentUrl,
+                artwork = artworkBitmap,
+                viewport = viewport,
+                topInset = topInset,
+                textBounds = textBounds.takeIf { currentUrl == thumbnailUrl },
+                // Tall clips and music videos are framed differently from the cover, so a cover left under the
+                // video's fading edges would show as a second copy of the art.
+                coverAlpha = { if (hasVideo && currentUrl == thumbnailUrl && videoVisible >= 1f) 0f else 1f },
+            )
         }
 
-        if (animatedCoverUrl != null || canvasContent != null) {
+        if (hasVideo) {
+            val coverArtwork = rememberFullscreenArtworkBitmap(thumbnailUrl, artworkSize)
+            val cover = fullscreenCoverRect(viewport, topInset, coverArtwork?.width ?: 1, coverArtwork?.height ?: 1)
+            // Tall clips keep the cover's width and top and extend below it, fading out before the text.
+            val boxHeight = if (canvasTall) cover.width * 4f / 3f else cover.height
+            val visibleHeight =
+                (minOf(cover.top + boxHeight, fullscreenTextTop(textBounds, viewport.height.toFloat())) - cover.top)
+                    .coerceIn(1f, boxHeight)
+            val topFade = minOf(viewport.height * VIDEO_TOP_FADE_FRACTION, visibleHeight / 2f)
+            val bottomFadeStart = (visibleHeight - viewport.height * VIDEO_BOTTOM_FADE_FRACTION).coerceAtLeast(topFade)
+            val videoMask =
+                Brush.verticalGradient(
+                    colorStops =
+                        arrayOf(
+                            0f to Color.Transparent,
+                            topFade / boxHeight to Color.Black,
+                            bottomFadeStart / boxHeight to Color.Black,
+                            visibleHeight / boxHeight to Color.Transparent,
+                            1f to Color.Transparent,
+                        ),
+                    startY = 0f,
+                    endY = boxHeight,
+                )
             val videoModifier =
                 Modifier
-                    .fillMaxSize()
-                    .graphicsLayer {
+                    .layout { measurable, constraints ->
+                        val placeable =
+                            measurable.measure(
+                                Constraints.fixed(cover.width.roundToInt().coerceAtLeast(1), boxHeight.roundToInt().coerceAtLeast(1)),
+                            )
+                        layout(constraints.maxWidth, constraints.maxHeight) {
+                            placeable.place(cover.left.roundToInt(), cover.top.roundToInt())
+                        }
+                    }.graphicsLayer {
                         this.alpha = if (canvasContent != null) 1f else videoVisible
                         compositingStrategy = CompositingStrategy.Offscreen
                     }.drawWithContent {
                         drawContent()
-                        drawRect(brush = artworkFadeMask, blendMode = BlendMode.DstIn)
+                        drawRect(brush = videoMask, blendMode = BlendMode.DstIn)
                     }
-            if (canvasContent != null && canvasTall) {
-                Box(videoModifier) {
-                    canvasContent(Modifier.fillMaxWidth().aspectRatio(3f / 4f).align(Alignment.TopCenter)) { canvasFrame = it }
-                }
-            } else if (canvasContent != null) {
-                canvasContent(videoModifier) { canvasFrame = it }
+            if (canvasContent != null) {
+                canvasContent(videoModifier, null)
             } else if (animatedCoverUrl != null) {
                 AnimatedCoverVideo(
                     url = animatedCoverUrl,
@@ -545,14 +425,10 @@ internal fun FullscreenThumbnailBackground(
                     clips = animatedCoverClips,
                     onError = {
                         coverReady = false
-                        canvasFrame = null
                         onAnimatedCoverError(animatedCoverUrl)
                     },
-                    onReadyChanged = {
-                        coverReady = it
-                        if (!it) canvasFrame = null
-                    },
-                    onFrame = { canvasFrame = it },
+                    onReadyChanged = { coverReady = it },
+                    onFrame = null,
                     modifier = videoModifier,
                 )
             }
@@ -656,11 +532,11 @@ private fun LandscapeFullscreenThumbnailBackground(
                         val scale = maxOf(fullWidthPx.toFloat() / bw, fullHeightPx.toFloat() / bh)
                         val imgW = bw * scale
                         val imgH = bh * scale
-                        floatArrayOf(
-                            (fullWidthPx.toFloat() - imgW) / 2f,
-                            (fullHeightPx.toFloat() - imgH) / 2f,
-                            imgW,
-                            imgH,
+                        ArtworkCropRect(
+                            x = (fullWidthPx.toFloat() - imgW) / 2f,
+                            y = (fullHeightPx.toFloat() - imgH) / 2f,
+                            width = imgW,
+                            height = imgH,
                         )
                     } else {
                         null
@@ -893,47 +769,12 @@ private fun rememberFullscreenArtworkBitmap(
     return artwork
 }
 
-private data class FullscreenCropTransform(
-    val offsetX: Float,
-    val offsetY: Float,
-    val width: Float,
-    val height: Float,
-)
-
-private fun calculateFullscreenCropTransform(
-    imageWidth: Float,
-    imageHeight: Float,
-    dstWidth: Float,
-    dstHeight: Float,
-): FullscreenCropTransform {
-    val scale = max(dstWidth / imageWidth, dstHeight / imageHeight)
-    val width = imageWidth * scale
-    val height = imageHeight * scale
-    return FullscreenCropTransform(
-        offsetX = (dstWidth - width) / 2f,
-        offsetY = (dstHeight - height) / 2f,
-        width = width,
-        height = height,
-    )
-}
-
-private fun DrawScope.drawFullscreenCrop(
-    artwork: ImageBitmap,
-    transform: FullscreenCropTransform,
-) {
-    drawImage(
-        image = artwork,
-        dstOffset = IntOffset(transform.offsetX.roundToInt(), transform.offsetY.roundToInt()),
-        dstSize = IntSize(transform.width.roundToInt(), transform.height.roundToInt()),
-    )
-}
-
 @Composable
 private fun FullscreenBlurredBackdropCanvas(
     artwork: ImageBitmap,
     blurRadius: Dp = FullscreenBackdropBlurRadius,
     scrimAlpha: Float = 0f,
-    cropOverride: FloatArray? = null,
+    cropOverride: ArtworkCropRect? = null,
 ) {
     BlurredArtworkBackground(
         artwork = artwork,
@@ -944,95 +785,20 @@ private fun FullscreenBlurredBackdropCanvas(
     )
 }
 
-@Composable
-private fun FullscreenMirroredBlurCanvas(
-    artwork: ImageBitmap,
-    mirrorSeamFraction: Float,
-    mirrorFadeStart: Float,
-    blurRadius: Dp = FullscreenBottomBlurRadius,
-    scrimAlpha: Float = 0f,
-) {
-    BlurredArtworkBackground(
-        artwork = artwork,
-        modifier = Modifier.fillMaxSize(),
-        blurRadiusPx = with(LocalDensity.current) { blurRadius.toPx() },
-        scrimAlpha = if (supportsNativeBlur()) scrimAlpha else max(scrimAlpha, 0.24f),
-        mirrorSeam = mirrorSeamFraction,
-        mirrorFadeStart = mirrorFadeStart,
-    )
-}
-
-@Composable
-private fun ClipFrameBleed(
-    frame: () -> ImageBitmap?,
-    alpha: () -> Float,
-    seam: Float,
-    fadeStart: Float,
-) {
-    val bitmap = frame() ?: return
-    Box(Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha() }) {
-        FullscreenMirroredBlurCanvas(
-            artwork = bitmap,
-            mirrorSeamFraction = seam,
-            mirrorFadeStart = fadeStart,
-            scrimAlpha = BLURRED_ARTWORK_SCRIM_ALPHA,
-        )
-    }
-}
-
-@Composable
-private fun FullscreenSharpArtworkCanvas(
-    artwork: ImageBitmap,
-    mirrorSeamFraction: Float,
-    alphaMask: Brush,
-) {
-    BoxWithConstraints(
-        modifier =
-            Modifier
-                .fillMaxSize()
-                .graphicsLayer { compositingStrategy = CompositingStrategy.Offscreen }
-                .drawWithContent {
-                    drawContent()
-                    drawRect(
-                        brush = alphaMask,
-                        blendMode = BlendMode.DstIn,
-                    )
-                },
-    ) {
-        val density = LocalDensity.current
-        val fullWidthPx = with(density) { maxWidth.toPx() }
-        val fullHeightPx = with(density) { maxHeight.toPx() }
-        val zoneHeightPx = fullHeightPx * mirrorSeamFraction
-        val artworkTransform =
-            remember(artwork, fullWidthPx, zoneHeightPx) {
-                calculateFullscreenCropTransform(
-                    imageWidth = artwork.width.toFloat(),
-                    imageHeight = artwork.height.toFloat(),
-                    dstWidth = fullWidthPx,
-                    dstHeight = zoneHeightPx,
-                )
-            }
-
-        Canvas(modifier = Modifier.fillMaxSize()) {
-            drawFullscreenCrop(artwork, artworkTransform)
-        }
-    }
-}
-
 internal const val FULLSCREEN_TITLE_TRANSITION_OFFSET_FRACTION = 0.08f
 internal const val FULLSCREEN_MIN_FADE_SPAN_FRACTION = 0.18f
 internal val LandscapePlayerHorizontalPadding = 28.dp
 internal val LandscapePlayerVerticalPadding = 20.dp
 internal val LandscapePlayerArtworkSize = 392.dp
 private const val LANDSCAPE_CONTROLS_SCRIM_ALPHA = 0.6f
-internal val PlayerArtworkCornerRadius = 12.dp
+val PlayerArtworkCornerRadius = 12.dp
 val PlayerArtworkShape = RoundedCornerShape(PlayerArtworkCornerRadius)
 
-// Even a white poster must leave enough contrast behind the controls after platform blur.
-private val WideArtworkScrimAlpha = lyricsContrastScrimAlpha(Color.White, listOf(Color.White))
 private val FullscreenBackdropBlurRadius = 48.dp
-private val FullscreenBottomBlurRadius = 24.dp
-private const val BLURRED_ARTWORK_SCRIM_ALPHA = 0.12f
+
+// Animated covers fade in over the bleed's top band and out into its continuation, as shares of the player height.
+private const val VIDEO_TOP_FADE_FRACTION = 0.03f
+private const val VIDEO_BOTTOM_FADE_FRACTION = 0.12f
 
 @Composable
 fun PlayerGradientBackground(
@@ -1075,19 +841,21 @@ internal fun rememberAnimatedGradientStops(
     if (!animate || transitioningStops.size < 2) return { transitioningStops }
     val motionEnabled = LocalPlayerBackgroundAnimating.current && active
     val visibility = LocalVisualWorkActive.current
+    val frameIntervalMs = maxOf(50L, LocalDecorativeAnimationInterval.current.inWholeMilliseconds)
 
     val colors = transitioningStops.map { it.second }
     var gradientPhase by remember { mutableFloatStateOf(0f) }
-    LaunchedEffect(colors.size, motionEnabled, visibility) {
+    LaunchedEffect(colors.size, motionEnabled, visibility, frameIntervalMs) {
         if (!motionEnabled) return@LaunchedEffect
         visibility.collectLatest { shown ->
             if (!shown) return@collectLatest
             var lastUpdateTime = playbackAnimationOrigin.elapsedNow().inWholeMilliseconds
+            val maxElapsed = maxOf(100L, frameIntervalMs * 2L)
             while (true) {
                 // Step on the playback clock's grid, like Liquid, so these repaints can share frames with other ticks.
-                delay(playbackAnimationDelayMillis(playbackAnimationOrigin.elapsedNow().inWholeMilliseconds, 50L))
+                delay(playbackAnimationDelayMillis(playbackAnimationOrigin.elapsedNow().inWholeMilliseconds, frameIntervalMs))
                 val updateTime = playbackAnimationOrigin.elapsedNow().inWholeMilliseconds
-                val elapsedMillis = (updateTime - lastUpdateTime).coerceIn(0L, 100L)
+                val elapsedMillis = (updateTime - lastUpdateTime).coerceIn(0L, maxElapsed)
                 gradientPhase = (gradientPhase + elapsedMillis * 0.00025f) % colors.size
                 lastUpdateTime = updateTime
             }
@@ -1114,14 +882,12 @@ internal fun rememberAnimatedGradientStops(
 
 internal const val ALBUM_ART_SHARED_KEY = "player_album_art"
 
-internal fun Shape.asStaticShape(): Shape =
-    object : Shape {
-        override fun createOutline(
-            size: Size,
-            layoutDirection: LayoutDirection,
-            density: Density,
-        ): Outline = this@asStaticShape.createOutline(size, layoutDirection, density)
-    }
+internal fun Shape.asStaticShape(): Shape = StaticShape(this)
+
+/** Compares by its [shape], because Material drops a focused control's ring when its shape changes. */
+private data class StaticShape(
+    val shape: Shape,
+) : Shape by shape
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
 @Composable

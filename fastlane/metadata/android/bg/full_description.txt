@@ -1,23 +1,18 @@
-Material 3 YouTube Music client за Андроид
-
-Характеристики:
-
-- Възпроизвеждане на песен или видеоклип от YT Music
-- Възпроизвеждане във фонов режим
-- Персонализиран бърз избор
-- Управление на библиотеката
-- Изтегляне и кеширане на песни за възпроизвеждане офлайн
-- Търсене на песни, албуми, изпълнители, видеоклипове и плейлисти
-- Текстове на песни в реално време
-- Поддържа вход в акаунт в YouTube Music
-- Синхронизиране на песни, изпълнители, албуми и плейлисти от и към вашия акаунт
-- Пропускане на тишина
-- Импортиране на плейлисти
-- Нормализиране на звука
-- Регулиране на темпото/височината на тона
-- Управление на локални плейлисти
-- Пренареждане на песни в плейлиста или опашката
-- Светло - Тъмно - Черно - Динамична тема
-- Таймер за заспиване
-- Material 3
-- и др.
+<ul>
+<li>Blazingly fast interruption-free YouTube Music playback</li>
+<li>YouTube Music login support, logged-out users can also enjoy the app</li>
+<li>Дизайн в стил Material 3 Expressive</li>
+<li>Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz</li>
+<li>No ads</li>
+<li>Listen Together with other people online in real-time</li>
+<li>Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA</li>
+<li>Importing backups/playlists from 30+ other clients and 6 different services</li>
+<li>Music recognition thru Shazam</li>
+<li>Fast custom lyrics provider, lyrics translations and romanization</li>
+<li>Translations in over 15 languages</li>
+<li>Video playback support</li>
+<li>Extensive content filtering options</li>
+<li>Canvas from Apple Music, Spotify, and YouTube Music</li>
+<li>Multiple player, thumbnail, miniplayer, and background types to choose from</li>
+<li>... and much more!</li>
+</ul>

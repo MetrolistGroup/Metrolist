@@ -10,15 +10,18 @@ import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.episode_played
 import com.metrolist.shared.state.EpisodeListeningState
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -27,8 +30,9 @@ fun episodeProgressFraction(
     durationSeconds: Long? = null,
     serverProgressPercent: Int? = null,
 ): Float? {
-    val progress by EpisodeListeningState.progress.collectAsState()
-    val status = progress[episodeId]
+    val status by remember(episodeId) {
+        EpisodeListeningState.progress.map { it[episodeId] }.distinctUntilChanged()
+    }.collectAsStateWithLifecycle(initialValue = EpisodeListeningState.progress.value[episodeId])
     if (status?.isComplete(durationSeconds) == true) return 1f
     val serverFraction = serverProgressPercent?.takeIf { it > 0 }?.coerceAtMost(100)?.div(100f)
     return listOfNotNull(status?.fraction(durationSeconds), serverFraction).maxOrNull()

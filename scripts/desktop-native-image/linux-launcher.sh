@@ -19,6 +19,15 @@ fi
 # Prevent AWT from reparenting (needed for some tiling WMs)
 export _JAVA_AWT_WM_NONREPARENTING="${_JAVA_AWT_WM_NONREPARENTING:-1}"
 
+# Under X11, GTK serves tray/theme helpers and software WebViews; skip GTK GLX/LLVM initialization.
+if [ "${GDK_BACKEND:-}" = "x11" ] && {
+    [ "$has_wayland" = "0" ] ||
+        [ "${METROLIST_USE_WAYLAND:-}" = "0" ] ||
+        [ "${METROLIST_USE_WAKEFIELD:-}" = "0" ]
+}; then
+    export GDK_GL="${GDK_GL:-disable}"
+fi
+
 # Limit glibc malloc arenas to reduce memory fragmentation
 export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}"
 # Return large freed native buffers to the OS rather than retaining them in malloc arenas.
@@ -114,11 +123,34 @@ if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] &&
         printf '%s\n' 'Metrolist Wayland failed, retrying with XWayland' >&2
         export METROLIST_WAYLAND_FALLBACK="${METROLIST_USE_WAYLAND-}"
         export METROLIST_USE_WAYLAND=0 GDK_BACKEND=x11
+        export GDK_GL="${GDK_GL:-disable}"
         unset METROLIST_WAYLAND_SUPERVISOR_PID METROLIST_WAYLAND_ATTEMPT_FILE
         rm -f -- "$attempt_file"
         trap - EXIT TERM INT HUP
         exec "$DIR/../lib/native/Metrolist" "$@"
     fi
     exit "$status"
+fi
+# Without X11 nothing can replace Wayland, so a helper shows a message if the app dies while opening its window.
+# The app keeps this process ID, because Flatpak permissions name its tray item by PID.
+if [ "$has_wayland" = "1" ] && [ "${METROLIST_USE_WAYLAND:-}" != "0" ] && [ "${METROLIST_USE_WAKEFIELD:-}" != "0" ]; then
+    status_pipe="$(mktemp -u "${TMPDIR:-/tmp}/metrolist-window.XXXXXX")"
+    if mkfifo -m 600 "$status_pipe" 2>/dev/null; then
+        export METROLIST_WAYLAND_STATUS_PIPE="$status_pipe"
+        exec 9<>"$status_pipe"
+        (
+            exec 8<"$status_pipe" 9>&-
+            state=
+            while IFS= read -r line <&8; do
+                state="$line"
+                [ "$state" = opening ] || break
+            done
+            rm -f -- "$status_pipe"
+            [ "$state" = opening ] || exit 0
+            unset METROLIST_WAYLAND_STATUS_PIPE
+            export GDK_BACKEND=wayland
+            exec "$DIR/../lib/native/Metrolist" --wayland-failed </dev/null 8<&-
+        ) &
+    fi
 fi
 exec "$DIR/../lib/native/Metrolist" "$@"

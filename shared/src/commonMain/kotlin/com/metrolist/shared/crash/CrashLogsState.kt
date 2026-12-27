@@ -14,7 +14,9 @@ internal class CrashLogsState(
     private val dispatcher: CoroutineDispatcher = Dispatchers.IO,
 ) {
     private val mutex = Mutex()
-    private val _reports = MutableStateFlow<List<CrashReport>>(emptyList())
+    private val _reports = MutableStateFlow<List<CrashReport>?>(null)
+
+    /** Null until the first [load] finishes. */
     val reports = _reports.asStateFlow()
 
     suspend fun load() =

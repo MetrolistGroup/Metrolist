@@ -37,7 +37,7 @@ def main() -> None:
             'iosApp/Info.plist': '<string>plist_name</string>',
             'desktopApp/app.metainfo.xml': '<name>flatpak_name</name>',
             'scripts/table.json': '["table_name"]',
-            'scripts/example.py': '"format_{}".format(value)',
+            'scripts/example.py': '"format_{}".format(value)\n"u{sv}"',
             'shared/build/generated.kt': 'Res.string.unused_name',
         }
         for name, content in sources.items():

@@ -18,10 +18,12 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.utils.isDesktop
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
@@ -131,7 +133,8 @@ fun Modifier.carouselScroll(
             }
         }
     return wheelModifier
-        .focusGroup()
+        // The scroll container is a focus group of its own, and a second one around it would hide its focused item from the restorer.
+        .then(if (LocalIsTv.current) Modifier.focusRestorer() else Modifier.focusGroup())
         .mouseDragScroll(
             state = state,
             horizontal = true,

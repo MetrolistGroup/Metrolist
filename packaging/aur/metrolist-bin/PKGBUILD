@@ -6,7 +6,7 @@ pkgdesc='YouTube Music client (prebuilt desktop release)'
 arch=('x86_64' 'aarch64')
 url='https://github.com/MetrolistGroup/Metrolist'
 license=('GPL-3.0-only')
-depends=('alsa-lib' 'dbus' 'fontconfig' 'gtk3' 'hicolor-icon-theme' 'libglvnd' 'libsecret' 'libxi' 'libxrender' 'libxtst' 'webkit2gtk-4.1')
+depends=('alsa-lib' 'dbus' 'fontconfig' 'gtk3' 'hicolor-icon-theme' 'libglvnd' 'libsecret' 'libxi' 'libxrender' 'libxss' 'libxtst' 'webkit2gtk-4.1')
 provides=('metrolist')
 conflicts=('metrolist' 'metrolist-git')
 options=('!strip' '!debug')
@@ -24,7 +24,7 @@ prepare() {
   chmod +x "$_appimage-$arch-$pkgver.AppImage"
   # The AppImage runtime extracts itself without FUSE.
   "./$_appimage-$arch-$pkgver.AppImage" --appimage-extract >/dev/null
-  sed -i -e 's|^Exec=.*|Exec=/usr/bin/metrolist %u|' -e 's|^Icon=.*|Icon=metrolist|' squashfs-root/Metrolist.desktop
+  sed -i -e 's|^Exec=.*|Exec=/usr/bin/metrolist %u|' -e 's|^Icon=.*|Icon=metrolist|' squashfs-root/*.desktop
 }
 
 package() {
@@ -34,5 +34,8 @@ package() {
   chmod -R u+rwX,go+rX,go-w "$pkgdir/opt/metrolist"
   ln -s /opt/metrolist/bin/Metrolist "$pkgdir/usr/bin/metrolist"
   install -Dm644 Metrolist.png "$pkgdir/usr/share/icons/hicolor/512x512/apps/metrolist.png"
-  install -Dm644 Metrolist.desktop "$pkgdir/usr/share/applications/Metrolist.desktop"
+  # Desktops match windows to the entry by app ID, which releases after 14.2.0 changed.
+  local app_id
+  app_id="$(sed -n 's/^StartupWMClass=//p' ./*.desktop)"
+  install -Dm644 ./*.desktop "$pkgdir/usr/share/applications/$app_id.desktop"
 }

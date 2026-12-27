@@ -11,26 +11,23 @@ import io.ktor.client.request.header
 import io.ktor.http.Url
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
-import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import org.jetbrains.compose.resources.getString
 
 object DeezerPlaylistImporter {
-    private const val UA = "Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36"
     private const val MAX_JSON_RESPONSE_BYTES = 8 * 1024 * 1024
 
     private val defaultHttpClient: HttpClient by lazy { createHttpClient() }
     internal var clientProvider: () -> HttpClient = { defaultHttpClient }
     private val httpClient: HttpClient get() = clientProvider()
-    private val json =
-        Json {
-            ignoreUnknownKeys = true
-            isLenient = true
-        }
 
     fun canHandle(url: String): Boolean {
         val lower = url.lowercase().trim()
@@ -68,7 +65,7 @@ object DeezerPlaylistImporter {
             if (url.protocol.name != "https" || url.host != "deezer.page.link" || url.user?.isNotEmpty() == true) return null
             val response =
                 httpClient.get(trimmed) {
-                    header("User-Agent", UA)
+                    header("User-Agent", IMPORT_USER_AGENT)
                 }
             val redirected = response.call.request.url
             if (redirected.protocol.name != "https" ||
@@ -103,9 +100,9 @@ object DeezerPlaylistImporter {
     ): Result<ImportedPlaylistData> {
         val url = "https://api.deezer.com/playlist/$playlistId"
         val response =
-            withImportRequestTimeout {
+            importRequest {
                 httpClient.get(url) {
-                    header("User-Agent", UA)
+                    header("User-Agent", IMPORT_USER_AGENT)
                 }
             }
         val body = response.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES)
@@ -113,7 +110,7 @@ object DeezerPlaylistImporter {
             return Result.failure(IllegalStateException("Deezer playlist not found (HTTP ${response.status.value})"))
         }
 
-        val root = json.parseToJsonElement(body).jsonObject
+        val root = importJson.parseToJsonElement(body).jsonObject
         if (root.containsKey("error")) {
             val errMsg =
                 root["error"]
@@ -130,20 +127,7 @@ object DeezerPlaylistImporter {
 
         val tracks = mutableListOf<PlaylistImportManager.CsvTrack>()
         val initialTracks = root["tracks"]?.jsonObject?.get("data")?.jsonArray
-        if (initialTracks != null) {
-            for (item in initialTracks) {
-                val obj = item.jsonObject
-                val trackTitle = obj["title"]?.jsonPrimitive?.content?.trim() ?: continue
-                val artistName =
-                    obj["artist"]
-                        ?.jsonObject
-                        ?.get("name")
-                        ?.jsonPrimitive
-                        ?.content
-                        ?.trim() ?: ""
-                tracks += PlaylistImportManager.CsvTrack(trackTitle, artistName, null)
-            }
-        }
+        initialTracks?.mapNotNullTo(tracks) { it.jsonObject.deezerTrack() }
 
         onProgress(tracks.size, totalExpected ?: tracks.size)
 
@@ -154,32 +138,8 @@ object DeezerPlaylistImporter {
                 ?.jsonPrimitive
                 ?.content
         while (nextUrl != null && tracks.size < PlaylistImportManager.MAX_PLAYLIST_TRACKS) {
-            val urlToFetch = deezerApiUrl(nextUrl)
-            val pageResponse =
-                withImportRequestTimeout {
-                    httpClient.get(urlToFetch) {
-                        header("User-Agent", UA)
-                    }
-                }
-            if (!pageResponse.status.isSuccess()) throw ImportException(ImportErrorKey.IncompleteSource)
-            val pageBody =
-                pageResponse.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES)
-                    ?: throw ImportException(ImportErrorKey.IncompleteSource)
-            val pageRoot = json.parseToJsonElement(pageBody).jsonObject
-            if (pageRoot.containsKey("error")) throw ImportException(ImportErrorKey.IncompleteSource)
-            val pageData = pageRoot["data"] as? JsonArray ?: throw ImportException(ImportErrorKey.IncompleteSource)
-            for (item in pageData) {
-                val obj = item.jsonObject
-                val trackTitle = obj["title"]?.jsonPrimitive?.content?.trim() ?: continue
-                val artistName =
-                    obj["artist"]
-                        ?.jsonObject
-                        ?.get("name")
-                        ?.jsonPrimitive
-                        ?.content
-                        ?.trim() ?: ""
-                tracks += PlaylistImportManager.CsvTrack(trackTitle, artistName, null)
-            }
+            val pageRoot = fetchPage(deezerApiUrl(nextUrl))
+            pageRoot.pageData().mapNotNullTo(tracks) { it.jsonObject.deezerTrack() }
 
             onProgress(tracks.size, totalExpected ?: tracks.size)
             nextUrl = pageRoot["next"]?.jsonPrimitive?.content
@@ -206,9 +166,9 @@ object DeezerPlaylistImporter {
     ): Result<ImportedPlaylistData> {
         val url = "https://api.deezer.com/album/$albumId"
         val response =
-            withImportRequestTimeout {
+            importRequest {
                 httpClient.get(url) {
-                    header("User-Agent", UA)
+                    header("User-Agent", IMPORT_USER_AGENT)
                 }
             }
         val body = response.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES)
@@ -216,7 +176,7 @@ object DeezerPlaylistImporter {
             return Result.failure(IllegalStateException("Deezer album not found (HTTP ${response.status.value})"))
         }
 
-        val root = json.parseToJsonElement(body).jsonObject
+        val root = importJson.parseToJsonElement(body).jsonObject
         if (root.containsKey("error")) {
             val errMsg =
                 root["error"]
@@ -227,13 +187,9 @@ object DeezerPlaylistImporter {
             return Result.failure(IllegalStateException(errMsg))
         }
 
-        val title = root["title"]?.jsonPrimitive?.content ?: fallbackTitles?.album ?: getString(Res.string.album)
-        val albumArtist =
-            root["artist"]
-                ?.jsonObject
-                ?.get("name")
-                ?.jsonPrimitive
-                ?.content ?: ""
+        val albumName = root.trackText("title")
+        val title = albumName ?: fallbackTitles?.album ?: getString(Res.string.album)
+        val albumArtist = (root["artist"] as? JsonObject)?.trackText("name")
 
         // Album details embed only a preview, without a continuation even when more tracks exist.
         val tracks = mutableListOf<PlaylistImportManager.CsvTrack>()
@@ -243,32 +199,12 @@ object DeezerPlaylistImporter {
         while (nextUrl != null) {
             val pageUrl = deezerApiUrl(nextUrl)
             if (!visited.add(pageUrl)) throw ImportException(ImportErrorKey.IncompleteSource)
-            val pageResponse =
-                withImportRequestTimeout {
-                    httpClient.get(pageUrl) {
-                        header("User-Agent", UA)
-                    }
-                }
-            if (!pageResponse.status.isSuccess()) throw ImportException(ImportErrorKey.IncompleteSource)
-            val pageBody =
-                pageResponse.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES)
-                    ?: throw ImportException(ImportErrorKey.IncompleteSource)
-            val pageRoot = json.parseToJsonElement(pageBody).jsonObject
-            if (pageRoot.containsKey("error")) throw ImportException(ImportErrorKey.IncompleteSource)
-            val pageData = pageRoot["data"] as? JsonArray ?: throw ImportException(ImportErrorKey.IncompleteSource)
+            val pageRoot = fetchPage(pageUrl)
+            val pageData = pageRoot.pageData()
             totalExpected = pageRoot["total"]?.jsonPrimitive?.contentOrNull?.toIntOrNull() ?: totalExpected
             val previousSize = tracks.size
             for (item in pageData) {
-                val obj = item.jsonObject
-                val trackTitle = obj["title"]?.jsonPrimitive?.contentOrNull?.trim() ?: continue
-                val trackArtist =
-                    obj["artist"]
-                        ?.jsonObject
-                        ?.get("name")
-                        ?.jsonPrimitive
-                        ?.contentOrNull
-                        ?.trim() ?: albumArtist
-                tracks += PlaylistImportManager.CsvTrack(trackTitle, trackArtist, null)
+                tracks += item.jsonObject.deezerTrack(albumName, albumArtist) ?: continue
                 if (tracks.size > PlaylistImportManager.MAX_PLAYLIST_TRACKS) throw ImportException(ImportErrorKey.TooManyTracks)
             }
             onProgress(tracks.size, totalExpected)
@@ -289,6 +225,56 @@ object DeezerPlaylistImporter {
             ),
         )
     }
+
+    private suspend fun fetchPage(url: String): JsonObject {
+        val response =
+            importRequest {
+                httpClient.get(url) {
+                    header("User-Agent", IMPORT_USER_AGENT)
+                }
+            }
+        if (!response.status.isSuccess()) throw ImportException(ImportErrorKey.IncompleteSource)
+        val body =
+            response.bodyAsTextLimited(MAX_JSON_RESPONSE_BYTES)
+                ?: throw ImportException(ImportErrorKey.IncompleteSource)
+        val root = importJson.parseToJsonElement(body).jsonObject
+        if (root.containsKey("error")) throw ImportException(ImportErrorKey.IncompleteSource)
+        return root
+    }
+
+    private fun JsonObject.pageData(): JsonArray = this["data"] as? JsonArray ?: throw ImportException(ImportErrorKey.IncompleteSource)
+}
+
+/** Reads a Deezer track object, or null when it has no title. */
+internal fun JsonObject.deezerTrack(
+    albumName: String? = null,
+    albumArtist: String? = null,
+): PlaylistImportManager.CsvTrack? {
+    return PlaylistImportManager.CsvTrack(
+        title = trackText("title") ?: return null,
+        artist = deezerArtistCredits(albumArtist),
+        videoId = null,
+        album = (this["album"] as? JsonObject)?.trackText("title") ?: albumName.orEmpty(),
+        durationSeconds = (this["duration"] as? JsonPrimitive)?.longOrNull?.takeIf { it > 0 },
+        isExplicit = (this["explicit_lyrics"] as? JsonPrimitive)?.booleanOrNull,
+    )
+}
+
+private fun JsonObject.deezerArtistCredits(albumArtist: String?): String {
+    val artist = (this["artist"] as? JsonObject)?.trackText("name")
+    val contributors = this["contributors"] as? JsonArray ?: return artist ?: albumArtist.orEmpty()
+    val main = mutableListOf<String>()
+    val guests = mutableListOf<String>()
+    for (item in contributors) {
+        val contributor = item as? JsonObject ?: continue
+        val name = contributor.trackText("name") ?: continue
+        when (contributor.trackText("role")?.lowercase()) {
+            "main" -> main += name
+            "featured", "featuring", "artist", "performer", null -> guests += name
+        }
+    }
+    val primary = artist ?: main.firstOrNull() ?: albumArtist
+    return (listOfNotNull(primary) + main + guests).distinctBy { it.lowercase() }.joinToString()
 }
 
 internal fun deezerApiUrl(value: String): String {

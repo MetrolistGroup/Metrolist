@@ -3,10 +3,12 @@
 package com.metrolist.android.ui.screens
 
 import android.annotation.SuppressLint
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
 import android.os.Message
+import android.util.AndroidRuntimeException
 import android.view.View
 import android.view.ViewGroup
 import android.webkit.CookieManager
@@ -80,6 +82,7 @@ import com.metrolist.shared.generated.resources.complete_sign_in
 import com.metrolist.shared.generated.resources.continue_action
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.login_failed_with_error
+import com.metrolist.shared.generated.resources.login_webview_unavailable
 import com.metrolist.shared.generated.resources.page_load_failed_with_error
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.generated.resources.sign_in_on_tv
@@ -93,6 +96,7 @@ import com.metrolist.shared.ui.components.AccountPickerList
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.signInBlockedByOfflineMode
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.sanitizeDataSyncId
 import com.metrolist.shared.ui.tv.tvFocusHighlight
@@ -203,6 +207,7 @@ fun LoginScreen(
     onNavigateToTokenLogin: () -> Unit,
     isSwitchingChannel: Boolean = false,
 ) {
+    if (signInBlockedByOfflineMode(onNavigateBack)) return
     BlockScreenshots()
 
     val scope = rememberCoroutineScope()
@@ -222,6 +227,18 @@ fun LoginScreen(
     val popupWebViews = remember { mutableSetOf<WebView>() }
     var pendingAccounts by remember { mutableStateOf<List<AccountsListResponse.Account>?>(null) }
     var selectedAccount by remember { mutableStateOf<AccountsListResponse.Account?>(null) }
+
+    val webViewUnavailable = stringResource(Res.string.login_webview_unavailable)
+
+    fun createLoginWebView(context: Context): WebView? =
+        try {
+            WebView(context)
+        } catch (e: AndroidRuntimeException) {
+            Timber.tag("LoginScreen").w(e, "Could not start WebView")
+            isLoading = false
+            errorMessage = webViewUnavailable
+            null
+        }
 
     fun navigateToSignInUrl(signinUrl: String?) {
         val url = signinUrl ?: return
@@ -468,7 +485,7 @@ fun LoginScreen(
                     .fillMaxSize()
                     .padding(paddingValues),
         ) {
-            if (tvWarningAccepted) {
+            if (tvWarningAccepted && (errorMessage == null || webViewRef != null)) {
                 AndroidView(
                     modifier =
                         Modifier
@@ -487,7 +504,8 @@ fun LoginScreen(
                                 },
                             ),
                     factory = { webViewContext ->
-                        WebView(webViewContext).apply {
+                        val webView = createLoginWebView(webViewContext) ?: return@AndroidView View(webViewContext)
+                        webView.apply {
                             if (isTv) {
                                 isFocusable = true
                                 isFocusableInTouchMode = true
@@ -564,7 +582,7 @@ fun LoginScreen(
                                     ): Boolean {
                                         val transport = resultMsg.obj as? WebView.WebViewTransport ?: return false
                                         val popup =
-                                            WebView(view.context).apply {
+                                            createLoginWebView(view.context)?.apply {
                                                 settings.configureForLogin(view.settings.userAgentString)
                                                 webViewClient =
                                                     object : WebViewClient() {
@@ -595,7 +613,7 @@ fun LoginScreen(
                                                             )
                                                         }
                                                     }
-                                            }
+                                            } ?: return false
                                         popupWebViews += popup
                                         transport.webView = popup
                                         resultMsg.sendToTarget()

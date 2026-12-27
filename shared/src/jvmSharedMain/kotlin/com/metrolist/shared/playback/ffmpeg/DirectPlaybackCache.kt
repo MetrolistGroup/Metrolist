@@ -11,6 +11,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
@@ -43,6 +44,7 @@ object DirectPlaybackCache {
     )
 
     private val captures = LinkedHashMap<Key, Capture>()
+    internal val completions = MutableSharedFlow<String>(extraBufferCapacity = MAX_CAPTURES)
     private val contentRangePattern = Regex("bytes ([0-9]+)-([0-9]+)/([0-9]+)")
     private val initializedDirectories = mutableSetOf<File>()
     private var cacheGeneration = 0L
@@ -230,6 +232,7 @@ object DirectPlaybackCache {
                 synchronized(this@DirectPlaybackCache) { captures.remove(key, discarded) }
             }
         captures[key] = capture
+        completions.tryEmit(audioResource.videoId)
         return true
     }
 
@@ -278,6 +281,28 @@ object DirectPlaybackCache {
         return match.snapshotResource()?.withFreshClientPlaybackNonce()
     }
 
+    /** Returns the subset of [videoIds] with a complete captured resource usable for [audioQuality] and [sessionFingerprint]. */
+    @Synchronized
+    fun completeVideoIds(
+        videoIds: Set<String>,
+        audioQuality: AudioQuality? = null,
+        sessionFingerprint: String? = null,
+    ): Set<String> {
+        if (videoIds.isEmpty()) return emptySet()
+        val matched = mutableSetOf<String>()
+        for ((key, capture) in captures) {
+            if (key.videoId in videoIds &&
+                capture.isComplete &&
+                (audioQuality == null || capture.matchesQuality(audioQuality)) &&
+                capture.matchesSession(sessionFingerprint) &&
+                capture.snapshotResource() != null
+            ) {
+                matched += key.videoId
+            }
+        }
+        return matched
+    }
+
     /** Opens a leased local stream when [resource] is already completely captured on disk. */
     @Synchronized
     fun openComplete(resource: PlaybackResource): CapturedPlaybackStream? = findComplete(resource)?.openCompleteStream()
@@ -297,6 +322,15 @@ object DirectPlaybackCache {
                 candidate.matchesSabrAudio(resource) &&
                 candidate.matchesSession(resource.playbackTrackingSessionFingerprint)
         }
+    }
+
+    /** Drops every capture of [videoId], after its bytes turned out not to be playable. */
+    fun discard(videoId: String) {
+        val dropped =
+            synchronized(this) {
+                captures.filterKeys { it.videoId == videoId }.also { captures.keys.removeAll(it.keys) }
+            }
+        dropped.values.forEach(Capture::discard)
     }
 
     fun clear(directory: File? = null) {
@@ -479,10 +513,11 @@ object DirectPlaybackCache {
                         try {
                             if (output == null) {
                                 reconcileDirectory(directory)
-                                file =
-                                    file?.takeIf { it.isFile } ?: File.createTempFile("playback-", ".part", directory).also {
-                                        file = it
-                                    }
+                                if (file?.isFile != true) {
+                                    // Android can clear the cache directory, and the ranges already read went with the old file.
+                                    ranges.clear()
+                                    file = File.createTempFile("playback-", ".part", directory)
+                                }
                                 output = RandomAccessFile(file, "rw")
                             }
                             if (spaceRemaining < bytes.size) {
@@ -509,6 +544,7 @@ object DirectPlaybackCache {
                                 complete = true
                                 output!!.close()
                                 output = null
+                                resource?.let { completions.tryEmit(it.videoId) }
                             }
                             notifyChanged()
                             false

@@ -1,7 +1,6 @@
 package com.metrolist.android.recognition
 
 import android.app.Activity
-import android.app.ForegroundServiceStartNotAllowedException
 import android.app.PendingIntent
 import android.app.Service
 import android.content.Context
@@ -18,8 +17,7 @@ import androidx.core.content.IntentCompat
 import com.metrolist.android.App
 import com.metrolist.android.MainActivity
 import com.metrolist.android.R
-import com.metrolist.android.widget.RecognizerWidgets
-import com.metrolist.shared.recognition.RecognitionStatus
+import com.metrolist.android.playback.isForegroundStartDenied
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -104,7 +102,7 @@ class RecognitionWidgetService : Service() {
         try {
             startInForeground(keepProjectionType)
         } catch (error: RuntimeException) {
-            if (!isRecognitionStartDenied(error)) throw error
+            if (!isForegroundStartDenied(error)) throw error
             Timber.w(error, "Microphone foreground promotion denied")
             if (token != 0L && activeStartToken == token) activeStartToken = 0L
             stopSelf(startId)
@@ -226,7 +224,7 @@ class RecognitionWidgetService : Service() {
                 true
             } catch (error: RuntimeException) {
                 if (activeStartToken == token) activeStartToken = 0L
-                if (!isRecognitionStartDenied(error)) throw error
+                if (!isForegroundStartDenied(error)) throw error
                 Timber.w(error, "Microphone foreground service start denied")
                 false
             }
@@ -253,7 +251,3 @@ class RecognitionWidgetService : Service() {
         private const val NOTIFICATION_ID = 1500
     }
 }
-
-private fun isRecognitionStartDenied(error: RuntimeException): Boolean =
-    error is SecurityException ||
-        (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S && error is ForegroundServiceStartNotAllowedException)

@@ -53,6 +53,6 @@ fun AccountMenu(
             onSuccess()
         },
         initialFocusRequester = initialFocusRequester,
-        focusModifier = { shape -> Modifier.tvFocusHighlight(shape) },
+        focusModifier = { shape -> Modifier.tvFocusHighlight(shape, outlined = true) },
     )
 }

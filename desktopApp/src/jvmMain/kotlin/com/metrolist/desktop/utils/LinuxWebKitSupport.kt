@@ -25,6 +25,17 @@ internal fun configureLinuxWebKitRenderer(
     }
 }
 
+/** Lightweight check for capability advertisement; verifies files without dlopen-ing WebKitGTK. */
+internal fun isLinuxWebKitInstalled(
+    osName: String = System.getProperty("os.name"),
+    librarySearchPaths: List<File> = linuxWebKitLibrarySearchPaths(),
+    ldconfigOutput: () -> String? = { readLdconfigCache() },
+): Boolean {
+    if (!osName.lowercase().contains("linux")) return true
+    if (WaylandScale.isNativeWaylandActive()) return false
+    return isWebKitGtkLibraryPresent(librarySearchPaths, ldconfigOutput)
+}
+
 /** Probe before composing WebView; missing WebKitGTK 4.1 libraries fail class initialization. */
 internal fun isLinuxWebKitAvailable(
     osName: String = System.getProperty("os.name"),
@@ -38,18 +49,24 @@ internal fun isLinuxWebKitAvailable(
     return isWebKitGtkLibraryAvailable(librarySearchPaths, ldconfigOutput, loadLibrary)
 }
 
+private fun isWebKitGtkLibraryPresent(
+    librarySearchPaths: List<File>,
+    ldconfigOutput: () -> String?,
+): Boolean {
+    val hasWebKit = librarySearchPaths.any { File(it, LINUX_WEBKIT_SONAME).isFile }
+    val hasJavaScriptCore = librarySearchPaths.any { File(it, LINUX_JAVASCRIPTCORE_SONAME).isFile }
+    if (hasWebKit && hasJavaScriptCore) return true
+    val cache = ldconfigOutput() ?: return false
+    return cache.contains(LINUX_WEBKIT_SONAME) && cache.contains(LINUX_JAVASCRIPTCORE_SONAME)
+}
+
 /** Whether WebKitGTK 4.1 loads, regardless of how a view would be embedded. */
 internal fun isWebKitGtkLibraryAvailable(
     librarySearchPaths: List<File> = linuxWebKitLibrarySearchPaths(),
     ldconfigOutput: () -> String? = { readLdconfigCache() },
     loadLibrary: (String) -> Unit = { linuxWebKitLibraries.computeIfAbsent(it, NativeLibrary::getInstance) },
 ): Boolean {
-    val hasWebKit = librarySearchPaths.any { File(it, LINUX_WEBKIT_SONAME).isFile }
-    val hasJavaScriptCore = librarySearchPaths.any { File(it, LINUX_JAVASCRIPTCORE_SONAME).isFile }
-    if (!hasWebKit || !hasJavaScriptCore) {
-        val cache = ldconfigOutput() ?: return false
-        if (!cache.contains(LINUX_WEBKIT_SONAME) || !cache.contains(LINUX_JAVASCRIPTCORE_SONAME)) return false
-    }
+    if (!isWebKitGtkLibraryPresent(librarySearchPaths, ldconfigOutput)) return false
     return try {
         // Present libraries can still fail to load when a transitive system dependency is missing.
         loadLibrary(LINUX_WEBKIT_SONAME)

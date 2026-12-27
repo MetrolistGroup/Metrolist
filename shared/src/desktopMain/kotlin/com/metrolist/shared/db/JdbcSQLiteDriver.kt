@@ -31,8 +31,17 @@ class JdbcSQLiteDriver : SQLiteDriver {
         sqliteCall {
             Class.forName("org.sqlite.JDBC")
             val connection = java.sql.DriverManager.getConnection("jdbc:sqlite:$fileName")
-            // A competing writer (another instance, history import) can hold the lock for several seconds.
-            connection.createStatement().use { it.execute("PRAGMA busy_timeout = 15000") }
+            try {
+                // A competing writer (another instance, history import) can hold the lock for several seconds.
+                connection.createStatement().use { statement ->
+                    statement.execute("PRAGMA busy_timeout = 15000")
+                    statement.execute("PRAGMA cache_size = -512")
+                    statement.execute("PRAGMA mmap_size = 0")
+                }
+            } catch (error: Throwable) {
+                val _ = runCatching { connection.close() }
+                throw error
+            }
             JdbcSQLiteConnection(connection)
         }
 }
@@ -67,10 +76,16 @@ private class JdbcSQLiteStatement(
 ) : SQLiteStatement {
     private val sqliteStatement = delegate as CoreStatement
 
-    // Reuse sqlite-jdbc's prepared names; its live result set clears metadata on reset.
-    private val columnNames = sqliteCall { (delegate.metaData as CoreResultSet).colsMeta }
-    private val metadata by lazy { JDBC4ResultSet(sqliteStatement).apply { colsMeta = columnNames } }
-    private val columnTypes by lazy { IntArray(columnNames.size) { index -> sqliteCall { metadata.getColumnType(index + 1) } } }
+    // Keep separate metadata because sqlite-jdbc's live result set clears its own on reset.
+    private val columnNames by lazy(LazyThreadSafetyMode.NONE) {
+        sqliteCall {
+            sqliteStatement.pointer.safeRun<Array<String>, SQLException> { db, pointer -> db.column_names(pointer) }
+        }
+    }
+    private val metadata by lazy(LazyThreadSafetyMode.NONE) { JDBC4ResultSet(sqliteStatement).apply { columnCount = columnNames.size } }
+    private val columnTypes by lazy(LazyThreadSafetyMode.NONE) {
+        IntArray(columnNames.size) { index -> sqliteCall { metadata.getColumnType(index + 1) } }
+    }
     private var resultSet: ResultSet? = null
     private var executed = false
 

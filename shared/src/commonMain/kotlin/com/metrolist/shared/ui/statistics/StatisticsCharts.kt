@@ -79,7 +79,7 @@ import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.utils.isDesktop
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
 import kotlinx.datetime.toLocalDateTime
@@ -96,7 +96,7 @@ internal fun ActivityHeatmap(
     dateRange: StatisticsDateRange? = null,
 ) {
     val formatter = rememberStatisticsFormatter()
-    val today = dateRange?.end ?: Clock.System.todayIn(TimeZone.currentSystemDefault())
+    val today = dateRange?.end ?: Clock.System.todayIn(TimeZoneContext.System.currentTimeZone())
     val firstDate =
         remember(today, dailyStats, period, dateRange) {
             dateRange?.start
@@ -108,7 +108,7 @@ internal fun ActivityHeatmap(
                         .filter { it <= today }
                         .minOrNull()
                 } else {
-                    Instant.fromEpochMilliseconds(period.epochRange().first).toLocalDateTime(TimeZone.currentSystemDefault()).date
+                    Instant.fromEpochMilliseconds(period.epochRange().first).toLocalDateTime(TimeZoneContext.System.currentTimeZone()).date
                 }
         }
     val weeks =

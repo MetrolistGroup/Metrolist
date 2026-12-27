@@ -143,16 +143,21 @@ import com.metrolist.shared.generated.resources.statistics_plays_label
 import com.metrolist.shared.generated.resources.statistics_time
 import com.metrolist.shared.generated.resources.wrapped
 import com.metrolist.shared.generated.resources.wrapped_short
+import com.metrolist.shared.state.AlbumLikeState
+import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AiBadge
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
 import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.components.ExpressiveFilterChip
 import com.metrolist.shared.ui.components.HeaderPlaybackButtons
+import com.metrolist.shared.ui.components.LikedBadge
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.ScrollingFabState
+import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isAiLabeled
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.rememberScrollingFabState
 import com.metrolist.shared.ui.components.withStaticCorners
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -173,11 +178,16 @@ import com.metrolist.shared.ui.statistics.canExportStatistics
 import com.metrolist.shared.ui.statistics.statisticsAlbumSongs
 import com.metrolist.shared.ui.statistics.statisticsDateRangeLabel
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.tv.tvCaptionInset
+import com.metrolist.shared.ui.tv.tvCarouselItem
+import com.metrolist.shared.ui.tv.tvFloatingButton
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselCaption
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.ui.utils.measureAtLookaheadSize
 import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import com.metrolist.shared.ui.utils.toPolygonShape
@@ -190,7 +200,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.Month
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.plus
 import kotlinx.datetime.todayIn
@@ -267,6 +277,7 @@ fun StatisticsScreen(
     var detail by remember { mutableStateOf<StatisticsDetail?>(null) }
     val openDetail: (StatisticsDetail) -> Unit = onOpenDetail ?: { detail = it }
     val motion = rememberNavigationMotion()
+    val isTv = LocalIsTv.current
     NavigationBackHandler(enabled = detail != null, onBack = { detail = null })
     var shareSnapshot by remember { mutableStateOf<StatisticsUiState?>(null) }
     shareSnapshot?.let { snapshot ->
@@ -286,10 +297,10 @@ fun StatisticsScreen(
     val artistsState = rememberCarouselState { state.artists.size.coerceAtMost(500) }
     val isLoading by rememberUpdatedState(state.isLoading)
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    val today by produceState(Clock.System.todayIn(TimeZone.currentSystemDefault()), lifecycle) {
+    val today by produceState(Clock.System.todayIn(TimeZoneContext.System.currentTimeZone()), lifecycle) {
         lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
             while (isActive) {
-                val zone = TimeZone.currentSystemDefault()
+                val zone = TimeZoneContext.System.currentTimeZone()
                 value = Clock.System.todayIn(zone)
                 delay(value.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone) - Clock.System.now())
             }
@@ -396,7 +407,7 @@ fun StatisticsScreen(
                                 modifier =
                                     Modifier.weight(1f).fillMaxWidth().pullToRefresh(
                                         isRefreshing = userRefreshing,
-                                        enabled = isPullToRefreshSupported && onRefresh != null && !listState.canScrollBackward,
+                                        enabled = isPullToRefreshSupported && onRefresh != null && !isTv && !listState.canScrollBackward,
                                         onRefresh = {
                                             userRefreshing = true
                                             if (!isLoading) onRefresh?.invoke()
@@ -479,7 +490,7 @@ fun StatisticsScreen(
                                         }
                                     }
                                 }
-                                if (isPullToRefreshSupported && onRefresh != null) {
+                                if (isPullToRefreshSupported && onRefresh != null && !isTv) {
                                     RefreshIndicator(
                                         state = pullState,
                                         isRefreshing = userRefreshing,
@@ -498,6 +509,7 @@ fun StatisticsScreen(
                                 modifier =
                                     Modifier
                                         .blockInput(!state.canExportStatistics())
+                                        .tvFloatingButton()
                                         .tvFocusHighlight(FloatingActionButtonDefaults.extendedFabShape),
                                 onClick = {
                                     shareSnapshot =
@@ -627,7 +639,7 @@ private fun PeriodButtons(
         val labels = StatisticsPeriod.entries.map { periodLabel(it) }
         ButtonGroup(
             overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
-            modifier = Modifier.selectableGroup(),
+            modifier = Modifier.selectableGroup().measureAtLookaheadSize(),
             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
         ) {
             StatisticsPeriod.entries.forEachIndexed { index, period ->
@@ -853,13 +865,15 @@ fun StatisticsDetailScreen(
                     Row(
                         Modifier
                             .fillMaxWidth()
+                            .focusOutline(shape)
                             .clip(shape)
                             .background(MaterialTheme.colorScheme.surfaceContainer)
                             .artworkMenuActions(openMenu?.let { { it(item) } })
+                            .tvRowActions()
                             .combinedClickable(
                                 enabled = !isLoading && item.isClickable,
                                 interactionSource = interactions,
-                                indication = ripple(),
+                                indication = ripple(enableFocusIndication = false),
                                 onClick = {
                                     pendingPlay.cancel()
                                     (onItemClick ?: onPlayItem)?.invoke(item)
@@ -900,6 +914,8 @@ private fun StatisticsSubtitle(
     val aiLabeled = item.id.startsWith("track:") && isAiLabeled(item.id.removePrefix("track:"))
     Row(modifier, verticalAlignment = Alignment.CenterVertically) {
         if (aiLabeled) AiBadge(Modifier.padding(end = 4.dp))
+        val albumId = item.album?.id
+        if (albumId != null && AlbumLikeState.isLikedAsState(albumId)) LikedBadge(Modifier.padding(end = 4.dp))
         Text(
             item.subtitle,
             maxLines = 1,
@@ -1064,6 +1080,7 @@ private fun StatisticsCarousel(
                     Modifier
                         .fillMaxWidth()
                         .clipToBounds()
+                        .tvCarouselItem(carouselState, index, carouselItemDrawInfo)
                         .artworkMenuActions(onItemMenu?.let { { it(item) } })
                         .combinedClickable(enabled = item.isClickable, role = Role.Button, onClick = {
                             onItemClick(item)
@@ -1072,7 +1089,7 @@ private fun StatisticsCarousel(
                     Box(Modifier.fillMaxWidth().aspectRatio(1f).maskClip(shape)) {
                         AsyncImage(item.thumbnailUrl, Modifier.fillMaxSize())
                     }
-                    Column(Modifier.carouselCaption(carouselItemDrawInfo)) {
+                    Column(Modifier.carouselCaption(carouselItemDrawInfo).tvCaptionInset()) {
                         Spacer(Modifier.height(6.dp))
                         Text(
                             item.rankedTitle,
@@ -1082,6 +1099,8 @@ private fun StatisticsCarousel(
                             style = MaterialTheme.typography.titleSmall,
                         )
                         StatisticsSubtitle(item, MaterialTheme.typography.bodySmall, Modifier.height(subtitleHeight))
+                        // Room for the focus ring below the text.
+                        if (LocalIsTv.current) Spacer(Modifier.height(6.dp))
                     }
                 }
             }

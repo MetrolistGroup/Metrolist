@@ -229,7 +229,7 @@ internal object YouTubeAlbumParser {
                 ?.get("url")
                 ?.jsonPrimitive
                 ?.contentOrNull
-                ?.replace(Regex("=w\\d+-h\\d+.*$"), "=s0")
+                ?.withThumbnailSize("s0")
 
         val description =
             header

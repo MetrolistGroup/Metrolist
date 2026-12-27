@@ -21,10 +21,15 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
+import java.io.IOException
 import java.time.Instant
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.seconds
 
 private const val PAGE_SIZE = 50
+private const val TRANSIENT_RETRIES = 3
+private val MAX_RETRY_AFTER = 60.seconds
+private val TRANSIENT_STATUS_CODES = setOf(429, 500, 502, 503, 504)
 private val OPEN_HOST = Url("https://open.spotify.com/")
 
 class SpotifyClient internal constructor(
@@ -90,11 +95,11 @@ class SpotifyClient internal constructor(
         variables: JsonObject,
     ): JsonObject =
         try {
-            query(operation, hash, variables, 256 * 1024, rateLimitRetries = 0, suppressSessionExpired = true)
+            query(operation, hash, variables, 256 * 1024, transientRetries = 0, suppressSessionExpired = true)
         } catch (error: SpotifySessionExpiredException) {
             if (!currentSession.hasLoginCookie && !config.allowAnonymous) throw error
             attachSession(currentSession.copy(accessToken = null, clientToken = null))
-            query(operation, hash, variables, 256 * 1024, rateLimitRetries = 0)
+            query(operation, hash, variables, 256 * 1024, transientRetries = 0)
         }
 
     suspend fun query(
@@ -102,7 +107,7 @@ class SpotifyClient internal constructor(
         hash: String,
         variables: JsonObject,
         maxResponseBytes: Int = 2 * 1024 * 1024,
-        rateLimitRetries: Int = 2,
+        transientRetries: Int = TRANSIENT_RETRIES,
         suppressSessionExpired: Boolean = false,
     ): JsonObject {
         val body =
@@ -124,7 +129,7 @@ class SpotifyClient internal constructor(
             }
 
         suspend fun postQuery(
-            suppressRateLimit: Boolean,
+            willRetry: Boolean,
             suppressSessionExpired: Boolean,
         ): TextResponse {
             ensureAuth()
@@ -133,7 +138,7 @@ class SpotifyClient internal constructor(
             return api.post(Queries.PATHFINDER_URL, maxResponseBytes) {
                 val expectedStatusCodes =
                     buildSet {
-                        if (suppressRateLimit) add(429)
+                        if (willRetry) addAll(TRANSIENT_STATUS_CODES)
                         if (suppressSessionExpired) add(401)
                     }
                 if (expectedStatusCodes.isNotEmpty()) attributes.put(ExpectedHttpFailureStatusCodes, expectedStatusCodes)
@@ -152,15 +157,29 @@ class SpotifyClient internal constructor(
                 setBody(json.encodeToString(JsonObject.serializer(), body))
             }
         }
-        var retries = 0
-        var response = postQuery(suppressRateLimit = rateLimitRetries > 0, suppressSessionExpired = suppressSessionExpired)
-        while (response.status.value == 429 && retries++ < rateLimitRetries) {
-            val retryAfterSeconds = response.headers["Retry-After"]?.toLongOrNull()?.takeIf { it >= 0 } ?: 2L
-            delay(retryAfterSeconds.seconds)
-            response = postQuery(suppressRateLimit = retries < rateLimitRetries, suppressSessionExpired = suppressSessionExpired)
+        var attempt = 0
+        var response: TextResponse
+        var failureLogged: Boolean
+        while (true) {
+            val canRetry = attempt < transientRetries
+            val backoff = (2 shl attempt).seconds
+            attempt++
+            try {
+                response = postQuery(willRetry = canRetry, suppressSessionExpired = suppressSessionExpired)
+            } catch (error: IOException) {
+                if (!canRetry) throw error
+                delay(backoff)
+                continue
+            }
+            failureLogged = !canRetry || response.status.value !in TRANSIENT_STATUS_CODES
+            if (failureLogged) break
+            val wait = response.retryAfter() ?: backoff
+            // Spotify can ask for hours. Fail this request instead of stalling the whole import.
+            if (wait > MAX_RETRY_AFTER) break
+            delay(wait)
         }
         if (response.status.value == 429) {
-            throw SpotifyException("$operation: Spotify rate limited", httpFailureLogged = true)
+            throw SpotifyException("$operation: Spotify rate limited", httpFailureLogged = failureLogged)
         }
         if (response.status.value == 401) {
             throw SpotifySessionExpiredException(
@@ -169,7 +188,7 @@ class SpotifyClient internal constructor(
             )
         }
         if (response.status.value >= 400) {
-            throw SpotifyException("$operation: HTTP ${response.status.value}", httpFailureLogged = true)
+            throw SpotifyException("$operation: HTTP ${response.status.value}", httpFailureLogged = failureLogged)
         }
         val data =
             json
@@ -322,6 +341,8 @@ class SpotifyClient internal constructor(
             put("folderUri", folderUri?.let(::JsonPrimitive) ?: JsonNull)
             put("includeFoldersWhenFlattening", true)
         }
+
+    private fun TextResponse.retryAfter(): Duration? = headers[HttpHeaders.RetryAfter]?.toLongOrNull()?.takeIf { it >= 0 }?.seconds
 
     private fun reindex(tracks: List<TrackItem>): List<TrackItem> = tracks.mapIndexed { index, track -> track.copy(position = index + 1) }
 }

@@ -214,7 +214,7 @@ tasks
 
 private class VerifyReleaseDistributableAction(
     private val appDirectory: File,
-    private val glyphmindLicenses: File,
+    private val licenseRoot: File,
     private val expectedSqlitePrefix: String,
     private val keptNativePrefixes: List<String>,
     private val expectedFfmpegPrefix: String,
@@ -288,15 +288,15 @@ private class VerifyReleaseDistributableAction(
         check(packagedEntries.none { it == "romanization/mandarin.bin" || it.startsWith("com/atilika/kuromoji/") }) {
             "Release distributable contains retired romanization assets"
         }
-        val resourcePrefix = "composeResources/com.metrolist.shared.generated.resources/files/licenses/glyphmind/"
+        val resourcePrefix = "composeResources/com.metrolist.shared.generated.resources/files/licenses/"
         val missingLicenses =
-            glyphmindLicenses
-                .walkTopDown()
+            listOf("glyphmind", "beatweave")
+                .flatMap { licenseRoot.resolve(it).walkTopDown() }
                 .filter { it.isFile }
-                .map { it.relativeTo(glyphmindLicenses).invariantSeparatorsPath }
+                .map { it.relativeTo(licenseRoot).invariantSeparatorsPath }
                 .filter { "$resourcePrefix$it" !in packagedEntries }
                 .toList()
-        check(missingLicenses.isEmpty()) { "Release distributable is missing glyphmind license resources: $missingLicenses" }
+        check(missingLicenses.isEmpty()) { "Release distributable is missing license resources: $missingLicenses" }
         if (requiredArm64WebView != null && requiredArm64WebView !in packagedEntries) {
             throw GradleException("Release distributable is missing the ARM64 WebView native library $requiredArm64WebView")
         }
@@ -383,8 +383,8 @@ val verifyReleaseDistributableJars =
         dependsOn("createReleaseDistributable")
         val appDirectory = layout.buildDirectory.dir("compose/binaries/main-release/app")
         inputs.dir(appDirectory)
-        val glyphmindLicenses = project(":shared").layout.projectDirectory.dir("src/commonMain/composeResources/files/licenses/glyphmind")
-        inputs.dir(glyphmindLicenses)
+        val licenseRoot = project(":shared").layout.projectDirectory.dir("src/commonMain/composeResources/files/licenses")
+        inputs.dir(licenseRoot)
 
         val expectedSqlitePrefix = "org/sqlite/native/$sqliteNativePath/"
         val nucleusPlatform = jnaPlatform.replace("x86-64", "x64")
@@ -417,7 +417,7 @@ val verifyReleaseDistributableJars =
         doLast(
             VerifyReleaseDistributableAction(
                 appDirectory = appDirectory.get().asFile,
-                glyphmindLicenses = glyphmindLicenses.asFile,
+                licenseRoot = licenseRoot.asFile,
                 expectedSqlitePrefix = expectedSqlitePrefix,
                 keptNativePrefixes = keptNativePrefixes,
                 expectedFfmpegPrefix = expectedFfmpegPrefix,

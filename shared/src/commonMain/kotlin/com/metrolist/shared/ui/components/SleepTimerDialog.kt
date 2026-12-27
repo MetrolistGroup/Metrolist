@@ -60,11 +60,20 @@ import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusDirection
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.key.Key
+import androidx.compose.ui.input.key.KeyEventType
+import androidx.compose.ui.input.key.key
+import androidx.compose.ui.input.key.onPreviewKeyEvent
+import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.DialogProperties
 import com.metrolist.shared.generated.resources.Res
@@ -91,6 +100,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.retainPlaybackKeyFocus
+import com.metrolist.shared.ui.theme.morphSafe
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.formatDuration
 import kotlinx.coroutines.flow.drop
@@ -186,7 +196,7 @@ fun SleepTimerDialog(
                                     icon = MetrolistIcons.Outlined.MusicNote,
                                     text = stringResource(Res.string.sleep_timer_end_of_song),
                                     checked = quickStop == SleepTimerQuickStop.EndOfSong,
-                                    shapes = ButtonGroupDefaults.connectedLeadingButtonShapes(),
+                                    shapes = ButtonGroupDefaults.connectedLeadingButtonShapes().morphSafe(),
                                     onClick = { quickStopIndex = quickStop.toggled(SleepTimerQuickStop.EndOfSong) },
                                     modifier = Modifier.weight(1f),
                                 )
@@ -194,7 +204,7 @@ fun SleepTimerDialog(
                                     icon = MetrolistIcons.AutoMirrored.Outlined.QueueMusic,
                                     text = stringResource(Res.string.sleep_timer_end_of_playlist),
                                     checked = quickStop == SleepTimerQuickStop.EndOfPlaylist,
-                                    shapes = ButtonGroupDefaults.connectedTrailingButtonShapes(),
+                                    shapes = ButtonGroupDefaults.connectedTrailingButtonShapes().morphSafe(),
                                     onClick = { quickStopIndex = quickStop.toggled(SleepTimerQuickStop.EndOfPlaylist) },
                                     modifier = Modifier.weight(1f),
                                 )
@@ -341,8 +351,40 @@ private fun DurationField(
         state = state,
         contentDescription = label,
         // ScrollField is a VerticalPager without its own height; the dialog's scrolling column would give it infinite height.
-        modifier = modifier.height(ScrollFieldDefaults.ScrollFieldHeight).tvFocusHighlight(shape).retainPlaybackKeyFocus(),
+        modifier =
+            modifier
+                .height(ScrollFieldDefaults.ScrollFieldHeight)
+                .tvFocusHighlight(shape, outlined = true)
+                .tvWheelExit()
+                .retainPlaybackKeyFocus(),
     )
+}
+
+/** Up and Down turn a focused wheel, so on TV OK, and Right on the last wheel, are the way on to the rest of the dialog. */
+@Composable
+private fun Modifier.tvWheelExit(): Modifier {
+    if (!LocalIsTv.current) return this
+    val focusManager = LocalFocusManager.current
+    val inward = if (LocalLayoutDirection.current == LayoutDirection.Ltr) FocusDirection.Right else FocusDirection.Left
+    val inwardKey = if (inward == FocusDirection.Right) Key.DirectionRight else Key.DirectionLeft
+    return onPreviewKeyEvent { event ->
+        when (event.key) {
+            Key.DirectionCenter, Key.Enter, Key.NumPadEnter -> {
+                // Moving on key down would let a held OK press the next button too.
+                if (event.type == KeyEventType.KeyUp) focusManager.moveFocus(FocusDirection.Next)
+                true
+            }
+
+            inwardKey -> {
+                event.type == KeyEventType.KeyDown &&
+                    (focusManager.moveFocus(inward) || focusManager.moveFocus(FocusDirection.Next))
+            }
+
+            else -> {
+                false
+            }
+        }
+    }
 }
 
 @Composable

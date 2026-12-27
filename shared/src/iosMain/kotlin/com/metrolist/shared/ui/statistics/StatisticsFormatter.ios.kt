@@ -3,7 +3,8 @@ package com.metrolist.shared.ui.statistics
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
+import kotlinx.datetime.TransitionHandler
 import kotlinx.datetime.atTime
 import kotlinx.datetime.toInstant
 import platform.Foundation.NSCalendar
@@ -49,10 +50,10 @@ internal actual class StatisticsFormatter actual constructor(
 
     actual fun hour(value: Int): String = hours.stringFromDate(LocalDate(2000, 1, 1).nativeDate(value))
 
-    private fun LocalDate.nativeDate(hour: Int = 12): NSDate =
-        NSDate.dateWithTimeIntervalSince1970(
-            atTime(hour, 0).toInstant(TimeZone.currentSystemDefault()).epochSeconds.toDouble(),
-        )
+    private fun LocalDate.nativeDate(hour: Int = 12): NSDate {
+        val instant = atTime(hour, 0).toInstant(TimeZoneContext.System.currentTimeZone(), TransitionHandler.USE_OFFSET_BEFORE)
+        return NSDate.dateWithTimeIntervalSince1970(instant.epochSeconds.toDouble())
+    }
 }
 
 @OptIn(ExperimentalForeignApi::class)

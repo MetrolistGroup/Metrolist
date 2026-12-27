@@ -6,6 +6,7 @@ Probes use synthetic credentials, including one JVM kept alive across a service 
 """
 
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import os
 from pathlib import Path
 import select
@@ -67,6 +68,154 @@ def serve_secret_portal():
                          Gio.DBusCallFlags.NONE, 5000, None)
     print("READY", flush=True)
     GLib.MainLoop().run()
+
+
+def serve_locked_keyring(root, empty):
+    """Serves a locked keyring, optionally without an item and failing the first save. Its prompt ignores Dismiss, like providers that leave libsecret waiting forever."""
+    from gi.repository import Gio, GLib
+    connection = Gio.bus_get_sync(Gio.BusType.SESSION, None)
+    interfaces = {interface.name.rsplit(".", 1)[1]: interface for interface in Gio.DBusNodeInfo.new_for_xml('''<node>
+      <interface name="org.freedesktop.Secret.Service">
+        <method name="OpenSession">
+          <arg type="s" direction="in"/><arg type="v" direction="in"/>
+          <arg type="v" direction="out"/><arg type="o" direction="out"/>
+        </method>
+        <method name="SearchItems">
+          <arg type="a{ss}" direction="in"/><arg type="ao" direction="out"/><arg type="ao" direction="out"/>
+        </method>
+        <method name="Unlock">
+          <arg type="ao" direction="in"/><arg type="ao" direction="out"/><arg type="o" direction="out"/>
+        </method>
+        <method name="GetSecrets">
+          <arg type="ao" direction="in"/><arg type="o" direction="in"/><arg type="a{o(oayays)}" direction="out"/>
+        </method>
+        <method name="ReadAlias"><arg type="s" direction="in"/><arg type="o" direction="out"/></method>
+        <property name="Collections" type="ao" access="read"/>
+      </interface>
+      <interface name="org.freedesktop.Secret.Collection">
+        <method name="CreateItem">
+          <arg type="a{sv}" direction="in"/><arg type="(oayays)" direction="in"/><arg type="b" direction="in"/>
+          <arg type="o" direction="out"/><arg type="o" direction="out"/>
+        </method>
+        <property name="Items" type="ao" access="read"/>
+        <property name="Label" type="s" access="read"/>
+        <property name="Locked" type="b" access="read"/>
+        <property name="Created" type="t" access="read"/>
+        <property name="Modified" type="t" access="read"/>
+      </interface>
+      <interface name="org.freedesktop.Secret.Item">
+        <property name="Locked" type="b" access="read"/>
+        <property name="Attributes" type="a{ss}" access="read"/>
+        <property name="Label" type="s" access="read"/>
+        <property name="Created" type="t" access="read"/>
+        <property name="Modified" type="t" access="read"/>
+      </interface>
+      <interface name="org.freedesktop.Secret.Prompt">
+        <method name="Prompt"><arg type="s" direction="in"/></method>
+        <method name="Dismiss"/>
+        <signal name="Completed"><arg type="b"/><arg type="v"/></signal>
+      </interface>
+      <interface name="org.freedesktop.Secret.Session"><method name="Close"/></interface>
+    </node>''').interfaces}
+    service = "/org/freedesktop/secrets"
+    collection, item, session = f"{service}/collection/login", f"{service}/collection/login/1", f"{service}/session/1"
+    events = root / "prompt-events"
+    events.touch()
+    state = {"locked": True, "prompts": 0, "open": None, "failures": 1 if empty else 0,
+             "secret": None if empty else b"innerTubeCookie=SAPISID=fake-cookie"}
+
+    def call(connection, sender, path, interface, method, parameters, invocation):
+        result = None
+        if method == "OpenSession":
+            if parameters.unpack()[0] != "plain":
+                invocation.return_dbus_error("org.freedesktop.DBus.Error.NotSupported", "Only plain sessions")
+                return
+            result = GLib.Variant("(vo)", (GLib.Variant("s", ""), session))
+        elif method == "SearchItems":
+            items = [item] if state["secret"] else []
+            result = GLib.Variant("(aoao)", ([], items) if state["locked"] else (items, []))
+        elif method == "ReadAlias":
+            result = GLib.Variant("(o)", (collection,))
+        elif method == "CreateItem":
+            if state["failures"]:
+                state["failures"] -= 1
+                invocation.return_dbus_error("org.freedesktop.DBus.Error.Failed", "Temporary failure")
+                return
+            state["secret"] = bytes(parameters.unpack()[1][2])
+            result = GLib.Variant("(oo)", (item, "/"))
+        elif method == "Unlock":
+            state["prompts"] += 1
+            prompt = f"{service}/prompt/{state['prompts']}"
+            connection.register_object(prompt, interfaces["Prompt"], call, None, None)
+            result = GLib.Variant("(aoo)", ([], prompt))
+        elif method == "GetSecrets":
+            secret = (session, [], list(state["secret"] or b""), "text/plain")
+            result = GLib.Variant("(a{o(oayays)})", ({} if state["locked"] else {item: secret},))
+        elif method in ("Prompt", "Dismiss"):
+            with events.open("a") as log:
+                log.write(method + "\n")
+            if method == "Prompt":
+                state["open"] = path
+        invocation.return_value(result)
+
+    def answer():
+        if (root / "unlock-elsewhere").exists():
+            state["locked"] = False
+            (root / "unlock-elsewhere").unlink()
+        for name in ("close-prompt", "answer-prompt"):
+            if state["open"] and (root / name).exists():
+                dismissed = name == "close-prompt"
+                state["locked"] = dismissed
+                (root / name).unlink()
+                connection.emit_signal(
+                    None, state["open"], "org.freedesktop.Secret.Prompt", "Completed",
+                    GLib.Variant("(bv)", (dismissed, GLib.Variant("ao", [] if dismissed else [collection, item]))),
+                )
+                state["open"] = None
+        return True
+
+    def read(connection, sender, path, interface, name):
+        return {
+            "Collections": lambda: GLib.Variant("ao", [collection]),
+            "Items": lambda: GLib.Variant("ao", [item] if state["secret"] else []),
+            "Locked": lambda: GLib.Variant("b", state["locked"]),
+            "Attributes": lambda: GLib.Variant("a{ss}", {}),
+            "Label": lambda: GLib.Variant("s", "Metrolist"),
+            "Created": lambda: GLib.Variant("t", 1),
+            "Modified": lambda: GLib.Variant("t", 1),
+        }[name]()
+
+    for path, name in ((service, "Service"), (collection, "Collection"), (f"{service}/aliases/default", "Collection"),
+                       (item, "Item"), (session, "Session")):
+        connection.register_object(path, interfaces[name], call, read, None)
+    connection.call_sync("org.freedesktop.DBus", "/org/freedesktop/DBus", "org.freedesktop.DBus", "RequestName",
+                         GLib.Variant("(su)", ("org.freedesktop.secrets", 0)), None,
+                         Gio.DBusCallFlags.NONE, 5000, None)
+    GLib.timeout_add(20, answer)
+    print("READY", flush=True)
+    GLib.MainLoop().run()
+
+
+def run_prompt_session(classpath, java, root, mode="keyring-prompt"):
+    with subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--locked-keyring", mode],
+                          stdout=subprocess.PIPE, text=True) as keyring:
+        try:
+            assert keyring.stdout.readline().strip() == "READY"
+            subprocess.run([java, "-Djava.util.prefs.userRoot=" + str(root / "prefs"), "-cp", classpath,
+                            "com.metrolist.shared.settings.LinuxSecretServiceProbe", mode],
+                           env=dict(os.environ, SECRET_BACKEND="service"), check=True, timeout=45)
+        finally:
+            keyring.terminate()
+            keyring.wait(timeout=5)
+    print(f"PASS isolated {mode}: silent startup, unanswered, closed, requested again and unlocked")
+
+
+def run_abandoned_prompt_session(classpath, java, root):
+    run_prompt_session(classpath, java, root, "empty-keyring-abandoned-prompt")
+
+
+def run_empty_prompt_session(classpath, java, root):
+    run_prompt_session(classpath, java, root, "empty-keyring-prompt")
 
 
 def run_portal_session(classpath, java, root):
@@ -390,30 +539,11 @@ def run_session(classpath, java, root):
     print("PASS isolated Secret Service: late startup, locked startup, missing tool, concurrent login, large writes, interrupted save, duplicate keyrings, older and newer locked duplicates, header-only default with populated locked Login, malformed duplicates, unreadable writes, default collection, and restarts")
 
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--classpath-file", type=Path)
-    parser.add_argument("--java", default=shutil.which("java"))
-    parser.add_argument("--inside-session", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--portal-session", action="store_true", help=argparse.SUPPRESS)
-    parser.add_argument("--secret-portal", action="store_true", help=argparse.SUPPRESS)
-    args = parser.parse_args()
-    if args.secret_portal:
-        serve_secret_portal()
-        return
-    if args.classpath_file is None:
-        parser.error("--classpath-file is required")
-    classpath = args.classpath_file.resolve().read_text().strip()
-    java = str(Path(args.java).resolve())
-    if args.inside_session:
-        root = Path(os.environ["METROLIST_CREDENTIAL_TEST_ROOT"])
-        assert Path(os.environ["HOME"]) == root
-        if args.portal_session:
-            run_portal_session(classpath, java, root)
-        else:
-            run_session(classpath, java, root)
-        return
+SESSIONS = {"service": run_session, "portal": run_portal_session, "prompt": run_prompt_session,
+            "empty-prompt": run_empty_prompt_session, "abandoned-prompt": run_abandoned_prompt_session}
 
+
+def run_isolated(session, classpath_file, java):
     with tempfile.TemporaryDirectory(prefix="metrolist-credential-verification-") as directory:
         root = Path(directory)
         (root / "run").mkdir(mode=0o700)
@@ -429,18 +559,53 @@ def main():
                    XDG_RUNTIME_DIR=str(root / "run"), GNOME_KEYRING_CONTROL=str(root / "control"),
                    METROLIST_CREDENTIAL_TEST_ROOT=directory, METROLIST_CREDENTIAL_TEST_SECRET_TOOL=shutil.which("secret-tool"),
                    DISPLAY="", WAYLAND_DISPLAY="")
-        subprocess.run(
+        return subprocess.run(
             ["dbus-run-session", "--config-file=" + str(config), "--", sys.executable,
-             str(Path(__file__).resolve()), "--classpath-file", str(args.classpath_file.resolve()),
-             "--java", java, "--inside-session"], env=env, check=True, timeout=240,
+             str(Path(__file__).resolve()), "--classpath-file", str(classpath_file),
+             "--java", java, "--inside-session", session],
+            env=env, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, timeout=240,
         )
-        shutil.rmtree(root / "profile")
-        shutil.rmtree(root / "data")
-        subprocess.run(
-            ["dbus-run-session", "--config-file=" + str(config), "--", sys.executable,
-             str(Path(__file__).resolve()), "--classpath-file", str(args.classpath_file.resolve()),
-             "--java", java, "--inside-session", "--portal-session"], env=env, check=True, timeout=120,
-        )
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--classpath-file", type=Path)
+    parser.add_argument("--java", default=shutil.which("java"))
+    parser.add_argument("--inside-session", choices=SESSIONS, help=argparse.SUPPRESS)
+    parser.add_argument("--secret-portal", action="store_true", help=argparse.SUPPRESS)
+    parser.add_argument("--locked-keyring", help=argparse.SUPPRESS)
+    args = parser.parse_args()
+    if args.secret_portal:
+        serve_secret_portal()
+        return
+    if args.locked_keyring:
+        serve_locked_keyring(Path(os.environ["METROLIST_CREDENTIAL_TEST_ROOT"]), args.locked_keyring != "keyring-prompt")
+        return
+    if args.classpath_file is None:
+        parser.error("--classpath-file is required")
+    classpath_file = args.classpath_file.resolve()
+    java = str(Path(args.java).resolve())
+    if args.inside_session:
+        root = Path(os.environ["METROLIST_CREDENTIAL_TEST_ROOT"])
+        assert Path(os.environ["HOME"]) == root
+        SESSIONS[args.inside_session](classpath_file.read_text().strip(), java, root)
+        return
+
+    with ThreadPoolExecutor() as executor:
+        runs = {session: executor.submit(run_isolated, session, classpath_file, java) for session in SESSIONS}
+    failed = []
+    for session, run in runs.items():
+        try:
+            result = run.result()
+            output, passed = result.stdout, result.returncode == 0
+        except subprocess.TimeoutExpired as error:
+            # The exception holds bytes even when the process runs in text mode.
+            output, passed = (error.output or b"").decode(errors="replace"), False
+        print(output, end="")
+        if not passed:
+            failed.append(session)
+    if failed:
+        sys.exit("FAILED: " + ", ".join(failed))
 
 
 if __name__ == "__main__":

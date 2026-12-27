@@ -5,6 +5,7 @@ import com.metrolist.shared.api.musicvideo.MusicTrackResult
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canSwitchToAudioTrack
+import com.metrolist.shared.model.isLive
 import com.metrolist.shared.model.playlistOccurrenceIdentity
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.CancellationException
@@ -26,8 +27,21 @@ internal suspend fun resolveIncomingPlaybackSong(
     loadMetadata: suspend (String) -> SongItem?,
     loadPlayerInformation: suspend (String) -> SongPlayerInformation?,
 ): SongItem {
-    loadMetadata(videoId)?.let { return it }
-    val info = loadPlayerInformation(videoId)
+    try {
+        loadMetadata(videoId)?.let { return it }
+    } catch (e: CancellationException) {
+        throw e
+    } catch (_: Exception) {
+        // Fall through to player information when optional queue or offline metadata fails.
+    }
+    val info =
+        try {
+            loadPlayerInformation(videoId)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (_: Exception) {
+            null
+        }
     return SongItem(
         id = videoId,
         title = info?.title ?: videoId,
@@ -45,7 +59,9 @@ internal suspend fun prefetchIncomingAudio(
     canPlayLocally: Boolean,
     resolve: suspend (SongItem) -> Unit,
 ) {
-    if (!canPlayLocally || wantVideo || song.isUnavailable || song.canSwitchToAudioTrack) return
+    if (!canPlayLocally || wantVideo || song.isUnavailable || song.isLive || song.canSwitchToAudioTrack) {
+        return
+    }
     try {
         resolve(song)
     } catch (_: CancellationException) {

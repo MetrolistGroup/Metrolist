@@ -1,13 +1,12 @@
 package com.metrolist.shared.ui.components
 
 import androidx.compose.foundation.ScrollState
-import androidx.compose.foundation.focusGroup
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
@@ -21,6 +20,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clipToBounds
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -58,9 +58,8 @@ fun <T> ChipShelf(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(ChipShelfHeight)
+                .heightIn(min = ChipShelfHeight)
                 .clipToBounds()
-                .focusGroup()
                 .selectableGroup()
                 .carouselScroll(scrollState)
                 .horizontalScroll(scrollState)
@@ -106,13 +105,12 @@ private fun ShelfChip(
     selected: Boolean,
     onClick: () -> Unit,
 ) {
-    val containerHeight = ButtonDefaults.ExtraSmallContainerHeight
     val chipDescription = stringResource(Res.string.chip_content_description, text)
     ExpressiveFilterChip(
         selected = selected,
         onClick = onClick,
         modifier =
-            Modifier.height(containerHeight).clearAndSetSemantics {
+            Modifier.clearAndSetSemantics {
                 contentDescription = chipDescription
                 role = Role.Button
                 this.selected = selected
@@ -140,11 +138,20 @@ fun ExpressiveFilterChip(
     modifier: Modifier = Modifier,
     enabled: Boolean = true,
 ) {
+    val labelLineHeight = MaterialTheme.typography.labelLarge.lineHeight
+    val chipHeight =
+        with(LocalDensity.current) {
+            val contentPadding = ButtonDefaults.ExtraSmallContentPadding
+            maxOf(
+                ButtonDefaults.ExtraSmallContainerHeight,
+                labelLineHeight.toDp() + contentPadding.calculateTopPadding() + contentPadding.calculateBottomPadding(),
+            )
+        }
     ToggleButton(
         checked = selected,
         onCheckedChange = { onClick() },
         enabled = enabled,
-        shapes = ToggleButtonDefaults.shapesFor(ButtonDefaults.ExtraSmallContainerHeight),
+        shapes = ToggleButtonDefaults.shapesFor(chipHeight),
         colors =
             ToggleButtonDefaults.colors(
                 containerColor = MaterialTheme.colorScheme.surfaceContainer,
@@ -155,7 +162,7 @@ fun ExpressiveFilterChip(
         contentPadding = ButtonDefaults.ExtraSmallContentPadding,
         modifier =
             modifier
-                .height(ButtonDefaults.ExtraSmallContainerHeight)
+                .heightIn(min = chipHeight)
                 .tvFocusHighlight(ToggleButtonDefaults.shape)
                 .semantics { this.selected = selected },
     ) {

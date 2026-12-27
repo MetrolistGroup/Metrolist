@@ -2,22 +2,24 @@ Materiaal 3 YouTube Musiek-kliënt vir Android
 
 Kenmerke:
 
-- Speel enige liedjie of video vanaf YT Musiek
-- Agtergrondterugspeel
-- Gepersonaliseerde vinnige keuses
-- Biblioteekbestuur
-- Laai liedjies af en stoor dit in die kas vir vanlynterugspeel
-- Soek na liedjies, albums, kunstenaars, video's en snitlyste
-- Regstreekse lirieke
-- Ondersteuning vir YouTube Musiek-rekeningaanmelding
-- Sinkronisering van liedjies, kunstenaars, albums en snitlyste, van en na jou rekening
-- Slaan stilte oor
-- Voer snitlyste in
-- Oudio-normalisering
-- Pas tempo/toonhoogte aan
-- Plaaslike snitlysbestuur
-- Herrangskik liedjies in snitlys of tou
-- Lig - Donker - swart - Dinamiese tema
-- Slaaptimer
-- Materiaal 3
-- ens.
+<ul>
+<li>Speel enige liedjie of video vanaf YT Musiek</li>
+<li>Agtergrondterugspeel</li>
+<li>Gepersonaliseerde vinnige keuses</li>
+<li>Biblioteekbestuur</li>
+<li>Laai liedjies af en stoor dit in die kas vir vanlynterugspeel</li>
+<li>Soek na liedjies, albums, kunstenaars, video's en snitlyste</li>
+<li>Regstreekse lirieke</li>
+<li>Ondersteuning vir YouTube Musiek-rekeningaanmelding</li>
+<li>Sinkronisering van liedjies, kunstenaars, albums en snitlyste, van en na jou rekening</li>
+<li>Slaan stilte oor</li>
+<li>Voer snitlyste in</li>
+<li>Oudio-normalisering</li>
+<li>Pas tempo/toonhoogte aan</li>
+<li>Plaaslike snitlysbestuur</li>
+<li>Herrangskik liedjies in snitlys of tou</li>
+<li>Lig - Donker - swart - Dinamiese tema</li>
+<li>Slaaptimer</li>
+<li>Materiaal 3</li>
+<li>ens.</li>
+</ul>

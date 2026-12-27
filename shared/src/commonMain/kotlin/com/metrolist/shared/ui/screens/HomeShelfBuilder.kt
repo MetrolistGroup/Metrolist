@@ -1,6 +1,5 @@
 package com.metrolist.shared.ui.screens
 
-import androidx.compose.ui.unit.Dp
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.HomeSection
@@ -54,7 +53,6 @@ object HomeShelfBuilder {
     fun build(
         state: HomeUiState,
         text: HomeContentText,
-        pageWidth: Dp,
         includeHidden: Boolean = false,
     ): List<HomeShelf> {
         fun isVisible(
@@ -118,6 +116,11 @@ object HomeShelfBuilder {
             val seenShelfTitles = mutableSetOf<String>()
 
             val userPlaylistIds = state.userPlaylists.map { it.id.removePrefix("VL") }.toSet()
+
+            // Settings and section lookup need each shelf even if all its items also appear on an earlier shelf.
+            fun <T : YTItem> List<T>.withoutEarlierShelfItems(): List<T> =
+                if (includeHidden) this else filter { seenItemKeys.add(canonicalHomeItemId(it)) }
+
             if (isVisible("speed_dial", text.speedDial)) {
                 // Speed Dial recommendations are drawn from the other shelves, so hiding a shelf must hide its items here too.
                 val hiddenItemIds =
@@ -136,7 +139,7 @@ object HomeShelfBuilder {
                                     albumCharts = text.albumCharts,
                                     editorialPlaylists = text.editorialPlaylists,
                                 ),
-                            isVisible = { key, title, legacyKey -> isVisible(key, title, legacyKey) },
+                            isVisible = Settings.shared::canRecommendFromHomeSection,
                         )
                     }
                 val uniqueSpeedDial =
@@ -180,9 +183,8 @@ object HomeShelfBuilder {
                         state.keepListening +
                             state.sections.filter { it.browseId?.startsWith("FEmusic_listen_again") == true }.flatMap { it.items }
                     ).distinctBy(::canonicalHomeItemId)
-                        .filterNot { canonicalHomeItemId(it) in seenItemKeys }
                 if (uniqueKeepListening.size >= MIN_KEEP_LISTENING_ITEMS && seenShelfTitles.add(text.keepListening.trim().lowercase())) {
-                    seenItemKeys += uniqueKeepListening.map(::canonicalHomeItemId)
+                    if (!includeHidden) uniqueKeepListening.mapTo(seenItemKeys, ::canonicalHomeItemId)
                     add(
                         HomeShelf(
                             key = "keep_listening",
@@ -203,7 +205,7 @@ object HomeShelfBuilder {
                     state.quickPicks
                         .distinctBy(::canonicalHomeItemId)
                         .filterNot { canonicalHomeItemId(it) in heardInShortsIds }
-                        .filter { seenItemKeys.add(canonicalHomeItemId(it)) }
+                        .withoutEarlierShelfItems()
                 if (uniqueQuickPicks.isNotEmpty() && seenShelfTitles.add(text.quickPicks.trim().lowercase())) {
                     add(
                         HomeShelf(
@@ -223,7 +225,7 @@ object HomeShelfBuilder {
                 val uniqueForgottenFavorites =
                     state.forgottenFavorites
                         .distinctBy(::canonicalHomeItemId)
-                        .filter { seenItemKeys.add(canonicalHomeItemId(it)) }
+                        .withoutEarlierShelfItems()
                 if (uniqueForgottenFavorites.isNotEmpty() && seenShelfTitles.add(text.forgottenFavorites.trim().lowercase())) {
                     add(
                         HomeShelf(
@@ -242,7 +244,7 @@ object HomeShelfBuilder {
                 val uniqueNewReleases =
                     state.newReleases
                         .distinctBy(::canonicalHomeItemId)
-                        .filter { seenItemKeys.add(canonicalHomeItemId(it)) }
+                        .withoutEarlierShelfItems()
                 if (uniqueNewReleases.isNotEmpty() && seenShelfTitles.add(text.newReleases.trim().lowercase())) {
                     add(
                         HomeShelf(
@@ -261,7 +263,7 @@ object HomeShelfBuilder {
                 val uniqueTrending =
                     state.trending
                         .distinctBy(::canonicalHomeItemId)
-                        .filter { seenItemKeys.add(canonicalHomeItemId(it)) }
+                        .withoutEarlierShelfItems()
                 if (uniqueTrending.isNotEmpty() && seenShelfTitles.add(text.charts.trim().lowercase())) {
                     add(
                         HomeShelf(
@@ -279,7 +281,7 @@ object HomeShelfBuilder {
                 val uniqueAlbumCharts =
                     state.albumCharts
                         .distinctBy(::canonicalHomeItemId)
-                        .filter { seenItemKeys.add(canonicalHomeItemId(it)) }
+                        .withoutEarlierShelfItems()
                 if (uniqueAlbumCharts.isNotEmpty() && seenShelfTitles.add(text.albumCharts.trim().lowercase())) {
                     add(
                         HomeShelf(
@@ -304,7 +306,7 @@ object HomeShelfBuilder {
                 val uniqueSimilar =
                     recommendation.items
                         .distinctBy(::canonicalHomeItemId)
-                        .filter { seenItemKeys.add(canonicalHomeItemId(it)) }
+                        .withoutEarlierShelfItems()
                 val title = "${text.similarTo} ${recommendation.artist.title}"
                 if (uniqueSimilar.isNotEmpty() && seenShelfTitles.add(title.trim().lowercase())) {
                     add(
@@ -330,7 +332,7 @@ object HomeShelfBuilder {
                 val uniqueCommunity =
                     state.communityPlaylist
                         .distinctBy(::canonicalHomeItemId)
-                        .filter { seenItemKeys.add(canonicalHomeItemId(it)) }
+                        .withoutEarlierShelfItems()
                 if (uniqueCommunity.isNotEmpty() && seenShelfTitles.add(text.editorialPlaylists.trim().lowercase())) {
                     add(
                         HomeShelf(
@@ -349,7 +351,7 @@ object HomeShelfBuilder {
                 val uniqueRecap =
                     state.recapPlaylists
                         .distinctBy(::canonicalHomeItemId)
-                        .filter { seenItemKeys.add(canonicalHomeItemId(it)) }
+                        .withoutEarlierShelfItems()
                 if (uniqueRecap.isNotEmpty() && seenShelfTitles.add(text.recapPlaylists.trim().lowercase())) {
                     add(
                         HomeShelf(
@@ -367,7 +369,7 @@ object HomeShelfBuilder {
                 val uniquePodcasts =
                     state.podcasts
                         .distinctBy(::canonicalHomeItemId)
-                        .filter { seenItemKeys.add(canonicalHomeItemId(it)) }
+                        .withoutEarlierShelfItems()
                 if (uniquePodcasts.isNotEmpty() && seenShelfTitles.add(text.podcastsForYou.trim().lowercase())) {
                     add(
                         HomeShelf(
@@ -403,7 +405,7 @@ object HomeShelfBuilder {
                             section.items
                                 .distinctBy(::canonicalHomeItemId)
                                 .filterNot { isQuickPicksSection && canonicalHomeItemId(it) in heardInShortsIds }
-                                .filter { seenItemKeys.add(canonicalHomeItemId(it)) }
+                                .withoutEarlierShelfItems()
                         if (uniqueItems.isNotEmpty()) {
                             if (existingIndex >= 0) {
                                 val existing = get(existingIndex)
@@ -501,7 +503,7 @@ object HomeShelfBuilder {
             rank to enriched
         }.sortedBy { it.first }
             .map { it.second }
-            .filterRenderable(pageWidth)
+            .filterRenderable()
             .filter { isVisible(it.visibilityKey, it.title, it.legacyVisibilityKey) } +
             state.chipFeeds.flatMapIndexed { feedIndex, feed ->
                 feed.sections
@@ -540,7 +542,7 @@ object HomeShelfBuilder {
     }
 }
 
-internal fun List<HomeShelf>.filterRenderable(pageWidth: Dp): List<HomeShelf> =
+internal fun List<HomeShelf>.filterRenderable(): List<HomeShelf> =
     filter { shelf ->
         shelf.items.isNotEmpty()
     }
@@ -550,15 +552,17 @@ class HomeShelfCache {
     private var state: HomeUiState? = null
     private var text: HomeContentText? = null
     private var visibility: String? = null
+    private var selectedOnly = false
     private var shelves: List<HomeShelf> = emptyList()
 
     fun build(
         state: HomeUiState,
         text: HomeContentText,
-        pageWidth: Dp,
     ): List<HomeShelf> {
         val visibility = Settings.shared.homeSectionVisibility
-        if (this.rawState === state && this.text == text && this.visibility == visibility) {
+        val selectedOnly = Settings.shared.showOnlySelectedHomeSections
+        val visibilityChanged = this.visibility != visibility || this.selectedOnly != selectedOnly
+        if (this.rawState === state && this.text == text && !visibilityChanged) {
             return shelves
         }
         val content =
@@ -572,11 +576,12 @@ class HomeShelfCache {
                 loadMoreError = false,
                 error = null,
             )
-        if (this.state != content || this.text != text || this.visibility != visibility) {
-            shelves = HomeShelfBuilder.build(content, text, pageWidth)
+        if (this.state != content || this.text != text || visibilityChanged) {
+            shelves = HomeShelfBuilder.build(content, text)
             this.state = content
             this.text = text
             this.visibility = visibility
+            this.selectedOnly = selectedOnly
         }
         this.rawState = state
         return shelves

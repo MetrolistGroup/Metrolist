@@ -4,40 +4,54 @@
 package com.metrolist.shared.ui.settings
 
 import androidx.compose.animation.AnimatedContent
-import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
+import androidx.compose.material3.Icon
 import androidx.compose.material3.LoadingIndicator
+import androidx.compose.material3.LocalContentColor
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.OutlinedSecureTextField
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.LiveRegionMode
+import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.round
 import com.metrolist.shared.api.lyrics.AiModelCatalog
-import com.metrolist.shared.api.lyrics.AiModelInfo
+import com.metrolist.shared.api.lyrics.AiProviderPreset
 import com.metrolist.shared.api.lyrics.AiProviderPresets
 import com.metrolist.shared.api.lyrics.LyricsTranslationClient
 import com.metrolist.shared.api.lyrics.LyricsTranslationFailure
@@ -45,7 +59,7 @@ import com.metrolist.shared.api.lyrics.lyricsTranslationFailure
 import com.metrolist.shared.generated.resources.*
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.canonicalAppLanguageTag
-import com.metrolist.shared.ui.components.lyrics.messageResource
+import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.ExpressiveSelectionMenu
 import com.metrolist.shared.ui.menu.trackPressPosition
 import com.metrolist.shared.utils.getSystemLanguage
@@ -56,6 +70,8 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
+
+private const val FREE_OPENROUTER_REQUESTS_PER_DAY = 50
 
 internal fun lyricsSetupLanguage(
     configured: String,
@@ -69,27 +85,24 @@ internal fun lyricsSetupLanguage(
     return canonicalAppLanguageTag(requested.trim().replace('_', '-'))
 }
 
+/** Translates a sample with a free model of [preset], and turns translation on only when that worked. */
 internal suspend fun completeLyricsSetup(
     settings: Settings,
     client: LyricsTranslationClient,
-    model: String,
+    preset: AiProviderPreset,
     language: String,
 ): Result<Unit> {
-    val key = settings.lyricsOpenRouterOAuthKey
-    require(key.isNotBlank())
-    require(model.endsWith(":free") && language.isNotBlank())
-    val verification = client.verifyOpenRouterTranslation(key, model, language)
+    require(language.isNotBlank())
+    val key = settings.lyricsAiCredentials(preset.id).first
+    val model = checkNotNull(AiModelCatalog.defaultModel(preset, preset.curatedModels.map { it.info }, freeOnly = true))
+    val verification = client.verifyFreeTranslation(preset, key, model, language)
     currentCoroutineContext().ensureActive()
     return verification.mapCatching { verifiedModel ->
-        check(settings.lyricsOpenRouterOAuthKey == key) { "OpenRouter credentials changed during verification" }
-        val preset = checkNotNull(AiProviderPresets.find("OpenRouter"))
-        settings.setLyricsAiApiKey(settings.lyricsAiProvider, settings.lyricsAiApiKeyFor(settings.lyricsAiProvider))
-        settings.lyricsAiProvider = preset.id
-        settings.lyricsAiBaseUrl = preset.endpoint
-        settings.lyricsAiModel = verifiedModel
+        check(settings.lyricsAiCredentials(preset.id).first == key) { "${preset.id} credentials changed during verification" }
+        settings.selectLyricsAiProvider(preset, verifiedModel)
         settings.lyricsAiTargetLanguage = language
-        settings.lyricsShowTranslations = true
-        settings.lyricsAiTranslationEnabled = true
+        settings.lyricsAiTranslationMode = "Literal"
+        settings.turnOnLyricsTranslation()
     }
 }
 
@@ -99,194 +112,253 @@ internal fun AiTranslationSetup(
     onDone: () -> Unit,
 ) {
     val settings = Settings.shared
-    val preset = remember { checkNotNull(AiProviderPresets.find("OpenRouter")) }
-    val catalog = remember { KoinPlatform.getKoin().get<AiModelCatalog>() }
     val client = remember { KoinPlatform.getKoin().get<LyricsTranslationClient>() }
     val scope = rememberCoroutineScope()
-    var step by rememberSaveable { mutableIntStateOf(0) }
-    var model by rememberSaveable { mutableStateOf(AiProviderPresets.FREE_LYRICS_AI_MODEL) }
+    var useOpenRouter by rememberSaveable {
+        mutableStateOf(settings.lyricsOpenRouterOAuthKey.isNotBlank() || settings.lyricsOpenRouterOAuthSession.isNotBlank())
+    }
     var language by rememberSaveable {
         mutableStateOf(lyricsSetupLanguage(settings.lyricsAiTargetLanguage, settings.appLanguage, getSystemLanguage()))
     }
-    var reload by remember { mutableIntStateOf(0) }
+    var finished by rememberSaveable { mutableStateOf(false) }
     var verifying by remember { mutableStateOf(false) }
-    var failure by remember(model, language, settings.lyricsOpenRouterOAuthKey) { mutableStateOf<LyricsTranslationFailure?>(null) }
-    val models by produceState<List<AiModelInfo>?>(null, reload) {
-        value = catalog.models(preset, "", preset.endpoint).getOrDefault(AiProviderPresets.openRouterOfflineModels)
+    // Signing in again keeps a key the user typed in until the new sign-in worked.
+    // A sign-in still waiting for its code means the saved key is being replaced, also after the screen was recreated.
+    val openRouterKey = settings.lyricsAiCredentials("OpenRouter").first
+    var rejectedKey by remember { mutableStateOf(openRouterKey.takeIf { settings.lyricsOpenRouterOAuthSession.isNotBlank() }.orEmpty()) }
+    val signedIn = openRouterKey.isNotBlank() && openRouterKey != rejectedKey
+    var failure by remember(useOpenRouter, language, signedIn) { mutableStateOf<LyricsTranslationFailure?>(null) }
+
+    fun signInAgain() {
+        // A rejected sign-in is of no use. The typed key behind it is set aside too, so the sign-in steps show.
+        if (openRouterKey == settings.lyricsOpenRouterOAuthKey) settings.lyricsOpenRouterOAuthKey = ""
+        rejectedKey = settings.lyricsAiCredentials("OpenRouter").first
     }
-    LaunchedEffect(models) {
-        models?.let { available ->
-            if (!verifying && available.none { it.id == model && it.free }) {
-                model = AiModelCatalog.defaultModel(preset, available, freeOnly = true).orEmpty()
+
+    fun turnOn() {
+        if (verifying) return
+        verifying = true
+        failure = null
+        scope.launch {
+            try {
+                val preset =
+                    if (useOpenRouter) checkNotNull(AiProviderPresets.find("OpenRouter")) else AiProviderPresets.keylessDefault
+                completeLyricsSetup(settings, client, preset, language).fold(
+                    onSuccess = { finished = true },
+                    onFailure = { failure = it.lyricsTranslationFailure() },
+                )
+            } finally {
+                verifying = false
             }
         }
     }
-    val titles = listOf(Res.string.ai_setup_account, Res.string.ai_setup_sign_in, Res.string.ai_setup_configure)
-    var browserFailed by remember { mutableStateOf(false) }
-    Column(
-        Modifier
-            .fillMaxSize()
-            .verticalScroll(rememberScrollState())
-            .padding(horizontal = 24.dp, vertical = 16.dp)
-            .padding(bottom = LocalSettingsPageBottomPadding.current),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
-        Text(stringResource(Res.string.ai_setup_step, step + 1, 3), style = MaterialTheme.typography.labelLarge)
-        AnimatedContent(targetState = step, label = "aiTranslationSetupStep") { current ->
-            Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
-                Text(stringResource(titles[current]), style = MaterialTheme.typography.headlineSmall)
-                when (current) {
-                    0 -> {
-                        Text(stringResource(Res.string.ai_setup_account_description))
-                        Text(stringResource(Res.string.ai_setup_limits, 20, 50, 10, 1000))
-                        Button(
-                            onClick = { tryOpenUrl("https://openrouter.ai/sign-up") { browserFailed = !it } },
-                            shapes = ButtonDefaults.shapes(),
-                        ) { Text(stringResource(Res.string.ai_setup_create_account)) }
-                        TextButton(
-                            onClick = { tryOpenUrl("https://openrouter.ai/docs/api_reference/limits") { browserFailed = !it } },
-                            shapes = ButtonDefaults.shapes(),
-                        ) { Text(stringResource(Res.string.ai_setup_view_limits)) }
-                        if (browserFailed) Text(stringResource(Res.string.ai_setup_browser_failed), color = MaterialTheme.colorScheme.error)
-                    }
 
-                    1 -> {
-                        OpenRouterAuthSetting()
-                    }
-
-                    2 -> {
-                        Text(stringResource(Res.string.ai_setup_model_description))
-                        AiModelPicker(
-                            title = stringResource(Res.string.ai_translation_model),
-                            preset = preset,
-                            model = model,
-                            apiKey = "",
-                            baseUrl = preset.endpoint,
-                            allowBlank = false,
-                            freeOnly = true,
-                            enabled = !verifying,
-                        ) {
-                            model = it
-                            reload++
-                        }
-                        if (models != null && model.isBlank()) {
-                            Text(stringResource(Res.string.ai_model_none_found), color = MaterialTheme.colorScheme.error)
-                        }
+    AnimatedContent(finished, transitionSpec = { fadeIn() togetherWith fadeOut() }, label = "aiTranslationSetup") { done ->
+        Box(
+            Modifier
+                .fillMaxSize()
+                .verticalScroll(rememberScrollState())
+                .padding(horizontal = 24.dp, vertical = 16.dp)
+                .padding(bottom = LocalSettingsPageBottomPadding.current),
+            contentAlignment = Alignment.TopCenter,
+        ) {
+            Column(Modifier.widthIn(max = 560.dp).fillMaxWidth(), verticalArrangement = Arrangement.spacedBy(24.dp)) {
+                if (done) {
+                    SetupFinished(onDone)
+                } else {
+                    Text(stringResource(Res.string.ai_setup_intro), style = MaterialTheme.typography.bodyLarge)
+                    Surface(shape = MaterialTheme.shapes.large, color = MaterialTheme.colorScheme.surfaceContainerHigh) {
                         SetupLanguagePicker(language, languageChoices, enabled = !verifying) { language = it }
-                        Text(stringResource(Res.string.ai_setup_verify_description))
-                        AnimatedVisibility(verifying) {
-                            Row(horizontalArrangement = Arrangement.spacedBy(12.dp), verticalAlignment = Alignment.CenterVertically) {
-                                LoadingIndicator()
-                                Text(stringResource(Res.string.ai_setup_verifying))
-                            }
-                        }
-                        failure?.let { reason ->
-                            Text(stringResource(reason.messageResource()), color = MaterialTheme.colorScheme.error)
-                            Text(stringResource(reason.setupHintResource()))
-                            when (reason) {
-                                LyricsTranslationFailure.DATA_POLICY -> {
-                                    TextButton(
-                                        onClick = { tryOpenUrl("https://openrouter.ai/settings/privacy") { browserFailed = !it } },
-                                        shapes = ButtonDefaults.shapes(),
-                                    ) { Text(stringResource(Res.string.ai_setup_privacy_settings)) }
-                                }
-
-                                LyricsTranslationFailure.AUTHENTICATION -> {
-                                    TextButton(
-                                        onClick = {
-                                            settings.lyricsOpenRouterOAuthKey = ""
-                                            step = 1
-                                        },
-                                        shapes = ButtonDefaults.shapes(),
-                                    ) { Text(stringResource(Res.string.ai_setup_sign_in_again)) }
-                                }
-
-                                LyricsTranslationFailure.CREDIT_LIMIT -> {
-                                    TextButton(
-                                        onClick = { tryOpenUrl("https://openrouter.ai/settings/keys") { browserFailed = !it } },
-                                        shapes = ButtonDefaults.shapes(),
-                                    ) { Text(stringResource(Res.string.ai_setup_key_limits)) }
-                                }
-
-                                else -> {}
-                            }
-                        }
+                    }
+                    if (useOpenRouter && !signedIn) {
+                        OpenRouterSignInSteps()
+                    } else {
+                        Text(
+                            if (useOpenRouter) {
+                                stringResource(Res.string.ai_setup_openrouter_facts, FREE_OPENROUTER_REQUESTS_PER_DAY)
+                            } else {
+                                stringResource(Res.string.ai_setup_free_facts, stringResource(Res.string.brand_kilo))
+                            },
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                        failure?.let { SetupFailure(it, useOpenRouter, onSignInAgain = ::signInAgain) }
+                        SetupButton(
+                            text =
+                                when {
+                                    verifying -> Res.string.ai_setup_checking
+                                    failure != null -> Res.string.try_again
+                                    else -> Res.string.ai_setup_turn_on
+                                },
+                            loading = verifying,
+                            enabled = language.isNotBlank(),
+                            onClick = ::turnOn,
+                        )
+                    }
+                    TextButton(
+                        onClick = { useOpenRouter = !useOpenRouter },
+                        enabled = !verifying,
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.align(Alignment.CenterHorizontally),
+                    ) {
+                        Text(stringResource(if (useOpenRouter) Res.string.ai_setup_use_free else Res.string.ai_setup_use_openrouter))
                     }
                 }
-            }
-        }
-        if (step != 0 && browserFailed) Text(stringResource(Res.string.ai_setup_browser_failed), color = MaterialTheme.colorScheme.error)
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-            TextButton(onClick = { if (step > 0) step-- else onDone() }, enabled = !verifying, shapes = ButtonDefaults.shapes()) {
-                Text(stringResource(if (step > 0) Res.string.back else Res.string.cancel))
-            }
-            Button(
-                onClick = {
-                    if (step < 2) {
-                        step++
-                    } else {
-                        verifying = true
-                        failure = null
-                        scope.launch {
-                            try {
-                                completeLyricsSetup(settings, client, model, language).fold(
-                                    onSuccess = { onDone() },
-                                    onFailure = { failure = it.lyricsTranslationFailure() },
-                                )
-                            } finally {
-                                verifying = false
-                            }
-                        }
-                    }
-                },
-                enabled =
-                    !verifying &&
-                        when (step) {
-                            1 -> {
-                                settings.lyricsOpenRouterOAuthKey.isNotBlank()
-                            }
-
-                            2 -> {
-                                settings.lyricsOpenRouterOAuthKey.isNotBlank() && language.isNotBlank() &&
-                                    models?.any { it.id == model && it.free && it.id.endsWith(":free") } == true
-                            }
-
-                            else -> {
-                                true
-                            }
-                        },
-                shapes = ButtonDefaults.shapes(),
-            ) {
-                Text(
-                    stringResource(
-                        if (step == 2 &&
-                            failure != null
-                        ) {
-                            Res.string.retry
-                        } else if (step == 2) {
-                            Res.string.done
-                        } else {
-                            Res.string.next
-                        },
-                    ),
-                )
             }
         }
     }
 }
 
-private fun LyricsTranslationFailure.setupHintResource(): StringResource =
+@Composable
+private fun SetupHeading(
+    title: StringResource,
+    text: String,
+) {
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(title), style = MaterialTheme.typography.headlineMedium, modifier = Modifier.semantics { heading() })
+        Text(text, style = MaterialTheme.typography.bodyLarge)
+    }
+}
+
+@Composable
+private fun SetupButton(
+    text: StringResource,
+    onClick: () -> Unit,
+    enabled: Boolean = true,
+    loading: Boolean = false,
+) {
+    Button(
+        onClick = onClick,
+        enabled = enabled,
+        shapes = ButtonDefaults.shapes(),
+        modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp),
+    ) {
+        if (loading) {
+            LoadingIndicator(Modifier.size(24.dp), color = LocalContentColor.current)
+            Spacer(Modifier.width(12.dp))
+        }
+        Text(
+            stringResource(text),
+            style = MaterialTheme.typography.titleMedium,
+            modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+        )
+    }
+}
+
+@Composable
+private fun OpenRouterSignInSteps() {
+    val controller = remember { OpenRouterAuthController(Settings.shared) }
+    val code = remember { TextFieldState() }
+    DisposableEffect(controller) { onDispose { controller.dispose() } }
+    Column(verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        Text(stringResource(Res.string.ai_setup_openrouter_intro), style = MaterialTheme.typography.bodyLarge)
+        listOf(
+            Res.string.ai_setup_openrouter_step_open,
+            Res.string.ai_setup_openrouter_step_copy,
+            Res.string.ai_setup_openrouter_step_paste,
+        ).forEach { Text(stringResource(it), style = MaterialTheme.typography.bodyLarge) }
+        if (controller.failed) SetupError(Res.string.ai_setup_openrouter_failed)
+        if (controller.awaitingCode) {
+            OutlinedSecureTextField(
+                state = code,
+                label = { Text(stringResource(Res.string.ai_setup_openrouter_code)) },
+                enabled = !controller.busy,
+                modifier = Modifier.fillMaxWidth(),
+            )
+            SetupButton(
+                text = Res.string.complete_sign_in,
+                loading = controller.busy,
+                enabled = code.text.isNotBlank(),
+                onClick = { controller.exchange(code.text.toString()) },
+            )
+            TextButton(
+                onClick = {
+                    controller.cancel()
+                    controller.start()
+                },
+                enabled = !controller.busy,
+                shapes = ButtonDefaults.shapes(),
+                modifier = Modifier.align(Alignment.CenterHorizontally),
+            ) { Text(stringResource(Res.string.ai_setup_openrouter_open_again)) }
+        } else {
+            SetupButton(text = Res.string.ai_setup_openrouter_open, loading = controller.busy, onClick = controller::start)
+        }
+    }
+}
+
+@Composable
+private fun SetupError(text: StringResource) {
+    Text(
+        stringResource(text),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.error,
+        modifier = Modifier.semantics { liveRegion = LiveRegionMode.Polite },
+    )
+}
+
+@Composable
+private fun SetupFailure(
+    failure: LyricsTranslationFailure,
+    openRouter: Boolean,
+    onSignInAgain: () -> Unit,
+) {
+    var browserFailed by remember { mutableStateOf(false) }
+    Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+        SetupError(failure.setupMessageResource(openRouter))
+        if (openRouter) {
+            val (action, onClick) =
+                when (failure) {
+                    LyricsTranslationFailure.DATA_POLICY -> {
+                        Res.string.ai_setup_privacy_settings to
+                            { tryOpenUrl("https://openrouter.ai/settings/privacy") { browserFailed = !it } }
+                    }
+
+                    LyricsTranslationFailure.AUTHENTICATION -> {
+                        Res.string.ai_setup_sign_in_again to onSignInAgain
+                    }
+
+                    LyricsTranslationFailure.CREDIT_LIMIT -> {
+                        Res.string.ai_setup_key_limits to
+                            { tryOpenUrl("https://openrouter.ai/settings/keys") { browserFailed = !it } }
+                    }
+
+                    else -> {
+                        null to {}
+                    }
+                }
+            action?.let {
+                OutlinedButton(onClick = onClick, shapes = ButtonDefaults.shapes()) { Text(stringResource(it)) }
+            }
+        }
+        if (browserFailed) SetupError(Res.string.ai_setup_browser_failed)
+    }
+}
+
+@Composable
+private fun SetupFinished(onDone: () -> Unit) {
+    Icon(
+        MetrolistIcons.Outlined.CheckCircle,
+        contentDescription = null,
+        tint = MaterialTheme.colorScheme.primary,
+        modifier = Modifier.size(48.dp),
+    )
+    SetupHeading(
+        Res.string.ai_setup_finished_headline,
+        stringResource(Res.string.ai_setup_finished_description, stringResource(Res.string.lyrics_show_translations)),
+    )
+    SetupButton(text = Res.string.done, onClick = onDone)
+}
+
+private fun LyricsTranslationFailure.setupMessageResource(openRouter: Boolean): StringResource =
     when (this) {
-        LyricsTranslationFailure.DATA_POLICY -> Res.string.ai_setup_privacy_hint
-        LyricsTranslationFailure.AUTHENTICATION -> Res.string.ai_setup_key_hint
-        LyricsTranslationFailure.CREDIT_LIMIT -> Res.string.ai_setup_credit_hint
-        LyricsTranslationFailure.RATE_LIMIT -> Res.string.ai_setup_rate_hint
-        LyricsTranslationFailure.FREE_DAILY_LIMIT -> Res.string.ai_setup_daily_hint
-        LyricsTranslationFailure.FREE_MINUTE_LIMIT -> Res.string.ai_setup_minute_hint
-        LyricsTranslationFailure.MODEL_BUSY -> Res.string.ai_setup_busy_hint
-        LyricsTranslationFailure.MODEL_UNAVAILABLE -> Res.string.ai_setup_model_hint
-        LyricsTranslationFailure.NETWORK, LyricsTranslationFailure.TIMEOUT -> Res.string.ai_setup_network_hint
-        else -> Res.string.ai_setup_response_hint
+        LyricsTranslationFailure.MODEL_BUSY, LyricsTranslationFailure.MODEL_UNAVAILABLE -> Res.string.ai_setup_error_busy
+        LyricsTranslationFailure.RATE_LIMIT, LyricsTranslationFailure.FREE_MINUTE_LIMIT -> Res.string.ai_setup_error_rate
+        LyricsTranslationFailure.NETWORK, LyricsTranslationFailure.TIMEOUT -> Res.string.ai_setup_error_network
+        LyricsTranslationFailure.FREE_DAILY_LIMIT if openRouter -> Res.string.ai_setup_error_daily
+        LyricsTranslationFailure.DATA_POLICY if openRouter -> Res.string.ai_setup_error_privacy
+        LyricsTranslationFailure.AUTHENTICATION if openRouter -> Res.string.ai_setup_error_sign_in
+        LyricsTranslationFailure.CREDIT_LIMIT if openRouter -> Res.string.ai_setup_error_credit
+        else -> Res.string.ai_setup_error_other
     }
 
 @Composable
@@ -310,7 +382,7 @@ private fun SetupLanguagePicker(
         }
     Box(Modifier.trackPressPosition { offset = it.round() }) {
         AiPickerRow(
-            stringResource(Res.string.ai_target_language),
+            stringResource(Res.string.ai_setup_language),
             available
                 .firstOrNull {
                     it.id == language

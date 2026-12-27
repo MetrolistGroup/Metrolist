@@ -38,6 +38,7 @@ import com.metrolist.shared.model.isVideoType
 import com.metrolist.shared.model.matchesSongQuery
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.playback.fromPlaylist
+import com.metrolist.shared.playback.spreadShuffled
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.AutomotiveAutoPlaylist
 import com.metrolist.shared.settings.AutomotivePinnedPlaylist
@@ -1168,7 +1169,7 @@ internal class AutomotiveMediaLibrary(
                 .first()
                 .map { it.toSongItem() }
                 .let(::filterSongs)
-                .shuffled()
+                .spreadShuffled()
                 .let(::AutomotiveVoiceQueue)
         }
         if (request.focus == VoiceSearchFocus.ANY || request.focus == VoiceSearchFocus.PLAYLIST) {
@@ -2014,7 +2015,7 @@ internal class AutomotiveMediaLibrary(
             ) {
                 val next =
                     state.page?.let { repository.continuePlaylistPage(it, applyContentFilters = false) }
-                        ?: repository.getPlaylistPageData(playlistId, applyContentFilters = false)
+                        ?: repository.getPlaylistPageData(playlistId, applyContentFilters = false, useLocalCache = !refresh)
                 if (identity != currentHomeIdentity()) return@withLock emptyList()
                 state.page = next
                 requests += 1

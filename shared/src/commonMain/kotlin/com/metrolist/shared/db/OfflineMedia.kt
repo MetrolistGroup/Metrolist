@@ -55,19 +55,20 @@ suspend fun MusicDatabase.loadOfflineArtist(
     )
 }
 
+/** The stored songs that play offline. [fallBackToAllSongs] returns every stored song when none of them does. */
 suspend fun MusicDatabase.loadOfflinePlaylist(
     playlistId: String,
     availableSongIds: Set<String>? = null,
+    fallBackToAllSongs: Boolean = false,
 ): Map<String, List<YTItem>>? {
     refreshHistoryPlaylist(playlistId)
     val dao = dao()
     val playlist = dao.findPlaylistEntity(playlistId) ?: dao.findPlaylistEntity(playlistId.removePrefix("VL")) ?: return null
+    val storedSongs = dao.playlistSongs(playlist.id).first().map { it.song }
     val songs =
-        dao
-            .playlistSongs(playlist.id)
-            .first()
-            .map { it.song }
+        storedSongs
             .filter { it.isAvailableOffline(availableSongIds) }
+            .ifEmpty { if (fallBackToAllSongs) storedSongs else emptyList() }
     if (songs.isEmpty()) return null
     return mapOf(
         "header" to listOf(playlist.toOfflinePlaylistHeader(playlistId)),

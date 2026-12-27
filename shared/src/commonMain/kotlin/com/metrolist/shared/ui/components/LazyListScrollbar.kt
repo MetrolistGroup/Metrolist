@@ -11,6 +11,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -59,11 +60,13 @@ private fun Scrollbar(
     scrollTo: (Float) -> Unit,
 ) {
     var isDragging by remember(state) { mutableStateOf(false) }
-    val alpha by animateFloatAsState(
-        targetValue = if (isDesktop || state.isScrollInProgress || isDragging) 1f else 0f,
-        animationSpec = tween(durationMillis = if (isDesktop) 0 else 400),
-        label = "Scrollbar visibility",
-    )
+    val alphaState =
+        animateFloatAsState(
+            targetValue = if (isDesktop || state.isScrollInProgress || isDragging) 1f else 0f,
+            animationSpec = tween(durationMillis = if (isDesktop) 0 else 400),
+            label = "Scrollbar visibility",
+        )
+    val interactive by remember(alphaState) { derivedStateOf { alphaState.value > 0f } }
     val minThumbLength = with(LocalDensity.current) { 32.dp.toPx() }
     val trackColor = MaterialTheme.colorScheme.onSurface.copy(alpha = 0.08f)
     val thumbColor = MaterialTheme.colorScheme.onSurfaceVariant.copy(alpha = 0.65f)
@@ -73,9 +76,9 @@ private fun Scrollbar(
             modifier
                 .width(16.dp)
                 .fillMaxHeight()
-                .graphicsLayer { this.alpha = alpha }
+                .graphicsLayer { this.alpha = alphaState.value }
                 .then(
-                    if (alpha > 0f) {
+                    if (interactive) {
                         Modifier.pointerInput(state) {
                             var dragTargetOffset = 0f
                             detectDragGestures(

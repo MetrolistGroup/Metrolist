@@ -6,7 +6,6 @@ import com.metrolist.innertubex.sabr.ExperimentalSabrApi
 import com.metrolist.innertubex.sabr.SabrChunk
 import com.metrolist.innertubex.sabr.SabrFailureKind
 import com.metrolist.innertubex.sabr.SabrProtocolException
-import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.youtube.logging.MetrolistInnerTubeLogger
@@ -30,7 +29,7 @@ suspend fun downloadSabrAudio(
     val bootstrap = requireNotNull(resource.sabrBootstrap)
     val quality =
         audioQuality
-            ?: runCatching { AudioQuality.valueOf(Settings.shared.audioQuality) }.getOrDefault(AudioQuality.AUTO)
+            ?: playbackAudioQuality()
     val chunks =
         renewingSabrDownload(
             resource,
@@ -46,6 +45,7 @@ suspend fun downloadSabrAudio(
                 )
             },
             renew = { current ->
+                awaitReady()
                 val resolver =
                     GlobalYouTubeRepository.streamResolver
                         ?: throw IncompleteAudioDownloadException("SABR download renewal is unavailable")

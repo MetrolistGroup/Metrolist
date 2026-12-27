@@ -35,6 +35,18 @@
       }
     },
     {
+      "type": "com.metrolist.desktop.utils.CoreFoundation",
+      "jniAccessible": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.metrolist.desktop.utils.CoreFoundation"
+        ]
+      }
+    },
+    {
       "type": "com.metrolist.desktop.utils.NativeMemoryTrimmer$MacAllocator",
       "jniAccessible": true,
       "allDeclaredFields": true,

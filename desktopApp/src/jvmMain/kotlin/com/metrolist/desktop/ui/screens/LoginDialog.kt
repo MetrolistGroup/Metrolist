@@ -23,6 +23,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -46,6 +47,7 @@ import com.metrolist.desktop.ui.components.WebViewUnavailableContent
 import com.metrolist.desktop.ui.components.rememberLinuxWebKitAvailable
 import com.metrolist.desktop.utils.prepareDesktopWebViewDataDirectory
 import com.metrolist.desktop.web.DesktopBrowser
+import com.metrolist.desktop.web.DesktopWebViewAvailability
 import com.metrolist.desktop.web.rememberDesktopBrowser
 import com.metrolist.desktop.window.ClearWindowContentOnDispose
 import com.metrolist.desktop.window.DesktopDialogWindow
@@ -92,6 +94,7 @@ import com.metrolist.shared.generated.resources.youtube_signin_unavailable
 import com.metrolist.shared.playlistimport.awaitProviderCredentials
 import com.metrolist.shared.ui.components.AccountPickerList
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.signInBlockedByOfflineMode
 import com.metrolist.shared.ui.hasAuthCookie
 import com.metrolist.shared.ui.sanitizeDataSyncId
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -152,6 +155,7 @@ fun LoginDialog(
     onUseTokenLogin: () -> Unit,
     isSwitchingChannel: Boolean = false,
 ) {
+    if (signInBlockedByOfflineMode(onDismissRequest)) return
     var loginCompleted by remember { mutableStateOf(false) }
     var cleanupRequested by remember { mutableStateOf(false) }
     var cleanupError by remember { mutableStateOf<String?>(null) }
@@ -499,6 +503,7 @@ private fun WindowsHelperContent(
     loginUrl: String? = null,
 ) {
     val coroutineScope = rememberCoroutineScope()
+    val browserFailure by DesktopWebViewAvailability.shared.creationFailure.collectAsState()
     var status by remember { mutableStateOf<WindowsLoginStatus>(WindowsLoginStatus.Ready) }
     var isRunning by remember { mutableStateOf(false) }
 
@@ -564,7 +569,9 @@ private fun WindowsHelperContent(
     }
 
     LaunchedEffect(Unit) {
-        val _ = launchHelper()
+        if (browserFailure == null) {
+            val _ = launchHelper()
+        }
     }
 
     val statusText =
@@ -589,16 +596,19 @@ private fun WindowsHelperContent(
         Text(statusText, style = MaterialTheme.typography.bodyLarge)
         Spacer(Modifier.height(32.dp))
 
-        if (status == WindowsLoginStatus.WebView2Unavailable) {
-            Button(onClick = onUseTokenLogin, shapes = ButtonDefaults.shapes()) {
-                Text(stringResource(Res.string.token_login))
-            }
-        } else if (!isRunning) {
-            Button(onClick = { val _ = launchHelper() }, shapes = ButtonDefaults.shapes()) {
-                Text(stringResource(Res.string.start_login_process))
-            }
-        } else {
+        if (isRunning) {
             ContainedLoadingIndicator()
+        } else {
+            if (browserFailure != null || status == WindowsLoginStatus.WebView2Unavailable) {
+                Button(onClick = onUseTokenLogin, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.token_login))
+                }
+            }
+            if (status != WindowsLoginStatus.WebView2Unavailable) {
+                Button(onClick = { val _ = launchHelper() }, shapes = ButtonDefaults.shapes()) {
+                    Text(stringResource(Res.string.start_login_process))
+                }
+            }
         }
 
         Spacer(Modifier.height(16.dp))

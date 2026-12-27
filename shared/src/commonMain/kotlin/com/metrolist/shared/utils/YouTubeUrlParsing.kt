@@ -193,6 +193,20 @@ fun parseYouTubeUrl(value: String): YouTubeUrlParser.ParsedUrl? {
     return id?.takeIf(youtubeVideoId::matches)?.let { YouTubeUrlParser.ParsedUrl.Video(it) }
 }
 
+/** An opened link to a collaborative playlist. [token] lets the signed-in account join it. */
+data class PlaylistInvite(
+    val playlistId: String,
+    val token: String,
+)
+
+fun parsePlaylistInvite(value: String): PlaylistInvite? {
+    val playlist = parseYouTubeUrl(value) as? YouTubeUrlParser.ParsedUrl.Playlist ?: return null
+    val link = normalizeMetrolistShareUrl(value)
+    val token =
+        runCatching { Url(if (link.contains("://")) link else "https://$link").parameters["jct"] }.getOrNull()
+    return token?.takeIf(String::isNotBlank)?.let { PlaylistInvite(playlist.id, it) }
+}
+
 fun parseYouTubeStartPositionMs(value: String): Long {
     if (parseYouTubeUrl(value) !is YouTubeUrlParser.ParsedUrl.Video) return 0L
     val text = normalizeMetrolistShareUrl(value)

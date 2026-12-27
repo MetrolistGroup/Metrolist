@@ -25,7 +25,7 @@ actual suspend fun clearWebCookies() {
 
             osName.contains("mac", ignoreCase = true) -> {
                 val appDirectory = File(userHome, "Library/Application Support/Metrolist")
-                listOf(File(appDirectory, "WebView")) to appDirectory
+                listOf(File(appDirectory, "WebView"), File(appDirectory, "WebView-Spotify")) to appDirectory
             }
 
             else -> {
@@ -37,7 +37,7 @@ actual suspend fun clearWebCookies() {
                         ?.takeIf(File::isAbsolute)
                 val baseDirectory = xdgDataHome ?: File(userHome, ".local/share")
                 val appDirectory = File(baseDirectory, "Metrolist")
-                listOf(File(appDirectory, "WebView")) to appDirectory
+                listOf(File(appDirectory, "WebView"), File(appDirectory, "WebView-Spotify")) to appDirectory
             }
         }
     profileDirectories.forEach { deleteWebViewProfileDirectory(it, allowedRoot) }

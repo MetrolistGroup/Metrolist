@@ -1,6 +1,5 @@
 package com.metrolist.android.ui.screens
 
-import android.content.Intent
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
@@ -20,7 +19,8 @@ import com.metrolist.android.ui.menu.AlbumMenu
 import com.metrolist.android.ui.menu.ArtistMenu
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.SongMenu
-import com.metrolist.android.utils.startActivitySafely
+import com.metrolist.android.ui.utils.withAlbumSongs
+import com.metrolist.android.utils.shareText
 import com.metrolist.android.viewmodels.BrowseViewModel
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error
@@ -144,19 +144,6 @@ fun BrowseScreen(
 
     val context = LocalContext.current
 
-    fun withAlbumSongs(
-        album: AlbumItem,
-        action: (List<SongItem>) -> Unit,
-    ) {
-        scope.launch {
-            GlobalYouTubeRepository.instance
-                .getAlbum(album.id)
-                ?.songs
-                ?.takeIf { it.isNotEmpty() }
-                ?.let(action)
-        }
-    }
-
     PopupContent(selectedMenuArtist) { artist ->
         ArtistMenu(
             artist = artist,
@@ -187,21 +174,12 @@ fun BrowseScreen(
             onPlay = { playerConnection?.playAlbum(album.id, album.title) },
             onShuffle = { playerConnection?.playAlbum(album.id, album.title, shuffle = true) },
             onShare = {
-                val chooser =
-                    Intent
-                        .createChooser(
-                            Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, ShareUrls.album(album.id))
-                            },
-                            shareAlbumText,
-                        ).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
-                context.startActivitySafely(chooser)
+                context.shareText(ShareUrls.album(album.id), shareAlbumText)
             },
             onPlayNext = {
-                withAlbumSongs(album) { songs -> playerConnection?.addToQueue(songs, playNext = true) }
+                scope.withAlbumSongs(album) { songs -> playerConnection?.addToQueue(songs, playNext = true) }
             },
-            onAddToQueue = { withAlbumSongs(album) { songs -> playerConnection?.addToQueue(songs) } },
+            onAddToQueue = { scope.withAlbumSongs(album) { songs -> playerConnection?.addToQueue(songs) } },
             onGoToArtist = onNavigateToArtist,
         )
     }
@@ -215,16 +193,7 @@ fun BrowseScreen(
             onAddToQueue = { playerConnection?.addToQueue(song) },
             onLike = { SongLikeState.toggleLike(song) },
             onShare = {
-                val chooser =
-                    Intent
-                        .createChooser(
-                            Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, ShareUrls.song(song.id))
-                            },
-                            shareSongText,
-                        ).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
-                context.startActivitySafely(chooser)
+                context.shareText(ShareUrls.song(song.id), shareSongText)
             },
             onGoToAlbum = { song.album?.id?.let(onNavigateToAlbum) },
             onGoToArtist = onNavigateToArtist,

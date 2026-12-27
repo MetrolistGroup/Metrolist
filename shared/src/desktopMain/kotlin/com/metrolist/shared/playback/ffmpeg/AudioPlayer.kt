@@ -1,11 +1,13 @@
 package com.metrolist.shared.playback.ffmpeg
 
 import com.metrolist.shared.playback.SeekableMediaSource
+import com.metrolist.shared.playback.automix.AutomixTransition
 import com.metrolist.shared.playback.instantSilenceSeekTarget
 import java.io.InputStream
 import java.util.concurrent.LinkedBlockingQueue
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
+import kotlin.math.roundToLong
 
 internal enum class AudioPlayerFailureSource {
     DECODER,
@@ -79,6 +81,11 @@ class AudioPlayer(
     /** Whether this player took over a previous player's running output instead of opening its own. */
     @Volatile
     internal var adoptedOutput = false
+        private set
+
+    /** The last completion came from a mix handing over mid-song, not from the audio running out. */
+    @Volatile
+    internal var endedAtAutomixHandoff = false
         private set
 
     // Set by the owner while the queue can promote this player; checked again when it adopts an output.
@@ -408,28 +415,10 @@ class AudioPlayer(
                         val frame = playbackQueue.poll(50, TimeUnit.MILLISECONDS) ?: continue
                         if (frame.seekVersion != seekRequestVersion) continue
 
-                        if (frame.data == null) {
-                            val completionSeekVersion = frame.seekVersion
-                            if (handOffOutput(r, completionSeekVersion)) {
-                                if (!closeStarted.get()) onPlaybackCompleted(this)
-                                break
-                            }
-                            val drained =
-                                r.drain {
-                                    isRunning && renderer === r && !isSeeking && seekRequestVersion == completionSeekVersion
-                                }
-                            if (drained && claimCompletion(completionSeekVersion, r)) {
-                                signalStateChanged()
-                                if (!closeStarted.get()) onPlaybackCompleted(this)
-                            }
-                            if (!isRunning || renderer !== r) break
-                            continue
-                        }
-
-                        if (frame.data.isNotEmpty()) {
+                        if (frame.data != null && frame.data.isNotEmpty()) {
                             if (frame.ptsMs != null) {
                                 synchronized(ptsLock) {
-                                    val played = r.getPlayedPositionMs()
+                                    val played = r.getFastPlayedPositionMs()
                                     val currentAnchorPts = anchorAudioPtsMs
                                     val currentAnchorPlayed = anchorPlayedMs
                                     if (currentAnchorPts == null ||
@@ -458,6 +447,27 @@ class AudioPlayer(
                                 }
                                 silenceSinceNs = 0L
                             }
+                        }
+
+                        // A Custom transition can end mid-song; the track then ends there instead of at the decoder's end.
+                        val atAutomixHandoff = frame.data != null && r.isAutomixArmed && r.automixHandoffReached(getDuration())
+                        if (frame.data == null || atAutomixHandoff) {
+                            endedAtAutomixHandoff = atAutomixHandoff
+                            val completionSeekVersion = frame.seekVersion
+                            if (handOffOutput(r, completionSeekVersion)) {
+                                if (!closeStarted.get()) onPlaybackCompleted(this)
+                                break
+                            }
+                            val drained =
+                                r.drain {
+                                    isRunning && renderer === r && !isSeeking && seekRequestVersion == completionSeekVersion
+                                }
+                            if (drained && claimCompletion(completionSeekVersion, r)) {
+                                signalStateChanged()
+                                if (!closeStarted.get()) onPlaybackCompleted(this)
+                            }
+                            if (!isRunning || renderer !== r) break
+                            continue
                         }
                     }
                 } catch (_: InterruptedException) {
@@ -538,11 +548,10 @@ class AudioPlayer(
                     val idle = renderer
                     val startMs = idle?.getMeasuredPlayedPositionMs() ?: pendingRendererPositionMs ?: 0L
                     output.setVolume(effectiveVolume())
-                    output.normalizationGain = normalizationGain
                     output.setPreferredDevice(preferredDevice)
                     output.setPlaybackSpeed(currentPlaybackSpeed)
                     output.setPlaybackPitch(currentPlaybackPitch)
-                    if (!output.continueStream(startMs)) return false
+                    if (!output.continueStream(startMs, normalizationGain)) return false
                     pendingRendererPositionMs = null
                     renderer = output
                     adoptedOutput = true
@@ -696,10 +705,17 @@ class AudioPlayer(
         synchronized(seekLock) {
             while (decoder != null && completedSeekVersion < requestVersion && seekFailure == null) {
                 val remaining = deadline - System.nanoTime()
-                if (remaining <= 0L) return false
+                if (remaining <= 0L) {
+                    (decoder?.streamFailure ?: seekFailure)?.let { lastPrepareFailure = it }
+                    return false
+                }
                 seekLock.wait(TimeUnit.NANOSECONDS.toMillis(remaining).coerceAtLeast(1L))
             }
-            return completedSeekVersion >= requestVersion && seekFailure == null
+            val succeeded = completedSeekVersion >= requestVersion && seekFailure == null
+            if (!succeeded) {
+                (decoder?.streamFailure ?: seekFailure)?.let { lastPrepareFailure = it }
+            }
+            return succeeded
         }
     }
 
@@ -773,16 +789,18 @@ class AudioPlayer(
                             } catch (_: InterruptedException) {
                                 Thread.currentThread().interrupt()
                             } catch (error: Exception) {
+                                val streamFailure = d.streamFailure
+                                val effectiveFailure = streamFailure ?: error
                                 if (decoder === d && isRunning) {
-                                    val streamFailure = d.streamFailure
                                     reportPlaybackFailure(
-                                        streamFailure ?: error,
+                                        effectiveFailure,
                                         if (streamFailure != null) AudioPlayerFailureSource.STREAM else AudioPlayerFailureSource.DECODER,
                                     )
                                 }
                                 synchronized(seekLock) {
                                     if (decoder === d) {
-                                        seekFailure = error
+                                        seekFailure = effectiveFailure
+                                        if (!isRunning) lastPrepareFailure = effectiveFailure
                                         activeSeekPosition = null
                                     }
                                     seekLock.notifyAll()
@@ -808,9 +826,19 @@ class AudioPlayer(
         return requestVersion
     }
 
+    internal val isAutomixArmed: Boolean get() = synchronized(preparationLock) { renderer?.isAutomixArmed == true }
+
+    fun armAutomix(
+        transition: AutomixTransition,
+        incomingGain: Float,
+    ): Boolean = synchronized(preparationLock) { renderer?.armAutomix(transition, incomingGain) == true }
+
+    fun disarmAutomix(onlyIfPending: Boolean = false): Boolean =
+        synchronized(preparationLock) { renderer?.disarmAutomix(onlyIfPending) != false }
+
     fun setNormalizationGain(gain: Float) {
         synchronized(preparationLock) {
-            normalizationGain = gain.coerceAtLeast(1f)
+            normalizationGain = gain
             renderer?.normalizationGain = normalizationGain
         }
     }
@@ -910,7 +938,10 @@ class AudioPlayer(
         return dur
     }
 
-    internal fun prebuffer(frameCount: Int = DEFAULT_PREBUFFER_FRAMES): Boolean {
+    internal fun prebuffer(
+        frameCount: Int = DEFAULT_PREBUFFER_FRAMES,
+        startPositionMs: Long = 0L,
+    ): Boolean {
         require(frameCount > 0) { "Prebuffer frame count must be positive" }
         val currentDecoder = decoder ?: return false
         if (isRunning || decodeThread?.isAlive == true || renderThread?.isAlive == true) return false
@@ -919,10 +950,28 @@ class AudioPlayer(
                 val frame = currentDecoder.readPCMFrame(null)
                 if (frame == null) {
                     // FFmpeg can report a failed media-source read as EOF.
-                    lastPrepareFailure = currentDecoder.streamFailure
-                    return frameQueue.isNotEmpty()
+                    val streamError = currentDecoder.streamFailure
+                    lastPrepareFailure = streamError
+                    return streamError == null && frameQueue.isNotEmpty()
                 }
-                frameQueue.put(QueuedAudioFrame(frame, seekRequestVersion, currentDecoder.lastDecodedPtsMs))
+                if (it == 0 && startPositionMs > 0) {
+                    // Match Blend.resumeFrame. Truncating the difference repeats a sample at 44.1 kHz.
+                    val rate = currentDecoder.sampleRate
+                    val resumeFrame = (startPositionMs * rate / 1000.0).roundToLong()
+                    val packetFrame = (currentDecoder.frameGrabber.timestamp * rate / 1_000_000.0).roundToLong()
+                    val skip = (resumeFrame - packetFrame) * currentDecoder.audioChannels * 2
+                    if (skip !in 0L..frame.size.toLong()) return false
+                    val tail =
+                        if (skip == frame.size.toLong()) {
+                            currentDecoder.readPCMFrame(null) ?: return false
+                        } else {
+                            frame.copyOfRange(skip.toInt(), frame.size)
+                        }
+                    renderer?.resetPosition(startPositionMs)
+                    frameQueue.put(QueuedAudioFrame(tail, seekRequestVersion, startPositionMs))
+                } else {
+                    frameQueue.put(QueuedAudioFrame(frame, seekRequestVersion, currentDecoder.lastDecodedPtsMs))
+                }
             }
             true
         } catch (error: Exception) {

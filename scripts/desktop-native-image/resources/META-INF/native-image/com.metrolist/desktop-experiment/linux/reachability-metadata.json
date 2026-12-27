@@ -46,6 +46,18 @@
       }
     },
     {
+      "type": "com.metrolist.desktop.window.XScreenSaver",
+      "jniAccessible": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.metrolist.desktop.window.XScreenSaver"
+        ]
+      }
+    },
+    {
       "type": "com.metrolist.desktop.input.XTestRecord",
       "jniAccessible": true,
       "allDeclaredMethods": true
@@ -159,6 +171,16 @@
       "allDeclaredConstructors": true
     },
     {
+      "type": {
+        "lambda": {
+          "declaringClass": "com.metrolist.shared.settings.LinuxSecretServiceWriter",
+          "interfaces": [
+            "com.metrolist.shared.settings.LinuxSecretServiceWriter$BackendCallback"
+          ]
+        }
+      }
+    },
+    {
       "type": "com.metrolist.desktop.web.GtkTask",
       "jniAccessible": true,
       "allDeclaredFields": true,
@@ -178,6 +200,48 @@
           "com.metrolist.desktop.utils.WaylandScale$LibC"
         ]
       }
+    },
+    {
+      "type": "com.metrolist.desktop.crash.WaylandFailure$Gtk",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.metrolist.desktop.crash.WaylandFailure$Gtk"
+        ]
+      }
+    },
+    {
+      "type": "com.metrolist.desktop.utils.LinuxPortalStartup$Gio",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.metrolist.desktop.utils.LinuxPortalStartup$Gio"
+        ]
+      }
+    },
+    {
+      "type": "com.metrolist.desktop.utils.LinuxPortalStartup$MessageFilter",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": "com.metrolist.desktop.utils.LinuxPortalStartup$GtkInhibitFilter",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
     },
     {
       "type": "com.metrolist.desktop.utils.WaylandScale$Gtk",
@@ -776,6 +840,15 @@
     },
     {
       "glob": "linux-aarch64/libpipewire-0.3.so.0"
+    },
+    {
+      "glob": "libXss.so"
+    },
+    {
+      "glob": "linux-x86-64/libXss.so"
+    },
+    {
+      "glob": "linux-aarch64/libXss.so"
     }
   ]
 }

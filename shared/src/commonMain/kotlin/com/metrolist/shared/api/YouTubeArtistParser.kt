@@ -84,60 +84,23 @@ internal object YouTubeArtistParser {
         val h = artistHeader(response)
 
         val banner =
-            h
-                ?.get(
-                    "thumbnail",
-                )?.jsonObject
-                ?.get(
-                    "musicThumbnailRenderer",
-                )?.jsonObject
-                ?.get(
-                    "thumbnail",
-                )?.jsonObject
-                ?.get("thumbnails")
-                ?.jsonArray
-                ?.lastOrNull()
-                ?.jsonObject
-                ?.get("url")
-                ?.jsonPrimitive
-                ?.contentOrNull
-                ?.replace(Regex("=w\\d+-h\\d+.*$"), "=s0")
-                ?: h
-                    ?.get(
-                        "foregroundThumbnail",
-                    )?.jsonObject
-                    ?.get(
-                        "musicThumbnailRenderer",
-                    )?.jsonObject
-                    ?.get(
-                        "thumbnail",
-                    )?.jsonObject
-                    ?.get("thumbnails")
-                    ?.jsonArray
-                    ?.lastOrNull()
-                    ?.jsonObject
-                    ?.get("url")
-                    ?.jsonPrimitive
-                    ?.contentOrNull
-                    ?.replace(Regex("=w\\d+-h\\d+.*$"), "=s0")
-                ?: h
-                    ?.get(
-                        "backgroundImage",
-                    )?.jsonObject
-                    ?.get(
-                        "musicThumbnailRenderer",
-                    )?.jsonObject
-                    ?.get(
-                        "thumbnail",
-                    )?.jsonObject
-                    ?.get("thumbnails")
-                    ?.jsonArray
-                    ?.lastOrNull()
-                    ?.jsonObject
-                    ?.get("url")
-                    ?.jsonPrimitive
-                    ?.contentOrNull
-                    ?.replace(Regex("=w\\d+-h\\d+.*$"), "=s0")
+            listOf("thumbnail", "foregroundThumbnail", "backgroundImage")
+                .firstNotNullOfOrNull { field ->
+                    h
+                        ?.get(field)
+                        ?.jsonObject
+                        ?.get("musicThumbnailRenderer")
+                        ?.jsonObject
+                        ?.get("thumbnail")
+                        ?.jsonObject
+                        ?.get("thumbnails")
+                        ?.jsonArray
+                        ?.lastOrNull()
+                        ?.jsonObject
+                        ?.get("url")
+                        ?.jsonPrimitive
+                        ?.contentOrNull
+                }?.withThumbnailSize("s0")
 
         val subscribers = parseSubscriberCount(h)
 

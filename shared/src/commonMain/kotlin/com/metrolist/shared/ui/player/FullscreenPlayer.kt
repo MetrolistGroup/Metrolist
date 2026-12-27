@@ -7,7 +7,6 @@
 
 package com.metrolist.shared.ui.player
 
-import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.core.MutableTransitionState
@@ -15,9 +14,7 @@ import androidx.compose.animation.core.tween
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.slideInHorizontally
-import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutHorizontally
-import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
@@ -55,7 +52,6 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
-import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
@@ -63,7 +59,6 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
-import androidx.compose.runtime.structuralEqualityPolicy
 import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -74,7 +69,6 @@ import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.graphics.lerp
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -87,13 +81,12 @@ import androidx.compose.ui.semantics.CustomAccessibilityAction
 import androidx.compose.ui.semantics.customActions
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.text.rememberTextMeasurer
-import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextDirection
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.unit.sp
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_art
@@ -117,14 +110,14 @@ import com.metrolist.shared.ui.components.applySheetBackContentTransform
 import com.metrolist.shared.ui.components.applySheetBackTransform
 import com.metrolist.shared.ui.components.formatSleepTimerRemaining
 import com.metrolist.shared.ui.components.images.AsyncImage
-import com.metrolist.shared.ui.components.lyrics.ActiveLyricsLineContent
+import com.metrolist.shared.ui.components.lyrics.SubtitleCard
 import com.metrolist.shared.ui.components.lyrics.rememberCaptionLyricsPositionState
+import com.metrolist.shared.ui.components.lyrics.rememberSubtitleCue
 import com.metrolist.shared.ui.components.rememberSheetBackProgress
 import com.metrolist.shared.ui.components.sliders.collectPlaybackDisplayState
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.navigation.navigationPopupSource
-import com.metrolist.shared.ui.theme.uiEnhanced
 import com.metrolist.shared.ui.utils.nativeBlurCompat
 import com.metrolist.shared.ui.utils.supportsNativeBlur
 import com.metrolist.shared.utils.formatDuration
@@ -144,7 +137,6 @@ fun FullscreenPlayerContent(
     duration: Long,
     isLiked: Boolean,
     uiState: PlayerViewModel.PlayerUiState,
-    textBackgroundColor: Color,
     showVideoSurface: Boolean,
     onNavigateToArtist: (String) -> Unit,
     onToggleLike: () -> Unit,
@@ -223,7 +215,7 @@ fun FullscreenPlayerContent(
                                     .fillMaxWidth()
                                     .aspectRatio(
                                         16 / 9f,
-                                    ).clip(RoundedCornerShape(uiEnhanced(16.dp, 24.dp)))
+                                    ).clip(RoundedCornerShape(24.dp))
                             } else {
                                 Modifier.fillMaxSize()
                             },
@@ -232,7 +224,7 @@ fun FullscreenPlayerContent(
                 if (showVideoSurface) {
                     LocalPlayerPlatform.current.MusicVideoSurface(
                         modifier = videoModifier,
-                        cornerRadius = if (isSplitScreen) uiEnhanced(16.dp, 24.dp) else 0.dp,
+                        cornerRadius = if (isSplitScreen) 24.dp else 0.dp,
                         fillContainer = false,
                         showControls = false,
                         onFullscreenClick = null,
@@ -245,8 +237,8 @@ fun FullscreenPlayerContent(
                             Modifier
                                 .fillMaxWidth(if (isSplitScreen) 1f else 0.8f)
                                 .aspectRatio(1f)
-                                .clip(RoundedCornerShape(uiEnhanced(16.dp, 28.dp)))
-                                .shadow(24.dp, RoundedCornerShape(uiEnhanced(16.dp, 28.dp))),
+                                .clip(RoundedCornerShape(28.dp))
+                                .shadow(24.dp, RoundedCornerShape(28.dp)),
                         contentScale = ContentScale.Crop,
                     )
                 }
@@ -263,6 +255,7 @@ fun FullscreenPlayerContent(
                     onLongSkipPrevious = viewModel::previousTrack,
                     onToggleLike = onToggleLike,
                     onShareSong = onShareSong,
+                    onAltShareSong = onAltShareSong,
                     onToggleFullscreen = onToggleFullscreen,
                     onNavigateToArtist = onNavigateToArtist,
                     onToggleLyrics = { viewModel.setLyricsVisible(!uiState.isLyricsVisible) },
@@ -368,14 +361,11 @@ private fun FullscreenControlsOverlay(
     onToggleSubtitle: () -> Unit,
     onOpenCast: () -> Unit,
     isCasting: Boolean,
-    isBuffering: Boolean = false,
     canControlPlayback: Boolean,
     visible: Boolean,
     onVisibilityChange: (Boolean) -> Unit,
     viewModel: PlayerViewModel,
 ) {
-    val sleepTimerState by LocalPlayerSession.current?.sleepTimerState?.collectWhilePlayerActive()
-        ?: remember { mutableStateOf(SleepTimerState()) }
     val isTv = LocalIsTv.current
     val videoFocusRequester = remember { FocusRequester() }
     val playPauseFocusRequester = remember { FocusRequester() }
@@ -532,7 +522,7 @@ private fun FullscreenControlsOverlay(
                     ) {
                         Text(
                             text = "${formatDuration(currentSecond * 1_000L)} /\u00a0${formatDuration(duration)}",
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelLarge.copy(textDirection = TextDirection.Ltr),
                             color = Color.White.copy(alpha = 0.8f),
                             modifier = Modifier.padding(bottom = 4.dp),
                         )
@@ -588,7 +578,7 @@ private fun FullscreenControlsOverlay(
                                 iconSize = 20.dp,
                             )
 
-                            PlayerConnectedButtonGroup(
+                            FullscreenConnectedButtonGroup(
                                 modifier = Modifier.weight(1f, fill = false),
                                 onQueueClick = onToggleQueue,
                                 onLyricsClick = onToggleLyrics,
@@ -604,12 +594,6 @@ private fun FullscreenControlsOverlay(
                                         else -> RepeatMode.OFF
                                     },
                                 onSleepTimerClick = onShowSleepTimer.takeIf { canControlPlayback },
-                                isSleepTimerActive = sleepTimerState.isActive,
-                                sleepTimerDisplay =
-                                    sleepTimerState.remainingMs
-                                        ?.takeIf { sleepTimerState.isActive }
-                                        ?.let(::formatSleepTimerRemaining),
-                                sleepTimerContentDescription = sleepTimerContentDescription(sleepTimerState),
                                 onSubtitleClick = onToggleSubtitle,
                                 isSubtitleActive = uiState.isSubtitleActive,
                                 onCastClick = onOpenCast.takeIf { canControlPlayback },
@@ -672,35 +656,7 @@ private fun SubtitleOverlay(
             finalLineDurationMs = LyricsUtils.FINAL_DYNAMIC_LINE_DURATION_MS,
         )
 
-    val currentLineIndex by remember(lyrics, lyricsPositionState) {
-        derivedStateOf(structuralEqualityPolicy()) { LyricsUtils.findCurrentLineIndex(lyrics, lyricsPositionState.value) }
-    }
-    val currentLine = lyrics.getOrNull(currentLineIndex)
-    val nextLine = lyrics.getOrNull(currentLineIndex + 1)
-
-    val lineEndTime =
-        if (currentLine != null) {
-            LyricsUtils.getLineEndTime(currentLine, nextLine, LyricsUtils.FINAL_DYNAMIC_LINE_DURATION_MS)
-        } else {
-            0L
-        }
-
-    val isVisible by remember(lyrics, currentLineIndex, currentLine, nextLine, lineEndTime, lyricsPositionState) {
-        derivedStateOf(structuralEqualityPolicy()) {
-            val lyricsPosition = lyricsPositionState.value
-            val inSignificantGap =
-                currentLine != null &&
-                    nextLine != null &&
-                    lyricsPosition > lineEndTime &&
-                    (nextLine.time - lineEndTime) > 5000L
-            val afterLastLine = currentLine != null && nextLine == null && lyricsPosition > lineEndTime + 2000L
-            val isBeforeFirstLine =
-                currentLineIndex == -1 &&
-                    (lyrics.firstOrNull()?.time ?: 0L) > 5000L &&
-                    lyricsPosition < (lyrics.firstOrNull()?.time ?: 0L)
-            currentLine != null && !inSignificantGap && !afterLastLine && !isBeforeFirstLine
-        }
-    }
+    val cue = rememberSubtitleCue(lyrics, lyricsPositionState)
 
     Box(
         modifier =
@@ -711,7 +667,7 @@ private fun SubtitleOverlay(
         contentAlignment = Alignment.BottomCenter,
     ) {
         AnimatedVisibility(
-            visible = isVisible,
+            visible = cue.isVisible,
             enter = fadeIn(),
             exit = fadeOut(),
             modifier =
@@ -744,53 +700,61 @@ private fun SubtitleOverlay(
                         }
                     },
         ) {
-            Surface(
-                color = lerp(MaterialTheme.colorScheme.secondaryContainer, Color.Black, 0.25f).copy(alpha = 0.88f),
-                shape = MaterialTheme.shapes.large,
+            SubtitleCard(
+                cue = cue,
+                positionState = lyricsPositionState,
+                isPlaying = isPlaying,
                 modifier =
                     Modifier
                         .wrapContentSize(Alignment.Center)
                         .animateContentSize(animationSpec = tween(200))
                         .widthIn(min = 120.dp, max = 600.dp),
-            ) {
-                Box(
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 10.dp),
-                    contentAlignment = Alignment.Center,
-                ) {
-                    AnimatedContent(
-                        targetState = currentLine to lineEndTime,
-                        transitionSpec = {
-                            (fadeIn(animationSpec = tween(200)) + slideInVertically(initialOffsetY = { it / 4 }))
-                                .togetherWith(fadeOut(animationSpec = tween(200)))
-                        },
-                        label = "subtitleContentSwitch",
-                    ) { (line, displayedLineEndTime) ->
-                        if (line != null) {
-                            val isActive by remember(line, displayedLineEndTime, lyricsPositionState) {
-                                derivedStateOf(structuralEqualityPolicy()) { lyricsPositionState.value in line.time..displayedLineEndTime }
-                            }
-                            val style =
-                                MaterialTheme.typography.titleMedium.copy(
-                                    fontSize = Settings.shared.subtitleTextSize.sp,
-                                    fontWeight = FontWeight.Bold,
-                                    textAlign = LyricsUtils.textAlignment(Settings.shared.activeLyricsTextPosition),
-                                )
-                            ActiveLyricsLineContent(
-                                entry = line,
-                                isActive = isActive,
-                                positionProvider = { lyricsPositionState.value },
-                                lineEndTimeMs = displayedLineEndTime,
-                                isPlaying = isPlaying,
-                                textColor = Color.White,
-                                lyricStyle = style,
-                                textMeasurer = rememberTextMeasurer(),
-                                alignment = LyricsUtils.textAlignment(Settings.shared.activeLyricsTextPosition),
-                                fillWidth = false,
-                            )
-                        }
-                    }
-                }
-            }
+            )
         }
     }
+}
+
+@Composable
+private fun FullscreenConnectedButtonGroup(
+    onQueueClick: () -> Unit,
+    onLyricsClick: () -> Unit,
+    isLyricsActive: Boolean,
+    isQueueActive: Boolean,
+    isShuffled: Boolean,
+    onShuffleClick: (() -> Unit)?,
+    onRepeatClick: (() -> Unit)?,
+    repeatMode: RepeatMode,
+    onSleepTimerClick: (() -> Unit)?,
+    onSubtitleClick: () -> Unit,
+    isSubtitleActive: Boolean,
+    onCastClick: (() -> Unit)?,
+    isCasting: Boolean,
+    touchTarget: Dp,
+    modifier: Modifier = Modifier,
+) {
+    val sleepTimerState by LocalPlayerSession.current?.sleepTimerState?.collectWhilePlayerActive()
+        ?: remember { mutableStateOf(SleepTimerState()) }
+    PlayerConnectedButtonGroup(
+        modifier = modifier,
+        onQueueClick = onQueueClick,
+        onLyricsClick = onLyricsClick,
+        isLyricsActive = isLyricsActive,
+        isQueueActive = isQueueActive,
+        isShuffled = isShuffled,
+        onShuffleClick = onShuffleClick,
+        onRepeatClick = onRepeatClick,
+        repeatMode = repeatMode,
+        onSleepTimerClick = onSleepTimerClick,
+        isSleepTimerActive = sleepTimerState.isActive,
+        sleepTimerDisplay =
+            sleepTimerState.remainingMs
+                ?.takeIf { sleepTimerState.isActive }
+                ?.let(::formatSleepTimerRemaining),
+        sleepTimerContentDescription = sleepTimerContentDescription(sleepTimerState),
+        onSubtitleClick = onSubtitleClick,
+        isSubtitleActive = isSubtitleActive,
+        onCastClick = onCastClick,
+        isCasting = isCasting,
+        touchTarget = touchTarget,
+    )
 }

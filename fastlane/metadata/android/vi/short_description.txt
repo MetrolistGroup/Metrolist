@@ -1,1 +1,1 @@
-Client Youtube Music với Material 3 dành cho Android
+A multi-platform Material Design YouTube Music client

@@ -297,7 +297,7 @@ private fun LyricsSearchTextField(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .tvFocusHighlight()
+                .tvFocusHighlight(outlined = true)
                 .onFocusChanged { if (!it.isFocused) tvKeyboardRequested = false }
                 .onInterceptKeyBeforeSoftKeyboard { event ->
                     if (isTv && tvKeyboardRequested && event.key == Key.Back) {

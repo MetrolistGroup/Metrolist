@@ -162,12 +162,13 @@ fun AddToPlaylistDialog() {
         playlists
             .filter { it.id.removePrefix("VL") in PlayerState.userPlaylistMembership && it.id !in removedIds }
             .mapTo(mutableSetOf()) { it.id }
-    // A single song starts checked in the local playlists that contain it; unchecking one removes it on confirm.
-    // Only rows keyed by a stored local ID have membership read from the database; imported copies use their source's ID.
+    // A single song starts checked in the editable playlists that contain it; unchecking one removes it on confirm.
+    // Only local rows keyed by a stored local ID have membership read from the database; imported copies use their source's ID.
+    // Editable YouTube Music rows are listed only while signed in, and their membership comes from YouTube.
     val removableIds =
         if (songs.size == 1) {
             playlists
-                .filter { it.isLocal && it.isEditable && it.id.startsWith("LP") && it.id in membership }
+                .filter { it.isEditable && (!it.isLocal || it.id.startsWith("LP")) && it.id in membership }
                 .mapTo(mutableSetOf()) { it.id }
         } else {
             emptySet()

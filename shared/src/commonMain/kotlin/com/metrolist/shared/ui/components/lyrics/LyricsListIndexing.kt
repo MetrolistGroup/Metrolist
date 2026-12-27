@@ -7,6 +7,7 @@ package com.metrolist.shared.ui.components.lyrics
 
 import com.metrolist.shared.model.LyricsEntry
 import com.metrolist.shared.model.WordTimestamp
+import com.metrolist.shared.utils.WHITESPACE_REGEX
 
 sealed interface LyricsListItem {
     data class Line(
@@ -52,7 +53,7 @@ internal fun normalizeBackgroundText(text: String): String =
         .trim()
         .removeSurrounding("(", ")")
         .trim()
-        .replace(Regex("\\s+"), " ")
+        .replace(WHITESPACE_REGEX, " ")
         .lowercase()
 
 internal fun combineBackgroundText(parts: List<String?>): String =

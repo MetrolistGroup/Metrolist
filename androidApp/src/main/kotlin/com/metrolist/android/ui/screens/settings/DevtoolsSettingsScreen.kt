@@ -78,7 +78,7 @@ fun DevtoolsSettingsScreen(
     onNavigateBack: () -> Unit,
     onNavigateToPlaybackBenchmark: () -> Unit,
 ) {
-    val crashContext = LocalContext.current
+    val context = LocalContext.current
     var showDisableConfirmation by remember { mutableStateOf(false) }
     val storedClientId = Settings.shared.devtoolsPlaybackClient
     val initialClientId =
@@ -124,23 +124,10 @@ fun DevtoolsSettingsScreen(
         title = stringResource(Res.string.devtools_title),
         onNavigateBack = onNavigateBack,
     ) {
-        TextButton(
-            onClick = {
-                crashContext.startActivity(CrashHandler.logsIntent(crashContext))
-            },
-            shapes = ButtonDefaults.shapes(),
-        ) {
-            Text(stringResource(Res.string.crash_logs))
-        }
-        Text(
-            stringResource(Res.string.settings_crash_reports_summary),
-            modifier = Modifier.padding(horizontal = 16.dp),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-        )
         DevtoolsMasterCard(
             onTurnOff = { showDisableConfirmation = true },
         )
+        CrashLogsEntry(onOpen = { context.startActivity(CrashHandler.logsIntent(context)) })
         PlaybackEventLogSection()
         PlaybackBenchmarkEntry(onOpen = onNavigateToPlaybackBenchmark)
         ClientCapabilityLegend()
@@ -205,6 +192,23 @@ private fun DevtoolsMasterCard(onTurnOff: () -> Unit) {
                     checked = true,
                     trailingContent = { ExpressiveSwitch(checked = true, onCheckedChange = null) },
                     onClick = onTurnOff,
+                ),
+            ),
+    )
+}
+
+@Composable
+private fun CrashLogsEntry(onOpen: () -> Unit) {
+    Material3SettingsGroup(
+        horizontalPadding = 16.dp,
+        items =
+            listOf(
+                Material3SettingsItem(
+                    title = { Text(stringResource(Res.string.crash_logs)) },
+                    description = { Text(stringResource(Res.string.settings_crash_reports_summary)) },
+                    icon = MetrolistIcons.Outlined.Warning,
+                    trailingContent = { Icon(MetrolistIcons.Outlined.ChevronRight, contentDescription = null) },
+                    onClick = onOpen,
                 ),
             ),
     )

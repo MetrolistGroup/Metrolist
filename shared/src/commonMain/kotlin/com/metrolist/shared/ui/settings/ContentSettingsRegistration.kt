@@ -318,20 +318,24 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
                 settings.showCachedPlaylist = it
             }
         }
-        if (host.homeSections.isNotEmpty()) {
-            group(
-                id = "homeSections",
-                title = stringResource(Res.string.settings_home_sections),
-                description = stringResource(Res.string.settings_home_sections_description),
-            ) {
-                host.homeSections.forEach { section ->
-                    switch(
-                        id = "homeSection:${section.id}",
-                        title = section.title,
-                        description = section.description,
-                        checked = section.visible,
-                    ) { visible -> host.onHomeSectionVisibilityChanged(section.preferenceKey, visible) }
-                }
+        group(
+            id = "homeSections",
+            title = stringResource(Res.string.settings_home_sections),
+            description = stringResource(Res.string.settings_home_sections_description),
+        ) {
+            switch(
+                id = "showOnlySelectedHomeSections",
+                title = stringResource(Res.string.settings_home_sections_selected_only),
+                description = stringResource(Res.string.settings_home_sections_selected_only_description),
+                checked = settings.showOnlySelectedHomeSections,
+            ) { settings.showOnlySelectedHomeSections = it }
+            host.homeSections.forEach { section ->
+                switch(
+                    id = "homeSection:${section.id}",
+                    title = section.title,
+                    description = section.description,
+                    checked = section.visible,
+                ) { visible -> host.onHomeSectionVisibilityChanged(section.preferenceKey, visible) }
             }
         }
     }

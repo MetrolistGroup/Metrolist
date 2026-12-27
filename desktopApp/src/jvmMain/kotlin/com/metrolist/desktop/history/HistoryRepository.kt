@@ -7,7 +7,6 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.StoredHistoryPlay
 import com.metrolist.shared.db.StoredHistoryRow
 import com.metrolist.shared.db.deleteHistoryEntries
-import com.metrolist.shared.db.historyArtistStatistics
 import com.metrolist.shared.db.historyHasRemoteTokens
 import com.metrolist.shared.db.historySongStatistics
 import com.metrolist.shared.db.historyStatisticsSnapshot
@@ -188,11 +187,6 @@ data class HistoryStat(
     val lastPlayedAt: Long,
 )
 
-data class ArtistStat(
-    val name: String,
-    val playCount: Int,
-)
-
 object HistoryRepository {
     private val oldFile get() = File(System.getProperty("user.home"), ".metrolist/history.db")
     private val xdgFile get() = File(XdgUtils.getXdgDataHome(), "metrolist/history.db")
@@ -255,7 +249,7 @@ object HistoryRepository {
 
     suspend fun getVisibleHistoryIds(query: String): Set<Long> {
         initialize()
-        return database.visibleHistoryIds(query, preserveUnicodeOrder = true)
+        return database.visibleHistoryIds(query)
     }
 
     suspend fun hasHistoryRemoteTokens(ids: Set<Long>): Boolean {
@@ -284,16 +278,6 @@ object HistoryRepository {
             database.historySongStatistics(sinceMs, untilMs).take(limit).map {
                 HistoryStat(it.songId, it.title, it.artists, it.album, it.thumbnailUrl, it.playCount, it.lastPlayedAt)
             }
-        }
-
-    suspend fun getArtistStats(
-        limit: Int = 20,
-        sinceMs: Long = 0,
-        untilMs: Long = Long.MAX_VALUE,
-    ): List<ArtistStat> =
-        run {
-            initialize()
-            database.historyArtistStatistics(sinceMs, untilMs).take(limit).map { ArtistStat(it.name, it.playCount) }
         }
 
     suspend fun updateHistoryEntry(

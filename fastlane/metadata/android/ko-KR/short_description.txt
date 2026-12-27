@@ -1,1 +1,1 @@
-머티리얼 3 안드로이드 유튜브 뮤직 클라이언트
+여러 플랫폼을 지원하는 Material Design YouTube Music 클라이언트

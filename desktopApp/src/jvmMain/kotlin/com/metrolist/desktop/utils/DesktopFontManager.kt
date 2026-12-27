@@ -15,7 +15,7 @@ import com.metrolist.shared.network.sharedOkHttpClient
 import com.metrolist.shared.settings.FontOption
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.XdgUtils
-import kotlinx.coroutines.CancellationException
+import com.metrolist.shared.utils.runCatchingCancellable
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -380,7 +380,4 @@ object DesktopFontManager {
     private fun backupDirectory(option: FontOption): File = File(fontRoot(), ".${option.name.lowercase()}.previous")
 
     private fun fontRoot(): File = File(XdgUtils.getXdgDataHome(), "metrolist/fonts").apply { check(mkdirs() || isDirectory) }
-
-    private inline fun <T> runCatchingCancellable(block: () -> T): Result<T> =
-        runCatching(block).onFailure { error -> if (error is CancellationException) throw error }
 }

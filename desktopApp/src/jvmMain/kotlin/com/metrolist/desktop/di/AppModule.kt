@@ -33,7 +33,7 @@ val composeStateModule =
         single<OfflineSongAvailability> { desktopSongOfflineAvailability(get()) }
         single {
             // Outside Windows the token WebView lives in the main window, which composes nothing while a --minimized
-            // launch keeps it hidden, so token requests use the sidecar until the window is first shown.
+            // launch keeps it hidden, so playback goes without PO tokens until the window is first shown.
             DesktopPageBoundTokenRuntime(isHostAvailable = { OsUtil.isWindows || !ComposeTrayManager.isHiddenAtStart })
         }
         single<TokenProvider> {

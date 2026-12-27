@@ -63,7 +63,7 @@ class ClientHealthTracker(
     private fun key(
         clientId: String,
         scope: ClientHealthScope?,
-    ): HealthKey = HealthKey(clientId, scope, sha1(accountFingerprint()).take(32), networkState().healthScope())
+    ): HealthKey = HealthKey(clientId, scope, sha1(accountFingerprint()).take(32), networkState().connectivityScope)
 
     fun health(
         clientId: String,
@@ -220,7 +220,7 @@ class ClientHealthTracker(
 
     fun snapshot(): Map<String, ClientHealth> =
         state.value
-            .filterKeys { it.account == sha1(accountFingerprint()).take(32) && it.network == networkState().healthScope() }
+            .filterKeys { it.account == sha1(accountFingerprint()).take(32) && it.network == networkState().connectivityScope }
             .mapKeys { (key, _) -> "${key.clientId}|${key.scope}" }
 
     private fun load(): Map<HealthKey, ClientHealth> =
@@ -299,8 +299,6 @@ class ClientHealthTracker(
         const val MAX_PERSISTED_ENTRIES = 128
     }
 }
-
-private fun PlaybackNetworkState.healthScope(): String = "$scope:${if (connected) "validated" else "offline"}"
 
 @Serializable
 private data class HealthSnapshot(
