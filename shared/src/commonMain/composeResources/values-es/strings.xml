@@ -7,6 +7,23 @@
     <!-- Bottom navigation -->
     <string name="home">Inicio</string>
     <string name="offline_mode">Modo sin conexión</string>
+    <string name="offline_mode_off">Apagado</string>
+    <string name="offline_mode_wifi_only">Solo Wi-Fi</string>
+    <string name="offline_mode_wifi_only_desc">Metrolist se desconecta mientras tu dispositivo utiliza datos móviles.</string>
+    <string name="offline_mode_no_internet">Sin internet</string>
+    <string name="offline_mode_no_internet_desc">Reproduce únicamente canciones descargadas y almacenadas en la caché. Los dispositivos de tu red local siguen estando disponibles.</string>
+    <string name="offline_mode_sign_in">Para iniciar sesión se necesita conexión a Internet. Desactiva el modo sin conexión para continuar.</string>
+    <string name="playback_error_offline_mode">Esta canción no está guardada en tu dispositivo. Desactiva el modo sin conexión para reproducirla.</string>
+    <string name="offline_mode_turn_off">Desconectar</string>
+    <string name="offline_lyrics_download">Descargar letra</string>
+    <string name="offline_lyrics_desc">Guarda las letras de las canciones que hayas descargado y almacenado en la caché antes de quedarte sin conexión.</string>
+    <string name="offline_lyrics_progress">Se han revisado %1$d de %2$d canciones</string>
+    <plurals name="offline_lyrics_saved">
+        <item quantity="one">Letras guardadas para %1$d canción</item>
+        <item quantity="many">Letras guardadas de %1$d canciones</item>
+        <item quantity="other">Letras guardadas de %1$d canciones</item>
+    </plurals>
+    <string name="offline_lyrics_failed">No se pudieron descargar las letras. Inténtalo de nuevo.</string>
     <string name="songs">Canciones</string>
     <string name="artists">Artistas</string>
     <string name="verified_artists">Artistas verificados</string>
@@ -55,6 +72,7 @@
     <string name="downloaded_songs">Canciones descargadas</string>
     <!-- Button -->
     <string name="retry">Reintentar</string>
+    <string name="retry_all">Volver a intentar todo</string>
     <string name="shuffle">Reproducción aleatoria</string>
     <string name="reset">Restablecer</string>
     <string name="settings_reset_to_default">Restablecer los valores predeterminados</string>
@@ -246,6 +264,9 @@
     <string name="classic_recommendations">Recomendaciones clásicas</string>
     <string name="classic_recommendations_desc">Crea selecciones rápidas a partir de tu propio historial de escucha y pon tu YouTube personal en orden, como en Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">Pon tu YouTube personal a continuación, en orden, como en Metrolist 13</string>
+    <string name="audio_output_device">Dispositivo de salida de audio</string>
+    <string name="audio_output_system_default">Configuración predeterminada del sistema</string>
+    <string name="audio_output_disconnected">%1$s (sin conexión)</string>
     <string name="skip_silence">Omitir silencios</string>
     <string name="audio_normalization">Normalización del audio</string>
     <string name="auto_skip_next_on_error">Saltar automáticamente a la siguiente canción cuando se produce un error</string>
@@ -583,6 +604,9 @@
     <string name="lyrics_provider_kugou_description">LRC sincronizado por líneas con coincidencia de duración, ideal para música asiática y china</string>
     <string name="lyrics_provider_paxsenix_description">Paxsenix busca en Apple Music y obtiene letras sincronizadas por palabra, voces de acompañamiento y transliteraciones</string>
     <string name="lyrics_provider_lyrics_plus_description">Fuente multi-backend con sincronización de palabras o líneas, roles de cantante, voces de fondo y transliteraciones</string>
+    <string name="lyrics_provider_youtube_captions_description">Subtítulos del video específico de YouTube, con la sincronización de las palabras cuando esté disponible</string>
+    <string name="lyrics_provider_youtube_music_description">Letras sincronizadas con la música o sin sincronizar de YouTube Music</string>
+    <string name="lyrics_provider_simpmusic_description">Letras de la comunidad asociadas a un ID de YouTube. La búsqueda automática utiliza esta fuente únicamente para videos musicales.</string>
     <string name="lyrics_provider_unknown_description">Fuente de letras adicional</string>
     <string name="lyrics_text_position_left">Izquierda</string>
     <string name="lyrics_text_position_center">Centro</string>
@@ -653,6 +677,7 @@
     <string name="android_auto_templates">Pantallas adaptadas a conducir</string>
     <string name="android_auto_templates_desc">Muestra las secciones de inicio y una pantalla de reproducción completa en Android Auto. Desactívalo para usar el navegador multimedia estándar. Vuelve a conectar tu teléfono para aplicar los cambios.</string>
     <string name="android_auto_voice_search_name_conflict">Conflictos de nombres en la búsqueda por voz</string>
+    <string name="android_auto_voice_search_name_conflict_desc">Elige si un nombre que coincida tanto con una canción como con un artista debe aparecer al inicio de la lista de la canción o de las canciones del artista.</string>
     <string name="android_auto_voice_search_prefer_song">Preferir canción</string>
     <string name="android_auto_voice_search_prefer_artist">Preferir artista</string>
     <string name="my_top_100">Mi top 100</string>
@@ -717,9 +742,12 @@
     <string name="automatic_backup_restore">Restaurar una copia de seguridad</string>
     <string name="automatic_backup_restore_empty">No hay copias de seguridad automáticas disponible.</string>
     <string name="automatic_backup_restore_desc">Elige una copia de seguridad automática guardada para restaurar.</string>
+    <string name="metrolist_merge_title">Combinar una copia de seguridad de Metrolist</string>
+    <string name="metrolist_merge_desc">Agrega los «Me gusta», las listas de reproducción, los artistas a los que sigues, los álbumes guardados y el historial de reproducción de otro dispositivo. Tu biblioteca y tus configuraciones actuales se mantendrán.</string>
     <string name="foreign_import_title">Importar desde otra aplicación</string>
     <string name="foreign_import_desc">Importa me gusta, listas de reproducción e historial de escucha desde una copia de seguridad de InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic o Prism. La aplicación conserva tu biblioteca actual.</string>
     <string name="legacy_recovery_export_title">Exportar biblioteca antigua</string>
+    <string name="legacy_recovery_export_desc">Guarda la biblioteca que no se pudo migrar desde la versión 13 como un archivo de respaldo. Restaura ese archivo para intentar la migración nuevamente.</string>
     <string name="legacy_recovery_export_success">Biblioteca antigua exportada</string>
     <string name="legacy_recovery_export_failed">No se pudo exportar la biblioteca antigua</string>
     <string name="foreign_import_success">Se han importado %1$d canciones, %2$d me gusta, %3$d listas de reproducción y %4$d reproducciones</string>
@@ -767,6 +795,7 @@
     <string name="listenbrainz_invalid_server_url">Introduce una dirección http(s)</string>
     <string name="scrobble_create_account">Crear cuenta</string>
     <string name="scrobbling">Scrobbling</string>
+    <string name="scrobbling_description">Envía las canciones reproducidas a todos los servicios que actives</string>
     <string name="scrobble_connected_as">Conectado como %1$s</string>
     <string name="sonosphere_enable_description">Enviar canciones reproducidas a Sonosphere</string>
     <string name="sonosphere_now_playing_description">Mostrar la canción en reproducción en Sonosphere</string>
@@ -855,6 +884,7 @@
     <string name="themed">Adaptado al tema</string>
     <string name="slider_style">Estilo de la barra del reproductor</string>
     <string name="slider_standard">Estándar</string>
+    <string name="slider_standard_buffered">Estándar con amortiguador</string>
     <string name="wavy">Ondulado</string>
     <string name="slim">Delgado</string>
     <string name="slider_track_thickness">Grosor de la barra del reproductor</string>
@@ -884,6 +914,10 @@
     <string name="lyrics_timing_word_synced">Por sílabas</string>
     <string name="lyrics_providers_loading">Buscando proveedores de letras…</string>
     <string name="use_rounded_rect_play_button">Botón de reproducción rectangular con esquinas redondeadas</string>
+    <string name="monochrome_player_controls">Controles del reproductor monocromático</string>
+    <string name="monochrome_player_controls_description">Usa botones blancos en el modo oscuro y botones negros en el modo claro, en lugar de los colores del tema</string>
+    <string name="player_actions_at_bottom">Acciones del reproductor en la parte inferior</string>
+    <string name="player_actions_at_bottom_description">Mueve las opciones «Contraer», «Reproducir» y «Video» a los controles inferiores, al alcance de tu pulgar</string>
     <string name="artwork">Portada</string>
     <!-- Settings: Updates -->
     <string name="updates_title">Actualización de la aplicación</string>
@@ -894,15 +928,28 @@
     <string name="updates_status_current">Actualizado a Metrolist %1$s</string>
     <string name="updates_auto_check">Comprobar automáticamente si hay actualizaciones</string>
     <string name="updates_notifications">Notificaciones de actualización</string>
+    <string name="updates_nightly_builds">Compilaciones Nocturnas</string>
+    <string name="updates_nightly_builds_desc">Obtén una nueva versión después de cada cambio. Las versiones nocturnas pueden ser inestables.</string>
     <string name="updates_share_app">Compartir aplicación</string>
     <string name="updates_share_apk">Compartir APK de la aplicación</string>
     <string name="updates_share_apk_error">No se pudo preparar el APK de la aplicación para compartir.</string>
     <string name="updates_changelogs">Registros de cambios</string>
     <string name="updates_last_check">Última búsqueda de actualizaciones completada</string>
     <string name="updates_pending_title">Actualización pendiente</string>
+    <string name="updates_downloading_title">Descarga de la actualización</string>
     <string name="updates_installing_title">Instalando la actualización</string>
     <string name="updates_installing_description">Descargando e instalando la actualización</string>
+    <string name="updates_installing_prompt_description">Confirma el mensaje de actualización del sistema si aparece. Metrolist se cerrará momentáneamente mientras Android aplica la actualización.</string>
+    <string name="updates_install_prompt_notification_title">Actualización lista para instalar</string>
+    <string name="updates_install_prompt_notification_text">Toca para confirmar el mensaje de actualización de Android</string>
+    <string name="updates_install_failed_title">No se pudo instalar la actualización</string>
+    <string name="updates_install_failed_notification_title">No se pudo actualizar Metrolist</string>
+    <string name="updates_install_failed_notification_text">Toca para ver los detalles de la actualización e inténtalo de nuevo</string>
+    <string name="updates_install_status_blocked">La instalación fue bloqueada por la configuración de seguridad del sistema o del dispositivo.</string>
+    <string name="updates_install_status_conflict">El paquete descargado entra en conflicto con la aplicación que tienes instalada actualmente.</string>
     <string name="updates_install_status_incompatible">Este APK no es compatible con tu dispositivo.</string>
+    <string name="updates_install_status_invalid">El APK descargado no es válido o está dañado.</string>
+    <string name="updates_install_status_storage">No hay suficiente espacio de almacenamiento para instalar la actualización.</string>
     <string name="updates_version">Versión de Metrolist</string>
     <string name="updates_size">Tamaño de la actualización</string>
     <string name="updates_date">Fecha</string>
@@ -910,6 +957,7 @@
     <string name="updates_changelog">Registro de cambios</string>
     <string name="updates_install">Instalar</string>
     <string name="updates_retry">Inténtalo de nuevo</string>
+    <string name="updates_force_install">Instalar de todos modos</string>
     <string name="updates_available_title">Metrolist %1$s está disponible</string>
     <string name="updates_available_message">Pulsa «Actualizar» para descargar la actualización y continuar con el instalador de Android.</string>
     <string name="updates_changelog_preview">Novedades</string>
@@ -952,6 +1000,7 @@
     <string name="device_connect_pair_code_accessibility">Código de emparejamiento: %1$s</string>
     <string name="device_connect_waiting_peer">Esperando al otro dispositivo…</string>
     <string name="device_connect_forget">Olvidar</string>
+    <string name="device_connect_forget_failed">No se pudo guardar que el dispositivo se había olvidado. Vuelve a abrir Metrolist y verifica que ya no esté emparejado.</string>
     <string name="device_connect_forget_message">Este dispositivo debe volver a emparejarse antes de que pueda volver a conectarse.</string>
     <string name="device_connect_offline">Sin conexión</string>
     <string name="device_connect_device_type_android_phone">Teléfono Android</string>
@@ -988,6 +1037,9 @@
     <string name="ai_openrouter_oauth_active">Sesión iniciada con OpenRouter. La aplicación ignora la clave API de abajo mientras haya sesión iniciada.</string>
     <string name="ai_model_same_as_translation">Igual al modelo de traducción</string>
     <string name="ai_model_search">Buscar modelos</string>
+    <string name="ai_model_recommended">Recomendado para letras de canciones</string>
+    <string name="ai_model_others">Otros modelos, no probados para letras de canciones</string>
+    <string name="ai_model_show_all">Mostrar todos los modelos</string>
     <string name="ai_model_custom_id">Usar ID de modelo personalizado</string>
     <string name="ai_model_price">%1$s entrada / %2$s salida por 1M tokens</string>
     <string name="ai_model_free">Gratis</string>
@@ -1016,6 +1068,7 @@
     <string name="ai_api_key_optional">Opcional. Los modelos gratuitos funcionan sin clave.</string>
     <string name="ai_system_prompt_label">Instrucciones del sistema</string>
     <string name="ai_translation_enable">Traducir letras</string>
+    <string name="ai_translation_enable_online_description">Muestra la letra en tu idioma debajo de la letra original. Metrolist envía la letra de la canción a un servicio de IA en línea.</string>
     <string name="ai_translation_mode_literal">Traducción</string>
     <string name="ai_translation_mode_transcribed">Transcripción</string>
     <string name="device_language">Idioma del dispositivo</string>
@@ -1118,6 +1171,7 @@
     <string name="language_korean">Coreano</string>
     <string name="language_kyrgyz">Kirguís</string>
     <string name="language_macedonian">Macedonio</string>
+    <string name="language_punjabi">Punjabi</string>
     <string name="language_russian">Ruso</string>
     <string name="languages">Idiomas</string>
     <string name="language_serbian">Serbio</string>
@@ -1210,6 +1264,7 @@
     <string name="recognize_nearby_music">Reconocer música cercana</string>
     <string name="recommended">Recomendado</string>
     <string name="refresh">Actualizar</string>
+    <string name="no_new_playlist_suggestions">No hay nuevas sugerencias de listas de reproducción</string>
     <string name="refreshing">Actualizando</string>
     <string name="remove">Eliminar</string>
     <string name="remove_all">Eliminar todo</string>
@@ -1235,6 +1290,7 @@
     <string name="save_episode">Guardar episodio</string>
     <string name="search_recognized_songs">Buscar canciones</string>
     <string name="search_songs">Buscar canciones</string>
+    <string name="search_episodes">Buscar episodios</string>
     <string name="search_songs_artists_podcasts">Buscar canciones, artistas, pódcasts</string>
     <string name="see_all">Ver todo</string>
     <string name="select_all">Seleccionar todo</string>
@@ -1244,6 +1300,7 @@
     <string name="share_playlist">Compartir lista</string>
     <string name="share_podcast">Compartir pódcast</string>
     <string name="share_song">Compartir canción</string>
+    <string name="share_song_to_story">Compartir en la historia</string>
     <string name="sign_in_on_tv">Iniciar sesión en la TV</string>
     <string name="sign_in_to_youtube_music">Iniciar sesión en YouTube Music</string>
     <string name="choose_youtube_channel">Elige un canal de YouTube</string>
@@ -1266,10 +1323,13 @@
     <string name="source">Fuente</string>
     <string name="start_typing_to_search_music">Empieza a escribir para buscar en YouTube Music</string>
     <string name="statistics_activity">Actividad</string>
+    <string name="statistics_duration_hours_minutes">%1$dh %2$dm</string>
+    <string name="statistics_duration_minutes">%1$dm</string>
     <string name="statistics_lifetime">Total</string>
     <string name="statistics_listening_habits">Hábitos de escucha</string>
     <string name="statistics_overview">Resumen</string>
     <string name="statistics_period_summary">%1$s: %2$s, %3$s de escucha.</string>
+    <string name="statistics_period_summary_no_time">%1$s: %2$s.</string>
     <string name="statistics_play_count_duration">%1$s · %2$s</string>
     <string name="statistics_time">Tiempo</string>
     <string name="statistics_top_albums">Álbumes más escuchados</string>
@@ -1297,6 +1357,7 @@
     <string name="theme_mode_light">Claro</string>
     <string name="tv_sign_in_warning">Las páginas de inicio de sesión de Google pueden ser difíciles de usar con un control remoto. Conecte un teclado o un ratón si la navegación del D-pad no llega a un campo.</string>
     <string name="unable_to_load_podcast">No se pudo cargar el pódcast</string>
+    <string name="podcast_unavailable_signed_out">YouTube Music no mostró este podcast. Algunos podcasts solo se cargan cuando inicias sesión.</string>
     <string name="unable_to_update_podcast">No se pudo actualizar el pódcast</string>
     <string name="unavailable">No disponible</string>
     <string name="unknown_artist">Artista desconocido</string>
@@ -1307,10 +1368,15 @@
     <string name="use_search_text">Usar texto de búsqueda</string>
     <string name="use_suggestion">Usar sugerencia</string>
     <string name="song">Canción</string>
+    <string name="video">Video</string>
+    <string name="song_share_link">Enlaces a canciones</string>
+    <string name="song_share_link_description">song.link abre una página con la canción en otros servicios de música. Los enlaces con una marca de tiempo y los episodios de podcasts siempre utilizan YouTube Music.</string>
     <string name="you">Tú</string>
     <!-- Shared Compose UI -->
     <string name="library_sort_updated">Actualizado</string>
     <string name="library_empty">Tu biblioteca está vacía</string>
+    <string name="library_albums_liked_empty">No hay álbumes marcados como favoritos. Selecciona «Biblioteca» para ver los álbumes de tu biblioteca de canciones.</string>
+    <string name="library_artists_subscribed_empty">No hay artistas suscritos. Selecciona «Biblioteca» para ver los artistas de las canciones de tu biblioteca.</string>
     <string name="new_playlist">Nueva lista de reproducción</string>
     <string name="new_label">Nuevo</string>
     <string name="sort_options">Opciones de orden</string>
@@ -1357,6 +1423,8 @@
         <item quantity="many">%1$d días</item>
         <item quantity="other">%1$d días</item>
     </plurals>
+    <string name="duration_two_units">%1$s, %2$s</string>
+    <string name="duration_three_units">%1$s, %2$s, %3$s</string>
     <plurals name="hours">
         <item quantity="one">%1$d hora</item>
         <item quantity="many">%1$d horas</item>
@@ -1444,10 +1512,14 @@
     <string name="seek_feedback_seconds">%1$d s</string>
     <string name="seek_seconds_addup">Salto progresivo</string>
     <string name="seek_seconds_addup_desc">Aumenta la duración del salto con cada pulsación rápida consecutiva</string>
+    <string name="podcast_seek_on_skip">Búsqueda de podcasts en Skip</string>
+    <string name="podcast_seek_on_skip_desc">Avance y retroceso según la duración de la búsqueda en los episodios de un podcast, en lugar de cambiar de pista. Mantén presionado el botón de avance o retroceso en la pantalla, o presiona tres veces rápidamente con los controles del auto, para cambiar de episodio.</string>
     <string name="podcast_skip_next_episode">Saltar al siguiente episodio</string>
     <string name="podcast_skip_previous_episode">Saltar al episodio anterior</string>
     <string name="seek_feedback_description">%1$s, %2$s</string>
     <string name="gradient">Gradiente</string>
+    <string name="add_to_queue_before_upcoming">Reproducir primero las canciones agregadas</string>
+    <string name="add_to_queue_before_upcoming_desc">La opción «Agregar a la fila» coloca las canciones antes que el resto del álbum, la lista de reproducción o la radio</string>
     <string name="prevent_duplicate_tracks_in_queue">Evitar pistas duplicadas en la cola</string>
     <string name="prevent_duplicate_tracks_in_queue_desc">Si una pista ya está en la cola, elimina su entrada anterior al añadirla de nuevo</string>
     <string name="skip_silence_desc">Avanzar rápidamente por partes silenciosas de las canciones</string>
@@ -1472,8 +1544,26 @@
     <string name="remember_shuffle_and_repeat_desc">Recuerda los modos de reproducción aleatoria y repetición al reiniciar la aplicación</string>
     <string name="export_playlist">Exportar lista de reproducción</string>
     <string name="sync_playlist">Sincronizar lista de reproducción</string>
+    <string name="collaborate">Colaborar</string>
+    <string name="collaboration_description">Cualquier persona que se registre con tu enlace de invitación podrá agregar y eliminar canciones.</string>
+    <string name="collaboration_private">Esta lista de reproducción es privada. Para invitar a otras personas, cámbiala a «no listada». Así, cualquier persona que tenga el enlace podrá abrirla.</string>
+    <string name="collaboration_owner_only">Solo el dueño de esta lista de reproducción puede invitar a otras personas.</string>
+    <string name="collaboration_people">Colaboradores: %1$s</string>
+    <string name="collaboration_make_unlisted">Hacer que no aparezca en la lista y crear un enlace</string>
+    <string name="collaboration_create_link">Crear enlace de invitación</string>
+    <string name="collaboration_unlisted_without_link">La lista de reproducción ahora está oculta, pero no se pudo crear el enlace de invitación. Cualquier persona que tenga el enlace de la lista de reproducción puede abrirla. Inténtalo de nuevo o vuelve a configurarla como privada en YouTube Music.</string>
+    <string name="collaboration_stop">Deja de colaborar</string>
+    <string name="collaboration_stop_description">Tus colaboradores ya no podrán editar esta lista de reproducción, y el enlace de invitación dejará de funcionar.</string>
+    <string name="collaboration_channel_required">YouTube solo permite listas de reproducción no listadas en cuentas que tengan un canal. Crea un canal en YouTube y vuelve a intentarlo.</string>
+    <string name="collaboration_join_title">¿Te unes a esta lista de reproducción?</string>
+    <string name="collaboration_join_description">Puedes agregar y eliminar canciones. Los demás colaboradores pueden ver tu nombre y tu foto de YouTube.</string>
+    <string name="collaboration_join_sign_in">Te invitaron a editar esta lista de reproducción. Inicia sesión en YouTube Music y luego vuelve a abrir el enlace para unirte.</string>
+    <string name="collaboration_join">Únete</string>
+    <string name="collaboration_join_failed">No se pudo ingresar a la lista de reproducción. Es posible que el enlace de invitación ya no funcione.</string>
+    <string name="collaboration_join_not_saved">Te uniste a la lista de reproducción, pero no se pudo guardar en tu biblioteca. Intenta unirte de nuevo.</string>
     <string name="export_failed">No se pudo exportar la lista de reproducción</string>
     <string name="auto_download_on_like">Descarga automática al marcar «Me gusta»</string>
+    <string name="auto_download_saved_collections">Descargar automáticamente los álbumes y las listas de reproducción guardados</string>
     <string name="auto_download_playlist_additions">Mantener las listas de reproducción descargadas</string>
     <string name="auto_download_playlist_additions_desc">Descarga automáticamente canciones nuevas y faltantes de las listas de reproducción que has descargado.</string>
     <string name="clear_song_cache_dialog">¿Borrar todas las canciones en caché?</string>
@@ -1485,8 +1575,11 @@
     <string name="description">Descripción</string>
     <string name="views">Vistas</string>
     <string name="likes">Me gusta</string>
+    <string name="upload_date">Fecha de subida</string>
+    <string name="dislikes">«No me gusta» (estimación basada en Return YouTube Dislike)</string>
     <string name="subscribe">Suscribirse</string>
     <string name="subscribed">Suscrito</string>
+    <string name="artist_metadata_pair">%1$s • %2$s</string>
     <string name="artist_subscriber_count">%1$s suscriptores</string>
     <plurals name="seconds">
         <item quantity="one">%1$d segundo</item>
@@ -1497,8 +1590,19 @@
     <!-- Player Settings -->
     <string name="pause_music_when_media_is_muted">Pausar cuando el volumen multimedia esté silenciado</string>
     <string name="pause_music_when_media_is_muted_desc">Pausar la reproducción cuando el volumen multimedia del dispositivo está silenciado. La aplicación reanuda la reproducción cuando se restablece el volumen.</string>
+    <string name="resume_on_bluetooth_connect">Reanudar la conexión por Bluetooth</string>
+    <string name="resume_on_bluetooth_connect_desc">Reanuda la reproducción en pausa cuando se conecte un dispositivo de audio Bluetooth mientras el reproductor está en funcionamiento.</string>
+    <string name="replace_system_previous_with_like">Reemplazar «Anterior» por «Me gusta»</string>
+    <string name="replace_system_previous_with_like_desc">Coloca el botón “Me gusta” en los controles principales de reproducción de Android. Anteriormente se encontraba en la sección de acciones adicionales y puede estar oculto en algunos dispositivos.</string>
     <string name="keep_screen_on">Mantener la pantalla encendida</string>
+    <string name="keep_screen_on_both">%1$s + %2$s</string>
+    <string name="beta_tag">[BETA]</string>
     <string name="crossfade">Fundido cruzado</string>
+    <string name="settings_mix_description">Qué hace la función «Mix», dónde activarla y cómo editar una transición</string>
+    <string name="settings_mix_about">Qué hace Mix</string>
+    <string name="settings_mix_about_desc">Mix fusiona el final de una canción con el inicio de la siguiente, como lo haría un DJ. Alinea los ritmos cuando puede hacer coincidir ambos. De lo contrario, reproduce un fundido cruzado breve.</string>
+    <string name="settings_mix_turn_on">Enciéndelo</string>
+    <string name="settings_mix_turn_on_desc">Abre una lista de reproducción, selecciona «Mix» en la parte superior o en su menú y, a continuación, reproduce la lista de reproducción desde esa página. Cada lista de reproducción tiene su propio interruptor.</string>
     <string name="crossfade_duration">Duración del fundido cruzado</string>
     <string name="crossfade_gapless">Desactivar en álbumes sin pausas</string>
     <string name="crossfade_gapless_desc">No aplicar el fundido cruzado en álbumes sin pausas</string>
