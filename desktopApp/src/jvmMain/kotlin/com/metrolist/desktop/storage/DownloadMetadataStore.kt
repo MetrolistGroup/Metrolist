@@ -13,9 +13,11 @@ import kotlinx.serialization.json.decodeToSequence
 import java.io.File
 import java.io.FileOutputStream
 import java.io.IOException
+import java.nio.channels.FileChannel
 import java.nio.file.Files
 import java.nio.file.LinkOption
 import java.nio.file.Path
+import java.nio.file.StandardOpenOption
 
 internal class DownloadMetadataStore(
     private val file: File,
@@ -113,11 +115,13 @@ internal class DownloadMetadataStore(
     /** Adds [entry], or replaces the entry of the same song, at a cost that does not depend on the size of the catalog. */
     fun put(entry: DownloadedFile): List<DownloadedFile> {
         val current = load()
+        val createsJournal = !journal.exists()
         FileOutputStream(journal, true).use { output ->
             // The leading newline keeps this entry readable after a write that failed halfway.
             output.write("\n${json.encodeToString(entry)}\n".toByteArray())
             output.fd.sync()
         }
+        if (createsJournal) syncDirectory()
         val index = current.indexOfFirst { it.songId == entry.songId }
         return current
             .toMutableList()
@@ -132,6 +136,13 @@ internal class DownloadMetadataStore(
 
     private fun save(next: List<DownloadedFile>) {
         file.replaceText(json.encodeToString(next))
+        if (!journal.exists()) return
+        syncDirectory()
         Files.deleteIfExists(journal.toPath())
+    }
+
+    /** Makes new and replaced files survive a power loss. Windows cannot open a directory for this. */
+    private fun syncDirectory() {
+        val _ = runCatching { FileChannel.open(file.parentFile.toPath(), StandardOpenOption.READ).use { it.force(true) } }
     }
 }
