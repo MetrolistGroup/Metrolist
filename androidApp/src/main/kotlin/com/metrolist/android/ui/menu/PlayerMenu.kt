@@ -686,7 +686,7 @@ private fun VideoResolutionPage(
                             quality == selectedQuality ||
                                 (quality.targetHeight != null && quality.targetHeight == currentHeight)
                         PlayerMenuAction(
-                            icon = if (isCurrent) MetrolistIcons.Outlined.CheckCircle else MetrolistIcons.Filled.Movie,
+                            icon = if (quality == selectedQuality) MetrolistIcons.Outlined.CheckCircle else MetrolistIcons.Filled.Movie,
                             title = quality.displayName(),
                             description = if (isCurrent) stringResource(Res.string.music_video_resolution_current) else null,
                             onClick = { onSelect(quality) },
