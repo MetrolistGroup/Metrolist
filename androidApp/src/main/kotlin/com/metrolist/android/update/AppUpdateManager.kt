@@ -169,6 +169,7 @@ object AppUpdateManager {
     private fun nextAttemptToken(): String = UUID.randomUUID().toString().also { currentAttemptToken = it }
 
     fun ensureNotificationChannel(context: Context) {
+        if (!BuildConfig.UPDATER_ENABLED) return
         NotificationManagerCompat.from(context).createNotificationChannel(
             NotificationChannelCompat
                 .Builder(CHANNEL_ID, NotificationManagerCompat.IMPORTANCE_DEFAULT)
@@ -354,6 +355,7 @@ object AppUpdateManager {
         crashRecovery: Boolean = false,
         skipVerification: Boolean = false,
     ) {
+        if (!BuildConfig.UPDATER_ENABLED) return
         if (!downloadOnce(context, release, crashRecovery, skipVerification) || !release.isNightly) return
         // A nightly rebuilt after the check replaced its asset. The fresh digest still comes from the GitHub API,
         // and the signing-key check still applies to the new package.
@@ -543,6 +545,7 @@ object AppUpdateManager {
         release: GitHubRelease,
         playbackActive: Flow<Boolean>,
     ) {
+        if (!BuildConfig.UPDATER_ENABLED) return
         // After a failed install (root revoked, Shizuku stopped) wait for the next launch instead of retrying hourly.
         if (autoInstallFailed || !Settings.shared.autoInstallUpdates || !canInstallWithoutPrompt(context)) return
         if (!autoInstallRunning.compareAndSet(false, true)) return
@@ -572,6 +575,7 @@ object AppUpdateManager {
         crashRecovery: Boolean = false,
     ): Boolean =
         withContext(Dispatchers.IO) {
+            if (!BuildConfig.UPDATER_ENABLED) return@withContext false
             nextAttemptToken()
             cancelInstallPromptNotification(context)
             cancelInstallResultNotification(context)

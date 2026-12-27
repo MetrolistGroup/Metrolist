@@ -2862,17 +2862,21 @@ class YouTubeRepository(
             }
             try {
                 requireCurrentSession(session)
-                val response =
-                    innerTube.next(
-                        YouTubeClient.WEB_REMIX,
-                        videoId,
-                        playlistId,
-                        params = params,
-                        continuation = continuation,
-                    )
-                if (!response.status.isSuccess()) YtLogger.w(TAG, "Song next status=${response.status.value}")
-                check(response.status.isSuccess()) { "Next request failed with HTTP ${response.status.value}" }
-                val body = response.bodyLimited<JsonObject>(PLAYER_NEXT_RESPONSE_LIMIT)
+                // View models call this from Main, and signing and encoding the request is not free there.
+                val body =
+                    withContext(responseDecodeDispatcher) {
+                        val response =
+                            innerTube.next(
+                                YouTubeClient.WEB_REMIX,
+                                videoId,
+                                playlistId,
+                                params = params,
+                                continuation = continuation,
+                            )
+                        if (!response.status.isSuccess()) YtLogger.w(TAG, "Song next status=${response.status.value}")
+                        check(response.status.isSuccess()) { "Next request failed with HTTP ${response.status.value}" }
+                        response.bodyLimited<JsonObject>(PLAYER_NEXT_RESPONSE_LIMIT)
+                    }
                 requireCurrentSession(session)
                 if (session.useLoginForBrowse && innerTube.hasSapCookieAuth(session)) {
                     reconcileSongVotes(body, voteRevision)

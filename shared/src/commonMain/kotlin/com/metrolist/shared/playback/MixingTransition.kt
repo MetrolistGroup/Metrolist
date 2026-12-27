@@ -307,17 +307,16 @@ fun crossfadeSeconds(
 /** Values per second in [SongAnalysisEntity.waveform]. */
 const val MIXING_WAVEFORM_PER_SECOND = 10
 
-/** Peak level of each 1/[perSecond] s block of [mono], scaled so the song's loudest block is 255. */
-fun loudnessEnvelope(
-    mono: FloatArray,
+/** Peak level of each 1/[perSecond] s block of [size] mono samples, scaled so the song's loudest block is 255. */
+internal inline fun loudnessEnvelope(
+    size: Int,
     sampleRate: Int,
     perSecond: Int = MIXING_WAVEFORM_PER_SECOND,
+    sample: (Int) -> Float,
 ): ByteArray {
     val block = (sampleRate / perSecond).coerceAtLeast(1)
-    val peaks = FloatArray((mono.size + block - 1) / block)
-    for (i in mono.indices) {
-        if (mono[i].isFinite()) peaks[i / block] = max(peaks[i / block], abs(mono[i]))
-    }
+    val peaks = FloatArray((size + block - 1) / block)
+    for (i in 0 until size) peaks[i / block] = max(peaks[i / block], abs(sample(i)))
     val loudest = peaks.maxOrNull()?.takeIf { it > 0f } ?: return ByteArray(peaks.size)
     return ByteArray(peaks.size) { ((peaks[it] / loudest) * 255f).roundToInt().toByte() }
 }

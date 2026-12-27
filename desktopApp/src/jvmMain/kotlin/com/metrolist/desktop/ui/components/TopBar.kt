@@ -236,7 +236,6 @@ fun DesktopWindowScope.CustomTitleBar(
                 if (isMacOS) {
                     Spacer(Modifier.width(12.dp))
                 }
-                AccountMenuButton()
                 TopBarNavigationButtons(
                     canGoBack = canGoBack,
                     canGoForward = canGoForward,
@@ -270,6 +269,7 @@ fun DesktopWindowScope.CustomTitleBar(
                     PlaylistImportProgressIndicator()
                 }
                 ExpressiveDownloadIndicatorPill(colorScheme)
+                AccountMenuButton()
             },
         )
     }
@@ -329,7 +329,6 @@ fun DesktopWindowScope.TopBarWithPlayer(
             background = colorScheme.surfaceContainer,
             startSpacing = 4.dp,
             start = {
-                AccountMenuButton()
                 TopBarNavigationButtons(
                     canGoBack = canGoBack,
                     canGoForward = canGoForward,
@@ -688,6 +687,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
                     PlaylistImportProgressIndicator()
                 }
                 ExpressiveDownloadIndicatorPill(colorScheme)
+                AccountMenuButton()
             },
         )
     }

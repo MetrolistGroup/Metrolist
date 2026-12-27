@@ -3096,6 +3096,7 @@ class ExoPlaybackPlayer(
                 mediaSize = bootstrap.selectedVideoContentLengthBytes ?: resource.videoContentLengthBytes,
                 streamFactory = { initial, position ->
                     sabrVideoPlaybackChunks(
+                        partialSegments = true,
                         httpClient = GlobalYouTube.client,
                         bootstrap = bootstrap,
                         playbackPositionMs = position,
@@ -4558,6 +4559,7 @@ private fun buildAudioMediaSource(
                     expectedDurationMs = bootstrap.durationMs,
                     streamFactory = { initial, position ->
                         sabrAudioPlaybackChunks(
+                            partialSegments = true,
                             httpClient = httpClient,
                             bootstrap = bootstrap,
                             tokenSupplier = resource.sabrTokenSupplier,
@@ -4646,6 +4648,7 @@ internal fun buildVideoDataSourceFactory(
                 mediaSize = bootstrap.selectedVideoContentLengthBytes ?: resource.videoContentLengthBytes,
                 streamFactory = { initial, position ->
                     sabrVideoPlaybackChunks(
+                        partialSegments = true,
                         httpClient = httpClient,
                         bootstrap = bootstrap,
                         playbackPositionMs = position,
