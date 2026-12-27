@@ -153,6 +153,7 @@ internal fun MobileItemMenu(
                         song = song,
                         deleteUploadAction = deleteUploadAction,
                         onDismiss = { onDismiss() },
+                        keepOpenAfterToggle = true,
                         isLiked = SongLikeState.isLikedAsState(song.id),
                         isDisliked = SongLikeState.isDislikedAsState(song.id),
                         isPinned = pin.isPinned,

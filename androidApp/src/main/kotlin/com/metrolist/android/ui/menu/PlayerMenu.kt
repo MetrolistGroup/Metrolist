@@ -262,7 +262,11 @@ fun PlayerMenu(
     var isDownloaded by remember(currentSong?.id) { mutableStateOf(false) }
     val isDisliked = currentSong?.id?.let { SongLikeState.isDislikedAsState(it) } ?: false
 
-    LaunchedEffect(currentSong?.id, downloadRefreshKey) {
+    // The menu stays open while a download runs, so its row has to follow the download finishing.
+    val downloadedInDatabase by
+        remember(currentSong?.id) { database.dao().isSongDownloaded(currentSong?.id.orEmpty()) }.collectAsState(false)
+
+    LaunchedEffect(currentSong?.id, downloadRefreshKey, downloadedInDatabase) {
         val songId = currentSong?.id
         isDownloaded =
             if (songId == null) {
@@ -511,7 +515,6 @@ fun PlayerMenu(
                                                                             Toast.LENGTH_SHORT,
                                                                         ).show()
                                                                     downloadRefreshKey++
-                                                                    onDismiss()
                                                                 }
                                                             } else {
                                                                 requireDownloadNotifications {
@@ -533,7 +536,6 @@ fun PlayerMenu(
                                                                         if (ok) downloadRefreshKey++
                                                                     }
                                                                 }
-                                                                onDismiss()
                                                             }
                                                         }
                                                     },

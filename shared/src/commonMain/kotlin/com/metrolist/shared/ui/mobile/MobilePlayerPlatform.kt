@@ -293,6 +293,7 @@ internal class MobilePlayerPlatform(
                     isGuest = isGuest,
                     onSuggestToHost = { listenTogether.suggestTrack(song) },
                     onDismiss = onDismiss,
+                    keepOpenAfterToggle = true,
                     onLike = viewModel::toggleLike,
                     onDislike = playerSession?.let { { it.toggleDislike(song) } },
                     onBlockArtist =
@@ -519,6 +520,7 @@ internal class MobilePlayerPlatform(
                     song = song,
                     deleteUploadAction = rememberDeleteUploadAction(song, database, onDismiss),
                     onDismiss = onDismiss,
+                    keepOpenAfterToggle = true,
                     isLiked = isLiked,
                     isGuest = isListenTogetherGuest(),
                     onSuggestToHost = { listenTogether.suggestTrack(song) },
