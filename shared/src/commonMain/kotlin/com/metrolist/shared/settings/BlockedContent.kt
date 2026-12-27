@@ -103,7 +103,9 @@ object BlockedContent {
     /** Whether the user blocked this song or one of its artists, as opposed to a content filter hiding it. */
     fun isOnBlockList(song: SongItem): Boolean {
         val snapshot = snapshot()
-        return isSongBlocked(song.id) || song.artists.any(snapshot::isArtistBlocked)
+        return isSongBlocked(song.id) ||
+            song.artists.any(snapshot::isArtistBlocked) ||
+            song.canonicalArtists.orEmpty().any(snapshot::isArtistBlocked)
     }
 
     fun isArtistBlocked(artistId: String?): Boolean = !artistId.isNullOrBlank() && artistId in artistIds()

@@ -2905,11 +2905,7 @@ object PlayerState {
         title: String? = null,
     ) {
         val startSong = songs.getOrNull(startIndex)
-        if (startSong != null && BlockedContent.isOnBlockList(startSong)) {
-            scope.launch {
-                AppState.snackbarHostState.showSnackbar(getString(Res.string.blocked_song_skipped, startSong.title))
-            }
-        }
+        startSong?.let(::notifyIfBlocked)
         val blocked = BlockedContent.snapshot()
         val filteredSongs = BlockedContent.filterPlayableSongs(songs, blocked)
         if (filteredSongs.isEmpty()) return
@@ -3778,12 +3774,18 @@ object PlayerState {
                         ?: return@launch
                     Logger.i("PlayerState", "Set up queue with ${list.size} songs, starting at index $startIndex")
                 } else if (list == null) {
-                    if (isSongBlocked(track)) return@launch
+                    if (isSongBlocked(track)) {
+                        notifyIfBlocked(track)
+                        return@launch
+                    }
                     replaceQueue(listOf(track), 0)
                     playableTrack = queue.currentItem()?.takeIf { !isSongBlocked(it) } ?: return@launch
                     Logger.i("PlayerState", "Set up single-song queue")
                 } else {
-                    if (isSongBlocked(track)) return@launch
+                    if (isSongBlocked(track)) {
+                        notifyIfBlocked(track)
+                        return@launch
+                    }
                     playableTrack = track
                 }
 
@@ -5100,7 +5102,11 @@ object PlayerState {
         ) {
             return
         }
-        if (isListenTogetherGuest() || isSongBlocked(song)) return
+        if (isListenTogetherGuest()) return
+        if (isSongBlocked(song)) {
+            notifyIfBlocked(song)
+            return
+        }
 
         cancelCrossfadeForManualAction()
         playbackTransitionJob =
@@ -5290,7 +5296,11 @@ object PlayerState {
                                 }
                                 return@launch
                             }
-                    if (!isCurrentPlaybackTransition(generation) || isSongBlocked(target)) return@launch
+                    if (!isCurrentPlaybackTransition(generation)) return@launch
+                    if (isSongBlocked(target)) {
+                        notifyIfBlocked(target)
+                        return@launch
+                    }
                     if (isCurrentPlaybackTransition(generation)) {
                         replaceQueue(listOf(target), 0)
                         if (playCastTrack(target, generation, true)) {
@@ -5672,6 +5682,13 @@ object PlayerState {
             ?.takeIf(PlaybackClientCatalog::isDevtoolsOverrideAllowed)
 
     private fun isSongBlocked(song: SongItem): Boolean = song.isUnavailable || BlockedContent.isBlocked(song)
+
+    private fun notifyIfBlocked(song: SongItem) {
+        if (!BlockedContent.isOnBlockList(song)) return
+        scope.launch {
+            AppState.snackbarHostState.showSnackbar(getString(Res.string.blocked_song_skipped, song.title))
+        }
+    }
 
     private fun autoSkipBlockedSong(songId: String) {
         val currentIsBlocked = currentTrack?.id == songId && currentTrack?.let(::isSongBlocked) == true
