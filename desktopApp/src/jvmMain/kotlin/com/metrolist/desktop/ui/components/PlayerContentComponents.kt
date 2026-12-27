@@ -130,6 +130,8 @@ import com.metrolist.shared.ui.components.playerControlAlpha
 import com.metrolist.shared.ui.components.playerControlBlend
 import com.metrolist.shared.ui.components.sliders.MetroProgressTransitionState
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.repeatIcon
+import com.metrolist.shared.ui.icons.shuffleIcon
 import com.metrolist.shared.ui.menu.CursorContextMenuState
 import com.metrolist.shared.ui.menu.cursorContextMenu
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
@@ -612,7 +614,7 @@ private fun SecondaryAction.menuAction(
     val action: () -> Unit
     when (this) {
         SecondaryAction.SHUFFLE -> {
-            icon = MetrolistIcons.Rounded.Shuffle
+            icon = shuffleIcon(PlayerState.shuffleEnabled)
             label = Res.string.shuffle
             state = if (PlayerState.shuffleEnabled) Res.string.menu_shuffle_on else Res.string.menu_shuffle_off
             action = PlayerState::toggleShuffle
@@ -620,7 +622,7 @@ private fun SecondaryAction.menuAction(
 
         SecondaryAction.REPEAT -> {
             val repeatMode = PlayerState.repeatMode
-            icon = if (repeatMode == RepeatMode.ONE) MetrolistIcons.Rounded.RepeatOne else MetrolistIcons.Rounded.Repeat
+            icon = repeatIcon(active = repeatMode != RepeatMode.OFF, one = repeatMode == RepeatMode.ONE)
             label = Res.string.repeat
             state =
                 when (repeatMode) {

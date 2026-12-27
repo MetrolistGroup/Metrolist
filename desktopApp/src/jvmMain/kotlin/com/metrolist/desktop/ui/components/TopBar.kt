@@ -195,6 +195,8 @@ import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.ui.components.PlayerControlColors
 import com.metrolist.shared.ui.components.playbackMarquee
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.icons.repeatIcon
+import com.metrolist.shared.ui.icons.shuffleIcon
 import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.navigationPopupSource
@@ -373,7 +375,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
                                         shapes = IconButtonDefaults.shapes(),
                                     ) {
                                         Icon(
-                                            MetrolistIcons.Rounded.Shuffle,
+                                            shuffleIcon(PlayerState.shuffleEnabled),
                                             contentDescription = stringResource(Res.string.shuffle),
                                             tint = if (PlayerState.shuffleEnabled) colorScheme.primary else colorScheme.onSurfaceVariant,
                                             modifier = Modifier.size(18.dp),
@@ -484,11 +486,10 @@ fun DesktopWindowScope.TopBarWithPlayer(
                                         shapes = IconButtonDefaults.shapes(),
                                     ) {
                                         Icon(
-                                            if (PlayerState.repeatMode == RepeatMode.ONE) {
-                                                MetrolistIcons.Rounded.RepeatOne
-                                            } else {
-                                                MetrolistIcons.Rounded.Repeat
-                                            },
+                                            repeatIcon(
+                                                active = PlayerState.repeatMode != RepeatMode.OFF,
+                                                one = PlayerState.repeatMode == RepeatMode.ONE,
+                                            ),
                                             contentDescription = stringResource(Res.string.repeat),
                                             tint =
                                                 if (PlayerState.repeatMode != RepeatMode.OFF) {
