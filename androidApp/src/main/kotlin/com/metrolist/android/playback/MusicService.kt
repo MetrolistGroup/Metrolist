@@ -2151,9 +2151,7 @@ class MusicService :
                         positionMsProvider = player::getRealtimePositionMs,
                         playWhenReadyProvider = { player.wantsPlayback },
                         shouldCommit = {
-                            player.currentPlaybackInstanceId == failedPlaybackInstanceId &&
-                                player.latestQueuePlaybackRequestId == queueRequestId &&
-                                player.currentPlaybackResource.value === resource &&
+                            isCurrentRecovery() && player.currentPlaybackResource.value === resource &&
                                 transitions.crossfadeState.value == null && !videoMode.isVideoModeResolving.value
                         },
                         recoveryPlaybackInstanceId = failedPlaybackInstanceId,

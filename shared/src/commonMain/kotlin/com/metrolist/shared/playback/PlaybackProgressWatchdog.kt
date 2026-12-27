@@ -23,10 +23,11 @@ class PlaybackProgressWatchdog(
     private var reported = false
     private var expectingProgress = false
 
+    /** The second half counts at most, so a clip no longer than the tolerance is not at its end before it has played. */
     fun isNearEnd(
         positionMs: Long,
         durationMs: Long,
-    ): Boolean = durationMs > 0L && durationMs - positionMs <= endToleranceMs
+    ): Boolean = durationMs > 0L && durationMs - positionMs <= minOf(endToleranceMs, durationMs / 2)
 
     /** Returns what to do about a stall, once per stall. [stalledForMs] counts every stall from its start. */
     fun observe(
