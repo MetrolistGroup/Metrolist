@@ -59,11 +59,14 @@ private class SwipeFeedbackVisuals(
     override val duration = SnackbarDuration.Short
 }
 
-/** Replaces earlier swipe feedback. A snackbar with a button may be the only way to undo or retry, so it stays. */
+/**
+ * Replaces earlier swipe feedback and is skipped while any other snackbar is visible: closing that one could lose an
+ * undo or retry button, and waiting behind it would replay stale confirmations.
+ */
 suspend fun SnackbarHostState.showSwipeFeedback(message: String) {
     val current = currentSnackbarData
-    if (current?.visuals?.actionLabel != null) return
-    if (current?.visuals is SwipeFeedbackVisuals) current.dismiss()
+    if (current != null && current.visuals !is SwipeFeedbackVisuals) return
+    current?.dismiss()
     showSnackbar(SwipeFeedbackVisuals(message))
 }
 
