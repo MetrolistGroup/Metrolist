@@ -343,7 +343,7 @@ internal fun parseTtmlToMlx(
             val translation = translations[line.key]
             builder.translatedLine(
                 startMs,
-                line.translation ?: if (line.isBackground) separateBackgroundTranslation else translation?.text,
+                line.translation ?: translation?.text ?: separateBackgroundTranslation.takeIf { line.isBackground },
                 nextBg?.takeIf { bgWords != null }?.let { it.translation ?: translation?.background },
             )
             // Background vocals without word times become a line of their own.
