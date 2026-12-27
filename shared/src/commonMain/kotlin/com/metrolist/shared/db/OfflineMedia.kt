@@ -1,5 +1,6 @@
 package com.metrolist.shared.db
 
+import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.daos.matchesNormalizedQuery
 import com.metrolist.shared.db.entities.ArtistEntity
 import com.metrolist.shared.db.entities.PlaylistEntity
@@ -22,6 +23,13 @@ import org.jetbrains.compose.resources.getString
 internal fun Song.isAvailableOffline(availableSongIds: Set<String>?): Boolean =
     song.isLocal || if (availableSongIds != null) id in availableSongIds else song.isDownloaded || song.isCached
 
+private suspend fun DatabaseDao.unlinkedArtistSongs(nameKey: String): List<Song> =
+    unlinkedArtists()
+        .filter { artistNameKey(it.name) == nameKey }
+        .map { it.id }
+        .chunked(999)
+        .flatMap { songsByArtistIds(it) }
+
 /** The stored songs of an artist. Artists without a channel have no other page, so theirs lists songs that need a connection too. */
 suspend fun MusicDatabase.loadOfflineArtist(
     artistId: String,
@@ -29,19 +37,17 @@ suspend fun MusicDatabase.loadOfflineArtist(
 ): ArtistPageResult? {
     val dao = dao()
     val artist = dao.getArtistById(artistId) ?: return null
-    val songs =
-        if (ArtistEntity.isUnlinkedId(artistId)) {
-            val name = artistNameKey(artist.name)
-            dao
-                .unlinkedArtists()
-                .filter { artistNameKey(it.name) == name }
-                .map { it.id }
-                .chunked(999)
-                .flatMap { dao.songsByArtistIds(it) }
-                .distinctBy { it.id }
-        } else {
-            dao.storedArtistSongs(artistId).first().filter { it.isAvailableOffline(availableSongIds) }
-        }
+    val name = artistNameKey(artist.name)
+    val isUnlinked = ArtistEntity.isUnlinkedId(artistId)
+    // The library adds credits without a channel to the only linked artist with their name, so its page needs them too.
+    val includesUnlinked =
+        isUnlinked ||
+            dao.librarySongArtists().none {
+                it.artist.id != artistId && !ArtistEntity.isUnlinkedId(it.artist.id) && artistNameKey(it.artist.name) == name
+            }
+    val linkedSongs = if (isUnlinked) emptyList() else dao.storedArtistSongs(artistId).first()
+    val unlinkedSongs = if (includesUnlinked) dao.unlinkedArtistSongs(name) else emptyList()
+    val songs = (linkedSongs + unlinkedSongs).distinctBy { it.id }.filter { isUnlinked || it.isAvailableOffline(availableSongIds) }
     if (songs.isEmpty()) return null
     val albums =
         songs
