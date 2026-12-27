@@ -240,8 +240,6 @@ import com.metrolist.shared.ui.components.VintagePlayerControls
 import com.metrolist.shared.ui.components.adaptivePlayerControlContainerColor
 import com.metrolist.shared.ui.components.adaptivePlayerControlContentColor
 import com.metrolist.shared.ui.components.adjacentArtworkUrls
-import com.metrolist.shared.ui.components.classicPlayerControlContainerColor
-import com.metrolist.shared.ui.components.classicPlayerControlContentColor
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.formatSleepTimerRemaining
 import com.metrolist.shared.ui.components.hasPreviousTrack
@@ -2332,33 +2330,9 @@ fun PlayerScreen(
                                                             Settings.shared.monochromePlayerControls &&
                                                             isLightPlayerAppTheme() &&
                                                             !usesDarkBackdropPalette
-                                                    // Metadata contrast does not describe the artwork behind the top buttons.
-                                                    val protectTopActionContrast =
-                                                        staticFullscreenArtwork && usesAdaptiveMonochromePlayerControls()
-                                                    val topActionContainerColor =
-                                                        if (protectTopActionContrast) {
-                                                            MaterialTheme.colorScheme.secondaryContainer.copy(alpha = 0.8f)
-                                                        } else if (usesAdaptiveMonochromePlayerControls()) {
-                                                            adaptivePlayerControlContainerColor()
-                                                        } else if (Settings.shared.monochromePlayerControls &&
-                                                            playerBackground == PlayerBackgroundStyle.SOLID
-                                                        ) {
-                                                            playerInactiveControlContainerColor()
-                                                        } else if (playerType == PlayerType.CLASSIC) {
-                                                            classicPlayerControlContainerColor().copy(alpha = 0.8f)
-                                                        } else {
-                                                            playerInactiveControlContainerColor().copy(alpha = 0.8f)
-                                                        }
-                                                    val topActionContentColor =
-                                                        if (protectTopActionContrast) {
-                                                            MaterialTheme.colorScheme.onSecondaryContainer
-                                                        } else if (usesAdaptiveMonochromePlayerControls()) {
-                                                            adaptivePlayerControlContentColor()
-                                                        } else if (playerType == PlayerType.CLASSIC) {
-                                                            classicPlayerControlContentColor()
-                                                        } else {
-                                                            playerControlContentColor()
-                                                        }
+                                                    // Top-bar buttons share the container and content colours of the other player controls.
+                                                    val topActionContainerColor = playerInactiveControlContainerColor()
+                                                    val topActionContentColor = playerControlContentColor()
 
                                                     if (showVideoButton && playerType == PlayerType.CLASSIC) {
                                                         VintageAudioVideoModeSwitcher(
@@ -2603,9 +2577,7 @@ fun PlayerScreen(
                                                                 IconButtonDefaults.filledIconButtonColors(
                                                                     containerColor =
                                                                         if (playerType != PlayerType.CLASSIC && castState.isConnected) {
-                                                                            playerAccentContainerColor().copy(
-                                                                                alpha = topActionContainerColor.alpha,
-                                                                            )
+                                                                            playerAccentContainerColor()
                                                                         } else {
                                                                             topActionContainerColor
                                                                         },
@@ -2654,9 +2626,7 @@ fun PlayerScreen(
                                                                     IconButtonDefaults.filledIconButtonColors(
                                                                         containerColor =
                                                                             if (playerType != PlayerType.CLASSIC && castState.isConnected) {
-                                                                                playerAccentContainerColor().copy(
-                                                                                    alpha = topActionContainerColor.alpha,
-                                                                                )
+                                                                                playerAccentContainerColor()
                                                                             } else {
                                                                                 topActionContainerColor
                                                                             },
