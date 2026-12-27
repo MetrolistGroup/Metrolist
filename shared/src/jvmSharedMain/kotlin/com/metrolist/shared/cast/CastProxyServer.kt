@@ -501,7 +501,11 @@ internal class CastProxyServer(
             }
             failures++
             if (failures > MAX_UPSTREAM_RETRIES) break
-            if (status == 401 || status == 403 || status == 410) refreshUpstream(stream, upstream.url)
+            if (status == 401 || status == 403 || status == 410) {
+                // A refresh can take far longer than the deadline, and playback needs the few that are allowed.
+                if (deadlineNanos != null) return false
+                refreshUpstream(stream, upstream.url)
+            }
             if (retryDelayMillis > 0L) Thread.sleep(retryDelayMillis * failures)
         }
         return position > range.endInclusive

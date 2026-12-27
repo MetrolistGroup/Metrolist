@@ -158,7 +158,8 @@ internal suspend fun readProgressiveMp4(
         } else {
             listOf(position)
         }
-    check(segments.size <= maxFragments) { "MP4 has too many fragments" }
+    // The last offset only marks where the final segment ends.
+    check(segments.size - 1 <= maxFragments) { "MP4 has too many fragments" }
     check(segments.last() <= length) { "MP4 is truncated" }
     val fragments =
         coroutineScope {
