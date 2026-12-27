@@ -78,13 +78,14 @@ subprojects {
     }
 
     // Tests that touch Settings.shared would otherwise rewrite the developer's own desktop profile and keyring entry.
-    // Live InnerTube tests can still ask for the desktop login.
-    if (providers.environmentVariable("INNERTUBE_USE_DESKTOP_SESSION").orNull != "true") {
-        tasks.withType<Test>().configureEach {
-            val profile = project.layout.buildDirectory.dir("test-data/$name").get().asFile
-            listOf("CONFIG", "DATA", "STATE", "CACHE").forEach { environment("XDG_${it}_HOME", profile.resolve(it.lowercase()).path) }
-            environment("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent")
-        }
+    val useDesktopSession = providers.environmentVariable("INNERTUBE_USE_DESKTOP_SESSION").orNull == "true"
+    tasks.withType<Test>().configureEach {
+        val profile = project.layout.buildDirectory.dir("test-data/$name").get().asFile
+        environment("XDG_DATA_HOME", profile.resolve("data").path)
+        // The live InnerTube tests in this task can ask for the desktop login.
+        if (useDesktopSession && name == "desktopTest") return@configureEach
+        listOf("CONFIG", "STATE", "CACHE").forEach { environment("XDG_${it}_HOME", profile.resolve(it.lowercase()).path) }
+        environment("DBUS_SESSION_BUS_ADDRESS", "unix:path=/nonexistent")
     }
 
     if (!heapFitsParallelCompiles) {
