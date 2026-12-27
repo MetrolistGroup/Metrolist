@@ -135,7 +135,6 @@
     <string name="select_songs">選擇歌曲</string>
     <string name="edit_song">編輯歌曲</string>
     <string name="song_title">歌名</string>
-    <string name="song_artists">藝人</string>
     <string name="save">儲存</string>
     <string name="edit_playlist">編輯播放清單</string>
     <string name="edit_playlist_cover">編輯播放清單封面</string>
@@ -143,7 +142,6 @@
     <string name="playlist_cover_local_description">在此裝置上變更封面但不更改 YouTube Music。</string>
     <string name="playlist_cover_youtube">與 YouTube Music 同步</string>
     <string name="edit_playlist_cover_note">若要變更播放清單封面，請先將帳戶連結電話號碼，並且在YouTube Music上完成驗證</string>
-    <string name="edit_playlist_cover_note_wait">封面圖片選完後，請稍等片刻，新封面就會顯示在播放清單中</string>
     <string name="choose_from_library">從媒體庫內選取</string>
     <string name="remove_custom_image">移除自訂封面圖片</string>
     <string name="playlist_cover_update_failed">無法更新播放清單封面</string>
@@ -458,6 +456,7 @@
     <string name="theme_palette_neutral">中性</string>
     <string name="app_icon_original">原本</string>
     <string name="app_icon_static">靜態</string>
+    <string name="app_icon_christmas">聖誕節</string>
     <string name="app_font_choose">選取字體檔案</string>
     <string name="app_font_picker_desc">選取 TTF 或 OTF 字型檔案。Metrolist 即將複製該檔案至應用程式私有儲存空間。</string>
     <string name="app_font_system">系統預設</string>
@@ -525,6 +524,7 @@
     <string name="sources">來源</string>
     <string name="lyrics_provider_better_lyrics_description">可用時逐字同步 TTML，包含歌手角色、和聲及轉寫</string>
     <string name="lyrics_provider_limusic_description">社群提供的歌曲與同樣的 YouTube 影片同步</string>
+    <string name="lyrics_provider_unison_description">大眾提供的歌詞</string>
     <string name="lyrics_text_position_left">靠左</string>
     <string name="lyrics_text_position_center">置中</string>
     <string name="lyrics_text_position_right">靠右</string>
@@ -556,6 +556,7 @@
     </plurals>
     <!-- Settings: Android Auto -->
     <string name="android_auto_play_in_order">依序播放</string>
+    <string name="android_auto_show_tracks">顯示歌曲</string>
     <string name="android_auto_no_playlists">沒有播放清單。</string>
     <string name="android_auto_local_playlist">已儲存的播放清單</string>
     <string name="android_auto_youtube_playlist">YouTube 播放清單</string>
@@ -608,7 +609,6 @@
     <string name="automatic_backup_restore_desc">選擇一個自動備份檔進行還原。</string>
     <string name="foreign_import_title">從其他 App 匯入</string>
     <string name="foreign_import_success">匯入了 %1$d 首歌，%2$d 個喜歡，%3$d 個播放清單跟 %4$d 次播放次數</string>
-    <string name="foreign_import_failed">匯入失敗：%1$s</string>
     <string name="scrobble_connecting">連線中……</string>
     <string name="scrobble_connection_failed">連線失敗</string>
     <string name="lastfm_connect_account">連結你的 Last.fm 帳號</string>
@@ -743,8 +743,6 @@
     <string name="choose_lyrics">選擇歌詞提供者</string>
     <string name="clear_section">清除 %1$s</string>
     <string name="clear_selection">清除選擇</string>
-    <string name="collection_sort_newest">最新</string>
-    <string name="collection_sort_oldest">最舊</string>
     <string name="play_oldest_first">從最舊的開始播放</string>
     <string name="error_occurred">發生錯誤</string>
     <string name="language_arabic">阿拉伯文</string>
@@ -764,8 +762,6 @@
     <string name="language_ukrainian">烏克蘭語</string>
     <string name="less_than_one_minute">不到一分鐘</string>
     <string name="library_cached_songs">快取歌曲</string>
-    <string name="lyrics_romanization_enable">用拉丁字母顯示歌詞</string>
-    <string name="lyrics_romanization_enable_description">用拉丁字母標出日語、韓語、俄語等歌詞的讀音</string>
     <string name="remove_from_favorites">從收藏中移除</string>
     <string name="remove_from_recent_question">從最近觀看移除？</string>
     <string name="song_details">歌曲詳細資訊</string>
@@ -899,7 +895,6 @@
     <string name="imported_playlist">已匯入的播放清單</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">播放清單匯入進度</string>
-    <string name="startup_error_title">Metrolist 啟動錯誤</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -917,7 +912,6 @@
     <string name="available_devices">可用裝置</string>
     <string name="no_device_connected">尚未連線任何裝置</string>
     <string name="no_device_found">找不到裝置</string>
-    <string name="no_compatible_devices">找不到相容 Google Cast、FCast、DLNA 或 Metrolist 的裝置。</string>
     <string name="show_player_cast_button">顯示投放按鈕</string>
     <string name="show_player_video_button">顯示音訊/影片切換器</string>
     <string name="onboarding_language_lyrics_description">選擇應用程式語言和歌詞的顯示方式。</string>
@@ -1082,7 +1076,6 @@
     <string name="settings_devtools_overview">播放用戶端與診斷紀錄</string>
     <string name="settings_discord_overview">個人檔案活動、範本與連結按鈕</string>
     <string name="settings_lastfm_overview">聆聽回報、播放狀態與時間設定</string>
-    <string name="settings_listenbrainz_overview">聆聽回報與播放狀態</string>
     <string name="settings_listen_together_overview">伺服器、加入請求與歌曲建議</string>
     <string name="settings_device_connect_overview">附近裝置、配對與遠端播放</string>
     <string name="settings_release_overview">版本說明與安裝選項</string>
@@ -1113,7 +1106,6 @@
     <string name="settings_translation_formality_summary">選擇 DeepL 翻譯使用正式或非正式用語</string>
     <string name="settings_discord_advanced_summary">顯示活動範本與自訂連結按鈕</string>
     <string name="settings_discord_activity_type_summary">選擇 Discord 描述音樂活動的方式</string>
-    <string name="settings_discord_activity_name_summary">Discord 活動類型旁顯示的名稱</string>
     <string name="settings_discord_link_button_summary">在 Discord 個人檔案中顯示連結按鈕</string>
     <string name="settings_quick_add_summary">Android Auto 中加入播放清單按鈕的目標清單</string>
     <string name="settings_room_server_summary">選擇連接房間成員的伺服器</string>

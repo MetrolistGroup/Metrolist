@@ -84,7 +84,6 @@
     <string name="search_lyrics">חיפוש מילות שיר</string>
     <string name="edit_song">ערוך שיר</string>
     <string name="song_title">כותרת שיר</string>
-    <string name="song_artists">אמני שיר</string>
     <string name="save">שמור</string>
     <string name="edit_playlist">ערוך פלייליסט</string>
     <string name="create_playlist">צור פלייליסט</string>
@@ -243,8 +242,6 @@
     <string name="artist">אמן</string>
     <string name="artist_latest_release">ההוצאה האחרונה</string>
     <string name="error_occurred">אירעה שגיאה</string>
-    <string name="lyrics_romanization_enable">מילות שירים באותיות לטיניות</string>
-    <string name="lyrics_romanization_enable_description">הצגת ההגייה של מילות שירים באותיות לטיניות, בשפות כמו יפנית, קוריאנית או רוסית</string>
     <string name="remove_from_favorites">הסרה מהמועדפים</string>
     <string name="start_typing_to_search_music">יש להתחיל להקליד כדי לחפש ב-YouTube Music</string>
     <string name="subscribers">מנויים</string>
@@ -372,7 +369,6 @@
     <string name="imported_playlist">רשימת השמעה מיובאת</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">התקדמות ייבוא פלייליסטים</string>
-    <string name="startup_error_title">שגיאה בהפעלת Metrolist</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -390,7 +386,6 @@
     <string name="available_devices">מכשירים זמינים</string>
     <string name="no_device_connected">אין מכשיר מחובר</string>
     <string name="no_device_found">לא נמצא מכשיר</string>
-    <string name="no_compatible_devices">לא נמצא מכשיר תואם ל־Google Cast, ל־FCast, ל־DLNA או ל־Metrolist.</string>
     <string name="show_player_cast_button">הצגת כפתור העברה</string>
     <string name="show_player_video_button">הצגת בורר שמע ווידאו</string>
     <string name="onboarding_language_lyrics_description">בחירת שפת האפליקציה ואופן הצגת מילות השירים.</string>
@@ -556,7 +551,6 @@
     <string name="settings_devtools_overview">לקוחות נגינה ויומני אבחון</string>
     <string name="settings_discord_overview">פעילות בפרופיל, תבניות וכפתורי קישור</string>
     <string name="settings_lastfm_overview">דיווחי האזנה, מצב הנגינה ותזמון</string>
-    <string name="settings_listenbrainz_overview">דיווחי האזנה ומצב הנגינה</string>
     <string name="settings_listen_together_overview">שרת, בקשות הצטרפות והצעות לשירים</string>
     <string name="settings_device_connect_overview">מכשירים בקרבת מקום, צימוד ונגינה מרחוק</string>
     <string name="settings_release_overview">הערות גרסה ואפשרויות התקנה</string>
@@ -587,7 +581,6 @@
     <string name="settings_translation_formality_summary">בחירת שפה רשמית או יומיומית לתרגומי DeepL</string>
     <string name="settings_discord_advanced_summary">הצגת תבניות פעילות וכפתורי קישור מותאמים אישית</string>
     <string name="settings_discord_activity_type_summary">בחירת האופן שבו Discord מתאר את הפעילות המוזיקלית שלך</string>
-    <string name="settings_discord_activity_name_summary">השם שמוצג לצד סוג הפעילות ב-Discord</string>
     <string name="settings_discord_link_button_summary">הצגת כפתור קישור בפרופיל Discord שלך</string>
     <string name="settings_quick_add_summary">רשימת ההשמעה של כפתור ההוספה לרשימה ב-Android Auto</string>
     <string name="settings_room_server_summary">בחירת השרת שמחבר בין חברי החדר</string>
