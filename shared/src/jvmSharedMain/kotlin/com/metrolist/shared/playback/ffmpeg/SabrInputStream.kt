@@ -144,8 +144,7 @@ class SabrInputStream(
     private fun startIfNeeded(position: Long) {
         if (producer != null || completed || closed || producerSuspended || failure != null) return
         val target = synchronized(playbackPositionLock) { (playbackPositionMs - seekPrerollMs).coerceAtLeast(0L) }
-        val prefixEnd = cachedEndAt(0L)
-        startProducer(if (position == 0L && prefixEnd == null) 0L else maxOf(target, cachedChunkEndTimes[prefixEnd] ?: 0L))
+        startProducer(if (position == 0L && cachedEndAt(0L) == null) 0L else maxOf(target, cachedEndTimeAt(0L) ?: 0L))
     }
 
     private fun startProducer(
@@ -346,7 +345,7 @@ class SabrInputStream(
                 val shouldRestart =
                     (
                         targetTimeMs < producerInitialPlayerTimeMs &&
-                            (cachedChunkEndTimes[cachedEndAt(position)] ?: Long.MIN_VALUE) < producerInitialPlayerTimeMs
+                            (cachedEndTimeAt(position) ?: Long.MIN_VALUE) < producerInitialPlayerTimeMs
                     ) ||
                         (
                             uncached && (
@@ -550,12 +549,13 @@ class SabrInputStream(
             cachedRanges.addMergedRange(chunk.startRange until endRangeExclusive)
             val startMs = chunk.startMs
             val durationMs = chunk.durationMs
-            if (!chunk.isInitialization && startMs != null && durationMs != null &&
+            // Only the last piece ends the segment. Recording its end earlier would skip the rest of it on a restart.
+            if (!chunk.isInitialization && chunk.isSegmentEnd && startMs != null && durationMs != null &&
                 startMs >= 0L && durationMs > 0L && startMs <= Long.MAX_VALUE - durationMs
             ) {
                 cachedChunkEndTimes[endRangeExclusive] = startMs + durationMs
             }
-            cachedChunkEndTimes.keys.retainAll(cachedRanges.map { it.last + 1L }.toSet())
+            cachedChunkEndTimes.keys.retainAll(cachedRanges.mapNotNull(::lastChunkEndIn).toSet())
             if (mediaSize != null && isFullyCached()) {
                 completed = true
             }
@@ -569,6 +569,12 @@ class SabrInputStream(
     }
 
     private fun cachedEndAt(position: Long): Long? = cachedRanges.firstOrNull { position in it }?.let { it.last + 1L }
+
+    /** End time of the last complete segment in the cached range around [position]. An unfinished segment may follow it. */
+    private fun cachedEndTimeAt(position: Long): Long? =
+        cachedRanges.firstOrNull { position in it }?.let(::lastChunkEndIn)?.let(cachedChunkEndTimes::get)
+
+    private fun lastChunkEndIn(range: LongRange): Long? = cachedChunkEndTimes.keys.filter { it - 1L in range }.maxOrNull()
 
     private fun recordFailure(
         generation: Long,
