@@ -22,7 +22,7 @@ internal class BluetoothA2dpMonitor(
     private var playingState: Boolean? = null
 
     // A missing broadcast or address is unknown, even when permission was granted.
-    val playing: Boolean? get() = playingState.takeIf { registered && hasPermission() }
+    val playing: Boolean? get() = playingState?.takeIf { registered && hasPermission() }
 
     private val receiver =
         object : BroadcastReceiver() {

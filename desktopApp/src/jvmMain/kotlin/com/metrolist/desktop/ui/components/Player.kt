@@ -814,6 +814,7 @@ fun StandardBottomPlayer(
                     }
                 }
             }
+            Spacer(Modifier.height(8.dp))
         }
     }
 

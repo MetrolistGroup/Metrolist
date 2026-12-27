@@ -279,18 +279,56 @@ internal fun pitchSafeAudioSink(
     }
 }
 
-internal fun musicAudioProcessorChain(vararg processors: AudioProcessor): DefaultAudioSink.DefaultAudioProcessorChain =
-    DefaultAudioSink.DefaultAudioProcessorChain(
-        arrayOf(*processors),
-        SilenceSkippingAudioProcessor(
-            MUSIC_MINIMUM_SILENCE_DURATION_US,
-            SilenceSkippingAudioProcessor.DEFAULT_SILENCE_RETENTION_RATIO,
-            SilenceSkippingAudioProcessor.DEFAULT_MAX_SILENCE_TO_KEEP_DURATION_US,
-            SilenceSkippingAudioProcessor.DEFAULT_MIN_VOLUME_TO_KEEP_PERCENTAGE,
-            (Short.MAX_VALUE * 10.0.pow(MUSIC_SILENCE_THRESHOLD_DB / 20.0)).toInt().toShort(),
-        ),
-        SonicAudioProcessor(),
-    )
+internal fun musicAudioProcessorChain(vararg processors: AudioProcessor): AudioProcessorChain {
+    val chain =
+        DefaultAudioSink.DefaultAudioProcessorChain(
+            arrayOf(*processors),
+            SilenceSkippingAudioProcessor(
+                MUSIC_MINIMUM_SILENCE_DURATION_US,
+                SilenceSkippingAudioProcessor.DEFAULT_SILENCE_RETENTION_RATIO,
+                SilenceSkippingAudioProcessor.DEFAULT_MAX_SILENCE_TO_KEEP_DURATION_US,
+                SilenceSkippingAudioProcessor.DEFAULT_MIN_VOLUME_TO_KEEP_PERCENTAGE,
+                (Short.MAX_VALUE * 10.0.pow(MUSIC_SILENCE_THRESHOLD_DB / 20.0)).toInt().toShort(),
+            ),
+            SonicAudioProcessor(),
+        )
+    val guarded =
+        chain.audioProcessors
+            .map { if (it is SonicAudioProcessor) SingleEndOfStreamAudioProcessor(it) else it }
+            .toTypedArray()
+    return object : AudioProcessorChain by chain {
+        override fun getAudioProcessors(): Array<AudioProcessor> = guarded
+    }
+}
+
+/**
+ * Media3 repeats the end-of-stream signal on every pass over a draining pipeline. Below normal pitch, Sonic's rounding
+ * can add one more frame for each signal, so the drain never ends and the playback thread stops handling messages.
+ */
+internal class SingleEndOfStreamAudioProcessor(
+    private val processor: AudioProcessor,
+) : AudioProcessor by processor {
+    private var endQueued = false
+
+    // Kotlin delegation skips Java default methods, so this one has to be forwarded by hand.
+    override fun getDurationAfterProcessorApplied(durationUs: Long): Long = processor.getDurationAfterProcessorApplied(durationUs)
+
+    override fun queueEndOfStream() {
+        if (endQueued) return
+        endQueued = true
+        processor.queueEndOfStream()
+    }
+
+    override fun flush(streamMetadata: AudioProcessor.StreamMetadata) {
+        endQueued = false
+        processor.flush(streamMetadata)
+    }
+
+    override fun reset() {
+        endQueued = false
+        processor.reset()
+    }
+}
 
 internal class SilenceDetectorAudioProcessor : BaseAudioProcessor() {
     @Volatile var enabled = false

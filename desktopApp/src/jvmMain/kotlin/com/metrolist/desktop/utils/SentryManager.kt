@@ -54,6 +54,7 @@ object SentryManager {
         Sentry.init { options ->
             configureDesktopSentry(
                 options = options,
+                dsn = BuildConfig.SENTRY_DSN,
                 release = desktopSentryRelease(BuildConfig.APP_VERSION),
                 environment = System.getenv("SENTRY_ENVIRONMENT") ?: "production",
             )
@@ -105,10 +106,11 @@ internal fun capturePreviousDesktopExit(previous: PreviousDesktopExit): Boolean 
 
 internal fun configureDesktopSentry(
     options: SentryOptions,
+    dsn: String,
     release: String,
     environment: String,
 ) {
-    options.dsn = "https://fe4474514a54a507252b26c60e229016@o4511744603193344.ingest.de.sentry.io/4511744608436304"
+    options.dsn = dsn
     options.sampleRate = 1.0
     options.tracesSampleRate = 0.0
     options.isDebug = System.getenv("SENTRY_DEBUG").toBoolean()

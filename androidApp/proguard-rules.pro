@@ -27,3 +27,7 @@
 
 # BeatWeave's own ONNX backend stays unused; Mix runs MixBeatModel instead.
 -dontwarn ai.onnxruntime.**
+
+# Inlined into toCanonicalHost, OkHttp's IDNA table lookup crashes in ART's JIT code on some phones
+# while a URL is parsed. Keeping the class whole leaves the lookup in methods of its own.
+-keep,allowshrinking,allowobfuscation class okhttp3.internal.idn.** { *; }

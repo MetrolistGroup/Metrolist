@@ -145,7 +145,15 @@ Auris, BitChard, ChordPlay, Dial, Laya, ReChord, Sonara, TuneTable and Zenith al
 
 ## Diagnostics and privacy
 
+`SENTRY_DSN` selects the Sentry project that receives crash reports. Gradle reads it from the Gradle property, the environment or the untracked `local.properties`, in that order, and compiles it into the shared `BuildConfig`. The build fails on a malformed value. It is empty by default: the app then never initializes Sentry, and onboarding and settings omit crash reporting. FOSS builds always leave it empty. To test reporting, use the DSN of your own Sentry project and build a stable version.
+
 Builds whose version contains `+` build metadata, including nightlies, never initialize Sentry and keep the saved consent for later stable builds. Android and desktop share event scrubbing and playback error capture in `jvmSharedMain`; Android debug builds use no-op adapters. Every platform passes reports and breadcrumbs through `redactDiagnosticText` and `redactDiagnosticUrl`. Route new diagnostics through them, and never log cookies, tokens, account names or response bodies.
+
+Android ANR reports carry the system's reason in up to three tags, which `AnrReason.kt` derives from the `ApplicationExitInfo` description. The description itself is never sent, because it can hold window titles, other apps' package names and intent data.
+
+- `anr.type` is a fixed category such as `input_dispatching`, `broadcast` or `executing_service`. It is `unknown` when the text matches no category. Android 11 to 12L do not store the reason, so their reports are `unknown`.
+- `anr.component` is the class name of the activity, service or receiver, if the app's merged manifest declares it. Any other window or component is `other`. Categories that never name a component omit the tag.
+- `anr.action` is the intent action of a broadcast, if it is an `android.*` or `com.metrolist.*` constant. Any other action is `other`.
 
 ## Troubleshooting
 
