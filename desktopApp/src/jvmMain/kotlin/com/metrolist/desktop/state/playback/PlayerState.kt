@@ -49,6 +49,7 @@ import com.metrolist.shared.deviceconnect.isDeviceConnectShareable
 import com.metrolist.shared.discord.DiscordRpcManager
 import com.metrolist.shared.discord.resolveDiscordPlaylistName
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.blocked_song_skipped
 import com.metrolist.shared.generated.resources.error_audio_output_unavailable
 import com.metrolist.shared.generated.resources.music_video_unavailable
 import com.metrolist.shared.generated.resources.playback_error_no_music_video
@@ -2904,6 +2905,11 @@ object PlayerState {
         title: String? = null,
     ) {
         val startSong = songs.getOrNull(startIndex)
+        if (startSong != null && BlockedContent.isOnBlockList(startSong)) {
+            scope.launch {
+                AppState.snackbarHostState.showSnackbar(getString(Res.string.blocked_song_skipped, startSong.title))
+            }
+        }
         val blocked = BlockedContent.snapshot()
         val filteredSongs = BlockedContent.filterPlayableSongs(songs, blocked)
         if (filteredSongs.isEmpty()) return

@@ -2274,6 +2274,8 @@
     <string name="block">Block</string>
     <!-- Translators: Imperative action label for block artist in the media item menus and player menu. -->
     <string name="block_artist">Block artist</string>
+    <!-- Translators: Short notice when a song the user picked is skipped because the song or its artist is blocked. %1$s is the song title. -->
+    <string name="blocked_song_skipped">Skipped blocked song: %1$s</string>
     <!-- Translators: Option or section label for blurred artwork in the settings. -->
     <string name="blurred_artwork">Blurred artwork</string>
     <!-- Translators: Option or section label for liquid in the settings. -->
