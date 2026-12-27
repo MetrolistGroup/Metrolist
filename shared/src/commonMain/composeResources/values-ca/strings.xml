@@ -2421,8 +2421,6 @@
     <string name="lyrics_editor_revert">Restaura la lletra del proveïdor</string>
     <string name="lyrics_editor_revert_message">Vols eliminar la teva lletra i l’esborrany d’aquesta cançó? Es tornarà a mostrar la lletra del proveïdor.</string>
     <string name="lyrics_editor_export">Exporta/Copia com a JSON MLX</string>
-    <string name="lyrics_editor_import">Importa/Enganxa JSON o LRC</string>
-    <string name="lyrics_editor_import_error">No s’ha pogut importar aquesta lletra. Utilitza JSON MLX v2 o LRC.</string>
     <string name="lyrics_editor_invalid_timestamp">Marca de temps no vàlida a la línia %1$d. Utilitza [mm:ss.cc]. Es conservarà l’esborrany fins que ho corregeixis.</string>
     <string name="lyrics_editor_save_error">No s’ha pogut desar la lletra. Torna-ho a provar abans de sortir de l’editor.</string>
     <string name="lyrics_editor_limit_error">Aquesta lletra supera la mida admesa. Es conservarà l’esborrany. Escurça-la abans d’exportar-la o sincronitzar-la.</string>
