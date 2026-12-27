@@ -38,14 +38,14 @@ Translators maintain `full_description.txt`, `short_description.txt` and `title.
 
 These text files have no string keys, so Crowdin treats an edited source line as a new string and clears its translation in every language. This includes edits that only change markup or punctuation. The export then fills untranslated lines with English. The integration ignored `skip_untranslated_files` in `crowdin.yml`, and `update_option` needs string keys. The project-wide **Skip untranslated files** setting would also hold back partially translated app catalogs.
 
-CI runs [`check_store_listings.py`](../scripts/check_store_listings.py) on pull requests. It fails when a full or short description that differs from English becomes identical to it. It does not report a description that loses only some of its lines. GitHub does not run it while the pull request has merge conflicts. In that case, fetch the branch and run `python3 scripts/check_store_listings.py origin/main <branch>`.
+CI runs [`check_store_listings.py`](../scripts/check_store_listings.py) on pull requests. It fails when a translated full or short description becomes identical to the current or an earlier English text. It does not report a description that loses only some of its lines, so read the changed descriptions before merging a sync. GitHub does not run it while the pull request has merge conflicts. In that case, fetch the branch and run `python3 scripts/check_store_listings.py origin/main <branch>`. This also lists translations that `main` gained after the branch was created, which the merge keeps.
 
 To change the English description:
 
 1. Merge the open Crowdin pull request first, so `main` has the newest translations.
 2. Edit the file in `en-US`. If only the markup changes, make the same change in the translated files, with the same number and order of lines.
 3. After the merge, wait for Crowdin to import the new source.
-4. In Crowdin, open each language that had a translation. If a translator has already filled in the new lines, leave that language alone. Otherwise open the menu next to the file, select **Upload Translations** and choose the file from `main`. Leave translations that match the source and automatic approval turned off.
+4. In Crowdin, open each language that had a translation. If a translator has already filled in the new lines, or the edit changed the meaning, leave that language to the translators. Otherwise open the menu next to the file, select **Upload Translations** and choose the file from `main`. Leave translations that match the source and automatic approval turned off.
 5. Compare the lines in the editor with the file. Crowdin aligns uploaded text files by content and supports [only some languages](https://support.crowdin.com/uploading-translations/#text-and-html-based-formats). Paste the lines by hand for the others.
 6. Start a sync and merge its pull request once the check passes.
 

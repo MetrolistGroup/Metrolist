@@ -65,8 +65,8 @@ jobs:
           python3 .github/actions/upload-desktop-sentry/test_verify_metadata.py
       - name: Check store descriptions
         if: github.event_name == 'pull_request'
-        # The checked-out merge commit's parents are the base branch and the pull request.
-        run: python3 scripts/check_store_listings.py HEAD^1 --branch HEAD^2
+        # The checked-out merge commit's first parent is the base branch.
+        run: python3 scripts/check_store_listings.py HEAD^1
 
   android:
     name: Android

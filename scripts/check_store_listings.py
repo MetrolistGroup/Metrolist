@@ -22,12 +22,20 @@ def listings(revision):
     }
 
 
-def lost_translations(before, after, branch):
+def english_versions(revisions, source):
+    commits = subprocess.check_output(
+        ["git", "log", "--full-history", "--diff-filter=d", "--format=%H", *revisions, "--", f":/{source}"], text=True,
+    ).split()
+    return {subprocess.check_output(["git", "show", f"{commit}:{source}"], text=True).strip() for commit in commits}
+
+
+def lost_translations(base, head):
+    before, after = listings(base), listings(head)
+    # A sync branch can carry an older or newer source than its base, so match every English text the file ever had.
+    english = {name: english_versions((base, head), f"{LISTINGS}/en-US/{name}") for name in FILES}
     for path, text in sorted(after.items()):
-        source = f"{LISTINGS}/en-US/{path.rsplit('/', 1)[1]}"
-        # A sync branch can carry an older source than its base, so match the English of every side.
-        english = {before[source], after[source], branch[source]}
-        if path in before and before[path] not in english and text in english:
+        versions = english[path.rsplit("/", 1)[1]]
+        if path in before and before[path] not in versions and text in versions:
             yield path
 
 
@@ -35,11 +43,8 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("base", help="Commit to compare with")
     parser.add_argument("head", nargs="?", default="HEAD", help="Commit to check, HEAD by default")
-    parser.add_argument("--branch", help="Head of the pull request when the checked commit is its merge into the base")
     args = parser.parse_args()
-    after = listings(args.head)
-    branch = listings(args.branch) if args.branch else after
-    lost = list(lost_translations(listings(args.base), after, branch))
+    lost = list(lost_translations(args.base, args.head))
     for path in lost:
         print(f"{path}: the translation was replaced with English", file=sys.stderr)
     if lost:
