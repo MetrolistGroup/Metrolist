@@ -1800,10 +1800,13 @@ object PlayerState {
 
                 val generation = playbackTransitionGeneration
                 val collectorContext = currentCoroutineContext()
+                val completedBefore = player.currentPlaybackReachedEnd
 
+                // A song whose last moments are missing can finish during its recovery, which leaves nothing to recover.
                 fun isCurrentRecovery() =
                     collectorContext.isActive && isCurrentPlaybackTransition(generation) &&
-                        player.currentPlaybackInstanceId == failedPlaybackInstanceId && currentTrack?.id == videoId
+                        player.currentPlaybackInstanceId == failedPlaybackInstanceId && currentTrack?.id == videoId &&
+                        (completedBefore || !player.currentPlaybackReachedEnd)
                 val resolver = GlobalYouTubeRepository.streamResolver ?: return@collect
                 var resource = player.currentPlaybackResource.value
                 var hints =
@@ -1974,11 +1977,7 @@ object PlayerState {
                                 positionMs = player.currentPlaybackPositionMs(),
                                 resumePlayback = player.wantsPlayback,
                                 handoffPosition = { it },
-                                shouldCommit = {
-                                    isCurrentPlaybackTransition(generation) &&
-                                        player.currentPlaybackInstanceId == failedPlaybackInstanceId &&
-                                        currentTrack?.id == videoId
-                                },
+                                shouldCommit = ::isCurrentRecovery,
                                 onPrepareFailure = { prepareFailure = it },
                                 retainFallback = true,
                                 recoveryPlaybackInstanceId = failedPlaybackInstanceId,
@@ -2013,10 +2012,7 @@ object PlayerState {
                         var recoveredPlaybackInstanceId: Long? = null
                         val recovered =
                             PlaybackNetworkRecovery.recover(
-                                isCurrent = {
-                                    !PlaybackNetworkStateStore.blocked.value && isCurrentPlaybackTransition(generation) &&
-                                        player.currentPlaybackInstanceId == failedPlaybackInstanceId && currentTrack?.id == videoId
-                                },
+                                isCurrent = { !PlaybackNetworkStateStore.blocked.value && isCurrentRecovery() },
                                 connected = { PlaybackNetworkStateStore.current.connected },
                                 wantsPlayback = { player.wantsPlayback },
                                 positionMs = { pendingResumePosition?.second ?: player.currentPlaybackPositionMs() },
@@ -2078,11 +2074,7 @@ object PlayerState {
                                                 positionMs = pendingResumePosition?.second ?: player.currentPlaybackPositionMs(),
                                                 resumePlayback = player.wantsPlayback,
                                                 handoffPosition = { pendingResumePosition?.second ?: it },
-                                                shouldCommit = {
-                                                    recoveryContext.isActive && isCurrentPlaybackTransition(generation) &&
-                                                        player.currentPlaybackInstanceId == failedPlaybackInstanceId &&
-                                                        currentTrack?.id == videoId
-                                                },
+                                                shouldCommit = { recoveryContext.isActive && isCurrentRecovery() },
                                                 onPrepareFailure = { it?.let { error -> recoveryError = error } },
                                                 retainFallback = true,
                                                 recoveryPlaybackInstanceId = failedPlaybackInstanceId,
@@ -2114,11 +2106,7 @@ object PlayerState {
                     }
                 }
 
-                if (
-                    isCurrentPlaybackTransition(generation) &&
-                    player.currentPlaybackInstanceId == failedPlaybackInstanceId &&
-                    currentTrack?.id == videoId
-                ) {
+                if (isCurrentRecovery()) {
                     PlaybackErrorReporter.report(
                         failure =
                             if (recoveryError === playbackError) {

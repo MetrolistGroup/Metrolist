@@ -581,7 +581,7 @@ class MusicPlayer(
                     delay(50.milliseconds)
                 }
                 var healthyPlayback: Pair<PlaybackResource, SongItem>? = null
-                var stalledPlayer: AudioPlayer? = null
+                var stalledPlayer: Pair<AudioPlayer, PlaybackStallAction>? = null
                 var stalledPlaybackInstanceId = 0L
                 var sampledSong: SongItem? = null
                 var sampledInstanceId = 0L
@@ -675,19 +675,18 @@ class MusicPlayer(
                                     }
                                 }
                                 val nowMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime())
-                                if (
-                                    progressWatchdog.observe(
+                                progressWatchdog
+                                    .observe(
                                         playbackInstanceId = currentPlaybackInstanceId,
                                         positionMs = position,
                                         durationMs = duration,
-                                        expectProgress = playbackPlayer.needsProgressSampling,
+                                        expectProgress = playbackPlayer.waitsForStream,
                                         nowMs = nowMs,
                                         deferTimeout = activeDirectRenewals[playbackPlayer] != null,
-                                    )
-                                ) {
-                                    stalledPlayer = playbackPlayer
-                                    stalledPlaybackInstanceId = currentPlaybackInstanceId
-                                }
+                                    )?.let {
+                                        stalledPlayer = playbackPlayer to it
+                                        stalledPlaybackInstanceId = currentPlaybackInstanceId
+                                    }
                                 stalled = progressWatchdog.stalledForMs(nowMs) >= STALL_INDICATOR_MS
                             }
                         }
@@ -706,13 +705,13 @@ class MusicPlayer(
                         )
                     }
                 }
-                stalledPlayer?.let { playbackPlayer ->
+                stalledPlayer?.let { (playbackPlayer, action) ->
                     synchronized(playerLock) {
                         if (
                             sampleSnapshot.controlGeneration != controlStateGeneration ||
                             audioPlayer !== playbackPlayer ||
                             currentPlaybackInstanceId != stalledPlaybackInstanceId ||
-                            activeDirectRenewals[playbackPlayer] != null
+                            (action == PlaybackStallAction.RECOVER && activeDirectRenewals[playbackPlayer] != null)
                         ) {
                             progressWatchdog.rearm(TimeUnit.NANOSECONDS.toMillis(System.nanoTime()))
                             if (sampleSnapshot.controlGeneration != controlStateGeneration) {
@@ -723,13 +722,27 @@ class MusicPlayer(
                         val resource = currentPlaybackResource.value
                         PlaybackEventLog.warn(
                             PlaybackEventKind.PLAYER,
-                            "Playback position stopped advancing; requesting bounded recovery.",
+                            if (action == PlaybackStallAction.FINISH) {
+                                "The end of the song did not arrive; finishing it."
+                            } else {
+                                "Playback position stopped advancing; requesting bounded recovery."
+                            },
                             videoId = resource?.videoId ?: _currentSong.value?.id,
                             clientName = resource?.clientName,
                             profileId = resource?.profileId,
                             details = mapOf("playbackInstanceId" to stalledPlaybackInstanceId.toString()),
                         )
-                        playbackPlayer.reportPlaybackStall(PlaybackProgressTimeoutException())
+                        when (action) {
+                            PlaybackStallAction.RECOVER -> {
+                                playbackPlayer.reportPlaybackStall(PlaybackProgressTimeoutException())
+                            }
+
+                            PlaybackStallAction.FINISH -> {
+                                if (!playbackPlayer.finishStalledPlayback()) {
+                                    progressWatchdog.rearm(TimeUnit.NANOSECONDS.toMillis(System.nanoTime()))
+                                }
+                            }
+                        }
                     }
                 }
                 requestBufferedStreamRecovery()?.let { _streamFailure.emit(it) }
