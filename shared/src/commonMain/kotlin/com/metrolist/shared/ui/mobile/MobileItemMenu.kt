@@ -68,6 +68,7 @@ import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.utils.ShareUrls
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -108,6 +109,7 @@ internal fun MobileItemMenu(
     playerSession: PlayerSession,
     listenTogetherManager: ListenTogetherManager,
     downloadedSongIds: Set<String>,
+    pendingDownloads: StateFlow<Map<String, Int>>,
     onDownloadSong: (SongItem) -> Unit,
     onRemoveDownloads: (List<String>) -> Unit,
     onDownloadSongs: (List<SongItem>) -> Unit,
@@ -135,6 +137,8 @@ internal fun MobileItemMenu(
         is SongItem, is EpisodeItem -> {
             val song = rememberSongWithAlbum(item as? SongItem ?: (item as EpisodeItem).toSongItem())
             val pin = rememberSpeedDialToggle(song, database)
+            val pending by pendingDownloads.collectAsState()
+            val pendingPercent = pending[song.id]
             val deleteUploadAction = rememberDeleteUploadAction(song, database, onDismiss)
             var editing by remember(song.id) { mutableStateOf(false) }
             if (editing) {
@@ -168,13 +172,12 @@ internal fun MobileItemMenu(
                             },
                         onSuggestToHost = { listenTogetherManager.suggestTrack(song) },
                         downloadState =
-                            if (song.id in
-                                downloadedSongIds
-                            ) {
-                                MediaDownloadState.DOWNLOADED
-                            } else {
-                                MediaDownloadState.NOT_DOWNLOADED
+                            when {
+                                song.id in downloadedSongIds -> MediaDownloadState.DOWNLOADED
+                                pendingPercent != null -> MediaDownloadState.DOWNLOADING
+                                else -> MediaDownloadState.NOT_DOWNLOADED
                             },
+                        downloadProgress = pendingPercent ?: 0,
                         onDownload =
                             if (song.isLocal) {
                                 null

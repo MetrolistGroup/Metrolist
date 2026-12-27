@@ -65,6 +65,7 @@ import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.viewmodels.LyricsUiState
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.youtube.playback.PlaybackResource
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 
@@ -80,6 +81,7 @@ internal class MobilePlayerPlatform(
     private val lyricsFilePicker: @Composable ((ByteArray?) -> Unit) -> () -> Unit,
     private val deviceConnect: DeviceConnectManager? = null,
     supportsCasting: Boolean,
+    private val pendingDownloads: StateFlow<Map<String, Int>>,
 ) : PlayerPlatform {
     @Composable
     override fun lyricsShareAction(viewModel: PlayerViewModel): ((String) -> Unit)? = shareLyrics(viewModel)
@@ -174,6 +176,8 @@ internal class MobilePlayerPlatform(
         val song = uiState.currentSong?.toSongItem() ?: return onDismiss()
         val deleteUploadAction = rememberDeleteUploadAction(song, database, onDismiss)
         val isDownloaded = song.id in downloadedSongIds()
+        val pending by pendingDownloads.collectAsState()
+        val pendingPercent = pending[song.id]
         val playerSession = LocalPlayerSession.current
         val isGuest = isListenTogetherGuest()
         val controller = LocalPlaybackController.current
@@ -302,7 +306,8 @@ internal class MobilePlayerPlatform(
                         },
                     onStartRadio = { viewModel.startRadio(song) },
                     onAddToPlaylist = { onAddToPlaylist(listOf(song)) },
-                    downloadState = downloadState(isDownloaded),
+                    downloadState = downloadState(isDownloaded, pendingPercent),
+                    downloadProgress = pendingPercent ?: 0,
                     onDownload = { if (isDownloaded) onRemoveDownloads(listOf(song.id)) else onDownloadSongs(listOf(song)) },
                     onGoToArtist = onNavigateToArtist,
                     onGoToAlbum = song.album?.id?.let { albumId -> { onNavigateToAlbum(albumId) } },
@@ -503,6 +508,8 @@ internal class MobilePlayerPlatform(
         onNavigateToListenTogether: () -> Unit,
     ) {
         val isDownloaded = song.id in downloadedSongIds()
+        val pending by pendingDownloads.collectAsState()
+        val pendingPercent = pending[song.id]
         val playerSession = LocalPlayerSession.current
         val menuSheetState = rememberModalSheetState()
         val scope = rememberCoroutineScope()
@@ -532,7 +539,8 @@ internal class MobilePlayerPlatform(
                     onAltShare = onAltShare,
                     onPlayNext = onPlayNext,
                     onAddToQueue = onAddToQueue,
-                    downloadState = downloadState(isDownloaded),
+                    downloadState = downloadState(isDownloaded, pendingPercent),
+                    downloadProgress = pendingPercent ?: 0,
                     onDownload = { if (isDownloaded) onRemoveDownloads(listOf(song.id)) else onDownload() },
                     onShowDetails = {
                         scope.launch { if (menuSheetState.hide()) showDetails = true }
@@ -550,8 +558,14 @@ internal class MobilePlayerPlatform(
         )
     }
 
-    private fun downloadState(isDownloaded: Boolean) =
-        if (isDownloaded) MediaDownloadState.DOWNLOADED else MediaDownloadState.NOT_DOWNLOADED
+    private fun downloadState(
+        isDownloaded: Boolean,
+        pendingPercent: Int?,
+    ) = when {
+        isDownloaded -> MediaDownloadState.DOWNLOADED
+        pendingPercent != null -> MediaDownloadState.DOWNLOADING
+        else -> MediaDownloadState.NOT_DOWNLOADED
+    }
 
     override fun prepareListenTogetherQueueImport(
         title: String,

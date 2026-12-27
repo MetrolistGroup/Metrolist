@@ -664,6 +664,7 @@ private fun MetrolistIOSContent() {
                     storageTotalBytes = storageUsage?.totalBytes,
                     storageFreeBytes = storageUsage?.freeBytes,
                     onRemoveDownloads = { ids -> appScope.async { ids.count { downloadManager.removeDownload(it) } }.await() },
+                    pendingDownloads = downloadManager.pendingDownloads,
                     onDownloadSongs = { songs -> appScope.async { downloadManager.downloadAll(songs) }.await() },
                     onDownloadPlaylist = { playlistId -> appScope.async { downloadManager.downloadPlaylist(playlistId) }.await() },
                     onRemovePlaylistDownloads = { playlistId, ids ->

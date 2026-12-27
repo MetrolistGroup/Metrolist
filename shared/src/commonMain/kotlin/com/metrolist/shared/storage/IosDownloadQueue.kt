@@ -85,3 +85,11 @@ internal data class IosDownloadQueueRequest(
     val attemptCount: Int = 0,
     val lastError: String? = null,
 )
+
+/** Percentage of each queued or running download, keyed by song id. */
+internal fun List<IosDownloadQueueRequest>.pendingDownloadPercents(): Map<String, Int> =
+    filter { it.state == AudioDownloadState.QUEUED || it.state == AudioDownloadState.RUNNING }
+        .associate { request ->
+            val total = request.totalBytes?.takeIf { it > 0 }
+            request.song.id to (total?.let { (request.downloadedBytes * 100 / it).toInt().coerceIn(0, 100) } ?: 0)
+        }

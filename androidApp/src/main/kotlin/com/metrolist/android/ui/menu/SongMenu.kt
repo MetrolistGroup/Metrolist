@@ -90,6 +90,7 @@ fun SongMenu(
     val playerConnection: PlayerConnection = koinInject()
     val isMouseInput = LocalContextMenuAnchor.current.isMouseInput
     val downloadAction = rememberMediaDownloadAction(song, { if (isMouseInput) onDismiss() }, onDownload)
+    val pendingDownload = rememberPendingDownloadPercent(song.id)
     val speedDialToggle = rememberSpeedDialToggle(song)
     val addToPlaylist = LocalPlaylistAdder.current
     val listenTogetherManager = LocalListenTogetherManager.current
@@ -124,11 +125,12 @@ fun SongMenu(
             isGuest = isGuest,
             isPinned = speedDialToggle.isPinned,
             downloadState =
-                if (downloadAction.isDownloaded) {
-                    MediaDownloadState.DOWNLOADED
-                } else {
-                    MediaDownloadState.NOT_DOWNLOADED
+                when {
+                    downloadAction.isDownloaded -> MediaDownloadState.DOWNLOADED
+                    pendingDownload != null -> MediaDownloadState.DOWNLOADING
+                    else -> MediaDownloadState.NOT_DOWNLOADED
                 },
+            downloadProgress = pendingDownload ?: 0,
             onPlay = onPlay,
             onLike = onLike,
             onDislike = {

@@ -108,6 +108,8 @@ class IosAudioDownloadManager(
     private val storageUsageRefreshes = Channel<Unit>(Channel.CONFLATED)
     private val mutableStorageUsage = MutableStateFlow<IosStorageUsage?>(null)
     val storageUsageUpdates = mutableStorageUsage.asStateFlow()
+    private val mutablePendingDownloads = MutableStateFlow<Map<String, Int>>(emptyMap())
+    internal val pendingDownloads = mutablePendingDownloads.asStateFlow()
     private var cacheGeneration = 0L
     private val json =
         Json {
@@ -1036,6 +1038,7 @@ class IosAudioDownloadManager(
         transform: (IosDownloadQueueRequest) -> IosDownloadQueueRequest,
     ) {
         if (!downloadQueue.update(songId, transform)) return
+        mutablePendingDownloads.value = readQueue().pendingDownloadPercents()
         if (persistImmediately) {
             persistQueueLocked()
         } else if (queuePersistenceJob?.isActive != true) {
@@ -1061,6 +1064,7 @@ class IosAudioDownloadManager(
         queuePersistenceJob?.cancel()
         queuePersistenceJob = null
         Settings.shared.downloadQueueJson = downloadQueue.encode()
+        mutablePendingDownloads.value = readQueue().pendingDownloadPercents()
     }
 
     private fun ensureDirectories() {

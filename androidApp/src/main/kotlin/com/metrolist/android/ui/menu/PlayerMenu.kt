@@ -73,6 +73,7 @@ import com.metrolist.shared.generated.resources.blocked_artists_count
 import com.metrolist.shared.generated.resources.could_not_queue_download
 import com.metrolist.shared.generated.resources.disliked_song
 import com.metrolist.shared.generated.resources.download_not_found
+import com.metrolist.shared.generated.resources.downloading_percent
 import com.metrolist.shared.generated.resources.equalizer
 import com.metrolist.shared.generated.resources.listen_together
 import com.metrolist.shared.generated.resources.music_video_quality_auto
@@ -275,6 +276,8 @@ fun PlayerMenu(
                 audioCacheManager.isDownloaded(songId, readSpanProbe = true)
             }
     }
+
+    val pendingDownload = rememberPendingDownloadPercent(currentSong?.id).takeUnless { isDownloaded }
 
     val artistAction = artistNavigationMenuAction(currentSong?.artists.orEmpty(), onNavigateToArtist, onDismiss)
     MediaMenuBottomSheet(
@@ -493,9 +496,18 @@ fun PlayerMenu(
                                                             MetrolistIcons.Outlined.Download
                                                         },
                                                     title =
-                                                        stringResource(
-                                                            if (isDownloaded) Res.string.remove_download else Res.string.action_download,
-                                                        ),
+                                                        if (pendingDownload != null) {
+                                                            stringResource(
+                                                                Res.string.downloading_percent,
+                                                                pendingDownload,
+                                                                stringResource(Res.string.percent_symbol),
+                                                            )
+                                                        } else {
+                                                            val label =
+                                                                if (isDownloaded) Res.string.remove_download else Res.string.action_download
+                                                            stringResource(label)
+                                                        },
+                                                    enabled = pendingDownload == null,
                                                     onClick = {
                                                         val song = currentSong?.toSongItem()
                                                         if (song != null) {
