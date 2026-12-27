@@ -83,7 +83,7 @@ internal fun selectDeviceConnectHost(
 
 internal fun isDeviceConnectLanHost(value: String): Boolean = isDeviceConnectHost(value, allowLoopback = false)
 
-private fun isDeviceConnectHost(
+internal fun isDeviceConnectHost(
     value: String,
     allowLoopback: Boolean,
 ): Boolean {

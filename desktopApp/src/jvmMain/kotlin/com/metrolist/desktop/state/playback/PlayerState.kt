@@ -51,6 +51,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error_audio_output_unavailable
 import com.metrolist.shared.generated.resources.music_video_unavailable
 import com.metrolist.shared.generated.resources.playback_error_no_music_video
+import com.metrolist.shared.generated.resources.playback_error_offline_mode
 import com.metrolist.shared.generated.resources.playback_error_track_not_found
 import com.metrolist.shared.generated.resources.playback_error_track_unavailable
 import com.metrolist.shared.generated.resources.playback_error_unable_to_play_link
@@ -105,9 +106,11 @@ import com.metrolist.shared.playback.isAtPlaylistEnd
 import com.metrolist.shared.playback.isMixingTransition
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.mixingPair
+import com.metrolist.shared.playback.nextOfflineQueueIndex
 import com.metrolist.shared.playback.observePlaybackCheckpoints
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.playback.playbackCrossfadeDurationMs
+import com.metrolist.shared.playback.randomShuffleStartIndex
 import com.metrolist.shared.playback.shouldPlayAfterSongChange
 import com.metrolist.shared.playback.shouldSkipAfterPlaybackFailure
 import com.metrolist.shared.playback.songsShareAlbum
@@ -1335,25 +1338,37 @@ object PlayerState {
         failure: PlaybackFailure? = null,
     ) {
         playerErrorMessage = message
-        playerErrorDetails = if (error == null && failure == null) "" else playbackErrorDetails(error, failure)
+        // Offline mode explains itself, so the refused requests are no use to the user.
+        val explained = PlaybackNetworkStateStore.blocked.value || (error == null && failure == null)
+        playerErrorDetails = if (explained) "" else playbackErrorDetails(error, failure)
         showPlayerError = true
     }
 
-    private fun handleTerminalPlaybackFailure(
-        category: PlaybackFailureCategory,
-        originalCategory: PlaybackFailureCategory = category,
-    ) {
-        val hasSuccessor = queue.peekNext() != null || (repeatMode == RepeatMode.ALL && queue.items.value.isNotEmpty())
+    private fun canAdvanceAfterFailure(): Boolean =
+        !isListenTogetherGuest() && !deviceConnect.isFollowing &&
+            (
+                queue.peekNext() != null || (repeatMode == RepeatMode.ALL && queue.items.value.isNotEmpty()) ||
+                    queue.currentItem()?.let(::canLoadRecommendations) == true
+            ) && failureSkipBudget.canAdvance(playbackTransitionGeneration, explicitPlaybackGeneration)
+
+    private fun skipsFailedTracks(): Boolean =
+        shouldSkipAfterPlaybackFailure(
+            Settings.shared.autoSkipNextOnError,
+            playbackTransitions.playbackIntent(desiredPlayback.value),
+            PlaybackNetworkStateStore.current.connected,
+            repeatMode == RepeatMode.ONE,
+            sleepTimerStopAfterCurrentSong,
+        )
+
+    private fun handleTerminalPlaybackFailure(category: PlaybackFailureCategory) {
+        // Offline mode moves on to a saved song regardless of the setting for skipping broken ones.
+        val skipsToSavedSong =
+            PlaybackNetworkStateStore.blocked.value && PlaybackNetworkRecovery.handles(category) &&
+                desiredPlayback.value && savedQueueIndex(backward = false) != null
+        if (skipsToSavedSong) showPlayerError = false
         val advance =
-            hasSuccessor && !isListenTogetherGuest() && !deviceConnect.isFollowing &&
-                shouldSkipAfterPlaybackFailure(
-                    Settings.shared.autoSkipNextOnError,
-                    desiredPlayback.value,
-                    PlaybackNetworkStateStore.current.connected,
-                    repeatMode == RepeatMode.ONE,
-                    category,
-                    originalCategory,
-                ) && failureSkipBudget.tryAdvance(playbackTransitionGeneration)
+            canAdvanceAfterFailure() && (skipsToSavedSong || skipsFailedTracks()) &&
+                failureSkipBudget.tryAdvance(playbackTransitionGeneration, explicitPlaybackGeneration)
         val generation = playbackTransitionGeneration
         transitions.cancel()
         player.pause()
@@ -1788,7 +1803,8 @@ object PlayerState {
                                         (UiState.showVideoViewer || UiState.showVideoFullscreen || isVideoActive)
                                 ),
                     )
-                var recoveryError = failure.cause ?: IllegalStateException(failure.message)
+                val playbackError = failure.cause ?: IllegalStateException(failure.message)
+                var recoveryError = playbackError
                 var category =
                     failure.category.takeUnless { it == PlaybackFailureCategory.UNKNOWN }
                         ?: PlaybackFailureClassifier.fromThrowable(recoveryError)
@@ -1816,6 +1832,7 @@ object PlayerState {
                                 nowMs = recoveryNowMs,
                                 resource = resource,
                                 positionMs = failure.playbackPositionMs,
+                                duringRecovery = attempts > 0,
                             ) ?: break
                         budget = decision.budget
                         val attestationScope =
@@ -1967,7 +1984,13 @@ object PlayerState {
                     category = PlaybackFailureClassifier.fromThrowable(recoveryError)
                     budget = player.recoveryBudget ?: budget
                     if (PlaybackRecoveryPolicy.requiresFreshUrl(category)) {
-                        budget = budget.forPlaybackFailure(failure.playbackPositionMs, System.nanoTime() / 1_000_000L, category)
+                        budget =
+                            budget.forPlaybackFailure(
+                                failure.playbackPositionMs,
+                                System.nanoTime() / 1_000_000L,
+                                category,
+                                duringRecovery = true,
+                            )
                     }
                 }
 
@@ -1979,13 +2002,20 @@ object PlayerState {
                         val recovered =
                             PlaybackNetworkRecovery.recover(
                                 isCurrent = {
-                                    isCurrentPlaybackTransition(generation) &&
+                                    !PlaybackNetworkStateStore.blocked.value && isCurrentPlaybackTransition(generation) &&
                                         player.currentPlaybackInstanceId == failedPlaybackInstanceId && currentTrack?.id == videoId
                                 },
                                 connected = { PlaybackNetworkStateStore.current.connected },
                                 wantsPlayback = { player.wantsPlayback },
                                 positionMs = { pendingResumePosition?.second ?: player.currentPlaybackPositionMs() },
                                 onReconnecting = { isReconnecting = it },
+                                connectedStallLimitMs = {
+                                    if (canAdvanceAfterFailure() && skipsFailedTracks()) {
+                                        PlaybackNetworkRecovery.START_STALL_LIMIT_MS
+                                    } else {
+                                        PlaybackNetworkRecovery.INTERRUPTED_STALL_LIMIT_MS
+                                    }
+                                },
                                 stateChanges =
                                     merge(
                                         player.playbackStateChanges.map { Unit },
@@ -2078,7 +2108,12 @@ object PlayerState {
                     currentTrack?.id == videoId
                 ) {
                     PlaybackErrorReporter.report(
-                        failure = failure.copy(cause = recoveryError),
+                        failure =
+                            if (recoveryError === playbackError) {
+                                failure
+                            } else {
+                                failure.copy(cause = recoveryError, category = PlaybackFailureClassifier.fromThrowable(recoveryError))
+                            },
                         context =
                             PlaybackErrorContext(
                                 stage = "stream_retry_exhausted",
@@ -2095,6 +2130,8 @@ object PlayerState {
                             getString(
                                 Res.string.error_audio_output_unavailable,
                             )
+                        } else if (networkFailure && PlaybackNetworkStateStore.blocked.value) {
+                            getString(Res.string.playback_error_offline_mode)
                         } else {
                             failure.message
                         },
@@ -2104,7 +2141,7 @@ object PlayerState {
                     if (networkFailure) interruptedNetworkPlaybackInstanceId = failedPlaybackInstanceId
                     val position = player.currentPlaybackPositionMs()
                     pendingResumePosition = videoId to position
-                    handleTerminalPlaybackFailure(category, failure.category)
+                    handleTerminalPlaybackFailure(category)
                     player.finishInterruptedPlayback(failedPlaybackInstanceId, position)
                 }
             }
@@ -3315,16 +3352,16 @@ object PlayerState {
         expectedReplacementGeneration: Long? = null,
     ) {
         val playable = BlockedContent.filterPlayableSongs(songs)
-        playable.randomOrNull()?.let {
-            playTrack(
-                it,
-                playable,
-                songsOnly,
-                shuffleModeEnabled = true,
-                advanceGeneration = advanceGeneration,
-                expectedReplacementGeneration = expectedReplacementGeneration,
-            )
-        }
+        val startIndex = playable.randomShuffleStartIndex(currentTrack?.id) ?: return
+        playTrack(
+            playable[startIndex],
+            playable,
+            songsOnly,
+            shuffleModeEnabled = true,
+            startIndex = startIndex,
+            advanceGeneration = advanceGeneration,
+            expectedReplacementGeneration = expectedReplacementGeneration,
+        )
     }
 
     fun playTrack(
@@ -3431,10 +3468,11 @@ object PlayerState {
         }
         fetch()?.let { return it }
         var resource: PlaybackResource? = null
-        if (isNetworkFailure() && isCurrent() && wantsPlayback()) {
+        // Offline mode lasts until the user turns it off, so waiting for a connection would never end.
+        if (isNetworkFailure() && !PlaybackNetworkStateStore.blocked.value && isCurrent() && wantsPlayback()) {
             var retryable = true
             PlaybackNetworkRecovery.recover(
-                isCurrent = { retryable && isCurrent() && wantsPlayback() },
+                isCurrent = { retryable && !PlaybackNetworkStateStore.blocked.value && isCurrent() && wantsPlayback() },
                 connected = { PlaybackNetworkStateStore.current.connected },
                 wantsPlayback = wantsPlayback,
                 positionMs = { 0L },
@@ -4139,6 +4177,21 @@ object PlayerState {
             return
         }
         if (!fromEOF && !fromFailure && !castManager.state.value.isConnected && transitions.finishCrossfadeForSkip()) return
+        if (!(fromEOF && repeatMode == RepeatMode.ONE) &&
+            skipToSavedSong(
+                backward = false,
+                startPlaying =
+                    when {
+                        fromEOF || fromFailure -> true
+                        fromListenTogether || fromRemoteControl -> player.wantsPlayback
+                        else -> null
+                    },
+                stopWithoutTarget = fromEOF || fromFailure,
+                canRepeatCurrent = fromEOF,
+            )
+        ) {
+            return
+        }
 
         val startPlaying =
             if (fromEOF || fromFailure || fromListenTogether || fromRemoteControl || castManager.state.value.isConnected) {
@@ -4172,6 +4225,8 @@ object PlayerState {
             }
             return
         }
+        val previousError = playerErrorMessage to playerErrorDetails
+        val previousResumePosition = pendingResumePosition
         val generation = beginPlaybackTransition(preserveCast = true)
         desiredPlayback.value = startPlaying
         playbackTransitionJob =
@@ -4292,6 +4347,16 @@ object PlayerState {
                     }
                 } else if (decision.action == PlaybackQueueAction.AUTOPLAY) {
                     tryLoadAndQueueRecommendations(startPlaying)
+                    // Without a recommendation to move to, the failed song stays, so its error must stay with it.
+                    if (fromFailure && isCurrentPlaybackTransition(generation) && queue.currentItem()?.id == track?.id) {
+                        desiredPlayback.value = false
+                        isPlaybackResolving = false
+                        playbackTransitions.finish(generation)
+                        pendingResumePosition = previousResumePosition
+                        playerErrorMessage = previousError.first
+                        playerErrorDetails = previousError.second
+                        showPlayerError = true
+                    }
                 }
             }
     }
@@ -4329,6 +4394,43 @@ object PlayerState {
         playQueueTrack(next, resource, generation, startPlaying)
     }
 
+    /**
+     * While offline mode is on, moves to the nearest queued song that plays from storage. Returns false when the normal
+     * skip already does the right thing.
+     */
+    private fun skipToSavedSong(
+        backward: Boolean,
+        startPlaying: Boolean?,
+        stopWithoutTarget: Boolean = false,
+        canRepeatCurrent: Boolean = false,
+    ): Boolean {
+        if (!PlaybackNetworkStateStore.blocked.value || castManager.state.value.isConnected) return false
+        val state = queue.state.value
+        val neighbor = state.currentIndex + if (backward) -1 else 1
+        if (neighbor !in state.entries.indices && repeatMode != RepeatMode.ALL) return false
+        val target =
+            savedQueueIndex(backward)
+                ?: state.currentIndex.takeIf { index ->
+                    canRepeatCurrent && repeatMode == RepeatMode.ALL &&
+                        state.entries
+                            .getOrNull(index)
+                            ?.song
+                            ?.let(::playsFromStorage) == true
+                }
+        when {
+            target == neighbor -> return false
+            target != null -> playQueueOccurrence(state.entries[target].key, startPlayingOverride = startPlaying)
+            stopWithoutTarget -> setPlaybackPlaying(false)
+        }
+        return true
+    }
+
+    private fun savedQueueIndex(backward: Boolean): Int? =
+        nextOfflineQueueIndex(queue.items.value, queue.currentIndex.value, repeatMode == RepeatMode.ALL, backward, ::playsFromStorage)
+
+    private fun playsFromStorage(song: SongItem): Boolean =
+        song.isLocal || DownloadManager.getLocalAudioPath(song.id) != null || SongCacheManager.getCachedFilePath(song.id) != null
+
     fun skipPrevious(
         fromListenTogether: Boolean = false,
         fromRemoteControl: Boolean = false,
@@ -4346,6 +4448,12 @@ object PlayerState {
         }
         if (!fromListenTogether && deviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.PREVIOUS))) return
         if (!fromListenTogether && isListenTogetherGuest()) return
+
+        if ((isLiveStream || currentPos <= 3_000L) && previousIndex != null &&
+            skipToSavedSong(backward = true, startPlaying = player.wantsPlayback.takeIf { fromListenTogether || fromRemoteControl })
+        ) {
+            return
+        }
 
         val startPlaying =
             if (fromListenTogether || fromRemoteControl ||

@@ -7,6 +7,8 @@ import coil3.request.ImageRequest
 import coil3.request.SuccessResult
 import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.settings.MusicVideoQuality
+import com.metrolist.shared.settings.targetHeight
 import com.metrolist.shared.ui.components.clearLiquidBackgroundArtCache
 import com.metrolist.shared.ui.player.clearFullscreenArtworkBleedCache
 import com.metrolist.shared.ui.settings.IosNativeFiles
@@ -92,5 +94,8 @@ internal class IosPlayerPlatformServices(
         primaryArtist: String?,
     ): String? = null
 
-    override fun musicVideoCanvasHints(song: SongItem): ContentHints = song.toContentHints()
+    override fun musicVideoCanvasHints(
+        song: SongItem,
+        quality: MusicVideoQuality,
+    ): ContentHints = song.toContentHints().let { it.copy(maxVideoHeight = quality.targetHeight ?: it.maxVideoHeight) }
 }

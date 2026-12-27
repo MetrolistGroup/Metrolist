@@ -143,6 +143,7 @@ import com.metrolist.desktop.utils.DesktopNativeCrashRecovery
 import com.metrolist.desktop.utils.DesktopSingleInstance
 import com.metrolist.desktop.utils.DesktopStartup
 import com.metrolist.desktop.utils.DesktopUrlHandler
+import com.metrolist.desktop.utils.LinuxPortalStartup
 import com.metrolist.desktop.utils.MINIMIZED_ARGUMENT
 import com.metrolist.desktop.utils.MacDockIcon
 import com.metrolist.desktop.utils.MatugenColors
@@ -216,6 +217,7 @@ import com.metrolist.shared.generated.resources.youtube_session_expired_message
 import com.metrolist.shared.generated.resources.youtube_session_expired_title
 import com.metrolist.shared.network.SystemProxySelector
 import com.metrolist.shared.network.WindowsTrustStore
+import com.metrolist.shared.network.cancelCallsInOfflineMode
 import com.metrolist.shared.playlist.PendingPlaylistAdds
 import com.metrolist.shared.remoteapi.RemoteApiHost
 import com.metrolist.shared.scrobble.ScrobbleSessions
@@ -270,6 +272,7 @@ import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.isCrashReportingAvailable
 import com.metrolist.shared.youtube.di.sharedModule
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import dev.nucleusframework.core.runtime.NucleusApp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -768,6 +771,7 @@ private val uiDisposed = CompletableDeferred<Unit>()
 private val startup = DesktopStartup()
 private var startupJob: Job? = null
 private const val UI_DISPOSE_TIMEOUT_MS = 500L
+private const val BACKGROUND_STOP_TIMEOUT_MS = 5_000L
 
 private fun showStartupErrorDialog(
     message: String,
@@ -843,8 +847,13 @@ private fun shutdownApp(onComplete: () -> Unit) {
                 withContext(Dispatchers.Main) { uiVisible = false }
                 uiDisposed.await()
             }
-            startupJob?.cancelAndJoin()
-            val _ = runCatching { applicationScope.coroutineContext[Job]?.cancelAndJoin() }
+            // Bounded: work that never ends would keep this process and its instance lock, and the next launch would only signal it.
+            val stopped =
+                withTimeoutOrNull(BACKGROUND_STOP_TIMEOUT_MS) {
+                    startupJob?.cancelAndJoin()
+                    val _ = runCatching { applicationScope.coroutineContext[Job]?.cancelAndJoin() }
+                }
+            if (stopped == null) AppLogger.warning("Main", "Background work did not stop in time")
             if (startup.initialized) {
                 val deviceConnectRelease = launch { val _ = runCatching { DesktopDeviceConnect.manager.release() } }
                 val _ = runCatching { PlayerState.release() }
@@ -980,6 +989,7 @@ private fun explainWaylandFailure(error: Throwable) {
 }
 
 fun main(args: Array<String>) {
+    if (OsUtil.isLinux) LinuxPortalStartup.useLocalResourceEnvironment()
     if (WaylandFailure.ARGUMENT in args) {
         WaylandFailure.showDialog()
         exitProcess(1)
@@ -1112,6 +1122,7 @@ private fun runDesktopApp(args: Array<String>) {
     DesktopBackupRestoreManager
         .applyPendingRestore(Settings.shared)
     val settings = Settings.shared
+    PlaybackNetworkStateStore.setOfflineMode(settings.offlineMode)
     desktopRenderApiOverride(
         choice = settings.desktopRenderBackend,
         osName = OsUtil.name,
@@ -1381,6 +1392,7 @@ private fun runDesktopApp(args: Array<String>) {
             applicationScope.launch(Dispatchers.Default) { DesktopDeviceConnect.manager.restoreIfEnabled(Unit) }
         }
 
+        applicationScope.launch(Dispatchers.IO) { cancelCallsInOfflineMode() }
         backendReady = true
         if (ComposeTrayManager.isHiddenAtStart) startup.frameDrawn(backendReady = true)
         startup.appFrame.await()

@@ -54,11 +54,13 @@ class RemoteApiServerTest {
         val operations =
             ApiOperations(
                 listOf(
-                    ApiOperation("echo", "Echoes its arguments.", JsonObject(emptyMap())) { it },
-                    ApiOperation("reject", "Always rejected.", JsonObject(emptyMap())) {
+                    ApiOperation("echo", "Echoes its arguments.", JsonObject(emptyMap()), ApiEffect.READS) { it },
+                    ApiOperation("reject", "Always rejected.", JsonObject(emptyMap()), ApiEffect.READS) {
                         throw ApiException("Not allowed.", JsonObject(mapOf("playlist_id" to JsonPrimitive("p1"))))
                     },
-                    ApiOperation("boom", "Always fails.", JsonObject(emptyMap())) { error("database path /secret/location") },
+                    ApiOperation("boom", "Always fails.", JsonObject(emptyMap()), ApiEffect.READS) {
+                        error("database path /secret/location")
+                    },
                 ),
             )
         service = RemoteApiService(operations, clients, McpAdapter(operations, "test"), { allowNetwork }, { mcpEnabled })

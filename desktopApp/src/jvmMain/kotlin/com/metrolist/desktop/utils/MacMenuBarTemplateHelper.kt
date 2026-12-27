@@ -71,6 +71,7 @@ import com.metrolist.shared.generated.resources.statistics
 import com.metrolist.shared.generated.resources.user
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.OsUtil
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.sun.jna.Callback
 import com.sun.jna.Library
 import com.sun.jna.Memory
@@ -279,7 +280,7 @@ object MacMenuBarTemplateHelper {
                 sfSymbolMap = symbolResources.entries.associate { (resource, symbol) -> getString(resource) to symbol }
                 cachedUserLabel = getString(Res.string.user)
                 val avatarUrl = AuthState.profilePicUrl ?: Settings.shared.accountThumbnail.takeIf { it.isNotBlank() }
-                if (!avatarUrl.isNullOrBlank()) {
+                if (!avatarUrl.isNullOrBlank() && !PlaybackNetworkStateStore.blocked.value) {
                     if (cachedAvatarUrl != avatarUrl || cachedAvatarBytes == null) {
                         try {
                             val img = ImageIO.read(URI(avatarUrl).toURL())

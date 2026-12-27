@@ -277,7 +277,9 @@ import com.metrolist.shared.ui.screens.AboutScreen
 import com.metrolist.shared.ui.screens.HomeContent
 import com.metrolist.shared.ui.screens.SearchScreen
 import com.metrolist.shared.ui.screens.SupportPrompt
+import com.metrolist.shared.ui.screens.forOfflineMode
 import com.metrolist.shared.ui.screens.homeContentText
+import com.metrolist.shared.ui.screens.offlineHomeEmptyText
 import com.metrolist.shared.ui.screens.pageKey
 import com.metrolist.shared.ui.screens.searchPlaylistPlayer
 import com.metrolist.shared.ui.screens.searchScreenText
@@ -482,7 +484,8 @@ fun MobileApp(
                 viewModelScope = scope,
             )
         }
-    val homeState by homeViewModel.uiState.collectAsState()
+    val loadedHomeState by homeViewModel.uiState.collectAsState()
+    val homeState = loadedHomeState.forOfflineMode()
     LyricsTranslationSnackbar(snackbarHostState, playerViewModel.lyricsTranslationFailures)
     val searchState by searchViewModel.uiState.collectAsState()
     val historyRemovalFailed = stringResource(Res.string.search_history_removal_failed)
@@ -1249,7 +1252,11 @@ fun MobileApp(
                                                 onLoadMore = homeViewModel::loadMoreSections,
                                                 modifier = Modifier.fillMaxSize(),
                                                 header = { _ ->
-                                                    if (homeState.showLoadError) {
+                                                    if (isOffline && homeState.hasNoHomeContent()) {
+                                                        item(key = "home_offline") {
+                                                            Text(offlineHomeEmptyText(), Modifier.padding(24.dp))
+                                                        }
+                                                    } else if (homeState.showLoadError) {
                                                         item(key = "home_error") {
                                                             Column(
                                                                 Modifier.fillMaxWidth().padding(24.dp),
@@ -1560,7 +1567,7 @@ fun MobileApp(
                                 SharedSettingsScreen(
                                     SharedSettingsHost(
                                         platform = SettingsPlatform.IOS,
-                                        homeSections = settingsHomeSections(homeState),
+                                        homeSections = settingsHomeSections(loadedHomeState),
                                         onHomeSectionVisibilityChanged = Settings.shared::toggleHomeSectionVisibility,
                                         bottomContentPadding = playerContentPadding,
                                         lyricsPreview = { modifier -> PlayerLyricsSettingsPreview(playerViewModel, modifier) },

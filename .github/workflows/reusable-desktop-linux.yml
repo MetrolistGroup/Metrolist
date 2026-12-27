@@ -48,6 +48,8 @@ on:
         required: false
       SENTRY_AUTH_TOKEN:
         required: false
+      SENTRY_DSN:
+        required: false
       LASTFM_API_KEY:
         required: true
       LASTFM_SECRET:
@@ -101,7 +103,10 @@ jobs:
         shell: bash
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-        run: test -n "$SENTRY_AUTH_TOKEN" || { echo "SENTRY_AUTH_TOKEN is required when Sentry upload is enabled" >&2; exit 1; }
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          test -n "$SENTRY_AUTH_TOKEN" || { echo "SENTRY_AUTH_TOKEN is required when Sentry upload is enabled" >&2; exit 1; }
+          test -n "$SENTRY_DSN" || { echo "SENTRY_DSN is required when Sentry upload is enabled" >&2; exit 1; }
 
       - name: Build Linux AppImage
         shell: bash
@@ -112,6 +117,7 @@ jobs:
           LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
           LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
           LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
           METROLIST_APPIMAGE_UPDATE_INFORMATION: ${{ inputs.appimage-update-information && format(inputs.appimage-update-information, matrix.arch) || '' }}
         run: ./scripts/build_appimage.sh -Pmetrolist.verifyPackaging=${{ inputs.run-verification }}
 

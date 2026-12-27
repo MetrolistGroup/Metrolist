@@ -125,7 +125,6 @@
     <string name="select_songs">选择歌曲</string>
     <string name="edit_song">编辑歌曲</string>
     <string name="song_title">歌曲标题</string>
-    <string name="song_artists">歌曲艺人</string>
     <string name="save">保存</string>
     <string name="edit_playlist">编辑播放列表</string>
     <string name="edit_playlist_cover">编辑播放列表封面</string>
@@ -133,7 +132,6 @@
     <string name="playlist_cover_local_description">更改此设备上的封面而不更改 YouTube Music。</string>
     <string name="playlist_cover_youtube">与 YouTube Music 同步</string>
     <string name="edit_playlist_cover_note">您的账号必须绑定电话号码并在 YouTube Music 上完成验证才能更改播放列表封面</string>
-    <string name="edit_playlist_cover_note_wait">选择图片后，请稍等片刻，新封面将显示在您的播放列表中</string>
     <string name="choose_from_library">从图库中选择</string>
     <string name="remove_custom_image">移除自定义图片</string>
     <string name="playlist_cover_update_failed">无法更新播放列表封面</string>
@@ -572,7 +570,6 @@
     <string name="legacy_recovery_export_failed">无法导出旧库</string>
     <string name="foreign_import_success">已导入 %1$d 首歌曲、%2$d 首点赞的歌曲、%3$d 个播放列表和 %4$d 次播放</string>
     <string name="foreign_import_unsupported">此文件并非来自受支持的音乐应用的备份</string>
-    <string name="foreign_import_failed">导入失败：%1$s</string>
     <string name="foreign_import_error_generic">无法导入备份</string>
     <string name="backup_sensitive_title">敏感备份</string>
     <string name="backup_sensitive_message">备份包含您的 API 密钥、账号凭据、身份验证 Cookie、会话令牌和其他敏感信息。任何拥有此文件的人都可以访问您的账号。请将其妥善保管，切勿分享。</string>
@@ -614,7 +611,6 @@
     <string name="listenbrainz_invalid_server_url">请输入 http 或 https 地址</string>
     <string name="scrobble_create_account">创建账号</string>
     <string name="scrobbling">记录音乐</string>
-    <string name="scrobble_service">服务</string>
     <string name="scrobble_connected_as">已连接为 %1$s</string>
     <string name="sonosphere_enable_description">将播放的曲目提交至 Sonosphere</string>
     <string name="sonosphere_now_playing_description">在 Sonosphere 上显示当前正在播放的曲目</string>
@@ -792,7 +788,6 @@
     <string name="album_load_error">加载专辑时出错</string>
     <string name="album_no_songs">此专辑中没有歌曲</string>
     <string name="already_in_playlist">已存在</string>
-    <string name="already_in_playlist_name">已在 %1$s 中</string>
     <string name="artist">艺人</string>
     <string name="artist_latest_release">最新发行</string>
     <string name="artist_link">艺人链接</string>
@@ -804,8 +799,6 @@
     <string name="clear_section">清除 %1$s</string>
     <string name="clear_selection">清除选择</string>
     <string name="client">客户端</string>
-    <string name="collection_sort_newest">最新</string>
-    <string name="collection_sort_oldest">最旧</string>
     <string name="configured">已配置</string>
     <string name="could_not_add_to_playlist">无法添加到 %1$s：%2$s</string>
     <string name="could_not_finish_adding_song">无法完成添加 %1$s：%2$s</string>
@@ -901,8 +894,6 @@
     <string name="local_file">本地文件</string>
     <string name="lock_queue">锁定队列</string>
     <string name="login_failed_with_error">登录失败：%1$s</string>
-    <string name="lyrics_romanization_enable">用拉丁字母显示歌词</string>
-    <string name="lyrics_romanization_enable_description">用拉丁字母标出日语、韩语、俄语等歌词的读音</string>
     <string name="metadata_refreshed">元数据已刷新</string>
     <string name="microphone_unavailable">麦克风不可用</string>
     <string name="more">更多</string>
@@ -913,7 +904,6 @@
     <string name="move_to_top">移至顶部</string>
     <string name="move_up">向上移动</string>
     <string name="no_editable_playlists">没有可编辑的播放列表</string>
-    <string name="no_lyrics_provider_results">未找到提供商结果</string>
     <string name="no_matches">没有匹配项</string>
     <string name="no_newer_metadata">未找到更新的元数据</string>
     <string name="no_playable_items">未找到可播放的项目</string>
@@ -931,7 +921,6 @@
     <string name="playlist_metadata_unavailable">播放列表元数据不可用</string>
     <string name="playlist_unavailable">播放列表不可用</string>
     <string name="playlist_update_failed">播放列表更新失败</string>
-    <string name="play_playlist">播放播放列表</string>
     <string name="play_track_by_artist">播放 %2$s 的 %1$s</string>
     <string name="podcast">播客</string>
     <string name="profile">个人资料</string>
@@ -960,7 +949,6 @@
     <string name="remove_from_favorites">从收藏中移除</string>
     <string name="remove_from_recent_question">从最近中移除？</string>
     <string name="remove_from_saved_episodes">从已保存的分集中移除</string>
-    <string name="remove_from_speed_dial">从快速访问中移除</string>
     <string name="remove_recent_search_description">要从最近搜索中移除 %1$s 吗？</string>
     <string name="remove_recent_search_item_description">要从最近搜索中移除 %1$s 吗？</string>
     <string name="remove_recent_search_question">移除最近搜索？</string>
@@ -968,8 +956,6 @@
     <string name="remove_recent_search_item_action">从最近搜索中移除</string>
     <string name="remove_selected_count">移除（%1$d）</string>
     <string name="rename">重命名</string>
-    <string name="rename_playlist">重命名播放列表</string>
-    <string name="rename_playlist_description">更改播放列表名称</string>
     <string name="replace">替换</string>
     <string name="required">需要</string>
     <string name="saved">已保存</string>
@@ -988,7 +974,6 @@
     <string name="share_podcast">分享播客</string>
     <string name="share_song">分享歌曲</string>
     <string name="share_song_to_story">分享到快拍</string>
-    <string name="shuffle_playlist">随机播放播放列表</string>
     <string name="sign_in_on_tv">在电视上登录</string>
     <string name="sign_in_to_youtube_music">登录 YouTube Music</string>
     <string name="choose_youtube_channel">选择 YouTube 频道</string>
@@ -1070,9 +1055,6 @@
     </plurals>
     <plurals name="song_count">
         <item quantity="other">%1$d 首歌曲</item>
-    </plurals>
-    <plurals name="statistics_tracks">
-        <item quantity="other">%1$d 首</item>
     </plurals>
     <plurals name="stored_remove_selected_title">
         <item quantity="other">从此设备中移除 %1$d 首歌曲？</item>
@@ -1439,8 +1421,6 @@
     <string name="queued">已加入队列</string>
     <string name="stop_downloading">停止下载</string>
     <string name="drag_to_reorder_x">拖动以重新排序 %1$s</string>
-    <string name="refresh_home">刷新首页</string>
-    <string name="search_ellipsis">搜索…</string>
     <string name="close_fullscreen_player">关闭全屏播放器</string>
     <string name="exit_expanded_mode">退出展开模式</string>
     <string name="close_search">关闭搜索</string>
@@ -1543,7 +1523,6 @@
     <string name="listenbrainz_connected_as">已连接为 %1$s</string>
     <string name="update_downloading_manager">下载更新管理器</string>
     <string name="update_failed">更新失败</string>
-    <string name="update_available">更新可用</string>
     <string name="listenbrainz_connect_failed">连接失败</string>
     <!-- Desktop: history screen -->
     <!-- Desktop: artist screen -->
@@ -1553,9 +1532,7 @@
     <string name="artist_actions">艺人操作</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">创建播放列表</string>
-    <string name="rename_playlist_dialog_title">重命名播放列表</string>
     <string name="playlist_create_action">创建</string>
-    <string name="playlist_rename_action">重命名</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_title">喜欢的歌曲</string>
     <string name="liked_songs_subtitle">您最喜欢的歌曲</string>
@@ -1717,7 +1694,6 @@
     <string name="import_notification_channel_desc">显示播放列表导入的进度和结果</string>
     <string name="import_notification_in_progress">正在导入“%1$s”</string>
     <string name="import_notification_success">已将 %1$d 首歌曲导入到“%2$s”</string>
-    <string name="import_notification_partial">已将 %1$d 首歌曲导入到“%2$s”（%3$d 首未找到）</string>
     <string name="import_notification_failed">无法导入“%1$s”：%2$s</string>
     <string name="import_error_unsupported_link">此链接无法识别或不受支持。</string>
     <string name="import_error_empty_playlist">播放列表没有可导入的歌曲。</string>
@@ -1742,7 +1718,6 @@
     <string name="import_error_no_tracks_to_import">没有可导入的曲目</string>
     <string name="import_error_no_library_matches">无法将任何曲目与音乐库匹配</string>
     <string name="import_error_generic">导入失败</string>
-    <string name="startup_error_title">Metrolist 启动错误</string>
     <!-- Player control button labels -->
     <string name="subtitles">字幕</string>
     <string name="open_miniplayer">打开迷你播放器</string>
@@ -1799,7 +1774,6 @@
     <string name="csv_column_label">第 %1$d 列</string>
     <string name="csv_named_column">第 %1$d 列：%2$s</string>
     <string name="csv_url_column">YouTube URL 或 ID</string>
-    <string name="csv_mapping_hint">选择标题或 YouTube URL 列。艺人和专辑可选。每个字段使用不同的列。</string>
     <string name="multiline_song_titles">多行歌曲标题</string>
     <string name="multiline_song_titles_description">允许列表中的长歌曲标题换行显示最多 3 行，而不是截断</string>
     <string name="force_bottom_navbar">强制显示底部导航栏</string>
@@ -1824,7 +1798,6 @@
     <string name="available_devices">可用设备</string>
     <string name="no_device_connected">未连接任何设备</string>
     <string name="no_device_found">未找到设备</string>
-    <string name="no_compatible_devices">未找到兼容 Google Cast、FCast、DLNA 或 Metrolist 的设备。</string>
     <string name="show_player_cast_button">投放按钮</string>
     <string name="show_player_video_button">音频/视频选择器</string>
     <string name="onboarding_language_lyrics_description">选择应用语言和歌词的显示方式。</string>
@@ -2003,7 +1976,6 @@
     <string name="settings_devtools_overview">播放客户端和诊断日志</string>
     <string name="settings_discord_overview">个人资料活动、模板和链接按钮</string>
     <string name="settings_lastfm_overview">收听报告、播放状态和时间设置</string>
-    <string name="settings_listenbrainz_overview">收听报告和播放状态</string>
     <string name="settings_listen_together_overview">服务器、加入请求和歌曲建议</string>
     <string name="settings_device_connect_overview">附近设备、配对和远程播放</string>
     <string name="settings_release_overview">版本说明和安装选项</string>
@@ -2034,7 +2006,6 @@
     <string name="settings_translation_formality_summary">选择 DeepL 翻译使用正式或非正式用语</string>
     <string name="settings_discord_advanced_summary">显示活动模板和自定义链接按钮</string>
     <string name="settings_discord_activity_type_summary">选择 Discord 描述音乐活动的方式</string>
-    <string name="settings_discord_activity_name_summary">Discord 活动类型旁显示的名称</string>
     <string name="settings_discord_link_button_summary">在 Discord 个人资料中显示链接按钮</string>
     <string name="settings_quick_add_summary">Android Auto 中添加到播放列表按钮的目标列表</string>
     <string name="settings_room_server_summary">选择连接房间成员的服务器</string>

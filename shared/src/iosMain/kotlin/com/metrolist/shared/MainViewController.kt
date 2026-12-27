@@ -72,6 +72,7 @@ import com.metrolist.shared.listentogether.ListenTogetherTrackResolver
 import com.metrolist.shared.listentogether.toSongItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.musiclink.PendingPlaylistImport
+import com.metrolist.shared.network.OfflineModeGuard
 import com.metrolist.shared.network.createHttpClient
 import com.metrolist.shared.playback.IosMemoryPressure
 import com.metrolist.shared.playback.IosPlaybackController
@@ -130,6 +131,8 @@ import com.metrolist.shared.widget.IosWidgets
 import com.metrolist.shared.youtube.playback.IosPageBoundTokenHost
 import com.metrolist.shared.youtube.playback.IosPlaybackNetworkMonitor
 import com.metrolist.shared.youtube.playback.StreamResolver
+import io.ktor.client.HttpClient
+import io.ktor.client.engine.darwin.Darwin
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -827,7 +830,12 @@ internal fun configureIosImageLoader() {
                     add(IosPlaylistCoverMapper())
                     add(ArtworkSizingInterceptor { imageLoader })
                     add(FilteredSkiaImageDecoder.Factory())
-                    add(KtorNetworkFetcherFactory(concurrentRequestStrategy = { DeDupeConcurrentRequestStrategy() }))
+                    add(
+                        KtorNetworkFetcherFactory(
+                            httpClient = { artworkHttpClient },
+                            concurrentRequestStrategy = { DeDupeConcurrentRequestStrategy() },
+                        ),
+                    )
                 }.memoryCache {
                     MemoryCache
                         .Builder()
@@ -845,3 +853,5 @@ internal fun configureIosImageLoader() {
         imageLoader
     }
 }
+
+private val artworkHttpClient by lazy { HttpClient(Darwin) { install(OfflineModeGuard) } }

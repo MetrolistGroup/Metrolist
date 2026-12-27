@@ -16,6 +16,30 @@
     <string name="home">Home</string>
     <!-- Translators: Label for offline mode in the app-wide dialogs. -->
     <string name="offline_mode">Offline mode</string>
+    <!-- Translators: Offline mode choice that uses the internet normally. -->
+    <string name="offline_mode_off">Off</string>
+    <!-- Translators: Offline mode choice that keeps the app off mobile data. -->
+    <string name="offline_mode_wifi_only">Wi-Fi only</string>
+    <string name="offline_mode_wifi_only_desc">Metrolist goes offline while your device uses mobile data.</string>
+    <!-- Translators: Offline mode choice that keeps the app off the internet. -->
+    <string name="offline_mode_no_internet">No internet</string>
+    <string name="offline_mode_no_internet_desc">Play downloaded and cached songs only. Devices on your local network stay available.</string>
+    <string name="offline_mode_sign_in">Signing in needs the internet. Turn off offline mode to continue.</string>
+    <!-- Translators: Shown when offline mode is on and the chosen song is not downloaded or cached. -->
+    <string name="playback_error_offline_mode">This song is not saved on your device. Turn off offline mode to play it.</string>
+    <!-- Translators: Button that switches offline mode off. -->
+    <string name="offline_mode_turn_off">Turn off</string>
+    <!-- Translators: Button that saves lyrics for songs that play offline. -->
+    <string name="offline_lyrics_download">Download lyrics</string>
+    <string name="offline_lyrics_desc">Save lyrics for your downloaded and cached songs before you go offline.</string>
+    <!-- Translators: Progress of a lyrics download. %1$d is the number of songs checked, %2$d is the total. -->
+    <string name="offline_lyrics_progress">Checked %1$d of %2$d songs</string>
+    <!-- Translators: %1$d is the number of songs that got lyrics. -->
+    <plurals name="offline_lyrics_saved">
+        <item quantity="one">Saved lyrics for %1$d song</item>
+        <item quantity="other">Saved lyrics for %1$d songs</item>
+    </plurals>
+    <string name="offline_lyrics_failed">Could not download the lyrics. Try again.</string>
     <!-- Translators: Label for songs in the multiple app screens. -->
     <string name="songs">Songs</string>
     <!-- Translators: Bottom-navigation destination for the artist library. -->
@@ -113,6 +137,7 @@
     <!-- Button -->
     <!-- Translators: Imperative action label for retry in the multiple app screens. -->
     <string name="retry">Retry</string>
+    <string name="retry_all">Retry all</string>
     <!-- Translators: Imperative action label for try again; retained for translation compatibility but not currently referenced by app code. -->
     <!-- Translators: Imperative playback action shown on buttons and menus. -->
     <string name="shuffle">Shuffle</string>
@@ -5108,6 +5133,10 @@
     <string name="playback_error_no_music_video">No music video counterpart was found.</string>
     <!-- Translators: Error message about network in the playback. -->
     <string name="playback_error_network">Could not reach YouTube to fetch stream data.</string>
+    <!-- Translators: Error message when YouTube blocks the whole network of the user for a while. -->
+    <string name="playback_error_youtube_blocked">YouTube is temporarily refusing requests from your network. Wait a few minutes, then try again.</string>
+    <!-- Translators: Error message when YouTube could be reached but answered a playback request with an HTTP error. -->
+    <string name="playback_error_youtube_server">YouTube answered with an error instead of this song. Try again later.</string>
     <!-- Translators: Error message about unknown resolution in the playback. -->
     <string name="playback_error_unknown_resolution">Unknown stream resolution error.</string>
     <!-- Translators: Error message about unknown in the playback. -->
@@ -5718,6 +5747,8 @@
     <string name="recognition_history_save_failed">This song could not be saved to recognition history.</string>
     <string name="device_connect_server_failed">Device Connect could not start. Check your network and try again.</string>
     <string name="device_connect_discovery_failed">Device discovery failed. Check local-network access and rescan.</string>
+    <!-- Translators: Shown on Home when offline mode is on and none of its items are saved on the device. -->
+    <string name="home_offline_mode_empty">Nothing on Home plays offline yet. Your downloaded and cached songs are in your library.</string>
     <string name="home_offline_empty">You are offline and no Home content is saved. Connect to the internet and refresh to load recommendations.</string>
     <string name="home_load_failed">Could not load Home. Check your connection and try again.</string>
     <string name="library_load_failed">Could not load your library. Check your connection and try again.</string>
@@ -5766,6 +5797,7 @@
     <string name="music_link_failed">Could not open this Spotify or Apple Music link. Check the link and your connection, then try again.</string>
     <string name="youtube_request_failed">Could not load content from YouTube Music. Try again.</string>
     <string name="youtube_request_failed_http">YouTube Music could not complete the request (HTTP %1$d). Try again later.</string>
+    <string name="youtube_request_refused_http">YouTube Music refused the request (HTTP %1$d). It may be limiting your network for a while. Wait a few minutes, then try again.</string>
     <string name="search_load_more_failed">Could not load more results.</string>
     <string name="discord_error_activity_rejected">Discord could not read this activity. Change your Rich Presence settings, then refresh.</string>
     <string name="discord_error_gateway_configuration">Discord rejected the connection configuration. Update Metrolist before trying again.</string>

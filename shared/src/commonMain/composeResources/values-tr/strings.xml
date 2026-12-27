@@ -131,12 +131,10 @@
     <string name="select_songs">Şarkıları seç</string>
     <string name="edit_song">Şarkıyı düzenle</string>
     <string name="song_title">Şarkı adı</string>
-    <string name="song_artists">Şarkı sanatçıları</string>
     <string name="save">Kaydet</string>
     <string name="edit_playlist">Çalma listesini düzenle</string>
     <string name="edit_playlist_cover">Çalma listesi kapağını düzenle</string>
     <string name="edit_playlist_cover_note">Çalma listesi kapağını değiştirmek için hesabınızın bir telefon numarasına bağlı ve YouTube Music'te doğrulanmış olması gerekir</string>
-    <string name="edit_playlist_cover_note_wait">Bir görsel seçtikten sonra, yeni kapağın çalma listenizde görünmesi için bir süre bekleyin</string>
     <string name="choose_from_library">Kitaplıktan seç</string>
     <string name="remove_custom_image">Özel görseli kaldır</string>
     <string name="playlist_cover_update_failed">Çalma listesi kapağı güncellenemedi</string>
@@ -604,7 +602,6 @@
     <string name="foreign_import_desc">InnerTune, OuterTune, ViMusic, RiMusic, Kreate, SimpMusic veya Prism yedeğinden beğenileri, çalma listelerini ve dinleme geçmişini aktarın. Uygulama mevcut kitaplığınızı korur.</string>
     <string name="foreign_import_success">%1$d şarkı, %2$d beğeni, %3$d çalma listesi ve %4$d dinleme aktarıldı</string>
     <string name="foreign_import_unsupported">Bu dosya desteklenen bir müzik uygulamasının yedeği değil</string>
-    <string name="foreign_import_failed">Aktarım başarısız oldu: %1$s</string>
     <string name="backup_sensitive_title">Hassas yedekleme</string>
     <string name="backup_sensitive_message">Yedekler; API anahtarlarınızı, hesap kimlik bilgilerinizi, kimlik doğrulama çerezlerinizi, oturum belirteçlerinizi ve diğer hassas bilgileri içerir. Bu dosyaya sahip olan herkes hesaplarınıza erişebilir. Güvenli bir yerde saklayın. Asla paylaşmayın.</string>
     <string name="restore_in_progress">Yedeğiniz geri yükleniyor…\nMetrolist otomatik olarak yeniden başlatılacak.</string>
@@ -857,7 +854,6 @@
     <string name="album_link">Albüm bağlantısı</string>
     <string name="album_load_error">Albüm yüklenirken hata oluştu</string>
     <string name="album_no_songs">Bu albümde şarkı yok</string>
-    <string name="already_in_playlist_name">Zaten %1$s içinde var</string>
     <string name="animated_gradient">Hareketli gradyan</string>
     <string name="artist">Sanatçı</string>
     <string name="artist_latest_release">Son çıkan</string>
@@ -879,8 +875,6 @@
     <string name="clear_section">%1$s temizle</string>
     <string name="clear_selection">Seçimi temizle</string>
     <string name="client">İstemci</string>
-    <string name="collection_sort_newest">En yeni</string>
-    <string name="collection_sort_oldest">En eski</string>
     <string name="play_oldest_first">En eskiden oynat</string>
     <string name="compact_rounded">Kompakt yuvarlatılmış</string>
     <string name="configured">Yapılandırıldı</string>
@@ -986,12 +980,9 @@
     <string name="local_file">Yerel dosya</string>
     <string name="lock_queue">Sırayı kilitle</string>
     <string name="login_failed_with_error">Giriş başarısız: %1$s</string>
-    <string name="lyrics_romanization_as_main_description">Orijinal satırı altta gösterir. Kelime düzeyinde vurgulama yalnızca orijinal metinde kalır.</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line">Satır başına Kiril alfabesini algıla</string>
     <string name="lyrics_romanization_detect_cyrillic_per_line_description">Birden fazla Kiril dilini karıştıran şarkılar için kullanışlıdır</string>
     <string name="lyrics_romanization_display">Görünüm</string>
-    <string name="lyrics_romanization_enable">Şarkı sözleri Latin harfleriyle</string>
-    <string name="lyrics_romanization_enable_description">Japonca, Korece veya Rusça gibi dillerdeki şarkı sözlerinin okunuşunu Latin harfleriyle gösterir</string>
     <string name="lyrics_romanization_languages_description">Yalnızca hanzi içeren Çince satırlar, doğru pinyin için yapay zekâ latinleştirme moduna ihtiyaç duyar</string>
     <string name="lyrics_romanization_larger_text">Daha büyük yazı: Latin harfli okunuş veya şarkı sözleri</string>
     <string name="lyrics_romanization_larger_text_description">Her ikisi de görüntülendiğinde şarkı sözlerinin mi yoksa Latin harfli okunuşunun mu daha büyük gösterileceğini seçin.</string>
@@ -1012,7 +1003,6 @@
     <string name="move_to_top">En üste taşı</string>
     <string name="move_up">Yukarı taşı</string>
     <string name="no_editable_playlists">Düzenlenebilir çalma listesi yok</string>
-    <string name="no_lyrics_provider_results">Sağlayıcı sonucu bulunamadı</string>
     <string name="no_matches">Eşleşme bulunamadı</string>
     <string name="no_newer_metadata">Daha yeni meta veri bulunamadı</string>
     <string name="no_playable_items">Oynatılabilir öge bulunamadı</string>
@@ -1030,7 +1020,6 @@
     <string name="playlist_metadata_unavailable">Çalma listesi meta verileri kullanılamıyor</string>
     <string name="playlist_unavailable">Çalma listesi kullanılamıyor</string>
     <string name="playlist_update_failed">Çalma listesi güncellemesi başarısız oldu</string>
-    <string name="play_playlist">Çalma listesini çal</string>
     <string name="play_track_by_artist">%2$s sanatçısından %1$s parçasını çal</string>
     <string name="profile">Profil</string>
     <string name="profiles">Profiller</string>
@@ -1057,7 +1046,6 @@
     <string name="remove_from_favorites">Favorilerden kaldır</string>
     <string name="remove_from_recent_question">Son çalınanlardan kaldırılsın mı?</string>
     <string name="remove_from_saved_episodes">Kayıtlı bölümlerden kaldır</string>
-    <string name="remove_from_speed_dial">Hızlı Aramadan kaldır</string>
     <string name="remove_recent_search_description">"%1$s" son aramalardan kaldırılsın mı?</string>
     <string name="remove_recent_search_item_description">%1$s son aramalardan kaldırılsın mı?</string>
     <string name="remove_recent_search_question">Son arama kaldırılsın mı?</string>
@@ -1065,8 +1053,6 @@
     <string name="remove_recent_search_item_action">Son aramalardan kaldır</string>
     <string name="remove_selected_count">Kaldır (%1$d)</string>
     <string name="rename">Yeniden adlandır</string>
-    <string name="rename_playlist">Çalma listesini yeniden adlandır</string>
-    <string name="rename_playlist_description">Çalma listesi adını değiştirin</string>
     <string name="replace">Değiştir</string>
     <string name="required">Gerekli</string>
     <string name="saved">Kaydedildi</string>
@@ -1083,7 +1069,6 @@
     <string name="share_playlist">Çalma listesini paylaş</string>
     <string name="share_podcast">Podcast’i paylaş</string>
     <string name="share_song">Şarkıyı paylaş</string>
-    <string name="shuffle_playlist">Çalma listesini karıştır</string>
     <string name="sign_in_on_tv">TV’de oturum aç</string>
     <string name="sign_in_to_youtube_music">YouTube Music ile oturum aç</string>
     <string name="choose_youtube_channel">Bir YouTube kanalı seçin</string>
@@ -1239,10 +1224,6 @@
         <item quantity="one">%1$d şarkı</item>
         <item quantity="other">%1$d şarkı</item>
     </plurals>
-    <plurals name="statistics_tracks">
-        <item quantity="one">%1$d parça</item>
-        <item quantity="other">%1$d parça</item>
-    </plurals>
     <plurals name="stored_remove_selected_title">
         <item quantity="one">%1$d şarkı bu cihazdan kaldırılsın mı?</item>
         <item quantity="other">%1$d şarkı bu cihazdan kaldırılsın mı?</item>
@@ -1337,7 +1318,6 @@
     <string name="cast_playback_failed">Yayın cihazı bu oynatma işlemini tamamlayamadı.</string>
     <string name="cast_stream_port_unavailable">Yayın aktarımı için 57643 TCP bağlantı noktası açılamadı. Bu ağın kullanılabilir olduğunu ve başka bir uygulamanın aynı bağlantı noktasını kullanmadığını kontrol edin.</string>
     <string name="cast_stream_unreachable">Hoparlör ses akışını talep etmedi. Güvenlik duvarınızın hoparlörden gelen 57643 TCP bağlantı noktasına izin verdiğini ve her iki cihazın da aynı ağda bulunduğunu kontrol edin.</string>
-    <string name="lyrics_romanize_as_main">Latinize edilmiş şarkı sözlerini ana söz olarak göster</string>
     <string name="lyrics_romanization_syllable_title">Kelimelerin altında hece latinizasyonu</string>
     <string name="lyrics_romanization_syllable_description">Kelime senkronizasyonlu şarkı sözlerinde her kelimenin altında latinizasyonu göster (Apple Music stili)</string>
     <string name="username">Kullanıcı adı</string>
@@ -1733,8 +1713,6 @@
     <string name="queued">Sırada</string>
     <string name="stop_downloading">İndirmeyi durdur</string>
     <string name="drag_to_reorder_x">%1$s ögesini yeniden sıralamak için sürükleyin</string>
-    <string name="refresh_home">Ana sayfayı yenile</string>
-    <string name="search_ellipsis">Ara…</string>
     <string name="close_fullscreen_player">Tam ekran oynatıcıyı kapat</string>
     <string name="exit_expanded_mode">Genişletilmiş moddan çık</string>
     <string name="close_search">Aramayı kapat</string>
@@ -1848,7 +1826,6 @@
     <string name="listenbrainz_connected_as">%1$s olarak bağlandı</string>
     <string name="update_downloading_manager">Güncelleme yöneticisi indiriliyor</string>
     <string name="update_failed">Güncelleme başarısız oldu</string>
-    <string name="update_available">Güncelleme mevcut</string>
     <string name="listenbrainz_connect_failed">Bağlantı başarısız</string>
     <!-- Desktop: history screen -->
     <!-- Desktop: artist screen -->
@@ -1858,9 +1835,7 @@
     <string name="artist_actions">Sanatçı işlemleri</string>
     <!-- Desktop: library screen -->
     <string name="create_playlist_dialog_title">Çalma listesi oluştur</string>
-    <string name="rename_playlist_dialog_title">Çalma listesini yeniden adlandır</string>
     <string name="playlist_create_action">Oluştur</string>
-    <string name="playlist_rename_action">Yeniden adlandır</string>
     <!-- Desktop: local playlist screens -->
     <string name="liked_songs_title">Beğenilen şarkılar</string>
     <string name="liked_songs_subtitle">Favori şarkılarınız</string>
@@ -2026,7 +2001,6 @@
     <string name="import_notification_channel_desc">Çalma listesi içe aktarma işlemlerinin ilerleme durumunu ve sonuçlarını gösterir</string>
     <string name="import_notification_in_progress">"%1$s" içe aktarılıyor</string>
     <string name="import_notification_success">%1$d şarkı "%2$s" listesine aktarıldı</string>
-    <string name="import_notification_partial">%1$d şarkı "%2$s" listesine aktarıldı (%3$d bulunamadı)</string>
     <string name="import_notification_failed">"%1$s" içe aktarılamadı: %2$s</string>
     <string name="import_error_unsupported_link">Bu bağlantı tanınmıyor veya desteklenmiyor.</string>
     <string name="import_error_empty_playlist">Çalma listesinde içe aktarılabilir şarkı yok.</string>
@@ -2051,7 +2025,6 @@
     <string name="import_error_no_tracks_to_import">İçe aktarılacak parça yok</string>
     <string name="import_error_no_library_matches">Müzik kitaplığıyla eşleşen parça bulunamadı</string>
     <string name="import_error_generic">İçe aktarma başarısız oldu</string>
-    <string name="startup_error_title">Metrolist başlatma hatası</string>
     <!-- Player control button labels -->
     <string name="video_viewer">Video görüntüleyici</string>
     <string name="subtitles">Altyazılar</string>
@@ -2116,7 +2089,6 @@
     <string name="csv_column_label">Sütun %1$d</string>
     <string name="csv_named_column">Sütun %1$d: %2$s</string>
     <string name="csv_url_column">YouTube URL'si veya Kimliği</string>
-    <string name="csv_mapping_hint">Bir başlık veya YouTube URL sütunu seçin. Sanatçı ve albüm isteğe bağlıdır. Her alan için farklı bir sütun kullanın.</string>
     <string name="display_density">Ekran yoğunluğu</string>
     <string name="enable_landscape_scaling">Yatay mod ölçeklendirmesi</string>
     <string name="enable_landscape_scaling_desc">Yatay modda arayüzü daha büyük ekranlar için ölçeklendirin</string>
@@ -2147,7 +2119,6 @@
     <string name="no_device_connected">Bağlı cihaz yok</string>
     <string name="no_other_devices_nearby">Yakında başka cihaz yok</string>
     <string name="no_device_found">Cihaz bulunamadı</string>
-    <string name="no_compatible_devices">Google Cast, FCast, DLNA veya Metrolist ile uyumlu cihaz bulunamadı.</string>
     <string name="playlist_order_original">Çalma listesi sırası</string>
     <string name="album_order_original">Albüm sırası</string>
     <string name="show_player_cast_button">Yayın düğmesi</string>
@@ -2219,20 +2190,15 @@
     <string name="settings_storage_summary">%1$s kullanıldı • %2$s boş</string>
     <string name="new_badge">Yeni</string>
     <string name="live">CANLI</string>
-    <string name="playback_event_log_raw_description">Her zaman açık oynatma tanılamaları. Oynatma bozulduğunda bu ham günlüğü kopyalayın veya dışa aktarın.</string>
-    <string name="playback_event_log_raw_empty">Henüz kaydedilmiş oynatma olayı yok. Tanılama verilerini yakalamak için bir parça çalın.</string>
     <string name="import_error_playlist_tracks_unavailable">%1$s üzerindeki çalma listesinin parçaları yüklenemedi. Çalma listesini dışa aktarın ve parça listesini yapıştırın.</string>
     <string name="import_error_album_tracks_unavailable">%1$s üzerindeki albümün parçaları yüklenemedi. Albümü dışa aktarın ve parça listesini yapıştırın.</string>
     <string name="audio_boost">Ön amfi</string>
     <string name="equalizer_usage_warning">Metrolist ekibi MetroEQ kullanımınız için sorumluluk kabul etmez.</string>
     <string name="playlist_cover_updated">Çalma listesi kapağı güncellendi</string>
-    <string name="playlist_cover_removed">Özel kapak kaldırıldı</string>
     <string name="login">Oturum aç</string>
     <string name="app_version">Uygulama sürümü</string>
     <string name="yeah">Harika!</string>
     <string name="navigation">Gezinti</string>
-    <string name="import_youtube_playlist">YouTube çalma listesini aktar</string>
-    <string name="scrobble_login_failed">Giriş başarısız oldu</string>
     <string name="together">Birlikte</string>
     <string name="equalizer_create_custom">Özel EQ oluştur</string>
     <string name="equalizer_band_gain">%1$s Hz · %2$s dB</string>
@@ -2242,17 +2208,14 @@
     <string name="linear">Doğrusal</string>
     <string name="recognize">Tanı</string>
     <string name="select">Seç</string>
-    <string name="settings_storage_used">%1$s kullanıldı</string>
     <string name="slider">Kaydırıcı</string>
     <string name="video_id">Video Kimliği</string>
     <string name="genres">Türler</string>
-    <string name="current_version">Mevcut sürüm</string>
     <string name="guest">Konuk</string>
     <string name="leave_room">Odadan ayrıl</string>
     <string name="charts">Listeler</string>
     <string name="album_charts">En Popüler Albümler</string>
     <string name="recap_playlists">Özet çalma listeleri</string>
-    <string name="settings_default">Varsayılan</string>
     <string name="apply">Uygula</string>
     <string name="max_delay">Maksimum Gecikme: %1$dsn</string>
     <string name="blocked_users">Engellenen kullanıcılar</string>
@@ -2265,22 +2228,8 @@
     <string name="reconnect">Yeniden bağlan</string>
     <string name="all">Tümü</string>
     <string name="errors">Hatalar</string>
-    <string name="done_editing">Düzenleme tamamlandı</string>
     <string name="offset">Kaydırma (Offset)</string>
-    <string name="add_to_bottom_of_queue">Kuyruğun en altına ekle</string>
-    <string name="add_to_top_of_queue">Kuyruğun en üstüne ekle</string>
     <string name="selected">Seçildi</string>
-    <string name="auto_playlist_liked_title">Beğenilenler</string>
-    <string name="auto_playlist_liked_subtitle">Favori şarkılar</string>
-    <string name="auto_playlist_downloaded_title">İndirilenler</string>
-    <string name="auto_playlist_downloaded_subtitle">Çevrimdışı şarkılar</string>
-    <string name="auto_playlist_top_title">En iyi 100 parçam</string>
-    <string name="auto_playlist_top_subtitle">En çok dinlediğiniz şarkılar</string>
-    <string name="auto_playlist_cached_title">Önbelleğe alınanlar</string>
-    <string name="auto_playlist_cached_subtitle">Önbelleğe alınan şarkılar</string>
-    <string name="auto_playlist_uploaded_title">Yüklenenler</string>
-    <string name="auto_playlist_uploaded_subtitle">Yüklediğiniz şarkılar</string>
-    <string name="import_status_matching_tracks">Parça eşleştiriliyor (%1$d / %2$d): %3$s…</string>
     <string name="canvas_cache">Canvas önbelleği</string>
     <string name="library_grid_columns">Kitaplık ızgara sütunları</string>
     <string name="metroeq_profiles">Kaydedilen profiller</string>
@@ -2515,7 +2464,6 @@
     <string name="settings_devtools_overview">Oynatma istemcileri ve tanılama günlükleri</string>
     <string name="settings_discord_overview">Profil etkinliği, şablonlar ve bağlantı düğmeleri</string>
     <string name="settings_lastfm_overview">Dinleme raporları, oynatma durumu ve zamanlama</string>
-    <string name="settings_listenbrainz_overview">Dinleme raporları ve oynatma durumu</string>
     <string name="settings_listen_together_overview">Sunucu, katılma istekleri ve şarkı önerileri</string>
     <string name="settings_device_connect_overview">Yakındaki cihazlar, eşleştirme ve uzaktan oynatma</string>
     <string name="settings_release_overview">Sürüm notları ve kurulum seçenekleri</string>
@@ -2547,7 +2495,6 @@
     <string name="settings_translation_formality_summary">DeepL çevirileri için resmî veya günlük dil seçin</string>
     <string name="settings_discord_advanced_summary">Etkinlik şablonlarını ve özel bağlantı düğmelerini gösterin</string>
     <string name="settings_discord_activity_type_summary">Discord'un müzik etkinliğinizi nasıl adlandıracağını seçin</string>
-    <string name="settings_discord_activity_name_summary">Discord'da etkinlik türünün yanında gösterilen ad</string>
     <string name="settings_discord_link_button_summary">Discord profilinizde bir bağlantı düğmesi gösterin</string>
     <string name="settings_quick_add_summary">Android Auto'daki Çalma listesine ekle düğmesinin hedef listesi</string>
     <string name="settings_room_server_summary">Oda üyelerini birbirine bağlayan sunucuyu seçin</string>

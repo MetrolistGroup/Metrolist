@@ -32,9 +32,11 @@ internal fun widgetScreenInteractive(context: Context): Flow<Boolean> =
                 addAction(Intent.ACTION_SCREEN_OFF)
                 addAction(Intent.ACTION_USER_PRESENT)
             }
-        ContextCompat.registerReceiver(context, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
+        // The collector's service can be destroyed, dropping its receivers, before awaitClose runs on the IO thread.
+        val appContext = context.applicationContext
+        ContextCompat.registerReceiver(appContext, receiver, filter, ContextCompat.RECEIVER_NOT_EXPORTED)
         trySend(Unit)
-        awaitClose { context.unregisterReceiver(receiver) }
+        awaitClose { appContext.unregisterReceiver(receiver) }
     }.map { isWidgetScreenInteractive(context) }
         .distinctUntilChanged()
         .flowOn(Dispatchers.IO)

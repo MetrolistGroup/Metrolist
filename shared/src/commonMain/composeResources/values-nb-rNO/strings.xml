@@ -81,7 +81,6 @@
     <string name="search_lyrics">Let etter sangtekster</string>
     <string name="edit_song">Rediger sang</string>
     <string name="song_title">Sangtittel</string>
-    <string name="song_artists">Sangartister</string>
     <string name="save">Lagre</string>
     <string name="edit_playlist">Rediger spilleliste</string>
     <string name="create_playlist">Opprett spilleliste</string>
@@ -224,8 +223,6 @@
     <string name="ai_translation_enable">Oversett sangtekster</string>
     <string name="artist_latest_release">Nyeste utgivelse</string>
     <string name="error_occurred">Det oppstod en feil</string>
-    <string name="lyrics_romanization_enable">Sangtekster med latinske bokstaver</string>
-    <string name="lyrics_romanization_enable_description">Vis med latinske bokstaver hvordan sangtekster på språk som japansk, koreansk eller russisk uttales</string>
     <string name="remove_from_favorites">Fjern fra favoritter</string>
     <string name="start_typing_to_search_music">Begynn å skrive for å søke på YouTube Music</string>
     <string name="subscribers">Abonnenter</string>
@@ -341,7 +338,6 @@
     <string name="imported_playlist">Spilleliste importert</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Fremdrift for spillelisteimport</string>
-    <string name="startup_error_title">Feil ved oppstart av Metrolist</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -358,7 +354,6 @@
     <string name="available_devices">Tilgjengelige enheter</string>
     <string name="no_device_connected">Ingen enhet tilkoblet</string>
     <string name="no_device_found">Ingen enhet funnet</string>
-    <string name="no_compatible_devices">Ingen enhet som er kompatibel med Google Cast, FCast, DLNA eller Metrolist ble funnet.</string>
     <string name="show_player_cast_button">Vis castingknapp</string>
     <string name="show_player_video_button">Vis lyd-/videovelger</string>
     <string name="onboarding_language_lyrics_description">Velg appens språk og hvordan sangtekster vises.</string>
@@ -514,7 +509,6 @@
     <string name="settings_devtools_overview">Avspillingsklienter og diagnoselogger</string>
     <string name="settings_discord_overview">Profilaktivitet, maler og lenkeknapper</string>
     <string name="settings_lastfm_overview">Lytterapporter, avspillingsstatus og tidsinnstillinger</string>
-    <string name="settings_listenbrainz_overview">Lytterapporter og avspillingsstatus</string>
     <string name="settings_listen_together_overview">Server, forespørsler om å bli med og sangforslag</string>
     <string name="settings_device_connect_overview">Enheter i nærheten, sammenkobling og fjernavspilling</string>
     <string name="settings_release_overview">Versjonsnotater og installasjonsvalg</string>
@@ -545,7 +539,6 @@
     <string name="settings_translation_formality_summary">Velg formelt eller uformelt språk for DeepL-oversettelser</string>
     <string name="settings_discord_advanced_summary">Vis aktivitetsmaler og egne lenkeknapper</string>
     <string name="settings_discord_activity_type_summary">Velg hvordan Discord beskriver musikkaktiviteten din</string>
-    <string name="settings_discord_activity_name_summary">Navn som vises ved siden av aktivitetstypen på Discord</string>
     <string name="settings_discord_link_button_summary">Vis en lenkeknapp på Discord-profilen din</string>
     <string name="settings_quick_add_summary">Spilleliste for knappen Legg til i spilleliste i Android Auto</string>
     <string name="settings_room_server_summary">Velg serveren som kobler sammen rommets medlemmer</string>

@@ -2,22 +2,24 @@ Material 3 YouTube Music aplikazioa Android-erako
 
 Ezaugarriak:
 
-- YT Music-eko edozein abesti edo bideo erreproduzitu
-- Atzeko planoan erreprodukzioa
-- Aukera azkarrak pertsonalizatuta
-- Liburutegiaren kudeaketa
-- Abestiak deskargatu eta cachean gorde lineaz kanpoko erreprodukziorako
-- Abestiak, albumak, artistak, bideoak eta zerrenda erreproduzigarriak bilatu
-- Letrak zuzenean
-- YouTube Music kontuarekin saioa hasteko euskarria
-- Abestiak, artistak, albumak eta zerrenda erreproduzigarriak zure kontuarekin sinkronizatzea (eta alderantziz)
-- Isiltasuna saltatu
-- Zerrenda erreproduzigarriak inportatu
-- Audioa normalizatzea
-- Tenpoa/tinbrea doitzea
-- Tokiko zerrenda erreproduzigarriak kudeatzea
-- Zerrenda edo ilarako abestiak berrantolatzea
-- Argi - Ilun - Beltz - Dinamiko gaiak
-- Lo-ordutegia
-- Material 3
-- eta abar.
+<ul>
+<li>YT Music-eko edozein abesti edo bideo erreproduzitu</li>
+<li>Atzeko planoan erreprodukzioa</li>
+<li>Aukera azkarrak pertsonalizatuta</li>
+<li>Liburutegiaren kudeaketa</li>
+<li>Abestiak deskargatu eta cachean gorde lineaz kanpoko erreprodukziorako</li>
+<li>Abestiak, albumak, artistak, bideoak eta zerrenda erreproduzigarriak bilatu</li>
+<li>Letrak zuzenean</li>
+<li>YouTube Music kontuarekin saioa hasteko euskarria</li>
+<li>Abestiak, artistak, albumak eta zerrenda erreproduzigarriak zure kontuarekin sinkronizatzea (eta alderantziz)</li>
+<li>Isiltasuna saltatu</li>
+<li>Zerrenda erreproduzigarriak inportatu</li>
+<li>Audioa normalizatzea</li>
+<li>Tenpoa/tinbrea doitzea</li>
+<li>Tokiko zerrenda erreproduzigarriak kudeatzea</li>
+<li>Zerrenda edo ilarako abestiak berrantolatzea</li>
+<li>Argi - Ilun - Beltz - Dinamiko gaiak</li>
+<li>Lo-ordutegia</li>
+<li>Material 3</li>
+<li>eta abar.</li>
+</ul>

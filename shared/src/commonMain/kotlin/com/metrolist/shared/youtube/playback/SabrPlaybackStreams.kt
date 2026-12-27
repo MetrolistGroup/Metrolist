@@ -28,6 +28,7 @@ fun sabrAudioPlaybackChunks(
     logger: InnerTubeLogger = InnerTubeLogger.NONE,
     tokenSupplier: (suspend () -> ByteArray?)? = null,
     onAttestationPending: (() -> Unit)? = null,
+    partialSegments: Boolean = false,
 ): Flow<SabrChunk> =
     sabrPlaybackChunks(
         bootstrap = bootstrap,
@@ -44,7 +45,7 @@ fun sabrAudioPlaybackChunks(
             initialPlayerTimeMs = initialPlayerTimeMs,
             logger = logger,
             tokenSupplier = trackedSupplier,
-        ).chunks()
+        ).chunks(partialSegments)
     }
 
 @OptIn(ExperimentalSabrApi::class)
@@ -58,6 +59,7 @@ fun sabrVideoPlaybackChunks(
     logger: InnerTubeLogger = InnerTubeLogger.NONE,
     tokenSupplier: (suspend () -> ByteArray?)? = null,
     onAttestationPending: (() -> Unit)? = null,
+    partialSegments: Boolean = false,
 ): Flow<SabrChunk> =
     sabrPlaybackChunks(
         bootstrap = bootstrap,
@@ -73,7 +75,7 @@ fun sabrVideoPlaybackChunks(
             initialPlayerTimeMs = initialPlayerTimeMs,
             logger = logger,
             tokenSupplier = trackedSupplier,
-        ).chunks()
+        ).chunks(partialSegments)
     }
 
 @OptIn(ExperimentalSabrApi::class)

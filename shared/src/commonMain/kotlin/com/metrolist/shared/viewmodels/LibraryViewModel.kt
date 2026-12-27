@@ -161,6 +161,8 @@ private fun YTItem.withLibraryMetadata(local: YTItem?): YTItem =
 
         this is PlaylistItem && local is PlaylistItem -> {
             copy(
+                // Every refresh stores the remote name, so a different stored name is from a later rename.
+                title = local.title,
                 thumbnail = local.customThumbnail ?: thumbnail ?: local.thumbnail,
                 isLocal = local.isLocal,
                 artworkThumbnails = local.artworkThumbnails,
