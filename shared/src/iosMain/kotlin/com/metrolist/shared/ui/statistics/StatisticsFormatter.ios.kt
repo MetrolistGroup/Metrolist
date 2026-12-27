@@ -16,6 +16,24 @@ import platform.Foundation.NSNumberFormatter
 import platform.Foundation.NSNumberFormatterDecimalStyle
 import platform.Foundation.currentLocale
 import platform.Foundation.dateWithTimeIntervalSince1970
+import platform.Foundation.localeIdentifier
+
+/** Shortens numbers with Swift's `FormatStyle`, which has no Objective-C API for Kotlin to call. */
+interface IosCompactNumberProvider {
+    fun format(
+        value: Long,
+        localeIdentifier: String,
+    ): String
+}
+
+object IosCompactNumbers {
+    internal var provider: IosCompactNumberProvider? = null
+        private set
+
+    fun register(provider: IosCompactNumberProvider) {
+        this.provider = provider
+    }
+}
 
 @OptIn(ExperimentalForeignApi::class)
 internal actual class StatisticsFormatter actual constructor(
@@ -41,6 +59,9 @@ internal actual class StatisticsFormatter actual constructor(
     private val hours = formatter("jm")
 
     actual fun number(value: Long): String = requireNotNull(numbers.stringFromNumber(NSNumber(longLong = value)))
+
+    actual fun compactNumber(value: Long): String =
+        IosCompactNumbers.provider?.format(value, selectedLocale.localeIdentifier) ?: number(value)
 
     actual fun date(value: LocalDate): String = dates.stringFromDate(value.nativeDate())
 
