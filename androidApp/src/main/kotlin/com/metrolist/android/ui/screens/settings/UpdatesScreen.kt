@@ -745,7 +745,8 @@ fun UpdateDetailsScreen(
                 }
 
                 val installFailure = (current as? AppUpdateState.Error)?.takeIf { it.failure == UpdateFailure.INSTALL }
-                val installDetail = installFailure?.errorMessage?.takeIf { it.isNotBlank() }
+                val installDetail =
+                    (installFailure?.errorMessage ?: (current as? AppUpdateState.Downloaded)?.installError)?.takeIf { it.isNotBlank() }
                 when {
                     installDetail != null -> {
                         Text(

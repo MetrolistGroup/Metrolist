@@ -32,4 +32,4 @@ Uninstalling removes private settings, library and downloads. Exported shared-st
 
 ## Common problems
 
-For parsing or installation failure, check the package checksum, Android requirement, app ID and signing key. For startup failure, record the exact build and device and use [crash recovery](../crash-recovery.md). Do not clear storage as a first step when a backup is still possible.
+If Android says there was a problem parsing the package, free some storage first. Android keeps a reserve of up to 500 MB, and Android 15 shows this message for a valid APK when free space is below that reserve. If the message stays, [verify the checksum](README.md#verify-a-download): a truncated download causes it too. For other installation failures, check the Android requirement, app ID and signing key. For startup failure, record the exact build and device and use [crash recovery](../crash-recovery.md). Do not clear storage as a first step when a backup is still possible.

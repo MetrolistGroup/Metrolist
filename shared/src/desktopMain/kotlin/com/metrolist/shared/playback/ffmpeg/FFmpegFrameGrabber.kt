@@ -20,6 +20,7 @@ import org.bytedeco.ffmpeg.swresample.*
 import org.bytedeco.ffmpeg.swscale.*
 import org.bytedeco.javacpp.*
 import java.io.*
+import java.net.URI
 import java.net.URL
 import java.nio.*
 import java.util.*
@@ -43,6 +44,14 @@ internal fun canDirectCopyPlanar(
 ): Boolean =
     sourceWidth > 0 && sourceHeight > 0 &&
         sourceWidth == destinationWidth && sourceHeight == destinationHeight
+
+/** FFmpeg takes `file:` URLs literally, so an escaped space or accent would name a file that does not exist. */
+private fun ffmpegPath(source: String): String =
+    if (source.startsWith("file:", ignoreCase = true)) {
+        runCatching { File(URI(source)).path }.getOrDefault(source)
+    } else {
+        source
+    }
 
 class FFmpegFrameGrabber : FrameGrabber {
     companion object {
@@ -264,7 +273,7 @@ class FFmpegFrameGrabber : FrameGrabber {
     constructor(url: URL) : this(url.toString())
     constructor(file: File) : this(file.absolutePath)
     constructor(filename: String) {
-        this.filename = filename
+        this.filename = ffmpegPath(filename)
         super.pixelFormat = AV_PIX_FMT_NONE
         super.sampleFormat = AV_SAMPLE_FMT_NONE
     }

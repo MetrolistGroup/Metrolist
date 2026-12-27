@@ -24,6 +24,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberDialogState
 import androidx.compose.ui.window.rememberWindowState
 import com.metrolist.desktop.crash.WaylandFailure
+import com.metrolist.desktop.utils.LinuxPortalStartup
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.shared.utils.OsUtil
 import dev.nucleusframework.window.tao.DecoratedDialog
@@ -97,19 +98,22 @@ internal fun runOnDesktopUiThread(action: () -> Unit) {
 
 internal fun desktopApplication(content: @Composable DesktopApplicationScope.() -> Unit) {
     if (WaylandScale.isNativeWaylandActive()) {
-        taoApplication(exitProcessOnExit = false) {
-            val taoScope = this
-            val scope =
-                remember(taoScope) {
-                    object : DesktopApplicationScope {
-                        override val awtApplicationScope: AwtApplicationScope? = null
-                        override val taoApplicationScope: TaoApplicationScope = taoScope
+        LinuxPortalStartup.withoutGtkInhibitProxy { gtkStarted ->
+            taoApplication(exitProcessOnExit = false) {
+                LaunchedEffect(Unit) { gtkStarted() }
+                val taoScope = this
+                val scope =
+                    remember(taoScope) {
+                        object : DesktopApplicationScope {
+                            override val awtApplicationScope: AwtApplicationScope? = null
+                            override val taoApplicationScope: TaoApplicationScope = taoScope
 
-                        override fun exitApplication() = taoScope.exitApplication()
+                            override fun exitApplication() = taoScope.exitApplication()
+                        }
                     }
+                CompositionLocalProvider(LocalTaoApplicationScope provides taoScope) {
+                    LinuxPortalStartup.WithoutSystemThemeLookup { scope.content() }
                 }
-            CompositionLocalProvider(LocalTaoApplicationScope provides taoScope) {
-                scope.content()
             }
         }
         exitProcess(0)
@@ -126,7 +130,7 @@ internal fun desktopApplication(content: @Composable DesktopApplicationScope.() 
                     override fun exitApplication() = awtScope.exitApplication()
                 }
             }
-        scope.content()
+        LinuxPortalStartup.WithoutSystemThemeLookup { scope.content() }
     }
 }
 

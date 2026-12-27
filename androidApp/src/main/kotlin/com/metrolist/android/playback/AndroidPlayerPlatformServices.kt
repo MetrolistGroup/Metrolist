@@ -29,6 +29,7 @@ import com.metrolist.shared.playback.SeekableMediaSource
 import com.metrolist.shared.settings.AnimatedCoverResolution
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.targetHeight
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.ui.theme.DefaultThemeColor
 import com.metrolist.shared.utils.canonicalArtworkUrl
@@ -103,10 +104,13 @@ class AndroidPlayerPlatformServices(
         primaryArtist: String?,
     ): String? = directCanvasProvider.getSpotifyCanvas(title, artist, durationMs, album, primaryArtist)
 
-    override fun musicVideoCanvasHints(song: SongItem): ContentHints =
+    override fun musicVideoCanvasHints(
+        song: SongItem,
+        quality: MusicVideoQuality,
+    ): ContentHints =
         song
             .toAndroidContentHints(wantVideo = true)
-            .copy(maxVideoHeight = androidVideoMaxHeight(MusicVideoQuality.AUTO, automaticVideoMaxHeight()))
+            .copy(maxVideoHeight = androidVideoMaxHeight(quality, quality.targetHeight ?: automaticVideoMaxHeight()))
             .withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true)
 
     override suspend fun cachedAnimatedCover(

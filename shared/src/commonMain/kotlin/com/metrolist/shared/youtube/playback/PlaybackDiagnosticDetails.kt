@@ -250,6 +250,7 @@ fun throwableDiagnostics(error: Throwable?): Map<String, String> {
             }
         }
         error.findPlaybackHttpStatusCode()?.let { put("httpStatus", it.toString()) }
+        error.innerTubeFailure()?.let { put("youtubeHttpStatus", it.status.value.toString()) }
     }
 }
 
