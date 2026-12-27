@@ -647,10 +647,7 @@ class LibraryViewModel(
                 cachedBookmarkSnapshot = bookmarkSnapshot
                 cachedRemoteRevision++
                 if (canReconcile && completeRefresh) {
-                    val trackedKeys =
-                        runCatching {
-                            Json.decodeFromString<Set<String>>(Settings.shared.lastRemoteLibraryItemKeysJson)
-                        }.getOrDefault(emptySet())
+                    val trackedKeys = lastRemoteLibraryItemKeys()
                     reconciliationFilter =
                         LibraryReconciliationFilter(
                             accountKey,
@@ -1345,10 +1342,7 @@ class LibraryViewModel(
             if (reconcile) {
                 val librarySongs = dao.songsByCreateDateAsc().first()
                 val uploadedKeys = librarySongs.filter { it.song.isUploaded && !it.song.isLocal }.map { "song:${it.song.id}" }
-                val previousRemoteKeys =
-                    runCatching {
-                        Json.decodeFromString<Set<String>>(Settings.shared.lastRemoteLibraryItemKeysJson)
-                    }.getOrDefault(emptySet()) + uploadedKeys
+                val previousRemoteKeys = lastRemoteLibraryItemKeys() + uploadedKeys
                 val previousPendingRemovals =
                     runCatching {
                         Json.decodeFromString<Set<String>>(Settings.shared.pendingRemoteLibraryRemovalKeysJson)
@@ -1360,19 +1354,17 @@ class LibraryViewModel(
                     }
                 val absentRemoteKeys = previousRemoteKeys - currentRemoteKeys
                 val confirmedRemovals = absentRemoteKeys intersect previousPendingRemovals
-                val remotePlaylistIds = items.filterIsInstance<PlaylistItem>().mapTo(mutableSetOf()) { it.id.removePrefix("VL") }
                 var unsavedPlaylists = 0
                 dao.allPlaylists().first().forEach { playlist ->
-                    val remoteId = playlist.browseId?.removePrefix("VL")
-                    if (!playlist.isLocal && playlist.bookmarkedAt != null && remoteId != null &&
-                        remoteId !in remotePlaylistIds && "playlist:$remoteId" !in newerChoices
-                    ) {
+                    val key = playlist.browseId?.let(::playlistLibraryKey)
+                    // A playlist the account never listed was saved while signed out or restored from a backup, so its absence is no removal.
+                    if (!playlist.isLocal && playlist.bookmarkedAt != null && key in absentRemoteKeys && key !in newerChoices) {
                         dao.update(playlist.copy(bookmarkedAt = null))
                         unsavedPlaylists++
                     }
                 }
                 if (unsavedPlaylists > 0) {
-                    YtLogger.w("LibrarySync", "Unsaved playlists missing from the account=$unsavedPlaylists")
+                    YtLogger.w("LibrarySync", "Unsaved playlists removed from the account=$unsavedPlaylists")
                 }
 
                 val remoteSongIds = items.filterIsInstance<SongItem>().mapTo(mutableSetOf()) { it.id }
@@ -1468,6 +1460,16 @@ internal fun currentLibraryAccountKey(): String =
         Settings.shared.accountEmail,
         Settings.shared.innerTubeAuthUser,
     )
+
+private fun lastRemoteLibraryItemKeys(): Set<String> =
+    runCatching { Json.decodeFromString<Set<String>>(Settings.shared.lastRemoteLibraryItemKeysJson) }.getOrDefault(emptySet())
+
+/** Keeps the playlist keys, so the next account's first sync can still tell the previous account's playlists from ones saved here. */
+internal fun forgetRemoteLibraryAccount() {
+    Settings.shared.lastRemoteLibraryItemKeysJson =
+        Json.encodeToString(lastRemoteLibraryItemKeys().filterTo(mutableSetOf()) { it.startsWith("playlist:") })
+    Settings.shared.pendingRemoteLibraryRemovalKeysJson = "[]"
+}
 
 private fun currentLibraryPageId(): String? = GlobalYouTube.innerTube.sessionSnapshot().delegatedSessionId
 
