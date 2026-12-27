@@ -2031,7 +2031,7 @@ internal class IosPlaybackController(
         songsOnly: Boolean,
     ) {
         val playable = songs.filterNot { it.isUnavailable }
-        val index = playable.indices.randomOrNull() ?: return
+        val index = playable.randomShuffleStartIndex(activeSong?.id) ?: return
         if (guestLocked) return
         if (interceptDeviceCommand(
                 DcPlaybackCommand(
