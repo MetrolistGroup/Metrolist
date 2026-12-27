@@ -2729,8 +2729,6 @@
     <string name="lyrics_editor_revert">Volver a la letra del proveedor</string>
     <string name="lyrics_editor_revert_message">¿Quieres borrar la letra y el borrador de esta canción? Volverán a aparecer las letras proporcionadas por el proveedor.</string>
     <string name="lyrics_editor_export">Exportar/Copiar como MLX JSON</string>
-    <string name="lyrics_editor_import">Importar/Pegar JSON o LRC</string>
-    <string name="lyrics_editor_import_error">No se han podido importar estas letras. Utiliza MLX v2 JSON o LRC.</string>
     <string name="lyrics_editor_invalid_timestamp">Marca de tiempo no válida en la línea %1$d. Utiliza el formato [mm:ss.cc]. Tu borrador se conservará hasta que lo corrijas.</string>
     <string name="lyrics_editor_save_error">No se han podido guardar las letras de la canción. Inténtalo de nuevo antes de salir del editor.</string>
     <string name="lyrics_editor_limit_error">La letra supera el tamaño permitido. Se ha guardado tu borrador. Acórtala antes de exportarla o sincronizarla.</string>
