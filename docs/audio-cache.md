@@ -42,6 +42,12 @@ Download queues stay on the device and are excluded from portable settings backu
 
 Android repairs missing downloaded artwork at startup and when connectivity returns. A full database or disk defers that optional repair until the next connected startup or reconnect, logs a warning and preserves existing downloads and retained covers. Cancellation and other database failures still propagate.
 
+Desktop downloads run on their own threads. `Dispatchers.IO` has only eight threads on desktop, and the database, playback and the HTTP engine need them. Read response bodies with suspending calls there: a blocking read waits for bytes that need another thread from the same pool, so a few parallel downloads can stop the whole app.
+
+Desktop appends each finished download to `downloads-journal.jsonl` instead of rewriting `downloads.json` for every song. The next start, exit or removal moves the journal into the catalog. Songs that finish or fail leave the saved queue within ten seconds. After a crash in that time, the catalog keeps finished songs out of the queue and failed songs get another attempt.
+
+When YouTube refuses the network with HTTP 429 or a block page, desktop downloads wait and try again every 15 seconds. The songs stay in the queue.
+
 Desktop saves pending song requests before starting transfers. On restart, interrupted requests resume through the normal bounded retry path. Failed requests retain their Retry and Dismiss actions across restart only if they were saved; unsaved failures exist only in memory. Completed songs remain in the download catalog. Stop, Dismiss and removal clear the saved requests when their writes succeed. Stop still cancels work in the current process when writes fail, but requests may return after restart if both the queue rewrite and stopped-ID save fail. This preserves batch progress; an interrupted song's partial audio still downloads again from the beginning.
 
 If the desktop queue JSON is malformed, the app preserves it as a unique `download-queue-unreadable-*.json` file beside the queue and logs the filename before starting a fresh queue. Failed reads or failed preservation still block queue changes.

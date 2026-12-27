@@ -1,6 +1,7 @@
 package com.metrolist.desktop.backup
 
 import com.metrolist.desktop.storage.DownloadMetadataStore
+import com.metrolist.desktop.storage.DownloadedFile
 import com.metrolist.desktop.utils.desktopRestartCommand
 import com.metrolist.shared.backup.BACKUP_DATABASE_ENTRY
 import com.metrolist.shared.backup.BACKUP_MANIFEST_ENTRY
@@ -92,6 +93,29 @@ class DesktopBackupRestoreManagerTest {
         assertEquals(listOf(song, next), DownloadMetadataStore(catalog).load())
         assertContentEquals(damaged, root.listFiles()!!.single { it.name.startsWith("downloads-unreadable-") }.readBytes())
         assertEquals("audio", audio.readText())
+    }
+
+    @Test
+    fun finishedDownloadsSurviveACrashBeforeTheCatalogIsRewritten() {
+        val catalog = File(root, "downloads.json")
+        val journal = File(root, "downloads-journal.jsonl")
+        val one = DownloadedFile("one", "Song", "Artist", null, File(root, "one.opus").path, null, null, 1)
+        val two = one.copy(songId = "two")
+        val store = DownloadMetadataStore(catalog)
+        store.mutate { it.add(one) }
+        store.put(two)
+        journal.appendText("{\"songId\":\"cut")
+        val twoWithArtwork = two.copy(thumbnailFilePath = File(root, "two.jpg").path)
+        store.put(twoWithArtwork)
+        // The power loss also damaged the catalog.
+        catalog.writeText(catalog.readText().dropLast(1))
+
+        assertEquals(listOf(one, twoWithArtwork), DownloadMetadataStore(catalog).load())
+        assertFalse(journal.exists())
+        val restarted = DownloadMetadataStore(catalog)
+        assertEquals(listOf(one, twoWithArtwork), restarted.load())
+        restarted.mutate { files -> files.removeAll { it.songId == "two" } }
+        assertEquals(listOf(one), DownloadMetadataStore(catalog).load())
     }
 
     @Test

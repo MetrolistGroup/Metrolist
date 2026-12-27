@@ -11,6 +11,7 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.decodeFromJsonElement
 import kotlinx.serialization.json.decodeToSequence
 import java.io.File
+import java.io.FileOutputStream
 import java.io.IOException
 import java.nio.file.Files
 import java.nio.file.LinkOption
@@ -22,14 +23,31 @@ internal class DownloadMetadataStore(
     private val json = Json { ignoreUnknownKeys = true }
     private var entries: List<DownloadedFile>? = null
 
+    // Rewriting the catalog for every finished song costs more the more songs it holds, so those go here until the next rewrite.
+    private val journal = File(file.parentFile, "downloads-journal.jsonl")
+
     fun load(): List<DownloadedFile> =
-        entries ?: readCatalog()
+        entries ?: withJournal(readCatalog())
             .map {
                 it.copy(
                     audioFilePath = PortableMode.rebase(it.audioFilePath),
                     thumbnailFilePath = it.thumbnailFilePath?.let(PortableMode::rebase),
                 )
             }.also { entries = it }
+
+    private fun withJournal(catalog: List<DownloadedFile>): List<DownloadedFile> {
+        if (Files.notExists(journal.toPath())) return catalog
+        val bySong = catalog.associateByTo(LinkedHashMap()) { it.songId }
+        journal.readText().lineSequence().filter(String::isNotBlank).forEach { line ->
+            try {
+                val entry = json.decodeFromString<DownloadedFile>(line)
+                bySong[entry.songId] = entry
+            } catch (_: SerializationException) {
+                // A crash can cut off the last line. That song is still in the queue.
+            }
+        }
+        return bySong.values.toList().also(::save)
+    }
 
     private fun readCatalog(): List<DownloadedFile> {
         if (Files.notExists(file.toPath())) return emptyList()
@@ -39,7 +57,7 @@ internal class DownloadMetadataStore(
         } catch (_: SerializationException) {
             val recovered = recoverEntries(bytes)
             val backup = preserveCatalog(bytes)
-            save(recovered)
+            file.replaceText(json.encodeToString(recovered))
             AppLogger.warning("DownloadManager", "Recovered ${recovered.size} downloads. Original catalog in ${backup.fileName}")
             recovered
         }
@@ -90,5 +108,28 @@ internal class DownloadMetadataStore(
         return next
     }
 
-    private fun save(next: List<DownloadedFile>) = file.replaceText(json.encodeToString(next))
+    /** Adds [entry], or replaces the entry of the same song, at a cost that does not depend on the size of the catalog. */
+    fun put(entry: DownloadedFile): List<DownloadedFile> {
+        val current = load()
+        FileOutputStream(journal, true).use { output ->
+            // The leading newline keeps this entry readable after a write that failed halfway.
+            output.write("\n${json.encodeToString(entry)}\n".toByteArray())
+            output.fd.sync()
+        }
+        val index = current.indexOfFirst { it.songId == entry.songId }
+        return current
+            .toMutableList()
+            .also { if (index < 0) it.add(entry) else it[index] = entry }
+            .also { entries = it }
+    }
+
+    /** Moves the journal into the catalog. */
+    fun compact() {
+        if (journal.exists()) entries?.let(::save)
+    }
+
+    private fun save(next: List<DownloadedFile>) {
+        file.replaceText(json.encodeToString(next))
+        Files.deleteIfExists(journal.toPath())
+    }
 }
