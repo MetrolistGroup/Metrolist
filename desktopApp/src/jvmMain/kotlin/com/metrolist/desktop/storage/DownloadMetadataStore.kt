@@ -48,7 +48,14 @@ internal class DownloadMetadataStore(
                 // A crash can cut off the last line. That song is still in the queue.
             }
         }
-        return bySong.values.toList().also(::save)
+        val merged = bySong.values.toList()
+        try {
+            save(merged)
+        } catch (error: IOException) {
+            // The journal stays, so a full disk must not hide the downloads.
+            AppLogger.warning("DownloadManager", "Could not move the download journal into the catalog", error)
+        }
+        return merged
     }
 
     private fun readCatalog(): List<DownloadedFile> {
