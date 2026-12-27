@@ -907,34 +907,16 @@
       ]
     },
     {
-      "type": "dev.nucleusframework.window.tao.ffi.NativeTaoBridge",
-      "fields": [
-        {
-          "name": "INSTANCE"
-        }
-      ],
+      "type": "androidx.compose.ui.input.pointer.AwtCursor",
       "methods": [
         {
-          "name": "nativeLinuxGtkWindow",
-          "parameterTypes": [
-            "long"
-          ]
-        },
-        {
-          "name": "nativeSetCursorIcon",
-          "parameterTypes": [
-            "long",
-            "int"
-          ]
-        },
-        {
-          "name": "getLastCursorIcon",
+          "name": "getCursor",
           "parameterTypes": []
         }
       ]
     },
     {
-      "type": "com.metrolist.desktop.ui.components.WaylandCursorHider$Gtk3",
+      "type": "com.metrolist.desktop.ui.components.GdkCursor$Gdk",
       "jniAccessible": true,
       "allDeclaredFields": true,
       "allDeclaredMethods": true,
@@ -943,21 +925,7 @@
     {
       "type": {
         "proxy": [
-          "com.metrolist.desktop.ui.components.WaylandCursorHider$Gtk3"
-        ]
-      }
-    },
-    {
-      "type": "com.metrolist.desktop.ui.components.WaylandCursorHider$Gdk3",
-      "jniAccessible": true,
-      "allDeclaredFields": true,
-      "allDeclaredMethods": true,
-      "allDeclaredConstructors": true
-    },
-    {
-      "type": {
-        "proxy": [
-          "com.metrolist.desktop.ui.components.WaylandCursorHider$Gdk3"
+          "com.metrolist.desktop.ui.components.GdkCursor$Gdk"
         ]
       }
     }
