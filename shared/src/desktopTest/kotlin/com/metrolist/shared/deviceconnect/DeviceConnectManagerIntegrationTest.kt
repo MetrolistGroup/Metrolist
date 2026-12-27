@@ -37,6 +37,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
@@ -1380,6 +1381,64 @@ class DeviceConnectManagerIntegrationTest {
                 }
             } finally {
                 release(left, right)
+            }
+        }
+
+    @Test
+    fun controllersFollowTheTargetPastSongsItCannotLoadUntilTheSkipLimit() =
+        runTest {
+            val first = playingState()
+            val song = first.queue.displayedItems.single()
+
+            // The same unavailable song twice in a row must not count as one failure.
+            val songs = listOf(song) + List(5) { song.copy(id = "unavailable${it / 2}") } + song.copy(id = "last")
+            val port = MemoryPlaybackPort(first.copy(queue = MusicQueueSnapshot(songs, songs, 0)))
+            var skips = true
+            val playback =
+                object : DeviceConnectPlaybackPort by port {
+                    override suspend fun apply(
+                        snapshot: DcPlaybackSnapshot,
+                        positionMs: Long,
+                        shouldCommit: () -> Boolean,
+                    ) {
+                        val queue = snapshot.playback.queue
+                        if (queue.displayedItems[queue.currentIndex].id.startsWith("unavailable")) throw IOException("load failed")
+                        port.apply(snapshot, positionMs, shouldCommit)
+                    }
+
+                    override suspend fun skipsFailedTrack(error: Throwable) = skips
+                }
+            val sent = mutableListOf<DcSyncMessage>()
+            val target =
+                DeviceConnectRemote(backgroundScope, localDeviceId = { LEFT_ID }, send = { _, message -> sent.add(message) })
+
+            suspend fun select(index: Int): DcSyncMessage {
+                target.intercept(DcPlaybackCommand(DcPlaybackAction.SELECT, index = index))
+                testScheduler.runCurrent()
+                return sent.last { it.type == DcSyncMessageType.UPDATE }
+            }
+            try {
+                target.attach(playback)
+                target.onPeerConnected(RIGHT_ID)
+                target.onMessage(RIGHT_ID, DcSyncMessage(DcSyncMessageType.ATTACH))
+                testScheduler.runCurrent()
+
+                val afterSkips = select(3)
+                assertEquals(6, afterSkips.index)
+                assertTrue(afterSkips.playing)
+                assertNull(afterSkips.playbackError)
+
+                val afterLimit = select(1)
+                assertEquals(4, afterLimit.index)
+                assertFalse(afterLimit.playing)
+                assertEquals(DcSyncError.UNAVAILABLE, afterLimit.playbackError)
+
+                skips = false
+                val withoutSkipping = select(5)
+                assertEquals(5, withoutSkipping.index)
+                assertEquals(DcSyncError.UNAVAILABLE, withoutSkipping.playbackError)
+            } finally {
+                target.close()
             }
         }
 

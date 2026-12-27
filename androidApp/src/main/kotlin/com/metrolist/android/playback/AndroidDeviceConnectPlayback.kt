@@ -66,6 +66,7 @@ internal class AndroidDeviceConnectPlayback(
     private val repeatMode: MutableStateFlow<Int>,
     private val shuffleModeEnabled: MutableStateFlow<Boolean>,
     private val fetchPlaybackResource: suspend (SongItem, Boolean) -> PlaybackResource?,
+    private val skipsFailedSongs: () -> Boolean,
     private val isCasting: () -> Boolean,
     private val onSave: () -> Unit,
     private val onQueueCleared: () -> Unit,
@@ -78,6 +79,11 @@ internal class AndroidDeviceConnectPlayback(
 
     fun onLocalTrackLoaded() {
         syncTargetLoaded = true
+    }
+
+    /** Makes a later Play load the failed track again. */
+    fun onTargetTrackFailed() {
+        syncTargetLoaded = false
     }
 
     private var controllerPlayback: DcLocalPlaybackState? = null
@@ -260,6 +266,9 @@ internal class AndroidDeviceConnectPlayback(
                 // A committed empty snapshot is an explicit clear even if the local queue was already empty.
                 if (shouldClearPersistedPlaybackForAppliedQueue(desiredQueue)) onQueueCleared()
             }
+
+            override suspend fun skipsFailedTrack(error: Throwable): Boolean =
+                withContext(Dispatchers.Main.immediate) { !playbackReleased && skipsFailedSongs() }
 
             override suspend fun acknowledge(snapshot: DcPlaybackSnapshot) =
                 withContext(Dispatchers.Main.immediate) {

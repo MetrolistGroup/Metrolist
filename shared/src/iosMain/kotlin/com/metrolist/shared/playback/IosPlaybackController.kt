@@ -402,6 +402,7 @@ internal class IosPlaybackController(
                         savePlaybackState()
                         return@withContext
                     }
+                    repeatMode.value = RepeatMode.valueOf(playback.repeatMode.name)
                     val needsLoad =
                         trackChanged || player.currentSong.value?.id != song.id ||
                             player.currentPlaybackResource.value == null || player.loadError.value != null || pendingPlayback.value != null
@@ -436,7 +437,6 @@ internal class IosPlaybackController(
                     if (!shouldCommit()) return@withContext
                     player.editQueue { restore(playback.queue) }
                     isShuffled.value = playback.queue.isShuffled
-                    repeatMode.value = RepeatMode.valueOf(playback.repeatMode.name)
                     setQueueSource(playback.title, playback.explicitRadioQueue)
                     isFiniteQueue = playback.finite
                     deviceRecommendationsLocked = playback.recommendationsLocked
@@ -459,6 +459,9 @@ internal class IosPlaybackController(
                     savePlaybackState()
                 }
             }
+
+            override suspend fun skipsFailedTrack(error: Throwable): Boolean =
+                withContext(Dispatchers.Main) { !guestLocked && skipsFailedSongs(wantsPlayback = true) }
 
             override suspend fun setControllerPlayback(
                 playback: DcLocalPlaybackState?,
@@ -1898,16 +1901,18 @@ internal class IosPlaybackController(
         }
     }
 
+    private fun skipsFailedSongs(wantsPlayback: Boolean): Boolean =
+        shouldSkipAfterPlaybackFailure(
+            Settings.shared.autoSkipNextOnError,
+            wantsPlayback,
+            PlaybackNetworkStateStore.current.connected,
+            repeatMode.value == RepeatMode.ONE,
+            sleepTimerController.isStopAfterCurrentSong,
+        )
+
     private fun handleTerminalPlaybackFailure(wantedPlayback: Boolean) {
         val advance =
-            !guestLocked &&
-                shouldSkipAfterPlaybackFailure(
-                    Settings.shared.autoSkipNextOnError,
-                    wantedPlayback,
-                    PlaybackNetworkStateStore.current.connected,
-                    repeatMode.value == RepeatMode.ONE,
-                    sleepTimerController.isStopAfterCurrentSong,
-                ) && failureSkipBudget.tryAdvance(requestGeneration, explicitPlaybackGeneration)
+            !guestLocked && skipsFailedSongs(wantedPlayback) && failureSkipBudget.tryAdvance(requestGeneration, explicitPlaybackGeneration)
         val generation = requestGeneration
         player.pause()
         pendingPlayback.value = pendingPlayback.value?.copy(isLoading = false, startPlaying = false)

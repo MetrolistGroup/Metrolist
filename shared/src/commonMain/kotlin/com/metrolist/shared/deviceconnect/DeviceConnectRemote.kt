@@ -2,6 +2,7 @@ package com.metrolist.shared.deviceconnect
 
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.playback.MusicQueueSnapshot
+import com.metrolist.shared.playback.PlaybackFailureSkipBudget
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import kotlinx.coroutines.CancellationException
@@ -57,6 +58,10 @@ class DeviceConnectRemote(
     val queueRevision: Long? get() = canonical?.queueRevision
     val trackRevision: Long? get() = canonical?.trackRevision
 
+    /** Whether this target may still move past another failed song. */
+    val canSkipFailedTrack: Boolean
+        get() = canonical?.let { failureSkips.canAdvance(it.trackRevision, selectionRevision) } == true
+
     @Volatile var transferBlocked: () -> Boolean = { false }
 
     @Volatile private var peers = emptySet<String>()
@@ -70,7 +75,8 @@ class DeviceConnectRemote(
 
     @Volatile private var canonical: DcPlaybackSnapshot? = null
     private var controllerAnchorMs = 0L
-    private var selectionRevision = 0L
+
+    @Volatile private var selectionRevision = 0L
     private var selectionSender: String? = null
     private var awaitingTarget: String? = null
     private var awaitingPull = false
@@ -82,6 +88,11 @@ class DeviceConnectRemote(
     private var tickJob: Job? = null
     private var extendJob: Job? = null
     private var lastEndedTrack = -1L
+
+    @Volatile private var failureSkips = PlaybackFailureSkipBudget()
+
+    // The failed track that waits for recommendations to follow it.
+    private var skippingTrack: Long? = null
 
     @Volatile private var applyGeneration = 0L
 
@@ -343,12 +354,27 @@ class DeviceConnectRemote(
         enqueue {
             val current = canonical ?: return@enqueue
             if (current.trackRevision != ended.trackRevision || current.sessionId != ended.sessionId ||
-                lastEndedTrack == ended.trackRevision
+                lastEndedTrack == ended.trackRevision || skippingTrack == ended.trackRevision
             ) {
                 return@enqueue
             }
             lastEndedTrack = ended.trackRevision
             if (!isFollowing) advanceNaturally()
+        }
+    }
+
+    /** Reports that the target gave up on its current track. [skips] tells whether the target's settings allow moving on. */
+    fun playbackFailed(skips: suspend () -> Boolean) {
+        val failed = canonical ?: return
+        if (isFollowing || applyJob?.isActive == true) return
+        enqueue {
+            val current = canonical ?: return@enqueue
+            if (current.trackRevision != failed.trackRevision || current.sessionId != failed.sessionId || isFollowing ||
+                current.playback.playbackError != null || skippingTrack == failed.trackRevision
+            ) {
+                return@enqueue
+            }
+            leaveFailedTrack(skips())
         }
     }
 
@@ -932,9 +958,7 @@ class DeviceConnectRemote(
                     )
             )
         ) {
-            advanceGeneration++
-            extendJob?.cancel()
-            extendJob = null
+            cancelExtension()
         }
         if (allowExtend && command.action == DcPlaybackAction.NEXT && extendQueueBeforeNext(sender, command, current)) return
         if (command.action == DcPlaybackAction.VOLUME) {
@@ -977,9 +1001,11 @@ class DeviceConnectRemote(
                     .getOrNull(observed.queue.currentIndex)
                     ?.id
         val local =
-            if (!trackChanged && current.playback.playbackError != null && !observed.ready) {
+            if (!trackChanged && !observed.ready &&
+                (current.playback.playbackError != null || skippingTrack == current.trackRevision)
+            ) {
                 observed.copy(
-                    playing = false,
+                    playing = current.playback.playing,
                     positionMs = current.playback.positionMs,
                     speed = current.playback.speed,
                     pitch = current.playback.pitch,
@@ -1070,6 +1096,7 @@ class DeviceConnectRemote(
         command: DcPlaybackCommand,
         current: DcPlaybackSnapshot,
         natural: Boolean = false,
+        failed: Boolean = false,
     ): Boolean {
         val playback = port ?: return false
         if ((current.playback.finite && !playback.canExtendFiniteQueue) || current.playback.recommendationsLocked ||
@@ -1151,7 +1178,7 @@ class DeviceConnectRemote(
                                 (extended == null || !sameDcQueue(latest.playback.queue, extended.queue))
                         ) ||
                         (
-                            natural && (
+                            natural && !failed && (
                                 !latest.playback.playing ||
                                     (latest.playback.durationMs > 0 && targetPosition(latest) < latest.playback.durationMs - 750L)
                             )
@@ -1161,6 +1188,7 @@ class DeviceConnectRemote(
                     }
                     rejection?.let {
                         commandError(sender, it)
+                        if (failed) stopAtFailedTrack()
                         return@enqueue
                     }
                     if (extended != null && !sameDcQueue(extended.queue, current.playback.queue)) {
@@ -1174,8 +1202,13 @@ class DeviceConnectRemote(
                             committed.queueRevision <= current.queueRevision ||
                             !sameDcQueue(committed.playback.queue, extended.queue)
                         ) {
+                            if (failed && committed.trackRevision == current.trackRevision) stopAtFailedTrack()
                             return@enqueue
                         }
+                    }
+                    if (failed && canonical?.playback?.hasNextTrack != true) {
+                        stopAtFailedTrack()
+                        return@enqueue
                     }
                     handleCommand(sender, command, canonical?.queueRevision ?: return@enqueue, allowExtend = false)
                 }
@@ -1193,6 +1226,61 @@ class DeviceConnectRemote(
             }
         if (command.action == DcPlaybackAction.NEXT && extendQueueBeforeNext(localDeviceId(), command, current, natural = true)) return
         handleCommand(localDeviceId(), command, current.queueRevision, allowExtend = false)
+    }
+
+    private suspend fun leaveFailedTrack(skips: Boolean) {
+        val current = canonical ?: return
+        if (!skips || current.playback.repeatMode == DcRepeatMode.ONE ||
+            !failureSkips.tryAdvance(current.trackRevision, selectionRevision)
+        ) {
+            stopAtFailedTrack()
+            return
+        }
+        cancelExtension()
+        val stalled =
+            current.copy(
+                revision = current.revision + 1,
+                anchorTimeMs = monotonicClockMs(),
+                playback = current.playback.copy(positionMs = targetPosition(current), playing = true, ready = false),
+            )
+        canonical = stalled
+        val next = DcPlaybackCommand(DcPlaybackAction.NEXT)
+        if (stalled.playback.hasNextTrack) {
+            handleCommand(localDeviceId(), next, stalled.queueRevision, allowExtend = false)
+        } else if (extendQueueBeforeNext(localDeviceId(), next, stalled, natural = true, failed = true)) {
+            skippingTrack = stalled.trackRevision
+            broadcastUpdate()
+        } else {
+            stopAtFailedTrack()
+        }
+    }
+
+    private suspend fun stopAtFailedTrack() {
+        val current = canonical ?: return
+        skippingTrack = null
+        canonical =
+            current.copy(
+                revision = current.revision + 1,
+                anchorTimeMs = monotonicClockMs(),
+                playback =
+                    current.playback.copy(
+                        positionMs = targetPosition(current),
+                        playing = false,
+                        ready = false,
+                        playbackError = DcSyncError.UNAVAILABLE,
+                    ),
+            )
+        _state.value = _state.value.copy(error = DcSyncError.UNAVAILABLE)
+        publishState()
+        broadcastUpdate()
+        port?.setPlaying(false)
+    }
+
+    private fun cancelExtension() {
+        advanceGeneration++
+        extendJob?.cancel()
+        extendJob = null
+        skippingTrack = null
     }
 
     private fun startTicker() {
@@ -1215,7 +1303,11 @@ class DeviceConnectRemote(
                         val previous = canonical
                         if (applyJob?.isActive != true) observeLocal(false)
                         val current = canonical
-                        if (current != null && current.playback.playing && current.playback.durationMs > 0 &&
+                        if (current != null && current.playback.playing && current.playback.ready) {
+                            failureSkips.observeProgress(current.trackRevision, targetPosition(current))
+                        }
+                        if (current != null && skippingTrack != current.trackRevision &&
+                            current.playback.playing && current.playback.durationMs > 0 &&
                             targetPosition(current) >= current.playback.durationMs &&
                             port?.snapshot()?.ready == false
                         ) {
@@ -1259,7 +1351,7 @@ class DeviceConnectRemote(
                     if (seek) playback.seekTo(requestedPosition)
                 } catch (cancelled: CancellationException) {
                     throw cancelled
-                } catch (_: Exception) {
+                } catch (error: Exception) {
                     if (generation != applyGeneration || port !== playback) return@launch
                     val target = state.value.targetId
                     if (isFollowing && target != null) {
@@ -1275,23 +1367,7 @@ class DeviceConnectRemote(
                             ) {
                                 return@enqueue
                             }
-                            val failed =
-                                current.copy(
-                                    revision = current.revision + 1,
-                                    anchorTimeMs = monotonicClockMs(),
-                                    playback =
-                                        current.playback.copy(
-                                            positionMs = targetPosition(current),
-                                            playing = false,
-                                            ready = false,
-                                            playbackError = DcSyncError.UNAVAILABLE,
-                                        ),
-                                )
-                            canonical = failed
-                            _state.value = _state.value.copy(error = DcSyncError.UNAVAILABLE)
-                            publishState()
-                            broadcastUpdate()
-                            playback.setPlaying(false)
+                            leaveFailedTrack(current.playback.playing && playback.skipsFailedTrack(error))
                         }
                     }
                 } finally {
@@ -1465,8 +1541,7 @@ class DeviceConnectRemote(
         confirmedPullSessionId = null
         tickJob?.cancel()
         tickJob = null
-        extendJob?.cancel()
-        extendJob = null
+        cancelExtension()
         _state.value = DcSyncState(playbackAvailable = port != null, error = error)
         try {
             port?.setControllerPlayback(null)
@@ -1478,11 +1553,17 @@ class DeviceConnectRemote(
             wireQueueCache.clear()
             controllers.clear()
             lastEndedTrack = -1L
+            failureSkips = PlaybackFailureSkipBudget()
         }
     }
 
     private fun newId(): String = "${monotonicClockMs()}:${Random.nextLong().toString(16)}"
 }
+
+private val DcLocalPlaybackState.hasNextTrack: Boolean
+    get() =
+        queue.currentIndex + 1 in queue.displayedItems.indices ||
+            (repeatMode == DcRepeatMode.ALL && queue.displayedItems.isNotEmpty())
 
 private const val DEVICE_CONNECT_TRANSFER_TIMEOUT_MS = 10_000L
 private const val CLOCK_CORRECTION_INTERVAL_MS = 10_000L
