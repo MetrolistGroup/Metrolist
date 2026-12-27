@@ -710,6 +710,7 @@ private fun PlayerSecondaryButtons(
                 null
             },
         isVideoActive = false,
+        showVideoShortcut = !PlayerState.isVideoActive,
         onSubtitleClick =
             if (PlayerState.isVideoActive && SecondaryAction.SUBTITLES !in overflow) {
                 {

@@ -85,6 +85,14 @@ import com.metrolist.shared.generated.resources.fullscreen
 import com.metrolist.shared.generated.resources.lyrics
 import com.metrolist.shared.generated.resources.open_miniplayer
 import com.metrolist.shared.generated.resources.queue
+import com.metrolist.shared.generated.resources.shortcut_key_device_connect
+import com.metrolist.shared.generated.resources.shortcut_key_fullscreen
+import com.metrolist.shared.generated.resources.shortcut_key_lyrics
+import com.metrolist.shared.generated.resources.shortcut_key_queue
+import com.metrolist.shared.generated.resources.shortcut_key_repeat
+import com.metrolist.shared.generated.resources.shortcut_key_shuffle
+import com.metrolist.shared.generated.resources.shortcut_key_subtitles
+import com.metrolist.shared.generated.resources.shortcut_key_video
 import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.generated.resources.sleep_timer
 import com.metrolist.shared.generated.resources.subtitles
@@ -126,6 +134,7 @@ fun DesktopPlayerConnectedButtonGroup(
     onVideoClick: (() -> Unit)? = null,
     isVideoActive: Boolean = false,
     isVideoEnabled: Boolean = true,
+    showVideoShortcut: Boolean = true,
     onSubtitleClick: (() -> Unit)? = null,
     isSubtitleActive: Boolean = false,
     onCastClick: (() -> Unit)? = null,
@@ -146,7 +155,7 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(Res.string.queue),
                     it,
                     isQueueActive,
-                    shortcut = "Q",
+                    shortcut = stringResource(Res.string.shortcut_key_queue),
                 )
             },
             onLyricsClick?.let {
@@ -155,7 +164,7 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(Res.string.lyrics),
                     it,
                     isLyricsActive,
-                    shortcut = "L",
+                    shortcut = stringResource(Res.string.shortcut_key_lyrics),
                 )
             },
             onShuffleClick?.let {
@@ -164,7 +173,7 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(Res.string.shuffle),
                     it,
                     isShuffled,
-                    shortcut = "S",
+                    shortcut = stringResource(Res.string.shortcut_key_shuffle),
                 )
             },
             onRepeatClick?.let {
@@ -179,7 +188,7 @@ fun DesktopPlayerConnectedButtonGroup(
                     repeatContentDescription(repeatMode),
                     it,
                     repeatMode != RepeatMode.OFF,
-                    shortcut = "R",
+                    shortcut = stringResource(Res.string.shortcut_key_repeat),
                 )
             },
             onSleepTimerClick?.let {
@@ -200,7 +209,7 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(Res.string.device_connect_title),
                     it,
                     isDeviceConnectActive,
-                    shortcut = "D",
+                    shortcut = stringResource(Res.string.shortcut_key_device_connect),
                 )
             },
             onCastClick
@@ -214,7 +223,7 @@ fun DesktopPlayerConnectedButtonGroup(
                     it,
                     isVideoActive,
                     enabled = isVideoEnabled,
-                    shortcut = "V",
+                    shortcut = if (showVideoShortcut) stringResource(Res.string.shortcut_key_video) else null,
                 )
             },
             onSubtitleClick?.let {
@@ -223,7 +232,7 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(Res.string.subtitles),
                     it,
                     isSubtitleActive,
-                    shortcut = "C",
+                    shortcut = stringResource(Res.string.shortcut_key_subtitles),
                 )
             },
             onMiniplayerClick?.let {
@@ -240,7 +249,7 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(if (isFullscreen) Res.string.exit_fullscreen else Res.string.fullscreen),
                     it,
                     isFullscreen,
-                    shortcut = "F",
+                    shortcut = stringResource(Res.string.shortcut_key_fullscreen),
                 )
             },
         )
@@ -555,7 +564,7 @@ private object VolumePopupPosition : PopupPositionProvider {
         )
 }
 
-/** Material tooltip, so it also shows on keyboard focus and closes with Escape. */
+/** Material tooltip; shows on hover or keyboard focus, and Escape closes it while focused. */
 @Composable
 private fun PlayerControlTooltip(
     label: String?,
