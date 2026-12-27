@@ -120,7 +120,11 @@ private class TtmlContext(
         start: Double?,
     ): Double? =
         timingAttr(element, "end").takeIf { it.isNotEmpty() }?.let(::time)
-            ?: timingAttr(element, "dur").takeIf { it.isNotEmpty() }?.let { start?.plus(parseTime(it)) }
+            ?: timingAttr(element, "dur").takeIf { it.isNotEmpty() }?.let { duration ->
+                // Count from the written start. A negative offset can move the start to zero, which would lengthen the line.
+                val begin = timingAttr(element, "begin").ifEmpty { return start?.plus(parseTime(duration)) }
+                (parseTime(begin) + parseTime(duration) + offset).coerceAtLeast(0.0)
+            }
 }
 
 private fun Double.toMs(): Long = (this * 1000).roundToLong()
@@ -285,6 +289,7 @@ internal fun parseTtmlToMlx(
         var mainLineCount = 0
         var lastEmittedPart: TtmlSongPartInfo? = null
         var lastEmittedRomanPart: TtmlSongPartInfo? = null
+        var separateBackgroundTranslation: String? = null
 
         sortedLines.forEachIndexed { idx, line ->
             if (idx in consumed) return@forEachIndexed
@@ -338,9 +343,11 @@ internal fun parseTtmlToMlx(
             val translation = translations[line.key]
             builder.translatedLine(
                 startMs,
-                line.translation ?: translation?.text,
+                line.translation ?: if (line.isBackground) separateBackgroundTranslation else translation?.text,
                 nextBg?.takeIf { bgWords != null }?.let { it.translation ?: translation?.background },
             )
+            // Background vocals without word times become a line of their own.
+            separateBackgroundTranslation = translation?.background.takeIf { nextBg != null && bgWords == null }
 
             if (!line.isBackground) {
                 val currentIdx = mainLineCount++
@@ -588,28 +595,26 @@ private fun parseP(
     context: TtmlContext,
 ) {
     val isPBackground = getAttr(p, "role") == "x-bg"
-    val spanInfos = mutableListOf<TtmlWord>()
+    val wordSpans = mutableListOf<XmlElement>()
     val backgroundSpans = mutableListOf<XmlElement>()
     for (child in p.children) {
         if (child.localName != "span") continue
         if (getAttr(child, "role") == "x-bg") {
             if (isPBackground) {
-                child.children
-                    .filter { it.localName == "span" }
-                    .ifEmpty { listOf(child) }
-                    .forEach { parseWordSpan(it, context, spanInfos, isBackground = true) }
+                wordSpans.addAll(child.children.filter { it.localName == "span" }.ifEmpty { listOf(child) })
             } else {
                 backgroundSpans.add(child)
             }
-        } else {
-            parseWordSpan(child, context, spanInfos)
+        } else if (!isAside(child)) {
+            wordSpans.add(child)
         }
     }
-    val words = spanInfos.filter { it.text.isNotEmpty() }
+    val words = parseWords(p, context, wordSpans)
 
     val startTime =
         context.begin(p)
             ?: words.minOfOrNull { it.startSec }
+            ?: wordSpans.mapNotNull(context::begin).minOrNull()
             ?: backgroundSpans.mapNotNull(context::begin).minOrNull()
             ?: return
     val endTime = context.end(p, startTime)?.takeIf { it > startTime } ?: words.maxOfOrNull { it.endSec }
@@ -641,13 +646,39 @@ private fun parseP(
 private fun timedDescendants(el: XmlElement): List<XmlElement> =
     el.children.flatMap { child -> if (timingAttr(child, "begin").isNotEmpty()) listOf(child) else timedDescendants(child) }
 
+/** Returns no words when one of them has no end, because the line would then miss that word. */
+private fun parseWords(
+    container: XmlElement,
+    context: TtmlContext,
+    spans: List<XmlElement> = container.children.filter { it.localName == "span" && !isAside(it) },
+): List<TtmlWord> {
+    val containerEnd = context.end(container, context.begin(container))
+    val words = mutableListOf<TtmlWord>()
+    spans.forEach { parseWordSpan(it, context, words, containerEnd) }
+    return if (words.any { it.endSec.isNaN() }) emptyList() else words.filter { it.text.isNotEmpty() }
+}
+
+/** A word without an end lasts until the next one starts, or until its line ends. */
+private fun inheritedEnd(
+    span: XmlElement,
+    start: Double,
+    context: TtmlContext,
+    containerEnd: Double?,
+): Double {
+    val nextStart =
+        generateSequence(span.nextSibling) { it.nextSibling }
+            .filterIsInstance<XmlElement>()
+            .filterNot(::isAside)
+            .firstNotNullOfOrNull(context::begin)
+    return (nextStart ?: containerEnd)?.coerceAtLeast(start) ?: Double.NaN
+}
+
 private fun parseWordSpan(
     span: XmlElement,
     context: TtmlContext,
     out: MutableList<TtmlWord>,
-    isBackground: Boolean = false,
+    containerEnd: Double?,
 ) {
-    if (!isBackground && isAside(span)) return
     var start = context.begin(span)
     var end = context.end(span, start)
     val isRuby = rubyAttr(span) == "container"
@@ -657,10 +688,11 @@ private fun parseWordSpan(
         start = readings.mapNotNull(context::begin).minOrNull()
         end = readings.mapNotNull { context.end(it, context.begin(it)) }.maxOrNull()
     }
+    if (start != null && end == null && timedDescendants(span).isEmpty()) end = inheritedEnd(span, start, context, containerEnd)
     if (start == null || end == null) {
         val firstNew = out.size
         for (child in span.children) {
-            if (child.localName == "span") parseWordSpan(child, context, out)
+            if (child.localName == "span" && !isAside(child)) parseWordSpan(child, context, out, containerEnd)
         }
         if (out.size > firstNew &&
             separatorAfter(span, context).startsWith(' ')
@@ -693,11 +725,7 @@ private fun parseBackgroundSpan(
     songPart: TtmlSongPartInfo?,
     context: TtmlContext,
 ): TtmlLine? {
-    val spanInfos = mutableListOf<TtmlWord>()
-    for (child in span.children) {
-        if (child.localName == "span") parseWordSpan(child, context, spanInfos)
-    }
-    val words = spanInfos.filter { it.text.isNotEmpty() }
+    val words = parseWords(span, context)
     val text = if (words.isEmpty()) visibleText(span).trim() else buildLineText(words)
     if (text.isEmpty()) return null
     val start = context.begin(span) ?: words.minOfOrNull { it.startSec } ?: parentStart
@@ -720,10 +748,7 @@ private fun inlineRomanization(
     context: TtmlContext,
 ): TtmlLine? {
     val roman = element.children.firstOrNull { getAttr(it, "role") == "x-roman" } ?: return null
-    val words = mutableListOf<TtmlWord>()
-    for (child in roman.children) {
-        if (child.localName == "span") parseWordSpan(child, context, words)
-    }
+    val words = parseWords(roman, context)
     val text = if (words.isEmpty()) visibleText(roman).trim() else buildLineText(words)
     return if (text.isEmpty()) null else TtmlLine(text, startTime, null, words, null, false)
 }
@@ -837,11 +862,7 @@ private fun parseTransliterationElement(
                     child,
                     "for",
                 ).ifEmpty { getAttr(child, "key") }.ifEmpty { getAttr(child, "id") }.takeIf { it.isNotEmpty() }
-            val spanInfos = mutableListOf<TtmlWord>()
-            for (spanChild in child.children) {
-                if (spanChild.localName == "span") parseWordSpan(spanChild, context, spanInfos)
-            }
-            val words = spanInfos.filter { it.text.isNotEmpty() }
+            val words = parseWords(child, context)
             val lineText = if (words.isEmpty()) visibleText(child).trim() else buildLineText(words)
             if (lineText.isNotEmpty()) {
                 out.add(TtmlLine(lineText, words.firstOrNull()?.startSec ?: 0.0, words.lastOrNull()?.endSec, words, null, false, lineKey))

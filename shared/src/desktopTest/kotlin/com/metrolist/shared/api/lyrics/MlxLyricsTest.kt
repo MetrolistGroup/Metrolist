@@ -362,6 +362,28 @@ class MlxLyricsTest {
     }
 
     @Test
+    fun importedTtmlKeepsWordsWithoutAnEndAndBackgroundTranslations() {
+        val ttml =
+            """
+            <tt xmlns:ttm="http://www.w3.org/ns/ttml#metadata"><head><metadata><audio lyricOffset="-1"/>
+              <iTunesMetadata><translations><translation xml:lang="tlh"><text for="L1">Main <span ttm:role="x-bg">(behind)</span></text>
+              </translation></translations></iTunesMetadata></metadata></head><body><div>
+              <p key="L1" end="4s"><span begin="2s">Hello</span> <span begin="3s">world</span><span ttm:role="x-bg">(ooh)</span></p>
+              <p><span begin="5s">No</span> <span begin="6s">end</span></p>
+              <p begin="0.5s" dur="1s">Early</p>
+            </div></body></tt>
+            """.trimIndent()
+
+        val lines = MlxParser.parse(assertNotNull(parseLyricsImport(ttml)).json).lines
+
+        assertEquals(listOf("Early", "Hello world", "(ooh)", "No end"), lines.map { it.text })
+        assertEquals(listOf(0L, 1_000L, 1_000L, 4_000L), lines.map { it.time })
+        assertEquals(0.5, lines[0].endTime?.div(1000.0))
+        assertEquals(listOf(1.0 to 2.0, 2.0 to 3.0), lines[1].words?.map { it.startTime to it.endTime })
+        assertEquals("(behind)", lines[2].translatedText)
+    }
+
+    @Test
     fun importRejectsBrokenAndForeignXml() {
         val body = """<body><p begin="1s" end="2s">Text</p></body>"""
         assertNotNull(parseLyricsImport("<tt>$body</tt>"))

@@ -222,7 +222,8 @@ fun LyricsEditorScreen(
         val file = pickedFile
         if (file != null && ready) {
             pickedFile = null
-            importLyrics { file.bytes?.let(::parseLyricsFile) }
+            // A slow file can arrive after the user cancelled the import.
+            if (importing) importLyrics { file.bytes?.let(::parseLyricsFile) }
         }
     }
 
