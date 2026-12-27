@@ -1009,7 +1009,8 @@ class AudioPlayer(
     /** Ends a song whose last moments never arrived the way its end of stream would. */
     internal fun finishStalledPlayback(): Boolean {
         val r = renderer ?: return false
-        if (!claimCompletion(seekRequestVersion, r)) return false
+        // The song may have ended or been paused since the stall was observed.
+        if (!synchronized(seekLock) { needsProgressSampling && claimCompletion(seekRequestVersion, r) }) return false
         failureSource = null
         playbackFailed.set(false)
         signalStateChanged()
