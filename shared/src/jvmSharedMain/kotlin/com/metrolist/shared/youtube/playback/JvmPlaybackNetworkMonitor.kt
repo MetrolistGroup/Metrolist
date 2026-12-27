@@ -1,5 +1,6 @@
 package com.metrolist.shared.youtube.playback
 
+import com.metrolist.shared.network.awaitOfflineModeAllowsInternet
 import com.metrolist.shared.utils.Logger
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -21,9 +22,11 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
+private const val YOUTUBE_MUSIC_HOST = "music.youtube.com"
+
 class JvmPlaybackNetworkMonitor(
     private val scope: CoroutineScope,
-    private val pollIntervalMs: Long = 2_000L,
+    private val pollIntervalMs: Long = 5_000L,
     private val snapshot: (() -> PlaybackNetworkState)? = null,
     private val playbackUrl: () -> String? = { null },
     private val onNetworkChanged: () -> Unit = {},
@@ -54,11 +57,14 @@ class JvmPlaybackNetworkMonitor(
                     var lastSignal: PlaybackNetworkSignal? = null
                     var lastSnapshot: TimeMark? = null
                     while (isActive) {
+                        // The snapshot resolves a YouTube host, which uses the network.
+                        awaitOfflineModeAllowsInternet()
                         val state =
                             try {
                                 val signal = if (snapshot == null) snapshotNetworkSignal(playbackUrl()) else null
+                                val snapshotIntervalMs = if (active) FULL_SNAPSHOT_INTERVAL_MS else IDLE_FULL_SNAPSHOT_INTERVAL_MS
                                 val snapshotExpired =
-                                    lastSnapshot?.elapsedNow()?.let { it >= FULL_SNAPSHOT_INTERVAL_MS.milliseconds } != false
+                                    lastSnapshot?.elapsedNow()?.let { it >= snapshotIntervalMs.milliseconds } != false
                                 if (snapshot != null || signal != lastSignal || snapshotExpired) {
                                     (snapshot?.invoke() ?: requireNotNull(signal).snapshot()).also {
                                         lastSignal = signal
@@ -87,7 +93,7 @@ class JvmPlaybackNetworkMonitor(
                             PlaybackNetworkStateStore.publish(state)
                             if (changed) onNetworkChanged()
                         }
-                        delay((if (active) pollIntervalMs else 60_000L).milliseconds)
+                        delay((if (active) pollIntervalMs else IDLE_POLL_INTERVAL_MS).milliseconds)
                     }
                 }
             }
@@ -99,7 +105,9 @@ class JvmPlaybackNetworkMonitor(
     }
 
     private companion object {
-        const val FULL_SNAPSHOT_INTERVAL_MS = 20_000L
+        const val FULL_SNAPSHOT_INTERVAL_MS = 120_000L
+        const val IDLE_FULL_SNAPSHOT_INTERVAL_MS = 300_000L
+        const val IDLE_POLL_INTERVAL_MS = 120_000L
     }
 }
 
@@ -108,7 +116,13 @@ private data class PlaybackNetworkSignal(
     val interfacesByAddress: Map<InetAddress, String>,
     val proxyConfiguration: String,
 ) {
-    fun snapshot(): PlaybackNetworkState = playbackRouteState(hosts, interfacesByAddress, proxyConfiguration)
+    fun snapshot(): PlaybackNetworkState =
+        playbackRouteState(
+            hosts,
+            interfacesByAddress,
+            proxyConfiguration,
+            fallbackHosts = if (proxyConfiguration.isEmpty()) listOf(YOUTUBE_MUSIC_HOST).filterNot(hosts::contains) else emptyList(),
+        )
 }
 
 private fun snapshotNetworkSignal(playbackUrl: String?): PlaybackNetworkSignal {
@@ -126,7 +140,7 @@ private fun snapshotNetworkSignal(playbackUrl: String?): PlaybackNetworkSignal {
         }
     val hosts =
         proxies.map { it.first }.ifEmpty {
-            listOf(runCatching { playbackUrl?.let(::URI)?.host }.getOrNull() ?: "music.youtube.com")
+            listOf(runCatching { playbackUrl?.let(::URI)?.host }.getOrNull() ?: YOUTUBE_MUSIC_HOST)
         }
     val addresses = interfaces.flatMap { network -> network.inetAddresses.toList().map { it to network.name } }.toMap()
     return PlaybackNetworkSignal(hosts, addresses, proxies.joinToString())
@@ -138,8 +152,13 @@ internal fun playbackRouteState(
     proxyConfiguration: String = "",
     resolve: (String) -> List<InetAddress> = { InetAddress.getAllByName(it).toList() },
     routeAddress: (InetAddress) -> InetAddress = ::playbackRouteAddress,
+    fallbackHosts: List<String> = emptyList(),
 ): PlaybackNetworkState {
-    val routes = playbackRouteAddresses(hosts, interfacesByAddress.keys, resolve, routeAddress)
+    // A failed CDN host must not prevent the resolver from requesting a replacement through the API.
+    val routes =
+        playbackRouteAddresses(hosts, interfacesByAddress.keys, resolve, routeAddress).ifEmpty {
+            playbackRouteAddresses(fallbackHosts, interfacesByAddress.keys, resolve, routeAddress)
+        }
     if (routes.isEmpty()) return PlaybackNetworkState(scope = "offline", connected = false)
     val fingerprint = routes.map { "${interfacesByAddress[it]}:${it.hostAddress}" }.sorted().joinToString(";") + proxyConfiguration
     val digest =

@@ -5,7 +5,6 @@
 
 package com.metrolist.android.ui.screens
 
-import android.content.Intent
 import android.widget.Toast
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -22,7 +21,6 @@ import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
@@ -64,10 +62,11 @@ import com.metrolist.android.ui.component.SwipeGestureHandler
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.AlbumMenu
 import com.metrolist.android.ui.menu.SongMenu
+import com.metrolist.android.ui.utils.downloadAllWithToast
+import com.metrolist.android.utils.shareText
 import com.metrolist.android.viewmodels.AlbumViewModel
 import com.metrolist.shared.api.playlistPageForPlayback
 import com.metrolist.shared.db.MusicDatabase
-import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_load_error
 import com.metrolist.shared.generated.resources.album_no_songs
@@ -76,17 +75,18 @@ import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.error_unknown
 import com.metrolist.shared.generated.resources.more_actions
 import com.metrolist.shared.generated.resources.more_options
-import com.metrolist.shared.generated.resources.queued_songs
 import com.metrolist.shared.generated.resources.retry
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.playlistOccurrenceKey
 import com.metrolist.shared.model.withDownloadsPlayable
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.state.observeDownloadedSongIds
 import com.metrolist.shared.ui.components.CollectionLoadingPlaceholder
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.CollectionSongsLoadingPlaceholder
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.LocalDownloadedSongIds
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SongSelectionControls
@@ -104,7 +104,6 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
-import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.androidx.compose.koinViewModel
@@ -153,12 +152,7 @@ fun AlbumScreen(
         }
     }
 
-    val downloadedSongIds by
-        remember(database) {
-            database.dao().cachedAudioIdsByKind(KIND_DOWNLOAD).distinctUntilChanged().map { ids ->
-                withContext(Dispatchers.Default) { ids.toSet() }
-            }
-        }.collectAsState(emptySet())
+    val downloadedSongIds = LocalDownloadedSongIds.current
     val resolvedSongs =
         remember(albumPage, downloadedSongIds) {
             albumPage?.songs.orEmpty().withDownloadsPlayable(downloadedSongIds)
@@ -205,16 +199,7 @@ fun AlbumScreen(
 
     fun downloadSongs(targetSongs: List<SongItem>) {
         requireDownloadNotifications {
-            coroutineScope.launch {
-                val completed = downloadManager.downloadAll(targetSongs)
-                val total = targetSongs.distinctBy { it.id }.size
-                Toast
-                    .makeText(
-                        context,
-                        getPluralString(Res.plurals.queued_songs, total, completed, total),
-                        Toast.LENGTH_SHORT,
-                    ).show()
-            }
+            coroutineScope.launch { downloadManager.downloadAllWithToast(context, targetSongs) }
         }
     }
 
@@ -499,15 +484,7 @@ fun AlbumScreen(
                 },
                 onAddToQueue = { withAllSongs { all -> playerConnection?.addDownloadedAlbumToQueue(all, downloadedSongIds) } },
                 onShare = {
-                    context.startActivity(
-                        Intent.createChooser(
-                            Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, ShareUrls.album(album.id))
-                            },
-                            null,
-                        ),
-                    )
+                    context.shareText(ShareUrls.album(album.id))
                 },
                 onGoToArtist = onArtistClick,
             )

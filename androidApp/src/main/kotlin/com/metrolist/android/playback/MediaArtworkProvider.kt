@@ -5,12 +5,20 @@ import android.content.ContentProvider
 import android.content.ContentValues
 import android.content.Context
 import android.content.pm.PackageManager
+import android.content.res.AssetFileDescriptor
 import android.database.Cursor
 import android.graphics.Bitmap
 import android.graphics.BitmapFactory
+import android.graphics.ColorSpace
+import android.graphics.ImageDecoder
 import android.net.Uri
+import android.os.Build
 import android.os.ParcelFileDescriptor
 import android.os.SystemClock
+import android.system.ErrnoException
+import android.system.Os
+import android.system.OsConstants
+import androidx.annotation.RequiresApi
 import androidx.core.net.toUri
 import coil3.Image
 import coil3.disk.DiskCache
@@ -29,13 +37,16 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import kotlinx.coroutines.withTimeoutOrNull
+import okio.ByteString.Companion.encodeUtf8
 import org.jetbrains.compose.resources.ExperimentalResourceApi
 import org.jetbrains.compose.resources.getDrawableResourceBytes
 import org.jetbrains.compose.resources.getSystemResourceEnvironment
 import java.io.File
 import java.io.FileNotFoundException
 import java.io.IOException
+import java.util.concurrent.Callable
 import java.util.concurrent.ConcurrentHashMap
+import java.util.concurrent.CopyOnWriteArrayList
 
 private const val CURRENT_ARTWORK_TARGET_PX = 512
 private const val CURRENT_ARTWORK_UPGRADE_TIMEOUT_MS = 4_000L
@@ -53,11 +64,16 @@ internal fun mediaArtworkUri(
     url: String?,
     isCurrent: Boolean = false,
 ): Uri? {
-    if (isCurrent) MediaArtworkProvider.currentArtwork = url?.let { canonicalArtworkUrl(it) to it }
-    if (url == null) return null
+    if (url == null) {
+        if (isCurrent) MediaArtworkProvider.currentArtwork = null
+        return null
+    }
+    // Media3 publishes the whole queue on the main thread. Resolve Coil keys only when a client opens a cover.
+    val key = url.encodeUtf8().sha256().hex()
+    if (isCurrent) MediaArtworkProvider.currentArtwork = key to url
     val uri = url.toUri()
     if (uri.scheme == "content" || uri.scheme == "android.resource") return uri
-    return artworkContentUri(packageName, canonicalArtworkUrl(url), url)
+    return artworkContentUri(packageName, key, url)
 }
 
 /** Asks the provider for a center square crop of [uri]. URIs of other providers are returned unchanged. */
@@ -92,8 +108,10 @@ class MediaArtworkProvider : ContentProvider() {
     private val artworkUpgrade = CurrentArtworkUpgradeCooldown()
 
     companion object {
-        // Cached artwork reveals listening history, so only trusted connected media controllers may read it.
-        internal val allowedPackages: MutableSet<String> = ConcurrentHashMap.newKeySet()
+        internal val controllerPackages: MutableSet<String> = ConcurrentHashMap.newKeySet()
+
+        // A host can have overlapping car sessions and its Media3 controller can time out independently.
+        internal val carHostPackages = CopyOnWriteArrayList<String>()
 
         // Queue and Auto browsing can evict approvals while the current metadata still holds its URI.
         @Volatile
@@ -121,7 +139,12 @@ class MediaArtworkProvider : ContentProvider() {
         if (mode != "r" || uri.path != "/artwork") throw FileNotFoundException()
         val caller = callingPackage
         // A null caller is an in-process call, not a binder request from another app.
-        if (caller != null && caller != context?.packageName && caller !in allowedPackages && !isSystemMediaUi()) {
+        if (caller != null &&
+            caller != context?.packageName &&
+            caller !in controllerPackages &&
+            caller !in carHostPackages &&
+            !isSystemMediaUi()
+        ) {
             throw SecurityException()
         }
         val key = uri.getQueryParameter("key") ?: throw FileNotFoundException()
@@ -145,7 +168,7 @@ class MediaArtworkProvider : ContentProvider() {
                     }
                     val retained = DownloadedArtwork(appContext).file(url)
                     if (currentUrl != null) {
-                        openCurrentMediaArtwork(appContext, url, key, retained)?.let { return@withTimeout it }
+                        openCurrentMediaArtwork(appContext, url, canonicalArtworkUrl(url), retained)?.let { return@withTimeout it }
                     }
                     if (retained.length() > 0) {
                         try {
@@ -165,7 +188,7 @@ class MediaArtworkProvider : ContentProvider() {
                                     .Builder(appContext)
                                     .data(url)
                                     .size(512)
-                                    .diskCacheKey(key)
+                                    .diskCacheKey(canonicalArtworkUrl(url))
                                     .memoryCachePolicy(CachePolicy.DISABLED)
                                     .build(),
                             )
@@ -173,21 +196,11 @@ class MediaArtworkProvider : ContentProvider() {
                             openMediaArtwork(cache, url)
                         } catch (_: FileNotFoundException) {
                             val image = (result as? SuccessResult)?.image ?: throw FileNotFoundException()
-                            val file = File.createTempFile("media-artwork-", ".png", appContext.cacheDir)
-                            try {
-                                file.outputStream().use { output ->
-                                    if (!image.toBitmap().compress(Bitmap.CompressFormat.PNG, 100, output)) {
-                                        throw FileNotFoundException()
-                                    }
-                                }
-                                ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
-                            } finally {
-                                file.delete()
-                            }
+                            image.toBitmap().openAsPng(appContext)
                         }
                     }
                 }
-            }.let { artwork ->
+            }.withRepresentableColorSpace(appContext).let { artwork ->
                 if (uri.getBooleanQueryParameter(SQUARE_ARTWORK_PARAMETER, false)) artwork.squareArtwork(appContext) else artwork
             }
         } catch (error: Exception) {
@@ -229,7 +242,7 @@ class MediaArtworkProvider : ContentProvider() {
                     }
                 val imageDetail = image?.let { artworkDetail(it.width, it.height) } ?: 0
                 findCurrentArtwork(cache, url, minimumDetail = maxOf(fallback.detail + 1, imageDetail))?.descriptor
-                    ?: image?.takeIf { imageDetail > fallback.detail }?.openArtworkBitmap(context)
+                    ?: image?.takeIf { imageDetail > fallback.detail }?.toBitmap()?.openAsPng(context)
             },
         )
     }
@@ -300,15 +313,88 @@ private suspend fun fetchArtwork(
         ) as? SuccessResult
     )?.image
 
-private fun Image.openArtworkBitmap(context: Context): ParcelFileDescriptor {
+private fun Bitmap.openAsPng(context: Context): ParcelFileDescriptor {
     val file = File.createTempFile("media-artwork-", ".png", context.cacheDir)
     try {
         file.outputStream().use { output ->
-            if (!toBitmap().compress(Bitmap.CompressFormat.PNG, 100, output)) throw FileNotFoundException()
+            if (!compress(Bitmap.CompressFormat.PNG, 100, output)) throw FileNotFoundException()
         }
         return ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
     } finally {
         file.delete()
+    }
+}
+
+private fun artworkSampleSize(
+    width: Int,
+    height: Int,
+): Int {
+    var sampleSize = 1
+    while (minOf(width, height) / (sampleSize * 2) >= CURRENT_ARTWORK_TARGET_PX) sampleSize *= 2
+    return sampleSize
+}
+
+// Android has no ColorSpace for some embedded ICC profiles. System UI crashes when it scales a bitmap decoded from such a cover.
+private fun ParcelFileDescriptor.withRepresentableColorSpace(context: Context): ParcelFileDescriptor {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return this
+    val bounds = BitmapFactory.Options().apply { inJustDecodeBounds = true }
+    BitmapFactory.decodeFileDescriptor(fileDescriptor, null, bounds)
+    if (bounds.outWidth <= 0 || bounds.outHeight <= 0 || !lacksColorSpace(bounds)) return this
+    return use {
+        val options =
+            BitmapFactory.Options().apply {
+                inSampleSize = artworkSampleSize(bounds.outWidth, bounds.outHeight)
+                inPreferredColorSpace = ColorSpace.get(ColorSpace.Named.SRGB)
+            }
+        val converted = BitmapFactory.decodeFileDescriptor(fileDescriptor, null, options) ?: throw FileNotFoundException()
+        try {
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q && converted.colorSpace == null) {
+                throw IOException("Artwork still has no color space")
+            }
+            converted.openAsPng(context)
+        } finally {
+            converted.recycle()
+        }
+    }
+}
+
+// System UI uses ImageDecoder, which can find no color space where BitmapFactory reports one.
+@RequiresApi(Build.VERSION_CODES.O)
+private fun ParcelFileDescriptor.lacksColorSpace(bounds: BitmapFactory.Options): Boolean {
+    if (Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return bounds.outColorSpace == null
+    return try {
+        // The duplicate shares its offset with this descriptor, so rewind before and after decoding.
+        Os.lseek(fileDescriptor, 0, OsConstants.SEEK_SET)
+        try {
+            val source =
+                ImageDecoder.createSource(
+                    Callable { AssetFileDescriptor(ParcelFileDescriptor.dup(fileDescriptor), 0, AssetFileDescriptor.UNKNOWN_LENGTH) },
+                )
+            val sample =
+                ImageDecoder.decodeBitmap(source) { decoder, _, _ ->
+                    decoder.allocator = ImageDecoder.ALLOCATOR_SOFTWARE
+                    decoder.setTargetSize(1, 1)
+                }
+            try {
+                sample.colorSpace == null
+            } finally {
+                sample.recycle()
+            }
+        } finally {
+            Os.lseek(fileDescriptor, 0, OsConstants.SEEK_SET)
+        }
+    } catch (error: ErrnoException) {
+        val failure = IOException("Unable to rewind artwork", error)
+        try {
+            close()
+        } catch (closeError: Exception) {
+            failure.addSuppressed(closeError)
+        }
+        throw failure
+    } catch (_: IOException) {
+        bounds.outColorSpace == null
+    } catch (_: RuntimeException) {
+        bounds.outColorSpace == null
     }
 }
 
@@ -320,23 +406,15 @@ private fun ParcelFileDescriptor.squareArtwork(context: Context): ParcelFileDesc
         val width = bounds.outWidth
         val height = bounds.outHeight
         if (width <= 0 || height <= 0 || width == height) return this
-        var sampleSize = 1
-        while (minOf(width, height) / (sampleSize * 2) >= CURRENT_ARTWORK_TARGET_PX) sampleSize *= 2
-        val decoded =
-            BitmapFactory.decodeFileDescriptor(fileDescriptor, null, BitmapFactory.Options().apply { inSampleSize = sampleSize })
-                ?: return this
+        val options = BitmapFactory.Options().apply { inSampleSize = artworkSampleSize(width, height) }
+        val decoded = BitmapFactory.decodeFileDescriptor(fileDescriptor, null, options) ?: return this
         val side = minOf(decoded.width, decoded.height)
         val square = Bitmap.createBitmap(decoded, (decoded.width - side) / 2, (decoded.height - side) / 2, side, side)
-        val file = File.createTempFile("media-artwork-", ".png", context.cacheDir)
         try {
-            file.outputStream().use { output ->
-                if (!square.compress(Bitmap.CompressFormat.PNG, 100, output)) return this
-            }
-            val cropped = ParcelFileDescriptor.open(file, ParcelFileDescriptor.MODE_READ_ONLY)
+            val cropped = square.openAsPng(context)
             val _ = runCatching { close() }
             return cropped
         } finally {
-            file.delete()
             if (square !== decoded) square.recycle()
             decoded.recycle()
         }

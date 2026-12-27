@@ -50,4 +50,5 @@ data class SpotifyConfig(
     val engine: HttpClientEngine,
     val allowAnonymous: Boolean = false,
     val scope: CoroutineScope = CoroutineScope(SupervisorJob() + Dispatchers.IO),
+    val acceptLanguage: String? = null,
 )

@@ -22,9 +22,8 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.artworkExplicitness
-import com.metrolist.shared.model.isVideoType
+import com.metrolist.shared.model.toEntity
 import com.metrolist.shared.playlist.PlaylistChanges
-import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.NonCancellable
@@ -40,34 +39,76 @@ import kotlinx.datetime.LocalDateTime
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.getString
-import kotlin.math.abs
 import kotlin.time.Clock
 import kotlin.time.Duration.Companion.milliseconds
-
-private fun uriScheme(value: String): String? = Regex("^([A-Za-z][A-Za-z0-9+.-]*):").find(value)?.groupValues?.get(1)
-
-internal suspend fun resolveSongByVideoIdOrFallback(
-    videoId: String?,
-    metadataLookup: suspend (String) -> SongItem?,
-    fallback: suspend () -> SongItem?,
-): SongItem? {
-    if (videoId != null) metadataLookup(videoId)?.let { return it }
-    return fallback()
-}
 
 class PlaylistImportManager(
     private val database: MusicDatabase,
     private val repository: YouTubeRepository,
 ) {
+    sealed interface TrackResolution {
+        val track: CsvTrack
+
+        class Matched(
+            override val track: CsvTrack,
+            val song: SongItem,
+        ) : TrackResolution
+
+        class Unmatched(
+            override val track: CsvTrack,
+        ) : TrackResolution
+
+        class Failed(
+            override val track: CsvTrack,
+            val errorKey: ImportErrorKey,
+        ) : TrackResolution
+
+        val isSearchLimited: Boolean get() = (this as? Failed)?.errorKey == ImportErrorKey.SearchLimited
+    }
+
+    class Resolution internal constructor(
+        val outcomes: List<TrackResolution>,
+        internal val session: PlaybackTrackingSession,
+    ) {
+        val matches = outcomes.mapNotNull { if (it is TrackResolution.Matched) it.track to it.song else null }
+        val unresolved get() = outcomes.mapNotNull { if (it is TrackResolution.Matched) null else it.track }
+        val unmatched get() = outcomes.mapNotNull { (it as? TrackResolution.Unmatched)?.track }
+        val failed get() = outcomes.mapNotNull { (it as? TrackResolution.Failed)?.track }
+        val hasFailures get() = outcomes.any { it is TrackResolution.Failed }
+
+        /** YouTube refused searches until the pauses ran out, so another import can find more. */
+        val searchLimited get() = outcomes.any(TrackResolution::isSearchLimited)
+
+        /** Why nothing could be imported, once [matches] is empty. */
+        val errorKey: ImportErrorKey
+            get() =
+                when {
+                    searchLimited -> ImportErrorKey.SearchLimited
+                    hasFailures -> ImportErrorKey.ResolutionFailed
+                    else -> ImportErrorKey.NoLibraryMatches
+                }
+    }
+
+    private class Limiters(
+        onPaused: (Boolean) -> Unit,
+    ) {
+        // One of them can still be waiting when the other one continues.
+        val search: SearchLimiter = searchLimits.forImport { onPaused(paused) }
+        val lookup: SearchLimiter = lookupLimits.forImport { onPaused(paused) }
+        val paused: Boolean get() = search.paused || lookup.paused
+    }
+
     suspend fun resolveImportTracks(
         tracks: List<CsvTrack>,
         destination: Destination?,
         provider: ImportSourceType?,
+        onSearchPaused: (Boolean) -> Unit = {},
         onProgress: (resolved: Int, total: Int, currentTrack: CsvTrack?) -> Unit = { _, _, _ -> },
-    ): List<Pair<CsvTrack, SongItem>> =
+    ): Resolution =
         coroutineScope {
             if (tracks.size > MAX_PLAYLIST_TRACKS) throw ImportException(ImportErrorKey.TooManyTracks)
-            val importTracks = tracks
+            val limiters = Limiters(onSearchPaused)
+            val session = repository.playbackTrackingSession()
             val playlist = (destination as? Destination.EXISTING)?.playlist
             val cached =
                 if (playlist != null && provider != null) {
@@ -88,54 +129,65 @@ class PlaylistImportManager(
             val progressMutex = Mutex()
             var completed = 0
             var nextIndex = 0
-            val results = arrayOfNulls<Pair<CsvTrack, SongItem>>(importTracks.size)
-            List(minOf(RESOLVE_CONCURRENCY, importTracks.size)) {
+            val results = arrayOfNulls<TrackResolution>(tracks.size)
+            List(minOf(RESOLVE_CONCURRENCY, tracks.size)) {
                 async {
                     while (true) {
                         ensureActive()
                         val index = progressMutex.withLock { nextIndex++ }
-                        if (index >= importTracks.size) break
-                        val track = importTracks[index]
-                        val cachedSong =
-                            cached[track.matchKey()]?.takeIf {
-                                track.isResolvedLocalReference || track.videoId == it.id || bestTrackMatch(track, listOf(it)) != null
-                            }
-                        val song = cachedSong ?: resolveTrack(track, provider)
-                        results[index] =
-                            song?.let {
-                                val customTitle = track.customTitle?.takeIf(String::isNotBlank)
-                                track to
-                                    if (customTitle == null) {
-                                        it
-                                    } else {
-                                        it.copy(
-                                            title = customTitle,
-                                            customTitle = customTitle,
-                                            canonicalTitle = it.canonicalTitle ?: it.title,
-                                        )
-                                    }
-                            }
+                        if (index >= tracks.size) break
+                        repository.checkPlaylistSession(session)
+                        val track = tracks[index]
+                        results[index] = resolveOccurrence(track, cached[track.matchKey()], limiters)
                         progressMutex.withLock {
                             completed++
-                            onProgress(completed, importTracks.size, track)
+                            onProgress(completed, tracks.size, track)
+                            // A lookup that was already on its way can finish during a pause.
+                            if (limiters.paused) onSearchPaused(true)
                         }
                     }
                 }
             }.awaitAll()
-            results.filterNotNull()
+            repository.checkPlaylistSession(session)
+            Resolution(results.requireNoNulls().asList(), session)
         }
+
+    private suspend fun resolveOccurrence(
+        track: CsvTrack,
+        cached: SongItem?,
+        limiters: Limiters,
+    ): TrackResolution {
+        val song =
+            try {
+                resolveTrack(track, cached, limiters) ?: return TrackResolution.Unmatched(track)
+            } catch (error: ImportException) {
+                if (error.errorKey != ImportErrorKey.ResolutionFailed && error.errorKey != ImportErrorKey.SearchLimited) throw error
+                // A failed request is different from a successful lookup with no recording.
+                track.videoId?.let { repository.getOfflineSongForImport(it) } ?: return TrackResolution.Failed(track, error.errorKey)
+            }
+        val customTitle = track.customTitle?.takeIf(String::isNotBlank)
+        val selected =
+            if (customTitle == null) {
+                song
+            } else {
+                song.copy(title = customTitle, customTitle = customTitle, canonicalTitle = song.canonicalTitle ?: song.title)
+            }
+        return TrackResolution.Matched(track, selected)
+    }
 
     suspend fun importResolvedTracks(
         name: String,
-        matches: List<Pair<CsvTrack, SongItem>>,
+        resolution: Resolution,
         destination: Destination,
         provider: ImportSourceType?,
         sourceYouTubePlaylistId: String? = null,
         coverUrl: String? = null,
         onProgress: (imported: Int, total: Int, currentSong: SongItem?) -> Unit = { _, _, _ -> },
     ): Result<ImportResult> {
+        repository.checkPlaylistSession(resolution.session)
+        val matches = resolution.matches
         val songs = matches.map { it.second }
-        val result = importVerbose(name, songs, destination, sourceYouTubePlaylistId, coverUrl, onProgress)
+        val result = importVerbose(name, songs, destination, sourceYouTubePlaylistId, coverUrl, resolution.session, onProgress)
         val playlist = result.getOrNull()?.playlist ?: (result.exceptionOrNull() as? IncompleteImportException)?.playlist
         if (provider != null && playlist != null) {
             val importedIds = database.dao().playlistSongMaps(playlist.id, 0).mapTo(mutableSetOf()) { it.songId }
@@ -221,6 +273,7 @@ class PlaylistImportManager(
         destination: Destination,
         sourceYouTubePlaylistId: String? = null,
         coverUrl: String? = null,
+        session: PlaybackTrackingSession = repository.playbackTrackingSession(),
         onProgress: (imported: Int, total: Int, currentSong: SongItem?) -> Unit = { _, _, _ -> },
     ): Result<ImportResult> {
         val importSongs = if (destination == Destination.Favorites) songs.distinctBy { it.id } else songs
@@ -246,11 +299,11 @@ class PlaylistImportManager(
                         isLocal = true,
                     )
                 resumablePlaylist = playlist
-                SongLikeState.activateCurrentAccount()
-                val account = Settings.shared.likedSongsOrderAccount
+                val account = SongLikeState.activateCurrentAccount()
+                val voteSession = SongLikeState.voteSession(repository, account)
                 return SongLikeState.withImportVoteSync {
-                    SongLikeState.activateCurrentAccount()
-                    if (Settings.shared.likedSongsOrderAccount != account) throw CancellationException("YouTube account changed")
+                    val appendLikes = SongLikeState.captureLikeImporter()
+                    if (SongLikeState.activateCurrentAccount() != account) throw CancellationException("YouTube account changed")
                     val songsToLike = importSongs.filterNot { SongLikeState.isLiked(it.id) }
 
                     val persistedLikes = mutableListOf<SongItem>()
@@ -272,10 +325,9 @@ class PlaylistImportManager(
                         }
                         val remoteSongs = songsToLike.filterNot(SongItem::isLocal)
                         val remoteById = remoteSongs.associateBy(SongItem::id)
-                        SongLikeState.activateCurrentAccount()
-                        if (Settings.shared.likedSongsOrderAccount != account) throw CancellationException("YouTube account changed")
+                        if (SongLikeState.activateCurrentAccount() != account) throw CancellationException("YouTube account changed")
                         val voteResult =
-                            repository.likeVideos(remoteSongs.map(SongItem::id)) { id ->
+                            repository.likeVideos(remoteSongs.map(SongItem::id), voteSession) { id ->
                                 remoteById[id]?.let { persistLikedSong(it) }
                             }
                         if (!voteResult.authenticated) remoteSongs.forEach { persistLikedSong(it) }
@@ -288,12 +340,11 @@ class PlaylistImportManager(
                         }
                         Result.success(ImportResult(playlist, importedSongCount))
                     } finally {
-                        SongLikeState.appendLikes(persistedLikes, account)
+                        appendLikes(persistedLikes)
                     }
                 }
             }
 
-            val session = repository.playbackTrackingSession()
             val firstThumbnail = importSongs.firstOrNull { !it.thumbnail.isNullOrBlank() }?.thumbnail
             var playlist =
                 when (destination) {
@@ -311,6 +362,7 @@ class PlaylistImportManager(
                     }
 
                     Destination.NewSynced -> {
+                        repository.checkPlaylistSession(session)
                         val remoteId = repository.createPlaylist(name).getOrThrow().removePrefix("VL")
                         createdRemotePlaylistId = remoteId
                         PlaylistEntity(
@@ -477,7 +529,8 @@ class PlaylistImportManager(
 
     private suspend fun resolveTrack(
         track: CsvTrack,
-        provider: ImportSourceType?,
+        cached: SongItem?,
+        limiters: Limiters,
     ): SongItem? {
         if (track.isResolvedLocalReference) {
             val uri = track.directReference ?: return null
@@ -495,39 +548,27 @@ class PlaylistImportManager(
                 isLocal = true,
             )
         }
-        val searchQueries = resolutionSearchQueries(track, provider)
-        if (searchQueries.isEmpty()) return null
-        repeat(RESOLVE_RETRIES) { attempt ->
-            try {
-                return resolveSongByVideoIdOrFallback(
-                    track.videoId,
-                    metadataLookup = { videoId -> repository.getSongMetadata(videoId) },
-                ) {
-                    for (searchQuery in searchQueries) {
-                        val match =
-                            bestTrackMatch(
-                                track,
-                                repository
-                                    .searchFiltered(
-                                        searchQuery,
-                                        SearchFilter.SONG,
-                                        allowOfflineFallback = false,
-                                    ).items
-                                    .filterIsInstance<SongItem>(),
-                            )
-                        if (match != null) return@resolveSongByVideoIdOrFallback match
-                    }
-                    null
-                }
-            } catch (error: CancellationException) {
-                throw error
-            } catch (error: Exception) {
-                if (!shouldRetryTrackResolution(attempt)) throw ImportException(ImportErrorKey.ResolutionFailed, error)
-                delay((RESOLVE_RETRY_DELAY_MILLIS * (attempt + 1)).milliseconds)
-            }
-        }
-        return null
+        if (track.videoId == null) return recentMatches.getOrFind(track, cached?.id) { findTrack(track, cached, limiters) }
+        return findTrack(track, cached, limiters)
     }
+
+    private suspend fun findTrack(
+        track: CsvTrack,
+        cached: SongItem?,
+        limiters: Limiters,
+    ): SongItem? =
+        matchPlaylistTrack(
+            source = track,
+            cached = cached,
+            lookup = { id -> limiters.lookup.run { repository.getSongMetadataForImport(id) } },
+            search = { query ->
+                limiters.search.run {
+                    val page = repository.searchFiltered(query, SearchFilter.SONG, allowOfflineFallback = false)
+                    if (page.onlineSearchFailed) throw ImportException(ImportErrorKey.ResolutionFailed)
+                    page.items.filterIsInstance<SongItem>()
+                }
+            },
+        )
 
     private suspend fun remoteSongCounts(playlistId: String): Map<String, Int> {
         val counts = mutableMapOf<String, Int>()
@@ -573,15 +614,7 @@ class PlaylistImportManager(
         if (dao.checkInPlaylist(playlist.id, song.id) >= occurrence) return false
         if (existing == null) {
             dao.upsert(song.toEntity())
-            song.artists.forEachIndexed { artistIndex, artist ->
-                val artistId = artist.id ?: ArtistEntity.generateArtistId()
-                if (dao.getArtistById(artistId) == null) {
-                    dao.upsert(
-                        ArtistEntity(id = artistId, name = artist.name, thumbnailUrl = artist.thumbnail, isLocal = artist.id == null),
-                    )
-                }
-                dao.upsert(SongArtistMap(song.id, artistId, artistIndex))
-            }
+            storeMissingArtists(song)
         }
         dao.insert(
             PlaylistSongMap(
@@ -632,14 +665,19 @@ class PlaylistImportManager(
                 likedDate = now,
             )
         dao.upsert(entity)
-        song.artists.forEachIndexed { artistIndex, artist ->
+        storeMissingArtists(song)
+    }
+
+    private suspend fun storeMissingArtists(song: SongItem) {
+        val dao = database.dao()
+        song.artists.forEachIndexed { index, artist ->
             val artistId = artist.id ?: ArtistEntity.generateArtistId()
             if (dao.getArtistById(artistId) == null) {
                 dao.upsert(
                     ArtistEntity(id = artistId, name = artist.name, thumbnailUrl = artist.thumbnail, isLocal = artist.id == null),
                 )
             }
-            dao.upsert(SongArtistMap(song.id, artistId, artistIndex))
+            dao.upsert(SongArtistMap(song.id, artistId, index))
         }
     }
 
@@ -683,19 +721,35 @@ class PlaylistImportManager(
         val isResolvedLocalReference: Boolean = false,
         val album: String = "",
         val durationSeconds: Long? = null,
+        val isExplicit: Boolean? = null,
         val customTitle: String? = null,
-    )
+        val searchAllowed: Boolean = true,
+    ) {
+        internal val titleIsReference: Boolean
+            get() =
+                title == directReference ||
+                    UniversalPlaylistParser.isReferenceTitle(
+                        title,
+                        artist.isNotBlank() && (directReference == null || !isLocalReference(directReference)),
+                    )
+
+        val canSearchByMetadata: Boolean
+            get() =
+                searchAllowed && title.isNotBlank() && !titleIsReference &&
+                    (directReference == null || (artist.isNotBlank() && !isLocalReference(directReference)))
+    }
 
     companion object {
+        /** YouTube limits searches by network address, so every import shares what the last one learned. */
+        private val searchLimits = SearchLimits()
+        private val lookupLimits = SearchLimits()
+        private val recentMatches = RecentMatches()
+
         const val MAX_CSV_CHARACTERS = 50 * 1024 * 1024
         const val MAX_PLAYLIST_TRACKS = 100_000
         private const val RESOLVE_CONCURRENCY = 4
-        private const val RESOLVE_RETRIES = 3
-        private const val RESOLVE_RETRY_DELAY_MILLIS = 500L
         private const val REMOTE_ADD_RETRIES = 2
         private const val REMOTE_ADD_RETRY_DELAY_MILLIS = 500L
-
-        internal fun shouldRetryTrackResolution(attempt: Int): Boolean = attempt < RESOLVE_RETRIES - 1
 
         internal fun shouldRetryRemoteAdd(
             attempt: Int,
@@ -723,72 +777,6 @@ class PlaylistImportManager(
             return scheme == null || scheme.equals("file", ignoreCase = true)
         }
 
-        private val FEATURE_CREDIT =
-            Regex("""\s*[(\[](?:feat\.?|ft\.?|featuring|with)\s[^)\]]*[)\]]|\s+(?:feat\.?|ft\.?|featuring)\s.*$""", RegexOption.IGNORE_CASE)
-
-        private val ARTIST_CREDIT_SEPARATOR =
-            Regex("""\s*(?:,|&|\+|/|;|\b(?:featuring|feat|ft|with|vs|and|x)\b\.?)\s*""", RegexOption.IGNORE_CASE)
-
-        internal fun bestTrackMatch(
-            track: CsvTrack,
-            candidates: List<SongItem>,
-        ): SongItem? {
-            fun normalized(value: String): String = value.lowercase().filter(Char::isLetterOrDigit)
-
-            // YouTube Music titles credit guests ("Starboy (feat. Daft Punk)") that Spotify lists as co-artists.
-            fun normalizedTitle(value: String): String = normalized(value.replace(FEATURE_CREDIT, ""))
-            val title = normalizedTitle(track.title)
-            if (title.isEmpty()) return null
-
-            fun normalizedArtist(value: String): String = value.split(ARTIST_CREDIT_SEPARATOR).joinToString(",") { normalized(it) }
-            val artist = normalized(track.artist)
-            val sourceArtists = ",${normalizedArtist(track.artist)},"
-            val album = normalized(track.album)
-            return candidates
-                .filter { song ->
-                    normalizedTitle(song.title) == title &&
-                        (
-                            artist.isEmpty() || normalized(song.artists.joinToString { it.name }) == artist ||
-                                track.artist.split(',').any { sourceArtist ->
-                                    song.artists.any { normalized(it.name) == normalized(sourceArtist) }
-                                } ||
-                                // Preserve commas within names without matching substrings of other artists.
-                                song.artists.any {
-                                    normalized(it.name).length >= 3 && ",${normalizedArtist(it.name)}," in sourceArtists
-                                }
-                        ) &&
-                        (
-                            track.durationSeconds == null || song.duration == null ||
-                                abs(track.durationSeconds - song.duration) <= 5
-                        )
-                }.sortedWith(
-                    compareByDescending<SongItem> { album.isNotEmpty() && normalized(it.album?.name.orEmpty()) == album }
-                        .thenBy { song ->
-                            track.durationSeconds?.let { duration -> song.duration?.let { abs(duration - it) } } ?: Long.MAX_VALUE
-                        },
-                ).firstOrNull()
-        }
-
-        internal fun resolutionSearchQuery(track: CsvTrack): String? {
-            if (
-                track.directReference != null &&
-                (isLocalReference(track.directReference) || track.title.isBlank() || track.artist.isBlank())
-            ) {
-                return null
-            }
-            return listOf(track.title, track.artist, track.album).filter(String::isNotBlank).joinToString(" ")
-        }
-
-        internal fun resolutionSearchQueries(
-            track: CsvTrack,
-            provider: ImportSourceType?,
-        ): List<String> {
-            val primary = resolutionSearchQuery(track) ?: return emptyList()
-            if (provider != ImportSourceType.SPOTIFY || track.album.isBlank()) return listOf(primary)
-            val withoutAlbum = listOf(track.title, track.artist).filter(String::isNotBlank).joinToString(" ")
-            return listOf(primary, withoutAlbum).distinct()
-        }
-
         fun parseCsv(
             text: String,
             resolveLocalReference: (String) -> String? = { null },
@@ -798,23 +786,3 @@ class PlaylistImportManager(
         }
     }
 }
-
-private fun SongItem.toEntity() =
-    SongEntity(
-        id = id,
-        title = canonicalTitle ?: title,
-        customTitle = customTitle,
-        duration = duration?.toInt() ?: -1,
-        thumbnailUrl = thumbnail,
-        albumId = album?.id,
-        albumName = album?.name,
-        explicit = isExplicit,
-        explicitness = artworkExplicitness,
-        libraryAddToken = libraryAddToken,
-        libraryRemoveToken = libraryRemoveToken,
-        isUploaded = isUploaded,
-        isLocal = isLocal,
-        uploadEntityId = uploadEntityId,
-        isVideo = isVideoType(musicVideoType),
-        isEpisode = musicVideoType == "MUSIC_VIDEO_TYPE_PODCAST_EPISODE",
-    )

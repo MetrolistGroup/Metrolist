@@ -75,12 +75,6 @@ internal class IosAudioTapState(
                 configuration = it
             }
         }
-    private val pitchJob =
-        scope.launch {
-            pitch.collect { value ->
-                if (value != 1f) ensurePitchUnitAsync()
-            }
-        }
     private val pitchUnitLock = SynchronizedObject()
     private var prepared = false
     private var preparedGeneration = 0L
@@ -101,6 +95,14 @@ internal class IosAudioTapState(
     @Volatile var pitchUnit: IosPitchAudioUnit? = null
 
     @Volatile var pitchUnitFailed = false
+
+    // The first pitch emission can run before the constructor returns.
+    private val pitchJob =
+        scope.launch {
+            pitch.collect { value ->
+                if (value != 1f) ensurePitchUnitAsync()
+            }
+        }
 
     fun currentConfiguration() = configuration
 

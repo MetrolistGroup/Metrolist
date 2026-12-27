@@ -13,10 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 
 internal fun containsAndroidInaccessibleReference(tracks: List<PlaylistImportManager.CsvTrack>): Boolean =
-    tracks.any {
-        it.directReference?.let(PlaylistImportManager::isLocalReference) == true ||
-            (it.directReference != null && (it.title.isBlank() || it.artist.isBlank()))
-    }
+    tracks.any { it.directReference?.let(PlaylistImportManager::isLocalReference) == true }
 
 suspend fun readPlaylistFile(
     context: Context,

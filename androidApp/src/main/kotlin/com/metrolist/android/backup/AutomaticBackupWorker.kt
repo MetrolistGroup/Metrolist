@@ -9,10 +9,14 @@ import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
 import androidx.work.WorkerParameters
 import androidx.work.workDataOf
+import com.metrolist.android.App
 import com.metrolist.shared.backup.AutoBackupFrequency
 import com.metrolist.shared.backup.defaultBackupFilename
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.settings.Settings
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import org.koin.core.context.GlobalContext
@@ -23,7 +27,24 @@ class AutomaticBackupWorker(
     context: Context,
     parameters: WorkerParameters,
 ) : CoroutineWorker(context, parameters) {
-    override suspend fun doWork(): Result = backupMutex.withLock { doWorkLocked() }
+    override suspend fun doWork(): Result {
+        if (!inputData.getBoolean(PRUNE_ONLY_KEY, false) && !awaitStartup()) return Result.retry()
+        return backupMutex.withLock { doWorkLocked() }
+    }
+
+    // A scheduled run can start the process; settings and Koin are prepared off the main thread. Crash recovery skips
+    // startup, so it never completes, and a failed startup cancels it. Both retry later without holding the mutex.
+    private suspend fun awaitStartup(): Boolean {
+        val app = applicationContext as App
+        if (app.recovery.isRecovering) return false
+        return try {
+            app.startup.await()
+            true
+        } catch (error: CancellationException) {
+            currentCoroutineContext().ensureActive()
+            false
+        }
+    }
 
     private suspend fun doWorkLocked(): Result {
         if (inputData.getBoolean(PRUNE_ONLY_KEY, false)) {

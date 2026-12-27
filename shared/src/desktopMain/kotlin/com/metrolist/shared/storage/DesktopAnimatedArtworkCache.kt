@@ -59,32 +59,44 @@ class DesktopAnimatedArtworkCache internal constructor(
     internal fun shutdown() = cache.shutdown()
 
     companion object {
-        private val instance by lazy {
-            val home = File(System.getProperty("user.home"))
-            val directory =
-                when {
-                    PortableMode.directory != null -> {
-                        File(XdgUtils.getXdgDataHome(), "metrolist")
-                    }
+        private val instanceDelegate =
+            lazy {
+                val home = File(System.getProperty("user.home"))
+                val directory =
+                    when {
+                        PortableMode.directory != null -> {
+                            File(XdgUtils.getXdgDataHome(), "metrolist")
+                        }
 
-                    System.getProperty("os.name").startsWith("Windows", ignoreCase = true) -> {
-                        File(
-                            System.getenv("LOCALAPPDATA")?.takeIf(String::isNotBlank)?.let(::File) ?: File(home, "AppData/Local"),
-                            "Metrolist",
-                        )
-                    }
+                        System.getProperty("os.name").startsWith("Windows", ignoreCase = true) -> {
+                            File(
+                                System.getenv("LOCALAPPDATA")?.takeIf(String::isNotBlank)?.let(::File) ?: File(home, "AppData/Local"),
+                                "Metrolist",
+                            )
+                        }
 
-                    System.getProperty("os.name").startsWith("Mac", ignoreCase = true) -> {
-                        File(home, "Library/Application Support/Metrolist")
-                    }
+                        System.getProperty("os.name").startsWith("Mac", ignoreCase = true) -> {
+                            File(home, "Library/Application Support/Metrolist")
+                        }
 
-                    else -> {
-                        File(XdgUtils.getXdgDataHome(), "metrolist")
+                        else -> {
+                            File(XdgUtils.getXdgDataHome(), "metrolist")
+                        }
                     }
-                }
-            DesktopAnimatedArtworkCache(File(directory, "animated_artwork_cache"), Settings.shared.animatedArtworkCacheSize * 1024L * 1024)
-        }
+                DesktopAnimatedArtworkCache(
+                    File(directory, "animated_artwork_cache"),
+                    Settings.shared.animatedArtworkCacheSize * 1024L * 1024,
+                )
+            }
+
+        private val instance by instanceDelegate
 
         fun get(): DesktopAnimatedArtworkCache = instance.also { it.resize(Settings.shared.animatedArtworkCacheSize * 1024L * 1024) }
+
+        fun shutdownIfInitialized() {
+            if (instanceDelegate.isInitialized()) {
+                instance.shutdown()
+            }
+        }
     }
 }

@@ -327,12 +327,55 @@ internal class LyricsSyncEngine(
         isWordByWord: Boolean,
         forceScroll: Boolean = false,
         seekGeneration: Int? = null,
-    ): LyricsSyncSnapshot =
-        if (activeByRealTiming) {
-            updateByRealTiming(currentTimeMs, shouldFollowPlayback, isWordByWord, forceScroll, seekGeneration)
-        } else {
-            updateByLookAhead(currentTimeMs, shouldFollowPlayback, isWordByWord, forceScroll, seekGeneration)
+    ): LyricsSyncSnapshot {
+        if (items.isEmpty()) {
+            return LyricsSyncSnapshot(
+                playbackListIndex = -1,
+                primaryLineIndex = -1,
+                lastActiveGroupEndListIndex = 0,
+                activeLineIndices = emptyList(),
+                scrollLookAheadMs = -DEFAULT_SUGGESTED_LINE_OFFSET_MS,
+                scrollDurationMs = calculateScrollDuration(calculateAppleScrollDuration(DEFAULT_APPLE_SCROLL_DURATION_MS)),
+                scrollGapT = null,
+                isSeek = false,
+            )
         }
+
+        val existing = cachedSnapshot
+        if (!forceScroll &&
+            existing != null &&
+            currentTimeMs == lastHighlightTime &&
+            seekGeneration == lastSeekGeneration &&
+            shouldFollowPlayback == lastShouldFollow &&
+            isWordByWord == lastWordByWord
+        ) {
+            return existing
+        }
+
+        val isInitial = lastHighlightTime == Long.MIN_VALUE
+        val timeDelta = if (isInitial) 0L else currentTimeMs - lastHighlightTime
+        val isBackwardSeek = !isInitial && (-timeDelta) > BACKWARD_SEEK_THRESHOLD_MS
+        val isForwardJump = !isInitial && timeDelta > FORWARD_SEEK_THRESHOLD_MS
+        val isSeek =
+            !isInitial &&
+                if (seekGeneration != null) {
+                    lastSeekGeneration != seekGeneration
+                } else {
+                    isBackwardSeek || isForwardJump
+                }
+        lastSeekGeneration = seekGeneration
+        val isReset = forceScroll || isInitial || isSeek
+
+        lastHighlightTime = currentTimeMs
+        lastShouldFollow = shouldFollowPlayback
+        lastWordByWord = isWordByWord
+
+        return if (activeByRealTiming) {
+            updateByRealTiming(currentTimeMs, shouldFollowPlayback, isWordByWord, isSeek, isReset)
+        } else {
+            updateByLookAhead(currentTimeMs, shouldFollowPlayback, isWordByWord, isSeek, isReset)
+        }
+    }
 
     private fun wordScrollLeadMs(gapMs: Long): Long {
         val gap = gapMs.coerceIn(SCROLL_LEAD_GAP_MIN_MS, SCROLL_LEAD_GAP_MAX_MS)
@@ -385,51 +428,9 @@ internal class LyricsSyncEngine(
         currentTimeMs: Long,
         shouldFollowPlayback: Boolean,
         isWordByWord: Boolean,
-        forceScroll: Boolean = false,
-        seekGeneration: Int? = null,
+        isSeek: Boolean,
+        isReset: Boolean,
     ): LyricsSyncSnapshot {
-        if (items.isEmpty()) {
-            return LyricsSyncSnapshot(
-                playbackListIndex = -1,
-                primaryLineIndex = -1,
-                lastActiveGroupEndListIndex = 0,
-                activeLineIndices = emptyList(),
-                scrollLookAheadMs = -DEFAULT_SUGGESTED_LINE_OFFSET_MS,
-                scrollDurationMs = calculateScrollDuration(calculateAppleScrollDuration(DEFAULT_APPLE_SCROLL_DURATION_MS)),
-                scrollGapT = null,
-                isSeek = false,
-            )
-        }
-
-        val existing = cachedSnapshot
-        if (!forceScroll &&
-            existing != null &&
-            currentTimeMs == lastHighlightTime &&
-            seekGeneration == lastSeekGeneration &&
-            shouldFollowPlayback == lastShouldFollow &&
-            isWordByWord == lastWordByWord
-        ) {
-            return existing
-        }
-
-        val isInitial = lastHighlightTime == Long.MIN_VALUE
-        val timeDelta = if (isInitial) 0L else currentTimeMs - lastHighlightTime
-        val isBackwardSeek = !isInitial && (-timeDelta) > BACKWARD_SEEK_THRESHOLD_MS
-        val isForwardJump = !isInitial && timeDelta > FORWARD_SEEK_THRESHOLD_MS
-        val isSeek =
-            !isInitial &&
-                if (seekGeneration != null) {
-                    lastSeekGeneration != seekGeneration
-                } else {
-                    isBackwardSeek || isForwardJump
-                }
-        lastSeekGeneration = seekGeneration
-        val isReset = forceScroll || isInitial || isSeek
-
-        lastHighlightTime = currentTimeMs
-        lastShouldFollow = shouldFollowPlayback
-        lastWordByWord = isWordByWord
-
         if (isReset) {
             suggestedLineOffsetMs = if (isWordByWord) initialLineOffsetMs(currentTimeMs) else DEFAULT_SUGGESTED_LINE_OFFSET_MS
             transientLineAdjustmentMs = 0L
@@ -743,51 +744,9 @@ internal class LyricsSyncEngine(
         currentTimeMs: Long,
         shouldFollowPlayback: Boolean,
         isWordByWord: Boolean,
-        forceScroll: Boolean = false,
-        seekGeneration: Int? = null,
+        isSeek: Boolean,
+        isReset: Boolean,
     ): LyricsSyncSnapshot {
-        if (items.isEmpty()) {
-            return LyricsSyncSnapshot(
-                playbackListIndex = -1,
-                primaryLineIndex = -1,
-                lastActiveGroupEndListIndex = 0,
-                activeLineIndices = emptyList(),
-                scrollLookAheadMs = -DEFAULT_SUGGESTED_LINE_OFFSET_MS,
-                scrollDurationMs = calculateScrollDuration(calculateAppleScrollDuration(DEFAULT_APPLE_SCROLL_DURATION_MS)),
-                scrollGapT = null,
-                isSeek = false,
-            )
-        }
-
-        val existing = cachedSnapshot
-        if (!forceScroll &&
-            existing != null &&
-            currentTimeMs == lastHighlightTime &&
-            seekGeneration == lastSeekGeneration &&
-            shouldFollowPlayback == lastShouldFollow &&
-            isWordByWord == lastWordByWord
-        ) {
-            return existing
-        }
-
-        val isInitial = lastHighlightTime == Long.MIN_VALUE
-        val timeDelta = if (isInitial) 0L else currentTimeMs - lastHighlightTime
-        val isBackwardSeek = !isInitial && (-timeDelta) > BACKWARD_SEEK_THRESHOLD_MS
-        val isForwardJump = !isInitial && timeDelta > FORWARD_SEEK_THRESHOLD_MS
-        val isSeek =
-            !isInitial &&
-                if (seekGeneration != null) {
-                    lastSeekGeneration != seekGeneration
-                } else {
-                    isBackwardSeek || isForwardJump
-                }
-        lastSeekGeneration = seekGeneration
-        val isReset = forceScroll || isInitial || isSeek
-
-        lastHighlightTime = currentTimeMs
-        lastShouldFollow = shouldFollowPlayback
-        lastWordByWord = isWordByWord
-
         if (isReset) {
             suggestedLineOffsetMs = DEFAULT_SUGGESTED_LINE_OFFSET_MS
             appleScrollDurationMs = DEFAULT_APPLE_SCROLL_DURATION_MS

@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -31,6 +32,7 @@ import androidx.compose.ui.graphics.drawscope.CanvasDrawScope
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.nativeCanvas
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.IntOffset
@@ -38,6 +40,8 @@ import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import coil3.BitmapImage
 import com.metrolist.shared.ui.utils.toImageBitmap
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import kotlin.math.cos
 import kotlin.math.max
 import kotlin.math.roundToInt
@@ -392,6 +396,22 @@ private class AndroidLiquidRenderer {
     private var cache: AndroidLiquidBlurCache? = null
     private val shader = if (Build.VERSION.SDK_INT >= 33) ArtworkShaderRenderer() else null
 
+    val textureVersion: Int
+        get() = if (Build.VERSION.SDK_INT >= 33) shader?.textureVersion ?: 0 else 0
+
+    suspend fun prepareTexture(bitmap: Bitmap) {
+        if (Build.VERSION.SDK_INT < 33) return
+        val shaderRenderer = shader ?: return
+        if (!shaderRenderer.available || bitmap.isRecycled || bitmap.width <= 0 || bitmap.height <= 0) return
+        if (shaderRenderer.hasTexture(bitmap, LIQUID_SHADER_BLUR_RADIUS, liquid = true)) return
+        val built =
+            withContext(Dispatchers.Default) {
+                val software = toSoftwareBitmap(bitmap)
+                buildBlurredShader(software, LIQUID_SHADER_BLUR_RADIUS, liquid = true)
+            }
+        shaderRenderer.putTexture(bitmap, LIQUID_SHADER_BLUR_RADIUS, liquid = true, bitmapShader = built)
+    }
+
     fun draw(
         scope: DrawScope,
         activeBitmap: Bitmap,
@@ -403,7 +423,14 @@ private class AndroidLiquidRenderer {
         val height = scope.size.height
         if (width <= 0f || height <= 0f) return
 
-        if (Build.VERSION.SDK_INT >= 33 && shader?.draw(scope, activeBitmap, previousBitmap, crossfadeAlpha, rotationTimeMs) == true) return
+        if (Build.VERSION.SDK_INT >= 33 && shader?.available == true) {
+            if (shader.draw(scope, activeBitmap, previousBitmap, crossfadeAlpha, rotationTimeMs)) return
+            // Shader is still available while its first background texture prepares; avoid UI-thread CPU blur.
+            if (shader.available) {
+                scope.drawRect(Color(SCRIM_COLOR_1))
+                return
+            }
+        }
 
         val maxTargetDim = 128f
         val aspect = width / height
@@ -492,6 +519,13 @@ internal actual fun PlatformLiquidBackgroundCanvas(
     val activeBitmap = remember(activeArt) { layerArtToBitmap(activeArt) }
     val previousBitmap = remember(previousArt) { previousArt?.let { layerArtToBitmap(it) } }
 
+    LaunchedEffect(renderer, activeBitmap) {
+        renderer.prepareTexture(activeBitmap)
+    }
+    LaunchedEffect(renderer, previousBitmap) {
+        previousBitmap?.let { renderer.prepareTexture(it) }
+    }
+
     Canvas(
         modifier =
             modifier.fillMaxSize().drawWithContent {
@@ -499,6 +533,8 @@ internal actual fun PlatformLiquidBackgroundCanvas(
                 if (isLightTheme) drawRect(Color.White.copy(alpha = 0.6f))
             },
     ) {
+        // Read version so Canvas switches to the AGSL shader as soon as the texture is ready.
+        renderer.textureVersion
         renderer.draw(
             scope = this,
             activeBitmap = activeBitmap,
@@ -509,11 +545,77 @@ internal actual fun PlatformLiquidBackgroundCanvas(
     }
 }
 
+private const val LIQUID_SHADER_BLUR_RADIUS = 7
+
 private data class TextureKey(
     val image: Bitmap,
     val radius: Int,
     val liquid: Boolean,
 )
+
+private fun buildBlurredShader(
+    image: Bitmap,
+    radius: Int,
+    liquid: Boolean,
+): BitmapShader {
+    val pad = ARTWORK_TEXTURE_PADDING.toFloat()
+    val size = ARTWORK_TEXTURE_SIZE.toFloat()
+    if (image.width <= 64 && image.height <= 64) {
+        val w = image.width
+        val h = image.height
+        val blurredImage = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
+        val pixels = IntArray(w * h)
+        image.getPixels(pixels, 0, w, 0, 0, w, h)
+        blurArtworkPixels(pixels, w, h, 6, 6)
+        blurredImage.setPixels(pixels, 0, w, 0, 0, w, h)
+        return BitmapShader(blurredImage, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
+            setLocalMatrix(
+                Matrix().apply {
+                    setScale(size / w, size / h)
+                    postTranslate(pad, pad)
+                },
+            )
+            if (Build.VERSION.SDK_INT >= 33) setFilterMode(BitmapShader.FILTER_MODE_LINEAR)
+        }
+    }
+    val side = ARTWORK_TEXTURE_SIZE + ARTWORK_TEXTURE_PADDING * 2
+    val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
+    val canvas = AndroidCanvas(bitmap)
+    val layer = AndroidPaint(AndroidPaint.FILTER_BITMAP_FLAG)
+    if (liquid) layer.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(2.5f) })
+    if (liquid) {
+        canvas.drawBitmap(image, null, RectF(pad, pad, pad + size, pad + size), layer)
+    } else {
+        layer.shader =
+            BitmapShader(image, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
+                setLocalMatrix(
+                    Matrix().apply {
+                        setScale(size / image.width, size / image.height)
+                        postTranslate(pad, pad)
+                    },
+                )
+            }
+        canvas.drawPaint(layer)
+    }
+    val pixels = IntArray(side * side)
+    bitmap.getPixels(pixels, 0, side, 0, 0, side, side)
+    blurArtworkPixels(pixels, side, side, radius, (radius.toFloat() * image.height / image.width).roundToInt().coerceAtLeast(1))
+    bitmap.setPixels(pixels, 0, side, 0, 0, side, side)
+    return BitmapShader(
+        bitmap,
+        Shader.TileMode.CLAMP,
+        Shader.TileMode.CLAMP,
+    ).apply {
+        if (Build.VERSION.SDK_INT >= 33) setFilterMode(BitmapShader.FILTER_MODE_LINEAR)
+    }
+}
+
+private fun toSoftwareBitmap(bitmap: Bitmap): Bitmap =
+    if (Build.VERSION.SDK_INT >= 31 && bitmap.config == Bitmap.Config.HARDWARE) {
+        bitmap.copy(Bitmap.Config.ARGB_8888, false) ?: bitmap
+    } else {
+        bitmap
+    }
 
 @RequiresApi(33)
 private class ArtworkShaderRenderer {
@@ -522,75 +624,42 @@ private class ArtworkShaderRenderer {
         private set
     private val paint = AndroidPaint(AndroidPaint.ANTI_ALIAS_FLAG or AndroidPaint.FILTER_BITMAP_FLAG)
     private val textures = linkedMapOf<TextureKey, BitmapShader>()
+    private var lastTexture: BitmapShader? = null
+    private var lastRatio: Float = 1f
+    private var lastCropOverride: ArtworkCropRect? = null
+    var textureVersion by mutableIntStateOf(0)
+        private set
 
-    private fun texture(
+    fun hasTexture(
         image: Bitmap,
         radius: Int,
         liquid: Boolean,
-    ): BitmapShader {
+    ): Boolean = TextureKey(image, radius, liquid) in textures
+
+    fun putTexture(
+        image: Bitmap,
+        radius: Int,
+        liquid: Boolean,
+        bitmapShader: BitmapShader,
+        cropOverride: ArtworkCropRect? = null,
+    ) {
         val key = TextureKey(image, radius, liquid)
-        textures.remove(key)?.let {
-            textures[key] = it
-            return it
-        }
-        val pad = ARTWORK_TEXTURE_PADDING.toFloat()
-        val size = ARTWORK_TEXTURE_SIZE.toFloat()
-        if (image.width <= 64 && image.height <= 64) {
-            val pad = ARTWORK_TEXTURE_PADDING.toFloat()
-            val size = ARTWORK_TEXTURE_SIZE.toFloat()
-            val w = image.width
-            val h = image.height
-            val blurredImage = Bitmap.createBitmap(w, h, Bitmap.Config.ARGB_8888)
-            val pixels = IntArray(w * h)
-            image.getPixels(pixels, 0, w, 0, 0, w, h)
-            blurArtworkPixels(pixels, w, h, 6, 6)
-            blurredImage.setPixels(pixels, 0, w, 0, 0, w, h)
-            val fastShader =
-                BitmapShader(blurredImage, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
-                    setLocalMatrix(
-                        Matrix().apply {
-                            setScale(size / w, size / h)
-                            postTranslate(pad, pad)
-                        },
-                    )
-                    setFilterMode(BitmapShader.FILTER_MODE_LINEAR)
-                }
-            if (textures.size >= 4) textures.remove(textures.keys.first())
-            textures[key] = fastShader
-            return fastShader
-        }
-        val side = ARTWORK_TEXTURE_SIZE + ARTWORK_TEXTURE_PADDING * 2
-        val bitmap = Bitmap.createBitmap(side, side, Bitmap.Config.ARGB_8888)
-        val canvas = AndroidCanvas(bitmap)
-        val layer = AndroidPaint(AndroidPaint.FILTER_BITMAP_FLAG)
-        if (liquid) layer.colorFilter = ColorMatrixColorFilter(ColorMatrix().apply { setSaturation(2.5f) })
-        if (liquid) {
-            canvas.drawBitmap(image, null, RectF(pad, pad, pad + size, pad + size), layer)
-        } else {
-            layer.shader =
-                BitmapShader(image, Shader.TileMode.CLAMP, Shader.TileMode.CLAMP).apply {
-                    setLocalMatrix(
-                        Matrix().apply {
-                            setScale(size / image.width, size / image.height)
-                            postTranslate(pad, pad)
-                        },
-                    )
-                }
-            canvas.drawPaint(layer)
-        }
-        val pixels = IntArray(side * side)
-        bitmap.getPixels(pixels, 0, side, 0, 0, side, side)
-        blurArtworkPixels(pixels, side, side, radius, (radius.toFloat() * image.height / image.width).roundToInt().coerceAtLeast(1))
-        bitmap.setPixels(pixels, 0, side, 0, 0, side, side)
-        val result =
-            BitmapShader(
-                bitmap,
-                Shader.TileMode.CLAMP,
-                Shader.TileMode.CLAMP,
-            ).apply { setFilterMode(BitmapShader.FILTER_MODE_LINEAR) }
+        textures.remove(key)
         if (textures.size >= 4) textures.remove(textures.keys.first())
-        textures[key] = result
-        return result
+        textures[key] = bitmapShader
+        lastTexture = bitmapShader
+        if (image.height > 0) lastRatio = image.width.toFloat() / image.height
+        lastCropOverride = cropOverride
+        textureVersion++
+    }
+
+    private fun cachedTexture(
+        image: Bitmap,
+        radius: Int,
+        liquid: Boolean,
+    ): BitmapShader? {
+        val key = TextureKey(image, radius, liquid)
+        return textures.remove(key)?.also { textures[key] = it }
     }
 
     fun draw(
@@ -608,20 +677,39 @@ private class ArtworkShaderRenderer {
             val h = scope.size.height
             val ratio = active.width.toFloat() / active.height
             val crop = artworkCrop(w, h, ratio, style ?: ArtworkBackdropStyle(0f))
-            val radius = if (style == null) 7 else artworkBlurBucket(style.blurRadiusPx, crop[3])
-            val activeTexture = texture(active, radius, style == null)
+            val radius = if (style == null) LIQUID_SHADER_BLUR_RADIUS else artworkBlurBucket(style.blurRadiusPx, crop[3])
+            val cached = cachedTexture(active, radius, style == null)
+            val activeTexture = cached ?: lastTexture ?: return false
+            val activeRatio = if (cached != null) ratio else lastRatio
+            if (cached != null) {
+                lastTexture = cached
+                lastRatio = ratio
+                lastCropOverride = style?.cropOverride
+            }
+            val activeCrop =
+                if (cached != null) {
+                    crop
+                } else {
+                    artworkCrop(w, h, activeRatio, style?.copy(cropOverride = lastCropOverride) ?: ArtworkBackdropStyle(0f))
+                }
             val previousTexture =
-                previous?.let { texture(it, radius, style == null) } ?: activeTexture
+                previous?.let { cachedTexture(it, radius, style == null) } ?: activeTexture
+            val previousRatio =
+                if (previousTexture === activeTexture || previous == null) {
+                    activeRatio
+                } else {
+                    previous.width.toFloat() / previous.height
+                }
             shader.setInputShader("artwork", activeTexture)
             shader.setInputShader("previous", previousTexture)
             shader.setFloatUniform("viewport", w, h)
-            shader.setFloatUniform("ratios", ratio, previous?.let { it.width.toFloat() / it.height } ?: ratio)
+            shader.setFloatUniform("ratios", activeRatio, previousRatio)
             val angles = liquidRotationAngles(time)
             shader.setFloatUniform("cosines", cos(angles[0]), cos(angles[1]), cos(angles[2]))
             shader.setFloatUniform("sines", sin(angles[0]), sin(angles[1]), sin(angles[2]))
             shader.setFloatUniform("crossfade", if (previous == null) 1f else alpha)
             shader.setFloatUniform("liquid", if (style == null) 1f else 0f)
-            shader.setFloatUniform("crop", crop)
+            shader.setFloatUniform("crop", activeCrop)
             shader.setFloatUniform("treatment", style?.scrimAlpha ?: 0f, if (style?.lyricsGradient == true) 1f else 0f, 0f, 0f)
             shader.setFloatUniform("mirror", (style?.mirrorSeam ?: 0f) * h, (style?.mirrorFadeStart ?: 0f) * h)
             paint.shader = shader
@@ -641,21 +729,39 @@ internal actual fun PlatformArtworkBackgroundCanvas(
     style: ArtworkBackdropStyle,
 ) {
     val renderer = remember { if (Build.VERSION.SDK_INT >= 33) ArtworkShaderRenderer() else null }
-    val bitmap =
-        remember(artwork) {
-            artwork.asAndroidBitmap().let {
-                if (Build.VERSION.SDK_INT >= 31 &&
-                    it.config == Bitmap.Config.HARDWARE
-                ) {
-                    it.copy(Bitmap.Config.ARGB_8888, false)
-                } else {
-                    it
+    if (Build.VERSION.SDK_INT >= 33 && renderer?.available == true) {
+        val rawBitmap = remember(artwork) { artwork.asAndroidBitmap() }
+        var viewportSize by remember { mutableStateOf(IntSize.Zero) }
+        LaunchedEffect(renderer, rawBitmap, viewportSize, style) {
+            if (rawBitmap.isRecycled || viewportSize.width <= 0 || viewportSize.height <= 0 || rawBitmap.height <= 0) {
+                return@LaunchedEffect
+            }
+            val ratio = rawBitmap.width.toFloat() / rawBitmap.height
+            val crop = artworkCrop(viewportSize.width.toFloat(), viewportSize.height.toFloat(), ratio, style)
+            val radius = artworkBlurBucket(style.blurRadiusPx, crop[3])
+            if (renderer.hasTexture(rawBitmap, radius, liquid = false)) return@LaunchedEffect
+            val built =
+                withContext(Dispatchers.Default) {
+                    val software = toSoftwareBitmap(rawBitmap)
+                    buildBlurredShader(software, radius, liquid = false)
                 }
+            renderer.putTexture(
+                rawBitmap,
+                radius,
+                liquid = false,
+                bitmapShader = built,
+                cropOverride = style.cropOverride,
+            )
+        }
+        Canvas(modifier.fillMaxSize().onSizeChanged { viewportSize = it }) {
+            // Read version so Canvas invalidates when the background blur finishes.
+            renderer.textureVersion
+            if (!renderer.draw(this, rawBitmap, null, 1f, 0L, style)) {
+                drawRect(Color.Black.copy(alpha = style.pendingScrimAlpha))
             }
         }
-    if (Build.VERSION.SDK_INT >= 33 && renderer?.available == true) {
-        Canvas(modifier.fillMaxSize()) { renderer.draw(this, bitmap, null, 1f, 0L, style) }
     } else if (Build.VERSION.SDK_INT < 31 && style.blurRadiusPx > 0f) {
+        val bitmap = remember(artwork) { artwork.asAndroidBitmap() }
         BoxWithConstraints(modifier) {
             val density = LocalDensity.current
             val cropHeight =

@@ -9,6 +9,7 @@ import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -30,6 +31,7 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.flow.launchIn
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
@@ -46,6 +48,50 @@ internal fun visibleArtistSections(
     return artistSectionsWithLatestRelease(BlockedContent.filterItemSections(sections)).toMutableMap().apply {
         artistInfo?.let { put("header", listOf(it)) }
     }
+}
+
+data class ArtistCatalogEvidence(
+    val songs: List<String> = emptyList(),
+    val albums: List<String> = emptyList(),
+) {
+    fun normalizedKey(): String {
+        val normSongs =
+            songs
+                .map { it.trim().lowercase() }
+                .filter(String::isNotBlank)
+                .distinct()
+                .sorted()
+        val normAlbums =
+            albums
+                .map { it.trim().lowercase() }
+                .filter(String::isNotBlank)
+                .distinct()
+                .sorted()
+        if (normSongs.isEmpty() && normAlbums.isEmpty()) return ""
+        return "s:${normSongs.joinToString("\u0000") { "${it.length}:$it" }}|" +
+            "a:${normAlbums.joinToString("\u0000") { "${it.length}:$it" }}"
+    }
+}
+
+fun artistCatalogEvidence(sections: Map<String, List<YTItem>>): ArtistCatalogEvidence {
+    val headerArtistId =
+        sections["header"]
+            ?.filterIsInstance<ArtistItem>()
+            ?.firstOrNull()
+            ?.id
+            ?.takeIf(String::isNotBlank)
+    val items = sections.values.flatten()
+    return ArtistCatalogEvidence(
+        songs =
+            items
+                .filterIsInstance<SongItem>()
+                .filter { song ->
+                    headerArtistId == null ||
+                        !song.isVideoSong ||
+                        song.artists.any { it.id == headerArtistId }
+                }.map(YTItem::title),
+        albums = items.filterIsInstance<AlbumItem>().map(YTItem::title),
+    )
 }
 
 fun artistCatalogTitles(sections: Map<String, List<YTItem>>): List<String> =
@@ -66,6 +112,7 @@ class ArtistViewModel(
     private var loadGeneration = 0L
     private val tracksLoader = ArtistTracksLoader(artistId, scope, _uiState)
     private var appleMusicArtworkRequestKey: String? = null
+    private var lastAutoAttemptedCatalogKey: String? = null
     private var lastFmCacheJob: Job? = null
     private var lastFmLanguage: String? = null
     private var appleMusicArtworkJob: Job? = null
@@ -85,6 +132,27 @@ class ArtistViewModel(
             .drop(1)
             .onEach { refreshAppleMusicArtwork() }
             .launchIn(scope)
+        _uiState
+            .map { state ->
+                val name = state.artistInfo?.title
+                val evidence = artistCatalogEvidence(state.unfilteredSections)
+                val complete = state.isAppleMusicImageLookupComplete
+                listOf(name, evidence.normalizedKey(), complete) to evidence
+            }.distinctUntilChanged { old, new -> old.first == new.first }
+            .onEach { (meta, evidence) ->
+                val name = meta[0] as String?
+                val key = meta[1] as String
+                val complete = meta[2] as Boolean
+                val state = _uiState.value
+                val unresolved =
+                    state.appleMusicArtworkUrl == null &&
+                        state.appleMusicVideoUrl == null &&
+                        state.appleMusicLogoUrl == null
+                if (name != null && key.isNotEmpty() && unresolved && complete && key != lastAutoAttemptedCatalogKey) {
+                    lastAutoAttemptedCatalogKey = key
+                    fetchAppleMusicArtwork(name, evidence)
+                }
+            }.launchIn(scope)
         loadArtist()
     }
 
@@ -125,7 +193,7 @@ class ArtistViewModel(
                 val artistName = artistInfo?.title
                 if (artistName != null) {
                     fetchLastFmMetadata(artistInfo.id, artistName, artistCatalogTitles(artistPage.sections))
-                    fetchAppleMusicArtwork(artistName)
+                    fetchAppleMusicArtwork(artistName, artistCatalogEvidence(artistPage.sections))
                 }
             } catch (e: CancellationException) {
                 throw e
@@ -157,9 +225,10 @@ class ArtistViewModel(
     fun refresh(onComplete: () -> Unit) = loadArtist(onComplete)
 
     fun refreshAppleMusicArtwork() {
-        _uiState.value.artistInfo
+        val state = _uiState.value
+        state.artistInfo
             ?.title
-            ?.let(::fetchAppleMusicArtwork)
+            ?.let { fetchAppleMusicArtwork(it, artistCatalogEvidence(state.unfilteredSections)) }
     }
 
     fun refreshLastFmForLanguage() {
@@ -180,11 +249,15 @@ class ArtistViewModel(
         }
     }
 
-    private fun fetchAppleMusicArtwork(artistName: String) {
+    private fun fetchAppleMusicArtwork(
+        artistName: String,
+        catalog: ArtistCatalogEvidence = ArtistCatalogEvidence(),
+    ) {
         val requestKey =
             listOf(
                 artistId,
                 artistName,
+                catalog.normalizedKey(),
                 Settings.shared.enableAppleMusicArtistImages,
                 Settings.shared.enableAppleMusicArtistVideos,
                 Settings.shared.isAnimatedArtworkAllowedOnNetwork(),
@@ -194,6 +267,7 @@ class ArtistViewModel(
             ).joinToString("|")
         if (appleMusicArtworkRequestKey == requestKey) return
         appleMusicArtworkRequestKey = requestKey
+        lastAutoAttemptedCatalogKey = catalog.normalizedKey()
         appleMusicArtworkJob?.cancel()
         val includeImage = Settings.shared.enableAppleMusicArtistImages
         val includeLogo = includeImage || Settings.shared.enableAppleMusicArtistVideos
@@ -207,7 +281,7 @@ class ArtistViewModel(
         }
         appleMusicArtworkJob =
             scope.launch {
-                when (val result = animatedArtworkService.fetchArtistArtwork(artistName)) {
+                when (val result = animatedArtworkService.fetchArtistArtwork(artistName, catalog.songs, catalog.albums)) {
                     is ArtistArtworkFetchResult.Found -> {
                         if (appleMusicArtworkRequestKey != requestKey) return@launch
                         if (result.videoFailed) appleMusicArtworkRequestKey = null

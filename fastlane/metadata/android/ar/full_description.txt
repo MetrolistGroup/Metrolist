@@ -1,16 +1,18 @@
-- تشغيل الموسيقى من YouTube Music بسرعة فائقة ودون انقطاع
-- استخدم التطبيق مع تسجيل الدخول إلى YouTube Music أو بدونه
-- واجهة بتصميم Material 3 Expressive
-- دعم Discord Rich Presence وتسجيل ما تستمع إليه تلقائيًا على Last.fm وListenBrainz
-- بلا إعلانات
-- استمع إلى الموسيقى مع الآخرين عبر الإنترنت في الوقت الفعلي
-- بث الموسيقى إلى أجهزة Google Cast وF-Cast ومكبرات صوت SONOS أو عبر DLNA
-- استورد النسخ الاحتياطية وقوائم التشغيل من 30 تطبيقًا آخر على الأقل و6 خدمات مختلفة
-- تعرّف على الأغاني باستخدام Shazam
-- خدمة خاصة بالتطبيق لجلب كلمات الأغاني بسرعة، مع إمكانية ترجمتها وعرض نطقها بالحروف اللاتينية
-- واجهة مترجمة إلى أكثر من 15 لغة
-- تشغيل الفيديو
-- خيارات عديدة لتصفية المحتوى
-- مقاطع Canvas من Apple Music وSpotify وYouTube Music
-- اختر من بين عدة أنماط للمشغّل والصور المصغّرة والمشغّل المصغّر والخلفية
-- ... وغير ذلك الكثير!
+<ul>
+<li>تشغيل أي أغنية أو فيديو من YouTube Music التشغيل في الخلفية اقتراحات سريعة مخصّصة لك</li>
+<li>دعم تسجيل الدخول إلى حساب YouTube Music</li>
+<li>تصميم Material 3</li>
+<li>Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz</li>
+<li>No ads</li>
+<li>Listen Together with other people online in real-time</li>
+<li>Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA</li>
+<li>Importing backups/playlists from 30+ other clients and 6 different services</li>
+<li>Music recognition thru Shazam</li>
+<li>Fast custom lyrics provider, lyrics translations and romanization</li>
+<li>Translations in over 15 languages</li>
+<li>Video playback support</li>
+<li>Extensive content filtering options</li>
+<li>Canvas from Apple Music, Spotify, and YouTube Music</li>
+<li>Multiple player, thumbnail, miniplayer, and background types to choose from</li>
+<li>... and much more!</li>
+</ul>

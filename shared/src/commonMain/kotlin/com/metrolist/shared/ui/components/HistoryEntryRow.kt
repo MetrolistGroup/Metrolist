@@ -48,6 +48,7 @@ import com.metrolist.shared.ui.menu.groupedMenuItemShapes
 import com.metrolist.shared.ui.menu.onSecondaryClick
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.tv.tvRowActions
 import org.jetbrains.compose.resources.stringResource
 
 enum class HistoryEntryGroupPosition {
@@ -77,6 +78,7 @@ fun HistoryEntryRow(
     showInlineMenu: Boolean = true,
     editText: String = stringResource(Res.string.edit),
     deleteText: String = stringResource(Res.string.delete),
+    isAiLabeled: Boolean = false,
 ) {
     var menuExpanded by remember { mutableStateOf(false) }
 
@@ -109,7 +111,9 @@ fun HistoryEntryRow(
             modifier
                 .fillMaxWidth()
                 .padding(vertical = 1.dp)
+                .focusOutline(shape)
                 .clip(shape)
+                .tvRowActions()
                 .combinedClickable(
                     onClick = { if (isSelectMode) onToggleSelection() else onPlay() },
                     onLongClick = onLongClick ?: onSongMenu,
@@ -142,13 +146,16 @@ fun HistoryEntryRow(
                     maxLines = if (Settings.shared.multilineSongTitles) 3 else 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    "${artists}${if (album != null) " ·\u00a0$album" else ""}",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (isAiLabeled) AiBadge(Modifier.padding(end = 4.dp))
+                    Text(
+                        "${artists}${if (album != null) " ·\u00a0$album" else ""}",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                }
                 if (relativeTimeText != null) {
                     Text(
                         relativeTimeText,

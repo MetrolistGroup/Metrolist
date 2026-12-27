@@ -2,22 +2,23 @@ package com.metrolist.shared.storage
 
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.db.MusicDatabase
-import com.metrolist.shared.db.entities.ArtistEntity
 import com.metrolist.shared.db.entities.CachedAudioEntity
 import com.metrolist.shared.db.entities.KIND_CACHE
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
-import com.metrolist.shared.db.entities.SongArtistMap
 import com.metrolist.shared.db.entities.SongEntity
 import com.metrolist.shared.db.entities.toSongItem
+import com.metrolist.shared.db.storeSongArtists
 import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.artworkExplicitness
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.isVideoSong
 import com.metrolist.shared.network.HttpFailureLog
+import com.metrolist.shared.network.OfflineModeGuard
+import com.metrolist.shared.network.awaitOfflineModeAllowsInternet
 import com.metrolist.shared.playback.canReuseCachedAudio
 import com.metrolist.shared.playback.hasSameStoredAudio
-import com.metrolist.shared.playback.iosPlaybackAudioQuality
+import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.playback.resolveIosAudioResource
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -26,6 +27,7 @@ import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.toCachedFormatEntity
 import com.metrolist.shared.youtube.playback.withCachedFormat
@@ -114,6 +116,7 @@ class IosAudioDownloadManager(
         }
     private val httpClient =
         HttpClient(Darwin) {
+            install(OfflineModeGuard)
             install(HttpFailureLog)
             expectSuccess = false
             followRedirects = false
@@ -490,7 +493,7 @@ class IosAudioDownloadManager(
                 KIND_CACHE,
                 cacheMayPublish = { capture.mayPublish && Settings.shared.songCacheEnabled },
             ) { _, path ->
-                capture.copyCompleted(path)
+                capture.copyCompleted(path, maximumBytes = playbackCache.publicationLimit())
             }
             capture.mayPublish = false
             evictCache()
@@ -704,15 +707,19 @@ class IosAudioDownloadManager(
 
     private suspend fun downloadWithRefresh(song: SongItem) {
         var lastFailure: Exception? = null
-        repeat(2) { attempt ->
+        var attempt = 0
+        while (attempt < 2) {
+            awaitOfflineModeAllowsInternet()
+            val refresh = attempt++ > 0
             val resource =
                 try {
-                    resolvePlaybackResource(song, refresh = attempt > 0)
+                    resolvePlaybackResource(song, refresh)
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
                     lastFailure = error
-                    return@repeat
+                    if (PlaybackNetworkStateStore.blocked.value) attempt = 0
+                    continue
                 }
             try {
                 saveAudio(song, resource, KIND_DOWNLOAD)
@@ -721,6 +728,8 @@ class IosAudioDownloadManager(
                 throw error
             } catch (error: Exception) {
                 lastFailure = error
+                // Offline mode ended the transfer, so it starts over once the internet is allowed again.
+                if (PlaybackNetworkStateStore.blocked.value) attempt = 0
             }
         }
         throw lastFailure ?: IllegalStateException("No direct audio resource available")
@@ -736,7 +745,7 @@ class IosAudioDownloadManager(
                 .toContentHints()
                 .copy(wantVideo = false, playbackClientOverrideId = null, sabrFirst = false)
                 .withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true)
-        val quality = iosPlaybackAudioQuality(Settings.shared.audioQuality)
+        val quality = playbackAudioQuality()
         return resolveIosAudioResource(quality, refresh, forDownload = true) { requestedQuality, isRefresh, _ ->
             if (isRefresh) {
                 resolver.refresh(song.id, hints, requestedQuality, sourceSong = song)
@@ -879,21 +888,7 @@ class IosAudioDownloadManager(
                                         uploadEntityId = song.uploadEntityId,
                                     ),
                                 )
-                                (song.canonicalArtists ?: song.artists).forEachIndexed { index, artist ->
-                                    val artistId = artist.id ?: ArtistEntity.generateArtistId()
-                                    dao.upsert(
-                                        dao.getArtistById(artistId)?.copy(
-                                            name = artist.name,
-                                            thumbnailUrl = artist.thumbnail ?: dao.getArtistById(artistId)?.thumbnailUrl,
-                                        ) ?: ArtistEntity(
-                                            id = artistId,
-                                            name = artist.name,
-                                            thumbnailUrl = artist.thumbnail,
-                                            isLocal = artist.id == null,
-                                        ),
-                                    )
-                                    dao.upsert(SongArtistMap(song.id, artistId, index))
-                                }
+                                dao.storeSongArtists(song.id, song.canonicalArtists ?: song.artists)
                             } else if (storedSong.duration <= 0 && durationSeconds != null) {
                                 dao.update(storedSong.copy(duration = durationSeconds.toInt()))
                             }

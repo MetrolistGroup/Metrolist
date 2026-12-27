@@ -46,12 +46,16 @@ import com.metrolist.shared.generated.resources.cast_discovery_failed
 import com.metrolist.shared.generated.resources.cast_listen_together_active
 import com.metrolist.shared.generated.resources.cast_no_media
 import com.metrolist.shared.generated.resources.cast_playback_failed
+import com.metrolist.shared.generated.resources.cast_receiver_taken_over
+import com.metrolist.shared.generated.resources.cast_sonos_upnp_disabled
 import com.metrolist.shared.generated.resources.cast_stream_port_unavailable
 import com.metrolist.shared.generated.resources.cast_stream_unreachable
 import com.metrolist.shared.generated.resources.cast_unsupported_stream
 import com.metrolist.shared.generated.resources.dlna
 import com.metrolist.shared.generated.resources.fcast
 import com.metrolist.shared.generated.resources.google_cast
+import com.metrolist.shared.generated.resources.sendspin
+import com.metrolist.shared.generated.resources.sendspin_server
 import com.metrolist.shared.generated.resources.sonos
 import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.settings.Settings
@@ -183,6 +187,8 @@ internal fun protocolName(protocol: CastProtocol): String =
             CastProtocol.GOOGLE_CAST -> Res.string.google_cast
             CastProtocol.DLNA -> Res.string.dlna
             CastProtocol.SONOS -> Res.string.sonos
+            CastProtocol.SENDSPIN -> Res.string.sendspin
+            CastProtocol.SENDSPIN_SERVER -> Res.string.sendspin_server
         },
     )
 
@@ -198,4 +204,6 @@ internal val CastError.stringResource: StringResource
             CastError.STREAM_UNREACHABLE -> Res.string.cast_stream_unreachable
             CastError.BACKGROUND_EXPIRED -> Res.string.cast_background_expired
             CastError.LISTEN_TOGETHER_ACTIVE -> Res.string.cast_listen_together_active
+            CastError.SONOS_UPNP_DISABLED -> Res.string.cast_sonos_upnp_disabled
+            CastError.RECEIVER_TAKEN_OVER -> Res.string.cast_receiver_taken_over
         }

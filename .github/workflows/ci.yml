@@ -8,6 +8,11 @@ on:
     branches: [main]
     types: [opened, synchronize, reopened, ready_for_review]
   workflow_dispatch:
+    inputs:
+      diff_base:
+        description: Select checks from the diff against this commit, as on a pull request
+        required: false
+        default: ''
 
 permissions:
   contents: read
@@ -45,6 +50,7 @@ jobs:
           python3 scripts/check_compose_resource_escapes.py
           python3 scripts/test_compose_resource_escapes.py
           python3 scripts/check_translation_mechanics.py
+          python3 scripts/check_released_schemas.py
           python3 scripts/test_translation_mechanics.py
           python3 scripts/test_hooks.py
           python3 scripts/test_build_ios.py
@@ -55,7 +61,12 @@ jobs:
           python3 scripts/test_linux_appimage_apprun.py
           python3 scripts/test_distribution.py
           python3 scripts/test_generate_altstore_source.py
+          python3 scripts/test_update_ai_models.py
           python3 .github/actions/upload-desktop-sentry/test_verify_metadata.py
+      - name: Check store descriptions
+        if: github.event_name == 'pull_request'
+        # The checked-out merge commit's first parent is the base branch.
+        run: python3 scripts/check_store_listings.py HEAD^1
 
   android:
     name: Android
@@ -97,7 +108,7 @@ jobs:
     name: iOS
     needs: changes
     # macOS minutes cost ten times Linux ones, so PRs that only touch common code leave iOS to the daily run.
-    if: needs.changes.outputs.ios == 'true' && (github.event_name != 'pull_request' || needs.changes.outputs.ios-specific == 'true')
+    if: needs.changes.outputs.ios == 'true' && ((github.event_name != 'pull_request' && !inputs.diff_base) || needs.changes.outputs.ios-specific == 'true')
     uses: ./.github/workflows/reusable-ios-build.yml
     with:
       cache-read-only: ${{ github.event_name == 'pull_request' }}

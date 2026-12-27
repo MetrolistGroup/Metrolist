@@ -22,7 +22,8 @@ CATALOG = Path("shared/src/commonMain/composeResources")
 KINDS = {"string", "plurals", "string-array"}
 SKIP_DIRS = {".git", ".gradle", ".kotlin", ".idea", "build", "node_modules", "__pycache__", ".venv", "metroproto", "libopus"}
 SKIP_FILES = {".git", "find_unused_strings.py", "test_find_unused_strings.py"}
-PREFIX = re.compile(r'''["']([a-z][a-z0-9_]*)(?=\$|\{|%|\\\(|["']\s*\+|["']\s*\.\s*(?:format|formatted)\s*\()''')
+# Two characters or more, because D-Bus signatures such as "a{sv}" look like a one-letter prefix.
+PREFIX = re.compile(r'''["']([a-z][a-z0-9_]+)(?=\$|\{|%|\\\(|["']\s*\+|["']\s*\.\s*(?:format|formatted)\s*\()''')
 XML_REFERENCE = re.compile(r"@(?:[\w.]+:)?(?:string|plurals|array)/([\w]+)")
 
 
@@ -130,7 +131,7 @@ def prune_xml(data: bytes, names: set[str]) -> bytes:
 
 
 def apply(root: Path, names: set[str]) -> list[str]:
-    # Locale catalogs belong to Weblate; editing them here makes its rebase conflict.
+    # Locale catalogs belong to Crowdin, which regenerates them from the base catalog.
     path = root / CATALOG / "values/strings.xml"
     original = path.read_bytes()
     updated = prune_xml(original, names)

@@ -6,6 +6,7 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistPageResult
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.HomeSection
+import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isNonMusicalVideo
@@ -94,7 +95,10 @@ object BlockedContent {
 
     fun artistIds(): Set<String> = lists().artistIds
 
-    fun isSongBlocked(songId: String?): Boolean = !songId.isNullOrBlank() && (songId in songIds() || songId in AiSongLabels.hiddenIds)
+    fun isSongBlocked(songId: String?): Boolean = !songId.isNullOrBlank() && songId in songIds()
+
+    /** Like [isBlocked], and also drops songs YouTube Music labels as AI-generated. Use it for Home, radio and suggestions. */
+    fun isHiddenFromFeeds(song: SongItem): Boolean = feedSnapshot().isBlocked(song)
 
     fun isArtistBlocked(artistId: String?): Boolean = !artistId.isNullOrBlank() && artistId in artistIds()
 
@@ -142,6 +146,15 @@ object BlockedContent {
         snapshot: SongBlockSnapshot = snapshot(),
     ): List<YTItem> = items.filterNot { isBlocked(it, snapshot) }.let { if (it.size == items.size) items else it }
 
+    /** Like [filterItems], but keeps every playlist the user created or saved, whoever its author is. */
+    fun filterLibraryItems(
+        items: List<YTItem>,
+        snapshot: SongBlockSnapshot = snapshot(),
+    ): List<YTItem> =
+        items.filterNot { item ->
+            if (item is PlaylistItem) Settings.shared.hidePodcasts && item.isPodcast else isBlocked(item, snapshot)
+        }
+
     suspend fun refreshAiSlopBlocklist(force: Boolean = false) {
         AiSlopBlocklist.refresh(force)
     }
@@ -160,9 +173,10 @@ object BlockedContent {
                 }
             }.toMap()
 
+    // Home and browse sections are feeds.
     fun filterSections(
         sections: List<HomeSection>,
-        snapshot: SongBlockSnapshot = snapshot(),
+        snapshot: SongBlockSnapshot = feedSnapshot(),
     ): List<HomeSection> =
         sections
             .mapNotNull { section ->
@@ -242,11 +256,20 @@ object BlockedContent {
         _version.value += 1
     }
 
-    fun snapshot(): SongBlockSnapshot {
+    /** Filters for the user's own collections, search, playback, albums and artists. AI-labeled songs stay visible with a badge. */
+    fun snapshot(): SongBlockSnapshot = snapshot(aiSongIds = emptySet())
+
+    /** Filters for feeds: Home, browse, radio and autoplay, search suggestions and playlist suggestions. */
+    fun feedSnapshot(): SongBlockSnapshot = snapshot(aiSongIds = AiSongLabels.labeledIds)
+
+    /** Browse pages opened from an artist are that artist's collection; other browse pages are feeds. */
+    fun browseSnapshot(artistId: String?): SongBlockSnapshot = if (artistId == null) feedSnapshot() else snapshot()
+
+    private fun snapshot(aiSongIds: Set<String>): SongBlockSnapshot {
         val lists = lists()
         return SongBlockSnapshot(
             songIds = lists.songIds,
-            aiSongIds = AiSongLabels.hiddenIds,
+            aiSongIds = aiSongIds,
             artistIds = lists.artistIds,
             artistNames = lists.artistNames,
             explicitOnly = Settings.shared.explicitOnly,

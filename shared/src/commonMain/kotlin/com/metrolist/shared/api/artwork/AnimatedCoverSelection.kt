@@ -1,7 +1,6 @@
 package com.metrolist.shared.api.artwork
 
 import com.metrolist.shared.settings.AnimatedCoverResolution
-import com.metrolist.shared.settings.YouTubeCanvasMode
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import io.ktor.http.Url
 import kotlinx.coroutines.delay
@@ -56,17 +55,13 @@ data class YouTubeCanvasClip(
 )
 
 fun youtubeCanvasPlaybackClips(
-    mode: YouTubeCanvasMode,
     resource: PlaybackResource,
     randomStart: (Long) -> Long = Random::nextLong,
 ): List<YouTubeCanvasClip> {
     // SABR accepts pending attestation at t=0 when media arrives, but mid-video seeks often
     // return protectionStatus=2 with 0 media bytes and fail as ATTESTATION_REQUIRED.
     if (resource.hasSabrVideo) return emptyList()
-    return when (mode) {
-        YouTubeCanvasMode.SHORT_CLIPS -> youtubeCanvasClips(resource.durationSeconds?.times(1000L), randomStart)
-        YouTubeCanvasMode.FULL_VIDEO -> emptyList()
-    }
+    return youtubeCanvasClips(resource.durationSeconds?.times(1000L), randomStart)
 }
 
 fun youtubeCanvasClips(

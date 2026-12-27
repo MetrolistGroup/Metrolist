@@ -5,6 +5,7 @@ import kotlinx.datetime.DateTimeUnit
 import kotlinx.datetime.DayOfWeek
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
 import kotlinx.datetime.plus
@@ -22,7 +23,7 @@ data class StatisticsDateRange(
     }
 
     // History queries include both bounds; the next local midnight handles DST correctly.
-    fun epochRange(zone: TimeZone = TimeZone.currentSystemDefault()): Pair<Long, Long> =
+    fun epochRange(zone: TimeZone = TimeZoneContext.System.currentTimeZone()): Pair<Long, Long> =
         start.atStartOfDayIn(zone).toEpochMilliseconds() to
             (end.plus(1, DateTimeUnit.DAY).atStartOfDayIn(zone).toEpochMilliseconds() - 1)
 }
@@ -62,7 +63,7 @@ internal expect fun statisticsFirstDayOfWeek(): DayOfWeek
 
 fun StatisticsPeriod.calendarRange(
     clock: Clock = Clock.System,
-    zone: TimeZone = TimeZone.currentSystemDefault(),
+    zone: TimeZone = TimeZoneContext.System.currentTimeZone(),
     firstDayOfWeek: DayOfWeek = statisticsFirstDayOfWeek(),
 ): StatisticsDateRange? {
     val today = clock.todayIn(zone)
@@ -81,7 +82,7 @@ fun StatisticsPeriod.calendarRange(
 fun StatisticsPeriod.epochRange(
     dateRange: StatisticsDateRange? = null,
     clock: Clock = Clock.System,
-    zone: TimeZone = TimeZone.currentSystemDefault(),
+    zone: TimeZone = TimeZoneContext.System.currentTimeZone(),
     mode: StatisticsPeriodMode = StatisticsPeriodMode.CONTINUOUS,
     firstDayOfWeek: DayOfWeek = statisticsFirstDayOfWeek(),
 ): Pair<Long, Long> {

@@ -52,6 +52,7 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.LyricsMenu
 import com.metrolist.shared.ui.menu.MediaDownloadState
 import com.metrolist.shared.ui.menu.MediaMenuSheet
+import com.metrolist.shared.ui.menu.SongMetadataEditorDialog
 import com.metrolist.shared.ui.menu.equalizerMenuAction
 import com.metrolist.shared.ui.menu.listenTogetherMenuAction
 import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
@@ -60,6 +61,7 @@ import com.metrolist.shared.ui.menu.tempoPitchMenuAction
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.player.PlayerArtworkCrossfade
 import com.metrolist.shared.ui.player.PlayerPlatform
+import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.viewmodels.LyricsUiState
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.youtube.playback.PlaybackResource
@@ -75,11 +77,15 @@ internal class MobilePlayerPlatform(
     private val listenTogether: ListenTogetherManager,
     private val touchExplorationEnabled: Boolean,
     private val shareLyrics: @Composable (PlayerViewModel) -> ((String) -> Unit)?,
+    private val lyricsFilePicker: @Composable ((ByteArray?) -> Unit) -> () -> Unit,
     private val deviceConnect: DeviceConnectManager? = null,
     supportsCasting: Boolean,
 ) : PlayerPlatform {
     @Composable
     override fun lyricsShareAction(viewModel: PlayerViewModel): ((String) -> Unit)? = shareLyrics(viewModel)
+
+    @Composable
+    override fun rememberLyricsFilePicker(onPicked: (ByteArray?) -> Unit): () -> Unit = lyricsFilePicker(onPicked)
 
     override val supportsVideoPlayback = true
     override val supportsCasting = supportsCasting || deviceConnect != null
@@ -132,6 +138,7 @@ internal class MobilePlayerPlatform(
         cacheKey: String?,
         videoBytes: ByteArray?,
         clips: List<YouTubeCanvasClip>,
+        cropLetterbox: Boolean,
         playing: Boolean,
         onError: (() -> Unit)?,
         onReadyChanged: ((Boolean) -> Unit)?,
@@ -155,6 +162,7 @@ internal class MobilePlayerPlatform(
     @Composable
     override fun PlayerMenu(
         viewModel: PlayerViewModel,
+        hasSleepTimerButton: Boolean,
         onDismiss: () -> Unit,
         onNavigateToAlbum: (String) -> Unit,
         onNavigateToArtist: (String) -> Unit,
@@ -175,6 +183,16 @@ internal class MobilePlayerPlatform(
         val menuSheetState = rememberModalSheetState()
         var showEqualizer by remember { mutableStateOf(false) }
         var showTempoPitch by remember { mutableStateOf(false) }
+        var editingSong by remember { mutableStateOf<SongItem?>(null) }
+        editingSong?.let { edited ->
+            SongMetadataEditorDialog(
+                song = edited,
+                database = database,
+                onSaved = onDismiss,
+                onDismiss = { editingSong = null },
+            )
+            return
+        }
         if (showEqualizer) {
             EqualizerDialog(
                 onDismiss = onDismiss,
@@ -291,6 +309,8 @@ internal class MobilePlayerPlatform(
                     onAltShare = { viewModel.copySongLink() },
                     isPlayerMenu = true,
                     onShowDetails = onShowSongDetails,
+                    // The queue entry keeps library fields that the player's display model drops.
+                    onEdit = { editingSong = playbackState.currentSong?.takeIf { it.id == song.id } ?: song },
                     additionalActions =
                         extraActions +
                             listOfNotNull(
@@ -338,7 +358,7 @@ internal class MobilePlayerPlatform(
         viewModel: PlayerViewModel,
         onDismiss: () -> Unit,
         onShowLyricsOffset: () -> Unit,
-        onOpenLyricsSettings: () -> Unit,
+        onOpenLyricsSettings: (SettingsPageId) -> Unit,
     ) {
         val uiState by viewModel.uiState.collectAsState()
         val current = uiState.currentSong ?: return onDismiss()
@@ -359,7 +379,7 @@ internal class MobilePlayerPlatform(
                     timingOffsetMs = uiState.lyricsOffsetMs,
                     isLoading = uiState.isLyricsLoading,
                     providerSearch = uiState.lyricsProviderSearch,
-                    manualAiTranslationEnabled = uiState.manualAiTranslationEnabled,
+                    translationProgress = uiState.lyricsTranslationProgress,
                 ),
             onDismiss = onDismiss,
             onOpenLyricsSettings = onOpenLyricsSettings,
@@ -398,7 +418,7 @@ internal class MobilePlayerPlatform(
             onSelectProvider = { result -> viewModel.selectLyricsProviderResult(current.id, result) },
             onShowLyricsOffset = onShowLyricsOffset,
             onLyricsChanged = { viewModel.refreshEditedLyrics(current.id) },
-            onManualAiTranslationChange = viewModel::setManualLyricsTranslation,
+            onTranslate = viewModel::setManualLyricsTranslation,
         )
     }
 

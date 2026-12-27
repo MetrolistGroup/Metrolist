@@ -51,6 +51,7 @@ import com.metrolist.shared.generated.resources.discord_open_browser_again
 import com.metrolist.shared.generated.resources.discord_sign_in_unavailable
 import com.metrolist.shared.generated.resources.sign_in_discord
 import com.metrolist.shared.ui.components.AlertDialog
+import com.metrolist.shared.ui.components.signInBlockedByOfflineMode
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.utils.tryOpenUrl
 import kotlinx.coroutines.Dispatchers
@@ -73,6 +74,7 @@ fun DiscordLoginDialog(
     onDismissRequest: () -> Unit,
     onComplete: () -> Unit,
 ) {
+    if (signInBlockedByOfflineMode(onDismissRequest)) return
     val title = stringResource(Res.string.sign_in_discord)
     var browserLogin by remember(session) { mutableStateOf<Boolean?>(null) }
     var browserFailed by remember(session) { mutableStateOf(false) }

@@ -2237,6 +2237,15 @@
     },
     {
       "type": "org.bytedeco.ffmpeg.avformat.AVIOInterruptCB$Callback_Pointer",
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "call",
+          "parameterTypes": [
+            "org.bytedeco.javacpp.Pointer"
+          ]
+        }
+      ],
       "unsafeAllocated": true
     },
     {
@@ -3948,6 +3957,18 @@
       ]
     },
     {
+      "type": "sun.awt.image.ImageRepresentation",
+      "jniAccessible": true,
+      "fields": [
+        {
+          "name": "numSrcLUT"
+        },
+        {
+          "name": "srcLUTtransIndex"
+        }
+      ]
+    },
+    {
       "type": "sun.awt.image.IntegerComponentRaster",
       "jniAccessible": true,
       "fields": [
@@ -3984,7 +4005,15 @@
     },
     {
       "type": "sun.java2d.InvalidPipeException",
-      "jniAccessible": true
+      "jniAccessible": true,
+      "methods": [
+        {
+          "name": "<init>",
+          "parameterTypes": [
+            "java.lang.String"
+          ]
+        }
+      ]
     },
     {
       "type": "sun.java2d.NullSurfaceData",
@@ -5447,9 +5476,6 @@
     },
     {
       "glob": "logo.png"
-    },
-    {
-      "glob": "logo.svg"
     },
     {
       "glob": "nucleus/native/linux-x64/libnucleus_linux_theme.so"

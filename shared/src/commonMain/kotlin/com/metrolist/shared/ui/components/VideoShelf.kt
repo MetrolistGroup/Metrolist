@@ -29,6 +29,7 @@ import com.metrolist.shared.generated.resources.more_options
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.tv.tvCarouselItem
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import org.jetbrains.compose.resources.stringResource
@@ -46,7 +47,6 @@ fun VideoShelf(
     isPlaying: State<Boolean> = remember { mutableStateOf(false) },
     isItemEnabled: (YTItem) -> Boolean = { true },
     onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
     onItemsVisible: ((List<YTItem>) -> Unit)? = null,
     continuationContent: (@Composable () -> Unit)? = null,
     showDurationBadge: Boolean = false,
@@ -80,12 +80,12 @@ fun VideoShelf(
             }
             YTGridItem(
                 item = item,
+                modifier = Modifier.tvCarouselItem(state, index, carouselItemDrawInfo),
                 showDurationBadge = showDurationBadge,
                 onClick = { onItemClick(item) },
                 onLongClick = onItemLongClick?.let { callback -> { callback(item) } },
                 menuActionLabel = menuActionLabel,
                 onArtistClick = onArtistClick.takeIf { enabled },
-                onAlbumClick = onAlbumClick.takeIf { enabled },
                 fillWidth = true,
                 artworkAspectRatio = 16f / 9f,
                 artworkModifier = Modifier.maskClip(RoundedCornerShape(CarouselItemCornerRadius)),

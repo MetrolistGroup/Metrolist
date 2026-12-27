@@ -42,7 +42,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.positionInWindow
 import androidx.compose.ui.text.style.TextOverflow
-import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.album_order_original
@@ -117,7 +116,6 @@ fun AlbumContent(
     modifier: Modifier = Modifier,
     listState: LazyListState = rememberLazyListState(),
     contentPadding: PaddingValues = PaddingValues(0.dp),
-    selectionBottomPadding: Dp = contentPadding.calculateBottomPadding(),
     currentSongId: String? = null,
     isPlaying: Boolean = false,
     downloadedSongIds: Set<String> = emptySet(),
@@ -231,7 +229,7 @@ fun AlbumContent(
         var twoPane by remember { mutableStateOf<Boolean?>(null) }
         val hingeSplit = rememberHingeSplitState()
         CollectionHeaderNavigation(
-            if (isSearchOpen) toggleSearch else onBackClick,
+            onBackClick?.let { if (isSearchOpen) toggleSearch else it },
             onMoreOptions,
             title = {
                 Box(Modifier.fillMaxWidth()) {
@@ -296,6 +294,13 @@ fun AlbumContent(
                     }
 
                 if (isWide) {
+                    // Songs load in above the placeholder that opens this list, and the list would stay on the placeholder.
+                    val hasSongs = songs.isNotEmpty()
+                    var hadSongs by remember { mutableStateOf(hasSongs) }
+                    SideEffect {
+                        if (hasSongs && !hadSongs && listState.firstVisibleItemIndex == 0) listState.requestScrollToItem(0)
+                        hadSongs = hasSongs
+                    }
                     Box(
                         modifier =
                             Modifier
@@ -394,29 +399,28 @@ fun AlbumContent(
                                                     "${song.id}_$index"
                                                 }, contentType = { _, _ -> "song" }) { index, song ->
                                                     val playback by rememberItemPlayback(song.id, currentSongIdState, isPlayingState)
-                                                    trackContainer(song) {
-                                                        GroupedListItem(
-                                                            index = index,
-                                                            count = displayedSongs.size,
-                                                            isSelected = isTrackSelected(song),
+                                                    GroupedListItem(
+                                                        index = index,
+                                                        count = displayedSongs.size,
+                                                        isSelected = isTrackSelected(song),
+                                                        isCurrent = playback.isCurrent,
+                                                        container = { row -> trackContainer(song, row) },
+                                                    ) {
+                                                        SongListItem(
+                                                            song = song,
+                                                            index = trackIndex(song, index),
                                                             isCurrent = playback.isCurrent,
-                                                        ) {
-                                                            SongListItem(
-                                                                song = song,
-                                                                index = trackIndex(song, index),
-                                                                isCurrent = playback.isCurrent,
-                                                                isPlaying = playback.isPlaying,
-                                                                isDownloaded = song.id in downloadedSongIds,
-                                                                onClick = { clickTrack(index) },
-                                                                onShowMenu = { onTrackMenuClick(song) },
-                                                                onArtistClick = onArtistClick,
-                                                                onLongClick = onTrackLongClick?.let { { it(song, displayedSongs) } },
-                                                                trailingContent = trackTrailingContent?.let { { it(song, index) } },
-                                                                showThumbnail = false,
-                                                                showAlbum = false,
-                                                                clickableMetadata = isDesktop,
-                                                            )
-                                                        }
+                                                            isPlaying = playback.isPlaying,
+                                                            isDownloaded = song.id in downloadedSongIds,
+                                                            onClick = { clickTrack(index) },
+                                                            onShowMenu = { onTrackMenuClick(song) },
+                                                            onArtistClick = onArtistClick,
+                                                            onLongClick = onTrackLongClick?.let { { it(song, displayedSongs) } },
+                                                            trailingContent = trackTrailingContent?.let { { it(song, index) } },
+                                                            showThumbnail = false,
+                                                            showAlbum = false,
+                                                            clickableMetadata = isDesktop,
+                                                        )
                                                     }
                                                 }
                                             }
@@ -562,29 +566,28 @@ fun AlbumContent(
                                     "${song.id}_$index"
                                 }, contentType = { _, _ -> "song" }) { index, song ->
                                     val playback by rememberItemPlayback(song.id, currentSongIdState, isPlayingState)
-                                    trackContainer(song) {
-                                        GroupedListItem(
-                                            index = index,
-                                            count = displayedSongs.size,
-                                            modifier = itemModifier.padding(horizontal = CollectionHeaderHorizontalPadding),
+                                    GroupedListItem(
+                                        index = index,
+                                        count = displayedSongs.size,
+                                        modifier = itemModifier.padding(horizontal = CollectionHeaderHorizontalPadding),
+                                        isCurrent = playback.isCurrent,
+                                        container = { row -> trackContainer(song, row) },
+                                    ) {
+                                        SongListItem(
+                                            song = song,
+                                            index = trackIndex(song, index),
                                             isCurrent = playback.isCurrent,
-                                        ) {
-                                            SongListItem(
-                                                song = song,
-                                                index = trackIndex(song, index),
-                                                isCurrent = playback.isCurrent,
-                                                isPlaying = playback.isPlaying,
-                                                isDownloaded = song.id in downloadedSongIds,
-                                                onClick = { clickTrack(index) },
-                                                onShowMenu = { onTrackMenuClick(song) },
-                                                onArtistClick = onArtistClick,
-                                                onLongClick = onTrackLongClick?.let { { it(song, displayedSongs) } },
-                                                trailingContent = trackTrailingContent?.let { { it(song, index) } },
-                                                showThumbnail = false,
-                                                showAlbum = false,
-                                                clickableMetadata = isDesktop,
-                                            )
-                                        }
+                                            isPlaying = playback.isPlaying,
+                                            isDownloaded = song.id in downloadedSongIds,
+                                            onClick = { clickTrack(index) },
+                                            onShowMenu = { onTrackMenuClick(song) },
+                                            onArtistClick = onArtistClick,
+                                            onLongClick = onTrackLongClick?.let { { it(song, displayedSongs) } },
+                                            trailingContent = trackTrailingContent?.let { { it(song, index) } },
+                                            showThumbnail = false,
+                                            showAlbum = false,
+                                            clickableMetadata = isDesktop,
+                                        )
                                     }
                                 }
                             }

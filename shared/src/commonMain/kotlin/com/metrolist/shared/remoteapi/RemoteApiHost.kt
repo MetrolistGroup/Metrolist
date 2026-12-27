@@ -7,9 +7,11 @@ package com.metrolist.shared.remoteapi
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.playback.PlaybackController
@@ -42,14 +44,26 @@ object RemoteApiStatus {
 fun RemoteApiHost(
     database: MusicDatabase,
     playbackController: PlaybackController,
+    downloads: ApiDownloads,
+    lyrics: LyricsRepository,
 ) {
     if (!remoteApiSupported) return
     val settings = Settings.shared
     val enabled = settings.remoteApiEnabled
+    if (!enabled) {
+        LaunchedEffect(Unit) {
+            if (RemoteApiStatus.state.value !is RemoteApiState.Stopped) {
+                RemoteApiStatus.update(RemoteApiState.Stopped)
+            }
+        }
+        return
+    }
     val allowNetwork = settings.remoteApiAllowNetwork
     val port = settings.remoteApiPort
     val operations =
-        remember(database, playbackController) { RemoteApi(database, GlobalYouTubeRepository.instance, playbackController).operations }
+        remember(database, playbackController, downloads, lyrics) {
+            RemoteApi(database, GlobalYouTubeRepository.instance, playbackController, downloads, lyrics).operations
+        }
     val clients = remember { ApiClientStore(settings) }
     val service =
         remember(operations, clients) {
@@ -61,17 +75,13 @@ fun RemoteApiHost(
                 mcpEnabled = { settings.remoteApiMcpEnabled },
             )
         }
-    DisposableEffect(enabled, allowNetwork, port, service) {
+    DisposableEffect(allowNetwork, port, service) {
         val server = RemoteApiServer()
-        if (enabled) {
-            try {
-                server.start(port, allowNetwork, { RemoteApiStatus.update(RemoteApiState.Failed) }, service::handle)
-                RemoteApiStatus.update(RemoteApiState.Running(port, allowNetwork))
-            } catch (_: Exception) {
-                RemoteApiStatus.update(RemoteApiState.Failed)
-            }
-        } else {
-            RemoteApiStatus.update(RemoteApiState.Stopped)
+        try {
+            server.start(port, allowNetwork, { RemoteApiStatus.update(RemoteApiState.Failed) }, service::handle)
+            RemoteApiStatus.update(RemoteApiState.Running(port, allowNetwork))
+        } catch (_: Exception) {
+            RemoteApiStatus.update(RemoteApiState.Failed)
         }
         onDispose {
             server.stop()

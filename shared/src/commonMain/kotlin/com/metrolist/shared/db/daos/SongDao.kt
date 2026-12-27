@@ -12,6 +12,7 @@ import androidx.room3.Upsert
 import com.metrolist.shared.constants.AlbumSortType
 import com.metrolist.shared.constants.ArtistSortType
 import com.metrolist.shared.constants.SongSortType
+import com.metrolist.shared.db.LibrarySongArtist
 import com.metrolist.shared.db.REPAIR_SONG_PLAY_TIMES_SQL
 import com.metrolist.shared.db.entities.Album
 import com.metrolist.shared.db.entities.AlbumArtistMap
@@ -27,6 +28,7 @@ import com.metrolist.shared.db.entities.SongAlbumMap
 import com.metrolist.shared.db.entities.SongArtistMap
 import com.metrolist.shared.db.entities.SongEntity
 import com.metrolist.shared.extensions.reversed
+import com.metrolist.shared.storage.IOS_QUARANTINED_DOWNLOAD_LOCATION
 import com.metrolist.shared.utils.containsNormalized
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -218,25 +220,6 @@ interface SongDao {
     )
     fun storedArtistSongs(artistId: String): Flow<List<Song>>
 
-    @Transaction
-    @Query(
-        """
-        SELECT song.* FROM song
-        WHERE instr(lower(song.title), lower(:query)) > 0
-           OR instr(lower(song.customTitle), lower(:query)) > 0
-           OR instr(lower(song.albumName), lower(:query)) > 0
-           OR instr(lower(song.customArtist), lower(:query)) > 0
-           OR EXISTS (
-               SELECT 1 FROM song_artist_map
-               JOIN artist ON artist.id = song_artist_map.artistId
-               WHERE song_artist_map.songId = song.id
-                 AND instr(lower(artist.name), lower(:query)) > 0
-           )
-        ORDER BY song.rowid
-        """,
-    )
-    fun storedSearchSongs(query: String): Flow<List<Song>>
-
     @Query("SELECT * FROM song_album_map WHERE albumId = :albumId ORDER BY `index`")
     suspend fun albumSongMaps(albumId: String): List<SongAlbumMap>
 
@@ -248,6 +231,9 @@ interface SongDao {
 
     @Query("DELETE FROM song_artist_map WHERE songId IN (:songIds)")
     suspend fun clearSongArtists(songIds: List<String>)
+
+    @Query("DELETE FROM song_artist_map WHERE artistId IN (:artistIds)")
+    suspend fun clearArtistCredits(artistIds: List<String>)
 
     @Transaction
     @Query(
@@ -517,6 +503,38 @@ interface SongDao {
     )
     fun artist(id: String): Flow<Artist?>
 
+    // SQLite takes the bare thumbnail column from the row that supplies MIN(inLibrary). "unknown" is a legacy placeholder credit.
+    @Query(
+        """
+        SELECT artist.*, saved.songCount, saved.firstSongAddedAt, saved.songThumbnailUrl,
+               (SELECT SUM(song.totalPlayTime)
+                FROM song_artist_map
+                         JOIN song ON song_artist_map.songId = song.id
+                WHERE artistId = artist.id) AS timeListened
+        FROM artist
+                 JOIN (SELECT map.artistId AS artistId,
+                              COUNT(1) AS songCount,
+                              MIN(song.inLibrary) AS firstSongAddedAt,
+                              song.thumbnailUrl AS songThumbnailUrl
+                       FROM song
+                                JOIN song_artist_map AS map ON map.songId = song.id
+                       WHERE song.inLibrary IS NOT NULL AND song.isEpisode = 0
+                       GROUP BY map.artistId) AS saved ON saved.artistId = artist.id
+        WHERE artist.id != 'unknown' AND TRIM(artist.name) != ''
+        ORDER BY artist.rowid
+        """,
+    )
+    suspend fun librarySongArtists(): List<LibrarySongArtist>
+
+    @Query("SELECT * FROM artist WHERE id LIKE 'LA%' OR id LIKE 'LH:%'")
+    suspend fun unlinkedArtists(): List<ArtistEntity>
+
+    @Transaction
+    @Query(
+        "SELECT * FROM song WHERE id IN (SELECT songId FROM song_artist_map WHERE artistId IN (:artistIds)) ORDER BY rowid",
+    )
+    suspend fun songsByArtistIds(artistIds: List<String>): List<Song>
+
     @Query("SELECT EXISTS(SELECT 1 FROM artist WHERE id = :id AND bookmarkedAt IS NOT NULL)")
     fun isArtistBookmarked(id: String): Flow<Boolean>
 
@@ -686,6 +704,19 @@ interface SongDao {
         "SELECT * FROM song WHERE isDownloaded = 1 AND (isEpisode = 0 OR isEpisode IS NULL) ORDER BY dateDownload",
     )
     fun downloadedSongsByCreateDateAsc(): Flow<List<Song>>
+
+    // Reads the stored audio itself, so a stale isDownloaded flag cannot list songs that have no download.
+    @Transaction
+    @Query(
+        """
+        SELECT s.* FROM song s
+        JOIN cached_audio c ON c.songId = s.id AND c.kind = 'DOWNLOAD' AND c.fileSize > 0
+            AND c.cacheLocation != '$IOS_QUARANTINED_DOWNLOAD_LOCATION'
+        WHERE s.isEpisode = 0 OR s.isEpisode IS NULL
+        ORDER BY c.cachedAt
+        """,
+    )
+    suspend fun storedDownloadSongs(): List<Song>
 
     @Transaction
     @Query(

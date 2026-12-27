@@ -4,9 +4,11 @@ import android.Manifest
 import android.app.Activity
 import android.app.SearchManager
 import android.content.ActivityNotFoundException
+import android.content.ContentResolver
 import android.content.Intent
 import android.content.pm.ActivityInfo
 import android.content.pm.PackageManager
+import android.net.Uri
 import android.os.Build
 import android.view.accessibility.AccessibilityManager
 import android.widget.Toast
@@ -27,6 +29,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
@@ -51,16 +54,20 @@ import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.SongMenu
 import com.metrolist.android.ui.screens.PlayerDeviceConnectSheet
 import com.metrolist.android.ui.theme.SystemBarAppearance
+import com.metrolist.android.ui.utils.downloadAllWithToast
+import com.metrolist.android.utils.launchSafely
+import com.metrolist.android.utils.readBoundedBytes
 import com.metrolist.android.utils.shareImage
+import com.metrolist.android.utils.shareText
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.api.lyrics.LyricsUtils
+import com.metrolist.shared.api.lyrics.MAX_LYRICS_FILE_BYTES
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cast_permission_required
 import com.metrolist.shared.generated.resources.copied
-import com.metrolist.shared.generated.resources.queued_songs
 import com.metrolist.shared.generated.resources.remove_from_queue
 import com.metrolist.shared.generated.resources.share_lyrics
 import com.metrolist.shared.generated.resources.share_song_to_story
@@ -76,13 +83,16 @@ import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.menu.listenTogetherMenuAction
 import com.metrolist.shared.ui.player.PlayerArtworkCrossfade
 import com.metrolist.shared.ui.player.PlayerPlatform
+import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.viewmodels.LyricsUiState
 import com.metrolist.shared.viewmodels.PlayerViewModel
 import com.metrolist.shared.youtube.playback.PlaybackResource
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
-import org.jetbrains.compose.resources.getPluralString
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
+import timber.log.Timber
 import com.metrolist.android.ui.components.AnimatedCoverVideo as AndroidAnimatedCoverVideo
 import com.metrolist.android.ui.menu.PlayerMenu as AndroidPlayerMenu
 import com.metrolist.android.ui.menu.SongDetailsSheet as AndroidSongDetailsSheet
@@ -135,7 +145,8 @@ class AndroidPlayerPlatform(
                 if (transition.progress >= 1f) {
                     null
                 } else if (transition.nextSong.id == currentSongId) {
-                    transition.outgoingSong?.thumbnail
+                    // A blend ends on the incoming cover, so nothing is left to fade out.
+                    transition.outgoingSong?.thumbnail.takeUnless { transition.isMix }
                 } else {
                     transition.nextSong.thumbnail
                 }
@@ -144,6 +155,7 @@ class AndroidPlayerPlatform(
         return remember(nextArtwork, crossfade) {
             PlayerArtworkCrossfade(
                 nextArtworkUrl = nextArtwork,
+                isMix = nextArtwork != null && crossfade.value?.isMix == true,
                 progressProvider = {
                     val transition = crossfade.value
                     transition?.let {
@@ -178,6 +190,13 @@ class AndroidPlayerPlatform(
                 permissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
             }
         }
+    }
+
+    // The system may keep the bars on screen while another app shares it.
+    @Composable
+    override fun canHideSystemBars(): Boolean {
+        val configuration = LocalConfiguration.current
+        return remember(configuration) { activity?.isInMultiWindowMode == false }
     }
 
     @Composable
@@ -256,6 +275,7 @@ class AndroidPlayerPlatform(
         cacheKey: String?,
         videoBytes: ByteArray?,
         clips: List<YouTubeCanvasClip>,
+        cropLetterbox: Boolean,
         playing: Boolean,
         onError: (() -> Unit)?,
         onReadyChanged: ((Boolean) -> Unit)?,
@@ -269,6 +289,7 @@ class AndroidPlayerPlatform(
         cacheKey = cacheKey,
         playing = playing,
         clips = clips,
+        cropLetterbox = cropLetterbox,
         dataSourceFactory = remember(videoBytes) { videoBytes?.let { bytes -> DataSource.Factory { ByteArrayDataSource(bytes) } } },
         onError = onError,
         onReadyChanged = onReadyChanged,
@@ -278,6 +299,7 @@ class AndroidPlayerPlatform(
     @Composable
     override fun PlayerMenu(
         viewModel: PlayerViewModel,
+        hasSleepTimerButton: Boolean,
         onDismiss: () -> Unit,
         onNavigateToAlbum: (String) -> Unit,
         onNavigateToArtist: (String) -> Unit,
@@ -290,6 +312,7 @@ class AndroidPlayerPlatform(
         val playbackPitch by playerConnection.playbackPitchFlow.collectAsState()
         AndroidPlayerMenu(
             playerViewModel = viewModel,
+            hasSleepTimerButton = hasSleepTimerButton,
             volume = volume,
             onVolumeChange = playerConnection::setVolume,
             playbackSpeed = playbackSpeed,
@@ -341,15 +364,7 @@ class AndroidPlayerPlatform(
                 isLocal = song.isLocal,
                 onExport = { shareImage(context, it, storyTitle) },
                 onShareText = { content ->
-                    context.startActivity(
-                        Intent.createChooser(
-                            Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, content)
-                            },
-                            shareTitle,
-                        ),
-                    )
+                    context.shareText(content, shareTitle)
                 },
                 onDismiss = { selectedText = null },
             )
@@ -358,11 +373,24 @@ class AndroidPlayerPlatform(
     }
 
     @Composable
+    override fun rememberLyricsFilePicker(onPicked: (ByteArray?) -> Unit): () -> Unit {
+        val context = LocalContext.current
+        val scope = rememberCoroutineScope()
+        val launcher =
+            rememberLauncherForActivityResult(ActivityResultContracts.OpenDocument()) { uri ->
+                if (uri == null) return@rememberLauncherForActivityResult
+                scope.launch { onPicked(withContext(Dispatchers.IO) { readLyricsFile(context.contentResolver, uri) }) }
+            }
+        // Apps label TTML files with many MIME types, so any filter would hide some of them.
+        return { launcher.launchSafely(context, arrayOf("*/*")) { onPicked(null) } }
+    }
+
+    @Composable
     override fun LyricsMenu(
         viewModel: PlayerViewModel,
         onDismiss: () -> Unit,
         onShowLyricsOffset: () -> Unit,
-        onOpenLyricsSettings: () -> Unit,
+        onOpenLyricsSettings: (SettingsPageId) -> Unit,
     ) {
         val uiState by viewModel.uiState.collectAsState()
         val currentSong = uiState.currentSong ?: return onDismiss()
@@ -379,9 +407,7 @@ class AndroidPlayerPlatform(
                     queryArtist = uiState.lyricsQueryArtist,
                     timingOffsetMs = uiState.lyricsOffsetMs,
                     providerSearch = uiState.lyricsProviderSearch,
-                    manualAiTranslationEnabled =
-                        uiState.manualAiTranslationEnabled ||
-                            uiState.lyrics.any { !it.translatedText.isNullOrBlank() || !it.backgroundTranslatedText.isNullOrBlank() },
+                    translationProgress = uiState.lyricsTranslationProgress,
                 ),
             onWebSearch = { query ->
                 try {
@@ -394,9 +420,7 @@ class AndroidPlayerPlatform(
             onCopied = { Toast.makeText(context, copiedMessage, Toast.LENGTH_SHORT).show() },
             onDismiss = onDismiss,
             onOpenLyricsSettings = onOpenLyricsSettings,
-            onManualAiTranslationChange = { enabled ->
-                viewModel.setManualLyricsTranslation(enabled)
-            },
+            onTranslate = viewModel::setManualLyricsTranslation,
             onRefetch = { customTitle, customArtist ->
                 currentSong.let { song ->
                     val defaultArtist = song.artists.joinToString { it.name }
@@ -442,9 +466,6 @@ class AndroidPlayerPlatform(
             onLyricsChanged = {
                 currentSong.let { song -> viewModel.refreshEditedLyrics(song.id) }
             },
-            onNewAiTranslation = {
-                viewModel.setManualLyricsTranslation(enabled = true, skipTranslationCache = true)
-            },
         )
     }
 
@@ -480,16 +501,7 @@ class AndroidPlayerPlatform(
         val coroutineScope = rememberCoroutineScope()
         return { songs ->
             requireDownloadNotifications {
-                coroutineScope.launch {
-                    val requested = songs.distinctBy { it.id }.size
-                    val completed = downloadManager.downloadAll(songs)
-                    Toast
-                        .makeText(
-                            context,
-                            getPluralString(Res.plurals.queued_songs, requested, completed, requested),
-                            Toast.LENGTH_SHORT,
-                        ).show()
-                }
+                coroutineScope.launch { downloadManager.downloadAllWithToast(context, songs) }
             }
         }
     }
@@ -540,3 +552,14 @@ class AndroidPlayerPlatform(
         manager.prepareQueueImport(title, songs)
     }
 }
+
+private fun readLyricsFile(
+    resolver: ContentResolver,
+    uri: Uri,
+): ByteArray? =
+    try {
+        resolver.openInputStream(uri)?.use { it.readBoundedBytes(MAX_LYRICS_FILE_BYTES) }
+    } catch (error: Exception) {
+        Timber.w(error, "Could not read the lyrics file")
+        null
+    }

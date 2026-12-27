@@ -3,6 +3,7 @@ package com.metrolist.shared.api
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.models.response.BrowseResponse
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.model.PlaylistSharing
 import com.metrolist.shared.settings.Settings
 import com.russhwolf.settings.MapSettings
 import io.ktor.client.HttpClient
@@ -205,6 +206,20 @@ class PlaylistHeaderTest {
     }
 
     @Test
+    fun customCoverRefreshKeepsTheSignedThumbnailUrl() {
+        val id = "PL0lWidlklHD3QbacsbO-eN3vYHLrqjGJ3"
+        val path = "https://i.ytimg.com/pl_c/$id/studio_square_thumbnail.jpg"
+        val fresh = "$path?sqp=CPD8lNkG-oaymwEKCMAWENQMIABIWqLzl_8DBgjHlLPDBg&rs=AMzJL3l-miP5JzYyIYWOyBX2Lbfgr6CK-w"
+        val response =
+            repositoryJson.decodeFromString<BrowseResponse>(
+                """{"microformat":{"microformatDataRenderer":{"thumbnail":{"thumbnails":[{"url":"$fresh","width":2880,"height":1620}]}}}}""",
+            )
+        assertEquals(id, YouTubePlaylistParser.customCoverPlaylistId("$path?sqp=old&rs=old"))
+        assertNull(YouTubePlaylistParser.customCoverPlaylistId(path.replace("i.ytimg.com", "example.com")))
+        assertEquals(fresh, YouTubePlaylistParser.microformatThumbnail(response))
+    }
+
+    @Test
     fun ownLegacyPlaylistAndMicroformatFallbackKeepExistingMetadata() {
         val own =
             parse(
@@ -225,6 +240,29 @@ class PlaylistHeaderTest {
         assertEquals("Fallback title", fallback.title)
         assertEquals("Description", fallback.description)
         assertEquals("https://example.com/cover", fallback.thumbnail)
+    }
+
+    @Test
+    fun collaborativePlaylistNamesItsCollaborators() {
+        val header =
+            """{"musicResponsiveHeaderRenderer":{"title":{"runs":[{"text":"collaborative"}]},"facepile":{"avatarStackViewModel":{"avatars":[{"avatarViewModel":{"image":{"sources":[{"url":"https://yt3.ggpht.com/a=s48"}]}}}],"decoratedText":{"content":" "},"rendererContext":{"accessibilityContext":{"label":"YTMUser"},"commandContext":{"onTap":{"innertubeCommand":{"showEngagementPanelEndpoint":{"identifier":{"tag":"PAplaylist_collaborate"}}}}}}}},"secondSubtitle":{"runs":[{"text":"2 tracks"},{"text":" • "},{"text":"7 minutes, 8 seconds"}]}}}"""
+        val visited = decodeYouTubeJson("""{"contents":{"twoColumnBrowseResultsRenderer":{"tabs":[$header]}}}""")
+        assertEquals("YTMUser", parse(visited).author)
+        assertEquals("2 tracks", parse(visited).songCount)
+        assertEquals(PlaylistSharing(isOwner = false, isPrivate = false, collaborators = "YTMUser"), YouTubePlaylistParser.sharing(visited))
+
+        fun owned(privacy: String) =
+            decodeYouTubeJson(
+                """{"contents":{"twoColumnBrowseResultsRenderer":{"tabs":[{"musicEditablePlaylistDetailHeaderRenderer":{"header":{"musicResponsiveHeaderRenderer":{"title":{"runs":[{"text":"Mine"}]}}},"editHeader":{"musicPlaylistEditHeaderRenderer":{"privacy":"$privacy"}}}}]}}}""",
+            )
+        assertEquals(
+            PlaylistSharing(isOwner = true, isPrivate = true, collaborators = null),
+            YouTubePlaylistParser.sharing(owned("PRIVATE")),
+        )
+        assertEquals(
+            PlaylistSharing(isOwner = true, isPrivate = false, collaborators = null),
+            YouTubePlaylistParser.sharing(owned("UNLISTED")),
+        )
     }
 
     private fun fixture(name: String): JsonObject {

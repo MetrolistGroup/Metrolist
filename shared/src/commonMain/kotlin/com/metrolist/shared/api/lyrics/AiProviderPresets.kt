@@ -9,13 +9,21 @@ enum class AiProtocol { OPENAI, ANTHROPIC, GEMINI }
 
 enum class AiProviderGroup { GATEWAY, DIRECT, CUSTOM, SERVICE }
 
+/** A translation model picked by hand in scripts/ai_models.json, best first. */
+data class CuratedAiModel(
+    val info: AiModelInfo,
+    val structuredOutput: Boolean,
+    val temperature: Boolean,
+    /** Lowest effort the model accepts, "off" when the provider has a separate switch, null when nothing can be set. */
+    val reasoningEffort: String?,
+)
+
 data class AiProviderPreset(
     val id: String,
     val group: AiProviderGroup,
     val protocol: AiProtocol = AiProtocol.OPENAI,
     /** Full request endpoint; Gemini endpoints may include a model or {model} placeholder. */
     val endpoint: String = "",
-    val defaultModel: String = "",
     val modelsDevId: String? = null,
     val editableEndpoint: Boolean = false,
     val supportsOAuth: Boolean = false,
@@ -26,32 +34,34 @@ data class AiProviderPreset(
 ) {
     val isAi: Boolean get() = group != AiProviderGroup.SERVICE
 
+    val curatedModels: List<CuratedAiModel> get() = aiCuratedModels[id].orEmpty()
+
+    val defaultModel: String get() =
+        curatedModels
+            .firstOrNull()
+            ?.info
+            ?.id
+            .orEmpty()
+
+    fun curatedModel(modelId: String): CuratedAiModel? = curatedModels.firstOrNull { it.info.id == modelId }
+
     val modelsEndpoint: String
         get() =
             endpoint
                 .replace(Regex("/(chat/completions|messages)$"), "/models")
                 .replace(Regex("/models/[^/]+:generateContent$"), "/models")
 
-    fun isKeylessFreeModel(modelId: String): Boolean = keyless && modelId == defaultModel
+    fun isKeylessFreeModel(modelId: String): Boolean = keyless && curatedModel(modelId)?.info?.free == true
+
+    /** Another hand-picked free model can take over when this one is busy or gone. */
+    fun hasFreeAlternatives(modelId: String): Boolean =
+        if (keyless) isKeylessFreeModel(modelId) else id == "OpenRouter" && modelId.endsWith(":free")
 
     fun allowsFreeModel(model: AiModelInfo): Boolean = model.free && (keyless || model.id.endsWith(":free"))
 }
 
 object AiProviderPresets {
     private const val LEGACY_CUSTOM = "Custom"
-    const val LEGACY_GEMINI_ENDPOINT = "https://generativelanguage.googleapis.com/v1beta/models/{model}:generateContent"
-
-    const val DEFAULT_LYRICS_AI_MODEL = "qwen/qwen3.7-flash"
-    const val FREE_LYRICS_AI_MODEL = "google/gemma-4-26b-a4b-it:free"
-
-    // OpenRouter public catalog, checked 2026-11-13. Prices are USD per million tokens.
-    val openRouterOfflineModels =
-        listOf(
-            AiModelInfo(FREE_LYRICS_AI_MODEL, inputUsdPerMTok = 0.0, outputUsdPerMTok = 0.0),
-            AiModelInfo("google/gemma-4-31b-it:free", inputUsdPerMTok = 0.0, outputUsdPerMTok = 0.0),
-            AiModelInfo(DEFAULT_LYRICS_AI_MODEL, inputUsdPerMTok = 0.03, outputUsdPerMTok = 0.13),
-            AiModelInfo("google/gemini-2.5-flash-lite", inputUsdPerMTok = 0.1, outputUsdPerMTok = 0.4),
-        )
 
     val all: List<AiProviderPreset> =
         listOf(
@@ -59,7 +69,6 @@ object AiProviderPresets {
                 "OpenRouter",
                 AiProviderGroup.GATEWAY,
                 endpoint = "https://openrouter.ai/api/v1/chat/completions",
-                defaultModel = DEFAULT_LYRICS_AI_MODEL,
                 modelsDevId = "openrouter",
                 supportsOAuth = true,
                 publicModelList = true,
@@ -68,7 +77,6 @@ object AiProviderPresets {
                 "OpenCodeZen",
                 AiProviderGroup.GATEWAY,
                 endpoint = "https://opencode.ai/zen/v1/chat/completions",
-                defaultModel = "deepseek-v4-flash",
                 modelsDevId = "opencode",
                 publicModelList = true,
                 mixedProtocols = true,
@@ -77,7 +85,6 @@ object AiProviderPresets {
                 "OpenCodeGo",
                 AiProviderGroup.GATEWAY,
                 endpoint = "https://opencode.ai/zen/go/v1/chat/completions",
-                defaultModel = "glm-5.3-flash",
                 modelsDevId = "opencode-go",
                 publicModelList = true,
                 mixedProtocols = true,
@@ -86,7 +93,6 @@ object AiProviderPresets {
                 "Kilo",
                 AiProviderGroup.GATEWAY,
                 endpoint = "https://ai-gateway.kilo.ai/api/v1/chat/completions",
-                defaultModel = "kilo-auto/free",
                 publicModelList = true,
                 keyless = true,
             ),
@@ -94,14 +100,12 @@ object AiProviderPresets {
                 "Groq",
                 AiProviderGroup.GATEWAY,
                 endpoint = "https://api.groq.com/openai/v1/chat/completions",
-                defaultModel = "openai/gpt-oss-20b",
                 modelsDevId = "groq",
             ),
             AiProviderPreset(
                 "OpenAI",
                 AiProviderGroup.DIRECT,
                 endpoint = "https://api.openai.com/v1/chat/completions",
-                defaultModel = "gpt-6-luna",
                 modelsDevId = "openai",
             ),
             AiProviderPreset(
@@ -109,7 +113,6 @@ object AiProviderPresets {
                 AiProviderGroup.DIRECT,
                 AiProtocol.ANTHROPIC,
                 "https://api.anthropic.com/v1/messages",
-                "claude-haiku-5-5",
                 "anthropic",
             ),
             AiProviderPreset(
@@ -117,28 +120,24 @@ object AiProviderPresets {
                 AiProviderGroup.DIRECT,
                 AiProtocol.GEMINI,
                 "https://generativelanguage.googleapis.com/v1beta/models/gemini-flash-lite-latest:generateContent",
-                "gemini-flash-lite-latest",
                 "google",
             ),
             AiProviderPreset(
                 "XAi",
                 AiProviderGroup.DIRECT,
                 endpoint = "https://api.x.ai/v1/chat/completions",
-                defaultModel = "grok-build-0.1",
                 modelsDevId = "xai",
             ),
             AiProviderPreset(
                 "Mistral",
                 AiProviderGroup.DIRECT,
                 endpoint = "https://api.mistral.ai/v1/chat/completions",
-                defaultModel = "mistral-small-latest",
                 modelsDevId = "mistral",
             ),
             AiProviderPreset(
                 "Inception",
                 AiProviderGroup.DIRECT,
                 endpoint = "https://api.inceptionlabs.ai/v1/chat/completions",
-                defaultModel = "mercury-2.5",
                 modelsDevId = "inception",
                 publicModelList = true,
             ),
@@ -146,14 +145,12 @@ object AiProviderPresets {
                 "DeepSeek",
                 AiProviderGroup.DIRECT,
                 endpoint = "https://api.deepseek.com/v1/chat/completions",
-                defaultModel = "deepseek-flash",
                 modelsDevId = "deepseek",
             ),
             AiProviderPreset(
                 "Perplexity",
                 AiProviderGroup.DIRECT,
                 endpoint = "https://api.perplexity.ai/chat/completions",
-                defaultModel = "sonar",
                 modelsDevId = "perplexity",
             ),
             AiProviderPreset(
@@ -180,6 +177,11 @@ object AiProviderPresets {
             AiProviderPreset("DeepL (keyless)", AiProviderGroup.SERVICE),
             AiProviderPreset("Google Translate", AiProviderGroup.SERVICE),
         )
+
+    /** Works without an account or API key, so first-time setup uses it. */
+    val keylessDefault: AiProviderPreset get() = all.first { it.keyless }
+
+    val defaultLyricsModel: String get() = all.first { it.id == "OpenRouter" }.defaultModel
 
     fun find(id: String): AiProviderPreset? {
         val resolved = if (id == LEGACY_CUSTOM) "OpenAI-compatible" else id

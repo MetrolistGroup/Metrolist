@@ -1,1 +1,1 @@
-Material Design을 적용한 멀티플랫폼 YouTube Music 클라이언트
+여러 플랫폼을 지원하는 Material Design YouTube Music 클라이언트

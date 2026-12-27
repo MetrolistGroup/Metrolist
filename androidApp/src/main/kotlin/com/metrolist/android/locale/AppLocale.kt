@@ -46,15 +46,15 @@ object AppLocale {
     ) {
         SystemLocale.current = systemLocale(context)
         val normalized = normalize(value)
-        context
-            .getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
-            .edit {
-                putString(LANGUAGE, normalized)
-            }
+        val preferences = context.getSharedPreferences(PREFERENCES, Context.MODE_PRIVATE)
+        if (preferences.getString(LANGUAGE, SYSTEM) != normalized) {
+            preferences.edit { putString(LANGUAGE, normalized) }
+        }
         val locale = resolveSelectedLocale(normalized, BuildConfig.BUNDLED_LANGUAGE_TAGS)
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
-            context.getSystemService(LocaleManager::class.java).applicationLocales =
-                locale?.let(::LocaleList) ?: LocaleList.getEmptyLocaleList()
+            val manager = context.getSystemService(LocaleManager::class.java)
+            val locales = locale?.let(::LocaleList) ?: LocaleList.getEmptyLocaleList()
+            if (manager.applicationLocales != locales) manager.applicationLocales = locales
         }
         Locale.setDefault(locale ?: systemLocale(context))
     }

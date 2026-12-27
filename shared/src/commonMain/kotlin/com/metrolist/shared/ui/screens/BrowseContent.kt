@@ -46,6 +46,7 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusProperties
 import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.focusRestorer
 import androidx.compose.ui.input.nestedscroll.nestedScroll
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
@@ -63,7 +64,6 @@ import com.metrolist.shared.generated.resources.browse
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.nothing_to_show
 import com.metrolist.shared.generated.resources.retry
-import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.BrowsePageData
 import com.metrolist.shared.model.EpisodeItem
@@ -72,7 +72,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.canonicalHomeItemId
 import com.metrolist.shared.model.homeSectionLayout
-import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.model.playableSongs
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.GenreCard
@@ -111,8 +111,6 @@ fun BrowseContent(
     currentSongId: State<String?> = remember { mutableStateOf(null) },
     isPlaying: State<Boolean> = remember { mutableStateOf(false) },
     onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
-    onAlbumPlay: ((AlbumItem) -> Unit)? = null,
     isItemEnabled: (YTItem) -> Boolean = { true },
     headerContent: (@Composable () -> Unit)? = null,
     songContainer: @Composable (SongItem, @Composable () -> Unit) -> Unit = { _, content -> content() },
@@ -121,7 +119,7 @@ fun BrowseContent(
     val layoutDirection = LocalLayoutDirection.current
     val isTv = LocalIsTv.current
     val contentFocusRequester = remember { FocusRequester() }
-    val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusGroup() else Modifier
+    val contentFocus = if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier
     // Phones keep two category cards per row; desktop and TV fit as many as the width allows.
     val fitCategories = isDesktop || isTv
     // Loading and empty states have nothing to focus, so Down keeps the default search (for example to the mini player).
@@ -260,6 +258,12 @@ fun BrowseContent(
 
             else -> {
                 BoxWithConstraints(Modifier.fillMaxSize()) {
+                    val categorySpacing =
+                        when {
+                            isDesktop -> GridTileSpacing
+                            categoriesOnly -> 5.dp
+                            else -> 3.dp
+                        }
                     val categoryInset = if (categoriesOnly) 22.dp else 38.dp
                     val categoryWidth =
                         maxWidth - padding.calculateLeftPadding(layoutDirection) - padding.calculateRightPadding(layoutDirection) -
@@ -284,14 +288,14 @@ fun BrowseContent(
                                 bottom = padding.calculateBottomPadding(),
                             ),
                         horizontalArrangement = Arrangement.spacedBy(GridTileSpacing),
-                        verticalArrangement = Arrangement.spacedBy(if (isDesktop && categoriesOnly) GridTileSpacing else GridRowSpacing),
+                        verticalArrangement = Arrangement.spacedBy(if (categoriesOnly) categorySpacing else GridRowSpacing),
                     ) {
                         if (headerContent != null) {
                             item(key = "section_actions", span = { GridItemSpan(maxLineSpan) }) { headerContent() }
                         }
                         page.sections.forEachIndexed { sectionIndex, section ->
                             if (section.items.isEmpty()) return@forEachIndexed
-                            val songs = section.items.toPlayableSongs()
+                            val songs = section.items.playableSongs()
                             if (section.items.all { it is BrowseItem }) {
                                 item(key = "section_${sectionIndex}_title", span = { GridItemSpan(maxLineSpan) }) {
                                     Text(
@@ -317,8 +321,8 @@ fun BrowseContent(
                                             .fillMaxWidth()
                                             .padding(
                                                 horizontal = if (categoriesOnly) 6.dp else 22.dp,
-                                            ).padding(bottom = if (isDesktop) 0.dp else 3.dp),
-                                        horizontalArrangement = Arrangement.spacedBy(if (isDesktop) GridTileSpacing else 3.dp),
+                                            ).padding(bottom = if (categoriesOnly || isDesktop) 0.dp else 3.dp),
+                                        horizontalArrangement = Arrangement.spacedBy(categorySpacing),
                                     ) {
                                         items.forEachIndexed { column, item ->
                                             val lastRow = row == categoryRows.lastIndex
@@ -375,8 +379,6 @@ fun BrowseContent(
                                                 onLongClick = menu,
                                                 onShowMenu = menu,
                                                 onArtistClick = onArtistClick.takeIf { enabled },
-                                                onAlbumClick = onAlbumClick.takeIf { enabled },
-                                                onAlbumPlay = onAlbumPlay?.let { play -> (item as? AlbumItem)?.let { { play(it) } } },
                                                 isCurrent = playback.isCurrent,
                                                 isPlaying = playback.isPlaying,
                                                 enabled = enabled,
@@ -392,8 +394,6 @@ fun BrowseContent(
                                             onLongClick = menu,
                                             onShowMenu = onItemLongClick,
                                             onArtistClick = onArtistClick.takeIf { enabled },
-                                            onAlbumClick = onAlbumClick.takeIf { enabled },
-                                            onAlbumPlay = onAlbumPlay?.let { play -> (item as? AlbumItem)?.let { { play(it) } } },
                                             isCurrent = playback.isCurrent,
                                             isPlaying = playback.isPlaying,
                                             enabled = enabled,
@@ -449,12 +449,3 @@ private fun LoadMore(
         }
     }
 }
-
-internal fun List<YTItem>.toPlayableSongs() =
-    mapNotNull { item ->
-        when (item) {
-            is SongItem -> item
-            is EpisodeItem -> item.toSongItem()
-            else -> null
-        }
-    }

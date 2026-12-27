@@ -4,7 +4,6 @@ import com.sun.jna.Platform
 import dev.nucleusframework.media.control.MediaPlaybackState
 import dev.nucleusframework.media.control.MediaPlaybackStatus
 import kotlinx.coroutines.ExperimentalCoroutinesApi
-import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.delay
@@ -15,10 +14,9 @@ import kotlinx.coroutines.flow.channelFlow
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
-import kotlinx.coroutines.flow.sample
 import kotlinx.coroutines.launch
 
-@OptIn(ExperimentalCoroutinesApi::class, FlowPreview::class)
+@OptIn(ExperimentalCoroutinesApi::class)
 internal fun systemMediaPlaybackUpdates(
     changes: Flow<MediaPlaybackState>,
     positions: StateFlow<Long>,
@@ -29,8 +27,14 @@ internal fun systemMediaPlaybackUpdates(
     return changes.flatMapLatest { state ->
         flow {
             emit(state)
-            val updates = if (state.status == MediaPlaybackStatus.PLAYING) positions.sample(1_000L) else positions.drop(1)
-            updates.collect { emit(state.copy(positionMs = currentPositionMs())) }
+            if (state.status == MediaPlaybackStatus.PLAYING) {
+                // The system counts on from the last position, so a stalled song needs the same one sent again.
+                while (true) {
+                    delay(1000L)
+                    emit(state.copy(positionMs = currentPositionMs()))
+                }
+            }
+            positions.drop(1).collect { emit(state.copy(positionMs = currentPositionMs())) }
         }
     }
 }

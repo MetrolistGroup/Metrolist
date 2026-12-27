@@ -34,6 +34,8 @@ import okhttp3.ResponseBody.Companion.toResponseBody
 import okio.Buffer
 import org.w3c.dom.Element
 import java.io.ByteArrayInputStream
+import java.io.ByteArrayOutputStream
+import java.io.DataOutputStream
 import java.io.File
 import java.io.IOException
 import java.io.InputStream
@@ -55,6 +57,7 @@ import java.util.concurrent.TimeUnit
 import javax.xml.parsers.DocumentBuilderFactory
 import kotlin.concurrent.thread
 import kotlin.test.Test
+import kotlin.test.assertContentEquals
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
 import kotlin.test.assertFailsWith
@@ -102,12 +105,13 @@ class CastProtocolTest {
             resource.getAttribute("protocolInfo"),
         )
 
-        val minimal =
-            factory
-                .newDocumentBuilder()
-                .parse(ByteArrayInputStream(dlnaTrackMetadata("http://127.0.0.1/audio", media, minimal = true).toByteArray(Charsets.UTF_8)))
+        val candidates = dlnaMetadataCandidates("http://127.0.0.1/audio", media)
+        val minimal = factory.newDocumentBuilder().parse(ByteArrayInputStream(candidates[1].toByteArray(Charsets.UTF_8)))
         val minimalResource = minimal.getElementsByTagNameNS(didl, "res").item(0) as Element
         assertEquals("http-get:*:audio/mp4:*", minimalResource.getAttribute("protocolInfo"))
+        assertEquals("00:01:00", minimalResource.getAttribute("duration"))
+        assertFalse(candidates[2].contains(" duration="))
+        assertEquals("", candidates.last())
         assertEquals(0, minimal.getElementsByTagNameNS(upnp, "artist").length)
         assertEquals(media.title, minimal.getElementsByTagNameNS("http://purl.org/dc/elements/1.1/", "title").item(0).textContent)
     }
@@ -813,6 +817,9 @@ class CastProtocolTest {
             parseSsdpLocation(response),
         )
         assertNull(parseSsdpLocation("HTTP/1.1 404 Not Found\r\nLocation: http://192.168.1.20/\r\n"))
+        for (host in listOf("127.0.0.1", "0.0.0.0", "[::1]", "[::ffff:127.0.0.1]", "localhost", "8.8.8.8")) {
+            assertNull(parseSsdpLocation("HTTP/1.1 200 OK\r\nLocation: http://$host:8080/device.xml\r\n"), host)
+        }
     }
 
     @Test
@@ -829,6 +836,15 @@ class CastProtocolTest {
     @Test
     fun proxyClientDisconnectDoesNotEscapeWorker() {
         runCastProxyWorker { throw SocketException("broken pipe") }
+    }
+
+    @Test
+    fun samsungTrackDurationUsesTheLoadedTrackWhenKnown() {
+        assertEquals(183_500L, dlnaTrackDurationMs(183_500L, 183_500L, "00:00:10.000", isSamsung = true))
+        assertEquals(10_000L, dlnaTrackDurationMs(0L, 0L, "00:00:10", isSamsung = true))
+        assertEquals(183_000L, dlnaTrackDurationMs(0L, 10_000L, "00:03:03", isSamsung = true))
+        assertEquals(183_000L, dlnaTrackDurationMs(0L, 183_000L, "NOT_IMPLEMENTED", isSamsung = true))
+        assertEquals(180_000L, dlnaTrackDurationMs(183_500L, 183_500L, "00:03:00", isSamsung = false))
     }
 
     @Test
@@ -970,7 +986,7 @@ class CastProtocolTest {
 
                         override suspend fun refreshPlayerConfigAfterStreamRejection(): Boolean = false
 
-                        override suspend fun prewarm() = Unit
+                        override suspend fun prewarm(mintPoToken: Boolean) = Unit
                     }
                 val resolved =
                     resolveCastResource(
@@ -1148,7 +1164,7 @@ class CastProtocolTest {
         val freshUrl = "https://r2---sn.example.googlevideo.com/videoplayback?sig=fresh"
         val resource =
             PlaybackResource("id", expiredUrl, emptyMap(), null, null, contentLengthBytes = bytes.size.toLong(), mimeType = "audio/mp4")
-        val media = CastMedia(SongItem("id", "Title", null, emptyList(), null), null, resource, 0L)
+        val media = CastMedia(SongItem("id", "Title", null, emptyList(), null), null, resource, 183_500L)
         var transientFailures = 1
         val upstream =
             OkHttpClient
@@ -1209,12 +1225,14 @@ class CastProtocolTest {
                     receiver.getOutputStream().write(
                         buildString {
                             append("GET $path HTTP/1.1\r\nHost: localhost\r\n")
+                            append("getMediaInfo.sec: 1\r\n")
                             range?.let { append("Range: $it\r\n") }
                             append("\r\n")
                         }.toByteArray(),
                     )
                     val response = receiver.getInputStream().bufferedReader().readText()
                     assertTrue(response.startsWith(if (range == null) "HTTP/1.1 200" else "HTTP/1.1 206"), response)
+                    assertTrue(response.contains("MediaInfo.sec: SEC_Duration=183500;\r\n"), response)
                     assertEquals(expected, response.substringAfter("\r\n\r\n"))
                 }
             }
@@ -1245,8 +1263,22 @@ class CastProtocolTest {
             assertTrue(storedResource.isCastStream(CastProtocol.DLNA))
             assertFalse(storedResource.copy(url = "content://media/external/audio/1").isCastStream(CastProtocol.DLNA))
             assertFalse(storedResource.copy(mimeType = "audio/webm").isCastStream(CastProtocol.SONOS))
-            val proxy = CastProxyServer(address, address, CastMedia(song, null, storedResource, 0L))
+            val proxy = CastProxyServer(address, address, CastMedia(song, null, storedResource, 183_500L))
+
+            fun probe(url: String): String =
+                Socket(address, proxy.port).use { receiver ->
+                    receiver.soTimeout = 5_000
+                    receiver
+                        .getOutputStream()
+                        .write("HEAD ${URI(url).rawPath} HTTP/1.1\r\nHost: localhost\r\nGETMEDIAINFO.SEC: 1\r\n\r\n".toByteArray())
+                    receiver
+                        .getInputStream()
+                        .bufferedReader()
+                        .readText()
+                        .also { assertTrue(it.startsWith("HTTP/1.1 200"), it) }
+                }
             try {
+                assertTrue(probe(proxy.mediaUrl()).contains("MediaInfo.sec: SEC_Duration=183500;\r\n"))
                 val path = URI(proxy.mediaUrl()).rawPath
                 assertTrue(path.endsWith(".mp3"), path)
                 Socket(address, proxy.port).use { receiver ->
@@ -1256,6 +1288,7 @@ class CastProtocolTest {
                     assertTrue(response.startsWith("HTTP/1.1 206"), response)
                     assertTrue(response.contains("Content-Range: bytes 2-5/10\r\n"), response)
                     assertTrue(response.contains("Content-Type: audio/mpeg\r\n"), response)
+                    assertFalse(response.contains("MediaInfo.sec:"), response)
                     assertEquals("2345", response.substringAfter("\r\n\r\n"))
                 }
                 val temporaryResource =
@@ -1267,6 +1300,7 @@ class CastProtocolTest {
                     )
                 val temporaryUrl = proxy.stageMedia(CastMedia(song, null, temporaryResource, 0L))
                 proxy.commitMedia(temporaryUrl)
+                assertFalse(probe(temporaryUrl).contains("MediaInfo.sec:"))
                 assertTrue(stored.exists())
                 proxy.commitMedia(proxy.stageMedia(CastMedia(song, null, storedResource, 0L)))
                 assertFalse(temporary.exists())
@@ -1278,4 +1312,183 @@ class CastProtocolTest {
             directory.deleteRecursively()
         }
     }
+
+    private val mp4Samples = List(5) { index -> ByteArray(300 + index) { (it + index).toByte() } }
+
+    @Test
+    fun proxyServesFragmentedMp4AsAProgressiveFile() {
+        val media = mp4Samples.fold(ByteArray(0)) { all, sample -> all + sample }
+        for (indexed in listOf(false, true)) {
+            val source = fragmentedMp4(indexed = indexed)
+            for (stored in listOf(false, true)) {
+                withMp4Proxy(source, stored) { request ->
+                    val served = request(null)
+                    assertEquals(listOf("ftyp", "moov", "mdat"), topLevelTypes(served))
+                    assertContentEquals(media, served.copyOfRange(served.size - media.size, served.size))
+                    val text = served.toString(Charsets.ISO_8859_1)
+                    val offset = ByteBuffer.wrap(served, text.indexOf("stco") + 12, 4).int
+                    assertEquals(served.size - media.size, offset)
+                    val sizes = ByteBuffer.wrap(served, text.indexOf("stsz") + 12, 4 + mp4Samples.size * 4)
+                    assertEquals(mp4Samples.size, sizes.int)
+                    mp4Samples.forEach { assertEquals(it.size, sizes.int) }
+                    // Ranges that start in the index, cross into the media and cross a fragment header.
+                    for (range in listOf(10..20, offset - 5..offset + 5, offset + 890..offset + 920, offset + 950..<served.size)) {
+                        assertContentEquals(served.copyOfRange(range.first, range.last + 1), request(range), "$range")
+                    }
+                }
+            }
+        }
+    }
+
+    @Test
+    fun unsupportedFragmentedMp4IsServedUnchanged() {
+        val file = fragmentedMp4()
+        val sources =
+            mapOf(
+                "initial samples" to fragmentedMp4(initialSamples = 1),
+                "sample description" to fragmentedMp4(descriptionIndex = 2),
+                "edit list" to fragmentedMp4(withEditList = true),
+                "truncated media" to file.copyOf(file.size - 1),
+                "truncated header" to file.copyOf(file.toString(Charsets.ISO_8859_1).lastIndexOf("moof") + 20),
+                "wrong segment index" to fragmentedMp4(indexed = true) + box("moof") + ByteArray(3),
+                "endless samples" to
+                    file.copyOf().also {
+                        ByteBuffer.wrap(it, it.toString(Charsets.ISO_8859_1).indexOf("trun") + 8, 4).putInt(Int.MAX_VALUE)
+                    },
+                "endless boxes" to file + ByteArrayOutputStream().apply { repeat(20_000) { write(box("free")) } }.toByteArray(),
+            )
+        for ((name, source) in sources) {
+            withMp4Proxy(source, stored = true) { request -> assertContentEquals(source, request(null), name) }
+        }
+    }
+
+    private fun withMp4Proxy(
+        source: ByteArray,
+        stored: Boolean,
+        block: (request: (IntRange?) -> ByteArray) -> Unit,
+    ) {
+        val address = InetAddress.getLoopbackAddress()
+        val file = Files.createTempFile("cast-mp4-test", ".m4a").toFile().apply { writeBytes(source) }
+        val resource =
+            PlaybackResource(
+                "id",
+                if (stored) file.absolutePath else "https://r1.googlevideo.com/videoplayback",
+                emptyMap(),
+                null,
+                null,
+                contentLengthBytes = source.size.toLong(),
+                mimeType = "audio/mp4",
+            )
+        val upstream =
+            OkHttpClient
+                .Builder()
+                .addInterceptor { chain ->
+                    val (start, end) =
+                        requireNotNull(chain.request().header("Range")).removePrefix("bytes=").split('-').map(String::toInt)
+                    Response
+                        .Builder()
+                        .request(chain.request())
+                        .protocol(Protocol.HTTP_1_1)
+                        .code(206)
+                        .message("Partial Content")
+                        .header("Content-Range", "bytes $start-$end/${source.size}")
+                        .body(source.copyOfRange(start, end + 1).toResponseBody())
+                        .build()
+                }.build()
+        val media = CastMedia(SongItem("id", "Title", null, emptyList(), null), null, resource, 0L)
+        // The first stream is a stored file so that nothing is fetched before the upstream is replaced.
+        val placeholder = media.copy(resource = resource.copy(url = file.absolutePath))
+        val proxy = CastProxyServer(address, address, placeholder, retryDelayMillis = 0L, progressiveMp4 = true)
+        CastProxyServer::class.java
+            .getDeclaredField("client")
+            .apply { isAccessible = true }
+            .set(proxy, upstream)
+        try {
+            val path = URI(proxy.stageMedia(media)).rawPath
+            block { range ->
+                Socket(address, proxy.port).use { receiver ->
+                    receiver.soTimeout = 5_000
+                    val header = range?.let { "Range: bytes=${it.first}-${it.last}\r\n" }.orEmpty()
+                    receiver.getOutputStream().write("GET $path HTTP/1.1\r\nHost: localhost\r\n$header\r\n".toByteArray())
+                    val response = receiver.getInputStream().readBytes()
+                    val headers = response.toString(Charsets.ISO_8859_1).substringBefore("\r\n\r\n")
+                    assertTrue(headers.startsWith(if (range == null) "HTTP/1.1 200" else "HTTP/1.1 206"), headers)
+                    response.copyOfRange(headers.length + 4, response.size).also {
+                        assertTrue(headers.contains("Content-Length: ${it.size}\r\n"), headers)
+                    }
+                }
+            }
+        } finally {
+            proxy.close()
+            file.delete()
+        }
+    }
+
+    /** Two fragments laid out like YouTube's AAC files, holding three and two samples. */
+    private fun fragmentedMp4(
+        initialSamples: Int = 0,
+        descriptionIndex: Int = 0,
+        withEditList: Boolean = false,
+        indexed: Boolean = false,
+    ): ByteArray {
+        val sampleTable = box("stbl", box("stsd", ints(0, 0)), box("stts", ints(0, initialSamples)))
+        val information = box("minf", box("smhd", ints(0, 0)), box("dinf"), sampleTable)
+        val media =
+            box(
+                "mdia",
+                box("mdhd", ints(0, 0, 0, 44_100, 0, 0)),
+                box("hdlr", ints(0, 0), "soun".toByteArray(), ints(0, 0, 0)),
+                information,
+            )
+        val edits = if (withEditList) box("edts", box("elst", ints(0, 1))) else ByteArray(0)
+        val track = box("trak", box("tkhd", ints(0, 0, 0, 1, 0)), edits, media)
+        val movie = box("moov", track, box("mvex", box("trex", ints(0, 1, 1, 1_024, 0, 0))))
+        val fragments = listOf(mp4Samples.take(3), mp4Samples.drop(3)).map { fragment(it, descriptionIndex) }
+        val index = box("sidx", ints(0, 1, 44_100, 0, 0, fragments.size), *fragments.map { ints(it.size, 1_024, 0) }.toTypedArray())
+        return box("ftyp", "dash".toByteArray(), ints(0)) + movie + (if (indexed) index else ByteArray(0)) +
+            fragments.reduce(ByteArray::plus)
+    }
+
+    private fun fragment(
+        samples: List<ByteArray>,
+        descriptionIndex: Int = 0,
+    ): ByteArray {
+        val headerFields =
+            if (descriptionIndex == 0) ints(0x020000, 1) else ints(0x020002, 1, descriptionIndex)
+
+        fun header(dataOffset: Int) =
+            box(
+                "moof",
+                box(
+                    "traf",
+                    box("tfhd", headerFields),
+                    box("trun", ints(0x000201, samples.size, dataOffset), ints(*samples.map { it.size }.toIntArray())),
+                ),
+            )
+        return header(header(0).size + 8) + box("mdat", *samples.toTypedArray())
+    }
+
+    private fun box(
+        type: String,
+        vararg parts: ByteArray,
+    ): ByteArray {
+        val bytes = ByteArrayOutputStream()
+        DataOutputStream(bytes).apply {
+            writeInt(8 + parts.sumOf { it.size })
+            writeBytes(type)
+            parts.forEach(::write)
+        }
+        return bytes.toByteArray()
+    }
+
+    private fun ints(vararg values: Int): ByteArray = ByteBuffer.allocate(values.size * 4).apply { values.forEach(::putInt) }.array()
+
+    private fun topLevelTypes(bytes: ByteArray): List<String> =
+        buildList {
+            var position = 0
+            while (position < bytes.size) {
+                add(String(bytes, position + 4, 4))
+                position += ByteBuffer.wrap(bytes, position, 4).int
+            }
+        }
 }

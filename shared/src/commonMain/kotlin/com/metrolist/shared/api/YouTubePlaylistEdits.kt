@@ -3,15 +3,20 @@ package com.metrolist.shared.api
 import com.metrolist.innertubex.InnerTube
 import com.metrolist.innertubex.InnerTubeHttpException
 import com.metrolist.innertubex.bodyAsTextLimited
+import com.metrolist.innertubex.models.PlaylistPrivacy
 import com.metrolist.innertubex.models.YouTubeClient
 import com.metrolist.innertubex.models.response.BrowseResponse
 import com.metrolist.innertubex.models.response.CreatePlaylistResponse
 import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.isExpiredYouTubeSessionResponse
 import com.metrolist.shared.auth.isVisitorPublicationOf
+import com.metrolist.shared.model.PlaylistSharing
 import com.metrolist.shared.model.isEditablePlaylistId
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.utils.PlaylistInvite
+import com.metrolist.shared.utils.parsePlaylistInvite
 import io.ktor.client.statement.HttpResponse
+import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
@@ -33,13 +38,15 @@ import kotlin.time.Duration.Companion.milliseconds
 
 internal class YouTubePlaylistEdits(
     private val innerTube: InnerTube,
-    private val invalidateExpiredSession: (InnerTube.SessionSnapshot) -> Unit,
+    private val recheckRejectedAuthentication: suspend (InnerTube.SessionSnapshot) -> Unit,
     private val playlistContainsSong: suspend (String, String) -> Boolean,
     private val onPlaylistNotFound: suspend (String) -> Unit = {},
     private val playlistMembership: YouTubePlaylistMembership,
 ) {
     private companion object {
         const val PLAYLIST_EDIT_THROTTLE_MS = 500L
+        const val INVITE_ATTEMPTS = 5
+        const val INVITE_RETRY_DELAY_MS = 4_000L
     }
 
     private val playlistEditMutex = Mutex()
@@ -101,7 +108,7 @@ internal class YouTubePlaylistEdits(
                 } catch (error: CancellationException) {
                     throw error
                 } catch (error: Exception) {
-                    // Expiry handling already checked and invalidated the captured account.
+                    // The account was already checked, and signed out if YouTube confirmed the rejection.
                     if (error is YouTubeSessionExpiredException) throw error
                     currentEditSession(session)
                     if (reconcileNotFound && id.isEditablePlaylistId() &&
@@ -159,12 +166,13 @@ internal class YouTubePlaylistEdits(
     suspend fun renamePlaylist(
         playlistId: String,
         title: String,
+        session: InnerTube.SessionSnapshot = innerTube.sessionSnapshot(),
     ): Result<Unit> =
         try {
             require(canManagePlaylists()) { "YouTube Music sign-in is required" }
             val normalizedTitle = title.trim()
             require(normalizedTitle.isNotEmpty()) { "Playlist name cannot be empty" }
-            runSessionPlaylistEdit(playlistId) { requestTube, id, _ ->
+            runSessionPlaylistEdit(playlistId, session = session) { requestTube, id, _ ->
                 val response = requestTube.renamePlaylist(YouTubeClient.WEB_REMIX, id, normalizedTitle)
                 if (response.status.value == 404) throw PlaylistNotFoundException(id)
                 check(response.status.isSuccess()) { "Rename playlist failed with HTTP ${response.status.value}" }
@@ -180,11 +188,12 @@ internal class YouTubePlaylistEdits(
     suspend fun setPlaylistDescription(
         playlistId: String,
         description: String,
+        session: InnerTube.SessionSnapshot = innerTube.sessionSnapshot(),
     ): Result<Unit> =
         try {
             require(canManagePlaylists()) { "YouTube Music sign-in is required" }
             val normalizedDescription = description.trim()
-            runSessionPlaylistEdit(playlistId) { requestTube, id, _ ->
+            runSessionPlaylistEdit(playlistId, session = session) { requestTube, id, _ ->
                 val response = requestTube.setPlaylistDescription(YouTubeClient.WEB_REMIX, id, normalizedDescription)
                 if (response.status.value == 404) throw PlaylistNotFoundException(id)
                 check(response.status.isSuccess()) { "Set playlist description failed with HTTP ${response.status.value}" }
@@ -298,9 +307,100 @@ internal class YouTubePlaylistEdits(
         return bestUrl
     }
 
-    suspend fun deletePlaylist(playlistId: String): Result<Unit> =
+    suspend fun playlistSharing(playlistId: String): Result<PlaylistSharing> =
         try {
-            runSessionPlaylistEdit(playlistId, requireEditableId = false, reconcileNotFound = false) { requestTube, _, requestSession ->
+            val session = innerTube.sessionSnapshot()
+            require(innerTube.hasSapCookieAuth(session)) { "YouTube Music sign-in is required" }
+            val response = innerTube.browse(YouTubeClient.WEB_REMIX, browseId = playlistId.toPlaylistBrowseId(), setLogin = true)
+            currentEditSession(session)
+            check(response.status.isSuccess()) { "Load playlist sharing failed with HTTP ${response.status.value}" }
+            val page = response.bodyLimited<JsonObject>(FEED_RESPONSE_LIMIT)
+            Result.success(YouTubePlaylistParser.sharing(page))
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+
+    suspend fun makePlaylistUnlisted(playlistId: String): Result<Unit> =
+        sharingEdit(playlistId, "Make playlist unlisted") { requestTube, id ->
+            requestTube.setPlaylistPrivacy(YouTubeClient.WEB_REMIX, id, PlaylistPrivacy.UNLISTED)
+        }.map { }
+
+    /** Turns collaboration on if needed and returns a new invite link. */
+    suspend fun createPlaylistInvite(playlistId: String): Result<String> {
+        val session = innerTube.sessionSnapshot()
+        var result = requestPlaylistInvite(playlistId, session)
+        // YouTube refuses invites for a few seconds after a playlist is created or stops being private.
+        repeat(INVITE_ATTEMPTS - 1) {
+            if ((result.exceptionOrNull() as? InnerTubeHttpException)?.status != HttpStatusCode.BadRequest) return result
+            delay(INVITE_RETRY_DELAY_MS.milliseconds)
+            result = requestPlaylistInvite(playlistId, currentEditSession(session))
+        }
+        return result
+    }
+
+    private suspend fun requestPlaylistInvite(
+        playlistId: String,
+        session: InnerTube.SessionSnapshot,
+    ): Result<String> =
+        sharingEdit(playlistId, "Create playlist invite", session) { requestTube, id ->
+            requestTube.createPlaylistCollaborationInvite(YouTubeClient.WEB_REMIX, id)
+        }.mapCatching { body ->
+            val link = body["collaborationInviteLink"]?.jsonPrimitive?.contentOrNull
+            checkNotNull(link?.takeIf { parsePlaylistInvite(it) != null }) { "Playlist invite has no link" }
+        }
+
+    /** Turns collaboration off, which also removes the collaborators. */
+    suspend fun stopPlaylistCollaboration(playlistId: String): Result<Unit> =
+        sharingEdit(playlistId, "Stop playlist collaboration") { requestTube, id ->
+            requestTube.stopPlaylistCollaboration(YouTubeClient.WEB_REMIX, id)
+        }.map { }
+
+    suspend fun joinPlaylistCollaboration(invite: PlaylistInvite): Result<Unit> =
+        sharingEdit(invite.playlistId, "Join playlist") { requestTube, id ->
+            requestTube.joinPlaylistCollaboration(YouTubeClient.WEB_REMIX, id, invite.token)
+        }.map { }
+
+    private suspend fun sharingEdit(
+        playlistId: String,
+        operation: String,
+        session: InnerTube.SessionSnapshot = innerTube.sessionSnapshot(),
+        request: suspend (InnerTube, String) -> HttpResponse,
+    ): Result<JsonObject> =
+        try {
+            require(canManagePlaylists()) { "YouTube Music sign-in is required" }
+            var body = JsonObject(emptyMap())
+            runSessionPlaylistEdit(playlistId, reconcileNotFound = false, session = session) { requestTube, id, _ ->
+                val response = request(requestTube, id)
+                if (!response.status.isSuccess()) throw InnerTubeHttpException(operation, response.status)
+                body = response.bodyLimited(SMALL_RESPONSE_LIMIT)
+                val status = body["status"]?.jsonPrimitive?.contentOrNull
+                if (status != "STATUS_SUCCEEDED") {
+                    if (body.anyJsonText { it == "channelCreationFormEndpoint" }) throw PlaylistChannelRequiredException()
+                    error("$operation failed with status ${status ?: "missing"}")
+                }
+            }
+            Result.success(body)
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            Result.failure(e)
+        }
+
+    /** Removes a playlist from the account's library if it cannot be deleted, unless [ownedOnly] is set. */
+    suspend fun deletePlaylist(
+        playlistId: String,
+        ownedOnly: Boolean = false,
+        session: InnerTube.SessionSnapshot = innerTube.sessionSnapshot(),
+    ): Result<Unit> =
+        try {
+            runSessionPlaylistEdit(
+                playlistId,
+                requireEditableId = false,
+                reconcileNotFound = false,
+                session = session,
+            ) { requestTube, _, requestSession ->
                 currentEditSession(requestSession)
                 require(innerTube.hasSapCookieAuth(requestSession)) { "YouTube Music sign-in is required" }
                 val ownershipResponse =
@@ -318,7 +418,7 @@ internal class YouTubePlaylistEdits(
                                 hasAuthenticatedSession = true,
                             )
                         ) {
-                            invalidateExpiredSession(currentEditSession(requestSession))
+                            recheckRejectedAuthentication(currentEditSession(requestSession))
                             throw YouTubeSessionExpiredException()
                         }
                         if (e.status.value == 404) {
@@ -333,7 +433,7 @@ internal class YouTubePlaylistEdits(
                         hasAuthenticatedSession = true,
                     )
                 ) {
-                    invalidateExpiredSession(currentEditSession(requestSession))
+                    recheckRejectedAuthentication(currentEditSession(requestSession))
                     throw YouTubeSessionExpiredException()
                 }
                 if (ownershipResponse.status.value == 404) {
@@ -347,7 +447,8 @@ internal class YouTubePlaylistEdits(
                 val owned =
                     ownershipBody.contains("deletePlaylistEndpoint") ||
                         ownershipBody.contains("musicPlaylistEditHeaderRenderer")
-                deleteRemotePlaylist(requestTube, owned, playlistId, requestSession)
+                if (ownedOnly && !owned) throw PlaylistRemovalFailedException()
+                deleteRemotePlaylist(requestTube, owned, ownedOnly, playlistId, requestSession)
                 currentEditSession(requestSession)
             }
             Result.success(Unit)
@@ -360,6 +461,7 @@ internal class YouTubePlaylistEdits(
     private suspend fun deleteRemotePlaylist(
         requestTube: InnerTube,
         owned: Boolean,
+        ownedOnly: Boolean,
         playlistId: String,
         requestSession: InnerTube.SessionSnapshot,
     ) {
@@ -394,11 +496,11 @@ internal class YouTubePlaylistEdits(
                             hasAuthenticatedSession = true,
                         )
                     ) {
-                        invalidateExpiredSession(currentEditSession(requestSession))
+                        recheckRejectedAuthentication(currentEditSession(requestSession))
                         throw YouTubeSessionExpiredException()
                     }
                     if (e.status.value == 404) return
-                    if (attempt == 0 && e.status.value in 400..499) {
+                    if (attempt == 0 && !ownedOnly && e.status.value in 400..499) {
                         isDelete = !isDelete
                         return@repeat
                     }
@@ -411,12 +513,12 @@ internal class YouTubePlaylistEdits(
                     hasAuthenticatedSession = true,
                 )
             ) {
-                invalidateExpiredSession(currentEditSession(requestSession))
+                recheckRejectedAuthentication(currentEditSession(requestSession))
                 throw YouTubeSessionExpiredException()
             }
             if (response.status.value == 404) return
             if (response.status.isSuccess()) return
-            if (attempt == 0 && response.status.value in 400..499) {
+            if (attempt == 0 && !ownedOnly && response.status.value in 400..499) {
                 isDelete = !isDelete
             } else {
                 failRemoval(isDelete, response.status.value)
@@ -530,10 +632,11 @@ internal class YouTubePlaylistEdits(
     suspend fun removePlaylistSongs(
         playlistId: String,
         songs: List<Pair<String, String>>,
+        session: InnerTube.SessionSnapshot = innerTube.sessionSnapshot(),
     ): Result<Unit> =
         try {
             if (songs.isEmpty()) return Result.success(Unit)
-            runSessionPlaylistEdit(playlistId) { requestTube, id, _ ->
+            runSessionPlaylistEdit(playlistId, session = session) { requestTube, id, _ ->
                 val response = requestTube.removePlaylistSongs(YouTubeClient.WEB_REMIX, id, songs)
                 if (response.status.value == 404) throw PlaylistNotFoundException(id)
                 check(response.status.isSuccess()) { "Remove songs failed with HTTP ${response.status.value}" }

@@ -7,6 +7,8 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import timber.log.Timber
+import java.io.IOException
+import java.util.concurrent.ExecutionException
 import java.util.concurrent.atomic.AtomicReference
 
 internal class DownloadQueuePersistence(
@@ -22,7 +24,7 @@ internal class DownloadQueuePersistence(
             for (change in changes) {
                 delay(250)
                 try {
-                    flush()
+                    persistPending()
                 } catch (e: Exception) {
                     Timber.w(e, "Failed to persist download queue")
                     delay(1_000)
@@ -38,6 +40,16 @@ internal class DownloadQueuePersistence(
     }
 
     suspend fun flush() {
+        try {
+            persistPending()
+        } catch (e: ExecutionException) {
+            // AndroidFileSettings reports failed writes through Future.get().
+            if (e.cause !is IOException) throw e
+            changes.trySend(Unit)
+        }
+    }
+
+    private suspend fun persistPending() {
         writer.withLock {
             val snapshot = pending.getAndSet(null) ?: return
             try {

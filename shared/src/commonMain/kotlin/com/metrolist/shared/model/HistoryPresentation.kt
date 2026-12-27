@@ -4,6 +4,7 @@ import com.metrolist.shared.utils.formatDuration
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.Month
 import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
 import kotlin.time.Instant
@@ -39,7 +40,7 @@ enum class HistoryDateBucket {
 fun historyDateBucket(
     playedAt: Long,
     nowMs: Long,
-    timeZone: TimeZone = TimeZone.currentSystemDefault(),
+    timeZone: TimeZone = TimeZoneContext.System.currentTimeZone(),
 ): HistoryDateBucket {
     val date = Instant.fromEpochMilliseconds(playedAt).toLocalDateTime(timeZone).date
     val today = Instant.fromEpochMilliseconds(nowMs).toLocalDateTime(timeZone).date

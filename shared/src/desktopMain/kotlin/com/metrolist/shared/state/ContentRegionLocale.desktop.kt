@@ -11,6 +11,8 @@ private val servedRegionLocales by lazy {
 }
 
 internal actual fun closestContentCountry(locale: Locale): String {
+    // Fast path avoids loading ICU4J's LikelySubtags tables when the system locale already carries a served region.
+    if (locale.country in contentCountryCodes) return locale.country
     val target = ULocale.addLikelySubtags(ULocale.createCanonical(ULocale.forLocale(locale).name))
     val region = locale.country.ifEmpty { target.country }
     if (region in contentCountryCodes) return region

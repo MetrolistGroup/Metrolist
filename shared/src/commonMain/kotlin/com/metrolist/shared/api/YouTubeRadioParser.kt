@@ -188,7 +188,12 @@ internal object YouTubeRadioParser {
             duration = durationSec,
             isExplicit = renderer.hasExplicitBadge(),
             musicVideoType =
-                renderer.musicVideoType() ?: item.musicVideoType() ?: title.inferredMusicVideoType(renderer.hasVideoThumbnail()),
+                resolveParsedMusicVideoType(
+                    primaryRenderer = renderer,
+                    fallbackRenderer = item,
+                    title = title,
+                    duration = durationSec,
+                ),
             explicitness = renderer.hasExplicitBadge(),
         )
     }

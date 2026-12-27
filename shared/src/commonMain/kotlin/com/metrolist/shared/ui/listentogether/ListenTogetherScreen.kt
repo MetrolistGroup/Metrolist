@@ -8,6 +8,7 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -216,6 +217,7 @@ import com.metrolist.shared.generated.resources.listen_together_suggestion_waiti
 import com.metrolist.shared.generated.resources.listen_together_sync_volume
 import com.metrolist.shared.generated.resources.listen_together_sync_volume_desc
 import com.metrolist.shared.generated.resources.listen_together_track_load_failed
+import com.metrolist.shared.generated.resources.listen_together_transfer_host
 import com.metrolist.shared.generated.resources.listen_together_username_required
 import com.metrolist.shared.generated.resources.listen_together_users
 import com.metrolist.shared.generated.resources.listen_together_waiting_for_approval
@@ -262,6 +264,7 @@ import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.components.PopupVisibility
+import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.AdaptivePanes
 import com.metrolist.shared.ui.navigation.hasRoomForTwoPanes
@@ -275,7 +278,9 @@ import com.metrolist.shared.ui.settings.SettingsTone
 import com.metrolist.shared.ui.settings.SettingsUiRegistryBuilder
 import com.metrolist.shared.ui.settings.integrationStatus
 import com.metrolist.shared.ui.settings.settingsPageSubtitle
+import com.metrolist.shared.ui.tv.tvFloatingButton
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.toPolygonShape
@@ -642,7 +647,7 @@ fun ListenTogetherServerScreen(
         bottomInset = bottomInset,
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                modifier = Modifier.navigationPopupSource(),
+                modifier = Modifier.tvFloatingButton().navigationPopupSource(),
                 onClick = { showCustomServerDialog = true },
                 shape = ButtonRadius,
                 icon = { Icon(MetrolistIcons.Default.Add, contentDescription = null) },
@@ -793,7 +798,7 @@ fun ListenTogetherBlockedUsersScreen(
         bottomInset = bottomInset,
         floatingActionButton = {
             ExtendedFloatingActionButton(
-                modifier = Modifier.navigationPopupSource(),
+                modifier = Modifier.tvFloatingButton().navigationPopupSource(),
                 onClick = { showBlockDialog = true },
                 shape = ButtonRadius,
                 icon = { Icon(MetrolistIcons.Default.Add, contentDescription = null) },
@@ -869,6 +874,7 @@ fun ListenTogetherLogsScreen(
         bottomInset = bottomInset,
         floatingActionButton = {
             ExtendedFloatingActionButton(
+                modifier = Modifier.tvFloatingButton(),
                 onClick = { manager.clearLogs() },
                 shape = ButtonRadius,
                 icon = { Icon(MetrolistIcons.Filled.Close, contentDescription = null) },
@@ -1659,6 +1665,7 @@ private fun ListenTogetherRoomScreen(
                             hostId = roomState.hostId,
                             isHost = isHost,
                             currentUserId = manager.userId.collectAsState().value,
+                            onTransferHost = if (isHost && authenticated) manager::transferHost else null,
                             onKick = manager::kickUser,
                             onBlock = manager::blockUser,
                         )
@@ -1994,6 +2001,7 @@ private fun ConnectedUsersCard(
     hostId: String,
     isHost: Boolean,
     currentUserId: String?,
+    onTransferHost: ((String) -> Unit)?,
     onKick: (String) -> Unit,
     onBlock: (UserInfo) -> Unit,
 ) {
@@ -2019,6 +2027,7 @@ private fun ConnectedUsersCard(
                         isHost = user.userId == hostId,
                         showKick = isHost && !isSelf,
                         showBlock = !isSelf,
+                        onTransferHost = onTransferHost?.takeIf { !isSelf && user.isConnected },
                         onKick = { onKick(user.userId) },
                         onBlock = { onBlock(user) },
                     )
@@ -2034,6 +2043,7 @@ private fun ConnectedUserAvatar(
     isHost: Boolean,
     showKick: Boolean,
     showBlock: Boolean,
+    onTransferHost: ((String) -> Unit)?,
     onKick: () -> Unit,
     onBlock: () -> Unit,
 ) {
@@ -2048,8 +2058,13 @@ private fun ConnectedUserAvatar(
             modifier =
                 Modifier
                     .widthIn(min = 64.dp, max = 80.dp)
+                    .focusOutline(RoundedCornerShape(16.dp))
                     .clip(RoundedCornerShape(16.dp))
-                    .clickable(enabled = hasMenu) { menuExpanded = true },
+                    .combinedClickable(
+                        enabled = hasMenu,
+                        onLongClick = { menuExpanded = true },
+                        onClick = { menuExpanded = true },
+                    ),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.spacedBy(4.dp),
         ) {
@@ -2112,6 +2127,16 @@ private fun ConnectedUserAvatar(
                 overflow = TextOverflow.Ellipsis,
                 modifier = Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
             )
+            if (onTransferHost != null) {
+                DropdownMenuItem(
+                    text = { Text(stringResource(Res.string.listen_together_transfer_host)) },
+                    leadingIcon = { HostCrownBadge() },
+                    onClick = {
+                        menuExpanded = false
+                        onTransferHost(user.userId)
+                    },
+                )
+            }
             if (showKick) {
                 DropdownMenuItem(
                     text = { Text(stringResource(Res.string.kick_user)) },
@@ -2350,6 +2375,7 @@ private fun ServerRow(
         modifier =
             Modifier
                 .fillMaxWidth()
+                .tvRowActions()
                 .clickable(onClick = onClick)
                 .padding(horizontal = 20.dp, vertical = 18.dp),
         verticalAlignment = Alignment.CenterVertically,

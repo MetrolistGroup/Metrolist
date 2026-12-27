@@ -2,8 +2,12 @@ package com.metrolist.shared.api
 
 import com.metrolist.shared.api.YouTubeResponseParser.asArray
 import com.metrolist.shared.api.YouTubeResponseParser.asObject
+import com.metrolist.shared.api.YouTubeResponseParser.browseId
+import com.metrolist.shared.api.YouTubeResponseParser.browsePageType
+import com.metrolist.shared.api.YouTubeResponseParser.browseParams
 import com.metrolist.shared.api.YouTubeResponseParser.feedbackToken
 import com.metrolist.shared.api.YouTubeResponseParser.findFirstObject
+import com.metrolist.shared.api.YouTubeResponseParser.isMetadataSeparator
 import com.metrolist.shared.api.YouTubeResponseParser.parseUploadedSongRenderer
 import com.metrolist.shared.api.YouTubeResponseParser.textContent
 import com.metrolist.shared.model.AlbumItem
@@ -12,13 +16,13 @@ import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.BrowseItem
 import com.metrolist.shared.model.EpisodeItem
-import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_OMV
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isUploadedType
 import com.metrolist.shared.model.parseDisplayCount
+import com.metrolist.shared.utils.WHITESPACE_REGEX
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -32,9 +36,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 
 internal object YouTubeItemParser {
-    private val whitespaceRegex = Regex("\\s+")
     private val localizedCountRegex = Regex("""^\p{N}+[.,]\p{N}+\s+.+""")
-    private val artworkSizeRegex = Regex("=w\\d+-h\\d+.*$")
     private val audienceRegex = Regex("(?i)\\b(?:views|plays|listeners|audience)\\b")
     private val yearRegex = Regex("\\d{4}")
     private val podcastDateRegex =
@@ -85,7 +87,7 @@ internal object YouTubeItemParser {
     }
 
     private fun String.isPodcastDateText(): Boolean =
-        trim().replace(whitespaceRegex, " ").matches(podcastDateRegex) ||
+        trim().replace(WHITESPACE_REGEX, " ").matches(podcastDateRegex) ||
             trim().matches(yearRegex)
 
     fun parseItem(item: JsonObject?): YTItem? {
@@ -206,20 +208,21 @@ internal object YouTubeItemParser {
             )
         } else {
             val isExplicit = flags.explicit
+            val songDuration = duration ?: metadata.duration
             SongItem(
                 videoId,
                 title,
                 thumbnail,
                 artists,
                 album = metadata.album,
-                duration = duration ?: metadata.duration,
+                duration = songDuration,
                 isExplicit = isExplicit,
                 playlistSetVideoId = playlistSetVideoId,
                 explicitness = isExplicit,
-                musicVideoType = item.musicVideoType() ?: title.inferredMusicVideoType(item.hasVideoThumbnail()),
+                musicVideoType = resolveParsedMusicVideoType(primaryRenderer = item, title = title, duration = songDuration),
                 playCountText = metadata.playCountText,
                 isNew = flags.newRelease,
-                isUnavailable = isUnavailable(item, title, duration ?: metadata.duration),
+                isUnavailable = isUnavailable(item, title, songDuration),
             )
         }
     }
@@ -428,7 +431,7 @@ internal object YouTubeItemParser {
             isExplicit = isExplicit,
             playlistSetVideoId = playlistSetVideoId,
             explicitness = isExplicit,
-            musicVideoType = renderer.musicVideoType() ?: title.inferredMusicVideoType(renderer.hasVideoThumbnail()),
+            musicVideoType = resolveParsedMusicVideoType(primaryRenderer = renderer, title = title, duration = duration),
             playCountText = playCountText,
             isNew = flags.newRelease,
             isUnavailable = isUnavailable(renderer, title, duration),
@@ -601,7 +604,7 @@ internal object YouTubeItemParser {
         runs?.forEach { element ->
             val run = element.jsonObject
             val text = run.string("text")?.trim().orEmpty()
-            if (text.isBlank() || text in setOf("•", "&", ",")) return@forEach
+            if (text.isMetadataSeparator()) return@forEach
             val endpoint = run["navigationEndpoint"]?.jsonObject
             if (endpoint.browseId() == null && text.isPodcastDateText()) return@forEach
             if (endpoint?.browseId() == null && " • " in text) {
@@ -673,7 +676,7 @@ internal object YouTubeItemParser {
             ?.get("thumbnails")
             .asArray()
             .largestThumbnailUrl()
-            ?.replace(artworkSizeRegex, "=s0")
+            ?.withThumbnailSize("s0")
     }
 
     private fun JsonArray?.largestThumbnailUrl(): String? {
@@ -732,20 +735,6 @@ internal object YouTubeItemParser {
             ?.let { return it }
         return null
     }
-
-    private fun JsonObject?.browseEndpoint(): JsonObject? = this?.get("browseEndpoint")?.jsonObject
-
-    private fun JsonObject?.browseId(): String? = browseEndpoint()?.string("browseId")
-
-    private fun JsonObject?.browseParams(): String? = browseEndpoint()?.string("params")
-
-    private fun JsonObject?.browsePageType(): String? =
-        browseEndpoint()
-            ?.get("browseEndpointContextSupportedConfigs")
-            ?.jsonObject
-            ?.get("browseEndpointContextMusicConfig")
-            ?.jsonObject
-            ?.string("pageType")
 
     private fun JsonObject?.string(key: String): String? = this?.get(key)?.jsonPrimitive?.contentOrNull
 

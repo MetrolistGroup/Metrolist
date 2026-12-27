@@ -5,12 +5,14 @@
 
 package com.metrolist.desktop.utils
 
+import com.metrolist.desktop.crash.WaylandFailure
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.headlessDisplaySizes
 import com.sun.jna.Library
 import com.sun.jna.Native
 import com.sun.jna.Pointer
+import dev.nucleusframework.core.runtime.NucleusApp
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -73,6 +75,9 @@ object WaylandScale {
             argc: Pointer?,
             argv: Pointer?,
         ): Int
+
+        // GLib exports this; GTK links it, so the GTK handle resolves it.
+        fun g_set_prgname(prgname: String)
     }
 
     private val gtk: Gtk by lazy { Native.load("gtk-3", Gtk::class.java) }
@@ -127,6 +132,11 @@ object WaylandScale {
 
     fun isNativeWaylandActive(): Boolean = nativeWaylandActive
 
+    /** Must match the display checks in the Linux launchers. */
+    fun hasX11Display(): Boolean =
+        !System.getenv("DISPLAY").isNullOrBlank() ||
+            System.getenv("XDG_RUNTIME_DIR")?.let { File(it, "x11-display").isFile } == true
+
     internal fun hasWaylandDisplay(
         environment: Map<String, String> = System.getenv(),
         defaultSocketExists: (File) -> Boolean = File::exists,
@@ -158,6 +168,7 @@ object WaylandScale {
         environment.remove("METROLIST_WAYLAND_SUPERVISOR_PID")
         environment.remove("METROLIST_WAYLAND_ATTEMPT_FILE")
         if (resetWaylandFallback) {
+            environment.remove(WaylandFailure.STATUS_PIPE_VARIABLE)
             environment.remove("METROLIST_WAYLAND_FALLBACK")?.let { original ->
                 if (original.isEmpty()) environment.remove("METROLIST_USE_WAYLAND") else environment["METROLIST_USE_WAYLAND"] = original
             }
@@ -204,6 +215,8 @@ object WaylandScale {
         check(gtk.gtk_init_check(null, null) != 0) {
             "Failed to initialize GTK on Wayland"
         }
+        // GTK sends the program name as the Wayland app ID. Nucleus sets it only in JVM builds and Flatpak.
+        NucleusApp.linuxDesktopEntryId?.let(gtk::g_set_prgname)
         // Headless AWT cannot measure displays, so the automatic video cap reads the compositor's monitors.
         // shortcut: KDE reports no per-monitor sizes here, so it keeps the 2160p default; read GdkMonitor if that matters.
         // Probes spawn compositor commands, so they run on their own thread and callers read the last result.

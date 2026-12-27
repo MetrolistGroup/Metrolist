@@ -1,16 +1,18 @@
-- Bliskovito hitro predvajanje glasbe iz storitve YouTube Music brez prekinitev
-- Prijavite se v YouTube Music ali uporabljajte aplikacijo brez prijave
-- Oblikovanje Material 3 Expressive
-- Discord Rich Presence in samodejno beleženje poslušanih skladb v storitvah Last.fm in ListenBrainz
-- Brez oglasov
-- Poslušajte glasbo na spletu skupaj z drugimi v realnem času
-- Pretakajte glasbo v naprave Google Cast in F-Cast, zvočnike SONOS ali prek DLNA
-- Uvozite varnostne kopije in sezname predvajanja iz vsaj 30 drugih odjemalcev in 6 različnih storitev
-- Prepoznajte skladbe s storitvijo Shazam
-- Z lastno storitvijo aplikacije hitro poiščite besedila pesmi ter si oglejte prevode in prepise v latinico
-- Vmesnik je preveden v več kot 15 jezikov
-- Predvajajte videoposnetke
-- Izbirajte med številnimi možnostmi filtriranja vsebine
-- Videoposnetki Canvas iz storitev Apple Music, Spotify in YouTube Music
-- Izberite videz predvajalnika, sličic, malega predvajalnika in ozadja
-- ... in še veliko več!
+<ul>
+<li>Blazingly fast interruption-free YouTube Music playback</li>
+<li>YouTube Music login support, logged-out users can also enjoy the app</li>
+<li>Material 3 Expressive design</li>
+<li>Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz</li>
+<li>No ads</li>
+<li>Listen Together with other people online in real-time</li>
+<li>Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA</li>
+<li>Importing backups/playlists from 30+ other clients and 6 different services</li>
+<li>Music recognition thru Shazam</li>
+<li>Fast custom lyrics provider, lyrics translations and romanization</li>
+<li>Translations in over 15 languages</li>
+<li>Video playback support</li>
+<li>Extensive content filtering options</li>
+<li>Canvas from Apple Music, Spotify, and YouTube Music</li>
+<li>Multiple player, thumbnail, miniplayer, and background types to choose from</li>
+<li>... and much more!</li>
+</ul>

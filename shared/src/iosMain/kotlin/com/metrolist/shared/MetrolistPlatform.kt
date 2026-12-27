@@ -13,10 +13,12 @@ import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.recoverIosCredentials
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.coreModule
 import com.metrolist.shared.youtube.di.sharedModule
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.StreamResolver
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -25,6 +27,10 @@ import kotlinx.coroutines.launch
 import org.koin.core.context.startKoin
 import org.koin.dsl.module
 import org.koin.mp.KoinPlatform
+import platform.Foundation.NSNotificationCenter
+import platform.Foundation.NSOperationQueue
+import platform.UIKit.UIApplicationDidBecomeActiveNotification
+import platform.UIKit.UIApplicationProtectedDataDidBecomeAvailable
 
 object MetrolistPlatform {
     private var isInitialized = false
@@ -33,6 +39,7 @@ object MetrolistPlatform {
         if (isInitialized) return
         IosBackupRestoreManager().recoverInterruptedRestore()
         isInitialized = true
+        PlaybackNetworkStateStore.setOfflineMode(Settings.shared.offlineMode)
         startKoin {
             modules(
                 coreModule,
@@ -54,6 +61,7 @@ object MetrolistPlatform {
         ScrobbleSessions.restorePersistedAccounts()
 
         AuthManager().restorePersistedSession()
+        observeCredentialRecovery()
 
         val startupScope = CoroutineScope(Dispatchers.Default + SupervisorJob())
         startupScope.launch {
@@ -64,6 +72,20 @@ object MetrolistPlatform {
                 runCatching {
                     KoinPlatform.getKoin().get<StreamResolver>().prewarm()
                 }
+        }
+    }
+
+    private fun observeCredentialRecovery() {
+        val scope = CoroutineScope(Dispatchers.Main + SupervisorJob())
+        listOf(UIApplicationProtectedDataDidBecomeAvailable, UIApplicationDidBecomeActiveNotification).forEach { name ->
+            NSNotificationCenter.defaultCenter.addObserverForName(name, null, NSOperationQueue.mainQueue) {
+                if (recoverIosCredentials()) {
+                    scope.launch {
+                        refreshRestoredSettings()
+                        AuthManager().restoreSession()
+                    }
+                }
+            }
         }
     }
 

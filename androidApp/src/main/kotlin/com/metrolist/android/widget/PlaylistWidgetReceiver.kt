@@ -10,10 +10,9 @@ import android.appwidget.AppWidgetProvider
 import android.content.Context
 import android.os.Bundle
 import com.metrolist.android.App
+import com.metrolist.android.utils.launchAsync
 import com.metrolist.shared.widget.WidgetPlaylistTargetType
-import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.launch
 import org.koin.core.component.KoinComponent
 import org.koin.core.component.inject
 
@@ -24,14 +23,18 @@ class PlaylistWidgetReceiver :
     private val widgetManager: MetrolistWidgetManager by inject()
 
     override fun onEnabled(context: Context) {
-        CoroutineScope(Dispatchers.Main).launch {
-            (context.applicationContext as App).startup.await()
-            playlistWidgetManager.updateObservation()
-        }
+        refreshObservation(context)
     }
 
     override fun onDisabled(context: Context) {
-        playlistWidgetManager.stopObservation()
+        refreshObservation(context)
+    }
+
+    private fun refreshObservation(context: Context) {
+        launchAsync(Dispatchers.IO) {
+            (context.applicationContext as App).startup.await()
+            playlistWidgetManager.updateObservation()
+        }
     }
 
     override fun onUpdate(

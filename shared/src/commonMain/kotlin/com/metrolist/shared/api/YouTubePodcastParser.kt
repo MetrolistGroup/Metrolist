@@ -146,7 +146,7 @@ internal object YouTubePodcastParser {
                             ?.jsonPrimitive
                             ?.contentOrNull
                     }
-                }?.replace(Regex("=w\\d+-h\\d+.*$"), "=w1000-h1000")
+                }?.withThumbnailSize("w1000-h1000")
         val authorRun =
             headerCandidates.firstNotNullOfOrNull { candidate ->
                 candidate["straplineTextOne"]

@@ -43,6 +43,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.carousel.CarouselItemDrawInfo
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -119,7 +120,9 @@ import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayTitle
+import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.state.SongMetadataState
+import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.artworkMenuActions
@@ -130,9 +133,13 @@ import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.navigation.rememberAlbumArtworkSource
 import com.metrolist.shared.ui.theme.gridCellInset
 import com.metrolist.shared.ui.theme.gridCellShape
-import com.metrolist.shared.ui.theme.uiEnhanced
+import com.metrolist.shared.ui.tv.tvCaptionInset
+import com.metrolist.shared.ui.tv.tvLinkContentColor
+import com.metrolist.shared.ui.tv.tvLinkHighlight
+import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.artistArtworkShape
 import com.metrolist.shared.ui.utils.carouselCaption
+import com.metrolist.shared.ui.utils.turn
 import com.metrolist.shared.utils.formatDuration
 import com.metrolist.shared.utils.monthlyAudienceText
 import com.metrolist.shared.utils.withoutPlaybackCountLabel
@@ -268,6 +275,7 @@ private fun MetadataText(
     val hovered by interactions.collectIsHoveredAsState()
     val focused by interactions.collectIsFocusedAsState()
     val highlighted = hovered || focused
+    val tvFocused = focused && LocalIsTv.current
     var visible by remember { mutableStateOf(true) }
     val configuration = LocalViewConfiguration.current
     val linkConfiguration =
@@ -283,6 +291,7 @@ private fun MetadataText(
                 modifier
                     .onSizeChanged { visible = it.width > 0 }
                     .focusProperties { canFocus = visible }
+                    .tvLinkHighlight(tvFocused, linkColor)
                     .pointerHoverIcon(PointerIcon.Hand)
                     .clickable(
                         interactionSource = interactions,
@@ -292,8 +301,13 @@ private fun MetadataText(
                         onClick = onClick,
                     ),
             style = style,
-            color = if (highlighted) linkColor else color,
-            textDecoration = if (highlighted) TextDecoration.Underline else null,
+            color =
+                when {
+                    tvFocused -> tvLinkContentColor(linkColor)
+                    highlighted -> linkColor
+                    else -> color
+                },
+            textDecoration = if (highlighted && !tvFocused) TextDecoration.Underline else null,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
         )
@@ -322,7 +336,6 @@ fun SongListItem(
     longClickEnabled: Boolean = true,
     enabled: Boolean = !song.isUnavailable,
 ) {
-    if (song.isHiddenByAiLabel()) return
     val effectiveSong = SongMetadataState.displayed(song)
     val hasArtwork = song.thumbnail != null && (isCurrent || showThumbnail || leadingContent != null || index == null)
     val colors = animateCurrentSongColors(isCurrent)
@@ -330,7 +343,7 @@ fun SongListItem(
     val subtitleColor = colors.subtitle
     val linkColor = colors.link
     val artworkShape = animatedCurrentSongArtworkShape(isCurrent, gridCellShape())
-    val artworkRotation by rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
+    val artworkRotation = rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
     val numberedArtwork = index != null && !showThumbnail && leadingContent == null
     Row(
         modifier =
@@ -342,6 +355,7 @@ fun SongListItem(
                 .background(colors.container)
                 .focusOutline(if (isCurrent) CircleShape else gridCellShape())
                 .currentSongSemantics(isCurrent, isPlaying)
+                .tvRowActions()
                 .combinedClickable(
                     onClick = {
                         if (enabled) {
@@ -389,19 +403,19 @@ fun SongListItem(
         }
 
         if (hasArtwork) {
-            val hasRotation = isCurrent || artworkRotation != 0f
+            val hasRotation by remember(isCurrent, artworkRotation) { derivedStateOf { isCurrent || artworkRotation.value != 0f } }
             Box(
                 modifier =
                     Modifier
                         .squareArtworkSlot(if (numberedArtwork) 36.dp else 48.dp, if (isCurrent) 1f else song.previewAspectRatio)
-                        .then(if (hasRotation) Modifier.graphicsLayer { rotationZ = artworkRotation } else Modifier)
+                        .then(if (hasRotation) Modifier.turn { artworkRotation.value } else Modifier)
                         .clip(artworkShape)
                         .background(MaterialTheme.colorScheme.secondaryContainer),
                 contentAlignment = Alignment.Center,
             ) {
                 val imageModifier =
                     if (hasRotation) {
-                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation }
+                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation.value }
                     } else {
                         Modifier.fillMaxSize()
                     }
@@ -515,7 +529,6 @@ fun YTGridItem(
     onLongClick: (() -> Unit)? = null,
     onShowMenu: ((YTItem) -> Unit)? = null,
     onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
     imageSize: Dp = currentGridThumbnailHeight(),
     imageShape: Shape? = null,
     artworkModifier: Modifier = Modifier,
@@ -530,13 +543,11 @@ fun YTGridItem(
     largeText: Boolean = false,
     clickableMetadata: Boolean = true,
     enabled: Boolean = !item.isUnavailable,
-    onAlbumPlay: (() -> Unit)? = null,
     menuActionLabel: String = stringResource(Res.string.more_options),
     showAlbumYear: Boolean = false,
     artwork: AlbumArtworkSource? = null,
     showDurationBadge: Boolean = false,
 ) {
-    if (item.isHiddenByAiLabel()) return
     val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }
     val itemEnabled = enabled && !item.isUnavailable
     val pageArtwork = artwork ?: rememberAlbumArtworkSource(item, onClick)
@@ -550,7 +561,7 @@ fun YTGridItem(
                 fontWeight = FontWeight.Medium,
             )
         }
-    val artworkCornerRadius = if (carouselItemDrawInfo == null) uiEnhanced(ThumbnailCornerRadius, 12.dp) else CarouselItemCornerRadius
+    val artworkCornerRadius = if (carouselItemDrawInfo == null) 12.dp else CarouselItemCornerRadius
     val inset = if (carouselItemDrawInfo == null) gridCellInset() else 0.dp
     val artworkSize = (imageSize - inset * 2).coerceAtLeast(0.dp)
     val cellShape = gridCellShape()
@@ -657,7 +668,6 @@ fun YTGridItem(
                     SongThumbnailPlayOverlay(
                         isActive = isCurrent,
                         isPlaying = isPlaying,
-                        shape = shape,
                     )
                 }
                 val duration =
@@ -680,12 +690,6 @@ fun YTGridItem(
                         )
                     }
                 }
-                if (item is AlbumItem && onAlbumPlay != null) {
-                    AlbumPlayButton(
-                        visible = !isCurrent,
-                        onClick = onAlbumPlay,
-                    )
-                }
             }
             if (item is EpisodeItem) {
                 EpisodePlayedIndicator(
@@ -701,7 +705,7 @@ fun YTGridItem(
             }
         }
 
-        Column(Modifier.carouselCaption(carouselItemDrawInfo)) {
+        Column(Modifier.carouselCaption(carouselItemDrawInfo).tvCaptionInset()) {
             Spacer(modifier = Modifier.height(4.dp))
 
             Text(
@@ -756,7 +760,10 @@ fun YTGridItem(
                     }
                 }
 
-            if (useRichArtistSubtitle || plainSubtitle.isNotEmpty()) {
+            // Checked outside the subtitle guard so songs without artist metadata still get labeled.
+            val aiLabeled = (displayedSong ?: item).isAiLabeled()
+            val albumLiked = item is AlbumItem && AlbumLikeState.isLikedAsState(item.id)
+            if (useRichArtistSubtitle || plainSubtitle.isNotEmpty() || aiLabeled || albumLiked) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Top,
@@ -830,7 +837,6 @@ fun YTListItem(
     onLongClick: (() -> Unit)? = null,
     onShowMenu: (() -> Unit)? = null,
     onArtistClick: ((String) -> Unit)? = null,
-    onAlbumClick: ((String) -> Unit)? = null,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
     trailingContent: @Composable (() -> Unit)? = null,
@@ -838,9 +844,7 @@ fun YTListItem(
     enabled: Boolean = !item.isUnavailable,
     compactSongSubtitle: Boolean = false,
     contentPadding: PaddingValues = PaddingValues(horizontal = 8.dp, vertical = 4.dp),
-    onAlbumPlay: (() -> Unit)? = null,
 ) {
-    if (item.isHiddenByAiLabel()) return
     val displayedSong = (item as? SongItem)?.let { SongMetadataState.displayed(it) }
     val pageArtwork = rememberAlbumArtworkSource(item, onClick)
     val itemEnabled = enabled && !item.isUnavailable
@@ -860,6 +864,7 @@ fun YTListItem(
                 .focusOutline(if (currentSong) CircleShape else gridCellShape())
                 .currentSongSemantics(currentSong, isPlaying)
                 .then(if (pageArtwork != null) Modifier.navigationPageSource(pageArtwork.token) else Modifier)
+                .tvRowActions()
                 .combinedClickable(
                     enabled = itemEnabled || onLongClick != null || onShowMenu != null || item.isUnavailable,
                     onClick = {
@@ -880,15 +885,15 @@ fun YTListItem(
                 currentSong,
                 if (item is ArtistItem) artistArtworkShape(item.id) else gridCellShape(),
             )
-        val artworkRotation by rememberCurrentSongArtworkRotation(currentSong, isPlaying)
-        val hasRotation = currentSong || artworkRotation != 0f
+        val artworkRotation = rememberCurrentSongArtworkRotation(currentSong, isPlaying)
+        val hasRotation by remember(currentSong, artworkRotation) { derivedStateOf { currentSong || artworkRotation.value != 0f } }
 
         Box(
             modifier =
                 Modifier
-                    .then(pageArtwork?.modifier(uiEnhanced(ThumbnailCornerRadius, 12.dp), includePageSource = false) ?: Modifier)
+                    .then(pageArtwork?.modifier(12.dp, includePageSource = false) ?: Modifier)
                     .squareArtworkSlot(48.dp, if (currentSong) 1f else item.thumbnailAspectRatio)
-                    .then(if (hasRotation) Modifier.graphicsLayer { rotationZ = artworkRotation } else Modifier)
+                    .then(if (hasRotation) Modifier.turn { artworkRotation.value } else Modifier)
                     .clip(shape)
                     .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center,
@@ -896,7 +901,7 @@ fun YTListItem(
             Box(
                 modifier =
                     if (hasRotation) {
-                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation }
+                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation.value }
                     } else {
                         Modifier.fillMaxSize()
                     },
@@ -910,12 +915,6 @@ fun YTListItem(
                         contentDescription = null,
                         modifier = Modifier.fillMaxSize(),
                         contentScale = ContentScale.Crop,
-                    )
-                }
-                if (item is AlbumItem && onAlbumPlay != null) {
-                    AlbumPlayButton(
-                        visible = !isCurrent,
-                        onClick = onAlbumPlay,
                     )
                 }
             }
@@ -1162,6 +1161,7 @@ fun GridCard(
     isPlaylistArtwork: Boolean = false,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
+    subtitleBadge: (@Composable () -> Unit)? = null,
 ) {
     val isArtist = artistId != null
     Column(
@@ -1176,8 +1176,8 @@ fun GridCard(
                 cover = cover,
                 localArtwork = localArtwork,
                 iconSize = 56.dp,
-                cornerRadius = uiEnhanced(ThumbnailCornerRadius, 12.dp),
-                shape = artistId?.let { artistArtworkShape(it) } ?: RoundedCornerShape(uiEnhanced(ThumbnailCornerRadius, 12.dp)),
+                cornerRadius = 12.dp,
+                shape = artistId?.let { artistArtworkShape(it) } ?: RoundedCornerShape(12.dp),
                 iconModifier = iconModifier,
                 overlay = artworkOverlay,
                 isPlaylistArtwork = isPlaylistArtwork,
@@ -1195,18 +1195,15 @@ fun GridCard(
             softWrap = false,
             overflow = TextOverflow.Ellipsis,
             textAlign = if (isArtist) TextAlign.Center else TextAlign.Start,
-            modifier = titleModifier,
+            modifier = titleModifier.tvCaptionInset(),
         )
-        if (subtitle.isNotEmpty()) {
-            Text(
-                subtitle,
-                style = MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp),
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis,
-                textAlign = if (isArtist) TextAlign.Center else TextAlign.Start,
-                modifier = subtitleModifier,
-            )
+        if (subtitleBadge != null) {
+            Row(Modifier.tvCaptionInset(), verticalAlignment = Alignment.CenterVertically) {
+                subtitleBadge()
+                CardSubtitle(subtitle, subtitleModifier.weight(1f, fill = false))
+            }
+        } else if (subtitle.isNotEmpty()) {
+            CardSubtitle(subtitle, subtitleModifier.tvCaptionInset(), if (isArtist) TextAlign.Center else TextAlign.Start)
         }
         Spacer(Modifier.height(GridCaptionSafeSpace))
     }
@@ -1230,9 +1227,10 @@ fun ListCard(
     isPlaylistArtwork: Boolean = false,
     isCurrent: Boolean = false,
     isPlaying: Boolean = false,
+    subtitleBadge: (@Composable () -> Unit)? = null,
 ) {
     Row(
-        Modifier.fillMaxWidth().height(48.dp),
+        Modifier.fillMaxWidth().heightIn(min = 48.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Artwork(
@@ -1260,18 +1258,33 @@ fun ListCard(
                 overflow = TextOverflow.Ellipsis,
                 modifier = titleModifier,
             )
-            if (subtitle.isNotEmpty()) {
-                Text(
-                    subtitle,
-                    style = MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp),
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = subtitleModifier,
-                )
+            if (subtitleBadge != null) {
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    subtitleBadge()
+                    CardSubtitle(subtitle, subtitleModifier.weight(1f, fill = false))
+                }
+            } else if (subtitle.isNotEmpty()) {
+                CardSubtitle(subtitle, subtitleModifier)
             }
         }
     }
+}
+
+@Composable
+private fun CardSubtitle(
+    subtitle: String,
+    modifier: Modifier,
+    textAlign: TextAlign = TextAlign.Start,
+) {
+    Text(
+        subtitle,
+        style = MaterialTheme.typography.labelSmall.copy(lineHeight = 12.sp),
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        maxLines = 1,
+        overflow = TextOverflow.Ellipsis,
+        textAlign = textAlign,
+        modifier = modifier,
+    )
 }
 
 @Composable
@@ -1291,14 +1304,14 @@ fun Artwork(
     isPlaying: Boolean = false,
 ) {
     val artworkShape = animatedCurrentSongArtworkShape(isCurrent, shape)
-    val artworkRotation by rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
-    val hasRotation = isCurrent || artworkRotation != 0f
+    val artworkRotation = rememberCurrentSongArtworkRotation(isCurrent, isPlaying)
+    val hasRotation by remember(isCurrent, artworkRotation) { derivedStateOf { isCurrent || artworkRotation.value != 0f } }
     Box(modifier) {
         Box(
             modifier =
                 Modifier
                     .fillMaxSize()
-                    .then(if (hasRotation) Modifier.graphicsLayer { rotationZ = artworkRotation } else Modifier)
+                    .then(if (hasRotation) Modifier.turn { artworkRotation.value } else Modifier)
                     .clip(artworkShape)
                     .background(MaterialTheme.colorScheme.secondaryContainer),
             contentAlignment = Alignment.Center,
@@ -1306,7 +1319,7 @@ fun Artwork(
             Box(
                 modifier =
                     if (hasRotation) {
-                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation }
+                        Modifier.fillMaxSize().graphicsLayer { rotationZ = -artworkRotation.value }
                     } else {
                         Modifier.fillMaxSize()
                     },

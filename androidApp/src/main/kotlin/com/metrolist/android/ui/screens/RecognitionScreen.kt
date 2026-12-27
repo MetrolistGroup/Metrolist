@@ -9,7 +9,6 @@ import android.content.Intent
 import android.content.pm.PackageManager
 import android.media.projection.MediaProjectionManager
 import android.os.Build
-import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.activity.compose.LocalActivity
 import androidx.activity.compose.rememberLauncherForActivityResult
@@ -53,14 +52,13 @@ import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.text.input.rememberTextFieldState
-import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ButtonGroupDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -68,8 +66,6 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.SearchBarDefaults
-import androidx.compose.material3.SearchBarValue
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -77,7 +73,6 @@ import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.ToggleButtonColors
 import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
-import androidx.compose.material3.rememberSearchBarState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -92,7 +87,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -145,7 +139,6 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.add_to_playlist
 import com.metrolist.shared.generated.resources.cancel
-import com.metrolist.shared.generated.resources.clear_search
 import com.metrolist.shared.generated.resources.close
 import com.metrolist.shared.generated.resources.delete
 import com.metrolist.shared.generated.resources.device_has_no_microphone
@@ -171,7 +164,10 @@ import com.metrolist.shared.generated.resources.recognition_match_found
 import com.metrolist.shared.generated.resources.recognition_microphone_permission_description
 import com.metrolist.shared.generated.resources.recognition_microphone_permission_not_granted
 import com.metrolist.shared.generated.resources.recognition_no_match_message
+import com.metrolist.shared.generated.resources.recognition_not_on_youtube
+import com.metrolist.shared.generated.resources.recognition_resolving_youtube
 import com.metrolist.shared.generated.resources.recognize
+import com.metrolist.shared.generated.resources.search_in_app
 import com.metrolist.shared.generated.resources.search_recognized_songs
 import com.metrolist.shared.generated.resources.shortcut_open_settings
 import com.metrolist.shared.generated.resources.tap_to_recognize
@@ -189,15 +185,20 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.HistoryEntryGroupPosition
+import com.metrolist.shared.ui.components.InlineSearchField
+import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.sliders.rememberWavePhase
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.LocalContentObscured
 import com.metrolist.shared.ui.navigation.LocalNavigator
 import com.metrolist.shared.ui.navigation.LocalRootContentActive
+import com.metrolist.shared.ui.navigation.Navigator
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.morphSafe
 import com.metrolist.shared.ui.tv.tvFocusHighlight
+import com.metrolist.shared.ui.tv.tvRowActions
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -221,6 +222,7 @@ import android.provider.Settings as AndroidSettings
 fun RecognitionScreen(
     onNavigateBack: () -> Unit,
     onNavigateToHistory: () -> Unit,
+    onSearchInApp: (String) -> Unit = {},
 ) {
     val context = LocalContext.current
     val database: MusicDatabase = koinInject()
@@ -234,6 +236,7 @@ fun RecognitionScreen(
     val status by MusicRecognitionService.status.collectAsState()
     val isInternalAudio by MusicRecognitionService.isInternalAudio.collectAsState()
     val pendingLaunchStart by MusicRecognitionService.pendingLaunchStart.collectAsState()
+    val pendingScreenStart by MusicRecognitionService.pendingScreenStart.collectAsState()
     val internalAudioEligible by
         remember(context) {
             MusicRecognitionService.observeInternalAudioEligibility(context)
@@ -349,8 +352,15 @@ fun RecognitionScreen(
         )
     }
 
-    LaunchedEffect(Unit) {
-        if (!isTv && canCapture && status is RecognitionStatus.Ready) startRecognition()
+    // Only an explicit request starts listening; a restored or revisited screen stays in its current state.
+    // A finished attempt is retried like "Try again", so reopening the screen after a result still listens.
+    LaunchedEffect(pendingScreenStart) {
+        if (pendingScreenStart) {
+            MusicRecognitionService.consumeScreenStart()
+            if (!isTv && canCapture && status !is RecognitionStatus.Listening && status !is RecognitionStatus.Processing) {
+                startRecognition()
+            }
+        }
     }
 
     BackHandler(enabled = status !is RecognitionStatus.Ready) {
@@ -367,7 +377,8 @@ fun RecognitionScreen(
                 .toDp()
         }
     val chromeAboveContent = WindowInsets.statusBars.asPaddingValues().calculateTopPadding() + 64.dp + 16.dp
-    val topEmptySpace = (screenHeight / 2 - chromeAboveContent - HeroBlobCenterOffset).coerceAtLeast(0.dp)
+    // Centring the hero on a short TV screen would push its message under the mini player, where a remote can't scroll it out.
+    val topEmptySpace = if (isTv) 0.dp else (screenHeight / 2 - chromeAboveContent - HeroBlobCenterOffset).coerceAtLeast(0.dp)
 
     SettingsSubScreen(
         title = stringResource(Res.string.recognition),
@@ -463,8 +474,12 @@ fun RecognitionScreen(
                             result = effectiveResult,
                             historySaved = current.historySaved,
                             song = song,
+                            isResolvingYoutubeMatch = current.isResolvingYoutubeMatch,
                             isLiked = isLiked,
                             onPlay = { song?.let { playerConnection?.playSong(it, "") } },
+                            onSearchInApp = {
+                                onSearchInApp("${effectiveResult.title} ${effectiveResult.artist}".trim())
+                            },
                             onRetry = ::startRecognition,
                             onClose = { MusicRecognitionService.reset() },
                             onLike = {
@@ -497,30 +512,6 @@ fun RecognitionHistoryContent(
     onPlay: (RecognitionHistory) -> Unit,
     onDelete: (RecognitionHistory) -> Unit,
 ) {
-    val textFieldState = rememberTextFieldState(initialText = query)
-    val searchBarState = rememberSearchBarState(initialValue = SearchBarValue.Expanded)
-    val latestQuery by rememberUpdatedState(query)
-    val latestOnQueryChange by rememberUpdatedState(onQueryChange)
-
-    LaunchedEffect(query) {
-        if (textFieldState.text.toString() != query) {
-            textFieldState.setTextAndPlaceCursorAtEnd(query)
-        }
-    }
-
-    LaunchedEffect(textFieldState) {
-        snapshotFlow { textFieldState.text.toString() }
-            .collect { text ->
-                if (text != latestQuery) {
-                    latestOnQueryChange(text)
-                }
-            }
-    }
-
-    val searchBarColors =
-        SearchBarDefaults.colors(
-            containerColor = MaterialTheme.colorScheme.surfaceContainerHigh,
-        )
     var nowMs by remember { mutableLongStateOf(Clock.System.now().toEpochMilliseconds()) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(lifecycle) {
@@ -550,41 +541,11 @@ fun RecognitionHistoryContent(
         }
 
     Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
-        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Surface(
-                modifier = Modifier.weight(1f).height(56.dp),
-                shape = RoundedCornerShape(28.dp),
-                color = MaterialTheme.colorScheme.surfaceContainerHigh,
-                tonalElevation = 0.dp,
-            ) {
-                SearchBarDefaults.InputField(
-                    textFieldState = textFieldState,
-                    searchBarState = searchBarState,
-                    onSearch = {},
-                    modifier = Modifier.fillMaxSize(),
-                    placeholder = {
-                        Text(stringResource(Res.string.search_recognized_songs))
-                    },
-                    leadingIcon = {
-                        Icon(
-                            imageVector = MetrolistIcons.Default.Search,
-                            contentDescription = null,
-                        )
-                    },
-                    trailingIcon = {
-                        if (query.isNotEmpty()) {
-                            IconButton(onClick = { onQueryChange("") }, shapes = IconButtonDefaults.shapes()) {
-                                Icon(
-                                    imageVector = MetrolistIcons.Default.Clear,
-                                    contentDescription = stringResource(Res.string.clear_search),
-                                )
-                            }
-                        }
-                    },
-                    colors = searchBarColors.inputFieldColors,
-                )
-            }
-        }
+        InlineSearchField(
+            query = query,
+            onQueryChange = onQueryChange,
+            placeholder = stringResource(Res.string.search_recognized_songs),
+        )
         Spacer(Modifier.height(8.dp))
         if (history.isEmpty()) {
             RecognitionHistoryEmptyState(isSearching = query.isNotBlank())
@@ -660,7 +621,9 @@ private fun RecognitionHistoryRow(
             Modifier
                 .fillMaxWidth()
                 .padding(vertical = 1.dp)
+                .focusOutline(shape)
                 .clip(shape)
+                .tvRowActions()
                 .clickable(enabled = playable, onClick = onPlay),
         shape = shape,
         color = MaterialTheme.colorScheme.surfaceContainerHigh,
@@ -904,7 +867,7 @@ private fun RecognitionHero(
                             .then(
                                 if (kind == HeroKind.Capture) {
                                     Modifier
-                                        .tvFocusHighlight(CircleShape)
+                                        .tvFocusHighlight(CircleShape, outlined = true)
                                         .semantics { contentDescription = captureLabel }
                                         .clickable(role = Role.Button, onClickLabel = captureLabel, onClick = onCapture)
                                 } else {
@@ -1127,9 +1090,11 @@ private fun RecognitionSuccessState(
     result: RecognitionResult,
     historySaved: Boolean,
     song: SongItem?,
+    isResolvingYoutubeMatch: Boolean,
     isLiked: Boolean,
     onRetry: () -> Unit,
     onPlay: () -> Unit,
+    onSearchInApp: () -> Unit,
     onClose: () -> Unit,
     onLike: () -> Unit,
     onAddToPlaylist: () -> Unit,
@@ -1207,6 +1172,16 @@ private fun RecognitionSuccessState(
             )
         }
 
+        if (song == null && !isResolvingYoutubeMatch) {
+            Text(
+                text = stringResource(Res.string.recognition_not_on_youtube),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                textAlign = TextAlign.Center,
+                modifier = Modifier.padding(top = 12.dp),
+            )
+        }
+
         if (!historySaved) {
             Text(
                 text = stringResource(Res.string.recognition_history_save_failed),
@@ -1220,8 +1195,10 @@ private fun RecognitionSuccessState(
 
         RecognitionResultActions(
             song = song,
+            isResolvingYoutubeMatch = isResolvingYoutubeMatch,
             isLiked = isLiked,
             onPlay = onPlay,
+            onSearchInApp = onSearchInApp,
             onLike = onLike,
             onAddToPlaylist = onAddToPlaylist,
             onRetry = onRetry,
@@ -1244,7 +1221,7 @@ private fun connectedShapes(
         index == 0 -> ButtonGroupDefaults.connectedLeadingButtonShapes()
         index == count - 1 -> ButtonGroupDefaults.connectedTrailingButtonShapes()
         else -> ButtonGroupDefaults.connectedMiddleButtonShapes()
-    }
+    }.morphSafe()
 
 /** ToggleButton supplies connected shapes; unchecked actions expose Button semantics. */
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -1294,8 +1271,10 @@ private fun ConnectedResultButton(
 @Composable
 private fun RecognitionResultActions(
     song: SongItem?,
+    isResolvingYoutubeMatch: Boolean,
     isLiked: Boolean,
     onPlay: () -> Unit,
+    onSearchInApp: () -> Unit,
     onLike: () -> Unit,
     onAddToPlaylist: () -> Unit,
     onRetry: () -> Unit,
@@ -1326,30 +1305,81 @@ private fun RecognitionResultActions(
         verticalArrangement = Arrangement.spacedBy(8.dp),
     ) {
         val firstGroupCount = if (song != null) 3 else 1
+        val resolvingLabel = stringResource(Res.string.recognition_resolving_youtube)
+        val searchLabel = stringResource(Res.string.search_in_app)
         Row(
             modifier = Modifier.fillMaxWidth(),
             horizontalArrangement = connectedSpacing,
             verticalAlignment = Alignment.CenterVertically,
         ) {
-            ConnectedResultButton(
-                onAction = onPlay,
-                enabled = song != null,
-                shapes = connectedShapes(0, firstGroupCount),
-                colors = primaryColors,
-                description = playLabel,
-                modifier = Modifier.weight(1f),
-            ) {
-                Icon(
-                    imageVector = MetrolistIcons.Rounded.PlayArrow,
-                    contentDescription = null,
-                    modifier = Modifier.size(20.dp),
-                )
-                Spacer(Modifier.width(8.dp))
-                Text(
-                    text = playLabel,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                )
+            when {
+                song != null -> {
+                    ConnectedResultButton(
+                        onAction = onPlay,
+                        enabled = true,
+                        shapes = connectedShapes(0, firstGroupCount),
+                        colors = primaryColors,
+                        description = playLabel,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(
+                            imageVector = MetrolistIcons.Rounded.PlayArrow,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = playLabel,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+
+                isResolvingYoutubeMatch -> {
+                    ConnectedResultButton(
+                        onAction = {},
+                        enabled = false,
+                        shapes = connectedShapes(0, firstGroupCount),
+                        colors = primaryColors,
+                        description = resolvingLabel,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        CircularProgressIndicator(
+                            modifier = Modifier.size(18.dp),
+                            strokeWidth = 2.dp,
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = resolvingLabel,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
+
+                else -> {
+                    ConnectedResultButton(
+                        onAction = onSearchInApp,
+                        enabled = true,
+                        shapes = connectedShapes(0, firstGroupCount),
+                        colors = primaryColors,
+                        description = searchLabel,
+                        modifier = Modifier.weight(1f),
+                    ) {
+                        Icon(
+                            imageVector = MetrolistIcons.Default.Search,
+                            contentDescription = null,
+                            modifier = Modifier.size(20.dp),
+                        )
+                        Spacer(Modifier.width(8.dp))
+                        Text(
+                            text = searchLabel,
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                }
             }
             if (song != null) {
                 val likeLabel = stringResource(if (isLiked) Res.string.liked else Res.string.action_like)
@@ -1524,4 +1554,9 @@ private fun RecognitionNoMatchContent(
         message = message.ifBlank { stringResource(Res.string.recognition_no_match_message) },
         onRetry = onTryAgain,
     )
+}
+
+fun Navigator.openRecognition() {
+    MusicRecognitionService.requestScreenStart()
+    navigate(Screen.Recognition)
 }

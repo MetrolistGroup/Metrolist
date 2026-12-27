@@ -5,6 +5,17 @@
     <color name="teal_700">#FF018786</color>
     <color name="ic_launcher_background">#FF000000</color>
     <color name="ic_launcher_glyph">#FFFFFFFF</color>
+    <color name="app_icon_aurum_dark_background">#09090A</color>
+    <color name="app_icon_deep_teal_background">#0B4A44</color>
+    <color name="app_icon_electric_lime_background">#CDFF00</color>
+    <color name="app_icon_ember_background">#FF4D2E</color>
+    <color name="app_icon_grape_background">#6B3BD6</color>
+    <color name="app_icon_lavender_background">#CDBBFF</color>
+    <color name="app_icon_midnight_blue_background">#0F0159</color>
+    <color name="app_icon_palestine_keffiyeh_soft_wash">#A1222224</color>
+    <color name="app_icon_palestine_plain_background">#222224</color>
+    <color name="app_icon_pink_sass_background">#FF008C</color>
+    <color name="app_icon_plus_background">#FBFBFC</color>
 
     <color name="widget_text_primary">@color/widget_on_surface</color>
     <color name="widget_text_secondary">@color/widget_on_surface_variant</color>

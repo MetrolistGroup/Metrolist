@@ -16,11 +16,13 @@ import androidx.compose.material3.ToggleButtonDefaults
 import androidx.compose.material3.ToggleButtonShapes
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.player.asStaticShape
+import com.metrolist.shared.ui.theme.morphSafe
 
 internal fun ToggleButtonShapes.withStaticCorners(): ToggleButtonShapes =
     copy(
@@ -58,7 +60,7 @@ internal fun playerGroupButtonShapes(
         else -> {
             ButtonGroupDefaults.connectedMiddleButtonShapes()
         }
-    }
+    }.morphSafe()
 
 /** Width of an icon-only button in a player group of the given height. */
 internal fun playerGroupButtonWidth(height: Dp): Dp = height + 8.dp
@@ -101,22 +103,26 @@ fun PlayerGroupToggleButton(
             },
         animationSpec = colorSpec,
     )
-    ToggleButton(
-        checked = checked,
-        onCheckedChange = onCheckedChange,
-        // A fixed height: the button's 40dp minimum would overflow a shorter group and be clipped by the blend layer.
-        modifier = modifier.height(height),
-        enabled = enabled,
-        shapes = playerGroupButtonShapes(leading, trailing),
-        colors =
-            ToggleButtonDefaults.colors(
-                containerColor = containerColor,
-                contentColor = contentColor,
-                checkedContainerColor = containerColor,
-                checkedContentColor = contentColor,
-            ),
-        contentPadding = contentPadding,
-        interactionSource = interactionSource,
-        content = content,
-    )
+    // Material's shape morph extrapolates past its target, so retargeting it mid-flight when the group moves this
+    // button to another position can produce negative corners and crash. A new position starts a fresh morph.
+    key(leading, trailing) {
+        ToggleButton(
+            checked = checked,
+            onCheckedChange = onCheckedChange,
+            // A fixed height: the button's 40dp minimum would overflow a shorter group and be clipped by the blend layer.
+            modifier = modifier.height(height),
+            enabled = enabled,
+            shapes = playerGroupButtonShapes(leading, trailing),
+            colors =
+                ToggleButtonDefaults.colors(
+                    containerColor = containerColor,
+                    contentColor = contentColor,
+                    checkedContainerColor = containerColor,
+                    checkedContentColor = contentColor,
+                ),
+            contentPadding = contentPadding,
+            interactionSource = interactionSource,
+            content = content,
+        )
+    }
 }

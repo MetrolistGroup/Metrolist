@@ -103,8 +103,9 @@ class PlaybackViewModel(
             val result = imageLoader.execute(request)
             _seedColor.value =
                 if (result is SuccessResult) {
-                    val bitmap = result.image.toBitmap()
-                    withContext(Dispatchers.Default) { bitmap.extractThemeColor() }
+                    withContext(Dispatchers.Default) {
+                        result.image.toBitmap().extractThemeColor()
+                    }
                 } else {
                     null
                 }

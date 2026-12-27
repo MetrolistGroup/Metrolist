@@ -103,16 +103,3 @@ internal fun prepareDesktopWebViewDataDirectory(): File {
     prepareAppOwnedDirectory(directory, webViewDataRoot(osName, localAppData, userHome, xdgDataHome))
     return directory
 }
-
-internal fun prepareSpotifyWebViewDataDirectory(): File {
-    val osName = System.getProperty("os.name")
-    val localAppData = System.getenv("LOCALAPPDATA")
-    val userHome = System.getProperty("user.home")
-    val xdgDataHome = System.getenv("XDG_DATA_HOME")
-    val sharedDirectory = desktopWebViewDataDirectory(osName, localAppData, userHome, xdgDataHome)
-    val directory = spotifyWebViewDataDirectory(sharedDirectory)
-    prepareAppOwnedDirectory(directory, webViewDataRoot(osName, localAppData, userHome, xdgDataHome))
-    return directory
-}
-
-internal fun spotifyWebViewDataDirectory(sharedDirectory: File): File = File(sharedDirectory.parentFile, "${sharedDirectory.name}-Spotify")

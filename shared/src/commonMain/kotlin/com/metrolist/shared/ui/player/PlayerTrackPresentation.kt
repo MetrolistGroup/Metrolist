@@ -1,8 +1,10 @@
 package com.metrolist.shared.ui.player
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.compositionLocalOf
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.ui.graphics.ImageBitmap
@@ -32,6 +34,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.flow.onStart
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 internal data class PlayerTrackArtwork(
@@ -150,3 +153,46 @@ internal fun rememberPlayerTrackPresentation(
     PrefetchPlayerArtwork(request, size, adjacentArtworkUrls.takeIf { active }.orEmpty())
     return presentation
 }
+
+/**
+ * Decodes the neighboring covers the same way as the current one, so a swipe preview draws a ready bitmap at the final
+ * quality instead of loading it after the swipe has started.
+ */
+@Composable
+internal fun rememberPreparedAdjacentArtwork(
+    urls: List<String>,
+    size: IntSize,
+    isActive: Boolean,
+    heldUrls: () -> List<String>,
+): Map<String, PlayerTrackArtwork> {
+    val context = LocalPlatformContext.current
+    // A resized player needs covers decoded at its new size.
+    val prepared = remember(size) { mutableStateMapOf<String, PlayerTrackArtwork>() }
+    LaunchedEffect(urls, size, isActive, context) {
+        if (!isActive) prepared.clear()
+        if (!isActive || size.width <= 0 || size.height <= 0) return@LaunchedEffect
+        // A cover held by a settling swipe is still on screen after it leaves the neighbor list.
+        if (prepared.size > MAX_PREPARED_ADJACENT_ARTWORK) prepared.keys.retainAll((urls + heldUrls()).toSet())
+        urls.filter { it.isNotBlank() && it !in prepared }.forEach { url ->
+            launch {
+                val artwork =
+                    withContext(Dispatchers.IO) {
+                        val request =
+                            ImageRequest
+                                .Builder(context)
+                                .data(url)
+                                .size(size.width, size.height)
+                                .scale(Scale.FILL)
+                                .configurePreparedArtwork()
+                                .build()
+                        val image = (SingletonImageLoader.get(context).execute(request) as? SuccessResult)?.image
+                        PlayerTrackArtwork(url, image, image?.toImageBitmap())
+                    }
+                if (artwork.bitmap != null) prepared[url] = artwork
+            }
+        }
+    }
+    return prepared
+}
+
+private const val MAX_PREPARED_ADJACENT_ARTWORK = 3

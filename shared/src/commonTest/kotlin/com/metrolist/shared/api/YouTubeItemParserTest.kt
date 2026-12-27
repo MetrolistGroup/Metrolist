@@ -1,10 +1,13 @@
 package com.metrolist.shared.api
 
+import com.metrolist.shared.api.YouTubeResponseParser.isLibraryFeedbackProcessed
+import com.metrolist.shared.api.YouTubeResponseParser.songLibraryFeedbackToken
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_LIVE
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_OMV
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.isLive
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -16,6 +19,46 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class YouTubeItemParserTest {
+    @Test
+    fun libraryFeedbackUsesTheRequestedTrackAndSkipsListenAgainPins() {
+        val response =
+            renderer(
+                """{"contents":[
+                  {"playlistPanelVideoRenderer":{"videoId":"other","menu":{"menuRenderer":{"items":[
+                    {"toggleMenuServiceItemRenderer":{
+                      "defaultIcon":{"iconType":"BOOKMARK_BORDER"},
+                      "defaultServiceEndpoint":{"feedbackEndpoint":{"feedbackToken":"other-add"}}
+                    }}
+                  ]}}}},
+                  {"playlistPanelVideoWrapperRenderer":{"primaryRenderer":{"playlistPanelVideoRenderer":{
+                    "videoId":"track","menu":{"menuRenderer":{"items":[
+                      {"toggleMenuServiceItemRenderer":{
+                        "defaultIcon":{"iconType":"KEEP"},
+                        "defaultServiceEndpoint":{"feedbackEndpoint":{"feedbackToken":"pin"}}
+                      }},
+                      {"toggleMenuServiceItemRenderer":{
+                        "defaultIcon":{"iconType":"BOOKMARK"},
+                        "defaultServiceEndpoint":{"feedbackEndpoint":{"feedbackToken":"remove"}},
+                        "toggledServiceEndpoint":{"feedbackEndpoint":{"feedbackToken":"add"}}
+                      }}
+                    ]}}
+                  }}}}
+                ]}""",
+            )
+
+        assertEquals("add", response.songLibraryFeedbackToken("track", saved = true))
+        assertEquals("remove", response.songLibraryFeedbackToken("track", saved = false))
+        assertEquals("other-add", response.songLibraryFeedbackToken("other", saved = true))
+        assertNull(response.songLibraryFeedbackToken("other", saved = false))
+    }
+
+    @Test
+    fun libraryFeedbackRequiresConfirmation() {
+        assertTrue(renderer("""{"feedbackResponses":[{"isProcessed":true}]}""").isLibraryFeedbackProcessed())
+        assertFalse(renderer("""{"feedbackResponses":[{"isProcessed":false}]}""").isLibraryFeedbackProcessed())
+        assertFalse(renderer("""{"feedbackResponses":[]}""").isLibraryFeedbackProcessed())
+    }
+
     @Test
     fun albumNavigationTakesPriorityOverTheThumbnailPlayAction() {
         val item =
@@ -593,6 +636,60 @@ class YouTubeItemParserTest {
         val song = assertIs<SongItem>(YouTubeItemParser.parseItem(renderer))
 
         assertNull(song.musicVideoType)
+    }
+
+    @Test
+    fun liveBadgeWithoutPositiveDurationOverridesExplicitVideoType() {
+        val activeLiveQueueItem =
+            renderer(
+                """
+                {"playlistPanelVideoRenderer": {
+                  "videoId": "live-radio",
+                  "title": {"runs": [{"text": "Lo-Fi Radio"}]},
+                  "longBylineText": {"runs": [{"text": "Channel"}]},
+                  "thumbnail": {"thumbnails": [{"url": "https://example.com/art.jpg", "width": 480, "height": 270}]},
+                  "badges": [{"liveBadge": {"label": {"runs": [{"text": "Live"}]}}}],
+                  "navigationEndpoint": {"watchEndpoint": {"watchEndpointMusicSupportedConfigs": {"watchEndpointMusicConfig": {"musicVideoType": "MUSIC_VIDEO_TYPE_UGC"}}}}
+                }}
+                """,
+            )
+        val liveSong = assertIs<SongItem>(YouTubeRadioParser.parsePlaylistPanelItem(activeLiveQueueItem))
+        assertEquals(MUSIC_VIDEO_TYPE_LIVE, liveSong.musicVideoType)
+        assertEquals(true, liveSong.isLive)
+
+        val browseLiveItem =
+            renderer(
+                """
+                {"musicTwoRowItemRenderer": {
+                  "title": {"runs": [{"text": "Lo-Fi Radio"}]},
+                  "subtitle": {"runs": [{"text": "Channel"}]},
+                  "thumbnailRenderer": {"musicThumbnailRenderer": {"thumbnail": {"thumbnails": [{"url": "https://example.com/art.jpg", "width": 480, "height": 270}]}}},
+                  "badges": [{"liveBadge": {"label": {"runs": [{"text": "Live"}]}}}],
+                  "navigationEndpoint": {"watchEndpoint": {"videoId": "live-radio", "watchEndpointMusicSupportedConfigs": {"watchEndpointMusicConfig": {"musicVideoType": "MUSIC_VIDEO_TYPE_UGC"}}}}
+                }}
+                """,
+            )
+        val browseLiveSong = assertIs<SongItem>(YouTubeItemParser.parseItem(browseLiveItem))
+        assertEquals(MUSIC_VIDEO_TYPE_LIVE, browseLiveSong.musicVideoType)
+        assertEquals(true, browseLiveSong.isLive)
+
+        val positiveDurationWithBadge =
+            renderer(
+                """
+                {"playlistPanelVideoRenderer": {
+                  "videoId": "archived-radio",
+                  "title": {"runs": [{"text": "Lo-Fi Radio"}]},
+                  "longBylineText": {"runs": [{"text": "Channel"}]},
+                  "lengthText": {"runs": [{"text": "3:00"}]},
+                  "thumbnail": {"thumbnails": [{"url": "https://example.com/art.jpg", "width": 480, "height": 270}]},
+                  "badges": [{"liveBadge": {"label": {"runs": [{"text": "Live"}]}}}],
+                  "navigationEndpoint": {"watchEndpoint": {"watchEndpointMusicSupportedConfigs": {"watchEndpointMusicConfig": {"musicVideoType": "MUSIC_VIDEO_TYPE_UGC"}}}}
+                }}
+                """,
+            )
+        val archivedSong = assertIs<SongItem>(YouTubeRadioParser.parsePlaylistPanelItem(positiveDurationWithBadge))
+        assertEquals("MUSIC_VIDEO_TYPE_UGC", archivedSong.musicVideoType)
+        assertEquals(false, archivedSong.isLive)
     }
 
     @Test

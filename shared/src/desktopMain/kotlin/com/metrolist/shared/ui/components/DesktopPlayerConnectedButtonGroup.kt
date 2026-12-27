@@ -44,6 +44,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
+import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.input.key.Key
 import androidx.compose.ui.input.key.KeyEventType
 import androidx.compose.ui.input.key.key
@@ -84,6 +87,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.theme.currentAppLocaleList
+import com.metrolist.shared.ui.utils.measureAtLookaheadSize
 import kotlinx.coroutines.delay
 import org.jetbrains.compose.resources.stringResource
 import java.text.NumberFormat
@@ -124,7 +128,7 @@ fun DesktopPlayerConnectedButtonGroup(
     sectioned: Boolean = false,
 ) {
     val height = if (compact) 36.dp else touchTarget
-    val iconSize = if (compact) 20.dp else 24.dp
+    val iconSize = if (compact) 20.dp else touchTarget * 0.6f
     val leftActions =
         listOfNotNull(
             onQueueClick?.let {
@@ -278,8 +282,9 @@ fun DesktopPlayerConnectedButtonGroup(
             var measuredWidth by remember(groupIndex, sectioned) { mutableIntStateOf(0) }
             var overflowWidth by remember(groupIndex, sectioned) { mutableIntStateOf(0) }
             val density = LocalDensity.current
-            val spacingPx = with(density) { ButtonGroupDefaults.ConnectedSpaceBetween.toPx() }
-            val itemWidthPx = with(density) { playerGroupButtonWidth(height).coerceAtLeast(minimumTouchTarget).toPx() }
+            // Rounded like the layout does, or a fractional button size counts the last button as overflowing.
+            val spacingPx = with(density) { ButtonGroupDefaults.ConnectedSpaceBetween.roundToPx().toFloat() }
+            val itemWidthPx = with(density) { playerGroupButtonWidth(height).coerceAtLeast(minimumTouchTarget).roundToPx().toFloat() }
             val overflowWidthPx =
                 if (overflowWidth > 0) {
                     overflowWidth.toFloat()
@@ -318,6 +323,7 @@ fun DesktopPlayerConnectedButtonGroup(
                 verticalAlignment = Alignment.CenterVertically,
                 modifier =
                     Modifier
+                        .measureAtLookaheadSize()
                         .height(height)
                         .onSizeChanged { measuredWidth = it.width }
                         .then(if (sectioned) Modifier else Modifier.weight(1f, fill = false))
@@ -329,6 +335,13 @@ fun DesktopPlayerConnectedButtonGroup(
                             val interactionSource = remember { MutableInteractionSource() }
                             val startsSegment = index == 0
                             val endsSegment = index == lastVisibleIndex
+                            val focusRequester = remember { FocusRequester() }
+                            var focused by remember { mutableStateOf(false) }
+                            // Capture focus before the position change replaces the toggle's focus target.
+                            val restoreFocus = remember(endsSegment) { focused && action.enabled }
+                            if (restoreFocus) {
+                                LaunchedEffect(endsSegment) { focusRequester.requestFocus() }
+                            }
                             Box {
                                 PlayerGroupToggleButton(
                                     checked = action.checked == true,
@@ -341,6 +354,8 @@ fun DesktopPlayerConnectedButtonGroup(
                                     contentPadding = PaddingValues(horizontal = if (action.text != null) 8.dp else 0.dp),
                                     modifier =
                                         Modifier
+                                            .focusRequester(focusRequester)
+                                            .onFocusChanged { focused = it.isFocused }
                                             .navigationPopupSource()
                                             .then(
                                                 if (action.text !=
