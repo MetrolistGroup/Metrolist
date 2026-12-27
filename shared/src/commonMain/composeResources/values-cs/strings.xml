@@ -2902,8 +2902,6 @@
     <string name="lyrics_editor_revert">Obnovit text skladby od poskytovatele</string>
     <string name="lyrics_editor_revert_message">Chcete smazat svůj text a koncept k této skladbě? Obnoví se původní text skladby od poskytovatele.</string>
     <string name="lyrics_editor_export">Exportovat/kopírovat jako MLX JSON</string>
-    <string name="lyrics_editor_import">Importovat/vložit JSON nebo LRC</string>
-    <string name="lyrics_editor_import_error">Nepodařilo se importovat tento text skladby. Použijte MLX v2 JSON nebo LRC.</string>
     <string name="lyrics_editor_invalid_timestamp">Neplatná časová značka na řádku %1$d. Použijte formát [mm:ss.cc]. Váš koncept zůstane uložený, dokud chybu neopravíte.</string>
     <string name="lyrics_editor_save_error">Nepodařilo se uložit váš text skladby. Zkuste to znovu před ukončením editoru.</string>
     <string name="lyrics_editor_limit_error">Tento text skladby překračuje podporovanou velikost. Váš koncept zůstává uložený. Před exportem nebo synchronizací jej zkraťte.</string>
