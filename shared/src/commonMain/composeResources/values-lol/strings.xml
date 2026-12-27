@@ -2753,8 +2753,6 @@
     <string name="lyrics_editor_revert">Go bak to provider lyricz</string>
     <string name="lyrics_editor_revert_message">Deleet ur lyricz an draft fer dis song? Teh provider lyricz will come bak.</string>
     <string name="lyrics_editor_export">Export/Copy as MLX JSON</string>
-    <string name="lyrics_editor_import">Import/Paest JSON or LRC</string>
-    <string name="lyrics_editor_import_error">Cant import dese lyricz. Use MLX v2 JSON or LRC.</string>
     <string name="lyrics_editor_invalid_timestamp">Invalid timestamp on line %1$d. Use [mm:ss.cc]. Ur draft stayz till u fix it.</string>
     <string name="lyrics_editor_save_error">Cant saev ur lyricz. Try agin before leavin teh editor.</string>
     <string name="lyrics_editor_limit_error">Dese lyricz iz too long. Ur draft iz kept. Shorten it before exportin or syncin.</string>
