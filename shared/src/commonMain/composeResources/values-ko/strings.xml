@@ -2874,8 +2874,6 @@
     <string name="lyrics_editor_revert">제공업체 가사로 되돌리기</string>
     <string name="lyrics_editor_revert_message">이 노래에 대해 편집한 가사와 임시 저장본을 삭제할까요? 제공업체 가사로 돌아갑니다.</string>
     <string name="lyrics_editor_export">MLX JSON으로 내보내기/복사</string>
-    <string name="lyrics_editor_import">JSON 또는 LRC 가져오기/붙여넣기</string>
-    <string name="lyrics_editor_import_error">이 가사를 가져오지 못했습니다. MLX v2 JSON 또는 LRC를 사용하세요.</string>
     <string name="lyrics_editor_invalid_timestamp">%1$d번째 줄의 타임스탬프가 올바르지 않습니다. [mm:ss.cc] 형식을 사용하세요. 수정할 때까지 임시 저장본은 유지됩니다.</string>
     <string name="lyrics_editor_save_error">가사를 저장하지 못했습니다. 편집기를 나가기 전에 다시 시도하세요.</string>
     <string name="lyrics_editor_limit_error">가사가 지원 크기를 초과합니다. 임시 저장본은 유지됩니다. 내보내거나 동기화하기 전에 줄이세요.</string>
