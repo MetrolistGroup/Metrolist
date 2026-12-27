@@ -416,6 +416,7 @@ fun LoginScreen(
 
             AccountDiscoveryAction.BROWSE_ACCOUNTS -> {
                 loginStage = LoginStage.BrowsingAccounts
+                errorMessage = attemptPageError
             }
 
             AccountDiscoveryAction.COMPLETE_LOGIN -> {
