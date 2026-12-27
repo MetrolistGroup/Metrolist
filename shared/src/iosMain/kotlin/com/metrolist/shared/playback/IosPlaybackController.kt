@@ -295,7 +295,7 @@ internal class IosPlaybackController(
                     preResolveKey = null
                     player.cancelCrossfadeTransition()
                     revokePromotedSuggestion()
-                    sleepTimerController.cancel()
+                    if (pendingCastAutomaticTimer == null) sleepTimerController.cancel()
                 } else if (pendingPlayback.value == null && player.loadError.value == null) {
                     playbackError.value = null
                 }
@@ -3190,6 +3190,7 @@ internal class IosPlaybackController(
         preResolveJob?.cancel()
         preResolveKey = null
         val generation = ++requestGeneration
+        restorePendingCastAutomaticTimer()
         val initialPosition = startPositionMs ?: 0L
         val podcastWrite = flushPodcastProgress()
         val previousSong = player.currentSong.value
@@ -3565,7 +3566,6 @@ internal class IosPlaybackController(
 
     internal suspend fun stopCastForRemotePlayback() {
         if (!castOwnsPlayback) return
-        pendingCastAutomaticTimer = null
         val disconnectTarget = castManager.captureDisconnectTarget()
         val progress = flushPodcastProgress()
         val pending = pendingPlayback.value
