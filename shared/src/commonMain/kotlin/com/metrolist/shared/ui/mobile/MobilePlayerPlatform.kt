@@ -134,6 +134,7 @@ internal class MobilePlayerPlatform(
         cacheKey: String?,
         videoBytes: ByteArray?,
         clips: List<YouTubeCanvasClip>,
+        cropLetterbox: Boolean,
         playing: Boolean,
         onError: (() -> Unit)?,
         onReadyChanged: ((Boolean) -> Unit)?,

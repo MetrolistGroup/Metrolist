@@ -32,7 +32,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import com.metrolist.shared.ui.utils.filteredImageShader
-import com.metrolist.shared.ui.utils.markPixelsImmutable
+import com.metrolist.shared.ui.utils.finalizeMaskPixels
 import com.metrolist.shared.utils.isDesktop
 import kotlin.math.ceil
 import kotlin.math.max
@@ -170,10 +170,10 @@ internal class ClusterMaskCache(
                 )
             }
         }
-        bmp.markPixelsImmutable()
-        glowBitmaps[idx] = bmp
+        val finalBmp = bmp.finalizeMaskPixels()
+        glowBitmaps[idx] = finalBmp
         glowScales[idx] = s
-        return bmp
+        return finalBmp
     }
 
     val pastTint = TintFilterCache()
@@ -233,10 +233,10 @@ internal class ClusterMaskCache(
                 )
             }
         }
-        bmp.markPixelsImmutable()
-        bitmaps[idx] = bmp
+        val finalBmp = bmp.finalizeMaskPixels()
+        bitmaps[idx] = finalBmp
         scales[idx] = s
-        return bmp
+        return finalBmp
     }
 
     private companion object {

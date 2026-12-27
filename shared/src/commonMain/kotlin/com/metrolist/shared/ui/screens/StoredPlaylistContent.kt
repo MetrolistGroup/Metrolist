@@ -59,6 +59,7 @@ import com.metrolist.shared.model.indexOfPlaylistOccurrence
 import com.metrolist.shared.model.isReordering
 import com.metrolist.shared.model.presentCollection
 import com.metrolist.shared.model.sortedForLikedPlaylist
+import com.metrolist.shared.playback.mixingQueueOrigin
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.SavedPlaylistCollectionSorting
 import com.metrolist.shared.settings.SavedPlaylistSongSorting
@@ -148,6 +149,9 @@ fun StoredPlaylistContent(
     loadCompleteSongs: (suspend () -> List<SongItem>?)? = null,
     onDownload: (List<SongItem>) -> Unit,
     onAddToPlaylist: (List<SongItem>) -> Unit,
+    /** The id Mix stores this collection under, when it can be mixed while it plays in its own order. */
+    mixingPlaylistId: String? = null,
+    onEditTransition: ((SongItem, SongItem) -> Unit)? = null,
     trackContainer: @Composable (SongItem, Boolean, @Composable () -> Unit) -> Unit = { _, _, content -> content() },
 ) {
     val isDownloadedCollection = id == "local:downloaded"
@@ -294,6 +298,9 @@ fun StoredPlaylistContent(
         rememberUpdatedState(collectionMetadata == null || collectionSort != CollectionSort.MOST_PLAYED || playCountsLoaded)
     val currentOrderedSongs = rememberUpdatedState(preparedSongs.value)
     val currentQuery = rememberUpdatedState(query)
+    val currentSongs = rememberUpdatedState(songs)
+    val inPlaylistOrder =
+        remember(mixingPlaylistId, displayedSongs, songs) { mixingQueueOrigin(mixingPlaylistId, displayedSongs, songs) != null }
 
     fun playCollection(
         song: SongItem? = null,
@@ -324,15 +331,15 @@ fun StoredPlaylistContent(
                 if (playback.explicitPlaybackGeneration != expectedGeneration) {
                     return@launch
                 }
-                val playable =
-                    (if (song == null) complete.filterForPlaylistSearch(currentQuery.value) else complete)
-                        .filterNot { it.isUnavailable }
+                val queue = if (song == null) complete.filterForPlaylistSearch(currentQuery.value) else complete
+                val playable = queue.filterNot { it.isUnavailable }
                 if (shuffle) {
                     playback.shuffleQueueAtGeneration(expectedGeneration, playable)
                 } else {
                     val target = song?.let { playable.indexOfPlaylistOccurrence(it) } ?: 0
                     if (target in playable.indices) {
-                        playback.playQueueAtGeneration(expectedGeneration, playable, target)
+                        val origin = mixingQueueOrigin(mixingPlaylistId, queue, currentSongs.value)
+                        playback.playQueueAtGeneration(expectedGeneration, playable, target, mixingOrigin = origin)
                     }
                 }
             },
@@ -371,6 +378,8 @@ fun StoredPlaylistContent(
         onTrackMenuClick = { song, _ -> onTrackMenu(song) },
         searchQuery = query,
         onSearchQueryChange = { query = it },
+        mixingPlaylistId = mixingPlaylistId,
+        onEditTransition = onEditTransition.takeIf { inPlaylistOrder && !selection.active },
         onTrackLongClick = { song ->
             if (!reorderMode) {
                 selection.selectRange(song.id, displayedSongs.map { it.id })

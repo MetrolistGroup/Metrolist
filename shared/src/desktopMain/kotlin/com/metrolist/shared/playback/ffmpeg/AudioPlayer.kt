@@ -889,6 +889,10 @@ class AudioPlayer(
         }
     }
 
+    fun reopenOutput() {
+        synchronized(preparationLock) { renderer?.reopenOutput() }
+    }
+
     fun getAudioSessionId(): Int = renderer?.getAudioSessionId() ?: 0
 
     fun getDuration(): Long = decoder?.duration ?: 0L

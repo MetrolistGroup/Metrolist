@@ -21,6 +21,7 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.Frame
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
+import com.metrolist.shared.playback.ffmpeg.audioOutputDeviceReconnects
 import com.metrolist.shared.playback.ffmpeg.directMediaHttpClient
 import com.metrolist.shared.playback.ffmpeg.isAudioOutputUnavailable
 import com.metrolist.shared.playback.sponsorblock.SponsorBlockClient
@@ -282,8 +283,8 @@ class MusicPlayer(
     @Volatile
     private var audioOutputEnabled = true
 
-    @Volatile
-    private var preferredDevice: Any? = null
+    private val preferredDeviceState = MutableStateFlow<String?>(null)
+    private val preferredDevice get() = preferredDeviceState.value
 
     var videoFrameListener: ((Any) -> Unit)? = null
         @Suppress("UNCHECKED_CAST")
@@ -501,6 +502,20 @@ class MusicPlayer(
         scope.launch {
             snapshotFlow { settings.audioNormalization to settings.loudnessLevel }
                 .collectLatest { synchronized(playerLock) { applyPlaybackGains() } }
+        }
+
+        scope.launch {
+            preferredDeviceState.collectLatest { device ->
+                if (device == null) return@collectLatest
+                audioOutputDeviceReconnects(device).collect {
+                    finishFadingOut()
+                    synchronized(playerLock) {
+                        audioPlayer.reopenOutput()
+                        nextPlayer?.reopenOutput()
+                        warmingCandidates.forEach(AudioPlayer::reopenOutput)
+                    }
+                }
+            }
         }
 
         scope.launch {
@@ -1791,11 +1806,12 @@ class MusicPlayer(
         )
     }
 
-    fun setPreferredDevice(device: Any?) {
+    fun setPreferredDevice(device: String?) {
+        if (preferredDevice == device) return
         // A device switch reopens output streams, so the tail stops instead of moving with it.
         finishFadingOut()
         synchronized(playerLock) {
-            preferredDevice = device
+            preferredDeviceState.value = device
             audioPlayer.setPreferredDevice(device)
             nextPlayer?.setPreferredDevice(device)
             warmingCandidates.forEach { it.setPreferredDevice(device) }
