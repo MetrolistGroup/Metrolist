@@ -302,7 +302,6 @@ internal fun FullscreenThumbnailBackground(
     canvasContent: (@Composable (Modifier, ((ImageBitmap?) -> Unit)?) -> Unit)? = null,
     canvasReady: Boolean = false,
     canvasKey: Pair<String, String>? = null,
-    canvasTall: Boolean = false,
     artworkCrossfade: PlayerArtworkCrossfade = PlayerArtworkCrossfade(),
     snapTransition: Boolean = false,
     textBounds: Rect? = null,
@@ -367,8 +366,8 @@ internal fun FullscreenThumbnailBackground(
                 viewport = viewport,
                 topInset = topInset,
                 textBounds = textBounds.takeIf { currentUrl == thumbnailUrl },
-                // Tall clips and music videos are framed differently from the cover, so a cover left under the
-                // video's fading edges would show as a second copy of the art.
+                // Music videos are framed differently from the cover, so a cover left under the video's fading edges
+                // would show as a second copy of the art.
                 coverAlpha = { if (hasVideo && currentUrl == thumbnailUrl && videoVisible >= 1f) 0f else 1f },
             )
         }
@@ -376,11 +375,9 @@ internal fun FullscreenThumbnailBackground(
         if (hasVideo) {
             val coverArtwork = rememberFullscreenArtworkBitmap(thumbnailUrl, artworkSize)
             val cover = fullscreenCoverRect(viewport, topInset, coverArtwork?.width ?: 1, coverArtwork?.height ?: 1)
-            // Tall clips keep the cover's width and top and extend below it, fading out before the text.
-            val boxHeight = if (canvasTall) cover.width * 4f / 3f else cover.height
             val visibleHeight =
-                (minOf(cover.top + boxHeight, fullscreenTextTop(textBounds, viewport.height.toFloat())) - cover.top)
-                    .coerceIn(1f, boxHeight)
+                (minOf(cover.top + cover.height, fullscreenTextTop(textBounds, viewport.height.toFloat())) - cover.top)
+                    .coerceIn(1f, cover.height)
             val topFade = minOf(viewport.height * VIDEO_TOP_FADE_FRACTION, visibleHeight / 2f)
             val bottomFadeStart = (visibleHeight - viewport.height * VIDEO_BOTTOM_FADE_FRACTION).coerceAtLeast(topFade)
             val videoMask =
@@ -388,20 +385,20 @@ internal fun FullscreenThumbnailBackground(
                     colorStops =
                         arrayOf(
                             0f to Color.Transparent,
-                            topFade / boxHeight to Color.Black,
-                            bottomFadeStart / boxHeight to Color.Black,
-                            visibleHeight / boxHeight to Color.Transparent,
+                            topFade / cover.height to Color.Black,
+                            bottomFadeStart / cover.height to Color.Black,
+                            visibleHeight / cover.height to Color.Transparent,
                             1f to Color.Transparent,
                         ),
                     startY = 0f,
-                    endY = boxHeight,
+                    endY = cover.height,
                 )
             val videoModifier =
                 Modifier
                     .layout { measurable, constraints ->
                         val placeable =
                             measurable.measure(
-                                Constraints.fixed(cover.width.roundToInt().coerceAtLeast(1), boxHeight.roundToInt().coerceAtLeast(1)),
+                                Constraints.fixed(cover.width.roundToInt().coerceAtLeast(1), cover.height.roundToInt().coerceAtLeast(1)),
                             )
                         layout(constraints.maxWidth, constraints.maxHeight) {
                             placeable.place(cover.left.roundToInt(), cover.top.roundToInt())

@@ -1,6 +1,5 @@
 package com.metrolist.shared.api.artwork
 
-import com.metrolist.shared.settings.AnimatedCoverResolution
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import io.ktor.http.Url
 import kotlinx.coroutines.delay
@@ -43,11 +42,6 @@ fun CanvasContentSource.isEnabled(
     canvasEnabled: Boolean,
     animatedCoversEnabled: Boolean,
 ): Boolean = if (this == CanvasContentSource.APPLE_MUSIC) animatedCoversEnabled else canvasEnabled
-
-fun animatedCoverCacheQuality(
-    resolution: AnimatedCoverResolution,
-    tall: Boolean,
-): String = if (tall) "$resolution:tall" else resolution.toString()
 
 data class YouTubeCanvasClip(
     val startMs: Long,
