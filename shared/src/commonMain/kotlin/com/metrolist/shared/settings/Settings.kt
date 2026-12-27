@@ -45,6 +45,8 @@ import com.metrolist.shared.constants.AppleMusicArtistCacheJsonKey
 import com.metrolist.shared.constants.AppleMusicArtistImagesKey
 import com.metrolist.shared.constants.AppleMusicArtistVideoResolutionKey
 import com.metrolist.shared.constants.AppleMusicArtistVideosKey
+import com.metrolist.shared.constants.ArtistFilter
+import com.metrolist.shared.constants.ArtistFilterKey
 import com.metrolist.shared.constants.ArtistNameAliasesJsonKey
 import com.metrolist.shared.constants.AudioBoostDbKey
 import com.metrolist.shared.constants.AudioOffloadFailedBuildKey
@@ -1016,6 +1018,7 @@ class Settings(
     )
     var libraryContentSort by preference(LibraryContentSort.RECENTLY_ADDED)
     var albumFilter by preference(AlbumFilterKey, AlbumFilter.LIKED)
+    var artistFilter by preference(ArtistFilterKey, ArtistFilter.LIKED)
     var libraryManualOrder by preference(LibraryManualOrderKey, "")
     var playlistPickerSort by preference(PlaylistPickerSortKey, PlaylistPickerSort.LIBRARY)
     var playlistPickerSortDirection by preference(PlaylistPickerSortDirectionKey, SortDirection.ASCENDING)
