@@ -345,39 +345,48 @@ class AudioPlayer(
                     while (isRunning && decoder === d) {
                         val decodeSeekVersion = seekRequestVersion
                         val reachedEnd =
-                            playDecodedFrames(
-                                isRunning = { isRunning && decoder === d && seekRequestVersion == decodeSeekVersion },
-                                readFrame = {
-                                    workerSignal.awaitWhile { isRunning && decoder === d && (isSeeking || isPaused) }
-                                    if (isRunning && decoder === d && seekRequestVersion == decodeSeekVersion) {
-                                        d.readPCMFrame(videoFrameListener)
-                                    } else {
-                                        null
-                                    }
-                                },
-                                writeFrame = { frame ->
-                                    enqueueDecodedFrame(
-                                        isCurrent = { isRunning && decoder === d && seekRequestVersion == decodeSeekVersion && !isSeeking },
-                                        isPaused = { isPaused },
-                                        awaitResume = {
-                                            workerSignal.awaitWhile {
-                                                isRunning && decoder === d && isPaused &&
+                            try {
+                                playDecodedFrames(
+                                    isRunning = { isRunning && decoder === d && seekRequestVersion == decodeSeekVersion },
+                                    readFrame = {
+                                        workerSignal.awaitWhile { isRunning && decoder === d && (isSeeking || isPaused) }
+                                        if (isRunning && decoder === d && seekRequestVersion == decodeSeekVersion) {
+                                            d.readPCMFrame(videoFrameListener)
+                                        } else {
+                                            null
+                                        }
+                                    },
+                                    writeFrame = { frame ->
+                                        enqueueDecodedFrame(
+                                            isCurrent = {
+                                                isRunning && decoder === d && !isSeeking &&
                                                     seekRequestVersion == decodeSeekVersion
-                                            }
-                                        },
-                                        offer = {
-                                            playbackQueue.offer(
-                                                QueuedAudioFrame(frame, decodeSeekVersion, d.lastDecodedPtsMs),
-                                                50,
-                                                TimeUnit.MILLISECONDS,
-                                            )
-                                        },
-                                    )
-                                },
-                            )
+                                            },
+                                            isPaused = { isPaused },
+                                            awaitResume = {
+                                                workerSignal.awaitWhile {
+                                                    isRunning && decoder === d && isPaused &&
+                                                        seekRequestVersion == decodeSeekVersion
+                                                }
+                                            },
+                                            offer = {
+                                                playbackQueue.offer(
+                                                    QueuedAudioFrame(frame, decodeSeekVersion, d.lastDecodedPtsMs),
+                                                    50,
+                                                    TimeUnit.MILLISECONDS,
+                                                )
+                                            },
+                                        )
+                                    },
+                                )
+                            } catch (e: Exception) {
+                                // The song already finished without its last moments. Stay available for a replay.
+                                if (e is InterruptedException || endedSeekVersion != decodeSeekVersion) throw e
+                                true
+                            }
                         if (reachedEnd) {
                             if (decoder !== d) return@Thread
-                            d.streamFailure?.let { error ->
+                            d.streamFailure?.takeIf { endedSeekVersion != decodeSeekVersion }?.let { error ->
                                 reportPlaybackFailure(error, AudioPlayerFailureSource.STREAM)
                                 return@Thread
                             }
@@ -462,7 +471,7 @@ class AudioPlayer(
                         if (frame.data == null || atAutomixHandoff) {
                             endedAtAutomixHandoff = atAutomixHandoff
                             val completionSeekVersion = frame.seekVersion
-                            draining = true
+                            synchronized(seekLock) { draining = true }
                             val drained =
                                 try {
                                     if (handOffOutput(r, completionSeekVersion)) {
@@ -595,6 +604,7 @@ class AudioPlayer(
                 isSeeking ||
                 seekRequestVersion != expectedSeekVersion ||
                 endedSeekVersion == expectedSeekVersion ||
+                draining ||
                 closeStarted.get()
             ) {
                 false
