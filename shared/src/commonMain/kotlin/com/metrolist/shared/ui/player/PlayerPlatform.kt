@@ -103,6 +103,10 @@ interface PlayerPlatform {
     @Composable
     fun lyricsShareAction(viewModel: PlayerViewModel): ((String) -> Unit)? = null
 
+    /** The returned function opens the file picker. [onPicked] gets null for a file that cannot be read, and no call on cancel. */
+    @Composable
+    fun rememberLyricsFilePicker(onPicked: (ByteArray?) -> Unit): () -> Unit
+
     @Composable
     fun LyricsMenu(
         viewModel: PlayerViewModel,

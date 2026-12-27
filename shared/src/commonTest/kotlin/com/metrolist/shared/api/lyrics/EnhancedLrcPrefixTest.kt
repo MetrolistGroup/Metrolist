@@ -21,7 +21,7 @@ class EnhancedLrcPrefixTest {
     @Test
     fun importAndExportKeepTheLeadingTextAndItsTiming() {
         val editor = LyricsEditor("[00:00.00]Replace this")
-        assertTrue(editor.import("[00:01.00]First <00:01.50>word<00:02.00>"))
+        editor.import(assertNotNull(parseLyricsImport("[00:01.00]First <00:01.50>word<00:02.00>")))
         assertTrue(editor.current.isValid)
         assertEquals("[00:01.00] <00:01.00>First <00:01.50>word", editor.current.text)
 

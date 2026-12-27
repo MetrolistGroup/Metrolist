@@ -105,6 +105,7 @@ import com.metrolist.shared.ui.mobile.MobileApp
 import com.metrolist.shared.ui.mobile.exportIosPlaylist
 import com.metrolist.shared.ui.mobile.iosLyricsShareAction
 import com.metrolist.shared.ui.mobile.pickIosPlaylistCover
+import com.metrolist.shared.ui.mobile.rememberIosLyricsFilePicker
 import com.metrolist.shared.ui.mobile.rememberVoiceOverEnabled
 import com.metrolist.shared.ui.onboarding.IosOnboarding
 import com.metrolist.shared.ui.settings.BackupRestorePage
@@ -652,6 +653,7 @@ private fun MetrolistIOSContent() {
                     deviceConnectManager = deviceConnectManager,
                     playerServices = playerServices,
                     lyricsShareAction = { iosLyricsShareAction(it, presenter) },
+                    lyricsFilePicker = { onPicked -> rememberIosLyricsFilePicker(presenter, onPicked) },
                     touchExplorationEnabled = rememberVoiceOverEnabled(),
                     resolveAndPlayVideo = playbackController::resolveAndPlayVideo,
                     systemLanguage = systemLocale.first,

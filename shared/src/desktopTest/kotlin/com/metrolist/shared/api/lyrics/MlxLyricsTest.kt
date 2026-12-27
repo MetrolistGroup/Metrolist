@@ -312,4 +312,91 @@ class MlxLyricsTest {
         val retimedResult = MusicVideoLyricsRetimer.retimeLyrics(doc, listOf(cue))
         assertNull(retimedResult)
     }
+
+    @Test
+    fun importedTtmlFileKeepsTimingSingersSectionsAndReadings() {
+        val ttml =
+            """
+            <?xml version="1.0" encoding="UTF-16"?>
+            <!-- don't count <p> in here -->
+            <tt:tt xmlns:tt="http://www.w3.org/ns/ttml" xmlns:m="http://www.w3.org/ns/ttml#metadata"
+                xmlns:tts="http://www.w3.org/ns/ttml#styling" xmlns:it="http://itunes.apple.com/lyric-ttml-extensions">
+              <tt:head><tt:metadata>
+                <m:agent type="person" xml:id="v1"/><m:agent type="person" xml:id="v2"/>
+                <iTunesMetadata><translations><translation xml:lang="tlh"><text for="L2">Second
+                  meaning <span m:role="x-bg">(echo meaning)</span></text></translation></translations></iTunesMetadata>
+              </tt:metadata></tt:head>
+              <tt:body><tt:div it:song-part="Verse">
+                <tt:p begin="1:02.345" end="65.5s" m:agent="v1" it:key="L1">
+                  <tt:span begin="1:02.345" end="63s">Paper</tt:span>
+                  <tt:span begin="00:01:03.000" dur="500ms">boats</tt:span>
+                  <tt:span m:role="x-roman" xml:lang="und-Latn">pei pa</tt:span>
+                </tt:p>
+                <tt:p begin="66s" m:agent="v2" it:key="L2">
+                  <tt:span begin="66s" end="67s">drift</tt:span>
+                  <tt:span m:role="x-bg"><tt:span begin="1:08" end="1:09">(away)</tt:span></tt:span>
+                </tt:p>
+                <tt:p begin="67.5s" end="70s" m:agent="v1" it:key="L3">Line one<tt:br/>
+                  goes on</tt:p>
+              </tt:div><tt:div it:songPart="Chorus">
+                <tt:p begin="71s" end="73s" m:agent="v1"><tt:span tts:ruby="container"><tt:span tts:ruby="base">船</tt:span><tt:span
+                  tts:ruby="textContainer"><tt:span tts:ruby="text" begin="71s" end="72s">ふね</tt:span></tt:span></tt:span></tt:p>
+              </tt:div></tt:body>
+            </tt:tt>
+            """.trimIndent()
+        val utf16 = byteArrayOf(-1, -2) + ttml.toByteArray(Charsets.UTF_16LE)
+
+        val lines = MlxParser.parse(assertNotNull(parseLyricsFile(utf16)).json).lines
+
+        assertEquals(listOf("Paper boats", "drift", "Line one goes on", "船"), lines.map { it.text })
+        assertEquals(listOf(62_345L, 66_000L, 67_500L, 71_000L), lines.map { it.time })
+        assertEquals(listOf(62.345 to 63.0, 63.0 to 63.5), lines[0].words?.map { it.startTime to it.endTime })
+        assertEquals(listOf(71.0 to 72.0), lines[3].words?.map { it.startTime to it.endTime })
+        assertEquals(listOf("v1", "v2", "v1", "v1"), lines.map { it.agent })
+        assertEquals(listOf("Verse", "Verse", "Verse", "Chorus"), lines.map { it.songPart })
+        assertEquals("pei pa", lines[0].romanizedText)
+        assertEquals("(away)", lines[1].backgroundText)
+        assertEquals(68.0, lines[1].words?.single { it.isBackground }?.startTime)
+        assertEquals("Second meaning", lines[1].translatedText)
+        assertEquals("(echo meaning)", lines[1].backgroundTranslatedText)
+    }
+
+    @Test
+    fun importedTtmlKeepsWordsWithoutAnEndAndBackgroundTranslations() {
+        val ttml =
+            """
+            <tt xmlns:ttm="http://www.w3.org/ns/ttml#metadata"><head><metadata><audio lyricOffset="-1"/>
+              <iTunesMetadata><translations><translation xml:lang="tlh"><text for="L1">Main <span ttm:role="x-bg">(behind)</span></text>
+              <text for="B">Backing</text></translation></translations></iTunesMetadata></metadata></head><body><div>
+              <p key="L1" end="4s"><span begin="2s">Hello</span> <span begin="3s">world</span><span ttm:role="x-bg">(ooh)</span></p>
+              <p><span begin="5s">No</span> <span begin="6s">end</span></p>
+              <p begin="0.5s" dur="1s">Early</p>
+              <p begin="8s" end="9s" key="B" ttm:role="x-bg">hey</p>
+            </div></body></tt>
+            """.trimIndent()
+
+        val lines = MlxParser.parse(assertNotNull(parseLyricsImport(ttml)).json).lines
+
+        assertEquals(listOf("Early", "Hello world", "(ooh)", "No end", "hey"), lines.map { it.text })
+        assertEquals(listOf(0L, 1_000L, 1_000L, 4_000L, 7_000L), lines.map { it.time })
+        assertEquals(0.5, lines[0].endTime?.div(1000.0))
+        assertEquals(listOf(1.0 to 2.0, 2.0 to 3.0), lines[1].words?.map { it.startTime to it.endTime })
+        assertEquals("(behind)", lines[2].translatedText)
+        assertEquals("Backing", lines[4].translatedText)
+    }
+
+    @Test
+    fun importRejectsBrokenAndForeignXml() {
+        val body = """<body><p begin="1s" end="2s">Text</p></body>"""
+        assertNotNull(parseLyricsImport("<tt>$body</tt>"))
+        listOf(
+            "<tt>$body",
+            "<html>$body</html>",
+            """<!DOCTYPE tt [<!ENTITY x SYSTEM "file:///etc/hostname">]><tt>$body</tt>""",
+            "<tt>${body.replace("1s", "soon")}</tt>",
+            "<tt><body/></tt>",
+            "<tt>$body<!--${"x".repeat(600_000)}--></tt>",
+        ).forEach { assertNull(parseLyricsImport(it), it.take(80)) }
+        assertNull(parseLyricsFile(byteArrayOf(-119, 80, 78, 71, 13, 10, 26, 10)))
+    }
 }

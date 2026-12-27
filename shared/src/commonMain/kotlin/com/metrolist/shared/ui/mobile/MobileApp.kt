@@ -368,6 +368,7 @@ fun MobileApp(
     listenTogetherManager: ListenTogetherManager,
     playerServices: PlayerPlatformServices,
     lyricsShareAction: @Composable (PlayerViewModel) -> ((String) -> Unit)?,
+    lyricsFilePicker: @Composable ((ByteArray?) -> Unit) -> () -> Unit,
     onExportStatistics: suspend (ImageBitmap) -> Boolean,
     onExportPlaylist: suspend (title: String, CollectionExportFormat, List<SongItem>) -> Boolean,
     onPickPlaylistCover: suspend () -> ByteArray?,
@@ -2267,6 +2268,7 @@ fun MobileApp(
                             listenTogetherManager,
                             touchExplorationEnabled,
                             lyricsShareAction,
+                            lyricsFilePicker,
                             deviceConnectManager,
                             playbackController,
                         ) {
@@ -2278,6 +2280,7 @@ fun MobileApp(
                                 listenTogetherManager,
                                 touchExplorationEnabled,
                                 lyricsShareAction,
+                                lyricsFilePicker,
                                 deviceConnectManager,
                                 supportsCasting = playbackController.supportsCasting,
                             )

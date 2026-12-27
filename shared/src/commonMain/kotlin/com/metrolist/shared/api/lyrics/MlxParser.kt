@@ -64,9 +64,13 @@ object MlxParser {
 
     internal fun parseWithoutLrcOffset(text: String): MlxDocument = parse(text, applyLrcOffset = false)
 
+    /** Keeps a translation in any language, for lyrics the user chose. */
+    internal fun parseWithAnyTranslation(text: String): MlxDocument = parse(text, applyLrcOffset = false, anyTranslation = true)
+
     private fun parse(
         text: String,
         applyLrcOffset: Boolean,
+        anyTranslation: Boolean = false,
     ): MlxDocument {
         if (text.length > MAX_DOCUMENT_CHARS) return emptyDocument()
         if (text.trimStart().startsWith('{')) {
@@ -156,7 +160,8 @@ object MlxParser {
             }
         val song = parseSong(sections["song"] ?: emptyList())
         val translationMatches =
-            song.translationLanguage?.let { lyricsTranslationLanguageMatches(it, lyricsTranslationTargetLanguage()) } != false
+            anyTranslation ||
+                song.translationLanguage?.let { lyricsTranslationLanguageMatches(it, lyricsTranslationTargetLanguage()) } != false
         val translatedSection = (sections["translatedlyrics"] ?: sections["translated_lyrics"]).takeIf { translationMatches }
         val finalLines =
             if (!translatedSection.isNullOrEmpty()) {
