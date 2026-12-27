@@ -959,6 +959,7 @@ private fun FullscreenVideoControls(
                             if (leavingFullscreen) PlayerState.closeFullscreenPlayer()
                         },
                         isFullscreen = PlayerState.isFullscreen,
+                        showFullscreenShortcut = !(PlayerState.isFullscreen || UiState.isNativeFullscreen),
                         onShuffleClick =
                             if (!isListenTogetherGuest) {
                                 {
@@ -987,6 +988,7 @@ private fun FullscreenVideoControls(
                             PlayerState.toggleFullscreenVideo()
                         },
                         isVideoActive = true,
+                        showVideoShortcut = PlayerState.isVideoActive,
                         onSubtitleClick = {
                             onUserInteract()
                             PlayerState.isSubtitleActive = !PlayerState.isSubtitleActive

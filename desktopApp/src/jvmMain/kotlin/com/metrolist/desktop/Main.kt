@@ -689,8 +689,9 @@ private fun DesktopWindowScope.AppContent(
                         )
                     }
                 }
+                // Inside the shortcut layer so focused overlay controls receive shortcuts on native Wayland.
+                VideoFullscreenOverlay(colorScheme, toggleWindowFullscreen)
             }
-            VideoFullscreenOverlay(colorScheme, toggleWindowFullscreen)
             if (UiState.isRefreshingApp) {
                 Surface(
                     modifier = Modifier.fillMaxSize(),

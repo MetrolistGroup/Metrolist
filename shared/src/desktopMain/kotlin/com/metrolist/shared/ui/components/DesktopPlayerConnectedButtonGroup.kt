@@ -2,11 +2,13 @@
 
 package com.metrolist.shared.ui.components
 
+import androidx.compose.foundation.MutatePriority
 import androidx.compose.foundation.background
 import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
+import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -135,6 +137,7 @@ fun DesktopPlayerConnectedButtonGroup(
     isVideoActive: Boolean = false,
     isVideoEnabled: Boolean = true,
     showVideoShortcut: Boolean = true,
+    showFullscreenShortcut: Boolean = true,
     onSubtitleClick: (() -> Unit)? = null,
     isSubtitleActive: Boolean = false,
     onCastClick: (() -> Unit)? = null,
@@ -249,7 +252,7 @@ fun DesktopPlayerConnectedButtonGroup(
                     stringResource(if (isFullscreen) Res.string.exit_fullscreen else Res.string.fullscreen),
                     it,
                     isFullscreen,
-                    shortcut = stringResource(Res.string.shortcut_key_fullscreen),
+                    shortcut = if (showFullscreenShortcut) stringResource(Res.string.shortcut_key_fullscreen) else null,
                 )
             },
         )
@@ -396,7 +399,11 @@ fun DesktopPlayerConnectedButtonGroup(
                                     }
                                 }
                             Box {
-                                PlayerControlTooltip(tooltipLabel) {
+                                PlayerControlTooltip(
+                                    label = tooltipLabel,
+                                    interactionSource = interactionSource,
+                                    focused = focused,
+                                ) {
                                     PlayerGroupToggleButton(
                                         checked = action.checked == true,
                                         interactionSource = interactionSource,
@@ -564,20 +571,76 @@ private object VolumePopupPosition : PopupPositionProvider {
         )
 }
 
-/** Material tooltip; shows on hover or keyboard focus, and Escape closes it while focused. */
+private const val TOOLTIP_HOVER_DELAY_MILLIS = 1000L
+
+/** Material tooltip shown after a 1s hover or on keyboard focus; Escape closes it while focused. */
 @Composable
 private fun PlayerControlTooltip(
     label: String?,
+    interactionSource: MutableInteractionSource,
+    focused: Boolean,
     content: @Composable () -> Unit,
 ) {
     if (label == null) {
         content()
         return
     }
+    val tooltipState = rememberTooltipState(isPersistent = true)
+    // Track hover on the anchor so disabled controls still show their tooltip.
+    val hoverInteraction = remember { MutableInteractionSource() }
+    val hovered by hoverInteraction.collectIsHoveredAsState()
+    val pressed by interactionSource.collectIsPressedAsState()
+    var dismissed by remember { mutableStateOf(false) }
+
+    LaunchedEffect(pressed) {
+        if (pressed) dismissed = true
+    }
+    LaunchedEffect(hovered, focused) {
+        if (!hovered && !focused) dismissed = false
+    }
+    LaunchedEffect(hovered, focused, pressed, dismissed) {
+        if (pressed || dismissed) {
+            tooltipState.dismiss()
+            return@LaunchedEffect
+        }
+        when {
+            focused -> {
+                tooltipState.show(MutatePriority.Default)
+            }
+
+            hovered -> {
+                delay(TOOLTIP_HOVER_DELAY_MILLIS)
+                tooltipState.show(MutatePriority.Default)
+            }
+
+            else -> {
+                tooltipState.dismiss()
+            }
+        }
+    }
+
     TooltipBox(
         positionProvider = TooltipDefaults.rememberTooltipPositionProvider(TooltipAnchorPosition.Above),
         tooltip = { PlainTooltip { Text(label) } },
-        state = rememberTooltipState(),
+        state = tooltipState,
+        onDismissRequest = {
+            dismissed = true
+            tooltipState.dismiss()
+        },
+        focusable = false,
+        enableUserInput = false,
+        modifier =
+            Modifier
+                .hoverable(hoverInteraction)
+                .onPreviewKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown && event.key == Key.Escape && tooltipState.isVisible) {
+                        dismissed = true
+                        tooltipState.dismiss()
+                        true
+                    } else {
+                        false
+                    }
+                },
         content = content,
     )
 }
