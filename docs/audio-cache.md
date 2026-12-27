@@ -24,7 +24,7 @@ The song cache total includes these copies, and clearing the song cache deletes 
 
 Restore download queues before accepting mutations or draining work. Retain completed files when a later transfer or metadata write fails. Preserve existing destinations during replacement and migration. Reconcile missing files without replacing complete remote playlist membership with an offline snapshot.
 
-Android downloads allow up to three resource attempts. HTTP rejections reach the stream resolver so it can exclude failed profiles and refresh rejected attestation. SABR downloads on Android and desktop use playback's attestation-rejection handler and invalidate attestation before returning a rejection to the retry loop. After a web-token rejection, Android retries use automatic client selection so tokenless audio remains reachable.
+Android downloads allow up to three resource attempts. Desktop also allows three, but a client that YouTube refuses for the first time does not count, so every remaining client gets a try. HTTP rejections reach the stream resolver so it can exclude failed profiles and refresh rejected attestation. SABR downloads on Android and desktop report every attestation rejection to the resolver, also for streams that never had a token, and invalidate attestation before returning the rejection to the retry loop. After a web-token rejection, Android retries use automatic client selection so tokenless audio remains reachable.
 
 Android retries cancellation from an individual stream request while the download worker remains active. Exhausted attempts mark the song failed and let the queue continue. Pause and Cancel also interrupt pending stream resolution. The application event log records download starts and failures.
 
@@ -88,7 +88,7 @@ Android shared-folder exports remux WebM/Opus to tagged Ogg Opus and AAC to tagg
 
 Desktop downloads stream-copy Opus to tagged Ogg Opus and AAC to tagged M4A. Other codecs or failed copies fall back to AAC/M4A transcoding. Temporary JavaCPP tag strings, rational values and frame views are released at their call sites; partially initialized encoders and metadata dictionaries also have cleanup owners.
 
-SABR downloads and incomplete playback captures use validated transfers. Tokenless downloads renew sessions after 45 seconds of media and resume at a segment boundary. Renewal must preserve the encoded representation. Reject gaps, changed bytes and incomplete transfers; see [SABR constraints](innertube.md#sabr).
+SABR downloads and incomplete playback captures use validated transfers. Tokenless downloads renew sessions after 45 seconds of media and resume at a segment boundary. A download reads on from its current stream when renewal fails or returns another encoded representation. Reject gaps, changed bytes and incomplete transfers; see [SABR constraints](innertube.md#sabr).
 
 iOS capture validates URLs, redirects, response ranges and lengths. Captures retain session ownership through preloads and crossfades. Cache clear prevents publication while allowing attached readers to finish. Startup removes abandoned session files.
 

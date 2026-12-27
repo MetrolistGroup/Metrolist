@@ -6,6 +6,7 @@
 package com.metrolist.desktop.storage
 
 import com.metrolist.desktop.utils.AppLogger
+import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.upsertHistorySong
 import com.metrolist.shared.db.withDatabaseTransaction
@@ -19,6 +20,9 @@ import com.metrolist.shared.network.HttpFailureLog
 import com.metrolist.shared.network.awaitOfflineModeAllowsInternet
 import com.metrolist.shared.network.sharedHttpEngine
 import com.metrolist.shared.network.sharedHttpTransportHandlesFailures
+import com.metrolist.shared.playback.PlaybackFailureCategory
+import com.metrolist.shared.playback.PlaybackFailureClassifier
+import com.metrolist.shared.playback.PlaybackHttpStatusCarrier
 import com.metrolist.shared.playback.downloadSabrAudio
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.repository.LyricsRepository
@@ -81,6 +85,11 @@ import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
+
+private class StreamRejectedException(
+    override val playbackHttpStatusCode: Int,
+) : IOException("HTTP $playbackHttpStatusCode: Stream URL expired"),
+    PlaybackHttpStatusCarrier
 
 private class AudioRateLimitedException : IOException("HTTP 429: Audio server refuses requests from this network")
 
@@ -520,7 +529,7 @@ object DownloadManager {
                     }.execute { it.status to it.headers }
             if (headStatus.value != 206) {
                 if (headStatus.value == 403 || headStatus.value == 410) {
-                    throw IOException("HTTP ${headStatus.value}: Stream URL expired")
+                    throw StreamRejectedException(headStatus.value)
                 }
                 return@coroutineScope null
             }
@@ -613,7 +622,7 @@ object DownloadManager {
                     }.execute { response ->
                         if (!response.status.isSuccess()) {
                             if (response.status.value == 403 || response.status.value == 410) {
-                                throw IOException("HTTP ${response.status.value}: Stream URL expired")
+                                throw StreamRejectedException(response.status.value)
                             }
                             if (!isImage && response.status == HttpStatusCode.TooManyRequests) throw AudioRateLimitedException()
                             if (!isImage &&
@@ -790,14 +799,41 @@ object DownloadManager {
     private suspend fun resolvePlaybackResource(
         song: SongItem,
         refresh: Boolean,
-    ): PlaybackResource? {
-        val resolver = GlobalYouTubeRepository.streamResolver ?: return null
-        val hints =
-            song
-                .toContentHints()
-                .copy(wantVideo = false, playbackClientOverrideId = null, sabrFirst = false)
-                .withStreamCapabilities(allowHls = false, allowSabr = true, allowBoundedRange = true)
-        return resolver.resolveRemote(song.id, hints, playbackAudioQuality(), sourceSong = song, refresh = refresh)
+    ): PlaybackResource? =
+        GlobalYouTubeRepository.streamResolver
+            ?.resolveRemote(song.id, song.downloadHints(), playbackAudioQuality(), sourceSong = song, refresh = refresh)
+
+    private fun SongItem.downloadHints(): ContentHints =
+        toContentHints()
+            .copy(wantVideo = false, playbackClientOverrideId = null, sabrFirst = false)
+            .withStreamCapabilities(allowHls = false, allowSabr = true, allowBoundedRange = true)
+
+    /** Whether YouTube refused the stream of [resource]. The resolver then offers another client for this song. */
+    private suspend fun reportRejectedStream(
+        song: SongItem,
+        resource: PlaybackResource,
+        error: Exception,
+    ): Boolean {
+        when (PlaybackFailureClassifier.fromThrowable(error)) {
+            // downloadSabrAudio already reported it.
+            PlaybackFailureCategory.SABR_ATTESTATION -> {}
+
+            PlaybackFailureCategory.CDN_FORBIDDEN -> {
+                GlobalYouTubeRepository.streamResolver?.reportPlaybackFailure(
+                    resource.videoId,
+                    resource.clientName,
+                    HttpStatusCode.Forbidden.value,
+                    resource.profileId,
+                    song.downloadHints(),
+                    PlaybackFailureCategory.CDN_FORBIDDEN,
+                )
+            }
+
+            else -> {
+                return false
+            }
+        }
+        return true
     }
 
     private var playlistDownloadOwnershipRevision = 0L
@@ -973,13 +1009,15 @@ object DownloadManager {
                     var downloadedResource: PlaybackResource? = null
                     val maxRetries = 3
                     var attempt = 0
+                    val rejectedProfiles = mutableSetOf<String>()
 
                     while (attempt < maxRetries && downloadedAudioPath == null) {
                         awaitOfflineModeAllowsInternet()
                         attempt++
+                        downloadedResource = null
                         try {
                             val resource =
-                                resolvePlaybackResource(song, refresh = attempt > 1)
+                                resolvePlaybackResource(song, refresh = attempt > 1 || rejectedProfiles.isNotEmpty())
                                     ?: throw IOException("Failed to resolve stream URL")
                             downloadedResource = resource
                             var lastProgressBytes = 0L
@@ -1025,10 +1063,15 @@ object DownloadManager {
                                 delay(REFUSED_NETWORK_RETRY_DELAY)
                                 continue
                             }
+                            val resource = downloadedResource
+                            if (resource != null && reportRejectedStream(song, resource, e) && rejectedProfiles.add(resource.profileId)) {
+                                // Each client gets its own try, so the attempts only run out once no other client is left.
+                                attempt--
+                            }
                             if (attempt >= maxRetries) {
                                 throw e
                             }
-                            delay((1000L * attempt).milliseconds)
+                            delay((1000L * attempt.coerceAtLeast(1)).milliseconds)
                         }
                     }
 
