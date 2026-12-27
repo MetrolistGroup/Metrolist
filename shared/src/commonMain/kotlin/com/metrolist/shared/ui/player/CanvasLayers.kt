@@ -69,6 +69,7 @@ internal class CanvasLayers {
         platform: PlayerPlatform,
         failedUrls: Set<String> = emptySet(),
         preferTall: Boolean = false,
+        isListenTogetherGuest: Boolean = false,
     ): CanvasLayer? {
         song ?: return null
         val owners = setOf(song.id, CanvasContentSource.APPLE_MUSIC.name)
@@ -90,7 +91,7 @@ internal class CanvasLayers {
                     CanvasContentSource.parseEnabled(Settings.shared.canvasEnabledSources).let {
                         val allowsMusicVideo =
                             Settings.shared.musicVideoPlaybackEnabled &&
-                                allowsMusicVideoCanvas(song.id, song.isLocal, song.isUploaded)
+                                allowsMusicVideoCanvas(song.id, song.isLocal, song.isUploaded, isListenTogetherGuest)
                         if (allowsMusicVideo) it else it - CanvasContentSource.YOUTUBE_MUSIC_VIDEO
                     },
             ) ?: return null

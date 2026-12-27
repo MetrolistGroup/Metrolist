@@ -1,5 +1,8 @@
 package com.metrolist.shared.viewmodels
 
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.graphics.Color
 import coil3.ImageLoader
@@ -221,6 +224,9 @@ class PlayerViewModel(
     private val animatedCoverFetch = CanvasFetchRequest(viewModelScope)
     private val musicVideoCanvasFetch = CanvasFetchRequest(viewModelScope)
     private val canvasVisible = MutableStateFlow(false)
+
+    // Guests get no audio/video picker, which changes the canvas they are allowed.
+    var isListenTogetherGuest by mutableStateOf(false)
     private var counterpartFetchJob: Job? = null
     private var albumFetchJob: Job? = null
     private var retimeLyricsJob: Job? = null
@@ -611,6 +617,9 @@ class PlayerViewModel(
                     Settings.shared.playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN,
                     Settings.shared.canvasEnabledSources,
                     Settings.shared.musicVideoPlaybackEnabled,
+                    Settings.shared.showPlayerVideoButton,
+                    Settings.shared.hideVideoSongs,
+                    isListenTogetherGuest,
                     Settings.shared.disableAnimatedArtworkOnMobileData,
                 )
             },
@@ -807,7 +816,7 @@ class PlayerViewModel(
         if (!Settings.shared.isCanvasEnabled ||
             !Settings.shared.isAnimatedArtworkAllowedOnNetwork() ||
             !Settings.shared.musicVideoPlaybackEnabled ||
-            !allowsMusicVideoCanvas(song.id, song.isLocal, song.isUploaded) ||
+            !allowsMusicVideoCanvas(song.id, song.isLocal, song.isUploaded, isListenTogetherGuest) ||
             CanvasContentSource.YOUTUBE_MUSIC_VIDEO !in CanvasContentSource.parseEnabled(Settings.shared.canvasEnabledSources)
         ) {
             return null

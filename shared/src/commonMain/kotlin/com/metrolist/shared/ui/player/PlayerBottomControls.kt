@@ -321,10 +321,11 @@ internal fun allowsMusicVideoCanvas(
     songId: String,
     isLocalSong: Boolean,
     isUploadedSong: Boolean,
+    isListenTogetherGuest: Boolean,
 ): Boolean =
     !Settings.shared.showPlayerVideoButton ||
         !shouldShowVideoButton(
-            isListenTogetherGuest = false,
+            isListenTogetherGuest = isListenTogetherGuest,
             hideVideoSongs = Settings.shared.hideVideoSongs,
             videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
             songId = songId,

@@ -1335,7 +1335,20 @@ fun PlayerScreen(
             Settings.shared.hideVideoSongs,
             Settings.shared.animatedCoverResolution,
             prefersTallCover,
-        ) { if (artworkAllowedOnNetwork) canvasLayers.select(currentSong, platform, preferTall = prefersTallCover) else null }
+            isListenTogetherGuest,
+        ) {
+            if (artworkAllowedOnNetwork) {
+                canvasLayers.select(
+                    currentSong,
+                    platform,
+                    preferTall = prefersTallCover,
+                    isListenTogetherGuest = isListenTogetherGuest,
+                )
+            } else {
+                null
+            }
+        }
+    LaunchedEffect(viewModel, isListenTogetherGuest) { viewModel.isListenTogetherGuest = isListenTogetherGuest }
     val canRenderCanvasThumbnail =
         Settings.shared.isCanvasEnabled && currentCanvasLayer != null && currentCanvasLayer.source != CanvasContentSource.APPLE_MUSIC
     val isArtworkCover = currentCanvasLayer?.source == CanvasContentSource.APPLE_MUSIC
