@@ -1331,6 +1331,8 @@ fun PlayerScreen(
             Settings.shared.canvasContentOrder,
             Settings.shared.canvasEnabledSources,
             Settings.shared.musicVideoPlaybackEnabled,
+            Settings.shared.showPlayerVideoButton,
+            Settings.shared.hideVideoSongs,
             Settings.shared.animatedCoverResolution,
             prefersTallCover,
         ) { if (artworkAllowedOnNetwork) canvasLayers.select(currentSong, platform, preferTall = prefersTallCover) else null }

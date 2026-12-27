@@ -929,6 +929,7 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 group(
                     "youtubeCanvas",
                     stringResource(Res.string.youtube_video_canvas),
+                    stringResource(Res.string.youtube_video_canvas_picker_desc),
                     enabled = settings.isCanvasEnabled && settings.musicVideoPlaybackEnabled,
                 ) {
                     val canvasQualityChoices =

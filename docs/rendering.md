@@ -12,6 +12,8 @@ Spotify Canvas searches in the selected content language because Spotify localiz
 
 Desktop tries enabled Spotify Canvas and Apple Music providers in the configured source order and stops at the first result. A miss or provider failure starts the next lookup; cancellation stops the request. This avoids unused fallback requests on a preferred-provider hit, while misses wait for the preferred lookup before trying the fallback. Desktop asks Apple Music for the square result without resolving a separate tall variant. Existing complete Apple cache entries remain reusable; square-only results use separate cache keys so they cannot suppress tall artwork for other callers. Android keeps its existing lookup flow and square/tall resolution.
 
+On Android and iOS, a song that shows the audio/video picker does not resolve or draw its YouTube music video as canvas, so audio mode stays without video. Spotify Canvas and animated covers still apply.
+
 During a Mix blend the shared player hides the animated cover and closes its decoder. The two cookies only redraw while they move, at the start and the end of the blend.
 
 Artwork lookups reject title, artist or album fields longer than 4,096 characters before normalization. Album suffix parsing is iterative and does not use recursive regular-expression matching.

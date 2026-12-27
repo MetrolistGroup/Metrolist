@@ -88,7 +88,10 @@ internal class CanvasLayers {
                 contentOrder = CanvasContentSource.parseOrder(Settings.shared.canvasContentOrder),
                 enabledSources =
                     CanvasContentSource.parseEnabled(Settings.shared.canvasEnabledSources).let {
-                        if (Settings.shared.musicVideoPlaybackEnabled) it else it - CanvasContentSource.YOUTUBE_MUSIC_VIDEO
+                        val allowsMusicVideo =
+                            Settings.shared.musicVideoPlaybackEnabled &&
+                                allowsMusicVideoCanvas(song.id, song.isLocal, song.isUploaded)
+                        if (allowsMusicVideo) it else it - CanvasContentSource.YOUTUBE_MUSIC_VIDEO
                     },
             ) ?: return null
         val video = song.musicVideoCanvas?.takeIf { it.url == url }

@@ -61,6 +61,7 @@ import com.metrolist.shared.generated.resources.volume
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.playback.LocalPlayerSession
 import com.metrolist.shared.playback.SleepTimerState
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerConnectedButtonGroup
 import com.metrolist.shared.ui.components.focusOutline
@@ -314,6 +315,22 @@ internal fun PlayerBottomControls(
         }
     }
 }
+
+// Audio selected in the picker turns video off, so the music video must not come back as a canvas.
+internal fun allowsMusicVideoCanvas(
+    songId: String,
+    isLocalSong: Boolean,
+    isUploadedSong: Boolean,
+): Boolean =
+    !Settings.shared.showPlayerVideoButton ||
+        !shouldShowVideoButton(
+            isListenTogetherGuest = false,
+            hideVideoSongs = Settings.shared.hideVideoSongs,
+            videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
+            songId = songId,
+            isLocalSong = isLocalSong,
+            isUploadedSong = isUploadedSong,
+        )
 
 internal fun shouldShowVideoButton(
     isListenTogetherGuest: Boolean,

@@ -675,6 +675,7 @@
     <string name="youtube_canvas_quality_desc">Resolution for YouTube music videos used as canvas backgrounds</string>
     <!-- Translators: Section heading for YouTube videos used as animated Canvas artwork. -->
     <string name="youtube_video_canvas">YouTube video canvas</string>
+    <string name="youtube_video_canvas_picker_desc">Not used for songs that show the audio/video picker</string>
     <!-- Translators: Switch that enables music-video playback while retaining audio-only playback for video songs when off. -->
     <string name="play_music_videos">Play music videos</string>
     <!-- Translators: Supporting text beneath the Canvas option in the settings. -->
