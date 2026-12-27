@@ -134,25 +134,52 @@ fun VintageClassicControls(
             }
         }
 
-        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            IconButton(
-                onClick = { onSkipPrevious?.invoke() },
-                enabled = onSkipPrevious != null,
-                colors = iconColors,
-                modifier =
-                    Modifier
-                        .size(48.dp)
-                        .tvFocusHighlight(CircleShape)
-                        .episodeLongPress(onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
-                Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipPrevious,
-                    contentDescription = text.previous,
-                    modifier = Modifier.size(32.dp),
-                )
+        val previousButton: @Composable () -> Unit = {
+            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                IconButton(
+                    onClick = { onSkipPrevious?.invoke() },
+                    enabled = onSkipPrevious != null,
+                    colors = iconColors,
+                    modifier =
+                        Modifier
+                            .size(48.dp)
+                            .tvFocusHighlight(CircleShape)
+                            .episodeLongPress(onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
+                    Icon(
+                        imageVector = MetrolistIcons.Rounded.SkipPrevious,
+                        contentDescription = text.previous,
+                        modifier = Modifier.size(32.dp),
+                    )
+                }
             }
         }
+
+        val nextButton: @Composable () -> Unit = {
+            Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
+                IconButton(
+                    onClick = { onSkipNext?.invoke() },
+                    enabled = onSkipNext != null,
+                    colors = iconColors,
+                    modifier =
+                        Modifier
+                            .size(48.dp)
+                            .tvFocusHighlight(CircleShape)
+                            .episodeLongPress(onSkipNext != null, forward = true, action = onLongSkipNext),
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
+                    Icon(
+                        imageVector = MetrolistIcons.Rounded.SkipNext,
+                        contentDescription = text.next,
+                        modifier = Modifier.size(32.dp),
+                    )
+                }
+            }
+        }
+
+        val swapSkipButtons = Settings.shared.swapPreviousNextButtons
+        if (swapSkipButtons) nextButton() else previousButton()
 
         Spacer(Modifier.width(8.dp))
 
@@ -191,25 +218,7 @@ fun VintageClassicControls(
 
         Spacer(Modifier.width(8.dp))
 
-        Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
-            IconButton(
-                onClick = { onSkipNext?.invoke() },
-                enabled = onSkipNext != null,
-                colors = iconColors,
-                modifier =
-                    Modifier
-                        .size(48.dp)
-                        .tvFocusHighlight(CircleShape)
-                        .episodeLongPress(onSkipNext != null, forward = true, action = onLongSkipNext),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
-                Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipNext,
-                    contentDescription = text.next,
-                    modifier = Modifier.size(32.dp),
-                )
-            }
-        }
+        if (swapSkipButtons) previousButton() else nextButton()
 
         Box(modifier = Modifier.weight(1f), contentAlignment = Alignment.Center) {
             IconButton(

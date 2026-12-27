@@ -383,24 +383,50 @@ fun DesktopWindowScope.TopBarWithPlayer(
                                     Spacer(Modifier.width(4.dp))
                                 }
 
-                                FilledTonalButton(
-                                    onClick = { PlayerState.skipPrevious() },
-                                    shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(18.dp)),
-                                    interactionSource = backInteractionSource,
-                                    colors =
-                                        ButtonDefaults.filledTonalButtonColors(
-                                            containerColor = colorScheme.surfaceContainerHighest,
-                                            contentColor = colorScheme.onSurface,
-                                        ),
-                                    contentPadding = PaddingValues(horizontal = 0.dp),
-                                    modifier = Modifier.height(36.dp).width(36.dp),
-                                ) {
-                                    Icon(
-                                        MetrolistIcons.Rounded.SkipPrevious,
-                                        stringResource(Res.string.previous),
-                                        modifier = Modifier.size(18.dp),
-                                    )
+                                val previousButton: @Composable () -> Unit = {
+                                    FilledTonalButton(
+                                        onClick = { PlayerState.skipPrevious() },
+                                        shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(18.dp)),
+                                        interactionSource = backInteractionSource,
+                                        colors =
+                                            ButtonDefaults.filledTonalButtonColors(
+                                                containerColor = colorScheme.surfaceContainerHighest,
+                                                contentColor = colorScheme.onSurface,
+                                            ),
+                                        contentPadding = PaddingValues(horizontal = 0.dp),
+                                        modifier = Modifier.height(36.dp).width(36.dp),
+                                    ) {
+                                        Icon(
+                                            MetrolistIcons.Rounded.SkipPrevious,
+                                            stringResource(Res.string.previous),
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
                                 }
+
+                                val nextButton: @Composable () -> Unit = {
+                                    FilledTonalButton(
+                                        onClick = { PlayerState.skipNext() },
+                                        shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(18.dp)),
+                                        interactionSource = nextInteractionSource,
+                                        colors =
+                                            ButtonDefaults.filledTonalButtonColors(
+                                                containerColor = colorScheme.surfaceContainerHighest,
+                                                contentColor = colorScheme.onSurface,
+                                            ),
+                                        contentPadding = PaddingValues(horizontal = 0.dp),
+                                        modifier = Modifier.height(36.dp).width(36.dp),
+                                    ) {
+                                        Icon(
+                                            MetrolistIcons.Rounded.SkipNext,
+                                            stringResource(Res.string.next),
+                                            modifier = Modifier.size(18.dp),
+                                        )
+                                    }
+                                }
+
+                                val swapSkipButtons = Settings.shared.swapPreviousNextButtons
+                                if (swapSkipButtons) nextButton() else previousButton()
 
                                 Spacer(Modifier.width(4.dp))
 
@@ -460,20 +486,7 @@ fun DesktopWindowScope.TopBarWithPlayer(
 
                                 Spacer(Modifier.width(4.dp))
 
-                                FilledTonalButton(
-                                    onClick = { PlayerState.skipNext() },
-                                    shapes = ButtonDefaults.shapes(shape = RoundedCornerShape(18.dp)),
-                                    interactionSource = nextInteractionSource,
-                                    colors =
-                                        ButtonDefaults.filledTonalButtonColors(
-                                            containerColor = colorScheme.surfaceContainerHighest,
-                                            contentColor = colorScheme.onSurface,
-                                        ),
-                                    contentPadding = PaddingValues(horizontal = 0.dp),
-                                    modifier = Modifier.height(36.dp).width(36.dp),
-                                ) {
-                                    Icon(MetrolistIcons.Rounded.SkipNext, stringResource(Res.string.next), modifier = Modifier.size(18.dp))
-                                }
+                                if (swapSkipButtons) previousButton() else nextButton()
 
                                 if (!isWindowTight) {
                                     Spacer(Modifier.width(4.dp))

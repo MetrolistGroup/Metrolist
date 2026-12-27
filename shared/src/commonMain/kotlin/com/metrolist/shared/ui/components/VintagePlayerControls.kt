@@ -50,6 +50,7 @@ import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.repeat
 import com.metrolist.shared.generated.resources.shuffle
 import com.metrolist.shared.model.RepeatMode
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
@@ -163,23 +164,48 @@ fun VintagePlayerControls(
                 }
             }
 
-            IconButton(
-                onClick = { onSkipPrevious?.invoke() },
-                enabled = enabled && onSkipPrevious != null,
-                colors = IconButtonDefaults.iconButtonColors(contentColor = sideButtonColor),
-                modifier =
-                    primaryButtonModifier
-                        .size(buttonSize)
-                        .tvFocusHighlight(CircleShape)
-                        .episodeLongPress(enabled && onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
-                Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipPrevious,
-                    contentDescription = text.previous,
-                    modifier = Modifier.size(iconSize),
-                )
+            val previousButton: @Composable () -> Unit = {
+                IconButton(
+                    onClick = { onSkipPrevious?.invoke() },
+                    enabled = enabled && onSkipPrevious != null,
+                    colors = IconButtonDefaults.iconButtonColors(contentColor = sideButtonColor),
+                    modifier =
+                        primaryButtonModifier
+                            .size(buttonSize)
+                            .tvFocusHighlight(CircleShape)
+                            .episodeLongPress(enabled && onSkipPrevious != null, forward = false, action = onLongSkipPrevious),
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
+                    Icon(
+                        imageVector = MetrolistIcons.Rounded.SkipPrevious,
+                        contentDescription = text.previous,
+                        modifier = Modifier.size(iconSize),
+                    )
+                }
             }
+
+            val nextButton: @Composable () -> Unit = {
+                IconButton(
+                    onClick = { onSkipNext?.invoke() },
+                    enabled = enabled && onSkipNext != null,
+                    colors = IconButtonDefaults.iconButtonColors(contentColor = sideButtonColor),
+                    modifier =
+                        primaryButtonModifier
+                            .size(buttonSize)
+                            .tvFocusHighlight(CircleShape)
+                            .episodeLongPress(enabled && onSkipNext != null, forward = true, action = onLongSkipNext),
+                    shapes = IconButtonDefaults.shapes(),
+                ) {
+                    Icon(
+                        imageVector = MetrolistIcons.Rounded.SkipNext,
+                        contentDescription = text.next,
+                        modifier = Modifier.size(iconSize),
+                    )
+                }
+            }
+
+            val swapSkipButtons = Settings.shared.swapPreviousNextButtons
+            if (swapSkipButtons) nextButton() else previousButton()
 
             IconButton(
                 onClick = {
@@ -218,23 +244,7 @@ fun VintagePlayerControls(
                 }
             }
 
-            IconButton(
-                onClick = { onSkipNext?.invoke() },
-                enabled = enabled && onSkipNext != null,
-                colors = IconButtonDefaults.iconButtonColors(contentColor = sideButtonColor),
-                modifier =
-                    primaryButtonModifier
-                        .size(buttonSize)
-                        .tvFocusHighlight(CircleShape)
-                        .episodeLongPress(enabled && onSkipNext != null, forward = true, action = onLongSkipNext),
-                shapes = IconButtonDefaults.shapes(),
-            ) {
-                Icon(
-                    imageVector = MetrolistIcons.Rounded.SkipNext,
-                    contentDescription = text.next,
-                    modifier = Modifier.size(iconSize),
-                )
-            }
+            if (swapSkipButtons) previousButton() else nextButton()
 
             if (onRepeatClick != null) {
                 val repeatDescription = repeatContentDescription(repeatMode)

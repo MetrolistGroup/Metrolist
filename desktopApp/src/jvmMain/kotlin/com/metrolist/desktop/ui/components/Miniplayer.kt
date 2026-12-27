@@ -806,24 +806,49 @@ private fun FocusModeMiniplayer(
                                 verticalAlignment = Alignment.CenterVertically,
                                 horizontalArrangement = Arrangement.Absolute.spacedBy(20.dp),
                             ) {
-                                IconButton(
-                                    onClick = { PlayerState.skipPrevious() },
-                                    enabled = PlayerState.canSkipPrevious,
-                                    modifier = Modifier.size(40.dp),
-                                    colors =
-                                        IconButtonDefaults.iconButtonColors(
-                                            containerColor = colorScheme.secondaryContainer,
-                                            contentColor = colorScheme.onSecondaryContainer,
-                                        ),
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
-                                    Icon(
-                                        MetrolistIcons.Rounded.SkipPrevious,
-                                        stringResource(Res.string.previous),
-                                        modifier = Modifier.size(28.dp),
-                                        tint = colorScheme.onSecondaryContainer,
-                                    )
+                                val previousButton: @Composable () -> Unit = {
+                                    IconButton(
+                                        onClick = { PlayerState.skipPrevious() },
+                                        enabled = PlayerState.canSkipPrevious,
+                                        modifier = Modifier.size(40.dp),
+                                        colors =
+                                            IconButtonDefaults.iconButtonColors(
+                                                containerColor = colorScheme.secondaryContainer,
+                                                contentColor = colorScheme.onSecondaryContainer,
+                                            ),
+                                        shapes = IconButtonDefaults.shapes(),
+                                    ) {
+                                        Icon(
+                                            MetrolistIcons.Rounded.SkipPrevious,
+                                            stringResource(Res.string.previous),
+                                            modifier = Modifier.size(28.dp),
+                                            tint = colorScheme.onSecondaryContainer,
+                                        )
+                                    }
                                 }
+
+                                val nextButton: @Composable () -> Unit = {
+                                    IconButton(
+                                        onClick = { PlayerState.skipNext() },
+                                        modifier = Modifier.size(40.dp),
+                                        colors =
+                                            IconButtonDefaults.iconButtonColors(
+                                                containerColor = colorScheme.secondaryContainer,
+                                                contentColor = colorScheme.onSecondaryContainer,
+                                            ),
+                                        shapes = IconButtonDefaults.shapes(),
+                                    ) {
+                                        Icon(
+                                            MetrolistIcons.Rounded.SkipNext,
+                                            stringResource(Res.string.next),
+                                            modifier = Modifier.size(28.dp),
+                                            tint = colorScheme.onSecondaryContainer,
+                                        )
+                                    }
+                                }
+
+                                val swapSkipButtons = Settings.shared.swapPreviousNextButtons
+                                if (swapSkipButtons) nextButton() else previousButton()
 
                                 Surface(
                                     onClick = { PlayerState.togglePlay() },
@@ -861,23 +886,7 @@ private fun FocusModeMiniplayer(
                                     }
                                 }
 
-                                IconButton(
-                                    onClick = { PlayerState.skipNext() },
-                                    modifier = Modifier.size(40.dp),
-                                    colors =
-                                        IconButtonDefaults.iconButtonColors(
-                                            containerColor = colorScheme.secondaryContainer,
-                                            contentColor = colorScheme.onSecondaryContainer,
-                                        ),
-                                    shapes = IconButtonDefaults.shapes(),
-                                ) {
-                                    Icon(
-                                        MetrolistIcons.Rounded.SkipNext,
-                                        stringResource(Res.string.next),
-                                        modifier = Modifier.size(28.dp),
-                                        tint = colorScheme.onSecondaryContainer,
-                                    )
-                                }
+                                if (swapSkipButtons) previousButton() else nextButton()
                             }
                         }
 
@@ -960,21 +969,43 @@ private fun PlaybackControls(colorScheme: ColorScheme) {
         horizontalArrangement = Arrangement.Absolute.Left,
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        FilledIconButton(
-            onClick = { PlayerState.skipPrevious() },
-            enabled = PlayerState.canSkipPrevious,
-            shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(50)),
-            interactionSource = backInteractionSource,
-            colors =
-                IconButtonDefaults.filledIconButtonColors(
-                    containerColor =
-                        colorScheme.surfaceContainerHighest.copy(
-                            alpha = 1.0f,
-                        ),
-                    contentColor = colorScheme.onSurface,
-                ),
-            modifier = Modifier.fillMaxHeight().weight(backButtonWeight),
-        ) { Icon(MetrolistIcons.Rounded.SkipPrevious, stringResource(Res.string.previous), modifier = Modifier.size(20.dp)) }
+        val previousButton: @Composable () -> Unit = {
+            FilledIconButton(
+                onClick = { PlayerState.skipPrevious() },
+                enabled = PlayerState.canSkipPrevious,
+                shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(50)),
+                interactionSource = backInteractionSource,
+                colors =
+                    IconButtonDefaults.filledIconButtonColors(
+                        containerColor =
+                            colorScheme.surfaceContainerHighest.copy(
+                                alpha = 1.0f,
+                            ),
+                        contentColor = colorScheme.onSurface,
+                    ),
+                modifier = Modifier.fillMaxHeight().weight(backButtonWeight),
+            ) { Icon(MetrolistIcons.Rounded.SkipPrevious, stringResource(Res.string.previous), modifier = Modifier.size(20.dp)) }
+        }
+
+        val nextButton: @Composable () -> Unit = {
+            FilledIconButton(
+                onClick = { PlayerState.skipNext() },
+                shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(50)),
+                interactionSource = nextInteractionSource,
+                colors =
+                    IconButtonDefaults.filledIconButtonColors(
+                        containerColor =
+                            colorScheme.surfaceContainerHighest.copy(
+                                alpha = 1.0f,
+                            ),
+                        contentColor = colorScheme.onSurface,
+                    ),
+                modifier = Modifier.fillMaxHeight().weight(nextButtonWeight),
+            ) { Icon(MetrolistIcons.Rounded.SkipNext, stringResource(Res.string.next), modifier = Modifier.size(20.dp)) }
+        }
+
+        val swapSkipButtons = Settings.shared.swapPreviousNextButtons
+        if (swapSkipButtons) nextButton() else previousButton()
 
         Spacer(Modifier.width(8.dp))
 
@@ -1007,20 +1038,7 @@ private fun PlaybackControls(colorScheme: ColorScheme) {
 
         Spacer(Modifier.width(8.dp))
 
-        FilledIconButton(
-            onClick = { PlayerState.skipNext() },
-            shapes = IconButtonDefaults.shapes(shape = RoundedCornerShape(50)),
-            interactionSource = nextInteractionSource,
-            colors =
-                IconButtonDefaults.filledIconButtonColors(
-                    containerColor =
-                        colorScheme.surfaceContainerHighest.copy(
-                            alpha = 1.0f,
-                        ),
-                    contentColor = colorScheme.onSurface,
-                ),
-            modifier = Modifier.fillMaxHeight().weight(nextButtonWeight),
-        ) { Icon(MetrolistIcons.Rounded.SkipNext, stringResource(Res.string.next), modifier = Modifier.size(20.dp)) }
+        if (swapSkipButtons) previousButton() else nextButton()
     }
 }
 

@@ -176,6 +176,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "playerThumbnailStyle",
                         "roundedPlayButton",
                         "monochromePlayerControls",
+                        "swapPreviousNextButtons",
                         "immersivePlayer",
                         "showPlayerCastButton",
                         "showPlayerCollapseButton",

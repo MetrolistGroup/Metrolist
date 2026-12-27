@@ -948,6 +948,7 @@ class Settings(
     var remoteApiPort by preference(RemoteApiPortKey, DEFAULT_REMOTE_API_PORT)
     var remoteApiClients by preference(RemoteApiClientsKey, "")
 
+    var swapPreviousNextButtons by preference(false)
     var swipeThumbnail by preference(true)
     var swipeSensitivity by preference(73f)
     var swipeToSong by preference(SwipeToSongKey, false)

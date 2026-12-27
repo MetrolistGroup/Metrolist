@@ -453,6 +453,7 @@ fun PlayerPrimaryControls(
     val loadingText = stringResource(Res.string.loading)
 
     val gap = if (isCompact) 6.dp else 8.dp
+    val swapSkipButtons = Settings.shared.swapPreviousNextButtons
     val buttons: @Composable (Int) -> Unit =
         { restingPlayWidth ->
             PlayerPrimaryControlButton(
@@ -615,7 +616,8 @@ fun PlayerPrimaryControls(
             val height = placeables.maxOf { it.height }
             layout(space + spacing * 2, height) {
                 var x = 0
-                placeables.forEach {
+                val ordered = if (swapSkipButtons) placeables.asReversed() else placeables
+                ordered.forEach {
                     // Transport buttons keep their left-to-right order in RTL languages.
                     it.place(x, (height - it.height) / 2)
                     x += it.width + spacing

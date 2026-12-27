@@ -767,6 +767,11 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                     description = stringResource(Res.string.monochrome_player_controls_description),
                     checked = settings.monochromePlayerControls,
                 ) { settings.monochromePlayerControls = it }
+                switch(
+                    id = "swapPreviousNextButtons",
+                    title = stringResource(Res.string.swap_previous_next_buttons),
+                    checked = settings.swapPreviousNextButtons,
+                ) { settings.swapPreviousNextButtons = it }
                 if (host.platform == SettingsPlatform.DESKTOP) {
                     switch(
                         id = "cropAlbumArt",
