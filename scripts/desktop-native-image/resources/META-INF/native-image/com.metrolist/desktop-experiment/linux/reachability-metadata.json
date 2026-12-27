@@ -258,20 +258,6 @@
       }
     },
     {
-      "type": "com.metrolist.desktop.utils.WaylandScale$GLib",
-      "jniAccessible": true,
-      "allDeclaredFields": true,
-      "allDeclaredMethods": true,
-      "allDeclaredConstructors": true
-    },
-    {
-      "type": {
-        "proxy": [
-          "com.metrolist.desktop.utils.WaylandScale$GLib"
-        ]
-      }
-    },
-    {
       "type": {
         "proxy": [
           "com.metrolist.desktop.utils.NativeMemoryTrimmer$LinuxAllocator"

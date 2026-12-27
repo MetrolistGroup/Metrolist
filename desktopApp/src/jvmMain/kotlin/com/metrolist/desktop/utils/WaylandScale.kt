@@ -12,6 +12,7 @@ import com.metrolist.shared.utils.headlessDisplaySizes
 import com.sun.jna.Library
 import com.sun.jna.Native
 import com.sun.jna.Pointer
+import dev.nucleusframework.core.runtime.NucleusApp
 import kotlinx.coroutines.runBlocking
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
@@ -74,19 +75,12 @@ object WaylandScale {
             argc: Pointer?,
             argv: Pointer?,
         ): Int
-    }
 
-    @Suppress("FunctionName")
-    interface GLib : Library {
+        // GLib exports this; GTK links it, so the GTK handle resolves it.
         fun g_set_prgname(prgname: String)
     }
 
     private val gtk: Gtk by lazy { Native.load("gtk-3", Gtk::class.java) }
-    private val glib: GLib by lazy { Native.load("glib-2.0", GLib::class.java) }
-
-    internal fun setProgramName(programName: String) {
-        glib.g_set_prgname(programName)
-    }
 
     fun detectAndApply() {
         if (applied) return
@@ -221,6 +215,8 @@ object WaylandScale {
         check(gtk.gtk_init_check(null, null) != 0) {
             "Failed to initialize GTK on Wayland"
         }
+        // GTK sends the program name as the Wayland app ID. Nucleus sets it only in JVM builds and Flatpak.
+        NucleusApp.linuxDesktopEntryId?.let(gtk::g_set_prgname)
         // Headless AWT cannot measure displays, so the automatic video cap reads the compositor's monitors.
         // shortcut: KDE reports no per-monitor sizes here, so it keeps the 2160p default; read GdkMonitor if that matters.
         // Probes spawn compositor commands, so they run on their own thread and callers read the last result.

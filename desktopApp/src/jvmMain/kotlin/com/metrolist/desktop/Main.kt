@@ -819,13 +819,7 @@ private fun configureLinuxWindowIdentity() {
     if (!OsUtil.isLinux) return
     val appId = NucleusApp.linuxDesktopEntryId ?: return
     System.setProperty("awt.app.id", appId)
-    if (WaylandScale.isNativeWaylandActive()) {
-        if (System.getenv("FLATPAK_ID").isNullOrBlank() && System.getenv("SNAP_NAME").isNullOrBlank()) {
-            // Nucleus skips its Wayland app ID override in native images, so set GLib's prgname directly.
-            val _ = runCatching { WaylandScale.setProgramName(appId) }
-        }
-        return
-    }
+    if (WaylandScale.isNativeWaylandActive()) return
     val _ =
         runCatching {
             // XToolkit's constructor names the X11 class after the creating thread, so create it here and then rename it.

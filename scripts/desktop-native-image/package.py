@@ -146,9 +146,8 @@ def package(image, target, destination, version, graal=None):
         if app.exists():
             shutil.rmtree(app)
         (app / 'lib').mkdir(parents=True)
+        # Do not name the executable after the app ID: deepin-turbo's binfmt_misc rule hijacks files ending in .desktop.
         shutil.copytree(image, app / 'lib/native')
-        # Keep the binary name free of a .desktop suffix, which deepin-turbo's binfmt rule intercepts.
-        # Main.kt sets GLib's prgname to the app ID directly for native Wayland windows.
         (app / 'bin').mkdir()
         shutil.copy2(Path(__file__).with_name('linux-launcher.sh'), app / 'bin/Metrolist')
         (app / 'bin/Metrolist').chmod(0o755)
