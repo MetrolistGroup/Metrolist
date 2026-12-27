@@ -48,7 +48,6 @@ import com.metrolist.shared.generated.resources.remove_from_device_desc
 import com.metrolist.shared.generated.resources.remove_selected_count
 import com.metrolist.shared.generated.resources.remove_songs_from_device_confirm
 import com.metrolist.shared.generated.resources.search_no_results
-import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.CollectionMeta
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.PlaylistItem
@@ -60,7 +59,7 @@ import com.metrolist.shared.model.indexOfPlaylistOccurrence
 import com.metrolist.shared.model.isReordering
 import com.metrolist.shared.model.presentCollection
 import com.metrolist.shared.model.sortedForLikedPlaylist
-import com.metrolist.shared.playback.likedMixingQueueOrigin
+import com.metrolist.shared.playback.mixingQueueOrigin
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.SavedPlaylistCollectionSorting
 import com.metrolist.shared.settings.SavedPlaylistSongSorting
@@ -150,12 +149,13 @@ fun StoredPlaylistContent(
     loadCompleteSongs: (suspend () -> List<SongItem>?)? = null,
     onDownload: (List<SongItem>) -> Unit,
     onAddToPlaylist: (List<SongItem>) -> Unit,
-    onEditTransition: ((playlistId: String, from: SongItem, to: SongItem) -> Unit)? = null,
+    /** The id Mix stores this collection under, when it can be mixed while it plays in its own order. */
+    mixingPlaylistId: String? = null,
+    onEditTransition: ((SongItem, SongItem) -> Unit)? = null,
     trackContainer: @Composable (SongItem, Boolean, @Composable () -> Unit) -> Unit = { _, _, content -> content() },
 ) {
     val isDownloadedCollection = id == "local:downloaded"
     val isCachedCollection = id == "local:cached"
-    val isLikedCollection = id == "local:liked"
     val playlistSortingKey = "special:${id.removePrefix("local:")}"
     val defaultCollectionSort =
         when {
@@ -299,14 +299,8 @@ fun StoredPlaylistContent(
     val currentOrderedSongs = rememberUpdatedState(preparedSongs.value)
     val currentQuery = rememberUpdatedState(query)
     val currentSongs = rememberUpdatedState(songs)
-    val mixingOrigin =
-        remember(isLikedCollection, displayedSongs, songs, playlistSort, playlistSortDirection, query) {
-            if (isLikedCollection) {
-                likedMixingQueueOrigin(displayedSongs, songs, playlistSort, playlistSortDirection, query.isNotBlank())
-            } else {
-                null
-            }
-        }
+    val inPlaylistOrder =
+        remember(mixingPlaylistId, displayedSongs, songs) { mixingQueueOrigin(mixingPlaylistId, displayedSongs, songs) != null }
 
     fun playCollection(
         song: SongItem? = null,
@@ -319,7 +313,7 @@ fun StoredPlaylistContent(
 
         pendingPlayState.track(
             scope.launch {
-                val (complete, unsorted) =
+                val complete =
                     if (hasMoreSongs && loadCompleteSongs != null) {
                         val allSongs = loadCompleteSongs() ?: return@launch
                         val sort = playlistSort
@@ -328,33 +322,23 @@ fun StoredPlaylistContent(
                             playlistSortDirection,
                             SongLikeState.likedSongRecency.value,
                             SongMetadataState.playbackValuesSnapshot(sort),
-                        ) to allSongs
+                        )
                     } else {
-                        val prepared =
-                            snapshotFlow { currentPlayCountsReady.value to currentOrderedSongs.value }
-                                .first { (ready, prepared) -> ready && prepared != null }
-                                .second ?: return@launch
-                        prepared to currentSongs.value
+                        snapshotFlow { currentPlayCountsReady.value to currentOrderedSongs.value }
+                            .first { (ready, prepared) -> ready && prepared != null }
+                            .second ?: return@launch
                     }
                 if (playback.explicitPlaybackGeneration != expectedGeneration) {
                     return@launch
                 }
-                val playable =
-                    (if (song == null) complete.filterForPlaylistSearch(currentQuery.value) else complete)
-                        .filterNot { it.isUnavailable }
+                val queue = if (song == null) complete.filterForPlaylistSearch(currentQuery.value) else complete
+                val playable = queue.filterNot { it.isUnavailable }
                 if (shuffle) {
                     playback.shuffleQueueAtGeneration(expectedGeneration, playable)
                 } else {
                     val target = song?.let { playable.indexOfPlaylistOccurrence(it) } ?: 0
                     if (target in playable.indices) {
-                        // A click in a filtered list plays the unfiltered one, so the search box doesn't count then.
-                        val searchActive = song == null && currentQuery.value.isNotBlank()
-                        val origin =
-                            if (isLikedCollection) {
-                                likedMixingQueueOrigin(complete, unsorted, playlistSort, playlistSortDirection, searchActive)
-                            } else {
-                                null
-                            }
+                        val origin = mixingQueueOrigin(mixingPlaylistId, queue, currentSongs.value)
                         playback.playQueueAtGeneration(expectedGeneration, playable, target, mixingOrigin = origin)
                     }
                 }
@@ -394,12 +378,8 @@ fun StoredPlaylistContent(
         onTrackMenuClick = { song, _ -> onTrackMenu(song) },
         searchQuery = query,
         onSearchQueryChange = { query = it },
-        onEditTransition =
-            mixingOrigin?.takeIf { !selection.active }?.let { origin ->
-                onEditTransition?.let { edit -> { from, to -> edit(origin, from, to) } }
-            },
-        canMix = isLikedCollection,
-        mixingPlaylistId = BuiltinPlaylist.LIKED.id.takeIf { isLikedCollection },
+        mixingPlaylistId = mixingPlaylistId,
+        onEditTransition = onEditTransition.takeIf { inPlaylistOrder && !selection.active },
         onTrackLongClick = { song ->
             if (!reorderMode) {
                 selection.selectRange(song.id, displayedSongs.map { it.id })

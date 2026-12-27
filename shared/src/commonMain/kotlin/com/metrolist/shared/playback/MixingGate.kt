@@ -1,6 +1,5 @@
 package com.metrolist.shared.playback
 
-import com.metrolist.shared.model.BuiltinPlaylist
 import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
@@ -14,36 +13,21 @@ fun mixingQueueOrigin(
     searchActive: Boolean,
     shuffled: Boolean,
     matchesPlaylistOrder: Boolean = false,
-    dateAddedOrder: SortDirection = SortDirection.ASCENDING,
 ): String? =
     playlistId.takeIf {
         !shuffled && !searchActive &&
             (
                 sort == PlaylistSongSort.ORIGINAL ||
-                    (sort == PlaylistSongSort.DATE_ADDED && direction == dateAddedOrder && matchesPlaylistOrder)
+                    (sort == PlaylistSongSort.DATE_ADDED && direction == SortDirection.ASCENDING && matchesPlaylistOrder)
             )
     }
 
-/**
- * [mixingQueueOrigin] for [queue] played from Liked songs, whose own order lists the newest of [likes] first.
- * The screens sort in the background, so [queue] can still be in the previous order after [sort] changes.
- */
-fun likedMixingQueueOrigin(
+/** [playlistId] when [queue] has the same songs in the same order as [playlist], for screens that sort in the background. */
+fun mixingQueueOrigin(
+    playlistId: String?,
     queue: List<SongItem>,
-    likes: List<SongItem>,
-    sort: PlaylistSongSort,
-    direction: SortDirection,
-    searchActive: Boolean,
-): String? =
-    mixingQueueOrigin(
-        BuiltinPlaylist.LIKED.id,
-        sort,
-        direction,
-        searchActive,
-        shuffled = false,
-        matchesPlaylistOrder = true,
-        dateAddedOrder = SortDirection.DESCENDING,
-    )?.takeIf { queue.map(SongItem::id) == likes.map(SongItem::id) }
+    playlist: List<SongItem>,
+): String? = playlistId?.takeIf { queue.size == playlist.size && queue.indices.all { queue[it].id == playlist[it].id } }
 
 /**
  * Whether [outgoing] to [incoming] is a Mixing transition: the queue started from a playlist that is still mixed,

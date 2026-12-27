@@ -524,7 +524,6 @@ private fun LocalPlaylistLayout(
     val mixedPlaylistId = mixingPlaylistId?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
     if (mixedPlaylistId != null) {
         LaunchedEffect(mixedPlaylistId, songs) { MixingAnalysis.enqueue(mixedPlaylistId, songs) }
-        LaunchedEffect(mixedPlaylistId, songs) { SongLikeState.fillMissingDurations() }
         DisposableEffect(mixedPlaylistId) {
             onDispose { UiState.transitionGuard.request { UiState.transitionEditor = null } }
         }
@@ -590,12 +589,16 @@ private fun LocalPlaylistLayout(
             loadCompleteSongs = loadCompleteSongs,
             onDownload = { DownloadManager.downloadAll(it) },
             onAddToPlaylist = { PlayerState.showAddToPlaylistSongs = it },
-            onEditTransition = { playlistId, from, to ->
-                val target = TransitionEditorTarget(playlistId, from, to)
-                if (target != UiState.transitionEditor) {
-                    UiState.transitionGuard.request { UiState.transitionEditor = target }
-                }
-            },
+            mixingPlaylistId = mixingPlaylistId,
+            onEditTransition =
+                mixingPlaylistId?.let { id ->
+                    { from, to ->
+                        val target = TransitionEditorTarget(id, from, to)
+                        if (target != UiState.transitionEditor) {
+                            UiState.transitionGuard.request { UiState.transitionEditor = target }
+                        }
+                    }
+                },
         )
 
         PlaylistContextMenu(
@@ -610,13 +613,12 @@ private fun LocalPlaylistLayout(
             onPlaybackAction = pendingPlayState::cancel,
             // The menu plays the likes in their own order, whatever the list is sorted by.
             onPlay =
-                mixingPlaylistId?.takeIf { availableSongs.isNotEmpty() }?.let { origin ->
-                    {
-                        availableSongs.firstOrNull { !it.isUnavailable }?.let {
-                            PlayerState.playTrack(it, availableSongs, mixingOrigin = origin)
-                        }
+                {
+                    availableSongs.firstOrNull { !it.isUnavailable }?.let {
+                        PlayerState.playTrack(it, availableSongs, mixingOrigin = mixingPlaylistId)
                     }
-                },
+                    Unit
+                }.takeIf { mixingPlaylistId != null && availableSongs.isNotEmpty() },
             onHideFromLibrary = { HiddenLibraryItems.hide(HiddenLibraryItem(HiddenLibraryItemType.AUTO, type, title)) },
             additionalActions =
                 mixingPlaylistId?.let { mixingMenuActions(it) }.orEmpty() +

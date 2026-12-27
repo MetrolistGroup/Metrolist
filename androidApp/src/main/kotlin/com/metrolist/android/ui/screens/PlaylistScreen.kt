@@ -954,7 +954,7 @@ fun PlaylistScreen(
                         mixingOrigin?.takeIf { mixedPlaylistId != null && !selection.active }?.let { origin ->
                             { from, to -> editingTransition = listOf(origin, from.id, to.id, occurrenceKey(from), occurrenceKey(to)) }
                         },
-                    canMix = playlistInfo != null,
+                    mixingPlaylistId = playlistInfo?.id,
                     reorderMode = reorderMode,
                     onArtistClick = onArtistClick,
                     onReorder = { from, to -> viewModel.moveDisplayedSong(from, to, selectedSongs) },

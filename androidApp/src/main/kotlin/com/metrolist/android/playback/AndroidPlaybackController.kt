@@ -94,17 +94,6 @@ class AndroidPlaybackController(
     override fun playQueueAtGeneration(
         expectedGeneration: Long,
         songs: List<SongItem>,
-        startIndex: Int,
-        queueTitle: String?,
-        mixingOrigin: String?,
-    ) {
-        if (explicitPlaybackGeneration != expectedGeneration || startIndex !in songs.indices) return
-        connection.playQueue(songs, startIndex, mixingOrigin = mixingOrigin)
-    }
-
-    override fun playQueueAtGeneration(
-        expectedGeneration: Long,
-        songs: List<SongItem>,
         shuffle: Boolean,
     ) = connection.playQueueAtGeneration(expectedGeneration, songs, shuffle)
 

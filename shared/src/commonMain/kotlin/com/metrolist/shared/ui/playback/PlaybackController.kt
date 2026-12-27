@@ -124,7 +124,7 @@ interface PlaybackController {
         play(song, songs)
     }
 
-    /** [mixingOrigin] is the playlist whose Mix applies to the queue; platforms without Mix ignore it. */
+    /** [mixingOrigin] is the playlist whose Mix applies to the queue. Only desktop passes it on; Android screens call PlayerConnection. */
     fun playQueueAtGeneration(
         expectedGeneration: Long,
         songs: List<SongItem>,

@@ -132,7 +132,7 @@ import com.metrolist.shared.model.presentCollection
 import com.metrolist.shared.model.reconcileCachedCustomOrder
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.playback.automix.Automix
-import com.metrolist.shared.playback.likedMixingQueueOrigin
+import com.metrolist.shared.playback.mixingQueueOrigin
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenLibraryItem
 import com.metrolist.shared.settings.HiddenLibraryItemType
@@ -471,33 +471,27 @@ fun AutoPlaylistScreen(
 
     val mixingPlaylistId = BuiltinPlaylist.LIKED.id.takeIf { isLikedCollection }
     val mixedPlaylistId = mixingPlaylistId?.takeIf { Automix.isSupported && MixedPlaylists.isMixed(it) }
-    // The prepared list trails a new like, so it is compared with the likes it was made from.
-    val displayedLikes = if (displayedSongs === preparedSongs) preparedSongsInput?.songs.orEmpty() else songs
-    val mixingOrigin =
-        remember(isLikedCollection, displayedSongs, displayedLikes, playlistSort, playlistSortDirection, collectionQuery) {
-            if (isLikedCollection) {
-                likedMixingQueueOrigin(displayedSongs, displayedLikes, playlistSort, playlistSortDirection, collectionQuery.isNotBlank())
-            } else {
-                null
-            }
-        }
+    val inPlaylistOrder =
+        remember(mixingPlaylistId, displayedSongs, songs) { mixingQueueOrigin(mixingPlaylistId, displayedSongs, songs) != null }
     var editingTransition by rememberSaveable(currentType) { mutableStateOf<List<String>?>(null) }
     if (mixedPlaylistId != null) {
         LaunchedEffect(mixedPlaylistId, songs, playerConnection) {
             playerConnection?.enqueueMixingAnalysis(mixedPlaylistId, songs)
         }
-        LaunchedEffect(mixedPlaylistId, songs) { SongLikeState.fillMissingDurations() }
     }
 
-    fun mixingOriginFor(
+    fun playCollection(
         queue: List<SongItem>,
-        input: AutoPlaylistPresentationInput,
-    ): String? =
-        if (isLikedCollection) {
-            likedMixingQueueOrigin(queue, input.songs, input.playlistSort, input.playlistDirection, input.query.isNotBlank())
-        } else {
-            null
-        }
+        startIndex: Int = 0,
+    ) {
+        playerConnection?.playQueue(
+            queue,
+            startIndex,
+            autoPlaylistTitle(currentType),
+            finite = true,
+            mixingOrigin = mixingQueueOrigin(mixingPlaylistId, queue, songs),
+        )
+    }
 
     fun withPlaybackSongs(
         input: AutoPlaylistPresentationInput,
@@ -520,20 +514,16 @@ fun AutoPlaylistScreen(
     }
 
     fun playDisplayed(shuffle: Boolean) {
-        val title = autoPlaylistTitle(currentType)
-
-        val input = presentationInput()
-
         fun play(queue: List<SongItem>) {
             if (queue.isEmpty()) return
             if (shuffle) {
-                playerConnection?.shuffleQueue(queue, title, finite = true)
+                playerConnection?.shuffleQueue(queue, autoPlaylistTitle(currentType), finite = true)
             } else {
-                playerConnection?.playQueue(queue, 0, title, finite = true, mixingOrigin = mixingOriginFor(queue, input))
+                playCollection(queue)
             }
         }
         if (activeSort != null) {
-            withPlaybackSongs(input, ::play)
+            withPlaybackSongs(presentationInput(), ::play)
         } else {
             playbackRequestGeneration++
             play(displayedSongs)
@@ -961,18 +951,9 @@ fun AutoPlaylistScreen(
                                 presentationInput()
                                     .let { if (committed != null) it.copy(cachedCustomOrder = committed) else it }
                                     .copy(query = "")
-                            val title = autoPlaylistTitle(currentType)
                             withPlaybackSongs(input) { queue ->
                                 val target = queue.indexOfPlaylistOccurrence(song)
-                                if (target >= 0) {
-                                    playerConnection?.playQueue(
-                                        queue,
-                                        target,
-                                        title,
-                                        finite = true,
-                                        mixingOrigin = mixingOriginFor(queue, input),
-                                    )
-                                }
+                                if (target >= 0) playCollection(queue, target)
                             }
                         }
                     },
@@ -1058,14 +1039,13 @@ fun AutoPlaylistScreen(
                     },
                     searchQuery = collectionQuery,
                     onSearchQueryChange = { collectionQuery = it },
+                    mixingPlaylistId = mixingPlaylistId,
                     onEditTransition =
-                        if (mixedPlaylistId != null && mixingOrigin != null && !selection.active) {
+                        if (mixedPlaylistId != null && inPlaylistOrder && !selection.active) {
                             { from, to -> editingTransition = listOf(from.id, to.id) }
                         } else {
                             null
                         },
-                    canMix = isLikedCollection,
-                    mixingPlaylistId = mixingPlaylistId,
                     trackContainer = { song, reordering, content ->
                         SwipeGestureHandler(
                             onSwipeLeft = { playerConnection?.addToQueue(song) },
@@ -1225,14 +1205,11 @@ fun AutoPlaylistScreen(
     editingTransition?.let { ids ->
         // Liked songs hold each song once, so the ids alone find the pair.
         val resolved =
-            remember(ids, mixedPlaylistId, mixingOrigin, displayedSongs) {
-                val origin = mixingOrigin?.takeIf { mixedPlaylistId != null } ?: return@remember null
-                val (fromId, toId) = ids
-                val playable = displayedSongs.filterNot { it.isUnavailable }
-                val index = playable.indexOfFirst { it.id == fromId }
-                if (index < 0) return@remember null
-                val to = playable.getOrNull(index + 1)?.takeIf { it.id == toId } ?: return@remember null
-                TransitionEditorTarget(origin, playable[index], to)
+            remember(ids, mixedPlaylistId, songs) {
+                val playable = songs.filterNot { it.isUnavailable }
+                val index = playable.indexOfFirst { it.id == ids.first() }
+                val to = playable.getOrNull(index + 1)?.takeIf { index >= 0 && it.id == ids.last() }
+                if (mixedPlaylistId == null || to == null) null else TransitionEditorTarget(mixedPlaylistId, playable[index], to)
             }
         TransitionEditorSheet(ids, resolved, onClose = { editingTransition = null })
     }
@@ -1307,10 +1284,7 @@ fun AutoPlaylistScreen(
             fallbackIcon = MetrolistIcons.Filled.Favorite,
             onDismiss = { showCollectionMenu = false },
             onPlay = {
-                val input = presentationInput().copy(query = "")
-                launchCollectionAction(isPlayback = true) {
-                    playerConnection?.playQueue(it, queueTitle = title, finite = true, mixingOrigin = mixingOriginFor(it, input))
-                }
+                launchCollectionAction(isPlayback = true) { playCollection(it) }
             },
             onShuffle = {
                 launchCollectionAction(isPlayback = true) {
