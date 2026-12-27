@@ -216,6 +216,7 @@ class LibraryViewModel(
     private var localDownloadedAlbumSongIds = emptyMap<String, List<String>>()
     private var localDownloadedPlaylistSongIds = emptyMap<String, List<String>>()
     private var localItemsAccountKey: String? = null
+    private var loggedPlaylistCounts: String? = null
     private var localItemsPageId: String? = null
     private var localItemsDeletionVersion = -1L
     private var localItemsRemoteRevision = -1L
@@ -659,9 +660,12 @@ class LibraryViewModel(
                             bookmarkSnapshot,
                         )
                 }
+                val remotePlaylists = musicItems.filterIsInstance<PlaylistItem>()
                 YtLogger.w(
                     "LibrarySync",
-                    "Refresh complete=$completeRefresh music=${musicResult.items.size} " +
+                    "Refresh complete=$completeRefresh music=${musicResult.items.size} playlists=${remotePlaylists.size} " +
+                        "editablePlaylists=${remotePlaylists.count { it.isEditable }} " +
+                        "unresolvedPlaylists=${musicResult.unresolvedPlaylistEditabilityIds.size} " +
                         "musicComplete=${musicResult.complete} podcastsOk=${podcastsResult.isSuccess} " +
                         "episodesOk=${episodesResult.isSuccess}" +
                         listOfNotNull(podcastsResult.exceptionOrNull(), episodesResult.exceptionOrNull())
@@ -815,6 +819,7 @@ class LibraryViewModel(
         val downloadedSongs: List<SongItem>,
         val downloadedAlbums: List<AlbumItem>,
         val downloadedCollectionSongIds: Map<String, List<String>>,
+        val playlistCounts: String,
     )
 
     private suspend fun loadLocal(requested: Set<LocalLibraryCollection>) {
@@ -943,6 +948,13 @@ class LibraryViewModel(
                                 previousSongArtists
                             }
                         }
+
+                    fun List<YTItem>.playlistCount() = count { it is PlaylistItem }
+                    val playlistCounts =
+                        "Stored playlists=${updatedLocalItems[LocalLibraryCollection.PLAYLISTS].orEmpty().size} " +
+                            "notDeleted=${loadedLocal.playlistCount()} notRemoved=${reconciled.playlistCount()} " +
+                            "confirmed=${local.playlistCount()} account=${accountRemoteItems.playlistCount()} " +
+                            "shown=${visibleItems.playlistCount()} synced=$useStoredPlaylists"
                     LocalLoadResult(
                         localItems = updatedLocalItems,
                         // Likes and playlist membership survive removal of an individual song save.
@@ -959,6 +971,7 @@ class LibraryViewModel(
                         downloadedSongs = localDownloadedSongs,
                         downloadedAlbums = LibraryDeletionTracker.filterDeleted(localDownloadedAlbums).filterIsInstance<AlbumItem>(),
                         downloadedCollectionSongIds = localDownloadedAlbumSongIds + localDownloadedPlaylistSongIds,
+                        playlistCounts = playlistCounts,
                     )
                 }
             } catch (e: CancellationException) {
@@ -981,6 +994,10 @@ class LibraryViewModel(
         cachedAlbumPageItems = result.rawAlbums
         lastLoadedArtistFilter = artistFilter
         cachedSongArtists = result.songArtists
+        if (result.playlistCounts != loggedPlaylistCounts) {
+            loggedPlaylistCounts = result.playlistCounts
+            YtLogger.w("LibrarySync", result.playlistCounts)
+        }
         hasLoadedLocal = true
         _uiState.update {
             it.copy(
@@ -1344,13 +1361,18 @@ class LibraryViewModel(
                 val absentRemoteKeys = previousRemoteKeys - currentRemoteKeys
                 val confirmedRemovals = absentRemoteKeys intersect previousPendingRemovals
                 val remotePlaylistIds = items.filterIsInstance<PlaylistItem>().mapTo(mutableSetOf()) { it.id.removePrefix("VL") }
+                var unsavedPlaylists = 0
                 dao.allPlaylists().first().forEach { playlist ->
                     val remoteId = playlist.browseId?.removePrefix("VL")
                     if (!playlist.isLocal && playlist.bookmarkedAt != null && remoteId != null &&
                         remoteId !in remotePlaylistIds && "playlist:$remoteId" !in newerChoices
                     ) {
                         dao.update(playlist.copy(bookmarkedAt = null))
+                        unsavedPlaylists++
                     }
+                }
+                if (unsavedPlaylists > 0) {
+                    YtLogger.w("LibrarySync", "Unsaved playlists missing from the account=$unsavedPlaylists")
                 }
 
                 val remoteSongIds = items.filterIsInstance<SongItem>().mapTo(mutableSetOf()) { it.id }
