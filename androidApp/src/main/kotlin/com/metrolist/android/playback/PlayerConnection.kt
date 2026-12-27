@@ -457,6 +457,11 @@ class PlayerConnection(
         if (!deferUntilConnected(play)) play()
     }
 
+    /**
+     * Runs [command] after the restore and any tap already waiting for it, unless a newer selection replaces it.
+     */
+    fun selectWhenConnected(command: () -> Unit) = playWhenConnected(reserveExplicitPlaybackGeneration(), command)
+
     suspend fun awaitConnected() {
         ensureConnected()
         withTimeout(5_000L) { isConnected.first { it } }

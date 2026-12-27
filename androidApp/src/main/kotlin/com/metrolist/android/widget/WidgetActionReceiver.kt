@@ -17,7 +17,6 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.widget.widgetTargetSongs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
 import org.koin.core.context.GlobalContext
 import timber.log.Timber
@@ -112,14 +111,12 @@ class WidgetActionReceiver : BroadcastReceiver() {
                         val title = intent.getStringExtra(PlaylistWidgetReceiver.EXTRA_TARGET_TITLE)
                         val type =
                             intent.getStringExtra(PlaylistWidgetReceiver.EXTRA_TARGET_TYPE)
-                        // The widget's shuffle button decides how its playlists start.
-                        try {
-                            connection.awaitConnected()
-                        } catch (_: TimeoutCancellationException) {
-                            // A slow restore must not lose the tap: playback starts once the service connects.
-                        }
+                        // The widget's shuffle button decides how its playlists start, so it is read only
+                        // once the player is restored and earlier taps have been applied.
                         if (type == PlaylistWidgetReceiver.TARGET_TYPE_ONLINE && BuiltinPlaylist.fromId(id) == null) {
-                            connection.playPlaylist(id, title.orEmpty(), shuffle = connection.shuffleModeEnabled.value)
+                            connection.selectWhenConnected {
+                                connection.playPlaylist(id, title.orEmpty(), shuffle = connection.shuffleModeEnabled.value)
+                            }
                         } else {
                             val songs =
                                 withContext(Dispatchers.IO) {
@@ -127,11 +124,12 @@ class WidgetActionReceiver : BroadcastReceiver() {
                                     database.widgetTargetSongs(type, id, title) { loadOrderedCachedSongs(database) }
                                 }
                             if (songs.isNotEmpty()) {
-                                // Read after loading, so a tap made meanwhile still counts.
-                                if (connection.shuffleModeEnabled.value) {
-                                    connection.shuffleQueue(songs, title, finite = true)
-                                } else {
-                                    connection.playQueue(songs, queueTitle = title, finite = true)
+                                connection.selectWhenConnected {
+                                    if (connection.shuffleModeEnabled.value) {
+                                        connection.shuffleQueue(songs, title, finite = true)
+                                    } else {
+                                        connection.playQueue(songs, queueTitle = title, finite = true)
+                                    }
                                 }
                             }
                         }
