@@ -419,7 +419,7 @@ class DefaultStreamResolver(
                     if (++invalidations >= MAX_INVALIDATION_RETRIES) {
                         throw StreamResolveException(
                             reason = StreamResolveException.Reason.NETWORK,
-                            message = "Unable to fetch stream data from YouTube.",
+                            message = "Session or network changes kept interrupting the stream request.",
                             cause = error,
                         )
                     }
@@ -428,7 +428,7 @@ class DefaultStreamResolver(
             resource
         } ?: throw StreamResolveException(
             reason = StreamResolveException.Reason.NETWORK,
-            message = "Unable to fetch stream data from YouTube.",
+            message = "The stream request exceeded its time limit.",
         )
 
     private suspend fun resolveAttempt(
@@ -573,7 +573,7 @@ class DefaultStreamResolver(
                         } catch (error: TimeoutCancellationException) {
                             throw StreamResolveException(
                                 reason = StreamResolveException.Reason.NETWORK,
-                                message = "Unable to fetch stream data from YouTube.",
+                                message = "Stream extraction exceeded its time limit.",
                                 cause = error,
                             )
                         }
@@ -635,7 +635,7 @@ class DefaultStreamResolver(
             val wrapped =
                 StreamResolveException(
                     reason = StreamResolveException.Reason.NETWORK,
-                    message = "Unable to fetch stream data from YouTube.",
+                    message = "The stream request failed before a client answered.",
                     cause = e,
                 )
             PlaybackEventLog.error(
@@ -1012,7 +1012,7 @@ class DefaultStreamResolver(
                         )
                         return hlsResource
                     }
-                    lastSelectionFailure?.afterPreferredClients(preferredFailure, preferredTimedOut)?.let { failure ->
+                    lastSelectionFailure?.afterPreferredClients(preferredFailure, preferredTimedOut)?.orUnanswered()?.let { failure ->
                         if (failure.reason == StreamResolveException.Reason.UNAVAILABLE) {
                             clientHealthTracker.forgivePlayabilityFailuresSince(startTime)
                         }
@@ -1357,6 +1357,31 @@ private fun StreamResolveException.afterPreferredClients(
                 usedAuthenticatedWatchPage =
                     preferred?.diagnostics?.usedAuthenticatedWatchPage == true || diagnostics?.usedAuthenticatedWatchPage == true,
             ),
+    )
+}
+
+/** InnerTubeX calls a track unplayable when its time runs out, even if no client got an answer from YouTube. */
+private fun StreamResolveException.orUnanswered(): StreamResolveException {
+    if (reason != StreamResolveException.Reason.NO_PLAYABLE_STREAM) return this
+    val outcomes =
+        diagnostics
+            ?.attempts
+            .orEmpty()
+            .map { it.outcome }
+            // A client that was never asked, or that had no token to ask with, says nothing about the track.
+            .filterNot { it.startsWith("selection:") || it == "po_token_unavailable" }
+    val unanswered =
+        outcomes.isNotEmpty() &&
+            outcomes.all {
+                it == "preferred_clients_timeout" || it == "request_budget_exhausted" ||
+                    it.startsWith("request:") || it.startsWith("config:")
+            }
+    if (!unanswered) return this
+    return StreamResolveException(
+        reason = StreamResolveException.Reason.NETWORK,
+        message = "No YouTube client answered in time.",
+        cause = cause,
+        diagnostics = diagnostics,
     )
 }
 

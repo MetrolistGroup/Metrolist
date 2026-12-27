@@ -172,7 +172,7 @@ internal class ExtractionDeferred(
     cause: Exception?,
 ) : CancellationException() {
     val failure =
-        StreamResolveException(StreamResolveException.Reason.NETWORK, "Unable to fetch stream data from YouTube.", cause)
+        StreamResolveException(StreamResolveException.Reason.NETWORK, "Stream requests are paused after YouTube refused them.", cause)
 }
 
 private class ExtractionAttempt(

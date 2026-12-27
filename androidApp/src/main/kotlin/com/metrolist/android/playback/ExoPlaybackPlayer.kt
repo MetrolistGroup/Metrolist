@@ -96,7 +96,7 @@ import com.metrolist.shared.playback.normalizationGain
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.playback.playbackCrossfadeGains
 import com.metrolist.shared.playback.playbackCrossfadeProgress
-import com.metrolist.shared.playback.playbackFailureCategoryFromSabr
+import com.metrolist.shared.playback.playbackFailureCategory
 import com.metrolist.shared.playback.playbackOutputGain
 import com.metrolist.shared.playback.songsShareAlbum
 import com.metrolist.shared.settings.MixedPlaylists
@@ -5205,7 +5205,7 @@ internal fun shouldCompleteStuckPlayback(
         error.stuckPlayerCause()?.stuckType == StuckPlayerException.STUCK_PLAYING_NOT_ENDING
 
 internal fun Throwable.media3PlaybackFailureCategory(): PlaybackFailureCategory =
-    findSabrProtocolException()?.kind?.let(::playbackFailureCategoryFromSabr)
+    findSabrProtocolException()?.playbackFailureCategory()
         ?: findMedia3HttpStatusCode()?.let(PlaybackFailureClassifier::fromHttpStatus)
         // Media3 wraps stuck playback in ERROR_CODE_TIMEOUT, outside its source-error range.
         ?: stuckPlayerCause()?.let {
