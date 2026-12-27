@@ -96,8 +96,11 @@ object SentryManager {
                     sanitizeBreadcrumb(breadcrumb)
                 }
             options.beforeSend =
-                SentryOptions.BeforeSendCallback { event, _ ->
-                    event.takeUnless { !consented || it.getTag("playback.recovered") == "true" }?.let(::sanitizeSentryEvent)
+                SentryOptions.BeforeSendCallback { event, hint ->
+                    event
+                        .takeUnless { !consented || it.getTag("playback.recovered") == "true" }
+                        ?.let(::sanitizeSentryEvent)
+                        ?.also { tagAnrReason(application, it, hint) }
                 }
         }
     }
