@@ -614,7 +614,7 @@
     <string name="lyrics_auto_scroll_desc">Les paroles synchronisées défilent automatiquement avec la lecture</string>
     <string name="lyrics_show_on_player">Afficher dans le lecteur</string>
     <string name="lyrics_show_on_player_desc">Affiche les paroles une ligne à la fois dans le lecteur</string>
-    <string name="lyrics_active_line_above_artwork">Paroles au-dessus de l'illustration</string>
+    <string name="lyrics_active_line_above_artwork">Paroles au-dessus de la pochette</string>
     <string name="lyrics_active_line_above_artwork_desc">Affichez la ligne de paroles en cours au-dessus de la pochette de l'album plutôt qu'en dessous</string>
     <string name="lyrics_display">Affichage</string>
     <string name="lyrics_accessibility">Accessibilité</string>
@@ -676,7 +676,7 @@
     <string name="resume_on_open_nothing">Ne rien faire</string>
     <string name="resume_on_open_continue">Continuer une fois l'application ouverte</string>
     <string name="continue_playback_title">Reprendre la lecture ?</string>
-    <string name="continue_playback_message">Reprendre la lecture de %1$s ?</string>
+    <string name="continue_playback_message">Reprendre la lecture de «%1$s» ?</string>
     <string name="yes">Oui</string>
     <string name="no">Non</string>
     <string name="voice_search">Recherche vocale</string>
@@ -1100,7 +1100,7 @@
     <string name="deepl_api_key">Clé API DeepL</string>
     <string name="delete_all_recent_from_searches_question">Effacer tous les titres recherchés récemment ?</string>
     <string name="delete_all_recent_searches_question">Ceci va effacer toutes les recherches récentes</string>
-    <string name="delete_downloaded_audio">Supprime le fichier audio téléchargé</string>
+    <string name="delete_downloaded_audio">Supprimer l'audio téléchargé</string>
     <string name="delete_downloaded_episodes">Supprimer les épisodes téléchargés</string>
     <string name="delete_failed">Échec de la suppression</string>
     <string name="delete_playlist">Supprimer la playlist</string>
@@ -1685,7 +1685,7 @@
     <!-- Romanization Settings -->
     <string name="lyrics_show_translations">Traductions</string>
     <string name="lyrics_translation_ai_running">Traduction avec l'IA…</string>
-    <string name="lyrics_translation_ai_shown">Traduit par l'IA</string>
+    <string name="lyrics_translation_ai_shown">Traduit par IA</string>
     <string name="lyrics_translation_ai_available">Activer pour traduire avec l'IA</string>
     <string name="lyrics_translation_ai_set_up">Configurer l'IA pour lire les paroles dans votre langue</string>
     <string name="lyrics_translation_source_shown">Fournie avec les paroles</string>
@@ -1937,7 +1937,7 @@
     <string name="spotify_session_sign_in">Connectez-vous à Spotify pour continuer</string>
     <string name="spotify_login_sign_in">Connexion à Spotify</string>
     <string name="spotify_login_ready">Prêt à se connecter à Spotify.</string>
-    <string name="spotify_login_waiting">En attente de la connexion à Spotify…</string>
+    <string name="spotify_login_waiting">En attente de la connexion à Spotify&#8230;</string>
     <string name="spotify_login_open">Page de connexion ouverte</string>
     <string name="spotify_login_button">Se connecter</string>
     <string name="spotify_import_picker_title">Sélectionnez des playlists</string>
