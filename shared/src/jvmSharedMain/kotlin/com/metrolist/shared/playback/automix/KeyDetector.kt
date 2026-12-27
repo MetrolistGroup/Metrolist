@@ -30,8 +30,8 @@ private val MINOR_PROFILE = doubleArrayOf(.712, .084, .474, .618, .049, .46, .10
  * Returns the key as "A minor" / "C# major" with how well the song's pitch classes correlate with it (0..1), or null for a
  * signal without pitched content.
  */
-fun detectKey(
-    mono: FloatArray,
+internal fun detectKey(
+    mono: MonoPcm,
     sampleRate: Int,
     isCancelled: () -> Boolean = { false },
 ): Pair<String, Double>? {

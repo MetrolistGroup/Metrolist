@@ -6,6 +6,7 @@
 package com.metrolist.desktop.storage
 
 import com.metrolist.desktop.utils.AppLogger
+import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.upsertHistorySong
 import com.metrolist.shared.db.withDatabaseTransaction
@@ -19,6 +20,9 @@ import com.metrolist.shared.network.HttpFailureLog
 import com.metrolist.shared.network.awaitOfflineModeAllowsInternet
 import com.metrolist.shared.network.sharedHttpEngine
 import com.metrolist.shared.network.sharedHttpTransportHandlesFailures
+import com.metrolist.shared.playback.PlaybackFailureCategory
+import com.metrolist.shared.playback.PlaybackFailureClassifier
+import com.metrolist.shared.playback.PlaybackHttpStatusCarrier
 import com.metrolist.shared.playback.downloadSabrAudio
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.repository.LyricsRepository
@@ -36,6 +40,7 @@ import com.metrolist.shared.utils.moveReplacing
 import com.metrolist.shared.youtube.extraction.models.toContentHints
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
+import com.metrolist.shared.youtube.playback.isYouTubeRefusingNetwork
 import io.ktor.client.HttpClient
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.headers
@@ -44,7 +49,9 @@ import io.ktor.client.statement.bodyAsChannel
 import io.ktor.http.HttpHeaders
 import io.ktor.http.HttpStatusCode
 import io.ktor.http.isSuccess
-import io.ktor.utils.io.jvm.javaio.toInputStream
+import io.ktor.utils.io.exhausted
+import io.ktor.utils.io.readAvailable
+import io.ktor.utils.io.readFully
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -77,6 +84,14 @@ import java.nio.file.Files
 import java.util.concurrent.ConcurrentHashMap
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.Duration.Companion.seconds
+
+private class StreamRejectedException(
+    override val playbackHttpStatusCode: Int,
+) : IOException("HTTP $playbackHttpStatusCode: Stream URL expired"),
+    PlaybackHttpStatusCarrier
+
+private class AudioRateLimitedException : IOException("HTTP 429: Audio server refuses requests from this network")
 
 private val CONTENT_RANGE = Regex("^(?i:bytes) (\\d+)-(\\d+)/(\\d+)$")
 private val UNSAFE_FILE_NAME_CHARACTER = Regex("""[\u0000-\u001F\u007F<>:"/\\|?*]""")
@@ -226,7 +241,11 @@ object DownloadManager {
             }
         }
     private val client by clientDelegate
-    private val scope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+
+    // Downloads hold threads for files, FFmpeg and metadataLock. Dispatchers.IO has only a few threads on desktop, and the
+    // database, playback and the HTTP engine need them, so downloads get their own.
+    private val downloadDispatcher = Dispatchers.IO.limitedParallelism(6, "Downloads")
+    private val scope = CoroutineScope(downloadDispatcher + SupervisorJob())
     private val downloadSemaphore = Semaphore(6)
     private val transcodeSemaphore = Semaphore(2)
     private val enrichmentSemaphore = Semaphore(6)
@@ -234,6 +253,7 @@ object DownloadManager {
     private val pendingSongs = mutableMapOf<String, SongItem>()
     private val deferredDownloadBatches = mutableListOf<Set<String>>()
     private var persistedDownloadIds: Set<String>? = null
+    private var queueSaveJob: Job? = null
     private val enrichmentJobs = ConcurrentHashMap<String, Job>()
     private val lyricsEnricher by lazy {
         DownloadLyricsEnricher(
@@ -321,9 +341,9 @@ object DownloadManager {
                     AppLogger.error("DownloadManager", "Download queue is unavailable; queue changes are blocked", it)
                     emptyList()
                 }.filter { isDownloadableSong(it.song) && !isDownloaded(it.song.id) && it.song.id !in stoppedDownloadIds }
-        restoredQueue.forEach { request ->
-            pendingSongs[request.song.id] = request.song
-            updateState(request.song.id, if (request.failed) DownloadState.FAILED else DownloadState.QUEUED)
+        restoredQueue.associateTo(pendingSongs) { it.song.id to it.song }
+        _downloadStates.update { states ->
+            states + restoredQueue.associate { it.song.id to if (it.failed) DownloadState.FAILED else DownloadState.QUEUED }
         }
         _downloadTitles.value = pendingSongs.mapValues { it.value.title }
         scope.launch {
@@ -333,11 +353,12 @@ object DownloadManager {
         }
         scope.launch {
             synchronized(metadataLock) {
-                restoredQueue.filterNot { it.failed }.forEach { request ->
-                    if (_downloadStates.value[request.song.id] == DownloadState.QUEUED && pendingSongs[request.song.id] == request.song) {
-                        download(request.song)
-                    }
-                }
+                startDownloads(
+                    restoredQueue
+                        .filterNot { it.failed }
+                        .map { it.song }
+                        .filter { _downloadStates.value[it.id] == DownloadState.QUEUED && pendingSongs[it.id] == it },
+                )
             }
             database?.let {
                 DownloadedPlaylists.observe(scope, it) { beginPlaylistDownloadBatch() }
@@ -473,7 +494,7 @@ object DownloadManager {
         onProgress: ((written: Long, total: Long?) -> Unit)? = null,
         expectedFailureStatusCodes: Set<Int> = emptySet(),
     ): String? =
-        withContext(Dispatchers.IO) {
+        withContext(downloadDispatcher) {
             if (url.isBlank()) return@withContext null
             if (!isImage) {
                 val parallelResult =
@@ -508,7 +529,7 @@ object DownloadManager {
                     }.execute { it.status to it.headers }
             if (headStatus.value != 206) {
                 if (headStatus.value == 403 || headStatus.value == 410) {
-                    throw IOException("HTTP ${headStatus.value}: Stream URL expired")
+                    throw StreamRejectedException(headStatus.value)
                 }
                 return@coroutineScope null
             }
@@ -538,7 +559,7 @@ object DownloadManager {
                     (0 until numChunks).map { index ->
                         val start = index * RANGE_CHUNK_BYTES
                         val end = (start + RANGE_CHUNK_BYTES - 1).coerceAtMost(totalBytes - 1)
-                        async(Dispatchers.IO) {
+                        async {
                             chunkSem.withPermit {
                                 client
                                     .prepareGet(url) {
@@ -553,13 +574,10 @@ object DownloadManager {
                                         if (range == null || range.start != start || range.end != end || range.total != totalBytes) {
                                             throw IOException("Invalid chunk Content-Range")
                                         }
-                                        val expectedBytes = (end - start + 1).toInt()
-                                        val bytes =
-                                            response
-                                                .bodyAsChannel()
-                                                .toInputStream()
-                                                .use { it.readNBytes(expectedBytes + 1) }
-                                        if (bytes.size != expectedBytes) throw IOException("Invalid chunk size")
+                                        val bytes = ByteArray((end - start + 1).toInt())
+                                        val body = response.bodyAsChannel()
+                                        body.readFully(bytes)
+                                        if (!body.exhausted()) throw IOException("Invalid chunk size")
                                         RandomAccessFile(temp, "rw").use { raf ->
                                             raf.seek(start)
                                             raf.write(bytes)
@@ -592,7 +610,7 @@ object DownloadManager {
         onProgress: ((written: Long, total: Long?) -> Unit)?,
         expectedFailureStatusCodes: Set<Int> = emptySet(),
     ): String? =
-        withContext(Dispatchers.IO) {
+        withContext(downloadDispatcher) {
             var temp: File? = null
             try {
                 client
@@ -604,8 +622,9 @@ object DownloadManager {
                     }.execute { response ->
                         if (!response.status.isSuccess()) {
                             if (response.status.value == 403 || response.status.value == 410) {
-                                throw IOException("HTTP ${response.status.value}: Stream URL expired")
+                                throw StreamRejectedException(response.status.value)
                             }
+                            if (!isImage && response.status == HttpStatusCode.TooManyRequests) throw AudioRateLimitedException()
                             if (!isImage &&
                                 response.status == HttpStatusCode.ServiceUnavailable &&
                                 response.headers[HttpHeaders.RetryAfter] == null
@@ -633,18 +652,17 @@ object DownloadManager {
                         var written = 0L
                         val bufferSize = if (isImage) DEFAULT_BUFFER_SIZE else 64 * 1024
                         pendingFile.outputStream().use { output ->
-                            response.bodyAsChannel().toInputStream().use { input ->
-                                val buffer = ByteArray(bufferSize)
-                                while (true) {
-                                    val count = input.read(buffer)
-                                    if (count < 0) break
-                                    written += count
-                                    if (written > limit || targetBaseDir.usableSpace < count + 1024 * 1024L) {
-                                        throw IOException("Download limit or disk space exceeded")
-                                    }
-                                    output.write(buffer, 0, count)
-                                    onProgress?.invoke(written, totalBytes)
+                            val body = response.bodyAsChannel()
+                            val buffer = ByteArray(bufferSize)
+                            while (true) {
+                                val count = body.readAvailable(buffer)
+                                if (count < 0) break
+                                written += count
+                                if (written > limit || targetBaseDir.usableSpace < count + 1024 * 1024L) {
+                                    throw IOException("Download limit or disk space exceeded")
                                 }
+                                output.write(buffer, 0, count)
+                                onProgress?.invoke(written, totalBytes)
                             }
                             output.flush()
                         }
@@ -679,7 +697,15 @@ object DownloadManager {
         songId: String,
         progress: Float?,
     ) = _downloadProgress.update {
-        if (progress == null) it - songId else it + (songId to progress.coerceIn(0f, 1f))
+        val shown = it[songId]
+        when {
+            progress == null -> it - songId
+
+            // FFmpeg reports every audio packet, and the UI shows whole percents.
+            shown != null && (progress * 100).toInt() == (shown * 100).toInt() -> it
+
+            else -> it + (songId to progress.coerceIn(0f, 1f))
+        }
     }
 
     private fun loadMetadata() {
@@ -712,6 +738,11 @@ object DownloadManager {
             _downloadedFiles.value = metadataStore.mutate(block).filter { isValidSongId(it.songId) }
         }
 
+    private fun putMetadata(entry: DownloadedFile) =
+        synchronized(metadataLock) {
+            _downloadedFiles.value = metadataStore.put(entry).filter { isValidSongId(it.songId) }
+        }
+
     private fun savePendingSongs(
         songs: Map<String, SongItem> = pendingSongs,
         retryingIds: Set<String> = emptySet(),
@@ -723,6 +754,28 @@ object DownloadManager {
         if (songs !== pendingSongs) {
             pendingSongs.clear()
             pendingSongs.putAll(songs)
+        }
+    }
+
+    /**
+     * Saves the queue once for all songs that end within the delay. A crash before that only repeats work: finished songs are
+     * already in the catalog, and a failed song gets another attempt.
+     */
+    private fun savePendingSongsLater() {
+        if (queueSaveJob?.isActive == true) return
+        queueSaveJob =
+            scope.launch {
+                delay(QUEUE_SAVE_DELAY)
+                synchronized(metadataLock) {
+                    queueSaveJob = null
+                    saveEndedSongs()
+                }
+            }
+    }
+
+    private fun saveEndedSongs() {
+        runCatching { savePendingSongs() }.onFailure {
+            AppLogger.error("DownloadManager", "Could not save the download queue", it)
         }
     }
 
@@ -746,14 +799,41 @@ object DownloadManager {
     private suspend fun resolvePlaybackResource(
         song: SongItem,
         refresh: Boolean,
-    ): PlaybackResource? {
-        val resolver = GlobalYouTubeRepository.streamResolver ?: return null
-        val hints =
-            song
-                .toContentHints()
-                .copy(wantVideo = false, playbackClientOverrideId = null, sabrFirst = false)
-                .withStreamCapabilities(allowHls = false, allowSabr = true, allowBoundedRange = true)
-        return resolver.resolveRemote(song.id, hints, playbackAudioQuality(), sourceSong = song, refresh = refresh)
+    ): PlaybackResource? =
+        GlobalYouTubeRepository.streamResolver
+            ?.resolveRemote(song.id, song.downloadHints(), playbackAudioQuality(), sourceSong = song, refresh = refresh)
+
+    private fun SongItem.downloadHints(): ContentHints =
+        toContentHints()
+            .copy(wantVideo = false, playbackClientOverrideId = null, sabrFirst = false)
+            .withStreamCapabilities(allowHls = false, allowSabr = true, allowBoundedRange = true)
+
+    /** Whether YouTube refused the stream of [resource]. The resolver then offers another client for this song. */
+    private suspend fun reportRejectedStream(
+        song: SongItem,
+        resource: PlaybackResource,
+        error: Exception,
+    ): Boolean {
+        when (PlaybackFailureClassifier.fromThrowable(error)) {
+            // downloadSabrAudio already reported it.
+            PlaybackFailureCategory.SABR_ATTESTATION -> {}
+
+            PlaybackFailureCategory.CDN_FORBIDDEN -> {
+                GlobalYouTubeRepository.streamResolver?.reportPlaybackFailure(
+                    resource.videoId,
+                    resource.clientName,
+                    HttpStatusCode.Forbidden.value,
+                    resource.profileId,
+                    song.downloadHints(),
+                    PlaybackFailureCategory.CDN_FORBIDDEN,
+                )
+            }
+
+            else -> {
+                return false
+            }
+        }
+        return true
     }
 
     private var playlistDownloadOwnershipRevision = 0L
@@ -790,7 +870,7 @@ object DownloadManager {
                             .filter(::isValidSongId)
                             .toSet()
                     val removed =
-                        withContext(Dispatchers.IO) {
+                        withContext(downloadDispatcher) {
                             synchronized(metadataLock) {
                                 coroutineContext.ensureActive()
                                 if (playlistDownloadOwnershipRevision != revision || DownloadedPlaylists.ids() != owners) {
@@ -865,20 +945,8 @@ object DownloadManager {
                                                     _downloadStates.value[song.id] != DownloadState.FAILED
                                             )
                                     )
-                            }.associateBy(SongItem::id)
-                    if (requests.isEmpty()) return@launch
-                    try {
-                        savePendingSongs(pendingSongs + requests, retryingIds = requests.keys)
-                    } catch (error: Exception) {
-                        pendingSongs.putAll(requests)
-                        requests.keys.forEach { updateState(it, DownloadState.FAILED) }
-                        _downloadTitles.update { it + requests.mapValues { (_, song) -> song.title } }
-                        if (stoppedDownloadIds.removeAll(requests.keys)) saveStoppedDownloadIds()
-                        AppLogger.error("DownloadManager", "Could not save download requests", error)
-                        return@launch
-                    }
-                    requests.keys.forEach { updateState(it, DownloadState.QUEUED) }
-                    requests.values.forEach(::download)
+                            }
+                    startDownloads(requests)
                 }
             }.invokeOnCompletion {
                 synchronized(metadataLock) { deferredDownloadBatches.remove(requestIds) }
@@ -887,265 +955,270 @@ object DownloadManager {
 
     internal fun isDownloadableSong(song: SongItem): Boolean = !song.isUnavailable && !song.isLocal && isValidSongId(song.id)
 
-    fun download(song: SongItem) {
-        if (!isDownloadableSong(song) || isDownloaded(song.id)) return
-        val job =
-            scope.launch(start = CoroutineStart.LAZY) {
-                var audioPath: String? = null
-                var thumbnailPath: String? = null
-                var failed = false
-                var published = false
-                try {
+    fun download(song: SongItem) = startDownloads(listOf(song))
+
+    /** Saves the queue once for all [songs]; the shared semaphore then runs them a few at a time. */
+    private fun startDownloads(songs: Collection<SongItem>) {
+        synchronized(metadataLock) {
+            if (released) return
+            val requests =
+                songs
+                    .filter { isDownloadableSong(it) && !isDownloaded(it.id) && !activeJobs.containsKey(it.id) }
+                    .associateBy(SongItem::id)
+            if (requests.isEmpty()) return
+            val states = _downloadStates.value
+            val startsSession = activeJobs.isEmpty() && states.values.none { it == DownloadState.FAILED }
+            val saved =
+                runCatching {
+                    if (requests.any { (id, song) -> pendingSongs[id] != song || states[id] != DownloadState.QUEUED }) {
+                        savePendingSongs(pendingSongs + requests, retryingIds = requests.keys)
+                    }
+                }.onFailure { AppLogger.error("DownloadManager", "Could not save download requests", it) }.isSuccess
+            if (stoppedDownloadIds.removeAll(requests.keys)) saveStoppedDownloadIds()
+            _downloadTitles.update { it + requests.mapValues { (_, song) -> song.title } }
+            val state = if (saved) DownloadState.QUEUED else DownloadState.FAILED
+            _downloadStates.update { it + requests.mapValues { state } }
+            if (!saved) {
+                pendingSongs.putAll(requests)
+                return
+            }
+            removedDownloadIds.removeAll(requests.keys)
+            if (startsSession) _sessionCompletedCount.value = 0
+            val jobs = requests.mapValues { (_, song) -> downloadJob(song) }
+            activeJobs.putAll(jobs)
+            jobs.values.forEach { it.start() }
+        }
+    }
+
+    private fun downloadJob(song: SongItem): Job =
+        scope.launch(start = CoroutineStart.LAZY) {
+            var audioPath: String? = null
+            var thumbnailPath: String? = null
+            var failed = false
+            var published = false
+            try {
+                downloadSemaphore.withPermit {
                     synchronized(metadataLock) {
                         loadMetadata()
                         if (isDownloaded(song.id)) return@launch
                     }
-                    downloadSemaphore.withPermit {
-                        updateState(song.id, DownloadState.DOWNLOADING)
-                        updateProgress(song.id, 0f)
+                    updateState(song.id, DownloadState.DOWNLOADING)
+                    updateProgress(song.id, 0f)
 
-                        var downloadedAudioPath: String? = null
-                        var downloadedResource: PlaybackResource? = null
-                        val maxRetries = 3
-                        var attempt = 0
+                    var downloadedAudioPath: String? = null
+                    var downloadedResource: PlaybackResource? = null
+                    val maxRetries = 3
+                    var attempt = 0
+                    val rejectedProfiles = mutableSetOf<String>()
 
-                        while (attempt < maxRetries && downloadedAudioPath == null) {
-                            awaitOfflineModeAllowsInternet()
-                            attempt++
-                            try {
-                                val resource =
-                                    resolvePlaybackResource(song, refresh = attempt > 1)
-                                        ?: throw IOException("Failed to resolve stream URL")
-                                downloadedResource = resource
-                                var lastProgressBytes = 0L
-                                val onProgress: (Long, Long?) -> Unit = { written, total ->
-                                    if (written - lastProgressBytes >= PROGRESS_STEP_BYTES || written == total) {
-                                        lastProgressBytes = written
-                                        if (total != null && total > 0) {
-                                            updateProgress(song.id, (written.toFloat() / total).coerceIn(0f, 1f) * 0.7f)
-                                        }
+                    while (attempt < maxRetries && downloadedAudioPath == null) {
+                        awaitOfflineModeAllowsInternet()
+                        attempt++
+                        downloadedResource = null
+                        try {
+                            val resource =
+                                resolvePlaybackResource(song, refresh = attempt > 1 || rejectedProfiles.isNotEmpty())
+                                    ?: throw IOException("Failed to resolve stream URL")
+                            downloadedResource = resource
+                            var lastProgressBytes = 0L
+                            val onProgress: (Long, Long?) -> Unit = { written, total ->
+                                if (written - lastProgressBytes >= PROGRESS_STEP_BYTES || written == total) {
+                                    lastProgressBytes = written
+                                    if (total != null && total > 0) {
+                                        updateProgress(song.id, (written.toFloat() / total).coerceIn(0f, 1f) * 0.7f)
                                     }
                                 }
-                                val cachedSource = fileInDownloadDir("${song.id}.source.${System.nanoTime()}.tmp")
-                                downloadedAudioPath =
-                                    if (SongCacheManager.copyCachedAudio(resource, cachedSource)) {
-                                        cachedSource.absolutePath
-                                    } else if (resource.isSabr) {
-                                        val source = fileInDownloadDir("${song.id}.source.${System.nanoTime()}.tmp")
-                                        downloadSabrAudio(resource, source, onProgress = onProgress)
-                                        source.absolutePath
-                                    } else {
-                                        if (!resource.isDirectFile) throw IOException("Unsupported download transport")
-                                        downloadUrl(
-                                            resource.url,
-                                            "${song.id}.source",
-                                            false,
-                                            resource.headers,
-                                            onProgress,
-                                            expectedFailureStatusCodes =
-                                                RETRYABLE_STREAM_FAILURE_STATUS_CODES.takeIf { attempt < maxRetries }.orEmpty(),
-                                        )
-                                    }
-                            } catch (e: CancellationException) {
+                            }
+                            val cachedSource = fileInDownloadDir("${song.id}.source.${System.nanoTime()}.tmp")
+                            downloadedAudioPath =
+                                if (SongCacheManager.copyCachedAudio(resource, cachedSource)) {
+                                    cachedSource.absolutePath
+                                } else if (resource.isSabr) {
+                                    val source = fileInDownloadDir("${song.id}.source.${System.nanoTime()}.tmp")
+                                    downloadSabrAudio(resource, source, onProgress = onProgress)
+                                    source.absolutePath
+                                } else {
+                                    if (!resource.isDirectFile) throw IOException("Unsupported download transport")
+                                    downloadUrl(
+                                        resource.url,
+                                        "${song.id}.source",
+                                        false,
+                                        resource.headers,
+                                        onProgress,
+                                        expectedFailureStatusCodes =
+                                            RETRYABLE_STREAM_FAILURE_STATUS_CODES.takeIf { attempt < maxRetries }.orEmpty(),
+                                    )
+                                }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            // Offline mode ended the transfer, so it starts over once the internet is allowed again.
+                            if (PlaybackNetworkStateStore.blocked.value) {
+                                attempt = 0
+                                continue
+                            }
+                            // Every other song would fail as well, so hold the queue instead of marking them all as failed.
+                            if (e is AudioRateLimitedException || e.isYouTubeRefusingNetwork()) {
+                                attempt = 0
+                                delay(REFUSED_NETWORK_RETRY_DELAY)
+                                continue
+                            }
+                            val resource = downloadedResource
+                            if (resource != null && reportRejectedStream(song, resource, e) && rejectedProfiles.add(resource.profileId)) {
+                                // Each client gets its own try, so the attempts only run out once no other client is left.
+                                attempt--
+                            }
+                            if (attempt >= maxRetries) {
                                 throw e
-                            } catch (e: Exception) {
-                                // Offline mode ended the transfer, so it starts over once the internet is allowed again.
-                                if (PlaybackNetworkStateStore.blocked.value) {
-                                    attempt = 0
-                                    continue
-                                }
-                                if (attempt >= maxRetries) {
-                                    throw e
-                                }
-                                delay((1000L * attempt).milliseconds)
                             }
+                            delay((1000L * attempt.coerceAtLeast(1)).milliseconds)
                         }
+                    }
 
-                        audioPath = downloadedAudioPath
-                            ?: throw IOException("Failed to download audio after $maxRetries attempts")
-                        val sourceFile =
-                            safePersistedFile(audioPath) ?: throw IOException("Downloaded source file is unavailable")
-                        val onConvertProgress: (Float) -> Unit = { progress ->
-                            coroutineContext.ensureActive()
-                            updateProgress(song.id, 0.7f + progress * 0.29f)
-                        }
-                        val copied =
-                            try {
-                                AudioDownloadTranscoder.streamCopy(
-                                    sourceFile,
-                                    song,
-                                    { reserveAudioDestination(song, it) },
-                                    onConvertProgress,
-                                )
-                            } catch (e: CancellationException) {
-                                throw e
-                            } catch (e: Exception) {
-                                AppLogger.error("DownloadManager", "Stream copy failed for ${song.id}, transcoding instead", e)
-                                null
-                            }
-                        val storedMimeType =
-                            if (copied != null) {
-                                audioPath = copied.file.absolutePath
-                                copied.mimeType
-                            } else {
-                                val destination = reserveAudioDestination(song, "m4a")
-                                try {
-                                    transcodeSemaphore.withPermit {
-                                        AudioDownloadTranscoder.transcodeToM4a(sourceFile, destination, song, onConvertProgress)
-                                    }
-                                    audioPath = destination.absolutePath
-                                } catch (e: Throwable) {
-                                    destination.delete()
-                                    throw e
-                                }
-                                "audio/mp4"
-                            }
-                        val _ = runCatching { Files.deleteIfExists(sourceFile.toPath()) }
-
-                        database?.let { db -> db.withDatabaseTransaction { db.dao().upsertHistorySong(song) } }
-                        val entry =
-                            DownloadedFile(
-                                songId = song.id,
-                                title = song.title,
-                                artist = song.artists.joinToString(", ") { it.name },
-                                thumbnailUrl = song.thumbnail,
-                                audioFilePath = audioPath,
-                                thumbnailFilePath = null,
-                                duration = song.duration,
-                                downloadDate = System.currentTimeMillis(),
-                                album = song.album?.name,
-                                year = song.year,
-                                sourceUrl = "https://music.youtube.com/watch?v=${song.id}",
-                                mimeType = storedMimeType,
-                                explicitness = song.artworkExplicitness,
-                                loudnessDb = downloadedResource?.loudnessDb,
-                                perceptualLoudnessDb = downloadedResource?.perceptualLoudnessDb,
+                    audioPath = downloadedAudioPath
+                        ?: throw IOException("Failed to download audio after $maxRetries attempts")
+                    val sourceFile =
+                        safePersistedFile(audioPath) ?: throw IOException("Downloaded source file is unavailable")
+                    val onConvertProgress: (Float) -> Unit = { progress ->
+                        coroutineContext.ensureActive()
+                        updateProgress(song.id, 0.7f + progress * 0.29f)
+                    }
+                    val copied =
+                        try {
+                            AudioDownloadTranscoder.streamCopy(
+                                sourceFile,
+                                song,
+                                { reserveAudioDestination(song, it) },
+                                onConvertProgress,
                             )
-                        synchronized(metadataLock) {
-                            if (activeJobs[song.id] !== coroutineContext[Job]) throw CancellationException("Download removed")
-                            mutateMetadata { files ->
-                                files.removeAll { it.songId == entry.songId }
-                                files.add(entry)
-                            }
-                            published = true
-                            updateProgress(song.id, 1f)
-                            updateState(song.id, DownloadState.DOWNLOADED)
-                            _sessionCompletedCount.update { it + 1 }
-                            runCatching { savePendingSongs(pendingSongs - song.id) }.onFailure {
-                                AppLogger.error("DownloadManager", "Could not remove completed download from queue", it)
-                            }
-                            pendingSongs.remove(song.id)
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            AppLogger.error("DownloadManager", "Stream copy failed for ${song.id}, transcoding instead", e)
+                            null
                         }
+                    val storedMimeType =
+                        if (copied != null) {
+                            audioPath = copied.file.absolutePath
+                            copied.mimeType
+                        } else {
+                            val destination = reserveAudioDestination(song, "m4a")
+                            try {
+                                transcodeSemaphore.withPermit {
+                                    AudioDownloadTranscoder.transcodeToM4a(sourceFile, destination, song, onConvertProgress)
+                                }
+                                audioPath = destination.absolutePath
+                            } catch (e: Throwable) {
+                                destination.delete()
+                                throw e
+                            }
+                            "audio/mp4"
+                        }
+                    val _ = runCatching { Files.deleteIfExists(sourceFile.toPath()) }
 
-                        val targetSongId = song.id
-                        val targetSongThumbnail = song.thumbnail
+                    database?.let { db -> db.withDatabaseTransaction { db.dao().upsertHistorySong(song) } }
+                    val entry =
+                        DownloadedFile(
+                            songId = song.id,
+                            title = song.title,
+                            artist = song.artists.joinToString(", ") { it.name },
+                            thumbnailUrl = song.thumbnail,
+                            audioFilePath = audioPath,
+                            thumbnailFilePath = null,
+                            duration = song.duration,
+                            downloadDate = System.currentTimeMillis(),
+                            album = song.album?.name,
+                            year = song.year,
+                            sourceUrl = "https://music.youtube.com/watch?v=${song.id}",
+                            mimeType = storedMimeType,
+                            explicitness = song.artworkExplicitness,
+                            loudnessDb = downloadedResource?.loudnessDb,
+                            perceptualLoudnessDb = downloadedResource?.perceptualLoudnessDb,
+                        )
+                    synchronized(metadataLock) {
+                        if (activeJobs[song.id] !== coroutineContext[Job]) throw CancellationException("Download removed")
+                        putMetadata(entry)
+                        published = true
+                        updateProgress(song.id, 1f)
+                        updateState(song.id, DownloadState.DOWNLOADED)
+                        _sessionCompletedCount.update { it + 1 }
+                        pendingSongs.remove(song.id)
+                        savePendingSongsLater()
+                    }
 
-                        val enrichmentJob =
-                            scope.launch(start = CoroutineStart.LAZY) {
-                                var downloadedThumbPath: String? = null
-                                try {
-                                    enrichmentSemaphore.withPermit {
-                                        downloadedThumbPath =
-                                            targetSongThumbnail?.takeIf { it.isNotBlank() }?.let { url ->
-                                                try {
-                                                    downloadUrl(url, "$targetSongId-thumb", true)
-                                                } catch (e: CancellationException) {
-                                                    throw e
-                                                } catch (_: Exception) {
-                                                    null
-                                                }
-                                            }
-                                    }
-                                    coroutineContext.ensureActive()
-                                    if (downloadedThumbPath != null) {
-                                        var saved = false
-                                        synchronized(metadataLock) {
-                                            if (enrichmentJobs[targetSongId] === coroutineContext[Job]) {
-                                                mutateMetadata { files ->
-                                                    val index = files.indexOfFirst { it.songId == targetSongId }
-                                                    if (index >= 0) {
-                                                        files[index] =
-                                                            files[index].copy(thumbnailFilePath = downloadedThumbPath)
-                                                        saved = true
-                                                    }
-                                                }
-                                            }
-                                            if (saved) {
-                                                downloadedThumbPath = null
+                    val targetSongId = song.id
+                    val targetSongThumbnail = song.thumbnail
+
+                    val enrichmentJob =
+                        scope.launch(start = CoroutineStart.LAZY) {
+                            var downloadedThumbPath: String? = null
+                            try {
+                                enrichmentSemaphore.withPermit {
+                                    downloadedThumbPath =
+                                        targetSongThumbnail?.takeIf { it.isNotBlank() }?.let { url ->
+                                            try {
+                                                downloadUrl(url, "$targetSongId-thumb", true)
+                                            } catch (e: CancellationException) {
+                                                throw e
+                                            } catch (_: Exception) {
+                                                null
                                             }
                                         }
+                                }
+                                coroutineContext.ensureActive()
+                                if (downloadedThumbPath != null) {
+                                    var saved = false
+                                    synchronized(metadataLock) {
+                                        if (enrichmentJobs[targetSongId] === coroutineContext[Job]) {
+                                            getDownloadMetadata(targetSongId)?.let {
+                                                putMetadata(it.copy(thumbnailFilePath = downloadedThumbPath))
+                                                saved = true
+                                            }
+                                        }
+                                        if (saved) {
+                                            downloadedThumbPath = null
+                                        }
                                     }
-                                    if (enrichmentJobs[targetSongId] !== coroutineContext[Job]) return@launch
-                                } catch (e: IOException) {
-                                    AppLogger.warning("DownloadManager", "Could not save optional download artwork metadata", e)
-                                } finally {
-                                    downloadedThumbPath?.let { safePersistedFile(it)?.delete() }
-                                    enrichmentJobs.remove(targetSongId, coroutineContext[Job])
                                 }
-                            }
-                        synchronized(metadataLock) {
-                            if (activeJobs[song.id] === coroutineContext[Job]) {
-                                enrichmentJobs.put(targetSongId, enrichmentJob)?.cancel()
-                                enrichmentJob.start()
-                            } else {
-                                enrichmentJob.cancel()
+                                if (enrichmentJobs[targetSongId] !== coroutineContext[Job]) return@launch
+                            } catch (e: IOException) {
+                                AppLogger.warning("DownloadManager", "Could not save optional download artwork metadata", e)
+                            } finally {
+                                downloadedThumbPath?.let { safePersistedFile(it)?.delete() }
+                                enrichmentJobs.remove(targetSongId, coroutineContext[Job])
                             }
                         }
-                    }
-                    lyricsEnricher.enqueue(song)
-                } catch (e: CancellationException) {
-                    if (!published) audioPath?.let { safePersistedFile(it)?.delete() }
-                    thumbnailPath?.let { safePersistedFile(it)?.delete() }
-                    throw e
-                } catch (e: Exception) {
-                    if (!published) audioPath?.let { safePersistedFile(it)?.delete() }
-                    thumbnailPath?.let { safePersistedFile(it)?.delete() }
-                    failed = !published
-                    println("[DownloadManager] Download failed for ${song.id}: ${e.message}")
-                } finally {
                     synchronized(metadataLock) {
-                        if (activeJobs.remove(song.id, coroutineContext[Job])) {
-                            updateProgress(song.id, null)
-                            if (failed && !isDownloaded(song.id)) {
-                                updateState(song.id, DownloadState.FAILED)
-                                runCatching { savePendingSongs() }.onFailure {
-                                    AppLogger.error("DownloadManager", "Could not save failed download for retry", it)
-                                }
-                            }
+                        if (activeJobs[song.id] === coroutineContext[Job]) {
+                            enrichmentJobs.put(targetSongId, enrichmentJob)?.cancel()
+                            enrichmentJob.start()
+                        } else {
+                            enrichmentJob.cancel()
+                        }
+                    }
+                }
+                lyricsEnricher.enqueue(song)
+            } catch (e: CancellationException) {
+                if (!published) audioPath?.let { safePersistedFile(it)?.delete() }
+                thumbnailPath?.let { safePersistedFile(it)?.delete() }
+                throw e
+            } catch (e: Exception) {
+                if (!published) audioPath?.let { safePersistedFile(it)?.delete() }
+                thumbnailPath?.let { safePersistedFile(it)?.delete() }
+                failed = !published
+                println("[DownloadManager] Download failed for ${song.id}: ${e.message}")
+            } finally {
+                synchronized(metadataLock) {
+                    if (activeJobs.remove(song.id, coroutineContext[Job])) {
+                        updateProgress(song.id, null)
+                        if (failed && !isDownloaded(song.id)) {
+                            updateState(song.id, DownloadState.FAILED)
+                            savePendingSongsLater()
                         }
                     }
                 }
             }
-        synchronized(metadataLock) {
-            val startsSession = activeJobs.isEmpty() && _downloadStates.value.values.none { it == DownloadState.FAILED }
-            if (released || isDownloaded(song.id) || activeJobs.containsKey(song.id)) {
-                job.cancel()
-                return
-            }
-            try {
-                if (pendingSongs[song.id] != song || _downloadStates.value[song.id] != DownloadState.QUEUED) {
-                    savePendingSongs(pendingSongs + (song.id to song), retryingIds = setOf(song.id))
-                }
-            } catch (error: Exception) {
-                job.cancel()
-                pendingSongs[song.id] = song
-                if (stoppedDownloadIds.remove(song.id)) saveStoppedDownloadIds()
-                updateState(song.id, DownloadState.FAILED)
-                _downloadTitles.update { it + (song.id to song.title) }
-                AppLogger.error("DownloadManager", "Could not save download request", error)
-                return
-            }
-            removedDownloadIds.remove(song.id)
-            if (stoppedDownloadIds.remove(song.id)) saveStoppedDownloadIds()
-            activeJobs[song.id] = job
-            if (startsSession) {
-                _sessionCompletedCount.value = 0
-            }
-            updateState(song.id, DownloadState.QUEUED)
-            _downloadTitles.update { it + (song.id to song.title) }
-            job.start()
         }
-    }
 
     fun retryFailedDownload(songId: String) {
         synchronized(metadataLock) {
@@ -1155,19 +1228,38 @@ object DownloadManager {
         }
     }
 
+    fun retryAllFailedDownloads() {
+        // Off the UI thread, because this saves the queue. It keeps the completed count.
+        scope.launch {
+            synchronized(metadataLock) {
+                startDownloads(pendingSongs.filterKeys { _downloadStates.value[it] == DownloadState.FAILED }.values)
+            }
+        }
+    }
+
     fun dismissFailedDownload(songId: String) {
         synchronized(metadataLock) {
             if (_downloadStates.value[songId] != DownloadState.FAILED) return
-            runCatching { savePendingSongs(pendingSongs - songId) }.onFailure {
-                AppLogger.error("DownloadManager", "Could not dismiss failed download", it)
-                return
-            }
+            pendingSongs.remove(songId)
+            savePendingSongsLater()
             downloadRemovalRevisions[songId] = ++downloadRemovalRevision
             if (stoppedDownloadIds.add(songId)) saveStoppedDownloadIds()
             _downloadStates.update { it - songId }
             _downloadTitles.update { it - songId }
         }
     }
+
+    /** Drops the queued and running downloads among [songIds]. One that finishes before this gets the lock stays. */
+    internal suspend fun cancelDownloadsAndAwait(songIds: Collection<String>) =
+        withContext(downloadDispatcher) {
+            synchronized(metadataLock) {
+                val unfinished =
+                    songIds.filterTo(mutableSetOf()) {
+                        _downloadStates.value[it] == DownloadState.QUEUED || _downloadStates.value[it] == DownloadState.DOWNLOADING
+                    }
+                if (unfinished.isNotEmpty()) deleteStoredDownloads(unfinished)
+            }
+        }
 
     fun deleteDownload(songId: String) = deleteDownloads(listOf(songId))
 
@@ -1186,7 +1278,7 @@ object DownloadManager {
     internal suspend fun deleteDownloadsAndAwait(songIds: Collection<String>) {
         val ids = songIds.filter(::isValidSongId).toSet()
         if (ids.isEmpty()) return
-        withContext(Dispatchers.IO) { deleteStoredDownloads(ids) }
+        withContext(downloadDispatcher) { deleteStoredDownloads(ids) }
     }
 
     private fun deleteStoredDownloads(ids: Set<String>) {
@@ -1258,6 +1350,10 @@ object DownloadManager {
             released = true
             activeJobs.values.forEach { it.cancel() }
             activeJobs.clear()
+            if (queueSaveJob?.isActive == true) saveEndedSongs()
+            runCatching { metadataStore.compact() }.onFailure {
+                AppLogger.error("DownloadManager", "Could not compact the download catalog", it)
+            }
         }
         enrichmentJobs.values.forEach { it.cancel() }
         enrichmentJobs.clear()
@@ -1267,6 +1363,8 @@ object DownloadManager {
 
     private const val MAX_AUDIO_BASE_NAME_BYTES = 180
     private const val MAX_FILE_NAME_ATTEMPTS = 10_000
+    private val QUEUE_SAVE_DELAY = 10.seconds
+    private val REFUSED_NETWORK_RETRY_DELAY = 15.seconds
     private val WINDOWS_RESERVED_FILE_NAME = Regex("(?i)^(CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9])(?:\\..*)?$")
 }
 

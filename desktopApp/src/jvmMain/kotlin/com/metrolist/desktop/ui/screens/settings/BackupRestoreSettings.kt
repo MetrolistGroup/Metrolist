@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -887,7 +886,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 if (automaticBackups.isEmpty()) {
                     Text(stringResource(Res.string.automatic_backup_restore_empty))
                 } else {
-                    LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
+                    DragScrollableColumn(modifier = Modifier.heightIn(max = 320.dp)) {
                         items(automaticBackups) { file ->
                             TextButton(
                                 modifier = Modifier.fillMaxWidth(),

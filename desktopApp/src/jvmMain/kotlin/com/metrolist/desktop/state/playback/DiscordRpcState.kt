@@ -185,6 +185,7 @@ object DiscordRpcState {
                 basicBtn1Label = labels.button1,
                 basicBtn2Label = labels.button2,
                 unknownAlbum = labels.unknownAlbum,
+                playlistName = PlayerState.discordPlaylistName(),
             )
 
         DiscordRpcManager.setActivity(

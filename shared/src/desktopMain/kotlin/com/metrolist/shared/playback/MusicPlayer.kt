@@ -21,9 +21,9 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.Frame
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
+import com.metrolist.shared.playback.ffmpeg.audioOutputDeviceReconnects
 import com.metrolist.shared.playback.ffmpeg.directMediaHttpClient
 import com.metrolist.shared.playback.ffmpeg.isAudioOutputUnavailable
-import com.metrolist.shared.playback.playbackFailureCategoryFromSabr
 import com.metrolist.shared.playback.sponsorblock.SponsorBlockClient
 import com.metrolist.shared.playback.sponsorblock.SponsorBlockSegment
 import com.metrolist.shared.playback.sponsorblock.canSkipPodcastSegments
@@ -55,6 +55,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -63,6 +64,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -283,8 +285,8 @@ class MusicPlayer(
     @Volatile
     private var audioOutputEnabled = true
 
-    @Volatile
-    private var preferredDevice: Any? = null
+    private val preferredDeviceState = MutableStateFlow<String?>(null)
+    private val preferredDevice get() = preferredDeviceState.value
 
     var videoFrameListener: ((Any) -> Unit)? = null
         @Suppress("UNCHECKED_CAST")
@@ -320,6 +322,11 @@ class MusicPlayer(
     val isPlaying: StateFlow<Boolean> = _isPlaying.asStateFlow()
     private val _isStalled = MutableStateFlow(false)
     val isStalled: StateFlow<Boolean> = _isStalled.asStateFlow()
+
+    /** Whether the listener hears the song. [isPlaying] stays true while a stalled stream leaves the output empty. */
+    val isAudible: Boolean get() = isPlaying.value && !isStalled.value
+    val audibleChanges: Flow<Boolean> =
+        combine(isPlaying, isStalled) { playing, stalled -> playing && !stalled }.distinctUntilChanged()
 
     @Volatile
     private var pendingPlaybackIntent: Boolean? = null
@@ -447,10 +454,11 @@ class MusicPlayer(
         nowMs: Long,
         resource: PlaybackResource?,
         positionMs: Long,
+        duringRecovery: Boolean,
     ): PlaybackRecoveryDecision? =
         synchronized(playerLock) {
             if (currentPlaybackInstanceId != playbackInstanceId) return@synchronized null
-            recoveryStates.getOrPut(audioPlayer) { RecoveryState() }.decide(category, nowMs, resource, positionMs)
+            recoveryStates.getOrPut(audioPlayer) { RecoveryState() }.decide(category, nowMs, resource, positionMs, duringRecovery)
         }
 
     fun consumeRecoveryRequest(playbackInstanceId: Long): PlaybackRecoveryBudget? =
@@ -501,6 +509,20 @@ class MusicPlayer(
         scope.launch {
             snapshotFlow { settings.audioNormalization to settings.loudnessLevel }
                 .collectLatest { synchronized(playerLock) { applyPlaybackGains() } }
+        }
+
+        scope.launch {
+            preferredDeviceState.collectLatest { device ->
+                if (device == null) return@collectLatest
+                audioOutputDeviceReconnects(device).collect {
+                    finishFadingOut()
+                    synchronized(playerLock) {
+                        audioPlayer.reopenOutput()
+                        nextPlayer?.reopenOutput()
+                        warmingCandidates.forEach(AudioPlayer::reopenOutput)
+                    }
+                }
+            }
         }
 
         scope.launch {
@@ -637,10 +659,9 @@ class MusicPlayer(
                                         playbackInstanceId = currentPlaybackInstanceId,
                                         positionMs = position,
                                         durationMs = duration,
-                                        expectProgress =
-                                            playbackPlayer.needsProgressSampling &&
-                                                activeDirectRenewals[playbackPlayer] == null,
+                                        expectProgress = playbackPlayer.needsProgressSampling,
                                         nowMs = nowMs,
+                                        deferTimeout = activeDirectRenewals[playbackPlayer] != null,
                                     )
                                 ) {
                                     stalledPlayer = playbackPlayer
@@ -1439,6 +1460,7 @@ class MusicPlayer(
             _playbackSpeed.value = playback.speed
             playback.pitch?.let { _playbackPitch.value = it }
             _isPlaying.value = playback.playing && playback.ready
+            _isStalled.value = false
         }
     }
 
@@ -1791,11 +1813,12 @@ class MusicPlayer(
         )
     }
 
-    fun setPreferredDevice(device: Any?) {
+    fun setPreferredDevice(device: String?) {
+        if (preferredDevice == device) return
         // A device switch reopens output streams, so the tail stops instead of moving with it.
         finishFadingOut()
         synchronized(playerLock) {
-            preferredDevice = device
+            preferredDeviceState.value = device
             audioPlayer.setPreferredDevice(device)
             nextPlayer?.setPreferredDevice(device)
             warmingCandidates.forEach { it.setPreferredDevice(device) }
@@ -2673,7 +2696,7 @@ class MusicPlayer(
                                         }
 
                                         AudioPlayerFailureSource.STREAM -> {
-                                            error.findSabrProtocolException()?.kind?.let(::playbackFailureCategoryFromSabr)
+                                            error.findSabrProtocolException()?.playbackFailureCategory()
                                                 ?: PlaybackFailureClassifier.fromThrowable(error)
                                         }
 
@@ -2838,7 +2861,7 @@ class MusicPlayer(
                     if (recoveryStates[owner] !== recoveryState) return@renewal null
                     if (recoveryState.candidateAdmissionClosed && owner !== audioPlayer) return@renewal null
                     val previous = recoveryState.budget
-                    val decision = recoveryState.decide(category, nowMs, current, positionMs)
+                    val decision = recoveryState.decide(category, nowMs, current, positionMs, duringRecovery = false)
                     if (decision.action == PlaybackRecoveryAction.NONE) return@renewal null
                     val reserved = decision.budget.consumeRequest()
                     recoveryState.budget = reserved
@@ -2969,6 +2992,7 @@ class MusicPlayer(
             expectedDurationMs = bootstrap.durationMs,
             streamFactory = { initialPlayerTimeMs, playbackPositionMs ->
                 sabrAudioPlaybackChunks(
+                    partialSegments = true,
                     httpClient = GlobalYouTube.client,
                     bootstrap = bootstrap,
                     tokenSupplier = sabrTokenSupplier,
@@ -2988,6 +3012,7 @@ class MusicPlayer(
             mediaSize = bootstrap.selectedVideoContentLengthBytes ?: resource.videoContentLengthBytes,
             streamFactory = { initialPlayerTimeMs, playbackPositionMs ->
                 sabrVideoPlaybackChunks(
+                    partialSegments = true,
                     httpClient = GlobalYouTube.client,
                     bootstrap = bootstrap,
                     playbackPositionMs = playbackPositionMs,
@@ -3029,11 +3054,12 @@ class MusicPlayer(
             nowMs: Long,
             resource: PlaybackResource?,
             positionMs: Long,
+            duringRecovery: Boolean,
         ): PlaybackRecoveryDecision =
             PlaybackRecoveryPolicy
                 .decide(
                     category,
-                    (budget ?: PlaybackRecoveryBudget.starting(nowMs)).forPlaybackFailure(positionMs, nowMs, category),
+                    (budget ?: PlaybackRecoveryBudget.starting(nowMs)).forPlaybackFailure(positionMs, nowMs, category, duringRecovery),
                     nowMs,
                     resource,
                     positionMs,

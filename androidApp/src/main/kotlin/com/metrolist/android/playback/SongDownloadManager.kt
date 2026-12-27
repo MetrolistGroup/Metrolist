@@ -950,7 +950,8 @@ internal fun downloadFailureCode(error: Throwable): DownloadFailureCode {
 
         causes.any {
             it is SocketException || it is SocketTimeoutException || it is UnknownHostException ||
-                it is HttpRequestTimeoutException || it is TimeoutCancellationException
+                it is HttpRequestTimeoutException || it is TimeoutCancellationException ||
+                (it is StreamResolveException && it.reason == StreamResolveException.Reason.NETWORK)
         } -> DownloadFailureCode.NETWORK
 
         causes.any {

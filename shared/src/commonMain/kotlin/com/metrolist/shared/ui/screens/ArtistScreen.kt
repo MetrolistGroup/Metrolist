@@ -121,6 +121,7 @@ import androidx.compose.ui.unit.sp
 import com.metrolist.shared.constants.CarouselItemCornerRadius
 import com.metrolist.shared.constants.CarouselItemSize
 import com.metrolist.shared.constants.CarouselItemSpacing
+import com.metrolist.shared.db.entities.ArtistEntity
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.artist_about_title
@@ -200,6 +201,7 @@ import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.ui.utils.measureAtLookaheadSize
 import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import com.metrolist.shared.ui.utils.turn
 import com.metrolist.shared.utils.formatDuration
@@ -307,7 +309,7 @@ fun ArtistScreen(
                 headerWindowInsets = headerWindowInsets,
                 isSubscribed = isSubscribed,
                 subscribeSuccessCount = subscribeSuccessCount,
-                showSubscribe = showSubscribe,
+                showSubscribe = showSubscribe && !ArtistEntity.isUnlinkedId(artistId),
                 onSubscribeClick = onSubscribeClick,
                 onUnblockClick = onUnblockClick,
                 description = description,
@@ -1285,7 +1287,7 @@ private fun ArtistHeader(
                     } else {
                         ButtonGroup(
                             overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
-                            modifier = Modifier.weight(1f, fill = false),
+                            modifier = Modifier.weight(1f, fill = false).measureAtLookaheadSize(),
                             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {

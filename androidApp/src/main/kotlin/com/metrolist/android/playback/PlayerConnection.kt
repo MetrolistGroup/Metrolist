@@ -25,6 +25,7 @@ import com.metrolist.shared.deviceconnect.DeviceConnectManager
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error_unknown
 import com.metrolist.shared.generated.resources.playlist_unavailable
+import com.metrolist.shared.model.QueuePlaylist
 import com.metrolist.shared.model.RadioQueueChip
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
@@ -45,6 +46,8 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.isRecommendedQueueSource
+import com.metrolist.shared.playback.queuePlaylist
+import com.metrolist.shared.playback.randomShuffleStartIndex
 import com.metrolist.shared.playback.shouldPlayAfterSongChange
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.ResumeOnOpenMode
@@ -301,6 +304,14 @@ class PlayerConnection(
             queue.copy(hasQueueContinuation = page?.hasMore == true)
         }.stateIn(scope, SharingStarted.Eagerly, _queueState.value)
 
+    /** The queue as the player has it now. [queueState] follows a moment later. */
+    val liveQueueState: MusicQueueState
+        get() =
+            musicService
+                ?.player
+                ?.queueState
+                ?.value ?: queueState.value
+
     private val _currentMediaItemIndex = MutableStateFlow(-1)
     override val currentMediaItemIndex: StateFlow<Int> = _currentMediaItemIndex.asStateFlow()
 
@@ -314,6 +325,9 @@ class PlayerConnection(
 
     private val _queueTitle = MutableStateFlow<String?>(null)
     override val queueTitle: StateFlow<String?> = _queueTitle.asStateFlow()
+
+    private val _discordPlaylistName = MutableStateFlow<String?>(null)
+    val discordPlaylistName: StateFlow<String?> = _discordPlaylistName.asStateFlow()
 
     private val _queueChips = MutableStateFlow<List<RadioQueueChip>>(emptyList())
     override val queueChips: StateFlow<List<RadioQueueChip>> = _queueChips.asStateFlow()
@@ -738,6 +752,9 @@ class PlayerConnection(
             service.queueTitle.collect { _queueTitle.value = it }
         }
         scope.launch {
+            service.discordPlaylistName.collect { _discordPlaylistName.value = it }
+        }
+        scope.launch {
             service.queueChips.collect { _queueChips.value = it }
         }
         scope.launch {
@@ -943,10 +960,11 @@ class PlayerConnection(
 
     fun queuePlaylist(
         playlistId: String,
+        title: String,
         playNext: Boolean,
     ) = queueCollection(playNext) {
         GlobalYouTubeRepository.instance.run {
-            completePlaylistPage(getPlaylistPlaybackPage(playlistId), applyContentFilters = false).songs.fromPlaylist(playlistId)
+            completePlaylistPage(getPlaylistPlaybackPage(playlistId), applyContentFilters = false).songs.fromPlaylist(playlistId, title)
         }
     }
 
@@ -1005,7 +1023,7 @@ class PlayerConnection(
                             ?.songs
                             ?.let(::playableQueueSongs)
                             .orEmpty()
-                            .fromPlaylist(playlistId)
+                            .fromPlaylist(playlistId?.let { queuePlaylist(it, title) })
                     if (songs.isEmpty()) {
                         Toast.makeText(context, getString(Res.string.playlist_unavailable), Toast.LENGTH_SHORT).show()
                     } else if (shuffle) {
@@ -1040,10 +1058,10 @@ class PlayerConnection(
         songsOnly: Boolean = false,
     ) {
         val playableSongs = playableQueueSongs(songs)
-        if (playableSongs.isEmpty()) return
+        val startIndex = playableSongs.randomShuffleStartIndex(_currentSong.value?.id) ?: return
         playQueue(
             playableSongs,
-            playableSongs.indices.random(),
+            startIndex,
             queueTitle,
             finite,
             shuffleModeEnabled = true,
@@ -1110,7 +1128,7 @@ class PlayerConnection(
             playConnectedQueue(
                 generation,
                 songs,
-                startIndex = if (shuffle) songs.indices.random() else 0,
+                startIndex = songs.randomShuffleStartIndex(_currentSong.value?.id).takeIf { shuffle } ?: 0,
                 queueTitle = null,
                 finite = true,
                 shuffleModeEnabled = shuffle,
@@ -1153,7 +1171,7 @@ class PlayerConnection(
                             playlistRequestJob = null
                             val additions = playableQueueSongs(complete.songs.drop(playlistPage.songs.size))
                             playQueue(
-                                songs + additions.fromPlaylist(songs.firstOrNull()?.queuePlaylistId),
+                                songs + additions.fromPlaylist(songs.firstOrNull()?.queuePlaylist),
                                 startIndex,
                                 queueTitle,
                                 finite,
@@ -1688,7 +1706,7 @@ class PlayerConnection(
         val index = queueEntryIndex(state, entryKey) ?: return
         val song = state.entries[index].song
         if (song.queueSourceTitle.isRecommendedQueueSource() && index > state.currentIndex) {
-            promoteRecommendation(state, state.entries[index], playNext = false, playlistId = song.queuePlaylistId)
+            promoteRecommendation(state, state.entries[index], playNext = false, playlist = song.queuePlaylist)
         } else {
             addToQueue(song)
         }
@@ -1698,7 +1716,7 @@ class PlayerConnection(
         state: MusicQueueState,
         entry: MusicQueueEntry,
         playNext: Boolean,
-        playlistId: String?,
+        playlist: QueuePlaylist?,
     ) {
         val targetIndex =
             if (playNext) {
@@ -1710,7 +1728,7 @@ class PlayerConnection(
         moveQueueEntry(
             entry.key,
             state.entries[targetIndex].key,
-            entry.song.copy(queueSourceTitle = QUEUE_SOURCE_ADDED_MANUALLY, queuePlaylistId = playlistId),
+            entry.song.copy(queueSourceTitle = QUEUE_SOURCE_ADDED_MANUALLY, queuePlaylist = playlist),
         )
     }
 
@@ -1782,7 +1800,7 @@ class PlayerConnection(
                                 entry.song.queueSourceTitle.isRecommendedQueueSource()
                         }?.value
                 if (existingEntry != null) {
-                    promoteRecommendation(state, existingEntry, playNext, song.queuePlaylistId)
+                    promoteRecommendation(state, existingEntry, playNext, song.queuePlaylist)
                 } else {
                     service.addToQueue(listOf(song), playNext)
                 }

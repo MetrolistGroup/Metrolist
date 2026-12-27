@@ -60,7 +60,15 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
                     .flatMap { dao.albumEntitiesByIds(it) }
                     .associateBy { it.id }
                     .toMutableMap()
+            // Credits without a channel only fill empty positions, so edited, imported and history credits stay as they are.
+            val creditPositions =
+                items
+                    .filterIsInstance<SongItem>()
+                    .filter { song -> (song.canonicalArtists ?: song.artists).any { it.id.isNullOrBlank() } }
+                    .let { unlinked -> dao.getSongsByIds(unlinked.map { it.id }) }
+                    .associate { song -> song.id to song.artistMaps.mapTo(mutableSetOf()) { it.position } }
             val songArtists = mutableListOf<SongArtistMap>()
+            val supersededCredits = mutableListOf<String>()
             val albumArtists = mutableListOf<AlbumArtistMap>()
             for (item in items) {
                 when (item) {
@@ -103,12 +111,15 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
                                 uploadEntityId = item.uploadEntityId,
                             )
                         (item.canonicalArtists ?: item.artists).forEachIndexed { index, artist ->
-                            val artistId = artist.id ?: return@forEachIndexed
+                            val unlinked = artist.id.isNullOrBlank()
+                            if (unlinked && (artist.name.isBlank() || index in creditPositions[item.id].orEmpty())) return@forEachIndexed
+                            val artistId = historyArtistId(item.id, index, artist.id)
                             val old = artists[artistId]
                             artists[artistId] =
                                 old?.copy(name = artist.name, thumbnailUrl = artist.thumbnail ?: old.thumbnailUrl)
-                                    ?: ArtistEntity(artistId, artist.name, artist.thumbnail)
+                                    ?: ArtistEntity(artistId, artist.name, artist.thumbnail, isLocal = unlinked)
                             songArtists += SongArtistMap(item.id, artistId, index)
+                            if (!unlinked) supersededCredits += historyArtistId(item.id, index, artistId = null)
                         }
                     }
 
@@ -172,6 +183,8 @@ internal suspend fun MusicDatabase.syncRemoteLibraryItems(
                 .distinct()
                 .chunked(999)
                 .forEach { dao.clearSongArtists(it) }
+            // A credit that gained a channel replaces the one stored without it, also when other credits still have none.
+            supersededCredits.chunked(999).forEach { dao.clearArtistCredits(it) }
             albumItems.filter { it.artists.isNotEmpty() }.forEach { dao.clearAlbumArtists(it.id) }
             dao.upsertSongArtists(songArtists)
             dao.upsertAlbumArtists(albumArtists)

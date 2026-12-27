@@ -42,7 +42,7 @@ fun Throwable.shouldReportPlaybackFailure(context: PlaybackErrorContext): Boolea
     }
     var current: Throwable? = this
     while (current != null) {
-        if (current is CancellationException) return false
+        if (current is CancellationException || current is YouTubeRefusedNetworkException) return false
         // Type checks survive Android release obfuscation.
         if (current is HttpRequestTimeoutException || current is ConnectTimeoutException || current is SocketTimeoutException) return false
         // Platform connectivity exceptions are not available in common code.

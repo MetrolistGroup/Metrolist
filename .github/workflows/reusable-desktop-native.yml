@@ -43,6 +43,8 @@ on:
     secrets:
       SENTRY_AUTH_TOKEN:
         required: false
+      SENTRY_DSN:
+        required: false
       LASTFM_API_KEY:
         required: true
       LASTFM_SECRET:
@@ -74,7 +76,10 @@ jobs:
         shell: bash
         env:
           SENTRY_AUTH_TOKEN: ${{ secrets.SENTRY_AUTH_TOKEN }}
-        run: test -n "$SENTRY_AUTH_TOKEN" || { echo "SENTRY_AUTH_TOKEN is required when Sentry upload is enabled" >&2; exit 1; }
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
+        run: |
+          test -n "$SENTRY_AUTH_TOKEN" || { echo "SENTRY_AUTH_TOKEN is required when Sentry upload is enabled" >&2; exit 1; }
+          test -n "$SENTRY_DSN" || { echo "SENTRY_DSN is required when Sentry upload is enabled" >&2; exit 1; }
 
       - name: Set native output directory and version
         shell: bash
@@ -147,6 +152,7 @@ jobs:
           LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
           LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
           LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
         run: |
           # Ubuntu gives huge pages only to processes that ask, and HotSpot has this flag only on Linux.
           if [[ "$RUNNER_OS" == Linux ]]; then
@@ -200,6 +206,7 @@ jobs:
           LASTFM_SECRET: ${{ secrets.LASTFM_SECRET }}
           LYPRIO_BASE_URL: ${{ secrets.LYPRIO_BASE_URL }}
           LYPRIO_HMAC_KEY: ${{ secrets.LYPRIO_HMAC_KEY }}
+          SENTRY_DSN: ${{ secrets.SENTRY_DSN }}
         run: |
           ./gradlew -I scripts/desktop-native-image/prepare.init.gradle \
             -PnativeExperimentDir="$NATIVE_WORK" -Pmetrolist.debug=false \

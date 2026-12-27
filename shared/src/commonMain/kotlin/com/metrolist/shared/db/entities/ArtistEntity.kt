@@ -31,6 +31,9 @@ data class ArtistEntity(
         get() = id.startsWith("UC") || id.startsWith("FEmusic_library_privately_owned_artist")
 
     companion object {
+        /** Ids made up on this device for credits that have no YouTube channel, one per song or album. */
+        fun isUnlinkedId(id: String): Boolean = id.startsWith("LA") || id.startsWith("LH:")
+
         fun generateArtistId(): String {
             val charPool: List<Char> = ('a'..'z') + ('A'..'Z') + ('0'..'9')
             val randomString =

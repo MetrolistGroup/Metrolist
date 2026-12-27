@@ -104,7 +104,7 @@ internal expect fun decodeAutomixMono(
     source: File,
     urgent: Boolean,
     isCancelled: () -> Boolean,
-): FloatArray
+): MonoPcm
 
 actual object Automix {
     private val platform by lazy { automixPlatform() }
@@ -367,8 +367,10 @@ actual object Automix {
                 val started = System.nanoTime()
                 val mono = decodeAutomixMono(file, urgent, ::cancelled)
                 if (mono.size < 3 * AUTOMIX_ANALYSIS_SAMPLE_RATE) throw UnsupportedMixSongException()
-                val pulse = engine.analyze(mono, quick = !full, ::cancelled)
-                val row =
+                val waveform =
+                    partial?.waveform ?: loudnessEnvelope(mono.size, AUTOMIX_ANALYSIS_SAMPLE_RATE) { mono[it] }
+
+                fun rowOf(pulse: TransitionPulse) =
                     SongAnalysisEntity(
                         songId = songId,
                         bpm = pulse.bpm,
@@ -379,9 +381,10 @@ actual object Automix {
                         downbeatsJson = Json.encodeToString(pulse.downbeats),
                         detectorId = pulse.detectorId,
                         analyzedAt = System.currentTimeMillis(),
-                        waveform = partial?.waveform ?: loudnessEnvelope(mono, AUTOMIX_ANALYSIS_SAMPLE_RATE),
+                        waveform = waveform,
                     )
-                if (row.isPartial) publish(row)
+                val edges = if (full) null else engine.analyzeEdges(mono, ::cancelled)?.let(::rowOf)
+                if (edges?.isPartial == true) publish(edges)
                 val key =
                     try {
                         partial?.keyName?.let { it to partial.keyConfidence }
@@ -391,6 +394,8 @@ actual object Automix {
                         Logger.w(TAG, "Key detection failed for $songId", error)
                         null
                     }
+                // Last, because it takes the samples out of the smaller buffer the other steps read.
+                val row = edges ?: rowOf(engine.analyzeWhole(mono.drain(), ::cancelled))
                 Logger.d(TAG, "Analyzed $songId ${if (row.isPartial) "edges" else "full"} in ${elapsedMs(started)} ms, urgent=$urgent")
                 row.copy(keyName = key?.first, keyConfidence = key?.second ?: 0.0)
             } catch (error: MixCancelledException) {
@@ -411,7 +416,7 @@ actual object Automix {
         } else {
             MixSong(
                 durationSeconds = endFrame.toDouble() / sampleRate,
-                envelope = loudnessEnvelope(mono(), sampleRate),
+                envelope = loudness(),
                 envelopeStartSeconds = startFrame.toDouble() / sampleRate,
             )
         }

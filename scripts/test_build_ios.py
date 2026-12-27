@@ -22,6 +22,7 @@ def main():
                 assert f"      {secret}: ${{{{ secrets.{secret} }}}}" in job, (workflow.name, secret)
             if workflow.name == "release.yml":
                 assert "      build-ipa: true" in job
+                assert "      SENTRY_DSN: ${{ secrets.SENTRY_DSN }}" in job
     assert callers, "No iOS workflow callers checked"
 
     verify = (repository / ".github/workflows/build-ios.yml").read_text()

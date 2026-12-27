@@ -86,7 +86,9 @@ namespace MetroWv2Helper
 
                 try
                 {
-                    var env = await CoreWebView2Environment.CreateAsync(null, _userDataFolder);
+                    // Metrolist uses the cookies outside this browser and cannot renew cookies bound to its device key.
+                    var options = new CoreWebView2EnvironmentOptions("--disable-features=DeviceBoundSessions");
+                    var env = await CoreWebView2Environment.CreateAsync(null, _userDataFolder, options);
                     var controllerOptions = env.CreateCoreWebView2ControllerOptions();
                     controllerOptions.IsInPrivateModeEnabled = true;
                     await _webView.EnsureCoreWebView2Async(env, controllerOptions);
