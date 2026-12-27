@@ -453,7 +453,7 @@ internal fun MobilePlaylistScreen(
     onArtistClick: (String) -> Unit,
     onMoreOptions: (PlaylistItem) -> Unit,
     onEdit: (PlaylistItem) -> Unit,
-    onSongMenu: (SongItem) -> Unit,
+    onSongMenu: (song: SongItem, playlistTitle: String) -> Unit,
     onDownload: (List<SongItem>) -> Unit,
     onAddToPlaylist: (List<SongItem>) -> Unit,
     onSwipeFeedback: (String) -> Unit,
@@ -951,7 +951,7 @@ internal fun MobilePlaylistScreen(
                         } else {
                             IconButton(
                                 modifier = Modifier.navigationPopupSource(),
-                                onClick = { onSongMenu(song) },
+                                onClick = { onSongMenu(song, playlist.title) },
                                 enabled = !reorderMode,
                                 shapes = IconButtonDefaults.shapes(),
                             ) {
@@ -960,7 +960,7 @@ internal fun MobilePlaylistScreen(
                         }
                     }
                 },
-                onTrackMenuClick = { song, _ -> onSongMenu(song) },
+                onTrackMenuClick = { song, _ -> onSongMenu(song, playlist.title) },
                 onBackClick = onBack,
                 onArtistClick = onArtistClick,
                 currentSongId = playbackState.currentSongId,

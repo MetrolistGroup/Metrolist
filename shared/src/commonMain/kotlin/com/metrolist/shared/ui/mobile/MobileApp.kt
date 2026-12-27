@@ -1987,8 +1987,8 @@ fun MobileApp(
                                         onArtistClick = { open(MobileRoute.Artist(it, "")) },
                                         onMoreOptions = { menuItem = MobileMenuSelection(it) },
                                         onEdit = { playlistEditor.show(it) },
-                                        onSongMenu = {
-                                            menuItem = MobileMenuSelection(it, queuePlaylist = queuePlaylist(route.id, route.title))
+                                        onSongMenu = { song, title ->
+                                            menuItem = MobileMenuSelection(song, queuePlaylist = queuePlaylist(route.id, title))
                                         },
                                         modifier = Modifier.fillMaxSize().padding(routePadding),
                                     )
