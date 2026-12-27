@@ -2912,6 +2912,8 @@
     <string name="tv_sign_in_warning">Google sign-in pages may be difficult to use with a remote. Connect a keyboard or mouse if D-pad navigation does not reach a field.</string>
     <!-- Translators: Error message about unable to load podcast in the podcast screen. -->
     <string name="unable_to_load_podcast">Unable to load podcast</string>
+    <!-- Translators: Error message in the podcast screen when a signed-out user opens a podcast that YouTube Music did not return. -->
+    <string name="podcast_unavailable_signed_out">YouTube Music did not return this podcast. Some podcasts only load when you are signed in.</string>
     <!-- Translators: Error message about unable to update podcast in the podcast screen. -->
     <string name="unable_to_update_podcast">Unable to update podcast</string>
     <!-- Translators: Error message about unavailable in the song details. -->

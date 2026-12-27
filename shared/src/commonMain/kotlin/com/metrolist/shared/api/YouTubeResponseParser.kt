@@ -826,7 +826,7 @@ internal object YouTubeResponseParser {
         }
 
         val contents = response.contents
-        val primarySectionList = response.primarySectionList(preferSelected = true)
+        val primarySectionList = response.primarySectionList()
         val secondarySectionList = response.secondarySectionList()
 
         listOfNotNull(primarySectionList, secondarySectionList, contents?.sectionListRenderer)
