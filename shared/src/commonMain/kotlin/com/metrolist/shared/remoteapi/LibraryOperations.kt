@@ -173,7 +173,8 @@ internal class LibraryOperations(
         repository.getAlbum(id, applyContentFilters = false) ?: throw ApiException("The album $id could not be loaded.")
 
     private suspend fun listLibrary(arguments: JsonObject): JsonElement {
-        val type = arguments.checkedChoice("type", listOf(LIKED_SONGS, ALBUMS, ARTISTS)) ?: throw ApiException("Missing required argument: type")
+        val type =
+            arguments.checkedChoice("type", listOf(LIKED_SONGS, ALBUMS, ARTISTS)) ?: throw ApiException("Missing required argument: type")
         val page = arguments.page(DEFAULT_PAGE, MAX_PAGE)
         val dao = database.dao()
         return buildJsonObject {

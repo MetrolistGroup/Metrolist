@@ -80,7 +80,14 @@ internal fun JsonObject.checkedInt(
     key: String,
     range: IntRange,
 ): Int? {
-    val expected = if (range.last == Int.MAX_VALUE) "an integer of at least ${range.first}" else "an integer from ${range.first} to ${range.last}"
+    val expected =
+        if (range.last ==
+            Int.MAX_VALUE
+        ) {
+            "an integer of at least ${range.first}"
+        } else {
+            "an integer from ${range.first} to ${range.last}"
+        }
     return checked(key, expected) { value -> value.intOrNull?.takeIf { it in range } }
 }
 

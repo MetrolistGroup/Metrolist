@@ -36,35 +36,35 @@ internal class PlaybackOperations(
 ) {
     val list =
         listOf(
-        ApiOperation(
-            name = "play",
-            description = "Replace the queue and start playback, either with a library playlist or with a list of video IDs.",
-            inputSchema =
-                objectSchema {
-                    stringProperty("playlist_id", "Library playlist to play.")
-                    videoIdsProperty("Video IDs to play in order, used when playlist_id is absent.")
-                    booleanProperty("shuffle", "Shuffle the songs. Defaults to false.")
-                },
-            effect = ApiEffect.CHANGES,
-            handler = ::play,
-        ),
-        ApiOperation(
-            name = "playback_control",
-            description = "Control the current playback.",
-            inputSchema =
-                objectSchema(required = listOf("action")) {
-                    enumProperty("action", PlaybackAction.entries.map { it.id })
-                },
-            effect = ApiEffect.CHANGES,
-            handler = ::playbackControl,
-        ),
-        ApiOperation(
-            name = "now_playing",
-            description = "Get the current song, playback state, playback modes, sleep timer and queue length.",
-            inputSchema = objectSchema {},
-            effect = ApiEffect.READS,
-            handler = { nowPlaying() },
-        ),
+            ApiOperation(
+                name = "play",
+                description = "Replace the queue and start playback, either with a library playlist or with a list of video IDs.",
+                inputSchema =
+                    objectSchema {
+                        stringProperty("playlist_id", "Library playlist to play.")
+                        videoIdsProperty("Video IDs to play in order, used when playlist_id is absent.")
+                        booleanProperty("shuffle", "Shuffle the songs. Defaults to false.")
+                    },
+                effect = ApiEffect.CHANGES,
+                handler = ::play,
+            ),
+            ApiOperation(
+                name = "playback_control",
+                description = "Control the current playback.",
+                inputSchema =
+                    objectSchema(required = listOf("action")) {
+                        enumProperty("action", PlaybackAction.entries.map { it.id })
+                    },
+                effect = ApiEffect.CHANGES,
+                handler = ::playbackControl,
+            ),
+            ApiOperation(
+                name = "now_playing",
+                description = "Get the current song, playback state, playback modes, sleep timer and queue length.",
+                inputSchema = objectSchema {},
+                effect = ApiEffect.READS,
+                handler = { nowPlaying() },
+            ),
             ApiOperation(
                 name = "set_playback",
                 description = "Seek in the current song or change volume, speed, shuffle or repeat. Pass only what should change.",
@@ -287,10 +287,22 @@ internal class PlaybackOperations(
         val defaults = Settings.shared.sleepTimerDefaults
         withContext(Dispatchers.Main) {
             when {
-                minutes == 0 -> playback.cancelSleepTimer()
-                minutes != null -> playback.startSleepTimer(minutes.minutes.inWholeMilliseconds, defaults.fadeOut, defaults.finishCurrentSong)
-                after == SleepAfter.QUEUE.id -> playback.stopSleepTimerAtEndOfPlaylist(defaults.fadeOut)
-                else -> playback.stopSleepTimerAfterCurrentSong(defaults.fadeOut)
+                minutes == 0 -> {
+                    playback.cancelSleepTimer()
+                }
+
+                minutes != null -> {
+                    playback
+                        .startSleepTimer(minutes.minutes.inWholeMilliseconds, defaults.fadeOut, defaults.finishCurrentSong)
+                }
+
+                after == SleepAfter.QUEUE.id -> {
+                    playback.stopSleepTimerAtEndOfPlaylist(defaults.fadeOut)
+                }
+
+                else -> {
+                    playback.stopSleepTimerAfterCurrentSong(defaults.fadeOut)
+                }
             }
         }
         return nowPlaying()
