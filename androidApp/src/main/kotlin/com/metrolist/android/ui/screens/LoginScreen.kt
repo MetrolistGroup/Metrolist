@@ -130,6 +130,8 @@ private enum class LoginStage {
     Completing,
 }
 
+private val ATTEMPT_STAGES = setOf(LoginStage.CheckingAccounts, LoginStage.SelectingAccount, LoginStage.Completing)
+
 internal data class AuthData(
     val cookie: String,
     val visitorData: String,
@@ -258,6 +260,8 @@ fun LoginScreen(
     var selectedAccount by remember { mutableStateOf<AccountsListResponse.Account?>(null) }
     var pendingAuthData by remember { mutableStateOf<AuthData?>(null) }
     var accountSwitchStarted by remember { mutableStateOf(false) }
+    var accountSwitchUrl by remember { mutableStateOf<String?>(null) }
+    var attemptPageError by remember { mutableStateOf<String?>(null) }
 
     val webViewUnavailable = stringResource(Res.string.login_webview_unavailable)
 
@@ -280,21 +284,29 @@ fun LoginScreen(
                 else -> "https://music.youtube.com/$url"
             }
         accountSwitchStarted = false
+        accountSwitchUrl = absoluteUrl
         loginStage = LoginStage.SwitchingAccount
         webViewRef?.loadUrl(absoluteUrl)
+    }
+
+    /** A running attempt reports its own result. An error with Retry on top of it would start a second attempt. */
+    fun showPageError(message: String) {
+        if (loginStage in ATTEMPT_STAGES) attemptPageError = message else errorMessage = message
     }
 
     fun loadDesktopSite(webView: WebView) {
         val userAgent = desktopUserAgent(WebSettings.getDefaultUserAgent(webView.context))
         val alreadyLoaded = webView.settings.userAgentString == userAgent
         YtLogger.w("LoginScreen", "Sign-in redirected to the YouTube Music app stage=$loginStage retry=${!alreadyLoaded}")
+        accountSwitchStarted = false
         if (alreadyLoaded) {
             isLoading = false
-            scope.launch { errorMessage = getString(Res.string.authentication_data_extraction_failed) }
+            scope.launch { showPageError(getString(Res.string.authentication_data_extraction_failed)) }
             return
         }
         webView.settings.userAgentString = userAgent
-        webView.loadUrl(YOUTUBE_MUSIC_URL)
+        // The home page would still show the previous account during a switch.
+        webView.loadUrl(accountSwitchUrl ?: YOUTUBE_MUSIC_URL)
     }
 
     suspend fun readAuthData(view: WebView): AuthData? {
@@ -303,7 +315,8 @@ fun LoginScreen(
         fun readConfig(key: String): Deferred<String?> {
             val result = CompletableDeferred<String?>()
             view.evaluateJavascript(
-                "window.location.origin === 'https://music.youtube.com' && window.yt && window.yt.config_ ? window.yt.config_.$key : null",
+                "window.location.origin === 'https://music.youtube.com' && document.readyState !== 'loading' && " +
+                    "window.yt && window.yt.config_ ? window.yt.config_.$key : null",
             ) { value ->
                 result.complete(runCatching { (Json.parseToJsonElement(value) as? JsonPrimitive)?.contentOrNull }.getOrNull())
             }
@@ -313,7 +326,7 @@ fun LoginScreen(
         return awaitLoginAuthData(cookie, readConfig("VISITOR_DATA"), readConfig("DATASYNC_ID"), readConfig("SESSION_INDEX"))
     }
 
-    // Sign-in starts when the page is committed, before YouTube Music has set its config.
+    // Sign-in starts when the page is committed, before its inline scripts have set the whole config.
     suspend fun extractAuthData(): AuthData? {
         val view = webViewRef ?: return null
         val authData =
@@ -330,8 +343,9 @@ fun LoginScreen(
             "Sign-in data authCookie=${youTubeMusicCookie() != null} host=${loginHostForLog(view.url)} extracted=${authData != null}",
         )
         if (authData == null) {
-            // A page that redirected away reports its own progress, so only a stuck one is an error.
-            if (isYouTubeMusicUrl(view.url)) errorMessage = getString(Res.string.authentication_data_extraction_failed)
+            // A page that redirected away reports its own progress, so only a failed or stuck one is an error.
+            errorMessage = attemptPageError
+                ?: if (isYouTubeMusicUrl(view.url)) getString(Res.string.authentication_data_extraction_failed) else null
             loginStage = LoginStage.Authenticating
         }
         return authData
@@ -461,7 +475,8 @@ fun LoginScreen(
         requestedByUser: Boolean = false,
     ) {
         onYouTubeMusic = isYouTubeMusicUrl(url)
-        if (!onYouTubeMusic) return
+        // An error stays until the user retries. A late event of the failed page must not start another attempt.
+        if (!onYouTubeMusic || (errorMessage != null && !requestedByUser)) return
         if (youTubeMusicCookie() == null) {
             if (requestedByUser) scope.launch { errorMessage = getString(Res.string.authentication_data_extraction_failed) }
             return
@@ -470,6 +485,8 @@ fun LoginScreen(
         when (loginStage) {
             LoginStage.Authenticating -> {
                 errorMessage = null
+                attemptPageError = null
+                accountSwitchUrl = null
                 loginStage = LoginStage.CheckingAccounts
                 coroutineScope.launch { extractAuthData()?.let { checkAvailableAccounts(it) } }
             }
@@ -478,8 +495,21 @@ fun LoginScreen(
                 // The page of the previous account can still report events until the switch starts loading.
                 if (loginStage == LoginStage.BrowsingAccounts && !requestedByUser) return
                 if (loginStage == LoginStage.SwitchingAccount && !accountSwitchStarted) return
+                val previousIdentity = pendingAuthData?.dataSyncId.orEmpty().takeIf { loginStage == LoginStage.SwitchingAccount }
+                errorMessage = null
+                attemptPageError = null
                 loginStage = LoginStage.Completing
-                coroutineScope.launch { extractAuthData()?.let { finalizeLogin(it) } }
+                coroutineScope.launch {
+                    val authData = extractAuthData() ?: return@launch
+                    // The chosen row had no identity to compare with, but the page must have left the previous account.
+                    if (!previousIdentity.isNullOrBlank() && authData.dataSyncId in setOf("", previousIdentity)) {
+                        YtLogger.w("LoginScreen", "Account switch kept the previous account")
+                        errorMessage = loginError
+                        loginStage = LoginStage.Authenticating
+                        return@launch
+                    }
+                    finalizeLogin(authData)
+                }
             }
 
             else -> {
@@ -604,7 +634,7 @@ fun LoginScreen(
                                             "LoginScreen",
                                             "Sign-in page failed code=${error.errorCode} host=${loginHostForLog(request.url?.toString())}",
                                         )
-                                        scope.launch { errorMessage = getString(Res.string.page_load_failed_with_error, error.description) }
+                                        scope.launch { showPageError(getString(Res.string.page_load_failed_with_error, error.description)) }
                                         isLoading = false
                                     }
 
@@ -731,7 +761,7 @@ fun LoginScreen(
                 )
             }
 
-            val isCompleting = loginStage == LoginStage.CheckingAccounts || loginStage == LoginStage.Completing
+            val isCompleting = loginStage in ATTEMPT_STAGES && loginStage != LoginStage.SelectingAccount
             val error = errorMessage
             if (error != null) {
                 LoginCover {
@@ -743,6 +773,7 @@ fun LoginScreen(
                     Button(
                         onClick = {
                             errorMessage = null
+                            accountSwitchUrl = null
                             loginStage = LoginStage.Authenticating
                             webViewRef?.reload()
                         },
