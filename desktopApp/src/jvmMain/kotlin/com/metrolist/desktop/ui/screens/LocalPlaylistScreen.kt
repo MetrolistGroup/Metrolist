@@ -64,7 +64,6 @@ import com.metrolist.shared.db.entities.Song
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.entities.withStoredDownloadMetadata
 import com.metrolist.shared.db.refreshUploadedSongs
-import com.metrolist.shared.db.synchronizeUploadedSongs
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cached_songs_empty
 import com.metrolist.shared.generated.resources.cached_songs_empty_hint
@@ -113,6 +112,8 @@ import com.metrolist.shared.settings.MixedPlaylists
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.state.SongUploadFile
+import com.metrolist.shared.state.SongUploadQueue
 import com.metrolist.shared.ui.components.CollectionHeaderNavigation
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.PlayerMenuAction
@@ -134,8 +135,6 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Mutex
-import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
@@ -307,13 +306,11 @@ private fun CachedPlaylistScreen() {
 private fun UploadedPlaylistScreen() {
     val database = remember { GlobalContext.get().get<MusicDatabase>() }
     val scope = rememberCoroutineScope()
-    val uploaded = stringResource(Res.string.uploaded_song_to_youtube_music)
     val pickerFailed = stringResource(Res.string.upload_failed)
     val fileFilterLabel = stringResource(Res.string.local_file)
     var songs by remember { mutableStateOf<List<SongItem>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
-    var pendingUploads by remember { mutableIntStateOf(0) }
-    val uploadQueue = remember { Mutex() }
+    val uploadState by SongUploadQueue.state.collectAsState()
     var loadFailed by remember { mutableStateOf(false) }
 
     suspend fun refresh(force: Boolean = true) {
@@ -360,7 +357,7 @@ private fun UploadedPlaylistScreen() {
             } else {
                 null
             },
-        headerActionLabel = stringResource(if (pendingUploads > 0) Res.string.uploading_action else Res.string.upload_action),
+        headerActionLabel = stringResource(if (uploadState.isUploading) Res.string.uploading_action else Res.string.upload_action),
         headerActionIcon = MetrolistIcons.Outlined.CloudUpload,
         onHeaderAction = {
             scope.launch {
@@ -373,34 +370,14 @@ private fun UploadedPlaylistScreen() {
                         AppState.snackbarHostState.showSnackbar(pickerFailed)
                         return@launch
                     }
-                pendingUploads += files.size
-                // Picked files upload one at a time; picking again while uploading adds to the queue.
-                files.forEach { file ->
-                    scope.launch {
-                        val result =
-                            try {
-                                uploadQueue.withLock {
-                                    withContext(Dispatchers.IO) {
-                                        GlobalYouTubeRepository.instance.uploadSong(file.name, file.length()) {
-                                            file.inputStream().toByteReadChannel(Dispatchers.IO)
-                                        }
-                                    }
-                                }
-                            } finally {
-                                pendingUploads--
-                            }
-                        if (!result.success) {
-                            AppState.snackbarHostState.showSnackbar(result.localizedErrorMessage())
-                            return@launch
-                        }
-                        val knownIds = songs.mapTo(mutableSetOf()) { it.id }
-                        launch { AppState.snackbarHostState.showSnackbar(uploaded) }
-                        GlobalYouTubeRepository.instance.awaitProcessedUpload(knownIds) {
-                            val processed = it
-                            scope.launch { database.synchronizeUploadedSongs(processed) }
-                            loadFailed = false
-                        }
-                    }
+                SongUploadQueue.enqueue(
+                    files.map { file ->
+                        SongUploadFile(file::getName, file::length) { file.inputStream().toByteReadChannel(Dispatchers.IO) }
+                    },
+                ) { _, result ->
+                    val message =
+                        if (result.success) getString(Res.string.uploaded_song_to_youtube_music) else result.localizedErrorMessage()
+                    AppState.scope.launch { AppState.snackbarHostState.showSnackbar(message) }
                 }
             }
         },
