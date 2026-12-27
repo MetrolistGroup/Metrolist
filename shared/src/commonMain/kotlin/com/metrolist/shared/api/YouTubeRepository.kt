@@ -928,22 +928,6 @@ class YouTubeRepository(
             Result.failure(error)
         }
 
-    fun offlinePlaylistPage(
-        header: PlaylistItem?,
-        songs: List<SongItem>,
-    ): PlaylistPage =
-        PlaylistPage(
-            sections =
-                buildMap {
-                    header?.let { put("header", listOf(it)) }
-                    if (songs.isNotEmpty()) put("Tracks", songs)
-                },
-            pending = emptyList(),
-            seen = emptySet(),
-            session = innerTube.sessionSnapshot(),
-            isOffline = true,
-        )
-
     suspend fun getPlaylistPageData(
         playlistId: String,
         applyContentFilters: Boolean = true,
@@ -956,7 +940,7 @@ class YouTubeRepository(
         val membershipSnapshot = if (applyContentFilters) null else playlistMembership.snapshot(requestSession, playlistId)
         if (!PlaybackNetworkStateStore.current.connected) {
             databaseProvider()
-                ?.loadOfflinePlaylist(playlistId, offlineSongAvailabilityProvider()?.songIds())
+                ?.loadOfflinePlaylist(playlistId, offlineSongAvailabilityProvider()?.songIds(), fallBackToAllSongs = true)
                 ?.let { sections ->
                     return PlaylistPage(
                         if (applyContentFilters) BlockedContent.filterItemSections(sections) else sections,

@@ -70,6 +70,7 @@ import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.collectLatest
@@ -77,6 +78,7 @@ import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.mapLatest
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -319,14 +321,6 @@ class PlaylistViewModel(
                         }
 
                         val hadCachedPlaylist = loadLocalPlaylist(id, preferBrowseId = true)
-                        if (!forceRefresh &&
-                            !PlaybackNetworkStateStore.current.connected &&
-                            hadCachedPlaylist &&
-                            _songs.value.isNotEmpty()
-                        ) {
-                            _page.value = repositoryProvider().offlinePlaylistPage(_playlistInfo.value, _songs.value)
-                            return@launch
-                        }
                         val stored = database.dao().findPlaylistEntity(id)
                         if (!forceRefresh && PlaybackNetworkStateStore.current.connected && hadCachedPlaylist &&
                             stored?.hasCompleteStoredSongs(_durationSongs.value) == true
@@ -489,8 +483,8 @@ class PlaylistViewModel(
     }
 
     private suspend fun completePage(): List<SongItem> {
-        if (!PlaybackNetworkStateStore.current.connected) return _songs.value
         val initial = _page.value?.takeIf { it.hasMore } ?: return _songs.value
+        check(PlaybackNetworkStateStore.current.connected) { "Playlist pages need a connection" }
         val page =
             withContext(Dispatchers.IO) {
                 repositoryProvider().completePlaylistPage(initial, applyContentFilters = false)
@@ -504,6 +498,15 @@ class PlaylistViewModel(
         return _songs.value
     }
 
+    /** Every song, or the loaded ones while offline, so playback never waits for a page that cannot arrive. */
+    @OptIn(ExperimentalCoroutinesApi::class)
+    private suspend fun allSongsOrLoadedOffline(): List<SongItem> =
+        PlaybackNetworkStateStore.state
+            .map { it.connected }
+            .distinctUntilChanged()
+            .mapLatest { connected -> if (connected) mutationMutex.withLock { completePage() } else _songs.value }
+            .first()
+
     fun withAllSongs(
         allowPartialWhenOffline: Boolean = false,
         action: suspend (List<SongItem>) -> Unit,
@@ -511,15 +514,7 @@ class PlaylistViewModel(
         viewModelScope.launch {
             _isLoadingMore.value = true
             try {
-                val (songs, incomplete) =
-                    mutationMutex.withLock {
-                        completePage() to (_page.value?.hasMore == true)
-                    }
-                if (incomplete && !allowPartialWhenOffline) {
-                    _operationState.value = PlaylistOperationState(message = getString(Res.string.error_unknown))
-                    return@launch
-                }
-                action(songs)
+                action(if (allowPartialWhenOffline) allSongsOrLoadedOffline() else mutationMutex.withLock { completePage() })
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {

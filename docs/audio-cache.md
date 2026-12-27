@@ -52,7 +52,7 @@ Android song-mode playback, preloading and returning from video mode keep the se
 
 Android and desktop downloaded collections can filter by a library playlist before search and sorting. Selection, playback and removal operate on visible results. Playlist download state uses stored membership, including entries the user has not opened in the current session.
 
-Remote playlist download refreshes store every page of unfiltered membership. Offline playlist pages read those stored entries. Failed and offline refreshes keep the previous membership.
+Remote playlist download refreshes store every page of unfiltered membership. Offline playlist pages read those stored entries and list only songs with available audio, or every stored song when none has any. They never send a request. Failed and offline refreshes keep the previous membership.
 
 Album browses store the album description and other editions with the tracks. An album opens from storage without a network request once the last save loaded every track page, every stored track is available offline and that header metadata is cached. Downloaded tracks returned after a failed playlist request are not saved over the album. Albums saved before version 68 of the database refresh once to fill it.
 

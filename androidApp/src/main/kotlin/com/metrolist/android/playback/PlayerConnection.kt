@@ -51,7 +51,6 @@ import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.utils.normalizePlaybackTempo
-import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -204,7 +203,6 @@ class PlayerConnection(
     val playbackCommands: Flow<Long> get() = _isConnected.flatMapLatest { musicService?.playbackCommands ?: flowOf(0L) }
 
     private var queueUndo: QueueUndo? = null
-    private var pauseCommandRevision = 0L
     internal val explicitPlaybackGeneration: Long get() = PlaybackSelections.current
     private var playlistRequestJob: Job? = null
 
@@ -1034,13 +1032,6 @@ class PlayerConnection(
             }
     }
 
-    private fun shouldFilterOfflineShuffleLocally(): Boolean =
-        !PlaybackNetworkStateStore.current.connected &&
-            !AndroidListenTogetherManager.isGuestPlaybackLocked &&
-            !AndroidDeviceConnect.manager.remote.willStartRemotePlayback &&
-            !AndroidDeviceConnect.manager.remote.hasActiveOrPendingSession &&
-            !_castState.value.isConnected
-
     fun shuffleQueue(
         songs: List<SongItem>,
         queueTitle: String? = null,
@@ -1050,50 +1041,6 @@ class PlayerConnection(
     ) {
         val playableSongs = playableQueueSongs(songs)
         if (playableSongs.isEmpty()) return
-        if (shouldFilterOfflineShuffleLocally()) {
-            Settings.shared.pendingContinuePlayback = false
-            val generation = reserveExplicitPlaybackGeneration()
-            playWhenConnected(generation) {
-                val initialCommandGeneration = playbackCommandGeneration
-                val initialPauseRevision = pauseCommandRevision
-                scope.launch {
-                    val availableIds =
-                        withContext(Dispatchers.IO) {
-                            musicService
-                                ?.offlinePlayableSongIds(playableSongs.mapTo(mutableSetOf()) { it.id })
-                                .orEmpty()
-                        }
-                    if (generation != explicitPlaybackGeneration) return@launch
-                    val pausedDuringLookup =
-                        (pauseCommandRevision != initialPauseRevision || playbackCommandGeneration != initialCommandGeneration) &&
-                            !wantsPlayback
-                    val filterLocally = shouldFilterOfflineShuffleLocally()
-                    val filtered =
-                        if (filterLocally) {
-                            playableSongs.filter { song ->
-                                song.isLocal || song.id.startsWith("local_") || song.id in availableIds
-                            }
-                        } else {
-                            playableSongs
-                        }
-                    val queueUnchanged = !filterLocally || filtered.isEmpty() || filtered.size == playableSongs.size
-                    val targetSongs = if (queueUnchanged) playableSongs else filtered
-                    playConnectedQueue(
-                        generation,
-                        targetSongs,
-                        targetSongs.indices.random(),
-                        queueTitle,
-                        finite,
-                        shuffleModeEnabled = true,
-                        playlistPage = playlistPage.takeIf { queueUnchanged },
-                        songsOnly = songsOnly,
-                        startVideo = false,
-                        startPlaying = if (pausedDuringLookup) false else null,
-                    )
-                }
-            }
-            return
-        }
         playQueue(
             playableSongs,
             playableSongs.indices.random(),
@@ -1385,14 +1332,12 @@ class PlayerConnection(
         Settings.shared.pendingContinuePlayback = false
         if (deferUntilConnected { setPlayback(requested) }) return
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
-        if (requested == false) pauseCommandRevision++
         val service = musicService ?: return
         val casting = service.castManager.state.value
         val current = if (casting.isConnected) casting.isPlaying else service.player.wantsPlayback
         // Only local playback has immediate intent. Remote reports can lag several commands.
         if (requested == current && !casting.isConnected && !AndroidDeviceConnect.manager.remote.hasActiveOrPendingSession) return
         val playing = requested ?: !current
-        if (!playing) pauseCommandRevision++
         val action = if (playing) DcPlaybackAction.PLAY else DcPlaybackAction.PAUSE
         if (AndroidDeviceConnect.intercept(DcPlaybackCommand(action), expectedQueue = _queueSnapshot.value)) return
         if (casting.isConnected) {

@@ -3018,7 +3018,7 @@ class MusicService :
         return audioCacheManager.sessionPreCachedSongIds(songIds, playbackAudioQuality(), sessionFingerprint)
     }
 
-    internal suspend fun offlinePlayableSongIds(songIds: Set<String>): Set<String> {
+    private suspend fun offlinePlayableSongIds(songIds: Set<String>): Set<String> {
         if (songIds.isEmpty()) return emptySet()
         val cached = audioCacheManager.cachedSongIds(songIds, readSpanProbe = true)
         val remaining = songIds - cached
