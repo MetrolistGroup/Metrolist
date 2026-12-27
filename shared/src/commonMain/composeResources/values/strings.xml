@@ -6185,6 +6185,7 @@
     <string name="discord_token_song_name" translatable="false">{song.name}</string>
     <string name="discord_token_artist_name" translatable="false">{artist.name}</string>
     <string name="discord_token_album_name" translatable="false">{album.name}</string>
+    <string name="discord_token_playlist_name" translatable="false">{playlist.name}</string>
     <string name="discord_token_video_id" translatable="false">{video.id}</string>
     <string name="discord_token_song_url" translatable="false">{song.url}</string>
     <string name="discord_token_artist_url" translatable="false">{artist.url}</string>
@@ -6192,6 +6193,7 @@
     <string name="discord_example_song_title" translatable="false">Never Gonna Give You Up</string>
     <string name="discord_example_artist_name" translatable="false">Rick Astley</string>
     <string name="discord_example_album_name" translatable="false">Whenever You Need Somebody</string>
+    <string name="discord_example_playlist_name">Road trip</string>
     <string name="wrapped">Metrolist Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">You pressed play.</string>

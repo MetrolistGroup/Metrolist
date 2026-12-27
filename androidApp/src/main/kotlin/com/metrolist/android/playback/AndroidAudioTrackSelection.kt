@@ -124,7 +124,7 @@ internal fun mergeSelectedQueueSong(
             selectedSong.customArtist
         }
     return applyAudioTrackMetadata(
-        song = selectedSong.copy(queuePlaylistId = currentQueueSong.queuePlaylistId),
+        song = selectedSong.copy(queuePlaylist = currentQueueSong.queuePlaylist),
         queueSourceTitle = currentQueueSong.queueSourceTitle,
         customTitle = customTitle,
         customArtist = customArtist,
@@ -194,7 +194,7 @@ internal suspend fun resolveAndroidAudioTrackSelection(
 
     val song =
         applyAudioTrackMetadata(
-            song = counterpart.song.copy(queuePlaylistId = sourceSong.queuePlaylistId),
+            song = counterpart.song.copy(queuePlaylist = sourceSong.queuePlaylist),
             queueSourceTitle = sourceSong.queueSourceTitle,
             customTitle = sourceSong.customTitle ?: counterpart.song.customTitle,
             customArtist = sourceSong.customArtist ?: counterpart.song.customArtist,

@@ -132,6 +132,7 @@ import com.metrolist.shared.model.presentCollection
 import com.metrolist.shared.model.reconcileCachedCustomOrder
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.playback.automix.Automix
+import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.mixingQueueOrigin
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenLibraryItem
@@ -229,6 +230,8 @@ fun AutoPlaylistScreen(
     val songsTitle = stringResource(Res.string.songs)
 
     fun autoPlaylistTitle(type: String) = playlistTitles[type] ?: songsTitle
+
+    fun List<SongItem>.fromCurrentPlaylist() = fromPlaylist(id = null, title = playlistTitles[currentType])
 
     var songs by remember { mutableStateOf<List<SongItem>>(emptyList()) }
     var isLoading by remember { mutableStateOf(true) }
@@ -485,7 +488,7 @@ fun AutoPlaylistScreen(
         startIndex: Int = 0,
     ) {
         playerConnection?.playQueue(
-            queue,
+            queue.fromCurrentPlaylist(),
             startIndex,
             autoPlaylistTitle(currentType),
             finite = true,
@@ -517,7 +520,7 @@ fun AutoPlaylistScreen(
         fun play(queue: List<SongItem>) {
             if (queue.isEmpty()) return
             if (shuffle) {
-                playerConnection?.shuffleQueue(queue, autoPlaylistTitle(currentType), finite = true)
+                playerConnection?.shuffleQueue(queue.fromCurrentPlaylist(), autoPlaylistTitle(currentType), finite = true)
             } else {
                 playCollection(queue)
             }
@@ -746,17 +749,17 @@ fun AutoPlaylistScreen(
             selectedSongs = selectedSongs,
             onPlay = {
                 playbackRequestGeneration++
-                playerConnection?.playQueue(selectedSongs, 0, autoPlaylistTitle(currentType), finite = true)
+                playerConnection?.playQueue(selectedSongs.fromCurrentPlaylist(), 0, autoPlaylistTitle(currentType), finite = true)
             },
             onShuffle = {
                 playbackRequestGeneration++
-                playerConnection?.shuffleQueue(selectedSongs, autoPlaylistTitle(currentType), finite = true)
+                playerConnection?.shuffleQueue(selectedSongs.fromCurrentPlaylist(), autoPlaylistTitle(currentType), finite = true)
             },
             allSelected = selection.allSelected(displayedSongIds),
             onDone = selection::exit,
             onSelectAll = { selection.toggleAll(displayedSongIds) },
-            onPlayNext = { playerConnection?.addToQueue(selectedSongs, playNext = true) },
-            onAddToQueue = { playerConnection?.addToQueue(selectedSongs) },
+            onPlayNext = { playerConnection?.addToQueue(selectedSongs.fromCurrentPlaylist(), playNext = true) },
+            onAddToQueue = { playerConnection?.addToQueue(selectedSongs.fromCurrentPlaylist()) },
             onDownload = {
                 requireDownloadNotifications {
                     scope.launch {
@@ -1048,8 +1051,8 @@ fun AutoPlaylistScreen(
                         },
                     trackContainer = { song, reordering, content ->
                         SwipeGestureHandler(
-                            onSwipeLeft = { playerConnection?.addToQueue(song) },
-                            onSwipeRight = { playerConnection?.addToQueue(song, playNext = true) },
+                            onSwipeLeft = { playerConnection?.addToQueue(listOf(song).fromCurrentPlaylist()) },
+                            onSwipeRight = { playerConnection?.addToQueue(listOf(song).fromCurrentPlaylist(), playNext = true) },
                             enabled = playerConnection != null && Settings.shared.swipeToSong && !reordering && !selection.active,
                             content = content,
                         )
@@ -1223,8 +1226,8 @@ fun AutoPlaylistScreen(
                 playbackRequestGeneration++
                 playerConnection?.startRadio(song)
             },
-            onPlayNext = { playerConnection?.addToQueue(song, playNext = true) },
-            onAddToQueue = { playerConnection?.addToQueue(song) },
+            onPlayNext = { playerConnection?.addToQueue(listOf(song).fromCurrentPlaylist(), playNext = true) },
+            onAddToQueue = { playerConnection?.addToQueue(listOf(song).fromCurrentPlaylist()) },
             onLike = { SongLikeState.toggleLike(song) },
             onGoToArtist = onArtistClick,
             onGoToAlbum = song.album?.id?.let { albumId -> onAlbumClick?.let { open -> { open(albumId) } } },
@@ -1288,11 +1291,11 @@ fun AutoPlaylistScreen(
             },
             onShuffle = {
                 launchCollectionAction(isPlayback = true) {
-                    playerConnection?.shuffleQueue(it, queueTitle = title, finite = true)
+                    playerConnection?.shuffleQueue(it.fromCurrentPlaylist(), queueTitle = title, finite = true)
                 }
             },
-            onPlayNext = { launchCollectionAction { playerConnection?.addToQueue(it, playNext = true) } },
-            onAddToQueue = { launchCollectionAction { playerConnection?.addToQueue(it) } },
+            onPlayNext = { launchCollectionAction { playerConnection?.addToQueue(it.fromCurrentPlaylist(), playNext = true) } },
+            onAddToQueue = { launchCollectionAction { playerConnection?.addToQueue(it.fromCurrentPlaylist()) } },
             onHideFromLibrary = {
                 HiddenLibraryItems.hide(HiddenLibraryItem(HiddenLibraryItemType.AUTO, currentType, title))
             },

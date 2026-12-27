@@ -90,12 +90,13 @@ fun widgetPlaylistPickKey(
 suspend fun MusicDatabase.widgetTargetSongs(
     type: String?,
     id: String,
+    title: String?,
     cachedSongs: suspend () -> List<SongItem>,
 ): List<SongItem> {
     val builtin = widgetBuiltinPlaylist(type, id)
     return when {
         builtin != null -> {
-            widgetBuiltinSongs(builtin, cachedSongs)
+            widgetBuiltinSongs(builtin, cachedSongs).fromPlaylist(id = null, title = title)
         }
 
         type == WidgetPlaylistTargetType.LOCAL -> {
@@ -104,7 +105,7 @@ suspend fun MusicDatabase.widgetTargetSongs(
                 .playlistSongs(id)
                 .first()
                 .map { it.song.toSongItem() }
-                .fromPlaylist(id)
+                .fromPlaylist(id, title)
         }
 
         else -> {

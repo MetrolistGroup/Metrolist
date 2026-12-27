@@ -75,6 +75,7 @@ import com.metrolist.shared.generated.resources.discord_button2_label
 import com.metrolist.shared.generated.resources.discord_button2_url
 import com.metrolist.shared.generated.resources.discord_example_album_name
 import com.metrolist.shared.generated.resources.discord_example_artist_name
+import com.metrolist.shared.generated.resources.discord_example_playlist_name
 import com.metrolist.shared.generated.resources.discord_example_song_title
 import com.metrolist.shared.generated.resources.discord_listen_to_metrolist
 import com.metrolist.shared.generated.resources.discord_logout
@@ -89,6 +90,7 @@ import com.metrolist.shared.generated.resources.discord_token_album_name
 import com.metrolist.shared.generated.resources.discord_token_album_url
 import com.metrolist.shared.generated.resources.discord_token_artist_name
 import com.metrolist.shared.generated.resources.discord_token_artist_url
+import com.metrolist.shared.generated.resources.discord_token_playlist_name
 import com.metrolist.shared.generated.resources.discord_token_song_name
 import com.metrolist.shared.generated.resources.discord_token_song_url
 import com.metrolist.shared.generated.resources.discord_token_video_id
@@ -138,6 +140,7 @@ internal fun discordExamplePlayback(): IntegrationPlaybackState {
             ),
         durationMs = durationMs,
         isPlaying = true,
+        playlistName = stringResource(Res.string.discord_example_playlist_name),
     )
 }
 
@@ -152,6 +155,7 @@ internal data class DiscordTemplateContext(
     val albumId: String = "",
     val unknownArtist: String = "",
     val unknownAlbum: String = "",
+    val playlist: String? = null,
 )
 
 internal fun DiscordTemplateContext(
@@ -175,11 +179,12 @@ internal fun DiscordTemplateContext(
         albumId = ids.albumId,
         unknownArtist = unknownArtist,
         unknownAlbum = unknownAlbum,
+        playlist = playback?.playlistName,
     )
 }
 
 private fun DiscordTemplateContext.render(template: String): String =
-    DiscordTemplateRenderer.render(template, title, artist, album, songId, artistId, albumId, unknownAlbum)
+    DiscordTemplateRenderer.render(template, title, artist, album, songId, artistId, albumId, unknownAlbum, playlist)
 
 /** Renders a template the way the presence builder resolves it, including its defaults. */
 internal fun DiscordTemplateContext.renderDiscordTemplate(
@@ -253,6 +258,7 @@ private fun nameTokens(): List<String> =
         stringResource(Res.string.discord_token_song_name),
         stringResource(Res.string.discord_token_artist_name),
         stringResource(Res.string.discord_token_album_name),
+        stringResource(Res.string.discord_token_playlist_name),
         stringResource(Res.string.discord_token_video_id),
     )
 

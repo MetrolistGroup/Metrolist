@@ -103,6 +103,8 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.presentCollectionWithPlayCounts
 import com.metrolist.shared.playback.automix.Automix
+import com.metrolist.shared.playback.fromPlaylist
+import com.metrolist.shared.playback.queuePlaylist
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.HiddenLibraryItem
 import com.metrolist.shared.settings.HiddenLibraryItemType
@@ -535,6 +537,7 @@ private fun LocalPlaylistLayout(
     val collectionMenu = rememberCursorContextMenuState()
     val songMenu = rememberCursorContextMenuState()
     var menuSong by remember { mutableStateOf<SongItem?>(null) }
+    val queuePlaylist = queuePlaylist(id = null, title = title)
 
     Box(
         Modifier
@@ -545,7 +548,7 @@ private fun LocalPlaylistLayout(
         StoredPlaylistContent(
             onBackClick = { navigator.goBack() },
             trackContainer = { song, interactionInProgress, content ->
-                SongSwipeActions(song, enabled = !interactionInProgress, content = content)
+                SongSwipeActions(song.fromPlaylist(queuePlaylist), enabled = !interactionInProgress, content = content)
             },
             id = "local:$type",
             title = title,
@@ -614,8 +617,9 @@ private fun LocalPlaylistLayout(
             // The menu plays the likes in their own order, whatever the list is sorted by.
             onPlay =
                 {
-                    availableSongs.firstOrNull { !it.isUnavailable }?.let {
-                        PlayerState.playTrack(it, availableSongs, mixingOrigin = mixingPlaylistId)
+                    val queue = availableSongs.fromPlaylist(queuePlaylist)
+                    queue.firstOrNull { !it.isUnavailable }?.let {
+                        PlayerState.playTrack(it, queue, mixingOrigin = mixingPlaylistId)
                     }
                     Unit
                 }.takeIf { mixingPlaylistId != null && availableSongs.isNotEmpty() },
@@ -636,6 +640,7 @@ private fun LocalPlaylistLayout(
         menuSong?.let { song ->
             SongContextMenu(
                 song = song,
+                queuePlaylist = queuePlaylist,
                 expanded = songMenu.expanded,
                 offset = songMenu.offset,
                 onRemoveFromPlaylist = onRemoveSongs?.let { action -> { launchCollectionMutation { action(setOf(song.id)) } } },

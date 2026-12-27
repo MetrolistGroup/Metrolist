@@ -217,7 +217,7 @@ object SongLikeState {
         }
 
     // Mix takes a song with a queue source for one added from outside the playlist.
-    private fun SongItem.withoutQueueOrigin() = copy(originalQueueItemId = null, queuePlaylistId = null, queueSourceTitle = null)
+    private fun SongItem.withoutQueueOrigin() = copy(originalQueueItemId = null, queuePlaylist = null, queueSourceTitle = null)
 
     private fun loadLikedSongs(): List<SongItem> {
         val jsonString = Settings.shared.likedSongsJson

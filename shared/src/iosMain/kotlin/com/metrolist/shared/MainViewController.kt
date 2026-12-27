@@ -256,7 +256,9 @@ private fun MetrolistIOSContent() {
                 musicVideoResolver = koin.get(),
             )
         }
-    IosDiscordPresenceEffect(playbackController.state, player.playbackSpeed, playbackController.externalReportingEnabled)
+    IosDiscordPresenceEffect(playbackController.state, player.playbackSpeed, playbackController.externalReportingEnabled) {
+        playbackController.guestLocked
+    }
     DisposableEffect(playbackController, player, database, appScope) {
         IosWidgets.bind(playbackController, player, database, appScope)
         onDispose { IosWidgets.unbind() }

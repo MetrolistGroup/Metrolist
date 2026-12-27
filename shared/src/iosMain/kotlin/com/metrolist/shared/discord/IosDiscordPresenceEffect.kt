@@ -38,6 +38,7 @@ internal fun IosDiscordPresenceEffect(
     playback: StateFlow<PlaybackUiState>,
     playbackSpeed: StateFlow<Float>,
     reportingEnabled: StateFlow<Boolean>,
+    isGuest: () -> Boolean,
 ) {
     IosAppearanceProvider {
         val latestPlayback = rememberUpdatedState(playback)
@@ -91,6 +92,7 @@ internal fun IosDiscordPresenceEffect(
                                                 isPlaying = state.isPlaying,
                                                 playbackSpeed = speed,
                                                 isLoading = state.isLoading,
+                                                playlistName = state.discordPlaylistName(isGuest()),
                                             )
                                         }
                                     }.distinctUntilChanged()

@@ -47,6 +47,7 @@ import com.metrolist.shared.deviceconnect.DcScrobbleSession
 import com.metrolist.shared.deviceconnect.DeviceConnectPlaybackPort
 import com.metrolist.shared.deviceconnect.isDeviceConnectShareable
 import com.metrolist.shared.discord.DiscordRpcManager
+import com.metrolist.shared.discord.resolveDiscordPlaylistName
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error_audio_output_unavailable
 import com.metrolist.shared.generated.resources.music_video_unavailable
@@ -55,6 +56,7 @@ import com.metrolist.shared.generated.resources.playback_error_offline_mode
 import com.metrolist.shared.generated.resources.playback_error_track_not_found
 import com.metrolist.shared.generated.resources.playback_error_track_unavailable
 import com.metrolist.shared.generated.resources.playback_error_unable_to_play_link
+import com.metrolist.shared.generated.resources.song_mix_title
 import com.metrolist.shared.generated.resources.sponsorblock_skipped
 import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistTiny
@@ -174,6 +176,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.updateAndGet
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.jetbrains.compose.resources.getString
@@ -2819,7 +2822,18 @@ object PlayerState {
         invalidatePersistedRestore()
         radio.syncQueue()
         if (persist) persistPlaybackState()
+        // A new queue can keep the current song, and then no track change refreshes the presence.
+        if (currentTrack != null && queue.currentItem()?.id == currentTrack?.id) DiscordRpcState.updateDiscordRpc()
     }
+
+    /** The name Discord shows for the current queue. A Listen Together guest's title comes from the host. */
+    internal fun discordPlaylistName(): String? =
+        resolveDiscordPlaylistName(
+            playlist = queue.currentItem()?.queuePlaylist,
+            albumName = currentTrack?.album?.name,
+            queueTitle = syncSession.title,
+            isRadioQueue = syncSession.explicitRadioQueue && !isListenTogetherGuest(),
+        )
 
     private fun invalidatePersistedRestore() {
         restoration.invalidate()
@@ -2854,6 +2868,7 @@ object PlayerState {
         shuffleModeEnabled: Boolean? = null,
         explicitRadioQueue: Boolean = false,
         mixingOrigin: String? = null,
+        title: String? = null,
     ) {
         val startSong = songs.getOrNull(startIndex)
         val blocked = BlockedContent.snapshot()
@@ -2879,7 +2894,7 @@ object PlayerState {
             finite = false,
             explicitRadioQueue = explicitRadioQueue,
             recommendationsLocked = false,
-            title = null,
+            title = title,
         )
         queue.setQueue(filteredSongs, adjustedStartIndex, recommendationsSongsOnly = songsOnly)
         shuffleEnabled = retainShuffle
@@ -4963,11 +4978,11 @@ object PlayerState {
         DesktopRadioPlayback(
             scope,
             beginTransition = { preserveCurrent -> beginPlaybackTransition(preserveCast = true, preserveCurrent = preserveCurrent) },
-            replaceQueue = { song, generation ->
+            replaceQueue = { song, title, generation ->
                 initialRecommendationsGeneration = generation
                 deviceRadioBootstrapPending = false
                 deviceRadioBootstrapJob?.cancel()
-                replaceQueue(listOf(song), explicitRadioQueue = true)
+                replaceQueue(listOf(song), explicitRadioQueue = true, title = title)
             },
             play = play@{ song, generation, startPlaying, positionMs ->
                 desiredPlayback.value = playbackTransitions.playbackIntent(startPlaying)
@@ -5006,12 +5021,16 @@ object PlayerState {
     // A lone song starts its radio; guests still send it as a Listen Together request.
     fun playSongRadio(song: SongItem) {
         if (isListenTogetherGuest()) return playTrack(song)
-        startRadio(song, startPlaying = localSongChangeStartsPlayback())
+        startRadio(song, title = null, startPlaying = localSongChangeStartsPlayback())
     }
 
-    fun startRadio(
+    fun startRadio(song: SongItem) =
+        startRadio(song, title = runBlocking { getString(Res.string.song_mix_title, song.title) }, startPlaying = true)
+
+    private fun startRadio(
         song: SongItem,
-        startPlaying: Boolean = true,
+        title: String?,
+        startPlaying: Boolean,
     ) {
         if (!isListenTogetherGuest() && !isSongBlocked(song)) {
             _playbackReplacementGeneration.incrementAndGet()
@@ -5022,6 +5041,7 @@ object PlayerState {
                     DcPlaybackAction.REPLACE_QUEUE,
                     songs = listOf(song),
                     index = 0,
+                    title = title,
                     finite = false,
                     explicitRadioQueue = true,
                     positionMs = if (currentTrack?.id == song.id) player.currentPlaybackPositionMs() else 0L,
@@ -5037,6 +5057,7 @@ object PlayerState {
         playbackTransitionJob =
             radioPlayback.start(
                 song,
+                title,
                 localPrepared = player.currentSong.value?.id == song.id && player.playbackReady && !isPlaybackResolving,
                 remote = castManager.state.value,
                 startPlaying = startPlaying,

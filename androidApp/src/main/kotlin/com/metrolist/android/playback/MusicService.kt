@@ -115,6 +115,7 @@ import com.metrolist.shared.discord.DiscordRpcManager
 import com.metrolist.shared.discord.PresenceStatus
 import com.metrolist.shared.discord.discordPlaybackTimestamps
 import com.metrolist.shared.discord.resolveDiscordButtonLabel
+import com.metrolist.shared.discord.resolveDiscordPlaylistName
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.playback_unable_to_play_queued_track
 import com.metrolist.shared.generated.resources.search_no_results
@@ -540,6 +541,8 @@ class MusicService :
     val isReconnecting = MutableStateFlow(false)
     val isPlaybackLoading: StateFlow<Boolean> get() = queueCoordinator.isPlaybackLoading
     val queueTitle: StateFlow<String?> get() = queueCoordinator.queueTitle
+    private val _discordPlaylistName = MutableStateFlow<String?>(null)
+    val discordPlaylistName = _discordPlaylistName.asStateFlow()
 
     internal fun setQueueTitleFromRemote(title: String?) = queueCoordinator.setTitle(title)
 
@@ -1595,6 +1598,20 @@ class MusicService :
         }
         serviceScope.launch {
             DiscordRpcManager.settingsRevision.collect { syncDiscordState() }
+        }
+        serviceScope.launch {
+            combine(
+                player.queueState,
+                player.currentSong,
+                queueTitle,
+                queueCoordinator.explicitRadioQueue,
+                AndroidListenTogetherManager.isGuestPlaybackLockedFlow,
+            ) { _, _, _, _, _ -> currentDiscordPlaylistName() }
+                .distinctUntilChanged()
+                .collect {
+                    _discordPlaylistName.value = it
+                    syncDiscordState()
+                }
         }
         serviceScope.launch {
             combine(
@@ -4555,7 +4572,7 @@ class MusicService :
                             GlobalYouTubeRepository.instance
                                 .completePlaylistPage(page, applyContentFilters = false)
                                 .songs
-                                .fromPlaylist(queue.songs.firstOrNull()?.queuePlaylistId)
+                                .fromPlaylist(queue.songs.firstOrNull()?.queuePlaylist)
                         } ?: queue.songs
                     } else {
                         automotiveLibrary.resolveAddition(item)
@@ -4701,7 +4718,11 @@ class MusicService :
                             offlineAvailability(),
                         )
                     }
-                val songs = playable?.songs.orEmpty()
+                val songs =
+                    playable
+                        ?.songs
+                        .orEmpty()
+                        .withPlaylistTitle(requestedItem?.takeIf { songQueue != null }?.let(automotiveLibrary::playlistTitle))
                 automotivePlaybackRequestGate.resolve(
                     requestGeneration = requestGeneration,
                     mediaItems = songs.map(automotiveLibrary::playableItem),
@@ -4722,6 +4743,18 @@ class MusicService :
                 )
             }
         }
+    }
+
+    /** The name Discord shows for the current queue. A Listen Together guest's title comes from the host. */
+    private fun currentDiscordPlaylistName(): String? {
+        val queue = player.queueState.value
+        val song = queue.entries.getOrNull(queue.currentIndex)?.song ?: player.currentSong.value
+        return resolveDiscordPlaylistName(
+            playlist = song?.queuePlaylist,
+            albumName = (player.currentSong.value ?: song)?.album?.name,
+            queueTitle = queueTitle.value,
+            isRadioQueue = queueCoordinator.explicitRadioQueue.value && !AndroidListenTogetherManager.isGuestPlaybackLocked,
+        )
     }
 
     private fun syncDiscordState() {
@@ -4792,6 +4825,7 @@ class MusicService :
                 basicBtn1Label = getString(R.string.discord_button1_text_default),
                 basicBtn2Label = getString(R.string.discord_button2_text_default),
                 unknownAlbum = getString(R.string.discord_unknown_album),
+                playlistName = currentDiscordPlaylistName(),
             )
 
         DiscordRpcManager.setActivity(

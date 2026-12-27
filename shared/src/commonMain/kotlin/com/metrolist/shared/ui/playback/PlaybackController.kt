@@ -4,6 +4,7 @@ import androidx.compose.runtime.staticCompositionLocalOf
 import com.metrolist.shared.api.musicvideo.CounterpartPositionMap
 import com.metrolist.shared.cast.CastDevice
 import com.metrolist.shared.cast.CastState
+import com.metrolist.shared.discord.resolveDiscordPlaylistName
 import com.metrolist.shared.model.RadioQueueChip
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.SongItem
@@ -36,6 +37,7 @@ data class PlaybackUiState(
     val isReconnecting: Boolean = false,
     val error: PlaybackError? = null,
     val queueTitle: String? = null,
+    val isRadioQueue: Boolean = false,
     val queueChips: List<RadioQueueChip> = emptyList(),
     val isQueueLoading: Boolean = false,
     val suggestedTracks: List<SongItem> = emptyList(),
@@ -58,6 +60,15 @@ data class PlaybackUiState(
 ) {
     val currentPlaybackResource: PlaybackResource?
         get() = playbackResource?.takeIf { it.videoId == currentSong?.id }
+
+    /** The name Discord shows for this queue. A Listen Together guest's title comes from the host. */
+    fun discordPlaylistName(isGuest: Boolean): String? =
+        resolveDiscordPlaylistName(
+            playlist = (queue.getOrNull(currentQueueIndex) ?: currentSong)?.queuePlaylist,
+            albumName = currentSong?.album?.name,
+            queueTitle = queueTitle,
+            isRadioQueue = isRadioQueue && !isGuest,
+        )
 
     fun canSkipNext(allowSuggestions: Boolean = true): Boolean =
         currentQueueIndex in queue.indices &&

@@ -117,7 +117,7 @@ fun searchPlaylistPlayer(
     return { playlist ->
         val generation = playback.reserveExplicitPlaybackGeneration()
         scope.launch {
-            val songs = BlockedContent.filterPlayableSongs(loadMediaItemSongs(playlist)).fromPlaylist(playlist.id)
+            val songs = BlockedContent.filterPlayableSongs(loadMediaItemSongs(playlist)).fromPlaylist(playlist.id, playlist.title)
             if (generation != playback.explicitPlaybackGeneration) return@launch
             if (songs.isEmpty()) {
                 snackbar.showSnackbar(getString(Res.string.playlist_unavailable))
