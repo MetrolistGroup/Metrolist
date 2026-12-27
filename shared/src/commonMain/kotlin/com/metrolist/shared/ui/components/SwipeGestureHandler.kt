@@ -2,6 +2,9 @@ package com.metrolist.shared.ui.components
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.SnackbarDuration
+import androidx.compose.material3.SnackbarHostState
+import androidx.compose.material3.SnackbarVisuals
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.compositionLocalOf
@@ -47,6 +50,22 @@ internal val LocalSwipeRowShape = compositionLocalOf<Shape> { gridCellShape() }
 
 /** Color a row without its own background paints while it is swiped, so the action does not show through it. */
 internal val LocalSwipeRowColor = compositionLocalOf { Color.Transparent }
+
+private class SwipeFeedbackVisuals(
+    override val message: String,
+) : SnackbarVisuals {
+    override val actionLabel: String? = null
+    override val withDismissAction = false
+    override val duration = SnackbarDuration.Short
+}
+
+/** Replaces earlier swipe feedback. A snackbar with a button may be the only way to undo or retry, so it stays. */
+suspend fun SnackbarHostState.showSwipeFeedback(message: String) {
+    val current = currentSnackbarData
+    if (current?.visuals?.actionLabel != null) return
+    if (current?.visuals is SwipeFeedbackVisuals) current.dismiss()
+    showSnackbar(SwipeFeedbackVisuals(message))
+}
 
 @Composable
 fun SwipeGestureHandler(

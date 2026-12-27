@@ -244,6 +244,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
+import com.metrolist.shared.ui.components.showSwipeFeedback
 import com.metrolist.shared.ui.design.expressive.components.expressiveMiniPlayerHeight
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -442,9 +443,11 @@ fun MobileApp(
         }
     }
     val onSwipeFeedback: (String) -> Unit = { message ->
-        snackbarHostState.currentSnackbarData?.dismiss()
+        // A snackbar with a button may be the only way to undo or retry, so the message waits for it.
+        snackbarHostState.currentSnackbarData?.takeIf { it.visuals.actionLabel == null }?.dismiss()
         scope.launch { snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short) }
     }
+    val onSongSwipeFeedback: (String) -> Unit = { message -> scope.launch { snackbarHostState.showSwipeFeedback(message) } }
     val reportDownloads: (PluralStringResource, suspend () -> Int) -> Unit = { message, action ->
         scope.launch {
             val count = action()
@@ -1346,7 +1349,7 @@ fun MobileApp(
                                 SearchScreen(
                                     focusRequester = searchFocusRequester,
                                     itemContainer = { item, content ->
-                                        if (item is SongItem) SongSwipeActions(item, onSwipeFeedback, content = content) else content()
+                                        if (item is SongItem) SongSwipeActions(item, onSongSwipeFeedback, content = content) else content()
                                     },
                                     uiState = searchState,
                                     text = searchScreenText(),
@@ -1437,7 +1440,7 @@ fun MobileApp(
                                     viewModel = libraryViewModel,
                                     playbackController = playbackController,
                                     guestPlaybackLocked = isListenTogetherGuest,
-                                    onSwipeFeedback = onSwipeFeedback,
+                                    onSongSwipeFeedback = onSongSwipeFeedback,
                                     onItemClick = ::openItem,
                                     onItemLongClick = { menuItem = MobileMenuSelection(it) },
                                     onAutoPlaylistClick = { type, title -> open(MobileRoute.SongCollection(type, title)) },
@@ -1871,6 +1874,7 @@ fun MobileApp(
                                     onRemoveDownloads = removeDownloads,
                                     onAddToPlaylist = playlistWorkflow::select,
                                     onSwipeFeedback = onSwipeFeedback,
+                                    onSongSwipeFeedback = onSongSwipeFeedback,
                                     type = route.type,
                                     title = route.title,
                                     localPlaylistId = route.localPlaylistId,
@@ -1896,6 +1900,7 @@ fun MobileApp(
                                     bottomContentPadding = playerContentPadding,
                                     loader = remember(detailStates, entry) { detailStates.entry(checkNotNull(entry)).album(route.id) },
                                     onSwipeFeedback = onSwipeFeedback,
+                                    onSongSwipeFeedback = onSongSwipeFeedback,
                                     onDownload = downloadSongs,
                                     onAddToPlaylist = playlistWorkflow::select,
                                     albumId = route.id,
@@ -1956,6 +1961,7 @@ fun MobileApp(
                                         onRemoveDownloads = removeDownloads,
                                         onAddToPlaylist = playlistWorkflow::select,
                                         onSwipeFeedback = onSwipeFeedback,
+                                        onSongSwipeFeedback = onSongSwipeFeedback,
                                         type = "liked",
                                         title = route.title.ifBlank { likedSongsName },
                                         localPlaylistId = null,
@@ -1981,6 +1987,7 @@ fun MobileApp(
                                         onAddToPlaylist = playlistWorkflow::select,
                                         database = database,
                                         onSwipeFeedback = onSwipeFeedback,
+                                        onSongSwipeFeedback = onSongSwipeFeedback,
                                         playlistId = route.id,
                                         fallbackTitle = route.title,
                                         playbackController = playbackController,

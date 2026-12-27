@@ -62,7 +62,6 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -333,6 +332,7 @@ import com.metrolist.shared.ui.components.SendspinPairingHost
 import com.metrolist.shared.ui.components.UnavailableSongSnackbar
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
+import com.metrolist.shared.ui.components.showSwipeFeedback
 import com.metrolist.shared.ui.design.expressive.components.expressiveMiniPlayerHeight
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -782,10 +782,7 @@ fun MetrolistApp(
         val addToPlaylist = rememberSongsPlaylistAdder(database)
         val onSwipeFeedback: (String) -> Unit =
             remember(snackbarHostState, coroutineScope) {
-                { message ->
-                    snackbarHostState.currentSnackbarData?.dismiss()
-                    coroutineScope.launch { snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short) }
-                }
+                { message -> coroutineScope.launch { snackbarHostState.showSwipeFeedback(message) } }
             }
 
         val currentSong by playerConnection.currentSong.collectAsState(initial = null)
