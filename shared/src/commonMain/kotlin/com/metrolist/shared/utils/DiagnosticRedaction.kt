@@ -148,7 +148,9 @@ private val SECRET_PATTERN =
     )
 
 // Desktop library and file errors name paths inside the home directory, which carries the account name.
-private val HOME_DIRECTORY_PATTERN = Regex("""(?i)([A-Z]:[\\/]Users[\\/]|(?<![\w.])/(?:home|Users)/)[^\\/\r\n"':;,]+""")
+// A separator after the name shows where it ends, so names with punctuation such as O'Brien are covered whole.
+private val HOME_DIRECTORY_PATTERN =
+    Regex("""(?i)([A-Z]:[\\/]Users[\\/]|(?<![\w.])/(?:home|Users)/)(?:[^\\/\r\n":]+(?=[\\/])|[^\\/\r\n"':;,]+)""")
 
 private const val R8_MAP_ID_PREFIX = "r8-map-id-"
 private val OPAQUE_TOKEN_PATTERN = Regex("[A-Za-z0-9_\\-+/=%]{40,}")
