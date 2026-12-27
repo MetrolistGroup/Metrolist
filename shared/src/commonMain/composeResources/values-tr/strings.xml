@@ -2443,8 +2443,6 @@
     <string name="lyrics_editor_revert">Sağlayıcı şarkı sözlerine geri dön</string>
     <string name="lyrics_editor_revert_message">Bu şarkı için şarkı sözleriniz ve taslağınız silinsin mi? Sağlayıcı şarkı sözleri geri gelecektir.</string>
     <string name="lyrics_editor_export">MLX JSON olarak dışa aktar/kopyala</string>
-    <string name="lyrics_editor_import">JSON veya LRC aktar/yapıştır</string>
-    <string name="lyrics_editor_import_error">Bu şarkı sözleri aktarılamadı. MLX v2 JSON veya LRC kullanın.</string>
     <string name="lyrics_editor_invalid_timestamp">%1$d. satırda geçersiz zaman damgası. [dk:sn.ss] biçimini kullanın. Siz düzeltene kadar taslağınız saklanır.</string>
     <string name="lyrics_editor_save_error">Şarkı sözleriniz kaydedilemedi. Düzenleyiciden ayrılmadan önce tekrar deneyin.</string>
     <string name="lyrics_editor_limit_error">Bu şarkı sözleri desteklenen boyutu aşıyor. Taslağınız saklanır. Dışa aktarmadan veya senkronize etmeden önce kısaltın.</string>
