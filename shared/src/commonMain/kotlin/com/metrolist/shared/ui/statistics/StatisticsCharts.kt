@@ -154,7 +154,8 @@ internal fun ActivityHeatmap(
                 }
             }
         }
-    LaunchedEffect(weeks.size, viewportSize) {
+    // Week rows keep their height on resize, so only the column layout has to follow the viewport.
+    LaunchedEffect(weeks.size, if (isDesktop) Unit else viewportSize) {
         if (weeks.isNotEmpty()) {
             listState.scrollToItem(weeks.lastIndex)
         }
