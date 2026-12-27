@@ -1235,7 +1235,7 @@ class AudioRenderer internal constructor(
         val replaced =
             synchronized(safeLock) {
                 if (closed || generation != outputGeneration || !shouldContinue()) return false
-                line !== drainLine || !drainLine.isOpen
+                line !== drainLine || !drainLine.isOpen || replayOutputChunkIndex < replayOutputChunks.size
             }
         return if (replaced) drainOutput(generation, shouldContinue) else drained
     }

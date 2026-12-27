@@ -2,12 +2,14 @@ package com.metrolist.shared.playback.ffmpeg
 
 import com.metrolist.shared.playback.AudioOutputDevice
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.flow.emptyFlow
+import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
@@ -35,19 +37,19 @@ fun audioOutputDevices(): Flow<List<AudioOutputDevice>> =
     }.distinctUntilChanged().flowOn(Dispatchers.IO)
 
 /**
- * Emits each time the device [id] disconnects or comes back and its streams have to be opened again. On Linux the
- * PipeWire session manager moves them by itself.
+ * Emits each time the device [id] disconnects or comes back and its streams have to be opened again. The PipeWire
+ * session manager moves native PipeWire streams by itself.
  */
-internal fun audioOutputDeviceReconnects(id: String): Flow<Boolean> =
-    if (isLinux) {
-        emptyFlow()
-    } else {
-        javaSoundOutputDeviceChanges()
+@OptIn(ExperimentalCoroutinesApi::class)
+internal fun audioOutputDeviceReconnects(id: String): Flow<Boolean> {
+    val reconnects =
+        audioOutputDevices()
             .map { devices -> devices.any { it.id == id } }
             .distinctUntilChanged()
             .drop(1)
-            .flowOn(Dispatchers.IO)
-    }
+    if (!isLinux) return reconnects
+    return LinuxAudioOutput.usingLegacyOutput.flatMapLatest { legacy -> if (legacy) reconnects else emptyFlow() }
+}
 
 // Java Sound does not report device changes.
 private fun javaSoundOutputDeviceChanges(): Flow<List<AudioOutputDevice>> =

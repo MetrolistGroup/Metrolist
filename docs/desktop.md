@@ -8,7 +8,7 @@ Desktop Kotlin is in `desktopApp/src/jvmMain/kotlin/`; resources belong in `desk
 
 On Linux the ID is the PipeWire node name, read from PipeWire's registry and passed as `target.object`. The session manager plays on the default sink while that node is missing and moves the stream back when it returns. The Java Sound fallback plays through an ALSA plugin, which reads its target from `PIPEWIRE_NODE` or `PULSE_SINK`, so Metrolist sets both only while it opens the line. Systems without PipeWire offer only the system default.
 
-On Windows and macOS the ID is the Java Sound mixer name, because Java Sound exposes no other identifier. Devices with the same name get a number in listing order, so two identical devices can swap after a reconnect. Java Sound does not report device changes. While a device is chosen, `MusicPlayer` checks the list every two seconds and reopens the output when the device disappears or returns. Java Sound refreshes its Windows list at most every three seconds, so playback can pause for about five seconds when the chosen device is unplugged.
+On Windows and macOS the ID is the Java Sound mixer name, because Java Sound exposes no other identifier. Devices with the same name get a number in listing order, so two identical devices can swap after a reconnect. Java Sound does not report device changes. While a device is chosen, `MusicPlayer` checks the list every two seconds and reopens the output when the device disappears or returns. It does the same for the Linux Java Sound fallback, using PipeWire's registry instead of a timer. Java Sound refreshes its Windows list at most every three seconds, so playback can pause for about five seconds when the chosen device is unplugged.
 
 ## Linux audio setup
 
