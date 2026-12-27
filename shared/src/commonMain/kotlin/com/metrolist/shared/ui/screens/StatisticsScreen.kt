@@ -58,6 +58,7 @@ import androidx.compose.material3.MaterialShapes
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.material3.ToggleButton
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.carousel.CarouselDefaults
@@ -69,12 +70,14 @@ import androidx.compose.material3.pulltorefresh.rememberPullToRefreshState
 import androidx.compose.material3.ripple
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.ui.Alignment
@@ -105,6 +108,7 @@ import com.metrolist.shared.constants.GridTileSpacing
 import com.metrolist.shared.constants.ListThumbnailSize
 import com.metrolist.shared.constants.currentGridThumbnailHeight
 import com.metrolist.shared.db.HistoryAlbumStatistic
+import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.albums
 import com.metrolist.shared.generated.resources.artists
@@ -141,9 +145,11 @@ import com.metrolist.shared.generated.resources.statistics_play_count_duration
 import com.metrolist.shared.generated.resources.statistics_plays
 import com.metrolist.shared.generated.resources.statistics_plays_label
 import com.metrolist.shared.generated.resources.statistics_time
+import com.metrolist.shared.generated.resources.taste_match
 import com.metrolist.shared.generated.resources.wrapped
 import com.metrolist.shared.generated.resources.wrapped_short
 import com.metrolist.shared.state.AlbumLikeState
+import com.metrolist.shared.taste.TasteMatch
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.AiBadge
 import com.metrolist.shared.ui.components.CollapsingTopAppBar
@@ -154,6 +160,7 @@ import com.metrolist.shared.ui.components.LikedBadge
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.ScrollingFabState
+import com.metrolist.shared.ui.components.TasteMatchDialog
 import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isAiLabeled
@@ -273,12 +280,23 @@ fun StatisticsScreen(
     onArtistVisible: (suspend (StatisticsItem) -> Unit)? = null,
     artistLookupGeneration: Int = 0,
     onOpenWrapped: (() -> Unit)? = null,
+    tasteDatabase: MusicDatabase? = null,
+    onScanTasteCode: (() -> Unit)? = null,
 ) {
     var detail by remember { mutableStateOf<StatisticsDetail?>(null) }
     val openDetail: (StatisticsDetail) -> Unit = onOpenDetail ?: { detail = it }
     val motion = rememberNavigationMotion()
     val isTv = LocalIsTv.current
     NavigationBackHandler(enabled = detail != null, onBack = { detail = null })
+    var showTasteMatch by rememberSaveable { mutableStateOf(false) }
+    val pendingTasteLink by TasteMatch.pendingLink.collectAsState()
+    // The dialog consumes the pending code, so opening must be remembered separately.
+    LaunchedEffect(pendingTasteLink) {
+        if (pendingTasteLink != null) showTasteMatch = true
+    }
+    if (tasteDatabase != null && showTasteMatch) {
+        TasteMatchDialog(database = tasteDatabase, onScan = onScanTasteCode, onDismiss = { showTasteMatch = false })
+    }
     var shareSnapshot by remember { mutableStateOf<StatisticsUiState?>(null) }
     shareSnapshot?.let { snapshot ->
         val period = statisticsPeriodLabel(snapshot)
@@ -357,6 +375,12 @@ fun StatisticsScreen(
                                 title = stringResource(Res.string.statistics),
                                 navigationIcon = { onNavigateBack?.let { BackButton(it) } },
                                 actions = {
+                                    if (tasteDatabase != null) {
+                                        TextButton(
+                                            onClick = { showTasteMatch = true },
+                                            shapes = ButtonDefaults.shapes(),
+                                        ) { Text(stringResource(Res.string.taste_match)) }
+                                    }
                                     if (showWrapped) {
                                         onOpenWrapped?.let { open ->
                                             FilledTonalButton(

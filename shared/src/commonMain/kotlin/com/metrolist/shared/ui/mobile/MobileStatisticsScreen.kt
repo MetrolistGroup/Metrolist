@@ -103,6 +103,7 @@ internal fun MobileStatisticsScreen(
     val topAlbums = snapshot?.albums.orEmpty()
 
     StatisticsScreen(
+        tasteDatabase = database,
         onOpenWrapped = onOpenWrapped,
         exportLabel = stringResource(Res.string.share),
         onExport = onExport,

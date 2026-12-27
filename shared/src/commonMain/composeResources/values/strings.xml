@@ -3191,6 +3191,40 @@
     <string name="account_picker_subtitle">This Google account has multiple channels. Pick the one you want to use.</string>
     <!-- Translators: Title of the listening Statistics screen. -->
     <string name="statistics">Statistics</string>
+    <!-- Translators: Button and dialog title for comparing listening taste with another person. -->
+    <string name="taste_match">Taste Match</string>
+    <!-- Translators: Explanation above the QR code. -->
+    <string name="taste_match_description">Let someone scan this code, or send it to them. It contains your most played artists and songs.</string>
+    <!-- Translators: Accessibility description of the QR code. -->
+    <string name="taste_match_qr">QR code with your listening taste</string>
+    <!-- Translators: Button that opens the camera to read the other person's QR code. -->
+    <string name="taste_match_scan">Scan their code</string>
+    <!-- Translators: Label of the field for the other person's code. -->
+    <string name="taste_match_paste">Or paste their code</string>
+    <!-- Translators: Button that goes back to the own code. -->
+    <string name="taste_match_other_code">Compare another code</string>
+    <!-- Translators: Error when the pasted or scanned text cannot be read. -->
+    <string name="taste_match_invalid">This is not a Taste Match code</string>
+    <!-- Translators: Message when there is nothing to compare. -->
+    <string name="taste_match_no_history">Listen to some music first, your listening history is empty</string>
+    <!-- Translators: Compatibility result. %1$d is the percentage. -->
+    <string name="taste_match_score">%1$d% match</string>
+    <!-- Translators: Section title. -->
+    <string name="taste_match_shared_artists">Artists you both play</string>
+    <!-- Translators: Section title. -->
+    <string name="taste_match_shared_songs">Songs you both play</string>
+    <!-- Translators: Section title for artists only the other person plays. -->
+    <string name="taste_match_contrast">They play, you do not</string>
+    <!-- Translators: Message when nothing overlaps. -->
+    <string name="taste_match_nothing_shared">You have no favourites in common yet</string>
+    <!-- Translators: Button that creates a playlist mixing both tastes. -->
+    <string name="taste_match_save">Save blend playlist</string>
+    <!-- Translators: Name of the created playlist. -->
+    <string name="taste_match_playlist_name">Taste Match blend</string>
+    <!-- Translators: Confirmation. %1$d is the song count. -->
+    <string name="taste_match_saved">Saved to your library with %1$d songs</string>
+    <!-- Translators: Error message. -->
+    <string name="taste_match_save_failed">The playlist could not be saved</string>
     <!-- Translators: Imperative action label for save changes in the sign-in flow and app-wide dialogs. -->
     <string name="save_changes">Save changes</string>
 

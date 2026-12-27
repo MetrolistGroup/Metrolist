@@ -600,6 +600,7 @@ dependencies {
 
     implementation(libs.activity)
     implementation(libs.androidx.exifinterface)
+    implementation(libs.zxing.android.embedded)
     implementation(libs.lifecycle.process)
     implementation(libs.androidx.work.runtime)
     "standardImplementation"(libs.shizuku.api)

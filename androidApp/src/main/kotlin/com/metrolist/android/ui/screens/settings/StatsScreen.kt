@@ -1,6 +1,7 @@
 package com.metrolist.android.ui.screens.settings
 
 import android.widget.Toast
+import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -14,6 +15,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
+import com.journeyapps.barcodescanner.ScanContract
+import com.journeyapps.barcodescanner.ScanOptions
 import com.metrolist.android.LocalMiniPlayerBottomInset
 import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.ui.LocalImmersiveContent
@@ -33,6 +36,7 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.home_load_item_failed
 import com.metrolist.shared.generated.resources.share
 import com.metrolist.shared.generated.resources.statistics_load_failed
+import com.metrolist.shared.generated.resources.taste_match_scan
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
@@ -41,6 +45,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.taste.TasteMatch
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.menu.MediaMenuPlaybackActions
@@ -101,9 +106,24 @@ fun StatsScreen(
     }
     val uiState by viewModel.uiState.collectAsState()
     val playItem = rememberStatisticsPlaybackAction()
+    val scanPrompt = stringResource(Res.string.taste_match_scan)
+    val scanner =
+        rememberLauncherForActivityResult(ScanContract()) { result ->
+            result.contents?.let { TasteMatch.pendingLink.value = it }
+        }
     val itemJob = remember { mutableStateOf<Job?>(null) }
     val openItemMenu = rememberStatisticsItemMenu(uiState, viewModel, itemJob)
     StatisticsScreen(
+        tasteDatabase = koinInject<MusicDatabase>(),
+        onScanTasteCode = {
+            scanner.launch(
+                ScanOptions()
+                    .setDesiredBarcodeFormats(ScanOptions.QR_CODE)
+                    .setPrompt(scanPrompt)
+                    .setBeepEnabled(false)
+                    .setOrientationLocked(false),
+            )
+        },
         exportLabel = shareLabel,
         onExport = { shareImage(context, it, shareLabel) },
         state =

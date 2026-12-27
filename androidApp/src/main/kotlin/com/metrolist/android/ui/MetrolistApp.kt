@@ -312,6 +312,7 @@ import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.UploadNotificationState
 import com.metrolist.shared.state.applyContentRegion
 import com.metrolist.shared.state.observeDownloadedSongIds
+import com.metrolist.shared.taste.TasteMatch
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.TokenLoginScreen
 import com.metrolist.shared.ui.YouTubeSyncSnackbar
@@ -1341,6 +1342,11 @@ fun MetrolistApp(
 
                             IncomingDestination.LastFm -> {
                                 navigator.navigate(Screen.LastFm)
+                            }
+
+                            is IncomingDestination.TasteMatchCode -> {
+                                TasteMatch.pendingLink.value = destination.link
+                                navigator.navigate(Screen.Statistics)
                             }
 
                             IncomingDestination.Player -> {
@@ -2409,6 +2415,10 @@ sealed class IncomingDestination {
 
     object LastFm : IncomingDestination()
 
+    data class TasteMatchCode(
+        val link: String,
+    ) : IncomingDestination()
+
     object Player : IncomingDestination()
 
     data class Search(
@@ -2567,6 +2577,7 @@ private fun incomingUrlDestination(rawUri: String): IncomingDestination? {
 
         null -> {}
     }
+    if (TasteMatch.decode(rawUri) != null) return IncomingDestination.TasteMatchCode(rawUri)
     if (parseExternalMusicLink(rawUri) != null) return IncomingDestination.Search(rawUri)
     val uri = rawUri.toUri()
     val host = uri.host?.lowercase()

@@ -195,6 +195,7 @@ fun StatsScreen() {
         }
     }
     StatisticsScreen(
+        tasteDatabase = koinInject<MusicDatabase>(),
         onOpenWrapped = { showWrapped = true },
         exportLabel = exportLabel,
         onExport = { saveImage(it, exportLabel, "metrolist-statistics.png") },

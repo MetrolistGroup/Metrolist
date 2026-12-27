@@ -35,6 +35,8 @@ lifecycleProcess = "2.12.0-rc01"
 datastore = "1.3.0"
 composeReorderable = "3.1.0"
 swipe = "1.3.0"
+qrose = "1.3.1"
+zxingAndroidEmbedded = "4.3.0"
 filekit = "0.17.1"
 dbusJava = "5.2.2"
 
@@ -68,6 +70,8 @@ kotlin-annotations-jvm = { module = "org.jetbrains.kotlin:kotlin-annotations-jvm
 robolectric = { module = "org.robolectric:robolectric", version = "4.18.1" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "kotlinxCoroutines" }
 swipe = { module = "me.saket.swipe:swipe", version.ref = "swipe" }
+qrose = { module = "io.github.alexzhirkevich:qrose", version.ref = "qrose" }
+zxing-android-embedded = { module = "com.journeyapps:zxing-android-embedded", version.ref = "zxingAndroidEmbedded" }
 shizuku-api = { module = "dev.rikka.shizuku:api", version.ref = "shizuku" }
 shizuku-provider = { module = "dev.rikka.shizuku:provider", version.ref = "shizuku" }
 androidx-core-ktx = { module = "androidx.core:core-ktx", version.ref = "androidxCore" }
