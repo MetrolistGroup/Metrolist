@@ -85,21 +85,19 @@ class McpAdapter(
                                 put("name", tool.name)
                                 put("description", tool.description)
                                 put("inputSchema", tool.inputSchema)
-                                annotations(tool.effect)?.let { put("annotations", it) }
+                                // Without these, a client has to assume that every tool can delete data.
+                                put(
+                                    "annotations",
+                                    buildJsonObject {
+                                        put("readOnlyHint", tool.effect == ApiEffect.READS)
+                                        put("destructiveHint", tool.effect == ApiEffect.DELETES)
+                                    },
+                                )
                             },
                         )
                     }
                 },
             )
-        }
-
-    /** Hints for clients that ask before risky calls. Without one, MCP clients assume that a tool can overwrite data. */
-    private fun annotations(effect: ApiEffect): JsonObject? =
-        when (effect) {
-            ApiEffect.READS -> buildJsonObject { put("readOnlyHint", true) }
-            ApiEffect.ADDS -> buildJsonObject { put("destructiveHint", false) }
-            ApiEffect.CHANGES -> null
-            ApiEffect.DELETES -> buildJsonObject { put("destructiveHint", true) }
         }
 
     private suspend fun callTool(

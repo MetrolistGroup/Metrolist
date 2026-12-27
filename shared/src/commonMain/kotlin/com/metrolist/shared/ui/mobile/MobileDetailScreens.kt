@@ -466,7 +466,6 @@ internal fun MobilePlaylistScreen(
     var loadError by remember(playlistId) { mutableStateOf<String?>(null) }
     var reloadKey by remember(playlistId) { mutableIntStateOf(0) }
     val loader = remember(playlistId, reloadKey) { PlaylistPageLoader(GlobalYouTubeRepository.instance, playlistId) }
-    val readStarted = remember(loader) { TimeSource.Monotonic.markNow() }
     val page by loader.page.collectAsState()
     var pageFailed by remember(loader) { mutableStateOf(false) }
     var editingPrepared by remember(loader) { mutableStateOf(false) }
@@ -582,11 +581,7 @@ internal fun MobilePlaylistScreen(
         val header = complete.sections["header"]?.firstOrNull() as? PlaylistItem ?: return@LaunchedEffect
         try {
             editMutex.withLock {
-                if (!editingPrepared) {
-                    withContext(Dispatchers.Default) {
-                        database.cacheRemotePlaylist(playlistId, header, complete.songs, readStarted)
-                    }
-                }
+                if (!editingPrepared) withContext(Dispatchers.Default) { database.cacheRemotePlaylist(playlistId, header, complete.songs) }
             }
         } catch (e: CancellationException) {
             throw e
@@ -695,7 +690,7 @@ internal fun MobilePlaylistScreen(
                         editMutex.withLock {
                             if (!editingPrepared) {
                                 val complete = cachedSections?.playlistSongs() ?: loader.complete().songs
-                                database.cacheRemotePlaylist(playlistId, playlist, complete, readStarted)
+                                database.cacheRemotePlaylist(playlistId, playlist, complete)
                                 val stored = checkNotNull(database.dao().findPlaylistEntity(playlistId))
                                 reorder.update(
                                     database

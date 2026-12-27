@@ -1,7 +1,5 @@
 package com.metrolist.shared.playlist
 
-import com.metrolist.shared.api.PlaylistEditNotSentException
-import com.metrolist.shared.api.PlaylistEditUnconfirmedException
 import com.metrolist.shared.api.PlaylistSongAlreadyPresentException
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.db.MusicDatabase
@@ -19,8 +17,6 @@ import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -86,6 +82,7 @@ suspend fun removeSongsFromStoredPlaylist(
     playlistId: String,
     songs: List<SongItem>,
     allOccurrences: Boolean = false,
+    session: YouTubeRepository.PlaybackTrackingSession = repository.playbackTrackingSession(),
 ): Result<Unit> =
     playlistMutation {
         if (songs.isEmpty()) return@playlistMutation
@@ -137,7 +134,6 @@ suspend fun removeSongsFromStoredPlaylist(
 
                 // A song still waiting to be resent exists only locally.
                 val remotePairs = matchedPairs.filter { it.second?.map?.pendingAccountKey == null }
-                var removedItemIds = emptySet<String>()
                 if (remoteId != null && remotePairs.isNotEmpty()) {
                     check(repository.canManagePlaylists()) { "YouTube Music sign-in is required" }
                     val remoteRemovals =
@@ -147,38 +143,32 @@ suspend fun removeSongsFromStoredPlaylist(
                                     ?: matchedOccurrence?.map?.setVideoId
                             checkNotNull(setVideoId) { "Missing playlist item identifier" } to song.id
                         }
-                    repository.removePlaylistSongs(remoteId, remoteRemovals).getOrThrow()
-                    PlaylistEditLog.recordRemoval(remoteId)
-                    removedItemIds = remoteRemovals.mapTo(mutableSetOf()) { it.first }
+                    repository.removePlaylistSongs(remoteId, remoteRemovals, session).getOrThrow()
                 }
 
-                storeEdit(appliedOnYouTube = removedItemIds.isNotEmpty()) {
-                    val matchedEntities = matchedPairs.mapNotNull { it.second }
-                    // A page can have stored the playlist while the request was on its way.
-                    val storedId = entity?.id ?: remoteId?.let { database.dao().findPlaylistEntity(it)?.id } ?: localId
-                    if (entity != null || matchedEntities.isNotEmpty() || removedItemIds.isNotEmpty()) {
-                        val songIds = songs.mapTo(mutableSetOf()) { it.id }
-                        val matchedIds = matchedEntities.mapTo(mutableSetOf()) { it.map.id }
-                        deletePlaylistOccurrences(
-                            database,
-                            storedId,
-                            select = { allMappings ->
-                                if (removeAllLocal) {
-                                    // Imports can commit new occurrences without taking playlistAddMutex.
-                                    allMappings.mapNotNullTo(mutableSetOf()) { if (it.songId in songIds) it.id else null }
-                                } else {
-                                    matchedIds + allMappings.withItemIds(removedItemIds)
-                                }
-                            },
-                            remoteSongCount = { current, removed ->
-                                if (remoteId != null && removed != targets.size) {
-                                    null
-                                } else {
-                                    current?.let { (it - removed).coerceAtLeast(0) }
-                                }
-                            },
-                        )
-                    }
+                val matchedEntities = matchedPairs.mapNotNull { it.second }
+                if (entity != null || matchedEntities.isNotEmpty()) {
+                    val songIds = songs.mapTo(mutableSetOf()) { it.id }
+                    val matchedIds = matchedEntities.mapTo(mutableSetOf()) { it.map.id }
+                    deletePlaylistOccurrences(
+                        database,
+                        entity?.id ?: localId,
+                        select = { allMappings ->
+                            if (removeAllLocal) {
+                                // Imports can commit new occurrences without taking playlistAddMutex.
+                                allMappings.mapNotNullTo(mutableSetOf()) { if (it.songId in songIds) it.id else null }
+                            } else {
+                                matchedIds
+                            }
+                        },
+                        remoteSongCount = { current, removed ->
+                            if (remoteId != null && removed != targets.size) {
+                                null
+                            } else {
+                                current?.let { (it - removed).coerceAtLeast(0) }
+                            }
+                        },
+                    )
                 }
                 remoteId ?: localId
             }
@@ -191,11 +181,6 @@ suspend fun removeSongFromStoredPlaylist(
     repository: YouTubeRepository,
     playlistId: String,
     song: SongItem,
-    // The default read stops at the first page with the song, unless the stored copy shows that more exist.
-    readEveryPage: Boolean = false,
-    // Whether a playlist that no longer exists on YouTube Music is deleted here too.
-    removeUnavailablePlaylist: Boolean = true,
-    session: YouTubeRepository.PlaybackTrackingSession = repository.playbackTrackingSession(),
 ): Result<Unit> =
     playlistMutation {
         val entity = database.dao().findPlaylistEntity(playlistId)
@@ -208,71 +193,25 @@ suspend fun removeSongFromStoredPlaylist(
         }
         if (entity != null) check(entity.isEditable)
         check(repository.canManagePlaylists()) { "YouTube Music sign-in is required" }
-        val attempt = RemovalAttempt()
         try {
-            val firstError =
-                removeRemoteOccurrences(database, repository, remoteId, entity, song.id, removeUnavailablePlaylist, session, attempt) {
-                    if (readEveryPage) {
-                        remotePlaylistItemIds(repository, remoteId, song.id, removeUnavailablePlaylist)
-                    } else {
-                        cachedRemoteOccurrences(database, repository, remoteId, entity, song.id)
-                            ?: loadRemoteOccurrences(repository, remoteId, song.id)
-                    }
-                }.exceptionOrNull()
-            // Any IDs can be stale by the time YouTube applies them, so a failed removal is retried once with IDs read now.
-            if (firstError != null) {
-                try {
-                    removeRemoteOccurrences(database, repository, remoteId, entity, song.id, removeUnavailablePlaylist, session, attempt) {
-                        // After an unknown outcome, only a complete read shows which of the sent IDs are left.
-                        if (readEveryPage || attempt.unconfirmed != null) {
-                            remotePlaylistItemIds(repository, remoteId, song.id, removeUnavailablePlaylist)
-                        } else {
-                            loadRemoteOccurrences(repository, remoteId, song.id)
-                        }
-                    }.getOrThrow()
-                } catch (_: NoSuchElementException) {
-                    // The first attempt found the song, so it is gone now although that attempt reported a failure.
-                    PlaylistEditLog.recordRemoval(remoteId)
-                } catch (e: CancellationException) {
-                    currentCoroutineContext().ensureActive()
-                    throw attempt.unconfirmed ?: e
-                } catch (e: Exception) {
-                    // A failed check must not hide that the first attempt may have worked.
-                    throw attempt.unconfirmed ?: e
+            val result =
+                removeRemoteOccurrences(database, repository, remoteId, entity, song.id) {
+                    cachedRemoteOccurrences(database, repository, remoteId, entity, song.id)
+                        ?: loadRemoteOccurrences(repository, remoteId, song.id)
                 }
+            // Any IDs can be stale by the time YouTube applies them, so a rejected removal is retried once with IDs read now.
+            if (result.isFailure) {
+                removeRemoteOccurrences(database, repository, remoteId, entity, song.id) {
+                    loadRemoteOccurrences(repository, remoteId, song.id)
+                }.getOrThrow()
+            } else {
+                result.getOrThrow()
             }
-        } catch (e: CancellationException) {
-            currentCoroutineContext().ensureActive()
-            // The account changed. Nothing was sent if no attempt got as far as its request.
-            throw if (attempt.sentIds.isEmpty()) PlaylistEditNotSentException() else e
         } finally {
             repository.invalidatePlaylistMembership(remoteId)
         }
         PlaylistChanges.notifyChanged(remoteId)
     }
-
-/** Runs the local part of an edit. If it fails after YouTube Music applied its part, repeating the whole edit can be wrong. */
-private suspend fun storeEdit(
-    appliedOnYouTube: Boolean,
-    block: suspend () -> Unit,
-) {
-    try {
-        // YouTube Music has answered, so the stored copy has to follow even if the caller is cancelled now.
-        if (appliedOnYouTube) withContext(NonCancellable) { block() } else block()
-    } catch (e: CancellationException) {
-        throw e
-    } catch (e: Exception) {
-        throw if (appliedOnYouTube) PlaylistEditUnconfirmedException(e) else e
-    }
-}
-
-// Keeps a retry on the rows of the first attempt and, if its outcome is unknown, on the item IDs that it sent. Copies that were
-// added since belong to a later add and stay. After a refusal the IDs were stale, so the retry reads new ones.
-private class RemovalAttempt {
-    var storedRows: List<PlaylistSongMap>? = null
-    var sentIds = emptySet<String>()
-    var unconfirmed: PlaylistEditUnconfirmedException? = null
-}
 
 private class RemoteOccurrences(
     val itemIds: List<String>,
@@ -332,19 +271,10 @@ private suspend fun removeRemoteOccurrences(
     remoteId: String,
     entity: PlaylistEntity?,
     songId: String,
-    removeUnavailablePlaylist: Boolean,
-    session: YouTubeRepository.PlaybackTrackingSession,
-    attempt: RemovalAttempt,
     read: suspend () -> RemoteOccurrences,
 ): Result<Unit> {
-    repository.checkPlaylistSession(session)
     // Taken before YouTube is read: a row a save commits later may be missing from the read, yet it exists on YouTube.
-    // An add that another account has queued is not this account's to remove.
-    val accountKey = repository.playbackReportingAccountKey(session)
-
-    suspend fun ownOccurrences(): List<PlaylistSongMap> =
-        storedOccurrences(database, entity, songId).filter { it.pendingAccountKey == null || it.pendingAccountKey == accountKey }
-    val known = attempt.storedRows ?: ownOccurrences().also { attempt.storedRows = it }
+    val known = storedOccurrences(database, entity, songId)
     val knownIds = known.mapTo(mutableSetOf()) { it.id }
     val pendingIds = known.filter { it.pendingAccountKey != null }.mapTo(mutableSetOf()) { it.id }
     val occurrences =
@@ -352,15 +282,11 @@ private suspend fun removeRemoteOccurrences(
             // Duplicates are rare and adds already prompt for them, so every page is read only when the stored copy has more
             // sent rows than the read found.
             val missing = known.count { it.pendingAccountKey == null } > partial.itemIds.size
-            if (missing && !partial.complete) {
-                remotePlaylistItemIds(repository, remoteId, songId, removeUnavailablePlaylist)
-            } else {
-                partial
-            }
+            if (missing && !partial.complete) remotePlaylistItemIds(repository, remoteId, songId) else partial
         }
     return playlistAddMutex.withLock {
         // Re-read, since an add or resend may have committed rows while YouTube was read.
-        val stored = ownOccurrences()
+        val stored = storedOccurrences(database, entity, songId)
         val earlier = stored.filter { it.id in knownIds }
         // A resend may have sent one of these after YouTube was read, possibly without an item ID, so the read can't vouch for it.
         val resent = earlier.filter { it.id in pendingIds && it.pendingAccountKey == null }.mapTo(mutableSetOf()) { it.id }
@@ -383,43 +309,22 @@ private suspend fun removeRemoteOccurrences(
                 }.plus(withoutId)
                 .mapTo(mutableSetOf()) { it.id }
         // Earlier rows left over, resent ones included, may or may not still exist on YouTube, so the count is unknown.
-        // The same holds after an attempt without an answer, since a refresh can have stored its result already.
-        val countKnown = earlier.all { it.id in gone } && attempt.unconfirmed == null
-        // The read used the current session, and pending rows go without a request that would check it.
-        repository.checkPlaylistSession(session)
-        // Without an answer to the first attempt, a complete read that finds none of its IDs shows that it worked.
-        val appliedBefore = itemIds.isEmpty() && attempt.unconfirmed != null
-        if (itemIds.isEmpty() && gone.isEmpty()) {
-            check(resent.isEmpty()) { "The song was added to YouTube Music during the removal" }
-            if (!appliedBefore) throw NoSuchElementException("Song is not in the playlist")
-        }
+        val countKnown = earlier.all { it.id in gone }
+        if (itemIds.isEmpty() && gone.isEmpty()) throw NoSuchElementException("Song is not in the playlist")
         if (itemIds.isNotEmpty()) {
-            attempt.unconfirmed?.let { if (!attempt.sentIds.containsAll(itemIds)) throw it }
-            attempt.sentIds += itemIds
-            val error =
-                repository
-                    .removePlaylistSongs(remoteId, itemIds.map { it to songId }, removeUnavailablePlaylist, session)
-                    .exceptionOrNull()
-            if (error is PlaylistEditUnconfirmedException) attempt.unconfirmed = error
-            if (error != null && error !is PlaylistEditUnconfirmedException) attempt.sentIds = emptySet()
-            if (error != null) return@withLock Result.failure(error)
+            val result = repository.removePlaylistSongs(remoteId, itemIds.map { it to songId })
+            if (result.isFailure) return@withLock result
         }
-        PlaylistEditLog.recordRemoval(remoteId)
-        storeEdit(appliedOnYouTube = itemIds.isNotEmpty() || appliedBefore) {
-            // A page can have stored the playlist while the request was on its way.
-            val playlist = entity ?: database.dao().findPlaylistEntity(remoteId)
-            if (playlist != null) {
-                deletePlaylistOccurrences(
-                    database,
-                    playlist.id,
-                    select = { gone + it.withItemIds(itemIds + attempt.sentIds) },
-                    // Adding a pending row raised the count, so removing one lowers it.
-                    // YouTube can also hold copies that were never stored.
-                    remoteSongCount = { current, removed ->
-                        if (countKnown) current?.let { (it - maxOf(itemIds.size, removed)).coerceAtLeast(0) } else null
-                    },
-                )
-            }
+        if (entity != null) {
+            deletePlaylistOccurrences(
+                database,
+                entity.id,
+                select = { gone },
+                // Adding a pending row raised the count, so removing one lowers it. YouTube can also hold copies that were never stored.
+                remoteSongCount = { current, removed ->
+                    if (countKnown) current?.let { (it - maxOf(itemIds.size, removed)).coerceAtLeast(0) } else null
+                },
+            )
         }
         Result.success(Unit)
     }
@@ -430,14 +335,8 @@ private suspend fun remotePlaylistItemIds(
     repository: YouTubeRepository,
     remoteId: String,
     songId: String,
-    removeUnavailablePlaylist: Boolean = true,
 ): RemoteOccurrences {
-    val initial =
-        repository.getPlaylistPageData(
-            remoteId,
-            applyContentFilters = false,
-            removeUnavailablePlaylistOnNotFound = removeUnavailablePlaylist,
-        )
+    val initial = repository.getPlaylistPageData(remoteId, applyContentFilters = false)
     check(!initial.isOffline) { "Playlist is only available offline" }
     check(initial.hasPlaylistHeader) { "Playlist is unavailable" }
     val ids = mutableListOf<String?>()
@@ -447,10 +346,6 @@ private suspend fun remotePlaylistItemIds(
     check(null !in ids) { "Playlist occurrence has no item identifier" }
     return RemoteOccurrences(ids.filterNotNull().distinct(), complete = true)
 }
-
-// A page can be stored while the removal request is on its way. Its rows are new, but the item IDs are the removed ones.
-private fun List<PlaylistSongMap>.withItemIds(itemIds: Set<String>): Set<Int> =
-    filter { it.setVideoId in itemIds }.mapTo(mutableSetOf()) { it.id }
 
 private suspend fun deletePlaylistOccurrences(
     database: MusicDatabase,
@@ -578,9 +473,6 @@ suspend fun moveSongInLocalPlaylist(
         }
     }
 
-// Overlapping edits must reach YouTube Music and the database in the same order.
-private val playlistDetailsMutex = Mutex()
-
 suspend fun updateStoredPlaylist(
     database: MusicDatabase,
     repository: YouTubeRepository,
@@ -589,51 +481,38 @@ suspend fun updateStoredPlaylist(
     currentDescription: String?,
     name: String,
     description: String,
-    // For a caller whose current name can be older than the one on YouTube Music.
-    alwaysSendName: Boolean = false,
-    // Whether a playlist that no longer exists on YouTube Music is deleted here too.
-    removeUnavailablePlaylist: Boolean = true,
     session: YouTubeRepository.PlaybackTrackingSession = repository.playbackTrackingSession(),
 ): Result<Unit> =
     playlistMutation {
-        playlistDetailsMutex.withLock {
-            val entity = database.dao().findPlaylistEntity(id)
-            val remoteId = remotePlaylistId(entity, id)
-            val normalizedName = name.trim()
-            val normalizedDescription = description.trim()
-            val nameChanged = alwaysSendName || normalizedName != currentName.trim()
-            val descriptionChanged = normalizedDescription != currentDescription.orEmpty().trim()
-            if (remoteId == null && entity == null) throw NoSuchElementException()
-            // A sync can store the playlist while a request is on its way, so the row is looked up again for every write.
-            val storedId = entity?.id ?: remoteId ?: id
-            if (remoteId != null) {
-                if (nameChanged) {
-                    repository.renamePlaylist(remoteId, normalizedName, removeUnavailablePlaylist, session).getOrThrow()
-                    PlaylistEditLog.recordRename(remoteId, normalizedName)
-                    storeEdit(appliedOnYouTube = true) { updateLocalPlaylist(database, storedId) { it.copy(name = normalizedName) } }
-                }
-                if (descriptionChanged) {
-                    val result = repository.setPlaylistDescription(remoteId, normalizedDescription, session)
-                    val error = result.exceptionOrNull()
-                    if (error != null && nameChanged) {
-                        PlaylistChanges.notifyChanged(remoteId)
-                        throw PlaylistPartiallyUpdatedException(normalizedName, error)
-                    }
-                    result.getOrThrow()
-                }
+        val entity = database.dao().findPlaylistEntity(id)
+        val remoteId = remotePlaylistId(entity, id)
+        val normalizedName = name.trim()
+        val normalizedDescription = description.trim()
+        if (remoteId == null && entity == null) throw NoSuchElementException()
+        if (remoteId != null) {
+            if (normalizedName != currentName.trim()) {
+                repository.renamePlaylist(remoteId, normalizedName, session).getOrThrow()
+                updateLocalPlaylist(database, entity, normalizedName, entity?.description)
             }
-            // Callers may not know the stored values, and a refresh can store newer ones during the requests, so only what was
-            // edited is written. The name of a synced playlist was already stored after its rename.
-            storeEdit(appliedOnYouTube = remoteId != null) {
-                updateLocalPlaylist(database, storedId) { current ->
-                    current.copy(
-                        name = if (nameChanged && remoteId == null) normalizedName else current.name,
-                        description = if (descriptionChanged) normalizedDescription.ifEmpty { null } else current.description,
-                    )
+            if (normalizedDescription != currentDescription.orEmpty().trim()) {
+                val result = repository.setPlaylistDescription(remoteId, normalizedDescription, session)
+                val error = result.exceptionOrNull()
+                if (error != null && normalizedName != currentName.trim()) {
+                    PlaylistChanges.notifyChanged(remoteId)
+                    throw PlaylistPartiallyUpdatedException(normalizedName, error)
                 }
+                result.getOrThrow()
             }
-            PlaylistChanges.notifyChanged(remoteId ?: entity?.id ?: id)
         }
+        // Callers may not know the stored description, so an untouched one must survive a rename.
+        val storedDescription =
+            if (normalizedDescription == currentDescription.orEmpty().trim()) {
+                entity?.description
+            } else {
+                normalizedDescription.ifEmpty { null }
+            }
+        updateLocalPlaylist(database, entity, normalizedName, storedDescription)
+        PlaylistChanges.notifyChanged(remoteId ?: entity?.id ?: id)
     }
 
 /** Library lists carry no description for a playlist that was never opened, so this asks YouTube Music for it. */
@@ -765,7 +644,7 @@ suspend fun deleteStoredPlaylist(
     database: MusicDatabase,
     repository: YouTubeRepository,
     id: String,
-    // Otherwise a playlist that cannot be deleted is removed from the library instead.
+    // Otherwise a playlist that the account cannot delete is only removed from its library.
     ownedOnly: Boolean = false,
     session: YouTubeRepository.PlaybackTrackingSession = repository.playbackTrackingSession(),
 ): Result<Unit> =
@@ -779,32 +658,29 @@ suspend fun deleteStoredPlaylist(
         }
         if (remoteId != null && canManageRemote) {
             repository.deletePlaylist(remoteId, ownedOnly, session).getOrThrow()
-            PlaylistEditLog.recordRemoval(remoteId)
         }
         val mixId = entity?.browseId ?: entity?.id ?: id
-        storeEdit(appliedOnYouTube = remoteId != null && canManageRemote) {
-            database.withDatabaseTransaction {
-                if (remoteId != null && canManageRemote) {
-                    LibraryDeletionTracker.trackDeletedPlaylist(id)
-                    LibraryDeletionTracker.trackDeletedPlaylist(remoteId)
-                }
-                if (entity != null) {
-                    database.dao().clearPlaylist(entity.id)
-                    database.dao().delete(entity)
-                }
-                val normalizedId = id.removePrefix("VL")
-                database.dao().clearPlaylist(id)
-                database.dao().clearPlaylist(normalizedId)
-                database.dao().deletePlaylistById(normalizedId)
-                database.dao().deletePlaylistById(id)
-                database.dao().deletePlaylistById("VL$normalizedId")
-                // A successful remote removal can also mean an unlike or a missing playlist.
-                if (remoteId == null) database.dao().deleteMixingTransitions(mixingPlaylistKey(mixId))
+        database.withDatabaseTransaction {
+            if (remoteId != null && canManageRemote) {
+                LibraryDeletionTracker.trackDeletedPlaylist(id)
+                LibraryDeletionTracker.trackDeletedPlaylist(remoteId)
             }
-            if (MixedPlaylists.isMixed(mixId)) {
-                // Serialize the read-modify-write with playlist menu toggles after deletion commits.
-                withContext(NonCancellable + Dispatchers.Main.immediate) { MixedPlaylists.setMixed(mixId, false) }
+            if (entity != null) {
+                database.dao().clearPlaylist(entity.id)
+                database.dao().delete(entity)
             }
+            val normalizedId = id.removePrefix("VL")
+            database.dao().clearPlaylist(id)
+            database.dao().clearPlaylist(normalizedId)
+            database.dao().deletePlaylistById(normalizedId)
+            database.dao().deletePlaylistById(id)
+            database.dao().deletePlaylistById("VL$normalizedId")
+            // A successful remote removal can also mean an unlike or a missing playlist.
+            if (remoteId == null) database.dao().deleteMixingTransitions(mixingPlaylistKey(mixId))
+        }
+        if (MixedPlaylists.isMixed(mixId)) {
+            // Serialize the read-modify-write with playlist menu toggles after deletion commits.
+            withContext(NonCancellable + Dispatchers.Main.immediate) { MixedPlaylists.setMixed(mixId, false) }
         }
     }
 
@@ -820,15 +696,21 @@ internal fun remotePlaylistId(
 
 private suspend fun updateLocalPlaylist(
     database: MusicDatabase,
-    id: String,
-    edit: (PlaylistEntity) -> PlaylistEntity,
+    entity: PlaylistEntity?,
+    name: String,
+    description: String?,
 ) {
+    if (entity == null) return
     database.withDatabaseTransaction {
-        val current = database.dao().findPlaylistEntity(id) ?: return@withDatabaseTransaction
-        val edited = edit(current)
-        database.dao().update(edited.copy(lastUpdateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC)))
-        // A pin has the YouTube ID, while a synced playlist can have an ID of its own.
-        setOfNotNull(current.id, current.browseId).forEach { database.speedDialDao().updatePlaylistTitle(it, edited.name) }
+        val current = database.dao().findPlaylistEntity(entity.id) ?: return@withDatabaseTransaction
+        database.dao().update(
+            current.copy(
+                name = name,
+                description = description,
+                lastUpdateTime = Clock.System.now().toLocalDateTime(TimeZone.UTC),
+            ),
+        )
+        database.speedDialDao().updatePlaylistTitle(entity.id, name)
     }
 }
 

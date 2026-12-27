@@ -25,7 +25,6 @@ import com.metrolist.shared.db.entities.toPlaylistItem
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.loadAndCachePlaylistPage
 import com.metrolist.shared.db.refreshHistoryPlaylist
-import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error_occurred
 import com.metrolist.shared.generated.resources.playlist_removed_from_youtube
@@ -280,22 +279,20 @@ object PlaylistAlbumState {
                 } else {
                     runCatching {
                         withContext(Dispatchers.IO) {
-                            database.withDatabaseTransaction {
-                                val entity =
-                                    database.dao().findPlaylistEntity(id)
-                                        ?: database.dao().findPlaylistEntity(id.removePrefix("VL"))
-                                // Loading the page has stored its name already. A rename can have replaced that since.
-                                entity?.let {
-                                    database.dao().update(
-                                        it.copy(
-                                            description = effectivePlaylist.description,
-                                            thumbnailUrl = playlist?.thumbnail ?: it.thumbnailUrl,
-                                            isEditable = effectivePlaylist.isEditable,
-                                        ),
-                                    )
-                                }
-                                entity?.bookmarkedAt != null
+                            val entity =
+                                database.dao().findPlaylistEntity(id)
+                                    ?: database.dao().findPlaylistEntity(id.removePrefix("VL"))
+                            entity?.let {
+                                database.dao().update(
+                                    it.copy(
+                                        name = effectivePlaylist.title,
+                                        description = effectivePlaylist.description,
+                                        thumbnailUrl = playlist?.thumbnail ?: it.thumbnailUrl,
+                                        isEditable = effectivePlaylist.isEditable,
+                                    ),
+                                )
                             }
+                            entity?.bookmarkedAt != null
                         }
                     }.getOrDefault(false)
                 }
