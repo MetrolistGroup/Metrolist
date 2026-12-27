@@ -115,10 +115,11 @@ fun rememberScrollingJumpState(listState: LazyListState): ScrollingJumpState {
                 } else {
                     info.visibleItemsInfo.isNotEmpty() && info.totalItemsCount >= info.visibleItemsInfo.size * 2
                 }
+            val firstVisibleIndex = listState.firstVisibleItemIndex
             JumpScrollPosition(
-                index = listState.firstVisibleItemIndex,
+                index = firstVisibleIndex,
                 offset = listState.firstVisibleItemScrollOffset,
-                firstVisibleItemKey = info.visibleItemsInfo.firstOrNull()?.key,
+                firstVisibleItemKey = info.visibleItemsInfo.firstOrNull { it.index == firstVisibleIndex }?.key,
                 atTop = !listState.canScrollBackward,
                 atBottom = !listState.canScrollForward,
                 isLongList = isLongList,
