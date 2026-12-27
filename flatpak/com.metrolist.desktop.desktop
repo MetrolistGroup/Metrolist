@@ -2,7 +2,7 @@
 Type=Application
 Name=Metrolist
 Comment=Stream and manage your YouTube Music library
-Exec=com.metrolist.desktop %u
+Exec=metrolist %u
 Icon=com.metrolist.desktop
 Terminal=false
 Categories=AudioVideo;Player;Music;
