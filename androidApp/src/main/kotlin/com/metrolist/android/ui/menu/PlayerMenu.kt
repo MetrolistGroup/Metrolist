@@ -123,6 +123,7 @@ import com.metrolist.shared.ui.menu.artistNavigationMenuAction
 import com.metrolist.shared.ui.menu.blockArtistMenuAction
 import com.metrolist.shared.ui.menu.dislikeMenuAction
 import com.metrolist.shared.ui.menu.equalizerMenuAction
+import com.metrolist.shared.ui.menu.pinAction
 import com.metrolist.shared.ui.menu.rememberDeleteUploadAction
 import com.metrolist.shared.ui.menu.songPrimaryActions
 import com.metrolist.shared.ui.menu.suggestToHostMenuAction
@@ -180,6 +181,7 @@ fun PlayerMenu(
     val coroutineScope = rememberCoroutineScope()
     val database: MusicDatabase = koinInject()
     val deleteUploadAction = currentSong?.toSongItem()?.let { rememberDeleteUploadAction(it, database, onDismiss) }
+    val speedDialToggle = currentSong?.toSongItem()?.let { rememberSpeedDialToggle(it) }
     val downloadManager: SongDownloadManager = koinInject()
     val audioCacheManager: AudioCacheManager = koinInject()
     val requireDownloadNotifications = rememberDownloadPermissionGate()
@@ -539,6 +541,11 @@ fun PlayerMenu(
                                                     },
                                                 ),
                                             )
+                                            pinAction(
+                                                speedDialToggle?.isPinned == true,
+                                                onDismiss,
+                                                speedDialToggle?.toggle,
+                                            )?.let(::add)
                                             dislikeMenuAction(
                                                 isDisliked,
                                                 onDismiss,
