@@ -19,6 +19,7 @@
     </plurals>
     <!-- Home -->
     <string name="history">Ιστορικό</string>
+    <string name="recently_played">Αναπαράχθηκαν πρόσφατα</string>
     <string name="mood_and_genres">Διάθεση και είδη</string>
     <string name="account">Λογαριασμός</string>
     <string name="quick_picks">Γρήγορες επιλογές</string>
@@ -34,8 +35,11 @@
     <string name="yesterday">Εχθές</string>
     <string name="this_week">Αυτήν την εβδομάδα</string>
     <string name="last_week">Τελευταία εβδομάδα</string>
+    <string name="remove_from_history">Αφαίρεση από το ιστορικό</string>
+    <string name="most_viewed_videos">Κορυφαία μουσικά βίντεο</string>
     <!-- Search -->
     <string name="search">Αναζήτηση</string>
+    <string name="search_library">Αναζήτηση στη Βιβλιοθήκη</string>
     <string name="filter_library">Βιβλιοθήκη</string>
     <string name="filter_downloaded">Κατεβασμένα</string>
     <string name="filter_all">Όλα</string>
@@ -60,6 +64,11 @@
     <string name="add_to_queue">Προσθήκη στην ουρά</string>
     <string name="remove_from_library">Αφαίρεση από τη βιβλιοθήκη</string>
     <string name="action_download">Λήψη</string>
+    <string name="download_notification_title">Λήψη τραγουδιών</string>
+    <plurals name="downloads_failed_banner">
+        <item quantity="one">%1$d λήψη απέτυχε</item>
+        <item quantity="other">%1$d λήψεις απέτυχαν</item>
+    </plurals>
     <string name="remove_download">Αφαίρεση λήψης</string>
     <string name="add_to_playlist">Προσθήκη σε λίστα</string>
     <string name="view_artist">Προβολή καλλιτέχνη</string>
