@@ -222,7 +222,7 @@ object SongLikeState {
     private fun loadLikedSongs(): List<SongItem> {
         val jsonString = Settings.shared.likedSongsJson
         return try {
-            Json.decodeFromString<List<SongItem>>(jsonString)
+            Json.decodeFromString<List<SongItem>>(jsonString).map { it.withoutQueueOrigin() }
         } catch (_: Exception) {
             emptyList()
         }
