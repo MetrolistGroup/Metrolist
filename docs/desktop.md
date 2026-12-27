@@ -84,6 +84,8 @@ Under Xwayland, KDE uses one global client scale, the largest output scale, unle
 
 Disable Wayland scale fix bypasses Linux's automatic scale probes and per-window correction in Wayland sessions. It requires a restart because startup also configures the JVM and Skiko scale. It does not disable the user's Display density preset. X11 system-scale changes require a restart; Wayland monitor changes refresh while the app runs.
 
+Tao has no blank pointer icon, so on native Wayland `Modifier.hidePointerCursor` blanks the cursor through GDK. Tao replaces it when the hovered Compose icon changes, which is how the pointer comes back. Its JNA type and `AwtCursor.getCursor`, which Tao reads by reflection, are registered in the Linux reachability metadata. Drop the GDK call once Nucleus exposes a hidden icon.
+
 X11 detection leaves automatic AWT scaling intact so saved window sizes, minimum sizes and fixed-size dialogs keep their native geometry. The user's density preset multiplies the toolkit density.
 
 ## Implementation notes

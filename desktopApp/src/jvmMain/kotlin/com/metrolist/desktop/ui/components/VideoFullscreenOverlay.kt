@@ -60,13 +60,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
 import androidx.compose.ui.input.pointer.isSecondaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.input.pointer.positionChangedIgnoreConsumed
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.layout.onGloballyPositioned
 import androidx.compose.ui.layout.onSizeChanged
@@ -321,12 +321,22 @@ private fun VideoPlayerArea(
                 .hidePointerCursor(hidden = !areControlsVisible)
                 .pointerInput(Unit) {
                     awaitPointerEventScope {
+                        var lastPosition: Offset? = null
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Initial)
                             when (event.type) {
-                                // Compose repeats the last position as a Move after each layout change.
+                                // Compose repeats the last position as a Move after each layout change, and sets
+                                // previousPosition only while a button is down.
                                 PointerEventType.Move, PointerEventType.Enter -> {
-                                    if (event.changes.any { it.positionChangedIgnoreConsumed() }) resetInactivity()
+                                    val position = event.changes.firstOrNull()?.position
+                                    if (position != lastPosition) {
+                                        lastPosition = position
+                                        resetInactivity()
+                                    }
+                                }
+
+                                PointerEventType.Exit -> {
+                                    lastPosition = null
                                 }
 
                                 PointerEventType.Press, PointerEventType.Release, PointerEventType.Scroll -> {
@@ -1010,13 +1020,13 @@ private fun VideoFullscreenDisplay(
 
     var menuOffset by remember { mutableStateOf(DpOffset.Zero) }
     val density = LocalDensity.current
-    var windowOrigin by remember { mutableStateOf(androidx.compose.ui.geometry.Offset.Zero) }
+    var windowOrigin by remember { mutableStateOf(Offset.Zero) }
 
     Box(
         modifier =
             modifier
                 .onGloballyPositioned { coordinates ->
-                    windowOrigin = coordinates.localToWindow(androidx.compose.ui.geometry.Offset.Zero)
+                    windowOrigin = coordinates.localToWindow(Offset.Zero)
                 }.pointerInput(density, windowOrigin) {
                     awaitPointerEventScope {
                         while (true) {
