@@ -72,7 +72,6 @@ import androidx.compose.ui.AbsoluteAlignment
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.blur
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.geometry.Offset
@@ -111,6 +110,7 @@ import com.metrolist.desktop.utils.ComposeTrayManager
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.desktop.utils.WindowDragHandle
 import com.metrolist.desktop.window.DesktopWindow
+import com.metrolist.desktop.window.WindowFrameStyle
 import com.metrolist.desktop.window.WindowVisibility
 import com.metrolist.desktop.window.WindowsMiniPlayerWindowFrame
 import com.metrolist.desktop.window.asComposeFrameWindowScope
@@ -192,9 +192,7 @@ fun MiniplayerWindow() {
             track?.id,
             LyricsState.providerSearch,
             PlayerState.isSubtitleActive,
-            Settings.shared.lyricsProviderOrder,
-            Settings.shared.lyricsEnabledProviders,
-            Settings.shared.lyricsYoutubeCaptionsEnabled,
+            Settings.shared.lyricsFetchProviders,
             Settings.shared.preferWordSyncedLyrics,
             network.connected,
         ) {
@@ -218,7 +216,7 @@ fun MiniplayerWindow() {
         title = miniplayerTitle,
         resizable = false,
         visible = true,
-        undecorated = !OsUtil.isWindows,
+        frameStyle = if (OsUtil.isWindows) WindowFrameStyle.System else WindowFrameStyle.Borderless,
         transparent = transparentWindow,
         state = windowState,
         alwaysOnTop = true,
@@ -248,12 +246,9 @@ fun MiniplayerWindow() {
                 WindowVisibility(this@DesktopWindow, windowState) {
                     val composeFrameScope = asComposeFrameWindowScope()
                     if (OsUtil.isWindows && composeFrameScope != null) {
-                        val areWeInDarkMode = remember { mutableStateOf(false) }
                         composeFrameScope.WindowsMiniPlayerWindowFrame(
-                            onCloseRequest = { PlayerState.showMiniplayer = false },
                             content = {
                                 val colorScheme = MaterialTheme.colorScheme
-                                areWeInDarkMode.value = !MaterialTheme.colorScheme.background.isLight()
                                 composeFrameScope.WindowDraggableArea {
                                     if (isFocusMode) {
                                         FocusModeMiniplayer(colorScheme, isNightMode, transparentWindow)
@@ -263,7 +258,6 @@ fun MiniplayerWindow() {
                                 }
                             },
                             state = windowState,
-                            darkTheme = areWeInDarkMode.value,
                         )
                     } else {
                         val colorScheme = MaterialTheme.colorScheme
@@ -390,6 +384,7 @@ private fun StandardMiniplayer(
                         artworkPreview = PlayerState.artworkPreview,
                         modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(if (OsUtil.isWindows) 6.dp else 16.dp)),
                         contentScale = ContentScale.Crop,
+                        maxDecodeWidth = 256,
                         blur =
                             ArtworkBlurStyle(
                                 radius = 60.dp,
@@ -702,12 +697,15 @@ private fun FocusModeMiniplayer(
             AsyncImage(
                 url = PlayerState.currentArtworkUrl ?: "",
                 artworkPreview = PlayerState.artworkPreview,
-                modifier =
-                    Modifier.fillMaxSize().then(
-                        if (!OsUtil.isLinux && showControls) Modifier.blur(16.dp) else Modifier,
-                    ),
+                modifier = Modifier.fillMaxSize(),
                 shape = RoundedCornerShape(0.dp),
                 contentScale = ContentScale.Crop,
+                blur =
+                    if (!OsUtil.isLinux && showControls) {
+                        ArtworkBlurStyle(radius = 16.dp, backgroundColor = Color.Black)
+                    } else {
+                        null
+                    },
             )
 
             if (showControls) {
@@ -806,7 +804,7 @@ private fun FocusModeMiniplayer(
 
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                                horizontalArrangement = Arrangement.Absolute.spacedBy(20.dp),
                             ) {
                                 IconButton(
                                     onClick = { PlayerState.skipPrevious() },
@@ -959,6 +957,7 @@ private fun PlaybackControls(colorScheme: ColorScheme) {
 
     Row(
         modifier = Modifier.width(180.dp).height(40.dp),
+        horizontalArrangement = Arrangement.Absolute.Left,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FilledIconButton(

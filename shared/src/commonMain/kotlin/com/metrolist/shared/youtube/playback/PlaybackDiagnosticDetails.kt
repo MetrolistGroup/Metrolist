@@ -8,6 +8,7 @@ import com.metrolist.innertubex.extraction.TokenProviderCapabilities
 import com.metrolist.innertubex.sabr.SabrBootstrap
 import com.metrolist.innertubex.sabr.SabrProtocolException
 import com.metrolist.shared.BuildConfig
+import com.metrolist.shared.auth.musicMembership
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.PlaybackFailure
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
@@ -52,7 +53,6 @@ fun Settings.toPlaybackLogDetails(): Map<String, String> =
         put("playVideosInMiniPlayer", playVideosInMiniPlayer.toString())
         put("videoViewerVisible", videoViewerVisible.toString())
         put("musicVideoPlaybackEnabled", musicVideoPlaybackEnabled.toString())
-        put("youtubeCanvasMode", youtubeCanvasMode.name)
         put("canvasEnabledSources", canvasEnabledSources)
         put("devtoolsPlaybackClient", devtoolsPlaybackClient)
         put("autoSkipNextOnError", autoSkipNextOnError.toString())
@@ -78,6 +78,7 @@ fun InnerTube.toPlaybackSessionLogDetails(): Map<String, String> {
     val session = sessionSnapshot()
     return buildMap {
         put("signedIn", hasSapCookieAuth(session).toString())
+        put("musicMembership", session.musicMembership().name)
         put("hl", session.locale.hl)
         put("gl", session.locale.gl)
         put("visitorData", presenceLabel(session.visitorData))
@@ -249,6 +250,7 @@ fun throwableDiagnostics(error: Throwable?): Map<String, String> {
             }
         }
         error.findPlaybackHttpStatusCode()?.let { put("httpStatus", it.toString()) }
+        error.innerTubeFailure()?.let { put("youtubeHttpStatus", it.status.value.toString()) }
     }
 }
 

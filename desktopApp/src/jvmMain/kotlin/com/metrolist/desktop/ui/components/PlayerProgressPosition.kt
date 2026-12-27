@@ -48,10 +48,13 @@ internal fun rememberPlayerProgressPosition(
     val connection =
         remember {
             PlayerState.castManager.state
-                .map { it.isConnected }
+                .map { it.isConnected to it.isBuffering }
                 .distinctUntilChanged()
         }
-    val isCasting by connection.collectAsState(PlayerState.castManager.state.value.isConnected)
+    val castStatus by connection.collectAsState(
+        PlayerState.castManager.state.value
+            .let { it.isConnected to it.isBuffering },
+    )
     val speed = Settings.shared.playbackSpeed
     return rememberSmoothLyricsPositionState(
         positionFlow = PlayerState.playbackPosition,
@@ -59,9 +62,14 @@ internal fun rememberPlayerProgressPosition(
         songId = PlayerState.currentTrack?.id,
         frameInterval = progressFrameInterval(durationMs, widthPx, speed),
         playbackSpeed = speed,
-        isCasting = isCasting,
+        maxPosition = durationMs.takeIf { it > 0L } ?: Long.MAX_VALUE,
+        isCasting = castStatus.first,
+        isBuffering = castStatus.second,
         enabled = !isLive,
+        // A stalled song sends no position samples, so counting on from the last one would run past its end.
+        positionReader = PlayerState::currentMediaPositionMs,
         compensateDisplayLatency = false,
+        logsClock = false,
     )
 }
 

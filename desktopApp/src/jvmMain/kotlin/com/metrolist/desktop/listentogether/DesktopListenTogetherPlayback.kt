@@ -12,15 +12,25 @@ import com.metrolist.shared.listentogether.ListenTogetherPlayback
 import com.metrolist.shared.listentogether.PlaybackReadiness
 import com.metrolist.shared.model.SongItem
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 
 class DesktopListenTogetherPlayback : ListenTogetherPlayback {
     override val connected: StateFlow<Boolean> = PlayerState.playbackConnected
     override val currentSong: StateFlow<SongItem?> = PlayerState.player.currentSong
     override val playing: StateFlow<Boolean> = PlayerState.desiredPlayback
+    override val actualPlaying =
+        combine(PlayerState.player.isPlaying, PlayerState.castManager.state, currentSong) { local, cast, song ->
+            if (cast.isConnected) {
+                cast.isActivelyPlaying && song != null && (cast.queueEntry?.song?.id ?: cast.mediaVideoId) == song.id
+            } else {
+                local
+            }
+        }.stateIn(AppState.scope, SharingStarted.Eagerly, PlayerState.player.isPlaying.value)
     override val positionMs: StateFlow<Long> = PlayerState.player.currentPosition
     override val durationMs: StateFlow<Long> = PlayerState.player.duration
     override val volume: StateFlow<Float> = PlayerState.volumeState
@@ -59,6 +69,10 @@ class DesktopListenTogetherPlayback : ListenTogetherPlayback {
 
     override fun playbackSpeed(): Float = PlayerState.player.playbackSpeed()
 
+    // Both counters only increase. Album choices reserve a replacement before the playback transition starts.
+    override val playbackSelectionGeneration: Long
+        get() = PlayerState.playbackReplacementGeneration + PlayerState.playbackTransitionGeneration
+
     override fun playbackInstanceId(): Long? = PlayerState.player.currentPlaybackInstanceId.takeIf { it != 0L }
 
     override fun currentQueueTitle(): String? = PlayerState.currentQueueTitle()
@@ -69,22 +83,33 @@ class DesktopListenTogetherPlayback : ListenTogetherPlayback {
         songs: List<SongItem>,
         startIndex: Int,
         title: String?,
+        expectedSelection: Long?,
+        onSelection: (Long) -> Unit,
     ): String? {
         val song = songs.getOrNull(startIndex) ?: return null
-        readiness.value = PlaybackReadiness.BUFFERING
-        readiness.value =
-            if (PlayerState.playTrackInternalSuspend(song, songs, startIndex = startIndex, startPaused = true)) {
-                PlaybackReadiness.READY
-            } else {
-                PlaybackReadiness.FAILED
-            }
-        if (readiness.value == PlaybackReadiness.READY) {
-            PlayerState.setQueueTitleFromSync(title)
-            DesktopDeviceConnect.manager.remote.localStateChanged(trackChanged = true)
-            return PlayerState.player.currentSong.value
-                ?.id
-        }
-        return null
+        val replacement = PlayerState.playbackReplacementGeneration
+        var selection = expectedSelection
+
+        fun isCurrent() = selection == null || selection == playbackSelectionGeneration
+        val prepared =
+            PlayerState.playTrackInternalSuspend(
+                song,
+                songs,
+                startIndex = startIndex,
+                startPaused = true,
+                onSelection = {
+                    val reserved = replacement + it
+                    if (expectedSelection != null) selection = reserved
+                    onSelection(reserved)
+                },
+                shouldCommit = ::isCurrent,
+            )
+        if (!isCurrent()) return null
+        readiness.value = if (prepared) PlaybackReadiness.READY else PlaybackReadiness.FAILED
+        if (!prepared) return null
+        PlayerState.setQueueTitleFromSync(title)
+        DesktopDeviceConnect.manager.remote.localStateChanged(trackChanged = true)
+        return currentSong.value?.id
     }
 
     override fun setQueueTitleFromRemote(title: String?) = PlayerState.setQueueTitleFromSync(title)

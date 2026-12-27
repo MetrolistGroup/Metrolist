@@ -22,14 +22,13 @@ class NightlyWorkflowTest(unittest.TestCase):
             capture_output=True, text=True,
         )
 
-    def git(self, directory, *args):
-        return subprocess.check_output(['git', *args], cwd=directory, text=True).strip()
+    def git(self, directory, *args, date='2026-06-02T00:00:00Z'):
+        env = {**os.environ, 'GIT_AUTHOR_DATE': date, 'GIT_COMMITTER_DATE': date}
+        return subprocess.check_output(['git', *args], cwd=directory, env=env, text=True).strip()
 
-    def fake_bin(self, root, previous, release, completion):
-        """Fake gh (nightly body and latest release) and curl (OpenRouter reply, or failure when None)."""
+    def fake_gh(self, root, previous, release):
         bin_dir = root / 'bin'
         bin_dir.mkdir(exist_ok=True)
-        (root / 'requests.txt').write_text('')
         gh = bin_dir / 'gh'
         gh.write_text(textwrap.dedent(f'''\
             #!/usr/bin/env bash
@@ -41,11 +40,7 @@ class NightlyWorkflowTest(unittest.TestCase):
               printf '%s\\n' "{release}"
             fi
             '''))
-        curl = bin_dir / 'curl'
-        reply = 'exit 22' if completion is None else f"printf '%s' {json.dumps(json.dumps({'choices': [{'message': {'content': completion}}]}))}"
-        curl.write_text(f'#!/usr/bin/env bash\ncat >> {root}/requests.txt\necho >> {root}/requests.txt\n{reply}\n')
-        for tool in (gh, curl):
-            tool.chmod(0o755)
+        gh.chmod(0o755)
         return {'PATH': f'{bin_dir}:{os.environ["PATH"]}'}
 
     def test_notes_cover_previous_nightly_and_latest_release(self):
@@ -54,8 +49,7 @@ class NightlyWorkflowTest(unittest.TestCase):
             self.git(root, 'init', '-q', '-b', 'main')
             self.git(root, 'config', 'user.email', 'nightly@example.invalid')
             self.git(root, 'config', 'user.name', 'Nightly test')
-            env = {'GIT_COMMITTER_DATE': '2026-01-01T00:00:00Z'}
-            subprocess.check_call(['git', 'commit', '-q', '--allow-empty', '-m', 'before release'], cwd=root, env={**os.environ, **env})
+            self.git(root, 'commit', '-q', '--allow-empty', '-m', 'before release', date='2026-01-01T00:00:00Z')
             self.git(root, 'commit', '-q', '--allow-empty', '-m', 'after release')
             previous = self.git(root, 'rev-parse', 'HEAD')
             for index in range(52):
@@ -68,10 +62,9 @@ class NightlyWorkflowTest(unittest.TestCase):
             release = 'v1.0.0\t2026-06-01T00:00:00Z'
             notes_file = root / 'nightly-notes.md'
 
-            def notes(previous_sha, release_info, completion=None, key=''):
-                bins = self.fake_bin(root, previous_sha and f'{previous_sha}', release_info, completion)
-                result = self.run_step('Write nightly notes', root, GITHUB_SHA=sha, OPENROUTER_API_KEY=key,
-                                       OPENROUTER_MODEL='test/model', PROMPT='prompt', **bins)
+            def notes(previous_sha, release_info):
+                bins = self.fake_gh(root, previous_sha, release_info)
+                result = self.run_step('Write nightly notes', root, GITHUB_SHA=sha, **bins)
                 self.assertEqual(0, result.returncode, result.stderr)
                 return notes_file.read_text()
 
@@ -83,8 +76,6 @@ class NightlyWorkflowTest(unittest.TestCase):
             self.assertNotIn('side branch detail', text)
             self.assertNotIn('after release', since_nightly)
             self.assertIn('Only the latest 50', since_release)
-            self.assertNotIn('Summarised', text)
-            self.assertEqual('', (root / 'requests.txt').read_text())
 
             # A previous build that is no longer in main's history is ignored.
             text = notes('f' * 40, release)
@@ -92,21 +83,6 @@ class NightlyWorkflowTest(unittest.TestCase):
             self.assertIn('## Changes since v1.0.0', text)
             self.assertIn('No changes.', notes(sha, ''))
             self.assertNotIn('## ', notes('', ''))
-
-            text = notes(previous, release, completion='### Fixed\n\n* Playback resumes. (abc1234)', key='secret')
-            self.assertEqual(2, text.count('### Fixed'))
-            self.assertNotIn('* main change', text)
-            self.assertIn('Summarised from commit messages by test/model.', text)
-            request = json.loads((root / 'requests.txt').read_text().splitlines()[0])
-            self.assertEqual('test/model', request['model'])
-            self.assertEqual({'effort': 'low'}, request['reasoning'])
-            self.assertEqual('prompt', request['messages'][0]['content'])
-            self.assertIn('* merge feature', request['messages'][1]['content'])
-
-            # A failed request falls back to the commit list.
-            text = notes(previous, release, completion=None, key='secret')
-            self.assertIn('* merge feature', text)
-            self.assertNotIn('Summarised', text)
 
     def test_publication_replaces_old_assets_and_never_marks_latest(self):
         for existing in (False, True):

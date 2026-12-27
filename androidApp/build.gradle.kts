@@ -9,12 +9,15 @@ import com.android.build.api.instrumentation.InstrumentationScope
 import org.gradle.api.DefaultTask
 import org.gradle.api.file.ConfigurableFileCollection
 import org.gradle.api.file.DirectoryProperty
+import org.gradle.api.file.RegularFileProperty
+import org.gradle.api.provider.ListProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.CacheableTask
 import org.gradle.api.tasks.Input
 import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.OutputFile
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
@@ -27,6 +30,8 @@ import org.w3c.dom.Node
 import java.util.Locale
 import java.util.zip.ZipFile
 import javax.xml.parsers.DocumentBuilderFactory
+import javax.xml.stream.XMLInputFactory
+import javax.xml.stream.XMLStreamConstants
 import javax.xml.transform.TransformerFactory
 import javax.xml.transform.dom.DOMSource
 import javax.xml.transform.stream.StreamResult
@@ -112,12 +117,75 @@ abstract class GenerateAndroidStringsTask : DefaultTask() {
     }
 }
 
+/** Writes one disabled launcher alias per picker icon, named after its artwork, so the manifest needs no entry per icon. */
+@CacheableTask
+abstract class GenerateLauncherAliasesTask : DefaultTask() {
+    @get:InputFiles
+    @get:PathSensitive(PathSensitivity.NAME_ONLY)
+    abstract val icons: ConfigurableFileCollection
+
+    @get:Input
+    abstract val retiredAliases: ListProperty<String>
+
+    @get:OutputFile
+    abstract val manifest: RegularFileProperty
+
+    @TaskAction
+    fun generate() {
+        val pickerAliases =
+            icons.files.map { it.nameWithoutExtension }.sorted().map { icon ->
+                val name = icon.removePrefix("ic_launcher_").split('_').joinToString("") { it.replaceFirstChar(Char::uppercaseChar) }
+                alias("MainActivity$name", icon)
+            }
+        val aliases = pickerAliases + retiredAliases.get().map { alias(it, "ic_launcher") }
+        manifest.get().asFile.writeText(
+            """
+            |<?xml version="1.0" encoding="utf-8"?>
+            |<!-- Lint checks each manifest alone; the main one declares the TV banner and features. -->
+            |<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+            |    xmlns:tools="http://schemas.android.com/tools"
+            |    tools:ignore="ImpliedTouchscreenHardware,MissingLeanbackSupport,MissingTvBanner">
+            |    <application>
+            |${aliases.joinToString("\n")}
+            |    </application>
+            |</manifest>
+            |
+            """.trimMargin(),
+        )
+    }
+
+    private fun alias(
+        name: String,
+        icon: String,
+    ) = """
+        <activity-alias
+            android:name="com.metrolist.android.$name"
+            android:enabled="false"
+            android:exported="true"
+            android:icon="@mipmap/$icon"
+            android:label="${'$'}{appLabel}"
+            android:targetActivity="com.metrolist.android.MainActivity">
+            <intent-filter>
+                <action android:name="android.intent.action.MAIN" />
+                <category android:name="android.intent.category.LAUNCHER" />
+                <category android:name="android.intent.category.APP_MUSIC" />
+                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
+            </intent-filter>
+            <meta-data
+                android:name="android.app.shortcuts"
+                android:resource="@xml/shortcuts" />
+        </activity-alias>"""
+}
+
 abstract class VerifyComposeResourcesTask : DefaultTask() {
     @get:InputDirectory
     abstract val apkDirectory: DirectoryProperty
 
     @get:Input
-    abstract val resourcePath: Property<String>
+    abstract val resourceRoot: Property<String>
+
+    @get:InputDirectory
+    abstract val beatweaveLicenses: DirectoryProperty
 
     @TaskAction
     fun verify() {
@@ -128,17 +196,23 @@ abstract class VerifyComposeResourcesTask : DefaultTask() {
                 .listFiles { file -> file.extension == "apk" }
                 .orEmpty()
         require(apks.isNotEmpty()) { "No APKs found" }
+        val root = resourceRoot.get()
+        val licenses = beatweaveLicenses.get().asFile
         apks.forEach { file ->
             ZipFile(file).use { apk ->
-                require(apk.getEntry(resourcePath.get()) != null) {
+                require(apk.getEntry("$root/values/strings.commonMain.cvr") != null) {
                     "Compose string resources are missing from ${file.name}"
+                }
+                licenses.walkTopDown().filter { it.isFile }.forEach {
+                    val path = "$root/files/licenses/beatweave/${it.relativeTo(licenses).invariantSeparatorsPath}"
+                    require(apk.getEntry(path) != null) { "$path is missing from ${file.name}" }
                 }
             }
         }
     }
 }
 
-// navigation3-ui 1.3.0-alpha06 drops z-indices of settled scenes that AnimatedContent can still build
+// navigation3-ui 1.3.0-alpha07 drops z-indices of settled scenes that AnimatedContent can still build
 // transitions for, so NavDisplay's zIndices[key] throws NoSuchElementException. A missing z-index reads as 0.
 abstract class NavDisplayZIndexFallback : AsmClassVisitorFactory<InstrumentationParameters.None> {
     override fun createClassVisitor(
@@ -190,15 +264,38 @@ java {
     }
 }
 
+composeCompiler {
+    includeTraceMarkers.set(false)
+}
+
 val sentryAuthToken = providers.environmentVariable("SENTRY_AUTH_TOKEN").filter(String::isNotBlank)
+// Without a DSN the app never reports, so its symbols are useless to Sentry.
+val uploadSentryFiles = sentryAuthToken.isPresent && providers.environmentVariable("SENTRY_DSN").orNull?.isNotBlank() == true
 val appVersion = providers.gradleProperty("appVersion").get()
-// Match isCrashReportingAvailable. Nightlies never initialize Sentry.
+// Match the version check in isCrashReportingAvailable. Nightlies never initialize Sentry.
 val includeCrashReporting = '+' !in appVersion
-val bundledLanguageParser =
-    DocumentBuilderFactory
-        .newInstance()
-        .apply { setFeature("http://apache.org/xml/features/disallow-doctype-decl", true) }
-        .newDocumentBuilder()
+val bundledLanguageXmlFactory =
+    XMLInputFactory.newInstance().apply {
+        setProperty(XMLInputFactory.SUPPORT_DTD, false)
+        setProperty(XMLInputFactory.IS_SUPPORTING_EXTERNAL_ENTITIES, false)
+    }
+
+fun catalogHasEntries(catalog: File): Boolean =
+    catalog.inputStream().buffered().use { stream ->
+        val reader = bundledLanguageXmlFactory.createXMLStreamReader(stream)
+        try {
+            while (reader.hasNext()) {
+                if (reader.next() == XMLStreamConstants.START_ELEMENT) {
+                    val name = reader.localName
+                    if (name == "string" || name == "plurals") return true
+                }
+            }
+            false
+        } finally {
+            reader.close()
+        }
+    }
+
 val bundledLanguageTags =
     rootProject
         .file("shared/src/commonMain/composeResources")
@@ -208,8 +305,7 @@ val bundledLanguageTags =
         .filter { it.isDirectory && it.name.startsWith("values-") && it.name != "values-xml" }
         .filter { directory ->
             val catalog = File(directory, "strings.xml").takeIf(File::isFile) ?: return@filter false
-            val root = bundledLanguageParser.parse(catalog).documentElement
-            root.getElementsByTagName("string").length > 0 || root.getElementsByTagName("plurals").length > 0
+            catalogHasEntries(catalog)
         }.map { directory ->
             val qualifier = directory.name.removePrefix("values-")
             val languageTag =
@@ -229,11 +325,11 @@ sentry {
     // The plugin starts telemetry for the whole build when it configures standardRelease.
     telemetry.set(gradle.startParameter.taskNames.none { it.contains("foss", ignoreCase = true) })
     includeProguardMapping.set(true)
-    includeSourceContext.set(sentryAuthToken.isPresent)
-    autoUploadSourceContext.set(sentryAuthToken.isPresent)
-    autoUploadProguardMapping.set(sentryAuthToken.isPresent)
-    uploadNativeSymbols.set(sentryAuthToken.isPresent)
-    autoUploadNativeSymbols.set(sentryAuthToken.isPresent)
+    includeSourceContext.set(uploadSentryFiles)
+    autoUploadSourceContext.set(uploadSentryFiles)
+    autoUploadProguardMapping.set(uploadSentryFiles)
+    uploadNativeSymbols.set(uploadSentryFiles)
+    autoUploadNativeSymbols.set(uploadSentryFiles)
     additionalSourceDirsForSourceContext.set(
         setOf(
             rootProject.file("shared/src/commonMain/kotlin").absolutePath,
@@ -275,14 +371,15 @@ android {
         applicationId = "com.metrolist.music"
         minSdk = 24
         targetSdk = 37
-        versionCode = 157
+        versionCode = 158
         versionName = appVersion
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         vectorDrawables.useSupportLibrary = true
 
         buildConfigField("Long", "DISCORD_APP_ID", "1447278780795064401L")
-        buildConfigField("Boolean", "UPDATER_ENABLED", "true")
+        // The primitive type makes this a compile-time constant, so foss builds drop the code it guards.
+        buildConfigField("boolean", "UPDATER_ENABLED", "true")
         buildConfigField("String", "BUNDLED_LANGUAGE_TAGS", "\"${bundledLanguageTags.joinToString(",")}\"")
     }
 
@@ -296,7 +393,7 @@ android {
         // The free build ships without Sentry, the in-app updater or install permissions.
         create("foss") {
             dimension = "store"
-            buildConfigField("Boolean", "UPDATER_ENABLED", "false")
+            buildConfigField("boolean", "UPDATER_ENABLED", "false")
         }
     }
 
@@ -326,6 +423,8 @@ android {
         release {
             isMinifyEnabled = true
             isShrinkResources = true
+            // The embedded git revision would make a rebuild from any other commit, even a store text fix, differ.
+            vcsInfo.include = false
             ndk.debugSymbolLevel = "FULL"
             manifestPlaceholders["appLabel"] = "@string/app_name"
             proguardFiles(
@@ -428,8 +527,12 @@ val generateAndroidStrings =
         outputDirectory.set(layout.buildDirectory.dir("generated/androidStrings/res"))
     }
 
-val composeStringsResource =
-    "assets/composeResources/com.metrolist.shared.generated.resources/values/strings.commonMain.cvr"
+val generateLauncherAliases =
+    tasks.register<GenerateLauncherAliasesTask>("generateLauncherAliases") {
+        icons.from(fileTree("src/main/res/mipmap-anydpi") { include("ic_launcher_*.xml") })
+        // Older versions enabled these. Removing one leaves whoever still has it selected without a launcher icon.
+        retiredAliases.addAll("MainActivityDefault", "MainActivityDynamic", "MainActivityDynamicBg")
+    }
 
 androidComponents {
     beforeVariants { variantBuilder ->
@@ -442,6 +545,7 @@ androidComponents {
     }
     onVariants { variant ->
         variant.sources.res?.addGeneratedSourceDirectory(generateAndroidStrings, GenerateAndroidStringsTask::outputDirectory)
+        variant.sources.manifests.addGeneratedManifestFile(generateLauncherAliases, GenerateLauncherAliasesTask::manifest)
         variant.instrumentation.transformClassesWith(NavDisplayZIndexFallback::class.java, InstrumentationScope.ALL) {}
         variant.instrumentation.setAsmFramesComputationMode(FramesComputationMode.COMPUTE_FRAMES_FOR_INSTRUMENTED_METHODS)
         // Debug builds and the foss flavor keep the no-op reporters from src/debug/kotlin, so only the
@@ -459,7 +563,10 @@ androidComponents {
                         "outputs/apk/" + listOfNotNull(variant.flavorName, variant.buildType).joinToString("/"),
                     ),
                 )
-                resourcePath.set(composeStringsResource)
+                resourceRoot.set("assets/composeResources/com.metrolist.shared.generated.resources")
+                beatweaveLicenses.set(
+                    rootProject.layout.projectDirectory.dir("shared/src/commonMain/composeResources/files/licenses/beatweave"),
+                )
             }
         tasks.configureEach {
             if (name == "assemble$variantName") finalizedBy(verification)
@@ -495,8 +602,8 @@ dependencies {
     implementation(libs.androidx.exifinterface)
     implementation(libs.lifecycle.process)
     implementation(libs.androidx.work.runtime)
-    implementation(libs.shizuku.api)
-    implementation(libs.shizuku.provider)
+    "standardImplementation"(libs.shizuku.api)
+    "standardImplementation"(libs.shizuku.provider)
     implementation(libs.material3)
     implementation(libs.androidx.navigation3.ui)
     implementation(libs.androidx.navigation3.runtime)

@@ -36,6 +36,7 @@ import com.metrolist.shared.generated.resources.unlike
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.VintageClassicActionButtons
 import com.metrolist.shared.ui.components.VintageClassicBottomBar
 import com.metrolist.shared.ui.components.VintageClassicControls
@@ -123,8 +124,9 @@ internal fun ClassicPlayerTransportControls(
 internal fun ClassicPlayerHeaderActions(
     playerMenu: CursorContextMenuState,
     dialogs: PlayerDialogState,
+    overflowActions: List<PlayerMenuAction>,
 ) {
-    PlayerMoreMenu(playerMenu, dialogs) {
+    PlayerMoreMenu(playerMenu, dialogs, overflowActions = overflowActions) {
         ClassicPlayerActionButtons(
             onShareClick = { PlayerState.currentTrack?.let { AppState.shareLink(ShareUrls.song(it.id), it.title) } },
             onShowPlayerMenu = { playerMenu.openAnchored() },

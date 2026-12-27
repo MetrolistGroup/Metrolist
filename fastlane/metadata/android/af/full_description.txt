@@ -1,16 +1,25 @@
-- Speel musiek van YouTube Music blitsvinnig en sonder onderbrekings
-- Meld by YouTube Music aan of gebruik die toepassing sonder om aan te meld
-- Material 3 Expressive-ontwerp
-- Discord Rich Presence en outomatiese aantekening van jou luistergeskiedenis op Last.fm en ListenBrainz
-- Geen advertensies nie
-- Luister intyds saam met ander mense aanlyn
-- Stroom na Google Cast- en F-Cast-toestelle, na SONOS-luidsprekers of via DLNA
-- Voer rugsteunkopieë en snitlyste van minstens 30 ander kliënte en 6 verskillende dienste in
-- Herken musiek met Shazam
-- Kry lirieke vinnig met die toepassing se eie diens, lees vertalings en sien die woorde in die Latynse alfabet
-- Beskikbaar in meer as 15 tale
-- Speel video's
-- Kies uit talle opsies om inhoud te filtreer
-- Canvas van Apple Music, Spotify en YouTube Music
-- Kies uit verskillende style vir die speler, kleinkiekies, minispeler en agtergrond
-- ... en nog baie meer!
+Materiaal 3 YouTube Musiek-kliënt vir Android
+
+Kenmerke:
+
+<ul>
+<li>Speel enige liedjie of video vanaf YT Musiek</li>
+<li>Agtergrondterugspeel</li>
+<li>Gepersonaliseerde vinnige keuses</li>
+<li>Biblioteekbestuur</li>
+<li>Laai liedjies af en stoor dit in die kas vir vanlynterugspeel</li>
+<li>Soek na liedjies, albums, kunstenaars, video's en snitlyste</li>
+<li>Regstreekse lirieke</li>
+<li>Ondersteuning vir YouTube Musiek-rekeningaanmelding</li>
+<li>Sinkronisering van liedjies, kunstenaars, albums en snitlyste, van en na jou rekening</li>
+<li>Slaan stilte oor</li>
+<li>Voer snitlyste in</li>
+<li>Oudio-normalisering</li>
+<li>Pas tempo/toonhoogte aan</li>
+<li>Plaaslike snitlysbestuur</li>
+<li>Herrangskik liedjies in snitlys of tou</li>
+<li>Lig - Donker - swart - Dinamiese tema</li>
+<li>Slaaptimer</li>
+<li>Materiaal 3</li>
+<li>ens.</li>
+</ul>

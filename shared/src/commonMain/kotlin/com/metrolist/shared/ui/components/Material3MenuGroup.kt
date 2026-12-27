@@ -87,7 +87,7 @@ private fun Material3MenuItemRow(
         modifier =
             Modifier
                 .fillMaxWidth()
-                .tvFocusHighlight(shape)
+                .tvFocusHighlight(shape, outlined = true)
                 .navigationPopupSource(shape)
                 .clickable(
                     enabled = item.onClick != null,

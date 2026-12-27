@@ -21,7 +21,8 @@ object StoredQueueSnapshotSerializer : KSerializer<MusicQueueSnapshot> {
             StoredQueueSnapshot.serializer(),
             StoredQueueSnapshot(
                 songs = songs,
-                playlistIds = songs.map { it.queuePlaylistId }.takeIf { ids -> ids.any { it != null } },
+                playlistIds = songs.map { it.queuePlaylist?.id }.takeIf { ids -> ids.any { it != null } },
+                playlistTitles = songs.map { it.queuePlaylist?.title }.takeIf { titles -> titles.any { it != null } },
                 occurrences = queue.originalItems.map(indices::getValue),
                 originalIndices = queue.originalIndices,
                 currentIndex = queue.currentIndex,
@@ -36,9 +37,9 @@ object StoredQueueSnapshotSerializer : KSerializer<MusicQueueSnapshot> {
         val canonical =
             stored.songs?.let { songs ->
                 val restored =
-                    stored.playlistIds?.let { ids ->
-                        songs.mapIndexed { index, song -> ids.getOrNull(index)?.let { song.copy(queuePlaylistId = it) } ?: song }
-                    } ?: songs
+                    songs.mapIndexed { index, song ->
+                        song.fromPlaylist(queuePlaylist(stored.playlistIds?.getOrNull(index), stored.playlistTitles?.getOrNull(index)))
+                    }
                 stored.occurrences.map(restored::get)
             } ?: stored.originalItems
         val displayed = if (stored.songs != null) stored.originalIndices.map(canonical::get) else stored.displayedItems
@@ -57,6 +58,7 @@ object StoredQueueSnapshotSerializer : KSerializer<MusicQueueSnapshot> {
 private data class StoredQueueSnapshot(
     val songs: List<SongItem>? = null,
     val playlistIds: List<String?>? = null,
+    val playlistTitles: List<String?>? = null,
     val occurrences: List<Int> = emptyList(),
     val originalIndices: List<Int> = emptyList(),
     val currentIndex: Int = -1,

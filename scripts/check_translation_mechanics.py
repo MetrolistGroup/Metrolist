@@ -10,6 +10,7 @@ from xml.etree import ElementTree
 
 # Category facts from Unicode CLDR 48, including languages not yet bundled.
 # https://github.com/unicode-org/cldr-json/blob/48.0.0/cldr-json/cldr-core/supplemental/plurals.json
+# Crowdin's LOLCAT (lol) uses one for 1 and other for every other count.
 CATEGORY_GROUPS = {
     'one few many other': (
         'be cs lt pl ru sk uk'
@@ -23,7 +24,7 @@ CATEGORY_GROUPS = {
     'one other': (
         'af ak am an as asa ast az bal bem bez bg bho bn brx ce ceb cgg chr ckb csw da de doi dv ee el en eo '
         'et eu fa ff fi fil fo fur fy gl gsw gu guw ha haw hi hu hy ia ie io is jgo jmc ka kab kaj kcg kk kkj '
-        'kl kn kok kok-Latn ks ksb ku ky lb lg lij ln mas mg mgo mk ml mn mr nah nb nd ne nl nn nnh no nr nso '
+        'kl kn kok kok-Latn ks ksb ku ky lb lg lij ln lol mas mg mgo mk ml mn mr nah nb nd ne nl nn nnh no nr nso '
         'ny nyn om or os pa pap pcm ps rm rof rwk saq sc sd sdh seh si sn so sq ss ssy st sv sw syr ta te teo '
         'ti tig tk tl tn tr ts tzm ug ur uz ve vo vun wa wae xh xog yi zu'
     ),
@@ -53,7 +54,7 @@ FIXED_INTEGER_CATEGORIES = {
     'one': (
         'af an ar ars asa ast az bal bem bez bg blo brx ca ce cgg chr ckb cs cv cy da de dv ee el en eo es et '
         'eu fi fo fur fy ga gl gsw ha haw he hu ia ie io it iu jgo jmc ka kaj kcg kk kkj kl ks ksb ksh ku kw '
-        'ky lag lb lg lij lld mas mgo ml mn mo mr mt nah naq nb nd ne nl nn nnh no nr ny nyn om or os pap pl '
+        'ky lag lb lg lij lld lol mas mgo ml mn mo mr mt nah naq nb nd ne nl nn nnh no nr ny nyn om or os pap pl '
         'ps pt-PT rm ro rof rwk saq sat sc scn sd sdh se seh sk sma smi smj smn sms sn so sq ss ssy st sv sw '
         'syr ta te teo tig tk tn tr ts ug ur uz ve vec vo vun wae xh xog yi'
     ).split(),
@@ -128,7 +129,7 @@ def catalog_errors(catalog, base, directory):
     for name, element in catalog.items():
         reference = base.get(name)
         if reference is None:
-            # Weblate's cleanup add-on drops keys removed from the base catalog; agents must not prune them.
+            # Crowdin drops keys removed from the base catalog on export; agents must not prune them.
             continue
         if name.startswith("crash_") or name == "database_downgrade":
             if reference.get("translatable") != "false":

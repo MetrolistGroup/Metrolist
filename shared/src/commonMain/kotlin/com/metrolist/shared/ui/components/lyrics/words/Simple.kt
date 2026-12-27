@@ -37,7 +37,6 @@ internal fun SimpleWordAnimation(
     focusedAlpha: () -> Float,
     alignment: TextAlign,
     textMeasurer: TextMeasurer,
-    isPlaying: Boolean = true,
     romanizedWords: List<WordTimestamp>? = null,
     romanizedText: String? = null,
     showSyllableRomanization: Boolean = false,

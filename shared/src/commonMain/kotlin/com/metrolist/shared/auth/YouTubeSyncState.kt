@@ -15,9 +15,10 @@ object YouTubeSyncState {
 
     fun failed(
         operation: String,
+        replaceExisting: Boolean = false,
         retry: suspend () -> Unit,
     ) {
-        pending.update { if (operation in it) it else it + (operation to Failure(operation, retry)) }
+        pending.update { if (operation in it && !replaceExisting) it else it + (operation to Failure(operation, retry)) }
     }
 
     fun succeeded(operation: String) {

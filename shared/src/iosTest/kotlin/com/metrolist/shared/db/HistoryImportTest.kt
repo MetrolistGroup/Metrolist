@@ -2,7 +2,7 @@ package com.metrolist.shared.db
 
 import kotlinx.datetime.DatePeriod
 import kotlinx.datetime.LocalDate
-import kotlinx.datetime.TimeZone
+import kotlinx.datetime.TimeZoneContext
 import kotlinx.datetime.atStartOfDayIn
 import kotlinx.datetime.minus
 import kotlinx.datetime.toLocalDateTime
@@ -16,7 +16,7 @@ class HistoryImportTest {
     @Test
     fun relativeWeeksUseRequestLocaleCalendarBoundaries() {
         val now = Instant.parse("2026-11-05T12:00:00Z").toEpochMilliseconds()
-        val zone = TimeZone.currentSystemDefault()
+        val zone = TimeZoneContext.System.currentTimeZone()
         val thisWeek = LocalDate(2026, 11, 2)
         for ((language, headings) in listOf(
             "en-GB" to listOf("this week", "last week", "2 weeks ago"),
@@ -36,7 +36,7 @@ class HistoryImportTest {
     @Test
     fun localizedHeadingsResolveToCalendarBucketsWithoutInventingPlayTimes() {
         val now = Instant.parse("2026-11-05T12:00:00Z").toEpochMilliseconds()
-        val zone = TimeZone.currentSystemDefault()
+        val zone = TimeZoneContext.System.currentTimeZone()
         val today = Instant.fromEpochMilliseconds(now).toLocalDateTime(zone).date
         assertEquals(
             today.atStartOfDayIn(zone).toEpochMilliseconds(),

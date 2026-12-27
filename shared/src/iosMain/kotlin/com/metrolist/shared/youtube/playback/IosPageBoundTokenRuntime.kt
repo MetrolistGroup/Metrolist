@@ -6,12 +6,18 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.viewinterop.UIKitView
+import com.metrolist.innertubex.extraction.potoken.PAGE_BOUND_PO_TOKEN_ORIGIN_URL
+import com.metrolist.innertubex.extraction.potoken.PAGE_BOUND_PO_TOKEN_RESET_SCRIPT
+import com.metrolist.innertubex.extraction.potoken.PAGE_BOUND_PO_TOKEN_SCRIPT
+import com.metrolist.innertubex.extraction.potoken.PageBoundPoTokenJavaScriptRuntime
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.ObjCSignatureOverride
 import kotlinx.coroutines.CancellableContinuation
@@ -52,7 +58,7 @@ internal object IosPageBoundTokenRuntime : PageBoundPoTokenJavaScriptRuntime {
         get() = webView != null
 
     /** Changes whenever a page attaches, so minters built on an earlier page's JavaScript state can be dropped. */
-    var pageGeneration = 0L
+    override var pageGeneration = 0L
         private set
 
     fun attach(view: WKWebView) {
@@ -80,17 +86,7 @@ internal object IosPageBoundTokenRuntime : PageBoundPoTokenJavaScriptRuntime {
 
     override suspend fun reset() {
         if (!available) return
-        evaluate(
-            """
-            globalThis.bgVmFunctions = null;
-            globalThis.poTokenMinter = null;
-            delete globalThis.__metrolistWebPoSignalOutput;
-            delete globalThis.__metrolistPoSnapshot;
-            delete globalThis.__metrolistPoMinter;
-            delete globalThis.__metrolistPoToken;
-            "reset";
-            """.trimIndent(),
-        )
+        evaluate(PAGE_BOUND_PO_TOKEN_RESET_SCRIPT)
     }
 }
 
@@ -109,6 +105,8 @@ internal fun CancellableContinuation<String>.completeJavaScriptEvaluation(
 @OptIn(ExperimentalForeignApi::class)
 @Composable
 internal fun IosPageBoundTokenHost() {
+    val blocked by PlaybackNetworkStateStore.blocked.collectAsState()
+    if (blocked) return
     val scope = rememberCoroutineScope()
     val delegate = remember(scope) { IosPageBoundNavigationDelegate(scope) }
     Box(Modifier.size(1.dp).alpha(0f)) {
@@ -119,7 +117,7 @@ internal fun IosPageBoundTokenHost() {
                         websiteDataStore = WKWebsiteDataStore.nonPersistentDataStore()
                         userContentController.addUserScript(
                             WKUserScript(
-                                source = PAGE_BOUND_TOKEN_SCRIPT,
+                                source = PAGE_BOUND_PO_TOKEN_SCRIPT,
                                 injectionTime = WKUserScriptInjectionTime.WKUserScriptInjectionTimeAtDocumentStart,
                                 forMainFrameOnly = true,
                             ),
@@ -131,7 +129,7 @@ internal fun IosPageBoundTokenHost() {
                     delegate.onReady = { IosPageBoundTokenRuntime.attach(this) }
                     loadRequest(
                         NSURLRequest.requestWithURL(
-                            requireNotNull(NSURL.URLWithString(PAGE_BOUND_TOKEN_ORIGIN_URL)),
+                            requireNotNull(NSURL.URLWithString(PAGE_BOUND_PO_TOKEN_ORIGIN_URL)),
                         ),
                     )
                 }
@@ -172,7 +170,7 @@ internal class IosPageBoundNavigationDelegate(
         retries.failed(
             onExhausted = { latestNavigationError?.let(::logNavigationFailure) },
             reload = {
-                view.loadRequest(NSURLRequest.requestWithURL(requireNotNull(NSURL.URLWithString(PAGE_BOUND_TOKEN_ORIGIN_URL))))
+                view.loadRequest(NSURLRequest.requestWithURL(requireNotNull(NSURL.URLWithString(PAGE_BOUND_PO_TOKEN_ORIGIN_URL))))
             },
         )
     }

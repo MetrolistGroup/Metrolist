@@ -159,8 +159,8 @@ object LyricsUtils {
 
     fun textAlignment(lyricsTextPosition: String): TextAlign =
         when (lyricsTextPosition.uppercase()) {
-            "LEFT" -> TextAlign.Start
-            "RIGHT" -> TextAlign.End
+            "LEFT" -> TextAlign.Left
+            "RIGHT" -> TextAlign.Right
             else -> TextAlign.Center
         }
 
@@ -175,6 +175,7 @@ object LyricsUtils {
         val assignments = mutableMapOf<Int, TextAlign>()
         var currentSideIsLeft = true
         var lastPersonId: String? = null
+        var multipleSingers = false
         var rightCount = 0
         var totalCount = 0
 
@@ -208,6 +209,7 @@ object LyricsUtils {
                             if (lastPersonId == null) {
                                 currentSideIsLeft = type != "other"
                             } else if (singerId != lastPersonId) {
+                                multipleSingers = true
                                 currentSideIsLeft = !currentSideIsLeft
                             }
                             lastPersonId = singerId
@@ -218,21 +220,20 @@ object LyricsUtils {
                 textAlign = base
             }
 
-            if (textAlign != TextAlign.Center) {
+            if (singerId != null && textAlign != TextAlign.Center) {
                 totalCount++
                 if (textAlign == TextAlign.End) rightCount++
             }
             assignments[index] = textAlign
         }
 
-        if (respectAgentPositioning && totalCount > 0 &&
-            (rightCount.toFloat() / totalCount) >= 0.85f
-        ) {
+        if (respectAgentPositioning && totalCount > 0 && (!multipleSingers || rightCount.toFloat() / totalCount >= 0.85f)) {
             assignments.keys.forEach { idx ->
+                if (lyrics[idx].agent == null) return@forEach
                 assignments[idx] =
                     when (assignments[idx]) {
-                        TextAlign.Start -> TextAlign.End
-                        TextAlign.End -> TextAlign.Start
+                        TextAlign.Start -> if (multipleSingers) TextAlign.End else base
+                        TextAlign.End -> if (multipleSingers) TextAlign.Start else base
                         else -> assignments[idx]!!
                     }
             }

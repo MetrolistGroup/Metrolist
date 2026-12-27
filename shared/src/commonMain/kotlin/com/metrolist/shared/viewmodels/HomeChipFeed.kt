@@ -76,6 +76,9 @@ val HomeUiState.homePaginationKey: HomePaginationKey?
 internal fun HomeUiState.withoutChipFeeds(): HomeUiState =
     copy(chipFeeds = emptyList(), usedHomeChips = emptyList(), chipFeedGeneration = chipFeedGeneration + 1)
 
+/** Lets the cancelled page load again without removing the feeds already shown. */
+internal fun HomeUiState.withPaginationRearmed(): HomeUiState = copy(chipFeedGeneration = chipFeedGeneration + 1)
+
 internal fun HomeUiState.withChipFeed(
     chip: Chip,
     sections: List<HomeSection>,

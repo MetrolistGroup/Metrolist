@@ -21,9 +21,13 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 
-private val thumbnailDimensionsPattern = Regex("=w\\d+-h\\d+.*$")
 private val emptyParenthesesPattern = Regex("\\s*\\(\\s*\\)")
 private val repeatedWhitespacePattern = Regex("\\s{2,}")
+
+private val thumbnailDimensionsPattern = Regex("=w\\d+-h\\d+.*$")
+
+/** Swaps the dimensions YouTube put on a thumbnail URL for [size], where `s0` is the original image. */
+internal fun String.withThumbnailSize(size: String): String = replace(thumbnailDimensionsPattern, "=$size")
 
 internal object YouTubeResponseParser {
     internal fun JsonObject?.bestChannelThumbnailUrl(): String? {
@@ -89,7 +93,7 @@ internal object YouTubeResponseParser {
                 "musicThumbnailRenderer",
                 "backgroundImage",
             ).firstNotNullOfOrNull { key -> fromAvatarObject(root[key]) }
-        return (direct ?: findAvatar(root))?.replace(thumbnailDimensionsPattern, "=s0")
+        return (direct ?: findAvatar(root))?.withThumbnailSize("s0")
     }
 
     internal fun JsonObject?.runText(): String? {
@@ -216,6 +220,45 @@ internal object YouTubeResponseParser {
             ?.jsonPrimitive
             ?.contentOrNull
 
+    internal fun JsonObject.songLibraryFeedbackToken(
+        videoId: String,
+        saved: Boolean,
+    ): String? {
+        for (song in findAllObjects("playlistPanelVideoRenderer")) {
+            val id =
+                song["videoId"].primitiveText()
+                    ?: song["navigationEndpoint"]
+                        .asObject()
+                        ?.get("watchEndpoint")
+                        .asObject()
+                        ?.get("videoId")
+                        .primitiveText()
+            if (id != videoId) continue
+            val menu = song["menu"].asObject()?.get("menuRenderer").asObject()
+            for (item in menu?.get("items").asArray().orEmpty()) {
+                val toggle = item.asObject()?.get("toggleMenuServiceItemRenderer").asObject() ?: continue
+                val defaultAdds =
+                    when (toggle["defaultIcon"].asObject()?.get("iconType").primitiveText()) {
+                        "BOOKMARK_BORDER", "LIBRARY_ADD" -> true
+                        "BOOKMARK", "LIBRARY_SAVED", "LIBRARY_REMOVE" -> false
+                        else -> continue
+                    }
+                val endpoint = if (defaultAdds == saved) "defaultServiceEndpoint" else "toggledServiceEndpoint"
+                toggle[endpoint]
+                    .asObject()
+                    .feedbackToken()
+                    ?.takeIf(String::isNotBlank)
+                    ?.let { return it }
+            }
+        }
+        return null
+    }
+
+    internal fun JsonObject.isLibraryFeedbackProcessed(): Boolean {
+        val result = this["feedbackResponses"].asArray()?.singleOrNull().asObject() ?: return false
+        return !isYouTubeLoggedOut() && result["isProcessed"]?.jsonPrimitive?.booleanOrNull == true
+    }
+
     private fun JsonObject?.browseEndpoint(): JsonObject? = this?.get("browseEndpoint")?.jsonObject
 
     internal fun JsonObject?.browseId(): String? = browseEndpoint()?.get("browseId")?.jsonPrimitive?.contentOrNull
@@ -295,6 +338,20 @@ internal object YouTubeResponseParser {
                             ?.get("navigationEndpoint")
                             ?.jsonObject
                 }
+
+    /** Section list of a search response, which arrives either inside tabs or bare. */
+    internal fun JsonObject.searchSections(): JsonArray? {
+        val contents = this["contents"]?.jsonObject ?: return null
+        val sectionList =
+            contents["tabbedSearchResultsRenderer"]?.jsonObject?.tabSectionList()
+                ?: contents["sectionListRenderer"]?.jsonObject
+        return sectionList?.get("contents")?.jsonArray
+    }
+
+    /** Items carried by any of the continuation action shapes a browse response uses. */
+    internal fun JsonObject.continuationActionItems(): JsonArray? =
+        sequenceOf("appendContinuationItemsAction", "reloadContinuationItemsCommand", "appendContinuationItemsCommand")
+            .firstNotNullOfOrNull { this[it].asObject()?.get("continuationItems").asArray() }
 
     internal fun JsonObject.tabSectionList(
         tabIndex: Int = 0,
@@ -463,9 +520,9 @@ internal object YouTubeResponseParser {
             .asObject()
             ?.get("url")
             .primitiveText()
-            ?.replace(thumbnailDimensionsPattern, "=s0")
+            ?.withThumbnailSize("s0")
 
-    private fun String.isMetadataSeparator(): Boolean = isBlank() || this == "•" || this == "&" || this == ","
+    internal fun String.isMetadataSeparator(): Boolean = isBlank() || this == "•" || this == "&" || this == ","
 
     private fun JsonArray?.uploadArtists(): List<ArtistTiny> =
         this
@@ -879,21 +936,7 @@ internal object YouTubeResponseParser {
             response.onResponseReceivedEndpoints,
         ).forEach { actions ->
             actions.forEach { element ->
-                val action = element.jsonObject
-                val continuationItems =
-                    action["appendContinuationItemsAction"]
-                        ?.jsonObject
-                        ?.get("continuationItems")
-                        ?.jsonArray
-                        ?: action["reloadContinuationItemsCommand"]
-                            ?.jsonObject
-                            ?.get("continuationItems")
-                            ?.jsonArray
-                        ?: action["appendContinuationItemsCommand"]
-                            ?.jsonObject
-                            ?.get("continuationItems")
-                            ?.jsonArray
-                continuationItems?.let(::processContinuationItems)
+                element.jsonObject.continuationActionItems()?.let(::processContinuationItems)
             }
         }
 

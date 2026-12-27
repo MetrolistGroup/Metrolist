@@ -2,6 +2,9 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:tools="http://schemas.android.com/tools">
 
+    <!-- BeatWeave needs API 26; automixPlatform() keeps its code from loading below that. -->
+    <uses-sdk tools:overrideLibrary="org.metrolist.beatweave.analysis,org.metrolist.beatweave.learned" />
+
     <uses-feature
         android:name="android.software.leanback"
         android:required="false" />
@@ -19,6 +22,9 @@
         android:required="false" />
     <uses-feature
         android:name="android.hardware.bluetooth_le"
+        android:required="false" />
+    <uses-feature
+        android:name="android.hardware.location"
         android:required="false" />
     <uses-feature
         android:name="android.hardware.location.gps"
@@ -57,12 +63,6 @@
         android:name="android.permission.WRITE_EXTERNAL_STORAGE"
         android:maxSdkVersion="28" />
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <!-- Required by the user-initiated updater in direct-distribution builds. -->
-    <uses-permission
-        android:name="android.permission.REQUEST_INSTALL_PACKAGES"
-        tools:ignore="RequestInstallPackagesPolicy" />
-    <!-- Lets updates install without a prompt once Metrolist is its own installer (Android 12+). -->
-    <uses-permission android:name="android.permission.UPDATE_PACKAGES_WITHOUT_USER_ACTION" />
 
     <queries>
         <provider android:authorities="androidx.car.app.connection" />
@@ -228,6 +228,45 @@
                 <data android:pathPrefix="/callback" />
             </intent-filter>
 
+            <!-- Other services own these domains, so Android cannot verify them. The user can allow them in the app's link settings. -->
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="open.spotify.com" />
+                <data android:pathPrefix="/track/" />
+                <data android:pathPrefix="/album/" />
+                <data android:pathPrefix="/artist/" />
+                <data android:pathPrefix="/playlist/" />
+                <data android:pathPattern="/intl-.*/track/.*" />
+                <data android:pathPattern="/intl-.*/album/.*" />
+                <data android:pathPattern="/intl-.*/artist/.*" />
+                <data android:pathPattern="/intl-.*/playlist/.*" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="spotify.link" />
+                <data android:pathPrefix="/" />
+            </intent-filter>
+
+            <intent-filter>
+                <action android:name="android.intent.action.VIEW" />
+                <category android:name="android.intent.category.DEFAULT" />
+                <category android:name="android.intent.category.BROWSABLE" />
+                <data android:scheme="https" />
+                <data android:host="music.apple.com" />
+                <data android:pathPattern="/../song/.*" />
+                <data android:pathPattern="/../album/.*" />
+                <data android:pathPattern="/../artist/.*" />
+                <data android:pathPattern="/../playlist/.*" />
+                <data android:pathPattern="/../music-video/.*" />
+            </intent-filter>
+
             <intent-filter>
                 <action android:name="android.intent.action.SEND" />
                 <category android:name="android.intent.category.DEFAULT" />
@@ -249,6 +288,8 @@
             android:taskAffinity=""
             android:theme="@android:style/Theme.Translucent.NoTitleBar" />
 
+        <!-- The only launcher alias enabled by default, and it has to stay that way: enabling another one here adds a
+             second launcher icon for everyone who picked their own. generateLauncherAliases adds the other icons. -->
         <activity-alias
             android:name=".MainActivityOriginal"
             android:enabled="true"
@@ -267,539 +308,15 @@
                 android:resource="@xml/shortcuts" />
         </activity-alias>
 
-        <activity-alias
-            android:name=".MainActivityArcticHaze"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_arctic_haze"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".MainActivityAurumDark"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_aurum_dark"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".MainActivityAurumLight"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_aurum_light"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".MainActivityHazeDark"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_haze_dark"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".MainActivityLeapDark"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_leap_dark"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-
-        <activity-alias
-            android:name=".MainActivityLavenderLeap"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_lavender_leap"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".MainActivityMetromallow"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_metromallow"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name=".MainActivityNeuralAero"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_neural_aero"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name=".MainActivityNeuralSynth"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_neural_synth"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name=".MainActivityPrideSpecial"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_pride_special"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name=".MainActivityPalestine"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_palestine"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name=".MainActivityPlus"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_plus"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name=".MainActivityPinkSass"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_pink_sass"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name=".MainActivityMidnightBlue"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_midnight_blue"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name=".MainActivityElectricLime"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_electric_lime"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name=".MainActivityEmber"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_ember"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name=".MainActivityDeepTeal"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_deep_teal"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name=".MainActivityLavender"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_lavender"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name=".MainActivityGrape"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_grape"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-        <activity-alias
-            android:name=".MainActivityPrideSpectrum"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_pride_spectrum"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-
-        <activity-alias
-            android:name=".MainActivityDynamicBg"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".MainActivityKayeStatic"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_kaye_static"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".MainActivityZenithBlack"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_zenith_black"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".MainActivityZenithWhite"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_zenith_white"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".MainActivityGradient"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_gradient"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".MainActivityGradientLight"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_gradient_light"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".MainActivityTrainBlack"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_train_black"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".MainActivityTrainWhite"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher_train_white"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".MainActivityDefault"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
-        <activity-alias
-            android:name=".MainActivityDynamic"
-            android:enabled="false"
-            android:exported="true"
-            android:icon="@mipmap/ic_launcher"
-            android:label="${appLabel}"
-            android:targetActivity="com.metrolist.android.MainActivity">
-            <intent-filter>
-                <action android:name="android.intent.action.MAIN" />
-                <category android:name="android.intent.category.LAUNCHER" />
-                <category android:name="android.intent.category.APP_MUSIC" />
-                <category android:name="android.intent.category.LEANBACK_LAUNCHER" />
-            </intent-filter>
-            <meta-data
-                android:name="android.app.shortcuts"
-                android:resource="@xml/shortcuts" />
-        </activity-alias>
-
         <service
-            android:name="com.metrolist.shared.youtube.playback.PoTokenService"
+            android:name="com.metrolist.shared.youtube.playback.MetrolistPoTokenService"
             android:exported="false"
             android:process=":potoken" />
+
+        <!-- Replaced by MetrolistPoTokenService. -->
+        <service
+            android:name="com.metrolist.innertubex.extraction.potoken.WebViewPoTokenService"
+            tools:node="remove" />
 
         <service
             android:name="com.metrolist.android.playlistimport.AndroidPlaylistImportService"
@@ -825,6 +342,17 @@
             </intent-filter>
         </service>
 
+        <!-- Only the system binds this, and it may bind services that are not exported. -->
+        <service
+            android:name="com.metrolist.android.deviceconnect.DeviceConnectMediaRouteService"
+            android:exported="false"
+            tools:targetApi="r">
+            <intent-filter>
+                <action android:name="android.media.MediaRoute2ProviderService" />
+                <category android:name="android.media.MediaRoute2ProviderService.SELF_SCAN_ONLY" />
+            </intent-filter>
+        </service>
+
         <service
             android:name="com.metrolist.android.car.MetrolistCarAppService"
             android:exported="true"
@@ -842,26 +370,6 @@
         <receiver
             android:name="com.metrolist.android.playback.DownloadNotificationReceiver"
             android:exported="false" />
-
-        <receiver
-            android:name="com.metrolist.android.update.CrashUpdateInstallReceiver"
-            android:process=":crash"
-            android:exported="false" />
-        <receiver
-            android:name="com.metrolist.android.update.UpdateInstallReceiver"
-            android:exported="false">
-            <intent-filter>
-                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
-            </intent-filter>
-        </receiver>
-        <!-- Shizuku delivers its binder through this provider; the permission limits callers to the system. -->
-        <provider
-            android:name="rikka.shizuku.ShizukuProvider"
-            android:authorities="${applicationId}.shizuku"
-            android:enabled="true"
-            android:exported="true"
-            android:multiprocess="false"
-            android:permission="android.permission.INTERACT_ACROSS_USERS_FULL" />
 
         <receiver
             android:name="com.metrolist.android.widget.MusicWidgetReceiver"
@@ -963,6 +471,7 @@
             android:name=".ui.screens.CrashActivity"
             android:exported="false"
             android:excludeFromRecents="true"
+            android:theme="@style/Theme.Metrolist"
             android:process=":crash" />
 
         <activity

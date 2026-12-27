@@ -5,16 +5,24 @@ import kotlinx.coroutines.flow.asStateFlow
 
 internal class StartupRecovery(
     pendingReportId: String?,
-    private val save: (Throwable) -> String,
+    private val onFailure: (Throwable) -> Failure,
 ) {
-    private val pending = MutableStateFlow(pendingReportId)
-    val report = pending.asStateFlow()
+    sealed interface Failure {
+        data class Report(
+            val id: String,
+        ) : Failure
+
+        data object StorageFull : Failure
+    }
+
+    private val pending = MutableStateFlow<Failure?>(pendingReportId?.let { Failure.Report(it) })
+    val failure = pending.asStateFlow()
     val isRecovering: Boolean get() = pending.value != null
     private var handedOff = false
 
     @Synchronized
     fun capture(error: Throwable) {
-        if (!isRecovering) pending.value = save(error)
+        if (!isRecovering) pending.value = onFailure(error)
     }
 
     fun run(block: () -> Unit) {
@@ -27,7 +35,7 @@ internal class StartupRecovery(
     }
 
     @Synchronized
-    fun claimReport(hasWindowFocus: Boolean): String? {
+    fun claimFailure(hasWindowFocus: Boolean): Failure? {
         if (!hasWindowFocus || handedOff) return null
         return pending.value?.also { handedOff = true }
     }

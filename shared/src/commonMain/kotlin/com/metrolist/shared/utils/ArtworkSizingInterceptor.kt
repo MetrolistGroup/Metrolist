@@ -16,7 +16,10 @@ import coil3.request.ImageResult
 import coil3.request.SuccessResult
 import coil3.size.Dimension
 import coil3.size.Precision
+import com.metrolist.shared.api.YouTubePlaylistParser
+import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
@@ -80,39 +83,17 @@ class ArtworkSizingInterceptor(
                 }
             }
             for (candidate in memoryCandidates) {
-                val cached =
-                    chain
-                        .withRequest(
-                            request
-                                .newBuilder()
-                                .data(candidate)
-                                .precision(request.defined.precision ?: Precision.INEXACT)
-                                .networkCachePolicy(CachePolicy.DISABLED)
-                                .build(),
-                        ).proceed()
+                val cached = chain.proceedFromCache(candidate)
                 if (cached is SuccessResult) {
                     if (!needsSourceRefresh(cached)) return cached
                     keepLargerFallback(cached)
                 }
             }
-            if (request.diskCachePolicy.readEnabled && loader.diskCache != null) {
+            if (request.diskCachePolicy.readEnabled) {
                 for (candidate in candidates) {
                     if (candidate in memoryCandidates) continue
-                    val onDisk =
-                        withContext(Dispatchers.IO) {
-                            loader.diskCache?.openSnapshot(candidate)?.use { true } == true
-                        }
-                    if (!onDisk) continue
-                    val cached =
-                        chain
-                            .withRequest(
-                                request
-                                    .newBuilder()
-                                    .data(candidate)
-                                    .precision(request.defined.precision ?: Precision.INEXACT)
-                                    .networkCachePolicy(CachePolicy.DISABLED)
-                                    .build(),
-                            ).proceed()
+                    if (!loader.hasOnDisk(candidate)) continue
+                    val cached = chain.proceedFromCache(candidate)
                     if (cached is SuccessResult) {
                         if (!needsSourceRefresh(cached)) return cached
                         keepLargerFallback(cached)
@@ -130,6 +111,16 @@ class ArtworkSizingInterceptor(
                     }.build(),
             )
         var result = if (cachedFallback != null) sizedRequest.refreshArtwork() else sizedRequest.proceed()
+        if (result is ErrorResult && connected && request.networkCachePolicy.readEnabled) {
+            val status = (result.throwable as? HttpException)?.response?.code
+            if (status == 403 || status == 404 || status == 410) {
+                val playlistId = YouTubePlaylistParser.customCoverPlaylistId(sizedUrl)
+                if (playlistId != null) {
+                    val failure = result
+                    return sizedRequest.refreshArtwork { sizedRequest.refreshPlaylistCover(playlistId, failure) }
+                }
+            }
+        }
         if (cachedFallback == null && result is SuccessResult && needsSourceRefresh(result)) {
             cachedFallback = result
             result = sizedRequest.refreshArtwork()
@@ -149,21 +140,50 @@ class ArtworkSizingInterceptor(
             }
         }
         for (candidate in (listOf(url) + artworkCacheCandidates(url, 1).reversed()).distinct()) {
-            val onDisk = withContext(Dispatchers.IO) { loader.diskCache?.openSnapshot(candidate)?.use { true } == true }
-            if (!onDisk) continue
-            val cached =
-                chain
-                    .withRequest(
-                        request
-                            .newBuilder()
-                            .data(candidate)
-                            .precision(request.defined.precision ?: Precision.INEXACT)
-                            .networkCachePolicy(CachePolicy.DISABLED)
-                            .build(),
-                    ).proceed()
+            if (!loader.hasOnDisk(candidate)) continue
+            val cached = chain.proceedFromCache(candidate)
             if (cached is SuccessResult) return cached
         }
         return sizedRequest.withVideoArtworkFallback(result)
+    }
+
+    private suspend fun ImageLoader.hasOnDisk(key: String): Boolean =
+        withContext(Dispatchers.IO) { diskCache?.openSnapshot(key)?.use { true } == true }
+
+    private suspend fun Interceptor.Chain.proceedFromCache(url: String): ImageResult =
+        withRequest(
+            request
+                .newBuilder()
+                .data(url)
+                .precision(request.defined.precision ?: Precision.INEXACT)
+                .networkCachePolicy(CachePolicy.DISABLED)
+                .build(),
+        ).proceed()
+
+    private suspend fun Interceptor.Chain.refreshPlaylistCover(
+        playlistId: String,
+        failure: ErrorResult,
+    ): ImageResult {
+        val url = request.data.toString()
+        val fresh =
+            try {
+                GlobalYouTubeRepository.instance.fetchPlaylistThumbnail(playlistId)
+            } catch (error: CancellationException) {
+                throw error
+            } catch (_: Exception) {
+                return failure
+            }
+        if (fresh.isNullOrBlank() || fresh == url) return failure
+        // Replace the failed response under the signed URL that the pin still uses.
+        return withRequest(
+            request
+                .newBuilder()
+                .data(fresh)
+                .memoryCacheKey(request.memoryCacheKey ?: url)
+                .diskCacheKey(request.diskCacheKey ?: url)
+                .diskCachePolicy(if (request.diskCachePolicy.writeEnabled) CachePolicy.WRITE_ONLY else CachePolicy.DISABLED)
+                .build(),
+        ).proceed()
     }
 
     private suspend fun hasVerifiedSource(result: SuccessResult): Boolean {
@@ -185,9 +205,9 @@ class ArtworkSizingInterceptor(
             result.diskCacheKey
                 ?: (result.request.data as? String)?.takeIf { result.dataSource == DataSource.MEMORY_CACHE }
                 ?: return false
-        val cache = loader.diskCache ?: return false
         val verified =
             withContext(Dispatchers.IO) {
+                val cache = loader.diskCache ?: return@withContext false
                 try {
                     cache.openSnapshot(key)?.use { snapshot ->
                         cache.fileSystem.read(snapshot.metadata) {
@@ -225,8 +245,8 @@ class ArtworkSizingInterceptor(
         rememberVerifiedSourceInMemory(result, source)
         if (!writeDisk) return
         val key = result.diskCacheKey ?: return
-        val cache = imageLoader().diskCache ?: return
         withContext(Dispatchers.IO) {
+            val cache = imageLoader().diskCache ?: return@withContext
             try {
                 cache.openSnapshot(key)?.use { snapshot ->
                     val response = cache.fileSystem.read(snapshot.metadata) { CacheNetworkResponse.readFrom(this) }
@@ -250,7 +270,7 @@ class ArtworkSizingInterceptor(
         }
     }
 
-    private suspend fun Interceptor.Chain.refreshArtwork(): ImageResult {
+    private suspend fun Interceptor.Chain.refreshArtwork(refreshCover: (suspend () -> ImageResult)? = null): ImageResult {
         val key = request.diskCacheKey ?: request.data.toString()
         while (true) {
             val pending = CompletableDeferred<Unit>()
@@ -269,7 +289,8 @@ class ArtworkSizingInterceptor(
                             .networkCachePolicy(CachePolicy.DISABLED)
                             .build(),
                     ).proceed()
-                if (cached is SuccessResult && hasVerifiedSource(cached)) return cached
+                if (cached is SuccessResult && (refreshCover != null || hasVerifiedSource(cached))) return cached
+                if (refreshCover != null) return refreshCover()
                 val result = refreshArtworkExclusively()
                 if (result is SuccessResult) rememberVerifiedSource(result, request.diskCachePolicy.writeEnabled)
                 return result
@@ -292,7 +313,7 @@ class ArtworkSizingInterceptor(
                 .diskCachePolicy(CachePolicy.DISABLED)
                 .build()
         val cache =
-            imageLoader().diskCache?.takeIf { request.diskCachePolicy.writeEnabled }
+            withContext(Dispatchers.IO) { imageLoader().diskCache }?.takeIf { request.diskCachePolicy.writeEnabled }
                 ?: return withRequest(refresh).proceed()
         val key = request.diskCacheKey ?: request.data.toString()
         val temporaryKey = "$key#refresh=${Uuid.random()}"

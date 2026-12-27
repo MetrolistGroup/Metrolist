@@ -10,6 +10,9 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isLive
 import com.metrolist.shared.playback.PlaybackFailureCategory
 import com.metrolist.shared.playback.PlaybackFailureClassifier
+import com.metrolist.shared.playback.automix.AUTOMIX_ARM_LEAD_MS
+import com.metrolist.shared.playback.automix.AutomixTransition
+import com.metrolist.shared.playback.ffmpeg.AudioOutputFormat
 import com.metrolist.shared.playback.ffmpeg.AudioPlayer
 import com.metrolist.shared.playback.ffmpeg.AudioPlayerFailureSource
 import com.metrolist.shared.playback.ffmpeg.AudioRenderer
@@ -18,9 +21,9 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.ffmpeg.Frame
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
+import com.metrolist.shared.playback.ffmpeg.audioOutputDeviceReconnects
 import com.metrolist.shared.playback.ffmpeg.directMediaHttpClient
 import com.metrolist.shared.playback.ffmpeg.isAudioOutputUnavailable
-import com.metrolist.shared.playback.playbackFailureCategoryFromSabr
 import com.metrolist.shared.playback.sponsorblock.SponsorBlockClient
 import com.metrolist.shared.playback.sponsorblock.SponsorBlockSegment
 import com.metrolist.shared.playback.sponsorblock.canSkipPodcastSegments
@@ -40,6 +43,7 @@ import com.metrolist.shared.youtube.playback.withClientPlaybackNonce
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -51,6 +55,7 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharedFlow
@@ -59,6 +64,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.isActive
@@ -70,6 +76,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import okhttp3.OkHttpClient
 import java.util.WeakHashMap
 import java.util.concurrent.TimeUnit
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
@@ -133,6 +140,7 @@ class MusicPlayer(
     private val sampleChanges = Channel<Unit>(Channel.CONFLATED)
     private val playerLock = Any()
     private var controlStateGeneration = 0L
+    private var seekGeneration = 0L
     private var earlyStreamFailureInstanceId = 0L
     private var progressUiVisible = false
     private var transitionSampling: Triple<Long, Long?, Long?>? = null
@@ -169,6 +177,8 @@ class MusicPlayer(
 
     @Volatile
     private var audioPlayer: AudioPlayer
+    private var automixToken: PlaybackPreloadToken? = null
+    private var automixGains: Pair<Float, Float>? = null
     private var nextPlayer: AudioPlayer? = null
 
     // The previous main player while it fades out under the promoted incoming track.
@@ -249,6 +259,9 @@ class MusicPlayer(
     private var nextExpectedCurrentInstanceId = 0L
     private var nextExpectedCurrentVideoId: String? = null
     private var nextStartsPaused = false
+
+    // Set once the prepared next song is prebuffered and registered with the queue, so it can continue on the current output.
+    private var nextContinuous = false
     private var nextGeneration = 0L
     private var recoveryReportingFloor: RecoveryReportingFloor? = null
     private val playbackInstanceCounter = AtomicLong(0L)
@@ -272,8 +285,8 @@ class MusicPlayer(
     @Volatile
     private var audioOutputEnabled = true
 
-    @Volatile
-    private var preferredDevice: Any? = null
+    private val preferredDeviceState = MutableStateFlow<String?>(null)
+    private val preferredDevice get() = preferredDeviceState.value
 
     var videoFrameListener: ((Any) -> Unit)? = null
         @Suppress("UNCHECKED_CAST")
@@ -297,6 +310,9 @@ class MusicPlayer(
     val nextPlayerFailed: Boolean
         get() = synchronized(playerLock) { reportedNextPlayerFailure || nextPlayer == null || nextPlayer?.hasFailed == true }
 
+    val nextPlaybackDurationMs: Long
+        get() = synchronized(playerLock) { nextPlayer?.getDuration() ?: 0L }
+
     @Volatile private var controllerClock: DeviceConnectControllerClock? = null
 
     private val _currentSong = MutableStateFlow<SongItem?>(null)
@@ -306,6 +322,11 @@ class MusicPlayer(
     val isPlaying: StateFlow<Boolean> = _isPlaying.asStateFlow()
     private val _isStalled = MutableStateFlow(false)
     val isStalled: StateFlow<Boolean> = _isStalled.asStateFlow()
+
+    /** Whether the listener hears the song. [isPlaying] stays true while a stalled stream leaves the output empty. */
+    val isAudible: Boolean get() = isPlaying.value && !isStalled.value
+    val audibleChanges: Flow<Boolean> =
+        combine(isPlaying, isStalled) { playing, stalled -> playing && !stalled }.distinctUntilChanged()
 
     @Volatile
     private var pendingPlaybackIntent: Boolean? = null
@@ -433,10 +454,11 @@ class MusicPlayer(
         nowMs: Long,
         resource: PlaybackResource?,
         positionMs: Long,
+        duringRecovery: Boolean,
     ): PlaybackRecoveryDecision? =
         synchronized(playerLock) {
             if (currentPlaybackInstanceId != playbackInstanceId) return@synchronized null
-            recoveryStates.getOrPut(audioPlayer) { RecoveryState() }.decide(category, nowMs, resource, positionMs)
+            recoveryStates.getOrPut(audioPlayer) { RecoveryState() }.decide(category, nowMs, resource, positionMs, duringRecovery)
         }
 
     fun consumeRecoveryRequest(playbackInstanceId: Long): PlaybackRecoveryBudget? =
@@ -448,6 +470,27 @@ class MusicPlayer(
                 ?.consumeRequest()
                 ?.also { state.budget = it }
         }
+
+    /** Lets a stalled stream that plays again carry on without a replacement. */
+    fun keepResumedStream(playbackInstanceId: Long): Boolean {
+        val resource =
+            synchronized(playerLock) {
+                if (currentPlaybackInstanceId != playbackInstanceId || activeDirectRenewals[audioPlayer] != null ||
+                    !audioPlayer.clearPlaybackStall()
+                ) {
+                    return false
+                }
+                _currentPlaybackResource.value
+            }
+        PlaybackEventLog.info(
+            PlaybackEventKind.RECOVERY,
+            "The stalled stream plays again; dropping its replacement.",
+            videoId = resource?.videoId,
+            clientName = resource?.clientName,
+            profileId = resource?.profileId,
+        )
+        return true
+    }
 
     /**
      * Stops current and later recovery candidates of [playbackInstanceId] admitting renewals until
@@ -490,6 +533,20 @@ class MusicPlayer(
         }
 
         scope.launch {
+            preferredDeviceState.collectLatest { device ->
+                if (device == null) return@collectLatest
+                audioOutputDeviceReconnects(device).collect {
+                    finishFadingOut()
+                    synchronized(playerLock) {
+                        audioPlayer.reopenOutput()
+                        nextPlayer?.reopenOutput()
+                        warmingCandidates.forEach(AudioPlayer::reopenOutput)
+                    }
+                }
+            }
+        }
+
+        scope.launch {
             combine(currentSong, snapshotFlow { settings.sponsorBlockEnabled }) { song, enabled -> song to enabled }
                 .collectLatest { (song, enabled) ->
                     val segments =
@@ -524,7 +581,7 @@ class MusicPlayer(
                     delay(50.milliseconds)
                 }
                 var healthyPlayback: Pair<PlaybackResource, SongItem>? = null
-                var stalledPlayer: AudioPlayer? = null
+                var stalledPlayer: Pair<AudioPlayer, PlaybackStallAction>? = null
                 var stalledPlaybackInstanceId = 0L
                 var sampledSong: SongItem? = null
                 var sampledInstanceId = 0L
@@ -618,20 +675,18 @@ class MusicPlayer(
                                     }
                                 }
                                 val nowMs = TimeUnit.NANOSECONDS.toMillis(System.nanoTime())
-                                if (
-                                    progressWatchdog.observe(
+                                progressWatchdog
+                                    .observe(
                                         playbackInstanceId = currentPlaybackInstanceId,
                                         positionMs = position,
                                         durationMs = duration,
-                                        expectProgress =
-                                            playbackPlayer.needsProgressSampling &&
-                                                activeDirectRenewals[playbackPlayer] == null,
+                                        expectProgress = playbackPlayer.waitsForStream,
                                         nowMs = nowMs,
-                                    )
-                                ) {
-                                    stalledPlayer = playbackPlayer
-                                    stalledPlaybackInstanceId = currentPlaybackInstanceId
-                                }
+                                        deferTimeout = activeDirectRenewals[playbackPlayer] != null,
+                                    )?.let {
+                                        stalledPlayer = playbackPlayer to it
+                                        stalledPlaybackInstanceId = currentPlaybackInstanceId
+                                    }
                                 stalled = progressWatchdog.stalledForMs(nowMs) >= STALL_INDICATOR_MS
                             }
                         }
@@ -650,13 +705,13 @@ class MusicPlayer(
                         )
                     }
                 }
-                stalledPlayer?.let { playbackPlayer ->
+                stalledPlayer?.let { (playbackPlayer, action) ->
                     synchronized(playerLock) {
                         if (
                             sampleSnapshot.controlGeneration != controlStateGeneration ||
                             audioPlayer !== playbackPlayer ||
                             currentPlaybackInstanceId != stalledPlaybackInstanceId ||
-                            activeDirectRenewals[playbackPlayer] != null
+                            (action == PlaybackStallAction.RECOVER && activeDirectRenewals[playbackPlayer] != null)
                         ) {
                             progressWatchdog.rearm(TimeUnit.NANOSECONDS.toMillis(System.nanoTime()))
                             if (sampleSnapshot.controlGeneration != controlStateGeneration) {
@@ -667,13 +722,27 @@ class MusicPlayer(
                         val resource = currentPlaybackResource.value
                         PlaybackEventLog.warn(
                             PlaybackEventKind.PLAYER,
-                            "Playback position stopped advancing; requesting bounded recovery.",
+                            if (action == PlaybackStallAction.FINISH) {
+                                "The end of the song did not arrive; finishing it."
+                            } else {
+                                "Playback position stopped advancing; requesting bounded recovery."
+                            },
                             videoId = resource?.videoId ?: _currentSong.value?.id,
                             clientName = resource?.clientName,
                             profileId = resource?.profileId,
                             details = mapOf("playbackInstanceId" to stalledPlaybackInstanceId.toString()),
                         )
-                        playbackPlayer.reportPlaybackStall(PlaybackProgressTimeoutException())
+                        when (action) {
+                            PlaybackStallAction.RECOVER -> {
+                                playbackPlayer.reportPlaybackStall(PlaybackProgressTimeoutException())
+                            }
+
+                            PlaybackStallAction.FINISH -> {
+                                if (!playbackPlayer.finishStalledPlayback()) {
+                                    progressWatchdog.rearm(TimeUnit.NANOSECONDS.toMillis(System.nanoTime()))
+                                }
+                            }
+                        }
                     }
                 }
                 requestBufferedStreamRecovery()?.let { _streamFailure.emit(it) }
@@ -1001,6 +1070,7 @@ class MusicPlayer(
             }
         var committed = false
         var interruptedSource: AudioPlayer? = null
+        var sourcePausedForHandoff = false
 
         // Caller holds playerLock. Takes every resolved fallback in stored order. Recovery fallbacks take video
         // selected after this candidate started preparing, not after their renewal resolved.
@@ -1019,7 +1089,8 @@ class MusicPlayer(
         }
 
         fun resumeInterruptedSource() {
-            if (warmReplacement) return
+            if (!sourcePausedForHandoff) return
+            sourcePausedForHandoff = false
             val source = interruptedSource ?: return
             synchronized(playerLock) {
                 if (audioPlayer === source && source.wantsPlayback) source.resume()
@@ -1027,6 +1098,7 @@ class MusicPlayer(
         }
 
         suspend fun reportPreparationFailure(error: Throwable?) {
+            resumeInterruptedSource()
             val renewal =
                 synchronized(playerLock) {
                     // Stop new renewals while an in-flight renewal hands off its fallback.
@@ -1074,6 +1146,7 @@ class MusicPlayer(
                 return false
             }
             currentCoroutineContext().ensureActive()
+            var alignedSeekGeneration: Long? = null
             var targetPositionMs =
                 if (handoffPosition == null) {
                     positionMs
@@ -1089,7 +1162,13 @@ class MusicPlayer(
                             } else {
                                 audioPlayer.let { source ->
                                     interruptedSource = source
-                                    if (!warmReplacement && source.wantsPlayback) source.pauseForHandoff()
+                                    if (!warmReplacement) {
+                                        alignedSeekGeneration = seekGeneration
+                                        if (source.wantsPlayback) {
+                                            source.pauseForHandoff()
+                                            sourcePausedForHandoff = true
+                                        }
+                                    }
                                     handoffPosition(source.getCurrentPosition())
                                 }
                             }
@@ -1100,22 +1179,77 @@ class MusicPlayer(
                     position
                 }.coerceAtLeast(0L)
             val warmingReplacement = warmReplacement && interruptedSource != null
+
+            suspend fun preparePausedHandoff(source: AudioPlayer): Boolean {
+                if (!shouldCommit()) return false
+                synchronized(playerLock) {
+                    if (audioPlayer === source && source.wantsPlayback) {
+                        source.pauseForHandoff()
+                        sourcePausedForHandoff = true
+                    }
+                    alignedSeekGeneration = seekGeneration
+                    targetPositionMs =
+                        (handoffPosition?.invoke(source.getCurrentPosition()) ?: source.getCurrentPosition()).coerceAtLeast(0L)
+                }
+                val finished = AtomicBoolean(false)
+                val ready =
+                    coroutineScope {
+                        val prepareJob =
+                            async(Dispatchers.IO) {
+                                val ok =
+                                    candidate.seekToAwait(targetPositionMs, PAUSED_HANDOFF_TIMEOUT_MS) &&
+                                        candidate.prebuffer()
+                                finished.compareAndSet(false, true) && ok
+                            }
+                        val timeoutWatcher =
+                            launch(start = CoroutineStart.UNDISPATCHED) {
+                                try {
+                                    delay(PAUSED_HANDOFF_TIMEOUT_MS)
+                                    if (finished.compareAndSet(false, true)) candidate.close()
+                                } catch (cancelled: CancellationException) {
+                                    if (finished.compareAndSet(false, true)) candidate.close()
+                                    throw cancelled
+                                }
+                            }
+                        try {
+                            prepareJob.await()
+                        } finally {
+                            if (finished.compareAndSet(false, true)) candidate.close()
+                            timeoutWatcher.cancel()
+                        }
+                    }
+                if (!ready) {
+                    reportPreparationFailure(
+                        candidate.prepareFailure ?: IllegalStateException("Audio handoff did not become ready"),
+                    )
+                    return false
+                }
+                return true
+            }
+
             if (warmingReplacement) {
                 val source = interruptedSource
-                val ready =
-                    withTimeoutOrNull(5_000L) {
+                var leadMs = WARM_REPLACEMENT_INITIAL_LEAD_MS
+                var candidateSeekSucceeded = false
+                val alignment =
+                    withTimeoutOrNull(RECOVERY_SEEK_TIMEOUT_MS) {
                         var stalled = false
+                        var alignmentAttempts = 0
 
                         fun advancing() = source.wantsPlayback && !stalled
-                        while (shouldCommit()) {
+                        while (shouldCommit() && alignmentAttempts < MAX_WARM_ALIGNMENT_ATTEMPTS) {
+                            alignmentAttempts++
                             val playing = advancing()
                             val positionMs = source.getCurrentPosition()
                             val durationMs = source.getDuration()
-                            val canSeekAhead = durationMs <= 0L || durationMs - positionMs >= 1_000L
-                            targetPositionMs = positionMs + if (playing && canSeekAhead) 1_000L else 0L
+                            val remainingMs = if (durationMs > 0L) (durationMs - positionMs).coerceAtLeast(0L) else Long.MAX_VALUE
+                            targetPositionMs = positionMs + if (playing && remainingMs >= leadMs) leadMs else 0L
+                            val attemptStart = TimeSource.Monotonic.markNow()
                             if (!candidate.seekToAwait(targetPositionMs, RECOVERY_SEEK_TIMEOUT_MS) || !candidate.prebuffer()) {
-                                return@withTimeoutOrNull false
+                                return@withTimeoutOrNull WarmAlignmentResult.FAILED
                             }
+                            candidateSeekSucceeded = true
+                            val prepareElapsedMs = attemptStart.elapsedNow().inWholeMilliseconds
                             synchronized(playerLock) {
                                 warmingCandidates += candidate
                                 candidate.setOutputWarm(advancing())
@@ -1124,24 +1258,53 @@ class MusicPlayer(
                             var lastProgress = TimeSource.Monotonic.markNow()
                             while (shouldCommit() && playing == advancing() && lastPositionMs < targetPositionMs - 20L) {
                                 delay(10L)
-                                val positionMs = source.getCurrentPosition()
-                                if (positionMs != lastPositionMs) {
-                                    lastPositionMs = positionMs
+                                val currentPositionMs = source.getCurrentPosition()
+                                if (currentPositionMs != lastPositionMs) {
+                                    lastPositionMs = currentPositionMs
                                     lastProgress = TimeSource.Monotonic.markNow()
                                 } else if (lastProgress.elapsedNow() >= WARM_REPLACEMENT_STALL) {
                                     stalled = true
                                 }
                             }
-                            if (!shouldCommit()) return@withTimeoutOrNull false
-                            if (playing == advancing() && abs(source.getCurrentPosition() - targetPositionMs) <= 100L) {
-                                return@withTimeoutOrNull true
+                            if (!shouldCommit()) return@withTimeoutOrNull WarmAlignmentResult.CANCELLED
+                            val alignedNow =
+                                synchronized(playerLock) {
+                                    if (playing == advancing() && abs(source.getCurrentPosition() - targetPositionMs) <= 100L) {
+                                        alignedSeekGeneration = seekGeneration
+                                        true
+                                    } else {
+                                        false
+                                    }
+                                }
+                            if (alignedNow) {
+                                return@withTimeoutOrNull WarmAlignmentResult.ALIGNED
                             }
+                            // Adapt the lead so a slower seek/prebuffer can still converge ahead of the moving source.
+                            leadMs = (prepareElapsedMs + 500L).coerceIn(WARM_REPLACEMENT_INITIAL_LEAD_MS, WARM_REPLACEMENT_MAX_LEAD_MS)
                         }
-                        false
-                    } == true
-                if (!ready) {
-                    reportPreparationFailure(candidate.prepareFailure)
-                    return false
+                        if (!shouldCommit()) WarmAlignmentResult.CANCELLED else WarmAlignmentResult.NEEDS_HANDOFF_PAUSE
+                    }
+                val resolvedAlignment =
+                    if (alignment == null && candidateSeekSucceeded && candidate.prepareFailure == null && shouldCommit()) {
+                        WarmAlignmentResult.NEEDS_HANDOFF_PAUSE
+                    } else {
+                        alignment
+                    }
+                when (resolvedAlignment) {
+                    WarmAlignmentResult.ALIGNED -> {}
+
+                    WarmAlignmentResult.CANCELLED -> {
+                        return false
+                    }
+
+                    WarmAlignmentResult.FAILED, null -> {
+                        reportPreparationFailure(candidate.prepareFailure ?: IllegalStateException("Audio seek did not become ready"))
+                        return false
+                    }
+
+                    WarmAlignmentResult.NEEDS_HANDOFF_PAUSE -> {
+                        if (!preparePausedHandoff(source)) return false
+                    }
                 }
             } else if (targetPositionMs > 0L && !candidate.seekToAwait(targetPositionMs, RECOVERY_SEEK_TIMEOUT_MS)) {
                 reportPreparationFailure(candidate.prepareFailure ?: IllegalStateException("Audio seek did not become ready"))
@@ -1159,73 +1322,101 @@ class MusicPlayer(
             var committedInstanceId = 0L
             var resumeCommittedPlayback = resumePlayback
             var stoppedPlayback: Pair<Long, Long>? = null
-            val previous =
-                synchronized(playerLock) {
-                    if (!shouldCommit()) return@synchronized null
-                    if (
-                        recoveryPlaybackInstanceId != null &&
-                        (
-                            currentPlaybackInstanceId != recoveryPlaybackInstanceId ||
-                                primaryVideoId != preparedResource.videoId
-                        )
-                    ) {
-                        return@synchronized null
-                    }
-                    val old = audioPlayer
-                    // A completed player no longer requests playback, so a pending intent (including pause or resume
-                    // during recovery) decides whether the replacement plays.
-                    if (interruptedSource === old) resumeCommittedPlayback = pendingPlaybackIntent ?: old.wantsPlayback
-                    pendingPlaybackIntent = null
-                    if (warmingReplacement) old.pauseForHandoff()
-                    if (recoveryPlaybackInstanceId == null) {
-                        stoppedPlayback = currentPlaybackInstanceId.takeIf { it > 0L }?.let { it to old.getCurrentPosition() }
-                    }
-                    candidate.setAudioOutputEnabled(audioOutputEnabled)
-                    candidate.setPreferredDevice(preferredDevice)
-                    _currentPlaybackResource.value?.let(onOutgoingResource)
-                    recoveryStates.remove(old)
-                    recoveryStates[candidate] = recoveryState
-                    recoveryState.candidateAdmissionClosed = false
-                    audioPlayer = candidate
-                    val committedResource = renewedResources.remove(candidate) ?: preparedResource
-                    if (recoveryPlaybackInstanceId != null) {
-                        // Later recovery compares retained fallbacks with the video selected before this candidate prepared.
-                        pendingRecoveryResources[candidate]?.replaceAll { it.first to selectedVideo }
-                    }
-                    _currentPlaybackResource.value =
-                        if (recoveryPlaybackInstanceId == null) {
-                            committedResource
-                        } else {
-                            committedResource.withVideoSelectedSince(selectedVideo)
-                        }
-                    activeAudioIsLocal = preparedResource.clientName == "local"
-                    applyPlaybackGains()
-                    val nextPlaybackInstanceId = playbackInstanceCounter.incrementAndGet()
-                    currentPlaybackInstanceId = nextPlaybackInstanceId
-                    committedInstanceId = nextPlaybackInstanceId
-                    primaryVideoId = preparedResource.videoId
-                    currentPendingTransitionId = 0L
-                    if (replaceCurrentQueueItem) queue.replaceCurrent(song)
-                    warmingCandidates -= candidate
-                    if (resumeCommittedPlayback && interruptedSource != null) candidate.resume() else candidate.setOutputWarm(false)
-                    if (recoveryPlaybackInstanceId != null) {
-                        recoveryReportingFloor =
-                            RecoveryReportingFloor(
-                                playbackInstanceId = nextPlaybackInstanceId,
-                                resumePositionMs = targetPositionMs,
+            var previous: AudioPlayer? = null
+            for (commitAttempt in 0..1) {
+                var seekRaced = false
+                previous =
+                    synchronized(playerLock) {
+                        if (!shouldCommit()) return@synchronized null
+                        if (
+                            recoveryPlaybackInstanceId != null &&
+                            (
+                                currentPlaybackInstanceId != recoveryPlaybackInstanceId ||
+                                    primaryVideoId != preparedResource.videoId
                             )
-                        playbackReporter.onPlaybackRecovered(
-                            previousPlaybackInstanceId = recoveryPlaybackInstanceId,
-                            playbackInstanceId = nextPlaybackInstanceId,
-                            positionMs = targetPositionMs,
-                            format = preparedResource.itag,
-                        )
-                    } else {
-                        recoveryReportingFloor = null
+                        ) {
+                            return@synchronized null
+                        }
+                        if (
+                            alignedSeekGeneration != null &&
+                            (
+                                seekGeneration != alignedSeekGeneration ||
+                                    (
+                                        interruptedSource === audioPlayer &&
+                                            abs(
+                                                (
+                                                    handoffPosition?.invoke(audioPlayer.getCurrentPosition())
+                                                        ?: audioPlayer.getCurrentPosition()
+                                                ).coerceAtLeast(0L) - targetPositionMs,
+                                            ) > 100L
+                                    )
+                            )
+                        ) {
+                            seekRaced = true
+                            return@synchronized null
+                        }
+                        val old = audioPlayer
+                        // A completed player no longer requests playback, so a pending intent (including pause or resume
+                        // during recovery) decides whether the replacement plays.
+                        if (interruptedSource === old) resumeCommittedPlayback = pendingPlaybackIntent ?: old.wantsPlayback
+                        pendingPlaybackIntent = null
+                        if (warmingReplacement) old.pauseForHandoff()
+                        if (recoveryPlaybackInstanceId == null) {
+                            stoppedPlayback = currentPlaybackInstanceId.takeIf { it > 0L }?.let { it to old.getCurrentPosition() }
+                        }
+                        candidate.setAudioOutputEnabled(audioOutputEnabled)
+                        candidate.setPreferredDevice(preferredDevice)
+                        _currentPlaybackResource.value?.let(onOutgoingResource)
+                        recoveryStates.remove(old)
+                        recoveryStates[candidate] = recoveryState
+                        recoveryState.candidateAdmissionClosed = false
+                        audioPlayer = candidate
+                        val committedResource = renewedResources.remove(candidate) ?: preparedResource
+                        if (recoveryPlaybackInstanceId != null) {
+                            // Later recovery compares retained fallbacks with the video selected before this candidate prepared.
+                            pendingRecoveryResources[candidate]?.replaceAll { it.first to selectedVideo }
+                        }
+                        _currentPlaybackResource.value =
+                            if (recoveryPlaybackInstanceId == null) {
+                                committedResource
+                            } else {
+                                committedResource.withVideoSelectedSince(selectedVideo)
+                            }
+                        activeAudioIsLocal = preparedResource.clientName == "local"
+                        applyPlaybackGains()
+                        val nextPlaybackInstanceId = playbackInstanceCounter.incrementAndGet()
+                        currentPlaybackInstanceId = nextPlaybackInstanceId
+                        committedInstanceId = nextPlaybackInstanceId
+                        primaryVideoId = preparedResource.videoId
+                        currentPendingTransitionId = 0L
+                        if (replaceCurrentQueueItem) queue.replaceCurrent(song)
+                        warmingCandidates -= candidate
+                        if (resumeCommittedPlayback && interruptedSource != null) candidate.resume() else candidate.setOutputWarm(false)
+                        if (recoveryPlaybackInstanceId != null) {
+                            recoveryReportingFloor =
+                                RecoveryReportingFloor(
+                                    playbackInstanceId = nextPlaybackInstanceId,
+                                    resumePositionMs = targetPositionMs,
+                                )
+                            playbackReporter.onPlaybackRecovered(
+                                previousPlaybackInstanceId = recoveryPlaybackInstanceId,
+                                playbackInstanceId = nextPlaybackInstanceId,
+                                positionMs = targetPositionMs,
+                                format = preparedResource.itag,
+                            )
+                        } else {
+                            recoveryReportingFloor = null
+                        }
+                        committed = true
+                        old
                     }
-                    committed = true
-                    old
+                if (committed || !seekRaced) break
+                val source = interruptedSource
+                if (commitAttempt == 0 && source != null && preparePausedHandoff(source)) {
+                    continue
                 }
+                return false
+            }
             if (!committed) {
                 return false
             }
@@ -1303,6 +1494,7 @@ class MusicPlayer(
             _playbackSpeed.value = playback.speed
             playback.pitch?.let { _playbackPitch.value = it }
             _isPlaying.value = playback.playing && playback.ready
+            _isStalled.value = false
         }
     }
 
@@ -1320,7 +1512,16 @@ class MusicPlayer(
             finishFadingOut()
             audioPlayer.pause()
             if (controllerClock == null) _isPlaying.value = false
-            if (isCrossfading) nextPlayer?.pause() else nextPlayer?.setOutputWarm(false)
+            val next = nextPlayer
+            if (next?.adoptedOutput == true) {
+                // The next song's player owns the output and is playing this song's queued tail.
+                next.pause()
+                nextStartsPaused = false
+            } else if (isCrossfading) {
+                next?.pause()
+            } else {
+                next?.setOutputWarm(false)
+            }
             warmingCandidates.forEach { it.setOutputWarm(false) }
         }
     }
@@ -1338,7 +1539,16 @@ class MusicPlayer(
             if (pendingPlaybackIntent != null) pendingPlaybackIntent = true
             audioPlayer.resume()
             if (controllerClock == null && audioPlayer.isPlaying()) _isPlaying.value = true
-            if (isCrossfading && !nextStartsPaused) nextPlayer?.resume() else nextPlayer?.setOutputWarm(true)
+            val next = nextPlayer
+            if (next?.adoptedOutput == true) {
+                next.resume()
+                nextStartsPaused = true
+                if (controllerClock == null && next.isPlaying()) _isPlaying.value = true
+            } else if (isCrossfading && !nextStartsPaused) {
+                next?.resume()
+            } else {
+                next?.setOutputWarm(true)
+            }
             warmingCandidates.forEach { it.setOutputWarm(true) }
         }
     }
@@ -1399,6 +1609,7 @@ class MusicPlayer(
             val fromPositionMs = playbackPlayer.getMeasuredCurrentPosition()
             if (!playbackPlayer.seekTo(position)) return
             controlStateGeneration++
+            seekGeneration++
             recoveryReportingFloor = null
             playbackReporter.onSeek(
                 playbackInstanceId = playbackInstanceId,
@@ -1448,36 +1659,44 @@ class MusicPlayer(
         }
     }
 
+    val outputSampleRate: Int? get() = audioPlayer.outputFormat?.sampleRate
+
     val outputVolume: Float
-        get() = synchronized(playerLock) { outputGain(_currentPlaybackResource.value, transitionGain) }
+        get() =
+            synchronized(playerLock) {
+                outputGain(automixGains?.first ?: _currentPlaybackResource.value.normalizationGain(), transitionGain)
+            }
 
     private fun outputGain(
-        resource: PlaybackResource?,
+        normalization: Float,
         transition: Float,
     ): Float =
         playbackOutputGain(
             currentVolume,
             sleepTimerGain,
             transition,
-            resource.normalizationGain().coerceAtMost(1f),
-        )
-
-    private fun PlaybackResource?.normalizationGain(): Float =
-        playbackNormalizationGain(
-            this?.loudnessDb,
-            Settings.shared.audioNormalization,
-            Settings.shared.loudnessLevel,
-            this?.perceptualLoudnessDb,
+            normalization.coerceAtMost(1f),
         )
 
     private fun applyPlaybackGains() {
-        audioPlayer.setNormalizationGain(_currentPlaybackResource.value.normalizationGain())
-        nextPlayer?.setNormalizationGain(nextPlaybackResource.normalizationGain())
-        audioPlayer.setVolume(outputGain(_currentPlaybackResource.value, transitionGain))
-        nextPlayer?.setVolume(outputGain(nextPlaybackResource, nextTransitionGain))
+        var currentGain = _currentPlaybackResource.value.normalizationGain()
+        val nextGain = nextPlaybackResource?.normalizationGain() ?: 1f
+        automixGains?.let { (outgoing, incoming) ->
+            // The splice contains this ratio. Hold the outgoing gain until replacement or handoff if it changed.
+            if (nextGain / currentGain != incoming / outgoing) {
+                currentGain = outgoing
+            } else if (currentGain != outgoing) {
+                automixGains = currentGain to nextGain
+            }
+        }
+        audioPlayer.setNormalizationGain(currentGain)
+        nextPlayer?.setNormalizationGain(nextGain)
+        audioPlayer.setVolume(outputGain(currentGain, transitionGain))
+        nextPlayer?.setVolume(outputGain(nextGain, nextTransitionGain))
         fadingOut?.let { tail ->
-            tail.player.setNormalizationGain(tail.resource.normalizationGain())
-            tail.player.setVolume(outputGain(tail.resource, tail.gain), endOfFade = tail.gain == 0f)
+            val gain = tail.resource.normalizationGain()
+            tail.player.setNormalizationGain(gain)
+            tail.player.setVolume(outputGain(gain, tail.gain), endOfFade = tail.gain == 0f)
         }
     }
 
@@ -1628,11 +1847,12 @@ class MusicPlayer(
         )
     }
 
-    fun setPreferredDevice(device: Any?) {
+    fun setPreferredDevice(device: String?) {
+        if (preferredDevice == device) return
         // A device switch reopens output streams, so the tail stops instead of moving with it.
         finishFadingOut()
         synchronized(playerLock) {
-            preferredDevice = device
+            preferredDeviceState.value = device
             audioPlayer.setPreferredDevice(device)
             nextPlayer?.setPreferredDevice(device)
             warmingCandidates.forEach { it.setPreferredDevice(device) }
@@ -1680,6 +1900,8 @@ class MusicPlayer(
         startPaused: Boolean = false,
         shouldCommit: () -> Boolean = { true },
         song: SongItem? = null,
+        continuous: Boolean = false,
+        startPositionMs: Long = 0L,
     ): PlaybackPreloadToken? {
         val preloadPlayer =
             createAudioPlayer().also {
@@ -1690,6 +1912,7 @@ class MusicPlayer(
         var previousPlayer: AudioPlayer? = null
         var previousReporter: YouTubePlaybackReporter? = null
         var previousPlaybackInstanceId = 0L
+        var outputFormat: AudioOutputFormat? = null
         val generation =
             synchronized(playerLock) {
                 if (!shouldCommit() || currentPlaybackInstanceId != expectedCurrentPlaybackInstanceId ||
@@ -1697,6 +1920,7 @@ class MusicPlayer(
                 ) {
                     return null
                 }
+                disarmAutomixSplice()
                 nextGeneration++
                 previousPlayer = nextPlayer
                 previousReporter = nextPlaybackReporter
@@ -1715,6 +1939,9 @@ class MusicPlayer(
                 nextExpectedCurrentInstanceId = expectedCurrentPlaybackInstanceId
                 nextExpectedCurrentVideoId = expectedCurrentVideoId
                 nextStartsPaused = startPaused
+                nextContinuous = false
+                // Decoding at the current output's rate and layout lets the next song share its output line.
+                if (continuous) outputFormat = audioPlayer.outputFormat
                 reportedNextPlayerFailure = false
                 nextGeneration
             }
@@ -1724,12 +1951,16 @@ class MusicPlayer(
         }
         previousPlayer?.close()
         return try {
-            val prepared = preloadPlayer.prepareResource(resource, startPaused = true, song = song)
+            val prepared = preloadPlayer.prepareResource(resource, startPaused = true, song = song, outputFormat = outputFormat)
             if (!prepared) {
                 discardPreparedNext(preloadPlayer, generation)
                 return null
             }
-            if (!preloadPlayer.prebuffer()) {
+            if (startPositionMs > 0L && !preloadPlayer.seekToAwait(startPositionMs, PRELOAD_SEEK_TIMEOUT_MS)) {
+                discardPreparedNext(preloadPlayer, generation)
+                return null
+            }
+            if (!preloadPlayer.prebuffer(startPositionMs = startPositionMs)) {
                 discardPreparedNext(preloadPlayer, generation)
                 return null
             }
@@ -1766,6 +1997,44 @@ class MusicPlayer(
         }
     }
 
+    /** Splices [transition] into the current track, ahead of the preload [token] that starts where it hands over. */
+    fun armAutomixSplice(
+        token: PlaybackPreloadToken,
+        transition: AutomixTransition,
+        incomingGain: Float,
+    ): Boolean =
+        synchronized(playerLock) {
+            val outgoing = _currentPlaybackResource.value.normalizationGain()
+            val incoming = nextPlaybackResource.normalizationGain()
+            if (incoming / outgoing != incomingGain) return false
+            // A splice armed late would jump into the middle of the mix.
+            val armed =
+                isPreloadedNextActive(token) &&
+                    audioPlayer.getMeasuredCurrentPosition() < transition.fadeStartMs - AUTOMIX_ARM_LEAD_MS &&
+                    audioPlayer.armAutomix(transition, incomingGain)
+            if (armed) {
+                automixToken = token
+                automixGains = outgoing to incoming
+                applyPlaybackGains()
+            }
+            armed
+        }
+
+    private fun disarmAutomixSplice() {
+        synchronized(playerLock) {
+            automixToken = null
+            automixGains = null
+            audioPlayer.disarmAutomix()
+        }
+    }
+
+    /**
+     * The current song lost its splice without playing it, so the preload would start the next song past a mix nobody
+     * heard. A handed-over output means the mix played.
+     */
+    private fun isAutomixSpliceLost(token: PlaybackPreloadToken): Boolean =
+        token == automixToken && !audioPlayer.isAutomixArmed && nextPlayer?.adoptedOutput != true
+
     private fun discardPreparedNext(
         player: AudioPlayer,
         generation: Long,
@@ -1774,6 +2043,7 @@ class MusicPlayer(
         var playbackInstanceId = 0L
         synchronized(playerLock) {
             if (nextPlayer === player && nextGeneration == generation) {
+                disarmAutomixSplice()
                 reporter = nextPlaybackReporter
                 playbackInstanceId = nextPlaybackInstanceId
                 nextGeneration++
@@ -1784,6 +2054,7 @@ class MusicPlayer(
                 nextExpectedCurrentInstanceId = 0L
                 nextExpectedCurrentVideoId = null
                 nextStartsPaused = false
+                nextContinuous = false
                 nextPlaybackInstanceId = 0L
                 reportedNextPlayerFailure = false
             }
@@ -1807,14 +2078,40 @@ class MusicPlayer(
     fun isPreloadedNextActive(token: PlaybackPreloadToken): Boolean =
         synchronized(playerLock) {
             val next = nextPlayer ?: return false
-            !next.hasFailed && token.generation == nextGeneration && token.playerInstanceId == nextPlaybackInstanceId &&
+            !next.hasFailed && !isAutomixSpliceLost(token) && token.generation == nextGeneration &&
+                token.playerInstanceId == nextPlaybackInstanceId &&
                 currentPlaybackInstanceId == nextExpectedCurrentInstanceId && primaryVideoId == nextExpectedCurrentVideoId
+        }
+
+    /**
+     * Revoke the successor before a seek or preload change. Leave an adopted output for EOF to promote.
+     * With [preserveStartedMix], disarm only if the renderer has yet to write the first mixed frame.
+     */
+    fun releaseOutputHandoff(preserveStartedMix: Boolean = false): Boolean =
+        synchronized(playerLock) {
+            val next = nextPlayer ?: return true
+            if (preserveStartedMix && automixToken != null && !audioPlayer.disarmAutomix(onlyIfPending = true)) return false
+            // Revoking takes the successor's seekLock, so adoptedOutput is final once it returns.
+            next.setOutputAdoptionAllowed(false)
+            nextContinuous = false
+            !next.adoptedOutput
+        }
+
+    /** Lets the prepared next song take over the output once the queue can promote it at the current song's end. */
+    fun allowContinuousTransition(token: PlaybackPreloadToken): Boolean =
+        synchronized(playerLock) {
+            val next = nextPlayer
+            if (next == null || !isPreloadedNextActive(token) || nextPlayerFailed || isCrossfading) return false
+            nextContinuous = true
+            next.setOutputAdoptionAllowed(true)
+            true
         }
 
     fun startNextPlayback(token: PlaybackPreloadToken): Boolean =
         synchronized(playerLock) {
             if (!isPreloadedNextActive(token) || nextPlayerFailed) return false
             nextStartsPaused = false
+            nextContinuous = false
             if (audioPlayer.wantsPlayback) nextPlayer?.resume()
             true
         }
@@ -1837,7 +2134,7 @@ class MusicPlayer(
         var resumePromotedPlayer = false
         synchronized(playerLock) {
             val next = nextPlayer ?: return false
-            if (next.hasFailed) return false
+            if (next.hasFailed || isAutomixSpliceLost(token)) return false
             if (
                 token.generation != nextGeneration || token.playerInstanceId != nextPlaybackInstanceId ||
                 currentPlaybackInstanceId != nextExpectedCurrentInstanceId ||
@@ -1849,6 +2146,7 @@ class MusicPlayer(
             val activeResource = renewedResources.remove(next) ?: requestedResource
             val promotedReporter = nextPlaybackReporter ?: return false
             stoppedPlayback = currentPlaybackInstanceId.takeIf { it > 0L }?.let { it to audioPlayer.getMeasuredCurrentPosition() }
+            disarmAutomixSplice()
             previousPlayer = audioPlayer
             previousReporter = playbackReporter
             previousResource = _currentPlaybackResource.value
@@ -1871,6 +2169,7 @@ class MusicPlayer(
             nextExpectedCurrentInstanceId = 0L
             nextExpectedCurrentVideoId = null
             nextStartsPaused = false
+            nextContinuous = false
             currentPlaybackInstanceId = nextPlaybackInstanceId
             recoveryReportingFloor = null
             nextPlaybackInstanceId = 0L
@@ -2016,6 +2315,7 @@ class MusicPlayer(
         var cancelledPlaybackInstanceId = 0L
         val cancelledPlayer =
             synchronized(playerLock) {
+                disarmAutomixSplice()
                 val player = nextPlayer
                 cancelledReporter = nextPlaybackReporter
                 cancelledPlaybackInstanceId = nextPlaybackInstanceId
@@ -2027,6 +2327,7 @@ class MusicPlayer(
                 nextExpectedCurrentInstanceId = 0L
                 nextExpectedCurrentVideoId = null
                 nextStartsPaused = false
+                nextContinuous = false
                 nextPlaybackInstanceId = 0L
                 reportedNextPlayerFailure = false
                 // An outgoing tail owns the promoted track's gain until it finishes.
@@ -2036,6 +2337,8 @@ class MusicPlayer(
                 player
             }
         if (cancelledPlayer != null) {
+            // An output-handoff already holding the successor finishes or fails before the close begins.
+            cancelledPlayer.setOutputAdoptionAllowed(false)
             cancelledReporter?.let {
                 it.onPlaybackStopped(cancelledPlaybackInstanceId, cancelledPlayer.getCurrentPosition())
                 retirePlaybackReporter(it)
@@ -2064,13 +2367,22 @@ class MusicPlayer(
         }
     }
 
-    fun attachPlaybackResource(resource: PlaybackResource) {
+    /** Merges video metadata and streams into the active audio resource without altering the audio stream identity. */
+    fun attachVideoResource(resource: PlaybackResource): Boolean =
         synchronized(playerLock) {
-            if (resource.videoId != primaryVideoId) return
-            _currentPlaybackResource.value = resource
-            applyPlaybackGains()
+            val current = _currentPlaybackResource.value
+            if (
+                current == null ||
+                resource.videoId != primaryVideoId ||
+                !resource.hasVideo ||
+                current.videoId != resource.videoId ||
+                (current.musicVideoId ?: current.videoId) != (resource.musicVideoId ?: resource.videoId)
+            ) {
+                return false
+            }
+            _currentPlaybackResource.value = current.withVideoFrom(resource)
+            true
         }
-    }
 
     fun invalidateActiveStreamForNetworkChange(forceRecovery: Boolean = false) {
         val failure =
@@ -2232,10 +2544,16 @@ class MusicPlayer(
             )
         }
 
+    // Cut-off cached audio goes to recovery instead of handing its output to the next song.
+    private fun endsCachedAudioEarly(player: AudioPlayer): Boolean =
+        !player.endedAtAutomixHandoff && currentPlaybackResource.value?.profileId == CACHED_AUDIO_PROFILE_ID &&
+            cachedAudioEndedEarly(player.getCurrentPosition(), player.getDuration(), _currentSong.value?.duration?.times(1000L))
+
     // Recovery drops the cache entry and continues from the network where the cached file ran out.
     private fun incompleteCachedAudioFailure(completedPlayer: AudioPlayer): PlaybackFailure? {
         val videoId = primaryVideoId
-        if (controllerClock != null || isCrossfading || currentPlaybackInstanceId == 0L || videoId == null ||
+        if (completedPlayer.endedAtAutomixHandoff || controllerClock != null || isCrossfading || currentPlaybackInstanceId == 0L ||
+            videoId == null ||
             _streamFailure.subscriptionCount.value == 0 || currentPlaybackResource.value?.profileId != CACHED_AUDIO_PROFILE_ID
         ) {
             return null
@@ -2261,6 +2579,20 @@ class MusicPlayer(
     private fun createAudioPlayer(): AudioPlayer =
         AudioPlayer(
             rendererFactory = rendererFactory,
+            gaplessSuccessor = { ending ->
+                synchronized(playerLock) {
+                    nextPlayer
+                        ?.takeIf {
+                            nextContinuous && ending === audioPlayer && !isCrossfading && controllerClock == null &&
+                                currentPlaybackInstanceId == nextExpectedCurrentInstanceId &&
+                                primaryVideoId == nextExpectedCurrentVideoId && !endsCachedAudioEarly(ending)
+                        }?.also {
+                            // Gain applies as PCM is queued, so the next song's first sample needs its full gain.
+                            nextTransitionGain = 1f
+                            applyPlaybackGains()
+                        }
+                }
+            },
             onStateChanged = {
                 sampleChanges.trySend(Unit)
                 _playbackStateChanges.update { it + 1L }
@@ -2350,6 +2682,7 @@ class MusicPlayer(
                                     nextExpectedCurrentInstanceId = 0L
                                     nextExpectedCurrentVideoId = null
                                     nextStartsPaused = false
+                                    nextContinuous = false
                                     nextPlaybackInstanceId = 0L
                                     reportedNextPlayerFailure = true
                                     _playbackStateChanges.update { it + 1L }
@@ -2397,7 +2730,7 @@ class MusicPlayer(
                                         }
 
                                         AudioPlayerFailureSource.STREAM -> {
-                                            error.findSabrProtocolException()?.kind?.let(::playbackFailureCategoryFromSabr)
+                                            error.findSabrProtocolException()?.playbackFailureCategory()
                                                 ?: PlaybackFailureClassifier.fromThrowable(error)
                                         }
 
@@ -2497,6 +2830,7 @@ class MusicPlayer(
         startPaused: Boolean,
         song: SongItem? = null,
         recoveryState: RecoveryState? = null,
+        outputFormat: AudioOutputFormat? = null,
     ): Boolean {
         val state = recoveryState ?: RecoveryState()
         synchronized(playerLock) {
@@ -2505,12 +2839,12 @@ class MusicPlayer(
             activeDirectRenewals.remove(this)
         }
         return playbackCompleteStream(resource)?.let { input ->
-            prepareStream(input, resource.maximumDirectInputSize(), startPaused)
+            prepareStream(input, resource.maximumDirectInputSize(), startPaused, outputFormat)
         } ?: resource.sabrInputStream()?.let { input ->
-            prepareStream(input, resource.maximumSabrInputSize(), startPaused)
+            prepareStream(input, resource.maximumSabrInputSize(), startPaused, outputFormat)
         } ?: resource.httpRangeInputStream(song, this, state)?.let { input ->
-            prepareStream(input, resource.maximumDirectInputSize(), startPaused)
-        } ?: prepareFile(resource.url, resource.headers, startPaused)
+            prepareStream(input, resource.maximumDirectInputSize(), startPaused, outputFormat)
+        } ?: prepareFile(resource.url, resource.headers, startPaused, outputFormat)
     }
 
     private fun PlaybackResource.httpRangeInputStream(
@@ -2561,7 +2895,7 @@ class MusicPlayer(
                     if (recoveryStates[owner] !== recoveryState) return@renewal null
                     if (recoveryState.candidateAdmissionClosed && owner !== audioPlayer) return@renewal null
                     val previous = recoveryState.budget
-                    val decision = recoveryState.decide(category, nowMs, current, positionMs)
+                    val decision = recoveryState.decide(category, nowMs, current, positionMs, duringRecovery = false)
                     if (decision.action == PlaybackRecoveryAction.NONE) return@renewal null
                     val reserved = decision.budget.consumeRequest()
                     recoveryState.budget = reserved
@@ -2677,6 +3011,8 @@ class MusicPlayer(
             videoItag = video.videoItag,
             videoContentLengthBytes = video.videoContentLengthBytes,
             sabrVideoBootstrap = video.sabrVideoBootstrap,
+            sabrVideoTokenSupplier = video.sabrVideoTokenSupplier ?: video.sabrTokenSupplier,
+            onSabrVideoAttestationPending = video.onSabrVideoAttestationPending ?: video.onSabrAttestationPending,
             availableVideoHeights = video.availableVideoHeights,
             counterpartSource = video.counterpartSource,
             musicVideoId = video.musicVideoId,
@@ -2690,6 +3026,7 @@ class MusicPlayer(
             expectedDurationMs = bootstrap.durationMs,
             streamFactory = { initialPlayerTimeMs, playbackPositionMs ->
                 sabrAudioPlaybackChunks(
+                    partialSegments = true,
                     httpClient = GlobalYouTube.client,
                     bootstrap = bootstrap,
                     tokenSupplier = sabrTokenSupplier,
@@ -2709,13 +3046,14 @@ class MusicPlayer(
             mediaSize = bootstrap.selectedVideoContentLengthBytes ?: resource.videoContentLengthBytes,
             streamFactory = { initialPlayerTimeMs, playbackPositionMs ->
                 sabrVideoPlaybackChunks(
+                    partialSegments = true,
                     httpClient = GlobalYouTube.client,
                     bootstrap = bootstrap,
                     playbackPositionMs = playbackPositionMs,
                     initialPlayerTimeMs = initialPlayerTimeMs,
                     logger = MetrolistInnerTubeLogger,
-                    tokenSupplier = resource.sabrTokenSupplier,
-                    onAttestationPending = resource.onSabrAttestationPending,
+                    tokenSupplier = resource.sabrVideoTokenSupplier ?: resource.sabrTokenSupplier,
+                    onAttestationPending = resource.onSabrVideoAttestationPending ?: resource.onSabrAttestationPending,
                 )
             },
             seekPrerollMs = SabrInputStream.VIDEO_SEEK_PREROLL_MS,
@@ -2750,11 +3088,12 @@ class MusicPlayer(
             nowMs: Long,
             resource: PlaybackResource?,
             positionMs: Long,
+            duringRecovery: Boolean,
         ): PlaybackRecoveryDecision =
             PlaybackRecoveryPolicy
                 .decide(
                     category,
-                    (budget ?: PlaybackRecoveryBudget.starting(nowMs)).forPlaybackFailure(positionMs, nowMs, category),
+                    (budget ?: PlaybackRecoveryBudget.starting(nowMs)).forPlaybackFailure(positionMs, nowMs, category, duringRecovery),
                     nowMs,
                     resource,
                     positionMs,
@@ -2767,6 +3106,13 @@ class MusicPlayer(
         val videoId: String,
     )
 
+    private enum class WarmAlignmentResult {
+        ALIGNED,
+        CANCELLED,
+        FAILED,
+        NEEDS_HANDOFF_PAUSE,
+    }
+
     companion object {
         private const val STALL_INDICATOR_MS = 1_000L
         private const val FADE_OUT_FRAME_MS = 16L
@@ -2775,6 +3121,11 @@ class MusicPlayer(
         private const val HTTP_AUDIO_READ_AHEAD_CHUNK_BYTES = 524_288L
         private const val RELEASE_STATS_TIMEOUT_MS = 1_000L
         private const val RECOVERY_SEEK_TIMEOUT_MS = 15_000L
+        private const val PRELOAD_SEEK_TIMEOUT_MS = 15_000L
+        private const val PAUSED_HANDOFF_TIMEOUT_MS = 3_000L
+        private const val WARM_REPLACEMENT_INITIAL_LEAD_MS = 1_000L
+        private const val WARM_REPLACEMENT_MAX_LEAD_MS = 4_000L
+        private const val MAX_WARM_ALIGNMENT_ATTEMPTS = 3
     }
 }
 

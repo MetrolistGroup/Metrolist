@@ -4,12 +4,16 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.playlist.createStoredLocalPlaylist
 import com.metrolist.shared.playlist.createStoredPlaylist
 import com.metrolist.shared.playlist.deleteStoredPlaylist
-import com.metrolist.shared.playlist.renameStoredPlaylist
+import com.metrolist.shared.playlist.loadPlaylistDescription
+import com.metrolist.shared.playlist.savePlaylistCover
+import com.metrolist.shared.playlist.updateStoredPlaylist
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import kotlinx.coroutines.launch
+import java.io.File
 import com.metrolist.shared.viewmodels.LibraryViewModel as SharedLibraryViewModel
 
 class LibraryViewModel(
@@ -39,17 +43,36 @@ class LibraryViewModel(
         }
     }
 
-    fun renamePlaylist(
+    suspend fun updatePlaylist(
         playlist: PlaylistItem,
         name: String,
-        onResult: (Result<Unit>) -> Unit,
-    ) {
-        viewModelScope.launch {
-            val result = renameStoredPlaylist(database, GlobalYouTubeRepository.instance, playlist.id, name)
-            if (result.isSuccess) shared.refresh()
-            onResult(result)
-        }
+        description: String,
+    ): Result<Unit> {
+        val result =
+            updateStoredPlaylist(
+                database = database,
+                repository = GlobalYouTubeRepository.instance,
+                id = playlist.id,
+                currentName = playlist.title,
+                currentDescription = playlist.description,
+                name = name,
+                description = description,
+            )
+        if (result.isSuccess || result.exceptionOrNull() is PlaylistPartiallyUpdatedException) shared.refresh()
+        return result
     }
+
+    suspend fun loadDescription(playlist: PlaylistItem): String? =
+        loadPlaylistDescription(database, GlobalYouTubeRepository.instance, playlist)
+
+    suspend fun saveCover(
+        directory: File,
+        playlist: PlaylistItem,
+        image: ByteArray?,
+        uploadToYouTube: Boolean,
+    ): Result<Unit> =
+        savePlaylistCover(database, GlobalYouTubeRepository.instance, directory, playlist, image, uploadToYouTube)
+            .onSuccess { shared.refresh() }
 
     fun deletePlaylist(
         playlist: PlaylistItem,

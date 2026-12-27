@@ -276,13 +276,19 @@ internal fun SongItem.withStoredMetadata(metadata: SongDisplayMetadata): SongIte
     return withCustomMetadata(metadata)
 }
 
+// Older library and queue entries can still contain a separator as a credit.
+private fun List<ArtistTiny>.withoutArtistSeparators(): List<ArtistTiny> {
+    fun isSeparator(artist: ArtistTiny) = artist.name.trim() == "&"
+    return if (size > 1 && any(::isSeparator)) filterNot(::isSeparator) else this
+}
+
 internal fun SongItem.withCustomMetadata(metadata: SongDisplayMetadata): SongItem {
     val artistName = metadata.customArtist?.takeIf(String::isNotBlank)
     val title = metadata.customTitle?.takeIf(String::isNotBlank) ?: metadata.canonicalTitle
     val artists =
         artistName?.let { name ->
             listOf(metadata.canonicalArtists.firstOrNull()?.copy(name = name) ?: ArtistTiny(null, name))
-        } ?: metadata.canonicalArtists
+        } ?: metadata.canonicalArtists.withoutArtistSeparators()
     if (this.title == title && this.artists == artists && customTitle == metadata.customTitle &&
         customArtist == metadata.customArtist && canonicalTitle == metadata.canonicalTitle &&
         canonicalArtists == metadata.canonicalArtists

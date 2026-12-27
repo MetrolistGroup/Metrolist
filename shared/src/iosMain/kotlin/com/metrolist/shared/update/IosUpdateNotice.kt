@@ -15,11 +15,13 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.dismiss
 import com.metrolist.shared.generated.resources.updates_action
 import com.metrolist.shared.generated.resources.updates_available_title
+import com.metrolist.shared.network.OfflineModeGuard
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.theme.MetrolistTheme
 import com.metrolist.shared.ui.theme.parseThemeSeedColor
 import com.metrolist.shared.utils.openUrl
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.darwin.Darwin
 import io.ktor.client.request.get
@@ -41,10 +43,10 @@ internal fun IosUpdateNotice() {
         val settings = Settings.shared
         val now = Clock.System.now().toEpochMilliseconds()
         val lastAttempt = settings.lastUpdateCheckAttemptTimestamp
-        if (!settings.checkForUpdates || !settings.updateNotifications) return@LaunchedEffect
+        if (!settings.checkForUpdates || !settings.updateNotifications || PlaybackNetworkStateStore.blocked.value) return@LaunchedEffect
         if (lastAttempt in 1..now && now - lastAttempt < CHECK_INTERVAL_MS) return@LaunchedEffect
         settings.lastUpdateCheckAttemptTimestamp = now
-        val client = HttpClient(Darwin)
+        val client = HttpClient(Darwin) { install(OfflineModeGuard) }
         val found =
             try {
                 val response = client.get(LATEST_RELEASE_URL) { header(HttpHeaders.Accept, "application/vnd.github+json") }

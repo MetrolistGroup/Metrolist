@@ -7,6 +7,8 @@ import com.metrolist.shared.constants.AnimatedCoverCacheSizeKey
 import com.metrolist.shared.constants.AnimatedCoverResolutionKey
 import com.metrolist.shared.constants.AppleMusicArtistVideoResolutionKey
 import com.metrolist.shared.constants.AppleMusicArtistVideosKey
+import com.metrolist.shared.constants.ArtistFilter
+import com.metrolist.shared.constants.ArtistFilterKey
 import com.metrolist.shared.constants.CanvasCacheSizeKey
 import com.metrolist.shared.constants.DensityScaleKey
 import com.metrolist.shared.constants.DownloadedCollectionSortDirectionKey
@@ -15,7 +17,6 @@ import com.metrolist.shared.constants.EnableLandscapeScalingKey
 import com.metrolist.shared.constants.ForceBottomNavBarKey
 import com.metrolist.shared.constants.LoudnessLevelKey
 import com.metrolist.shared.constants.ResumeOnOpenModeKey
-import com.metrolist.shared.constants.YouTubeCanvasModeKey
 import com.metrolist.shared.constants.YouTubeCanvasQualityKey
 import com.metrolist.shared.model.CollectionSort
 import com.metrolist.shared.model.PlaylistSongSort
@@ -37,6 +38,8 @@ internal fun normalizeLegacyStringSetting(
         key == "visitorData" && value == "null" -> ""
         else -> value
     }
+
+private const val RETIRED_YOUTUBE_CANVAS_MODE_KEY = "youtubeCanvasMode"
 
 private val removedPlayerSettingsKeys =
     setOf(
@@ -167,6 +170,7 @@ private val enumTypes =
         "libraryFilter" to LibraryFilterType.entries.map { it.name },
         "libraryContentSort" to LibraryContentSort.entries.map { it.name },
         AlbumFilterKey to AlbumFilter.entries.map { it.name },
+        ArtistFilterKey to ArtistFilter.entries.map { it.name },
         "playlistSongSort" to PlaylistSongSort.entries.map { it.name },
         "playlistSongSortDirection" to SortDirection.entries.map { it.name },
         DownloadedCollectionSortKey to CollectionSort.entries.map { it.name },
@@ -179,7 +183,6 @@ private val enumTypes =
         AnimatedCoverResolutionKey to AnimatedCoverResolution.entries.map { it.name },
         AppleMusicArtistVideoResolutionKey to AnimatedCoverResolution.entries.map { it.name },
         YouTubeCanvasQualityKey to MusicVideoQuality.entries.map { it.name },
-        YouTubeCanvasModeKey to YouTubeCanvasMode.entries.map { it.name },
         "androidAutoPinnedPlaylistPlaybackMode" to AutomotivePinnedPlaylistPlaybackMode.entries.map { it.name },
     )
 
@@ -320,6 +323,8 @@ private val floatKeys =
     )
 
 internal fun migrateLegacySettings(settings: MultiplatformSettings) {
+    // The canvas always plays short clips now; a saved full-video choice would otherwise linger unread.
+    settings.remove(RETIRED_YOUTUBE_CANVAS_MODE_KEY)
     // Earlier migrations could mark the store complete with legacy enum names still present.
     enumTypes.keys.forEach { key ->
         val raw = settings.readStringOrNull(key) ?: return@forEach

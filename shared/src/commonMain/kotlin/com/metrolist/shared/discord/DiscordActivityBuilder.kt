@@ -1,6 +1,36 @@
 package com.metrolist.shared.discord
 
+import com.metrolist.shared.backup.isYouTubeVideoId
+import com.metrolist.shared.model.QueuePlaylist
 import com.metrolist.shared.model.SongItem
+
+internal class DiscordTemplateIds(
+    song: SongItem?,
+) {
+    private val remote = song?.takeUnless { it.isLocal || it.id.startsWith("local_") }
+    val songId = remote?.id?.takeIf(::isYouTubeVideoId).orEmpty()
+    val artistId =
+        remote
+            ?.artists
+            ?.firstOrNull()
+            ?.id
+            .orEmpty()
+    val albumId = remote?.album?.id.orEmpty()
+}
+
+/**
+ * The `{playlist.name}` value: the mix title in a radio queue, else the playlist the song was queued from, else its album.
+ * Other queue titles can be UI words such as "Quick picks", so they are never used.
+ */
+fun resolveDiscordPlaylistName(
+    playlist: QueuePlaylist?,
+    albumName: String?,
+    queueTitle: String?,
+    isRadioQueue: Boolean,
+): String? {
+    val source = if (isRadioQueue) queueTitle else playlist?.title
+    return source?.takeIf(String::isNotBlank) ?: albumName?.takeIf(String::isNotBlank)
+}
 
 object DiscordActivityBuilder {
     fun build(
@@ -26,6 +56,7 @@ object DiscordActivityBuilder {
         basicBtn2Label: String = DiscordDefaults.BUTTON2_LABEL,
         unknownAlbum: String = "",
         albumTemplate: String = DiscordDefaults.ALBUM_TEMPLATE,
+        playlistName: String? = null,
     ): DiscordActivity {
         val state: String
         val details: String?
@@ -34,8 +65,11 @@ object DiscordActivityBuilder {
         val renderedBtn2Label: String?
         val renderedBtn2Url: String?
 
-        val artistId = song.artists.firstOrNull()?.id ?: ""
-        val albumId = song.album?.id ?: ""
+        val ids = DiscordTemplateIds(song)
+        val songId = ids.songId
+        val songUrl = songId.takeIf { it.isNotEmpty() }?.let { "${DiscordDefaults.YOUTUBE_WATCH_URL}$it" }
+        val artistId = ids.artistId
+        val albumId = ids.albumId
 
         if (advancedMode) {
             state =
@@ -44,10 +78,11 @@ object DiscordActivityBuilder {
                     songTitle,
                     artistName,
                     albumName,
-                    song.id,
+                    songId,
                     artistId,
                     albumId,
                     unknownAlbum,
+                    playlistName,
                 )
             details =
                 DiscordTemplateRenderer.render(
@@ -55,10 +90,11 @@ object DiscordActivityBuilder {
                     songTitle,
                     artistName,
                     albumName,
-                    song.id,
+                    songId,
                     artistId,
                     albumId,
                     unknownAlbum,
+                    playlistName,
                 )
             renderedBtn1Label =
                 if (btn1Enabled) {
@@ -67,10 +103,11 @@ object DiscordActivityBuilder {
                         songTitle,
                         artistName,
                         albumName,
-                        song.id,
+                        songId,
                         artistId,
                         albumId,
                         unknownAlbum,
+                        playlistName,
                     )
                 } else {
                     null
@@ -82,10 +119,11 @@ object DiscordActivityBuilder {
                         songTitle,
                         artistName,
                         albumName,
-                        song.id,
+                        songId,
                         artistId,
                         albumId,
                         unknownAlbum,
+                        playlistName,
                     )
                 } else {
                     null
@@ -97,10 +135,11 @@ object DiscordActivityBuilder {
                         songTitle,
                         artistName,
                         albumName,
-                        song.id,
+                        songId,
                         artistId,
                         albumId,
                         unknownAlbum,
+                        playlistName,
                     )
                 } else {
                     null
@@ -112,10 +151,11 @@ object DiscordActivityBuilder {
                         songTitle,
                         artistName,
                         albumName,
-                        song.id,
+                        songId,
                         artistId,
                         albumId,
                         unknownAlbum,
+                        playlistName,
                     )
                 } else {
                     null
@@ -124,7 +164,7 @@ object DiscordActivityBuilder {
             state = artistName
             details = songTitle
             renderedBtn1Label = basicBtn1Label
-            renderedBtn1Url = "${DiscordDefaults.YOUTUBE_WATCH_URL}${song.id}"
+            renderedBtn1Url = songUrl
             renderedBtn2Label = basicBtn2Label
             renderedBtn2Url = DiscordDefaults.BUTTON2_URL
         }
@@ -136,10 +176,11 @@ object DiscordActivityBuilder {
                     songTitle,
                     artistName,
                     albumName,
-                    song.id,
+                    songId,
                     artistId,
                     albumId,
                     unknownAlbum,
+                    playlistName,
                 )
             } else {
                 activityName?.takeIf { it.isNotEmpty() } ?: songTitle
@@ -160,10 +201,11 @@ object DiscordActivityBuilder {
                         songTitle,
                         artistName,
                         albumName,
-                        song.id,
+                        songId,
                         artistId,
                         albumId,
                         unknownAlbum,
+                        playlistName,
                     )
                 } else {
                     albumName
@@ -174,6 +216,7 @@ object DiscordActivityBuilder {
             button1Url = renderedBtn1Url,
             button2Label = renderedBtn2Label,
             button2Url = renderedBtn2Url,
+            songUrl = songUrl,
         )
     }
 }

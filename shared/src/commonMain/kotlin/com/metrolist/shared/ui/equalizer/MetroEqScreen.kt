@@ -30,7 +30,6 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
 import androidx.compose.foundation.text.input.setTextAndPlaceCursorAtEnd
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -253,9 +252,11 @@ private fun ProfilesPage(
             ),
         )
     }
-    DisposableEffect(visible) {
-        if (visible) AudioSpectrumMeter.addConsumer()
-        onDispose { if (visible) AudioSpectrumMeter.removeConsumer() }
+    if (visible) {
+        DisposableEffect(Unit) {
+            AudioSpectrumMeter.addConsumer()
+            onDispose { AudioSpectrumMeter.removeConsumer() }
+        }
     }
     LaunchedEffect(visible, isPlaying) {
         if (!visible) {
@@ -304,7 +305,7 @@ private fun ProfilesPage(
     }
 
     Column(
-        Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(
+        Modifier.fillMaxSize().verticalScrollWithDrag(rememberScrollState()).padding(
             top = 16.dp,
             bottom =
                 16.dp + LocalSettingsPageBottomPadding.current,

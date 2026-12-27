@@ -4,6 +4,7 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.OfflineSongAvailability
 import com.metrolist.shared.db.upsertHistorySong
 import com.metrolist.shared.db.withDatabaseTransaction
+import kotlinx.coroutines.flow.combine
 
 internal data class SongOfflineSnapshot(
     val downloadedIds: Set<String> = emptySet(),
@@ -28,11 +29,15 @@ internal fun desktopSongOfflineAvailability(
     downloadPath: (String) -> String? = DownloadManager::getLocalAudioPath,
     cachePath: (String) -> String? = SongCacheManager::getCachedFilePath,
 ): OfflineSongAvailability =
-    OfflineSongAvailability {
-        val indexedDownloads = downloads()
-        val snapshot = desktopSongOfflineSnapshot(indexedDownloads, cachedIds(), downloadPath, cachePath)
-        restoreDownloadedSongs(database, indexedDownloads.filter { it.songId in snapshot.downloadedIds })
-        snapshot.downloadedIds + snapshot.cachedIds
+    object : OfflineSongAvailability {
+        override val changes = combine(DownloadManager.downloadedFiles, SongCacheManager.cachedSongIds) { _, _ -> }
+
+        override suspend fun songIds(): Set<String> {
+            val indexedDownloads = downloads()
+            val snapshot = desktopSongOfflineSnapshot(indexedDownloads, cachedIds(), downloadPath, cachePath)
+            restoreDownloadedSongs(database, indexedDownloads.filter { it.songId in snapshot.downloadedIds })
+            return snapshot.downloadedIds + snapshot.cachedIds
+        }
     }
 
 internal suspend fun restoreDownloadedSongs(

@@ -28,6 +28,7 @@ import meow.nyx.spotlib.SpotifyConfig
 import meow.nyx.spotlib.SpotifySession
 import meow.nyx.spotlib.SpotifySessionExpiredException
 import meow.nyx.spotlib.TrackItem
+import meow.nyx.spotlib.parseTrackItem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -86,6 +87,19 @@ class SpotifyImportTest {
             ),
             tracks,
         )
+    }
+
+    @Test
+    fun `account playlist tracks keep the alternate duration when the primary field is null`() {
+        val entry =
+            Json
+                .parseToJsonElement(
+                    """{"itemV2":{"data":{"name":"Check Yes Juliet","uri":"spotify:track:one","albumOfTrack":{"name":null},
+                  "duration":null,"trackDuration":{"totalMilliseconds":221200}}}}""",
+                ).jsonObject
+        val track = SpotifyImportManager.tracksForImport(listOf(parseTrackItem(entry, 1))).single()
+        assertEquals(221L, track.durationSeconds)
+        assertEquals("", track.album)
     }
 
     @Test

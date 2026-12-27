@@ -6,12 +6,15 @@
 package com.metrolist.shared.equalizer
 
 import com.metrolist.shared.network.createHttpClient
+import com.metrolist.shared.utils.WHITESPACE_REGEX
 import com.metrolist.shared.utils.normalizeForSearch
 import io.ktor.client.request.get
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.isSuccess
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+
+private val bracketedVariantRegex = Regex("""\s*\([^)]*\)""")
 
 data class AutoEqEntry(
     val name: String,
@@ -71,7 +74,7 @@ fun parseAutoEqIndex(markdown: String): List<AutoEqEntry> =
 
 fun groupAutoEqModels(entries: List<AutoEqEntry>): List<AutoEqModel> =
     entries
-        .groupBy { it.name.replace(Regex("""\s*\([^)]*\)"""), "").trim() }
+        .groupBy { it.name.replace(bracketedVariantRegex, "").trim() }
         .map { (name, entries) -> AutoEqModel(name, entries) }
         .sortedBy { it.name.lowercase() }
 
@@ -81,16 +84,16 @@ fun searchAutoEqModels(
 ): List<AutoEqModel> {
     val needle = query.trim().normalizeForSearch()
     if (needle.isEmpty()) return models
-    val words = needle.split(Regex("\\s+"))
+    val words = needle.split(WHITESPACE_REGEX)
     return models
-        .filter { model -> model.name.normalizeForSearch().let { name -> words.all(name::contains) } }
-        .sortedBy { model ->
-            val name = model.name.normalizeForSearch()
+        .map { model -> model to model.name.normalizeForSearch() }
+        .filter { (_, name) -> words.all(name::contains) }
+        .sortedBy { (_, name) ->
             when {
                 name == needle -> 0
                 name.startsWith(needle) -> 1
                 name.split(' ', '-').any { it.startsWith(words.first()) } -> 2
                 else -> 3
             }
-        }
+        }.map { (model, _) -> model }
 }

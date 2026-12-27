@@ -37,6 +37,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertNotEquals
+import kotlin.test.assertNull
 import kotlin.test.assertTrue
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TestTimeSource
@@ -44,45 +45,35 @@ import com.russhwolf.settings.Settings as MultiplatformSettings
 
 class DeviceConnectManagerIntegrationTest {
     @Test
-    fun pitchSyncUsesAuthenticatedCapabilityAndSurvivesTransfer() =
+    fun pitchSyncSurvivesTransfer() =
         runBlocking {
-            for (supportsPitch in listOf(true, false)) {
-                val initial = playingState().copy(speed = 1.25f, pitch = 0.8f)
-                val targetPort = MemoryPlaybackPort(initial)
-                val controllerPort = MemoryPlaybackPort(DcLocalPlaybackState())
-                val target = manager(Settings(MapSettings()), ::anonymousIdentity, LEFT_INFO, supportsPlaybackPitch = supportsPitch)
-                val controller = manager(Settings(MapSettings()), ::anonymousIdentity, RIGHT_INFO)
-                try {
-                    target.remote.attach(targetPort)
-                    controller.remote.attach(controllerPort)
-                    pairAndAwaitPlaybackLink(target, controller)
-                    controller.remote.discoverPlayback()
-                    withTimeout(TEST_TIMEOUT_MS.milliseconds) { controllerPort.state.first { it.pitch == 0.8f } }
-                    assertTrue(controller.remote.intercept(DcPlaybackCommand(DcPlaybackAction.PITCH, pitch = 1.5f)))
-                    if (supportsPitch) {
-                        withTimeout(TEST_TIMEOUT_MS.milliseconds) { controllerPort.state.first { it.pitch == 1.5f } }
-                        withTimeout(TEST_TIMEOUT_MS.milliseconds) { targetPort.state.first { it.pitch == 1.5f } }
-                        assertEquals(1.25f, targetPort.state.value.speed)
-                        assertTrue(target.remote.intercept(DcPlaybackCommand(DcPlaybackAction.PITCH, pitch = 0.5f)))
-                        withTimeout(TEST_TIMEOUT_MS.milliseconds) { controllerPort.state.first { it.pitch == 0.5f } }
-                        controller.remote.transferTo(RIGHT_ID)
-                        withTimeout(TEST_TIMEOUT_MS.milliseconds) {
-                            controllerPort.audioOutputEnabled.first { it }
-                            controllerPort.state.first { it.playing && it.pitch == 0.5f }
-                        }
-                        assertEquals(1.25f, controllerPort.state.value.speed)
-                    } else {
-                        withTimeout(TEST_TIMEOUT_MS.milliseconds) { controller.remote.state.first { it.error == DcSyncError.NOT_ALLOWED } }
-                        assertEquals(0.8f, targetPort.state.value.pitch)
-                        assertTrue(controller.remote.intercept(DcPlaybackCommand(DcPlaybackAction.SPEED, speed = 1.75f)))
-                        withTimeout(TEST_TIMEOUT_MS.milliseconds) { controllerPort.state.first { it.speed == 1.75f } }
-                        assertEquals(0.8f, targetPort.state.value.pitch)
-                    }
-                    assertTrue(target.isConnectedTo(RIGHT_ID))
-                    assertTrue(controller.isConnectedTo(LEFT_ID))
-                } finally {
-                    release(target, controller)
+            val initial = playingState().copy(speed = 1.25f, pitch = 0.8f)
+            val targetPort = MemoryPlaybackPort(initial)
+            val controllerPort = MemoryPlaybackPort(DcLocalPlaybackState())
+            val target = manager(Settings(MapSettings()), ::anonymousIdentity, LEFT_INFO)
+            val controller = manager(Settings(MapSettings()), ::anonymousIdentity, RIGHT_INFO)
+            try {
+                target.remote.attach(targetPort)
+                controller.remote.attach(controllerPort)
+                pairAndAwaitPlaybackLink(target, controller)
+                controller.remote.discoverPlayback()
+                withTimeout(TEST_TIMEOUT_MS.milliseconds) { controllerPort.state.first { it.pitch == 0.8f } }
+                assertTrue(controller.remote.intercept(DcPlaybackCommand(DcPlaybackAction.PITCH, pitch = 1.5f)))
+                withTimeout(TEST_TIMEOUT_MS.milliseconds) { controllerPort.state.first { it.pitch == 1.5f } }
+                withTimeout(TEST_TIMEOUT_MS.milliseconds) { targetPort.state.first { it.pitch == 1.5f } }
+                assertEquals(1.25f, targetPort.state.value.speed)
+                assertTrue(target.remote.intercept(DcPlaybackCommand(DcPlaybackAction.PITCH, pitch = 0.5f)))
+                withTimeout(TEST_TIMEOUT_MS.milliseconds) { controllerPort.state.first { it.pitch == 0.5f } }
+                controller.remote.transferTo(RIGHT_ID)
+                withTimeout(TEST_TIMEOUT_MS.milliseconds) {
+                    controllerPort.audioOutputEnabled.first { it }
+                    controllerPort.state.first { it.playing && it.pitch == 0.5f }
                 }
+                assertEquals(1.25f, controllerPort.state.value.speed)
+                assertTrue(target.isConnectedTo(RIGHT_ID))
+                assertTrue(controller.isConnectedTo(LEFT_ID))
+            } finally {
+                release(target, controller)
             }
         }
 
@@ -397,34 +388,6 @@ class DeviceConnectManagerIntegrationTest {
                 assertFalse(left.sendPlayback(RIGHT_ID, message))
             } finally {
                 release(left, right)
-            }
-        }
-
-    @Test
-    fun legacyAndClockCapablePeersFollowTrackChangesInBothDirections() =
-        runBlocking {
-            for (legacyTarget in listOf(true, false)) {
-                val songs = listOf("first", "second").map { SongItem(it, it, null, emptyList(), null, duration = 300) }
-                val initial = playingState().copy(queue = MusicQueueSnapshot(songs, songs, 0, originalIndices = listOf(0, 1)))
-                val targetPort = MemoryPlaybackPort(initial)
-                val controllerPort = MemoryPlaybackPort(DcLocalPlaybackState()).apply { failApplies = 1 }
-                val target = manager(Settings(MapSettings()), ::anonymousIdentity, LEFT_INFO, supportsPlaybackClock = !legacyTarget)
-                val controller = manager(Settings(MapSettings()), ::anonymousIdentity, RIGHT_INFO, supportsPlaybackClock = legacyTarget)
-                try {
-                    target.remote.attach(targetPort)
-                    controller.remote.attach(controllerPort)
-                    pairAndAwaitPlaybackLink(target, controller)
-                    controller.remote.discoverPlayback()
-                    withTimeout(TEST_TIMEOUT_MS.milliseconds) { controllerPort.state.first { it.queue == initial.queue } }
-                    assertTrue(controller.remote.intercept(DcPlaybackCommand(DcPlaybackAction.NEXT)))
-                    withTimeout(TEST_TIMEOUT_MS.milliseconds) { controllerPort.state.first { it.queue.currentIndex == 1 } }
-                    assertEquals(initial.queue.displayedItems, controllerPort.state.value.queue.displayedItems)
-                    assertEquals(1, controllerPort.failApplies)
-                    assertTrue(target.isConnectedTo(RIGHT_ID))
-                    assertTrue(controller.isConnectedTo(LEFT_ID))
-                } finally {
-                    release(target, controller)
-                }
             }
         }
 
@@ -1418,6 +1381,64 @@ class DeviceConnectManagerIntegrationTest {
         }
 
     @Test
+    fun controllersFollowTheTargetPastSongsItCannotLoadUntilTheSkipLimit() =
+        runTest {
+            val first = playingState()
+            val song = first.queue.displayedItems.single()
+
+            // The same unavailable song twice in a row must not count as one failure.
+            val songs = listOf(song) + List(5) { song.copy(id = "unavailable${it / 2}") } + song.copy(id = "last")
+            val port = MemoryPlaybackPort(first.copy(queue = MusicQueueSnapshot(songs, songs, 0)))
+            var skips = true
+            val playback =
+                object : DeviceConnectPlaybackPort by port {
+                    override suspend fun apply(
+                        snapshot: DcPlaybackSnapshot,
+                        positionMs: Long,
+                        shouldCommit: () -> Boolean,
+                    ) {
+                        val queue = snapshot.playback.queue
+                        if (queue.displayedItems[queue.currentIndex].id.startsWith("unavailable")) throw IOException("load failed")
+                        port.apply(snapshot, positionMs, shouldCommit)
+                    }
+
+                    override suspend fun skipsFailedTrack(error: Throwable) = skips
+                }
+            val sent = mutableListOf<DcSyncMessage>()
+            val target =
+                DeviceConnectRemote(backgroundScope, localDeviceId = { LEFT_ID }, send = { _, message -> sent.add(message) })
+
+            suspend fun select(index: Int): DcSyncMessage {
+                target.intercept(DcPlaybackCommand(DcPlaybackAction.SELECT, index = index))
+                testScheduler.runCurrent()
+                return sent.last { it.type == DcSyncMessageType.UPDATE }
+            }
+            try {
+                target.attach(playback)
+                target.onPeerConnected(RIGHT_ID)
+                target.onMessage(RIGHT_ID, DcSyncMessage(DcSyncMessageType.ATTACH))
+                testScheduler.runCurrent()
+
+                val afterSkips = select(3)
+                assertEquals(6, afterSkips.index)
+                assertTrue(afterSkips.playing)
+                assertNull(afterSkips.playbackError)
+
+                val afterLimit = select(1)
+                assertEquals(4, afterLimit.index)
+                assertFalse(afterLimit.playing)
+                assertEquals(DcSyncError.UNAVAILABLE, afterLimit.playbackError)
+
+                skips = false
+                val withoutSkipping = select(5)
+                assertEquals(5, withoutSkipping.index)
+                assertEquals(DcSyncError.UNAVAILABLE, withoutSkipping.playbackError)
+            } finally {
+                target.close()
+            }
+        }
+
+    @Test
     fun targetQueueEditsReportExplicitSelectionsWhileNaturalAdvancesKeepTheRevision() =
         runTest {
             val first = playingState()
@@ -1453,7 +1474,7 @@ class DeviceConnectManagerIntegrationTest {
                 )
             try {
                 target.attach(playback)
-                target.onPeerConnected(RIGHT_ID, supportsPlaybackClock = true)
+                target.onPeerConnected(RIGHT_ID)
                 target.onMessage(RIGHT_ID, DcSyncMessage(DcSyncMessageType.ATTACH))
                 testScheduler.runCurrent()
 
@@ -1579,6 +1600,73 @@ class DeviceConnectManagerIntegrationTest {
                 assertTrue(port.audioOutputEnabled.value)
                 assertTrue(port.state.value.playing)
                 assertEquals(initial.queue, port.state.value.queue)
+            } finally {
+                remote.close()
+            }
+        }
+
+    @Test
+    fun devicesThatStopFollowingEachOtherResumeSyncing() =
+        runTest {
+            val port = MemoryPlaybackPort(playingState())
+            val sent = mutableListOf<DcSyncMessage>()
+            val remote =
+                DeviceConnectRemote(
+                    backgroundScope,
+                    localDeviceId = { LEFT_ID },
+                    send = { _, message ->
+                        sent += message
+                        true
+                    },
+                )
+
+            fun offer(sessionId: String) =
+                DcSyncMessage(
+                    DcSyncMessageType.STATE,
+                    sessionId = sessionId,
+                    snapshot = DcPlaybackSnapshot(sessionId, 1L, 1L, 1L, playingState(), 0L, "queue-$sessionId"),
+                )
+            try {
+                remote.attach(port)
+                remote.onPeerConnected(RIGHT_ID)
+
+                // A device that plays its own audio must tell the sender that it does not follow.
+                remote.onMessage(RIGHT_ID, offer("declined"))
+                testScheduler.runCurrent()
+                assertFalse(remote.isActive)
+                val decline = sent.single { it.type == DcSyncMessageType.RELEASE }
+                assertEquals("declined", decline.sessionId)
+                assertFalse(decline.pause)
+
+                // Released versions never decline, so a paused target has to ask the controllers it lists.
+                remote.onMessage(RIGHT_ID, DcSyncMessage(DcSyncMessageType.ATTACH, auto = true))
+                testScheduler.runCurrent()
+                assertTrue(remote.isActive)
+                assertFalse(remote.isFollowing)
+                assertTrue(remote.intercept(DcPlaybackCommand(DcPlaybackAction.PAUSE)))
+                testScheduler.runCurrent()
+                sent.clear()
+                remote.discoverPlayback()
+                testScheduler.runCurrent()
+                assertTrue(sent.single { it.type == DcSyncMessageType.ATTACH }.auto)
+                remote.onMessage(RIGHT_ID, offer("followed"))
+                testScheduler.runCurrent()
+                assertTrue(remote.isFollowing)
+                assertEquals("followed", remote.state.value.sessionId)
+
+                // A rejected transfer blocks following only while its connection lasts.
+                remote.onMessage(RIGHT_ID, DcSyncMessage(DcSyncMessageType.RELEASE, sessionId = "followed"))
+                remote.transferTo(RIGHT_ID)
+                testScheduler.runCurrent()
+                remote.onMessage(RIGHT_ID, DcSyncMessage(DcSyncMessageType.ERROR, error = DcSyncError.UNAVAILABLE))
+                remote.onMessage(RIGHT_ID, offer("late"))
+                testScheduler.runCurrent()
+                assertFalse(remote.isActive)
+                remote.onPeerDisconnected(RIGHT_ID, intentional = false)
+                remote.onPeerConnected(RIGHT_ID)
+                remote.onMessage(RIGHT_ID, offer("reconnected"))
+                testScheduler.runCurrent()
+                assertTrue(remote.isFollowing)
             } finally {
                 remote.close()
             }
@@ -1815,8 +1903,6 @@ private fun manager(
     identityProvider: () -> AccountIdentitySnapshot,
     info: DeviceInfoPayload,
     supportsCodePairing: Boolean = true,
-    supportsPlaybackClock: Boolean = true,
-    supportsPlaybackPitch: Boolean = true,
     dispatcher: CoroutineDispatcher = Dispatchers.Default,
 ): DeviceConnectManager =
     DeviceConnectManager(
@@ -1824,8 +1910,6 @@ private fun manager(
         identityProvider = identityProvider,
         localInfoProvider = { info },
         supportsCodePairing = supportsCodePairing,
-        supportsPlaybackClock = supportsPlaybackClock,
-        supportsPlaybackPitch = supportsPlaybackPitch,
         dispatcher = dispatcher,
     )
 

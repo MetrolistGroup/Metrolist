@@ -30,7 +30,10 @@ data class LyricsEntry(
     val backgroundTranslatedText: String? = null,
     val translationLanguage: String? = null,
     val translationMode: String = "Literal",
+    @Transient val isAiTranslation: Boolean = false,
 ) : Comparable<LyricsEntry> {
+    val hasTranslation: Boolean get() = !translatedText.isNullOrBlank() || !backgroundTranslatedText.isNullOrBlank()
+
     override fun compareTo(other: LyricsEntry): Int = (time - other.time).toInt()
 }
 

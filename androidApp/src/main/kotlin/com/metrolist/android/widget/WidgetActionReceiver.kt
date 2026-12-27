@@ -50,7 +50,8 @@ class WidgetActionReceiver : BroadcastReceiver() {
                 else -> null
             } ?: return
 
-        launchAsync {
+        val dispatcher = if (serviceAction == MusicWidgetReceiver.ACTION_UPDATE_WIDGET) Dispatchers.IO else Dispatchers.Main
+        launchAsync(dispatcher) {
             try {
                 val app = context.applicationContext as App
                 app.startup.await()
@@ -109,7 +110,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
                             val songs =
                                 withContext(Dispatchers.IO) {
                                     val database = GlobalContext.get().get<MusicDatabase>()
-                                    database.widgetTargetSongs(type, id) { loadOrderedCachedSongs(database) }
+                                    database.widgetTargetSongs(type, id, title) { loadOrderedCachedSongs(database) }
                                 }
                             if (songs.isNotEmpty()) connection.playQueue(songs, queueTitle = title, finite = true)
                         }

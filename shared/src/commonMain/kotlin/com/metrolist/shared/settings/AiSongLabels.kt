@@ -1,9 +1,5 @@
 package com.metrolist.shared.settings
 
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.setValue
-import androidx.compose.runtime.snapshots.Snapshot
 import com.metrolist.shared.api.fetchYouTubeAiLabel
 import com.metrolist.shared.youtube.playback.ExtractionCooldown
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
@@ -12,7 +8,10 @@ import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
@@ -25,7 +24,8 @@ import kotlin.time.TimeSource
 
 internal object AiSongLabels {
     // Keep browsing history out of preferences and backups. Only positive results invalidate visible lists.
-    private var tagged by mutableStateOf(emptySet<String>())
+    private val tagged = MutableStateFlow(emptySet<String>())
+    val labels = tagged.asStateFlow()
 
     private data class Check(
         val expiresAt: TimeMark,
@@ -38,7 +38,7 @@ internal object AiSongLabels {
     private val cooldown = ExtractionCooldown()
     private val locks = Array(32) { Mutex() }
 
-    val hiddenIds: Set<String> get() = if (Settings.shared.blockAiSlopArtists) tagged else emptySet()
+    val labeledIds: Set<String> get() = if (Settings.shared.blockAiSlopArtists) tagged.value else emptySet()
 
     fun isFreshlyChecked(id: String): Boolean =
         synchronized(checkedLock) {
@@ -60,7 +60,7 @@ internal object AiSongLabels {
         return locks[id.hashCode().mod(locks.size)].withLock {
             val cached = synchronized(checkedLock) { checked[id] }
             when {
-                id in tagged -> null
+                id in tagged.value -> null
                 cached != null && cached.expiresAt.hasNotPassedNow() -> cached.expiresAt.takeIf { cached.failed }
                 else -> requests.withPermit { checkUncachedSong(id) }
             }
@@ -79,7 +79,7 @@ internal object AiSongLabels {
                 null
             }
         if (result == true) {
-            Snapshot.withMutableSnapshot { tagged = tagged + id }
+            tagged.update { it + id }
             BlockedContent.notifyChanged()
             return null
         }

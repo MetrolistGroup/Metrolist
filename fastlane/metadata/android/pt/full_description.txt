@@ -1,16 +1,18 @@
-- Reproduza música do YouTube Music de imediato e sem interrupções
-- Inicie sessão no YouTube Music ou utilize a aplicação sem iniciar sessão
-- Interface Material 3 Expressive
-- Discord Rich Presence e registo automático das músicas que ouve no Last.fm e no ListenBrainz
-- Sem anúncios
-- Ouça música online com outras pessoas em tempo real
-- Transmita música para dispositivos Google Cast e F-Cast, para colunas SONOS ou através de DLNA
-- Importe cópias de segurança e listas de reprodução de pelo menos 30 outros clientes e 6 serviços diferentes
-- Identifique músicas com o Shazam
-- Encontre letras rapidamente com o serviço próprio da aplicação e consulte a tradução e a transcrição em alfabeto latino
-- Interface traduzida para mais de 15 idiomas
-- Reproduza vídeos
-- Escolha entre várias opções de filtragem de conteúdos
-- Vídeos Canvas do Apple Music, do Spotify e do YouTube Music
-- Escolha o estilo do leitor, das miniaturas, do minileitor e do fundo
-- ... e muito mais!
+<ul>
+<li>Toque qualquer música ou vídeo do YT Music</li>
+<li>Apoia à login com a conta do YouTube Music</li>
+<li>Material 3</li>
+<li>Discord Rich Presence, Scrobbling thru Last.fm and Listenbrainz</li>
+<li>No ads</li>
+<li>Listen Together with other people online in real-time</li>
+<li>Casting to Google Cast, F-Cast, SONOS speakers, and over DLNA</li>
+<li>Importing backups/playlists from 30+ other clients and 6 different services</li>
+<li>Music recognition thru Shazam</li>
+<li>Fast custom lyrics provider, lyrics translations and romanization</li>
+<li>Translations in over 15 languages</li>
+<li>Video playback support</li>
+<li>Extensive content filtering options</li>
+<li>Pesquise por músicas, álbuns, artistas, vídeos e listas</li>
+<li>Multiple player, thumbnail, miniplayer, and background types to choose from</li>
+<li>... and much more!</li>
+</ul>

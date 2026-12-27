@@ -1,6 +1,7 @@
 import json
 import tempfile
 import unittest
+import zipfile
 from pathlib import Path
 
 from collect_android_apks import collect
@@ -54,6 +55,27 @@ class CollectAndroidApksTest(unittest.TestCase):
             self.assertTrue((root / "dist/Metrolist.apk").is_file())
             with self.assertRaises(ValueError):
                 collect(root, root / "other", "14.0.0", "release")
+
+    def test_foss_apk_has_no_updater_tracking_or_revision(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            self.metadata(root, "fossRelease", ["universal"])
+            apk = root / "androidApp-universal-fossRelease.apk"
+            for entries, accepted in (
+                ({"classes.dex": b"Lcom/metrolist/android/App;"}, True),
+                ({"classes.dex": b"", "classes2.dex": b"Lrikka/shizuku/Shizuku;"}, False),
+                ({"classes.dex": b"https://key@o1.ingest.de.sentry.io/2"}, False),
+                ({"META-INF/version-control-info.textproto": b"revision"}, False),
+            ):
+                with self.subTest(entries=entries):
+                    with zipfile.ZipFile(apk, "w") as archive:
+                        for name, content in entries.items():
+                            archive.writestr(name, content)
+                    if accepted:
+                        collect(root, root / "dist", "14.0.0-rc0", "foss")
+                    else:
+                        with self.assertRaises(ValueError):
+                            collect(root, root / "dist", "14.0.0-rc0", "foss")
 
     @staticmethod
     def metadata(root, variant, abis):

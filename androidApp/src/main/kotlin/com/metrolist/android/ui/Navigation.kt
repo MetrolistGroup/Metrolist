@@ -121,6 +121,7 @@ fun MetrolistNavigationScaffold(
     selectedItemFocusRequester: FocusRequester = FocusRequester.Default,
     bottomExitFocusRequester: FocusRequester = FocusRequester.Default,
     contentFocusRequester: FocusRequester = FocusRequester.Default,
+    acceptsFocus: () -> Boolean = { true },
     onScrollToTop: (Screen) -> Unit = {},
     content: @Composable () -> Unit,
 ) {
@@ -214,13 +215,11 @@ fun MetrolistNavigationScaffold(
                 navigationRailContainerColor = Color.Transparent,
             ),
         containerColor = Color.Transparent,
-        isSidebarExpanded = false,
-        isSidebarExpandable = false,
         navigationItemVerticalArrangement = Arrangement.Center,
         itemModifier = { screen ->
             val index = screens.indexOf(screen)
             searchLongPressModifier(screen)
-                .focusProperties { canFocus = navigationVisible }
+                .focusProperties { canFocus = navigationVisible && acceptsFocus() }
                 .tvFocusHighlight(
                     shape = RoundedCornerShape(16.dp),
                     scale = 1.04f,

@@ -3,13 +3,10 @@ package com.metrolist.android.playback
 import com.metrolist.android.models.PersistPlayerState
 import com.metrolist.android.models.PlaybackPersistenceWriter
 import kotlinx.coroutines.CancellationException
-import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.ReceiveChannel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.receiveAsFlow
-import kotlinx.coroutines.joinAll
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 
 internal suspend fun writePendingPlaybackCheckpoints(
@@ -74,8 +71,4 @@ internal class PlaybackPersistenceLifecycle {
     }
 
     fun canSave(persistentQueue: Boolean): Boolean = !restoring || !persistentQueue
-}
-
-internal suspend fun awaitFinalPlaybackCheckpoints(vararg checkpoints: Job?) {
-    withTimeoutOrNull(3_000L) { checkpoints.filterNotNull().joinAll() }
 }

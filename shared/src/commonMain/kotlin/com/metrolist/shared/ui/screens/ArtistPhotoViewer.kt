@@ -42,7 +42,6 @@ import androidx.compose.foundation.pager.HorizontalPager
 import androidx.compose.foundation.pager.rememberPagerState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.FilledTonalButton
@@ -79,6 +78,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
 import androidx.compose.ui.graphics.ColorMatrix
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.FilterQuality
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -137,6 +137,7 @@ import com.metrolist.shared.ui.navigation.expressiveNavigationElement
 import com.metrolist.shared.ui.navigation.rememberNavigationMotion
 import com.metrolist.shared.ui.statistics.StatisticsFormatter
 import com.metrolist.shared.ui.utils.LocalMouseScrollFactors
+import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.viewmodels.ArtistPhoto
 import kotlinx.coroutines.CancellationException
@@ -218,7 +219,7 @@ internal fun ArtistPhotoImage(
 ) {
     val context = LocalPlatformContext.current
     val request = remember(url, context) { artistPhotoRequest(context, url) }
-    val painter = rememberAsyncImagePainter(request, contentScale = ContentScale.Crop)
+    val painter = rememberAsyncImagePainter(request, contentScale = ContentScale.Crop, filterQuality = FilterQuality.Medium)
     val state by painter.state.collectAsState()
     Box(modifier) {
         if (state !is AsyncImagePainter.State.Success) {
@@ -589,6 +590,7 @@ private fun ViewerPhoto(
             contentDescription = contentDescription,
             imageLoader = imageLoader,
             contentScale = ContentScale.Crop,
+            filterQuality = FilterQuality.Medium,
             modifier =
                 Modifier
                     .size(width, width / ratio)
@@ -621,7 +623,7 @@ private fun PhotoDetailsSheet(
         color = MaterialTheme.colorScheme.surfaceContainer,
         modifier = Modifier.fillMaxWidth(),
     ) {
-        Column(Modifier.verticalScroll(scrollState).navigationBarsPadding().padding(horizontal = 24.dp, vertical = 20.dp)) {
+        Column(Modifier.verticalScrollWithDrag(scrollState).navigationBarsPadding().padding(horizontal = 24.dp, vertical = 20.dp)) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 val profileUrl = details?.authorProfileUrl
                 val authorLabel = stringResource(Res.string.artist_photo_view_author)
@@ -646,6 +648,7 @@ private fun PhotoDetailsSheet(
                                     avatar,
                                     contentDescription = null,
                                     contentScale = ContentScale.Crop,
+                                    filterQuality = FilterQuality.Medium,
                                     modifier = Modifier.fillMaxSize(),
                                 )
                             }

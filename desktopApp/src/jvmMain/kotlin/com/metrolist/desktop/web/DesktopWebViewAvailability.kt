@@ -26,7 +26,7 @@ internal class DesktopWebViewAvailability {
 
     fun reportCreationFailure(error: WebViewException) {
         if (failure.compareAndSet(null, error)) {
-            AppLogger.warning("WebView", "Native browser creation failed", error)
+            AppLogger.warning("WebView", "Native browser unavailable", error)
         }
     }
 

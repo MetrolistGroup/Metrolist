@@ -1,8 +1,8 @@
 package com.metrolist.android.ui.screens
 
-import android.content.Intent
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -19,7 +19,8 @@ import com.metrolist.android.ui.menu.AlbumMenu
 import com.metrolist.android.ui.menu.ArtistMenu
 import com.metrolist.android.ui.menu.PlaylistMenu
 import com.metrolist.android.ui.menu.SongMenu
-import com.metrolist.android.utils.startActivitySafely
+import com.metrolist.android.ui.utils.withAlbumSongs
+import com.metrolist.android.utils.shareText
 import com.metrolist.android.viewmodels.BrowseViewModel
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.error
@@ -29,6 +30,7 @@ import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
@@ -63,6 +65,12 @@ fun BrowseScreen(
             parameters = { parametersOf(browseId, params, title, artistId) },
         )
     val page = viewModel.shared.page
+    val blockedVersion by BlockedContent.version.collectAsState()
+    // Labels found while the page is open must still drop songs from feeds; artist pages keep them.
+    val visiblePage =
+        remember(page, blockedVersion, artistId) {
+            page.copy(sections = BlockedContent.filterSections(page.sections, BlockedContent.browseSnapshot(artistId)))
+        }
 
     var selectedMenuSong by remember { mutableStateOf<SongItem?>(null) }
     var selectedMenuAlbum by remember { mutableStateOf<AlbumItem?>(null) }
@@ -72,13 +80,13 @@ fun BrowseScreen(
     val currentSong = playerConnection?.currentSong?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(null) }
     val isPlaying = playerConnection?.isPlaying?.collectAsStateWithLifecycle() ?: remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
-    val pageTitle = page.title ?: title
-    val songs = page.sections.flatMap { it.items }.filterIsInstance<SongItem>()
+    val pageTitle = visiblePage.title ?: title
+    val songs = visiblePage.sections.flatMap { it.items }.filterIsInstance<SongItem>()
     // Song-only pages get the same Play and Shuffle row as expanded Home shelves.
-    val showSongActions = songs.isNotEmpty() && page.sections.all { section -> section.items.all { it is SongItem } }
+    val showSongActions = songs.isNotEmpty() && visiblePage.sections.all { section -> section.items.all { it is SongItem } }
 
     BrowseContent(
-        page = page,
+        page = visiblePage,
         hasMore = viewModel.shared.hasMore,
         browseId = browseId,
         title = pageTitle,
@@ -136,19 +144,6 @@ fun BrowseScreen(
 
     val context = LocalContext.current
 
-    fun withAlbumSongs(
-        album: AlbumItem,
-        action: (List<SongItem>) -> Unit,
-    ) {
-        scope.launch {
-            GlobalYouTubeRepository.instance
-                .getAlbum(album.id)
-                ?.songs
-                ?.takeIf { it.isNotEmpty() }
-                ?.let(action)
-        }
-    }
-
     PopupContent(selectedMenuArtist) { artist ->
         ArtistMenu(
             artist = artist,
@@ -179,21 +174,12 @@ fun BrowseScreen(
             onPlay = { playerConnection?.playAlbum(album.id, album.title) },
             onShuffle = { playerConnection?.playAlbum(album.id, album.title, shuffle = true) },
             onShare = {
-                val chooser =
-                    Intent
-                        .createChooser(
-                            Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, ShareUrls.album(album.id))
-                            },
-                            shareAlbumText,
-                        ).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
-                context.startActivitySafely(chooser)
+                context.shareText(ShareUrls.album(album.id), shareAlbumText)
             },
             onPlayNext = {
-                withAlbumSongs(album) { songs -> playerConnection?.addToQueue(songs, playNext = true) }
+                scope.withAlbumSongs(album) { songs -> playerConnection?.addToQueue(songs, playNext = true) }
             },
-            onAddToQueue = { withAlbumSongs(album) { songs -> playerConnection?.addToQueue(songs) } },
+            onAddToQueue = { scope.withAlbumSongs(album) { songs -> playerConnection?.addToQueue(songs) } },
             onGoToArtist = onNavigateToArtist,
         )
     }
@@ -207,16 +193,7 @@ fun BrowseScreen(
             onAddToQueue = { playerConnection?.addToQueue(song) },
             onLike = { SongLikeState.toggleLike(song) },
             onShare = {
-                val chooser =
-                    Intent
-                        .createChooser(
-                            Intent(Intent.ACTION_SEND).apply {
-                                type = "text/plain"
-                                putExtra(Intent.EXTRA_TEXT, ShareUrls.song(song.id))
-                            },
-                            shareSongText,
-                        ).apply { addFlags(Intent.FLAG_ACTIVITY_NEW_TASK) }
-                context.startActivitySafely(chooser)
+                context.shareText(ShareUrls.song(song.id), shareSongText)
             },
             onGoToAlbum = { song.album?.id?.let(onNavigateToAlbum) },
             onGoToArtist = onNavigateToArtist,

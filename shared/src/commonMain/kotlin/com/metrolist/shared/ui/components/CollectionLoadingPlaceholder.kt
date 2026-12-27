@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -24,9 +23,6 @@ import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LocalLifecycleOwner
-import androidx.lifecycle.compose.currentStateAsState
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.ui.navigation.AdaptivePanes
@@ -34,14 +30,11 @@ import com.metrolist.shared.ui.navigation.AdaptiveWidthBreakpoint
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
 import com.metrolist.shared.ui.navigation.rememberHingeSplitState
 import com.metrolist.shared.ui.navigation.widthBreakpoint
-import com.valentinilk.shimmer.shimmer
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
 fun CollectionLoadingPlaceholder(modifier: Modifier = Modifier) {
     val loadingText = stringResource(Res.string.loading)
-    val lifecycleState by LocalLifecycleOwner.current.lifecycle.currentStateAsState()
-    val animate = lifecycleState == Lifecycle.State.RESUMED
     val hingeSplit = rememberHingeSplitState()
     BoxWithConstraints(
         modifier
@@ -50,7 +43,7 @@ fun CollectionLoadingPlaceholder(modifier: Modifier = Modifier) {
             .clearAndSetSemantics {
                 contentDescription = loadingText
                 liveRegion = LiveRegionMode.Polite
-            }.then(if (animate) Modifier.shimmer() else Modifier),
+            }.loadingShimmer(),
         contentAlignment = Alignment.TopCenter,
     ) {
         when {

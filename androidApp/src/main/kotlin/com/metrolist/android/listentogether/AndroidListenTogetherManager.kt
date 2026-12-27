@@ -20,6 +20,7 @@ import com.metrolist.shared.listentogether.ListenTogetherText
 import com.metrolist.shared.listentogether.PlaybackReadiness
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.network.HttpFailureLog
+import com.metrolist.shared.network.OfflineModeGuard
 import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -206,6 +207,7 @@ object AndroidListenTogetherManager {
 
     private fun createHttpClient() =
         HttpClient(CIO) {
+            install(OfflineModeGuard)
             install(HttpFailureLog)
             install(WebSockets) {
                 maxFrameSize = MAX_FRAME_SIZE_BYTES
@@ -290,16 +292,26 @@ private class AndroidListenTogetherPlayback(
 
     override fun playbackSpeed(): Float = currentPlayer?.playbackSpeed() ?: 1f
 
+    override val playbackSelectionGeneration: Long? get() = currentPlayer?.explicitPlaybackGeneration
+
     override fun playbackInstanceId(): Long? = currentPlayer?.playbackInstanceId()
 
     override suspend fun playQueueFromRemote(
         songs: List<SongItem>,
         startIndex: Int,
         title: String?,
+        expectedSelection: Long?,
+        onSelection: (Long) -> Unit,
     ): String? {
         val player = currentPlayer ?: return null
         readiness.value = PlaybackReadiness.BUFFERING
-        val selectedTrackId = player.playQueueFromRemote(songs, startIndex, title)
+        var selection = expectedSelection
+        val selectedTrackId =
+            player.playQueueFromRemote(songs, startIndex, title, expectedSelection) {
+                if (expectedSelection != null) selection = it
+                onSelection(it)
+            }
+        if (selection != null && selection != player.explicitPlaybackGeneration) return null
         if (selectedTrackId == null) {
             readiness.value = PlaybackReadiness.FAILED
         } else {

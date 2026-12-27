@@ -1,11 +1,10 @@
 package com.metrolist.desktop.storage
 
 import com.metrolist.shared.utils.PortableMode
+import com.metrolist.shared.utils.replaceText
 import kotlinx.serialization.json.Json
 import java.io.File
-import java.nio.file.AtomicMoveNotSupportedException
 import java.nio.file.Files
-import java.nio.file.StandardCopyOption
 
 internal class DownloadDirectories(
     private val defaultDirectory: File,
@@ -34,18 +33,8 @@ internal class DownloadDirectories(
         val probe = Files.createTempFile(destination.toPath(), ".metrolist-", ".tmp")
         Files.delete(probe)
         val directories = approvedDirectories() + current.canonicalPath + destination.canonicalPath
-        val temporary = Files.createTempFile(file.parentFile.toPath(), "download-directories-", ".tmp")
-        try {
-            Files.writeString(temporary, Json.encodeToString(directories))
-            try {
-                Files.move(temporary, file.toPath(), StandardCopyOption.ATOMIC_MOVE, StandardCopyOption.REPLACE_EXISTING)
-            } catch (_: AtomicMoveNotSupportedException) {
-                Files.move(temporary, file.toPath(), StandardCopyOption.REPLACE_EXISTING)
-            }
-            approved = directories
-        } finally {
-            Files.deleteIfExists(temporary)
-        }
+        file.replaceText(Json.encodeToString(directories))
+        approved = directories
     }
 
     @Synchronized

@@ -1,5 +1,7 @@
 package com.metrolist.shared.playback
 
+import com.metrolist.shared.network.ensureAllowedByOfflineMode
+import com.metrolist.shared.network.isLocalNetworkHost
 import com.metrolist.shared.playback.ffmpeg.FFmpegFrameGrabber
 import com.metrolist.shared.playback.ffmpeg.Frame
 import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
@@ -10,11 +12,13 @@ import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLevel
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.isLiveStreamUrl
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.runBlocking
 import okhttp3.HttpUrl.Companion.toHttpUrlOrNull
@@ -37,6 +41,7 @@ import org.jetbrains.skia.ColorType
 import org.jetbrains.skia.Image
 import org.jetbrains.skia.ImageInfo
 import java.io.InputStream
+import java.net.URI
 import java.util.concurrent.TimeUnit
 import kotlin.math.abs
 
@@ -249,6 +254,7 @@ actual class VideoPlayer actual constructor(
     private val prepareLock = Any()
     private var teardownJob: Job? = null
     private var disposed = false
+    private var stoppedByOfflineMode = false
 
     @Volatile
     private var currentVideoId: String = ""
@@ -460,6 +466,10 @@ actual class VideoPlayer actual constructor(
         FFmpegFrameGrabber(url).apply {
             configureVideoDecoder()
             if (url.startsWith("http://") || url.startsWith("https://")) {
+                // FFmpeg opens the URL with its own network code.
+                val host = URI(url).host.orEmpty()
+                ensureAllowedByOfflineMode(host)
+                endsWhenOfflineModeBlocks = !isLocalNetworkHost(host)
                 options["reconnect"] = "1"
                 options["reconnect_streamed"] = "1"
                 options["reconnect_delay_max"] = "5"
@@ -657,6 +667,7 @@ actual class VideoPlayer actual constructor(
             val currentPositionProvider = positionProvider
             isRunning = true
             isPaused = startPaused
+            val offlineModeWatcher = if (playbackSource == null) stopWhenOfflineModeBlocks(currentUrl, playbackLoadJobId) else null
             decodeThread =
                 Thread {
                     var initialVideoFrameRendered = false
@@ -800,11 +811,14 @@ actual class VideoPlayer actual constructor(
                         Logger.e("VideoPlayer", "Decode loop failed type=${e::class.simpleName ?: "unknown"}", e)
                     } finally {
                         Logger.i("VideoPlayer", "decodeThread exiting (loadJobId matches=${loadJobId == playbackLoadJobId})")
+                        offlineModeWatcher?.cancel()
                         synchronized(lifecycleLock) {
                             if (loadJobId == playbackLoadJobId) {
                                 isRunning = false
                                 onEnded()
                             }
+                            // Releasing the grabber closes its connection.
+                            if (stoppedByOfflineMode && loadJobId == playbackLoadJobId) closeAsync()
                         }
                     }
                 }.apply {
@@ -814,6 +828,26 @@ actual class VideoPlayer actual constructor(
                     start()
                 }
         }
+
+    /** FFmpeg reads internet URLs with its own network code, which the guarded HTTP client cannot end. */
+    private fun stopWhenOfflineModeBlocks(
+        url: String?,
+        playbackLoadJobId: Long,
+    ): Job? {
+        stoppedByOfflineMode = false
+        val host = url?.toHttpUrlOrNull()?.host ?: return null
+        if (isLocalNetworkHost(host)) return null
+        return cleanupScope.launch {
+            PlaybackNetworkStateStore.blocked.first { it }
+            synchronized(lifecycleLock) {
+                if (loadJobId == playbackLoadJobId) {
+                    stoppedByOfflineMode = true
+                    isRunning = false
+                    decodeThread?.interrupt()
+                }
+            }
+        }
+    }
 
     actual fun pause() {
         synchronized(clockLock) {

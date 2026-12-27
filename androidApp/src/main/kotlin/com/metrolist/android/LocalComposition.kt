@@ -18,6 +18,8 @@ val LocalPlayerExpandedOrExpanding: ProvidableCompositionLocal<Boolean> = compos
 
 val LocalListenTogetherManager: ProvidableCompositionLocal<ListenTogetherManager?> = compositionLocalOf { null }
 
+val LocalIsGuestPlaybackLocked: ProvidableCompositionLocal<Boolean> = compositionLocalOf { false }
+
 /** Requires the app-root provider; reading outside it fails. */
 val LocalPlaylistAdder: ProvidableCompositionLocal<(List<SongItem>) -> Unit> =
     compositionLocalOf { error("LocalPlaylistAdder was not provided") }

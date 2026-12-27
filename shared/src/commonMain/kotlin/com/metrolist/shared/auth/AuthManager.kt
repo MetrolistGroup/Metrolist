@@ -14,6 +14,7 @@ import com.metrolist.shared.state.GlobalInnerTube
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.ui.sanitizeAuthUser
 import com.metrolist.shared.ui.sanitizeDataSyncId
 import com.metrolist.shared.utils.clearWebCookies
 import com.metrolist.shared.youtube.logging.YtLogger
@@ -191,7 +192,7 @@ internal fun isDelegatedSessionLookupPending(): Boolean {
     }
 }
 
-private suspend fun fetchDelegatedSessionAccounts() = GlobalYouTubeRepository.instance.getAccountsList(publishExpiredSessionNotice = false)
+private suspend fun fetchDelegatedSessionAccounts() = GlobalYouTubeRepository.instance.getAccountsList()
 
 class AuthManager {
     val cookieMap: Map<String, String>
@@ -270,6 +271,7 @@ class AuthManager {
             }
             syncToInnerTube(sanitizedCookie, visitorData, dataSyncId, sanitizedAuthUser, useLoginForBrowse = true)
         }
+        YtLogger.w("YouTubeAuth", "Credentials saved authUser=$sanitizedAuthUser ${sanitizedCookie.sessionCookieSummary()}")
         SongLikeState.activateCurrentAccount()
     }
 
@@ -616,6 +618,4 @@ class AuthManager {
             useLoginForBrowse = useLoginForBrowse,
         )
     }
-
-    private fun sanitizeAuthUser(authUser: String): String = authUser.filter { it.isDigit() }.ifBlank { "0" }
 }

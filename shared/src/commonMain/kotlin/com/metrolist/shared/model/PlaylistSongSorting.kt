@@ -1,5 +1,6 @@
 package com.metrolist.shared.model
 
+import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.utils.containsNormalized
 import com.metrolist.shared.utils.normalizeForSearch
@@ -183,14 +184,18 @@ fun YTItem.searchableText(): String =
         }
     }
 
-fun List<YTItem>.filterForLibrarySearch(query: String): List<YTItem> {
+fun List<YTItem>.filterForLibrarySearch(
+    query: String,
+    artistAliases: Map<String, String> = emptyMap(),
+): List<YTItem> {
     val term = query.trim().normalizeForSearch()
     if (term.isEmpty()) return this
     return filter { item ->
         if (item is SongItem) {
             item.matchesNormalizedSongQuery(term) || SongMetadataState.apply(item).searchableText().containsNormalized(term)
         } else {
-            item.searchableText().containsNormalized(term)
+            item.searchableText().containsNormalized(term) ||
+                (item is ArtistItem && ArtistNameAliases.resolve(artistAliases, item.id, item.title).containsNormalized(term))
         }
     }
 }

@@ -86,20 +86,20 @@ object PlaybackEventLog {
         details: Map<String, String> = emptyMap(),
         error: Throwable? = null,
         describePlaybackError: Boolean = true,
+        timestampMs: Long = Clock.System.now().toEpochMilliseconds(),
     ) {
-        val timestampMs = Clock.System.now().toEpochMilliseconds()
-        val diagnosticMessage =
-            redactDiagnosticText(
-                when {
-                    error == null -> message
-                    describePlaybackError -> mergeMessage(message, error)
-                    else -> "$message (${error::class.simpleName ?: "failure"})"
-                },
-            )
-        val diagnosticDetails =
-            (if (error == null) details else details + throwableDiagnostics(error))
-                .mapValues { (_, value) -> redactDiagnosticText(value) }
         events.append { id ->
+            val diagnosticMessage =
+                redactDiagnosticText(
+                    when {
+                        error == null -> message
+                        describePlaybackError -> mergeMessage(message, error)
+                        else -> "$message (${error::class.simpleName ?: "failure"})"
+                    },
+                )
+            val diagnosticDetails =
+                (if (error == null) details else details + throwableDiagnostics(error))
+                    .mapValues { (_, value) -> redactDiagnosticText(value) }
             PlaybackEvent(
                 id = id,
                 timestampMs = timestampMs,
@@ -122,18 +122,14 @@ object PlaybackEventLog {
     ) {
         val timestampMs = Clock.System.now().toEpochMilliseconds()
         lastStructuredFailure = StructuredFailure(tag, error::class.simpleName, error.hashCode(), timestampMs)
-        val diagnosticMessage = redactDiagnosticText("[$tag] $message (${error::class.simpleName ?: "failure"})")
-        val diagnosticDetails = throwableDiagnostics(error).mapValues { (_, value) -> redactDiagnosticText(value) }
-        events.append { id ->
-            PlaybackEvent(
-                id = id,
-                timestampMs = timestampMs,
-                level = PlaybackEventLevel.ERROR,
-                kind = kind,
-                message = diagnosticMessage,
-                details = diagnosticDetails,
-            )
-        }
+        record(
+            level = PlaybackEventLevel.ERROR,
+            kind = kind,
+            message = "[$tag] $message",
+            error = error,
+            describePlaybackError = false,
+            timestampMs = timestampMs,
+        )
     }
 
     fun captureYtLogger(
@@ -209,8 +205,13 @@ object PlaybackEventLog {
     fun exportText(
         maxEvents: Int = MAX_EVENTS,
         maxChars: Int = Int.MAX_VALUE,
+    ): String = exportText(events.value, maxEvents, maxChars)
+
+    internal fun exportText(
+        allEvents: List<PlaybackEvent>,
+        maxEvents: Int,
+        maxChars: Int,
     ): String {
-        val allEvents = events.value
         val snapshot = allEvents.takeLast(maxEvents.coerceAtLeast(0))
         val header =
             buildString {

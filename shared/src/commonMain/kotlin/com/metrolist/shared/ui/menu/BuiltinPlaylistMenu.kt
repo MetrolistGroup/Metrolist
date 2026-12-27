@@ -85,6 +85,7 @@ fun BuiltinPlaylistMenu(
             onDismiss = onDismiss,
             isPinned = pin.isPinned,
             onTogglePin = pin.toggle,
+            pinMoves = pin.moves,
         )
     MediaMenuSheet(model = model, onDismiss = onDismiss)
 }

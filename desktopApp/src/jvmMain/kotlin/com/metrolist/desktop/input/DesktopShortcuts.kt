@@ -24,6 +24,7 @@ import androidx.compose.ui.input.key.onPreviewKeyEvent
 import androidx.compose.ui.input.key.type
 import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.isBackPressed
 import androidx.compose.ui.input.pointer.isForwardPressed
 import androidx.compose.ui.input.pointer.isPrimaryPressed
 import androidx.compose.ui.input.pointer.pointerInput
@@ -36,12 +37,15 @@ import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.desktop.web.DesktopWebViewAvailability
+import com.metrolist.desktop.window.LocalTaoBackInput
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.playback.LocalPlaybackKeyFocus
 import com.metrolist.shared.ui.playback.PlaybackKeyFocus
 import com.metrolist.shared.ui.utils.desktopScrollEvent
 import com.metrolist.shared.utils.OsUtil
+import dev.nucleusframework.window.ExperimentalNucleusApi
+import dev.nucleusframework.window.tao.isRepeat
 import java.awt.AWTEvent
 import java.awt.Component
 import java.awt.Dialog
@@ -80,6 +84,7 @@ internal sealed interface ShortcutKeyCode {
     ) : ShortcutKeyCode
 }
 
+@OptIn(ExperimentalNucleusApi::class)
 @Composable
 fun DesktopShortcutLayer(
     isPlaybackBackgroundFocused: () -> Boolean,
@@ -124,6 +129,7 @@ fun DesktopShortcutLayer(
                 }
             }
         }
+    val taoBack = LocalTaoBackInput.current
     val useTaoWayland = WaylandScale.isNativeWaylandActive()
     if (!useTaoWayland) {
         DisposableEffect(Unit) {
@@ -144,17 +150,24 @@ fun DesktopShortcutLayer(
         if (useTaoWayland) {
             // Matches the AWT mouse queue: a primary click leaves keyboard navigation.
             modifier
-                .pointerInput(keyFocus) {
+                .pointerInput(keyFocus, taoBack) {
                     awaitPointerEventScope {
+                        var backHeld = false
                         var forwardHeld = false
                         while (true) {
                             val event = awaitPointerEvent(PointerEventPass.Initial)
-                            // buttons is the held state, so only the transition to held counts as a forward press.
+                            // buttons is the held state, so only the transition to held counts as a press.
+                            val backPressed = event.buttons.isBackPressed && !backHeld
+                            backHeld = event.buttons.isBackPressed
                             val forwardPressed = event.buttons.isForwardPressed && !forwardHeld
                             forwardHeld = event.buttons.isForwardPressed
                             if (event.type != PointerEventType.Press) continue
                             if (event.buttons.isPrimaryPressed) keyFocus.keyboardNavigation = false
-                            // The AWT forward-button handler is not installed on Tao.
+                            // The AWT handlers for these buttons are not installed on Tao.
+                            if (backPressed && taoBack != null) {
+                                event.changes.forEach { it.consume() }
+                                taoBack.goBack()
+                            }
                             if (forwardPressed && !isComposeModalActive()) {
                                 event.changes.forEach { it.consume() }
                                 forward()
@@ -171,6 +184,8 @@ fun DesktopShortcutLayer(
                     val editableInputActive = keyFocus.textInputActive || UiState.isTextInputFocused || UiState.isSearchFocused
                     val modalActive = isComposeModalActive()
                     if (event.key == Key.F5 && modalActive) return@onPreviewKeyEvent false
+                    // AWT drops repeats in ShortcutPressTracker; here a held F5 would restart the load on every repeat.
+                    if (event.key == Key.F5 && event.isRepeat) return@onPreviewKeyEvent true
                     val pairingApprovalPending =
                         DesktopDeviceConnect.manager.state.value.pairingRequests
                             .any { it.requiresApproval }
@@ -279,7 +294,9 @@ private fun installGlobalShortcutDispatcher(
                 if (event is MouseEvent && event.id == MouseEvent.MOUSE_PRESSED && event.button == MouseEvent.BUTTON1) {
                     keyFocus.keyboardNavigation = false
                 }
-                if (event is MouseEvent) {
+                // AWT's LightweightDispatcher assumes every drag has a component, but tray icons don't.
+                if (event is MouseEvent && event.id == MouseEvent.MOUSE_DRAGGED && event.component?.isShowing != true) return
+                if (event is MouseEvent && event.component != null) {
                     val scrollEvent = desktopScrollEvent(event, toolkit.javaClass.name) ?: return
                     if (scrollEvent !== event) {
                         super.dispatchEvent(scrollEvent)
@@ -959,9 +976,11 @@ internal class ShortcutPressTracker {
         action: () -> Boolean,
     ): Boolean {
         if (event.id == AwtKeyEvent.KEY_RELEASED) {
-            return handled.remove(event.keyCode)
+            return handled.remove(event.keyCode) && event.keyCode != AwtKeyEvent.VK_ESCAPE
         }
         if (event.id != AwtKeyEvent.KEY_PRESSED) return false
+        // Compose turns every Escape press into Back, so only the first press of a held key may reach it.
+        if (event.keyCode == AwtKeyEvent.VK_ESCAPE) return !handled.add(event.keyCode)
         if (event.keyCode in handled) return true
         val consumed = action()
         // Layouts can report a physical slash as VK_MINUS, so repeat follows the captured position when known.

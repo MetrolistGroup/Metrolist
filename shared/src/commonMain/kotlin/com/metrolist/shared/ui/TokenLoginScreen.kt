@@ -518,7 +518,7 @@ fun TokenLoginScreen(
                                 Modifier
                                     .fillMaxWidth()
                                     .focusRequester(showTokenFocus)
-                                    .tvFocusHighlight(shape = switchShape)
+                                    .tvFocusHighlight(shape = switchShape, outlined = true)
                                     .toggleable(
                                         value = showToken,
                                         role = Role.Switch,
@@ -658,7 +658,7 @@ private fun TokenLoginTextField(
             Modifier
                 .fillMaxWidth()
                 .semantics { contentDescription = label }
-                .tvFocusHighlight()
+                .tvFocusHighlight(outlined = true)
                 .onFocusChanged {
                     fieldFocused = it.isFocused
                     if (!it.hasFocus) keyboardRequested = false

@@ -4,7 +4,9 @@ import com.metrolist.innertubex.models.response.BrowseResponse
 import com.metrolist.shared.api.YouTubeResponseParser.browseId
 import com.metrolist.shared.api.YouTubeResponseParser.pageTitle
 import com.metrolist.shared.api.YouTubeResponseParser.parseBrowseResponse
+import com.metrolist.shared.api.YouTubeResponseParser.primarySectionList
 import com.metrolist.shared.api.YouTubeResponseParser.runText
+import com.metrolist.shared.api.YouTubeResponseParser.secondarySectionList
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.EpisodeItem
 import com.metrolist.shared.model.PodcastItem
@@ -82,11 +84,13 @@ internal object YouTubePodcastParser {
             }
         }
 
+    /** Returns null when YouTube sends no page, as it does for hidden and deleted podcasts. */
     fun parsePodcast(
         response: BrowseResponse,
         podcastId: String,
         savedEpisodes: List<EpisodeItem>,
-    ): PodcastPage {
+    ): PodcastPage? {
+        if (response.primarySectionList() == null && response.secondarySectionList() == null) return null
         val parsed = parseBrowseResponse(response)
         val header = response.header
         val responsiveHeader =
@@ -146,7 +150,7 @@ internal object YouTubePodcastParser {
                             ?.jsonPrimitive
                             ?.contentOrNull
                     }
-                }?.replace(Regex("=w\\d+-h\\d+.*$"), "=w1000-h1000")
+                }?.withThumbnailSize("w1000-h1000")
         val authorRun =
             headerCandidates.firstNotNullOfOrNull { candidate ->
                 candidate["straplineTextOne"]
