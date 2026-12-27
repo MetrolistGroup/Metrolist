@@ -12,6 +12,7 @@ import androidx.room3.Upsert
 import com.metrolist.shared.constants.AlbumSortType
 import com.metrolist.shared.constants.ArtistSortType
 import com.metrolist.shared.constants.SongSortType
+import com.metrolist.shared.db.LibrarySongArtist
 import com.metrolist.shared.db.REPAIR_SONG_PLAY_TIMES_SQL
 import com.metrolist.shared.db.entities.Album
 import com.metrolist.shared.db.entities.AlbumArtistMap
@@ -230,6 +231,9 @@ interface SongDao {
 
     @Query("DELETE FROM song_artist_map WHERE songId IN (:songIds)")
     suspend fun clearSongArtists(songIds: List<String>)
+
+    @Query("DELETE FROM song_artist_map WHERE artistId IN (:artistIds)")
+    suspend fun clearArtistCredits(artistIds: List<String>)
 
     @Transaction
     @Query(
@@ -498,6 +502,38 @@ interface SongDao {
         "SELECT *, (SELECT COUNT(1) FROM song_artist_map JOIN song ON song_artist_map.songId = song.id WHERE artistId = artist.id AND song.inLibrary IS NOT NULL) AS songCount FROM artist WHERE id = :id",
     )
     fun artist(id: String): Flow<Artist?>
+
+    // SQLite takes the bare thumbnail column from the row that supplies MIN(inLibrary). "unknown" is a legacy placeholder credit.
+    @Query(
+        """
+        SELECT artist.*, saved.songCount, saved.firstSongAddedAt, saved.songThumbnailUrl,
+               (SELECT SUM(song.totalPlayTime)
+                FROM song_artist_map
+                         JOIN song ON song_artist_map.songId = song.id
+                WHERE artistId = artist.id) AS timeListened
+        FROM artist
+                 JOIN (SELECT map.artistId AS artistId,
+                              COUNT(1) AS songCount,
+                              MIN(song.inLibrary) AS firstSongAddedAt,
+                              song.thumbnailUrl AS songThumbnailUrl
+                       FROM song
+                                JOIN song_artist_map AS map ON map.songId = song.id
+                       WHERE song.inLibrary IS NOT NULL AND song.isEpisode = 0
+                       GROUP BY map.artistId) AS saved ON saved.artistId = artist.id
+        WHERE artist.id != 'unknown' AND TRIM(artist.name) != ''
+        ORDER BY artist.rowid
+        """,
+    )
+    suspend fun librarySongArtists(): List<LibrarySongArtist>
+
+    @Query("SELECT * FROM artist WHERE id LIKE 'LA%' OR id LIKE 'LH:%'")
+    suspend fun unlinkedArtists(): List<ArtistEntity>
+
+    @Transaction
+    @Query(
+        "SELECT * FROM song WHERE id IN (SELECT songId FROM song_artist_map WHERE artistId IN (:artistIds)) ORDER BY rowid",
+    )
+    suspend fun songsByArtistIds(artistIds: List<String>): List<Song>
 
     @Query("SELECT EXISTS(SELECT 1 FROM artist WHERE id = :id AND bookmarkedAt IS NOT NULL)")
     fun isArtistBookmarked(id: String): Flow<Boolean>

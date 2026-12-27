@@ -290,6 +290,7 @@ internal fun MobileLibrary(
                 text = libraryContentText(),
                 items = uiState.items,
                 albumItems = uiState.albums,
+                artistItems = uiState.artists,
                 downloadedItems = uiState.downloadedSongs,
                 downloadedAlbums = uiState.downloadedAlbums,
                 downloadedCollectionSongIds = uiState.downloadedCollectionSongIds,

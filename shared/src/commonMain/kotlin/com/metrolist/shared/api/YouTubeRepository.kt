@@ -49,6 +49,7 @@ import com.metrolist.shared.auth.saveMusicMembership
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.OfflineSongAvailability
 import com.metrolist.shared.db.cachedRemotePlaylistSections
+import com.metrolist.shared.db.entities.ArtistEntity
 import com.metrolist.shared.db.entities.toSongItem
 import com.metrolist.shared.db.isAvailableOffline
 import com.metrolist.shared.db.loadCachedAlbum
@@ -856,7 +857,7 @@ class YouTubeRepository(
 
     suspend fun getArtist(channelId: String): ArtistPageResult {
         val requestSession = innerTube.sessionSnapshot()
-        if (!PlaybackNetworkStateStore.current.connected) return offlineArtist(channelId)
+        if (!PlaybackNetworkStateStore.current.connected || ArtistEntity.isUnlinkedId(channelId)) return offlineArtist(channelId)
         var failureStage = "artist_browse"
         var httpStatus: Int? = null
         return try {
@@ -891,10 +892,18 @@ class YouTubeRepository(
         onFailure: suspend () -> Unit = {},
     ): List<SongItem> =
         try {
-            loadArtistSongs(page ?: getArtist(channelId)) { browseId, params ->
-                val result = getAllBrowseItems(browseId, params)
-                check(result.complete) { "Artist songs pagination ended before the final page" }
-                result.items
+            val artistPage = page ?: getArtist(channelId)
+            if (ArtistEntity.isUnlinkedId(channelId)) {
+                // These pages list stored songs only, including the videos that loadArtistSongs drops.
+                artistPage.sections.values
+                    .flatten()
+                    .filterIsInstance<SongItem>()
+            } else {
+                loadArtistSongs(artistPage) { browseId, params ->
+                    val result = getAllBrowseItems(browseId, params)
+                    check(result.complete) { "Artist songs pagination ended before the final page" }
+                    result.items
+                }
             }
         } catch (e: CancellationException) {
             throw e
@@ -2970,6 +2979,11 @@ class YouTubeRepository(
 
     suspend fun startArtistRadio(channelId: String): List<SongItem> {
         return try {
+            if (ArtistEntity.isUnlinkedId(channelId)) {
+                // Without a channel there is no artist radio, so start from one of the stored songs.
+                val seed = getArtistSongs(channelId).firstOrNull { !it.isUnavailable && !it.isLocal } ?: return emptyList()
+                return startRadio(seed.id)
+            }
             val session = innerTube.sessionSnapshot()
             val artistResponse =
                 innerTube

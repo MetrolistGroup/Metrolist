@@ -16,6 +16,7 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
+import com.metrolist.shared.db.entities.ArtistEntity
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_download
 import com.metrolist.shared.generated.resources.action_like
@@ -519,6 +520,7 @@ fun artistMediaMenuModel(
     val editArtistLabel = stringResource(Res.string.edit_artist)
     val unsubscribeLabel = stringResource(Res.string.unsubscribe)
     val subscribeLabel = stringResource(Res.string.subscribe)
+    val hasChannel = !ArtistEntity.isUnlinkedId(artist.id)
 
     return MediaMenuModel(
         title = artist.displayTitle,
@@ -529,7 +531,7 @@ fun artistMediaMenuModel(
         fallbackIcon = MetrolistIcons.Outlined.AccountCircle,
         artistId = artist.id,
         description = artist.description,
-        primaryActions = primaryActions(onDismiss, onPlay, onShuffle, onShare),
+        primaryActions = primaryActions(onDismiss, onPlay, onShuffle, onShare.takeIf { hasChannel }),
         actionGroups =
             listOf(
                 queueActions(onDismiss, onPlayNext, onAddToQueue),
@@ -545,7 +547,7 @@ fun artistMediaMenuModel(
                         )
                     },
                     PlayerMenuAction(MetrolistIcons.Outlined.Edit, editArtistLabel, onClick = { editingAlias = true }),
-                    onToggleSubscription?.let {
+                    onToggleSubscription?.takeIf { hasChannel }?.let {
                         action(
                             if (isSubscribed == true) MetrolistIcons.Outlined.NotificationsNone else MetrolistIcons.Outlined.AddAlert,
                             if (isSubscribed == true) unsubscribeLabel else subscribeLabel,

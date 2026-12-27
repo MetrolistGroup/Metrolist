@@ -234,6 +234,7 @@ fun LibraryScreen(
                 text = libraryContentText(),
                 items = items,
                 albumItems = LibraryContentState.libraryAlbums,
+                artistItems = LibraryContentState.libraryArtists,
                 downloadedItems = LibraryContentState.downloadedSongs,
                 downloadedAlbums = LibraryContentState.downloadedAlbums,
                 downloadedCollectionSongIds = LibraryContentState.downloadedCollectionSongIds,

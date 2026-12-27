@@ -121,6 +121,7 @@ import androidx.compose.ui.unit.sp
 import com.metrolist.shared.constants.CarouselItemCornerRadius
 import com.metrolist.shared.constants.CarouselItemSize
 import com.metrolist.shared.constants.CarouselItemSpacing
+import com.metrolist.shared.db.entities.ArtistEntity
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.artist_about_title
@@ -308,7 +309,7 @@ fun ArtistScreen(
                 headerWindowInsets = headerWindowInsets,
                 isSubscribed = isSubscribed,
                 subscribeSuccessCount = subscribeSuccessCount,
-                showSubscribe = showSubscribe,
+                showSubscribe = showSubscribe && !ArtistEntity.isUnlinkedId(artistId),
                 onSubscribeClick = onSubscribeClick,
                 onUnblockClick = onUnblockClick,
                 description = description,
