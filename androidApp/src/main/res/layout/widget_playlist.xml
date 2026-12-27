@@ -84,6 +84,34 @@
                     android:orientation="horizontal">
 
                     <FrameLayout
+                        android:id="@+id/widget_playlist_shuffle_container"
+                        android:layout_width="40dp"
+                        android:layout_height="40dp"
+                        android:layout_marginEnd="4dp"
+                        android:clickable="true"
+                        android:contentDescription="@string/shuffle"
+                        android:focusable="true">
+
+                        <ImageView
+                            android:id="@+id/widget_playlist_shuffle_bg"
+                            android:layout_width="match_parent"
+                            android:layout_height="match_parent"
+                            android:importantForAccessibility="no"
+                            android:scaleType="fitCenter"
+                            android:src="@drawable/widget_circle_bg"
+                            android:tint="@color/widget_secondary_container" />
+
+                        <ImageView
+                            android:id="@+id/widget_playlist_shuffle_icon"
+                            android:layout_width="20dp"
+                            android:layout_height="20dp"
+                            android:layout_gravity="center"
+                            android:importantForAccessibility="no"
+                            android:src="@drawable/shuffle"
+                            android:tint="@color/widget_on_secondary_container" />
+                    </FrameLayout>
+
+                    <FrameLayout
                         android:id="@+id/widget_playlist_prev_container"
                         android:layout_width="40dp"
                         android:layout_height="40dp"

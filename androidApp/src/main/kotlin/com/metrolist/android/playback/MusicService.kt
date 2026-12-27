@@ -3471,6 +3471,7 @@ class MusicService :
             controls =
                 WidgetControls(
                     canPlayPause = !AndroidListenTogetherManager.isGuestPlaybackLocked,
+                    isShuffled = player.isShuffleEnabled,
                     canPrevious =
                         currentSong != null &&
                             canSkipToPrevious(

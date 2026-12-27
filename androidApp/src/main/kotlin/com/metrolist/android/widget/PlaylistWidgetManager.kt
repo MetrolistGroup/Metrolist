@@ -266,6 +266,16 @@ class PlaylistWidgetManager(
             R.id.widget_playlist_play_pause,
             if (controls.playbackRequested) R.drawable.ic_widget_pause else R.drawable.ic_widget_play,
         )
+        views.setWidgetTint(context, R.id.widget_playlist_shuffle_bg, schemes) {
+            if (controls.isShuffled) it.primary else it.secondaryContainer
+        }
+        views.setWidgetTint(context, R.id.widget_playlist_shuffle_icon, schemes) {
+            if (controls.isShuffled) it.onPrimary else it.onSecondaryContainer
+        }
+        views.setContentDescription(
+            R.id.widget_playlist_shuffle_container,
+            context.getString(if (controls.isShuffled) R.string.shuffle_on else R.string.shuffle_off),
+        )
         views.setImageViewResource(
             R.id.widget_playlist_like_button,
             if (isLiked) R.drawable.ic_widget_heart_nav else R.drawable.ic_widget_heart_outline_nav,
@@ -302,6 +312,10 @@ class PlaylistWidgetManager(
             getMusicWidgetIntent(MusicWidgetReceiver.ACTION_PLAY_PAUSE, 502),
         )
         views.setOnClickPendingIntent(R.id.widget_playlist_next_container, getMusicWidgetIntent(MusicWidgetReceiver.ACTION_NEXT, 503))
+        views.setOnClickPendingIntent(
+            R.id.widget_playlist_shuffle_container,
+            getMusicWidgetIntent(MusicWidgetReceiver.ACTION_SHUFFLE, 506),
+        )
         views.setOnClickPendingIntent(R.id.widget_playlist_like_container, getMusicWidgetIntent(MusicWidgetReceiver.ACTION_LIKE, 504))
         views.setContentDescription(
             R.id.widget_playlist_play_pause_container,

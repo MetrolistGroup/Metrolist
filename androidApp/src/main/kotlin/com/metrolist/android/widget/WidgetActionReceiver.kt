@@ -35,6 +35,7 @@ class WidgetActionReceiver : BroadcastReceiver() {
                 MusicWidgetReceiver.ACTION_LIKE,
                 MusicWidgetReceiver.ACTION_NEXT,
                 MusicWidgetReceiver.ACTION_PREVIOUS,
+                MusicWidgetReceiver.ACTION_SHUFFLE,
                 MusicWidgetReceiver.ACTION_UPDATE_WIDGET,
                 PlaylistWidgetReceiver.ACTION_PLAY_TARGET,
                 -> intent.action
@@ -99,20 +100,36 @@ class WidgetActionReceiver : BroadcastReceiver() {
                         connection.currentSong.value?.let(SongLikeState::toggleLike)
                     }
 
+                    MusicWidgetReceiver.ACTION_SHUFFLE -> {
+                        connection.awaitConnected()
+                        connection.toggleShuffle()
+                    }
+
                     PlaylistWidgetReceiver.ACTION_PLAY_TARGET -> {
                         val id = intent.getStringExtra(PlaylistWidgetReceiver.EXTRA_TARGET_ID) ?: return@launchAsync
                         val title = intent.getStringExtra(PlaylistWidgetReceiver.EXTRA_TARGET_TITLE)
                         val type =
                             intent.getStringExtra(PlaylistWidgetReceiver.EXTRA_TARGET_TYPE)
+                        // The widget's shuffle button decides how its playlists start.
+                        connection.awaitConnected()
+                        val shuffle = connection.shuffleModeEnabled.value
                         if (type == PlaylistWidgetReceiver.TARGET_TYPE_ONLINE && BuiltinPlaylist.fromId(id) == null) {
-                            connection.playPlaylist(id, title.orEmpty())
+                            connection.playPlaylist(id, title.orEmpty(), shuffle = shuffle)
                         } else {
                             val songs =
                                 withContext(Dispatchers.IO) {
                                     val database = GlobalContext.get().get<MusicDatabase>()
                                     database.widgetTargetSongs(type, id, title) { loadOrderedCachedSongs(database) }
                                 }
-                            if (songs.isNotEmpty()) connection.playQueue(songs, queueTitle = title, finite = true)
+                            if (songs.isNotEmpty()) {
+                                connection.playQueue(
+                                    songs,
+                                    startIndex = if (shuffle) songs.indices.random() else 0,
+                                    queueTitle = title,
+                                    finite = true,
+                                    shuffleModeEnabled = shuffle,
+                                )
+                            }
                         }
                     }
                 }
