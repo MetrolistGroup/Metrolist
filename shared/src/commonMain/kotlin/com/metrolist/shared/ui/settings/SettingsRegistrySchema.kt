@@ -11,6 +11,7 @@
 
 package com.metrolist.shared.ui.settings
 
+import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -27,6 +28,8 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.LocalIsTv
+import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.isCrashReportingAvailable
 
 enum class SettingsPlatform {
@@ -469,7 +472,9 @@ class SettingsGroupRegistryBuilder internal constructor(
         title: String,
         description: String,
     ) = custom(id, title, description) {
-        Column(Modifier.fillMaxWidth().padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        // A remote scrolls only by moving focus, so on TV the text needs to take it.
+        val focus = if (LocalIsTv.current) Modifier.tvFocusHighlight(MaterialTheme.shapes.medium).focusable() else Modifier
+        Column(Modifier.fillMaxWidth().then(focus).padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(title, style = MaterialTheme.typography.bodyLarge)
             Text(
                 description,
