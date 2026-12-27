@@ -784,7 +784,7 @@ object PlayerState {
                 if (reportingChanged) Logger.i(REPORTING_TAG, "platform reporting enabled=$enabled")
                 player.setExternalReportingEnabled(enabled)
                 val song = player.currentSong.value
-                scrobbleManager.setReportingEnabled(enabled, song, player.isPlaying.value, session)
+                scrobbleManager.setReportingEnabled(enabled, song, player.isAudible, session)
                 if (!enabled) {
                     if (reportingChanged) DiscordRpcManager.clear()
                 } else {
@@ -922,7 +922,7 @@ object PlayerState {
                     player.fadingOutSongId.value?.takeIf { it == song.id }?.let {
                         player.fadingOutPlayedSampler(it)?.let { playedMs -> scrobbleManager.detachFadingOutSession(it, playedMs) }
                     }
-                    scrobbleManager.onPlayerStateChanged(player.isPlaying.value, song, newPlayback = true)
+                    scrobbleManager.onPlayerStateChanged(player.isAudible, song, newPlayback = true)
                 }
                 updateCurrentTrack(song, startArtworkFetch = true)
                 if (!resource.hasVideo) attachBackgroundVideoResource(song, playbackTransitionGeneration)
@@ -2195,8 +2195,8 @@ object PlayerState {
                 if (!castState.isConnected) {
                     handledEndGeneration = null
                     castTimerVolume.setGain(castState, 1f)
-                    // The local isPlaying collector ignores changes while casting, so resync history from the local player.
-                    if (disconnected) history.onPlayingChanged(player.isPlaying.value)
+                    // The local audible collector ignores changes while casting, so resync history from the local player.
+                    if (disconnected) history.onPlayingChanged(player.isAudible)
                 }
                 if (castState.isConnected) {
                     isPlaying = castState.isPlaying
@@ -2273,12 +2273,14 @@ object PlayerState {
             player.isPlaying.collectLatest {
                 if (castManager.state.value.isConnected) return@collectLatest
                 isPlaying = it
-                history.onPlayingChanged(it)
                 if (it) video.resume() else video.pause()
                 DiscordRpcState.updateDiscordRpc()
                 persistPlaybackState()
                 if (it) rearmPendingExplicitRadioBootstrap()
             }
+        }
+        scope.launch {
+            player.audibleChanges.collect { if (!castManager.state.value.isConnected) history.onPlayingChanged(it) }
         }
         scope.launch {
             PlaybackNetworkStateStore.state
@@ -2397,15 +2399,21 @@ object PlayerState {
             }
         }
         scope.launch {
-            combine(player.isPlaying, player.currentSong) { playing, song ->
-                playing to song
-            }.collectLatest { (playing, song) ->
+            combine(player.audibleChanges, player.currentSong) { audible, song ->
+                audible to song
+            }.collectLatest { (audible, song) ->
                 if (externalReportingEnabled) {
                     player.fadingOutSongId.value?.takeIf { it != song?.id }?.let {
                         player.fadingOutPlayedSampler(it)?.let { playedMs -> scrobbleManager.detachFadingOutSession(it, playedMs) }
                     }
-                    scrobbleManager.onPlayerStateChanged(playing, song)
+                    scrobbleManager.onPlayerStateChanged(audible, song)
                 }
+            }
+        }
+        scope.launch {
+            combine(player.isPlaying, player.currentSong) { playing, song ->
+                playing to song
+            }.collectLatest { (playing, song) ->
                 if (playing && song != null) {
                     player.currentPlaybackResource.value
                         ?.takeIf { it.videoId == song.id }
@@ -3029,7 +3037,7 @@ object PlayerState {
         scrobbleManager.setReportingEnabled(
             externalReportingEnabled,
             track,
-            player.isPlaying.value,
+            player.isAudible,
             state.scrobbleSession,
         )
         if (!deviceConnect.isFollowing) {
@@ -5613,7 +5621,7 @@ object PlayerState {
 
     // The local player stays paused while a Cast receiver plays.
     private fun isPlaybackActive(): Boolean =
-        castManager.state.value.let { cast -> if (cast.isConnected) cast.isActivelyPlaying else player.isPlaying.value }
+        castManager.state.value.let { cast -> if (cast.isConnected) cast.isActivelyPlaying else player.isAudible }
 
     private fun isSongBlocked(songId: String): Boolean = BlockedContent.isSongBlocked(songId)
 

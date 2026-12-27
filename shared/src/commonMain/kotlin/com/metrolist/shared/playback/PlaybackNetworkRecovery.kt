@@ -100,7 +100,7 @@ object PlaybackNetworkRecovery {
                     }
                     val position = positionMs()
                     val sinceLastCheckMs = (now - previousTime).coerceAtMost(MAX_CHECK_GAP_MS)
-                    // A stalled desktop clock swings between its measured and estimated position, so only a position past the
+                    // A stalling desktop clock steps back from its estimated to its measured position, so only a position past the
                     // furthest one is progress. A larger step back is a seek.
                     val moved = position > furthestPosition || position < furthestPosition - POSITION_JITTER_MS
                     stalledMs = if (!wantsPlayback() || moved) 0L else stalledMs + sinceLastCheckMs
