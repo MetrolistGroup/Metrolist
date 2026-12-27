@@ -908,7 +908,9 @@ fun PlaylistContent(
         ) {
             ScrollingJumpButton(
                 state = jumpState,
-                visible = !isTv && !isSearchOpen && !selectionActive && !reorderMode && displayedSongs.isNotEmpty(),
+                visible =
+                    !isTv && !isSearchOpen && !selectionActive && !reorderMode && displayedSongs.isNotEmpty() &&
+                        !(hasMoreSongs && jumpState.direction == ScrollJumpDirection.Bottom),
                 onClick = {
                     val targetIndex =
                         when (jumpState.direction) {

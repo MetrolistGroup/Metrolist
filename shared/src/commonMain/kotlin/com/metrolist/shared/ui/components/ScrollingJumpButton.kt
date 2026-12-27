@@ -45,6 +45,7 @@ data class ScrollingJumpState(
 private data class JumpScrollPosition(
     val index: Int,
     val offset: Int,
+    val firstVisibleItemKey: Any?,
     val atTop: Boolean,
     val atBottom: Boolean,
     val isLongList: Boolean,
@@ -62,7 +63,9 @@ private class JumpScrollTracker(
         val before = previous ?: position
         previous = position
         val delta =
-            if (position.index == before.index) {
+            if (position.index == before.index ||
+                (position.firstVisibleItemKey != null && position.firstVisibleItemKey == before.firstVisibleItemKey)
+            ) {
                 (position.offset - before.offset).toFloat()
             } else {
                 (position.index - before.index) * threshold
@@ -115,6 +118,7 @@ fun rememberScrollingJumpState(listState: LazyListState): ScrollingJumpState {
             JumpScrollPosition(
                 index = listState.firstVisibleItemIndex,
                 offset = listState.firstVisibleItemScrollOffset,
+                firstVisibleItemKey = info.visibleItemsInfo.firstOrNull()?.key,
                 atTop = !listState.canScrollBackward,
                 atBottom = !listState.canScrollForward,
                 isLongList = isLongList,
