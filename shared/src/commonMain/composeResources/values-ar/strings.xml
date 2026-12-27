@@ -892,6 +892,14 @@
     <string name="updates_notifications">إشعارات التحديث</string>
     <string name="updates_nightly_builds">إصدارات ليلية</string>
     <string name="updates_nightly_builds_desc">احصل على بناء جديد بعد كل تغيير. قد تكون الإصدارات الليلية غير مستقرّة.</string>
+    <string name="updates_share_app">مشاركة التطبيق</string>
+    <string name="updates_share_apk">مشاركة APK التطبيق</string>
+    <string name="updates_share_apk_error">تعذّر تجهيز APK التطبيق للمشاركة.</string>
+    <string name="updates_changelogs">سجلات التغييرات</string>
+    <string name="updates_last_check">آخر تحقّق ناجح للتحديث</string>
+    <string name="updates_pending_title">تحديث معلّق</string>
+    <string name="updates_installing_title">تثبيت التحديث</string>
+    <string name="updates_installing_description">تنزيل التحديث وتثبيته</string>
     <string name="updates_installing_prompt_description">أكّد مطالبة تحديث النظام إن ظهرت. سيُغلق Metrolist لفترة وجيزة أثناء تطبيق Android للتحديث.</string>
     <string name="updates_install_prompt_notification_title">التحديث جاهز للتثبيت</string>
     <string name="updates_install_prompt_notification_text">اضغط لتأكيد مطالبة تحديث Android</string>
@@ -903,14 +911,76 @@
     <string name="updates_install_status_incompatible">ملف APK هذا غير متوافق مع جهازك.</string>
     <string name="updates_install_status_invalid">ملف APK المنزّل غير صالح أو تالف.</string>
     <string name="updates_install_status_storage">لا توجد مساحة تخزين كافية لتثبيت التحديث.</string>
+    <string name="updates_version">إصدار Metrolist</string>
+    <string name="updates_size">حجم التحديث</string>
+    <string name="updates_date">التاريخ</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
+    <string name="updates_changelog">سجل التغييرات</string>
+    <string name="updates_install">تثبيت</string>
+    <string name="updates_retry">حاول مرة أخرى</string>
     <string name="updates_force_install">التثبيت على أي حال</string>
+    <string name="updates_available_title">يتوفّر Metrolist %1$s</string>
+    <string name="updates_available_message">اضغط تحديث لتنزيل التحديث والانتقال إلى مثبّت Android.</string>
+    <string name="updates_changelog_preview">الجديد</string>
+    <string name="updates_pending_parenthetical">(التحديث معلّق)</string>
+    <string name="update_pending">تحديث معلّق</string>
+    <string name="updates_action">تحديث</string>
+    <string name="updates_notification_title">Metrolist %1$s جاهز</string>
+    <string name="updates_notification_text">اضغط للتنزيل والتثبيت</string>
+    <string name="updates_channel_name">تحديثات التطبيق</string>
+    <string name="updates_channel_description">إشعارات حول إصدارات Metrolist الجديدة</string>
+    <string name="updates_download_failed">تعذّر تنزيل التحديث.</string>
+    <string name="updates_digest_failed">التحديث المنزّل لا يطابق بصمة GitHub.</string>
+    <string name="updates_installer_failed">مثبّت حزم Android غير متاح أو تثبيت التطبيقات مقيّد على هذا الجهاز.</string>
+    <string name="updates_release_unavailable">هذا الإصدار لا يتضمّن APK متوافقًا.</string>
+    <string name="updates_release_notes_title">الجديد في Metrolist %1$s</string>
     <!-- Device Connect (LAN P2P, Spotify Connect-like) -->
+    <string name="device_connect_title">Device Connect</string>
+    <string name="device_connect_summary">اقرن أجهزة موثوقة على شبكتك المحلية. الاتصالات مشفّرة.</string>
+    <string name="device_connect_beta">تجريبي</string>
+    <string name="device_connect_enable">تفعيل</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <string name="device_connect_signed_out_pairing">أنت مسجّل الخروج. قارن رمز الاقتران على الجهازين قبل الموافقة.</string>
+    <string name="copy_logs">نسخ السجلات</string>
+    <string name="device_connect_name_label">اسم الجهاز</string>
+    <string name="device_connect_name_hint">كيف يظهر هذا الجهاز للآخرين على شبكتك</string>
+    <string name="device_connect_no_devices">لم يُعثر على أجهزة على الشبكة بعد.</string>
     <!-- Retained for translation catalog compatibility; no longer referenced by Device Connect. -->
+    <string name="device_connect_rescan">إعادة الفحص</string>
+    <string name="device_connect_account_mismatch">حساب مختلف</string>
+    <string name="device_connect_account_unresolved">هوية الحساب غير متاحة. سجّل الدخول مجددًا على الجهازين واختر قناة يوتيوب نفسها.</string>
+    <string name="device_connect_permission_needed">إذن الشبكة المحلية مطلوب للعثور على الأجهزة والاتصال بها.</string>
+    <string name="device_connect_grant_permission">منح الإذن</string>
+    <string name="device_connect_pair">اقتران</string>
+    <string name="device_connect_paired">مقترن</string>
+    <string name="device_connect_pairing">جارٍ الاقتران…</string>
+    <string name="device_connect_waiting_approval">بانتظار الموافقة…</string>
+    <string name="device_connect_pair_title">الاقتران مع %1$s؟</string>
+    <string name="device_connect_pair_same_account_message">يستخدم %1$s الحساب نفسه. هل توافق على هذا الجهاز؟</string>
+    <string name="device_connect_pair_code_message">تأكّد من مطابقة هذا الرمز على %1$s، ثم وافق على الجهازين.</string>
+    <string name="device_connect_pair_code_accessibility">رمز الاقتران: %1$s</string>
+    <string name="device_connect_waiting_peer">بانتظار الجهاز الآخر…</string>
+    <string name="device_connect_forget">نسيان</string>
+    <string name="device_connect_forget_message">يجب اقتران هذا الجهاز مرة أخرى قبل إعادة الاتصال.</string>
+    <string name="device_connect_offline">دون اتصال</string>
+    <string name="device_connect_device_type_android_phone">هاتف Android</string>
+    <string name="device_connect_device_type_desktop">سطح المكتب</string>
+    <string name="device_connect_device_type_android_auto">Android Auto</string>
+    <string name="device_connect_device_type_wear_os">Wear OS</string>
+    <string name="device_connect_device_type_ios">iOS</string>
+    <string name="device_connect_device_type_unknown">جهاز غير معروف</string>
+    <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
+    <string name="device_connect_picker_title">الاتصال بجهاز</string>
+    <string name="device_connect_available">متاح</string>
+    <string name="device_connect_server_port_label">منفذ خادم ثابت</string>
+    <string name="device_connect_server_port_hint">أدخل من 1024 إلى 65535 أو 0 للتلقائي.</string>
+    <string name="device_connect_server_port_auto">تلقائي (عشوائي)</string>
+    <string name="device_connect_server_port_auto_active">تلقائي (%1$d)</string>
     <!-- Crash report -->
     <!-- Side Menu -->
+    <string name="side_menu_welcome">مرحبًا بك في Metrolist</string>
     <!-- Android UI strings -->
+    <string name="action_cannot_be_undone">لا يمكن التراجع عن هذا الإجراء.</string>
     <string name="add_to_favorites">إضافة إلى المفضلة</string>
     <string name="openrouter_auth_instruction">ألصق رمز التفويض الذي يعرضه OpenRouter في متصفحك.</string>
     <string name="openrouter_auth_code">رمز التفويض</string>
