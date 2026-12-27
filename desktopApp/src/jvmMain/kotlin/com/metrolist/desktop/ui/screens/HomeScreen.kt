@@ -60,6 +60,7 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.components.DesktopHorizontalScrollControls
 import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
@@ -152,7 +153,7 @@ fun HomeScreen() {
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(top = MdSpacing.sm, bottom = 32.dp),
             header = { horizontalShelves ->
-                if (uiState.chips.isNotEmpty()) {
+                if (uiState.chips.isNotEmpty() && (!Settings.shared.hideHomeGenreChips || uiState.selectedChip != null)) {
                     item(key = "chips") {
                         val scrollState = rememberScrollState()
                         Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {

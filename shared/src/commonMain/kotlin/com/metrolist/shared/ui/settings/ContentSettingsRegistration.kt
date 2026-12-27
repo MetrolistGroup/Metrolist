@@ -269,6 +269,14 @@ internal fun SettingsUiRegistryBuilder.registerContentSettings(host: SharedSetti
             ) {
                 settings.hidePlaylistRecommendations = it
             }
+            switch(
+                id = "hideHomeGenreChips",
+                title = stringResource(Res.string.hide_home_genre_chips),
+                description = stringResource(Res.string.hide_home_genre_chips_desc),
+                checked = settings.hideHomeGenreChips,
+            ) {
+                settings.hideHomeGenreChips = it
+            }
         }
         val artistIconSourceChoices = host.hostChoices[SettingsHostChoice.ARTIST_ICON_SOURCE].orEmpty()
         val artistBannerSourceChoices = host.hostChoices[SettingsHostChoice.ARTIST_BANNER_SOURCE].orEmpty()

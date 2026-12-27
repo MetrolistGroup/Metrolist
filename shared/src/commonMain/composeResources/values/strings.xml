@@ -1757,6 +1757,10 @@
     <string name="hide_playlist_recommendations">Hide playlist recommendations</string>
     <!-- Translators: Supporting text beneath the hide playlist recommendations option in the settings. -->
     <string name="hide_playlist_recommendations_desc">Hide recommended songs shown below playlists</string>
+    <!-- Translators: Imperative action label for hiding the genre and mood chips at the top of Home in the settings. -->
+    <string name="hide_home_genre_chips">Hide genre chips on Home</string>
+    <!-- Translators: Supporting text beneath the hide genre chips option in the settings. -->
+    <string name="hide_home_genre_chips_desc">Hide the row of genre and mood chips at the top of Home</string>
     <!-- Translators: Imperative action label for hide short songs in the settings. -->
     <string name="hide_short_songs">Hide short songs</string>
     <!-- Translators: Supporting text beneath the hide short songs option in the settings. -->
