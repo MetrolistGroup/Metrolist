@@ -7,6 +7,24 @@
     <!-- Bottom navigation -->
     <string name="home">Главная</string>
     <string name="offline_mode">Офлайн-режим</string>
+    <string name="offline_mode_off">Выкл.</string>
+    <string name="offline_mode_wifi_only">Только по Wi-Fi</string>
+    <string name="offline_mode_wifi_only_desc">Metrolist переходит в офлайн-режим при использовании мобильного интернета.</string>
+    <string name="offline_mode_no_internet">Без интернета</string>
+    <string name="offline_mode_no_internet_desc">Воспроизводить только скачанные и кэшированные треки. Устройства в локальной сети остаются доступными.</string>
+    <string name="offline_mode_sign_in">Для входа нужен интернет. Выключите офлайн-режим, чтобы продолжить.</string>
+    <string name="playback_error_offline_mode">Этот трек не сохранён на устройстве. Выключите офлайн-режим, чтобы воспроизвести его.</string>
+    <string name="offline_mode_turn_off">Выключить</string>
+    <string name="offline_lyrics_download">Скачать тексты песен</string>
+    <string name="offline_lyrics_desc">Сохраните тексты для скачанных и кэшированных песен перед переходом в офлайн-режим.</string>
+    <string name="offline_lyrics_progress">Проверено песен: %1$d из %2$d</string>
+    <plurals name="offline_lyrics_saved">
+        <item quantity="one">Сохранены тексты для %1$d песни</item>
+        <item quantity="few">Сохранены тексты для %1$d песен</item>
+        <item quantity="many">Сохранены тексты для %1$d песен</item>
+        <item quantity="other">Сохранены тексты для %1$d песен</item>
+    </plurals>
+    <string name="offline_lyrics_failed">Не удалось скачать тексты песен. Повторите попытку.</string>
     <string name="songs">Песни</string>
     <string name="artists">Исполнители</string>
     <string name="verified_artists">Подтверждённые исполнители</string>
@@ -56,6 +74,7 @@
     <string name="downloaded_songs">Скачанные треки</string>
     <!-- Button -->
     <string name="retry">Повторить попытку</string>
+    <string name="retry_all">Повторить все</string>
     <string name="shuffle">Перемешать</string>
     <string name="reset">Сбросить</string>
     <string name="settings_reset_to_default">Сбросить по умолчанию</string>
@@ -256,6 +275,9 @@
     <string name="classic_recommendations">Классические рекомендации</string>
     <string name="classic_recommendations_desc">Формировать «Рекомендуем» на основе собственной истории прослушивания и воспроизводить персональную очередь «Далее» от YouTube по порядку, как в Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">Воспроизводить персональную очередь «Далее» от YouTube по порядку, как в Metrolist 13</string>
+    <string name="audio_output_device">Устройство вывода звука</string>
+    <string name="audio_output_system_default">По умолчанию в системе</string>
+    <string name="audio_output_disconnected">%1$s (не подключено)</string>
     <string name="skip_silence">Пропускать тишину</string>
     <string name="audio_normalization">Нормализация аудио</string>
     <string name="auto_skip_next_on_error">Перейти к следующему треку при ошибке</string>
@@ -1352,6 +1374,7 @@
     <string name="theme_mode_light">Светлая</string>
     <string name="tv_sign_in_warning">Страницы авторизации Google могут быть трудными для использования при помощи пульта. Подключите клавиатуру или мышь, если навигация при помощи крестовины не может дойти до поля.</string>
     <string name="unable_to_load_podcast">Не удалось загрузить подкаст</string>
+    <string name="podcast_unavailable_signed_out">YouTube Music не вернул данные этого подкаста. Некоторые подкасты загружаются только после входа в аккаунт.</string>
     <string name="unable_to_update_podcast">Не удалось обновить подкаст</string>
     <string name="unavailable">Недоступно</string>
     <string name="unknown_artist">Неизвестный исполнитель</string>
@@ -1370,6 +1393,7 @@
     <string name="library_sort_updated">Обновленное</string>
     <string name="library_empty">Ваша библиотека пуста</string>
     <string name="library_albums_liked_empty">Нет понравившихся альбомов. Выберите «Библиотека», чтобы увидеть альбомы из вашей библиотеки.</string>
+    <string name="library_artists_subscribed_empty">Нет исполнителей в подписках. Выберите «Библиотека», чтобы увидеть исполнителей из вашей библиотеки.</string>
     <string name="new_playlist">Новый плейлист</string>
     <string name="new_label">Новое</string>
     <string name="sort_options">Параметры сортировки</string>
@@ -1612,6 +1636,15 @@
     <string name="keep_screen_on_both">%1$s + %2$s</string>
     <string name="beta_tag">[БЕТА]</string>
     <string name="crossfade">Кроссфейд</string>
+    <string name="settings_mix_description">Как работает Микс, где его включить и как изменить переход</string>
+    <string name="settings_mix_about">Как работает Микс</string>
+    <string name="settings_mix_about_desc">Микс плавно сводит конец одного трека с началом следующего, как диджей. Он выравнивает биты, если их удаётся совместить. Иначе используется короткий кроссфейд.</string>
+    <string name="settings_mix_turn_on">Как включить</string>
+    <string name="settings_mix_turn_on_desc">Откройте плейлист, выберите «Микс» вверху или в меню плейлиста, затем запустите воспроизведение с этой страницы. У каждого плейлиста свой переключатель.</string>
+    <string name="settings_mix_edit">Как изменить переход</string>
+    <string name="settings_mix_edit_desc">Когда Микс включён, в плейлисте между треками появляется кнопка. На ней написано «%1$s», или «%2$s» после изменений. Нажмите её, чтобы открыть редактор переходов.</string>
+    <string name="settings_mix_skipped">Когда треки не сводятся</string>
+    <string name="settings_mix_skipped_desc">Для работы Микса нужен исходный порядок плейлиста, поэтому он не действует при перемешивании, другой сортировке или воспроизведении результатов поиска. Сведение также не применяется при воспроизведении видео, на прямых трансляциях, для добавленных в очередь или рекомендованных треков, а также в Listen Together.</string>
     <string name="automix_mobile_data">Использовать мобильный интернет для функции «Микс»</string>
     <string name="automix_mobile_data_confirm">Треки, которых нет в кэше, будут скачаны повторно через мобильный интернет.</string>
     <string name="mixing_enable">Микс</string>
@@ -2422,6 +2455,8 @@
     <string name="playback_error_age_restricted">Этот трек имеет возрастные ограничения.</string>
     <string name="playback_error_no_music_video">Не найдена соответствующая версия музыкального клипа.</string>
     <string name="playback_error_network">Не удалось связаться с YouTube для получения данных потока.</string>
+    <string name="playback_error_youtube_blocked">YouTube временно отклоняет запросы из вашей сети. Подождите несколько минут и повторите попытку.</string>
+    <string name="playback_error_youtube_server">YouTube вернул ошибку вместо этого трека. Повторите попытку позже.</string>
     <string name="playback_error_unknown_resolution">Ошибка неизвестного разрешения потока.</string>
     <string name="playback_error_unknown">Неизвестная ошибка воспроизведения.</string>
     <string name="playback_error_track_not_found">Запрошенный трек не найден.</string>
@@ -2824,6 +2859,7 @@
     <string name="recognition_history_save_failed">Не удалось сохранить этот трек в истории распознавания.</string>
     <string name="device_connect_server_failed">Не удалось запустить Device Connect. Проверьте сеть и повторите попытку.</string>
     <string name="device_connect_discovery_failed">Не удалось обнаружить устройства. Проверьте доступ к локальной сети и повторите поиск.</string>
+    <string name="home_offline_mode_empty">В разделе «Главная» пока ничего нельзя воспроизвести офлайн. Скачанные и кэшированные треки находятся в библиотеке.</string>
     <string name="home_offline_empty">Вы не в сети, и содержимое главной страницы не сохранено. Подключитесь к интернету и обновите её, чтобы загрузить рекомендации.</string>
     <string name="home_load_failed">Не удалось загрузить главную страницу. Проверьте соединение и повторите попытку.</string>
     <string name="library_load_failed">Не удалось загрузить библиотеку. Проверьте соединение и повторите попытку.</string>
@@ -2872,6 +2908,7 @@
     <string name="music_link_failed">Не удалось открыть эту ссылку Spotify или Apple Music. Проверьте ссылку и подключение к сети, затем повторите попытку.</string>
     <string name="youtube_request_failed">Не удалось загрузить контент из YouTube Music. Повторите попытку.</string>
     <string name="youtube_request_failed_http">YouTube Music не удалось выполнить запрос (HTTP %1$d). Повторите попытку позже.</string>
+    <string name="youtube_request_refused_http">YouTube Music отклонил запрос (HTTP %1$d). Возможно, для вашей сети действуют временные ограничения. Подождите несколько минут и повторите попытку.</string>
     <string name="search_load_more_failed">Не удалось загрузить больше результатов.</string>
     <string name="discord_error_activity_rejected">Discord не смог прочитать эту активность. Измените настройки Rich Presence и обновите.</string>
     <string name="discord_error_gateway_configuration">Discord отклонил настройки подключения. Обновите Metrolist перед повторной попыткой.</string>
@@ -3028,6 +3065,9 @@
     <string name="lyrics_editor_revert">Вернуться к тексту из источника</string>
     <string name="lyrics_editor_revert_message">Удалить ваш текст и черновик для этой песни? В этом случае вернётся текст из источника.</string>
     <string name="lyrics_editor_export">Экспортировать/скопировать как MLX JSON</string>
+    <string name="lyrics_editor_import">Импортировать TTML, LRC или JSON</string>
+    <string name="lyrics_editor_import_error">Не удалось импортировать этот текст песни. Используйте TTML, LRC или MLX v2 JSON.</string>
+    <string name="lyrics_editor_import_paste">Или вставьте текст</string>
     <string name="lyrics_editor_invalid_timestamp">Неверная метка времени в строке %1$d. Используйте формат [mm:ss.cc]. Ваш черновик сохранён до исправления ошибки.</string>
     <string name="lyrics_editor_save_error">Не удалось сохранить текст песни. Повторите попытку, прежде чем выйти из редактора.</string>
     <string name="lyrics_editor_limit_error">Этот текст превышает допустимый размер. Ваш черновик сохранен. Сократите его перед экспортом или синхронизацией.</string>
@@ -3151,6 +3191,7 @@
     <string name="discord_time_left">Осталось %1$s</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <string name="discord_example_playlist_name">В дорогу</string>
     <string name="wrapped">Metrolist Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">Всё началось с музыки.</string>
