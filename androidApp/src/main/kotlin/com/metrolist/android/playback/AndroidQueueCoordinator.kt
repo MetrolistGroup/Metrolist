@@ -14,6 +14,7 @@ import com.metrolist.shared.cast.forQueueEntry
 import com.metrolist.shared.deviceconnect.DcPlaybackAction
 import com.metrolist.shared.deviceconnect.DcPlaybackCommand
 import com.metrolist.shared.deviceconnect.DcRepeatMode
+import com.metrolist.shared.model.QueuePlaylist
 import com.metrolist.shared.model.RadioQueueChip
 import com.metrolist.shared.model.RadioQueuePage
 import com.metrolist.shared.model.RadioRecommendationHistory
@@ -100,9 +101,8 @@ internal class AndroidQueueCoordinator(
     private var radioQueueParams: String? = null
     private var isRadioQueue = false
 
-    @Volatile
-    private var isExplicitRadioQueue = false
-    val explicitRadioQueue: Boolean get() = isExplicitRadioQueue
+    private val explicitRadioQueueState = MutableStateFlow(false)
+    val explicitRadioQueue: StateFlow<Boolean> = explicitRadioQueueState.asStateFlow()
     private val queuedSongIds = linkedSetOf<String>()
     private val recommendationHistory = RadioRecommendationHistory()
     private val queueSessionLock = Any()
@@ -131,7 +131,7 @@ internal class AndroidQueueCoordinator(
             _playlistPage.value = value
         }
     private var playlistPageJob: Job? = null
-    private var continuationPlaylistId: String? = null
+    private var continuationPlaylist: QueuePlaylist? = null
     private var playlistSkipJob: Job? = null
     private var playlistSkipEntryKey: Long? = null
     private var lastAutoLoadedSongId: String? = null
@@ -222,7 +222,7 @@ internal class AndroidQueueCoordinator(
                     recommendationSeedSongId?.let { seed ->
                         pendingRadioBootstrapSeedId = seed
                         isRadioQueue = true
-                        isExplicitRadioQueue = true
+                        explicitRadioQueueState.value = true
                         isFiniteQueue = false
                         _repeatMode.value = Player.REPEAT_MODE_OFF
                     }
@@ -269,7 +269,7 @@ internal class AndroidQueueCoordinator(
             radioQueueSeedSongId = recommendationSeedSongId,
             radioQueueFinite = !radioSeedPending && isFiniteQueue,
             radioQueue = isRadioQueue || radioSeedPending,
-            explicitRadioQueue = isExplicitRadioQueue || radioSeedPending,
+            explicitRadioQueue = explicitRadioQueueState.value || radioSeedPending,
             radioQueueBootstrapPending = pendingRadioBootstrapSeedId != null || radioSeedPending,
             queueSessionId = queueSessionId.takeIf { isRadioQueue || radioSeedPending },
             radioQueueChips =
@@ -315,7 +315,7 @@ internal class AndroidQueueCoordinator(
             val restoredPosition = state.currentPosition
             recommendationLockedSessionId = queueSessionId.takeIf { state.recommendationLocked }
             isRadioQueue = state.radioQueue || restoredMix
-            isExplicitRadioQueue = state.explicitRadioQueue ?: false
+            explicitRadioQueueState.value = state.explicitRadioQueue ?: false
             if (
                 state.radioQueueBootstrapPending &&
                 recommendationSeedSongId != null &&
@@ -384,7 +384,7 @@ internal class AndroidQueueCoordinator(
         playlistPageJob = null
         playlistPage = null
         mixingOrigin = null
-        continuationPlaylistId = null
+        continuationPlaylist = null
         autoLoadMoreJob?.cancel()
         autoLoadMoreJob = null
         lastAutoLoadedSongId = null
@@ -394,11 +394,12 @@ internal class AndroidQueueCoordinator(
         queueSessionId = sessionId ?: (queueSessionId + 1)
         recommendationRequestGeneration++
         recommendationSeedSongId = seedSongId
+        // Discord shows a radio queue's title, so clear the flag before another queue's title replaces it.
+        explicitRadioQueueState.value = false
         queueTitleState.value = queueTitle
         queueChipsState.value = emptyList()
         isFiniteQueue = finite
         isRadioQueue = false
-        isExplicitRadioQueue = false
         radioQueueContinuation = null
         pendingRadioExtension = null
         radioQueueExplicitFeed = false
@@ -412,7 +413,7 @@ internal class AndroidQueueCoordinator(
     fun setExplicitRadioQueue(explicitRadio: Boolean) {
         synchronized(queueSessionLock) {
             isRadioQueue = explicitRadio
-            isExplicitRadioQueue = explicitRadio
+            explicitRadioQueueState.value = explicitRadio
         }
     }
 
@@ -450,9 +451,9 @@ internal class AndroidQueueCoordinator(
         synchronized(queueSessionLock) {
             resetQueueSession(seed.id, queueTitle, finite)
             isRadioQueue = radioQueue
-            isExplicitRadioQueue = radioQueue
+            explicitRadioQueueState.value = radioQueue
             this.playlistPage = playlistPage
-            continuationPlaylistId = seed.queuePlaylistId
+            continuationPlaylist = seed.queuePlaylist
             queuedSongIds.addAll(songs.map(SongItem::id))
             replacement()
         }
@@ -603,7 +604,7 @@ internal class AndroidQueueCoordinator(
                         }
                         playlistPage = next
                         val additions = playableQueueSongs(next.songs.drop(previous.songs.size))
-                        appendPlaylistSongs(additions.fromPlaylist(continuationPlaylistId))
+                        appendPlaylistSongs(additions.fromPlaylist(continuationPlaylist))
                     } while (playlistPage?.hasMore == true &&
                         // Shuffle can only mix songs that are already loaded, so it loads the whole playlist.
                         (player.isShuffleEnabled || shouldLoadPlaylistPage(player.currentMediaItemIndex.value, player.songQueue.value.size))
@@ -714,9 +715,9 @@ internal class AndroidQueueCoordinator(
 
     fun bootstrapRecommendations(
         seedSongId: String,
-        allowRepeatMode: Boolean = isExplicitRadioQueue,
+        allowRepeatMode: Boolean = explicitRadioQueueState.value,
     ) {
-        if (isExplicitRadioQueue) pendingRadioBootstrapSeedId = seedSongId
+        if (explicitRadioQueueState.value) pendingRadioBootstrapSeedId = seedSongId
         if (!PlaybackNetworkStateStore.current.connected) return
         if (!canBootstrapRecommendations()) return
         if (AndroidDeviceConnect.manager.remote.isFollowing || AndroidListenTogetherManager.isGuestPlaybackLocked) return
@@ -774,7 +775,7 @@ internal class AndroidQueueCoordinator(
                             Timber.tag(TAG).e("Failed to load Mix recommendations type=%s", e::class.simpleName)
                         }
 
-                        if (!isExplicitRadioQueue || pendingRadioBootstrapSeedId != seedSongId) return@launch
+                        if (!explicitRadioQueueState.value || pendingRadioBootstrapSeedId != seedSongId) return@launch
                         if (attempt == MAX_RADIO_BOOTSTRAP_ATTEMPTS - 1) return@launch
 
                         if (!PlaybackNetworkStateStore.current.connected ||
@@ -876,7 +877,7 @@ internal class AndroidQueueCoordinator(
                         selectedChipId = chip.id,
                         playlistId = chip.playlistId,
                         params = chip.params,
-                        allowRepeatMode = isExplicitRadioQueue,
+                        allowRepeatMode = explicitRadioQueueState.value,
                     )
                 } catch (e: CancellationException) {
                     throw e
@@ -1044,13 +1045,13 @@ internal class AndroidQueueCoordinator(
                     // Repeat All removes generated tracks; allow the same song to refill once repeat is off.
                     lastAutoLoadedSongId = null
                     if (!transitions.hasStartedMix) transitions.cancelNextTrackPreload()
-                    if (!isExplicitRadioQueue) {
+                    if (!explicitRadioQueueState.value) {
                         recommendationBootstrapJob?.cancel()
                     }
                     generatedQueueIndicesToRemoveForRepeat(
                         player.songQueue.value,
                         player.currentMediaItemIndex.value,
-                        preserveAutoMix = isExplicitRadioQueue,
+                        preserveAutoMix = explicitRadioQueueState.value,
                     ).asReversed()
                         .forEach(player::removeQueueItem)
                     queuedSongIds.clear()

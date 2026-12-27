@@ -6,6 +6,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.playback.fromPlaylist
+import com.metrolist.shared.playback.queuePlaylist
 import com.metrolist.shared.ui.playback.PlaybackController
 import kotlinx.coroutines.CancellationException
 
@@ -15,7 +16,8 @@ class MediaMenuPlaybackActions(
     private val withSongs: ((List<SongItem>) -> Unit) -> Unit,
     private val resetArtistShuffle: Boolean = false,
 ) {
-    private fun playableSongs(songs: List<SongItem>) = songs.filterNot { it.isUnavailable }.fromPlaylist((item as? PlaylistItem)?.id)
+    private fun playableSongs(songs: List<SongItem>) =
+        songs.filterNot { it.isUnavailable }.fromPlaylist((item as? PlaylistItem)?.let { queuePlaylist(it.id, it.title) })
 
     fun play() = withSongs { songs -> play(playableSongs(songs), shuffle = false) }
 

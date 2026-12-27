@@ -59,6 +59,7 @@ import com.metrolist.shared.model.indexOfPlaylistOccurrence
 import com.metrolist.shared.model.isReordering
 import com.metrolist.shared.model.presentCollection
 import com.metrolist.shared.model.sortedForLikedPlaylist
+import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.mixingQueueOrigin
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.SavedPlaylistCollectionSorting
@@ -332,7 +333,7 @@ fun StoredPlaylistContent(
                     return@launch
                 }
                 val queue = if (song == null) complete.filterForPlaylistSearch(currentQuery.value) else complete
-                val playable = queue.filterNot { it.isUnavailable }
+                val playable = queue.filterNot { it.isUnavailable }.fromPlaylist(id = null, title = title)
                 if (shuffle) {
                     playback.shuffleQueueAtGeneration(expectedGeneration, playable)
                 } else {
@@ -345,6 +346,8 @@ fun StoredPlaylistContent(
             },
         )
     }
+
+    fun queuedSelection() = selectedSongs.fromPlaylist(id = null, title = title)
 
     PlaylistContent(
         isTrackSelected = { selection.isSelected(it.id) },
@@ -392,17 +395,18 @@ fun StoredPlaylistContent(
                 selectedSongs = selectedSongs,
                 onPlay = {
                     pendingPlayState.cancel()
-                    selectedSongs.firstOrNull { !it.isUnavailable }?.let { playback.play(it, selectedSongs) }
+                    val queue = queuedSelection()
+                    queue.firstOrNull { !it.isUnavailable }?.let { playback.play(it, queue) }
                 },
                 onShuffle = {
                     pendingPlayState.cancel()
-                    playback.shuffleQueue(selectedSongs)
+                    playback.shuffleQueue(queuedSelection())
                 },
                 allSelected = selection.allSelected(displayedIds),
                 onDone = selection::exit,
                 onSelectAll = { selection.toggleAll(displayedIds) },
-                onPlayNext = { playback.playNext(selectedSongs) },
-                onAddToQueue = { playback.addToQueue(selectedSongs) },
+                onPlayNext = { playback.playNext(queuedSelection()) },
+                onAddToQueue = { playback.addToQueue(queuedSelection()) },
                 onDownload = { onDownload(selectedSongs) },
                 onAddToPlaylist = { onAddToPlaylist(selectedSongs) },
                 onRemove =

@@ -123,6 +123,7 @@ import com.metrolist.shared.generated.resources.save
 import com.metrolist.shared.generated.resources.share_playlist
 import com.metrolist.shared.generated.resources.suggestions
 import com.metrolist.shared.model.PlaylistPresentationOptions
+import com.metrolist.shared.model.QueuePlaylist
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canEdit
 import com.metrolist.shared.model.filterForPlaylistSearch
@@ -137,6 +138,7 @@ import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.mixingPlaylistKey
 import com.metrolist.shared.playback.mixingQueueOrigin
+import com.metrolist.shared.playback.queuePlaylist
 import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.settings.HiddenLibraryItems
 import com.metrolist.shared.settings.MixedPlaylists
@@ -239,7 +241,7 @@ fun PlaylistScreen(
     var showMenu by remember { mutableStateOf(false) }
     val addToPlaylist = LocalPlaylistAdder.current
     var exportSongs by remember { mutableStateOf<List<SongItem>?>(null) }
-    var selectedSongForMenu by remember { mutableStateOf<Pair<SongItem, String?>?>(null) }
+    var selectedSongForMenu by remember { mutableStateOf<Pair<SongItem, QueuePlaylist?>?>(null) }
     var showAddSongSheet by remember { mutableStateOf(false) }
     var showRenameDialog by remember { mutableStateOf(false) }
     var showDeleteDialog by remember { mutableStateOf(false) }
@@ -532,6 +534,7 @@ fun PlaylistScreen(
 
     fun occurrenceKey(song: SongItem): String = song.playlistOccurrenceKey(viewModel.sourceIndices[song] ?: 0)
 
+    val queuePlaylist = queuePlaylist(playlistId, playlistInfo?.title)
     val mixingOrigin =
         playlistInfo?.id?.let {
             mixingQueueOrigin(
@@ -559,7 +562,7 @@ fun PlaylistScreen(
             if (displayedSongs.isNotEmpty()) {
                 playerConnection
                     ?.playQueue(
-                        displayedSongs.fromPlaylist(playlistId),
+                        displayedSongs.fromPlaylist(queuePlaylist),
                         index ?: 0,
                         title,
                         finite = true,
@@ -585,7 +588,7 @@ fun PlaylistScreen(
             if (startIndex in queue.indices && generation == playerConnection.explicitPlaybackGeneration) {
                 playerConnection
                     .playQueue(
-                        queue.fromPlaylist(playlistId),
+                        queue.fromPlaylist(queuePlaylist),
                         startIndex,
                         title,
                         finite = true,
@@ -624,7 +627,7 @@ fun PlaylistScreen(
                     ).songs
                 }
             if (queue.isNotEmpty() && generation == playerConnection.explicitPlaybackGeneration) {
-                playerConnection.shuffleQueue(queue.fromPlaylist(playlistId), title, finite = true)
+                playerConnection.shuffleQueue(queue.fromPlaylist(queuePlaylist), title, finite = true)
             }
         }
     }
@@ -729,13 +732,13 @@ fun PlaylistScreen(
         SongSelectionControls(
             selectedCount = selectedSongs.size,
             selectedSongs = selectedSongs,
-            onPlay = { playerConnection?.playQueue(selectedSongs.fromPlaylist(playlistId), 0, playlistInfo?.title, finite = true) },
-            onShuffle = { playerConnection?.shuffleQueue(selectedSongs.fromPlaylist(playlistId), playlistInfo?.title, finite = true) },
+            onPlay = { playerConnection?.playQueue(selectedSongs.fromPlaylist(queuePlaylist), 0, playlistInfo?.title, finite = true) },
+            onShuffle = { playerConnection?.shuffleQueue(selectedSongs.fromPlaylist(queuePlaylist), playlistInfo?.title, finite = true) },
             allSelected = selection.allSelected(displayedKeys),
             onDone = selection::exit,
             onSelectAll = { selection.toggleAll(displayedKeys) },
-            onPlayNext = { playerConnection?.addToQueue(selectedSongs.fromPlaylist(playlistId), playNext = true) },
-            onAddToQueue = { playerConnection?.addToQueue(selectedSongs.fromPlaylist(playlistId)) },
+            onPlayNext = { playerConnection?.addToQueue(selectedSongs.fromPlaylist(queuePlaylist), playNext = true) },
+            onAddToQueue = { playerConnection?.addToQueue(selectedSongs.fromPlaylist(queuePlaylist)) },
             onDownload = { downloadSongs(selectedSongs) },
             onAddToPlaylist = { addToPlaylist(selectedSongs) },
             onRemove =
@@ -878,7 +881,7 @@ fun PlaylistScreen(
                         }
                     },
                     onTrackMenuClick = { song, index ->
-                        selectedSongForMenu = song to playlistId.takeIf { index < displayedSongs.size }
+                        selectedSongForMenu = song to queuePlaylist.takeIf { index < displayedSongs.size }
                     },
                     onTrackLongClick = { song ->
                         if (!reorderMode) selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))
@@ -1016,7 +1019,7 @@ fun PlaylistScreen(
                             { song, _ ->
                                 IconButton(
                                     modifier = Modifier.navigationPopupSource(),
-                                    onClick = { selectedSongForMenu = song to playlistId },
+                                    onClick = { selectedSongForMenu = song to queuePlaylist },
                                     shapes = IconButtonDefaults.shapes(),
                                 ) {
                                     Icon(
@@ -1027,7 +1030,7 @@ fun PlaylistScreen(
                             }
                         },
                     trackContainer = { song, isSuggestion, content ->
-                        val queuePlaylistId = playlistId.takeUnless { isSuggestion }
+                        val swipedSong = song.fromPlaylist(queuePlaylist.takeUnless { isSuggestion })
                         val canRemove =
                             !isSuggestion && isEditablePlaylist && !reorderMode && Settings.shared.swipeToRemoveSong
                         SwipeGestureHandler(
@@ -1035,10 +1038,10 @@ fun PlaylistScreen(
                                 if (canRemove) {
                                     viewModel.removeSong(song)
                                 } else {
-                                    playerConnection?.addToQueue(song.fromPlaylist(queuePlaylistId))
+                                    playerConnection?.addToQueue(swipedSong)
                                 }
                             },
-                            onSwipeRight = { playerConnection?.addToQueue(song.fromPlaylist(queuePlaylistId), playNext = true) },
+                            onSwipeRight = { playerConnection?.addToQueue(swipedSong, playNext = true) },
                             enabled =
                                 playerConnection != null && !reorderMode && !selection.active && (canRemove || Settings.shared.swipeToSong),
                             removeOnSwipeLeft = canRemove,
@@ -1146,7 +1149,7 @@ fun PlaylistScreen(
                                     sortDirection,
                                     playbackValues = SongMetadataState.playbackValuesSnapshot(sortType),
                                 ).filterForPlaylistSearch(searchQuery)
-                                .let { playerConnection?.addToQueue(it.fromPlaylist(playlistId), playNext = true) }
+                                .let { playerConnection?.addToQueue(it.fromPlaylist(queuePlaylist), playNext = true) }
                         }
                     },
                     onAddToQueue = {
@@ -1157,7 +1160,7 @@ fun PlaylistScreen(
                                     sortDirection,
                                     playbackValues = SongMetadataState.playbackValuesSnapshot(sortType),
                                 ).filterForPlaylistSearch(searchQuery)
-                                .let { playerConnection?.addToQueue(it.fromPlaylist(playlistId)) }
+                                .let { playerConnection?.addToQueue(it.fromPlaylist(queuePlaylist)) }
                         }
                     },
                     onEdit =
@@ -1376,14 +1379,14 @@ fun PlaylistScreen(
             )
         }
 
-        PopupContent(selectedSongForMenu) { (song, queuePlaylistId) ->
+        PopupContent(selectedSongForMenu) { (song, queuePlaylist) ->
             SongMenu(
                 song = song,
                 isLiked = SongLikeState.isLikedAsState(song.id),
                 onDismiss = { selectedSongForMenu = null },
                 onStartRadio = { playerConnection?.startRadio(song) },
-                onPlayNext = { playerConnection?.addToQueue(song.fromPlaylist(queuePlaylistId), playNext = true) },
-                onAddToQueue = { playerConnection?.addToQueue(song.fromPlaylist(queuePlaylistId)) },
+                onPlayNext = { playerConnection?.addToQueue(song.fromPlaylist(queuePlaylist), playNext = true) },
+                onAddToQueue = { playerConnection?.addToQueue(song.fromPlaylist(queuePlaylist)) },
                 onLike = { SongLikeState.toggleLike(song) },
                 onDownload = { downloadSongs(listOf(song)) },
                 onGoToAlbum = song.album?.id?.let { albumId -> { onAlbumClick(albumId) } },

@@ -79,6 +79,7 @@ fun IntegrationsOverlay(colorScheme: ColorScheme) {
                                     isPlaying = PlayerState.isPlaying,
                                     playbackSpeed = playbackSpeed,
                                     isLoading = PlayerState.isPlaybackLoading,
+                                    playlistName = PlayerState.discordPlaylistName(),
                                 )
                             },
                         onStartDiscordLogin = discordLogin::start,
