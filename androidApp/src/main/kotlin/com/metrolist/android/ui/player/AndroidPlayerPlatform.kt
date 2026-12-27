@@ -29,6 +29,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.ImageBitmap
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalResources
 import androidx.compose.ui.platform.LocalView
@@ -189,6 +190,13 @@ class AndroidPlayerPlatform(
                 permissionLauncher.launch(Manifest.permission.ACCESS_LOCAL_NETWORK)
             }
         }
+    }
+
+    // The system may keep the bars on screen while another app shares it.
+    @Composable
+    override fun canHideSystemBars(): Boolean {
+        val configuration = LocalConfiguration.current
+        return remember(configuration) { activity?.isInMultiWindowMode == false }
     }
 
     @Composable

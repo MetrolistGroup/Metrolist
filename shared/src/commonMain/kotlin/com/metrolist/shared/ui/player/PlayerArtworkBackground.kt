@@ -28,7 +28,6 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.systemBars
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonGroupDefaults
@@ -342,7 +341,7 @@ internal fun FullscreenThumbnailBackground(
         rawEnd
             .coerceAtLeast(rawStart.coerceIn(0f, 0.75f) + 0.06f)
             .coerceIn(0f, 0.85f)
-    val statusBarFadeHeight = WindowInsets.systemBars.asPaddingValues().calculateTopPadding() + 56.dp
+    val statusBarFadeHeight = playerSystemBars().asPaddingValues().calculateTopPadding() + 56.dp
 
     BoxWithConstraints(
         modifier =
@@ -567,7 +566,7 @@ private fun LandscapeFullscreenThumbnailBackground(
                     ),
         )
 
-        val statusBarFadeHeight = WindowInsets.systemBars.asPaddingValues().calculateTopPadding() + 24.dp
+        val statusBarFadeHeight = playerSystemBars().asPaddingValues().calculateTopPadding() + 24.dp
         Box(
             modifier =
                 Modifier
