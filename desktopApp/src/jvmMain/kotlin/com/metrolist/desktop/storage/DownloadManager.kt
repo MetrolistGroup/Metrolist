@@ -1208,7 +1208,7 @@ object DownloadManager {
 
     /** Drops the queued and running downloads among [songIds]. One that finishes before this gets the lock stays. */
     internal suspend fun cancelDownloadsAndAwait(songIds: Collection<String>) =
-        withContext(Dispatchers.IO) {
+        withContext(downloadDispatcher) {
             synchronized(metadataLock) {
                 val unfinished =
                     songIds.filterTo(mutableSetOf()) {
