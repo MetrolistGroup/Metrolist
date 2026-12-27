@@ -122,7 +122,7 @@ internal data class DevicePair(
     val anonymous: Boolean,
     val secret: ByteArray,
     val peerDeviceType: DeviceConnectDeviceType = DeviceConnectDeviceType.UNKNOWN,
-    val directAddress: String? = null,
+    val directEndpoint: DeviceConnectEndpoint? = null,
 ) {
     override fun equals(other: Any?): Boolean {
         if (this === other) return true
@@ -137,7 +137,7 @@ internal data class DevicePair(
         if (accountFingerprint != other.accountFingerprint) return false
         if (!secret.contentEquals(other.secret)) return false
         if (peerDeviceType != other.peerDeviceType) return false
-        if (directAddress != other.directAddress) return false
+        if (directEndpoint != other.directEndpoint) return false
 
         return true
     }
@@ -150,7 +150,7 @@ internal data class DevicePair(
         result = 31 * result + accountFingerprint.hashCode()
         result = 31 * result + secret.contentHashCode()
         result = 31 * result + peerDeviceType.hashCode()
-        result = 31 * result + directAddress.hashCode()
+        result = 31 * result + directEndpoint.hashCode()
         return result
     }
 }
@@ -412,7 +412,7 @@ private fun StoredDevicePair.toDevicePair(): DevicePair? =
             anonymous = anonymous,
             secret = decodedSecret,
             peerDeviceType = DeviceConnectDeviceType.fromWireName(peerDeviceType),
-            directAddress = directAddress?.takeIf { parseDeviceConnectEndpoint(it) != null },
+            directEndpoint = directAddress?.let(::parseDeviceConnectEndpoint),
         )
     }.getOrNull()
 
