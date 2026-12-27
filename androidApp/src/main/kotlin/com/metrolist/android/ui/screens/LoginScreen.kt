@@ -175,8 +175,35 @@ internal fun loginNavigationAction(
     if (uri.protocol.name != "https" || uri.host.isEmpty() || uri.port != 443 || uri.user != null || uri.password != null) {
         return LoginNavigationAction.BLOCK
     }
+    // YouTube Music sends WebView clients to the Play Store page, which cannot complete sign-in.
+    if (uri.host.equals("play.google.com", ignoreCase = true)) {
+        return LoginNavigationAction.BLOCK
+    }
     // Workspace accounts can redirect to an institution's identity provider.
     return if (isPopup) LoginNavigationAction.LOAD_IN_MAIN_WEBVIEW else LoginNavigationAction.LOAD_IN_CURRENT_WEBVIEW
+}
+
+private val webViewUserAgentPattern =
+    Regex(
+        """^Mozilla/5\.0 \(([^)]*)\) (AppleWebKit/537\.36 \(KHTML, like Gecko\)) """ +
+            """Version/[\d.]+ (Chrome/[\d.]+) (Mobile )?Safari/537\.36$""",
+    )
+
+// The default WebView user agent carries the `wv` marker, the `Build/...` device token and
+// `Version/4.0`. YouTube Music sends that client to the Play Store page instead of the sign-in
+// page, so the login WebView presents the same Chrome user agent as the browser on the device.
+internal fun loginUserAgent(defaultUserAgent: String): String {
+    val match = webViewUserAgentPattern.matchEntire(defaultUserAgent.trim()) ?: return defaultUserAgent
+    val device =
+        match.groupValues[1]
+            .split(';')
+            .map(String::trim)
+            .filterNot { it == "wv" }
+            .map { it.substringBefore(" Build/").trim() }
+            .filter { it.isNotEmpty() }
+            .joinToString("; ")
+    val mobile = match.groupValues[4]
+    return "Mozilla/5.0 ($device) ${match.groupValues[2]} ${match.groupValues[3]} ${mobile}Safari/537.36"
 }
 
 @SuppressLint("SetJavaScriptEnabled")
@@ -571,7 +598,7 @@ fun LoginScreen(
                                         return action != LoginNavigationAction.LOAD_IN_CURRENT_WEBVIEW
                                     }
                                 }
-                            settings.configureForLogin(WebSettings.getDefaultUserAgent(webViewContext))
+                            settings.configureForLogin(loginUserAgent(WebSettings.getDefaultUserAgent(webViewContext)))
                             webChromeClient =
                                 object : WebChromeClient() {
                                     override fun onCreateWindow(
