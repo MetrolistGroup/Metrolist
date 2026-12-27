@@ -1034,6 +1034,13 @@ class PlayerConnection(
             }
     }
 
+    private fun shouldFilterOfflineShuffleLocally(): Boolean =
+        !PlaybackNetworkStateStore.current.connected &&
+            !AndroidListenTogetherManager.isGuestPlaybackLocked &&
+            !AndroidDeviceConnect.manager.remote.willStartRemotePlayback &&
+            !AndroidDeviceConnect.manager.remote.hasActiveOrPendingSession &&
+            !_castState.value.isConnected
+
     fun shuffleQueue(
         songs: List<SongItem>,
         queueTitle: String? = null,
@@ -1043,7 +1050,7 @@ class PlayerConnection(
     ) {
         val playableSongs = playableQueueSongs(songs)
         if (playableSongs.isEmpty()) return
-        if (!PlaybackNetworkStateStore.current.connected) {
+        if (shouldFilterOfflineShuffleLocally()) {
             Settings.shared.pendingContinuePlayback = false
             val generation = reserveExplicitPlaybackGeneration()
             playWhenConnected(generation) {
@@ -1060,11 +1067,16 @@ class PlayerConnection(
                     val pausedDuringLookup =
                         (pauseCommandRevision != initialPauseRevision || playbackCommandGeneration != initialCommandGeneration) &&
                             !wantsPlayback
+                    val filterLocally = shouldFilterOfflineShuffleLocally()
                     val filtered =
-                        playableSongs.filter { song ->
-                            song.isLocal || song.id.startsWith("local_") || song.id in availableIds
+                        if (filterLocally) {
+                            playableSongs.filter { song ->
+                                song.isLocal || song.id.startsWith("local_") || song.id in availableIds
+                            }
+                        } else {
+                            playableSongs
                         }
-                    val queueUnchanged = filtered.isEmpty() || filtered.size == playableSongs.size
+                    val queueUnchanged = !filterLocally || filtered.isEmpty() || filtered.size == playableSongs.size
                     val targetSongs = if (queueUnchanged) playableSongs else filtered
                     playConnectedQueue(
                         generation,
