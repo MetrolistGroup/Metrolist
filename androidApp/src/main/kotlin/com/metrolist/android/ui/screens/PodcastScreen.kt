@@ -11,6 +11,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
@@ -61,8 +62,10 @@ fun PodcastScreen(
     val database: MusicDatabase = koinInject()
     val downloadManager: SongDownloadManager = koinInject()
     val requireDownloadPermission = rememberDownloadPermissionGate()
+    // The pager belongs to the account it started with, so a retry after signing in needs a new one.
+    var loadAttempt by remember(podcastId) { mutableIntStateOf(0) }
     val pager =
-        remember(podcastId) {
+        remember(podcastId, loadAttempt) {
             PodcastPager(scope, GlobalYouTubeRepository.instance.podcastPageLoader(podcastId))
         }
     val paging by pager.state.collectAsState()
@@ -126,7 +129,7 @@ fun PodcastScreen(
             error = paging.error?.let { stringResource(it.podcastLoadErrorMessage) },
             onBackClick = onNavigateBack,
             onChannelClick = onChannelClick,
-            onRetry = pager::retry,
+            onRetry = { if (page == null) loadAttempt++ else pager.retry() },
             onLoadMore = pager::loadMore,
             onPlay = { withAllEpisodes { playerConnection?.playQueue(it, queueTitle = currentPage?.podcast?.title, finite = true) } },
             onToggleSaved = {
