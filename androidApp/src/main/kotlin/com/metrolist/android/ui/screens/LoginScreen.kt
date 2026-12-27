@@ -251,6 +251,7 @@ fun LoginScreen(
     var tvWarningAccepted by remember { mutableStateOf(!isTv) }
     val tvWebViewFocusRequester = remember { FocusRequester() }
 
+    var canGoBack by remember { mutableStateOf(false) }
     var webViewRef by remember { mutableStateOf<WebView?>(null) }
     val popupWebViews = remember { mutableSetOf<WebView>() }
     var pendingAccounts by remember { mutableStateOf<List<AccountsListResponse.Account>?>(null) }
@@ -584,6 +585,7 @@ fun LoginScreen(
                                         isReload: Boolean,
                                     ) {
                                         super.doUpdateVisitedHistory(view, url, isReload)
+                                        canGoBack = view.canGoBack()
                                         // In-page navigation into YouTube Music may never finish a page load.
                                         continueSignIn(url)
                                     }
@@ -810,7 +812,7 @@ fun LoginScreen(
         }
     }
 
-    BackHandler(enabled = webViewRef?.canGoBack() == true && errorMessage == null && loginStage == LoginStage.Authenticating) {
+    BackHandler(enabled = canGoBack && errorMessage == null && loginStage == LoginStage.Authenticating) {
         webViewRef?.goBack()
     }
 }
