@@ -3028,8 +3028,6 @@
     <string name="lyrics_editor_revert">Вернуться к тексту из источника</string>
     <string name="lyrics_editor_revert_message">Удалить ваш текст и черновик для этой песни? В этом случае вернётся текст из источника.</string>
     <string name="lyrics_editor_export">Экспортировать/скопировать как MLX JSON</string>
-    <string name="lyrics_editor_import">Импортировать/вставить JSON или LRC</string>
-    <string name="lyrics_editor_import_error">Не удалось импортировать этот текст песни. Используйте MLX v2 JSON или LRC.</string>
     <string name="lyrics_editor_invalid_timestamp">Неверная метка времени в строке %1$d. Используйте формат [mm:ss.cc]. Ваш черновик сохранён до исправления ошибки.</string>
     <string name="lyrics_editor_save_error">Не удалось сохранить текст песни. Повторите попытку, прежде чем выйти из редактора.</string>
     <string name="lyrics_editor_limit_error">Этот текст превышает допустимый размер. Ваш черновик сохранен. Сократите его перед экспортом или синхронизацией.</string>
