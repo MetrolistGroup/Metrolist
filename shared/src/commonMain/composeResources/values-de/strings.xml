@@ -582,7 +582,7 @@
     <string name="player_settings_title">Player und Audio</string>
     <!-- Lyrics Settings -->
     <string name="lyrics_settings_title">Lyrics</string>
-    <string name="open_lyrics_settings">Lyrics-Einstellungen</string>
+    <string name="open_lyrics_settings">Lyricseinstellungen</string>
     <string name="sources">Quellen</string>
     <string name="lyrics_provider_better_lyrics_description">Wortsynchronisiertes TTML mit Sänger-Rollen, Backing Vocals und Transliterationen, sofern verfügbar</string>
     <string name="lyrics_provider_limusic_description">Community-Lyrics, die in Synchronisation mit dem Youtube-Video sind</string>
@@ -1018,7 +1018,7 @@
     <string name="ai_model_same_as_translation">Wie das Übersetzungsmodell</string>
     <string name="ai_model_search">Modelle suchen</string>
     <string name="ai_model_recommended">Empfohlen für Songtexte</string>
-    <string name="ai_model_others">Andere Modelle, die nicht auf Liedtexte getestet wurden</string>
+    <string name="ai_model_others">Andere Modelle, die nicht für Lyrics getestet wurden</string>
     <string name="ai_model_show_all">Alle Modelle anzeigen</string>
     <string name="ai_model_custom_id">Benutzerdefinierte Modell-ID verwenden</string>
     <string name="ai_model_price">%1$s Eingabe / %2$s Ausgabe pro 1M Token</string>
@@ -1048,7 +1048,7 @@
     <string name="ai_api_key_optional">Optional, kostenlose Modelle funktionieren ohne Schlüssel</string>
     <string name="ai_system_prompt_label">System-Prompt</string>
     <string name="ai_translation_enable">Lyrics übersetzen</string>
-    <string name="ai_translation_enable_online_description">Zeige den Liedtext in deiner Sprache unterhalb des Originaltextes an. Metrolist übermittelt den Liedtext an einen Online-KI-Dienst.</string>
+    <string name="ai_translation_enable_online_description">Zeige die Lyrics in deiner Sprache unterhalb des Originaltextes an. Metrolist übermittelt die Lyrics an einen Online-KI-Dienst.</string>
     <string name="ai_translation_mode_literal">Übersetzung</string>
     <string name="ai_translation_mode_transcribed">Transkription</string>
     <string name="device_language">Gerätesprache</string>
@@ -1197,7 +1197,7 @@
     <string name="lyrics_romanization_show_original">Original anzeigen</string>
     <string name="lyrics_romanization_show_original_description">Zeige den Originaltext unterhalb der Aussprache in lateinischen Buchstaben an</string>
     <string name="lyrics_romanization_show_romanization">Romanisierung anzeigen</string>
-    <string name="lyrics_romanization_show_romanization_description">Zeige unter dem Originaltext die Aussprache des Liedtextes in lateinischen Buchstaben an</string>
+    <string name="lyrics_romanization_show_romanization_description">Zeige unter dem Originaltext die Aussprache der Lyrics in lateinischen Buchstaben an</string>
     <string name="manual">Manuell</string>
     <string name="metadata_refreshed">Metadaten aktualisiert</string>
     <string name="microphone_unavailable">Mikrofon nicht verfügbar</string>
@@ -1502,7 +1502,10 @@
     <string name="sync_playlist">Playlist synchronisieren</string>
     <string name="collaboration_join_title">Dieser Playlist beitreten?</string>
     <string name="collaboration_join_description">Du kannst Songs hinzufügen oder entfernen. Der andere Mitbearbeiter kann deinen YouTube-Namen und -Profilbild sehen.</string>
+    <string name="collaboration_join_sign_in">Du wurdest eingeladen die Playlist zu bearbeiten. Melde dich bei YouTube Music an und öffne diesen Link dann erneut um beizutreten.</string>
     <string name="collaboration_join">Beitreten</string>
+    <string name="collaboration_join_failed">Konnte der Playlist nicht beitreten. Der Einladungslingk ist möglicherweise nicht mehr gültig.</string>
+    <string name="collaboration_join_not_saved">Du bist der Playlist beigetreten, aber sie konnte nicht zu deiner Bibliothek hinzugefügt werden. Versuche erneut beizutreten.</string>
     <string name="export_failed">Playlist konnte nicht exportiert werden</string>
     <string name="auto_download_on_like">Beim Liken automatisch herunterladen</string>
     <string name="auto_download_saved_collections">Gespeicherte Alben und Playlisten automatisch herunterladen</string>
@@ -1539,7 +1542,9 @@
     <string name="keep_screen_on_both">%1$s + %2$s</string>
     <string name="beta_tag">[BETA]</string>
     <string name="crossfade">Überblendung</string>
+    <string name="settings_mix_description">Was Mix macht, wo du es einschaltest und wie du einen Übergang bearbeitest</string>
     <string name="settings_mix_about">Was Mix macht</string>
+    <string name="settings_mix_about_desc">Mix lässt das Ende eines Songs in den Anfang des nächsten übergehen, wie ein DJ. Es richtet die Beats aufeinander aus, falls es sie übereinstimmen kann. Andernfalls erfolgt eine kurze Überblendung.</string>
     <string name="settings_mix_turn_on">Einschalten</string>
     <string name="settings_mix_turn_on_desc">Öffne eine Playlist, aktiviere Mix oben im Menü und spiele die Playlist dann von da aus ab. Jede Playlist hat ihren eigenen Schalter.</string>
     <string name="settings_mix_edit">Einen Übergang bearbeiten</string>
@@ -1576,7 +1581,7 @@
     <string name="lyrics_translation_ai_running">Übersetzen mit KI…</string>
     <string name="lyrics_translation_ai_shown">Übersetzt von einer KI</string>
     <string name="lyrics_translation_ai_available">Aktivieren, um mit KI zu übersetzen</string>
-    <string name="lyrics_translation_ai_set_up">Richte die KI so ein, dass sie Liedtexte in deiner Sprache vorliest</string>
+    <string name="lyrics_translation_ai_set_up">Richte die KI so ein, dass sie Lyrics in deiner Sprache vorliest</string>
     <string name="lyrics_translation_source_shown">Mit den Lyrics bereitgestellt</string>
     <string name="lyrics_translation_hidden">Übersetzung fertig. Aktivieren Sie die Anzeige, um sie anzuzeigen.</string>
     <string name="lyrics_translation_none">Dieser Song bedarf keiner Übersetzung</string>
@@ -2039,7 +2044,7 @@
     <string name="close_video_fullscreen">Video-Vollbild schließen</string>
     <string name="switch_to_audio">Zu Audio wechseln</string>
     <string name="switch_to_video">Zum Video wechseln</string>
-    <string name="prefer_word_synced_lyrics">Liedtexte mit Wort-zu-Wort-Synchronisation bevorzugen</string>
+    <string name="prefer_word_synced_lyrics">Lyrics mit Wort-zu-Wort-Synchronisation bevorzugen</string>
     <string name="prefer_word_synced_lyrics_description">Durchsuche aktivierte Quellen nach wortsynchronisierten Lyrics, bevor zeilensynchronisierte oder einfache Lyrics verwendet werden</string>
     <string name="thumbnail">Miniaturansicht</string>
     <string name="miniplayer">Miniplayer</string>
@@ -2474,7 +2479,7 @@
     <string name="show_player_collapse_button">Schaltfläche zum Ausblenden des Players anzeigen</string>
     <string name="show_player_cast_button">Cast-Schaltfläche</string>
     <string name="show_player_video_button">Audio-/Videoauswahl</string>
-    <string name="onboarding_language_lyrics_description">Wähle die Sprache der App und wie Liedtexte angezeigt werden.</string>
+    <string name="onboarding_language_lyrics_description">Wähle die Sprache der App und wie Lyrics angezeigt werden.</string>
     <string name="onboarding_playback_description">Wähle, ob du Musik auf Fernsehern und Lautsprechern abspielen möchtest.</string>
     <string name="play_music_videos_description">Zeigt das Video bei Songs, die eins haben (verbraucht mehr Daten)</string>
     <string name="cast_description">Spiele Musik auf deinem Fernseher, Chromecast oder Sonos-Lautsprechern im selben WLAN ab</string>
