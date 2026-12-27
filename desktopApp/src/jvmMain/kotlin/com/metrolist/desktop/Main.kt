@@ -143,6 +143,7 @@ import com.metrolist.desktop.utils.DesktopNativeCrashRecovery
 import com.metrolist.desktop.utils.DesktopSingleInstance
 import com.metrolist.desktop.utils.DesktopStartup
 import com.metrolist.desktop.utils.DesktopUrlHandler
+import com.metrolist.desktop.utils.LinuxPortalStartup
 import com.metrolist.desktop.utils.MINIMIZED_ARGUMENT
 import com.metrolist.desktop.utils.MacDockIcon
 import com.metrolist.desktop.utils.MatugenColors
@@ -982,6 +983,7 @@ private fun explainWaylandFailure(error: Throwable) {
 }
 
 fun main(args: Array<String>) {
+    if (OsUtil.isLinux) LinuxPortalStartup.useLocalResourceEnvironment()
     if (WaylandFailure.ARGUMENT in args) {
         WaylandFailure.showDialog()
         exitProcess(1)
