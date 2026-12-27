@@ -36,6 +36,8 @@ internal object PlaybackErrorReporter {
             context,
             tags =
                 buildMap {
+                    // The shared reporter cannot read the HTTP status and stuck-player errors that Media3 wraps.
+                    put("playback.category", error.media3PlaybackFailureCategory().name)
                     context.sourceName?.let { put("playback.source", it) }
                     context.retryCount?.let { put("playback.retry_count", it.toString()) }
                 },

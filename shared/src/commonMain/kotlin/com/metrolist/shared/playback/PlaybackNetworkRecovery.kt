@@ -23,6 +23,10 @@ object PlaybackNetworkRecovery {
     // How long an interrupted song waits for a usable connection, and how long a song that has not started does.
     const val INTERRUPTED_STALL_LIMIT_MS = 600_000L
     const val START_STALL_LIMIT_MS = 120_000L
+    private const val POSITION_JITTER_MS = 1_000L
+
+    // Checks run every 250 ms, so a longer gap means the system suspended the app and no attempt could run.
+    private const val MAX_CHECK_GAP_MS = 2_000L
 
     fun handles(category: PlaybackFailureCategory): Boolean =
         category == PlaybackFailureCategory.NETWORK || category == PlaybackFailureCategory.TIMEOUT
@@ -30,7 +34,7 @@ object PlaybackNetworkRecovery {
     fun handles(
         failure: PlaybackFailure,
         preparationCategory: PlaybackFailureCategory,
-    ): Boolean = failure.isMediaSourceFailure && (handles(failure.category) || handles(preparationCategory))
+    ): Boolean = handles(preparationCategory) || (failure.isMediaSourceFailure && handles(failure.category))
 
     suspend fun recover(
         isCurrent: () -> Boolean,
@@ -41,6 +45,7 @@ object PlaybackNetworkRecovery {
         stateChanges: Flow<Unit>,
         timeSource: TimeSource = TimeSource.Monotonic,
         stallLimitMs: Long = INTERRUPTED_STALL_LIMIT_MS,
+        connectedStallLimitMs: () -> Long = { stallLimitMs },
         attemptTimeoutMs: Long = 30_000L,
         finishAfterDeadline: () -> Boolean = { false },
         retry: suspend () -> Boolean,
@@ -48,8 +53,9 @@ object PlaybackNetworkRecovery {
         coroutineScope {
             val clock = timeSource.markNow()
             var previousTime = 0L
-            var previousPosition = positionMs()
+            var furthestPosition = positionMs()
             var stalledMs = 0L
+            var connectedStalledMs = 0L
             var nextAttemptMs = 0L
             var backoffMs = 1_000L
             var attempt: Deferred<Boolean>? = null
@@ -72,6 +78,7 @@ object PlaybackNetworkRecovery {
                     if (!isCurrent()) break
                     if (!wantsPlayback()) {
                         stalledMs = 0L
+                        connectedStalledMs = 0L
                         onReconnecting(false)
                         if (attempt != null) {
                             if (attempt.await()) {
@@ -85,18 +92,23 @@ object PlaybackNetworkRecovery {
                         if (!connected() || pausedAttemptRevision == pausedRevision) {
                             revision.first { it != pausedRevision }
                             previousTime = clock.elapsedNow().inWholeMilliseconds
-                            previousPosition = positionMs()
+                            furthestPosition = positionMs()
                             nextAttemptMs = 0L
                             continue
                         }
                         pausedAttemptRevision = pausedRevision
                     }
                     val position = positionMs()
-                    stalledMs = if (!wantsPlayback() || position != previousPosition) 0L else stalledMs + (now - previousTime)
+                    val sinceLastCheckMs = (now - previousTime).coerceAtMost(MAX_CHECK_GAP_MS)
+                    // A stalled desktop clock swings between its measured and estimated position, so only a position past the
+                    // furthest one is progress. A larger step back is a seek.
+                    val moved = position > furthestPosition || position < furthestPosition - POSITION_JITTER_MS
+                    stalledMs = if (!wantsPlayback() || moved) 0L else stalledMs + sinceLastCheckMs
+                    connectedStalledMs = if (stalledMs == 0L || !connected()) 0L else connectedStalledMs + sinceLastCheckMs
                     previousTime = now
-                    previousPosition = position
+                    if (moved) furthestPosition = position
                     onReconnecting(stalledMs >= 1_000L)
-                    if (stalledMs >= stallLimitMs) break
+                    if (stalledMs >= stallLimitMs || connectedStalledMs >= connectedStallLimitMs()) break
                     if (attempt == null && connected() && now >= nextAttemptMs) {
                         attempt =
                             async {

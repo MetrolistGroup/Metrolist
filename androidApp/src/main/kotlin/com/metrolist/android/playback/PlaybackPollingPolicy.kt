@@ -39,9 +39,11 @@ internal fun shouldMonitorPlaybackProgress(
     playbackState: Int,
     transitionPending: Boolean,
     offloadRequested: Boolean,
+    hasBufferedAudio: Boolean,
 ): Boolean =
     playWhenReady && suppressionReason == Player.PLAYBACK_SUPPRESSION_REASON_NONE && !transitionPending &&
-        (playbackState == Player.STATE_READY || (offloadRequested && playbackState == Player.STATE_BUFFERING))
+        // An offloaded output can stall while buffering, but a player with nothing buffered is waiting for the network.
+        (playbackState == Player.STATE_READY || (offloadRequested && playbackState == Player.STATE_BUFFERING && hasBufferedAudio))
 
 internal fun playbackProgressPositionMs(
     isLive: Boolean,

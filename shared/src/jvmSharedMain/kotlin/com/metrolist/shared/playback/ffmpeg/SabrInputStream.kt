@@ -4,6 +4,7 @@ import com.metrolist.innertubex.sabr.SabrChunk
 import com.metrolist.innertubex.sabr.SabrProtocolException
 import com.metrolist.innertubex.sabr.findSabrProtocolException
 import com.metrolist.shared.playback.SeekableMediaSource
+import com.metrolist.shared.playback.transportFailureCategory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -81,6 +82,7 @@ class SabrInputStream(
     private var producerSuspended = false
     private var producerInitialPlayerTimeMs = 0L
     private var awaitingInitialMidSongProbe = false
+    private var gapRestartPosition: Long? = null
     private var startupDeadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(startupTimeoutMs)
 
     init {
@@ -144,8 +146,7 @@ class SabrInputStream(
     private fun startIfNeeded(position: Long) {
         if (producer != null || completed || closed || producerSuspended || failure != null) return
         val target = synchronized(playbackPositionLock) { (playbackPositionMs - seekPrerollMs).coerceAtLeast(0L) }
-        val prefixEnd = cachedEndAt(0L)
-        startProducer(if (position == 0L && prefixEnd == null) 0L else maxOf(target, cachedChunkEndTimes[prefixEnd] ?: 0L))
+        startProducer(if (position == 0L && cachedEndAt(0L) == null) 0L else maxOf(target, cachedEndTimeAt(0L) ?: 0L))
     }
 
     private fun startProducer(
@@ -259,7 +260,22 @@ class SabrInputStream(
                 } else {
                     startupDeadlineNanos
                 }
-            while (!closed && failure == null && availableEnd == null && (!completed || canRestartInitialMidSongProbe())) {
+
+            // A producer that started mid-song finishes without the bytes before its start, which a repeated song reads next.
+            fun canFillGap(): Boolean =
+                completed && !producerSuspended && gapRestartPosition != position &&
+                    (mediaSize != null || cachedRanges.any { it.first > position })
+
+            while (!closed && failure == null && availableEnd == null &&
+                (!completed || canRestartInitialMidSongProbe() || canFillGap())
+            ) {
+                if (canFillGap()) {
+                    gapRestartPosition = position
+                    startProducer(cachedChunkEndTimes[position] ?: 0L)
+                    readDeadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(readTimeoutMs)
+                    availableEnd = cachedEndAt(position)
+                    continue
+                }
                 if (canRestartInitialMidSongProbe()) {
                     // Sequential container probes past the init segment need bytes before a nonzero startup offset.
                     startProducer(0L)
@@ -327,7 +343,7 @@ class SabrInputStream(
         synchronized(stateLock) {
             check(!closed) { "SABR stream is closed" }
             readPosition = position
-            if (failure?.findSabrProtocolException() != null) return position
+            if (failure?.findSabrProtocolException()?.let { it.transportFailureCategory() == null } == true) return position
             if (producerSuspended) return position
             if (producer == null) {
                 if (position < (mediaSize ?: Long.MAX_VALUE)) startIfNeeded(position)
@@ -346,7 +362,7 @@ class SabrInputStream(
                 val shouldRestart =
                     (
                         targetTimeMs < producerInitialPlayerTimeMs &&
-                            (cachedChunkEndTimes[cachedEndAt(position)] ?: Long.MIN_VALUE) < producerInitialPlayerTimeMs
+                            (cachedEndTimeAt(position) ?: Long.MIN_VALUE) < producerInitialPlayerTimeMs
                     ) ||
                         (
                             uncached && (
@@ -550,12 +566,13 @@ class SabrInputStream(
             cachedRanges.addMergedRange(chunk.startRange until endRangeExclusive)
             val startMs = chunk.startMs
             val durationMs = chunk.durationMs
-            if (!chunk.isInitialization && startMs != null && durationMs != null &&
+            // Only the last piece ends the segment. Recording its end earlier would skip the rest of it on a restart.
+            if (!chunk.isInitialization && chunk.isSegmentEnd && startMs != null && durationMs != null &&
                 startMs >= 0L && durationMs > 0L && startMs <= Long.MAX_VALUE - durationMs
             ) {
                 cachedChunkEndTimes[endRangeExclusive] = startMs + durationMs
             }
-            cachedChunkEndTimes.keys.retainAll(cachedRanges.map { it.last + 1L }.toSet())
+            cachedChunkEndTimes.keys.retainAll(cachedRanges.mapNotNull(::lastChunkEndIn).toSet())
             if (mediaSize != null && isFullyCached()) {
                 completed = true
             }
@@ -569,6 +586,12 @@ class SabrInputStream(
     }
 
     private fun cachedEndAt(position: Long): Long? = cachedRanges.firstOrNull { position in it }?.let { it.last + 1L }
+
+    /** End time of the last complete segment in the cached range around [position]. An unfinished segment may follow it. */
+    private fun cachedEndTimeAt(position: Long): Long? =
+        cachedRanges.firstOrNull { position in it }?.let(::lastChunkEndIn)?.let(cachedChunkEndTimes::get)
+
+    private fun lastChunkEndIn(range: LongRange): Long? = cachedChunkEndTimes.keys.filter { it - 1L in range }.maxOrNull()
 
     private fun recordFailure(
         generation: Long,

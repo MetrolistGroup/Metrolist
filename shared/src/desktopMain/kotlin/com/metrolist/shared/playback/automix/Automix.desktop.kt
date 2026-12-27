@@ -23,7 +23,7 @@ internal actual fun decodeAutomixTrack(
     val endUs = if (window.fromEnd) Long.MAX_VALUE else startUs + (window.seconds * 1_000_000).toLong()
     var pcm: SongPcm? = null
     decodeFloat(source, sampleRate, channels = 2, startUs, endUs, isCancelled) { samples, rate ->
-        val target = pcm ?: SongPcm(rate, start).also { pcm = it }
+        val target = pcm ?: SongPcm(rate, start, window.seconds).also { pcm = it }
         target.add(ShortArray(samples.remaining()) { s16(samples.get()) })
     }
     return checkNotNull(pcm) { "No decoded audio" }
@@ -33,12 +33,12 @@ internal actual fun decodeAutomixMono(
     source: File,
     urgent: Boolean,
     isCancelled: () -> Boolean,
-): FloatArray {
-    val mono = MonoPcmBuffer()
+): MonoPcm {
+    val mono = MonoPcm()
     decodeFloat(source, AUTOMIX_ANALYSIS_SAMPLE_RATE, channels = 1, 0L, Long.MAX_VALUE, isCancelled) { samples, _ ->
-        while (samples.hasRemaining()) mono.add(samples.get())
+        while (samples.hasRemaining()) mono.add(s16(samples.get()))
     }
-    return mono.toAnalysisArray(mono.size.toLong(), AUTOMIX_ANALYSIS_SAMPLE_RATE)
+    return mono
 }
 
 private fun songSeconds(source: File): Double {

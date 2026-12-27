@@ -9,10 +9,6 @@ import java.io.File
 import kotlin.concurrent.thread
 import kotlin.coroutines.resume
 
-enum class UpdateInstallMethod { SYSTEM, ROOT, SHIZUKU }
-
-enum class PrivilegedAccess { GRANTED, UNAVAILABLE, DENIED }
-
 /** Installs updates through a root or Shizuku shell, so no installer prompt appears. */
 internal object PrivilegedInstaller {
     private const val SHIZUKU_PERMISSION_REQUEST = 1401

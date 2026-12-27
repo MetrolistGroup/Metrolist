@@ -91,7 +91,13 @@ private fun sentrySmoke() {
     var configured: SentryOptions? = null
     val envelopes = mutableListOf<ByteArray>()
     Sentry.init { options ->
-        configureDesktopSentry(options, release = "native-smoke", environment = "native-smoke")
+        // The transport below never connects, and builds without SENTRY_DSN must pass too.
+        configureDesktopSentry(
+            options,
+            dsn = "https://smoke@sentry.invalid/1",
+            release = "native-smoke",
+            environment = "native-smoke",
+        )
         options.setTransportFactory { transportOptions, _ ->
             val rateLimiter = RateLimiter(transportOptions)
             object : ITransport {

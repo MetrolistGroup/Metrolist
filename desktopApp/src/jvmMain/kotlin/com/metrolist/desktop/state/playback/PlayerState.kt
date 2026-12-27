@@ -1344,29 +1344,31 @@ object PlayerState {
         showPlayerError = true
     }
 
-    private fun handleTerminalPlaybackFailure(
-        category: PlaybackFailureCategory,
-        originalCategory: PlaybackFailureCategory = category,
-    ) {
-        val hasSuccessor = queue.peekNext() != null || (repeatMode == RepeatMode.ALL && queue.items.value.isNotEmpty())
+    private fun canAdvanceAfterFailure(): Boolean =
+        !isListenTogetherGuest() && !deviceConnect.isFollowing &&
+            (
+                queue.peekNext() != null || (repeatMode == RepeatMode.ALL && queue.items.value.isNotEmpty()) ||
+                    queue.currentItem()?.let(::canLoadRecommendations) == true
+            ) && failureSkipBudget.canAdvance(playbackTransitionGeneration, explicitPlaybackGeneration)
+
+    private fun skipsFailedTracks(): Boolean =
+        shouldSkipAfterPlaybackFailure(
+            Settings.shared.autoSkipNextOnError,
+            playbackTransitions.playbackIntent(desiredPlayback.value),
+            PlaybackNetworkStateStore.current.connected,
+            repeatMode == RepeatMode.ONE,
+            sleepTimerStopAfterCurrentSong,
+        )
+
+    private fun handleTerminalPlaybackFailure(category: PlaybackFailureCategory) {
         // Offline mode moves on to a saved song regardless of the setting for skipping broken ones.
         val skipsToSavedSong =
             PlaybackNetworkStateStore.blocked.value && PlaybackNetworkRecovery.handles(category) &&
                 desiredPlayback.value && savedQueueIndex(backward = false) != null
         if (skipsToSavedSong) showPlayerError = false
         val advance =
-            hasSuccessor && !isListenTogetherGuest() && !deviceConnect.isFollowing &&
-                (
-                    skipsToSavedSong ||
-                        shouldSkipAfterPlaybackFailure(
-                            Settings.shared.autoSkipNextOnError,
-                            desiredPlayback.value,
-                            PlaybackNetworkStateStore.current.connected,
-                            repeatMode == RepeatMode.ONE,
-                            category,
-                            originalCategory,
-                        )
-                ) && failureSkipBudget.tryAdvance(playbackTransitionGeneration)
+            canAdvanceAfterFailure() && (skipsToSavedSong || skipsFailedTracks()) &&
+                failureSkipBudget.tryAdvance(playbackTransitionGeneration, explicitPlaybackGeneration)
         val generation = playbackTransitionGeneration
         transitions.cancel()
         player.pause()
@@ -1829,6 +1831,7 @@ object PlayerState {
                                 nowMs = recoveryNowMs,
                                 resource = resource,
                                 positionMs = failure.playbackPositionMs,
+                                duringRecovery = attempts > 0,
                             ) ?: break
                         budget = decision.budget
                         val attestationScope =
@@ -1980,7 +1983,13 @@ object PlayerState {
                     category = PlaybackFailureClassifier.fromThrowable(recoveryError)
                     budget = player.recoveryBudget ?: budget
                     if (PlaybackRecoveryPolicy.requiresFreshUrl(category)) {
-                        budget = budget.forPlaybackFailure(failure.playbackPositionMs, System.nanoTime() / 1_000_000L, category)
+                        budget =
+                            budget.forPlaybackFailure(
+                                failure.playbackPositionMs,
+                                System.nanoTime() / 1_000_000L,
+                                category,
+                                duringRecovery = true,
+                            )
                     }
                 }
 
@@ -1999,6 +2008,13 @@ object PlayerState {
                                 wantsPlayback = { player.wantsPlayback },
                                 positionMs = { pendingResumePosition?.second ?: player.currentPlaybackPositionMs() },
                                 onReconnecting = { isReconnecting = it },
+                                connectedStallLimitMs = {
+                                    if (canAdvanceAfterFailure() && skipsFailedTracks()) {
+                                        PlaybackNetworkRecovery.START_STALL_LIMIT_MS
+                                    } else {
+                                        PlaybackNetworkRecovery.INTERRUPTED_STALL_LIMIT_MS
+                                    }
+                                },
                                 stateChanges =
                                     merge(
                                         player.playbackStateChanges.map { Unit },
@@ -2119,7 +2135,7 @@ object PlayerState {
                     if (networkFailure) interruptedNetworkPlaybackInstanceId = failedPlaybackInstanceId
                     val position = player.currentPlaybackPositionMs()
                     pendingResumePosition = videoId to position
-                    handleTerminalPlaybackFailure(category, failure.category)
+                    handleTerminalPlaybackFailure(category)
                     player.finishInterruptedPlayback(failedPlaybackInstanceId, position)
                 }
             }
@@ -4205,6 +4221,8 @@ object PlayerState {
             }
             return
         }
+        val previousError = playerErrorMessage to playerErrorDetails
+        val previousResumePosition = pendingResumePosition
         val generation = beginPlaybackTransition(preserveCast = true)
         desiredPlayback.value = startPlaying
         playbackTransitionJob =
@@ -4325,6 +4343,16 @@ object PlayerState {
                     }
                 } else if (decision.action == PlaybackQueueAction.AUTOPLAY) {
                     tryLoadAndQueueRecommendations(startPlaying)
+                    // Without a recommendation to move to, the failed song stays, so its error must stay with it.
+                    if (fromFailure && isCurrentPlaybackTransition(generation) && queue.currentItem()?.id == track?.id) {
+                        desiredPlayback.value = false
+                        isPlaybackResolving = false
+                        playbackTransitions.finish(generation)
+                        pendingResumePosition = previousResumePosition
+                        playerErrorMessage = previousError.first
+                        playerErrorDetails = previousError.second
+                        showPlayerError = true
+                    }
                 }
             }
     }
