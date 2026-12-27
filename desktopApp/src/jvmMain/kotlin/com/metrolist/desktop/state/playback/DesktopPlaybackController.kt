@@ -187,12 +187,8 @@ class DesktopPlaybackController(
         shuffle: Boolean,
     ) {
         if (explicitPlaybackGeneration != expectedGeneration) return
-        val startIndex =
-            if (shuffle) {
-                songs.randomShuffleStartIndex(PlayerState.currentPlaybackSongId()) ?: return
-            } else {
-                0.takeIf { songs.isNotEmpty() } ?: return
-            }
+        if (songs.isEmpty()) return
+        val startIndex = songs.randomShuffleStartIndex(PlayerState.currentTrack?.id).takeIf { shuffle } ?: 0
         PlayerState.playTrack(
             songs[startIndex],
             songs,

@@ -45,6 +45,7 @@ import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.asManuallyAddedQueueItem
+import com.metrolist.shared.playback.randomShuffleStartIndex
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
@@ -1364,7 +1365,7 @@ class MediaSessionPlayer(
         }
         val appliedStartIndex =
             if (automotiveSelection?.shuffleModeEnabled == true) {
-                playableSongs.indices.random()
+                playableSongs.randomShuffleStartIndex(musicPlayer.currentSong.value?.id) ?: return
             } else if (automotiveSelection == null) {
                 startIndex
             } else {

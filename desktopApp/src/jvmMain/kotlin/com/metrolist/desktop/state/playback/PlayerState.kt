@@ -3339,8 +3339,6 @@ object PlayerState {
                 playbackRequested = if (isPlaybackResolving) desiredPlayback.value else player.wantsPlayback,
             )
 
-    internal fun currentPlaybackSongId(): String? = player.currentSong.value?.id ?: currentTrack?.id
-
     fun shuffleQueue(
         songs: List<SongItem>,
         songsOnly: Boolean = false,
@@ -3348,7 +3346,7 @@ object PlayerState {
         expectedReplacementGeneration: Long? = null,
     ) {
         val playable = BlockedContent.filterPlayableSongs(songs)
-        val startIndex = playable.randomShuffleStartIndex(currentPlaybackSongId()) ?: return
+        val startIndex = playable.randomShuffleStartIndex(currentTrack?.id) ?: return
         playTrack(
             playable[startIndex],
             playable,

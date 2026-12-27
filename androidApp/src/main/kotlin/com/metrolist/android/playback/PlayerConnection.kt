@@ -1033,9 +1033,6 @@ class PlayerConnection(
             }
     }
 
-    private fun currentPlaybackSongId(): String? =
-        musicService?.player?.currentSong?.value?.id ?: _currentSong.value?.id
-
     fun shuffleQueue(
         songs: List<SongItem>,
         queueTitle: String? = null,
@@ -1044,23 +1041,17 @@ class PlayerConnection(
         songsOnly: Boolean = false,
     ) {
         val playableSongs = playableQueueSongs(songs)
-        if (playableSongs.isEmpty()) return
-        Settings.shared.pendingContinuePlayback = false
-        val generation = reserveExplicitPlaybackGeneration()
-        playWhenConnected(generation) {
-            val startIndex = playableSongs.randomShuffleStartIndex(currentPlaybackSongId()) ?: return@playWhenConnected
-            playConnectedQueue(
-                generation,
-                playableSongs,
-                startIndex,
-                queueTitle,
-                finite,
-                shuffleModeEnabled = true,
-                playlistPage = playlistPage,
-                songsOnly = songsOnly,
-                startVideo = false,
-            )
-        }
+        val startIndex = playableSongs.randomShuffleStartIndex(_currentSong.value?.id) ?: return
+        playQueue(
+            playableSongs,
+            startIndex,
+            queueTitle,
+            finite,
+            shuffleModeEnabled = true,
+            playlistPage = playlistPage,
+            songsOnly = songsOnly,
+            startVideo = false,
+        )
     }
 
     fun playQueue(
@@ -1117,16 +1108,10 @@ class PlayerConnection(
         if (songs.isEmpty()) return
         playWhenConnected(generation) {
             Settings.shared.pendingContinuePlayback = false
-            val startIndex =
-                if (shuffle) {
-                    songs.randomShuffleStartIndex(currentPlaybackSongId()) ?: return@playWhenConnected
-                } else {
-                    0
-                }
             playConnectedQueue(
                 generation,
                 songs,
-                startIndex = startIndex,
+                startIndex = songs.randomShuffleStartIndex(_currentSong.value?.id).takeIf { shuffle } ?: 0,
                 queueTitle = null,
                 finite = true,
                 shuffleModeEnabled = shuffle,
