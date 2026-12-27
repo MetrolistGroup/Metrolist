@@ -12,6 +12,7 @@ import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.IO
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.async
@@ -106,7 +107,7 @@ object SongUploadQueue {
     }
 
     // A provider can block for long. Awaiting a separate job lets Cancel free the queue at once.
-    private suspend fun <T> readDetail(read: () -> T): T = scope.async(Dispatchers.Default) { read() }.await()
+    private suspend fun <T> readDetail(read: () -> T): T = scope.async(Dispatchers.IO) { read() }.await()
 
     // Each check reads the whole upload list, so one job after the latest upload covers the earlier ones.
     private fun syncProcessedUploads(account: UploadAccount) {
