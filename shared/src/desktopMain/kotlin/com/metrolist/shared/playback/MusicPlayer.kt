@@ -471,6 +471,27 @@ class MusicPlayer(
                 ?.also { state.budget = it }
         }
 
+    /** Lets a stalled stream that plays again carry on without a replacement. */
+    fun keepResumedStream(playbackInstanceId: Long): Boolean {
+        val resource =
+            synchronized(playerLock) {
+                if (currentPlaybackInstanceId != playbackInstanceId || activeDirectRenewals[audioPlayer] != null ||
+                    !audioPlayer.clearPlaybackStall()
+                ) {
+                    return false
+                }
+                _currentPlaybackResource.value
+            }
+        PlaybackEventLog.info(
+            PlaybackEventKind.RECOVERY,
+            "The stalled stream plays again; dropping its replacement.",
+            videoId = resource?.videoId,
+            clientName = resource?.clientName,
+            profileId = resource?.profileId,
+        )
+        return true
+    }
+
     /**
      * Stops current and later recovery candidates of [playbackInstanceId] admitting renewals until
      * [reopenRecoveryRenewalAdmission] or a candidate commit. Returns whether an admitted renewal is still running.

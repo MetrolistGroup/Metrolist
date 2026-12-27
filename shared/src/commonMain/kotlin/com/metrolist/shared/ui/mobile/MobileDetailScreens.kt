@@ -36,6 +36,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.api.PlaylistNotFoundException
 import com.metrolist.shared.api.playlistSongs
+import com.metrolist.shared.api.podcastLoadErrorMessage
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.cacheRemotePlaylist
 import com.metrolist.shared.db.cachedRemotePlaylistSections
@@ -121,6 +122,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.time.TimeSource
 
@@ -988,7 +990,6 @@ internal fun MobilePodcastScreen(
     bottomContentPadding: Dp = 0.dp,
 ) {
     val scope = rememberCoroutineScope()
-    val errorText = stringResource(Res.string.unable_to_load_podcast)
     val podcastSaveError = stringResource(Res.string.unable_to_update_podcast)
     val episodeSaveError = stringResource(Res.string.error_occurred)
     val playbackState by remember(playbackController) {
@@ -997,7 +998,7 @@ internal fun MobilePodcastScreen(
     var page by remember(podcastId) { mutableStateOf<PodcastPage?>(null) }
     var isLoading by remember(podcastId) { mutableStateOf(true) }
     var isSaving by remember(podcastId) { mutableStateOf(false) }
-    var loadFailed by remember(podcastId) { mutableStateOf(false) }
+    var loadError by remember(podcastId) { mutableStateOf<StringResource?>(null) }
     var reloadKey by remember(podcastId) { mutableIntStateOf(0) }
 
     val blockedVersion by BlockedContent.version.collectAsState()
@@ -1010,16 +1011,16 @@ internal fun MobilePodcastScreen(
 
     LaunchedEffect(podcastId, reloadKey) {
         isLoading = true
-        loadFailed = false
+        loadError = null
         try {
             val loaded = GlobalYouTubeRepository.instance.getPodcast(podcastId, page?.takeIf { it.continuation != null })
             page = loaded
-            loadFailed = loaded == null || loaded.continuation != null
+            if (loaded == null || loaded.continuation != null) loadError = Res.string.unable_to_load_podcast
         } catch (e: CancellationException) {
             throw e
         } catch (t: Throwable) {
             Logger.w("MobilePodcastScreen", "Podcast load failed: ${t::class.simpleName}")
-            loadFailed = true
+            loadError = t.podcastLoadErrorMessage
         } finally {
             isLoading = false
         }
@@ -1043,7 +1044,7 @@ internal fun MobilePodcastScreen(
         page = currentPage,
         isLoading = isLoading,
         isSaving = isSaving,
-        error = errorText.takeIf { loadFailed },
+        error = loadError?.let { stringResource(it) },
         onBackClick = onBack,
         onChannelClick = onChannelClick,
         onRetry = { reloadKey++ },

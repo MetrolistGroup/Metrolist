@@ -159,6 +159,9 @@ class AudioPlayer(
     private val playbackFailed = AtomicBoolean(false)
     private val closeStarted = AtomicBoolean(false)
 
+    @Volatile
+    private var stallReported = false
+
     var videoFrameListener: ((Frame) -> Unit)? = null
     var videoEnabled = false
         set(value) {
@@ -1019,6 +1022,7 @@ class AudioPlayer(
         get() = atEnd
 
     internal fun reportPlaybackStall(error: Throwable) {
+        if (!hasFailed) stallReported = true
         reportPlaybackFailure(error, AudioPlayerFailureSource.STREAM)
     }
 
@@ -1036,6 +1040,16 @@ class AudioPlayer(
 
     internal val shouldResumeAfterFailure: Boolean
         get() = playbackWasRequested
+
+    /** Forgets a reported stall if this stream can still carry on, so that its next failure is reported again. */
+    internal fun clearPlaybackStall(): Boolean {
+        if (!stallReported || !isRunning || streamFailure != null || decodeThread?.isAlive != true) return false
+        stallReported = false
+        failureSource = null
+        playbackFailed.set(false)
+        signalStateChanged()
+        return true
+    }
 
     internal val wantsPlayback: Boolean
         get() = playbackWasRequested
