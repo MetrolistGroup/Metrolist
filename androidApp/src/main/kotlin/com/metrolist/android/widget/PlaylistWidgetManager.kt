@@ -326,6 +326,8 @@ class PlaylistWidgetManager(
             context.getString(if (isLiked) R.string.unlike else R.string.action_like),
         )
         views.setBoolean(R.id.widget_playlist_play_pause_container, "setEnabled", controls.canPlayPause)
+        views.setBoolean(R.id.widget_playlist_shuffle_container, "setEnabled", controls.canPlayPause)
+        views.setInt(R.id.widget_playlist_shuffle_icon, "setImageAlpha", if (controls.canPlayPause) 255 else 97)
         views.setBoolean(R.id.widget_playlist_prev_container, "setEnabled", controls.canPrevious)
         views.setBoolean(R.id.widget_playlist_next_container, "setEnabled", controls.canNext)
         views.setBoolean(R.id.widget_playlist_like_container, "setEnabled", controls.canLike)

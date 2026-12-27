@@ -876,8 +876,8 @@ class MediaSessionPlayer(
     override fun setShuffleModeEnabled(shuffleModeEnabled: Boolean) {
         if (isPlaybackLockedProvider()) return
         if (interceptDeviceConnect(DcPlaybackCommand(DcPlaybackAction.SHUFFLE, enabled = shuffleModeEnabled))) return
-        if (musicPlayer.isShuffleEnabled == shuffleModeEnabled) return
-        musicPlayer.toggleShuffle()
+        // An empty queue ignores the toggle, so the flow keeps the choice for the next one.
+        if (musicPlayer.isShuffleEnabled != shuffleModeEnabled) musicPlayer.toggleShuffle()
         this.shuffleModeEnabled.value = shuffleModeEnabled
     }
 

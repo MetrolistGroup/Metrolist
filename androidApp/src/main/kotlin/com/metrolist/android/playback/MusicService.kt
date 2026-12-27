@@ -3419,7 +3419,7 @@ class MusicService :
                         widgetSongState(player.currentSong, SongLikeState.likedSongsFlow),
                         widgetPlaybackRequested(player.wantsPlaybackState, castManager.state),
                     ) { (song, liked), requested -> Triple(song, liked, requested) },
-                    player.queueSnapshots,
+                    combine(player.queueSnapshots, _shuffleModeEnabled) { _, _ -> },
                     _repeatMode,
                     AndroidListenTogetherManager.isGuestPlaybackLockedFlow,
                     combine(
@@ -3471,7 +3471,8 @@ class MusicService :
             controls =
                 WidgetControls(
                     canPlayPause = !AndroidListenTogetherManager.isGuestPlaybackLocked,
-                    isShuffled = player.isShuffleEnabled,
+                    isShuffled =
+                        if (player.songQueue.value.isEmpty()) _shuffleModeEnabled.value else player.isShuffleEnabled,
                     canPrevious =
                         currentSong != null &&
                             canSkipToPrevious(

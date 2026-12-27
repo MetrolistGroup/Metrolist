@@ -1642,7 +1642,12 @@ class PlayerConnection(
         val service = musicService
         _shuffleModeEnabled.value =
             if (service != null) {
-                val enabled = !service.player.isShuffleEnabled
+                val enabled =
+                    if (service.player.songQueue.value.isEmpty()) {
+                        !_shuffleModeEnabled.value
+                    } else {
+                        !service.player.isShuffleEnabled
+                    }
                 service.media3Player?.shuffleModeEnabled = enabled
                 enabled
             } else {

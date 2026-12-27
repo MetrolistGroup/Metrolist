@@ -6,6 +6,7 @@ import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import com.metrolist.android.App
+import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.playback.MusicService
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.utils.launchAsync
@@ -16,6 +17,7 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.widget.widgetTargetSongs
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
 import org.koin.core.context.GlobalContext
 import timber.log.Timber
@@ -101,8 +103,8 @@ class WidgetActionReceiver : BroadcastReceiver() {
                     }
 
                     MusicWidgetReceiver.ACTION_SHUFFLE -> {
-                        connection.awaitConnected()
-                        connection.toggleShuffle()
+                        // A locked Listen Together guest cannot change the queue order.
+                        if (!AndroidListenTogetherManager.isGuestPlaybackLocked) connection.toggleShuffle()
                     }
 
                     PlaylistWidgetReceiver.ACTION_PLAY_TARGET -> {
@@ -111,10 +113,13 @@ class WidgetActionReceiver : BroadcastReceiver() {
                         val type =
                             intent.getStringExtra(PlaylistWidgetReceiver.EXTRA_TARGET_TYPE)
                         // The widget's shuffle button decides how its playlists start.
-                        connection.awaitConnected()
-                        val shuffle = connection.shuffleModeEnabled.value
+                        try {
+                            connection.awaitConnected()
+                        } catch (_: TimeoutCancellationException) {
+                            // A slow restore must not lose the tap: playback starts once the service connects.
+                        }
                         if (type == PlaylistWidgetReceiver.TARGET_TYPE_ONLINE && BuiltinPlaylist.fromId(id) == null) {
-                            connection.playPlaylist(id, title.orEmpty(), shuffle = shuffle)
+                            connection.playPlaylist(id, title.orEmpty(), shuffle = connection.shuffleModeEnabled.value)
                         } else {
                             val songs =
                                 withContext(Dispatchers.IO) {
@@ -122,13 +127,12 @@ class WidgetActionReceiver : BroadcastReceiver() {
                                     database.widgetTargetSongs(type, id, title) { loadOrderedCachedSongs(database) }
                                 }
                             if (songs.isNotEmpty()) {
-                                connection.playQueue(
-                                    songs,
-                                    startIndex = if (shuffle) songs.indices.random() else 0,
-                                    queueTitle = title,
-                                    finite = true,
-                                    shuffleModeEnabled = shuffle,
-                                )
+                                // Read after loading, so a tap made meanwhile still counts.
+                                if (connection.shuffleModeEnabled.value) {
+                                    connection.shuffleQueue(songs, title, finite = true)
+                                } else {
+                                    connection.playQueue(songs, queueTitle = title, finite = true)
+                                }
                             }
                         }
                     }
