@@ -134,7 +134,7 @@ class AndroidPlaybackController(
 
     override fun skipToPreviousTrack() = connection.skipToPreviousTrack()
 
-    override fun currentQueueState(): MusicQueueState = connection.queueState.value
+    override fun currentQueueState(): MusicQueueState = connection.liveQueueState
 
     override fun playQueueIndex(
         index: Int,

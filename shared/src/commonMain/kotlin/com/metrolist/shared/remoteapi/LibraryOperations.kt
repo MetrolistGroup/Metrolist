@@ -17,9 +17,11 @@ import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.HistorySortMode
+import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SearchFilter
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.SortDirection
+import com.metrolist.shared.model.sortedForLikedPlaylist
 import com.metrolist.shared.network.OfflineModeException
 import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.state.SongLikeState
@@ -180,7 +182,13 @@ internal class LibraryOperations(
         return buildJsonObject {
             when (type) {
                 LIKED_SONGS -> {
-                    putPage("songs", SongLikeState.likedSongsForDisplay, page, SongItem::toJson)
+                    val songs =
+                        SongLikeState.likedSongsForDisplay.sortedForLikedPlaylist(
+                            PlaylistSongSort.DATE_ADDED,
+                            SortDirection.DESCENDING,
+                            SongLikeState.likedSongRecency.value,
+                        )
+                    putPage("songs", songs, page, SongItem::toJson)
                 }
 
                 ALBUMS -> {
@@ -319,7 +327,7 @@ internal class LibraryOperations(
         val videoId = arguments.string("video_id")
         val song =
             if (videoId == null) {
-                playback.state.value.currentSong ?: throw ApiException("No song is loaded. Pass video_id.")
+                currentSong() ?: throw ApiException("No song is loaded. Pass video_id.")
             } else {
                 database.songsForVideoIds(repository, listOf(videoId)).firstOrNull() ?: throw ApiException("No song with ID $videoId.")
             }
@@ -346,6 +354,10 @@ internal class LibraryOperations(
             }
         }
     }
+
+    // Android's playback state is out of date while no screen collects it, but the queue is not.
+    private suspend fun currentSong(): SongItem? =
+        withContext(Dispatchers.Main) { playback.currentQueueState().let { it.entries.getOrNull(it.currentIndex)?.song } }
 
     private companion object {
         const val ALBUM_ID = "Album ID from search_catalog, list_library or a song."

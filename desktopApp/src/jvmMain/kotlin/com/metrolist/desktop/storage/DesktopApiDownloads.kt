@@ -43,8 +43,7 @@ object DesktopApiDownloads : ApiDownloads {
     override suspend fun cancel(videoIds: Set<String>?) {
         if (videoIds == null) return DownloadManager.stopActiveDownloads()
         videoIds.forEach(DownloadManager::dismissFailedDownload)
-        // A song that finished after the list was read stays.
-        DownloadManager.deleteDownloadsAndAwait(videoIds.filter { DownloadManager.downloadStates.value[it].isUnfinished })
+        DownloadManager.cancelDownloadsAndAwait(videoIds)
     }
 
     override suspend fun remove(videoIds: Set<String>): Set<String> {
@@ -53,7 +52,4 @@ object DesktopApiDownloads : ApiDownloads {
             .onFailure { if (it is CancellationException) throw it }
         return videoIds.filterNotTo(mutableSetOf(), DownloadManager::isDownloaded)
     }
-
-    private val DownloadState?.isUnfinished: Boolean
-        get() = this == DownloadState.QUEUED || this == DownloadState.DOWNLOADING
 }
