@@ -4,6 +4,7 @@ import com.metrolist.innertubex.sabr.SabrChunk
 import com.metrolist.innertubex.sabr.SabrProtocolException
 import com.metrolist.innertubex.sabr.findSabrProtocolException
 import com.metrolist.shared.playback.SeekableMediaSource
+import com.metrolist.shared.playback.transportFailureCategory
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -327,7 +328,7 @@ class SabrInputStream(
         synchronized(stateLock) {
             check(!closed) { "SABR stream is closed" }
             readPosition = position
-            if (failure?.findSabrProtocolException() != null) return position
+            if (failure?.findSabrProtocolException()?.let { it.transportFailureCategory() == null } == true) return position
             if (producerSuspended) return position
             if (producer == null) {
                 if (position < (mediaSize ?: Long.MAX_VALUE)) startIfNeeded(position)

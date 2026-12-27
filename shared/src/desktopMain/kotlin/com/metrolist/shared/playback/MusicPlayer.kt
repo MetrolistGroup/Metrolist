@@ -23,7 +23,6 @@ import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
 import com.metrolist.shared.playback.ffmpeg.directMediaHttpClient
 import com.metrolist.shared.playback.ffmpeg.isAudioOutputUnavailable
-import com.metrolist.shared.playback.playbackFailureCategoryFromSabr
 import com.metrolist.shared.playback.sponsorblock.SponsorBlockClient
 import com.metrolist.shared.playback.sponsorblock.SponsorBlockSegment
 import com.metrolist.shared.playback.sponsorblock.canSkipPodcastSegments
@@ -2673,7 +2672,7 @@ class MusicPlayer(
                                         }
 
                                         AudioPlayerFailureSource.STREAM -> {
-                                            error.findSabrProtocolException()?.kind?.let(::playbackFailureCategoryFromSabr)
+                                            error.findSabrProtocolException()?.playbackFailureCategory()
                                                 ?: PlaybackFailureClassifier.fromThrowable(error)
                                         }
 
