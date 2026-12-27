@@ -302,6 +302,8 @@ fun ExpressiveMiniPlayer(
                             color = onContainer,
                             trackColor = onContainer.copy(alpha = 0.25f),
                             animate = active && isPlaying && !isLoading,
+                            outline = artworkShape.takeIf { settings.expressiveMiniPlayerCookieArtwork },
+                            outlineRotation = { artworkShapeRotation.value },
                         )
                     }
                 }

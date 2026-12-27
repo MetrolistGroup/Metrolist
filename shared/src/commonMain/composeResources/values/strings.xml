@@ -6033,7 +6033,7 @@
     <string name="crash_upload" translatable="false">Upload log</string>
     <string name="error_audio_output_unavailable">The audio output is unavailable. Check your system audio settings, then try playing again.</string>
     <string name="playlist_removed_from_youtube">This playlist is no longer available on YouTube Music and was removed from your library. Downloaded songs are still available.</string>
-    <string name="mini_player_cookie_artwork">Cookie-shaped artwork</string>
+    <string name="mini_player_cookie_artwork">Cookie-shaped artwork and progress ring</string>
     <string name="mini_player_shape_motion">Rotate cookie shape while playing</string>
     <string name="mini_player_progress_overlay">Artwork progress circle</string>
     <string name="mini_player_artwork_playback">Tap artwork to play or pause</string>
