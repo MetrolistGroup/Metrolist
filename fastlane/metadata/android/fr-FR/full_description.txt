@@ -1,7 +1,7 @@
 <ul>
 <li>Lecture ultra-rapide et sans interruption de YouTube Music</li>
 <li>Prise en charge de la connexion à YouTube Music ; les utilisateurs non connectés peuvent également profiter de l’application</li>
-<li>Material 3 Expressive design</li>
+<li>Matériel 3 : Conception expressive</li>
 <li>Présence enrichie sur Discord, scrobbling via Last.fm et Listenbrainz</li>
 <li>Pas de publicité</li>
 <li>Écoutez en direct avec d'autres personnes en ligne</li>
