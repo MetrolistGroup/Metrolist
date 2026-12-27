@@ -2979,6 +2979,11 @@ class YouTubeRepository(
 
     suspend fun startArtistRadio(channelId: String): List<SongItem> {
         return try {
+            if (ArtistEntity.isUnlinkedId(channelId)) {
+                // Without a channel there is no artist radio, so start from one of the stored songs.
+                val seed = getArtistSongs(channelId).firstOrNull { !it.isUnavailable && !it.isLocal } ?: return emptyList()
+                return startRadio(seed.id)
+            }
             val session = innerTube.sessionSnapshot()
             val artistResponse =
                 innerTube
