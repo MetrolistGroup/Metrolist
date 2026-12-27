@@ -2530,8 +2530,6 @@
     <string name="lyrics_editor_revert">Hoàn nguyên về lời từ nhà cung cấp</string>
     <string name="lyrics_editor_revert_message">Xóa lời và bản nháp của bạn cho bài hát này? Lời từ nhà cung cấp sẽ trở lại.</string>
     <string name="lyrics_editor_export">Xuất/Sao chép dạng MLX JSON</string>
-    <string name="lyrics_editor_import">Nhập/Dán JSON hoặc LRC</string>
-    <string name="lyrics_editor_import_error">Không thể nhập lời này. Hãy dùng MLX v2 JSON hoặc LRC.</string>
     <string name="lyrics_editor_invalid_timestamp">Mốc thời gian không hợp lệ ở dòng %1$d. Hãy dùng [mm:ss.cc]. Bản nháp của bạn được giữ lại cho đến khi bạn sửa.</string>
     <string name="lyrics_editor_save_error">Không thể lưu lời của bạn. Hãy thử lại trước khi rời khỏi trình chỉnh sửa.</string>
     <string name="lyrics_editor_limit_error">Lời bài hát này vượt quá kích thước được hỗ trợ. Bản nháp của bạn được giữ lại. Hãy rút gọn trước khi xuất hoặc đồng bộ.</string>
