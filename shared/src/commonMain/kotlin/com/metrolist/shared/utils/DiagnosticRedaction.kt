@@ -14,7 +14,8 @@ fun redactDiagnosticText(text: String): String =
             .replace(OPAQUE_TOKEN_PATTERN) { if (it.value.startsWith(R8_MAP_ID_PREFIX)) it.value else "<redacted>" }
             .let(::redactIpv6Addresses)
             .replace(IPV4_PATTERN, "<redacted-ip>")
-            .replace(HOME_DIRECTORY_PATTERN, "$1<user>")
+            .replace(WINDOWS_HOME_PATTERN, "$1<user>")
+            .replace(UNIX_HOME_PATTERN, "$1<user>")
     }
 
 /** Signed media URLs can hide signatures in both queries and long path segments. */
@@ -148,9 +149,12 @@ private val SECRET_PATTERN =
     )
 
 // Desktop library and file errors name paths inside the home directory, which carries the account name.
-// A separator after the name shows where it ends, so names with punctuation such as O'Brien are covered whole.
-private val HOME_DIRECTORY_PATTERN =
-    Regex("""(?i)([A-Z]:[\\/]Users[\\/]|(?<![\w.])/(?:home|Users)/)(?:[^\\/\r\n":]+(?=[\\/])|[^\\/\r\n"':;,]+)""")
+// Windows names may contain spaces and apostrophes. The name ends at a separator or before another drive path.
+private val WINDOWS_HOME_PATTERN =
+    Regex("""(?i)([A-Z]:[\\/]Users[\\/])(?:(?!'?\s+'?[A-Z]:)[^\\/\r\n":*?<>|])+(?<!')""")
+
+private val UNIX_HOME_PATTERN =
+    Regex("""(?i)((?<![\w.])/(?:home|Users)/)[^/\s":;,]+(?<!')""")
 
 private const val R8_MAP_ID_PREFIX = "r8-map-id-"
 private val OPAQUE_TOKEN_PATTERN = Regex("[A-Za-z0-9_\\-+/=%]{40,}")

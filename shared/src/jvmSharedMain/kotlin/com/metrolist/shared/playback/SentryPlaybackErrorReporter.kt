@@ -35,7 +35,7 @@ object SentryPlaybackErrorReporter {
         val tags: Map<String, String>,
         val extras: Map<String, String>,
         val snapshot: List<Lazy<PlaybackEvent>>,
-        val connected: Boolean,
+        val network: String,
     )
 
     // Bounded so a burst of failures cannot keep old event snapshots alive behind a slow report.
@@ -44,7 +44,7 @@ object SentryPlaybackErrorReporter {
     init {
         CoroutineScope(Dispatchers.Default).launch {
             for (report in pendingReports) {
-                with(report) { captureFailure(error, context, tags, extras, snapshot.map { it.value }, connected) }
+                with(report) { captureFailure(error, context, tags, extras, snapshot.map { it.value }, network) }
             }
         }
     }
@@ -121,10 +121,18 @@ object SentryPlaybackErrorReporter {
                 tags,
                 extras,
                 PlaybackEventLog.events.snapshot(),
-                PlaybackNetworkStateStore.current.connected,
+                networkAccess(),
             ),
         )
     }
+
+    /** Tells a lost connection apart from the offline mode setting, which also reports the network as disconnected. */
+    private fun networkAccess(): String =
+        when {
+            PlaybackNetworkStateStore.blocked.value -> "blocked_by_offline_mode"
+            PlaybackNetworkStateStore.current.connected -> "connected"
+            else -> "disconnected"
+        }
 
     private fun captureFailure(
         error: Throwable,
@@ -132,7 +140,7 @@ object SentryPlaybackErrorReporter {
         tags: Map<String, String>,
         extras: Map<String, String>,
         events: List<PlaybackEvent>,
-        connected: Boolean,
+        network: String,
     ) {
         val eventId =
             Sentry.captureException(error) { scope ->
@@ -140,7 +148,7 @@ object SentryPlaybackErrorReporter {
                 scope.setTag("error.domain", "playback")
                 scope.setTag("playback.stage", context.stage)
                 scope.setTag("playback.category", PlaybackFailureClassifier.fromThrowable(error).name)
-                scope.setTag("playback.connected", connected.toString())
+                scope.setTag("playback.network", network)
                 tags.forEach(scope::setTag)
                 extras.forEach(scope::setExtra)
                 context.videoId?.let {
