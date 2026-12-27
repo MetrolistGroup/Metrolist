@@ -74,6 +74,7 @@
     <string name="downloaded_songs">Pobrane utwory</string>
     <!-- Button -->
     <string name="retry">Ponów</string>
+    <string name="retry_all">Ponów wszystko</string>
     <string name="shuffle">Losuj</string>
     <string name="reset">Resetuj</string>
     <string name="settings_reset_to_default">Przywróć ustawienia domyślne</string>
@@ -274,6 +275,9 @@
     <string name="classic_recommendations">Klasyczne rekomendacje</string>
     <string name="classic_recommendations_desc">Tworzy Szybki wybór na podstawie Twojej historii słuchania i odtwarza spersonalizowaną kolejkę Następne z YouTube po kolei, tak jak w Metrolist 13</string>
     <string name="classic_recommendations_desc_desktop">Odtwarza spersonalizowaną kolejkę Następne z YouTube po kolei, tak jak w Metrolist 13</string>
+    <string name="audio_output_device">Urządzenie wyjścia audio</string>
+    <string name="audio_output_system_default">Domyślne systemowe</string>
+    <string name="audio_output_disconnected">%1$s (niepodłączone)</string>
     <string name="skip_silence">Pomiń ciszę</string>
     <string name="audio_normalization">Normalizacja audio</string>
     <string name="auto_skip_next_on_error">Przejdź do następnego utworu w przypadku wystąpienia błędu</string>
@@ -1370,6 +1374,7 @@
     <string name="theme_mode_light">Jasny</string>
     <string name="tv_sign_in_warning">Logowanie do konta Google pilotem bywa niewygodne. Jeśli nie możesz dotrzeć przyciskami kierunkowymi do jakiegoś pola, podłącz klawiaturę lub mysz.</string>
     <string name="unable_to_load_podcast">Nie udało się wczytać podcastu</string>
+    <string name="podcast_unavailable_signed_out">YouTube Music nie zwrócił tego podcastu. Niektóre podcasty wczytują się dopiero po zalogowaniu.</string>
     <string name="unable_to_update_podcast">Nie udało się zaktualizować podcastu</string>
     <string name="unavailable">Niedostępne</string>
     <string name="unknown_artist">Nieznany wykonawca</string>
@@ -1388,6 +1393,7 @@
     <string name="library_sort_updated">Ostatnio zaktualizowane</string>
     <string name="library_empty">Twoja biblioteka jest pusta</string>
     <string name="library_albums_liked_empty">Brak polubionych albumów. Wybierz filtr „Biblioteka”, aby wyświetlić albumy powiązane z utworami z Twojej biblioteki.</string>
+    <string name="library_artists_subscribed_empty">Brak subskrybowanych wykonawców. Wybierz Biblioteka, aby zobaczyć wykonawców z utworów w swojej bibliotece.</string>
     <string name="new_playlist">Nowa playlista</string>
     <string name="new_label">Nowości</string>
     <string name="sort_options">Opcje sortowania</string>
@@ -1630,6 +1636,15 @@
     <string name="keep_screen_on_both">%1$s + %2$s</string>
     <string name="beta_tag">[BETA]</string>
     <string name="crossfade">Płynne przejście</string>
+    <string name="settings_mix_description">Jak działa Miks, gdzie go włączyć i jak edytować przejście</string>
+    <string name="settings_mix_about">Jak działa Miks</string>
+    <string name="settings_mix_about_desc">Miks łączy koniec jednego utworu z początkiem następnego, jak DJ. Jeśli potrafi dopasować rytm, wyrównuje uderzenia. W przeciwnym razie odtwarza krótkie płynne przejście.</string>
+    <string name="settings_mix_turn_on">Jak włączyć</string>
+    <string name="settings_mix_turn_on_desc">Otwórz playlistę, wybierz Miks u góry lub w jej menu, a następnie rozpocznij odtwarzanie z tej strony. Każda playlista ma własny przełącznik.</string>
+    <string name="settings_mix_edit">Edycja przejścia</string>
+    <string name="settings_mix_edit_desc">Gdy funkcja Miks jest włączona, na playliście między utworami pojawia się przycisk. Wyświetla on napis %1$s lub %2$s po zmianie ustawień. Wybierz go, aby otworzyć edytor przejścia.</string>
+    <string name="settings_mix_skipped">Kiedy utwory nie są łączone</string>
+    <string name="settings_mix_skipped_desc">Miks wymaga własnej kolejności playlisty, dlatego nie działa podczas losowego odtwarzania, sortowania w inny sposób ani odtwarzania wyników wyszukiwania. Pomija też odtwarzanie wideo, transmisje na żywo, utwory dodane do kolejki, polecane utwory oraz funkcję Słuchaj razem.</string>
     <string name="automix_mobile_data">Używaj danych mobilnych dla funkcji Miks</string>
     <string name="automix_mobile_data_confirm">Utwory spoza pamięci podręcznej zostaną pobrane ponownie przez sieć komórkową.</string>
     <string name="mixing_enable">Miks</string>
@@ -2440,6 +2455,8 @@
     <string name="playback_error_age_restricted">Ten utwór podlega ograniczeniom wiekowym.</string>
     <string name="playback_error_no_music_video">Nie znaleziono teledysku dla tego utworu.</string>
     <string name="playback_error_network">Nie udało się połączyć z YouTube w celu pobrania danych strumienia.</string>
+    <string name="playback_error_youtube_blocked">YouTube tymczasowo odrzuca żądania z Twojej sieci. Odczekaj kilka minut i spróbuj ponownie.</string>
+    <string name="playback_error_youtube_server">YouTube zwrócił błąd zamiast tego utworu. Spróbuj ponownie później.</string>
     <string name="playback_error_unknown_resolution">Nieznany błąd podczas ustalania źródła strumienia.</string>
     <string name="playback_error_unknown">Nieznany błąd odtwarzania.</string>
     <string name="playback_error_track_not_found">Nie znaleziono żądanego utworu.</string>
@@ -2891,6 +2908,7 @@
     <string name="music_link_failed">Nie udało się otworzyć tego linku ze Spotify lub Apple Music. Sprawdź link i połączenie, a następnie spróbuj ponownie.</string>
     <string name="youtube_request_failed">Nie udało się wczytać treści z YouTube Music. Spróbuj ponownie.</string>
     <string name="youtube_request_failed_http">YouTube Music nie może zrealizować żądania (HTTP %1$d). Spróbuj ponownie później.</string>
+    <string name="youtube_request_refused_http">YouTube Music odrzucił żądanie (HTTP %1$d). Możliwe, że tymczasowo ogranicza ruch z Twojej sieci. Odczekaj kilka minut i spróbuj ponownie.</string>
     <string name="search_load_more_failed">Nie udało się wczytać kolejnych wyników.</string>
     <string name="discord_error_activity_rejected">Discord nie mógł odczytać tej aktywności. Zmień ustawienia Rich Presence i odśwież.</string>
     <string name="discord_error_gateway_configuration">Discord odrzucił konfigurację połączenia. Zaktualizuj Metrolist przed kolejną próbą.</string>
@@ -3047,6 +3065,9 @@
     <string name="lyrics_editor_revert">Przywróć tekst od dostawcy</string>
     <string name="lyrics_editor_revert_message">Usunąć Twój tekst i wersję roboczą dla tego utworu? Zostanie przywrócony tekst od dostawcy.</string>
     <string name="lyrics_editor_export">Eksportuj/skopiuj jako MLX JSON</string>
+    <string name="lyrics_editor_import">Importuj TTML, LRC lub JSON</string>
+    <string name="lyrics_editor_import_error">Nie udało się zaimportować tego tekstu. Użyj formatu TTML, LRC lub MLX v2 JSON.</string>
+    <string name="lyrics_editor_import_paste">Lub wklej tekst</string>
     <string name="lyrics_editor_invalid_timestamp">Nieprawidłowy znacznik czasu w wierszu %1$d. Użyj formatu [mm:ss.cc]. Twoja wersja robocza zostanie zachowana do momentu poprawienia błędu.</string>
     <string name="lyrics_editor_save_error">Nie udało się zapisać Twojego tekstu. Spróbuj ponownie przed opuszczeniem edytora.</string>
     <string name="lyrics_editor_limit_error">Ten tekst przekracza obsługiwany rozmiar. Twoja wersja robocza została zachowana. Skróć go przed wyeksportowaniem lub synchronizacją.</string>
@@ -3170,6 +3191,7 @@
     <string name="discord_time_left">Pozostało: %1$s</string>
     <string name="discord_position_duration">%1$s / %2$s</string>
     <!-- Raw template tokens are not translated: the same text is inserted into the template. -->
+    <string name="discord_example_playlist_name">W trasie</string>
     <string name="wrapped">Metrolist Wrapped</string>
     <string name="wrapped_short">Wrapped</string>
     <string name="wrapped_cover_heading">Zaczęło się od „Odtwórz”.</string>
