@@ -66,6 +66,12 @@ object SentryPlaybackErrorReporter {
             "playback.user_agents_tried",
             "playback.authenticated_watch_page",
         )
+    private const val CONNECTED = "connected"
+    private val expectedCategories =
+        setOf(PlaybackFailureCategory.NETWORK, PlaybackFailureCategory.RATE_LIMIT, PlaybackFailureCategory.CDN_FORBIDDEN).map { it.name }
+
+    // Saved songs play offline too, so these stay errors without a connection.
+    private val outputCategories = setOf(PlaybackFailureCategory.DECODER, PlaybackFailureCategory.RENDERER).map { it.name }
     private val songExtraKeys =
         listOf(
             "playback.song_duration_seconds",
@@ -130,9 +136,18 @@ object SentryPlaybackErrorReporter {
     private fun networkAccess(): String =
         when {
             PlaybackNetworkStateStore.blocked.value -> "blocked_by_offline_mode"
-            PlaybackNetworkStateStore.current.connected -> "connected"
+            PlaybackNetworkStateStore.current.connected -> CONNECTED
             else -> "disconnected"
         }
+
+    /** Failures that the connection, YouTube's limits or a partly cached song cause, so the app itself did not fail. */
+    private fun isExpectedFailure(
+        error: Throwable,
+        category: String,
+        network: String,
+    ): Boolean =
+        category in expectedCategories || (network != CONNECTED && category !in outputCategories) ||
+            generateSequence(error) { it.cause?.takeUnless { cause -> cause === it } }.any { it is IncompleteCachedAudioException }
 
     private fun captureFailure(
         error: Throwable,
@@ -142,12 +157,14 @@ object SentryPlaybackErrorReporter {
         events: List<PlaybackEvent>,
         network: String,
     ) {
+        val category = PlaybackFailureClassifier.fromThrowable(error).name
         val eventId =
             Sentry.captureException(error) { scope ->
-                scope.level = SentryLevel.ERROR
+                val expected = isExpectedFailure(error, tags["playback.category"] ?: category, network)
+                scope.level = if (expected) SentryLevel.WARNING else SentryLevel.ERROR
                 scope.setTag("error.domain", "playback")
                 scope.setTag("playback.stage", context.stage)
-                scope.setTag("playback.category", PlaybackFailureClassifier.fromThrowable(error).name)
+                scope.setTag("playback.category", category)
                 scope.setTag("playback.network", network)
                 tags.forEach(scope::setTag)
                 extras.forEach(scope::setExtra)
