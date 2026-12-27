@@ -254,6 +254,7 @@ class LegacyInstallMigration(
                 "2fb42a9dafa38f3e9e8a462999be68db",
                 "7da9431a2e8d9b238b19afa0eb0f51aa",
                 "7c8b061f27f6a6a4ab5266146240d78c",
+                "f4a24221d57c12a2ce6ece1504aee365",
             )
 
         internal fun isSupportedDatabaseIdentityHash(identity: String?): Boolean = identity in SUPPORTED_DATABASE_IDENTITY_HASHES

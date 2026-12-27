@@ -1,9 +1,9 @@
 package com.metrolist.shared.utils
 
 fun redactDiagnosticText(text: String): String =
-    // Every pattern needs ':', '=', whitespace, three dots or 40 characters; plain values skip the regex passes, which
+    // Every pattern needs ':', '=', '/', whitespace, three dots or 40 characters; plain values skip the regex passes, which
     // otherwise cost tens of milliseconds per playback event on slow phones.
-    if (text.length < 40 && text.count { it == '.' } < 3 && text.none { it == ':' || it == '=' || it.isWhitespace() }) {
+    if (text.length < 40 && text.count { it == '.' } < 3 && text.none { it == ':' || it == '=' || it == '/' || it.isWhitespace() }) {
         text
     } else {
         text
@@ -14,6 +14,8 @@ fun redactDiagnosticText(text: String): String =
             .replace(OPAQUE_TOKEN_PATTERN) { if (it.value.startsWith(R8_MAP_ID_PREFIX)) it.value else "<redacted>" }
             .let(::redactIpv6Addresses)
             .replace(IPV4_PATTERN, "<redacted-ip>")
+            .replace(WINDOWS_HOME_PATTERN, "$1<user>")
+            .replace(UNIX_HOME_PATTERN, "$1<user>")
     }
 
 /** Signed media URLs can hide signatures in both queries and long path segments. */
@@ -145,6 +147,14 @@ private val SECRET_PATTERN =
             "set-cookie|authorization|password|secret|" +
             "api[_-]?key|key|session|sapisid|sid|signature|sig)\\b[\"']?\\s*[:=]\\s*[\"']?[^\\s,;\"']+",
     )
+
+// Desktop library and file errors name paths inside the home directory, which carries the account name.
+// Windows names may contain spaces and apostrophes. The name ends at a separator or before another drive path.
+private val WINDOWS_HOME_PATTERN =
+    Regex("""(?i)([A-Z]:[\\/]Users[\\/])(?:(?!'?\s+'?[A-Z]:)[^\\/\r\n":*?<>|])+(?<!')""")
+
+private val UNIX_HOME_PATTERN =
+    Regex("""(?i)((?<![\w.])/(?:home|Users)/)[^/\s":;,]+(?<!')""")
 
 private const val R8_MAP_ID_PREFIX = "r8-map-id-"
 private val OPAQUE_TOKEN_PATTERN = Regex("[A-Za-z0-9_\\-+/=%]{40,}")

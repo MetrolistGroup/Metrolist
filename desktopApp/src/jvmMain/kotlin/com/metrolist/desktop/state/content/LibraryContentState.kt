@@ -12,10 +12,14 @@ import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
+import com.metrolist.shared.playlist.PlaylistPartiallyUpdatedException
 import com.metrolist.shared.playlist.createStoredLocalPlaylist
 import com.metrolist.shared.playlist.deleteStoredPlaylist
-import com.metrolist.shared.playlist.renameStoredPlaylist
+import com.metrolist.shared.playlist.loadPlaylistDescription
+import com.metrolist.shared.playlist.savePlaylistCover
+import com.metrolist.shared.playlist.updateStoredPlaylist
 import com.metrolist.shared.state.GlobalYouTubeRepository
+import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.viewmodels.LibraryViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.combine
@@ -24,6 +28,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import org.koin.core.context.GlobalContext
+import java.io.File
 import kotlin.time.Duration.Companion.seconds
 
 private val CREATE_PLAYLIST_TIMEOUT = 60.seconds
@@ -56,7 +61,6 @@ object LibraryContentState {
         private set
     var contentMatchedSongs by mutableStateOf<List<SongItem>>(emptyList())
         private set
-    private val playlistRenameRequests = PlaylistRenameRequests()
 
     init {
         AppState.scope.launch {
@@ -129,22 +133,43 @@ object LibraryContentState {
         }
     }
 
-    fun renamePlaylist(
+    suspend fun updatePlaylist(
         playlist: PlaylistItem,
         name: String,
-        onResult: (Result<Unit>) -> Unit,
-    ) {
-        AppState.scope.launch {
-            val result =
-                playlistRenameRequests.save(playlist.id) {
-                    withContext(Dispatchers.IO) {
-                        renameStoredPlaylist(database, GlobalYouTubeRepository.instance, playlist.id, name)
-                    }
-                }
-            onResult(result)
-            if (result.isSuccess) fetchLibraryData(force = true)
-        }
+        description: String,
+    ): Result<Unit> {
+        val result =
+            withContext(Dispatchers.IO) {
+                updateStoredPlaylist(
+                    database = database,
+                    repository = GlobalYouTubeRepository.instance,
+                    id = playlist.id,
+                    currentName = playlist.title,
+                    currentDescription = playlist.description,
+                    name = name,
+                    description = description,
+                )
+            }
+        if (result.isSuccess || result.exceptionOrNull() is PlaylistPartiallyUpdatedException) fetchLibraryData(force = true)
+        return result
     }
+
+    suspend fun loadPlaylistDescription(playlist: PlaylistItem): String? =
+        withContext(Dispatchers.IO) { loadPlaylistDescription(database, GlobalYouTubeRepository.instance, playlist) }
+
+    suspend fun savePlaylistCover(
+        playlist: PlaylistItem,
+        image: ByteArray?,
+        uploadToYouTube: Boolean,
+    ): Result<Unit> =
+        savePlaylistCover(
+            database,
+            GlobalYouTubeRepository.instance,
+            File(XdgUtils.getXdgDataHome(), "metrolist/playlist_covers"),
+            playlist,
+            image,
+            uploadToYouTube,
+        ).onSuccess { fetchLibraryData(force = true) }
 
     fun deletePlaylist(
         playlist: PlaylistItem,

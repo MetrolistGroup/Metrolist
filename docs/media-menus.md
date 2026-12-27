@@ -26,6 +26,8 @@ Song, queue and player menus share the confirmed Delete upload action for signed
 
 The shared mobile playlist menu offers local hiding for remote and stored playlists. Hiding keeps the playlist on YouTube Music and uses the hidden-library restore setting. Built-in collections and history playlists have their own menus.
 
+Collaborate appears in the shared playlist menu for editable YouTube Music playlists while signed in. The owner creates an invite link or ends the collaboration there. YouTube refuses invites for private playlists, so the dialog makes the playlist unlisted first, which needs a YouTube channel. Opening an invite link shows the playlist and asks before joining. `PlaylistCollaborationDialogs` is mounted at each app root because the menu closes before the dialog opens.
+
 Built-in collections use the Speed Dial pin action and playlist rows: Liked songs, Downloaded, My top 100, Cached, Uploaded, New episodes, Episodes for later, History, and the weekly and monthly history playlists. Shortcut IDs resolve to their Library destinations. Tiles resolve titles from resources and use collection covers or icons, including for empty collections and signed-out users. Account playlist aliases share pin state with the corresponding shortcut. Desktop Home shows these pins in Speed Dial and excludes library and local sections elsewhere.
 
 Menus for a pinned item also offer Move earlier and Move later in Speed dial. Each moves the pin one place through the stored Speed Dial order, and the action is hidden for the first or last pin. Desktop reads the pin order from Home state, so it hides both actions while a Home chip is selected.
@@ -40,6 +42,7 @@ Menus for a pinned item also offer Move earlier and Move later in Speed dial. Ea
 | iOS player | Uses the shared mobile song model, including the like header and radio action. View artist, View album and Song details precede downloads, dislike and block actions, matching Android. Equalizer, tempo and pitch and room navigation follow. Sleep timer is in the menu and queue, using the same playback session. Portrait Standard and Vintage hide its main-player button when Player actions at the bottom is on; other layouts retain their timer controls. The tempo and pitch action uses Playback speed when varispeed is enabled. |
 | Queue menus | Android and iOS use the song menu, including its download removal, with Remove from queue and room navigation. Desktop uses occurrence removal callbacks supplied by the queue host. |
 | Collection loading | Android's Media3 launchers also manage queue titles and album/playlist loading. Desktop resolves auto collections and stored membership; mobile uses its database and remote loaders. These stay host adapters. |
+| Playlist export | Android, desktop and iOS offer CSV and M3U through `CollectionExportFormat`. Android and desktop choose the destination first. iOS loads the songs, writes a temporary file and opens the Files save dialog. |
 | Episode and library-only menus | Desktop has saved-episode and compact library management actions with no matching mobile menu. Their model composition stays in the desktop host. |
 | Native actions | Download permissions, storage deletion/confirmation, native sharing, clipboard modifiers, file export and system equalizer launch are platform callbacks. |
 

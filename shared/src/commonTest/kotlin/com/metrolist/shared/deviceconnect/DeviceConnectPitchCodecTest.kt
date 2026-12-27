@@ -350,14 +350,14 @@ class DeviceConnectPitchCodecTest {
             )
         val restored =
             reduceDcPlayback(removed, DcJson.decodeFromString<DcPlaybackCommand>(DcJson.encodeToString(restoreUnselected)))!!
-        assertEquals(songs, restored.playback.queue.displayedItems)
+        assertEquals(populated.queue.displayedItems, restored.playback.queue.displayedItems)
         assertEquals(-1, restored.playback.queue.currentIndex)
         assertFalse(restored.playback.playing)
         assertFalse(restored.trackChanged)
         val selected = reduceDcPlayback(removed, DcPlaybackCommand(DcPlaybackAction.SELECT, index = 0))!!.playback
         val resumedUndo =
             reduceDcPlayback(selected, DcJson.decodeFromString<DcPlaybackCommand>(DcJson.encodeToString(restoreUnselected)))!!
-        assertEquals(songs, resumedUndo.playback.queue.displayedItems)
+        assertEquals(populated.queue.displayedItems, resumedUndo.playback.queue.displayedItems)
         assertEquals(0, resumedUndo.playback.queue.currentIndex)
         assertTrue(resumedUndo.playback.playing)
         assertEquals(selected.positionMs, resumedUndo.playback.positionMs)
@@ -376,17 +376,37 @@ class DeviceConnectPitchCodecTest {
                 val received = DcJson.decodeFromString<DcPlaybackCommand>(wire)
                 val next = reduceDcPlayback(state, received)!!.playback
                 val expected =
-                    when {
-                        action == DcPlaybackAction.ADD && preventDuplicates -> listOf("seed", "other", "next")
-                        action == DcPlaybackAction.ADD -> listOf("seed", "next", "other", "next", "seed", "next", "next")
-                        preventDuplicates -> listOf("seed", "next", "other")
-                        else -> listOf("seed", "seed", "next", "next", "next", "other", "next")
+                    if (preventDuplicates) {
+                        listOf("seed", "next", "other")
+                    } else {
+                        listOf("seed", "seed", "next", "next", "next", "other", "next")
                     }
 
                 assertEquals(expected, next.queue.displayedItems.map { it.id })
                 assertEquals(0, next.queue.currentIndex)
                 assertEquals(command.songs, DcJson.decodeFromString<LegacyQueueCommand>(wire).songs)
             }
+        }
+    }
+
+    @Test
+    fun addedSongsKeepTheirOrderAheadOfTheUpcomingQueueUnlessTheSenderOptsOut() {
+        val songs = listOf(seed, seed.copy(id = "album"), seed.copy(id = "radio", queueSourceTitle = QUEUE_SOURCE_RECOMMENDED))
+        for (beforeUpcoming in listOf(true, false)) {
+            var state = DcLocalPlaybackState(queue = MusicQueueSnapshot(displayedItems = songs, originalItems = songs, currentIndex = 0))
+            for (id in listOf("first", "second")) {
+                val command =
+                    DcPlaybackCommand(DcPlaybackAction.ADD, songs = listOf(seed.copy(id = id)), addBeforeUpcoming = beforeUpcoming)
+                val received = DcJson.decodeFromString<DcPlaybackCommand>(DcJson.encodeToString(command))
+                state = reduceDcPlayback(state, received)!!.playback
+            }
+            val expected =
+                if (beforeUpcoming) {
+                    listOf("seed", "first", "second", "album", "radio")
+                } else {
+                    listOf("seed", "album", "first", "second", "radio")
+                }
+            assertEquals(expected, state.queue.displayedItems.map { it.id })
         }
     }
 

@@ -1026,7 +1026,6 @@ class AnimatedArtworkService internal constructor(
                 if (preserveFullName && (catalogSongs.isNotEmpty() || catalogAlbums.isNotEmpty())) {
                     val disambiguated =
                         disambiguateArtistIdByCatalog(
-                            artistName = artistName,
                             candidateIds = matches.mapTo(mutableSetOf()) { it.artistId },
                             catalogSongs = catalogSongs,
                             catalogAlbums = catalogAlbums,
@@ -1054,7 +1053,6 @@ class AnimatedArtworkService internal constructor(
     }
 
     private suspend fun disambiguateArtistIdByCatalog(
-        artistName: String,
         candidateIds: Set<Long>,
         catalogSongs: List<String>,
         catalogAlbums: List<String>,

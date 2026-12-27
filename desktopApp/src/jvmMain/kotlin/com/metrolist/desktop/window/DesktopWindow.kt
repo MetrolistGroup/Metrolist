@@ -2,10 +2,12 @@ package com.metrolist.desktop.window
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.currentCompositionLocalContext
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.awt.SwingWindow
@@ -21,6 +23,8 @@ import androidx.compose.ui.window.WindowState
 import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberDialogState
 import androidx.compose.ui.window.rememberWindowState
+import com.metrolist.desktop.crash.WaylandFailure
+import com.metrolist.desktop.utils.LinuxPortalStartup
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.shared.utils.OsUtil
 import dev.nucleusframework.window.tao.DecoratedDialog
@@ -94,19 +98,22 @@ internal fun runOnDesktopUiThread(action: () -> Unit) {
 
 internal fun desktopApplication(content: @Composable DesktopApplicationScope.() -> Unit) {
     if (WaylandScale.isNativeWaylandActive()) {
-        taoApplication(exitProcessOnExit = false) {
-            val taoScope = this
-            val scope =
-                remember(taoScope) {
-                    object : DesktopApplicationScope {
-                        override val awtApplicationScope: AwtApplicationScope? = null
-                        override val taoApplicationScope: TaoApplicationScope = taoScope
+        LinuxPortalStartup.withoutGtkInhibitProxy { gtkStarted ->
+            taoApplication(exitProcessOnExit = false) {
+                LaunchedEffect(Unit) { gtkStarted() }
+                val taoScope = this
+                val scope =
+                    remember(taoScope) {
+                        object : DesktopApplicationScope {
+                            override val awtApplicationScope: AwtApplicationScope? = null
+                            override val taoApplicationScope: TaoApplicationScope = taoScope
 
-                        override fun exitApplication() = taoScope.exitApplication()
+                            override fun exitApplication() = taoScope.exitApplication()
+                        }
                     }
+                CompositionLocalProvider(LocalTaoApplicationScope provides taoScope) {
+                    LinuxPortalStartup.WithoutSystemThemeLookup { scope.content() }
                 }
-            CompositionLocalProvider(LocalTaoApplicationScope provides taoScope) {
-                scope.content()
             }
         }
         exitProcess(0)
@@ -123,7 +130,7 @@ internal fun desktopApplication(content: @Composable DesktopApplicationScope.() 
                     override fun exitApplication() = awtScope.exitApplication()
                 }
             }
-        scope.content()
+        LinuxPortalStartup.WithoutSystemThemeLookup { scope.content() }
     }
 }
 
@@ -160,6 +167,12 @@ internal fun DesktopWindow(
     val taoAppScope = LocalTaoApplicationScope.current
     if (taoAppScope != null) {
         val compositionLocalContext = currentCompositionLocalContext
+        // Runs before DecoratedWindow creates the native window. A hidden window has nothing to open yet.
+        val _ =
+            remember(visible) {
+                if (visible) WaylandFailure.windowOpening()
+                visible
+            }
         taoAppScope.DecoratedWindow(
             onCloseRequest = onCloseRequest,
             state = state,
@@ -186,6 +199,12 @@ internal fun DesktopWindow(
                         override fun requestFocus() = tao.focus()
                     }
                 }
+            LaunchedEffect(visible) {
+                if (!visible) return@LaunchedEffect
+                // The second frame starts only after the driver has presented the first one.
+                repeat(2) { withFrameNanos {} }
+                WaylandFailure.windowSettled()
+            }
             scope.content()
         }
         return

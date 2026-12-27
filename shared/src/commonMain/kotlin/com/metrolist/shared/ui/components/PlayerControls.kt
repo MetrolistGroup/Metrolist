@@ -333,9 +333,11 @@ fun Modifier.playerControlBlend(): Modifier {
     val alphaProvider = LocalPlayerControlAlpha.current
     return graphicsLayer {
         if (alphaProvider != null) alpha = alphaProvider()
-        this.blendMode =
+        val effectiveBlendMode =
             blendMode ?: if (playerBackground != PlayerBackgroundStyle.SOLID && darkTheme) BlendMode.Screen else BlendMode.SrcOver
-        compositingStrategy = CompositingStrategy.Offscreen
+        this.blendMode = effectiveBlendMode
+        compositingStrategy =
+            if (effectiveBlendMode != BlendMode.SrcOver) CompositingStrategy.Offscreen else CompositingStrategy.Auto
     }
 }
 
@@ -614,7 +616,8 @@ fun PlayerPrimaryControls(
             layout(space + spacing * 2, height) {
                 var x = 0
                 placeables.forEach {
-                    it.placeRelative(x, (height - it.height) / 2)
+                    // Transport buttons keep their left-to-right order in RTL languages.
+                    it.place(x, (height - it.height) / 2)
                     x += it.width + spacing
                 }
             }

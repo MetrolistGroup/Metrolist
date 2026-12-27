@@ -1,5 +1,6 @@
 package com.metrolist.shared.youtube.playback
 
+import com.metrolist.innertubex.InnerTubeHttpException
 import com.metrolist.innertubex.extraction.StreamResolveException
 import com.metrolist.innertubex.sabr.SabrFailureKind
 import com.metrolist.innertubex.sabr.SabrProtocolException
@@ -183,15 +184,33 @@ object PlaybackErrorMessages {
                 sabrFailureKind(error.kind)
             }
 
+            is YouTubeRefusedNetworkException -> {
+                "YouTube is temporarily refusing requests from this network."
+            }
+
+            is InnerTubeHttpException -> {
+                "YouTube answered with HTTP ${error.status}."
+            }
+
             is StreamResolveException -> {
                 buildString {
-                    append(streamResolveReason(error.reason))
+                    append(
+                        if (error.reason == StreamResolveException.Reason.NETWORK && error.innerTubeFailure() != null) {
+                            "YouTube answered the request for stream data with an error."
+                        } else {
+                            streamResolveReason(error.reason)
+                        },
+                    )
                     error.diagnostics?.attempts?.takeIf { it.isNotEmpty() }?.let { attempts ->
                         append(" Client attempts: ")
                         append(
-                            attempts.joinToString("; ") { attempt ->
-                                "${attempt.clientName}/${attempt.profileId ?: "no-profile"}: ${attemptOutcome(attempt.outcome)}"
-                            },
+                            // Later extraction passes repeat the outcome of an earlier request without sending it again.
+                            attempts
+                                .groupingBy { attempt ->
+                                    "${attempt.clientName}/${attempt.profileId ?: "no-profile"}: ${attemptOutcome(attempt.outcome)}"
+                                }.eachCount()
+                                .entries
+                                .joinToString("; ") { (text, count) -> if (count == 1) text else "$text (recorded $count times)" },
                         )
                     }
                 }

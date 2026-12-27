@@ -20,8 +20,6 @@ internal class YouTubeHistoryOperations(
 
     fun isHistorySyncEnabled(): Boolean = isYouTubeHistoryAvailable() && Settings.shared.ytmSync && !Settings.shared.pauseListenHistory
 
-    suspend fun getHistory(): List<YouTubeHistoryEntry> = getHistoryResult().entries
-
     suspend fun getHistoryResult(): YouTubeHistoryResult {
         val requestSession = innerTube.sessionSnapshot()
         return try {

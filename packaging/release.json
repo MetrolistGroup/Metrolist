@@ -1,33 +1,33 @@
 {
-  "version": "14.2.0",
-  "releaseUrl": "https://github.com/MetrolistGroup/Metrolist/releases/tag/v14.2.0",
-  "date": "2026-12-18",
+  "version": "14.2.1",
+  "releaseUrl": "https://github.com/MetrolistGroup/Metrolist/releases/tag/v14.2.1",
+  "date": "2026-12-26",
   "linux": {
     "x86_64-linux": {
-      "name": "metrolist-desktop-linux-x64-14.2.0.AppImage",
-      "url": "https://github.com/MetrolistGroup/Metrolist/releases/download/v14.2.0/metrolist-desktop-linux-x64-14.2.0.AppImage",
-      "sha256": "3287edf373718abcc14c3bbe97b5a8cdfc10a7a0281971508b486f0dbbf1b2ff",
-      "hash": "sha256-Moft83NxirzBTDu+l7WozfwQp6AoGXFQi0hvDbvxsv8="
+      "name": "metrolist-desktop-linux-x64-14.2.1.AppImage",
+      "url": "https://github.com/MetrolistGroup/Metrolist/releases/download/v14.2.1/metrolist-desktop-linux-x64-14.2.1.AppImage",
+      "sha256": "b21604c61501ddb3c32a7f6060f596a6f97008ce99a2438bbf43f7803ad914ef",
+      "hash": "sha256-shYExhUB3bPDKn9gYPWWpvlwCM6ZokOLv0P3gDrZFO8="
     },
     "aarch64-linux": {
-      "name": "metrolist-desktop-linux-arm64-14.2.0.AppImage",
-      "url": "https://github.com/MetrolistGroup/Metrolist/releases/download/v14.2.0/metrolist-desktop-linux-arm64-14.2.0.AppImage",
-      "sha256": "2ea3cec35e5434cfb6dc6b99aea40c027d70775da284ad06bef3928afaf7b115",
-      "hash": "sha256-LqPOw15UNM+23GuZrqQMAn1wd12ihK0GvvOSivr3sRU="
+      "name": "metrolist-desktop-linux-arm64-14.2.1.AppImage",
+      "url": "https://github.com/MetrolistGroup/Metrolist/releases/download/v14.2.1/metrolist-desktop-linux-arm64-14.2.1.AppImage",
+      "sha256": "a7b3474affa9ef5ba5409e8d809a142cca2667bd027ca501da68f9edb496dc91",
+      "hash": "sha256-p7NHSv+p71ulQJ6NgJoULMomZ70CfKUB2mj57bSW3JE="
     }
   },
   "darwin": {
     "aarch64-darwin": {
-      "name": "metrolist-desktop-macos-arm64-14.2.0.dmg",
-      "url": "https://github.com/MetrolistGroup/Metrolist/releases/download/v14.2.0/metrolist-desktop-macos-arm64-14.2.0.dmg",
-      "sha256": "ac68590bf52ebdcab1b1d961eff6a63397be4455767206de3a08de17c0a348ce",
-      "hash": "sha256-rGhZC/Uuvcqxsdlh7/amM5e+RFV2cgbeOgjeF8CjSM4="
+      "name": "metrolist-desktop-macos-arm64-14.2.1.dmg",
+      "url": "https://github.com/MetrolistGroup/Metrolist/releases/download/v14.2.1/metrolist-desktop-macos-arm64-14.2.1.dmg",
+      "sha256": "9972291ce5a7d166bb6b3ad9c249bc7d6a8720c5e47fb530f97a307982faff5d",
+      "hash": "sha256-mXIpHOWn0Wa7azrZwkm8fWqHIMXkf7Uw+XoweYL6/10="
     },
     "x86_64-darwin": {
-      "name": "metrolist-desktop-macos-x64-14.2.0.dmg",
-      "url": "https://github.com/MetrolistGroup/Metrolist/releases/download/v14.2.0/metrolist-desktop-macos-x64-14.2.0.dmg",
-      "sha256": "b2cecf5de856604d70c8d563570058955a8918b90730424d7bf9125cda13ef26",
-      "hash": "sha256-ss7PXehWYE1wyNVjVwBYlVqJGLkHMEJNe/kSXNoT7yY="
+      "name": "metrolist-desktop-macos-x64-14.2.1.dmg",
+      "url": "https://github.com/MetrolistGroup/Metrolist/releases/download/v14.2.1/metrolist-desktop-macos-x64-14.2.1.dmg",
+      "sha256": "b338fe6eee7d7679d44fe1f3fa99cd9ffab9831ef0e037aeb91a551f82864d86",
+      "hash": "sha256-szj+bu59dnnUT+Hz+pnNn/q5gx7w4DeuuRpVH4KGTYY="
     }
   }
 }

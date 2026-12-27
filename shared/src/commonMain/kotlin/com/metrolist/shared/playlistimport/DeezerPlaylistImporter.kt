@@ -14,6 +14,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
@@ -99,7 +100,7 @@ object DeezerPlaylistImporter {
     ): Result<ImportedPlaylistData> {
         val url = "https://api.deezer.com/playlist/$playlistId"
         val response =
-            withImportRequestTimeout {
+            importRequest {
                 httpClient.get(url) {
                     header("User-Agent", IMPORT_USER_AGENT)
                 }
@@ -165,7 +166,7 @@ object DeezerPlaylistImporter {
     ): Result<ImportedPlaylistData> {
         val url = "https://api.deezer.com/album/$albumId"
         val response =
-            withImportRequestTimeout {
+            importRequest {
                 httpClient.get(url) {
                     header("User-Agent", IMPORT_USER_AGENT)
                 }
@@ -227,7 +228,7 @@ object DeezerPlaylistImporter {
 
     private suspend fun fetchPage(url: String): JsonObject {
         val response =
-            withImportRequestTimeout {
+            importRequest {
                 httpClient.get(url) {
                     header("User-Agent", IMPORT_USER_AGENT)
                 }
@@ -255,6 +256,7 @@ internal fun JsonObject.deezerTrack(
         videoId = null,
         album = (this["album"] as? JsonObject)?.trackText("title") ?: albumName.orEmpty(),
         durationSeconds = (this["duration"] as? JsonPrimitive)?.longOrNull?.takeIf { it > 0 },
+        isExplicit = (this["explicit_lyrics"] as? JsonPrimitive)?.booleanOrNull,
     )
 }
 

@@ -63,6 +63,10 @@ jobs:
           python3 scripts/test_generate_altstore_source.py
           python3 scripts/test_update_ai_models.py
           python3 .github/actions/upload-desktop-sentry/test_verify_metadata.py
+      - name: Check store descriptions
+        if: github.event_name == 'pull_request'
+        # The checked-out merge commit's first parent is the base branch.
+        run: python3 scripts/check_store_listings.py HEAD^1
 
   android:
     name: Android

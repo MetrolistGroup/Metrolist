@@ -24,10 +24,12 @@ import com.metrolist.shared.api.artwork.DirectCanvasProvider
 import com.metrolist.shared.api.artwork.animatedCoverCacheQuality
 import com.metrolist.shared.api.artwork.youtubeCanvasSeekPrerollMs
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.network.OfflineModeDataSourceFactory
 import com.metrolist.shared.playback.SeekableMediaSource
 import com.metrolist.shared.settings.AnimatedCoverResolution
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.settings.targetHeight
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.ui.theme.DefaultThemeColor
 import com.metrolist.shared.utils.canonicalArtworkUrl
@@ -102,10 +104,13 @@ class AndroidPlayerPlatformServices(
         primaryArtist: String?,
     ): String? = directCanvasProvider.getSpotifyCanvas(title, artist, durationMs, album, primaryArtist)
 
-    override fun musicVideoCanvasHints(song: SongItem): ContentHints =
+    override fun musicVideoCanvasHints(
+        song: SongItem,
+        quality: MusicVideoQuality,
+    ): ContentHints =
         song
             .toAndroidContentHints(wantVideo = true)
-            .copy(maxVideoHeight = androidVideoMaxHeight(MusicVideoQuality.AUTO, automaticVideoMaxHeight()))
+            .copy(maxVideoHeight = androidVideoMaxHeight(quality, quality.targetHeight ?: automaticVideoMaxHeight()))
             .withStreamCapabilities(allowHls = false, allowSabr = false, allowBoundedRange = true)
 
     override suspend fun cachedAnimatedCover(
@@ -222,7 +227,7 @@ class AndroidPlayerPlatformServices(
         if (CanvasCache.isCachedUrl(url)) return url
         val key = animatedCanvasKey(songId, source, Settings.shared.animatedCoverResolution, tall)
         return try {
-            CanvasCache.get(context).preload(key, DefaultHttpDataSource.Factory(), url)?.url ?: url
+            CanvasCache.get(context).preload(key, OfflineModeDataSourceFactory(DefaultHttpDataSource.Factory()), url)?.url ?: url
         } catch (error: CancellationException) {
             throw error
         } catch (_: Exception) {

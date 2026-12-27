@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -71,6 +72,8 @@ fun PlaylistHeader(
     mediumArtworkSize: Dp = 176.dp,
     titleModifier: Modifier = Modifier,
     actions: @Composable (() -> Unit)? = null,
+    isMixed: Boolean = false,
+    onMixedChange: ((Boolean) -> Unit)? = null,
 ) {
     CollectionHeader(
         isWide = isWide,
@@ -96,6 +99,7 @@ fun PlaylistHeader(
             onAuthorClick,
             titleModifier,
         )
+        if (onMixedChange != null) MixToggle(isMixed, onMixedChange, Modifier.padding(top = 12.dp))
     }
 }
 

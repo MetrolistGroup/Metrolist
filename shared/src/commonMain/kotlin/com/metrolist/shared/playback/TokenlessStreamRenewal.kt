@@ -25,8 +25,9 @@ object TokenlessStreamRenewal {
     internal const val MAX_ATTEMPTS = 3
 
     // Renewing swaps to a tokenized stream; while web tokens are rejected, the tokenless profiles are what keeps playing.
+    // YouTube serves complete songs to the tokenless audio profile, so swapping it would only risk an audible gap.
     fun needsRenewal(resource: PlaybackResource): Boolean =
-        resource.profileId.endsWith("__nopo") &&
+        resource.profileId.endsWith("__nopo") && resource.profileId != WebPoTokenHealth.TOKENLESS_AUDIO_PROFILE &&
             !(resource.profileId in WebPoTokenHealth.TOKENLESS_PROFILES && WebPoTokenHealth.tokensRejected()) &&
             resource.clientName != "local" && !resource.isLive
 

@@ -167,7 +167,7 @@ fun ArtistScreenHost(
         }
     }
 
-    val likedSongs by SongLikeState.likedSongs.collectAsState()
+    val likedSongIds by SongLikeState.likedSongIds.collectAsState()
     ArtistScreen(
         listState = listState,
         onItemsVisible = viewModel.shared::loadItemMetadata,
@@ -238,7 +238,7 @@ fun ArtistScreenHost(
                 playerConnection?.playAlbum(item.id, item.title)
             }
         },
-        isSongLiked = { songId -> likedSongs.any { it.id == songId } },
+        isSongLiked = { songId -> songId in likedSongIds },
         onLikeSong = { SongLikeState.toggleLike(it) },
         onBackClick = onBackClick,
         onMenuClick = { showArtistMenu = true },
@@ -247,8 +247,11 @@ fun ArtistScreenHost(
         onMixClick = {
             displayArtist?.let { artist ->
                 scope.launch {
-                    GlobalYouTubeRepository.instance.startArtistRadio(artist.id).takeIf { it.isNotEmpty() }?.let {
-                        playerConnection?.playQueue(it, 0, artist.title)
+                    val songs = GlobalYouTubeRepository.instance.startArtistRadio(artist.id)
+                    if (songs.isEmpty()) {
+                        Toast.makeText(context, playbackErrorText, Toast.LENGTH_SHORT).show()
+                    } else {
+                        playerConnection?.playQueue(songs, 0, artist.title)
                     }
                 }
             }

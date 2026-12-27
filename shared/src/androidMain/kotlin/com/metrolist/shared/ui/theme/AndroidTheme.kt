@@ -58,8 +58,6 @@ actual class ThemeColorExtractor {
             if (source !== bitmap) source.recycle()
         }
     }
-
-    actual fun isArtworkBright(image: Any): Boolean = false
 }
 
 @Composable

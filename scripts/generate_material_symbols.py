@@ -35,7 +35,6 @@ ALIASES = {
     "Movie": "smart_display",
     "NewReleases": "release_alert",
     "NotificationsNone": "notifications",
-    "PeopleOutline": "group",
     "PictureInPicture": "picture_in_picture_alt",
     "Explicit": "explicit",
     "Saved": "library_music",

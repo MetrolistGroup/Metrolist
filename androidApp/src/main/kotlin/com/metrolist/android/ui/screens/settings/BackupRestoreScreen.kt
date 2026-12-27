@@ -168,6 +168,8 @@ import com.metrolist.shared.generated.resources.legacy_recovery_export_success
 import com.metrolist.shared.generated.resources.legacy_recovery_export_title
 import com.metrolist.shared.generated.resources.liked_songs
 import com.metrolist.shared.generated.resources.local_playlist
+import com.metrolist.shared.generated.resources.metrolist_merge_desc
+import com.metrolist.shared.generated.resources.metrolist_merge_title
 import com.metrolist.shared.generated.resources.n_song
 import com.metrolist.shared.generated.resources.or_choose_existing_playlist
 import com.metrolist.shared.generated.resources.playlist
@@ -530,6 +532,10 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                 }
             }
         }
+
+    fun pickLibraryToMerge() {
+        foreignImportLauncher.launchSafely(context, arrayOf("application/zip", "application/octet-stream", "*/*"))
+    }
 
     val playlistFileTypes =
         arrayOf(
@@ -1962,6 +1968,12 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                         )
                     },
                     SettingsSubScreenItem(
+                        title = stringResource(Res.string.metrolist_merge_title),
+                        description = stringResource(Res.string.metrolist_merge_desc),
+                        enabled = controlsEnabled,
+                        onClick = ::pickLibraryToMerge,
+                    ),
+                    SettingsSubScreenItem(
                         title = stringResource(Res.string.foreign_import_title),
                         description =
                             if (isBusy) {
@@ -1970,12 +1982,7 @@ fun BackupRestoreScreen(onNavigateBack: () -> Unit) {
                                 stringResource(Res.string.foreign_import_desc)
                             },
                         enabled = controlsEnabled,
-                        onClick = {
-                            foreignImportLauncher.launchSafely(
-                                context,
-                                arrayOf("application/zip", "application/octet-stream", "*/*"),
-                            )
-                        },
+                        onClick = ::pickLibraryToMerge,
                     ),
                 ),
         )

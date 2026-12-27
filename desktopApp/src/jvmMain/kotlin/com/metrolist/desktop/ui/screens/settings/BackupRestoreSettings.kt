@@ -111,6 +111,7 @@ import com.metrolist.shared.generated.resources.import_error_details_summary
 import com.metrolist.shared.generated.resources.import_error_details_title
 import com.metrolist.shared.generated.resources.import_error_empty_playlist
 import com.metrolist.shared.generated.resources.import_error_file_read_failed
+import com.metrolist.shared.generated.resources.import_error_search_limited
 import com.metrolist.shared.generated.resources.import_paste_amazon_hint
 import com.metrolist.shared.generated.resources.import_paste_amazon_prompt
 import com.metrolist.shared.generated.resources.import_paste_apple_music_hint
@@ -142,6 +143,8 @@ import com.metrolist.shared.generated.resources.import_provider_youtube_desc
 import com.metrolist.shared.generated.resources.import_tracks_found
 import com.metrolist.shared.generated.resources.local_playlist
 import com.metrolist.shared.generated.resources.menu_paste
+import com.metrolist.shared.generated.resources.metrolist_merge_desc
+import com.metrolist.shared.generated.resources.metrolist_merge_title
 import com.metrolist.shared.generated.resources.n_song
 import com.metrolist.shared.generated.resources.or
 import com.metrolist.shared.generated.resources.or_choose_existing_playlist
@@ -395,6 +398,36 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
         }
     }
 
+    fun importLibrary() {
+        if (isBusy) return
+        isBusy = true
+        scope.launch {
+            try {
+                val file =
+                    runCatching {
+                        pickDesktopFile(restorePickerTitle)
+                    }.onFailure {
+                        status = getString(Res.string.could_not_open_file_picker, it.message ?: "")
+                    }.getOrNull() ?: return@launch
+                val result =
+                    withContext(Dispatchers.IO) {
+                        runCatching {
+                            file.inputStream().use { input ->
+                                database.importForeignBackup(
+                                    input,
+                                    File(XdgUtils.getXdgCacheHome(), "metrolist/foreign-import"),
+                                    JdbcSQLiteDriver(),
+                                )
+                            }
+                        }
+                    }
+                status = result.foreignImportMessage()
+            } finally {
+                isBusy = false
+            }
+        }
+    }
+
     @OptIn(DelicateCoroutinesApi::class)
     fun startUnifiedImport(
         data: ImportedPlaylistData,
@@ -449,7 +482,8 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                                         Res.string.import_error_details_summary,
                                         completed.unresolvedTracks.size,
                                     )
-                                errorDetails = summary to completed.unresolvedTracks
+                                val reason = if (completed.searchLimited) "\n" + getString(Res.string.import_error_search_limited) else ""
+                                errorDetails = summary + reason to completed.unresolvedTracks
                             }
                         }.onFailure { err ->
                             val failMsg = importErrorMessage(err)
@@ -638,40 +672,18 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             },
                         ),
                         Material3SettingsItem(
+                            title = { Text(stringResource(Res.string.metrolist_merge_title)) },
+                            description = { Text(stringResource(Res.string.metrolist_merge_desc)) },
+                            enabled = !isBusy,
+                            onClick = ::importLibrary,
+                        ),
+                        Material3SettingsItem(
                             title = { Text(stringResource(Res.string.foreign_import_title)) },
                             description = {
                                 Text(stringResource(if (isBusy) Res.string.backup_restore_busy else Res.string.foreign_import_desc))
                             },
                             enabled = !isBusy,
-                            onClick = {
-                                if (isBusy) return@Material3SettingsItem
-                                isBusy = true
-                                scope.launch {
-                                    try {
-                                        val file =
-                                            runCatching {
-                                                pickDesktopFile(restorePickerTitle)
-                                            }.onFailure {
-                                                status = getString(Res.string.could_not_open_file_picker, it.message ?: "")
-                                            }.getOrNull() ?: return@launch
-                                        val result =
-                                            withContext(Dispatchers.IO) {
-                                                runCatching {
-                                                    file.inputStream().use { input ->
-                                                        database.importForeignBackup(
-                                                            input,
-                                                            File(XdgUtils.getXdgCacheHome(), "metrolist/foreign-import"),
-                                                            JdbcSQLiteDriver(),
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        status = result.foreignImportMessage()
-                                    } finally {
-                                        isBusy = false
-                                    }
-                                }
-                            },
+                            onClick = ::importLibrary,
                         ),
                     ),
             )

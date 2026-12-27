@@ -44,6 +44,8 @@
         <string>_fcast._tcp.</string>
         <string>_googlecast._tcp.</string>
         <string>_sonos._tcp.</string>
+        <string>_sendspin._tcp.</string>
+        <string>_sendspin-server._tcp.</string>
     </array>
     <key>NSLocalNetworkUsageDescription</key>
     <string>Metrolist uses the local network to find nearby devices for casting and Device Connect.</string>

@@ -69,13 +69,14 @@ import com.metrolist.shared.generated.resources.appearance_app_icon
 import com.metrolist.shared.generated.resources.appearance_app_icon_credit
 import com.metrolist.shared.generated.resources.apply
 import com.metrolist.shared.generated.resources.cancel
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.components.Dialog
 import com.metrolist.shared.ui.settings.AppIcon
 import com.metrolist.shared.utils.isArabRegion
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
-internal fun getRegionFilteredAppIcons(context: Context): List<AppIcon> {
+internal fun getAvailableAppIcons(context: Context): List<AppIcon> {
     val telephony = context.getSystemService(TelephonyManager::class.java)
     val telephonyFeature =
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
@@ -92,7 +93,7 @@ internal fun getRegionFilteredAppIcons(context: Context): List<AppIcon> {
             AppLocale.systemLocale(context).country,
         )
 
-    return AppIcon.available(regionRestricted = restricted)
+    return AppIcon.available(regionRestricted = restricted, selected = AppIcon.fromPreference(Settings.shared.appIcon))
 }
 
 @OptIn(ExperimentalMaterial3ExpressiveApi::class)
@@ -104,7 +105,7 @@ fun AppIconSelectorDialog(
     onApply: (AppIcon) -> Unit,
 ) {
     var selectedIcon by remember(currentIcon, availableIcons) {
-        mutableStateOf(if (currentIcon in availableIcons) currentIcon else AppIcon.DEFAULT)
+        mutableStateOf(if (currentIcon in availableIcons) currentIcon else AppIcon.ORIGINAL)
     }
     var hasExplicitSelection by remember(currentIcon, availableIcons) {
         mutableStateOf(currentIcon in availableIcons)

@@ -32,6 +32,7 @@ import kotlinx.serialization.json.jsonPrimitive
 import org.junit.Test
 import java.nio.file.Files
 import java.util.concurrent.atomic.AtomicBoolean
+import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
@@ -51,16 +52,38 @@ class PlaylistCopyImportTest {
                 }}}]}"""
             val truncated = AtomicBoolean(true)
             val outage = AtomicBoolean(true)
+            val refusals = AtomicInteger(2)
             val client =
                 HttpClient(
                     MockEngine { request ->
                         val body = (request.body as TextContent).text
                         val payload =
                             when {
-                                "cdefghijklm" in body && outage.get() -> return@MockEngine respond("", HttpStatusCode.BadGateway)
-                                "cdefghijklm" in body -> queue.replace("abcdefghijk", "cdefghijklm")
-                                "abcdefghijk" in body && truncated.getAndSet(false) -> "{"
-                                else -> queue
+                                "defghijklmn" in body && refusals.getAndDecrement() > 0 -> {
+                                    val page = "<html>Sorry...</html>"
+                                    val length = headersOf(HttpHeaders.ContentLength, page.length.toString())
+                                    return@MockEngine respond(page, HttpStatusCode.Forbidden, length)
+                                }
+
+                                "defghijklmn" in body -> {
+                                    queue.replace("abcdefghijk", "defghijklmn")
+                                }
+
+                                "cdefghijklm" in body && outage.get() -> {
+                                    return@MockEngine respond("", HttpStatusCode.BadGateway)
+                                }
+
+                                "cdefghijklm" in body -> {
+                                    queue.replace("abcdefghijk", "cdefghijklm")
+                                }
+
+                                "abcdefghijk" in body && truncated.getAndSet(false) -> {
+                                    "{"
+                                }
+
+                                else -> {
+                                    queue
+                                }
                             }
                         respond(payload, headers = headersOf(HttpHeaders.ContentType, "application/json"))
                     },
@@ -105,6 +128,13 @@ class PlaylistCopyImportTest {
                 val unmatched = UnifiedPlaylistImporter.executeImport(manager, "Missing", partial.unmatched, destination) {}
                 assertEquals(ImportErrorKey.NoLibraryMatches, assertIs<ImportException>(unmatched.exceptionOrNull()).errorKey)
                 assertNull(database.dao().findPlaylistByName("Missing"))
+
+                val refused = direct.copy(videoId = "defghijklmn")
+                val resumed = manager.resolveImportTracks(listOf(refused, direct), destination, provider = null)
+                assertEquals(listOf("defghijklmn", "abcdefghijk"), resumed.matches.map { it.second.id })
+                refusals.set(Int.MAX_VALUE)
+                val blocked = UnifiedPlaylistImporter.executeImport(manager, "Refused", listOf(refused), destination) {}
+                assertEquals(ImportErrorKey.SearchLimited, assertIs<ImportException>(blocked.exceptionOrNull()).errorKey)
 
                 outage.set(false)
                 val existing = PlaylistImportManager.Destination.EXISTING(saved.playlist)

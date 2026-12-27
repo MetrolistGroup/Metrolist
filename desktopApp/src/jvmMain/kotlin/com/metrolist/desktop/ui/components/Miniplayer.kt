@@ -246,12 +246,9 @@ fun MiniplayerWindow() {
                 WindowVisibility(this@DesktopWindow, windowState) {
                     val composeFrameScope = asComposeFrameWindowScope()
                     if (OsUtil.isWindows && composeFrameScope != null) {
-                        val areWeInDarkMode = remember { mutableStateOf(false) }
                         composeFrameScope.WindowsMiniPlayerWindowFrame(
-                            onCloseRequest = { PlayerState.showMiniplayer = false },
                             content = {
                                 val colorScheme = MaterialTheme.colorScheme
-                                areWeInDarkMode.value = !MaterialTheme.colorScheme.background.isLight()
                                 composeFrameScope.WindowDraggableArea {
                                     if (isFocusMode) {
                                         FocusModeMiniplayer(colorScheme, isNightMode, transparentWindow)
@@ -261,7 +258,6 @@ fun MiniplayerWindow() {
                                 }
                             },
                             state = windowState,
-                            darkTheme = areWeInDarkMode.value,
                         )
                     } else {
                         val colorScheme = MaterialTheme.colorScheme
@@ -808,7 +804,7 @@ private fun FocusModeMiniplayer(
 
                             Row(
                                 verticalAlignment = Alignment.CenterVertically,
-                                horizontalArrangement = Arrangement.spacedBy(20.dp),
+                                horizontalArrangement = Arrangement.Absolute.spacedBy(20.dp),
                             ) {
                                 IconButton(
                                     onClick = { PlayerState.skipPrevious() },
@@ -961,6 +957,7 @@ private fun PlaybackControls(colorScheme: ColorScheme) {
 
     Row(
         modifier = Modifier.width(180.dp).height(40.dp),
+        horizontalArrangement = Arrangement.Absolute.Left,
         verticalAlignment = Alignment.CenterVertically,
     ) {
         FilledIconButton(

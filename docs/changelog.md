@@ -1,3 +1,35 @@
+---v14.2.1
+# Winter SMP and Mix
+The Metrolist Winter SMP launches on December 26 around 12:00 UTC. Join on [Discord](https://dsc.gg/metrolist).
+
+This update also adds Mix (beta), which beat-matches and blends a playlist's songs. Turn it on from the playlist header.
+
+## Highlights
+- Mix, with a transition editor and live preview, on Android 8+ and Linux (@adrielGGmotion @maximillions-dev @nyxiereal)
+- Songs start faster for signed-out listeners and free accounts on Android and desktop (@nyxiereal)
+- Smoother app, and lower CPU, GPU and memory use on desktop (@nyxiereal @heladeradr)
+- Better remote control navigation on Android TV and Fire TV (@nyxiereal @franz-rosenzweig)
+- New desktop full screen player with the cover beside larger controls (@nyxiereal)
+
+## New features
+- Open Spotify and Apple Music links from search (@nyxiereal)
+- Pick your Home sections and reorder Speed Dial pins (@nyxiereal)
+- Save podcasts without an account (@nyxiereal)
+- AI lyrics translation without an account or key (@nyxiereal)
+- Song info while swiping the player artwork (@Oops6650)
+- Keep the screen on during desktop playback (@nyxiereal @4LPH7)
+- Christmas and Palestine app icons (@mostafaalagamy)
+
+## Fixes
+- Playback recovers after network and stream failures (@nyxiereal)
+- Playlist imports finish and match the right song versions (@nyxiereal @angrycat67)
+- YouTube Music playlist and library changes sync reliably (@nyxiereal @CrackedOnTiti @Klavaro66)
+- More reliable Sonos, DLNA and Windows media keys (@nyxiereal)
+
+New contributors: @Nanboom233 (#6317), @Gab4545 (#6371), @MLZ94 (#6399), @heladeradr (#6482), @Agroqirax (#6621), @alexma233 (#6647), @angrycat67 (#6692), @gaurav-066 (#6701), @franz-rosenzweig (#6704), @Klavaro66 (#6710), @ken-muritu (#6715), @fjramirez1 (#6723), @Vedrillan (#6733), @Oops6650 (#6746), @Affan0786isOP (#6756) and @James-Crockett (#6765)
+
+Full changelog: https://github.com/MetrolistGroup/Metrolist/compare/v14.2.0...v14.2.1
+
 ---v14.2.0
 # Android Auto, rebuilt
 Search, a queue and openable pinned playlists in the car. Playback also starts faster and uses less battery.
