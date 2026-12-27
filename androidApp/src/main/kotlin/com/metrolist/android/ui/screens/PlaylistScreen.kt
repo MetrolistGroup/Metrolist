@@ -178,6 +178,7 @@ import com.metrolist.shared.ui.selection.rememberSelectionState
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.ArtworkPrefetchWindow
 import com.metrolist.shared.utils.ShareUrls
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -524,7 +525,9 @@ fun PlaylistScreen(
         showRenameDialog = false
     }
     // Observe options during composition so control changes also schedule this effect.
-    val playbackValues = SongMetadataState.playbackValues(sortType.takeUnless { page?.hasMore == true })
+    val network by PlaybackNetworkStateStore.state.collectAsState()
+    // While online, the rest of the playlist loads first and gets sorted as a whole.
+    val playbackValues = SongMetadataState.playbackValues(sortType.takeUnless { page?.hasMore == true && network.connected })
     val presentationOptions = PlaylistPresentationOptions(sortType, sortDirection, reorderMode, searchQuery, playbackValues.orEmpty())
     SideEffect {
         viewModel.presentationOptions.value = presentationOptions
