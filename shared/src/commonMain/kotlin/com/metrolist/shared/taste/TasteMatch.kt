@@ -39,6 +39,9 @@ object TasteMatch {
     private const val MAX_BLEND_TRACKS = 40
     private const val MAX_NAME_LENGTH = 100
     private const val MAX_LINK_LENGTH = 8_000
+
+    // A longer code makes a QR too dense to scan from another phone.
+    private const val MAX_SHARED_LINK_LENGTH = 2_000
     private const val LINK_PREFIX = "metrolist://taste?d="
 
     private val json = Json { ignoreUnknownKeys = true }
@@ -51,7 +54,36 @@ object TasteMatch {
 
     fun isTrackId(id: String): Boolean = videoId.matches(id)
 
-    fun encode(snapshot: TasteSnapshot): String =
+    /** The top of both rankings, within the limits every shared code has to respect. */
+    fun snapshotOf(
+        artists: List<String>,
+        trackIds: List<String>,
+    ): TasteSnapshot =
+        TasteSnapshot(
+            artists =
+                artists
+                    .map { it.trim().take(MAX_NAME_LENGTH) }
+                    .filter(String::isNotEmpty)
+                    .distinctBy(::normalize)
+                    .take(MAX_ARTISTS),
+            trackIds =
+                trackIds
+                    .filter(::isTrackId)
+                    .distinct()
+                    .take(MAX_TRACKS),
+        )
+
+    fun encode(snapshot: TasteSnapshot): String {
+        var shared = snapshot
+        var link = link(shared)
+        while (link.length > MAX_SHARED_LINK_LENGTH && shared.artists.isNotEmpty()) {
+            shared = shared.copy(artists = shared.artists.dropLast(1))
+            link = link(shared)
+        }
+        return link
+    }
+
+    private fun link(snapshot: TasteSnapshot): String =
         LINK_PREFIX + base64.encode(json.encodeToString(TasteSnapshot.serializer(), snapshot).encodeToByteArray())
 
     /** Reads a code written by [encode], also when it is surrounded by other text. The input is untrusted. */
@@ -62,19 +94,7 @@ object TasteMatch {
             runCatching { json.decodeFromString(TasteSnapshot.serializer(), base64.decode(payload).decodeToString()) }
                 .getOrNull() ?: return null
         if (snapshot.version != 1) return null
-        return TasteSnapshot(
-            artists =
-                snapshot.artists
-                    .map { it.trim().take(MAX_NAME_LENGTH) }
-                    .filter(String::isNotEmpty)
-                    .distinctBy(::normalize)
-                    .take(MAX_ARTISTS),
-            trackIds =
-                snapshot.trackIds
-                    .filter(::isTrackId)
-                    .distinct()
-                    .take(MAX_TRACKS),
-        ).takeUnless { it.isEmpty }
+        return snapshotOf(snapshot.artists, snapshot.trackIds).takeUnless { it.isEmpty }
     }
 
     fun compare(
@@ -83,7 +103,12 @@ object TasteMatch {
     ): TasteComparison {
         val myArtists = mine.artists.map(::normalize)
         val theirArtists = theirs.artists.map(::normalize)
-        val score = 0.6 * similarity(myArtists, theirArtists) + 0.4 * similarity(mine.trackIds, theirs.trackIds)
+        // A ranking neither listener has says nothing about them, so it carries no weight.
+        val artistWeight = if (myArtists.isEmpty() && theirArtists.isEmpty()) 0.0 else 0.6
+        val trackWeight = if (mine.trackIds.isEmpty() && theirs.trackIds.isEmpty()) 0.0 else 0.4
+        val weighted =
+            artistWeight * similarity(myArtists, theirArtists) + trackWeight * similarity(mine.trackIds, theirs.trackIds)
+        val score = if (artistWeight + trackWeight == 0.0) 0.0 else weighted / (artistWeight + trackWeight)
         val sharedTracks = mine.trackIds.filter(theirs.trackIds.toSet()::contains)
         val turns =
             (0 until maxOf(mine.trackIds.size, theirs.trackIds.size)).flatMap { rank ->

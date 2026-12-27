@@ -40,6 +40,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.api.lastfm.LastFmHistoryCache
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.close
@@ -74,6 +75,7 @@ import io.github.alexzhirkevich.qrose.rememberQrCodePainter
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
+import kotlin.time.Clock
 
 private const val LISTED_ENTRIES = 8
 
@@ -91,7 +93,13 @@ internal fun TasteMatchDialog(
     var invalid by remember { mutableStateOf(false) }
     val pending by TasteMatch.pendingLink.collectAsState()
 
-    LaunchedEffect(database) { mine = database.tasteSnapshot() }
+    LaunchedEffect(database) {
+        val local = database.tasteSnapshot()
+        // Last.fm can take a while, so the local code shows first.
+        if (!local.isEmpty) mine = local
+        val lastFm = LastFmHistoryCache.listens(0L, Clock.System.now().toEpochMilliseconds())
+        mine = if (lastFm.isEmpty()) local else database.tasteSnapshot(lastFm)
+    }
     LaunchedEffect(pending) {
         val link = pending ?: return@LaunchedEffect
         val decoded = TasteMatch.decode(link)
@@ -213,7 +221,7 @@ private fun Result(
     }
 
     Text(
-        stringResource(Res.string.taste_match_score, comparison.percentage),
+        stringResource(Res.string.taste_match_score, comparison.percentage, "%"),
         style = MaterialTheme.typography.headlineMedium,
     )
     val loaded = songs

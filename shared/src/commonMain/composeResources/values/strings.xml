@@ -3208,7 +3208,7 @@
     <!-- Translators: Message when there is nothing to compare. -->
     <string name="taste_match_no_history">Listen to some music first, your listening history is empty</string>
     <!-- Translators: Compatibility result. %1$d is the percentage. -->
-    <string name="taste_match_score">%1$d% match</string>
+    <string name="taste_match_score">%1$d%2$s match</string>
     <!-- Translators: Section title. -->
     <string name="taste_match_shared_artists">Artists you both play</string>
     <!-- Translators: Section title. -->

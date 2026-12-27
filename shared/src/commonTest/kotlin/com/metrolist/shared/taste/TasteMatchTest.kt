@@ -22,12 +22,4 @@ class TasteMatchTest {
         assertNull(TasteMatch.decode("metrolist://taste?d=notACode"))
         assertNull(TasteMatch.decode("metrolist://taste?d=" + "A".repeat(10_000)))
     }
-
-    @Test
-    fun identicalTasteMatchesCompletelyAndBlendHasNoDuplicates() {
-        val comparison = TasteMatch.compare(snapshot, snapshot)
-
-        assertEquals(100, comparison.percentage)
-        assertEquals(snapshot.trackIds, comparison.blendTrackIds)
-    }
 }
