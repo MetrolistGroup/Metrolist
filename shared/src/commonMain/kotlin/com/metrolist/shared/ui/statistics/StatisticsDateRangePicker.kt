@@ -6,7 +6,6 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.DatePicker
 import androidx.compose.material3.DatePickerDefaults
@@ -43,6 +42,7 @@ import com.metrolist.shared.generated.resources.statistics_friday_week
 import com.metrolist.shared.generated.resources.statistics_monday_week
 import com.metrolist.shared.ui.components.ChipShelf
 import com.metrolist.shared.ui.theme.LocalPlatformDensity
+import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import kotlinx.datetime.LocalDate
 import kotlinx.datetime.TimeZone
 import kotlinx.datetime.TimeZoneContext
@@ -109,7 +109,7 @@ internal fun StatisticsDateRangePicker(
                 TextButton(onClick = { onDismiss() }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.cancel)) }
             },
         ) {
-            Column(Modifier.verticalScroll(rememberScrollState())) {
+            Column(Modifier.verticalScrollWithDrag(rememberScrollState())) {
                 ChipShelf(
                     options = StatisticsCalendarPeriod.entries,
                     selectedOption = calendarPeriod,

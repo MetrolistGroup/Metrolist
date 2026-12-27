@@ -2,6 +2,7 @@
 
 package com.metrolist.shared.ui.components.lyrics
 
+import androidx.compose.foundation.gestures.Orientation
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -94,6 +95,7 @@ import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.utils.setText
+import com.metrolist.shared.ui.utils.smoothWheelScroll
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -305,7 +307,7 @@ fun LyricsEditorScreen(
                             }, enabled = current.isValid, onClick = {
                                 more =
                                     false
-                                ; update { editor.shift(-500, all = true) }
+                                update { editor.shift(-500, all = true) }
                             })
                             DropdownMenuItem(text = {
                                 Text(
@@ -314,7 +316,7 @@ fun LyricsEditorScreen(
                             }, enabled = current.isValid, onClick = {
                                 more =
                                     false
-                                ; update { editor.shift(500, all = true) }
+                                update { editor.shift(500, all = true) }
                             })
                             DropdownMenuItem(text = { Text(stringResource(Res.string.lyrics_editor_sync)) }, onClick = {
                                 more = false
@@ -332,7 +334,7 @@ fun LyricsEditorScreen(
                             }, enabled = current.isValid, onClick = {
                                 more =
                                     false
-                                ; syncInput()
+                                syncInput()
                                 exporting = true
                             })
                             DropdownMenuItem(text = { Text(stringResource(Res.string.lyrics_editor_import)) }, onClick = {
@@ -368,6 +370,7 @@ fun LyricsEditorScreen(
                         )
                     }
                     if (invalidMessage != null) Text(invalidMessage, color = errorColor, modifier = Modifier.padding(horizontal = 16.dp))
+                    val editorScroll = rememberScrollState()
                     BasicTextField(
                         state = textFieldState,
                         enabled = !busy,
@@ -378,7 +381,12 @@ fun LyricsEditorScreen(
                             ),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                         outputTransformation = outputTransformation,
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp)
+                                .smoothWheelScroll(editorScroll, Orientation.Vertical)
+                                .verticalScroll(editorScroll),
                     )
                 }
             }
