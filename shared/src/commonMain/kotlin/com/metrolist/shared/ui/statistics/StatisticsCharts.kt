@@ -398,7 +398,7 @@ internal fun HourlyActivityChart(hourlyStats: Map<Int, Int>) {
                                             color = MaterialTheme.colorScheme.onPrimaryContainer,
                                         )
                                     }
-                                } else if (hour % 3 == 0 || hour == 23) {
+                                } else {
                                     Text(formatter.number(hour.toLong()), style = MaterialTheme.typography.labelSmall)
                                 }
                             }
