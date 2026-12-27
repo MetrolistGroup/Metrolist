@@ -24,6 +24,7 @@ import androidx.compose.ui.window.application
 import androidx.compose.ui.window.rememberDialogState
 import androidx.compose.ui.window.rememberWindowState
 import com.metrolist.desktop.crash.WaylandFailure
+import com.metrolist.desktop.input.desktopWheelScrolling
 import com.metrolist.desktop.utils.LinuxPortalStartup
 import com.metrolist.desktop.utils.WaylandScale
 import com.metrolist.shared.utils.OsUtil
@@ -205,7 +206,7 @@ internal fun DesktopWindow(
                 repeat(2) { withFrameNanos {} }
                 WaylandFailure.windowSettled()
             }
-            scope.content()
+            CompositionLocalProvider(*desktopWheelScrolling()) { scope.content() }
         }
         return
     }
@@ -243,7 +244,7 @@ internal fun DesktopWindow(
                     }
                 }
             }
-        scope.content()
+        CompositionLocalProvider(*desktopWheelScrolling()) { scope.content() }
     }
 }
 

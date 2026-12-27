@@ -24,7 +24,7 @@ Nucleus's Tao runtime also references two optional partial-redraw hooks that its
 
 Navigation3 1.3.0-alpha07 still performs the unchecked z-index lookup behind `NavDisplayZIndexFallback`. Keep that transform until an upstream release fixes it. `androidApp/build.gradle.kts` rewrites `NavDisplay` so a scene without a recorded z-index animates as z-index 0; without it, navigation crashes with `There is no key AnimatedSceneKey`.
 
-Compose Material 3 1.13.0 still omits measured scroll limits from its public `CarouselState`. Desktop carousel arrows read the internal pager to hide correctly at both edges. Foundation's Windows wheel distance scales with the container height, so `DesktopScrollConfig` overrides its internal scroll configuration to use a fixed line height. Kotlin warns about the required `INVISIBLE_REFERENCE` suppressions. Remove these accesses when Compose exposes suitable public APIs.
+Compose Material 3 1.13.0 still omits measured scroll limits from its public `CarouselState`. Desktop carousel arrows read the internal pager to hide correctly at both edges. `DesktopScrollConfig.kt` wraps Foundation's internal scroll configuration to animate wheel notches, tell them from touchpads and use a fixed line height on Windows. Kotlin warns about the required `INVISIBLE_REFERENCE` suppressions. Remove these accesses when Compose exposes suitable public APIs.
 
 `LinuxPortalStartup` replaces Compose's internal `getResourceEnvironment` on Linux, because the default one makes a blocking [portal call through Skiko](https://github.com/JetBrains/skiko/blob/master/skiko/skiko-platform/src/awtMain/cpp/linux/theme.cc). Remove it when Compose Resources stops reading the system theme for each lookup.
 

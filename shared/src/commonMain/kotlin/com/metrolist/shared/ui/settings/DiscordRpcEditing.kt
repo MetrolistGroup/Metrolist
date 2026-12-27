@@ -31,7 +31,6 @@ import androidx.compose.foundation.text.input.OutputTransformation
 import androidx.compose.foundation.text.input.TextFieldBuffer
 import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -105,6 +104,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.singleLineMarquee
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.icons.MetrolistIconsBrand
+import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.MetrolistClock
 import com.metrolist.shared.utils.formatDuration
 import org.jetbrains.compose.resources.stringResource
@@ -706,7 +706,7 @@ internal fun DiscordTemplateEditorDialog(
 
     SettingsDialogSurface(onDismiss) {
         Column(
-            modifier = Modifier.padding(24.dp).verticalScroll(rememberScrollState()),
+            modifier = Modifier.padding(24.dp).verticalScrollWithDrag(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Text(fieldTitle, style = MaterialTheme.typography.headlineSmall)
