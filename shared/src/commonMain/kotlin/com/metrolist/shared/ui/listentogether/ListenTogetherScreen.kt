@@ -1396,7 +1396,7 @@ private fun ExpressiveTab(
         modifier =
             modifier
                 .heightIn(min = ButtonDefaults.MediumContainerHeight)
-                .tvFocusHighlight(CircleShape)
+                .tvFocusHighlight(CircleShape, outlined = true)
                 .clip(CircleShape)
                 // The sliding indicator is the press feedback.
                 .selectable(
