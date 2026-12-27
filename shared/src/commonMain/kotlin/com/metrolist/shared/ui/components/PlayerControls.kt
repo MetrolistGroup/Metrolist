@@ -104,6 +104,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.util.lerp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
+import com.metrolist.shared.generated.resources.add_to_playlist
 import com.metrolist.shared.generated.resources.copied
 import com.metrolist.shared.generated.resources.link_copied_to_clipboard
 import com.metrolist.shared.generated.resources.loading
@@ -803,6 +804,9 @@ private fun PlayerPrimaryControlButton(
     }
 }
 
+// Null hides the player's add to playlist button.
+val LocalPlayerAddToPlaylist = compositionLocalOf<(() -> Unit)?> { null }
+
 @Composable
 fun PlayerLikeShareButtons(
     isLiked: Boolean,
@@ -817,6 +821,7 @@ fun PlayerLikeShareButtons(
     onAltShareClick: ((onCopied: () -> Unit) -> Unit)? = null,
 ) {
     val isTv = LocalIsTv.current
+    val onAddToPlaylist = LocalPlayerAddToPlaylist.current
 
     var isCopied by remember { mutableStateOf(false) }
     var copyAttempt by remember { mutableStateOf(0L) }
@@ -831,6 +836,7 @@ fun PlayerLikeShareButtons(
     val shareDesc = stringResource(Res.string.share)
     val likeDesc = stringResource(Res.string.action_like)
     val moreDesc = stringResource(Res.string.more_options)
+    val addToPlaylistDesc = stringResource(Res.string.add_to_playlist)
 
     val triggerCopied = {
         isCopied = true
@@ -949,19 +955,59 @@ fun PlayerLikeShareButtons(
                     },
                 )
             }
+            if (onAddToPlaylist != null) {
+                customItem(
+                    buttonGroupContent = {
+                        PlayerGroupToggleButton(
+                            checked = false,
+                            onCheckedChange = { onAddToPlaylist() },
+                            leading = isTv,
+                            trailing = false,
+                            height = groupHeight,
+                            modifier =
+                                Modifier
+                                    .width(buttonWidth)
+                                    .tvFocusHighlight(
+                                        playerGroupButtonShapes(leading = isTv, trailing = false).shape,
+                                        scale = 1f,
+                                    ).semantics { contentDescription = addToPlaylistDesc },
+                        ) {
+                            Icon(
+                                MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                                contentDescription = null,
+                                modifier = Modifier.size(iconSize),
+                            )
+                        }
+                    },
+                    menuContent = { menuState ->
+                        DropdownMenuItem(
+                            leadingIcon = { Icon(MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd, contentDescription = null) },
+                            text = { Text(addToPlaylistDesc) },
+                            onClick = {
+                                onAddToPlaylist()
+                                menuState.dismiss()
+                            },
+                        )
+                    },
+                )
+            }
             customItem(
                 buttonGroupContent = {
                     PlayerGroupToggleButton(
                         checked = isLiked,
                         onCheckedChange = { onLikeClick() },
-                        leading = isTv,
+                        leading = isTv && onAddToPlaylist == null,
                         trailing = true,
                         height = groupHeight,
                         modifier =
                             Modifier
                                 .width(buttonWidth)
                                 .tvFocusHighlight(
-                                    if (isTv) RoundedCornerShape(50) else ButtonGroupDefaults.connectedTrailingButtonShape,
+                                    if (isTv && onAddToPlaylist == null) {
+                                        RoundedCornerShape(50)
+                                    } else {
+                                        ButtonGroupDefaults.connectedTrailingButtonShape
+                                    },
                                     scale = 1f,
                                     color = if (isLiked) MaterialTheme.colorScheme.onSecondary else MaterialTheme.colorScheme.primary,
                                 ).semantics { contentDescription = likeDesc },

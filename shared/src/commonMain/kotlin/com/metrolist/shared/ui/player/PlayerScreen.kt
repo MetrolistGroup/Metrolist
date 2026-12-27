@@ -219,6 +219,7 @@ import com.metrolist.shared.ui.components.CrossfadeArtwork
 import com.metrolist.shared.ui.components.LiquidBackground
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.LocalPlayerAdaptiveBackdrop
+import com.metrolist.shared.ui.components.LocalPlayerAddToPlaylist
 import com.metrolist.shared.ui.components.LocalPlayerAppColorScheme
 import com.metrolist.shared.ui.components.LocalPlayerArtworkPrefetchUrls
 import com.metrolist.shared.ui.components.LocalPlayerBackdropIsDark
@@ -1162,6 +1163,18 @@ fun PlayerScreen(
     SideEffect { onLyricsVisibleChange(uiState.isLyricsVisible) }
 
     val platform = LocalPlayerPlatform.current
+    val addToPlaylist = platform.rememberPlaylistAdder()
+    val displayedSongState = rememberUpdatedState(currentSong)
+    val playlistHaptics = rememberMetrolistHaptics()
+    val addDisplayedSongToPlaylist: () -> Unit =
+        remember(addToPlaylist, playlistHaptics) {
+            {
+                displayedSongState.value?.let { song ->
+                    playlistHaptics.perform(HapticEvent.PRESS)
+                    addToPlaylist(listOf(song.toSongItem()))
+                }
+            }
+        }
     val playerConnection = LocalPlayerSession.current
     val isReconnecting by playerConnection?.isReconnecting?.collectWhilePlayerActive(isPlayerContentVisible && isScreenVisible)
         ?: remember { mutableStateOf(false) }
@@ -1872,6 +1885,8 @@ fun PlayerScreen(
                 LocalPlayerContentActive provides contentActive,
                 LocalPlayerPositionActive provides (playerContentState.isPositionActive && !queueCoversPlayer),
                 LocalPlayerBackgroundAnimating provides (contentActive && isPlaying),
+                LocalPlayerAddToPlaylist provides
+                    addDisplayedSongToPlaylist.takeIf { Settings.shared.showPlayerAddToPlaylistButton },
             ) {
                 Box(
                     modifier =

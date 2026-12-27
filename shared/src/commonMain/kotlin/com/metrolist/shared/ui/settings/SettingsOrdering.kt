@@ -179,6 +179,7 @@ internal fun List<SettingsGroupRegistration>.prioritized(page: SettingsPageId): 
                         "immersivePlayer",
                         "showPlayerCastButton",
                         "showPlayerCollapseButton",
+                        "showPlayerAddToPlaylistButton",
                         "musicVideoPlaybackEnabled",
                         "showPlayerVideoButton",
                         "musicVideoQuality",

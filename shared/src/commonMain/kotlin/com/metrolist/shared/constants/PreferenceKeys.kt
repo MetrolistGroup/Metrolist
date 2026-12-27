@@ -32,6 +32,7 @@ val AudioOutputDeviceNameKey = "audioOutputDeviceName"
 
 val CastEnabledKey = "castEnabled"
 val CastVolumeStepKey = "castVolumeStep"
+val ShowPlayerAddToPlaylistButtonKey = "showPlayerAddToPlaylistButton"
 val ShowPlayerCastButtonKey = "showPlayerCastButton"
 val ShowPlayerCollapseButtonKey = "showPlayerCollapseButton"
 val ShowPlayerVideoButtonKey = "showPlayerVideoButton"

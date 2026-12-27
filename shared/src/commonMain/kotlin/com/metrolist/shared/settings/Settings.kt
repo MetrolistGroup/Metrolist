@@ -236,6 +236,7 @@ import com.metrolist.shared.constants.ShowMiniPlayerLikeButtonKey
 import com.metrolist.shared.constants.ShowMiniPlayerPlaylistButtonKey
 import com.metrolist.shared.constants.ShowMiniPlayerSubscribeButtonKey
 import com.metrolist.shared.constants.ShowOnlySelectedHomeSectionsKey
+import com.metrolist.shared.constants.ShowPlayerAddToPlaylistButtonKey
 import com.metrolist.shared.constants.ShowPlayerCastButtonKey
 import com.metrolist.shared.constants.ShowPlayerCollapseButtonKey
 import com.metrolist.shared.constants.ShowPlayerVideoButtonKey
@@ -466,6 +467,7 @@ class Settings(
     var playerThumbnailStyle by preference(PlayerThumbnailStyle.COMPACT)
     var castEnabled by preference(CastEnabledKey, true)
     var castVolumeStep by preference(CastVolumeStepKey, 5)
+    var showPlayerAddToPlaylistButton by preference(ShowPlayerAddToPlaylistButtonKey, false)
     var showPlayerCastButton by preference(ShowPlayerCastButtonKey, true)
     var showPlayerCollapseButton by preference(ShowPlayerCollapseButtonKey, defaultShowPlayerCollapseButton)
     var showPlayerVideoButton by preference(ShowPlayerVideoButtonKey, true)

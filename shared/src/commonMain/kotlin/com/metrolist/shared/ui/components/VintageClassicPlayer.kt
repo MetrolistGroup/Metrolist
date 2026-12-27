@@ -58,6 +58,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.add_to_playlist
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.settings.PlayerBackgroundStyle
 import com.metrolist.shared.settings.Settings
@@ -253,6 +254,7 @@ fun VintageClassicActionButtons(
     val adaptive = usesAdaptiveMonochromePlayerControls()
     val actionButtonColor = if (adaptive) adaptivePlayerControlContainerColor() else MaterialTheme.colorScheme.primary
     val actionContentColor = if (adaptive) adaptivePlayerControlContentColor() else MaterialTheme.colorScheme.onPrimary
+    val onAddToPlaylist = LocalPlayerAddToPlaylist.current
     Row(
         horizontalArrangement = Arrangement.spacedBy(12.dp),
         verticalAlignment = Alignment.CenterVertically,
@@ -278,6 +280,16 @@ fun VintageClassicActionButtons(
                     onButtonColor = actionContentColor,
                 )
             }
+        }
+
+        if (!isLyricsVisible && onAddToPlaylist != null) {
+            VintageCircleButton(
+                icon = MetrolistIcons.AutoMirrored.Outlined.PlaylistAdd,
+                description = stringResource(Res.string.add_to_playlist),
+                onClick = onAddToPlaylist,
+                buttonColor = actionButtonColor,
+                onButtonColor = actionContentColor,
+            )
         }
 
         AnimatedContent(targetState = isLyricsVisible, label = "VintageSecondAction") { showLyrics ->
