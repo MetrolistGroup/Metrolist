@@ -11,6 +11,7 @@ class PlaybackProgressWatchdog(
     private var playbackInstanceId = 0L
     private var positionMs = -1L
     private var lastProgressAtMs = 0L
+    private var lastObservedAtMs = 0L
     private var reported = false
     private var expectingProgress = false
 
@@ -21,6 +22,9 @@ class PlaybackProgressWatchdog(
         expectProgress: Boolean,
         nowMs: Long,
     ): Boolean {
+        // The output cannot advance while the system suspends the app, so that time is not a stall.
+        lastProgressAtMs += (nowMs - lastObservedAtMs - MAX_OBSERVATION_GAP_MS).coerceAtLeast(0L)
+        lastObservedAtMs = nowMs
         if (
             playbackInstanceId != this.playbackInstanceId ||
             positionMs != this.positionMs ||
@@ -46,4 +50,9 @@ class PlaybackProgressWatchdog(
     }
 
     fun stalledForMs(nowMs: Long): Long = if (expectingProgress && playbackInstanceId > 0L) nowMs - lastProgressAtMs else 0L
+
+    private companion object {
+        // Android samples background playback every five seconds.
+        const val MAX_OBSERVATION_GAP_MS = 6_000L
+    }
 }
