@@ -62,6 +62,7 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
+import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -183,6 +184,7 @@ import com.metrolist.android.playback.isRunnable
 import com.metrolist.android.playback.resolveIncomingPlaybackSong
 import com.metrolist.android.playback.voiceSearchRequest
 import com.metrolist.android.ui.component.FloatingTopAppBar
+import com.metrolist.android.ui.component.LocalSwipeFeedback
 import com.metrolist.android.ui.component.TabTopBarHeight
 import com.metrolist.android.ui.component.TopBarIconButton
 import com.metrolist.android.ui.component.floatingBarCircle
@@ -778,6 +780,13 @@ fun MetrolistApp(
         }
         PlaylistSaveFeedback(snackbarHostState)
         val addToPlaylist = rememberSongsPlaylistAdder(database)
+        val onSwipeFeedback: (String) -> Unit =
+            remember(snackbarHostState, coroutineScope) {
+                { message ->
+                    snackbarHostState.currentSnackbarData?.dismiss()
+                    coroutineScope.launch { snackbarHostState.showSnackbar(message, duration = SnackbarDuration.Short) }
+                }
+            }
 
         val currentSong by playerConnection.currentSong.collectAsState(initial = null)
         val isPlaying by playerConnection.isPlaying.collectAsState()
@@ -1478,6 +1487,7 @@ fun MetrolistApp(
                             LocalFloatingNavBar provides useFloatingNavBar,
                             LocalPlayerExpanded provides isPlayerExpanded,
                             LocalPlayerExpandedOrExpanding provides isPlayerExpandedOrExpanding,
+                            LocalSwipeFeedback provides onSwipeFeedback,
                             LocalImmersiveContent provides immersiveContent,
                         ) {
                             MetrolistNavigationScaffold(
