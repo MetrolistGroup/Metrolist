@@ -103,6 +103,8 @@ internal class DownloadMetadataStore(
 
     fun mutate(block: (MutableList<DownloadedFile>) -> Unit): List<DownloadedFile> {
         val next = load().toMutableList().also(block)
+        // First, so a crash between saving the catalog and deleting the journal cannot bring back an entry removed here.
+        compact()
         save(next)
         entries = next
         return next

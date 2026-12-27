@@ -82,6 +82,8 @@ import java.util.concurrent.atomic.AtomicLong
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 
+private class AudioRateLimitedException : IOException("HTTP 429: Audio server refuses requests from this network")
+
 private val CONTENT_RANGE = Regex("^(?i:bytes) (\\d+)-(\\d+)/(\\d+)$")
 private val UNSAFE_FILE_NAME_CHARACTER = Regex("""[\u0000-\u001F\u007F<>:"/\\|?*]""")
 
@@ -613,6 +615,7 @@ object DownloadManager {
                             if (response.status.value == 403 || response.status.value == 410) {
                                 throw IOException("HTTP ${response.status.value}: Stream URL expired")
                             }
+                            if (!isImage && response.status == HttpStatusCode.TooManyRequests) throw AudioRateLimitedException()
                             if (!isImage &&
                                 response.status == HttpStatusCode.ServiceUnavailable &&
                                 response.headers[HttpHeaders.RetryAfter] == null
@@ -1017,7 +1020,7 @@ object DownloadManager {
                                 continue
                             }
                             // Every other song would fail as well, so hold the queue instead of marking them all as failed.
-                            if (e.isYouTubeRefusingNetwork()) {
+                            if (e is AudioRateLimitedException || e.isYouTubeRefusingNetwork()) {
                                 attempt = 0
                                 delay(REFUSED_NETWORK_RETRY_DELAY)
                                 continue

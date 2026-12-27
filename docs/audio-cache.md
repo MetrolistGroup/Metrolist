@@ -44,7 +44,7 @@ Android repairs missing downloaded artwork at startup and when connectivity retu
 
 Desktop downloads run on their own threads. `Dispatchers.IO` has only eight threads on desktop, and the database, playback and the HTTP engine need them. Read response bodies with suspending calls there: a blocking read waits for bytes that need another thread from the same pool, so a few parallel downloads can stop the whole app.
 
-Desktop appends each finished download to `downloads-journal.jsonl` instead of rewriting `downloads.json` for every song. The next start, exit or removal moves the journal into the catalog. Songs that finish or fail leave the saved queue within ten seconds. After a crash in that time, the catalog keeps finished songs out of the queue and failed songs get another attempt.
+Desktop appends each finished download to `downloads-journal.jsonl` instead of rewriting `downloads.json` for every song. The next start, exit or removal moves the journal into the catalog. Within ten seconds, songs that finish leave the saved queue and songs that fail are marked as failed in it, so Retry and Dismiss still work after a restart. After a crash in that time, the catalog keeps finished songs out of the queue and failed songs get another attempt.
 
 When YouTube refuses the network with HTTP 429 or a block page, desktop downloads wait and try again every 15 seconds. The songs stay in the queue.
 
