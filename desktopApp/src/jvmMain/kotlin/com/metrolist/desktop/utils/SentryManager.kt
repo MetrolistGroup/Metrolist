@@ -15,6 +15,7 @@ import com.metrolist.shared.utils.isCrashReportingAvailable
 import com.metrolist.shared.utils.sanitizeBreadcrumb
 import com.metrolist.shared.utils.sanitizeSentryEvent
 import com.metrolist.shared.utils.sendPlaybackClientStats
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import io.sentry.Attachment
 import io.sentry.Sentry
 import io.sentry.SentryLevel
@@ -53,6 +54,7 @@ object SentryManager {
         Sentry.init { options ->
             configureDesktopSentry(
                 options = options,
+                dsn = BuildConfig.SENTRY_DSN,
                 release = desktopSentryRelease(BuildConfig.APP_VERSION),
                 environment = System.getenv("SENTRY_ENVIRONMENT") ?: "production",
             )
@@ -104,10 +106,11 @@ internal fun capturePreviousDesktopExit(previous: PreviousDesktopExit): Boolean 
 
 internal fun configureDesktopSentry(
     options: SentryOptions,
+    dsn: String,
     release: String,
     environment: String,
 ) {
-    options.dsn = "https://fe4474514a54a507252b26c60e229016@o4511744603193344.ingest.de.sentry.io/4511744608436304"
+    options.dsn = dsn
     options.sampleRate = 1.0
     options.tracesSampleRate = 0.0
     options.isDebug = System.getenv("SENTRY_DEBUG").toBoolean()
@@ -117,6 +120,7 @@ internal fun configureDesktopSentry(
     options.setTag("desktop.os_version", System.getProperty("os.version"))
     options.setTag("desktop.arch", System.getProperty("os.arch"))
     options.isAttachServerName = false
+    options.setTransportGate { !PlaybackNetworkStateStore.blocked.value }
     options.isEnableUncaughtExceptionHandler = true
     options.isEnableAutoSessionTracking = false
     options.addInAppInclude("com.metrolist")

@@ -27,8 +27,8 @@ files:
         zh-TW: zh-rTW
 
   - source: /fastlane/metadata/android/en-US/*.txt
+    # Untranslated text files are exported in English whatever is set here. See docs/strings.md#store-descriptions.
     translation: /fastlane/metadata/android/%locale%/%original_file_name%
-    skip_untranslated_files: true
     languages_mapping:
       locale:
         af: af

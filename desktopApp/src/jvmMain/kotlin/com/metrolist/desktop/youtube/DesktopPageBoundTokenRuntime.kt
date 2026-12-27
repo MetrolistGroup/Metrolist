@@ -18,9 +18,11 @@ import com.metrolist.desktop.web.DesktopWebView
 import com.metrolist.desktop.web.DesktopWebViewAvailability
 import com.metrolist.innertubex.extraction.potoken.PAGE_BOUND_PO_TOKEN_ORIGIN_URL
 import com.metrolist.innertubex.extraction.potoken.PAGE_BOUND_PO_TOKEN_SCRIPT
+import com.metrolist.shared.network.endWhenOfflineModeBlocks
 import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.youtube.playback.DesktopPoTokenJavaScriptRuntime
 import com.metrolist.shared.youtube.playback.PAGE_BOUND_PO_TOKEN_USER_AGENT
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import io.github.kdroidfilter.webview.web.WebContent
 import io.github.kdroidfilter.webview.web.WebViewState
 import io.github.kdroidfilter.webview.web.rememberWebViewNavigator
@@ -99,8 +101,12 @@ class DesktopPageBoundTokenRuntime(
     @Volatile
     private var requested = false
 
-    // Main thread only. Each reset starts a new session so the next request loads a fresh document.
-    private var session = 0L
+    // Written on the main thread. Each reset starts a new generation, so the next request loads a fresh document.
+    @Volatile
+    override var pageGeneration = 0L
+        private set
+
+    // Main thread only.
     private var loadedPage: LoadedPage? = null
 
     override val available: Boolean
@@ -137,25 +143,31 @@ class DesktopPageBoundTokenRuntime(
             acquireWindowsPump()
             try {
                 withTimeoutOrNull(EVALUATION_TIMEOUT_MS.milliseconds) {
-                    withContext(Dispatchers.Main) {
-                        val view = webView.filterNotNull().first().getOrThrow()
-                        loadPage(view)
-                        suspendCancellableCoroutine { continuation ->
-                            val requestId = generation.incrementAndGet()
-                            pending[requestId] = continuation
-                            continuation.invokeOnCancellation { pending.remove(requestId) }
-                            try {
-                                view.evaluateJavaScript(script) { result ->
-                                    pending.remove(requestId)?.resume(normalizeJavaScriptResult(result))
-                                }
-                            } catch (error: Exception) {
-                                pending.remove(requestId)?.resumeWithException(error)
-                            }
-                        }
-                    }
+                    // The page uses its own network code, so a request that is open when the block starts ends here.
+                    evaluateOnPage(script)
                 } ?: throw IllegalStateException("Desktop page-bound WebView did not become ready or respond")
             } finally {
                 releaseWindowsPump()
+            }
+        }
+
+    private suspend fun evaluateOnPage(script: String): String =
+        endWhenOfflineModeBlocks {
+            withContext(Dispatchers.Main) {
+                val view = webView.filterNotNull().first().getOrThrow()
+                loadPage(view)
+                suspendCancellableCoroutine { continuation ->
+                    val requestId = generation.incrementAndGet()
+                    pending[requestId] = continuation
+                    continuation.invokeOnCancellation { pending.remove(requestId) }
+                    try {
+                        view.evaluateJavaScript(script) { result ->
+                            pending.remove(requestId)?.resume(normalizeJavaScriptResult(result))
+                        }
+                    } catch (error: Exception) {
+                        pending.remove(requestId)?.resumeWithException(error)
+                    }
+                }
             }
         }
 
@@ -164,9 +176,9 @@ class DesktopPageBoundTokenRuntime(
      * the host and a page change made through Compose state would not load until the window is shown again.
      */
     private suspend fun loadPage(view: TokenWebView) {
-        val page = LoadedPage(view, session)
+        val page = LoadedPage(view, pageGeneration)
         if (loadedPage == page) return
-        val url = "$PAGE_BOUND_PO_TOKEN_ORIGIN_URL?metrolistSession=$session"
+        val url = "$PAGE_BOUND_PO_TOKEN_ORIGIN_URL?metrolistSession=$pageGeneration"
         while (!view.isReady()) awaitPagePoll(view)
         view.navigateTokenPage(url)
         // wry exposes page loads only through polling, as its Compose wrapper does.
@@ -199,7 +211,7 @@ class DesktopPageBoundTokenRuntime(
         withContext(NonCancellable + Dispatchers.Main) {
             mutex.withLock {
                 requested = false
-                session++
+                pageGeneration++
                 loadedPage = null
                 val readyView = webView.value?.getOrNull()?.takeIf { it.isReady() }
                 if (readyView != null) {
@@ -250,7 +262,7 @@ class DesktopPageBoundTokenRuntime(
 
     private data class LoadedPage(
         val view: TokenWebView,
-        val session: Long,
+        val generation: Long,
     )
 
     private companion object {
@@ -269,6 +281,10 @@ fun DesktopPageBoundTokenHost(runtime: DesktopPageBoundTokenRuntime) {
         creationFailure?.let(runtime::failInitialization)
     }
     val hostRequested by runtime.hostRequested.collectAsState()
+    LaunchedEffect(runtime) {
+        // The page keeps its own connections, which the app's network guards cannot end.
+        PlaybackNetworkStateStore.blocked.collect { blocked -> if (blocked && runtime.hostRequested.value) runtime.reset() }
+    }
     if (!hostRequested || creationFailure != null || !runtime.available) return
     // Wry's native WebViews can survive disposal. Reuse one view and unload the attestation page on idle.
     DesktopPageBoundTokenView(runtime)

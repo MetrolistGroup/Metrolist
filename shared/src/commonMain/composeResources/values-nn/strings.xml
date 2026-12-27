@@ -82,7 +82,6 @@
     <string name="search_lyrics">Leit etter songtekster</string>
     <string name="edit_song">Brigd song</string>
     <string name="song_title">Songtittel</string>
-    <string name="song_artists">Songartistar</string>
     <string name="save">Lagra</string>
     <string name="edit_playlist">Brigd speleliste</string>
     <string name="create_playlist">Oppretta speleliste</string>
@@ -227,8 +226,6 @@
     <string name="ai_translation_enable">Omset songtekstar</string>
     <string name="artist_latest_release">Nyaste utgjeving</string>
     <string name="error_occurred">Det oppstod ein feil</string>
-    <string name="lyrics_romanization_enable">Songtekstar med latinske bokstavar</string>
-    <string name="lyrics_romanization_enable_description">Vis med latinske bokstavar korleis songtekstar på språk som japansk, koreansk eller russisk blir uttala</string>
     <string name="remove_from_favorites">Fjern frå favorittar</string>
     <string name="start_typing_to_search_music">Byrj å skrive for å søkje på YouTube Music</string>
     <string name="subscribers">Abonnentar</string>
@@ -340,7 +337,6 @@
     <string name="imported_playlist">Speleliste importert</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Framdrift for spelelisteimport</string>
-    <string name="startup_error_title">Feil ved oppstart av Metrolist</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -357,7 +353,6 @@
     <string name="available_devices">Tilgjengelege einingar</string>
     <string name="no_device_connected">Inga eining er tilkopla</string>
     <string name="no_device_found">Fann inga eining</string>
-    <string name="no_compatible_devices">Fann inga eining som er kompatibel med Google Cast, FCast, DLNA eller Metrolist.</string>
     <string name="show_player_cast_button">Vis castingknapp</string>
     <string name="show_player_video_button">Vis lyd-/videoveljar</string>
     <string name="onboarding_language_lyrics_description">Vel språket i appen og korleis songtekstar blir viste.</string>

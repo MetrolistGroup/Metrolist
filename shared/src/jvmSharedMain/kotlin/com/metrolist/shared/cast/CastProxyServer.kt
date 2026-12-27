@@ -200,7 +200,8 @@ internal class CastProxyServer(
     private fun mediaToken(url: String): String = URI(url).rawPath.substringAfterLast('/').substringBefore('.')
 
     private fun isAllowedClient(clientAddress: InetAddress): Boolean {
-        if (clientAddress == receiverAddress) return true
+        // Sendspin sessions read the media on this device.
+        if (clientAddress == receiverAddress || clientAddress == localAddress) return true
         if (clientAddress.hostAddress?.substringBefore('%') == receiverAddress.hostAddress?.substringBefore('%')) return true
         return isLocalNetworkAddress(clientAddress)
     }

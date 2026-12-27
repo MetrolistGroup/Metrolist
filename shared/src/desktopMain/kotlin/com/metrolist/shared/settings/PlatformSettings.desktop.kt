@@ -11,6 +11,7 @@ import com.metrolist.shared.constants.DiscordPendingAuthSessionKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthKey
 import com.metrolist.shared.constants.LyricsOpenRouterOAuthSessionKey
 import com.metrolist.shared.constants.RemoteApiClientsKey
+import com.metrolist.shared.constants.SendspinCredentialsKey
 import com.metrolist.shared.constants.SonosphereTokenKey
 import com.metrolist.shared.constants.TealAppPasswordKey
 import com.metrolist.shared.utils.LogBridge
@@ -95,6 +96,7 @@ private val secretKeys =
         "discordRefreshToken",
         "listenTogetherDesktopSession",
         "deviceConnectPairedDevices",
+        SendspinCredentialsKey,
         RemoteApiClientsKey,
         "listenTogetherPairedRoomCode",
         "listenTogetherAutoJoinPairedRoom",

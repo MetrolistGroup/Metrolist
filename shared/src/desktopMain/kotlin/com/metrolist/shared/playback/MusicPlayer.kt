@@ -23,7 +23,6 @@ import com.metrolist.shared.playback.ffmpeg.HttpRangeInputStream
 import com.metrolist.shared.playback.ffmpeg.SabrInputStream
 import com.metrolist.shared.playback.ffmpeg.directMediaHttpClient
 import com.metrolist.shared.playback.ffmpeg.isAudioOutputUnavailable
-import com.metrolist.shared.playback.playbackFailureCategoryFromSabr
 import com.metrolist.shared.playback.sponsorblock.SponsorBlockClient
 import com.metrolist.shared.playback.sponsorblock.SponsorBlockSegment
 import com.metrolist.shared.playback.sponsorblock.canSkipPodcastSegments
@@ -447,10 +446,11 @@ class MusicPlayer(
         nowMs: Long,
         resource: PlaybackResource?,
         positionMs: Long,
+        duringRecovery: Boolean,
     ): PlaybackRecoveryDecision? =
         synchronized(playerLock) {
             if (currentPlaybackInstanceId != playbackInstanceId) return@synchronized null
-            recoveryStates.getOrPut(audioPlayer) { RecoveryState() }.decide(category, nowMs, resource, positionMs)
+            recoveryStates.getOrPut(audioPlayer) { RecoveryState() }.decide(category, nowMs, resource, positionMs, duringRecovery)
         }
 
     fun consumeRecoveryRequest(playbackInstanceId: Long): PlaybackRecoveryBudget? =
@@ -2673,7 +2673,7 @@ class MusicPlayer(
                                         }
 
                                         AudioPlayerFailureSource.STREAM -> {
-                                            error.findSabrProtocolException()?.kind?.let(::playbackFailureCategoryFromSabr)
+                                            error.findSabrProtocolException()?.playbackFailureCategory()
                                                 ?: PlaybackFailureClassifier.fromThrowable(error)
                                         }
 
@@ -2838,7 +2838,7 @@ class MusicPlayer(
                     if (recoveryStates[owner] !== recoveryState) return@renewal null
                     if (recoveryState.candidateAdmissionClosed && owner !== audioPlayer) return@renewal null
                     val previous = recoveryState.budget
-                    val decision = recoveryState.decide(category, nowMs, current, positionMs)
+                    val decision = recoveryState.decide(category, nowMs, current, positionMs, duringRecovery = false)
                     if (decision.action == PlaybackRecoveryAction.NONE) return@renewal null
                     val reserved = decision.budget.consumeRequest()
                     recoveryState.budget = reserved
@@ -2969,6 +2969,7 @@ class MusicPlayer(
             expectedDurationMs = bootstrap.durationMs,
             streamFactory = { initialPlayerTimeMs, playbackPositionMs ->
                 sabrAudioPlaybackChunks(
+                    partialSegments = true,
                     httpClient = GlobalYouTube.client,
                     bootstrap = bootstrap,
                     tokenSupplier = sabrTokenSupplier,
@@ -2988,6 +2989,7 @@ class MusicPlayer(
             mediaSize = bootstrap.selectedVideoContentLengthBytes ?: resource.videoContentLengthBytes,
             streamFactory = { initialPlayerTimeMs, playbackPositionMs ->
                 sabrVideoPlaybackChunks(
+                    partialSegments = true,
                     httpClient = GlobalYouTube.client,
                     bootstrap = bootstrap,
                     playbackPositionMs = playbackPositionMs,
@@ -3029,11 +3031,12 @@ class MusicPlayer(
             nowMs: Long,
             resource: PlaybackResource?,
             positionMs: Long,
+            duringRecovery: Boolean,
         ): PlaybackRecoveryDecision =
             PlaybackRecoveryPolicy
                 .decide(
                     category,
-                    (budget ?: PlaybackRecoveryBudget.starting(nowMs)).forPlaybackFailure(positionMs, nowMs, category),
+                    (budget ?: PlaybackRecoveryBudget.starting(nowMs)).forPlaybackFailure(positionMs, nowMs, category, duringRecovery),
                     nowMs,
                     resource,
                     positionMs,

@@ -399,29 +399,28 @@ fun AlbumContent(
                                                     "${song.id}_$index"
                                                 }, contentType = { _, _ -> "song" }) { index, song ->
                                                     val playback by rememberItemPlayback(song.id, currentSongIdState, isPlayingState)
-                                                    trackContainer(song) {
-                                                        GroupedListItem(
-                                                            index = index,
-                                                            count = displayedSongs.size,
-                                                            isSelected = isTrackSelected(song),
+                                                    GroupedListItem(
+                                                        index = index,
+                                                        count = displayedSongs.size,
+                                                        isSelected = isTrackSelected(song),
+                                                        isCurrent = playback.isCurrent,
+                                                        container = { row -> trackContainer(song, row) },
+                                                    ) {
+                                                        SongListItem(
+                                                            song = song,
+                                                            index = trackIndex(song, index),
                                                             isCurrent = playback.isCurrent,
-                                                        ) {
-                                                            SongListItem(
-                                                                song = song,
-                                                                index = trackIndex(song, index),
-                                                                isCurrent = playback.isCurrent,
-                                                                isPlaying = playback.isPlaying,
-                                                                isDownloaded = song.id in downloadedSongIds,
-                                                                onClick = { clickTrack(index) },
-                                                                onShowMenu = { onTrackMenuClick(song) },
-                                                                onArtistClick = onArtistClick,
-                                                                onLongClick = onTrackLongClick?.let { { it(song, displayedSongs) } },
-                                                                trailingContent = trackTrailingContent?.let { { it(song, index) } },
-                                                                showThumbnail = false,
-                                                                showAlbum = false,
-                                                                clickableMetadata = isDesktop,
-                                                            )
-                                                        }
+                                                            isPlaying = playback.isPlaying,
+                                                            isDownloaded = song.id in downloadedSongIds,
+                                                            onClick = { clickTrack(index) },
+                                                            onShowMenu = { onTrackMenuClick(song) },
+                                                            onArtistClick = onArtistClick,
+                                                            onLongClick = onTrackLongClick?.let { { it(song, displayedSongs) } },
+                                                            trailingContent = trackTrailingContent?.let { { it(song, index) } },
+                                                            showThumbnail = false,
+                                                            showAlbum = false,
+                                                            clickableMetadata = isDesktop,
+                                                        )
                                                     }
                                                 }
                                             }
@@ -567,29 +566,28 @@ fun AlbumContent(
                                     "${song.id}_$index"
                                 }, contentType = { _, _ -> "song" }) { index, song ->
                                     val playback by rememberItemPlayback(song.id, currentSongIdState, isPlayingState)
-                                    trackContainer(song) {
-                                        GroupedListItem(
-                                            index = index,
-                                            count = displayedSongs.size,
-                                            modifier = itemModifier.padding(horizontal = CollectionHeaderHorizontalPadding),
+                                    GroupedListItem(
+                                        index = index,
+                                        count = displayedSongs.size,
+                                        modifier = itemModifier.padding(horizontal = CollectionHeaderHorizontalPadding),
+                                        isCurrent = playback.isCurrent,
+                                        container = { row -> trackContainer(song, row) },
+                                    ) {
+                                        SongListItem(
+                                            song = song,
+                                            index = trackIndex(song, index),
                                             isCurrent = playback.isCurrent,
-                                        ) {
-                                            SongListItem(
-                                                song = song,
-                                                index = trackIndex(song, index),
-                                                isCurrent = playback.isCurrent,
-                                                isPlaying = playback.isPlaying,
-                                                isDownloaded = song.id in downloadedSongIds,
-                                                onClick = { clickTrack(index) },
-                                                onShowMenu = { onTrackMenuClick(song) },
-                                                onArtistClick = onArtistClick,
-                                                onLongClick = onTrackLongClick?.let { { it(song, displayedSongs) } },
-                                                trailingContent = trackTrailingContent?.let { { it(song, index) } },
-                                                showThumbnail = false,
-                                                showAlbum = false,
-                                                clickableMetadata = isDesktop,
-                                            )
-                                        }
+                                            isPlaying = playback.isPlaying,
+                                            isDownloaded = song.id in downloadedSongIds,
+                                            onClick = { clickTrack(index) },
+                                            onShowMenu = { onTrackMenuClick(song) },
+                                            onArtistClick = onArtistClick,
+                                            onLongClick = onTrackLongClick?.let { { it(song, displayedSongs) } },
+                                            trailingContent = trackTrailingContent?.let { { it(song, index) } },
+                                            showThumbnail = false,
+                                            showAlbum = false,
+                                            clickableMetadata = isDesktop,
+                                        )
                                     }
                                 }
                             }

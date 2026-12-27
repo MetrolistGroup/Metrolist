@@ -159,7 +159,6 @@ import com.metrolist.shared.ui.screens.LibraryFilter
 import com.metrolist.shared.ui.screens.libraryAutoPlaylists
 import com.metrolist.shared.ui.screens.libraryContentText
 import com.metrolist.shared.ui.screens.rememberLibrarySearchScrollState
-import com.metrolist.shared.ui.theme.gridCellShape
 import com.metrolist.shared.ui.tv.TvTextField
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.ShareUrls
@@ -594,7 +593,6 @@ fun LibraryScreen(
                                         Settings.shared.swipeToSong &&
                                         ((item is SongItem && !item.isUnavailable && !isGridView) || searchQuery.isNotBlank()) &&
                                         !isGuestPlaybackLocked,
-                                shape = gridCellShape(),
                                 content = content,
                             )
                         } else {

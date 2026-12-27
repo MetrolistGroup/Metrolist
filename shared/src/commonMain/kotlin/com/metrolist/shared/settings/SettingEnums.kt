@@ -20,6 +20,12 @@ enum class ResumeOnOpenMode {
     ASK,
 }
 
+enum class OfflineMode {
+    OFF,
+    WIFI_ONLY,
+    NO_INTERNET,
+}
+
 enum class KeepScreenOnMode {
     NEVER,
     PLAYER,

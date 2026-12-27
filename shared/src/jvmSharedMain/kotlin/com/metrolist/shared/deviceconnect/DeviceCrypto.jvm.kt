@@ -64,11 +64,19 @@ actual object DeviceCrypto {
         associatedData: ByteArray,
     ): ByteArray {
         val iv = ByteArray(GCM_IV_LEN).also { secureRandom.nextBytes(it) }
+        return iv + aesGcmEncrypt(key, plaintext, associatedData, iv)
+    }
+
+    actual fun aesGcmEncrypt(
+        key: ByteArray,
+        plaintext: ByteArray,
+        associatedData: ByteArray,
+        iv: ByteArray,
+    ): ByteArray {
         val cipher = Cipher.getInstance("AES/GCM/NoPadding")
         cipher.init(Cipher.ENCRYPT_MODE, SecretKeySpec(key, "AES"), GCMParameterSpec(GCM_TAG_LEN, iv))
         cipher.updateAAD(associatedData)
-        val ct = cipher.doFinal(plaintext)
-        return iv + ct
+        return cipher.doFinal(plaintext)
     }
 
     actual fun aesGcmDecrypt(
@@ -95,6 +103,8 @@ actual object DeviceCrypto {
         }
 
     actual fun sha256(data: ByteArray): ByteArray = MessageDigest.getInstance("SHA-256").digest(data)
+
+    actual fun sha512(data: ByteArray): ByteArray = MessageDigest.getInstance("SHA-512").digest(data)
 
     actual fun secureRandomBytes(n: Int): ByteArray = ByteArray(n).also { secureRandom.nextBytes(it) }
 }

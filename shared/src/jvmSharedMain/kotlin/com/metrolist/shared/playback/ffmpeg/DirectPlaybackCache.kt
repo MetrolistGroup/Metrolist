@@ -281,6 +281,28 @@ object DirectPlaybackCache {
         return match.snapshotResource()?.withFreshClientPlaybackNonce()
     }
 
+    /** Returns the subset of [videoIds] with a complete captured resource usable for [audioQuality] and [sessionFingerprint]. */
+    @Synchronized
+    fun completeVideoIds(
+        videoIds: Set<String>,
+        audioQuality: AudioQuality? = null,
+        sessionFingerprint: String? = null,
+    ): Set<String> {
+        if (videoIds.isEmpty()) return emptySet()
+        val matched = mutableSetOf<String>()
+        for ((key, capture) in captures) {
+            if (key.videoId in videoIds &&
+                capture.isComplete &&
+                (audioQuality == null || capture.matchesQuality(audioQuality)) &&
+                capture.matchesSession(sessionFingerprint) &&
+                capture.snapshotResource() != null
+            ) {
+                matched += key.videoId
+            }
+        }
+        return matched
+    }
+
     /** Opens a leased local stream when [resource] is already completely captured on disk. */
     @Synchronized
     fun openComplete(resource: PlaybackResource): CapturedPlaybackStream? = findComplete(resource)?.openCompleteStream()

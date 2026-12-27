@@ -538,11 +538,13 @@ fun SettingsScreen(
                                 }
 
                                 SettingsPageId.UPDATES -> {
-                                    UpdatesScreen(onBack) { onNavigate(SettingsPageId.UPDATE_DETAILS) }
+                                    if (BuildConfig.UPDATER_ENABLED) {
+                                        UpdatesScreen(onBack) { onNavigate(SettingsPageId.UPDATE_DETAILS) }
+                                    }
                                 }
 
                                 SettingsPageId.UPDATE_DETAILS -> {
-                                    UpdateDetailsScreen(onNavigateBack = onBack)
+                                    if (BuildConfig.UPDATER_ENABLED) UpdateDetailsScreen(onNavigateBack = onBack)
                                 }
 
                                 SettingsPageId.ABOUT -> {

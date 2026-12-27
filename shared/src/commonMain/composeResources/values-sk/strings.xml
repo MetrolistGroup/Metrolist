@@ -113,11 +113,9 @@
     <string name="select_songs">Vybrať skladby</string>
     <string name="edit_song">Upraviť skladbu</string>
     <string name="song_title">Názov skladby</string>
-    <string name="song_artists">Interpreti skladby</string>
     <string name="save">Uložiť</string>
     <string name="edit_playlist">Upraviť playlist</string>
     <string name="edit_playlist_cover">Upraviť obal playlistu</string>
-    <string name="edit_playlist_cover_note_wait">Po výbere obrázka chvíľu počkajte, kým sa v playliste skladieb zobrazí nový obal</string>
     <string name="choose_from_library">Vybrať z knižnice</string>
     <string name="remove_custom_image">Odstrániť vlastný obrázok</string>
     <string name="playlist_cover_update_failed">Nepodarilo sa aktualizovať obal playlistu</string>
@@ -496,7 +494,6 @@
     <string name="foreign_import_title">Import z inej aplikácie</string>
     <string name="foreign_import_success">Importovaných %1$d skladieb, %2$d označení „páči sa mi“, %3$d zoznamov skladieb a %4$d prehratí</string>
     <string name="foreign_import_unsupported">Tento súbor nie je zálohou z podporovanej hudobnej aplikácie</string>
-    <string name="foreign_import_failed">Import zlyhal: %1$s</string>
     <string name="backup_sensitive_title">Citlivá záloha</string>
     <string name="backup_sensitive_message">Zálohy obsahujú vaše kľúče API, prihlasovacie údaje k účtu, overovacie súbory cookie, tokeny relácie a ďalšie citlivé informácie. Ktokoľvek s týmto súborom bude mať prístup k vašim účtom. Uschovajte si ho bezpečne a nikdy ho nezdieľajte.</string>
     <string name="restore_in_progress">Obnovovanie zálohy…\nMetrolist sa automaticky reštartuje.</string>
@@ -674,8 +671,6 @@
     <string name="liquid">Kvapalina</string>
     <string name="browse">Prehliadať</string>
     <string name="client">Klient</string>
-    <string name="collection_sort_newest">Najnovšie</string>
-    <string name="collection_sort_oldest">Najstaršie</string>
     <string name="configured">Konfigurovaný</string>
     <string name="delete_downloaded_audio">Vymazať stiahnuté audio</string>
     <string name="delete_failed">Vymazanie zlyhalo</string>
@@ -716,8 +711,6 @@
     <string name="listen_together_users">Používatelia</string>
     <string name="loading">Načítava sa…</string>
     <string name="local">Lokálne</string>
-    <string name="lyrics_romanization_enable">Texty piesní latinkou</string>
-    <string name="lyrics_romanization_enable_description">Ukáže latinkou, ako sa vyslovujú texty v jazykoch ako japončina, kórejčina alebo ruština</string>
     <string name="manual">Manuálne</string>
     <string name="more">Viac</string>
     <string name="profile">Profil</string>
@@ -924,7 +917,6 @@
     <string name="top_tracks">Najobľúbenejšie skladby</string>
     <string name="radio">Rádio</string>
     <!-- Desktop: library screen -->
-    <string name="playlist_rename_action">Premenovať</string>
     <!-- Desktop: local playlist screens -->
     <!-- Desktop: podcast screen -->
     <!-- Desktop: overlay scaffold -->
@@ -944,7 +936,6 @@
     <string name="song_type">Skladba</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Priebeh importu playlistov</string>
-    <string name="startup_error_title">Chyba pri spustení aplikácie Metrolist</string>
     <!-- Player control button labels -->
     <string name="subtitles">Titulky</string>
     <!-- Video stats for nerds labels -->
@@ -968,7 +959,6 @@
     <string name="available_devices">Dostupné zariadenia</string>
     <string name="no_device_connected">Žiadne pripojené zariadenie</string>
     <string name="no_device_found">Nenašlo sa žiadne zariadenie</string>
-    <string name="no_compatible_devices">Nenašlo sa zariadenie kompatibilné s Google Cast, FCast, DLNA alebo Metrolist.</string>
     <string name="playlist_order_original">Poradie playlistu</string>
     <string name="show_player_cast_button">Zobraziť tlačidlo prenášania</string>
     <string name="show_player_video_button">Zobraziť prepínač zvuku a videa</string>
@@ -1027,7 +1017,6 @@
     <string name="genres">Žanre</string>
     <string name="guest">Hosť</string>
     <string name="charts">Grafy</string>
-    <string name="settings_default">Predvolené</string>
     <string name="apply">Použiť</string>
     <string name="cast_discovery_failed">Nepodarilo sa vyhľadať zariadenia Cast. Zatvorte a znova otvorte výber zariadenia a skúste to znova.</string>
     <string name="listen_together_pending_approvals">Čakajúce schválenia</string>
@@ -1193,7 +1182,6 @@
     <string name="settings_devtools_overview">Klienti prehrávania a diagnostické protokoly</string>
     <string name="settings_discord_overview">Aktivita profilu, šablóny a tlačidlá s odkazmi</string>
     <string name="settings_lastfm_overview">Odosielanie počúvaní, stav prehrávania a časovanie</string>
-    <string name="settings_listenbrainz_overview">Odosielanie počúvaní a stav prehrávania</string>
     <string name="settings_listen_together_overview">Server, žiadosti o pripojenie a návrhy skladieb</string>
     <string name="settings_device_connect_overview">Zariadenia v okolí, párovanie a vzdialené prehrávanie</string>
     <string name="settings_release_overview">Poznámky k vydaniu a možnosti inštalácie</string>
@@ -1224,7 +1212,6 @@
     <string name="settings_translation_formality_summary">Vyberte formálny alebo neformálny jazyk prekladov DeepL</string>
     <string name="settings_discord_advanced_summary">Zobraziť šablóny aktivity a vlastné tlačidlá s odkazmi</string>
     <string name="settings_discord_activity_type_summary">Vyberte, ako Discord označuje vašu hudobnú aktivitu</string>
-    <string name="settings_discord_activity_name_summary">Názov zobrazený vedľa typu aktivity na Discorde</string>
     <string name="settings_discord_link_button_summary">Zobraziť tlačidlo s odkazom na vašom profile Discord</string>
     <string name="settings_quick_add_summary">Playlist pre tlačidlo Pridať do playlistu v Android Auto</string>
     <string name="settings_room_server_summary">Vyberte server, ktorý prepája členov miestnosti</string>

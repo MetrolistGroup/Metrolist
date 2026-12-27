@@ -1,6 +1,7 @@
 package com.metrolist.shared.playback
 
 import com.metrolist.shared.api.artwork.CanvasPlaybackWatchdog
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.AVFoundation.AVLayerVideoGravityResizeAspect
 import platform.AVFoundation.AVLayerVideoGravityResizeAspectFill
@@ -66,7 +67,7 @@ internal class IosMusicVideoSurfacePlayer(
         player.muted = true
         player.preventsDisplaySleepDuringVideoPlayback = false
         setFillContainer(false)
-        val nativeUrl = NSURL.URLWithString(url)
+        val nativeUrl = NSURL.URLWithString(url)?.takeIf { it.isFileURL() || !PlaybackNetworkStateStore.blocked.value }
         if (nativeUrl != null) {
             val asset =
                 AVURLAsset(

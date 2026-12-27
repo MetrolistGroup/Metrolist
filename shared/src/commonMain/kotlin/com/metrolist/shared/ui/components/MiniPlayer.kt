@@ -79,8 +79,8 @@ import androidx.compose.ui.unit.sp
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.compose.currentStateAsState
-import com.metrolist.shared.constants.MiniPlayerHeight
 import com.metrolist.shared.constants.ModernMiniPlayerHorizontalPadding
+import com.metrolist.shared.constants.classicMiniPlayerHeight
 import com.metrolist.shared.constants.modernMiniPlayerHeight
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
@@ -197,7 +197,7 @@ fun MiniPlayer(
         modifier =
             modifier
                 .fillMaxWidth()
-                .height(if (isModern) modernMiniPlayerHeight(LocalDensity.current) else MiniPlayerHeight)
+                .height(if (isModern) modernMiniPlayerHeight(LocalDensity.current) else classicMiniPlayerHeight())
                 .padding(horizontal = if (isModern) ModernMiniPlayerHorizontalPadding else 0.dp)
                 .graphicsLayer {
                     translationX = dragOffsetX
@@ -453,6 +453,7 @@ fun MiniPlayer(
                             text = song.title,
                             color = contentColor,
                             fontSize = 13.sp,
+                            lineHeight = 16.sp,
                             fontWeight = FontWeight.SemiBold,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
@@ -462,6 +463,7 @@ fun MiniPlayer(
                             text = song.artists.displayNames(),
                             color = secondaryContentColor,
                             fontSize = 11.sp,
+                            lineHeight = 14.sp,
                             maxLines = 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = marqueeModifier,

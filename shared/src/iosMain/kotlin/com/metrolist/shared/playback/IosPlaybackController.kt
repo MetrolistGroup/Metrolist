@@ -1412,6 +1412,15 @@ internal class IosPlaybackController(
             }.collect()
         }
         scope.launch {
+            // AVPlayer loads the video itself, outside the guarded HTTP client.
+            PlaybackNetworkStateStore.blocked.collect { blocked ->
+                if (!blocked || videoPlaybackResource.value?.networkUrl == null) return@collect
+                videoModeRequestId++
+                videoModeJob?.cancel()
+                clearVideoMode()
+            }
+        }
+        scope.launch {
             player.queuePlaybackRequests.collect { request ->
                 val queue = player.songQueue.value
                 val index =
@@ -1879,19 +1888,13 @@ internal class IosPlaybackController(
                         startPlaying = pending?.startPlaying ?: failure.startPlaying,
                     )
                 } else {
-                    handleTerminalPlaybackFailure(
-                        pending?.startPlaying ?: player.failedPlaybackWanted,
-                        failure?.category ?: player.failedPlaybackCategory,
-                    )
+                    handleTerminalPlaybackFailure(pending?.startPlaying ?: player.failedPlaybackWanted)
                 }
             }
         }
     }
 
-    private fun handleTerminalPlaybackFailure(
-        wantedPlayback: Boolean,
-        category: PlaybackFailureCategory,
-    ) {
+    private fun handleTerminalPlaybackFailure(wantedPlayback: Boolean) {
         val advance =
             !guestLocked &&
                 shouldSkipAfterPlaybackFailure(
@@ -1899,8 +1902,8 @@ internal class IosPlaybackController(
                     wantedPlayback,
                     PlaybackNetworkStateStore.current.connected,
                     repeatMode.value == RepeatMode.ONE,
-                    category,
-                ) && failureSkipBudget.tryAdvance(requestGeneration)
+                    sleepTimerController.isStopAfterCurrentSong,
+                ) && failureSkipBudget.tryAdvance(requestGeneration, explicitPlaybackGeneration)
         val generation = requestGeneration
         player.pause()
         pendingPlayback.value = pendingPlayback.value?.copy(isLoading = false, startPlaying = false)
@@ -2028,7 +2031,7 @@ internal class IosPlaybackController(
         songsOnly: Boolean,
     ) {
         val playable = songs.filterNot { it.isUnavailable }
-        val index = playable.indices.randomOrNull() ?: return
+        val index = playable.randomShuffleStartIndex(activeSong?.id) ?: return
         if (guestLocked) return
         if (interceptDeviceCommand(
                 DcPlaybackCommand(
@@ -2412,21 +2415,26 @@ internal class IosPlaybackController(
         ) {
             return
         }
-        editQueue { playNext(songs, Settings.shared.preventDuplicateTracksInQueue) }
+        enqueueSelected(songs, playNext = true, preventDuplicates = Settings.shared.preventDuplicateTracksInQueue)
         selectIdleQueue()
     }
 
     override fun addToQueue(songs: List<SongItem>) {
         if (guestLocked) return
         if (interceptDeviceCommand(
-                DcPlaybackCommand(DcPlaybackAction.ADD, songs = songs, preventDuplicates = Settings.shared.preventDuplicateTracksInQueue),
+                DcPlaybackCommand(
+                    DcPlaybackAction.ADD,
+                    songs = songs,
+                    preventDuplicates = Settings.shared.preventDuplicateTracksInQueue,
+                    addBeforeUpcoming = Settings.shared.addToQueueBeforeUpcoming,
+                ),
             )
         ) {
             return
         }
         // Over AirPlay a suggestion can wait in the queue for most of the song; an added song still plays before it.
         if (player.duration.value - player.currentPosition.value > suggestionPrepareLeadMs()) revokePromotedSuggestion()
-        editQueue { addToQueue(songs, Settings.shared.preventDuplicateTracksInQueue) }
+        enqueueSelected(songs, playNext = false, preventDuplicates = Settings.shared.preventDuplicateTracksInQueue)
         selectIdleQueue()
     }
 
@@ -2438,7 +2446,21 @@ internal class IosPlaybackController(
     }
 
     internal fun addToQueueFromListenTogether(song: SongItem) {
-        if (canApplyListenTogetherPlayback) editQueue { addToQueue(listOf(song), false) }
+        if (canApplyListenTogetherPlayback) enqueueSelected(listOf(song), playNext = false, preventDuplicates = false)
+    }
+
+    private fun enqueueSelected(
+        songs: List<SongItem>,
+        playNext: Boolean,
+        preventDuplicates: Boolean,
+    ) = editQueue {
+        enqueueSongs(
+            this,
+            songs.map(SongItem::asManuallyAddedQueueItem),
+            playNext,
+            preventDuplicates,
+            beforeUpcoming = Settings.shared.addToQueueBeforeUpcoming,
+        )
     }
 
     internal fun setQueueTitleFromListenTogether(title: String?) {
@@ -3240,17 +3262,7 @@ internal class IosPlaybackController(
                     if (generation != requestGeneration || !shouldCommit() || !deviceAudioOutputEnabled) return@launch
                     if (deferredVideoModeSongId == song.id) deferredVideoModeSongId = null
                     logIosPlaybackError("Playback resolution failed for ${song.id}", error)
-                    handleTerminalPlaybackFailure(
-                        pendingPlayback.value?.startPlaying == true,
-                        player.audioCaptureFailure?.category
-                            ?: if (player.loadError.value !=
-                                null
-                            ) {
-                                player.failedPlaybackCategory
-                            } else {
-                                PlaybackFailureClassifier.fromThrowable(error)
-                            },
-                    )
+                    handleTerminalPlaybackFailure(pendingPlayback.value?.startPlaying == true)
                     previousSong?.let { previous ->
                         val currentQueue = player.songQueue.value
                         val previousIndex =

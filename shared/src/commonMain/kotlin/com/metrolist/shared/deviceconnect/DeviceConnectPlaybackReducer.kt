@@ -4,6 +4,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.MusicQueue
 import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.playback.asManuallyAddedQueueItem
+import com.metrolist.shared.playback.enqueueSongs
 import com.metrolist.shared.playback.isRecommendedQueueSource
 
 internal data class DcPlaybackChange(
@@ -249,11 +250,13 @@ internal fun reduceDcPlayback(
 
         DcPlaybackAction.ADD, DcPlaybackAction.PLAY_NEXT -> {
             if (command.songs.isEmpty() || command.songs.any { !validDcSong(it) }) return null
-            if (command.action == DcPlaybackAction.ADD) {
-                queue.addToQueue(command.songs, command.preventDuplicates)
-            } else {
-                queue.playNext(command.songs, command.preventDuplicates)
-            }
+            enqueueSongs(
+                queue,
+                command.songs.map(SongItem::asManuallyAddedQueueItem),
+                playNext = command.action == DcPlaybackAction.PLAY_NEXT,
+                preventDuplicates = command.preventDuplicates,
+                beforeUpcoming = command.addBeforeUpcoming,
+            )
         }
 
         DcPlaybackAction.REMOVE -> {

@@ -67,6 +67,7 @@ import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.ui.components.AccountPickerList
 import com.metrolist.shared.ui.components.AlertDialog
 import com.metrolist.shared.ui.components.ContainedLoadingIndicator
+import com.metrolist.shared.ui.components.signInBlockedByOfflineMode
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.sanitizeDataSyncId
 import com.metrolist.shared.utils.BlockScreenshots
@@ -133,6 +134,7 @@ internal fun IosLoginScreen(
     onComplete: () -> Unit,
     onTokenLogin: () -> Unit,
 ) {
+    if (signInBlockedByOfflineMode(onBack)) return
     BlockScreenshots()
 
     val authManager = remember { AuthManager() }

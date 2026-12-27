@@ -57,6 +57,7 @@ data class DcPlaybackCommand(
     val successorIndex: Int? = null,
     val recommendationsLocked: Boolean = false,
     val preventDuplicates: Boolean = false,
+    val addBeforeUpcoming: Boolean = true,
     val songsOnly: Boolean = false,
     val promoteSuggestion: Boolean = false,
     val preservePlaying: Boolean = false,

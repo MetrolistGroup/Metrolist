@@ -1,6 +1,11 @@
 package com.metrolist.shared.cast
 
 import androidx.compose.runtime.snapshotFlow
+import com.metrolist.shared.cast.sendspin.SendspinCredentialStore
+import com.metrolist.shared.cast.sendspin.SendspinPairing
+import com.metrolist.shared.cast.sendspin.SendspinPlayerSession
+import com.metrolist.shared.cast.sendspin.SendspinSourceSession
+import com.metrolist.shared.cast.sendspin.isSendspinPath
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.utils.Logger
@@ -98,6 +103,7 @@ class JvmCastManager(
         scope.launch {
             snapshotFlow { settings.castEnabled }.collect { enabled ->
                 if (!enabled) {
+                    SendspinPairing.cancel()
                     stopDiscovery()
                     discoveryJob?.join()
                     operationLock.withLock {
@@ -173,6 +179,7 @@ class JvmCastManager(
         shouldCommit: () -> Boolean = { true },
     ): Boolean {
         var proxyOwnsMedia = false
+        val cancelCount = SendspinPairing.cancelCount
         try {
             return operationLock.withLock {
                 if (!settings.castEnabled || !shouldCommit()) return@withLock false
@@ -219,11 +226,14 @@ class JvmCastManager(
                                     CastProtocol.FCAST -> FcastSession(scope, receiverAddress, device.port, appVersion)
                                     CastProtocol.GOOGLE_CAST -> GoogleCastSession(scope, receiverAddress, device.port)
                                     CastProtocol.DLNA, CastProtocol.SONOS -> DlnaSession(scope, requireNotNull(device.endpoint))
+                                    CastProtocol.SENDSPIN -> SendspinPlayerSession(scope, device, sendspinCredentials())
+                                    CastProtocol.SENDSPIN_SERVER -> SendspinSourceSession(scope, device, sendspinCredentials(), appVersion)
                                 }
                             session = nextSession
                             nextProxy to nextSession
                         }
-                    if (!settings.castEnabled || !shouldCommit()) {
+                    // A disconnect that ran before the session existed could not cancel its pairing.
+                    if (!settings.castEnabled || !shouldCommit() || SendspinPairing.cancelCount != cancelCount) {
                         disconnectLocked(stopRemote = false)
                         return@withLock false
                     }
@@ -489,6 +499,8 @@ class JvmCastManager(
     suspend fun setVolume(volume: Float) = control { it.setVolume(volume.coerceIn(0f, 1f)) }
 
     suspend fun disconnect(stopRemote: Boolean = true) {
+        // A cast that waits for a pairing code holds the lock until the user answers.
+        SendspinPairing.cancel()
         operationLock.withLock { disconnectLocked(stopRemote) }
     }
 
@@ -518,6 +530,8 @@ class JvmCastManager(
         mdnsDiscovery?.close()
         _state.value = CastState()
     }
+
+    private fun sendspinCredentials() = SendspinCredentialStore(settings)
 
     private fun watchStreamRequest(
         activeProxy: CastProxyServer,
@@ -950,6 +964,11 @@ fun mdnsCastDeviceId(
     serviceName: String,
 ): String = "${protocol.name.lowercase()}:$serviceName"
 
+/** The TXT keys that hold the friendly name and the location, which is a path for Sendspin and a URL for Sonos. */
+fun CastProtocol.mdnsNameKey(): String = if (isSendspin) "name" else "fn"
+
+fun CastProtocol.mdnsLocationKey(): String = if (isSendspin) "path" else "location"
+
 fun mdnsCastDevice(
     protocol: CastProtocol,
     serviceName: String,
@@ -959,10 +978,18 @@ fun mdnsCastDevice(
     location: String?,
 ): CastDevice? {
     val id = mdnsCastDeviceId(protocol, serviceName)
+    if (protocol.isSendspin && location?.let(::isSendspinPath) != true) return null
     val ipv4 = addresses.filterIsInstance<Inet4Address>()
     if (protocol != CastProtocol.SONOS) {
         val host = (ipv4.firstOrNull() ?: addresses.firstOrNull())?.hostAddress ?: return null
-        return CastDevice(id, friendlyName?.takeIf(String::isNotBlank) ?: serviceName, protocol, host, port)
+        return CastDevice(
+            id,
+            friendlyName?.takeIf(String::isNotBlank) ?: serviceName,
+            protocol,
+            host,
+            port,
+            location.takeIf { protocol.isSendspin },
+        )
     }
 
     // Sonos can advertise a different port for its control API and its UPnP description.

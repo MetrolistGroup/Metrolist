@@ -22,9 +22,16 @@ import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.emitAll
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.flow.flow
+import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -39,6 +46,21 @@ object AlbumLikeState {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private val _inFlightAlbumIds = MutableStateFlow<Set<String>>(emptySet())
     val inFlightAlbumIds = _inFlightAlbumIds.asStateFlow()
+
+    /** One shared query, so a screen full of album badges does not query the database per album. */
+    val likedAlbumIds: StateFlow<Set<String>> =
+        flow {
+            emitAll(
+                KoinPlatform
+                    .getKoin()
+                    .get<MusicDatabase>()
+                    .dao()
+                    .bookmarkedAlbumIds(),
+            )
+        }.map { it.toSet() }
+            .distinctUntilChanged()
+            .flowOn(Dispatchers.Default)
+            .stateIn(scope, SharingStarted.WhileSubscribed(5_000), emptySet())
 
     fun albumLiked(albumId: String): Flow<Boolean> =
         KoinPlatform
@@ -111,15 +133,17 @@ internal suspend fun <T> withAlbumBookmarkLock(
     }
 }
 
+/** Saves or removes the album, or switches between the two when [saved] is null. */
 internal suspend fun MusicDatabase.toggleAlbumLiked(
     album: AlbumItem,
     songs: List<SongItem>,
     repository: YouTubeRepository,
+    saved: Boolean? = null,
 ): Boolean =
     withAlbumBookmarkLock(album.id) {
         val accountKey = LibraryBookmarkMutations.capture().accountKey
         val existing = dao().album(album.id).first()?.album
-        val liked = existing?.bookmarkedAt == null
+        val liked = saved ?: (existing?.bookmarkedAt == null)
         var playlistId = album.playlistId?.takeIf { it.isNotBlank() } ?: existing?.playlistId?.takeIf { it.isNotBlank() }
         if (repository.canManagePlaylists()) {
             if (playlistId == null) {
@@ -157,7 +181,7 @@ internal suspend fun MusicDatabase.toggleAlbumLiked(
                         playlistId = playlistId ?: entity.playlistId,
                         songCount = entity.songCount.takeIf { it > 0 } ?: songs.size,
                         duration = entity.duration.takeIf { it > 0 } ?: duration,
-                        bookmarkedAt = if (liked) Clock.System.now().toLocalDateTime(TimeZone.UTC) else null,
+                        bookmarkedAt = if (liked) entity.bookmarkedAt ?: Clock.System.now().toLocalDateTime(TimeZone.UTC) else null,
                     ),
                 )
                 if (album.artists.isNotEmpty()) {

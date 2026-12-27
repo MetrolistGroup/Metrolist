@@ -12,6 +12,7 @@ import com.metrolist.shared.generated.resources.discord_unknown_album
 import com.metrolist.shared.generated.resources.unknown_artist
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
+import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.playback.PlaybackUiState
 import com.metrolist.shared.ui.settings.IntegrationPlaybackState
 import com.metrolist.shared.ui.settings.IosAppearanceProvider
@@ -79,11 +80,12 @@ internal fun IosDiscordPresenceEffect(
                                 flowOf(DiscordPlaybackUpdate(false, null, null))
                             } else {
                                 snapshotFlow { latestPlayback.value to latestSpeed.value }
-                                    .flatMapLatest { (states, speeds) -> combine(states, speeds) { state, speed -> state to speed } }
-                                    .map { (state, speed) ->
+                                    .flatMapLatest { (states, speeds) ->
+                                        combine(states, speeds, SongMetadataState.revision) { state, speed, _ -> state to speed }
+                                    }.map { (state, speed) ->
                                         state.currentSong?.let { song ->
                                             IntegrationPlaybackState(
-                                                song = song,
+                                                song = SongMetadataState.apply(song),
                                                 positionMs = state.positionMs / 1_000L * 1_000L,
                                                 durationMs = state.durationMs,
                                                 isPlaying = state.isPlaying,

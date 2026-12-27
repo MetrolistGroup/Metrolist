@@ -568,6 +568,15 @@ class AudioCacheManager(
         return DirectPlaybackCache.completeResource(song.id, audioQuality, sessionFingerprint)
     }
 
+    fun sessionPreCachedSongIds(
+        candidates: Set<String>,
+        audioQuality: AudioQuality? = playbackAudioQuality(),
+        sessionFingerprint: String? = null,
+    ): Set<String> {
+        if (candidates.isEmpty() || Settings.shared.maxSongCacheSize == 0) return emptySet()
+        return DirectPlaybackCache.completeVideoIds(candidates, audioQuality, sessionFingerprint)
+    }
+
     private fun currentPlaybackCaptureBudget(): Long {
         if (Settings.shared.maxSongCacheSize == 0) return 0L
         val configured = Settings.shared.maxSongCacheSize.toLong() * 1024L * 1024L

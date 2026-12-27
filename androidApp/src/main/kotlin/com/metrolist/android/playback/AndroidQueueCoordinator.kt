@@ -27,6 +27,7 @@ import com.metrolist.shared.playback.MusicQueueSnapshot
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.QUEUE_SOURCE_AUTO_MIX
 import com.metrolist.shared.playback.QUEUE_SOURCE_RECOMMENDED
+import com.metrolist.shared.playback.enqueueSongs
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.isAutoMixQueueSource
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
@@ -950,7 +951,13 @@ internal class AndroidQueueCoordinator(
                 MusicQueue().apply {
                     restore(current)
                     generatedIndices.asReversed().forEach(::removeQueueItem)
-                    enqueueSongs(this, additions, playNext = false, Settings.shared.preventDuplicateTracksInQueue)
+                    enqueueSongs(
+                        this,
+                        additions,
+                        playNext = false,
+                        preventDuplicates = Settings.shared.preventDuplicateTracksInQueue,
+                        beforeUpcoming = Settings.shared.addToQueueBeforeUpcoming,
+                    )
                 }
             if (!acceptCandidate(candidate.snapshot()) || !isCurrent() || player.queueSnapshots.value != current) return false
         }

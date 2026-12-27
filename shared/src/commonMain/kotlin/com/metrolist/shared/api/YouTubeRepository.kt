@@ -76,6 +76,7 @@ import com.metrolist.shared.model.HomeSection
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_LIVE
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_VIDEO
 import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.model.PlaylistSharing
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.PodcastPage
 import com.metrolist.shared.model.RadioQueuePage
@@ -106,6 +107,7 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
 import com.metrolist.shared.state.youTubeLanguage
 import com.metrolist.shared.utils.Logger
+import com.metrolist.shared.utils.PlaylistInvite
 import com.metrolist.shared.viewmodels.LIBRARY_REFRESH_TTL_MILLIS
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
@@ -938,7 +940,7 @@ class YouTubeRepository(
         val membershipSnapshot = if (applyContentFilters) null else playlistMembership.snapshot(requestSession, playlistId)
         if (!PlaybackNetworkStateStore.current.connected) {
             databaseProvider()
-                ?.loadOfflinePlaylist(playlistId, offlineSongAvailabilityProvider()?.songIds())
+                ?.loadOfflinePlaylist(playlistId, offlineSongAvailabilityProvider()?.songIds(), fallBackToAllSongs = true)
                 ?.let { sections ->
                     return PlaylistPage(
                         if (applyContentFilters) BlockedContent.filterItemSections(sections) else sections,
@@ -2632,12 +2634,14 @@ class YouTubeRepository(
     suspend fun renamePlaylist(
         playlistId: String,
         title: String,
-    ): Result<Unit> = playlistEdits.renamePlaylist(playlistId, title)
+        session: PlaybackTrackingSession = playbackTrackingSession(),
+    ): Result<Unit> = playlistEdits.renamePlaylist(playlistId, title, session.snapshot)
 
     suspend fun setPlaylistDescription(
         playlistId: String,
         description: String,
-    ): Result<Unit> = playlistEdits.setPlaylistDescription(playlistId, description)
+        session: PlaybackTrackingSession = playbackTrackingSession(),
+    ): Result<Unit> = playlistEdits.setPlaylistDescription(playlistId, description, session.snapshot)
 
     suspend fun setPlaylistThumbnail(
         playlistId: String,
@@ -2646,8 +2650,21 @@ class YouTubeRepository(
 
     suspend fun removePlaylistThumbnail(playlistId: String): Result<String?> = playlistEdits.removePlaylistThumbnail(playlistId)
 
-    suspend fun deletePlaylist(playlistId: String): Result<Unit> =
-        editPlaylistMembership(playlistId) { playlistEdits.deletePlaylist(playlistId) }
+    suspend fun playlistSharing(playlistId: String): Result<PlaylistSharing> = playlistEdits.playlistSharing(playlistId)
+
+    suspend fun makePlaylistUnlisted(playlistId: String): Result<Unit> = playlistEdits.makePlaylistUnlisted(playlistId)
+
+    suspend fun createPlaylistInvite(playlistId: String): Result<String> = playlistEdits.createPlaylistInvite(playlistId)
+
+    suspend fun stopPlaylistCollaboration(playlistId: String): Result<Unit> = playlistEdits.stopPlaylistCollaboration(playlistId)
+
+    suspend fun joinPlaylistCollaboration(invite: PlaylistInvite): Result<Unit> = playlistEdits.joinPlaylistCollaboration(invite)
+
+    suspend fun deletePlaylist(
+        playlistId: String,
+        ownedOnly: Boolean = false,
+        session: PlaybackTrackingSession = playbackTrackingSession(),
+    ): Result<Unit> = editPlaylistMembership(playlistId) { playlistEdits.deletePlaylist(playlistId, ownedOnly, session.snapshot) }
 
     suspend fun addPlaylistToPlaylist(
         playlistId: String,
@@ -2721,7 +2738,8 @@ class YouTubeRepository(
     suspend fun removePlaylistSongs(
         playlistId: String,
         songs: List<Pair<String, String>>,
-    ): Result<Unit> = editPlaylistMembership(playlistId) { playlistEdits.removePlaylistSongs(playlistId, songs) }
+        session: PlaybackTrackingSession = playbackTrackingSession(),
+    ): Result<Unit> = editPlaylistMembership(playlistId) { playlistEdits.removePlaylistSongs(playlistId, songs, session.snapshot) }
 
     private suspend fun editPlaylistMembership(
         playlistId: String,
@@ -2834,17 +2852,21 @@ class YouTubeRepository(
             }
             try {
                 requireCurrentSession(session)
-                val response =
-                    innerTube.next(
-                        YouTubeClient.WEB_REMIX,
-                        videoId,
-                        playlistId,
-                        params = params,
-                        continuation = continuation,
-                    )
-                if (!response.status.isSuccess()) YtLogger.w(TAG, "Song next status=${response.status.value}")
-                check(response.status.isSuccess()) { "Next request failed with HTTP ${response.status.value}" }
-                val body = response.bodyLimited<JsonObject>(PLAYER_NEXT_RESPONSE_LIMIT)
+                // View models call this from Main, and signing and encoding the request is not free there.
+                val body =
+                    withContext(responseDecodeDispatcher) {
+                        val response =
+                            innerTube.next(
+                                YouTubeClient.WEB_REMIX,
+                                videoId,
+                                playlistId,
+                                params = params,
+                                continuation = continuation,
+                            )
+                        if (!response.status.isSuccess()) YtLogger.w(TAG, "Song next status=${response.status.value}")
+                        check(response.status.isSuccess()) { "Next request failed with HTTP ${response.status.value}" }
+                        response.bodyLimited<JsonObject>(PLAYER_NEXT_RESPONSE_LIMIT)
+                    }
                 requireCurrentSession(session)
                 if (session.useLoginForBrowse && innerTube.hasSapCookieAuth(session)) {
                     reconcileSongVotes(body, voteRevision)

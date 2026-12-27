@@ -51,6 +51,7 @@ import com.metrolist.shared.ui.menu.BuiltinPlaylistMenu
 import com.metrolist.shared.ui.menu.MediaDownloadState
 import com.metrolist.shared.ui.menu.MediaMenuPlaybackActions
 import com.metrolist.shared.ui.menu.MediaMenuSheet
+import com.metrolist.shared.ui.menu.SongMetadataEditorDialog
 import com.metrolist.shared.ui.menu.action
 import com.metrolist.shared.ui.menu.albumMediaMenuModel
 import com.metrolist.shared.ui.menu.artistMediaMenuModel
@@ -71,7 +72,7 @@ import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
 import com.metrolist.shared.db.entities.toSongItem as storedSongToSongItem
 
-private suspend fun loadPlaylistMenuSongs(
+internal suspend fun loadPlaylistMenuSongs(
     item: PlaylistItem,
     database: MusicDatabase,
 ): List<SongItem> {
@@ -100,6 +101,7 @@ internal fun MobileItemMenu(
     removeLabel: String?,
     onEditPlaylist: (PlaylistItem) -> Unit,
     onDeletePlaylist: (PlaylistItem) -> Unit,
+    onExportPlaylist: (PlaylistItem) -> Unit,
     database: MusicDatabase,
     playbackController: PlaybackController,
     playerSession: PlayerSession,
@@ -133,6 +135,16 @@ internal fun MobileItemMenu(
             val song = rememberSongWithAlbum(item as? SongItem ?: (item as EpisodeItem).toSongItem())
             val pin = rememberSpeedDialToggle(song, database)
             val deleteUploadAction = rememberDeleteUploadAction(song, database, onDismiss)
+            var editing by remember(song.id) { mutableStateOf(false) }
+            if (editing) {
+                SongMetadataEditorDialog(
+                    song = song,
+                    database = database,
+                    onSaved = onDismiss,
+                    onDismiss = { editing = false },
+                )
+                return
+            }
             MediaMenuSheet(
                 onDismiss = { onDismiss() },
                 model =
@@ -217,6 +229,7 @@ internal fun MobileItemMenu(
                                 }
                             },
                         removeLabel = removeLabel,
+                        onEdit = { editing = true },
                     ),
             )
         }
@@ -281,6 +294,7 @@ internal fun MobileItemMenu(
                         isPinned = pin.isPinned,
                         downloadState = playlistDownloadState,
                         onDownload = downloadPlaylistAction,
+                        onExport = { onExportPlaylist(item) },
                         onPlay = playbackActions::play,
                         onShuffle = playbackActions::shuffle,
                         onPlayNext = playbackActions::playNext,

@@ -39,19 +39,24 @@ suspend fun setStoredPlaylistBookmarked(
     playlist: PlaylistItem,
     bookmarked: Boolean,
     songCount: Int?,
+    requiredAccountKey: String? = null,
 ): Result<Unit> =
     playlistMutation {
+        fun checkAccount(current: String) = check(requiredAccountKey == null || current == requiredAccountKey) { "Account changed" }
         playlistBookmarkMutex.withLock {
             val accountKey = LibraryBookmarkMutations.capture().accountKey
+            checkAccount(accountKey)
             val dao = database.dao()
             val existing = dao.findPlaylistEntity(id)
             val remoteId = if (playlist.isLocal) null else remotePlaylistId(existing, id)
             if (remoteId != null && repository.canManagePlaylists()) {
+                checkAccount(LibraryBookmarkMutations.capture().accountKey)
                 repository.setPlaylistSaved(remoteId, bookmarked).getOrThrow()
             }
             LibraryBookmarkMutations.withLock {
                 database.withDatabaseTransaction {
                     val current = dao.findPlaylistEntity(id)
+                    checkAccount(LibraryBookmarkMutations.capture().accountKey)
                     dao.upsert(
                         (current ?: PlaylistEntity(name = playlist.title, browseId = remoteId, isLocal = remoteId == null)).copy(
                             name = playlist.title,
@@ -77,6 +82,7 @@ suspend fun removeSongsFromStoredPlaylist(
     playlistId: String,
     songs: List<SongItem>,
     allOccurrences: Boolean = false,
+    session: YouTubeRepository.PlaybackTrackingSession = repository.playbackTrackingSession(),
 ): Result<Unit> =
     playlistMutation {
         if (songs.isEmpty()) return@playlistMutation
@@ -137,7 +143,7 @@ suspend fun removeSongsFromStoredPlaylist(
                                     ?: matchedOccurrence?.map?.setVideoId
                             checkNotNull(setVideoId) { "Missing playlist item identifier" } to song.id
                         }
-                    repository.removePlaylistSongs(remoteId, remoteRemovals).getOrThrow()
+                    repository.removePlaylistSongs(remoteId, remoteRemovals, session).getOrThrow()
                 }
 
                 val matchedEntities = matchedPairs.mapNotNull { it.second }
@@ -475,6 +481,7 @@ suspend fun updateStoredPlaylist(
     currentDescription: String?,
     name: String,
     description: String,
+    session: YouTubeRepository.PlaybackTrackingSession = repository.playbackTrackingSession(),
 ): Result<Unit> =
     playlistMutation {
         val entity = database.dao().findPlaylistEntity(id)
@@ -484,11 +491,11 @@ suspend fun updateStoredPlaylist(
         if (remoteId == null && entity == null) throw NoSuchElementException()
         if (remoteId != null) {
             if (normalizedName != currentName.trim()) {
-                repository.renamePlaylist(remoteId, normalizedName).getOrThrow()
+                repository.renamePlaylist(remoteId, normalizedName, session).getOrThrow()
                 updateLocalPlaylist(database, entity, normalizedName, entity?.description)
             }
             if (normalizedDescription != currentDescription.orEmpty().trim()) {
-                val result = repository.setPlaylistDescription(remoteId, normalizedDescription)
+                val result = repository.setPlaylistDescription(remoteId, normalizedDescription, session)
                 val error = result.exceptionOrNull()
                 if (error != null && normalizedName != currentName.trim()) {
                     PlaylistChanges.notifyChanged(remoteId)
@@ -637,6 +644,9 @@ suspend fun deleteStoredPlaylist(
     database: MusicDatabase,
     repository: YouTubeRepository,
     id: String,
+    // Otherwise a playlist that the account cannot delete is only removed from its library.
+    ownedOnly: Boolean = false,
+    session: YouTubeRepository.PlaybackTrackingSession = repository.playbackTrackingSession(),
 ): Result<Unit> =
     playlistMutation {
         val entity = database.dao().findPlaylistEntity(id)
@@ -647,7 +657,7 @@ suspend fun deleteStoredPlaylist(
             "Authentication is required to delete an owned YouTube playlist"
         }
         if (remoteId != null && canManageRemote) {
-            repository.deletePlaylist(remoteId).getOrThrow()
+            repository.deletePlaylist(remoteId, ownedOnly, session).getOrThrow()
         }
         val mixId = entity?.browseId ?: entity?.id ?: id
         database.withDatabaseTransaction {

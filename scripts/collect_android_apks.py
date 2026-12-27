@@ -5,6 +5,7 @@ import argparse
 import json
 import re
 import shutil
+import zipfile
 from pathlib import Path
 
 # Distribution variant: (Gradle variant AGP writes into output-metadata.json, APK name).
@@ -14,6 +15,30 @@ VARIANTS = {
     # Name the release artifact after its product flavor.
     "foss": ("fossRelease", "Metrolist-foss.apk"),
 }
+
+# F-Droid rejects self-updating, tracking and proprietary code, so none of it may reach the FOSS APK.
+FOSS_FORBIDDEN_CLASSES = (
+    b"Landroid/content/pm/PackageInstaller$Session;",
+    b"Lcom/google/android/gms/",
+    b"Lcom/google/firebase/",
+    b"Lio/sentry/",
+    b"Lrikka/shizuku/",
+    # The host in every Sentry DSN.
+    b".sentry.io/",
+)
+
+
+def check_foss(apk: Path) -> None:
+    with zipfile.ZipFile(apk) as archive:
+        # The embedded git revision breaks a rebuild from a commit that only edits store texts.
+        if "META-INF/version-control-info.textproto" in archive.namelist():
+            raise ValueError("The FOSS APK embeds its git revision")
+        for name in archive.namelist():
+            if re.fullmatch(r"classes\d*\.dex", name):
+                dex = archive.read(name)
+                found = [item.decode() for item in FOSS_FORBIDDEN_CLASSES if item in dex]
+                if found:
+                    raise ValueError(f"The FOSS APK references {', '.join(found)} in {name}")
 
 
 def collect(apk_dir: Path, destination: Path, version: str, variant: str) -> None:
@@ -32,6 +57,8 @@ def collect(apk_dir: Path, destination: Path, version: str, variant: str) -> Non
     source = (apk_dir / element["outputFile"]).resolve()
     if source.parent != apk_dir.resolve() or source.suffix != ".apk" or not source.is_file():
         raise ValueError("Invalid or missing APK output")
+    if variant == "foss":
+        check_foss(source)
     destination.mkdir(parents=True, exist_ok=True)
     shutil.copyfile(source, destination / apk_name.format(version=version))
 
