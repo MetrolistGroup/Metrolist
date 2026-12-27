@@ -55,6 +55,7 @@ class SongUploadService : Service() {
             )
         } catch (e: RuntimeException) {
             Timber.tag(TAG).w(e, "foreground upload quota is unavailable")
+            stopUploads(this)
             stopSelf()
             return START_NOT_STICKY
         }
@@ -72,11 +73,11 @@ class SongUploadService : Service() {
         return START_NOT_STICKY
     }
 
-    // The queue keeps uploading for as long as Android lets the app run.
     override fun onTimeout(
         startId: Int,
         fgsType: Int,
     ) {
+        stopUploads(this)
         ServiceCompat.stopForeground(this, ServiceCompat.STOP_FOREGROUND_REMOVE)
         stopSelf()
     }
@@ -148,7 +149,17 @@ class SongUploadService : Service() {
                 ContextCompat.startForegroundService(app, intent)
             } catch (e: RuntimeException) {
                 Timber.tag(TAG).w(e, "foreground upload service could not start")
+                stopUploads(app)
             }
+        }
+
+        // Without the service, nothing offers Cancel and Android may stop the app at any time.
+        private fun stopUploads(context: Context) {
+            val state = SongUploadQueue.state.value
+            if (!state.isUploading) return
+            SongUploadQueue.cancel()
+            failures += listOfNotNull(state.currentName, "${state.finished}/${state.total}").joinToString(" · ")
+            notify(context, FAILURE_NOTIFICATION_ID, failureNotification(context))
         }
 
         private fun Context.uploadFile(uri: Uri) =
