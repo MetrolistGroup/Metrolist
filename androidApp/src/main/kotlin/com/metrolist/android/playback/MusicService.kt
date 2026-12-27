@@ -2590,7 +2590,9 @@ class MusicService :
             }
         }
         if (!PlaybackNetworkStateStore.current.connected && !request.song.isLocal &&
-            !request.song.id.startsWith("local_") && audioCacheManager.getCachedPlaybackResource(request.song, touch = false) == null
+            !request.song.id.startsWith("local_") &&
+            audioCacheManager.getCachedPlaybackResource(request.song, touch = false) == null &&
+            request.song.id !in sessionPreCachedSongIds(setOf(request.song.id))
         ) {
             if (stagedShouldCommit != null) return false
             if (!player.wantsPlayback || followsRemoteQueue() || offlineQueueTarget(request) != null) {
@@ -3012,6 +3014,25 @@ class MusicService :
         return true
     }
 
+    private fun sessionPreCachedSongIds(songIds: Set<String>): Set<String> {
+        if (songIds.isEmpty()) return emptySet()
+        val acceptsSessionCapture =
+            Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.AUTOMATIC_ID ||
+                Settings.shared.devtoolsPlaybackClient == PlaybackClientCatalog.SABR_FIRST_ID
+        if (!acceptsSessionCapture) return emptySet()
+        val sessionFingerprint = GlobalYouTube.innerTube.sessionSnapshot().playbackSessionIdentityFingerprint()
+        return audioCacheManager.sessionPreCachedSongIds(songIds, playbackAudioQuality(), sessionFingerprint)
+    }
+
+    private suspend fun offlinePlayableSongIds(songIds: Set<String>): Set<String> {
+        if (songIds.isEmpty()) return emptySet()
+        val cached = audioCacheManager.cachedSongIds(songIds, readSpanProbe = true)
+        val remaining = songIds - cached
+        if (remaining.isEmpty()) return cached
+        val captured = sessionPreCachedSongIds(remaining)
+        return if (captured.isEmpty()) cached else cached + captured
+    }
+
     private suspend fun offlineAvailability(): suspend (String) -> Boolean {
         val ids =
             if (PlaybackNetworkStateStore.current.connected) {
@@ -3027,7 +3048,7 @@ class MusicService :
 
     /** The queue index of the next song that plays offline, and whether it lies backwards. */
     private suspend fun offlineQueueTarget(request: QueuePlaybackRequest): Pair<Int, Boolean>? {
-        val available = audioCacheManager.cachedSongIds(player.songQueue.value.mapTo(mutableSetOf()) { it.id }, readSpanProbe = true)
+        val available = offlinePlayableSongIds(player.songQueue.value.mapTo(mutableSetOf()) { it.id })
         // Read the queue after the lookup suspends, so a queue move meanwhile cannot shift the chosen index.
         val songs = player.songQueue.value
         val currentIndex = player.currentMediaItemIndex.value
