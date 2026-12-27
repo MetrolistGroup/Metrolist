@@ -89,6 +89,7 @@ import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.readPlaylistCover
 import com.metrolist.android.utils.shareText
 import com.metrolist.android.viewmodels.PlaylistViewModel
+import com.metrolist.android.viewmodels.requiresCompletePlaylist
 import com.metrolist.shared.api.PlaylistRemovalFailedException
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.playlistRecommendationBatch
@@ -566,7 +567,8 @@ fun PlaylistScreen(
                         index ?: 0,
                         title,
                         finite = true,
-                        playlistPage = page.takeIf { searchQuery.isBlank() },
+                        // Later pages arrive in the original order, so a sorted queue must not load them.
+                        playlistPage = page.takeIf { searchQuery.isBlank() && !presentationOptions.requiresCompletePlaylist() },
                         mixingOrigin = mixingOrigin,
                     )
             }

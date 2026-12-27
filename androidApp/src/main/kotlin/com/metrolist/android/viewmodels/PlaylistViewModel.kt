@@ -1200,7 +1200,7 @@ private data class PlaylistPresentationInput(
     val connected: Boolean,
 )
 
-private fun PlaylistPresentationOptions.requiresCompletePlaylist(): Boolean = !reorder && sort != PlaylistSongSort.ORIGINAL
+internal fun PlaylistPresentationOptions.requiresCompletePlaylist(): Boolean = !reorder && sort != PlaylistSongSort.ORIGINAL
 
 internal fun findPlaylistSongMap(
     song: SongItem,
