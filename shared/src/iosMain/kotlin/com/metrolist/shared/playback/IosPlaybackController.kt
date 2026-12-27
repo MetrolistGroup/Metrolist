@@ -2769,6 +2769,7 @@ internal class IosPlaybackController(
     }
 
     private fun startAutomaticSleepTimerIfDue() {
+        pendingPlayback.value = pendingPlayback.value?.copy(notifyPlaybackStart = false)
         if (guestLocked ||
             controllerPlayback.value != null ||
             castOwnsPlayback ||
@@ -3120,17 +3121,6 @@ internal class IosPlaybackController(
         if (Settings.shared.useLocalHomeRecommendations) recordRelatedSongs(song.id)
     }
 
-    private fun consumePlaybackStartNotification(
-        generation: Long,
-        pending: PendingPlayback,
-    ) {
-        if (!pending.startPlaying || !pending.notifyPlaybackStart) return
-        val current = pendingPlayback.value
-        if (current?.generation == generation && current.notifyPlaybackStart) {
-            pendingPlayback.value = current.copy(notifyPlaybackStart = false)
-        }
-    }
-
     private suspend fun recordRelatedSongs(songId: String) {
         try {
             database.recordRelatedSongs(songId) { repository().startRadio(it) }
@@ -3193,7 +3183,8 @@ internal class IosPlaybackController(
         preResolveJob?.cancel()
         preResolveKey = null
         val generation = ++requestGeneration
-        restorePendingCastAutomaticTimer()
+        val timerExpired = restorePendingCastAutomaticTimer()
+        val effectiveStartPlaying = if (timerExpired) false else startPlaying
         val initialPosition = startPositionMs ?: 0L
         val podcastWrite = flushPodcastProgress()
         val previousSong = player.currentSong.value
@@ -3204,7 +3195,7 @@ internal class IosPlaybackController(
                 player.audioCaptureFailure?.category?.let(PlaybackRecoveryPolicy::requiresFreshUrl) == true
         val existingPending = pendingPlayback.value
         val shouldNotifyPlaybackStart =
-            startPlaying &&
+            effectiveStartPlaying &&
                 (
                     existingPending?.notifyPlaybackStart == true ||
                         (
@@ -3224,7 +3215,7 @@ internal class IosPlaybackController(
                 song,
                 snapshot,
                 initialPosition,
-                startPlaying = startPlaying,
+                startPlaying = effectiveStartPlaying,
                 notifyPlaybackStart = shouldNotifyPlaybackStart,
             )
         isShuffled.value = pendingQueue.isShuffled
@@ -3306,16 +3297,13 @@ internal class IosPlaybackController(
                         pendingPlayback.value = pendingPlayback.value?.copy(startPositionMs = position)
                     }
                     var pending = pendingPlayback.value?.takeIf { it.generation == generation } ?: return@launch
-                    if (player.play(
-                            song,
-                            resource,
-                            startPlaying = pending.startPlaying,
-                            startPositionMs = pending.startPositionMs,
-                            notifyPlaybackStart = pending.notifyPlaybackStart,
-                        )
-                    ) {
-                        consumePlaybackStartNotification(generation, pending)
-                    }
+                    player.play(
+                        song,
+                        resource,
+                        startPlaying = pending.startPlaying,
+                        startPositionMs = pending.startPositionMs,
+                        notifyPlaybackStart = pending.notifyPlaybackStart,
+                    )
                     while (player.loadError.value != null) {
                         val failure = player.audioCaptureFailure?.takeIf { it.resource === resource } ?: break
                         if (!audioRecovery.retry(failure)) break
@@ -3329,16 +3317,13 @@ internal class IosPlaybackController(
                         currentCoroutineContext().ensureActive()
                         if (generation != requestGeneration || !shouldCommit() || !deviceAudioOutputEnabled) return@launch
                         pending = pendingPlayback.value?.takeIf { it.generation == generation } ?: return@launch
-                        if (player.play(
-                                song,
-                                resource,
-                                startPlaying = pending.startPlaying,
-                                startPositionMs = pending.startPositionMs,
-                                notifyPlaybackStart = pending.notifyPlaybackStart,
-                            )
-                        ) {
-                            consumePlaybackStartNotification(generation, pending)
-                        }
+                        player.play(
+                            song,
+                            resource,
+                            startPlaying = pending.startPlaying,
+                            startPositionMs = pending.startPositionMs,
+                            notifyPlaybackStart = pending.notifyPlaybackStart,
+                        )
                     }
                     check(player.loadError.value == null) { "iOS player rejected playback resource" }
                     player.editQueue { restore(pending.queueSnapshot) }
@@ -3556,7 +3541,7 @@ internal class IosPlaybackController(
             }
     }
 
-    private fun restorePendingCastAutomaticTimer() {
+    private fun restorePendingCastAutomaticTimer(): Boolean {
         val snapshot = pendingCastAutomaticTimer
         val deadline = pendingCastAutomaticTimerDeadline
         pendingCastAutomaticTimer = null
@@ -3570,9 +3555,16 @@ internal class IosPlaybackController(
                         ?: (snapshot.remainingMs ?: snapshot.totalDurationMs)
                 if (remaining != null && remaining > 0L) {
                     sleepTimerController.start(remaining, snapshot.fadeOut, snapshot.finishCurrentSong, automatic = true)
+                } else if (remaining != null && remaining == 0L) {
+                    if (snapshot.finishCurrentSong) {
+                        sleepTimerController.stopAfterCurrentSong(snapshot.fadeOut, automatic = true)
+                    } else {
+                        return true
+                    }
                 }
             }
         }
+        return false
     }
 
     internal suspend fun stopCastForRemotePlayback() {
@@ -3608,8 +3600,8 @@ internal class IosPlaybackController(
                 player.restoreQueue(queue)
                 pendingPlayback.value = null
                 player.updateCastPlayback(castManager.state.value)
-                restorePendingCastAutomaticTimer()
-                requestPlayback(song, queue.displayedItems, queue.currentIndex, position, autoplay)
+                val timerExpired = restorePendingCastAutomaticTimer()
+                requestPlayback(song, queue.displayedItems, queue.currentIndex, position, if (timerExpired) false else autoplay)
             }
     }
 

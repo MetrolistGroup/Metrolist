@@ -877,6 +877,7 @@ class MusicService :
                     if (!pendingStart || !playing) return@collect
                     pendingStart = false
                     if (castManager.state.value.isConnected || AndroidDeviceConnect.manager.remote.isFollowing) return@collect
+                    if (AndroidListenTogetherManager.isGuestPlaybackLocked) return@collect
                     val settings = Settings.shared
                     val start =
                         automaticSleepTimerStart(
@@ -891,6 +892,14 @@ class MusicService :
                         start.finishCurrentSong,
                         automatic = true,
                     )
+                }
+        }
+        serviceScope.launch {
+            AndroidListenTogetherManager.isGuestPlaybackLockedFlow
+                .collect { locked ->
+                    if (locked && sleepTimerController.isAutomatic) {
+                        sleepTimerController.cancel()
+                    }
                 }
         }
 
@@ -1359,6 +1368,13 @@ class MusicService :
                                         ?: (snapshot.remainingMs ?: snapshot.totalDurationMs)
                                 if (remaining != null && remaining > 0L) {
                                     sleepTimerController.start(remaining, snapshot.fadeOut, snapshot.finishCurrentSong, automatic = true)
+                                } else if (remaining != null && remaining == 0L) {
+                                    if (snapshot.finishCurrentSong) {
+                                        sleepTimerController.stopAfterCurrentSong(snapshot.fadeOut, automatic = true)
+                                    } else {
+                                        sleepTimerController.cancel()
+                                        media3Player?.pause()
+                                    }
                                 }
                             }
                         }
