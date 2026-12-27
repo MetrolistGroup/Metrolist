@@ -9,7 +9,6 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -44,6 +43,7 @@ import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.utils.DragScrollableColumn
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -134,7 +134,7 @@ fun AddSongSheetContent(
             }
         }
         AddSongSources(database, isLocalPlaylist, if (isSearching) emptyList() else results, searchContent) { songs ->
-            LazyColumn(
+            DragScrollableColumn(
                 modifier = Modifier.heightIn(max = 420.dp),
                 contentPadding = PaddingValues(bottom = 24.dp),
             ) {

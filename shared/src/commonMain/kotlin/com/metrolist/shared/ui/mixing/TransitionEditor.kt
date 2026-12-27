@@ -17,7 +17,6 @@ import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonGroupDefaults
@@ -104,6 +103,7 @@ import com.metrolist.shared.ui.components.analysisMessage
 import com.metrolist.shared.ui.components.camelotKey
 import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.Logger
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
@@ -496,7 +496,7 @@ internal fun TransitionEditorContent(
     BoxWithConstraints(modifier.then(input)) {
         val wide = maxWidth >= WIDE_EDITOR_MIN_WIDTH
         Column(
-            modifier = Modifier.verticalScroll(rememberScrollState()).padding(vertical = 16.dp),
+            modifier = Modifier.verticalScrollWithDrag(rememberScrollState()).padding(vertical = 16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             EditorHeader(onClose) {

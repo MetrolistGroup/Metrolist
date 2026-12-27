@@ -335,8 +335,7 @@ internal class AndroidQueueTransitions(
                 AndroidListenTogetherManager.playbackRequired,
             ) { modes, shuffled, room ->
                 modes to (!room && ((modes.first != null && !shuffled) || modes.second != null))
-            }
-                .distinctUntilChanged()
+            }.distinctUntilChanged()
                 .drop(1)
                 .collect { (_, eligible) ->
                     if (isCrossfading) return@collect

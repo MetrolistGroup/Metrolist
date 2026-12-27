@@ -24,6 +24,7 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.isPodcast
+import com.metrolist.shared.playback.spreadShuffled
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenHomeItems
 import com.metrolist.shared.settings.HomeContentFilter
@@ -128,7 +129,7 @@ private suspend fun MusicDatabase.loadOfflineItems(ids: Set<String>): OfflineIte
                 songs
                     .map { it.toSongItem() }
                     .filterNot { it.isPodcast }
-                    .shuffled(),
+                    .spreadShuffled(),
             albumIds = songs.mapNotNullTo(hashSetOf()) { it.song.albumId },
             artistIds = songs.flatMapTo(hashSetOf()) { song -> song.orderedArtists.map { it.id } },
             playlistIds = emptySet(),

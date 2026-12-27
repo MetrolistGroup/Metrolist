@@ -45,6 +45,7 @@ import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
 import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.isRecommendedQueueSource
+import com.metrolist.shared.playback.randomShuffleStartIndex
 import com.metrolist.shared.playback.shouldPlayAfterSongChange
 import com.metrolist.shared.settings.MusicVideoQuality
 import com.metrolist.shared.settings.ResumeOnOpenMode
@@ -300,6 +301,14 @@ class PlayerConnection(
         combine(_queueState, playlistPageState) { queue, page ->
             queue.copy(hasQueueContinuation = page?.hasMore == true)
         }.stateIn(scope, SharingStarted.Eagerly, _queueState.value)
+
+    /** The queue as the player has it now. [queueState] follows a moment later. */
+    val liveQueueState: MusicQueueState
+        get() =
+            musicService
+                ?.player
+                ?.queueState
+                ?.value ?: queueState.value
 
     private val _currentMediaItemIndex = MutableStateFlow(-1)
     override val currentMediaItemIndex: StateFlow<Int> = _currentMediaItemIndex.asStateFlow()
@@ -1040,10 +1049,10 @@ class PlayerConnection(
         songsOnly: Boolean = false,
     ) {
         val playableSongs = playableQueueSongs(songs)
-        if (playableSongs.isEmpty()) return
+        val startIndex = playableSongs.randomShuffleStartIndex(_currentSong.value?.id) ?: return
         playQueue(
             playableSongs,
-            playableSongs.indices.random(),
+            startIndex,
             queueTitle,
             finite,
             shuffleModeEnabled = true,
@@ -1110,7 +1119,7 @@ class PlayerConnection(
             playConnectedQueue(
                 generation,
                 songs,
-                startIndex = if (shuffle) songs.indices.random() else 0,
+                startIndex = songs.randomShuffleStartIndex(_currentSong.value?.id).takeIf { shuffle } ?: 0,
                 queueTitle = null,
                 finite = true,
                 shuffleModeEnabled = shuffle,

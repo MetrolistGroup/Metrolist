@@ -174,6 +174,7 @@ import com.metrolist.android.deviceconnect.AndroidDeviceConnect
 import com.metrolist.android.extensions.findActivity
 import com.metrolist.android.listentogether.AndroidListenTogetherManager
 import com.metrolist.android.locale.AppLocale
+import com.metrolist.android.playback.AndroidApiDownloads
 import com.metrolist.android.playback.AndroidPlaybackController
 import com.metrolist.android.playback.ListenTogetherPlaybackRequest
 import com.metrolist.android.playback.LocalPlayerConnection
@@ -754,7 +755,12 @@ fun MetrolistApp(
         val playerViewModel: PlayerViewModel = koinInject()
         val downloadManager: SongDownloadManager = koinInject()
         val database: MusicDatabase = koinInject()
-        RemoteApiHost(database, playbackController)
+        RemoteApiHost(
+            database,
+            playbackController,
+            remember(database, downloadManager) { AndroidApiDownloads(database, downloadManager) },
+            koinInject(),
+        )
         val downloadedSongIds by
             remember(database) {
                 database.observeDownloadedSongIds().distinctUntilChanged().map { ids ->
@@ -2496,10 +2502,14 @@ fun Intent.toIncomingDestination(): IncomingDestination? {
         }
 
         MainActivity.ACTION_UPDATES -> {
-            IncomingDestination.Updates(
-                installError = getStringExtra(MainActivity.EXTRA_UPDATE_INSTALL_ERROR),
-                attemptToken = getStringExtra(MainActivity.EXTRA_UPDATE_INSTALL_ATTEMPT),
-            )
+            if (BuildConfig.UPDATER_ENABLED) {
+                IncomingDestination.Updates(
+                    installError = getStringExtra(MainActivity.EXTRA_UPDATE_INSTALL_ERROR),
+                    attemptToken = getStringExtra(MainActivity.EXTRA_UPDATE_INSTALL_ATTEMPT),
+                )
+            } else {
+                null
+            }
         }
 
         MainActivity.ACTION_LOGIN -> {
@@ -2894,15 +2904,24 @@ fun getEntryProvider(
             )
         }
 
+        // State saved by a standard build can restore these screens in the foss build that replaced it.
         entry<Screen.Updates>(metadata = navTabMetadata) {
-            UpdatesScreen(
-                onNavigateBack = { navigator.goBack() },
-                onOpenDetails = { navigator.navigate(Screen.UpdateDetails) },
-            )
+            if (BuildConfig.UPDATER_ENABLED) {
+                UpdatesScreen(
+                    onNavigateBack = { navigator.goBack() },
+                    onOpenDetails = { navigator.navigate(Screen.UpdateDetails) },
+                )
+            } else {
+                LaunchedEffect(Unit) { navigator.goBack() }
+            }
         }
 
         entry<Screen.UpdateDetails>(metadata = navTabMetadata) {
-            UpdateDetailsScreen(onNavigateBack = { navigator.goBack() })
+            if (BuildConfig.UPDATER_ENABLED) {
+                UpdateDetailsScreen(onNavigateBack = { navigator.goBack() })
+            } else {
+                LaunchedEffect(Unit) { navigator.goBack() }
+            }
         }
 
         entry<Screen.LastFm>(metadata = navTabMetadata) {

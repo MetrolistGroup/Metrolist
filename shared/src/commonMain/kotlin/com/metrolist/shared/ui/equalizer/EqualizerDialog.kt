@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.selectableGroup
@@ -78,6 +77,7 @@ import com.metrolist.shared.ui.components.DropdownMenu
 import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.toPolygonShape
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -181,7 +181,7 @@ private fun EqualizerProfileDialog(
                         color = MaterialTheme.colorScheme.error,
                     )
                 }
-                LazyColumn(Modifier.weight(1f, fill = false).selectableGroup()) {
+                DragScrollableColumn(Modifier.weight(1f, fill = false).selectableGroup()) {
                     if (profiles.isEmpty()) {
                         item {
                             Column(

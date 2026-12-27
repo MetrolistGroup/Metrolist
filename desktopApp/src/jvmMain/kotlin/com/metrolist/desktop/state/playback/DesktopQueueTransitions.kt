@@ -389,8 +389,10 @@ internal class DesktopQueueTransitions(
     ): AutomixTransition? {
         if (nextResource.hasVideo) return null
         if (mixScope is MixingScope.Global &&
-            (player.currentPlaybackResource.value?.videoId != (from.originalQueueItemId ?: from.id) ||
-                nextResource.videoId != (next.originalQueueItemId ?: next.id))
+            (
+                player.currentPlaybackResource.value?.videoId != (from.originalQueueItemId ?: from.id) ||
+                    nextResource.videoId != (next.originalQueueItemId ?: next.id)
+            )
         ) {
             return null
         }

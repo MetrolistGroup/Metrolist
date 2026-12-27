@@ -146,6 +146,8 @@ internal class CanvasLayers {
                         cacheKey = layer.cacheKey,
                         videoBytes = layer.video?.videoBytes,
                         clips = layer.video?.clips.orEmpty(),
+                        // Apple Music covers have no encoded bars, only dark art that looks like them.
+                        cropLetterbox = layer.source != CanvasContentSource.APPLE_MUSIC,
                         playbackResource = layer.video?.resource,
                         headers =
                             layer.video

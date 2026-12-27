@@ -45,6 +45,7 @@ import com.metrolist.shared.model.isQuickPicksSection
 import com.metrolist.shared.model.mergeAndDeduplicateHomeSections
 import com.metrolist.shared.model.toSongItem
 import com.metrolist.shared.model.withoutRegionalCharts
+import com.metrolist.shared.playback.spreadShuffled
 import com.metrolist.shared.settings.AiSlopBlocklist
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.HiddenHomeItems
@@ -2855,7 +2856,7 @@ internal fun classicQuickPicks(
 
     return (music(localQuickPicks) + music(localForgottenFavorites).take(8))
         .distinctBy { it.id }
-        .shuffled()
+        .spreadShuffled()
         .take(20)
 }
 

@@ -5,9 +5,15 @@ import com.metrolist.desktop.deviceconnect.DesktopDeviceConnect
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.shared.cast.CastDevice
+import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.playlistOccurrenceIdentity
+import com.metrolist.shared.playback.MusicQueueState
+import com.metrolist.shared.playback.QueueRemoval
+import com.metrolist.shared.playback.SleepTimerState
+import com.metrolist.shared.playback.randomShuffleStartIndex
+import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.playback.PlaybackController
 import com.metrolist.shared.ui.playback.PlaybackListState
 import com.metrolist.shared.ui.playback.PlaybackUiState
@@ -84,6 +90,13 @@ class DesktopPlaybackController(
             state.copy(isLoading = isLoading)
         }.combine(snapshotFlow { PlayerState.isReconnecting }) { state, reconnecting ->
             state.copy(isReconnecting = reconnecting)
+        }.combine(snapshotFlow { Triple(PlayerState.shuffleEnabled, PlayerState.repeatMode, Settings.shared.playbackSpeed) }) {
+            state,
+            (shuffled, repeatMode, speed),
+            ->
+            state.copy(isShuffled = shuffled, repeatMode = repeatMode, playbackSpeed = speed)
+        }.combine(snapshotFlow { sleepTimerState() }) { state, sleepTimer ->
+            state.copy(sleepTimerState = sleepTimer)
         }.stateIn(scope, SharingStarted.Eagerly, PlaybackUiState())
 
     // Keep synchronous snapshots current without copying the full state on unobserved position samples.
@@ -91,18 +104,40 @@ class DesktopPlaybackController(
     override val state: StateFlow<PlaybackUiState> =
         object : StateFlow<PlaybackUiState> {
             override val value: PlaybackUiState
-                get() = presentationState.value.copy(positionMs = position.value)
+                get() = presentationState.value.withSamples(position.value, PlayerState.currentSleepTimerTimeLeftMs)
 
             override val replayCache: List<PlaybackUiState>
                 get() = listOf(value)
 
             override suspend fun collect(collector: FlowCollector<PlaybackUiState>): Nothing {
-                combine(presentationState, position) { state, position ->
-                    state.copy(positionMs = position)
+                combine(presentationState, position, PlayerState.sleepTimerTimeLeftMs) { state, position, sleepTimerLeft ->
+                    state.withSamples(position, sleepTimerLeft)
                 }.distinctUntilChanged().collect(collector)
                 awaitCancellation()
             }
         }
+
+    private fun sleepTimerState() =
+        SleepTimerState(
+            isActive = PlayerState.sleepTimerEnabled,
+            stopAfterCurrentSong = PlayerState.sleepTimerStopAfterCurrentSong,
+            fadeOut = PlayerState.sleepTimerFadeOut,
+            finishCurrentSong = PlayerState.sleepTimerFinishCurrentSong,
+            stopAtEndOfPlaylist = PlayerState.sleepTimerStopAtEndOfPlaylist,
+        )
+
+    private fun PlaybackUiState.withSamples(
+        positionMs: Long,
+        sleepTimerLeftMs: Long,
+    ) = copy(
+        positionMs = positionMs,
+        sleepTimerState =
+            if (sleepTimerState.isActive && sleepTimerLeftMs > 0L) {
+                sleepTimerState.copy(remainingMs = sleepTimerLeftMs)
+            } else {
+                sleepTimerState
+            },
+    )
 
     override val explicitPlaybackGeneration: Long
         get() = PlayerState.explicitPlaybackGeneration
@@ -153,9 +188,17 @@ class DesktopPlaybackController(
         songs: List<SongItem>,
         startIndex: Int,
         queueTitle: String?,
+        mixingOrigin: String?,
     ) {
+        if (explicitPlaybackGeneration != expectedGeneration) return
         val song = songs.getOrNull(startIndex) ?: return
-        playAtGeneration(expectedGeneration, song, songs)
+        PlayerState.playTrack(
+            song,
+            songs,
+            advanceGeneration = false,
+            expectedReplacementGeneration = playbackReplacementGeneration,
+            mixingOrigin = mixingOrigin,
+        )
     }
 
     override fun shuffleQueue(
@@ -186,11 +229,13 @@ class DesktopPlaybackController(
         shuffle: Boolean,
     ) {
         if (explicitPlaybackGeneration != expectedGeneration) return
-        val song = (if (shuffle) songs.randomOrNull() else songs.firstOrNull()) ?: return
+        if (songs.isEmpty()) return
+        val startIndex = songs.randomShuffleStartIndex(PlayerState.currentTrack?.id).takeIf { shuffle } ?: 0
         PlayerState.playTrack(
-            song,
+            songs[startIndex],
             songs,
             shuffleModeEnabled = shuffle,
+            startIndex = startIndex,
             startPlayingOverride = true,
             advanceGeneration = false,
             expectedReplacementGeneration = playbackReplacementGeneration,
@@ -225,6 +270,36 @@ class DesktopPlaybackController(
         if (entry.song != state.value.queue.getOrNull(index)) return
         PlayerState.playQueueOccurrence(entry.key, requireActiveSession = backward)
     }
+
+    override fun currentQueueState(): MusicQueueState = PlayerState.queue.state.value
+
+    override fun removeQueueItems(indices: Set<Int>): QueueRemoval? = PlayerState.removeQueueItems(indices)
+
+    override fun moveQueueItem(
+        from: Int,
+        to: Int,
+    ) = PlayerState.moveQueueItem(from, to)
+
+    override fun setPlaybackVolume(volume: Float) = PlayerState.setVolumeLevel(volume)
+
+    override fun toggleShuffle() = PlayerState.toggleShuffle()
+
+    override fun toggleRepeat() = PlayerState.cycleRepeatMode()
+
+    override fun setRepeatMode(mode: RepeatMode) = PlayerState.selectRepeatMode(mode)
+
+    override fun startSleepTimer(
+        durationMs: Long,
+        fadeOut: Boolean,
+        finishCurrentSong: Boolean,
+    ) = PlayerState.startSleepTimer(durationMs, stopAfterCurrentSong = false, fadeOut = fadeOut, finishCurrentSong = finishCurrentSong)
+
+    override fun stopSleepTimerAfterCurrentSong(fadeOut: Boolean) =
+        PlayerState.startSleepTimer(0L, stopAfterCurrentSong = true, fadeOut = fadeOut)
+
+    override fun stopSleepTimerAtEndOfPlaylist(fadeOut: Boolean) = PlayerState.stopSleepTimerAtEndOfPlaylist(fadeOut)
+
+    override fun cancelSleepTimer() = PlayerState.clearSleepTimer()
 
     override fun setPlaybackSpeed(speed: Float) = PlayerState.setPlaybackSpeed(speed)
 

@@ -38,7 +38,6 @@ import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.SheetValue
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
@@ -68,9 +67,6 @@ import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.lifecycle.Lifecycle
-import androidx.lifecycle.compose.LifecycleStartEffect
-import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.media3.common.util.UnstableApi
 import coil3.ImageLoader
 import coil3.request.ImageRequest
@@ -80,6 +76,7 @@ import com.metrolist.android.playback.LocalPlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.ui.component.AdaptiveModalBottomSheet
 import com.metrolist.android.ui.component.SwipeGestureHandler
+import com.metrolist.android.ui.component.TransitionEditorSheet
 import com.metrolist.android.ui.download.rememberDownloadPermissionGate
 import com.metrolist.android.ui.menu.CollectionExportDialog
 import com.metrolist.android.ui.menu.PlaylistMenu
@@ -89,6 +86,7 @@ import com.metrolist.android.utils.launchSafely
 import com.metrolist.android.utils.readPlaylistCover
 import com.metrolist.android.utils.shareText
 import com.metrolist.android.viewmodels.PlaylistViewModel
+import com.metrolist.android.viewmodels.requiresCompletePlaylist
 import com.metrolist.shared.api.PlaylistRemovalFailedException
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.api.playlistRecommendationBatch
@@ -161,14 +159,10 @@ import com.metrolist.shared.ui.components.PopupContent
 import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.components.SongSelectionControls
 import com.metrolist.shared.ui.components.isLikedAsState
-import com.metrolist.shared.ui.components.rememberModalSheetState
 import com.metrolist.shared.ui.components.withoutAiLabeled
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.menu.mixingMenuActions
-import com.metrolist.shared.ui.mixing.TransitionDiscardGuard
-import com.metrolist.shared.ui.mixing.TransitionEditor
 import com.metrolist.shared.ui.mixing.TransitionEditorTarget
-import com.metrolist.shared.ui.mixing.TransitionPreviewHost
 import com.metrolist.shared.ui.navigation.navigationPopupSource
 import com.metrolist.shared.ui.screens.PlaylistContent
 import com.metrolist.shared.ui.screens.playlistContentText
@@ -177,6 +171,7 @@ import com.metrolist.shared.ui.selection.rememberSelectionState
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.ArtworkPrefetchWindow
 import com.metrolist.shared.utils.ShareUrls
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
@@ -523,7 +518,9 @@ fun PlaylistScreen(
         showRenameDialog = false
     }
     // Observe options during composition so control changes also schedule this effect.
-    val playbackValues = SongMetadataState.playbackValues(sortType.takeUnless { page?.hasMore == true })
+    val network by PlaybackNetworkStateStore.state.collectAsState()
+    // While online, the rest of the playlist loads first and gets sorted as a whole.
+    val playbackValues = SongMetadataState.playbackValues(sortType.takeUnless { page?.hasMore == true && network.connected })
     val presentationOptions = PlaylistPresentationOptions(sortType, sortDirection, reorderMode, searchQuery, playbackValues.orEmpty())
     SideEffect {
         viewModel.presentationOptions.value = presentationOptions
@@ -566,7 +563,8 @@ fun PlaylistScreen(
                         index ?: 0,
                         title,
                         finite = true,
-                        playlistPage = page.takeIf { searchQuery.isBlank() },
+                        // Later pages arrive in the original order, so a sorted queue must not load them.
+                        playlistPage = page.takeIf { searchQuery.isBlank() && !presentationOptions.requiresCompletePlaylist() },
                         mixingOrigin = mixingOrigin,
                     )
             }
@@ -613,7 +611,7 @@ fun PlaylistScreen(
         val generation = playerConnection?.reserveExplicitPlaybackGeneration() ?: return
         val options = presentationOptions
         val title = playlistInfo?.title
-        viewModel.withAllSongs { all ->
+        viewModel.withAllSongs(allowPartialWhenOffline = true) { all ->
             val queue =
                 withContext(
                     Dispatchers.Default,
@@ -956,7 +954,7 @@ fun PlaylistScreen(
                         mixingOrigin?.takeIf { mixedPlaylistId != null && !selection.active }?.let { origin ->
                             { from, to -> editingTransition = listOf(origin, from.id, to.id, occurrenceKey(from), occurrenceKey(to)) }
                         },
-                    canMix = playlistInfo != null,
+                    mixingPlaylistId = playlistInfo?.id,
                     reorderMode = reorderMode,
                     onArtistClick = onArtistClick,
                     onReorder = { from, to -> viewModel.moveDisplayedSong(from, to, selectedSongs) },
@@ -1073,7 +1071,6 @@ fun PlaylistScreen(
         }
 
         editingTransition?.let { ids ->
-            val guard = rememberSaveable(ids, saver = TransitionDiscardGuard.Saver) { TransitionDiscardGuard() }
             // Restore only the same adjacent playable occurrences once the playlist has loaded.
             val resolved =
                 remember(ids, mixedPlaylistId, mixingOrigin, displayedSongs) {
@@ -1100,61 +1097,7 @@ fun PlaylistScreen(
                     TransitionEditorTarget(origin, displayedSongs[index], to)
                 }
 
-            fun close() {
-                editingTransition = null
-            }
-
-            // A refresh can separate the pair while the sheet has unsaved edits.
-            var retained by remember(ids) { mutableStateOf<TransitionEditorTarget?>(null) }
-            LaunchedEffect(ids, resolved) {
-                if (retained == null) {
-                    retained = resolved
-                } else if (resolved == null) {
-                    guard.request(::close)
-                }
-            }
-            val target = retained ?: return@let
-            // A swipe, Back or the scrim would hide the sheet before asking, so unsaved edits keep it open.
-            val sheetState =
-                rememberModalSheetState(SheetValue.Hidden) { value ->
-                    val keepOpen = value == SheetValue.Hidden && guard.hasUnsavedEdits
-                    if (keepOpen) guard.request(::close)
-                    !keepOpen
-                }
-            val lifecycle = LocalLifecycleOwner.current.lifecycle
-            val previewHost =
-                remember(playerConnection, lifecycle) {
-                    playerConnection?.let { connection ->
-                        TransitionPreviewHost(
-                            source = connection::mixPreviewSource,
-                            volume = connection.mixPreviewVolume,
-                            pausePlayback = {
-                                lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && connection.pauseForMixPreview()
-                            },
-                            playbackStarts = connection.mixPreviewPlaybackStarts,
-                            analyzeFirst = connection::analyzeMixingFirst,
-                            stopAnalyzingFirst = connection::stopAnalyzingMixingFirst,
-                        )
-                    }
-                }
-            LifecycleStartEffect(previewHost) {
-                onStopOrDispose { previewHost?.suspendPreview() }
-            }
-            // Wider than a default sheet so tablets get the editor's side-by-side layout.
-            AdaptiveModalBottomSheet(
-                onDismissRequest = { guard.request(::close) },
-                sheetState = sheetState,
-                sheetMaxWidth = 840.dp,
-            ) {
-                TransitionEditor(
-                    playlistId = target.playlistId,
-                    from = target.from,
-                    to = target.to,
-                    guard = guard,
-                    onClose = ::close,
-                    previewHost = previewHost,
-                )
-            }
+            TransitionEditorSheet(ids, resolved, onClose = { editingTransition = null })
         }
 
         playlistInfo?.let { playlist ->
@@ -1196,7 +1139,7 @@ fun PlaylistScreen(
                         context.shareText(ShareUrls.playlist(playlist.id), sharePlaylistText)
                     },
                     onPlayNext = {
-                        viewModel.withAllSongs { all ->
+                        viewModel.withAllSongs(allowPartialWhenOffline = true) { all ->
                             all
                                 .sortedForPlaylist(
                                     sortType,
@@ -1207,7 +1150,7 @@ fun PlaylistScreen(
                         }
                     },
                     onAddToQueue = {
-                        viewModel.withAllSongs { all ->
+                        viewModel.withAllSongs(allowPartialWhenOffline = true) { all ->
                             all
                                 .sortedForPlaylist(
                                     sortType,

@@ -192,7 +192,7 @@ class CrashActivity : ComponentActivity() {
                     val closeLogs = { if (intent.action == CrashHandler.ACTION_LOGS) finish() else showLogs = false }
                     if (showLogs) {
                         CrashLogsScreen(CrashHandler.store(this), onClose = closeLogs, onShare = ::shareCrashLog)
-                    } else if (showUpdate) {
+                    } else if (BuildConfig.UPDATER_ENABLED && showUpdate) {
                         BackHandler { showUpdate = false }
                         UpdateDetailsScreen(onNavigateBack = { showUpdate = false }, crashRecovery = true)
                     } else {

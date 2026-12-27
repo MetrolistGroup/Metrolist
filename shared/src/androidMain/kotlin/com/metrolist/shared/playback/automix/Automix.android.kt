@@ -101,11 +101,11 @@ internal actual fun decodeAutomixMono(
     source: File,
     urgent: Boolean,
     isCancelled: () -> Boolean,
-): FloatArray =
+): MonoPcm =
     withDecoderFallback { batch ->
         val mono = MonoResampler()
         decode(source, null, mono, AutomixWindow(0.0, Double.MAX_VALUE), urgent, batch, isCancelled)
-        mono.toArray()
+        mono.finish()
     }
 
 // Some vendor codecs reject large buffers at configure time or on the first batch. Restart with fresh PCM sinks.
@@ -154,7 +154,8 @@ private fun decode(
         // The seek can land a packet late, and the first packets only prime the decoder. The sink drops what is early.
         if (startUs > SEEK_PRE_ROLL_US) extractor.seekTo(startUs - SEEK_PRE_ROLL_US, MediaExtractor.SEEK_TO_PREVIOUS_SYNC)
         val mime = format.getString(MediaFormat.KEY_MIME)!!
-        val pcm = PcmSink(sampleRate, mono, start, startUs, endUs)
+        val available = if (durationUs > 0) (durationUs / 1_000_000.0 - start).coerceAtLeast(0.0) else Double.MAX_VALUE
+        val pcm = PcmSink(sampleRate, mono, start, minOf(window.seconds, available), startUs, endUs)
         val header =
             (0..2).mapNotNull { format.getByteBuffer("csd-$it") }.map { data ->
                 ByteArray(data.remaining()).also { data.duplicate().get(it) }
@@ -264,6 +265,7 @@ private class PcmSink(
     private val sampleRate: Int?,
     private val mono: MonoResampler?,
     private val startSeconds: Double,
+    private val seconds: Double,
     private val startUs: Long,
     private val endUs: Long,
 ) {
@@ -301,7 +303,7 @@ private class PcmSink(
         rate: Int,
     ) {
         val target =
-            stereo ?: SongPcm(sampleRate ?: rate, startSeconds).also {
+            stereo ?: SongPcm(sampleRate ?: rate, startSeconds, seconds).also {
                 stereo = it
                 if (rate != it.sampleRate) resampler = PcmResampler(rate, it.sampleRate, it::add)
             }
@@ -402,13 +404,13 @@ private fun feed(
 
 // Fuse downmix and Sonic's linear interpolation. The integer phase carries across packet boundaries.
 private class MonoResampler {
-    private val mono = MonoPcmBuffer()
+    private val mono = MonoPcm()
     private var frames = 0L
     private var rate = 0
     private var phase = 0
     private var previous = 0
 
-    fun toArray(): FloatArray = mono.toAnalysisArray(frames, rate)
+    fun finish(): MonoPcm = mono.also { it.alignTo(frames, rate) }
 
     fun append(
         samples: ShortArray,
@@ -422,7 +424,7 @@ private class MonoResampler {
             val current = if (channels == 1) samples[i].toInt() else (samples[i] + samples[i + 1]) / 2
             while (phase <= 0) {
                 val sample = (current * (step + phase) - previous * phase) / step
-                mono.add(sample / 32768f)
+                mono.add(sample.toShort())
                 phase += inputRate
             }
             phase -= step

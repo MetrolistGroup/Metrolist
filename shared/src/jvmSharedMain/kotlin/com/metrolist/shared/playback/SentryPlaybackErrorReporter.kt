@@ -7,6 +7,7 @@ import com.metrolist.shared.utils.PLAYBACK_FAILURE_LOG_PREFIX
 import com.metrolist.shared.utils.redactDiagnosticText
 import com.metrolist.shared.youtube.playback.PlaybackEvent
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.playbackResolveSummary
 import com.metrolist.shared.youtube.playback.shouldReportPlaybackFailure
@@ -34,6 +35,7 @@ object SentryPlaybackErrorReporter {
         val tags: Map<String, String>,
         val extras: Map<String, String>,
         val snapshot: List<Lazy<PlaybackEvent>>,
+        val network: String,
     )
 
     // Bounded so a burst of failures cannot keep old event snapshots alive behind a slow report.
@@ -42,7 +44,7 @@ object SentryPlaybackErrorReporter {
     init {
         CoroutineScope(Dispatchers.Default).launch {
             for (report in pendingReports) {
-                with(report) { captureFailure(error, context, tags, extras, snapshot.map { it.value }) }
+                with(report) { captureFailure(error, context, tags, extras, snapshot.map { it.value }, network) }
             }
         }
     }
@@ -64,6 +66,12 @@ object SentryPlaybackErrorReporter {
             "playback.user_agents_tried",
             "playback.authenticated_watch_page",
         )
+    private const val CONNECTED = "connected"
+    private val expectedCategories =
+        setOf(PlaybackFailureCategory.NETWORK, PlaybackFailureCategory.RATE_LIMIT, PlaybackFailureCategory.CDN_FORBIDDEN).map { it.name }
+
+    // Saved songs play offline too, so these stay errors without a connection.
+    private val outputCategories = setOf(PlaybackFailureCategory.DECODER, PlaybackFailureCategory.RENDERER).map { it.name }
     private val songExtraKeys =
         listOf(
             "playback.song_duration_seconds",
@@ -112,8 +120,34 @@ object SentryPlaybackErrorReporter {
         extras: Map<String, String> = emptyMap(),
     ) {
         if (!error.shouldReportPlaybackFailure(context)) return
-        pendingReports.trySend(PendingReport(error, context, tags, extras, PlaybackEventLog.events.snapshot()))
+        pendingReports.trySend(
+            PendingReport(
+                error,
+                context,
+                tags,
+                extras,
+                PlaybackEventLog.events.snapshot(),
+                networkAccess(),
+            ),
+        )
     }
+
+    /** Tells a lost connection apart from the offline mode setting, which also reports the network as disconnected. */
+    private fun networkAccess(): String =
+        when {
+            PlaybackNetworkStateStore.blocked.value -> "blocked_by_offline_mode"
+            PlaybackNetworkStateStore.current.connected -> CONNECTED
+            else -> "disconnected"
+        }
+
+    /** Failures that the connection, YouTube's limits or a partly cached song cause, so the app itself did not fail. */
+    private fun isExpectedFailure(
+        error: Throwable,
+        category: String,
+        network: String,
+    ): Boolean =
+        category in expectedCategories || (network != CONNECTED && category !in outputCategories) ||
+            generateSequence(error) { it.cause?.takeUnless { cause -> cause === it } }.any { it is IncompleteCachedAudioException }
 
     private fun captureFailure(
         error: Throwable,
@@ -121,12 +155,17 @@ object SentryPlaybackErrorReporter {
         tags: Map<String, String>,
         extras: Map<String, String>,
         events: List<PlaybackEvent>,
+        network: String,
     ) {
+        val category = tags["playback.category"] ?: PlaybackFailureClassifier.fromThrowable(error).name
+        val expected = isExpectedFailure(error, category, network)
         val eventId =
             Sentry.captureException(error) { scope ->
-                scope.level = SentryLevel.ERROR
+                scope.level = if (expected) SentryLevel.WARNING else SentryLevel.ERROR
                 scope.setTag("error.domain", "playback")
                 scope.setTag("playback.stage", context.stage)
+                scope.setTag("playback.category", category)
+                scope.setTag("playback.network", network)
                 tags.forEach(scope::setTag)
                 extras.forEach(scope::setExtra)
                 context.videoId?.let {
@@ -153,7 +192,7 @@ object SentryPlaybackErrorReporter {
             }
         if (eventId != SentryId.EMPTY_ID) {
             Sentry.logger().log(
-                SentryLogLevel.ERROR,
+                if (expected) SentryLogLevel.WARN else SentryLogLevel.ERROR,
                 SentryLogParameters.create(
                     SentryAttributes.of(
                         SentryAttribute.stringAttribute("playback.event_id", eventId.toString()),

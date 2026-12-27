@@ -130,8 +130,7 @@ class MixingAnalysisQueue(
             localSources.collect { ids -> requests.send { ids.forEach { pending[it]?.retry() } } }
         }
         scope.launch {
-            snapshotFlow { Settings.shared.mixedPlaylistsJson to (globalMixScope() != null) }
-                .collect { requests.send { prune() } }
+            snapshotFlow { Settings.shared.mixedPlaylistsJson to (globalMixScope() != null) }.collect { requests.send { prune() } }
         }
         scope.launch {
             upNext.map { it.take(2) }.distinctUntilChanged().collect { ids ->

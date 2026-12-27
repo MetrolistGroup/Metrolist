@@ -1218,19 +1218,26 @@ class AudioRenderer internal constructor(
             }
         // SourceDataLine.drain() cannot be interrupted reliably on every mixer.
         // Some Linux mixers never report an empty buffer, so allow the queued duration plus scheduling margin.
-        return awaitAudioDrain(
-            timeoutMs = drainTimeoutMs,
-            shouldContinue = { generation == outputGeneration && shouldContinue() },
-            awaitResume = {
-                synchronized(safeLock) {
-                    while (generation == outputGeneration && line.isOpen && !isPlaying && shouldContinue()) safeLock.wait()
-                }
-            },
-            hasPendingAudio = {
-                val currentLine = line
-                currentLine.isOpen && runCatching { currentLine.available() < currentLine.bufferSize }.getOrDefault(false)
-            },
-        )
+        val drained =
+            awaitAudioDrain(
+                timeoutMs = drainTimeoutMs,
+                shouldContinue = { generation == outputGeneration && line === drainLine && shouldContinue() },
+                awaitResume = {
+                    synchronized(safeLock) {
+                        while (generation == outputGeneration && line.isOpen && !isPlaying && shouldContinue()) safeLock.wait()
+                    }
+                },
+                hasPendingAudio = {
+                    drainLine.isOpen && runCatching { drainLine.available() < drainLine.bufferSize }.getOrDefault(false)
+                },
+            )
+        // A device switch closes the draining line. Its replacement still has to play the unheard ending.
+        val replaced =
+            synchronized(safeLock) {
+                if (closed || generation != outputGeneration || !shouldContinue()) return false
+                line !== drainLine || !drainLine.isOpen || replayOutputChunkIndex < replayOutputChunks.size
+            }
+        return if (replaced) drainOutput(generation, shouldContinue) else drained
     }
 
     fun setVolume(
@@ -1288,14 +1295,19 @@ class AudioRenderer internal constructor(
             synchronized(safeLock) {
                 if (closed || preferredDevice == target) return
                 preferredDevice = target
-                if (line is PipeWireAudioSink) {
-                    deviceSwitchPending = true
-                    true
-                } else {
-                    false
-                }
+                deviceSwitchPending = lineFactory == null
+                deviceSwitchPending
             }
         if (shouldSwitch) scheduleLineSync()
+    }
+
+    /** Opens the output again after the chosen device disconnected or came back. Unplayed audio moves with it. */
+    fun reopenOutput() {
+        synchronized(safeLock) {
+            if (closed || lineFactory != null) return
+            deviceSwitchPending = true
+        }
+        scheduleLineSync()
     }
 
     fun close() {

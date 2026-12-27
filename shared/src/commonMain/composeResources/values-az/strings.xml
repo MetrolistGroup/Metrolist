@@ -24,32 +24,42 @@
     <!-- Queue Title -->
     <!-- Notification name -->
     <!-- Settings -->
+    <string name="settings">Ayarlar</string>
     <string name="storage">Depo</string>
     <string name="song_cache_location_internal">Daxili tətbiq deposu</string>
     <string name="song_cache_location_internal_desc">Tətbiq deposunda gizlət</string>
     <!-- Discord Settings -->
+    <string name="discord_activity_sharing_hint">Əgər başqaları dinlədiyiniz musiqini görə bilmirsə, bu hesabın Discord ayarlarında "Fəaliyyətimi paylaş" seçənəyini yoxlayın.</string>
     <!-- Integrations Screen -->
     <!-- Settings Screen -->
     <string name="settings_storage_data">Depo və veri</string>
     <string name="settings_updates_title">Güncəlləmələr</string>
     <string name="settings_updates_available_description">Yeni bir Metrolist güncəlləməsi mövcuddur</string>
     <string name="devtools_render_backend_software">Yazılım</string>
+    <string name="settings_search_placeholder">Ayarlarda axtar</string>
+    <string name="settings_search_no_results">Heç bir ayar tapılmadı</string>
     <!-- Appearance Settings -->
+    <string name="mysterious_fourth_tab_description">Ana səhifə, Axtarış və Kitabxana gizlidir. Onları təkrar göstərmək üçün hesab menyusunu, daha sonra Ayarları açın.</string>
     <!-- Player Settings -->
     <!-- Lyrics Settings -->
+    <string name="open_lyrics_settings">Mahnı sözləri ayarları</string>
     <!-- Privacy Settings -->
     <!-- Settings: Android Auto -->
     <!-- Settings: Backup & Restore -->
+    <string name="backup_restore_export_desc">Ayarları, kitabxana veri bazasını, pleylistləri, bəyənmələri və tarixçəni bir zip faylına köçür</string>
     <string name="scrobble_now_playing">İndi oxudulur güncəlləmələri</string>
     <string name="updates_install_method">Güncəlləmələri quraşdır</string>
     <string name="updates_shizuku_denied">Shizuku izni rədd edildi</string>
     <string name="updates_auto_install">Güncəlləmələri avtomatik quraşdır</string>
     <string name="updates_auto_install_desc">Heç nə oxudulmayan zaman güncəlləmələri endirib quraşdırın. Bunun üçün root, Shizuku və ya tətbiq quraşdırma izninə sahib Android 12 və ya daha yeni versiya lazımdır.</string>
+    <string name="sonosphere_connect_description">Sonosphere-də Ayarlar, Tətbiqlər bölməsində bir token yarat</string>
     <string name="restore_error_unknown">Əlavə ayrıntı mövcud deyil.</string>
+    <string name="restore_stage_reading_settings">Köhnə ayarlar oxunur</string>
     <string name="restore_stage_validating_database">Nüsxə veri bazası yoxlanılır</string>
     <string name="restore_stage_converting_database">Köhnə veri bazası çevrilir</string>
     <string name="restore_stage_installing_database">Bərpa olunan veri bazası quraşdırılır</string>
     <string name="restore_stage_verifying_database">Bərpa olunan veri bazası açılır</string>
+    <string name="restore_stage_applying_settings">Bərpa olunan ayarlar tətbiq olunur</string>
     <!-- Settings: Content Filters -->
     <!-- Settings: Listen Together -->
     <string name="listen_together_end_session">Oturumu sonlandır</string>
@@ -71,6 +81,7 @@
     <string name="updates_install_failed_title">Güncəlləmə quraşdırıla bilmədi</string>
     <string name="updates_install_failed_notification_title">Metrolist güncəlləmə uğursuz oldu</string>
     <string name="updates_install_failed_notification_text">Güncəlləmə ayrıntılarına baxmaq və yenidən sınamaq üçün toxunun</string>
+    <string name="updates_install_status_blocked">Quraşdırma prosesi, sistem və ya cihazın təhlükəsizlik ayarları tərəfindən əngəlləndi.</string>
     <string name="updates_install_status_storage">Gnücəlləməni quraşdırmaq üçün yetərli depo sahəsi yoxdur</string>
     <string name="updates_size">Güncəlləmə ölçüsü</string>
     <!-- Release date and platform-localized relative age; no translatable text. -->
@@ -82,6 +93,7 @@
     <!-- Crash report -->
     <!-- Side Menu -->
     <!-- Android UI strings -->
+    <string name="ai_test_connection_description">Hazırkı ayarlarınızı istifadə edərək örnək bir mahnı sözü tələbi göndərin</string>
     <string name="ai_test_translation_result">Örnək tərcümə: %1$s</string>
     <string name="client">İstəkçi</string>
     <string name="metadata_refreshed">Meta verilər yeniləndi</string>
@@ -109,6 +121,7 @@
     <!-- Widget strings -->
     <!-- Listen Together -->
     <string name="listen_together_edit_server">Server ayrıntılarına düzəliş</string>
+    <string name="listen_together_not_configured">Birlikdə Dinlə konfiqurasiya edilməyib. Ayarlar > İnteqrasiyalar > Birlikdə Dinlə bölməsində server URL-sini təyin edin.</string>
     <!-- AI Lyrics Translation -->
     <!-- Crash Handler -->
     <!-- Music Recognition -->
@@ -117,8 +130,10 @@
     <!-- Upload songs -->
     <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">İlk dinləmədən əvvəl məxfilik və sistem izinlərini qurun.</string>
+    <string name="onboarding_crash_reports_description">Problemləri tapıb düzəltməyimizə kömək etməsi üçün istəyə bağlı diaqnostika verilərini Sentry vasitəsilə paylaşın. Bunu istənilən vaxt Ayarlarda dəyişdirə bilərsiniz.</string>
     <string name="onboarding_begin_setup">Qurulumu başlat</string>
     <string name="onboarding_finish_description">Qurulum tamamlandı. Dinləməyə başlayın və ya əvvəlcə hesabınızı və verilərinizi gətirin.</string>
+    <string name="onboarding_settings_hint">Metrolist-i özəlləşdirmək üçün sağ üstdəki menyudan Ayarları açın.</string>
     <!-- Discord Rich Presence (Gateway) -->
     <!-- Last.fm Activity -->
     <!-- Shared desktop strings -->
@@ -131,6 +146,7 @@
     <!-- Desktop: storage settings -->
     <!-- Desktop: application logs -->
     <!-- Desktop: backup & restore -->
+    <string name="create_backup_desc">Bütün ayarları, hesabları, kimlik məlumatlarını və kitabxana verilərini xaricə köçürün</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
     <!-- Desktop: Listen Together -->
@@ -140,6 +156,7 @@
     <!-- Product name used for the compact desktop navigation destination. -->
     <string name="more_options_for">%1$s üçün daha çox seçənək</string>
     <!-- Desktop: keyboard shortcuts sheet -->
+    <string name="shortcut_open_settings">Ayarları aç</string>
     <!-- Desktop player & lyrics menu -->
     <string name="media_details">Media ayrıntıları</string>
     <!-- Desktop media details dialog -->

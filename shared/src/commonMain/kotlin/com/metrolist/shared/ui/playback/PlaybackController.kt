@@ -8,6 +8,7 @@ import com.metrolist.shared.model.RadioQueueChip
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playback.MusicQueueEntry
+import com.metrolist.shared.playback.MusicQueueState
 import com.metrolist.shared.playback.PlaybackSeekSource
 import com.metrolist.shared.playback.QueueRemoval
 import com.metrolist.shared.playback.SleepTimerState
@@ -99,6 +100,15 @@ interface PlaybackController {
 
     fun currentPositionMs(): Long = state.value.positionMs
 
+    /** Reads the queue without waiting for the presentation flows. The indices match those of [removeQueueItems] and [moveQueueItem]. */
+    fun currentQueueState(): MusicQueueState =
+        state.value.let { state ->
+            MusicQueueState(
+                state.queueEntries ?: state.queue.mapIndexed { index, song -> MusicQueueEntry(index.toLong(), song) },
+                state.currentQueueIndex,
+            )
+        }
+
     // An empty queue marks a lone song, which Android follows with its radio.
     fun play(
         song: SongItem,
@@ -124,11 +134,13 @@ interface PlaybackController {
         play(song, songs)
     }
 
+    /** [mixingOrigin] is the playlist whose Mix applies to the queue. Only desktop passes it on; Android screens call PlayerConnection. */
     fun playQueueAtGeneration(
         expectedGeneration: Long,
         songs: List<SongItem>,
         startIndex: Int = 0,
         queueTitle: String? = null,
+        mixingOrigin: String? = null,
     ) {
         if (explicitPlaybackGeneration == expectedGeneration) playQueue(songs, startIndex, queueTitle)
     }
@@ -260,6 +272,8 @@ interface PlaybackController {
     fun toggleShuffle() = Unit
 
     fun toggleRepeat() = Unit
+
+    fun setRepeatMode(mode: RepeatMode) = Unit
 
     fun startSleepTimer(
         durationMs: Long,
