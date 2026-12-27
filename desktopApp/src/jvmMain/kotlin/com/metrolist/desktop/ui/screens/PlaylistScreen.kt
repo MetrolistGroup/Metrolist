@@ -616,7 +616,7 @@ fun PlaylistScreen(
                         }
                     }
                 },
-            canMix = true,
+            mixingPlaylistId = playlistInfo?.id,
             onTrackLongClick = { song ->
                 if (!reorderMode) selection.selectRange(occurrenceKey(song), displayedSongs.map(::occurrenceKey))
             },

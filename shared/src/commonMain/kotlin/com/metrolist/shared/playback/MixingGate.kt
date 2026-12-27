@@ -22,6 +22,13 @@ fun mixingQueueOrigin(
             )
     }
 
+/** [playlistId] when [queue] has the same songs in the same order as [playlist], for screens that sort in the background. */
+fun mixingQueueOrigin(
+    playlistId: String?,
+    queue: List<SongItem>,
+    playlist: List<SongItem>,
+): String? = playlistId?.takeIf { queue.size == playlist.size && queue.indices.all { queue[it].id == playlist[it].id } }
+
 /**
  * Whether [outgoing] to [incoming] is a Mixing transition: the queue started from a playlist that is still mixed,
  * nothing reordered it, and neither song was added from outside the playlist. Read live, so flipping the switch applies to the next preload.
