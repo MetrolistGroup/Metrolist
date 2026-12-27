@@ -8,6 +8,7 @@ import androidx.room3.Query
 import androidx.room3.RawQuery
 import androidx.room3.RoomRawQuery
 import androidx.room3.Transaction
+import com.metrolist.shared.db.EpisodeName
 import com.metrolist.shared.db.HistoryArtistCredit
 import com.metrolist.shared.db.HistoryBucket
 import com.metrolist.shared.db.HistoryCatalogNames
@@ -19,6 +20,7 @@ import com.metrolist.shared.db.HistorySongCount
 import com.metrolist.shared.db.HistoryStatGroup
 import com.metrolist.shared.db.HistorySyncRow
 import com.metrolist.shared.db.HistoryTotals
+import com.metrolist.shared.db.IS_EPISODE_SONG
 import com.metrolist.shared.db.LastPlay
 import com.metrolist.shared.db.LocalPlay
 import com.metrolist.shared.db.entities.Event
@@ -91,6 +93,12 @@ interface HistoryDao {
         """,
     )
     suspend fun excludedHistorySnapshotNames(): List<HistorySnapshotNames>
+
+    @Query(
+        "SELECT DISTINCT s.title AS title, a.name AS artist FROM song s JOIN song_artist_map m ON m.songId = s.id " +
+            "JOIN artist a ON a.id = m.artistId WHERE $IS_EPISODE_SONG",
+    )
+    suspend fun episodeNames(): List<EpisodeName>
 
     @Query(
         "SELECT m.songId, a.id, a.name, a.thumbnailUrl FROM song_artist_map m JOIN artist a ON a.id = m.artistId WHERE m.artistId IN (:ids) AND EXISTS (SELECT 1 FROM event e WHERE e.songId = m.songId AND e.timestamp BETWEEN :sinceMs AND :untilMs)",
