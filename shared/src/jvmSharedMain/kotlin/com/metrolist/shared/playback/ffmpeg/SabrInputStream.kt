@@ -81,6 +81,7 @@ class SabrInputStream(
     private var producerSuspended = false
     private var producerInitialPlayerTimeMs = 0L
     private var awaitingInitialMidSongProbe = false
+    private var gapRestartPosition: Long? = null
     private var startupDeadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(startupTimeoutMs)
 
     init {
@@ -259,7 +260,22 @@ class SabrInputStream(
                 } else {
                     startupDeadlineNanos
                 }
-            while (!closed && failure == null && availableEnd == null && (!completed || canRestartInitialMidSongProbe())) {
+
+            // A producer that started mid-song finishes without the bytes before its start, which a repeated song reads next.
+            fun canFillGap(): Boolean =
+                completed && !producerSuspended && gapRestartPosition != position &&
+                    (mediaSize != null || cachedRanges.any { it.first > position })
+
+            while (!closed && failure == null && availableEnd == null &&
+                (!completed || canRestartInitialMidSongProbe() || canFillGap())
+            ) {
+                if (canFillGap()) {
+                    gapRestartPosition = position
+                    startProducer(cachedChunkEndTimes[position] ?: 0L)
+                    readDeadlineNanos = System.nanoTime() + TimeUnit.MILLISECONDS.toNanos(readTimeoutMs)
+                    availableEnd = cachedEndAt(position)
+                    continue
+                }
                 if (canRestartInitialMidSongProbe()) {
                     // Sequential container probes past the init segment need bytes before a nonzero startup offset.
                     startProducer(0L)
