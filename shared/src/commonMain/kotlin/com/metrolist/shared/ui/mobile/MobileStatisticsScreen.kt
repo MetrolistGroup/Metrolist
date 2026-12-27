@@ -22,6 +22,7 @@ import com.metrolist.shared.db.historySong
 import com.metrolist.shared.db.historyStatisticsSnapshot
 import com.metrolist.shared.db.isPlayable
 import com.metrolist.shared.db.mobileHistoryStatisticsSnapshot
+import com.metrolist.shared.db.rankedByListeningTime
 import com.metrolist.shared.db.statisticsSongs
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.share
@@ -81,12 +82,12 @@ internal fun MobileStatisticsScreen(
                 val lastFm = LastFmHistoryCache.listens(range.first, range.second)
                 if (lastFm.isNotEmpty()) {
                     val merged = database.historyStatisticsSnapshot(range.first, range.second, catalogArtistIds = true, lastFm = lastFm)
-                    // Keep the mobile ranking basis (listening time); stable sorting leaves play-count order for ties.
+                    // Keep the mobile ranking basis (listening time).
                     snapshot =
                         merged.copy(
-                            songs = merged.songs.sortedByDescending { it.playTimeMs },
-                            artists = merged.artists.sortedByDescending { it.playTimeMs },
-                            albums = merged.albums.sortedByDescending { it.playTimeMs },
+                            songs = merged.songs.rankedByListeningTime(),
+                            artists = merged.artists.rankedByListeningTime(),
+                            albums = merged.albums.rankedByListeningTime(),
                         )
                 }
             } catch (error: CancellationException) {
