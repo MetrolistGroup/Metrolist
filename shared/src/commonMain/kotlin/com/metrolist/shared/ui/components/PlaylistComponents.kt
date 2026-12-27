@@ -220,13 +220,20 @@ private fun PlaylistTitleAndDescription(
                 ) + fadeOut(MaterialTheme.motionScheme.fastEffectsSpec()),
         ) {
             Column {
-                Spacer(Modifier.height(8.dp))
-                PointerSelectionContainer(modifier = Modifier.retainPlaybackKeyFocus()) {
-                    Text(
-                        description.orEmpty(),
-                        style = MaterialTheme.typography.bodyMedium,
-                        color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    )
+                Spacer(Modifier.height(12.dp))
+                Surface(
+                    modifier = Modifier.fillMaxWidth(),
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHighest,
+                ) {
+                    PointerSelectionContainer(modifier = Modifier.retainPlaybackKeyFocus()) {
+                        Text(
+                            description.orEmpty(),
+                            modifier = Modifier.padding(12.dp),
+                            style = MaterialTheme.typography.bodyLarge,
+                            color = MaterialTheme.colorScheme.onSurface,
+                        )
+                    }
                 }
             }
         }
