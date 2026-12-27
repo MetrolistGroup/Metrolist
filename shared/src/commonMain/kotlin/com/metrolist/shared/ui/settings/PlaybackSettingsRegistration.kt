@@ -24,6 +24,7 @@ import com.metrolist.shared.settings.KeepScreenOnMode
 import com.metrolist.shared.settings.LoudnessLevel
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.ui.components.mixingTitle
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.utils.formatPlaybackPitch
 import com.metrolist.shared.utils.formatPlaybackSpeed
@@ -267,16 +268,6 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     description = stringResource(Res.string.settings_equalizer_overview),
                 )
             }
-            // Desktop networks are never reported as mobile data.
-            if (Automix.isSupported && host.platform != SettingsPlatform.DESKTOP) {
-                switch(
-                    id = "automixMobileData",
-                    title = stringResource(Res.string.automix_mobile_data),
-                    checked = settings.automixMobileData,
-                ) {
-                    if (it) confirmAutomixMobileData = true else settings.automixMobileData = false
-                }
-            }
             switch(
                 id = "crossfadeEnabled",
                 title = stringResource(Res.string.crossfade),
@@ -421,6 +412,32 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                     host.onSettingChanged(SettingsChangeEffect.AUTO_DOWNLOAD_PLAYLIST_ADDITIONS, enabled)
                 } else {
                     settings.autoDownloadPlaylistAdditions = enabled
+                }
+            }
+        }
+        if (Automix.isSupported) {
+            group("mix", mixingTitle()) {
+                info("mixAbout", stringResource(Res.string.settings_mix_about), stringResource(Res.string.settings_mix_about_desc))
+                info("mixTurnOn", stringResource(Res.string.settings_mix_turn_on), stringResource(Res.string.settings_mix_turn_on_desc))
+                info(
+                    "mixEdit",
+                    stringResource(Res.string.settings_mix_edit),
+                    stringResource(
+                        Res.string.settings_mix_edit_desc,
+                        stringResource(Res.string.mixing_transition_auto),
+                        stringResource(Res.string.mixing_transition_custom),
+                    ),
+                )
+                info("mixSkipped", stringResource(Res.string.settings_mix_skipped), stringResource(Res.string.settings_mix_skipped_desc))
+                // Desktop networks are never reported as mobile data.
+                if (host.platform != SettingsPlatform.DESKTOP) {
+                    switch(
+                        id = "automixMobileData",
+                        title = stringResource(Res.string.automix_mobile_data),
+                        checked = settings.automixMobileData,
+                    ) {
+                        if (it) confirmAutomixMobileData = true else settings.automixMobileData = false
+                    }
                 }
             }
         }
