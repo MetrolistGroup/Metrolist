@@ -38,7 +38,7 @@ internal object LinuxPortalStartup {
     // Nothing owns this name, so the bus answers a redirected call with an error at once.
     private const val UNOWNED_NAME = "com.metrolist.desktop.UnusedPortalProxy"
 
-    private fun interface MessageFilter : Callback {
+    private interface MessageFilter : Callback {
         fun invoke(
             connection: Pointer,
             message: Pointer,
@@ -89,16 +89,22 @@ internal object LinuxPortalStartup {
 
     private val gio: Gio by lazy { Native.load("gio-2.0", Gio::class.java) }
 
-    // GDBus can still call the filter while it is being removed, so the callback must stay reachable.
-    private val filter =
-        MessageFilter { _, message, incoming, _ ->
-            if (incoming != 0 || !isGtkInhibitProxyCall(message)) return@MessageFilter message
+    // An object, because GDBus can still call the filter while it is being removed and JNA only keeps a weak reference.
+    private object GtkInhibitFilter : MessageFilter {
+        override fun invoke(
+            connection: Pointer,
+            message: Pointer,
+            incoming: Int,
+            userData: Pointer?,
+        ): Pointer {
+            if (incoming != 0 || !isGtkInhibitProxyCall(message)) return message
             // Sent messages are locked, so GDBus only accepts a changed copy.
-            val copy = gio.g_dbus_message_copy(message, null) ?: return@MessageFilter message
+            val copy = gio.g_dbus_message_copy(message, null) ?: return message
             gio.g_dbus_message_set_destination(copy, UNOWNED_NAME)
             gio.g_object_unref(message)
-            copy
+            return copy
         }
+    }
 
     /** Skiko asks the portal for the color scheme on every resource lookup, but no bundled resource depends on it. */
     fun useLocalResourceEnvironment() {
@@ -122,7 +128,7 @@ internal object LinuxPortalStartup {
      */
     fun withoutGtkInhibitProxy(startGtk: (gtkStarted: () -> Unit) -> Unit) {
         val connection = runCatchingNative { gio.g_bus_get_sync(SESSION_BUS, null, null) } ?: return startGtk {}
-        val id = runCatchingNative { gio.g_dbus_connection_add_filter(connection, filter, null, null) } ?: 0
+        val id = runCatchingNative { gio.g_dbus_connection_add_filter(connection, GtkInhibitFilter, null, null) } ?: 0
         startGtk { if (id != 0) gio.g_dbus_connection_remove_filter(connection, id) }
     }
 

@@ -237,14 +237,11 @@
       "allDeclaredConstructors": true
     },
     {
-      "type": {
-        "lambda": {
-          "declaringClass": "com.metrolist.desktop.utils.LinuxPortalStartup",
-          "interfaces": [
-            "com.metrolist.desktop.utils.LinuxPortalStartup$MessageFilter"
-          ]
-        }
-      }
+      "type": "com.metrolist.desktop.utils.LinuxPortalStartup$GtkInhibitFilter",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
     },
     {
       "type": "com.metrolist.desktop.utils.WaylandScale$Gtk",
