@@ -172,6 +172,14 @@ internal fun SettingsUiRegistryBuilder.registerAppearanceSettings(host: SharedSe
                 description = stringResource(Res.string.settings_palette_style_summary),
                 enabled = !matugenActive,
             ) { settings.themePaletteStyle = ThemePaletteStyle.valueOf(it) }
+            if (SettingsPageId.LIQUID_GLASS in host.availablePages) {
+                navigation(
+                    id = "liquidGlassStudio",
+                    title = stringResource(Res.string.glass_studio_title),
+                    destination = SettingsPageId.LIQUID_GLASS,
+                    description = stringResource(Res.string.glass_studio_summary),
+                )
+            }
             if (SettingsPageId.FONTS in host.availablePages) {
                 navigation(
                     id = "fonts",

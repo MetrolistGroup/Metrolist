@@ -66,7 +66,7 @@ internal actual fun defaultMinimizeToTrayOnClose(): Boolean = OsUtil.isMac
 
 internal actual fun isDesktopMac(): Boolean = OsUtil.isMac
 
-internal actual fun defaultAppIconKey(): String = "ORIGINAL"
+internal actual fun defaultAppIconKey(): String = "AMP_OBSIDIAN_PRISM"
 
 private val secretKeys =
     setOf(

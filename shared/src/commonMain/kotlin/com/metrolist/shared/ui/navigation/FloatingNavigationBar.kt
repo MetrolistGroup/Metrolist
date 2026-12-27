@@ -47,11 +47,15 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.components.focusOutline
+import com.metrolist.shared.ui.theme.LiquidGlassBackdropLayer
 import com.metrolist.shared.ui.theme.LiquidGlassMotion
 import com.metrolist.shared.ui.theme.LiquidGlassTokens
 import com.metrolist.shared.ui.theme.LiquidGlassVariant
+import com.metrolist.shared.ui.theme.LocalLiquidGlassConfig
 import com.metrolist.shared.ui.theme.liquidGlassPress
 import com.metrolist.shared.ui.theme.liquidGlassRim
+import com.metrolist.shared.ui.theme.liquidGlassRippleTrigger
+import com.metrolist.shared.ui.theme.rememberLiquidGlassRippleState
 
 val LocalFloatingNavBar = compositionLocalOf { false }
 
@@ -100,13 +104,21 @@ private fun <T> FloatingNavigationBar(
     val separateItem = items.firstOrNull { it.key == separateKey }
     val scheme = MaterialTheme.colorScheme
     val darkBackdrop = LiquidGlassTokens.isDark(scheme)
+    val glassConfig = LocalLiquidGlassConfig.current
+    val useGlass = glassConfig.enabled && glassConfig.scopeNavMiniPlayer
+    val pillRipple = rememberLiquidGlassRippleState()
+    val searchRipple = rememberLiquidGlassRippleState()
     val glassContainer =
-        LiquidGlassTokens.containerColor(
-            colorScheme = scheme,
-            variant = LiquidGlassVariant.REGULAR,
-            darkBackdrop = darkBackdrop,
-            accentTint = scheme.primary,
-        )
+        if (useGlass) {
+            Color.Transparent
+        } else {
+            LiquidGlassTokens.containerColor(
+                colorScheme = scheme,
+                variant = LiquidGlassVariant.REGULAR,
+                darkBackdrop = darkBackdrop,
+                accentTint = scheme.primary,
+            )
+        }
 
     Row(
         modifier =
@@ -122,13 +134,15 @@ private fun <T> FloatingNavigationBar(
                 Modifier
                     .wrapContentWidth()
                     .height(FloatingBarHeight)
+                    .liquidGlassRippleTrigger(pillRipple, enabled = useGlass && glassConfig.waveRippleEnabled)
                     .liquidGlassRim(
                         shape = CircleShape,
                         darkBackdrop = darkBackdrop,
                         variant = LiquidGlassVariant.REGULAR,
                         accentTint = scheme.primary,
-                        borderWidth = 1.dp,
-                        intensity = 1.05f,
+                        borderWidth = if (useGlass) 0.9.dp else 1.dp,
+                        intensity = if (useGlass) (glassConfig.specularIntensity * 1.15f).coerceIn(0.2f, 1.35f) else 1.05f,
+                        drawInnerSheen = !useGlass,
                         drawOuterContrastHairline = true,
                     ),
             shape = CircleShape,
@@ -136,19 +150,33 @@ private fun <T> FloatingNavigationBar(
             contentColor = scheme.onSurface,
             shadowElevation = FloatingBarShadow,
         ) {
-            Row(
-                modifier = Modifier.wrapContentWidth().padding(horizontal = 8.dp),
-                horizontalArrangement = Arrangement.spacedBy(4.dp),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                pillItems.forEach { item ->
-                    FloatingNavigationItem(
-                        item = item,
-                        selected = item.key == selectedKey,
+            Box(contentAlignment = Alignment.Center) {
+                if (useGlass) {
+                    LiquidGlassBackdropLayer(
+                        shape = CircleShape,
+                        cornerRadius = FloatingBarHeight / 2,
                         darkBackdrop = darkBackdrop,
-                        onClick = { onSelect(item.key) },
-                        modifier = itemModifier(item.key),
+                        tintColor = scheme.primary,
+                        rippleState = pillRipple,
+                        scopeEnabled = glassConfig.scopeNavMiniPlayer,
+                        enableShimmer = true,
+                        modifier = Modifier.matchParentSize(),
                     )
+                }
+                Row(
+                    modifier = Modifier.wrapContentWidth().padding(horizontal = 8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                ) {
+                    pillItems.forEach { item ->
+                        FloatingNavigationItem(
+                            item = item,
+                            selected = item.key == selectedKey,
+                            darkBackdrop = darkBackdrop,
+                            onClick = { onSelect(item.key) },
+                            modifier = itemModifier(item.key),
+                        )
+                    }
                 }
             }
         }
@@ -156,13 +184,17 @@ private fun <T> FloatingNavigationBar(
         if (separateItem != null) {
             val selected = separateItem.key == selectedKey
             val targetContainer =
-                LiquidGlassTokens.containerColor(
-                    colorScheme = scheme,
-                    variant = LiquidGlassVariant.REGULAR,
-                    selected = selected,
-                    darkBackdrop = darkBackdrop,
-                    accentTint = scheme.primary,
-                )
+                if (useGlass && !selected) {
+                    Color.Transparent
+                } else {
+                    LiquidGlassTokens.containerColor(
+                        colorScheme = scheme,
+                        variant = LiquidGlassVariant.REGULAR,
+                        selected = selected,
+                        darkBackdrop = darkBackdrop,
+                        accentTint = scheme.primary,
+                    )
+                }
             val container by animateColorAsState(
                 targetContainer,
                 animationSpec = MaterialTheme.motionScheme.fastEffectsSpec(),
@@ -178,6 +210,7 @@ private fun <T> FloatingNavigationBar(
                 modifier =
                     Modifier
                         .size(FloatingBarHeight)
+                        .liquidGlassRippleTrigger(searchRipple, enabled = useGlass && glassConfig.waveRippleEnabled)
                         .liquidGlassPress(
                             shape = CircleShape,
                             darkBackdrop = darkBackdrop,
@@ -188,8 +221,9 @@ private fun <T> FloatingNavigationBar(
                             darkBackdrop = darkBackdrop,
                             variant = LiquidGlassVariant.REGULAR,
                             accentTint = scheme.primary,
-                            borderWidth = 1.dp,
+                            borderWidth = 0.95.dp,
                             intensity = if (selected) 1.25f else 1.05f,
+                            drawInnerSheen = !useGlass,
                             drawOuterContrastHairline = true,
                         ).then(itemModifier(separateItem.key)),
                 shape = CircleShape,
@@ -198,6 +232,18 @@ private fun <T> FloatingNavigationBar(
                 shadowElevation = FloatingBarShadow,
             ) {
                 Box(contentAlignment = Alignment.Center, modifier = Modifier.fillMaxSize()) {
+                    if (useGlass) {
+                        LiquidGlassBackdropLayer(
+                            shape = CircleShape,
+                            cornerRadius = FloatingBarHeight / 2,
+                            darkBackdrop = darkBackdrop,
+                            tintColor = if (selected) scheme.primary else scheme.surfaceTint,
+                            rippleState = searchRipple,
+                            scopeEnabled = glassConfig.scopeNavMiniPlayer,
+                            enableShimmer = true,
+                            modifier = Modifier.matchParentSize(),
+                        )
+                    }
                     Icon(
                         imageVector = if (selected) separateItem.selectedIcon else separateItem.icon,
                         contentDescription = separateItem.label,

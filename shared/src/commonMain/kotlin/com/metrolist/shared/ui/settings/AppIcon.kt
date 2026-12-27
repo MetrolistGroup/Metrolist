@@ -1,6 +1,10 @@
 package com.metrolist.shared.ui.settings
 
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.app_icon_amp_aurora_glass
+import com.metrolist.shared.generated.resources.app_icon_amp_crystal_light
+import com.metrolist.shared.generated.resources.app_icon_amp_minimal_mono
+import com.metrolist.shared.generated.resources.app_icon_amp_obsidian_prism
 import com.metrolist.shared.generated.resources.app_icon_aurum_dark
 import com.metrolist.shared.generated.resources.app_icon_aurum_light
 import com.metrolist.shared.generated.resources.app_icon_christmas
@@ -44,6 +48,10 @@ enum class AppIcon(
     val label: StringResource,
     val isPalestineVariant: Boolean = false,
 ) {
+    AMP_OBSIDIAN_PRISM(Res.string.app_icon_amp_obsidian_prism),
+    AMP_CRYSTAL_LIGHT(Res.string.app_icon_amp_crystal_light),
+    AMP_AURORA_GLASS(Res.string.app_icon_amp_aurora_glass),
+    AMP_MINIMAL_MONO(Res.string.app_icon_amp_minimal_mono),
     ORIGINAL(Res.string.app_icon_original),
     PALESTINE(Res.string.app_icon_palestine),
     PALESTINE_KEFFIYEH_SOFT(Res.string.app_icon_palestine_keffiyeh_soft, isPalestineVariant = true),
@@ -86,11 +94,11 @@ enum class AppIcon(
          * The alias AndroidManifest.xml ships enabled. IconUtils needs it to tell an alias nobody
          * touched apart from one the user disabled, so keep it in step with the manifest flags.
          */
-        val MANIFEST_DEFAULT = CHRISTMAS
+        val MANIFEST_DEFAULT = AMP_OBSIDIAN_PRISM
 
-        /** The icon Settings and the picker start on; seasonal, see isSeasonalIconDefault(). */
+        /** The icon Settings and the picker start on. */
         val DEFAULT: AppIcon
-            get() = entries.firstOrNull { it.name == defaultAppIconKey() } ?: ORIGINAL
+            get() = entries.firstOrNull { it.name == defaultAppIconKey() } ?: AMP_OBSIDIAN_PRISM
 
         fun fromPreference(value: String): AppIcon = entries.firstOrNull { it.name == value } ?: DEFAULT
 

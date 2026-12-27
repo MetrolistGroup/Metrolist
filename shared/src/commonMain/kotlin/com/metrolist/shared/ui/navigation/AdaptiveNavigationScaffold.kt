@@ -91,6 +91,13 @@ import com.metrolist.shared.generated.resources.drag_to_reorder_x
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.LiquidGlassTokens
+import com.metrolist.shared.ui.theme.LiquidGlassVariant
+import com.metrolist.shared.ui.theme.LocalLiquidGlassBackdrop
+import com.metrolist.shared.ui.theme.LocalLiquidGlassConfig
+import com.metrolist.shared.ui.theme.liquidGlassBackdropSource
+import com.metrolist.shared.ui.theme.liquidGlassPress
+import com.metrolist.shared.ui.theme.liquidGlassRim
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
@@ -380,13 +387,34 @@ fun <T> AdaptiveNavigationScaffold(
                 )
             }
             Column(Modifier.weight(1f).fillMaxHeight()) {
+                val glassConfig = LocalLiquidGlassConfig.current
+                val glassBackdrop = LocalLiquidGlassBackdrop.current
+                val captureBackdrop =
+                    glassBackdrop != null &&
+                        glassConfig.enabled &&
+                        (glassConfig.scopeNavMiniPlayer || glassConfig.scopeTopSearch)
                 Box(
                     Modifier
                         .weight(1f)
                         .fillMaxWidth()
                         .then(if (desktopRail) Modifier.background(MaterialTheme.colorScheme.surfaceContainer) else Modifier),
                 ) {
-                    Box(Modifier.fillMaxSize().then(if (floatingBar || slimBar) Modifier.clipToBounds() else Modifier)) {
+                    Box(
+                        Modifier
+                            .fillMaxSize()
+                            .then(if (floatingBar || slimBar) Modifier.clipToBounds() else Modifier)
+                            .then(
+                                if (captureBackdrop) {
+                                    Modifier.liquidGlassBackdropSource(
+                                        state = glassBackdrop,
+                                        enabled = true,
+                                        backdropColor = containerColor,
+                                    )
+                                } else {
+                                    Modifier
+                                },
+                            ),
+                    ) {
                         // Custom navigation layouts use the same content color as a Material surface.
                         CompositionLocalProvider(LocalContentColor provides MaterialTheme.colorScheme.onSurface, content = content)
                     }
@@ -640,41 +668,88 @@ private fun <T> SlimNavigationBarContent(
     itemModifier: @Composable (T) -> Modifier,
     isCompact: Boolean,
 ) {
-    ShortNavigationBar(
+    val scheme = MaterialTheme.colorScheme
+    val darkBackdrop = LiquidGlassTokens.isDark(scheme)
+    val glassConfig = LocalLiquidGlassConfig.current
+    val useGlass = glassConfig.enabled && glassConfig.scopeNavMiniPlayer
+    val barColor =
+        if (useGlass) {
+            LiquidGlassTokens.containerColor(
+                colorScheme = scheme,
+                variant = LiquidGlassVariant.REGULAR,
+                darkBackdrop = darkBackdrop,
+                accentTint = scheme.primary,
+                opacity = (glassConfig.opacity * 1.05f).coerceIn(0.45f, 0.90f),
+            )
+        } else {
+            containerColor
+        }
+    val rimColor =
+        if (darkBackdrop) {
+            Color.White.copy(alpha = (0.20f * glassConfig.specularIntensity).coerceIn(0.06f, 0.36f))
+        } else {
+            Color.White.copy(alpha = (0.82f * glassConfig.specularIntensity).coerceIn(0.35f, 0.95f))
+        }
+    Column(
         modifier =
             Modifier
-                .background(containerColor)
-                .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets)
-                .height(56.dp),
-        containerColor = containerColor,
-        windowInsets = WindowInsets(0),
-        arrangement =
-            if (isCompact) {
-                ShortNavigationBarArrangement.EqualWeight
-            } else {
-                ShortNavigationBarArrangement.Centered
-            },
+                .background(barColor)
+                .windowInsetsPadding(ShortNavigationBarDefaults.windowInsets),
     ) {
-        items.forEach { item ->
-            val selected = item.key == selectedKey
-            ShortNavigationBarItem(
-                selected = selected,
-                onClick = { onSelect(item.key) },
-                icon = {
-                    Icon(
-                        imageVector = if (selected) item.selectedIcon else item.icon,
-                        contentDescription = item.label,
-                    )
-                },
-                label = null,
-                iconPosition =
-                    if (isCompact) {
-                        NavigationItemIconPosition.Top
-                    } else {
-                        NavigationItemIconPosition.Start
-                    },
-                modifier = itemModifier(item.key),
+        if (useGlass) {
+            Spacer(
+                modifier =
+                    Modifier
+                        .fillMaxWidth()
+                        .height(0.75.dp)
+                        .background(rimColor),
             )
+        }
+        ShortNavigationBar(
+            modifier = Modifier.height(56.dp),
+            containerColor = Color.Transparent,
+            windowInsets = WindowInsets(0),
+            arrangement =
+                if (isCompact) {
+                    ShortNavigationBarArrangement.EqualWeight
+                } else {
+                    ShortNavigationBarArrangement.Centered
+                },
+        ) {
+            items.forEach { item ->
+                val selected = item.key == selectedKey
+                ShortNavigationBarItem(
+                    selected = selected,
+                    onClick = { onSelect(item.key) },
+                    icon = {
+                        Icon(
+                            imageVector = if (selected) item.selectedIcon else item.icon,
+                            contentDescription = item.label,
+                        )
+                    },
+                    label = null,
+                    iconPosition =
+                        if (isCompact) {
+                            NavigationItemIconPosition.Top
+                        } else {
+                            NavigationItemIconPosition.Start
+                        },
+                    modifier =
+                        itemModifier(item.key).then(
+                            if (useGlass) {
+                                Modifier.liquidGlassPress(
+                                    shape = MaterialTheme.shapes.large,
+                                    darkBackdrop = darkBackdrop,
+                                    glowColor = if (selected) scheme.primary else Color.White,
+                                    pressedScale = 0.92f,
+                                    glowAlpha = 0.20f,
+                                )
+                            } else {
+                                Modifier
+                            },
+                        ),
+                )
+            }
         }
     }
 }

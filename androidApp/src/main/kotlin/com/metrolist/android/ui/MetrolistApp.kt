@@ -353,6 +353,12 @@ import com.metrolist.shared.ui.navigation.LocalUseDesktopUi
 import com.metrolist.shared.ui.navigation.NavSharedTransitionLayout
 import com.metrolist.shared.ui.navigation.NavigationDestination
 import com.metrolist.shared.ui.navigation.Navigator
+import com.metrolist.shared.ui.theme.LocalLiquidGlassBackdrop
+import com.metrolist.shared.ui.theme.LocalLiquidGlassConfig
+import com.metrolist.shared.ui.theme.LocalLiquidGlassTilt
+import com.metrolist.shared.ui.theme.currentLiquidGlassConfig
+import com.metrolist.shared.ui.theme.rememberLiquidGlassBackdrop
+import com.metrolist.shared.ui.theme.rememberLiquidGlassTilt
 import com.metrolist.shared.ui.navigation.Screen
 import com.metrolist.shared.ui.navigation.currentAdaptiveLayout
 import com.metrolist.shared.ui.navigation.isNavigationBar
@@ -485,6 +491,17 @@ fun MetrolistApp(
         themeColorFromArtwork = artworkSeedColor != null,
         pureBlack = pureBlack,
     ) {
+        val glassConfig = Settings.shared.currentLiquidGlassConfig()
+        val glassTilt by rememberLiquidGlassTilt(
+            enabled = glassConfig.enabled && glassConfig.gyroTiltEnabled,
+            sensitivity = glassConfig.gyroSensitivity,
+        )
+        val glassBackdrop = rememberLiquidGlassBackdrop()
+        CompositionLocalProvider(
+            LocalLiquidGlassConfig provides glassConfig,
+            LocalLiquidGlassTilt provides glassTilt,
+            LocalLiquidGlassBackdrop provides glassBackdrop,
+        ) {
         val appBackground = if (pureBlack) Color.Black else MaterialTheme.colorScheme.surface
         val horizontalSystemBars = WindowInsets.navigationBars.union(WindowInsets.displayCutout)
         val playerBackgroundOpaque = MaterialTheme.colorScheme.surfaceContainer.alpha == 1f
@@ -2129,6 +2146,7 @@ fun MetrolistApp(
                     }
                 }
             }
+        }
         }
     }
 }

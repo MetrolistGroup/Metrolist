@@ -32,6 +32,7 @@ enum class SettingsPlatform {
 enum class SettingsPageId {
     APPEARANCE,
     APPEARANCE_NAVIGATION,
+    LIQUID_GLASS,
     PLAYER,
     PLAYER_QUEUE,
     CONTENT,
@@ -145,6 +146,7 @@ data class SharedSettingsHost(
     val refreshablePages: Set<SettingsPageId> = emptySet(),
     val onPageRefresh: (SettingsPageId) -> Unit = {},
     val rememberMetroEqProfilePicker: (@Composable (onPicked: (fileName: String, content: String) -> Unit) -> () -> Unit)? = null,
+    val rememberCustomPlayerBackgroundPicker: (@Composable () -> (() -> Unit))? = null,
 )
 
 enum class SettingsControl {

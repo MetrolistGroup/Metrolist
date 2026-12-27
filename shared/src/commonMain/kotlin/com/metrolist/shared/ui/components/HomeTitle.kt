@@ -80,20 +80,7 @@ private fun today(): LocalDate =
         .date
 
 @Composable
-private fun rememberHolidaySeason(): HolidaySeason? {
-    var date by remember { mutableStateOf(today()) }
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(lifecycle) {
-        lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
-            while (true) {
-                date = today()
-                val midnight = date.plus(1, DateTimeUnit.DAY).atStartOfDayIn(TimeZoneContext.System.currentTimeZone())
-                delay(midnight - Clock.System.now())
-            }
-        }
-    }
-    return holidaySeason(date)
-}
+private fun rememberHolidaySeason(): HolidaySeason? = null
 
 /**
  * The logo followed by the app name. The logo wears a hat in December and gets fireworks around New Year.

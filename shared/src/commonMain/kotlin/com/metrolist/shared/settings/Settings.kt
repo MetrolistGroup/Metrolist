@@ -76,6 +76,10 @@ import com.metrolist.shared.constants.CastEnabledKey
 import com.metrolist.shared.constants.CastVolumeStepKey
 import com.metrolist.shared.constants.ClassicRecommendationsKey
 import com.metrolist.shared.constants.CollectionCoversKey
+import com.metrolist.shared.constants.CustomPlayerBackgroundBlurDpKey
+import com.metrolist.shared.constants.CustomPlayerBackgroundDimKey
+import com.metrolist.shared.constants.CustomPlayerBackgroundParallaxKey
+import com.metrolist.shared.constants.CustomPlayerBackgroundPathKey
 import com.metrolist.shared.constants.DatabaseLikesRecoveryVersionKey
 import com.metrolist.shared.constants.DefaultOpenTabKey
 import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
@@ -150,6 +154,39 @@ import com.metrolist.shared.constants.LikedSongsCustomOrdersJsonKey
 import com.metrolist.shared.constants.LikedSongsOrderAccountKey
 import com.metrolist.shared.constants.LikedSongsOrderCustomizedKey
 import com.metrolist.shared.constants.LikedSongsRecencyJsonKey
+import com.metrolist.shared.constants.LiquidGlassBevelProfileKey
+import com.metrolist.shared.constants.LiquidGlassBevelWidthDpKey
+import com.metrolist.shared.constants.LiquidGlassBlurDpKey
+import com.metrolist.shared.constants.LiquidGlassCausticDepthKey
+import com.metrolist.shared.constants.LiquidGlassDispersionKey
+import com.metrolist.shared.constants.LiquidGlassEnabledKey
+import com.metrolist.shared.constants.LiquidGlassFresnelGlowKey
+import com.metrolist.shared.constants.LiquidGlassGrainKey
+import com.metrolist.shared.constants.LiquidGlassGyroSensitivityKey
+import com.metrolist.shared.constants.LiquidGlassGyroTiltEnabledKey
+import com.metrolist.shared.constants.LiquidGlassIdleShimmerEnabledKey
+import com.metrolist.shared.constants.LiquidGlassIorKey
+import com.metrolist.shared.constants.LiquidGlassLightAngleDegKey
+import com.metrolist.shared.constants.LiquidGlassLightBackingKey
+import com.metrolist.shared.constants.LiquidGlassOpacityKey
+import com.metrolist.shared.constants.LiquidGlassPresetKey
+import com.metrolist.shared.constants.LiquidGlassPressBounceKey
+import com.metrolist.shared.constants.LiquidGlassQualityKey
+import com.metrolist.shared.constants.LiquidGlassRefractionStrengthKey
+import com.metrolist.shared.constants.LiquidGlassScopeCardsSettingsKey
+import com.metrolist.shared.constants.LiquidGlassScopeDialogsSheetsKey
+import com.metrolist.shared.constants.LiquidGlassScopeNavMiniPlayerKey
+import com.metrolist.shared.constants.LiquidGlassScopePlayerKey
+import com.metrolist.shared.constants.LiquidGlassScopeTopSearchKey
+import com.metrolist.shared.constants.LiquidGlassScrollAttenuationKey
+import com.metrolist.shared.constants.LiquidGlassShimmerIntensityKey
+import com.metrolist.shared.constants.LiquidGlassSpecularIntensityKey
+import com.metrolist.shared.constants.LiquidGlassSpecularSharpnessKey
+import com.metrolist.shared.constants.LiquidGlassTintStrengthKey
+import com.metrolist.shared.constants.LiquidGlassVibrancyKey
+import com.metrolist.shared.constants.LiquidGlassWaveRippleEnabledKey
+import com.metrolist.shared.constants.LiquidGlassWaveSpeedKey
+import com.metrolist.shared.constants.LiquidGlassWaveStrengthKey
 import com.metrolist.shared.constants.ListenBrainzApiUrlKey
 import com.metrolist.shared.constants.ListenTogetherEnabledKey
 import com.metrolist.shared.constants.ListenTogetherServerMetadataKey
@@ -273,6 +310,10 @@ import com.metrolist.shared.model.PlaylistSongSort
 import com.metrolist.shared.model.SortDirection
 import com.metrolist.shared.playback.SleepTimerDefaults
 import com.metrolist.shared.remoteapi.DEFAULT_REMOTE_API_PORT
+import com.metrolist.shared.ui.theme.LiquidGlassBevelProfile
+import com.metrolist.shared.ui.theme.LiquidGlassLightBacking
+import com.metrolist.shared.ui.theme.LiquidGlassPreset
+import com.metrolist.shared.ui.theme.LiquidGlassQuality
 import com.metrolist.shared.update.ReleaseVersion
 import com.metrolist.shared.youtube.playback.PlaybackNetworkState
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
@@ -512,6 +553,47 @@ class Settings(
     var floatingTopBar by preference(FloatingTopBarKey, false)
     var floatingSearch by preference(false)
     var voiceSearchEnabled by preference(VoiceSearchEnabledKey, true)
+
+    // UI & Glass Studio preferences (portable & included in backups)
+    var liquidGlassEnabled by preference(LiquidGlassEnabledKey, true)
+    var liquidGlassPreset by preference(LiquidGlassPresetKey, LiquidGlassPreset.APPLE_DEFAULT)
+    var liquidGlassQuality by preference(LiquidGlassQualityKey, LiquidGlassQuality.BALANCED)
+    var liquidGlassLightBacking by preference(LiquidGlassLightBackingKey, LiquidGlassLightBacking.AUTO)
+    var liquidGlassOpacity by preference(LiquidGlassOpacityKey, 0.42f)
+    var liquidGlassBlurDp by preference(LiquidGlassBlurDpKey, 18f)
+    var liquidGlassVibrancy by preference(LiquidGlassVibrancyKey, 1.28f)
+    var liquidGlassTintStrength by preference(LiquidGlassTintStrengthKey, 0.16f)
+    var liquidGlassGrain by preference(LiquidGlassGrainKey, 0.18f)
+    var liquidGlassRefractionStrength by preference(LiquidGlassRefractionStrengthKey, 0.68f)
+    var liquidGlassIor by preference(LiquidGlassIorKey, 1.45f)
+    var liquidGlassBevelWidthDp by preference(LiquidGlassBevelWidthDpKey, 18f)
+    var liquidGlassBevelProfile by preference(LiquidGlassBevelProfileKey, LiquidGlassBevelProfile.SQUIRCLE)
+    var liquidGlassDispersion by preference(LiquidGlassDispersionKey, 0.22f)
+    var liquidGlassSpecularIntensity by preference(LiquidGlassSpecularIntensityKey, 0.78f)
+    var liquidGlassSpecularSharpness by preference(LiquidGlassSpecularSharpnessKey, 28f)
+    var liquidGlassLightAngleDeg by preference(LiquidGlassLightAngleDegKey, 315f)
+    var liquidGlassGyroTiltEnabled by preference(LiquidGlassGyroTiltEnabledKey, true)
+    var liquidGlassGyroSensitivity by preference(LiquidGlassGyroSensitivityKey, 0.65f)
+    var liquidGlassFresnelGlow by preference(LiquidGlassFresnelGlowKey, 0.52f)
+    var liquidGlassCausticDepth by preference(LiquidGlassCausticDepthKey, 0.34f)
+    var liquidGlassWaveRippleEnabled by preference(LiquidGlassWaveRippleEnabledKey, true)
+    var liquidGlassWaveStrength by preference(LiquidGlassWaveStrengthKey, 0.55f)
+    var liquidGlassWaveSpeed by preference(LiquidGlassWaveSpeedKey, 0.65f)
+    var liquidGlassIdleShimmerEnabled by preference(LiquidGlassIdleShimmerEnabledKey, true)
+    var liquidGlassShimmerIntensity by preference(LiquidGlassShimmerIntensityKey, 0.28f)
+    var liquidGlassPressBounce by preference(LiquidGlassPressBounceKey, 0.62f)
+    var liquidGlassScrollAttenuation by preference(LiquidGlassScrollAttenuationKey, true)
+    var liquidGlassScopeNavMiniPlayer by preference(LiquidGlassScopeNavMiniPlayerKey, true)
+    var liquidGlassScopePlayer by preference(LiquidGlassScopePlayerKey, true)
+    var liquidGlassScopeTopSearch by preference(LiquidGlassScopeTopSearchKey, true)
+    var liquidGlassScopeCardsSettings by preference(LiquidGlassScopeCardsSettingsKey, true)
+    var liquidGlassScopeDialogsSheets by preference(LiquidGlassScopeDialogsSheetsKey, true)
+
+    // Custom player background photo
+    var customPlayerBackgroundPath by preference(CustomPlayerBackgroundPathKey, "")
+    var customPlayerBackgroundBlurDp by preference(CustomPlayerBackgroundBlurDpKey, 10f)
+    var customPlayerBackgroundDim by preference(CustomPlayerBackgroundDimKey, 0.32f)
+    var customPlayerBackgroundParallax by preference(CustomPlayerBackgroundParallaxKey, true)
 
     var playerCanvasEnabled by preference(false)
 

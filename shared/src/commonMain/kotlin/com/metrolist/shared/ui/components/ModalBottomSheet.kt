@@ -59,7 +59,11 @@ import com.metrolist.shared.generated.resources.expand
 import com.metrolist.shared.ui.navigation.LocalNavigationContainerState
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.LiquidGlassTokens
+import com.metrolist.shared.ui.theme.LiquidGlassVariant
+import com.metrolist.shared.ui.theme.LocalLiquidGlassConfig
 import com.metrolist.shared.ui.theme.currentAppearanceLocals
+import com.metrolist.shared.ui.theme.liquidGlassRim
 import com.metrolist.shared.ui.utils.mouseWheelScroll
 import kotlinx.coroutines.launch
 import org.jetbrains.compose.resources.stringResource
@@ -176,6 +180,15 @@ fun ModalBottomSheet(
                             contentWindowInsets().only(WindowInsetsSides.Top + WindowInsetsSides.Horizontal),
                         ),
                     content = {
+                        val glassConfig = LocalLiquidGlassConfig.current
+                        val darkBackdrop = LiquidGlassTokens.isDark(MaterialTheme.colorScheme)
+                        val useGlass = glassConfig.enabled && glassConfig.scopeDialogsSheets
+                        val effectiveContainer =
+                            if (useGlass) {
+                                containerColor.copy(alpha = (glassConfig.opacity * 1.15f).coerceIn(0.72f, 0.94f))
+                            } else {
+                                containerColor
+                            }
                         Surface(
                             modifier =
                                 modifier
@@ -184,6 +197,20 @@ fun ModalBottomSheet(
                                     }.widthIn(max = sheetMaxWidth)
                                     .fillMaxWidth()
                                     .then(
+                                        if (useGlass) {
+                                            Modifier.liquidGlassRim(
+                                                shape = shape,
+                                                darkBackdrop = darkBackdrop,
+                                                variant = LiquidGlassVariant.REGULAR,
+                                                accentTint = MaterialTheme.colorScheme.primary,
+                                                borderWidth = 0.75.dp,
+                                                intensity = (glassConfig.specularIntensity * 0.9f).coerceIn(0.2f, 1.1f),
+                                                drawInnerSheen = true,
+                                            )
+                                        } else {
+                                            Modifier
+                                        },
+                                    ).then(
                                         if (gesturesEnabled) {
                                             Modifier
                                                 .nestedScroll(nestedScrollConnection)
@@ -218,7 +245,7 @@ fun ModalBottomSheet(
                                         }
                                     },
                             shape = shape,
-                            color = containerColor,
+                            color = effectiveContainer,
                             contentColor = contentColor,
                             tonalElevation = tonalElevation,
                         ) {

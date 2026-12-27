@@ -8,6 +8,7 @@ import android.os.StatFs
 import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
@@ -118,6 +119,7 @@ import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import org.koin.compose.koinInject
 import org.koin.compose.viewmodel.koinViewModel
+import java.io.File
 import java.util.Locale
 import com.metrolist.shared.settings.Settings as SharedPreferences
 
@@ -347,6 +349,7 @@ fun SettingsScreen(
 
     val availablePages =
         buildSet {
+            add(SettingsPageId.LIQUID_GLASS)
             add(SettingsPageId.FONTS)
             add(SettingsPageId.PLAYER_STYLE)
             add(SettingsPageId.PLAYER_ARTWORK)
@@ -407,6 +410,38 @@ fun SettingsScreen(
                         )
                     },
                     rememberMetroEqProfilePicker = { onPicked -> rememberMetroEqProfilePicker(onPicked) },
+                    rememberCustomPlayerBackgroundPicker = {
+                        val scope = rememberCoroutineScope()
+                        val pickerLauncher =
+                            rememberLauncherForActivityResult(
+                                contract = ActivityResultContracts.PickVisualMedia(),
+                            ) { uri ->
+                                if (uri != null) {
+                                    scope.launch(Dispatchers.IO) {
+                                        val copiedPath: String? =
+                                            runCatching {
+                                                val target = File(context.filesDir, "player_custom_bg.jpg")
+                                                context.contentResolver.openInputStream(uri)?.use { input ->
+                                                    target.outputStream().use { output -> input.copyTo(output) }
+                                                }
+                                                if (target.exists() && target.length() > 0L) target.absolutePath else null
+                                            }.getOrNull()
+                                        if (copiedPath != null) {
+                                            withContext(Dispatchers.Main) {
+                                                SharedPreferences.shared.customPlayerBackgroundPath = copiedPath
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        remember(pickerLauncher) {
+                            {
+                                pickerLauncher.launch(
+                                    PickVisualMediaRequest(ActivityResultContracts.PickVisualMedia.ImageOnly),
+                                )
+                            }
+                        }
+                    },
                     onClose = onNavigateBack,
                     onOpenArtist = onNavigateToArtist,
                     homeSections = settingsHomeSections(homeState),

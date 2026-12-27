@@ -75,6 +75,7 @@ import androidx.compose.ui.unit.dp
 import com.metrolist.shared.ui.navigation.NavigationBackHandler
 import com.metrolist.shared.ui.player.LocalPlayerArtworkHandoff
 import com.metrolist.shared.ui.player.PlayerArtworkHandoff
+import com.metrolist.shared.ui.theme.LocalLiquidGlassConfig
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -215,6 +216,8 @@ fun BottomSheet(
     val motionScheme = MaterialTheme.motionScheme
     val motion = remember(motionScheme) { PlayerSheetMotion(motionScheme) }
     val expandedColor = MaterialTheme.colorScheme.surfaceContainer.copy(alpha = 1f)
+    val glassConfig = LocalLiquidGlassConfig.current
+    val glassCollapsed = glassConfig.enabled && glassConfig.scopeNavMiniPlayer
     val expandedAlpha = if (morphCollapsedContainer) motion::expandedAlpha else contentAlpha
     val miniPlayerAlpha = if (morphCollapsedContainer) motion::collapsedAlpha else collapsedContentAlpha
 
@@ -357,7 +360,14 @@ fun BottomSheet(
                             ).createOutline(size, layoutDirection, this)
                         }
                     if (morphCollapsedContainer) {
-                        val color = if (style != null) lerp(style.color.copy(alpha = 1f), expandedColor, progress) else expandedColor
+                        val color =
+                            if (style != null) {
+                                val collapsedColor = if (glassCollapsed) style.color else style.color.copy(alpha = 1f)
+                                val fillProgress = if (glassCollapsed) (progress * 1.8f).coerceIn(0f, 1f) else progress
+                                lerp(collapsedColor, expandedColor, fillProgress)
+                            } else {
+                                expandedColor
+                            }
                         drawOutline(outline, color)
                     }
                     // The graphicsLayer above already clips to this outline; clipping again doubles the path mask cost.

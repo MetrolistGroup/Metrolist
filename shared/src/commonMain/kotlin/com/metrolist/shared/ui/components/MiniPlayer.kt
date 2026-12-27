@@ -99,12 +99,16 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.design.expressive.components.ExpressiveMiniPlayer
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.LiquidGlassBackdropLayer
 import com.metrolist.shared.ui.theme.LiquidGlassTokens
 import com.metrolist.shared.ui.theme.LiquidGlassVariant
+import com.metrolist.shared.ui.theme.LocalLiquidGlassConfig
 import com.metrolist.shared.ui.theme.getGradientColors
 import com.metrolist.shared.ui.theme.liquidGlassPress
 import com.metrolist.shared.ui.theme.liquidGlassRim
+import com.metrolist.shared.ui.theme.liquidGlassRippleTrigger
 import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
+import com.metrolist.shared.ui.theme.rememberLiquidGlassRippleState
 import com.metrolist.shared.ui.utils.artworkBlur
 import com.metrolist.shared.ui.utils.liquidGlassLens
 import com.metrolist.shared.ui.utils.supportsNativeBlur
@@ -188,17 +192,34 @@ fun MiniPlayer(
     val effectiveSeedColor = artworkSeedColor ?: baseSeedColor
     val gradientColors = remember(effectiveSeedColor) { getGradientColors(effectiveSeedColor) }
 
+    val glassConfig = LocalLiquidGlassConfig.current
+    val useLiveGlass = glassConfig.enabled && glassConfig.scopeNavMiniPlayer && !useSolidBlack && !useBlur && !useGradient
+    val rippleState = rememberLiquidGlassRippleState()
     val glassDarkBackdrop = useSolidBlack || useBlur || useGradient || isDarkScheme
     val backgroundColor =
-        if (useSolidBlack) {
-            Color.Black.copy(alpha = 0.86f)
-        } else {
-            LiquidGlassTokens.containerColor(
-                colorScheme = scheme,
-                variant = LiquidGlassVariant.REGULAR,
-                darkBackdrop = isDarkScheme,
-                accentTint = effectiveSeedColor,
-            )
+        when {
+            useSolidBlack -> {
+                Color.Black.copy(alpha = 0.86f)
+            }
+
+            useLiveGlass -> {
+                LiquidGlassTokens.containerColor(
+                    colorScheme = scheme,
+                    variant = LiquidGlassVariant.REGULAR,
+                    darkBackdrop = isDarkScheme,
+                    accentTint = effectiveSeedColor,
+                    opacity = (glassConfig.opacity * 0.25f).coerceIn(0.08f, 0.28f),
+                )
+            }
+
+            else -> {
+                LiquidGlassTokens.containerColor(
+                    colorScheme = scheme,
+                    variant = LiquidGlassVariant.REGULAR,
+                    darkBackdrop = isDarkScheme,
+                    accentTint = effectiveSeedColor,
+                )
+            }
         }
     val contentColor = if (useSolidBlack || useBlur || useGradient) Color.White else scheme.onSurface
     val secondaryContentColor = if (useBlur) contentColor.copy(alpha = 0.82f) else contentColor.copy(alpha = 0.72f)
@@ -287,15 +308,34 @@ fun MiniPlayer(
             modifier =
                 Modifier
                     .fillMaxSize()
+                    .liquidGlassRippleTrigger(rippleState, enabled = useLiveGlass && glassConfig.waveRippleEnabled)
                     .liquidGlassRim(
                         shape = surfaceShape,
                         darkBackdrop = glassDarkBackdrop,
                         variant = if (useBlur) LiquidGlassVariant.CLEAR else LiquidGlassVariant.REGULAR,
                         accentTint = effectiveSeedColor,
-                        borderWidth = 1.dp,
-                        intensity = 1.1f,
+                        borderWidth = if (useLiveGlass) 0.9.dp else 1.dp,
+                        intensity =
+                            if (useLiveGlass) {
+                                (glassConfig.specularIntensity * 1.15f).coerceIn(0.2f, 1.35f)
+                            } else {
+                                1.1f
+                            },
+                        drawInnerSheen = !useLiveGlass,
                     ),
         ) {
+            if (useLiveGlass) {
+                LiquidGlassBackdropLayer(
+                    shape = surfaceShape,
+                    cornerRadius = cornerRadius,
+                    darkBackdrop = isDarkScheme,
+                    tintColor = effectiveSeedColor,
+                    rippleState = rippleState,
+                    scopeEnabled = glassConfig.scopeNavMiniPlayer,
+                    enableShimmer = true,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
             if (useBlur) {
                 if (!supportsNativeBlur()) {
                     BlurredArtworkBackground(

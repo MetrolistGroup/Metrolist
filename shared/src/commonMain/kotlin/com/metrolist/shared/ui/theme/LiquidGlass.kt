@@ -7,13 +7,21 @@ package com.metrolist.shared.ui.theme
 
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FiniteAnimationSpec
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.gestures.awaitEachGesture
 import androidx.compose.foundation.gestures.awaitFirstDown
 import androidx.compose.foundation.gestures.waitForUpOrCancellation
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Spacer
 import androidx.compose.material3.ColorScheme
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -41,7 +49,11 @@ import androidx.compose.ui.input.pointer.PointerEventPass
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.ui.utils.liquidGlassOpticalEffect
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import kotlin.math.PI
 
 /**
  * Optical glass surface variants modeled on Apple's Liquid Glass material guidelines.
@@ -73,6 +85,167 @@ object LiquidGlassMotion {
 
     val GlowOutSpec: FiniteAnimationSpec<Float> =
         tween(durationMillis = 260)
+
+    val RippleSpec: FiniteAnimationSpec<Float> =
+        tween(durationMillis = 1_150, easing = LinearEasing)
+}
+
+/** Tracks an active water-drop refraction wave triggered by tapping or pressing a glass surface. */
+@Stable
+class LiquidGlassRippleState {
+    var touchPosition by mutableStateOf(Offset.Zero)
+        internal set
+    val progress = Animatable(0f)
+    private var job: Job? = null
+
+    fun trigger(
+        position: Offset,
+        scope: CoroutineScope,
+    ) {
+        touchPosition = position
+        job?.cancel()
+        job =
+            scope.launch {
+                progress.snapTo(0.02f)
+                progress.animateTo(1.35f, LiquidGlassMotion.RippleSpec)
+                progress.snapTo(0f)
+            }
+    }
+}
+
+@Composable
+fun rememberLiquidGlassRippleState(): LiquidGlassRippleState = remember { LiquidGlassRippleState() }
+
+/** Observes down touches without consuming them and launches a water-drop refraction wave in [state]. */
+fun Modifier.liquidGlassRippleTrigger(
+    state: LiquidGlassRippleState,
+    enabled: Boolean = true,
+): Modifier =
+    composed {
+        if (!enabled) return@composed this
+        val scope = rememberCoroutineScope()
+        val motionEnabled = !rememberReducedMotion()
+        if (!motionEnabled) return@composed this
+        pointerInput(state) {
+            awaitEachGesture {
+                val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
+                state.trigger(down.position, scope)
+            }
+        }
+    }
+
+/**
+ * Renders live blurred + AGSL-refracted backdrop content clipped cleanly to [shape], meant to sit
+ * behind crisp foreground typography and icons inside a floating Liquid Glass surface.
+ */
+@Composable
+fun LiquidGlassBackdropLayer(
+    shape: Shape,
+    cornerRadius: Dp,
+    darkBackdrop: Boolean,
+    tintColor: Color,
+    modifier: Modifier = Modifier,
+    backdrop: LiquidGlassBackdropState? = LocalLiquidGlassBackdrop.current,
+    config: LiquidGlassConfig = LocalLiquidGlassConfig.current,
+    tilt: Offset = LocalLiquidGlassTilt.current,
+    rippleState: LiquidGlassRippleState? = null,
+    scopeEnabled: Boolean = true,
+    opacityOverride: Float? = null,
+    blurScale: Float = 1f,
+    drawTintWash: Boolean = true,
+    enableShimmer: Boolean = false,
+    variant: LiquidGlassVariant = LiquidGlassVariant.REGULAR,
+) {
+    if (!config.enabled || !scopeEnabled) return
+    val reducedMotion = rememberReducedMotion()
+    val shimmerPhase =
+        if (enableShimmer && config.idleShimmerEnabled && config.shimmerIntensity > 0.01f && !reducedMotion) {
+            val transition = rememberInfiniteTransition(label = "liquidGlassShimmer")
+            val animated by transition.animateFloat(
+                initialValue = 0f,
+                targetValue = (PI * 2.0).toFloat(),
+                animationSpec =
+                    infiniteRepeatable(
+                        animation = tween(durationMillis = 7_200, easing = LinearEasing),
+                        repeatMode = RepeatMode.Restart,
+                    ),
+                label = "liquidGlassShimmerPhase",
+            )
+            animated
+        } else {
+            0f
+        }
+
+    val effectiveAlpha =
+        (opacityOverride ?: config.opacity).let { base ->
+            when {
+                variant == LiquidGlassVariant.CLEAR -> (base * 0.45f).coerceIn(0.08f, 0.42f)
+                darkBackdrop -> base.coerceIn(0.18f, 0.88f)
+                config.lightBacking == LiquidGlassLightBacking.CRYSTAL_AIRY -> (base * 0.72f).coerceIn(0.16f, 0.70f)
+                config.lightBacking == LiquidGlassLightBacking.RICH_FROSTED -> (base * 1.15f).coerceIn(0.32f, 0.88f)
+                else -> (base * 0.92f).coerceIn(0.22f, 0.82f)
+            }
+        }
+
+    val washColor =
+        if (darkBackdrop) {
+            lerp(Color(0xFF141A26), tintColor, config.tintStrength.coerceIn(0f, 0.55f)).copy(alpha = effectiveAlpha)
+        } else {
+            lerp(Color(0xFFF8FAFE), tintColor, (config.tintStrength * 0.55f).coerceIn(0f, 0.35f)).copy(alpha = effectiveAlpha)
+        }
+
+    Box(
+        modifier =
+            modifier
+                .graphicsLayer {
+                    this.shape = shape
+                    clip = true
+                },
+    ) {
+        if (backdrop != null && backdrop.hasRecordedContent) {
+            Spacer(
+                modifier =
+                    Modifier
+                        .matchParentSize()
+                        .liquidGlassOpticalEffect(
+                            config = config,
+                            cornerRadius = cornerRadius,
+                            darkBackdrop = darkBackdrop,
+                            tintColor = tintColor,
+                            tilt = tilt,
+                            touchPos = rippleState?.touchPosition ?: Offset.Zero,
+                            rippleTime = rippleState?.progress?.value ?: 0f,
+                            shimmerPhase = shimmerPhase,
+                            blurScale = blurScale,
+                            enabled = true,
+                        ).drawLiquidGlassBackdrop(backdrop, enabled = true),
+            )
+        }
+        if (drawTintWash) {
+            Spacer(
+                modifier =
+                    Modifier
+                        .matchParentSize()
+                        .drawWithCache {
+                            val sheen =
+                                LiquidGlassTokens.innerSheenBrush(
+                                    darkBackdrop = darkBackdrop,
+                                    variant = variant,
+                                    accentTint = tintColor,
+                                    intensity = config.specularIntensity.coerceIn(0.15f, 1.25f),
+                                    end = Offset(size.width, size.height),
+                                )
+                            onDrawBehind {
+                                drawRect(washColor)
+                                drawRect(
+                                    brush = sheen,
+                                    blendMode = if (darkBackdrop) BlendMode.Plus else BlendMode.SrcOver,
+                                )
+                            }
+                        },
+            )
+        }
+    }
 }
 
 /**
@@ -96,30 +269,31 @@ object LiquidGlassTokens {
         selected: Boolean = false,
         darkBackdrop: Boolean = isDark(colorScheme),
         accentTint: Color = colorScheme.primary,
+        opacity: Float? = null,
     ): Color {
         if (selected) {
             return if (darkBackdrop) {
                 lerp(SilverHighlight, accentTint, 0.28f).copy(alpha = 0.28f)
             } else {
-                lerp(accentTint, SilverHighlight, 0.35f).copy(alpha = 0.24f)
+                lerp(accentTint, SilverHighlight, 0.35f).copy(alpha = 0.22f)
             }
         }
         return when (variant) {
             LiquidGlassVariant.REGULAR -> {
                 if (darkBackdrop) {
                     val base = lerp(Color(0xFF1A202C), accentTint, 0.14f)
-                    base.copy(alpha = 0.68f)
+                    base.copy(alpha = opacity?.coerceIn(0.18f, 0.90f) ?: 0.56f)
                 } else {
                     val base = lerp(Color(0xFFF7F9FD), accentTint, 0.08f)
-                    base.copy(alpha = 0.72f)
+                    base.copy(alpha = opacity?.coerceIn(0.20f, 0.92f) ?: 0.62f)
                 }
             }
 
             LiquidGlassVariant.CLEAR -> {
                 if (darkBackdrop) {
-                    lerp(SilverHighlight, accentTint, 0.16f).copy(alpha = 0.20f)
+                    lerp(SilverHighlight, accentTint, 0.16f).copy(alpha = opacity?.coerceIn(0.08f, 0.50f) ?: 0.18f)
                 } else {
-                    lerp(Color(0xFF10141C), accentTint, 0.10f).copy(alpha = 0.12f)
+                    lerp(Color(0xFF10141C), accentTint, 0.10f).copy(alpha = opacity?.coerceIn(0.06f, 0.40f) ?: 0.12f)
                 }
             }
         }
@@ -175,7 +349,7 @@ object LiquidGlassTokens {
             when {
                 variant == LiquidGlassVariant.CLEAR -> 0.16f
                 darkBackdrop -> 0.12f
-                else -> 0.42f
+                else -> 0.38f
             } * clamped
         val bottomGlow = (if (darkBackdrop) 0.07f else 0.10f) * clamped
         return Brush.linearGradient(
@@ -359,7 +533,7 @@ fun Modifier.liquidGlassRim(
 
 /**
  * Renders a full translucent Liquid Glass body fill + skylight sheen + directional specular rim
- * inside any existing [Shape]. Useful for floating capsules, pills, and cards.
+ * inside any existing [Shape]. Useful for floating capsules, pills, and lightweight scrolling cards.
  */
 fun Modifier.liquidGlassSurface(
     shape: Shape,
@@ -430,8 +604,34 @@ fun Modifier.liquidGlassSurface(
     }
 
 /**
+ * Lightweight frosted card finish for scrolling lists (settings groups, library cards, chips) so
+ * 120 Hz scrolling stays rock-solid without per-card offscreen backdrop capture.
+ */
+fun Modifier.liquidGlassCard(
+    shape: Shape,
+    darkBackdrop: Boolean,
+    accentTint: Color,
+    enabled: Boolean = true,
+    borderWidth: Dp = 0.65.dp,
+): Modifier =
+    composed {
+        val config = LocalLiquidGlassConfig.current
+        if (!enabled || !config.enabled || !config.scopeCardsSettings) return@composed this
+        liquidGlassRim(
+            shape = shape,
+            darkBackdrop = darkBackdrop,
+            variant = LiquidGlassVariant.REGULAR,
+            accentTint = accentTint,
+            borderWidth = borderWidth,
+            intensity = (config.specularIntensity * 0.72f).coerceIn(0.18f, 0.85f),
+            drawInnerSheen = true,
+            drawOuterContrastHairline = false,
+        )
+    }
+
+/**
  * Adds Apple Liquid Glass interactive physics to any clickable control without consuming events:
- * - Gel-like elastic spring scale flex on press and release.
+ * - Gel-like elastic spring scale flex on press and release scaled by user's `pressBounce`.
  * - Soft radial internal illumination bloom originating at the touch point.
  *
  * Respects system reduced-motion settings automatically.
@@ -446,21 +646,24 @@ fun Modifier.liquidGlassPress(
 ): Modifier =
     composed {
         if (!enabled) return@composed this
+        val config = LocalLiquidGlassConfig.current
+        val bounceFactor = if (config.enabled) config.pressBounce.coerceIn(0f, 1f) else 0f
+        val effectiveScale = 1f - ((1f - pressedScale) * (0.35f + bounceFactor * 0.95f))
         val scope = rememberCoroutineScope()
         val durationScale = scope.coroutineContext[MotionDurationScale]?.scaleFactor ?: 1f
-        val motionEnabled = durationScale > 0f && !rememberReducedMotion()
+        val motionEnabled = durationScale > 0f && !rememberReducedMotion() && bounceFactor > 0.01f
         val scale = remember { Animatable(1f) }
         val illumination = remember { Animatable(0f) }
         var touchOffset by remember { mutableStateOf<Offset?>(null) }
 
         this
-            .pointerInput(enabled, motionEnabled, pressedScale) {
+            .pointerInput(enabled, motionEnabled, effectiveScale) {
                 awaitEachGesture {
                     val down = awaitFirstDown(requireUnconsumed = false, pass = PointerEventPass.Initial)
                     touchOffset = down.position
                     val scaleJob =
                         if (motionEnabled) {
-                            scope.launch { scale.animateTo(pressedScale, LiquidGlassMotion.PressScaleSpec) }
+                            scope.launch { scale.animateTo(effectiveScale, LiquidGlassMotion.PressScaleSpec) }
                         } else {
                             null
                         }

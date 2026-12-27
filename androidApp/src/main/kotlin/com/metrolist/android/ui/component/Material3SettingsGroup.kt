@@ -61,6 +61,8 @@ import com.metrolist.shared.ui.components.focusOutline
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.settings.settingsRowContainerColor
+import com.metrolist.shared.ui.theme.LiquidGlassTokens
+import com.metrolist.shared.ui.theme.liquidGlassCard
 import com.metrolist.shared.ui.utils.segmentedGroupShape
 import org.jetbrains.compose.resources.stringResource
 import timber.log.Timber
@@ -147,6 +149,8 @@ private fun Material3SettingsItemRow(
     )
     val badgeDescription = item.badgeDescription ?: stringResource(Res.string.update_available_title)
 
+    val scheme = MaterialTheme.colorScheme
+    val darkBackdrop = LiquidGlassTokens.isDark(scheme)
     Row(
         modifier =
             item.modifier
@@ -155,7 +159,12 @@ private fun Material3SettingsItemRow(
                 .padding(horizontal = horizontalPadding)
                 .clip(shape)
                 .background(color = backgroundColor)
-                .focusOutline(shape)
+                .liquidGlassCard(
+                    shape = shape,
+                    darkBackdrop = darkBackdrop,
+                    accentTint = scheme.primary,
+                    borderWidth = 0.65.dp,
+                ).focusOutline(shape)
                 .then(
                     if (item.checked != null) {
                         Modifier.toggleable(

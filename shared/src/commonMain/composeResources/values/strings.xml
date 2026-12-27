@@ -8,8 +8,8 @@
 <resources xmlns:tools="http://schemas.android.com/tools">
     <!-- Bottom navigation -->
     <!-- Translators: Label for app name in the multiple app screens. -->
-    <string name="app_name" translatable="false">Metrolist</string>
-    <string name="app_name_debug" translatable="false">Metrolist Debug</string>
+    <string name="app_name" translatable="false">Another Music Player</string>
+    <string name="app_name_debug" translatable="false">Another Music Player</string>
     <string name="account_menu_license" translatable="false">GPL-3.0 MetrolistGroup</string>
     <!-- Translators: Apple mobile platform name displayed in application information. -->
     <!-- Translators: Navigation label for home in the multiple app screens. -->
@@ -6101,4 +6101,89 @@
     <string name="remote_api_revoke">Revoke</string>
     <!-- Translators: %1$s is the name of a client. -->
     <string name="remote_api_revoke_message">%1$s is disconnected and can no longer connect. This cannot be undone.</string>
+    <string name="app_icon_amp_obsidian_prism">Obsidian Prism</string>
+    <string name="app_icon_amp_crystal_light">Crystal Light</string>
+    <string name="app_icon_amp_aurora_glass">Aurora Glass</string>
+    <string name="app_icon_amp_minimal_mono">Minimal Mono</string>
+    <string name="glass_studio_title">UI &amp; Glass Studio</string>
+    <string name="glass_studio_summary">Transparency, refraction, light mechanics, waves, and custom backgrounds</string>
+    <string name="glass_studio_live_preview">Live Preview</string>
+    <string name="glass_studio_live_preview_hint">Tap for wave ripple, tilt phone for reflection</string>
+    <string name="glass_studio_enable">Enable Liquid Glass</string>
+    <string name="glass_studio_enable_description">Apply translucent refraction, specular rims, and fluid physics across the app</string>
+    <string name="glass_studio_group_general">Presets &amp; quality</string>
+    <string name="glass_studio_group_optics">Transparency &amp; frost</string>
+    <string name="glass_studio_group_refraction">Refraction &amp; light bending</string>
+    <string name="glass_studio_group_reflections">Reflections &amp; depth</string>
+    <string name="glass_studio_group_motion">Fluid mechanics &amp; waves</string>
+    <string name="glass_studio_group_scopes">Apply Liquid Glass to</string>
+    <string name="glass_studio_group_custom_bg">Custom player background</string>
+    <string name="glass_studio_group_logo">App logo</string>
+    <string name="glass_studio_preset">Preset</string>
+    <string name="glass_preset_apple_default">Apple Default</string>
+    <string name="glass_preset_clear_crystal">Clear Crystal</string>
+    <string name="glass_preset_frosted_ice">Frosted Ice</string>
+    <string name="glass_preset_ultra_refractive">Ultra Refractive</string>
+    <string name="glass_preset_amoled_smoked">AMOLED Smoked</string>
+    <string name="glass_preset_material_minimal">Material Minimal</string>
+    <string name="glass_preset_custom">Custom</string>
+    <string name="glass_quality_mode">Render quality</string>
+    <string name="glass_quality_performance">Performance (60+ fps)</string>
+    <string name="glass_quality_balanced">Balanced (120 Hz)</string>
+    <string name="glass_quality_ultra">Ultra (Spectral)</string>
+    <string name="glass_light_backing">Light mode backing</string>
+    <string name="glass_light_backing_auto">Auto</string>
+    <string name="glass_light_backing_crystal">Crystal airy</string>
+    <string name="glass_light_backing_rich">Rich frosted</string>
+    <string name="glass_transparency">Glass opacity</string>
+    <string name="glass_blur_radius">Frost blur</string>
+    <string name="glass_vibrancy">Backdrop vibrancy</string>
+    <string name="glass_tint_strength">Material You tint</string>
+    <string name="glass_grain">Frosted micro-grain</string>
+    <string name="glass_refraction_strength">Refraction strength</string>
+    <string name="glass_ior">Index of refraction (IOR)</string>
+    <string name="glass_bevel_width">Bevel width</string>
+    <string name="glass_bevel_profile">Bevel profile</string>
+    <string name="glass_bevel_circle">Circle</string>
+    <string name="glass_bevel_squircle">Squircle</string>
+    <string name="glass_bevel_lip">Lip</string>
+    <string name="glass_bevel_concave">Concave</string>
+    <string name="glass_dispersion">Prism dispersion</string>
+    <string name="glass_specular_intensity">Specular reflection</string>
+    <string name="glass_specular_sharpness">Specular sharpness</string>
+    <string name="glass_light_angle">Light angle</string>
+    <string name="glass_gyro_tilt">Gyroscope tilt reflections</string>
+    <string name="glass_gyro_tilt_description">Shift specular reflections as you tilt your phone</string>
+    <string name="glass_gyro_sensitivity">Tilt sensitivity</string>
+    <string name="glass_fresnel">Fresnel edge glow</string>
+    <string name="glass_caustic_depth">Inner caustic shadow</string>
+    <string name="glass_wave_ripple">Touch water-drop wave</string>
+    <string name="glass_wave_ripple_description">Propagate a refractive ripple when tapping glass surfaces</string>
+    <string name="glass_wave_strength">Wave strength</string>
+    <string name="glass_wave_speed">Wave speed</string>
+    <string name="glass_idle_shimmer">Idle caustic shimmer</string>
+    <string name="glass_idle_shimmer_description">Gentle light drift along glass rims while active</string>
+    <string name="glass_shimmer_intensity">Shimmer intensity</string>
+    <string name="glass_press_bounce">Gel-flex press bounce</string>
+    <string name="glass_scroll_attenuation">Smooth fast-scroll optics</string>
+    <string name="glass_scroll_attenuation_description">Reduce heavy refraction during rapid flings to keep frame rates locked</string>
+    <string name="glass_scope_nav_miniplayer">Navigation bars &amp; MiniPlayer</string>
+    <string name="glass_scope_player">Full player, queue &amp; lyrics</string>
+    <string name="glass_scope_top_search">Top bars &amp; search bar</string>
+    <string name="glass_scope_cards_settings">Cards, chips, FABs &amp; settings</string>
+    <string name="glass_scope_dialogs_sheets">Dialogs, menus &amp; sheets</string>
+    <string name="glass_reset_defaults">Reset Glass Studio settings</string>
+    <string name="glass_reset_defaults_description">Restore all Liquid Glass sliders and toggles to defaults</string>
+    <string name="glass_reset_confirm">Reset all Liquid Glass customizations back to Apple Default?</string>
+    <string name="custom_player_bg_pick">Choose custom background</string>
+    <string name="custom_player_bg_pick_description">Pick a photo from your gallery as the full player backdrop</string>
+    <string name="custom_player_bg_active">Custom photo active</string>
+    <string name="custom_player_bg_none">Using default player background</string>
+    <string name="custom_player_bg_clear">Clear custom background</string>
+    <string name="custom_player_bg_blur">Background blur</string>
+    <string name="custom_player_bg_dim">Background dim</string>
+    <string name="custom_player_bg_parallax">Fluid tilt parallax</string>
+    <string name="custom_player_bg_parallax_description">Shift the background subtly with swipe and device tilt</string>
+    <string name="glass_choose_logo">Choose app logo</string>
+    <string name="glass_choose_logo_description">Switch between Obsidian Prism, Crystal Light, Aurora Glass, Minimal Mono, or any classic icon</string>
 </resources>

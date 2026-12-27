@@ -93,10 +93,14 @@ import com.metrolist.shared.ui.design.expressive.theme.ExpressiveMiniPlayerShape
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
+import com.metrolist.shared.ui.theme.LiquidGlassBackdropLayer
 import com.metrolist.shared.ui.theme.LiquidGlassTokens
 import com.metrolist.shared.ui.theme.LiquidGlassVariant
+import com.metrolist.shared.ui.theme.LocalLiquidGlassConfig
 import com.metrolist.shared.ui.theme.liquidGlassPress
 import com.metrolist.shared.ui.theme.liquidGlassRim
+import com.metrolist.shared.ui.theme.liquidGlassRippleTrigger
+import com.metrolist.shared.ui.theme.rememberLiquidGlassRippleState
 import com.metrolist.shared.ui.theme.rememberReducedMotion
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.tv.tvRowActions
@@ -147,12 +151,16 @@ fun ExpressiveMiniPlayer(
     val haptics = rememberMetrolistHaptics()
     val scheme = MaterialTheme.colorScheme
     val darkBackdrop = LiquidGlassTokens.isDark(scheme)
+    val glassConfig = LocalLiquidGlassConfig.current
+    val useLiveGlass = glassConfig.enabled && glassConfig.scopeNavMiniPlayer
+    val rippleState = rememberLiquidGlassRippleState()
     val containerColor =
         LiquidGlassTokens.containerColor(
             colorScheme = scheme,
             variant = LiquidGlassVariant.REGULAR,
             darkBackdrop = darkBackdrop,
             accentTint = scheme.primary,
+            opacity = if (useLiveGlass) (glassConfig.opacity * 0.22f).coerceIn(0.06f, 0.24f) else null,
         )
     val onContainer = scheme.onSurface
     val expressiveShape = remember { ExpressiveMiniPlayerShape(ExpressiveMiniPlayerCornerRadius, smoothnessPercent = 60) }
@@ -242,19 +250,39 @@ fun ExpressiveMiniPlayer(
         color = containerColor,
         elevation = 14.dp,
     ) {
-        BoxWithConstraints(
+        Box(
             Modifier
                 .fillMaxWidth()
+                .height(ExpressiveMiniPlayerHeight)
+                .liquidGlassRippleTrigger(rippleState, enabled = useLiveGlass && glassConfig.waveRippleEnabled)
                 .liquidGlassRim(
                     shape = expressiveShape,
                     darkBackdrop = darkBackdrop,
                     variant = LiquidGlassVariant.REGULAR,
                     accentTint = scheme.primary,
-                    borderWidth = 1.dp,
-                    intensity = 1.1f,
+                    borderWidth = if (useLiveGlass) 0.9.dp else 1.dp,
+                    intensity = if (useLiveGlass) (glassConfig.specularIntensity * 1.15f).coerceIn(0.2f, 1.35f) else 1.1f,
+                    drawInnerSheen = !useLiveGlass,
                     drawOuterContrastHairline = true,
-                ).padding(start = 10.dp, end = 12.dp),
+                ),
         ) {
+            if (useLiveGlass) {
+                LiquidGlassBackdropLayer(
+                    shape = expressiveShape,
+                    cornerRadius = ExpressiveMiniPlayerCornerRadius,
+                    darkBackdrop = darkBackdrop,
+                    tintColor = scheme.primary,
+                    rippleState = rippleState,
+                    scopeEnabled = glassConfig.scopeNavMiniPlayer,
+                    enableShimmer = true,
+                    modifier = Modifier.matchParentSize(),
+                )
+            }
+            BoxWithConstraints(
+                Modifier
+                    .fillMaxWidth()
+                    .padding(start = 10.dp, end = 12.dp),
+            ) {
             val controlsMaxWidth = maxWidth * 0.5f
             Row(
                 modifier = Modifier.fillMaxWidth().height(ExpressiveMiniPlayerHeight),
@@ -459,6 +487,7 @@ fun ExpressiveMiniPlayer(
                     }
                 }
             }
+        }
         }
     }
 }

@@ -278,6 +278,9 @@ import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.blockInput
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.LiquidGlassTokens
+import com.metrolist.shared.ui.theme.LocalLiquidGlassConfig
+import com.metrolist.shared.ui.theme.LocalLiquidGlassTilt
 import com.metrolist.shared.ui.theme.LocalPlayerDarkThemeColorScheme
 import com.metrolist.shared.ui.theme.rememberArtworkSeedColor
 import com.metrolist.shared.ui.tv.requestFocusWhenReady
@@ -1873,9 +1876,60 @@ fun PlayerScreen(
                                 .background(backgroundColor),
                     )
 
+                    val glassConfig = LocalLiquidGlassConfig.current
+                    val glassTilt = LocalLiquidGlassTilt.current
+                    val customBgPath = Settings.shared.customPlayerBackgroundPath
+                    val hasCustomBg = customBgPath.isNotBlank()
+                    val showDreamyLightAura =
+                        !hasCustomBg &&
+                            glassConfig.enabled &&
+                            glassConfig.scopePlayer &&
+                            playerBackground == PlayerBackgroundStyle.SOLID &&
+                            !LiquidGlassTokens.isDark(playerColorScheme) &&
+                            currentSong?.displayThumbnail != null
+
                     if (isPlayerContentVisible && !isFullscreen) {
                         Box(Modifier.fillMaxSize()) {
-                            if (playerBackground == PlayerBackgroundStyle.BLURRED_ARTWORK && currentSong?.displayThumbnail != null) {
+                            if (hasCustomBg) {
+                                CustomPlayerBackgroundLayer(
+                                    path = customBgPath,
+                                    blurDp = Settings.shared.customPlayerBackgroundBlurDp,
+                                    dimAlpha = Settings.shared.customPlayerBackgroundDim,
+                                    parallaxEnabled = Settings.shared.customPlayerBackgroundParallax,
+                                    tilt = glassTilt,
+                                    modifier = Modifier.fillMaxSize(),
+                                )
+                                if (uiState.isLyricsVisible) {
+                                    Box(
+                                        Modifier
+                                            .fillMaxSize()
+                                            .background(Color.Black.copy(alpha = 0.28f)),
+                                    )
+                                }
+                            } else if (showDreamyLightAura) {
+                                PlayerBackgroundArtwork(currentSong.displayThumbnail!!, artworkCrossfade) { backgroundUrl ->
+                                    BlurredArtworkBackground(
+                                        url = backgroundUrl,
+                                        modifier = Modifier.fillMaxSize().alpha(0.32f),
+                                        blurRadiusPx = with(LocalDensity.current) { 110.dp.toPx() },
+                                        crossfade = true,
+                                    )
+                                }
+                                Box(
+                                    Modifier
+                                        .fillMaxSize()
+                                        .background(
+                                            Brush.verticalGradient(
+                                                colorStops =
+                                                    arrayOf(
+                                                        0.0f to Color.White.copy(alpha = 0.48f),
+                                                        0.55f to playerColorScheme.surface.copy(alpha = 0.62f),
+                                                        1.0f to playerColorScheme.surfaceContainerLow.copy(alpha = 0.78f),
+                                                    ),
+                                            ),
+                                        ),
+                                )
+                            } else if (playerBackground == PlayerBackgroundStyle.BLURRED_ARTWORK && currentSong?.displayThumbnail != null) {
                                 PlayerBackgroundArtwork(currentSong.displayThumbnail!!, artworkCrossfade) { backgroundUrl ->
                                     PlayerBlurredArtworkBackground(
                                         thumbnailUrl = backgroundUrl,
@@ -1901,7 +1955,7 @@ fun PlayerScreen(
                                     artworkCrossfade = artworkCrossfade,
                                 )
                             }
-                            if (playerBackground != PlayerBackgroundStyle.SOLID) {
+                            if (!hasCustomBg && playerBackground != PlayerBackgroundStyle.SOLID) {
                                 val hasArtwork =
                                     playerBackground == PlayerBackgroundStyle.BLURRED_ARTWORK ||
                                         playerBackground == PlayerBackgroundStyle.LIQUID
