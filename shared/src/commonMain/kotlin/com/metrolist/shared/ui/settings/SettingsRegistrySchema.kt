@@ -28,6 +28,7 @@ import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
+import com.metrolist.shared.playback.AudioOutputDevice
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.utils.isCrashReportingAvailable
@@ -137,6 +138,7 @@ data class SharedSettingsHost(
     val editSidebarEnabled: Boolean = true,
     val onSeedColorSelected: (Long) -> Unit = {},
     val lyricsPreview: @Composable (Modifier) -> Unit = { LyricsSettingsPreview(it) },
+    val audioOutputDevices: List<AudioOutputDevice> = emptyList(),
     val playbackSpeedEnabled: Boolean = true,
     val isAudioProcessingAvailable: Boolean = true,
     val playbackSpeedOverride: Float? = null,

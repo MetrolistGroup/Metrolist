@@ -59,6 +59,16 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
                 ),
             )
         }
+    val outputChoices =
+        buildList {
+            add(SettingsChoice("", stringResource(Res.string.audio_output_system_default)))
+            host.audioOutputDevices.mapTo(this) { SettingsChoice(it.id, it.name) }
+            // Playback returns to a disconnected device when it comes back, so keep it as the visible choice.
+            if (none { it.id == settings.audioOutputDevice }) {
+                val name = settings.audioOutputDeviceName.ifEmpty { settings.audioOutputDevice }
+                add(SettingsChoice(settings.audioOutputDevice, stringResource(Res.string.audio_output_disconnected, name)))
+            }
+        }
     page(
         id = SettingsPageId.PLAYER,
         title = stringResource(Res.string.player_settings_title),
@@ -101,6 +111,20 @@ internal fun SettingsUiRegistryBuilder.registerPlaybackSettings(host: SharedSett
             ) {
                 settings.audioQuality = it
                 host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
+            }
+            if (host.platform == SettingsPlatform.DESKTOP) {
+                choice(
+                    id = "audioOutputDevice",
+                    title = stringResource(Res.string.audio_output_device),
+                    valueLabel = outputChoices.first { it.id == settings.audioOutputDevice }.label,
+                    choices = outputChoices,
+                    selectedChoiceId = settings.audioOutputDevice,
+                ) { id ->
+                    // A disconnected device keeps the name it had when it was chosen.
+                    host.audioOutputDevices.find { it.id == id }?.let { settings.audioOutputDeviceName = it.name }
+                    settings.audioOutputDevice = id
+                    host.onSettingChanged(SettingsChangeEffect.AUDIO, null)
+                }
             }
             switch(
                 id = "sponsorBlockEnabled",
