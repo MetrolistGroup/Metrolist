@@ -1913,7 +1913,10 @@ class MusicService :
             player.streamFailure.collectLatest { request ->
                 try {
                     (media3Player as? MediaSessionPlayer)?.setTerminalError(null)
-                    handleStreamFailure(request.failure, request.freshAudioSession)
+                    PlaybackNetworkRecovery.untilResumed(
+                        positionMs = player::getRealtimePositionMs,
+                        keepStream = { player.keepResumedStream(request.failure) },
+                    ) { handleStreamFailure(request.failure, request.freshAudioSession) }
                 } finally {
                     player.finishPlaybackRecovery(request.transitionId)
                 }
