@@ -648,6 +648,9 @@ object PlayerState {
                 applyDeviceConnectSnapshot(snapshot, positionMs, shouldCommit)
             }
 
+            override suspend fun skipsFailedTrack(error: Throwable): Boolean =
+                skipsFailedDeviceTrack(PlaybackFailureClassifier.fromThrowable(error), wantsPlayback = true)
+
             override suspend fun setControllerPlayback(
                 playback: DcLocalPlaybackState?,
                 provisional: Boolean,
@@ -1352,22 +1355,47 @@ object PlayerState {
             (
                 queue.peekNext() != null || (repeatMode == RepeatMode.ALL && queue.items.value.isNotEmpty()) ||
                     queue.currentItem()?.let(::canLoadRecommendations) == true
-            ) && failureSkipBudget.canAdvance(playbackTransitionGeneration, explicitPlaybackGeneration)
+            ) &&
+            if (deviceConnect.isActive) {
+                deviceConnect.canSkipFailedTrack
+            } else {
+                failureSkipBudget.canAdvance(playbackTransitionGeneration, explicitPlaybackGeneration)
+            }
 
-    private fun skipsFailedTracks(): Boolean =
+    private fun skipsFailedTracks(wantsPlayback: Boolean = playbackTransitions.playbackIntent(desiredPlayback.value)): Boolean =
         shouldSkipAfterPlaybackFailure(
             Settings.shared.autoSkipNextOnError,
-            playbackTransitions.playbackIntent(desiredPlayback.value),
+            wantsPlayback,
             PlaybackNetworkStateStore.current.connected,
             repeatMode == RepeatMode.ONE,
             sleepTimerStopAfterCurrentSong,
         )
 
+    // Offline mode moves on to a saved song regardless of the setting for skipping broken ones.
+    private fun skipsToSavedSong(category: PlaybackFailureCategory): Boolean =
+        PlaybackNetworkStateStore.blocked.value && PlaybackNetworkRecovery.handles(category) &&
+            savedQueueIndex(backward = false) != null
+
+    private suspend fun skipsFailedDeviceTrack(
+        category: PlaybackFailureCategory,
+        wantsPlayback: Boolean,
+    ): Boolean =
+        withContext(Dispatchers.Main) {
+            wantsPlayback && (skipsToSavedSong(category) || skipsFailedTracks(wantsPlayback = true))
+        }
+
     private fun handleTerminalPlaybackFailure(category: PlaybackFailureCategory) {
-        // Offline mode moves on to a saved song regardless of the setting for skipping broken ones.
-        val skipsToSavedSong =
-            PlaybackNetworkStateStore.blocked.value && PlaybackNetworkRecovery.handles(category) &&
-                desiredPlayback.value && savedQueueIndex(backward = false) != null
+        if (deviceConnect.isActive && !deviceConnect.isFollowing) {
+            // The session owns the queue, so it decides what follows and tells the controllers.
+            val wantsPlayback = syncSession.desiredPlaying
+            deviceConnect.playbackFailed { skipsFailedDeviceTrack(category, wantsPlayback) }
+            syncSession.setReady(false)
+            transitions.cancel()
+            player.pause()
+            isPlaybackResolving = false
+            return
+        }
+        val skipsToSavedSong = desiredPlayback.value && skipsToSavedSong(category)
         if (skipsToSavedSong) showPlayerError = false
         val advance =
             canAdvanceAfterFailure() && (skipsToSavedSong || skipsFailedTracks()) &&
@@ -3030,10 +3058,11 @@ object PlayerState {
             if (!shouldCommit()) return@withContext
             syncSession.setReady(loaded)
             if (!loaded) {
-                fetchFailure?.let {
-                    desiredPlayback.value = state.playing
-                    handleTerminalPlaybackFailure(PlaybackFailureClassifier.fromThrowable(it))
-                }
+                // A stream that was found but did not start has its own recovery, which reports its failure later.
+                val failure = fetchFailure ?: return@withContext
+                if (deviceConnect.isActive) throw failure
+                desiredPlayback.value = state.playing
+                handleTerminalPlaybackFailure(PlaybackFailureClassifier.fromThrowable(failure))
                 return@withContext
             }
             seekToPositionInternal(positionMs)
@@ -4205,7 +4234,7 @@ object PlayerState {
             _explicitPlaybackGeneration.updateAndGet { it + 1 }
         }
         if ((fromEOF || fromFailure) && deviceConnect.isActive) {
-            deviceConnect.playbackEnded(failedTrackId = queue.currentItem()?.id.takeIf { fromFailure })
+            deviceConnect.playbackEnded()
             return
         }
         if (!fromEOF && !fromFailure && !fromListenTogether && deviceConnect.intercept(DcPlaybackCommand(DcPlaybackAction.NEXT))) return
