@@ -118,6 +118,7 @@ import com.metrolist.shared.playback.shouldPlayAfterSongChange
 import com.metrolist.shared.playback.shouldSkipAfterPlaybackFailure
 import com.metrolist.shared.playback.songsShareAlbum
 import com.metrolist.shared.playback.sponsorblock.observeSponsorBlockSkipping
+import com.metrolist.shared.playback.userQueuedIds
 import com.metrolist.shared.playlist.PlaylistSave
 import com.metrolist.shared.scrobble.ScrobbleManager
 import com.metrolist.shared.settings.BlockedContent
@@ -5077,13 +5078,18 @@ object PlayerState {
         val currentId = currentTrack?.id
         if (currentId == null || currentId == song.id) return startRadio(song)
         if (isListenTogetherGuest() || isSongBlocked(song)) return
-        val generation = playbackReplacementGeneration
+        // Earlier playlist requests still loading must not replace the queue after this.
+        val generation = _playbackReplacementGeneration.incrementAndGet()
+        _explicitPlaybackGeneration.updateAndGet { it + 1 }
+        val queued = queue.items.value.userQueuedIds()
         radioAfterCurrentJob?.cancel()
         radioAfterCurrentJob =
             scope.launch {
                 val upcoming = withContext(Dispatchers.IO) { radioUpcoming(song) }
                 val title = getString(Res.string.song_mix_title, song.title)
-                if (generation == playbackReplacementGeneration) queueRadioAfterCurrent(upcoming, title)
+                if (generation == playbackReplacementGeneration && queued == queue.items.value.userQueuedIds()) {
+                    queueRadioAfterCurrent(upcoming, title)
+                }
             }
     }
 
@@ -5103,6 +5109,8 @@ object PlayerState {
                     title = title,
                     finite = false,
                     preserveCurrentTrack = true,
+                    // The target rejects this if it has moved on, instead of going back to the old song.
+                    expectedTrackRevision = deviceConnect.trackRevision,
                 ),
             )
         ) {

@@ -2388,15 +2388,20 @@ internal class IosPlaybackController(
 
     override fun startRadioAfterCurrent(song: SongItem) {
         if (guestLocked) return
-        val currentId = player.currentSong.value?.id
+        val currentId = activeSong?.id
         if (currentId == null || currentId == song.id) return startRadio(song)
-        val generation = explicitPlaybackGeneration
+        // Earlier playlist requests still loading must not replace the queue after this.
+        val generation = reserveExplicitPlaybackGeneration()
+        val queued = connectedQueue().displayedItems.userQueuedIds()
         radioAfterCurrentJob?.cancel()
         radioAfterCurrentJob =
             scope.launch {
                 val upcoming = radioUpcoming(song)
                 val title = getString(Res.string.song_mix_title, song.title)
-                if (generation == explicitPlaybackGeneration && !guestLocked) queueRadioAfterCurrent(song, upcoming, title)
+                val unchanged = queued == connectedQueue().displayedItems.userQueuedIds()
+                if (unchanged && generation == explicitPlaybackGeneration && !guestLocked) {
+                    queueRadioAfterCurrent(song, upcoming, title)
+                }
             }
     }
 
@@ -2417,6 +2422,8 @@ internal class IosPlaybackController(
                     title = title,
                     finite = false,
                     preserveCurrentTrack = true,
+                    // The target rejects this if it has moved on, instead of going back to the old song.
+                    expectedTrackRevision = deviceConnectRemote?.trackRevision,
                 ),
             )
         ) {

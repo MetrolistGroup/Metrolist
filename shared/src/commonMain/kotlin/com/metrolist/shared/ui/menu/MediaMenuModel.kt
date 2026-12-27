@@ -9,6 +9,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -102,6 +103,8 @@ import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
 import com.metrolist.shared.utils.monthlyAudienceText
 import com.metrolist.shared.utils.parseAudienceCount
+import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.map
 import org.jetbrains.compose.resources.stringResource
 
 enum class MediaDownloadState {
@@ -282,9 +285,17 @@ fun songMediaMenuModel(
         )
 
     val playback = LocalPlaybackController.current
-    val currentSongId =
-        playback.state.value.currentSong
-            ?.id
+    val currentSongId by
+        remember(playback) {
+            playback.state
+                .map {
+                    it.currentSong
+                        ?.id
+                }.distinctUntilChanged()
+        }.collectAsState(
+            playback.state.value.currentSong
+                ?.id,
+        )
     // With nothing else playing this would do the same as "Start radio".
     val radioAfterCurrentAction =
         if (onStartRadio != null && currentSongId != null && currentSongId != song.id) {

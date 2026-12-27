@@ -20,3 +20,8 @@ suspend fun radioUpcoming(seed: SongItem): List<SongItem> {
     val others = radio.filterNot { it.id == seed.id || it.isUnavailable || BlockedContent.isHiddenFromFeeds(it) }
     return listOf(seed) + others.distinctBy(SongItem::id)
 }
+
+/** What the user put in the queue, leaving out recommendations that append on their own while a radio loads. */
+fun List<SongItem>.userQueuedIds(): List<String> =
+    filterNot { it.queueSourceTitle.isRecommendationGeneratedQueueSource() }
+        .map(SongItem::id)

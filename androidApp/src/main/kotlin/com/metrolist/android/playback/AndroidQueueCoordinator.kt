@@ -34,6 +34,7 @@ import com.metrolist.shared.playback.isAutoMixQueueSource
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.isRecommendedQueueSource
 import com.metrolist.shared.playback.radioUpcoming
+import com.metrolist.shared.playback.userQueuedIds
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -692,13 +693,21 @@ internal class AndroidQueueCoordinator(
         if (isSongBlocked(seed)) return
         val generation = PlaybackSelections.current
         val sessionId = queueSessionId
+        val queued = queuedByUser()
         radioAfterCurrentJob?.cancel()
         radioAfterCurrentJob =
             scope.launch {
                 val upcoming = withContext(Dispatchers.IO) { radioUpcoming(seed) }
-                if (generation == PlaybackSelections.current && sessionId == queueSessionId) queueRadioAfterCurrent(seed, upcoming)
+                if (queued == queuedByUser() && generation == PlaybackSelections.current && sessionId == queueSessionId) {
+                    queueRadioAfterCurrent(seed, upcoming)
+                }
             }
     }
+
+    private fun queuedByUser(): List<String> =
+        player.queueState.value.entries
+            .map { it.song }
+            .userQueuedIds()
 
     private fun queueRadioAfterCurrent(
         seed: SongItem,
@@ -718,6 +727,8 @@ internal class AndroidQueueCoordinator(
                     title = title,
                     finite = false,
                     preserveCurrentTrack = true,
+                    // The target rejects this if it has moved on, instead of going back to the old song.
+                    expectedTrackRevision = AndroidDeviceConnect.manager.remote.trackRevision,
                 ),
             )
         ) {
