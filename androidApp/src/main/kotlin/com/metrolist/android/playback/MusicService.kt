@@ -2142,6 +2142,13 @@ class MusicService :
         ) {
             return
         }
+        val completedBefore = player.playbackCompletedAtEof
+
+        // A song whose last moments are missing can finish during its recovery, which leaves nothing to recover.
+        fun isCurrentRecovery() =
+            player.currentPlaybackInstanceId == failedPlaybackInstanceId &&
+                player.latestQueuePlaybackRequestId == queueRequestId && player.currentSong.value?.id == videoId &&
+                (completedBefore || !player.playbackCompletedAtEof)
         if (freshAudioSession) {
             val resource = player.currentPlaybackResource.value ?: return
             if (transitions.crossfadeState.value != null || videoMode.isVideoModeResolving.value) return
@@ -2157,9 +2164,7 @@ class MusicService :
                         positionMsProvider = player::getRealtimePositionMs,
                         playWhenReadyProvider = { player.wantsPlayback },
                         shouldCommit = {
-                            player.currentPlaybackInstanceId == failedPlaybackInstanceId &&
-                                player.latestQueuePlaybackRequestId == queueRequestId &&
-                                player.currentPlaybackResource.value === resource &&
+                            isCurrentRecovery() && player.currentPlaybackResource.value === resource &&
                                 transitions.crossfadeState.value == null && !videoMode.isVideoModeResolving.value
                         },
                         recoveryPlaybackInstanceId = failedPlaybackInstanceId,
@@ -2236,9 +2241,7 @@ class MusicService :
         while (
             failureCategory != PlaybackFailureCategory.NETWORK &&
             budget.canStart(SystemClock.elapsedRealtime()) &&
-            player.currentPlaybackInstanceId == failedPlaybackInstanceId &&
-            player.latestQueuePlaybackRequestId == queueRequestId &&
-            player.currentSong.value?.id == videoId
+            isCurrentRecovery()
         ) {
             val decision =
                 PlaybackRecoveryPolicy.decide(
@@ -2332,11 +2335,7 @@ class MusicService :
                     resumePlayback = player.wantsPlayback,
                     positionMsProvider = player::getRealtimePositionMs,
                     playWhenReadyProvider = { player.wantsPlayback },
-                    shouldCommit = {
-                        player.currentPlaybackInstanceId == failedPlaybackInstanceId &&
-                            player.latestQueuePlaybackRequestId == queueRequestId &&
-                            player.currentSong.value?.id == videoId
-                    },
+                    shouldCommit = ::isCurrentRecovery,
                     onPrepareFailure = { prepareFailure = it },
                     recoveryPlaybackInstanceId = failedPlaybackInstanceId,
                     seekSource = PlaybackSeekSource("recovery", mapOf("reason" to failure.stage, "category" to failure.category.name)),
@@ -2381,10 +2380,7 @@ class MusicService :
         if (networkFailure) {
             val recovered =
                 PlaybackNetworkRecovery.recover(
-                    isCurrent = {
-                        player.currentPlaybackInstanceId == failedPlaybackInstanceId &&
-                            player.latestQueuePlaybackRequestId == queueRequestId && player.currentSong.value?.id == videoId
-                    },
+                    isCurrent = ::isCurrentRecovery,
                     connected = { PlaybackNetworkStateStore.current.connected },
                     wantsPlayback = { player.wantsPlayback },
                     positionMs = player::getRealtimePositionMs,
@@ -2423,10 +2419,7 @@ class MusicService :
                                 resumePlayback = player.wantsPlayback,
                                 positionMsProvider = player::getRealtimePositionMs,
                                 playWhenReadyProvider = { player.wantsPlayback },
-                                shouldCommit = {
-                                    recoveryContext.isActive && player.currentPlaybackInstanceId == failedPlaybackInstanceId &&
-                                        player.latestQueuePlaybackRequestId == queueRequestId && player.currentSong.value?.id == videoId
-                                },
+                                shouldCommit = { recoveryContext.isActive && isCurrentRecovery() },
                                 onPrepareFailure = { error ->
                                     error?.let { lastFailure = it }
                                     hints = song.toAndroidContentHints(wantVideo = fresh.hasVideo)
@@ -2460,11 +2453,7 @@ class MusicService :
             }
         }
 
-        if (
-            player.currentPlaybackInstanceId == failedPlaybackInstanceId &&
-            player.latestQueuePlaybackRequestId == queueRequestId &&
-            player.currentSong.value?.id == videoId
-        ) {
+        if (isCurrentRecovery()) {
             Timber.tag(TAG).e("Stream recovery exhausted type=%s", lastFailure::class.simpleName)
             PlaybackErrorReporter.report(
                 lastFailure,

@@ -49,6 +49,10 @@ interface PlayerPlatform {
     @Composable
     fun rememberCastDialogLauncher(onShowCastDialog: () -> Unit): () -> Unit
 
+    /** Whether hiding the system bars removes them, so the immersive player may lay out as if they were gone. */
+    @Composable
+    fun canHideSystemBars(): Boolean = false
+
     @Composable
     fun PlayerWindowEffects(
         hideSystemBars: Boolean,
