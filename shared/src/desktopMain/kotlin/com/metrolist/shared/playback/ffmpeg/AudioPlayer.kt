@@ -74,6 +74,14 @@ class AudioPlayer(
     @Volatile
     private var atEnd = false
 
+    // The seek version whose playback already completed. Playing again always starts with a new seek.
+    @Volatile
+    private var endedSeekVersion = -1L
+
+    // The stream is fully decoded and only the output has audio left, so a standing position is not a stall.
+    @Volatile
+    private var draining = false
+
     // This player's stream ended and its output now belongs to the next song's player.
     @Volatile
     private var outputHandedOff = false
@@ -337,39 +345,48 @@ class AudioPlayer(
                     while (isRunning && decoder === d) {
                         val decodeSeekVersion = seekRequestVersion
                         val reachedEnd =
-                            playDecodedFrames(
-                                isRunning = { isRunning && decoder === d && seekRequestVersion == decodeSeekVersion },
-                                readFrame = {
-                                    workerSignal.awaitWhile { isRunning && decoder === d && (isSeeking || isPaused) }
-                                    if (isRunning && decoder === d && seekRequestVersion == decodeSeekVersion) {
-                                        d.readPCMFrame(videoFrameListener)
-                                    } else {
-                                        null
-                                    }
-                                },
-                                writeFrame = { frame ->
-                                    enqueueDecodedFrame(
-                                        isCurrent = { isRunning && decoder === d && seekRequestVersion == decodeSeekVersion && !isSeeking },
-                                        isPaused = { isPaused },
-                                        awaitResume = {
-                                            workerSignal.awaitWhile {
-                                                isRunning && decoder === d && isPaused &&
+                            try {
+                                playDecodedFrames(
+                                    isRunning = { isRunning && decoder === d && seekRequestVersion == decodeSeekVersion },
+                                    readFrame = {
+                                        workerSignal.awaitWhile { isRunning && decoder === d && (isSeeking || isPaused) }
+                                        if (isRunning && decoder === d && seekRequestVersion == decodeSeekVersion) {
+                                            d.readPCMFrame(videoFrameListener)
+                                        } else {
+                                            null
+                                        }
+                                    },
+                                    writeFrame = { frame ->
+                                        enqueueDecodedFrame(
+                                            isCurrent = {
+                                                isRunning && decoder === d && !isSeeking &&
                                                     seekRequestVersion == decodeSeekVersion
-                                            }
-                                        },
-                                        offer = {
-                                            playbackQueue.offer(
-                                                QueuedAudioFrame(frame, decodeSeekVersion, d.lastDecodedPtsMs),
-                                                50,
-                                                TimeUnit.MILLISECONDS,
-                                            )
-                                        },
-                                    )
-                                },
-                            )
+                                            },
+                                            isPaused = { isPaused },
+                                            awaitResume = {
+                                                workerSignal.awaitWhile {
+                                                    isRunning && decoder === d && isPaused &&
+                                                        seekRequestVersion == decodeSeekVersion
+                                                }
+                                            },
+                                            offer = {
+                                                playbackQueue.offer(
+                                                    QueuedAudioFrame(frame, decodeSeekVersion, d.lastDecodedPtsMs),
+                                                    50,
+                                                    TimeUnit.MILLISECONDS,
+                                                )
+                                            },
+                                        )
+                                    },
+                                )
+                            } catch (e: Exception) {
+                                // The song already finished without its last moments. Stay available for a replay.
+                                if (e is InterruptedException || endedSeekVersion != decodeSeekVersion) throw e
+                                true
+                            }
                         if (reachedEnd) {
                             if (decoder !== d) return@Thread
-                            d.streamFailure?.let { error ->
+                            d.streamFailure?.takeIf { endedSeekVersion != decodeSeekVersion }?.let { error ->
                                 reportPlaybackFailure(error, AudioPlayerFailureSource.STREAM)
                                 return@Thread
                             }
@@ -454,13 +471,18 @@ class AudioPlayer(
                         if (frame.data == null || atAutomixHandoff) {
                             endedAtAutomixHandoff = atAutomixHandoff
                             val completionSeekVersion = frame.seekVersion
-                            if (handOffOutput(r, completionSeekVersion)) {
-                                if (!closeStarted.get()) onPlaybackCompleted(this)
-                                break
-                            }
+                            synchronized(seekLock) { draining = true }
                             val drained =
-                                r.drain {
-                                    isRunning && renderer === r && !isSeeking && seekRequestVersion == completionSeekVersion
+                                try {
+                                    if (handOffOutput(r, completionSeekVersion)) {
+                                        if (!closeStarted.get()) onPlaybackCompleted(this)
+                                        break
+                                    }
+                                    r.drain {
+                                        isRunning && renderer === r && !isSeeking && seekRequestVersion == completionSeekVersion
+                                    }
+                                } finally {
+                                    draining = false
                                 }
                             if (drained && claimCompletion(completionSeekVersion, r)) {
                                 signalStateChanged()
@@ -581,11 +603,14 @@ class AudioPlayer(
                 renderer !== expectedRenderer ||
                 isSeeking ||
                 seekRequestVersion != expectedSeekVersion ||
+                endedSeekVersion == expectedSeekVersion ||
+                draining ||
                 closeStarted.get()
             ) {
                 false
             } else {
                 atEnd = true
+                endedSeekVersion = expectedSeekVersion
                 isPaused = true
                 playbackWasRequested = false
                 expectedRenderer.pause()
@@ -997,6 +1022,18 @@ class AudioPlayer(
         reportPlaybackFailure(error, AudioPlayerFailureSource.STREAM)
     }
 
+    /** Ends a song whose last moments never arrived the way its end of stream would. */
+    internal fun finishStalledPlayback(): Boolean {
+        val r = renderer ?: return false
+        // The song may have ended or been paused since the stall was observed.
+        if (!synchronized(seekLock) { needsProgressSampling && claimCompletion(seekRequestVersion, r) }) return false
+        failureSource = null
+        playbackFailed.set(false)
+        signalStateChanged()
+        onPlaybackCompleted(this)
+        return true
+    }
+
     internal val shouldResumeAfterFailure: Boolean
         get() = playbackWasRequested
 
@@ -1005,6 +1042,9 @@ class AudioPlayer(
 
     internal val needsProgressSampling: Boolean
         get() = isRunning && !isPaused && playbackWasRequested
+
+    internal val waitsForStream: Boolean
+        get() = needsProgressSampling && !draining
 
     internal val isPrepared: Boolean
         get() = decoder != null
@@ -1112,6 +1152,8 @@ class AudioPlayer(
         error: Throwable,
         source: AudioPlayerFailureSource,
     ) {
+        // A song that finished without its last moments still has a read waiting for them.
+        if (endedSeekVersion == seekRequestVersion && source != AudioPlayerFailureSource.RENDERER) return
         if (playbackFailed.compareAndSet(false, true)) {
             failureSource = source
             if (source != AudioPlayerFailureSource.STREAM) {
