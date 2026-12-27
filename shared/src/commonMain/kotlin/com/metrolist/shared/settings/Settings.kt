@@ -131,6 +131,7 @@ import com.metrolist.shared.constants.HidePlaylistRecommendationsKey
 import com.metrolist.shared.constants.HideRecentSearchesKey
 import com.metrolist.shared.constants.HideShortSongsKey
 import com.metrolist.shared.constants.HistoryPlaylistsEnabledKey
+import com.metrolist.shared.constants.IconOnlySidebarKey
 import com.metrolist.shared.constants.IosCustomFontFileKey
 import com.metrolist.shared.constants.IosCustomFontNameKey
 import com.metrolist.shared.constants.IosCustomFontRevisionKey
@@ -1213,7 +1214,7 @@ class Settings(
     var desktopOnboardingInitialized by preference(false)
     var desktopPendingOnboardingSentryConsent by preference("")
     var iosOnboardingComplete by preference(IosOnboardingCompleteKey, false)
-    var iconOnlySidebar by preference(false)
+    var iconOnlySidebar by preference(IconOnlySidebarKey, false)
     var sidebarNavItems by preference(
         listOf(
             NavItem(NavigationId.HOME),
