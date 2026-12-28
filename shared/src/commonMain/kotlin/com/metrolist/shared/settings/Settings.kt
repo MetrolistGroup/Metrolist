@@ -156,6 +156,7 @@ import com.metrolist.shared.constants.LikedSongsOrderAccountKey
 import com.metrolist.shared.constants.LikedSongsOrderCustomizedKey
 import com.metrolist.shared.constants.LikedSongsRecencyJsonKey
 import com.metrolist.shared.constants.ListenBrainzApiUrlKey
+import com.metrolist.shared.constants.ListenBrainzWeeklyExplorationSourceKey
 import com.metrolist.shared.constants.ListenTogetherEnabledKey
 import com.metrolist.shared.constants.ListenTogetherServerMetadataKey
 import com.metrolist.shared.constants.LoudnessLevelKey
@@ -909,7 +910,7 @@ class Settings(
     var listenBrainzEnabled by preference(false)
     var listenBrainzUseNowPlaying by preference(true)
     var listenBrainzApiUrl by preference(ListenBrainzApiUrlKey, "")
-    var listenBrainzWeeklyExplorationSource by preference("")
+    var listenBrainzWeeklyExplorationSource by preference(ListenBrainzWeeklyExplorationSourceKey, "")
     var sonosphereToken by preference(SonosphereTokenKey, "")
     var sonosphereUsername by preference(SonosphereUsernameKey, "")
     var sonosphereEnabled by preference(SonosphereEnabledKey, false)
