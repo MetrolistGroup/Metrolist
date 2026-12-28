@@ -360,7 +360,7 @@ suspend fun MusicDatabase.historyArtistStatistics(
 ): List<HistoryArtistStatistic> =
     withHistoryStatExclusions(sinceMs, untilMs) {
         val groups = statGroups(sinceMs, untilMs, catalogArtistIds)
-        artistStatistics(groups, artistMetadata(groups))
+        artistStatistics(groups, artistMetadata(groups)).rankedByPlays()
     }
 
 private suspend fun MusicDatabase.artistMetadata(groups: List<HistoryStatGroup>): List<HistoryArtistCredit> =
