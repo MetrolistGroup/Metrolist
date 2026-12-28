@@ -304,7 +304,7 @@ class SongDownloadManager(
             }
             val song = request.song
             var transferStarted = false
-            var previousDownload: Long? = null
+            var transferStartedAt = 0L
             try {
                 val currentState = queuedRequests().firstOrNull { it.song.id == song.id }?.state
                 if (currentState == null || currentState == DownloadQueueState.CANCELLED || currentState == DownloadQueueState.PAUSED) {
@@ -316,7 +316,7 @@ class SongDownloadManager(
                 }
                 showAggregateNotification(force = true)
                 PlaybackEventLog.info(PlaybackEventKind.OTHER, "Starting queued audio download.", videoId = song.id)
-                previousDownload = downloadedAt(song.id)
+                transferStartedAt = System.currentTimeMillis()
                 transferStarted = true
                 val onProgress: (Long, Long?) -> Unit = { downloadedBytes, totalBytes ->
                     task.downloadedBytes = downloadedBytes
@@ -411,8 +411,8 @@ class SongDownloadManager(
                 if (removeCancelledDownload) {
                     try {
                         withContext(NonCancellable) {
-                            // An older download that this transfer did not replace stays.
-                            if (downloadedAt(song.id) != previousDownload) audioCacheManager.removeDownload(song.id)
+                            // Only this transfer's own result goes. An older or meanwhile recovered download keeps its earlier date.
+                            if ((downloadedAt(song.id) ?: 0L) >= transferStartedAt) audioCacheManager.removeDownload(song.id)
                         }
                     } finally {
                         synchronized(queueLock) {

@@ -841,7 +841,7 @@ class AudioCacheManager(
                 if (audioMissing(candidate.filePath)) deleteEntry(candidate)
                 return@song
             }
-            val moved = movedDownload(candidate.filePath)
+            val moved = movedDownload(candidate)
             if (moved != null) {
                 skipWhenDatabaseIsFull { saveDownload(candidate.copy(filePath = moved.path, fileSize = moved.length())) }
             } else if (!candidate.fileMissing && audioMissing(candidate.filePath)) {
@@ -852,8 +852,11 @@ class AudioCacheManager(
     }
 
     // The app's private folder has another path after a move to adopted storage or a restore under another Android user.
-    private fun movedDownload(path: String): File? {
+    private fun movedDownload(entry: CachedAudioEntity): File? {
+        val path = entry.filePath
         if (isContentUri(path) || LegacyAudioFile.fromPath(context, path) != null) return null
+        // Files outside that folder are named after the title, which could be another song's ID.
+        if (File(path).nameWithoutExtension != entry.songId.replace(UNSAFE_FILE_ID_CHARACTER, "_")) return null
         return File(internalDirectory(KIND_DOWNLOAD), File(path).name)
             .takeIf { it.path != path && it.isFile && it.length() >= MIN_AUDIO_BYTES }
     }
@@ -862,11 +865,15 @@ class AudioCacheManager(
         markDownloadFound(CachedAudioPath(entry.songId, entry.filePath, entry.fileSize))
 
     private suspend fun markDownloadFound(entry: CachedAudioPath) {
-        val size = audioSize(entry.filePath).coerceAtLeast(MIN_AUDIO_BYTES)
+        // Some providers never report a size. The file can also disappear after the caller's check.
+        val size = audioSize(entry.filePath)
+        if (size < MIN_AUDIO_BYTES && !audioAvailable(entry.filePath)) return
         skipWhenDatabaseIsFull {
             database.withDatabaseTransaction {
                 val current = database.dao().cachedAudio(entry.songId)
-                if (current?.filePath == entry.filePath && current.fileMissing) saveDownload(current.copy(fileSize = size))
+                if (current?.filePath == entry.filePath && current.fileMissing) {
+                    saveDownload(current.copy(fileSize = size.coerceAtLeast(MIN_AUDIO_BYTES)))
+                }
             }
         }
     }

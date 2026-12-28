@@ -108,6 +108,7 @@ class AudioCacheCorruptionTest {
                     mapOf(
                         "gone" to gone.path,
                         "moved" to "/data/user/99/${context.packageName}/files/downloads/moved.webm",
+                        "othername" to "/data/user/99/${context.packageName}/files/downloads/unindexed.webm",
                         "unmounted" to "/storage/0000-0000/Music/unmounted.webm",
                         "reinstalled" to "content://com.example.documents/tree/music/document/music%2Freinstalled",
                     )
