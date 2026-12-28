@@ -5358,6 +5358,8 @@
     <string name="import_duplicate_playlist_message">A playlist named \u0022%1$s\u0022 already exists with %2$d songs. Import anyway?</string>
     <!-- Translators: Imperative action label for duplicate playlist import anyway in the playlist import. -->
     <string name="import_duplicate_playlist_import_anyway">Import anyway</string>
+    <!-- Translators: Button that adds only the songs still missing from the existing playlist, instead of creating a second one. -->
+    <string name="import_duplicate_playlist_add_missing">Add missing songs</string>
     <!-- Translators: Imperative action label for duplicate playlist skip in the playlist import. -->
     <string name="import_duplicate_playlist_skip">Skip</string>
     <!-- Translators: Heading for review tracks; retained for translation compatibility but not currently referenced by app code. %1$d is the track count. -->

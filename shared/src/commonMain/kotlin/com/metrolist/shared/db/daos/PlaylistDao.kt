@@ -387,6 +387,13 @@ interface PlaylistDao {
     @Query("SELECT * FROM playlist WHERE name = :name COLLATE NOCASE LIMIT 1")
     suspend fun findPlaylistByName(name: String): PlaylistEntity?
 
+    /** Prefers a playlist of the wanted kind when a local and a synced one share the name. */
+    @Query("SELECT * FROM playlist WHERE name = :name COLLATE NOCASE ORDER BY isLocal = :isLocal DESC, isEditable DESC LIMIT 1")
+    suspend fun findPlaylistByName(
+        name: String,
+        isLocal: Boolean,
+    ): PlaylistEntity?
+
     // Older imports used random IDs and kept the YouTube ID on local copies.
     @Query(
         """

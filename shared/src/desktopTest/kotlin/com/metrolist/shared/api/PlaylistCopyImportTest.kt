@@ -7,6 +7,7 @@ import com.metrolist.shared.db.getDatabaseBuilder
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
+import com.metrolist.shared.playlistimport.ImportSourceType
 import com.metrolist.shared.playlistimport.PlaylistImportFallbackTitles
 import com.metrolist.shared.playlistimport.PlaylistImportManager
 import com.metrolist.shared.playlistimport.PlaylistImportManager.CsvTrack
@@ -26,6 +27,7 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.runTest
 import kotlinx.serialization.json.Json
+import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
@@ -36,6 +38,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -273,6 +276,160 @@ class PlaylistCopyImportTest {
         }
 
     @Test
+    fun repeatedImportAddsOnlyTheSongsThatASearchLimitLeftOut() =
+        runTest {
+            val path = Files.createTempFile("playlist-resume", ".db")
+            Files.deleteIfExists(path)
+            val database = getDatabaseBuilder(path.toFile()).build()
+            val remaining = AtomicInteger(300)
+            val searches = AtomicInteger()
+            val client =
+                HttpClient(
+                    MockEngine { request ->
+                        val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
+                        if (remaining.getAndDecrement() <= 0) {
+                            val page = "<html>Sorry...</html>"
+                            return@MockEngine respond(
+                                page,
+                                HttpStatusCode.Forbidden,
+                                headersOf(HttpHeaders.ContentLength, page.length.toString()),
+                            )
+                        }
+                        searches.incrementAndGet()
+                        val number =
+                            requireNotNull(body["query"])
+                                .jsonPrimitive.content
+                                .substringAfter("Song ")
+                                .substringBefore(' ')
+                        respond(songSearch(number), headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                    },
+                ) { install(ContentNegotiation) { json() } }
+            val tube = InnerTube(client, retryDelay = {})
+            val settings = Settings(MapSettings())
+            Settings.replaceSharedForTest(settings)
+            try {
+                val manager = PlaylistImportManager(database, YouTubeRepository(tube))
+                val local = CsvTrack("Demo tape", "Mira", null, searchAllowed = false)
+                val tracks = List(800) { CsvTrack("Song $it", "Mira", null, durationSeconds = 180) } + local
+                val provider = ImportSourceType.SPOTIFY
+                val newPlaylist = PlaylistImportManager.Destination.NewLocal
+                val first = UnifiedPlaylistImporter.executeImport(manager, "Big", tracks, newPlaylist, provider) {}.getOrThrow()
+                assertEquals(300, first.importedTracks)
+                assertTrue(first.searchLimited)
+                assertEquals(501, first.unresolvedTracks.size)
+
+                // The matches kept in memory do not apply to another region, as after a restart.
+                settings.contentCountry = "PL"
+                remaining.set(Int.MAX_VALUE)
+                searches.set(0)
+                val continuation = UnifiedPlaylistImporter.checkForDuplicate(database, "Big", newPlaylist)?.continuation
+                val synced = PlaylistImportManager.Destination.NewSynced
+                assertNull(assertNotNull(UnifiedPlaylistImporter.checkForDuplicate(database, "Big", synced)).continuation)
+                val second =
+                    UnifiedPlaylistImporter
+                        .executeImport(manager, "Big", tracks, requireNotNull(continuation), provider) {}
+                        .getOrThrow()
+                assertEquals(500, searches.get())
+                assertEquals(500, second.importedTracks)
+                assertEquals(listOf(local), second.unresolvedTracks)
+                val saved = database.dao().playlistSongMaps(continuation.playlist.id, 0).map { it.songId }
+                assertEquals(800, saved.size)
+                assertEquals(800, saved.distinct().size)
+            } finally {
+                Settings.replaceSharedForTest(null)
+                tube.close()
+                client.close()
+                database.close()
+                Files.deleteIfExists(path)
+            }
+        }
+
+    @Test
+    fun syncedImportKeepsAcceptedSongsAndReportsTheRest() =
+        runTest {
+            val path = Files.createTempFile("playlist-refused", ".db")
+            Files.deleteIfExists(path)
+            val database = getDatabaseBuilder(path.toFile()).build()
+            val remote = mutableListOf<String>()
+            var adds = 0
+            var limit = 300
+            var cancelAt: String? = null
+            val client =
+                HttpClient(
+                    MockEngine { request ->
+                        val body = Json.parseToJsonElement((request.body as TextContent).text).jsonObject
+                        val actions = body["actions"]?.jsonArray
+                        val response =
+                            if (actions == null) {
+                                playlist(remote)
+                            } else {
+                                adds++
+                                val ids = addedIds(actions)
+                                if (ids == listOf(cancelAt)) throw CancellationException("Stopped")
+                                if (remote.size + ids.size > limit || "song-150" in ids) {
+                                    """{"status":"STATUS_FAILED"}"""
+                                } else {
+                                    remote += ids
+                                    """{"status":"STATUS_SUCCEEDED"}"""
+                                }
+                            }
+                        respond(response, headers = headersOf(HttpHeaders.ContentType, "application/json"))
+                    },
+                ) { install(ContentNegotiation) { json() } }
+            val tube = InnerTube(client, retryDelay = {}).apply { cookie = "SAPISID=test" }
+            Settings.replaceSharedForTest(Settings(MapSettings()))
+            try {
+                val manager = PlaylistImportManager(database, YouTubeRepository(tube))
+                val entity = PlaylistEntity(id = "local-cache", name = "Big", browseId = "PLdestination", isEditable = true)
+                database.dao().insert(entity)
+                val destination = PlaylistImportManager.Destination.EXISTING(entity)
+                val songs = List(800) { SongItem("song-$it", "Song $it", null, emptyList(), null) }
+
+                suspend fun saved() = database.dao().playlistSongMaps(entity.id, 0).map { it.songId }
+
+                // Song 150 fails the second batch, so its songs are sent one at a time when the user stops.
+                cancelAt = "song-120"
+                val cancelled =
+                    assertFailsWith<PlaylistImportManager.CancelledImportException> { manager.importVerbose("Big", songs, destination) }
+                assertEquals(120, cancelled.importedSongCount)
+                assertEquals(songs.take(120).map { it.id }, saved())
+
+                cancelAt = null
+                adds = 0
+                val error = manager.importVerbose("Big", songs, destination).exceptionOrNull()
+                val incomplete = assertIs<PlaylistImportManager.IncompleteImportException>(error)
+                assertEquals(180, incomplete.importedSongCount)
+                assertEquals(songs.map { it.id } - remote.toSet(), incomplete.missingTracks.map { it.videoId })
+                assertEquals(remote, saved())
+                assertTrue(adds < 130, "$adds requests")
+
+                limit = Int.MAX_VALUE
+                adds = 0
+                val rest =
+                    assertIs<PlaylistImportManager.IncompleteImportException>(
+                        manager.importVerbose("Big", songs, destination).exceptionOrNull(),
+                    )
+                assertEquals(listOf("song-150"), rest.missingTracks.map { it.videoId })
+                assertEquals(799, saved().distinct().size)
+                assertEquals(remote, saved())
+            } finally {
+                Settings.replaceSharedForTest(null)
+                tube.close()
+                client.close()
+                database.close()
+                Files.deleteIfExists(path)
+            }
+        }
+
+    private fun songSearch(number: String): String =
+        """{"contents":{"sectionListRenderer":{"contents":[{"musicShelfRenderer":{"contents":[{"musicResponsiveListItemRenderer":{
+          "flexColumns":[
+            {"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[{"text":"Song $number"}]}}},
+            {"musicResponsiveListItemFlexColumnRenderer":{"text":{"runs":[
+              {"text":"Mira","navigationEndpoint":{"browseEndpoint":{"browseId":"UCmira"}}},{"text":" • "},{"text":"3:00"}]}}}],
+          "playlistItemData":{"videoId":"video-${number.padStart(5, '0')}"}}}]}}]}}}"""
+
+    @Test
     fun completeSourceUsesOneServerCopy() = verifyCopy("STATUS_SUCCEEDED", copyApplied = true, expectedCopies = 1, expectedAdds = 0)
 
     @Test
@@ -333,7 +490,7 @@ class PlaylistCopyImportTest {
                     val actions = body["actions"]?.jsonArray
                     val response =
                         if (actions != null) {
-                            val action = actions.single().jsonObject
+                            val action = actions.first().jsonObject
                             when (action["action"]?.jsonPrimitive?.content) {
                                 "ACTION_ADD_PLAYLIST" -> {
                                     copies++
@@ -342,8 +499,8 @@ class PlaylistCopyImportTest {
                                 }
 
                                 "ACTION_ADD_VIDEO" -> {
-                                    adds++
-                                    destinationSongs.add(requireNotNull(action["addedVideoId"]).jsonPrimitive.content)
+                                    adds += actions.size
+                                    destinationSongs += addedIds(actions)
                                     """{"status":"STATUS_SUCCEEDED"}"""
                                 }
 
@@ -390,6 +547,9 @@ class PlaylistCopyImportTest {
             Files.deleteIfExists(path)
         }
     }
+
+    private fun addedIds(actions: JsonArray): List<String> =
+        actions.map { requireNotNull(it.jsonObject["addedVideoId"]).jsonPrimitive.content }
 
     private fun playlist(
         ids: List<String>,

@@ -95,6 +95,8 @@ sealed interface ImportProgressState {
         val existingPlaylistName: String,
         val existingPlaylistId: String,
         val trackCount: Int,
+        /** Adds only the missing songs to the existing playlist, or null when it cannot be edited or is not of the chosen kind. */
+        val continuation: PlaylistImportManager.Destination.EXISTING?,
     ) : ImportProgressState
 }
 
@@ -232,12 +234,17 @@ object UnifiedPlaylistImporter {
     ): ImportProgressState.DuplicateDetected? {
         if (destination is PlaylistImportManager.Destination.EXISTING) return null
         if (destination == PlaylistImportManager.Destination.Favorites) return null
-        val existing = database.dao().findPlaylistByName(title.trim()) ?: return null
+        val existing = database.dao().findPlaylistByName(title.trim(), isLocal = !destination.isRemote) ?: return null
         val songCount = database.dao().playlistSongMaps(existing.id, 0).size
         return ImportProgressState.DuplicateDetected(
             existingPlaylistName = existing.name,
             existingPlaylistId = existing.id,
             trackCount = songCount,
+            // A local import must not turn into additions to a synced playlist, or the other way around.
+            continuation =
+                PlaylistImportManager.Destination
+                    .EXISTING(existing)
+                    .takeIf { existing.isEditable && it.isRemote == destination.isRemote },
         )
     }
 

@@ -350,6 +350,21 @@ internal fun bestTrackMatch(
     return recording.preferredCopy(ranked, cachedOnly = null)?.song
 }
 
+/**
+ * Whether a song that an earlier import saved for [source] is still the same recording. Continuing an import then needs
+ * no search for it. Without both lengths a competing version cannot be ruled out, so only a new search can decide.
+ */
+internal fun isStoredTrackMatch(
+    source: CsvTrack,
+    stored: SongItem,
+): Boolean {
+    if (!source.canSearchByMetadata || source.artist.isBlank()) return false
+    val recording = Recording(source.title, listOf(source.artist), source.album, source.durationSeconds, source.isExplicit)
+    val candidate = recording.candidate(stored, allowMissingRemaster = true) ?: return false
+    return candidate.matchingVersions != null && candidate.sameRating && candidate.durationGap != null &&
+        candidate.durationGap <= DUPLICATE_DURATION_SPREAD_SECONDS
+}
+
 private fun Recording.searchQueries(source: CsvTrack): List<String> {
     val titleAndArtist = "${source.title} ${source.artist}"
     return listOf("$titleAndArtist ${source.album}", titleAndArtist, "$cleanTitle $primary")

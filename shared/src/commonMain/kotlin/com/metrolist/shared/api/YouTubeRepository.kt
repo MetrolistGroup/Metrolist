@@ -2716,6 +2716,19 @@ class YouTubeRepository(
             addToPlaylistLocked(playlistId, videoId, allowDuplicate, notifyChange, session).map { }
         }
 
+    /** Adds up to 100 different songs with one request. YouTube accepts or rejects them together. */
+    internal suspend fun addSongsToPlaylist(
+        playlistId: String,
+        videoIds: List<String>,
+        session: PlaybackTrackingSession,
+    ): Result<Unit> =
+        playlistAddMutex.withLock {
+            playlistMutation {
+                reconcilePlaylistAttempts(session, playlistId.removePrefix("VL"), videoIds.toSet())
+                val _ = addPlaylistBatchLocked(playlistId, videoIds, notifyChange = true, session = session).getOrThrow()
+            }
+        }
+
     internal suspend fun addToPlaylistLocked(
         playlistId: String,
         videoId: String,
