@@ -3169,6 +3169,7 @@ object PlayerState {
     private var sleepTimerPlaylistJob: Job? = null
     private var sleepTimerGain = 1f
     private var sleepTimerAutomatic = false
+    private var sleepTimerSuspendedForCast = false
     private var sleepTimerRevision = 0L
     private var automaticSleepTimerPendingStart = false
     private var automaticSleepTimerPendingSongId: String? = null
@@ -3193,6 +3194,7 @@ object PlayerState {
             )
         clearAutomaticSleepTimerPendingStart()
         clearSleepTimer()
+        sleepTimerSuspendedForCast = true
         return snapshot to sleepTimerRevision
     }
 
@@ -3264,7 +3266,7 @@ object PlayerState {
         val start =
             automaticSleepTimerStart(
                 enabled = settings.automaticSleepTimerEnabled,
-                timerActive = sleepTimerEnabled,
+                timerActive = sleepTimerEnabled || sleepTimerSuspendedForCast,
                 schedule = settings.automaticSleepTimerSchedule,
                 defaults = settings.sleepTimerDefaults,
             ) ?: return
@@ -3440,6 +3442,7 @@ object PlayerState {
                     }
                 },
                 onFinished = { connected ->
+                    sleepTimerSuspendedForCast = false
                     val snapshot = timerSnapshot
                     timerSnapshot = null
                     if (!connected && snapshot != null) {
@@ -4990,6 +4993,7 @@ object PlayerState {
     }
 
     fun clearSleepTimer() {
+        sleepTimerSuspendedForCast = false
         sleepTimerRevision++
         sleepTimerPlaylistJob?.cancel()
         sleepTimerPlaylistJob = null

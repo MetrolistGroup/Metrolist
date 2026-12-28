@@ -81,54 +81,69 @@ internal class DesktopCastPlayback(
         }
         transitions.begin(handoff = true)
         onStarted()
-        return scope.launch {
-            var resource: PlaybackResource? = null
-            var handedOff = false
-            var connected = false
-            try {
-                val entry = queue.state.value.let { it.entries.getOrNull(it.currentIndex) }
-                // The cast resolver reuses the current or stored file when the receiver can play it.
-                val resolved = resolve(song, device.protocol)
-                resource = resolved
-                disconnectJob?.join()
-                if (request != transitions.disconnectGeneration) return@launch
-                if (resolved == null) {
-                    manager.showError(CastError.UNSUPPORTED_STREAM)
-                    return@launch
+        var finished = false
+
+        fun finishOnce(connected: Boolean) {
+            if (finished) return
+            finished = true
+            onFinished(connected)
+        }
+
+        val job =
+            scope.launch {
+                var resource: PlaybackResource? = null
+                var handedOff = false
+                var connected = false
+                try {
+                    val entry = queue.state.value.let { it.entries.getOrNull(it.currentIndex) }
+                    // The cast resolver reuses the current or stored file when the receiver can play it.
+                    val resolved = resolve(song, device.protocol)
+                    resource = resolved
+                    disconnectJob?.join()
+                    if (request != transitions.disconnectGeneration) return@launch
+                    if (resolved == null) {
+                        manager.showError(CastError.UNSUPPORTED_STREAM)
+                        return@launch
+                    }
+                    val latest = current().forHandoff(initial) ?: return@launch
+                    val playing = transitions.playbackIntent(latest.playing)
+                    if (latest.playing) player.pause()
+                    handledDisconnectGeneration = manager.state.value.mediaGeneration
+                    handedOff = true
+                    connected =
+                        manager.cast(
+                            device,
+                            CastMedia(
+                                song,
+                                latest.artwork,
+                                resolved,
+                                latest.durationMs,
+                                entry,
+                            ),
+                            latest.positionMs,
+                            playing,
+                            latest.volume,
+                            shouldCommit = {
+                                request == transitions.disconnectGeneration && current().forHandoff(initial) != null &&
+                                    isCurrentQueueEntry(entry)
+                            },
+                        )
+                    if (connected) {
+                        stopVideo()
+                    } else {
+                        resumeLocal({ current().forHandoff(initial)?.song }, latest.positionMs, playing)
+                    }
+                } finally {
+                    if (!handedOff) resource?.discardCastTemporaryFile()
+                    finishOnce(connected)
                 }
-                val latest = current().forHandoff(initial) ?: return@launch
-                val playing = transitions.playbackIntent(latest.playing)
-                if (latest.playing) player.pause()
-                handledDisconnectGeneration = manager.state.value.mediaGeneration
-                handedOff = true
-                connected =
-                    manager.cast(
-                        device,
-                        CastMedia(
-                            song,
-                            latest.artwork,
-                            resolved,
-                            latest.durationMs,
-                            entry,
-                        ),
-                        latest.positionMs,
-                        playing,
-                        latest.volume,
-                        shouldCommit = {
-                            request == transitions.disconnectGeneration && current().forHandoff(initial) != null &&
-                                isCurrentQueueEntry(entry)
-                        },
-                    )
-                if (connected) {
-                    stopVideo()
-                } else {
-                    resumeLocal({ current().forHandoff(initial)?.song }, latest.positionMs, playing)
-                }
-            } finally {
-                if (!handedOff) resource?.discardCastTemporaryFile()
-                onFinished(connected)
+            }
+        job.invokeOnCompletion { cause ->
+            if (cause != null) {
+                scope.launch { finishOnce(false) }
             }
         }
+        return job
     }
 
     fun setPlaying(playing: Boolean): Job {

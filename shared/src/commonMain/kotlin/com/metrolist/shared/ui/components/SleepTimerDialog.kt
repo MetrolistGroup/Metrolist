@@ -143,8 +143,8 @@ fun SleepTimerDialog(
         if (!displayedState.isActive && quickStop == null && wheelMinutes > 0) {
             SleepTimerDefaults(
                 durationMinutes = wheelMinutes,
-                finishCurrentSong = finishCurrentSong,
-                fadeOut = fadeOut,
+                finishCurrentSong = finishCurrentSong && allowEndOfSong,
+                fadeOut = fadeOutSelected,
             )
         } else {
             null

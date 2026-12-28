@@ -218,6 +218,7 @@ internal class IosPlaybackController(
     private var pendingCastAutomaticTimer: SleepTimerState? = null
     private var pendingCastAutomaticTimerRevision: Long = 0L
     private var pendingCastAutomaticTimerDeadline: Long? = null
+    private var timerExpiredPlaybackGeneration = 0L
     private var controllerPlaybackProvisional = false
     private var playbackBeforeController: DcLocalPlaybackState? = null
     private val deviceVolume = MutableStateFlow(player.volume.value)
@@ -412,6 +413,7 @@ internal class IosPlaybackController(
                     val needsLoad =
                         trackChanged || player.currentSong.value?.id != song.id ||
                             player.currentPlaybackResource.value == null || player.loadError.value != null || pendingPlayback.value != null
+                    var loadingGeneration = 0L
                     if (needsLoad) {
                         clearRadioState()
                         requestPlayback(
@@ -424,6 +426,7 @@ internal class IosPlaybackController(
                             deviceQueue = playback.queue,
                             shouldCommit = shouldCommit,
                         ) ?: error("Device Connect queue could not be loaded")
+                        loadingGeneration = requestGeneration
                         val loading = resolveJob
                         try {
                             loading?.join()
@@ -455,7 +458,10 @@ internal class IosPlaybackController(
                     }
                     appliedDeviceSession = snapshot.sessionId
                     appliedDeviceTrackRevision = snapshot.trackRevision
-                    setPlayingFromListenTogether(playback.playing)
+                    val timerExpired =
+                        loadingGeneration != 0L && timerExpiredPlaybackGeneration == loadingGeneration
+                    if (timerExpired) deviceDesiredPlaying = false
+                    setPlayingFromListenTogether(if (timerExpired) false else playback.playing)
                     if (!deviceRecommendationsLocked &&
                         (pendingExplicitDeviceRadio || (suggestedTracks.value.isEmpty() && radioJob?.isActive != true)) && song.startsRadio
                     ) {
@@ -873,7 +879,10 @@ internal class IosPlaybackController(
                     pendingPlayback.value = pendingPlayback.value?.copy(startPlaying = false)
                     scope.launch { castManager.pause() }
                 } else {
-                    pendingPlayback.value = pendingPlayback.value?.copy(startPlaying = false)
+                    pendingPlayback.value?.let { pending ->
+                        pendingPlayback.value = pending.copy(startPlaying = false)
+                        timerExpiredPlaybackGeneration = pending.generation
+                    }
                     player.pause()
                 }
             }
@@ -2516,6 +2525,7 @@ internal class IosPlaybackController(
     }
 
     internal fun setPlayingFromListenTogether(playing: Boolean) {
+        if (playing) timerExpiredPlaybackGeneration = 0L
         val pending = pendingPlayback.value
         if (pending != null) {
             if (canApplyListenTogetherPlayback) pendingPlayback.value = pending.copy(startPlaying = playing)
@@ -3228,6 +3238,7 @@ internal class IosPlaybackController(
         preResolveKey = null
         val generation = ++requestGeneration
         val timerExpired = restorePendingCastAutomaticTimer()
+        if (timerExpired) timerExpiredPlaybackGeneration = generation
         val effectiveStartPlaying = if (timerExpired) false else startPlaying
         val initialPosition = startPositionMs ?: 0L
         val podcastWrite = flushPodcastProgress()
@@ -3581,6 +3592,7 @@ internal class IosPlaybackController(
         pendingCastAutomaticTimer = null
         pendingCastAutomaticTimerDeadline = null
         if (snapshot != null && sleepTimerController.revision == pendingCastAutomaticTimerRevision) {
+            sleepTimerController.setFadeOutAvailable(!castOwnsPlayback)
             if (snapshot.stopAfterCurrentSong) {
                 sleepTimerController.stopAfterCurrentSong(snapshot.fadeOut, automatic = true)
             } else {
