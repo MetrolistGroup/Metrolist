@@ -479,8 +479,7 @@ fun LyricsEditorScreen(
             confirmButton = {
                 TextButton(onClick = {
                     scope.launch {
-                        clipboard.setText(current.json)
-                        exporting = false
+                        if (clipboard.setText(current.json)) exporting = false
                     }
                 }) { Text(stringResource(Res.string.copy)) }
             },

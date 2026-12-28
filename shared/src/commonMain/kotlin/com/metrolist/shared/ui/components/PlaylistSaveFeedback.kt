@@ -197,8 +197,7 @@ private fun PlaylistFailureSnackbar(
                 }
                 TextButton(onClick = {
                     scope.launch {
-                        clipboard.setText(details)
-                        copied = true
+                        copied = clipboard.setText(details)
                     }
                 }) {
                     Text(

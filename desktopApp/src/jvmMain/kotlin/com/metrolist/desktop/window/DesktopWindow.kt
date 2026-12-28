@@ -297,7 +297,9 @@ internal fun DesktopWindow(
                     }
                 }
             }
-        CompositionLocalProvider(*desktopWheelScrolling()) { scope.content() }
+        CompositionLocalProvider(*desktopWheelScrolling()) {
+            ProvideDesktopClipboard { scope.content() }
+        }
     }
 }
 
@@ -362,6 +364,6 @@ internal fun DesktopDialogWindow(
                     }
                 }
             }
-        scope.content()
+        ProvideDesktopClipboard { scope.content() }
     }
 }
