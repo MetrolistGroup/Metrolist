@@ -281,7 +281,10 @@ fun LoginScreen(
         }
     }
 
-    suspend fun finalizeLogin(authData: AuthData) {
+    suspend fun finalizeLogin(
+        authData: AuthData,
+        discoveredAccounts: List<AccountsListResponse.Account> = emptyList(),
+    ) {
         currentCoroutineContext().ensureActive()
         try {
             if (
@@ -290,6 +293,7 @@ fun LoginScreen(
                     visitorData = authData.visitorData,
                     dataSyncId = authData.dataSyncId,
                     authUser = authData.authUser,
+                    discoveredAccounts = discoveredAccounts,
                 )
             ) {
                 errorMessage = loginError
@@ -355,7 +359,7 @@ fun LoginScreen(
 
             AccountDiscoveryAction.COMPLETE_LOGIN -> {
                 val dataSyncId = singleAccountDataSyncId(authData.dataSyncId, accounts)
-                finalizeLogin(authData.copy(dataSyncId = dataSyncId))
+                finalizeLogin(authData.copy(dataSyncId = dataSyncId), accounts)
             }
         }
     }
@@ -748,7 +752,7 @@ fun LoginScreen(
                                                 }
                                             val identity = account.selectionDataSyncId(authData.dataSyncId)
                                             if (identity != null) {
-                                                finalizeLogin(authData.copy(dataSyncId = identity))
+                                                finalizeLogin(authData.copy(dataSyncId = identity), accounts)
                                             } else if (!account.signinUrl.isNullOrBlank()) {
                                                 navigateToSignInUrl(account.signinUrl)
                                             } else {

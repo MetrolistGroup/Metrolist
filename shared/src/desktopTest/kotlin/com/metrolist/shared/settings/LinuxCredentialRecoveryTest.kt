@@ -11,6 +11,7 @@ import com.metrolist.shared.auth.isDelegationInstallationOf
 import com.metrolist.shared.auth.requestDelegatedSessionResolution
 import com.metrolist.shared.auth.resetDelegatedSessionLookup
 import com.metrolist.shared.auth.resolveDelegatedSessionSafely
+import com.metrolist.shared.auth.selectionDataSyncId
 import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
 import com.metrolist.shared.constants.DelegatedSessionIdKey
 import com.metrolist.shared.deviceconnect.AccountIdentity
@@ -560,6 +561,30 @@ class LinuxCredentialRecoveryTest {
                 AuthManager().restorePersistedSession()
                 assertNull(GlobalInnerTube.instance.sessionSnapshot().delegatedSessionId)
                 assertFalse(isDelegatedSessionLookupPending())
+
+                // The picker can name a different channel than the session that opened it.
+                val manager = AuthManager()
+                val accounts = listOf(personal, brand)
+                for ((channel, expectedPage) in listOf(brand to "brand-page", personal to null)) {
+                    val identity = checkNotNull(channel.selectionDataSyncId(Settings.shared.dataSyncId))
+                    assertTrue(
+                        manager.validateAndSaveCredentials(
+                            cookie = "SAPISID=stored",
+                            visitorData = "visitor",
+                            dataSyncId = identity,
+                            authUser = "1",
+                            discoveredAccounts = accounts,
+                            fetchAccountInfo = { candidate ->
+                                assertEquals(expectedPage, candidate.sessionSnapshot().delegatedSessionId)
+                                AccountInfo(channel.name, null, null, null)
+                            },
+                        ),
+                    )
+                    assertEquals(expectedPage, GlobalInnerTube.instance.sessionSnapshot().delegatedSessionId)
+                    assertFalse(isDelegatedSessionLookupPending())
+                    manager.restorePersistedSession()
+                    assertEquals(expectedPage, GlobalInnerTube.instance.sessionSnapshot().delegatedSessionId)
+                }
 
                 invalidateYouTubeSession(GlobalInnerTube.instance)
                 assertEquals("", Settings.shared.delegatedSessionId)
