@@ -112,8 +112,8 @@ private suspend fun MusicDatabase.syncWeeklyExplorationPlaylist(
         return
     }
     runCatchingCancellable {
-        writeWeeklyExplorationPlaylist(matched, sourceKey, nowMs)
-        PlaylistChanges.notifyChanged(PlaylistEntity.WEEKLY_EXPLORATION_PLAYLIST_ID)
+        val written = writeWeeklyExplorationPlaylist(matched, sourceKey, nowMs)
+        if (written) PlaylistChanges.notifyChanged(PlaylistEntity.WEEKLY_EXPLORATION_PLAYLIST_ID)
     }.onFailure { error ->
         Logger.w(LOG_TAG, "Could not save Weekly Exploration", error)
     }
@@ -156,35 +156,43 @@ private suspend fun MusicDatabase.writeWeeklyExplorationPlaylist(
     songs: List<SongItem>,
     sourceKey: String,
     nowMs: Long,
-) {
+): Boolean {
     val id = PlaylistEntity.WEEKLY_EXPLORATION_PLAYLIST_ID
     val now = Instant.fromEpochMilliseconds(nowMs).toLocalDateTime(TimeZone.UTC)
-    withDatabaseTransaction {
-        val dao = dao()
-        // Re-read inside the transaction: cover edits made while matching runs must survive the refresh.
-        val current = dao.findPlaylistEntity(id)
-        val entity =
-            PlaylistEntity(
-                id = id,
-                name = getString(Res.string.weekly_exploration_playlist),
-                browseId = null,
-                createdAt = current?.createdAt ?: now,
-                lastUpdateTime = now,
-                isEditable = false,
-                bookmarkedAt = current?.bookmarkedAt ?: now,
-                isLocal = true,
-                customThumbnailUrl = current?.customThumbnailUrl,
-            )
-        dao.upsert(entity)
-        dao.clearPlaylist(id)
-        dao.upsertHistorySongs(songs)
-        songs.forEachIndexed { index, song ->
-            dao.insert(PlaylistSongMap(playlistId = id, songId = song.id, position = index))
+    val written =
+        withDatabaseTransaction {
+            val dao = dao()
+            // Re-read inside the transaction: cover edits made while matching runs must survive the refresh.
+            val current = dao.findPlaylistEntity(id)
+            val currentIds = dao.playlistSongMaps(id, Int.MIN_VALUE).map { it.songId }
+            if (current != null && currentIds == songs.map { it.id }) {
+                // Same tracks as stored: keep lastUpdateTime so the library sort does not move.
+                return@withDatabaseTransaction false
+            }
+            val entity =
+                PlaylistEntity(
+                    id = id,
+                    name = getString(Res.string.weekly_exploration_playlist),
+                    browseId = null,
+                    createdAt = current?.createdAt ?: now,
+                    lastUpdateTime = now,
+                    isEditable = false,
+                    bookmarkedAt = current?.bookmarkedAt ?: now,
+                    isLocal = true,
+                    customThumbnailUrl = current?.customThumbnailUrl,
+                )
+            dao.upsert(entity)
+            dao.clearPlaylist(id)
+            dao.upsertHistorySongs(songs)
+            songs.forEachIndexed { index, song ->
+                dao.insert(PlaylistSongMap(playlistId = id, songId = song.id, position = index))
+            }
+            val withThumbnail = dao.withThumbnail(entity)
+            if (withThumbnail != entity) dao.upsert(withThumbnail)
+            true
         }
-        val withThumbnail = dao.withThumbnail(entity)
-        if (withThumbnail != entity) dao.upsert(withThumbnail)
-    }
     Settings.shared.listenBrainzWeeklyExplorationSource = sourceKey
+    return written
 }
 
 private suspend fun MusicDatabase.deleteWeeklyExplorationPlaylist() {
