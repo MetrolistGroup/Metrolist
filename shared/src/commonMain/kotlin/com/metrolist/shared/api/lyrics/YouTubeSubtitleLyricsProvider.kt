@@ -61,40 +61,35 @@ class YouTubeSubtitleLyricsProvider(
                     if (isAsr) 1 else 0
                 }.take(MAX_CAPTION_TRACKS)
 
-        var totalCues = 0
+        // Reserve only the space the default transcript needs, but keep it last in scoring order.
+        val defaultCues =
+            runCatchingCancellable { youtubeLyricsApi.transcript(videoId) }
+                .getOrNull()
+                .orEmpty()
+                .asSequence()
+                .filter { it.text.length <= MAX_CUE_TEXT_LENGTH }
+                .take(MAX_RETIMING_INPUTS)
+                .toList()
+        var remaining = MAX_TOTAL_CUES - defaultCues.size
         for (trackElement in sortedTracks) {
-            if (totalCues >= MAX_TOTAL_CUES) break
+            if (remaining == 0) break
             val trackObj = trackElement.jsonObject
             val baseUrl = trackObj["baseUrl"]?.jsonPrimitive?.contentOrNull ?: continue
-            val cues = runCatchingCancellable { parseCaptionTrackUrl(baseUrl, MAX_CUES_PER_ALTERNATIVE) }.getOrNull()
+            val cues = runCatchingCancellable { parseCaptionTrackUrl(baseUrl, maxEvents = MAX_RETIMING_INPUTS) }.getOrNull()
             if (!cues.isNullOrEmpty()) {
-                val remaining = MAX_TOTAL_CUES - totalCues
-                tracks.add(cues.take(remaining))
-                totalCues += minOf(cues.size, remaining)
+                val candidate = cues.take(remaining)
+                tracks.add(candidate)
+                remaining -= candidate.size
             }
         }
-
-        val defaultCues =
-            runCatchingCancellable {
-                youtubeLyricsApi.transcript(videoId)
-            }.getOrNull()
-
-        if (!defaultCues.isNullOrEmpty() && totalCues < MAX_TOTAL_CUES) {
-            tracks.add(
-                defaultCues
-                    .asSequence()
-                    .filter { it.text.length <= MAX_CUE_TEXT_LENGTH }
-                    .take(minOf(MAX_CUES_PER_TRACK, MAX_TOTAL_CUES - totalCues))
-                    .toList(),
-            )
-        }
+        if (defaultCues.isNotEmpty()) tracks.add(defaultCues)
 
         return tracks
     }
 
     private suspend fun parseCaptionTrackUrl(
         baseUrl: String,
-        maxCues: Int = MAX_CUES_PER_TRACK,
+        maxEvents: Int = Int.MAX_VALUE,
     ): List<YouTubeTranscriptCue>? =
         runCatchingCancellable {
             val captionUrl =
@@ -112,8 +107,8 @@ class YouTubeSubtitleLyricsProvider(
             var totalTextLength = 0
             var totalWords = 0
             buildList {
-                for (event in events) {
-                    if (size >= maxCues) break
+                for ((index, event) in events.withIndex()) {
+                    if (index >= maxEvents || size >= MAX_CUES_PER_TRACK) break
                     val obj = event.jsonObject
                     val startMs = obj["tStartMs"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: continue
                     val durationMs = obj["dDurationMs"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0L
@@ -204,8 +199,8 @@ class YouTubeSubtitleLyricsProvider(
         const val MAX_ADVERTISED_TRACKS = 64
         const val MAX_CAPTION_TRACKS = 8
         const val MAX_CUES_PER_TRACK = 20_000
-        // Keep alternative tracks bounded so one language cannot crowd out the others.
-        const val MAX_CUES_PER_ALTERNATIVE = 5_000
+        // Retiming uses the original raw event prefix so separators cannot expand alignment work.
+        const val MAX_RETIMING_INPUTS = 5_000
         const val MAX_TOTAL_CUES = 20_000
         const val MAX_SEGMENTS_PER_CUE = 256
         const val MAX_WORDS_PER_CUE = 512
