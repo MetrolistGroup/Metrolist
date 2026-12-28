@@ -1662,6 +1662,8 @@ class Settings(
                     "spotifySession",
                     LyricsOpenRouterOAuthSessionKey,
                     DiscordPendingAuthSessionKey,
+                    // Left out so a restore cannot start sending artist names before the setup page says so.
+                    TicketmasterApiKeyKey,
                 )
         private val nonPortableKeys =
             secureSettingsKeys +
