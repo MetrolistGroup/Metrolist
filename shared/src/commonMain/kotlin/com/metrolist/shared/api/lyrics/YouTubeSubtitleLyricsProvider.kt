@@ -63,12 +63,12 @@ class YouTubeSubtitleLyricsProvider(
 
         var totalCues = 0
         for (trackElement in sortedTracks) {
+            if (totalCues >= MAX_TOTAL_CUES) break
             val trackObj = trackElement.jsonObject
             val baseUrl = trackObj["baseUrl"]?.jsonPrimitive?.contentOrNull ?: continue
-            val cues = runCatchingCancellable { parseCaptionTrackUrl(baseUrl) }.getOrNull()
+            val cues = runCatchingCancellable { parseCaptionTrackUrl(baseUrl, MAX_CUES_PER_ALTERNATIVE) }.getOrNull()
             if (!cues.isNullOrEmpty()) {
                 val remaining = MAX_TOTAL_CUES - totalCues
-                if (remaining <= 0) break
                 tracks.add(cues.take(remaining))
                 totalCues += minOf(cues.size, remaining)
             }
@@ -92,7 +92,10 @@ class YouTubeSubtitleLyricsProvider(
         return tracks
     }
 
-    private suspend fun parseCaptionTrackUrl(baseUrl: String): List<YouTubeTranscriptCue>? =
+    private suspend fun parseCaptionTrackUrl(
+        baseUrl: String,
+        maxCues: Int = MAX_CUES_PER_TRACK,
+    ): List<YouTubeTranscriptCue>? =
         runCatchingCancellable {
             val captionUrl =
                 if (Regex("[?&]fmt=").containsMatchIn(baseUrl)) {
@@ -110,7 +113,7 @@ class YouTubeSubtitleLyricsProvider(
             var totalWords = 0
             buildList {
                 for (event in events) {
-                    if (size >= MAX_CUES_PER_TRACK) break
+                    if (size >= maxCues) break
                     val obj = event.jsonObject
                     val startMs = obj["tStartMs"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: continue
                     val durationMs = obj["dDurationMs"]?.jsonPrimitive?.contentOrNull?.toLongOrNull() ?: 0L
@@ -201,6 +204,8 @@ class YouTubeSubtitleLyricsProvider(
         const val MAX_ADVERTISED_TRACKS = 64
         const val MAX_CAPTION_TRACKS = 8
         const val MAX_CUES_PER_TRACK = 20_000
+        // Keep alternative tracks bounded so one language cannot crowd out the others.
+        const val MAX_CUES_PER_ALTERNATIVE = 5_000
         const val MAX_TOTAL_CUES = 20_000
         const val MAX_SEGMENTS_PER_CUE = 256
         const val MAX_WORDS_PER_CUE = 512

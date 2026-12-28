@@ -207,6 +207,7 @@ class MlxParserTest {
     fun longPodcastCaptionsIgnoreSeparatorEventsAndParsePastOldLineLimit() =
         runTest {
             val cueCount = 5_500
+            val longSegment = "word ".repeat(512)
             val events =
                 buildString {
                     append("""{"events":[""")
@@ -214,7 +215,12 @@ class MlxParserTest {
                         if (index > 0) append(',')
                         val startMs = index * 1_000L
                         append("""{"tStartMs":$startMs,"dDurationMs":500,"segs":[{"utf8":"\n"}],"aAppend":1},""")
-                        append("""{"tStartMs":$startMs,"dDurationMs":900,"segs":[{"utf8":"line $index"}]}""")
+                        if (index == 0) {
+                            append("""{"tStartMs":0,"dDurationMs":900,"segs":[""")
+                            append("""{"utf8":"first "},{"utf8":"$longSegment","tOffsetMs":100},{"utf8":"last","tOffsetMs":800}]}""")
+                        } else {
+                            append("""{"tStartMs":$startMs,"dDurationMs":900,"segs":[{"utf8":"line $index"}]}""")
+                        }
                     }
                     append("]}")
                 }
@@ -257,6 +263,8 @@ class MlxParserTest {
             val mlx = requireNotNull(YouTubeSubtitleLyricsProvider(api).getLyricsOrNull("podcast1234"))
             val parsed = MlxParser.parse(mlx).lines
             assertEquals(cueCount, parsed.size)
+            assertEquals("first ${longSegment}last", parsed.first().text)
+            assertTrue(parsed.first().words.isNullOrEmpty())
             assertEquals("line ${cueCount - 1}", parsed.last().text)
             assertEquals((cueCount - 1) * 1_000L, parsed.last().time)
         }
