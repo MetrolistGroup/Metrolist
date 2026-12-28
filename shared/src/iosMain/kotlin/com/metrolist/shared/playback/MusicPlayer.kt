@@ -1642,6 +1642,14 @@ class MusicPlayer internal constructor(
             _currentSong.value?.let { emitQueuePlayback(it) }
             return
         }
+        if (playbackInstanceId == 0L) {
+            _currentSong.value?.let { song ->
+                playbackInstanceId = ++nextPlaybackInstanceId
+                playbackInstanceFlow.value = playbackInstanceId to song
+                didEmitEof = false
+                pendingEofPlaybackInstanceId = null
+            }
+        }
         // The pause of a song change that was then cancelled left the bridge start in place.
         if (!wantsPlayback) {
             val _ = reloadBridgeHead(currentPositionMs())
@@ -1773,7 +1781,9 @@ class MusicPlayer internal constructor(
             toleranceBefore = zeroCMTime,
             toleranceAfter = zeroCMTime,
         ) { _ ->
-            if (seekGeneration == resourceReloadGeneration && seekPlaybackInstanceId == playbackInstanceId) {
+            if (seekGeneration == resourceReloadGeneration &&
+                (seekPlaybackInstanceId == playbackInstanceId || seekPlaybackInstanceId == 0L)
+            ) {
                 isPositionSeekPending = false
                 sampleChanges.trySend(Unit)
                 if (resumeAfterReloadSeek && wantsPlayback) {
