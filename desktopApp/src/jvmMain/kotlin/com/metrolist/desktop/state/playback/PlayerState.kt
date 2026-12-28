@@ -2191,8 +2191,15 @@ object PlayerState {
         }
         scope.launch {
             player.isPlaying.collect {
-                if (!deviceConnect.isActive && !isPlaybackResolving) desiredPlayback.value = player.wantsPlayback
+                syncDesiredPlayback()
                 deviceConnect.localStateChanged()
+            }
+        }
+        scope.launch {
+            // The player can start or stop while a song still resolves, and nothing reports that change again afterwards.
+            snapshotFlow { isPlaybackResolving }.collect { resolving ->
+                // The local player stays paused while a receiver plays the song.
+                if (!resolving && !castManager.state.value.isConnected) syncDesiredPlayback()
             }
         }
 
@@ -2699,7 +2706,8 @@ object PlayerState {
         }
         scope.launch {
             restoration.await()
-            syncSession.setPlaying(player.wantsPlayback)
+            // A song opened during startup can still be resolving, so the player alone does not know the intent.
+            syncSession.setPlaying(wantsPlayback)
             desiredPlayback.value = syncSession.desiredPlaying
             syncSession.setReady(player.currentPlaybackInstanceId != 0L)
 
@@ -3087,6 +3095,10 @@ object PlayerState {
                 maybePrefetchRecommendationsForCurrentQueue(track)
             }
         }
+    }
+
+    private fun syncDesiredPlayback() {
+        if (!deviceConnect.isActive && !isPlaybackResolving) desiredPlayback.value = player.wantsPlayback
     }
 
     internal fun setPlayingFromSync(playing: Boolean) {
@@ -5239,6 +5251,7 @@ object PlayerState {
             }
             return
         }
+        clearPendingResumePrompt()
         cancelCrossfadeForManualAction()
         val generation = beginPlaybackTransition(preserveCast = true)
         initialRecommendationsGeneration = generation
@@ -5300,8 +5313,11 @@ object PlayerState {
                         }
                         val resource = withContext(Dispatchers.IO) { fetchPlaybackResource(target, showError = false) }
                         if (resource != null && isCurrentPlaybackTransition(generation)) {
-                            withContext(Dispatchers.IO) { player.play(target, resource) }
-                            onTrackPlaybackStarted(target, resource, generation)
+                            // The previous song keeps its own play state until this one replaces it.
+                            val startPlaying = playbackTransitions.playbackIntent(true)
+                            desiredPlayback.value = startPlaying
+                            withContext(Dispatchers.IO) { player.play(target, resource, startPaused = !startPlaying) }
+                            onTrackPlaybackStarted(target, resource, generation, desiredPlayback.value)
                         } else if (resource == null && isCurrentPlaybackTransition(generation)) {
                             reportPlayerError(getString(Res.string.playback_error_unable_to_play_link))
                         }
