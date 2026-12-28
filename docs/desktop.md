@@ -28,6 +28,12 @@ Flatpak grants access to `xdg-run/pipewire-0` for native output and retains `--s
 
 For microcuts, export the playback event log immediately. Output-underrun records describe the buffer and time between writes; they do not identify the cause by themselves.
 
+## Windows audio scheduling
+
+DirectSound loops a two-second ring. Java Sound silences the part that has played from its own thread every 400 ms, and the renderer keeps 300 ms of audio queued ahead. When busier or higher-priority programs keep all of these threads from running, the ring repeats its last two seconds. Metrolist loses the foreground scheduling boost when it is minimized or in the tray, so this shows up there first.
+
+`WindowsAudioScheduling` registers the decoder, the renderer and Java Sound's event thread with the [Multimedia Class Scheduler Service](https://learn.microsoft.com/en-us/windows/win32/procthread/multimedia-class-scheduler-service) as `Audio` tasks, which run above ordinary threads whatever the priority class of the process. If that service is unavailable, the threads get above-normal priority instead. `Thread.setPriority` is not enough, because Native Image ignores it. While playback is wanted, the process also opts out of [power throttling](https://learn.microsoft.com/en-us/windows/win32/procthread/quality-of-service). Pausing returns that decision to Windows. A failed call logs `Windows audio scheduling call failed.` in `app.log`.
+
 ## Linux login
 
 Embedded login requires WebKitGTK. Linux credentials require libsecret, `secret-tool`, `dbus-send` and a running Secret Service. Install these runtime dependencies through your distribution.

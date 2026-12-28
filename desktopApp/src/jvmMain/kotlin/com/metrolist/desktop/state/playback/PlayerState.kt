@@ -101,6 +101,7 @@ import com.metrolist.shared.playback.automix.Automix
 import com.metrolist.shared.playback.enqueueOrStartQueue
 import com.metrolist.shared.playback.enqueueSongs
 import com.metrolist.shared.playback.ffmpeg.DirectPlaybackCache
+import com.metrolist.shared.playback.ffmpeg.WindowsAudioScheduling
 import com.metrolist.shared.playback.ffmpeg.isAudioOutputUnavailable
 import com.metrolist.shared.playback.findPlaybackHttpStatusCode
 import com.metrolist.shared.playback.hasSameStructure
@@ -1602,6 +1603,11 @@ object PlayerState {
             combine(player.playbackStateChanges, player.currentPlaybackResource) { _, resource ->
                 player.wantsPlayback && resource != null && resource.clientName != "local"
             }.distinctUntilChanged().collect(playbackNetworkMonitor::setPlaybackActive)
+        }
+        scope.launch {
+            combine(player.playbackStateChanges, player.currentPlaybackResource) { _, resource ->
+                player.wantsPlayback && resource != null
+            }.distinctUntilChanged().collect(WindowsAudioScheduling::setPlaybackActive)
         }
         scope.launch {
             SongMetadataState.revision.collectLatest {

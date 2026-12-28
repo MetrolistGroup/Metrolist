@@ -344,6 +344,7 @@ class AudioPlayer(
 
         decodeThread =
             Thread {
+                WindowsAudioScheduling.prioritizeCurrentThread()
                 try {
                     while (isRunning && decoder === d) {
                         val decodeSeekVersion = seekRequestVersion
@@ -424,6 +425,7 @@ class AudioPlayer(
 
         renderThread =
             Thread {
+                WindowsAudioScheduling.prioritizeCurrentThread()
                 var silenceSinceNs = 0L
                 var nextSilenceSeekNs = 0L
                 var silenceSeekVersion = seekRequestVersion
