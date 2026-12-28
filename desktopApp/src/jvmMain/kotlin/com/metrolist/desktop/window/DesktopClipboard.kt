@@ -9,6 +9,7 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.ExperimentalComposeUiApi
 import androidx.compose.ui.InternalComposeUiApi
+import androidx.compose.ui.awt.ComposeWindow
 import androidx.compose.ui.platform.ClipEntry
 import androidx.compose.ui.platform.LocalClipboard
 import androidx.compose.ui.platform.NativeClipboard
@@ -22,10 +23,15 @@ import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.desktop.window.jna.User32Extend
 import com.metrolist.shared.ui.utils.ReportingClipboard
 import com.metrolist.shared.utils.OsUtil
+import com.sun.jna.Pointer
+import com.sun.jna.platform.win32.WinDef.HWND
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import java.awt.Toolkit
+import java.awt.Window
 import java.awt.datatransfer.ClipboardOwner
 import java.awt.datatransfer.StringSelection
 import kotlin.time.Duration.Companion.milliseconds
@@ -44,6 +50,9 @@ internal object DesktopClipboard : ReportingClipboard {
     /** Tells the user that a copy failed. The crash window runs without the app and leaves this empty. */
     @Volatile
     var onCopyFailed: () -> Unit = {}
+
+    // Keeps copies and pastes in the order the user made them while they wait.
+    private val access = Mutex()
 
     private val awtClipboard get() = Toolkit.getDefaultToolkit().systemClipboard
 
@@ -80,27 +89,33 @@ internal object DesktopClipboard : ReportingClipboard {
             copied
         }
 
-    private suspend fun retryWhileBusy(access: () -> Unit): Boolean {
-        val started = TimeSource.Monotonic.markNow()
-        while (true) {
-            try {
-                access()
-                return true
-            } catch (_: IllegalStateException) {
-                if (started.elapsedNow() >= BUSY_TIMEOUT) return false
+    private suspend fun retryWhileBusy(action: () -> Unit): Boolean {
+        access.withLock {
+            val started = TimeSource.Monotonic.markNow()
+            while (true) {
+                try {
+                    action()
+                    return true
+                } catch (_: IllegalStateException) {
+                    if (started.elapsedNow() >= BUSY_TIMEOUT) return false
+                }
+                delay(BUSY_RETRY_INTERVAL)
             }
-            delay(BUSY_RETRY_INTERVAL)
         }
     }
 
     /**
      * AWT stores new contents before it opens the clipboard. After a failed copy it would keep pasting them inside the app
      * and ignore what other programs copy, so do not let AWT try while the clipboard is taken.
+     *
+     * The check needs a window of this app. Windows lets a caller without one open a clipboard that another program holds
+     * without one, and closing it again would end that program's hold.
      */
     private fun checkWindowsClipboardOpens() {
         if (!OsUtil.isWindows) return
         val user32 = User32Extend.instance ?: return
-        check(user32.OpenClipboard(null)) { "Another program holds the clipboard" }
+        val window = Window.getWindows().firstOrNull { it is ComposeWindow && it.isDisplayable } as? ComposeWindow ?: return
+        check(user32.OpenClipboard(HWND(Pointer(window.windowHandle)))) { "Another program holds the clipboard" }
         user32.CloseClipboard()
     }
 }
