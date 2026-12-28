@@ -109,6 +109,7 @@ internal class DesktopAnimatedArtwork(
                                             album = song.album?.name,
                                             duration = song.duration?.times(1_000),
                                             primaryArtist = song.artists.firstOrNull()?.name,
+                                            videoId = song.id.takeUnless { song.isLocal || song.isUploaded },
                                         )
                                     }
 

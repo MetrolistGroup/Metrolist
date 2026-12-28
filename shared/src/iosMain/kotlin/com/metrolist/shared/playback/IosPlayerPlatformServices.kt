@@ -92,6 +92,7 @@ internal class IosPlayerPlatformServices(
         album: String?,
         durationMs: Long?,
         primaryArtist: String?,
+        videoId: String?,
     ): String? = null
 
     override fun musicVideoCanvasHints(

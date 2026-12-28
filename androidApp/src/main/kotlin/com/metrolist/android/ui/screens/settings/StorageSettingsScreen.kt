@@ -57,6 +57,7 @@ import com.metrolist.android.ui.player.CanvasCache
 import com.metrolist.android.utils.calculateDirectorySize
 import com.metrolist.android.utils.launchSafely
 import com.metrolist.shared.api.artwork.AnimatedArtworkService
+import com.metrolist.shared.api.artwork.DirectCanvasProvider
 import com.metrolist.shared.api.musicvideo.MusicVideoResolver
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.animated_artwork_cache
@@ -154,6 +155,7 @@ fun StorageSettingsScreen(
     val songDownloadManager: SongDownloadManager = koinInject()
     val musicVideoResolver: MusicVideoResolver = koinInject()
     val animatedArtworkService: AnimatedArtworkService = koinInject()
+    val directCanvasProvider: DirectCanvasProvider = koinInject()
 
     val songCacheTypeString = stringResource(Res.string.song_cache).lowercase()
     val imageCacheTypeString = stringResource(Res.string.image_cache).lowercase()
@@ -459,8 +461,9 @@ fun StorageSettingsScreen(
                 launchStorageOperation {
                     try {
                         withContext(Dispatchers.IO) {
-                            CanvasCache.get(context).clear()
                             animatedArtworkService.clearCache()
+                            directCanvasProvider.clearCache()
+                            CanvasCache.get(context).clear()
                         }
                         refreshStorageSizes()
                     } catch (e: CancellationException) {

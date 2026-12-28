@@ -53,6 +53,7 @@ class AndroidPlayerPlatformServices(
 ) : PlayerPlatformServices {
     override val supportsCanvasPreloading = true
     override val artworkVisible = artworkUiVisible(context)
+    override val animatedArtworkCacheGeneration = CanvasCache.clears
 
     override fun onMemoryPressure(trim: () -> Unit) {
         context.registerComponentCallbacks(
@@ -102,7 +103,8 @@ class AndroidPlayerPlatformServices(
         album: String?,
         durationMs: Long?,
         primaryArtist: String?,
-    ): String? = directCanvasProvider.getSpotifyCanvas(title, artist, durationMs, album, primaryArtist)
+        videoId: String?,
+    ): String? = directCanvasProvider.getSpotifyCanvas(title, artist, durationMs, album, primaryArtist, videoId)
 
     override fun musicVideoCanvasHints(
         song: SongItem,

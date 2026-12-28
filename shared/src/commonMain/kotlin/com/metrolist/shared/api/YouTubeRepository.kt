@@ -3047,6 +3047,20 @@ class YouTubeRepository(
             null
         }
 
+    /** Reads a song's names in another language through a signed-out session, without changing the app's content language. */
+    internal suspend fun getSongMetadataInLanguage(
+        videoId: String,
+        language: String,
+    ): SongItem? {
+        val guest = innerTube.createIsolatedSession(includeAccount = false)
+        try {
+            guest.locale = guest.locale.copy(hl = language)
+            return YouTubeRepository(guest).getSongMetadataForImport(videoId)
+        } finally {
+            guest.close()
+        }
+    }
+
     internal suspend fun getSongMetadataForImport(videoId: String): SongItem? =
         getSongsMetadata(listOf(videoId), throwOnFailure = true).firstOrNull()
 

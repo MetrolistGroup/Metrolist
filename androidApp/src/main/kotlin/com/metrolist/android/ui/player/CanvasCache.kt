@@ -23,6 +23,9 @@ import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
 import java.io.EOFException
 import java.io.File
 import java.io.IOException
@@ -220,6 +223,7 @@ class CanvasCache(
 
     fun clear() {
         cache.keys.toList().forEach(cache::removeResource)
+        clearCount.update { it + 1 }
     }
 
     fun release() = cache.release()
@@ -274,6 +278,10 @@ class CanvasCache(
         private const val MIME = "canvas.mime"
         private const val DURATION = "canvas.duration"
         private var instance: CanvasCache? = null
+        private val clearCount = MutableStateFlow(0)
+
+        /** Counts how often the user cleared the cache. */
+        val clears = clearCount.asStateFlow()
 
         @Synchronized
         fun get(context: Context): CanvasCache =
