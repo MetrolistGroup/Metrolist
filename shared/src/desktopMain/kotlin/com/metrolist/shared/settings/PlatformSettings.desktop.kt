@@ -14,6 +14,7 @@ import com.metrolist.shared.constants.RemoteApiClientsKey
 import com.metrolist.shared.constants.SendspinCredentialsKey
 import com.metrolist.shared.constants.SonosphereTokenKey
 import com.metrolist.shared.constants.TealAppPasswordKey
+import com.metrolist.shared.constants.TicketmasterApiKeyKey
 import com.metrolist.shared.utils.LogBridge
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.OsUtil
@@ -81,6 +82,7 @@ private val secretKeys =
         "lastFmSession",
         "spotifySession",
         "listenBrainzToken",
+        TicketmasterApiKeyKey,
         SonosphereTokenKey,
         TealAppPasswordKey,
         "lyricsAiApiKey",

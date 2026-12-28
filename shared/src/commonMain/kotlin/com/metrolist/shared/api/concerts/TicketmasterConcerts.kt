@@ -41,6 +41,13 @@ class TicketmasterException(
 object TicketmasterConcerts {
     private const val EVENTS_URL = "https://app.ticketmaster.com/discovery/v2/events.json"
     private const val MAX_RESPONSE_BYTES = 4 * 1024 * 1024
+    private const val PAGE_SIZE = 100
+
+    // The API serves no results past the thousandth.
+    private const val MAX_PAGES = 10
+
+    // The free quota allows five requests per second.
+    const val REQUEST_INTERVAL_MS = 250L
 
     /** Upcoming music events in [countryCode] whose line-up includes [artist]. */
     suspend fun upcoming(
@@ -50,14 +57,43 @@ object TicketmasterConcerts {
         countryCode: String,
         city: String,
     ): List<Concert> {
+        val found = mutableListOf<Concert>()
+        var page = 0
+        var pageCount: Int
+        do {
+            if (page > 0) delay(REQUEST_INTERVAL_MS)
+            val body = fetch(client, apiKey, artist, countryCode, city, page)
+            found += parse(body, artist)
+            pageCount = pageCount(body)
+            page++
+        } while (page < minOf(pageCount, MAX_PAGES))
+        return found
+    }
+
+    private suspend fun fetch(
+        client: HttpClient,
+        apiKey: String,
+        artist: String,
+        countryCode: String,
+        city: String,
+        page: Int,
+    ): String {
         repeat(2) {
-            val (status, body) = request(client, apiKey, artist, countryCode, city)
-            if (status == HttpStatusCode.OK && body != null) return parse(body, artist)
+            val (status, body) = request(client, apiKey, artist, countryCode, city, page)
+            if (status == HttpStatusCode.OK && body != null) return body
             if (status != HttpStatusCode.TooManyRequests) throw TicketmasterException(status.value)
             delay(1_000)
         }
         throw TicketmasterException(HttpStatusCode.TooManyRequests.value)
     }
+
+    private fun pageCount(body: String): Int =
+        Json
+            .parseToJsonElement(body)
+            .jsonObject
+            .child("page")
+            ?.text("totalPages")
+            ?.toIntOrNull() ?: 1
 
     // The key travels in the query string, so these requests stay out of the failure log.
     private suspend fun request(
@@ -66,6 +102,7 @@ object TicketmasterConcerts {
         artist: String,
         countryCode: String,
         city: String,
+        page: Int,
     ): Pair<HttpStatusCode, String?> =
         withContext(QuietHttpFailures) {
             client
@@ -76,7 +113,8 @@ object TicketmasterConcerts {
                     if (city.isNotBlank()) parameter("city", city)
                     parameter("classificationName", "music")
                     parameter("sort", "date,asc")
-                    parameter("size", 100)
+                    parameter("size", PAGE_SIZE)
+                    parameter("page", page)
                 }.execute { it.status to it.bodyAsTextLimited(MAX_RESPONSE_BYTES) }
         }
 

@@ -82,6 +82,8 @@ import com.metrolist.shared.constants.CastEnabledKey
 import com.metrolist.shared.constants.CastVolumeStepKey
 import com.metrolist.shared.constants.ClassicRecommendationsKey
 import com.metrolist.shared.constants.CollectionCoversKey
+import com.metrolist.shared.constants.ConcertsCityKey
+import com.metrolist.shared.constants.ConcertsCountryKey
 import com.metrolist.shared.constants.DatabaseLikesRecoveryVersionKey
 import com.metrolist.shared.constants.DefaultOpenTabKey
 import com.metrolist.shared.constants.DelegatedSessionDataSyncIdKey
@@ -267,6 +269,7 @@ import com.metrolist.shared.constants.TealHandleKey
 import com.metrolist.shared.constants.TealPdsUrlKey
 import com.metrolist.shared.constants.TealUseNowPlayingKey
 import com.metrolist.shared.constants.TempoPitchPresetsJsonKey
+import com.metrolist.shared.constants.TicketmasterApiKeyKey
 import com.metrolist.shared.constants.TokenLoginWarningDismissedKey
 import com.metrolist.shared.constants.UpdateInstallMethodKey
 import com.metrolist.shared.constants.UseLegacyShuffleKey
@@ -904,9 +907,9 @@ class Settings(
     var lastFmArtistCacheJson by preference(LastFmArtistCacheJsonKey, "{}")
     var lastFmPhotoCacheJson by preference(LastFmPhotoCacheJsonKey, "{}")
 
-    var ticketmasterApiKey by preference("")
-    var concertsCountry by preference("")
-    var concertsCity by preference("")
+    var ticketmasterApiKey by preference(TicketmasterApiKeyKey, "")
+    var concertsCountry by preference(ConcertsCountryKey, "")
+    var concertsCity by preference(ConcertsCityKey, "")
 
     var listenBrainzToken by preference("")
     var listenBrainzUsername by preference("")
