@@ -27,10 +27,14 @@ import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.joinAll
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.selects.select
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.math.abs
 import kotlin.time.Clock
@@ -695,7 +699,9 @@ class YouTubePlaybackReporter internal constructor(
         }
     }
 
-    private suspend fun drainPending(): Long? {
+    private suspend fun drainPending(): Long? = drainExecutionMutex.withLock { drainPendingUnlocked() }
+
+    private suspend fun drainPendingUnlocked(): Long? {
         if (!PlaybackNetworkStateStore.current.connected) return null
         val accountKey = repository.playbackReportingAccountKey() ?: return null
         if (!Settings.shared.queueYouTubeHistoryWhenOffline || !repository.isPlaybackReportingEnabled()) return null
@@ -834,6 +840,19 @@ class YouTubePlaybackReporter internal constructor(
             repository: YouTubeRepository,
         ) = YouTubePlaybackReporter(CoroutineScope(scope.coroutineContext + Dispatchers.IO), repository)
 
+        val pendingReportChanges: Flow<Unit> = PendingYouTubePlaybackReportStore.changes.map { }
+
+        fun hasPendingReports(): Boolean = PendingYouTubePlaybackReportStore.all().any { it.pings.isNotEmpty() }
+
+        /**
+         * Runs one serialized replay pass of queued offline playback reports for background workers.
+         * Returns the next retry delay in milliseconds if reports remain queued for retry, or null when clear.
+         */
+        suspend fun drainPendingOnce(
+            scope: CoroutineScope,
+            repository: YouTubeRepository,
+        ): Long? = create(scope, repository).drainPending()
+
         private val monotonicTimeOrigin = TimeSource.Monotonic.markNow()
         private const val REPORTING_TAG = "YouTubeReporter"
         private const val REAL_SEEK_MIN_MS = 1_000L
@@ -843,6 +862,7 @@ class YouTubePlaybackReporter internal constructor(
         private const val DELEGATION_WAIT_MS = 15_000L
         private const val DELEGATION_POLL_MS = 500L
         private val pendingDrainLock = ReentrantLock()
+        private val drainExecutionMutex = Mutex()
         private var pendingDrainJob: Job? = null
         private var pendingDrainAttempt: CompletableDeferred<Unit>? = null
         private val activePendingIds = mutableMapOf<String, Session>()

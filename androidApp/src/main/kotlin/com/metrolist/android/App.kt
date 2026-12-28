@@ -43,6 +43,7 @@ import com.metrolist.android.onboarding.shouldApplyTvContinuePlaybackDefault
 import com.metrolist.android.playback.AudioCacheManager
 import com.metrolist.android.playback.DownloadService
 import com.metrolist.android.playback.MusicService
+import com.metrolist.android.playback.OfflinePlaybackReportSyncWorker
 import com.metrolist.android.playback.PlayerConnection
 import com.metrolist.android.playback.SongDownloadManager
 import com.metrolist.android.playback.SoundProof
@@ -447,6 +448,8 @@ class App :
                 .setName(getString(R.string.completed_downloads))
                 .build(),
         )
+
+        OfflinePlaybackReportSyncWorker.observeAndSchedule(this, get<CoroutineScope>())
 
         infrastructureReady = true
         Timber.tag(TAG).d("App onCreate complete elapsed=%dms", SystemClock.elapsedRealtime() - appStart)
