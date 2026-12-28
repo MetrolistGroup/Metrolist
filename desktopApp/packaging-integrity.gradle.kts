@@ -81,6 +81,24 @@ abstract class PatchDmgAppearanceTask : DefaultTask() {
         check(exit == 0) { "${command.first()} failed with exit code $exit while patching the DMG appearance" }
     }
 
+    // Finder sometimes refuses or times out on busy build machines, and works again moments later.
+    private fun runFinderScript(script: File) {
+        val attempts = 4
+        for (attempt in 1..attempts) {
+            val process = ProcessBuilder("osascript", script.absolutePath).redirectErrorStream(true).start()
+            val output =
+                process.inputStream
+                    .bufferedReader()
+                    .readText()
+                    .trim()
+            val exit = process.waitFor()
+            if (exit == 0) return
+            logger.warn("Finder could not lay out the DMG window (attempt $attempt of $attempts, exit code $exit): $output")
+            check(attempt < attempts) { "osascript failed with exit code $exit while patching the DMG appearance: $output" }
+            Thread.sleep(10_000)
+        }
+    }
+
     private fun patchDmg(
         dmgFile: File,
         backgroundImage: File,
@@ -142,7 +160,7 @@ abstract class PatchDmgAppearanceTask : DefaultTask() {
                     """.trimIndent()
 
                 val scriptFile = File(workDir, "setup-bg.scpt").apply { writeText(appleScript) }
-                runTool("osascript", scriptFile.absolutePath)
+                runFinderScript(scriptFile)
                 val volumeIcon = File(mountDir, ".VolumeIcon.icns")
                 volumeIcon.setWritable(true)
                 iconFile.copyTo(volumeIcon, overwrite = true)
