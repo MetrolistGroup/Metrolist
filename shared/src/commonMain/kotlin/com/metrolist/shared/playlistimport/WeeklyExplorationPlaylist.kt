@@ -94,7 +94,8 @@ private suspend fun MusicDatabase.syncWeeklyExplorationPlaylist(
     // The stored key carries the remote revision, so local edits to lastUpdateTime cannot mask a remote update.
     val sourceKey = "$apiRoot|$username|${exploration.mbid}|${modifiedMs ?: "none"}"
     val existing = dao().findPlaylistEntity(PlaylistEntity.WEEKLY_EXPLORATION_PLAYLIST_ID)
-    if (existing != null && Settings.shared.listenBrainzWeeklyExplorationSource == sourceKey) return
+    // Without a valid remote revision the shortcut is unsafe: one saved key would skip changed tracks forever.
+    if (modifiedMs != null && existing != null && Settings.shared.listenBrainzWeeklyExplorationSource == sourceKey) return
     val matched =
         runCatchingCancellable { matchExplorationTracks(repository, httpClient, token, apiRoot, exploration.mbid) }.getOrElse { error ->
             Logger.w(LOG_TAG, "Could not refresh Weekly Exploration", error)
