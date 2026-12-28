@@ -16,7 +16,6 @@ import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.graphicsLayer
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.animatedArtworkSource
-import com.metrolist.shared.api.artwork.animatedCoverCacheQuality
 import com.metrolist.shared.api.artwork.selectAnimatedCoverUrl
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.viewmodels.PlayerViewModel.MusicVideoCanvas
@@ -31,7 +30,6 @@ internal data class CanvasLayer(
     val cacheKey: String?,
     val video: MusicVideoCanvas?,
     val source: CanvasContentSource,
-    val tall: Boolean = false,
 ) {
     val key get() = (if (source == CanvasContentSource.APPLE_MUSIC) source.name else songId) to url
 }
@@ -68,18 +66,15 @@ internal class CanvasLayers {
         song: SongUiModel?,
         platform: PlayerPlatform,
         failedUrls: Set<String> = emptySet(),
-        preferTall: Boolean = false,
     ): CanvasLayer? {
         song ?: return null
         val owners = setOf(song.id, CanvasContentSource.APPLE_MUSIC.name)
         val allFailedUrls = failedUrls + failed.filter { it.first in owners }.map { it.second }
-        val appleUrl =
-            song.appleMusicTallAnimatedCoverUrl?.takeIf { preferTall && it !in allFailedUrls } ?: song.appleMusicAnimatedCoverUrl
         val url =
             selectAnimatedCoverUrl(
                 canvasUrl = song.spotifyAnimatedCoverUrl,
                 musicVideoUrl = song.musicVideoCanvas?.url,
-                animatedCoverUrl = appleUrl,
+                animatedCoverUrl = song.appleMusicAnimatedCoverUrl,
                 canvasState = song.canvasState,
                 pendingSources = song.pendingCanvasSources,
                 canvasEnabled = Settings.shared.isCanvasEnabled,
@@ -106,12 +101,12 @@ internal class CanvasLayers {
                     platform.canvasCacheKey(
                         song.albumId ?: song.id,
                         CanvasContentSource.APPLE_MUSIC,
-                        animatedCoverCacheQuality(Settings.shared.animatedCoverResolution, url == song.appleMusicTallAnimatedCoverUrl),
+                        Settings.shared.animatedCoverResolution.toString(),
                     )
                 }
             }
         val source = animatedArtworkSource(url, song.spotifyAnimatedCoverUrl, song.musicVideoCanvas?.url)
-        return CanvasLayer(song.id, url, cacheKey, video, source, tall = url == song.appleMusicTallAnimatedCoverUrl)
+        return CanvasLayer(song.id, url, cacheKey, video, source)
     }
 
     @Composable

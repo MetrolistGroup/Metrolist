@@ -1326,7 +1326,6 @@ fun PlayerScreen(
     val playerActionsAtBottom = Settings.shared.playerActionsAtBottom && playerType != PlayerType.CLASSIC
     val onBottomCollapse = onClose.takeIf { playerActionsAtBottom && (showCollapseButton || showTopCollapseButton) }
     val usesFullscreenThumbnail = playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN
-    val prefersTallCover = usesFullscreenThumbnail && !isLandscape
     val playbackNetwork by PlaybackNetworkStateStore.state.collectAsState()
     val artworkAllowedOnNetwork = Settings.shared.isAnimatedArtworkAllowedOnNetwork(playbackNetwork)
     val blockedByOfflineMode by PlaybackNetworkStateStore.blocked.collectAsState()
@@ -1355,8 +1354,7 @@ fun PlayerScreen(
             Settings.shared.canvasEnabledSources,
             Settings.shared.musicVideoPlaybackEnabled,
             Settings.shared.animatedCoverResolution,
-            prefersTallCover,
-        ) { if (artworkAllowedOnNetwork) canvasLayers.select(currentSong, platform, preferTall = prefersTallCover) else null }
+        ) { if (artworkAllowedOnNetwork) canvasLayers.select(currentSong, platform) else null }
     val canRenderCanvasThumbnail =
         Settings.shared.isCanvasEnabled && currentCanvasLayer != null && currentCanvasLayer.source != CanvasContentSource.APPLE_MUSIC
     val isArtworkCover = currentCanvasLayer?.source == CanvasContentSource.APPLE_MUSIC
@@ -1982,7 +1980,6 @@ fun PlayerScreen(
                                                     controlsBesideArtwork = controlsBesideArtwork,
                                                     canvasReady = animatedCoverReady && isArtworkCover,
                                                     canvasKey = currentCanvasLayer?.key,
-                                                    canvasTall = currentCanvasLayer?.tall == true,
                                                     artworkCrossfade = artworkCrossfade,
                                                     snapTransition = fullscreenSwipeState.holdSide != 0,
                                                     textBounds = fullscreenTextBounds,

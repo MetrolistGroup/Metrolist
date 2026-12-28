@@ -21,7 +21,6 @@ import com.metrolist.android.utils.artworkUiVisible
 import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.artwork.DirectCanvasProvider
-import com.metrolist.shared.api.artwork.animatedCoverCacheQuality
 import com.metrolist.shared.api.artwork.youtubeCanvasSeekPrerollMs
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.network.OfflineModeDataSourceFactory
@@ -119,19 +118,17 @@ class AndroidPlayerPlatformServices(
         songId: String,
         source: CanvasContentSource,
         resolution: AnimatedCoverResolution,
-        tall: Boolean,
-    ): String? = CanvasCache.get(context).find(animatedCanvasKey(songId, source, resolution, tall))?.url
+    ): String? = CanvasCache.get(context).find(animatedCanvasKey(songId, source, resolution))?.url
 
     private fun animatedCanvasKey(
         songId: String,
         source: CanvasContentSource,
         resolution: AnimatedCoverResolution,
-        tall: Boolean,
     ): String =
         CanvasCache.key(
             songId,
             source.name,
-            if (source == CanvasContentSource.APPLE_MUSIC) animatedCoverCacheQuality(resolution, tall) else "",
+            if (source == CanvasContentSource.APPLE_MUSIC) resolution.toString() else "",
         )
 
     override suspend fun cachedMusicVideoCanvas(
@@ -224,10 +221,9 @@ class AndroidPlayerPlatformServices(
         songId: String,
         source: CanvasContentSource,
         url: String,
-        tall: Boolean,
     ): String {
         if (CanvasCache.isCachedUrl(url)) return url
-        val key = animatedCanvasKey(songId, source, Settings.shared.animatedCoverResolution, tall)
+        val key = animatedCanvasKey(songId, source, Settings.shared.animatedCoverResolution)
         return try {
             CanvasCache.get(context).preload(key, OfflineModeDataSourceFactory(DefaultHttpDataSource.Factory()), url)?.url ?: url
         } catch (error: CancellationException) {

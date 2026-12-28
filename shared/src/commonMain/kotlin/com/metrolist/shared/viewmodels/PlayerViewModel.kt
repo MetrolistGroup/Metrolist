@@ -170,14 +170,12 @@ interface PlayerPlatformServices {
         songId: String,
         source: CanvasContentSource,
         resolution: AnimatedCoverResolution,
-        tall: Boolean = false,
     ): String? = null
 
     suspend fun preloadAnimatedCover(
         songId: String,
         source: CanvasContentSource,
         url: String,
-        tall: Boolean = false,
     ): String = url
 }
 
@@ -274,10 +272,6 @@ class PlayerViewModel(
                 _uiState.value.currentSong
                     ?.appleMusicAnimatedCoverUrl
                     .takeIf { !isNewSong || sameAlbum }
-            val previousAppleMusicTallAnimatedCoverUrl =
-                _uiState.value.currentSong
-                    ?.appleMusicTallAnimatedCoverUrl
-                    .takeIf { !isNewSong || sameAlbum }
             val previousMusicVideoCanvas =
                 _uiState.value.currentSong
                     ?.musicVideoCanvas
@@ -309,8 +303,6 @@ class PlayerViewModel(
                                 isLiked = isSongLiked,
                                 spotifyAnimatedCoverUrl = previousSpotifyAnimatedCoverUrl ?: preloaded?.spotifyAnimatedCoverUrl,
                                 appleMusicAnimatedCoverUrl = previousAppleMusicAnimatedCoverUrl ?: preloaded?.appleMusicAnimatedCoverUrl,
-                                appleMusicTallAnimatedCoverUrl =
-                                    previousAppleMusicTallAnimatedCoverUrl ?: preloaded?.appleMusicTallAnimatedCoverUrl,
                                 musicVideoCanvas = previousMusicVideoCanvas ?: preloaded?.musicVideoCanvas,
                                 canvasState = preloaded?.canvasState ?: previousCanvasState,
                                 pendingCanvasSources =
@@ -632,7 +624,6 @@ class PlayerViewModel(
                             current.copy(
                                 spotifyAnimatedCoverUrl = null,
                                 appleMusicAnimatedCoverUrl = null,
-                                appleMusicTallAnimatedCoverUrl = null,
                                 musicVideoCanvas = null,
                                 canvasState = CanvasArtworkState.NOT_REQUESTED,
                                 pendingCanvasSources = emptySet(),
@@ -908,7 +899,7 @@ class PlayerViewModel(
                             },
                     )
 
-                loadAnimatedCovers(song, enabledSources) { source, url, tallUrl ->
+                loadAnimatedCovers(song, enabledSources) { source, url ->
                     val current = _uiState.value.currentSong?.takeIf { it.id == songId } ?: return@loadAnimatedCovers
                     if (source == CanvasContentSource.APPLE_MUSIC && keepAppleCover) return@loadAnimatedCovers
                     _uiState.value =
@@ -931,8 +922,6 @@ class PlayerViewModel(
                                         } else {
                                             current.appleMusicAnimatedCoverUrl
                                         },
-                                    appleMusicTallAnimatedCoverUrl =
-                                        if (source == CanvasContentSource.APPLE_MUSIC) tallUrl else current.appleMusicTallAnimatedCoverUrl,
                                     canvasState =
                                         if (source == CanvasContentSource.SPOTIFY_CANVAS) {
                                             if (url != null) CanvasArtworkState.AVAILABLE else CanvasArtworkState.UNAVAILABLE
@@ -954,7 +943,7 @@ class PlayerViewModel(
     private suspend fun loadAnimatedCovers(
         song: SongItem,
         enabledSources: Set<CanvasContentSource> = activeCanvasSources(),
-        onResult: (CanvasContentSource, String?, String?) -> Unit = { _, _, _ -> },
+        onResult: (CanvasContentSource, String?) -> Unit = { _, _ -> },
     ): AnimatedCovers {
         if (!Settings.shared.isAnimatedArtworkAllowedOnNetwork()) return AnimatedCovers()
         val songId = song.id
@@ -962,8 +951,6 @@ class PlayerViewModel(
         if (artist.isBlank()) return AnimatedCovers()
         val resolution = Settings.shared.animatedCoverResolution
         val appleId = appleCoverId(song)
-        val wantsTall = Settings.shared.playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN
-        var appleTall: String? = null
         val (spotifyUrl, appleUrl) =
             loadCanvasSources(
                 spotify = {
@@ -988,32 +975,22 @@ class PlayerViewModel(
                         null
                     } else {
                         withContext(Dispatchers.IO) {
-                            var square = platform.cachedAnimatedCover(appleId, CanvasContentSource.APPLE_MUSIC, resolution)
-                            var tall =
-                                if (wantsTall) {
-                                    platform.cachedAnimatedCover(appleId, CanvasContentSource.APPLE_MUSIC, resolution, tall = true)
-                                } else {
-                                    null
-                                }
-                            if (square == null || (wantsTall && tall == null)) {
-                                val fetched =
-                                    animatedArtworkService.fetchAnimatedCover(
+                            platform.cachedAnimatedCover(appleId, CanvasContentSource.APPLE_MUSIC, resolution)
+                                ?: animatedArtworkService
+                                    .fetchAnimatedCover(
                                         song.title,
                                         artist,
                                         song.album?.name,
                                         song.artworkExplicitness,
-                                    )
-                                square = square ?: fetched?.url
-                                tall = tall ?: fetched?.tallUrl.takeIf { wantsTall }
-                            }
-                            appleTall = tall
-                            square
+                                        // The tall variant is a different crop that does not line up with the still cover.
+                                        includeTallVariant = false,
+                                    )?.url
                         }
                     }
                 },
-                onResult = { source, url -> onResult(source, url, appleTall.takeIf { source == CanvasContentSource.APPLE_MUSIC }) },
+                onResult = onResult,
             )
-        return AnimatedCovers(spotifyUrl, appleUrl, appleTall)
+        return AnimatedCovers(spotifyUrl, appleUrl)
     }
 
     private fun appleCoverId(song: SongItem): String = song.album?.id ?: song.id
@@ -1021,7 +998,6 @@ class PlayerViewModel(
     private class AnimatedCovers(
         val spotify: String? = null,
         val apple: String? = null,
-        val appleTall: String? = null,
     )
 
     private suspend fun preloadCanvas(song: SongItem): SongUiModel {
@@ -1045,12 +1021,6 @@ class PlayerViewModel(
             covers.apple?.let {
                 withContext(Dispatchers.IO) { platform.preloadAnimatedCover(appleCoverId(song), CanvasContentSource.APPLE_MUSIC, it) }
             }
-        val appleTall =
-            covers.appleTall?.let {
-                withContext(Dispatchers.IO) {
-                    platform.preloadAnimatedCover(appleCoverId(song), CanvasContentSource.APPLE_MUSIC, it, tall = true)
-                }
-            }
         return SongUiModel(
             id = song.id,
             title = song.title,
@@ -1060,7 +1030,6 @@ class PlayerViewModel(
             isLocal = song.isLocal,
             spotifyAnimatedCoverUrl = spotify,
             appleMusicAnimatedCoverUrl = apple,
-            appleMusicTallAnimatedCoverUrl = appleTall,
             musicVideoCanvas = musicVideo,
             canvasState = if (covers.spotify != null) CanvasArtworkState.AVAILABLE else CanvasArtworkState.UNAVAILABLE,
         )
@@ -2244,7 +2213,6 @@ class PlayerViewModel(
         val isSaved: Boolean = false,
         val spotifyAnimatedCoverUrl: String? = null,
         val appleMusicAnimatedCoverUrl: String? = null,
-        val appleMusicTallAnimatedCoverUrl: String? = null,
         val musicVideoCanvas: MusicVideoCanvas? = null,
         val canvasState: CanvasArtworkState = CanvasArtworkState.NOT_REQUESTED,
         val pendingCanvasSources: Set<CanvasContentSource> = emptySet(),
