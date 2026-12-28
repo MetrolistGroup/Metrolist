@@ -4,7 +4,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.BlurredEdgeTreatment
 import androidx.compose.ui.draw.blur
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.blur.BlurRadiusSpec
 import androidx.compose.ui.graphics.blur.BlurStop
 import androidx.compose.ui.unit.Dp
@@ -118,18 +117,3 @@ actual fun Modifier.artworkVerticalProgressiveBlur(
     } else {
         this
     }
-
-// iOS keeps the unfused fadingEdge + artworkVerticalProgressiveBlur chain built by the common wrapper.
-@Suppress("UNUSED_PARAMETER")
-@Composable
-internal actual fun Modifier.lyricsFusedFadeProgressiveBlurOrNull(
-    fadeTop: Dp,
-    fadeBottom: Dp,
-    fadeBlendMode: BlendMode,
-    topStartFraction: () -> Float,
-    topEndFraction: () -> Float,
-    bottomStartFraction: () -> Float,
-    bottomEndFraction: () -> Float,
-    maxRadius: Dp,
-    enabled: Boolean,
-): Modifier? = null

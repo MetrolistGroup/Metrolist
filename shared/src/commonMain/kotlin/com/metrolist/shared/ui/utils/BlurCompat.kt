@@ -2,15 +2,12 @@ package com.metrolist.shared.ui.utils
 
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.BlurEffect
 import androidx.compose.ui.graphics.CompositingStrategy
 import androidx.compose.ui.graphics.TileMode
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
-import kotlin.math.exp
-import kotlin.math.round
 
 internal expect val renderEffectBlurSupported: Boolean
 
@@ -230,20 +227,10 @@ half4 main(float2 coord) {
 }
 """
 
-// Vertical edge progressive blur (lyrics). The kernel is the same truncated Gaussian as before (sigma = 0.38 * radius,
-// support +-radius, radius = blurRadius * smoothstep intensity); only the tap count per side adapts to the local radius:
-//   taps = clamp(ceil(0.4 * radius + 1.2), 2, 10), tap k at k * radius / taps with weight exp(-k^2 * 3.462604 / taps^2).
-// Every tap count keeps the same variance (~0.142 * radius^2), so blur strength is continuous when the count changes,
-// and 0.4 * radius + 1.2 keeps comb aliasing of near-Nyquist detail under ~2%. Radius 21px (8dp at 2.625x) and above
-// uses the previous 10-tap kernel exactly. Texture fetches per pass by radius (px): <=0.001: 1, <=2: 5, <=4.5: 7,
-// <=7: 9, <=9.5: 11, <=12: 13, <=14.5: 15, <=17: 17, <=19.5: 19, above: 21 (was 21 whenever radius > 0.001).
-// Offsets are never snapped, so the result does not rely on bilinear or nearest sampling. The radius depends on one
-// axis only, so a row/column of pixels always takes the same branch. The shader text is generated once at class init.
-private const val ADAPTIVE_BLUR_GAUSSIAN_EXPONENT = 3.462604
-private const val ADAPTIVE_BLUR_MIN_TAPS = 2
-private const val ADAPTIVE_BLUR_MAX_TAPS = 10
-
-private const val VERTICAL_BLUR_PREAMBLE = """
+// The lyrics blur. Its horizontal and vertical passes differ only in taps(), which moves and clamps a single axis.
+// Up to a radius of 10 px the ten samples per side are at most one pixel apart, so bilinear filtering lets five
+// samples placed between neighbors stand in for them. That halves the texture reads and keeps the kernel's shape.
+private const val VERTICAL_EDGE_BLUR_SKSL = """
 uniform shader content;
 uniform float blurRadius;
 uniform float4 crop;
@@ -265,89 +252,58 @@ float getIntensity(float y) {
     }
     return max(top, bottom);
 }
-"""
 
-// Lyrics edge fade folded into the vertical pass (the last pass of the chain). It reproduces the former `fadingEdge`
-// geometry exactly: two linear alpha ramps multiplied together, top 0 -> 1 over [0, fadeTopPx] and bottom 1 -> 0 over
-// [H - fadeBottomPx, H], with H = crop.w (the layer height). Both lengths must be > 0 (callers guarantee it).
-private const val LYRICS_FADE_FUSION_SKSL = """
-uniform float fadeTopPx;
-uniform float fadeBottomPx;
+float4 taps(float2 coord, float offset);
 
-float lyricsFadeAlpha(float y) {
-    float top = clamp(y / fadeTopPx, 0.0, 1.0);
-    float bottom = 1.0 - clamp((y - (crop.w - fadeBottomPx)) / fadeBottomPx, 0.0, 1.0);
-    return top * bottom;
-}
-"""
-
-private fun skslFloat(value: Double): String = (round(value * 1e10) / 1e10).toString()
-
-private fun adaptiveVerticalBlurSksl(
-    horizontalPass: Boolean,
-    fusedFade: Boolean = false,
-): String {
-    fun point(sign: String): String =
-        if (horizontalPass) {
-            "float2(clamp(coord.x $sign d, crop.x, crop.z), fixedCoord)"
-        } else {
-            "float2(fixedCoord, clamp(coord.y $sign d, crop.y, crop.w))"
-        }
-    val fixedExpression = if (horizontalPass) "clamp(coord.y, crop.y, crop.w)" else "clamp(coord.x, crop.x, crop.z)"
-    return buildString {
-        append(VERTICAL_BLUR_PREAMBLE)
-        if (fusedFade) append(LYRICS_FADE_FUSION_SKSL)
-        appendLine()
-        appendLine("float4 tapPair(float2 coord, float fixedCoord, float d) {")
-        appendLine("    return content.eval(${point("-")}) +")
-        appendLine("        content.eval(${point("+")});")
-        appendLine("}")
-        appendLine()
-        appendLine("float4 blurPass(float2 coord, float radius) {")
-        appendLine("    if (radius <= 0.001) {")
-        appendLine("        return content.eval(coord);")
-        appendLine("    }")
-        appendLine()
-        appendLine("    float fixedCoord = $fixedExpression;")
-        for (taps in ADAPTIVE_BLUR_MIN_TAPS..ADAPTIVE_BLUR_MAX_TAPS) {
-            val raw =
-                DoubleArray(taps + 1) { k ->
-                    exp(-(k * k) * ADAPTIVE_BLUR_GAUSSIAN_EXPONENT / (taps * taps))
-                }
-            var norm = raw[0]
-            for (k in 1..taps) norm += 2.0 * raw[k]
-            val last = taps == ADAPTIVE_BLUR_MAX_TAPS
-            val indent = if (last) "    " else "        "
-            if (!last) appendLine("    if (radius <= ${skslFloat(2.5 * taps - 3.0)}) {")
-            appendLine("${indent}float stepDist = radius * ${skslFloat(1.0 / taps)};")
-            appendLine("${indent}float4 result = content.eval(coord) * ${skslFloat(raw[0] / norm)};")
-            for (k in 1..taps) {
-                val offset = if (k == 1) "stepDist" else "stepDist * $k.0"
-                appendLine("${indent}result += tapPair(coord, fixedCoord, $offset) * ${skslFloat(raw[k] / norm)};")
-            }
-            appendLine("${indent}return result;")
-            if (!last) appendLine("    }")
-        }
-        appendLine("}")
-        appendLine()
-        appendLine("half4 main(float2 coord) {")
-        appendLine("    float radius = blurRadius * getIntensity(coord.y);")
-        if (fusedFade) {
-            appendLine("    return half4(blurPass(coord, radius)) * half(lyricsFadeAlpha(coord.y));")
-        } else {
-            appendLine("    return half4(blurPass(coord, radius));")
-        }
-        appendLine("}")
+float4 blur(float2 coord, float radius) {
+    if (radius <= 0.001) {
+        return content.eval(coord);
     }
+
+    float4 result = content.eval(coord);
+    if (radius <= 10.0) {
+        result += taps(coord, radius * 0.1474054) * 1.8366266;
+        result += taps(coord, radius * 0.3439700) * 1.3068849;
+        result += taps(coord, radius * 0.5405912) * 0.7082733;
+        result += taps(coord, radius * 0.7372993) * 0.2923283;
+        result += taps(coord, radius * 0.9341210) * 0.0918728;
+        return result * 0.10557455;
+    }
+
+    result += taps(coord, radius * 0.1) * 0.9659666;
+    result += taps(coord, radius * 0.2) * 0.8706600;
+    result += taps(coord, radius * 0.3) * 0.7322481;
+    result += taps(coord, radius * 0.4) * 0.5746368;
+    result += taps(coord, radius * 0.5) * 0.4207764;
+    result += taps(coord, radius * 0.6) * 0.2874969;
+    result += taps(coord, radius * 0.7) * 0.1832919;
+    result += taps(coord, radius * 0.8) * 0.1090364;
+    result += taps(coord, radius * 0.9) * 0.0605249;
+    result += taps(coord, radius * 1.0) * 0.0313479;
+
+    return result * 0.10557455;
 }
 
-internal val PROGRESSIVE_BLUR_VERTICAL_H_SKSL: String = adaptiveVerticalBlurSksl(horizontalPass = true)
+half4 main(float2 coord) {
+    return half4(blur(coord, blurRadius * getIntensity(coord.y)));
+}
+"""
 
-internal val PROGRESSIVE_BLUR_VERTICAL_V_SKSL: String = adaptiveVerticalBlurSksl(horizontalPass = false)
+internal const val PROGRESSIVE_BLUR_VERTICAL_H_SKSL =
+    VERTICAL_EDGE_BLUR_SKSL + """
+float4 taps(float2 coord, float offset) {
+    return content.eval(float2(max(coord.x - offset, crop.x), coord.y)) +
+        content.eval(float2(min(coord.x + offset, crop.z), coord.y));
+}
+"""
 
-// Same kernel as PROGRESSIVE_BLUR_VERTICAL_V_SKSL plus the fused lyrics edge fade (uniforms fadeTopPx, fadeBottomPx).
-internal val PROGRESSIVE_BLUR_VERTICAL_V_FADED_SKSL: String =
-    adaptiveVerticalBlurSksl(horizontalPass = false, fusedFade = true)
+internal const val PROGRESSIVE_BLUR_VERTICAL_V_SKSL =
+    VERTICAL_EDGE_BLUR_SKSL + """
+float4 taps(float2 coord, float offset) {
+    return content.eval(float2(coord.x, max(coord.y - offset, crop.y))) +
+        content.eval(float2(coord.x, min(coord.y + offset, crop.w)));
+}
+"""
 
 @Composable
 expect fun Modifier.queueVerticalBlur(
@@ -375,54 +331,3 @@ expect fun Modifier.artworkVerticalProgressiveBlur(
     maxRadius: Dp = 56.dp,
     enabled: Boolean = true,
 ): Modifier
-
-/**
- * Lyrics edge fade plus vertical progressive blur. Where the platform can fold the fade into the blur's final pass
- * (see [lyricsFusedFadeProgressiveBlurOrNull]) one offscreen layer does both; otherwise this is exactly the former
- * `fadingEdge(...)` followed by [artworkVerticalProgressiveBlur] chain, including when [enabled] is false.
- */
-@Composable
-fun Modifier.lyricsFadeAndProgressiveBlur(
-    fadeTop: Dp,
-    fadeBottom: Dp,
-    fadeBlendMode: BlendMode,
-    topStartFraction: () -> Float,
-    topEndFraction: () -> Float,
-    bottomStartFraction: () -> Float,
-    bottomEndFraction: () -> Float,
-    maxRadius: Dp,
-    enabled: Boolean,
-): Modifier =
-    lyricsFusedFadeProgressiveBlurOrNull(
-        fadeTop = fadeTop,
-        fadeBottom = fadeBottom,
-        fadeBlendMode = fadeBlendMode,
-        topStartFraction = topStartFraction,
-        topEndFraction = topEndFraction,
-        bottomStartFraction = bottomStartFraction,
-        bottomEndFraction = bottomEndFraction,
-        maxRadius = maxRadius,
-        enabled = enabled,
-    ) ?: fadingEdge(top = fadeTop, bottom = fadeBottom, blendMode = fadeBlendMode)
-        .artworkVerticalProgressiveBlur(
-            topStartFraction = topStartFraction,
-            topEndFraction = topEndFraction,
-            bottomStartFraction = bottomStartFraction,
-            bottomEndFraction = bottomEndFraction,
-            maxRadius = maxRadius,
-            enabled = enabled,
-        )
-
-/** Returns the single-layer fade+blur modifier, or null when the platform or arguments need the unfused chain. */
-@Composable
-internal expect fun Modifier.lyricsFusedFadeProgressiveBlurOrNull(
-    fadeTop: Dp,
-    fadeBottom: Dp,
-    fadeBlendMode: BlendMode,
-    topStartFraction: () -> Float,
-    topEndFraction: () -> Float,
-    bottomStartFraction: () -> Float,
-    bottomEndFraction: () -> Float,
-    maxRadius: Dp,
-    enabled: Boolean,
-): Modifier?
