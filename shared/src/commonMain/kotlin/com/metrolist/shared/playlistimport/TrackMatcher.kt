@@ -361,7 +361,7 @@ internal fun isStoredTrackMatch(
     if (!source.canSearchByMetadata || source.artist.isBlank()) return false
     val recording = Recording(source.title, listOf(source.artist), source.album, source.durationSeconds, source.isExplicit)
     val candidate = recording.candidate(stored, allowMissingRemaster = true) ?: return false
-    return candidate.matchingVersions != null && candidate.durationGap != null &&
+    return candidate.matchingVersions != null && candidate.sameRating && candidate.durationGap != null &&
         candidate.durationGap <= DUPLICATE_DURATION_SPREAD_SECONDS
 }
 

@@ -120,6 +120,7 @@ class SpotifyImportManager(
         require(selectedPlaylists.isNotEmpty()) { "Choose at least one Spotify playlist" }
         val loadedPlaylists = mutableListOf<LoadedPlaylist>()
         var failedCount = 0
+        var incompleteSource: ImportException? = null
         val failures = mutableListOf<PlaylistFailure>()
         selectedPlaylists.forEachIndexed { index, playlist ->
             onProgress(index + 1, selectedPlaylists.size)
@@ -134,6 +135,7 @@ class SpotifyImportManager(
                 throw error
             } catch (error: Exception) {
                 failedCount++
+                if (error is ImportException) incompleteSource = error
                 failures += PlaylistFailure(playlist.name, error.message ?: error::class.simpleName.orEmpty())
                 onError?.invoke(playlist, error)
             }
@@ -141,6 +143,7 @@ class SpotifyImportManager(
                 throw ImportException(ImportErrorKey.TooManyTracks)
             }
         }
+        if (loadedPlaylists.isEmpty()) incompleteSource?.let { throw it }
         check(loadedPlaylists.isNotEmpty()) { "The selected Spotify playlists have no importable tracks" }
         return LoadedPlaylists(loadedPlaylists, failedCount, failures)
     }

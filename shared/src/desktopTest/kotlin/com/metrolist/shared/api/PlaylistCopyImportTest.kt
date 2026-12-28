@@ -350,6 +350,7 @@ class PlaylistCopyImportTest {
             val remote = mutableListOf<String>()
             var adds = 0
             var limit = 300
+            var cancelAt: String? = null
             val client =
                 HttpClient(
                     MockEngine { request ->
@@ -361,6 +362,7 @@ class PlaylistCopyImportTest {
                             } else {
                                 adds++
                                 val ids = addedIds(actions)
+                                if (ids == listOf(cancelAt)) throw CancellationException("Stopped")
                                 if (remote.size + ids.size > limit || "song-150" in ids) {
                                     """{"status":"STATUS_FAILED"}"""
                                 } else {
@@ -382,9 +384,18 @@ class PlaylistCopyImportTest {
 
                 suspend fun saved() = database.dao().playlistSongMaps(entity.id, 0).map { it.songId }
 
+                // Song 150 fails the second batch, so its songs are sent one at a time when the user stops.
+                cancelAt = "song-120"
+                val cancelled =
+                    assertFailsWith<PlaylistImportManager.CancelledImportException> { manager.importVerbose("Big", songs, destination) }
+                assertEquals(120, cancelled.importedSongCount)
+                assertEquals(songs.take(120).map { it.id }, saved())
+
+                cancelAt = null
+                adds = 0
                 val error = manager.importVerbose("Big", songs, destination).exceptionOrNull()
                 val incomplete = assertIs<PlaylistImportManager.IncompleteImportException>(error)
-                assertEquals(300, incomplete.importedSongCount)
+                assertEquals(180, incomplete.importedSongCount)
                 assertEquals(songs.map { it.id } - remote.toSet(), incomplete.missingTracks.map { it.videoId })
                 assertEquals(remote, saved())
                 assertTrue(adds < 130, "$adds requests")

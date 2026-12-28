@@ -26,7 +26,6 @@ import meow.nyx.spotlib.LogLevel
 import meow.nyx.spotlib.PlaylistMeta
 import meow.nyx.spotlib.SpotifyClient
 import meow.nyx.spotlib.SpotifyConfig
-import meow.nyx.spotlib.SpotifyException
 import meow.nyx.spotlib.SpotifySession
 import meow.nyx.spotlib.SpotifySessionExpiredException
 import meow.nyx.spotlib.TrackItem
@@ -315,8 +314,8 @@ class SpotifyImportTest {
                 val playlist = PlaylistMeta("big", "Big")
                 assertEquals(800, manager.loadPlaylist(playlist).tracks.size)
                 available = 400
-                val error = assertFailsWith<SpotifyException> { manager.loadPlaylist(playlist) }
-                assertFalse(error is SpotifySessionExpiredException)
+                val error = assertFailsWith<ImportException> { manager.loadPlaylistsForImport(listOf(playlist)) }
+                assertEquals(ImportErrorKey.IncompleteSource, error.errorKey)
             } finally {
                 manager.close()
             }

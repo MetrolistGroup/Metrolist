@@ -102,8 +102,6 @@ import com.metrolist.shared.generated.resources.import_connect_deezer_account
 import com.metrolist.shared.generated.resources.import_connect_spotify_account
 import com.metrolist.shared.generated.resources.import_connect_tidal_account
 import com.metrolist.shared.generated.resources.import_destination_favorites
-import com.metrolist.shared.generated.resources.import_duplicate_playlist_add_missing
-import com.metrolist.shared.generated.resources.import_duplicate_playlist_import_anyway
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_message
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_skip
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_title
@@ -161,6 +159,7 @@ import com.metrolist.shared.generated.resources.restoring_backup
 import com.metrolist.shared.generated.resources.sensitive_backup
 import com.metrolist.shared.generated.resources.youtube_music
 import com.metrolist.shared.musiclink.PendingPlaylistImport
+import com.metrolist.shared.playlistimport.DuplicatePlaylistActions
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportProgressState
@@ -1332,33 +1331,22 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 )
             },
             confirmButton = {
-                dup.continuation?.let { continuation ->
-                    TextButton(
-                        enabled = !isBusy,
-                        onClick = {
-                            val data = pendingImportData ?: return@TextButton
-                            duplicateWarning = null
-                            pendingDuplicateDestination = null
-                            startUnifiedImport(data, continuation)
-                        },
-                        shapes = ButtonDefaults.shapes(),
-                    ) {
-                        Text(stringResource(Res.string.import_duplicate_playlist_add_missing))
-                    }
-                }
-                TextButton(
-                    enabled = !isBusy,
-                    onClick = {
-                        val dest = pendingDuplicateDestination ?: return@TextButton
-                        val data = pendingImportData ?: return@TextButton
-                        duplicateWarning = null
-                        pendingDuplicateDestination = null
-                        startUnifiedImport(data, dest, ignoreDuplicate = true)
-                    },
-                    shapes = ButtonDefaults.shapes(),
+                fun start(
+                    destination: PlaylistImportManager.Destination?,
+                    ignoreDuplicate: Boolean,
                 ) {
-                    Text(stringResource(Res.string.import_duplicate_playlist_import_anyway))
+                    val data = pendingImportData ?: return
+                    if (destination == null) return
+                    duplicateWarning = null
+                    pendingDuplicateDestination = null
+                    startUnifiedImport(data, destination, ignoreDuplicate)
                 }
+                DuplicatePlaylistActions(
+                    duplicate = dup,
+                    onAddMissing = { start(it, ignoreDuplicate = false) },
+                    onImportAnyway = { start(pendingDuplicateDestination, ignoreDuplicate = true) },
+                    enabled = !isBusy,
+                )
             },
             dismissButton = {
                 TextButton(

@@ -1,5 +1,7 @@
 package meow.nyx.spotlib
 
+import com.metrolist.shared.playlistimport.ImportErrorKey
+import com.metrolist.shared.playlistimport.ImportException
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
@@ -174,11 +176,11 @@ internal fun parseLikedSongsPage(page: JsonObject): TrackPage =
 internal fun parsePlaylistContentsPage(page: JsonObject): TrackPage = parseTrackPage(page.obj("data")?.obj("playlistV2")?.obj("content"))
 
 private fun parseTrackPage(content: JsonObject?): TrackPage {
-    val items = content?.get("items") as? JsonArray ?: throw SpotifyException("Spotify returned a page without tracks")
+    val items = content?.get("items") as? JsonArray ?: throw ImportException(ImportErrorKey.IncompleteSource)
     return TrackPage(
         tracks = items.mapIndexedNotNull { index, item -> (item as? JsonObject)?.let { parseTrackItem(it, index + 1) } },
         received = items.size,
-        total = (content["totalCount"] as? JsonPrimitive)?.intOrNull ?: throw SpotifyException("Spotify returned no track count"),
+        total = (content["totalCount"] as? JsonPrimitive)?.intOrNull ?: throw ImportException(ImportErrorKey.IncompleteSource),
     )
 }
 

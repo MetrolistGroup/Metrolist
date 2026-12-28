@@ -2,13 +2,16 @@
 
 package com.metrolist.shared.playlistimport
 
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -16,6 +19,7 @@ import androidx.compose.material3.IconButtonDefaults
 import androidx.compose.material3.LinearWavyProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -32,6 +36,8 @@ import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.dismiss
 import com.metrolist.shared.generated.resources.import_cancelled_partial
+import com.metrolist.shared.generated.resources.import_duplicate_playlist_add_missing
+import com.metrolist.shared.generated.resources.import_duplicate_playlist_import_anyway
 import com.metrolist.shared.generated.resources.import_error_empty_input
 import com.metrolist.shared.generated.resources.import_error_empty_playlist
 import com.metrolist.shared.generated.resources.import_error_file_read_failed
@@ -192,6 +198,27 @@ fun PlaylistImportProgressIndicator(modifier: Modifier = Modifier) {
             color = if (failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.primary,
             modifier = Modifier.fillMaxWidth(),
         )
+    }
+}
+
+/** Material overlays several buttons in one dialog slot, so they need a layout of their own. */
+@Composable
+@Suppress("FunctionName")
+fun DuplicatePlaylistActions(
+    duplicate: ImportProgressState.DuplicateDetected,
+    onAddMissing: (PlaylistImportManager.Destination.EXISTING) -> Unit,
+    onImportAnyway: () -> Unit,
+    enabled: Boolean = true,
+) {
+    FlowRow(horizontalArrangement = Arrangement.End) {
+        TextButton(onClick = onImportAnyway, enabled = enabled, shapes = ButtonDefaults.shapes()) {
+            Text(stringResource(Res.string.import_duplicate_playlist_import_anyway))
+        }
+        duplicate.continuation?.let { continuation ->
+            TextButton(onClick = { onAddMissing(continuation) }, enabled = enabled, shapes = ButtonDefaults.shapes()) {
+                Text(stringResource(Res.string.import_duplicate_playlist_add_missing))
+            }
+        }
     }
 }
 

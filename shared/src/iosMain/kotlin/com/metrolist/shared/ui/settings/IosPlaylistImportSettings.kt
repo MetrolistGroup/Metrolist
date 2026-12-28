@@ -41,8 +41,6 @@ import com.metrolist.shared.generated.resources.import_cancel
 import com.metrolist.shared.generated.resources.import_cancelled_partial
 import com.metrolist.shared.generated.resources.import_default_imported_playlist_title
 import com.metrolist.shared.generated.resources.import_destination_favorites
-import com.metrolist.shared.generated.resources.import_duplicate_playlist_add_missing
-import com.metrolist.shared.generated.resources.import_duplicate_playlist_import_anyway
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_message
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_skip
 import com.metrolist.shared.generated.resources.import_duplicate_playlist_title
@@ -80,6 +78,7 @@ import com.metrolist.shared.generated.resources.spotify_import_create_new_playli
 import com.metrolist.shared.generated.resources.track
 import com.metrolist.shared.musiclink.PendingPlaylistImport
 import com.metrolist.shared.playlistimport.CsvPlaylist
+import com.metrolist.shared.playlistimport.DuplicatePlaylistActions
 import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportProgressState
@@ -413,14 +412,11 @@ fun IosPlaylistImportSettings(
                 Text(stringResource(Res.string.import_duplicate_playlist_message, detected.existingPlaylistName, detected.trackCount))
             },
             confirmButton = {
-                detected.continuation?.let { continuation ->
-                    TextButton(onClick = { startImport(continuation) }, shapes = ButtonDefaults.shapes()) {
-                        Text(stringResource(Res.string.import_duplicate_playlist_add_missing))
-                    }
-                }
-                TextButton(onClick = { startImport(destination, skipDuplicateCheck = true) }, shapes = ButtonDefaults.shapes()) {
-                    Text(stringResource(Res.string.import_duplicate_playlist_import_anyway))
-                }
+                DuplicatePlaylistActions(
+                    duplicate = detected,
+                    onAddMissing = { startImport(it) },
+                    onImportAnyway = { startImport(destination, skipDuplicateCheck = true) },
+                )
             },
             dismissButton = {
                 TextButton(onClick = { duplicate = null }, shapes = ButtonDefaults.shapes()) {

@@ -2,6 +2,8 @@ package meow.nyx.spotlib
 
 import com.metrolist.shared.network.ExpectedHttpFailureStatusCodes
 import com.metrolist.shared.network.TextResponse
+import com.metrolist.shared.playlistimport.ImportErrorKey
+import com.metrolist.shared.playlistimport.ImportException
 import io.ktor.client.HttpClient
 import io.ktor.client.request.headers
 import io.ktor.client.request.setBody
@@ -284,7 +286,7 @@ class SpotifyClient internal constructor(
             onProgress?.invoke(output.size.coerceAtMost(maxTracks), page.total)
             offset += page.received
             if (offset >= page.total || output.size >= maxTracks) break
-            if (page.received == 0) throw SpotifyException("Spotify returned $offset of ${page.total} tracks")
+            if (page.received == 0) throw ImportException(ImportErrorKey.IncompleteSource)
         }
         return reindex(output.take(maxTracks))
     }
