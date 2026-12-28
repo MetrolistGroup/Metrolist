@@ -78,12 +78,16 @@ class DeviceConnectManagerIntegrationTest {
         }
 
     @Test
-    fun manualConnectionUsesTheListenerWithoutDiscoveryAndReconnectsWithSavedProofs() =
+    fun savedAddressReconnectsAfterRestartAndNeverPairsADifferentDevice() =
         runBlocking {
             val host = getLocalIpV4Address()
             assumeNotNull(host)
-            val left = manager(Settings(MapSettings()), ::anonymousIdentity, LEFT_INFO)
+            val leftSettings = Settings(MapSettings())
+            val left = manager(leftSettings, ::anonymousIdentity, LEFT_INFO)
             val right = manager(Settings(MapSettings()), ::anonymousIdentity, RIGHT_INFO)
+            val reopened = manager(leftSettings, ::anonymousIdentity, LEFT_INFO)
+            val impostorSettings = Settings(MapSettings())
+            val impostor = manager(impostorSettings, ::anonymousIdentity, IMPOSTOR_INFO)
             try {
                 left.enable(null)
                 right.enable(null)
@@ -92,8 +96,8 @@ class DeviceConnectManagerIntegrationTest {
                     left.state.value.peers
                         .isEmpty(),
                 )
-                val endpoint = "$host:${right.state.value.serverPort}"
-                left.connectDirect(endpoint)
+                val port = right.state.value.serverPort
+                left.connectDirect("$host:$port")
                 val leftRequest = left.awaitPairingRequest(RIGHT_ID, requiresApproval = true)
                 val rightRequest = right.awaitPairingRequest(LEFT_ID, requiresApproval = true)
                 assertEquals(leftRequest.sas, rightRequest.sas)
@@ -125,26 +129,52 @@ class DeviceConnectManagerIntegrationTest {
                 left.disable()
                 left.awaitState { !it.enabled && it.peers.isEmpty() }
                 right.awaitState { !it.isConnectedTo(LEFT_ID) }
-                left.enable(null)
-                left.connectDirect(endpoint)
-                left.awaitConnectedAndPaired(RIGHT_ID)
+                reopened.enable(null)
+                reopened.awaitConnectedAndPaired(RIGHT_ID)
                 right.awaitConnectedAndPaired(LEFT_ID)
                 assertTrue(
-                    left.state.value.pairingRequests
+                    reopened.state.value.pairingRequests
                         .isEmpty(),
                 )
                 assertTrue(
                     right.state.value.pairingRequests
                         .isEmpty(),
                 )
-                right.disable()
-                right.awaitState { !it.enabled && it.peers.isEmpty() }
-                left.awaitState { !it.isConnectedTo(RIGHT_ID) }
-                left.connectDirect(endpoint)
-                left.awaitState { it.directConnectionFailed }
-                assertFalse(left.isConnectedTo(RIGHT_ID))
+
+                reopened.disable()
+                reopened.awaitState { !it.enabled && it.peers.isEmpty() }
+                right.release()
+                impostorSettings.deviceConnectServerPort = port
+                impostor.enable(null)
+                assertEquals(port, impostor.state.value.serverPort)
+                reopened.enable(null)
+                reopened.awaitState { state -> state.log.any { "invalid HELLO commitment" in it.message } }
+                assertTrue(
+                    reopened.state.value.pairingRequests
+                        .isEmpty(),
+                )
+                assertTrue(
+                    impostor.state.value.pairingRequests
+                        .isEmpty(),
+                )
+                assertTrue(
+                    impostor.state.value.pairedDevices
+                        .isEmpty(),
+                )
+                assertEquals(
+                    listOf(RIGHT_ID),
+                    reopened.state.value.pairedDevices
+                        .map { it.deviceId },
+                )
+
+                reopened.forget(RIGHT_ID)
+                assertTrue(
+                    reopened.state.value.pairedDevices
+                        .none { it.deviceId == RIGHT_ID },
+                )
+                assertTrue(DevicePairStore(leftSettings).pairsFor(anonymousIdentity()).none { it.peerDeviceId == RIGHT_ID })
             } finally {
-                release(left, right)
+                release(left, right, reopened, impostor)
             }
         }
 
@@ -2233,5 +2263,6 @@ private const val TEST_TIMEOUT_MS = 5_000L
 private val SAS_PATTERN = Regex("\\d{6}")
 private val LEFT_INFO =
     DeviceInfoPayload(LEFT_ID, "Left", "Test", deviceType = DeviceConnectDeviceType.DESKTOP.wireName)
+private val IMPOSTOR_INFO = DeviceInfoPayload("impostor-device", "Impostor", "Test")
 private val RIGHT_INFO =
     DeviceInfoPayload(RIGHT_ID, "Right", "Test", deviceType = DeviceConnectDeviceType.ANDROID_PHONE.wireName)

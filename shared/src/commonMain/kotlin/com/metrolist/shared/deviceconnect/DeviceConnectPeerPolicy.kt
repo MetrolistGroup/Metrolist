@@ -128,7 +128,7 @@ private fun String.ipv424Prefix(): String? {
     return parts.take(3).joinToString(".")
 }
 
-internal data class DeviceConnectEndpoint(
+data class DeviceConnectEndpoint(
     val host: String,
     val port: Int,
 )
