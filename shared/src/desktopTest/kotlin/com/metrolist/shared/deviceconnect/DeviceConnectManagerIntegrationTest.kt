@@ -143,8 +143,7 @@ class DeviceConnectManagerIntegrationTest {
 
                 reopened.disable()
                 reopened.awaitState { !it.enabled && it.peers.isEmpty() }
-                right.disable()
-                right.awaitState { !it.enabled && it.peers.isEmpty() }
+                right.release()
                 impostorSettings.deviceConnectServerPort = port
                 impostor.enable(null)
                 assertEquals(port, impostor.state.value.serverPort)

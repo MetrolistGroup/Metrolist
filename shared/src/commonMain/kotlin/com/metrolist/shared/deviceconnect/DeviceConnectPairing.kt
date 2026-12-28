@@ -217,6 +217,7 @@ internal class DevicePairStore(
                 anonymous = identity.anonymous,
                 secret = secret.toBase64(),
                 usageCount = existing?.usageCount ?: 0,
+                directAddress = existing?.directAddress,
                 peerDeviceType =
                     if (peerDeviceType == DeviceConnectDeviceType.UNKNOWN) {
                         existing?.peerDeviceType ?: DeviceConnectDeviceType.UNKNOWN.wireName
@@ -338,7 +339,10 @@ internal class DevicePairStore(
                     stored
                 }
             }
-        if (changed) write(pairs)
+        if (changed) {
+            write(pairs)
+            settings.checkSecretsSaved()
+        }
         return changed
     }
 

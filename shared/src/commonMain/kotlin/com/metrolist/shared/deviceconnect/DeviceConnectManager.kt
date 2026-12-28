@@ -16,6 +16,7 @@ import com.metrolist.shared.network.QuietHttpFailures
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.WHITESPACE_REGEX
+import com.metrolist.shared.utils.redactDiagnosticText
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
@@ -348,7 +349,7 @@ class DeviceConnectManager
                     }
                     startDiscovery(local, actualPort)
                     startHeartbeat()
-                    pairedDevices.filter { it.directEndpoint != null }.forEach { autoConnect(it.deviceId) }
+                    autoConnectPairedDevices()
                     logInfo("DeviceConnect enabled on port $actualPort (id=${local.deviceId}).")
                 } catch (cancelled: CancellationException) {
                     withContext(NonCancellable) { disposeLocked() }
@@ -454,6 +455,16 @@ class DeviceConnectManager
             scope.launch {
                 connectTo(endpoint.host, endpoint.port, null, endpoint.host, "", allowNewPairing = true, directAddress = address.trim())
             }
+        }
+
+        private suspend fun autoConnectPairedDevices() {
+            stateMutex
+                .withLock {
+                    peerById.keys +
+                        _state.value.pairedDevices
+                            .filter { it.directEndpoint != null }
+                            .map { it.deviceId }
+                }.forEach(::autoConnect)
         }
 
         private fun autoConnect(deviceId: String) {
@@ -588,6 +599,7 @@ class DeviceConnectManager
         suspend fun refreshPairingState() {
             refreshAccountIdentity()
             stateMutex.withLock { autoConnectRetry.clear() }
+            autoConnectPairedDevices()
         }
 
         fun rescan() {
@@ -1182,13 +1194,7 @@ class DeviceConnectManager
                         refreshDiscoveryAfterNetworkChange()
                         if (!_state.value.serverRunning) break
                         refreshAccountIdentity()
-                        stateMutex
-                            .withLock {
-                                peerById.keys +
-                                    _state.value.pairedDevices
-                                        .filter { it.directEndpoint != null }
-                                        .map { it.deviceId }
-                            }.forEach(::autoConnect)
+                        autoConnectPairedDevices()
                         restartDiscoveryIfPairedDeviceMissing()
                         remote.discoverPlayback()
                         val now =
@@ -2696,7 +2702,7 @@ class DeviceConnectManager
                     throwable,
                 )
             }
-            val safeMessage = msg.take(MAX_LOG_MESSAGE_CHARS)
+            val safeMessage = redactDiagnosticText(msg).take(MAX_LOG_MESSAGE_CHARS)
             when (level) {
                 LogLevel.DEBUG -> Logger.d(loggerTag, safeMessage)
                 LogLevel.INFO -> Logger.i(loggerTag, safeMessage)
