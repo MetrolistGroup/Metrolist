@@ -115,6 +115,7 @@ import com.metrolist.desktop.storage.SongCacheManager
 import com.metrolist.desktop.ui.DesktopDensityProvider
 import com.metrolist.desktop.ui.components.DesktopMenuBar
 import com.metrolist.desktop.ui.components.DesktopPlayerVisibility
+import com.metrolist.desktop.ui.components.DesktopScrollableBox
 import com.metrolist.desktop.ui.components.DesktopTitleBarHeight
 import com.metrolist.desktop.ui.components.FloatingSearchOverlay
 import com.metrolist.desktop.ui.components.FullscreenPlayerView
@@ -262,6 +263,7 @@ import com.metrolist.shared.ui.navigation.rememberNavigationState
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.settings.SettingsPageId
+import com.metrolist.shared.ui.utils.LocalDesktopScrollableBox
 import com.metrolist.shared.ui.utils.LocalMouseScrollFactors
 import com.metrolist.shared.ui.utils.desktopMouseScrollFactors
 import com.metrolist.shared.ui.utils.softwareRendering
@@ -337,6 +339,9 @@ fun DesktopWindowScope.App(
         LocalNavigationContainerState provides navigator.state.containers,
         LocalPlaybackController provides playbackController,
         LocalDownloadedSongIds provides downloadedSongIds,
+        LocalDesktopScrollableBox provides { state, modifier, scrollbarPadding, content ->
+            DesktopScrollableBox(state, modifier, scrollbarPadding, content)
+        },
         LocalMouseScrollFactors provides desktopMouseScrollFactors(LocalDensity.current),
     ) {
         AppContent(navigator, onMaximized, toggleWindowFullscreen, checkDarkMode, isLinux)

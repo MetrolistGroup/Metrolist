@@ -556,6 +556,7 @@ private fun ArtistScreenContent(
                     ),
         )
         DragScrollableColumn(
+            desktopScrollbar = true,
             state = listState,
             modifier =
                 Modifier

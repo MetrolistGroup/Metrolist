@@ -578,6 +578,7 @@ private fun SettingsNavigationPane(
             }
             val navigationListState = rememberLazyListState()
             DragScrollableColumn(
+                desktopScrollbar = true,
                 state = navigationListState,
                 modifier = Modifier.fillMaxSize().desktopArrowScroll(navigationListState),
                 contentPadding = PaddingValues(bottom = bottomContentPadding),
@@ -631,6 +632,7 @@ private fun SettingsHomeList(
     var query by rememberSaveable { mutableStateOf("") }
     val searchResults = rememberSettingsSearchResults(registry, query)
     DragScrollableColumn(
+        desktopScrollbar = true,
         state = listState,
         modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
         contentPadding = contentPadding,
@@ -891,6 +893,7 @@ private fun SettingsPageList(
                 )
             } else {
                 DragScrollableColumn(
+                    desktopScrollbar = true,
                     state = listState,
                     modifier = Modifier.weight(1f).fillMaxWidth().desktopArrowScroll(listState),
                     contentPadding =
@@ -980,6 +983,7 @@ private fun SettingsPullToRefreshPageList(
         modifier = Modifier.fillMaxSize(),
     ) {
         DragScrollableColumn(
+            desktopScrollbar = true,
             state = listState,
             modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
             contentPadding = contentPadding,

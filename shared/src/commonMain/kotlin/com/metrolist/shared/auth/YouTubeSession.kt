@@ -10,6 +10,7 @@ import com.metrolist.shared.playback.PendingYouTubePlaybackReportStore
 import com.metrolist.shared.playlist.LibraryDeletionTracker
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.SongLikeState
+import com.metrolist.shared.viewmodels.forgetRemoteLibraryAccount
 import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.playback.playbackSessionIdentityFingerprint
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -116,8 +117,7 @@ private fun clearStoredYouTubeSession() {
     resetDelegatedSessionLookup()
     val _ = runCatching { Settings.shared.lastLibraryRefreshEpoch = 0L }
     val _ = runCatching { Settings.shared.lastLibraryRefreshAccount = "" }
-    val _ = runCatching { Settings.shared.lastRemoteLibraryItemKeysJson = "[]" }
-    val _ = runCatching { Settings.shared.pendingRemoteLibraryRemovalKeysJson = "[]" }
+    val _ = runCatching { forgetRemoteLibraryAccount() }
     val _ = runCatching { Settings.shared.deletedPlaylistIdsJson = "[]" }
     val _ = runCatching { PendingYouTubePlaybackReportStore.clear() }
     val _ = runCatching { SongLikeState.activateCurrentAccount() }

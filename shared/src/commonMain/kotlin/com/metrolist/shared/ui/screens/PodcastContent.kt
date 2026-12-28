@@ -271,6 +271,7 @@ fun PodcastContent(
 
             else -> {
                 DragScrollableColumn(
+                    desktopScrollbar = true,
                     state = listState,
                     modifier = Modifier.fillMaxSize().desktopArrowScroll(listState).then(contentFocus),
                     contentPadding =

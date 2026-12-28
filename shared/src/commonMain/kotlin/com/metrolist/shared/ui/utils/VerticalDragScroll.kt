@@ -7,6 +7,7 @@ import androidx.compose.foundation.gestures.ScrollableDefaults
 import androidx.compose.foundation.gestures.ScrollableState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListDefaults
 import androidx.compose.foundation.lazy.LazyListScope
@@ -20,6 +21,7 @@ import androidx.compose.foundation.lazy.layout.LazyLayoutCacheWindow
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.staticCompositionLocalOf
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.composed
@@ -53,6 +55,28 @@ fun Modifier.verticalScrollWithDrag(
             .verticalScroll(state, enabled, resolvedFlingBehavior, reverseScrolling)
     }
 
+typealias DesktopScrollableContainer = @Composable (ScrollableState, Modifier, PaddingValues, @Composable () -> Unit) -> Unit
+
+val LocalDesktopScrollableBox = staticCompositionLocalOf<DesktopScrollableContainer?> { null }
+
+@Composable
+private fun WithDesktopScrollbar(
+    enabled: Boolean,
+    state: ScrollableState,
+    modifier: Modifier,
+    contentPadding: PaddingValues,
+    content: @Composable (Modifier) -> Unit,
+) {
+    val container = if (enabled) LocalDesktopScrollableBox.current else null
+    if (container == null) {
+        content(modifier)
+    } else {
+        // Lists draw behind the top bar. Bottom padding can be extra space after the last item.
+        val scrollbarPadding = PaddingValues(top = contentPadding.calculateTopPadding())
+        container(state, modifier, scrollbarPadding) { content(Modifier.fillMaxSize()) }
+    }
+}
+
 @Composable
 fun DragScrollableColumn(
     modifier: Modifier = Modifier,
@@ -62,20 +86,23 @@ fun DragScrollableColumn(
     horizontalAlignment: Alignment.Horizontal = Alignment.Start,
     userScrollEnabled: Boolean = true,
     cacheWindow: LazyLayoutCacheWindow = LazyListDefaults.cacheWindow(state),
+    desktopScrollbar: Boolean = false,
     content: LazyListScope.() -> Unit,
 ) {
     val flingBehavior = ScrollableDefaults.flingBehavior()
-    LazyColumn(
-        modifier = modifier.tvFocusRestorer().verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
-        state = state,
-        flingBehavior = flingBehavior,
-        contentPadding = contentPadding,
-        verticalArrangement = verticalArrangement,
-        horizontalAlignment = horizontalAlignment,
-        userScrollEnabled = userScrollEnabled,
-        cacheWindow = cacheWindow,
-        content = content,
-    )
+    WithDesktopScrollbar(desktopScrollbar && userScrollEnabled, state, modifier, contentPadding) { listModifier ->
+        LazyColumn(
+            modifier = listModifier.tvFocusRestorer().verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
+            state = state,
+            flingBehavior = flingBehavior,
+            contentPadding = contentPadding,
+            verticalArrangement = verticalArrangement,
+            horizontalAlignment = horizontalAlignment,
+            userScrollEnabled = userScrollEnabled,
+            cacheWindow = cacheWindow,
+            content = content,
+        )
+    }
 }
 
 @Composable
@@ -87,18 +114,21 @@ fun DragScrollableGrid(
     verticalArrangement: Arrangement.Vertical = Arrangement.Top,
     horizontalArrangement: Arrangement.Horizontal = Arrangement.Start,
     userScrollEnabled: Boolean = true,
+    desktopScrollbar: Boolean = false,
     content: LazyGridScope.() -> Unit,
 ) {
     val flingBehavior = ScrollableDefaults.flingBehavior()
-    LazyVerticalGrid(
-        columns = columns,
-        modifier = modifier.tvFocusRestorer().verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
-        state = state,
-        flingBehavior = flingBehavior,
-        contentPadding = contentPadding,
-        verticalArrangement = verticalArrangement,
-        horizontalArrangement = horizontalArrangement,
-        userScrollEnabled = userScrollEnabled,
-        content = content,
-    )
+    WithDesktopScrollbar(desktopScrollbar && userScrollEnabled, state, modifier, contentPadding) { listModifier ->
+        LazyVerticalGrid(
+            columns = columns,
+            modifier = listModifier.tvFocusRestorer().verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
+            state = state,
+            flingBehavior = flingBehavior,
+            contentPadding = contentPadding,
+            verticalArrangement = verticalArrangement,
+            horizontalArrangement = horizontalArrangement,
+            userScrollEnabled = userScrollEnabled,
+            content = content,
+        )
+    }
 }
