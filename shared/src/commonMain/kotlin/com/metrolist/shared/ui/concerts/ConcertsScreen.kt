@@ -125,6 +125,7 @@ fun ConcertsScreen(
     database: MusicDatabase,
     onNavigateBack: () -> Unit,
     bottomInset: Dp = 0.dp,
+    modifier: Modifier = Modifier,
 ) {
     val apiKey = Settings.shared.ticketmasterApiKey
     val countryCode = concertCountryCode()
@@ -145,7 +146,7 @@ fun ConcertsScreen(
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
 
     Scaffold(
-        modifier = Modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
+        modifier = modifier.nestedScroll(scrollBehavior.nestedScrollConnection),
         topBar = {
             CollapsingTopAppBar(
                 title = stringResource(Res.string.concerts),
@@ -174,6 +175,7 @@ fun ConcertsScreen(
                     ConcertsSetup(
                         onCancel = if (apiKey.isNotBlank() && countryCode.isNotBlank()) ({ editing = false }) else null,
                         onSaved = { editing = false },
+                        onSaveFailed = { editing = true },
                     )
                 }
             } else {
@@ -240,6 +242,7 @@ private fun concertCountryCode(): String =
 private fun ConcertsSetup(
     onCancel: (() -> Unit)?,
     onSaved: () -> Unit,
+    onSaveFailed: () -> Unit,
 ) {
     val uriHandler = LocalUriHandler.current
     val apiKey = rememberTextFieldState(Settings.shared.ticketmasterApiKey)
@@ -278,10 +281,15 @@ private fun ConcertsSetup(
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = {
-                    // Desktop throws when the credential store cannot be written.
+                    // Desktop throws on a failed write. Android and iOS keep the key in memory and report it when asked.
                     saveFailed =
-                        runCatching { Settings.shared.ticketmasterApiKey = apiKey.text.toString().trim() }.isFailure
-                    if (!saveFailed) {
+                        runCatching {
+                            Settings.shared.ticketmasterApiKey = apiKey.text.toString().trim()
+                            Settings.shared.checkSecretsSaved()
+                        }.isFailure
+                    if (saveFailed) {
+                        onSaveFailed()
+                    } else {
                         Settings.shared.concertsCountry = countryCode
                         Settings.shared.concertsCity = city.text.toString().trim()
                         onSaved()

@@ -244,6 +244,7 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.lyrics.LyricsTranslationSnackbar
 import com.metrolist.shared.ui.components.rememberBottomSheetState
+import com.metrolist.shared.ui.concerts.ConcertsScreen
 import com.metrolist.shared.ui.design.expressive.components.expressiveMiniPlayerHeight
 import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
@@ -1440,6 +1441,7 @@ fun MobileApp(
                                     onSwipeFeedback = onSwipeFeedback,
                                     onItemClick = ::openItem,
                                     onItemLongClick = { menuItem = MobileMenuSelection(it) },
+                                    onOpenConcerts = { open(MobileRoute.Concerts) },
                                     onAutoPlaylistClick = { type, title -> open(MobileRoute.SongCollection(type, title)) },
                                     onCreatePlaylist = playlistWorkflow::showCreate,
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
@@ -1467,6 +1469,15 @@ fun MobileApp(
                                     onBack = ::back,
                                     formatMonth = formatHistoryMonth,
                                     onSongMenu = { menuItem = MobileMenuSelection(it) },
+                                    modifier = Modifier.fillMaxSize().padding(routePadding),
+                                )
+                            }
+
+                            MobileRoute.Concerts -> {
+                                ConcertsScreen(
+                                    database = database,
+                                    onNavigateBack = ::back,
+                                    bottomInset = playerContentPadding,
                                     modifier = Modifier.fillMaxSize().padding(routePadding),
                                 )
                             }

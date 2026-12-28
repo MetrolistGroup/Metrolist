@@ -31,6 +31,8 @@ internal sealed interface MobileRoute {
 
     data object History : MobileRoute
 
+    data object Concerts : MobileRoute
+
     data object Statistics : MobileRoute
 
     data object Wrapped : MobileRoute
@@ -355,6 +357,7 @@ internal val MobileRoute.motionScreen: Screen
             MobileRoute.EasterEgg -> Screen.EasterEgg
             is MobileRoute.Settings -> Screen.Settings
             MobileRoute.History -> Screen.History
+            MobileRoute.Concerts -> Screen.Concerts
             MobileRoute.Statistics -> Screen.Statistics
             MobileRoute.Wrapped -> Screen.Wrapped
             MobileRoute.Integrations -> Screen.Integrations

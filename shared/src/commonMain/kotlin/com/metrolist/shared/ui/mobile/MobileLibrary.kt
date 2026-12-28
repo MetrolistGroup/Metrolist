@@ -183,6 +183,7 @@ internal fun MobileLibrary(
     modifier: Modifier = Modifier,
     onItemLongClick: ((YTItem) -> Unit)? = null,
     onCreatePlaylist: (() -> Unit)? = null,
+    onOpenConcerts: (() -> Unit)? = null,
     bottomContentPadding: Dp = 0.dp,
 ) {
     val playbackState by remember(playbackController) {
@@ -286,6 +287,7 @@ internal fun MobileLibrary(
             modifier = Modifier.fillMaxSize(),
         ) {
             LibraryContent(
+                onOpenConcerts = onOpenConcerts,
                 presentation = viewModel.presentation,
                 text = libraryContentText(),
                 items = uiState.items,

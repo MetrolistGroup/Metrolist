@@ -27,7 +27,8 @@ internal class AndroidSecureSettings(
     private val keyAccess: SecureSettingsKeyAccess = AndroidKeystoreKeyAccess,
 ) : Settings by delegate,
     BatchSettings,
-    FlushableSettings {
+    FlushableSettings,
+    DeferredSecretWriteSettings {
     private val preferences = context.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
 
     @Volatile
@@ -43,6 +44,8 @@ internal class AndroidSecureSettings(
     override fun flush() {
         (delegate as? FlushableSettings)?.flush()
     }
+
+    override fun checkSecretsSaved() = check(unsaved.isEmpty()) { "The Keystore has not saved every secret" }
 
     override fun applyBatch(
         entries: List<PortableSetting>,
