@@ -104,7 +104,10 @@ internal class DesktopVideoLifecycle(
     private val fetchSource: suspend (SongItem, Boolean) -> PlaybackResource?,
     private val fetchPicture: suspend (videoId: String, video: SongItem?, refresh: Boolean) -> PlaybackResource?,
     private val retimeLyrics: () -> Unit = { LyricsState.retimeCurrentLyricsIfPossible() },
-    private val restoreLyrics: () -> Unit = { LyricsState.restoreOriginalLyricsIfRetimed() },
+    private val restoreLyrics: () -> Unit = {
+        LyricsState.restoreOriginalLyricsIfRetimed()
+        LyricsState.syncLyricsOffsetForVideoMode()
+    },
 ) {
     private companion object {
         const val VIDEO_FIRST_FRAME_WAIT_MS = 6_000L
@@ -483,7 +486,8 @@ internal class DesktopVideoLifecycle(
             }
         if (switched) {
             originalAudioPlayback = original
-            if (!UiState.showVideoViewer && !UiState.showVideoFullscreen) restoreOriginalAudioSource()
+            // The viewer can close, or the host can enter a room, while the switch is still loading.
+            if ((!UiState.showVideoViewer && !UiState.showVideoFullscreen) || keepsRoomAudio(song)) restoreOriginalAudioSource()
         }
         return switched
     }
