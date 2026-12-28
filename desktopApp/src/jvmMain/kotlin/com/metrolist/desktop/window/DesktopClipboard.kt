@@ -47,6 +47,7 @@ internal object DesktopClipboard : ReportingClipboard {
 
     private val awtClipboard get() = Toolkit.getDefaultToolkit().systemClipboard
 
+    @Suppress("OVERRIDE_DEPRECATION")
     override val nativeClipboard: NativeClipboard get() = awtClipboard
 
     override suspend fun getClipEntry(): ClipEntry? {

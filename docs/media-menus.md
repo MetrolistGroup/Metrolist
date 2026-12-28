@@ -18,7 +18,7 @@ Unavailable episodes remain visible for management and sharing. Disable playback
 
 Keep downloads, storage permissions, confirmation, native sharing, clipboard modifiers, file export and System equalizer as platform callbacks. Guests cannot start radio or bypass host transport restrictions.
 
-Player copy actions confirm success only after the clipboard write completes. Android clipboard permission denials show an error and keep the Share icon. Desktop completion callbacks run after either the AWT write or the asynchronous Wayland write.
+Player copy actions confirm success only after the clipboard write completes. Android clipboard permission denials show an error and keep the Share icon. Desktop does the same: on Windows only one program can open the clipboard at a time, so `DesktopClipboard` retries for half a second, then shows the error. `ProvideDesktopClipboard` gives it to every AWT window, dialog and popup, because Compose resets `LocalClipboard` in each of them.
 
 Android and iOS song, queue and player menus use the shared player session for dislikes. Disliking the current song invokes the player's Next command, including room restrictions and remote playback routing. Removing a dislike or disliking another song does not advance playback. Queue occurrences stay in place.
 
