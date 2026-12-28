@@ -168,6 +168,7 @@ import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.offset
 import androidx.compose.ui.zIndex
 import com.metrolist.shared.api.artwork.CanvasContentSource
 import com.metrolist.shared.api.lyrics.LyricsUtils
@@ -452,7 +453,25 @@ private fun FullscreenSwipeAdjacentOverlay(
     }
 }
 
-/** Shows neighboring artwork during swipes, respecting RTL and optional landscape padding. */
+/** Lets the modifiers after this one receive touches in the margins beside the element, without changing its layout. */
+internal fun Modifier.widenTouchArea(
+    start: Dp,
+    end: Dp,
+): Modifier =
+    layout { measurable, constraints ->
+        val startPx = start.roundToPx()
+        val extra = startPx + end.roundToPx()
+        val placeable = measurable.measure(constraints.offset(horizontal = extra))
+        val width = (placeable.width - extra).coerceAtLeast(0)
+        layout(width, placeable.height) { placeable.placeRelative(-startPx, 0) }
+    }
+
+/**
+ * Shows neighboring artwork during swipes, respecting RTL and optional landscape padding.
+ *
+ * [startTouchMargin] and [endTouchMargin] are the empty space beside the artwork where a swipe may also start, so one
+ * from the screen edge is not lost in the player's padding.
+ */
 @Composable
 internal fun ArtworkSwipeBox(
     enabled: Boolean,
@@ -474,6 +493,9 @@ internal fun ArtworkSwipeBox(
     modifier: Modifier = Modifier,
     contentAlignment: Alignment = Alignment.Center,
     swipeEdgePadding: Dp = 0.dp,
+    startTouchMargin: Dp = 0.dp,
+    endTouchMargin: Dp = 0.dp,
+    clipsPanes: Boolean = false,
     fullscreenSwipeState: FullscreenArtworkSwipeState? = null,
     adjacentArtwork: @Composable BoxScope.(url: String?, artworkModifier: Modifier, songPreview: @Composable BoxScope.() -> Unit) -> Unit,
     overlay: @Composable BoxScope.() -> Unit,
@@ -588,15 +610,14 @@ internal fun ArtworkSwipeBox(
         contentAlignment = contentAlignment,
         modifier =
             modifier
-                .then(if (swipeEdgePadding > 0.dp) Modifier.clipToBounds() else Modifier)
-                .onSizeChanged { containerWidthPx = it.width.toFloat() }
+                .widenTouchArea(startTouchMargin, endTouchMargin)
                 .pointerInput(enabled, sensitivity, swipeEdgePadding, isRtl) {
                     if (!enabled) return@pointerInput
                     val velocityTracker = VelocityTracker()
                     var cardReveal: Job? = null
 
                     fun clampDragOffset(value: Float): Float {
-                        val travel = (size.width.toFloat() - 2 * edgePaddingPx).coerceAtLeast(0f) + currentPaneSpacingPx
+                        val travel = (containerWidthPx - 2 * edgePaddingPx).coerceAtLeast(0f) + currentPaneSpacingPx
                         val minOffset = if (currentCanSettleFromRight) -travel else 0f
                         val maxOffset = if (currentCanSettleFromLeft) travel else 0f
                         return value.coerceIn(minOffset, maxOffset)
@@ -799,7 +820,7 @@ internal fun ArtworkSwipeBox(
                             }
                             val velocityX = velocityTracker.calculateVelocity().x
                             velocityTracker.resetTracking()
-                            val paneWidth = (size.width.toFloat() - 2 * edgePaddingPx).coerceAtLeast(0f)
+                            val paneWidth = (containerWidthPx - 2 * edgePaddingPx).coerceAtLeast(0f)
                             val threshold = artworkSwipeThresholdPx(paneWidth + currentPaneSpacingPx, sensitivity)
                             val isFling =
                                 velocityX >= ARTWORK_FLING_VELOCITY_THRESHOLD_PX_PER_SECOND ||
@@ -853,7 +874,9 @@ internal fun ArtworkSwipeBox(
                             offset.snapTo(0f)
                         }
                     }
-                },
+                }.padding(start = startTouchMargin, end = endTouchMargin)
+                .then(if (clipsPanes) Modifier.clipToBounds() else Modifier)
+                .onSizeChanged { containerWidthPx = it.width.toFloat() },
     ) {
         // Keep neighboring images loaded so they appear immediately during a swipe.
         if (enabled && fullscreenSwipeState == null) {
@@ -2249,6 +2272,7 @@ fun PlayerScreen(
                         } else {
                             // Split-screen windows can be shorter than the controls; scroll instead of overlapping them.
                             val portraitScroll = rememberScrollState()
+                            val portraitHorizontalPadding = if (compactLyrics) 10.dp else 24.dp
                             val scrollsPortrait = maxHeight < MinPortraitPlayerHeight
                             // Open on the playback controls; the bottom bar would otherwise cover them.
                             LaunchedEffect(scrollsPortrait) {
@@ -2273,7 +2297,7 @@ fun PlayerScreen(
                                         ).windowInsetsPadding(playerSafeDrawing())
                                         .windowInsetsPadding(
                                             WindowInsets.mandatorySystemGestures.only(WindowInsetsSides.Bottom),
-                                        ).padding(horizontal = if (compactLyrics) 10.dp else 24.dp)
+                                        ).padding(horizontal = portraitHorizontalPadding)
                                         .padding(top = 4.dp),
                             ) {
                                 AnimatedContent(
@@ -2793,6 +2817,8 @@ fun PlayerScreen(
                                                     playbackTrackKey = viewModel::currentTrackKey,
                                                     onPrevious = viewModel::previousTrackFromSwipe,
                                                     onNext = viewModel::nextTrack,
+                                                    startTouchMargin = portraitHorizontalPadding,
+                                                    endTouchMargin = portraitHorizontalPadding,
                                                     fullscreenSwipeState = activeFullscreenSwipeState,
                                                     modifier =
                                                         Modifier
