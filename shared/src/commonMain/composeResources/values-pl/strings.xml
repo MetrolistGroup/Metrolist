@@ -2540,6 +2540,7 @@
     <string name="import_duplicate_playlist_title">Playlista już istnieje</string>
     <string name="import_duplicate_playlist_message">Playlista „%1$s” już istnieje. Liczba utworów: %2$d. Zaimportować mimo to?</string>
     <string name="import_duplicate_playlist_import_anyway">Importuj mimo to</string>
+    <string name="import_duplicate_playlist_add_missing">Dodaj brakujące utwory</string>
     <string name="import_duplicate_playlist_skip">Pomiń</string>
     <string name="import_action_start">Rozpocznij import</string>
     <string name="import_action_choose_file">Wybierz plik</string>
