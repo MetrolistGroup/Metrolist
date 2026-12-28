@@ -3,6 +3,7 @@ package com.metrolist.shared.backup
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
 import com.metrolist.shared.auth.invalidateYouTubeSession
+import com.metrolist.shared.db.DATABASE_VERSION
 import com.metrolist.shared.db.JdbcSQLiteDriver
 import com.metrolist.shared.db.cacheRemotePlaylist
 import com.metrolist.shared.db.createHistoricalLibrary
@@ -54,6 +55,43 @@ class LegacyBackupConversionTest {
                     copyLegacyBackupTables(connection, legacy.path, 38)
                     assertEquals(listOf("Boards of Canada, Guest"), connection.texts("SELECT customArtist FROM song WHERE id = 'song'"))
                     assertEquals(listOf("1"), connection.texts("SELECT COUNT(*) FROM song WHERE id = 'remote' AND customArtist IS NULL"))
+                    assertEquals(
+                        emptyList(),
+                        connection.texts("SELECT name FROM metrolist_data_repairs WHERE name = 'legacy_artist_edits'"),
+                    )
+                }
+            } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun conversionKeepsCompletedArtistEditMarkerFromCurrentSnapshot() =
+        runBlocking {
+            val directory = Files.createTempDirectory("artist-marker-conversion").toFile()
+            try {
+                val legacy = directory.resolve("legacy.db")
+                val current = directory.resolve("current.db")
+                for (file in listOf(legacy, current)) {
+                    val database = getDatabaseBuilder(file).build()
+                    try {
+                        database.dao().eventCount().first()
+                    } finally {
+                        database.close()
+                    }
+                }
+                JdbcSQLiteDriver().open(legacy.path).use { connection ->
+                    connection.execSQL(
+                        "INSERT OR REPLACE INTO metrolist_data_repairs (name, version) " +
+                            "VALUES ('legacy_artist_edits', 7)",
+                    )
+                }
+                JdbcSQLiteDriver().open(current.path).use { connection ->
+                    copyLegacyBackupTables(connection, legacy.path, DATABASE_VERSION)
+                    assertEquals(
+                        listOf("7"),
+                        connection.texts("SELECT version FROM metrolist_data_repairs WHERE name = 'legacy_artist_edits'"),
+                    )
                 }
             } finally {
                 directory.deleteRecursively()

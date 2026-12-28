@@ -329,6 +329,7 @@ internal fun RoomDatabase.Builder<MusicDatabase>.configureMusicDatabase(driver: 
     setDriver(driver)
         .setQueryCoroutineContext(Dispatchers.IO)
         .addCallback(LegacyUserLyricsRecovery)
+        .addCallback(LegacyArtistEditRecovery)
         .addCallback(SongPlayTimeRecovery)
         .addMigrations(*DATABASE_MIGRATIONS)
 

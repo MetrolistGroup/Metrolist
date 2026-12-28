@@ -18,6 +18,7 @@ internal fun validateBackupDatabaseIntegrity(connection: SQLiteConnection) {
 }
 
 // A restored snapshot must recheck totals even if its source already completed the repair.
+// Keep the artist edit repair marker so a snapshot made after a deliberate metadata reset does not revive the override.
 // Call only after validating the staged database, since this writes to it.
 internal fun invalidateRestoredDataRepairs(connection: SQLiteConnection) {
     validateBackupDatabaseTriggers(connection)

@@ -2,7 +2,10 @@ package com.metrolist.shared.backup
 
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
+import com.metrolist.shared.db.DATA_REPAIRS_TABLE
+import com.metrolist.shared.db.LEGACY_ARTIST_EDIT_REPAIR
 import com.metrolist.shared.db.PROTECT_LEGACY_LYRICS_SQL
+import com.metrolist.shared.db.invalidateLegacyArtistEditRepair
 import com.metrolist.shared.db.invalidateSongPlayTimeRepair
 import com.metrolist.shared.db.recoverLegacyUserLyrics
 
@@ -37,6 +40,8 @@ fun copyLegacyBackupTables(
             database.recoverLegacyUserLyrics()
             database.removeLegacyOrphans()
             database.invalidateSongPlayTimeRepair()
+            database.invalidateLegacyArtistEditRepair()
+            database.preserveLegacyArtistEditRepair()
             database.prepare("PRAGMA foreign_key_check").use {
                 check(!it.step()) { "Legacy database contains invalid relationships" }
             }
@@ -47,6 +52,24 @@ fun copyLegacyBackupTables(
         }
     } finally {
         database.execSQL("DETACH DATABASE legacy")
+    }
+}
+
+private fun SQLiteConnection.preserveLegacyArtistEditRepair() {
+    if (!legacyTableExists(DATA_REPAIRS_TABLE)) return
+    val version =
+        prepare("SELECT version FROM legacy.${DATA_REPAIRS_TABLE.sqlIdentifier()} WHERE name = ?").use { statement ->
+            statement.bindText(1, LEGACY_ARTIST_EDIT_REPAIR)
+            if (statement.step()) statement.getLong(0) else null
+        } ?: return
+    execSQL(
+        "CREATE TABLE IF NOT EXISTS ${DATA_REPAIRS_TABLE.sqlIdentifier()} " +
+            "(name TEXT NOT NULL PRIMARY KEY, version INTEGER NOT NULL)",
+    )
+    prepare("INSERT OR REPLACE INTO ${DATA_REPAIRS_TABLE.sqlIdentifier()} (name, version) VALUES (?, ?)").use { statement ->
+        statement.bindText(1, LEGACY_ARTIST_EDIT_REPAIR)
+        statement.bindLong(2, version)
+        statement.step()
     }
 }
 
