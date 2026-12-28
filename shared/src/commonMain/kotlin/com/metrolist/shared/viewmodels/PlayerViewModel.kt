@@ -638,6 +638,8 @@ class PlayerViewModel(
                                 pendingCanvasSources = emptySet(),
                             ),
                     )
+                // The preloader may have remembered the song with its old URLs just before this reset.
+                canvasPreloader.forget(current.id)
                 if (Settings.shared.isAnimatedArtworkOrCanvasEnabled && allowed) {
                     playerConnection.currentSong.value?.let(::fetchAnimatedCover)
                     playerConnection.currentSong.value?.let(::fetchMusicVideoCanvas)
