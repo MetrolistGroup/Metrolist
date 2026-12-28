@@ -336,12 +336,17 @@ class AudioCacheManager(
         readSpanProbe: Boolean = false,
     ): Set<String> =
         withContext(Dispatchers.IO) {
+            // Files outside private storage need a content provider call each, so check a few at a time.
+            val checks = Dispatchers.IO.limitedParallelism(4)
             database
                 .dao()
                 .cachedAudio()
                 .first()
-                .filter { (candidates == null || it.songId in candidates) && audioAvailable(it.filePath, readSpanProbe = readSpanProbe) }
-                .mapTo(mutableSetOf()) { it.songId }
+                .filter { candidates == null || it.songId in candidates }
+                .map { entry ->
+                    async(checks) { entry.songId.takeIf { downloadAvailable(entry.filePath, readSpanProbe = readSpanProbe) } }
+                }.awaitAll()
+                .filterNotNullTo(mutableSetOf())
         }
 
     suspend fun isCached(

@@ -74,9 +74,7 @@ import kotlinx.coroutines.flow.flowOf
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
-import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.getString
-import java.io.File
 import java.nio.charset.StandardCharsets
 import java.util.Base64
 import java.util.concurrent.ConcurrentHashMap
@@ -445,6 +443,14 @@ internal class AutomotiveMediaLibrary(
         val generation: Long,
     )
 
+    private class AvailableAudio(
+        val files: Map<String, Pair<String, Long>>,
+        val songIds: Set<String>,
+        val checkedAtMs: Long,
+    )
+
+    private val availableAudioLock = Mutex()
+    private val availableAudio = mutableMapOf<String, AvailableAudio>()
     private val searchCacheLock = Any()
     private var searchGeneration = 0L
     private val searchResults = ConcurrentHashMap<String, CachedSearch>()
@@ -1898,7 +1904,7 @@ internal class AutomotiveMediaLibrary(
             }
 
             AutomotiveAutoPlaylist.DOWNLOADED -> {
-                cachedSongs(KIND_DOWNLOAD)
+                downloadedSongs()
             }
 
             AutomotiveAutoPlaylist.TOP -> {
@@ -1910,11 +1916,7 @@ internal class AutomotiveMediaLibrary(
             }
 
             AutomotiveAutoPlaylist.CACHED -> {
-                loadOrderedCachedSongs(database) { entries ->
-                    withContext(Dispatchers.IO) {
-                        entries.filter(::isCachedAudioAvailable)
-                    }
-                }
+                loadOrderedCachedSongs(database, filterEntries = ::availableAudio)
             }
 
             AutomotiveAutoPlaylist.UPLOADED -> {
@@ -1939,22 +1941,29 @@ internal class AutomotiveMediaLibrary(
             }
         }.let(::filterSongs)
 
-    private fun isCachedAudioAvailable(entry: CachedAudioEntity): Boolean {
-        val legacy = LegacyAudioFile.fromPath(context, entry.filePath)
-        return if (legacy != null) {
-            runCatching { LegacyAudioFile.read(legacy).verify() }.isSuccess
-        } else {
-            File(entry.filePath).let { it.exists() && it.length() > 0L }
-        }
+    // Every page of a folder, and offline playback from it, asks again, and each file outside private storage costs a provider call.
+    private suspend fun availableAudio(entries: List<CachedAudioEntity>): List<CachedAudioEntity> {
+        if (entries.isEmpty()) return entries
+        val kind = entries.first().kind
+        val files = entries.associate { it.songId to (it.filePath to it.fileSize) }
+        val available =
+            availableAudioLock.withLock {
+                availableAudio[kind]
+                    ?.takeIf { it.files == files && nowMs() - it.checkedAtMs in 0 until AVAILABLE_AUDIO_TTL_MS }
+                    ?.songIds
+                    ?: cachedSongIds(files.keys).also { availableAudio[kind] = AvailableAudio(files, it, nowMs()) }
+            }
+        return entries.filter { it.songId in available }
     }
 
-    private suspend fun cachedSongs(kind: String): List<SongItem> {
+    private suspend fun downloadedSongs(): List<SongItem> {
         val cached =
-            database
-                .dao()
-                .cachedAudioByKind(kind)
-                .first()
-                .filter(::isCachedAudioAvailable)
+            availableAudio(
+                database
+                    .dao()
+                    .cachedAudioByKind(KIND_DOWNLOAD)
+                    .first(),
+            )
         if (cached.isEmpty()) return emptyList()
         val localSongs = database.dao().getSongsByIds(cached.map { it.songId }).associateBy { it.id }
         return cached.map { entry ->
@@ -2470,6 +2479,7 @@ internal class AutomotiveMediaLibrary(
         const val SEARCH_LIMIT = 100
         const val MAX_CACHED_SEARCHES = 32
         const val SEARCH_CACHE_TTL_MS = 2 * 60 * 1000L
+        const val AVAILABLE_AUDIO_TTL_MS = 10 * 1000L
         const val MAX_REMOTE_PLAYLIST_PAGES = 100
         const val MAX_QUEUE_CONTEXT_SONGS = 2_000
         const val MAX_FOLDER_TITLES = 500
