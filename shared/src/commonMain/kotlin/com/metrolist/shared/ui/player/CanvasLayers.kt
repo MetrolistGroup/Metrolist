@@ -64,6 +64,12 @@ internal class CanvasLayers {
         }
     }
 
+    /** Drops the shown canvas, so its next appearance keeps the still cover until a frame is ready. */
+    fun clearPresented() {
+        active = null
+        outgoing = null
+    }
+
     fun select(
         song: SongUiModel?,
         platform: PlayerPlatform,
@@ -82,7 +88,7 @@ internal class CanvasLayers {
                 animatedCoverUrl = appleUrl,
                 canvasState = song.canvasState,
                 pendingSources = song.pendingCanvasSources,
-                canvasEnabled = Settings.shared.isCanvasEnabled,
+                canvasEnabled = Settings.shared.isCanvasEnabledFor(song.id),
                 animatedCoversEnabled = Settings.shared.enableAnimatedCovers,
                 failedUrls = allFailedUrls,
                 contentOrder = CanvasContentSource.parseOrder(Settings.shared.canvasContentOrder),

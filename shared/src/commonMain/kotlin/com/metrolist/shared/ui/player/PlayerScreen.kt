@@ -9,14 +9,20 @@ package com.metrolist.shared.ui.player
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.AnimatedVisibilityScope
 import androidx.compose.animation.BoundsTransform
+import androidx.compose.animation.EnterExitState
+import androidx.compose.animation.EnterTransition
+import androidx.compose.animation.ExitTransition
 import androidx.compose.animation.ExperimentalSharedTransitionApi
 import androidx.compose.animation.SharedTransitionLayout
 import androidx.compose.animation.SizeTransform
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.FastOutSlowInEasing
+import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.Spring
+import androidx.compose.animation.core.Transition
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.snap
 import androidx.compose.animation.core.spring
@@ -196,6 +202,8 @@ import com.metrolist.shared.generated.resources.repeat
 import com.metrolist.shared.generated.resources.seek_feedback_description
 import com.metrolist.shared.generated.resources.seek_feedback_seconds
 import com.metrolist.shared.generated.resources.share
+import com.metrolist.shared.generated.resources.show_album_art
+import com.metrolist.shared.generated.resources.show_canvas
 import com.metrolist.shared.generated.resources.sleep_timer
 import com.metrolist.shared.generated.resources.small_album_art
 import com.metrolist.shared.generated.resources.song
@@ -1011,6 +1019,26 @@ internal fun Modifier.artworkSeekGestures(
         }
 }
 
+/**
+ * Gives the artwork card its own enter and exit state, so it also shares its bounds with the small cover when a canvas
+ * shows or hides, not only when [contentTransition] swaps the artwork and the lyrics.
+ */
+@Composable
+private fun ArtworkCardVisibility(
+    visible: Boolean,
+    contentTransition: Transition<EnterExitState>,
+    content: @Composable AnimatedVisibilityScope.() -> Unit,
+) {
+    val cardState = remember { MutableTransitionState(visible && contentTransition.currentState == EnterExitState.Visible) }
+    cardState.targetState = visible && contentTransition.targetState == EnterExitState.Visible
+    AnimatedVisibility(
+        visibleState = cardState,
+        enter = EnterTransition.None,
+        exit = ExitTransition.None,
+        content = content,
+    )
+}
+
 internal fun nextSeekMultiplier(
     previousMultiplier: Int,
     elapsedMs: Long,
@@ -1343,9 +1371,11 @@ fun PlayerScreen(
         Settings.shared.animatedCoverResolution,
     ) { canvasLayers.failed = emptySet() }
     LaunchedEffect(currentSong?.musicVideoCanvas) { canvasLayers.failed = emptySet() }
+    val canvasHidden = currentSong?.id in Settings.shared.hiddenCanvasSongIds
     val currentCanvasLayer =
         remember(
             currentSong,
+            canvasHidden,
             platform,
             canvasLayers.failed,
             artworkAllowedOnNetwork,
@@ -1410,6 +1440,18 @@ fun PlayerScreen(
             !bottomSheetState.isCollapsed &&
             !showVideoSurface &&
             !uiState.isLyricsVisible
+
+    fun setCanvasHidden(hidden: Boolean) {
+        val songId = currentSong?.id ?: return
+        hapticManager.perform(HapticEvent.PRESS)
+        if (hidden) canvasLayers.clearPresented()
+        viewModel.setCanvasHidden(songId, hidden)
+    }
+    val onHideCanvas = { setCanvasHidden(true) }.takeIf { isCanvasBackdropVisible }
+    val onShowCanvas =
+        { setCanvasHidden(false) }.takeIf {
+            canvasHidden && Settings.shared.isCanvasEnabled && artworkAllowedOnNetwork && !showVideoSurface && !uiState.isLyricsVisible
+        }
     val playerBackground = Settings.shared.playerBackgroundStyle
     val playerAppColorScheme = MaterialTheme.colorScheme
     val usesArtworkBackdrop =
@@ -2213,6 +2255,7 @@ fun PlayerScreen(
                                     showVideoButton = showVideoButton,
                                     isVideoModeActive = isVideoModeActive,
                                     isVideoModeResolving = isVideoModeResolving,
+                                    onShowCanvas = onShowCanvas,
                                 )
                             } else {
                                 LandscapePlayerContent(
@@ -2261,6 +2304,7 @@ fun PlayerScreen(
                                     showVideoButton = showVideoButton,
                                     isVideoModeActive = isVideoModeActive,
                                     isVideoModeResolving = isVideoModeResolving,
+                                    onShowCanvas = onShowCanvas,
                                     usesFullscreenThumbnail = showFullscreenThumbnailBackground,
                                     usesCanvasThumbnail = usesCanvasThumbnail,
                                     fullscreenSwipeState = activeFullscreenSwipeState,
@@ -2851,13 +2895,15 @@ fun PlayerScreen(
                                                                     if (isCanvasBackdropVisible && allowArtworkExpansion) {
                                                                         { canvasMinimalUi = !canvasMinimalUi }
                                                                     } else {
-                                                                        null
+                                                                        onShowCanvas
                                                                     },
                                                                 tapLabel =
                                                                     if (isCanvasBackdropVisible && allowArtworkExpansion) {
                                                                         stringResource(
                                                                             if (canvasMinimalUi) Res.string.expand else Res.string.collapse,
                                                                         )
+                                                                    } else if (onShowCanvas != null) {
+                                                                        stringResource(Res.string.show_canvas)
                                                                     } else {
                                                                         null
                                                                     },
@@ -2893,18 +2939,19 @@ fun PlayerScreen(
                                                         }
                                                     },
                                                 ) {
-                                                    if (
+                                                    val showsArtworkCard =
                                                         !showVideoSurface &&
-                                                        !usesFullscreenThumbnail &&
-                                                        !usesCanvasThumbnail &&
-                                                        !artworkBesideTitle &&
-                                                        currentSong?.displayThumbnail != null &&
-                                                        !(
-                                                            isVideoModeActive &&
-                                                                videoPlaybackResource?.hasVideo == true &&
-                                                                bottomSheetState.isCollapsed
-                                                        )
-                                                    ) {
+                                                            !usesFullscreenThumbnail &&
+                                                            !usesCanvasThumbnail &&
+                                                            !artworkBesideTitle &&
+                                                            currentSong?.displayThumbnail != null &&
+                                                            !(
+                                                                isVideoModeActive &&
+                                                                    videoPlaybackResource?.hasVideo == true &&
+                                                                    bottomSheetState.isCollapsed
+                                                            )
+                                                    ArtworkCardVisibility(showsArtworkCard, this@AnimatedContent.transition) {
+                                                        val cardVisibilityScope = this
                                                         with(sharedTransitionScope) {
                                                             Box(
                                                                 modifier =
@@ -2914,7 +2961,7 @@ fun PlayerScreen(
                                                                                 rememberSharedContentState(
                                                                                     ALBUM_ART_SHARED_KEY,
                                                                                 ),
-                                                                            animatedVisibilityScope = this@AnimatedContent,
+                                                                            animatedVisibilityScope = cardVisibilityScope,
                                                                             boundsTransform = albumArtBoundsTransform,
                                                                             clipInOverlayDuringTransition = OverlayClip(albumArtShape),
                                                                         ).aspectRatio(1f)
@@ -2922,7 +2969,7 @@ fun PlayerScreen(
                                                             ) {
                                                                 CrossfadeArtwork(
                                                                     animate = LocalPlayerContentActive.current,
-                                                                    currentUrl = currentSong.displayThumbnail,
+                                                                    currentUrl = currentSong?.displayThumbnail,
                                                                     nextUrl = crossfadeNextArtworkUrl,
                                                                     progress = artworkCrossfadeProgress,
                                                                     mix = artworkCrossfade.isMix,
@@ -2998,6 +3045,27 @@ fun PlayerScreen(
                                             enter = expandHorizontally(clip = false) + fadeIn(),
                                             exit = shrinkHorizontally(clip = false) + fadeOut(),
                                         ) {
+                                            // In short windows this is the only cover, so it also brings the canvas back.
+                                            val onSmallCoverClick = onHideCanvas ?: onShowCanvas.takeIf { artworkBesideTitle }
+                                            val smallCoverModifier =
+                                                if (onSmallCoverClick != null) {
+                                                    Modifier.clickable(
+                                                        onClickLabel =
+                                                            stringResource(
+                                                                if (onHideCanvas !=
+                                                                    null
+                                                                ) {
+                                                                    Res.string.show_album_art
+                                                                } else {
+                                                                    Res.string.show_canvas
+                                                                },
+                                                            ),
+                                                        role = Role.Button,
+                                                        onClick = onSmallCoverClick,
+                                                    )
+                                                } else {
+                                                    Modifier
+                                                }
                                             Row(verticalAlignment = Alignment.CenterVertically) {
                                                 if (usesFullscreenThumbnail) {
                                                     CrossfadeArtwork(
@@ -3009,7 +3077,8 @@ fun PlayerScreen(
                                                         modifier =
                                                             Modifier
                                                                 .size(48.dp)
-                                                                .clip(smallAlbumArtShape),
+                                                                .clip(smallAlbumArtShape)
+                                                                .then(smallCoverModifier),
                                                         contentScale = ContentScale.Crop,
                                                     )
                                                 } else {
@@ -3029,7 +3098,8 @@ fun PlayerScreen(
                                                                                 smallAlbumArtShape,
                                                                             ),
                                                                     ).size(48.dp)
-                                                                    .clip(smallAlbumArtShape),
+                                                                    .clip(smallAlbumArtShape)
+                                                                    .then(smallCoverModifier),
                                                         ) {
                                                             CrossfadeArtwork(
                                                                 animate = LocalPlayerContentActive.current,

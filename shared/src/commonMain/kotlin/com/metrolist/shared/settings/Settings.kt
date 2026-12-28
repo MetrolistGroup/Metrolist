@@ -123,6 +123,7 @@ import com.metrolist.shared.constants.GitHubNTransformConfigUrlKey
 import com.metrolist.shared.constants.GlobalLyricsOffsetMsKey
 import com.metrolist.shared.constants.GridItemSizeKey
 import com.metrolist.shared.constants.HasNewUploadsKey
+import com.metrolist.shared.constants.HiddenCanvasSongIdsJsonKey
 import com.metrolist.shared.constants.HiddenHomeItemsJsonKey
 import com.metrolist.shared.constants.HiddenHomeUndoHintShownKey
 import com.metrolist.shared.constants.HiddenLibraryUndoHintShownKey
@@ -528,6 +529,22 @@ class Settings(
 
     val isCanvasEnabled: Boolean
         get() = if (hasCanvasToggle) playerCanvasEnabled else enableAnimatedCovers
+
+    private var hiddenCanvasSongIdsJson by preference(HiddenCanvasSongIdsJsonKey, "[]")
+
+    /** Songs whose canvas the user replaced with the still cover. */
+    val hiddenCanvasSongIds: Set<String> by derivedStateOf {
+        runCatching { Json.decodeFromString<Set<String>>(hiddenCanvasSongIdsJson) }.getOrDefault(emptySet())
+    }
+
+    fun setCanvasHidden(
+        songId: String,
+        hidden: Boolean,
+    ) {
+        hiddenCanvasSongIdsJson = Json.encodeToString(if (hidden) hiddenCanvasSongIds + songId else hiddenCanvasSongIds - songId)
+    }
+
+    fun isCanvasEnabledFor(songId: String): Boolean = isCanvasEnabled && songId !in hiddenCanvasSongIds
 
     val isAnimatedArtworkOrCanvasEnabled: Boolean
         get() = isCanvasEnabled || enableAnimatedCovers

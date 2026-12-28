@@ -728,6 +728,26 @@ class PlayerViewModel(
         }
     }
 
+    fun setCanvasHidden(
+        songId: String,
+        hidden: Boolean,
+    ) {
+        Settings.shared.setCanvasHidden(songId, hidden)
+        if (hidden) return
+        // Lookups skip hidden canvases, so the song may not have one loaded yet.
+        canvasPreloader.forget(songId)
+        val current = _uiState.value.currentSong?.takeIf { it.id == songId } ?: return
+        val song = playerConnection.currentSong.value?.takeIf { it.id == songId } ?: return
+        if (current.spotifyAnimatedCoverUrl == null) {
+            animatedCoverFetch.invalidate()
+            fetchAnimatedCover(song)
+        }
+        if (current.musicVideoCanvas == null) {
+            musicVideoCanvasFetch.invalidate()
+            fetchMusicVideoCanvas(song)
+        }
+    }
+
     private fun invalidateAnimatedCoverRequest(songId: String) {
         if (_uiState.value.currentSong?.id != songId) return
         animatedCoverFetch.invalidate()
@@ -811,7 +831,7 @@ class PlayerViewModel(
         preload: Boolean = false,
         refresh: Boolean = false,
     ): MusicVideoCanvas? {
-        if (!Settings.shared.isCanvasEnabled ||
+        if (!Settings.shared.isCanvasEnabledFor(song.id) ||
             !Settings.shared.isAnimatedArtworkAllowedOnNetwork() ||
             !Settings.shared.musicVideoPlaybackEnabled ||
             CanvasContentSource.YOUTUBE_MUSIC_VIDEO !in CanvasContentSource.parseEnabled(Settings.shared.canvasEnabledSources)
@@ -880,7 +900,7 @@ class PlayerViewModel(
         keepAppleCover: Boolean = false,
     ) {
         if (!canvasVisible.value || !Settings.shared.isAnimatedArtworkAllowedOnNetwork()) return
-        val enabledSources = activeCanvasSources().let { if (keepAppleCover) it - CanvasContentSource.APPLE_MUSIC else it }
+        val enabledSources = activeCanvasSources(song.id).let { if (keepAppleCover) it - CanvasContentSource.APPLE_MUSIC else it }
         if (CanvasContentSource.SPOTIFY_CANVAS !in enabledSources && CanvasContentSource.APPLE_MUSIC !in enabledSources) return
         val artist = song.artists.joinToString(", ") { it.name }
         if (artist.isBlank()) return
@@ -946,14 +966,14 @@ class PlayerViewModel(
             }
     }
 
-    private fun activeCanvasSources(): Set<CanvasContentSource> =
+    private fun activeCanvasSources(songId: String): Set<CanvasContentSource> =
         CanvasContentSource.parseEnabled(Settings.shared.canvasEnabledSources).filterTo(mutableSetOf()) {
-            it.isEnabled(Settings.shared.isCanvasEnabled, Settings.shared.enableAnimatedCovers)
+            it.isEnabled(Settings.shared.isCanvasEnabledFor(songId), Settings.shared.enableAnimatedCovers)
         }
 
     private suspend fun loadAnimatedCovers(
         song: SongItem,
-        enabledSources: Set<CanvasContentSource> = activeCanvasSources(),
+        enabledSources: Set<CanvasContentSource> = activeCanvasSources(song.id),
         onResult: (CanvasContentSource, String?, String?) -> Unit = { _, _, _ -> },
     ): AnimatedCovers {
         if (!Settings.shared.isAnimatedArtworkAllowedOnNetwork()) return AnimatedCovers()
