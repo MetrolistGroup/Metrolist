@@ -3,8 +3,9 @@ package com.metrolist.desktop.backup
 import androidx.compose.runtime.snapshotFlow
 import com.metrolist.desktop.utils.AppLogger
 import com.metrolist.shared.backup.AutoBackupFrequency
-import com.metrolist.shared.backup.defaultBackupFilename
+import com.metrolist.shared.backup.expiredAutomaticBackups
 import com.metrolist.shared.backup.isAutoBackupDue
+import com.metrolist.shared.backup.nextAutomaticBackupFilename
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.utils.XdgUtils
 import kotlinx.coroutines.CoroutineScope
@@ -56,10 +57,9 @@ object DesktopAutomaticBackupScheduler {
                     val now = System.currentTimeMillis()
                     if (isAutoBackupDue(settings.autoBackupLastSuccessEpochMillis, now, frequency)) {
                         val directory = File(XdgUtils.getXdgDataHome(), "metrolist/automatic-backups")
-                        val destination = File(directory, "${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip")
                         val result =
                             withContext(Dispatchers.IO + NonCancellable) {
-                                DesktopBackupRestoreManager.backup(destination).onSuccess {
+                                createBackup(directory).onSuccess {
                                     settings.autoBackupLastSuccessEpochMillis = System.currentTimeMillis()
                                     pruningPending = true
                                     runCatching { settings.flush() }
@@ -99,7 +99,17 @@ object DesktopAutomaticBackupScheduler {
             .orEmpty()
             .sortedByDescending(File::lastModified)
 
-    private fun pruneBackups(directory: File) =
+    internal fun createBackup(directory: File): Result<Unit> =
+        DesktopBackupRestoreManager.backupLock.withLock {
+            runCatching {
+                check(directory.isDirectory || directory.mkdirs()) { "Could not create automatic backup directory" }
+                val existingNames = checkNotNull(directory.list()) { "Could not list automatic backups" }
+                val destination = File(directory, nextAutomaticBackupFilename(existingNames.asList()))
+                DesktopBackupRestoreManager.backup(destination).getOrThrow()
+            }
+        }
+
+    internal fun pruneBackups(directory: File) =
         DesktopBackupRestoreManager.backupLock.withLock {
             directory
                 .listFiles { file -> file.isFile && (file.extension == "tmp" || file.name.endsWith(".tmp")) }
@@ -108,11 +118,9 @@ object DesktopAutomaticBackupScheduler {
                 .listFiles { file -> file.isFile && file.extension == "zip" }
                 .orEmpty()
                 .sortedByDescending(File::lastModified)
-                .drop(MAX_RETAINED_BACKUPS)
+                .let { expiredAutomaticBackups(it, File::getName) }
                 .forEach { check(it.delete()) { "Could not remove expired automatic backup" } }
         }
 
-    private const val BACKUP_FILENAME_PREFIX = "metrolist-backup"
     private const val FAILURE_RETRY_MILLIS = 5 * 60 * 1_000L
-    private const val MAX_RETAINED_BACKUPS = 10
 }

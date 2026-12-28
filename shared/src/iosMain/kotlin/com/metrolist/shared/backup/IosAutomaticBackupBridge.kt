@@ -23,8 +23,6 @@ import platform.Foundation.NSUserDomainMask
 import platform.Foundation.timeIntervalSince1970
 
 private const val AUTOMATIC_BACKUP_SETTINGS_CHANGED = "com.metrolist.automaticBackupSettingsChanged"
-private const val BACKUP_FILENAME_PREFIX = "metrolist-backup"
-private const val MAX_RETAINED_BACKUPS = 10
 private var activeAutomaticBackup: Job? = null
 
 private fun automaticBackupDirectory(): String? =
@@ -39,7 +37,7 @@ fun iosAutomaticBackupNeedsCleanup(): Boolean {
             .contentsOfDirectoryAtPath(directory, error = null)
             .orEmpty()
             .filterIsInstance<String>()
-    return entries.any { it.endsWith(".tmp") } || entries.count { it.endsWith(".zip") } > MAX_RETAINED_BACKUPS
+    return entries.any { it.endsWith(".tmp") } || entries.count { it.endsWith(".zip") } > MAX_RETAINED_AUTOMATIC_BACKUPS
 }
 
 fun iosAutomaticBackupEnabled(): Boolean = Settings.shared.autoBackupEnabled
@@ -67,7 +65,6 @@ fun createIosAutomaticBackup(completion: (Boolean) -> Unit) {
                 }
                 val fileManager = NSFileManager.defaultManager
                 val backupDirectory = automaticBackupDirectory()
-                val destination = backupDirectory?.plus("/${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip")
                 val succeeded =
                     runCatching {
                         check(
@@ -86,14 +83,18 @@ fun createIosAutomaticBackup(completion: (Boolean) -> Unit) {
                                 error = null,
                             ),
                         )
-                        check(destination != null)
                         if (isAutoBackupDue(
                                 Settings.shared.autoBackupLastSuccessEpochMillis,
                                 (NSDate().timeIntervalSince1970 * 1000).toLong(),
                                 AutoBackupFrequency.fromSetting(Settings.shared.autoBackupFrequency),
                             )
                         ) {
-                            IosBackupRestoreManager().backup(destination).getOrThrow()
+                            val existingNames =
+                                checkNotNull(fileManager.contentsOfDirectoryAtPath(backupDirectory, error = null)) {
+                                    "Could not list automatic backups"
+                                }.filterIsInstance<String>()
+                            val filename = nextAutomaticBackupFilename(existingNames)
+                            IosBackupRestoreManager().backup("$backupDirectory/$filename").getOrThrow()
                             Settings.shared.autoBackupLastSuccessEpochMillis = (NSDate().timeIntervalSince1970 * 1000).toLong()
                             Settings.shared.flush()
                         }
@@ -115,7 +116,7 @@ fun createIosAutomaticBackup(completion: (Boolean) -> Unit) {
                                             ?.timeIntervalSince1970 ?: 0.0
                                     filename to modifiedAt
                                 }.sortedByDescending { it.second }
-                                .drop(MAX_RETAINED_BACKUPS)
+                                .let { expiredAutomaticBackups(it) { (filename, _) -> filename } }
                                 .forEach { (filename, _) ->
                                     check(fileManager.removeItemAtPath("$backupDirectory/$filename", error = null))
                                 }

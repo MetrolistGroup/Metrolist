@@ -11,7 +11,8 @@ import androidx.work.WorkerParameters
 import androidx.work.workDataOf
 import com.metrolist.android.App
 import com.metrolist.shared.backup.AutoBackupFrequency
-import com.metrolist.shared.backup.defaultBackupFilename
+import com.metrolist.shared.backup.expiredAutomaticBackups
+import com.metrolist.shared.backup.nextAutomaticBackupFilename
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.settings.Settings
 import kotlinx.coroutines.CancellationException
@@ -55,10 +56,11 @@ class AutomaticBackupWorker(
         if (!settings.autoBackupEnabled) return Result.success()
 
         val directory = File(applicationContext.filesDir, BACKUP_DIRECTORY)
-        val destination = File(directory, "${defaultBackupFilename(BACKUP_FILENAME_PREFIX)}.zip")
         val backupResult =
             runCatching {
                 check(directory.isDirectory || directory.mkdirs()) { "Could not create automatic backup directory" }
+                val existingNames = checkNotNull(directory.list()) { "Could not list automatic backups" }
+                val destination = File(directory, nextAutomaticBackupFilename(existingNames.asList()))
                 BackupRestoreManager(applicationContext, GlobalContext.get().get<MusicDatabase>())
                     .backup(destination)
                     .getOrThrow()
@@ -90,15 +92,13 @@ class AutomaticBackupWorker(
             .listFiles { file -> file.isFile && file.extension == "zip" }
             .orEmpty()
             .sortedByDescending(File::lastModified)
-            .drop(MAX_RETAINED_BACKUPS)
+            .let { expiredAutomaticBackups(it, File::getName) }
             .forEach { check(it.delete()) { "Could not remove expired automatic backup" } }
     }
 
     companion object {
         private val backupMutex = Mutex()
         private const val BACKUP_DIRECTORY = "automatic-backups"
-        private const val BACKUP_FILENAME_PREFIX = "metrolist-backup"
-        private const val MAX_RETAINED_BACKUPS = 10
         private const val WORK_NAME = "automatic-backup"
         private const val PRUNE_WORK_NAME = "automatic-backup-prune"
         private const val PRUNE_ONLY_KEY = "pruneOnly"

@@ -112,6 +112,8 @@ Preserve duplicate queue occurrences and revision-bound checkpoints. Commit the 
 
 Backup restore must roll back to the exact prior settings, and exports must reject destinations that point at the live database or its SQLite sidecars. Restore validates the staged database against a fresh Room schema before writing anything; `BackupDatabaseValidationTest` covers this. `prepareRestoredDatabase` runs the version checks, conversion and migration for all three platforms. Legacy database conversion is also shared with Android onboarding.
 
+Automatic backup filenames include a sequence number assigned when the archive is created. Cleanup keeps the archive with the highest sequence and up to nine other archives by modification time. If all archives predate sequence numbers, cleanup keeps the ten most recently modified.
+
 iOS keeps every key in `secureSettingsKeys` in one Keychain item, so a restore or an account switch is saved completely or not at all. The item is readable after the first unlock that follows a restart. Until then secrets read as absent and `credentialsPending` is true, so do not treat a missing cookie as a sign-out.
 
 Settings that describe one device, such as the update install method and automatic installs, belong in `nonPortableKeys`. They stay out of exports, and a restore ignores them.

@@ -25,6 +25,7 @@ import com.metrolist.shared.settings.PortableSettings
 import com.metrolist.shared.settings.SettingType
 import com.metrolist.shared.settings.Settings
 import com.russhwolf.settings.PropertiesSettings
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import kotlinx.datetime.LocalDateTime
 import kotlinx.serialization.encodeToString
@@ -677,6 +678,54 @@ class DesktopBackupRestoreManagerTest {
             try {
                 assertEquals(listOf("Earth, Wind & Fire", "Guest"), restored.history().single().artistNames)
                 assertEquals("album-id", restored.history().single().albumId)
+            } finally {
+                restored.close()
+            }
+        }
+
+    @Test
+    fun automaticBackupSurvivesCleanupAfterAClockCorrection() =
+        runBlocking {
+            val initial = getDatabaseBuilder(database).build()
+            try {
+                initial.dao().upsert(SongEntity(id = "kept", title = "Recovery point"))
+            } finally {
+                initial.close()
+            }
+            val directory = File(root, "automatic-backups").apply { mkdir() }
+            val oldArchives =
+                (1..10).map { day ->
+                    File(directory, "legacy-$day.zip").apply {
+                        writeText("existing archive $day")
+                        assertTrue(setLastModified(System.currentTimeMillis() + day * 86_400_000L))
+                    }
+                }
+            val unrelated = File(directory, "notes.txt").apply { writeText("keep") }
+            DesktopAutomaticBackupScheduler.createBackup(directory).getOrThrow()
+            val first = directory.listFiles()!!.single { it.extension == "zip" && it !in oldArchives }
+            DesktopAutomaticBackupScheduler.createBackup(directory).getOrThrow()
+            val latest = directory.listFiles()!!.single { it.extension == "zip" && it !in oldArchives && it != first }
+            assertTrue(latest.setLastModified(first.lastModified() - 60_000L))
+
+            // Simulate an interruption after publication and a later cleanup that only knows the directory.
+            File(directory, ".interrupted.zip.tmp").writeText("unfinished")
+            repeat(2) { DesktopAutomaticBackupScheduler.pruneBackups(directory) }
+            assertEquals((oldArchives.drop(1) + latest + unrelated).toSet(), directory.listFiles()!!.toSet())
+
+            assertTrue(database.delete())
+            DesktopBackupRestoreManager.stageRestore(latest).getOrThrow()
+            assertTrue(DesktopBackupRestoreManager.applyPendingRestore(Settings(PropertiesSettings(Properties()))) { emptyList() })
+            val restored = getDatabaseBuilder(database).build()
+            try {
+                assertEquals(
+                    "Recovery point",
+                    restored
+                        .dao()
+                        .song("kept")
+                        .first()
+                        ?.song
+                        ?.title,
+                )
             } finally {
                 restored.close()
             }
