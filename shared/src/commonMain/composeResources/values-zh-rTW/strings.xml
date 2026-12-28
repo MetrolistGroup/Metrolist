@@ -7,6 +7,20 @@
     <!-- Bottom navigation -->
     <string name="home">首頁</string>
     <string name="offline_mode">離線模式</string>
+    <string name="offline_mode_off">關閉</string>
+    <string name="offline_mode_wifi_only">僅限 Wi-Fi</string>
+    <string name="offline_mode_wifi_only_desc">當你使用行動數據時，Metrolist 會離線。</string>
+    <string name="offline_mode_no_internet">完全離線</string>
+    <string name="offline_mode_no_internet_desc">僅播放已下載和快取的歌曲。本機網路上的裝置仍保持可用狀態。</string>
+    <string name="offline_mode_sign_in">登入需要連上網路。請關閉離線模式以繼續。</string>
+    <string name="playback_error_offline_mode">這首歌沒有保存到您的裝置上。請關閉離線模式以播放。</string>
+    <string name="offline_mode_turn_off">關閉</string>
+    <string name="offline_lyrics_download">下載歌詞</string>
+    <string name="offline_lyrics_desc">離線前，請儲存已下載和快取歌曲的歌詞。</string>
+    <plurals name="offline_lyrics_saved">
+        <item quantity="other">已儲存 %1$d 首歌的歌詞</item>
+    </plurals>
+    <string name="offline_lyrics_failed">歌詞下載失敗，請重試。</string>
     <string name="songs">歌曲</string>
     <string name="artists">藝人</string>
     <string name="verified_artists">已驗證的藝人</string>
@@ -53,6 +67,7 @@
     <string name="downloaded_songs">已下載的歌曲</string>
     <!-- Button -->
     <string name="retry">重試</string>
+    <string name="retry_all">全部重試</string>
     <string name="shuffle">隨機播放</string>
     <string name="reset">重設</string>
     <string name="settings_reset_to_default">恢復預設值</string>
@@ -227,6 +242,8 @@
     <string name="classic_recommendations">經典推薦</string>
     <string name="classic_recommendations_desc">從聆聽紀錄中建議歌曲快選並且像 Metrolist 13 一樣依照順序播放私人 YouTube 上的下一首</string>
     <string name="classic_recommendations_desc_desktop">像 Metrolist 13 一樣依照順序接下來播放私人 YouTube 上的歌曲</string>
+    <string name="audio_output_device">音訊輸出裝置</string>
+    <string name="audio_output_system_default">系統預設</string>
     <string name="skip_silence">跳過無聲片段</string>
     <string name="audio_normalization">音量標準化</string>
     <string name="auto_skip_next_on_error">發生錯誤時自動跳到下一首</string>
@@ -528,6 +545,7 @@
     <string name="lyrics_text_position_left">靠左</string>
     <string name="lyrics_text_position_center">置中</string>
     <string name="lyrics_text_position_right">靠右</string>
+    <string name="lyrics_respect_agent_positioning">按歌手對齊歌詞</string>
     <string name="lyrics_source_preference">手動歌詞來源</string>
     <string name="lyrics_hide_status_bar_fullscreen">全螢幕下隱藏媒體控制選項</string>
     <string name="lyrics_hide_status_bar_fullscreen_desc">歌詞全螢幕顯示時隱藏媒體控制選項</string>
@@ -587,6 +605,7 @@
         <item quantity="other">%1$d 首歌</item>
     </plurals>
     <string name="import_playlist">匯入播放清單</string>
+    <string name="playlist_url">播放清單 URL 或 ID</string>
     <string name="playlist_name">名稱</string>
     <string name="load_playlist">載入播放清單</string>
     <string name="local_playlist">本地</string>
