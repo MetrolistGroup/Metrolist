@@ -356,7 +356,7 @@ fun LyricsMenu(
                                 val textToCopy =
                                     LyricsUtils.toPlainText(lyricsUiState.lyrics)
                                 coroutineScope.launch {
-                                    clipboard.setText(textToCopy)
+                                    if (!clipboard.setText(textToCopy)) return@launch
                                     if (onCopied != null) {
                                         onCopied()
                                     } else {

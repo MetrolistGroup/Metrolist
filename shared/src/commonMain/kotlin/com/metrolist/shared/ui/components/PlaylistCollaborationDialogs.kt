@@ -150,8 +150,7 @@ private fun CollaborationDialog(playlist: PlaylistItem) {
                         (if (copied) Res.string.copied else Res.string.copy) to {
                             val _ =
                                 scope.launch {
-                                    clipboard.setText(link)
-                                    copied = true
+                                    copied = clipboard.setText(link)
                                 }
                         }
                     }

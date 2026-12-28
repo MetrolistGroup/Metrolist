@@ -90,6 +90,10 @@ internal interface User32Extend : User32 {
         fByPos: Boolean,
     ): Boolean
 
+    fun OpenClipboard(hWndNewOwner: HWND): Boolean
+
+    fun CloseClipboard(): Boolean
+
     fun EnumDisplayDevices(
         lpDevice: String?,
         iDevNum: Int,
