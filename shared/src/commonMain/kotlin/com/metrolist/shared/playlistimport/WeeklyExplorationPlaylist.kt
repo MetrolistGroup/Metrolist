@@ -39,20 +39,23 @@ private val searchLimits = SearchLimits()
  * Refreshes the local Weekly Exploration playlist from the playlist ListenBrainz generates for the
  * connected account. Runs at most once an hour per account, only when ListenBrainz moved the playlist
  * forward, and never blocks the library load that triggers it; failures keep the previous playlist.
- * The mutex also serializes cleanup, so a disconnect cannot delete the row while a refresh writes it.
+ * Callers launch it on their own scope, so a busy sync queues the caller instead of dropping the
+ * request, and the mutex serializes cleanup with refreshes: a disconnect cannot delete the row while
+ * a refresh writes it, and a disconnect during a refresh still cleans up afterwards.
  */
 suspend fun MusicDatabase.refreshWeeklyExplorationPlaylist(
     repository: YouTubeRepository,
     httpClient: HttpClient,
     nowMs: Long = Clock.System.now().toEpochMilliseconds(),
 ) {
-    if (!syncMutex.tryLock()) return
+    syncMutex.lock()
     try {
         val settings = Settings.shared
         val token = settings.listenBrainzToken
         val username = settings.listenBrainzUsername
         val apiRoot = ListenBrainz.normalizeApiRoot(settings.listenBrainzApiUrl) ?: ListenBrainz.DEFAULT_API_ROOT
         if (!settings.listenBrainzEnabled || token.isBlank() || username.isBlank()) {
+            lastCheckMs = 0L
             deleteWeeklyExplorationPlaylist()
             return
         }
@@ -196,7 +199,6 @@ private suspend fun MusicDatabase.deleteWeeklyExplorationPlaylist() {
     if (Settings.shared.listenBrainzWeeklyExplorationSource.isNotEmpty()) {
         Settings.shared.listenBrainzWeeklyExplorationSource = ""
     }
-    lastCheckMs = 0L
     PlaylistChanges.notifyChanged(id)
 }
 

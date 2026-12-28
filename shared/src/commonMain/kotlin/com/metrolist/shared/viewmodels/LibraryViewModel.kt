@@ -290,8 +290,13 @@ class LibraryViewModel(
     fun setActive(active: Boolean) {
         val wasActive = localActive.value
         localActive.value = active
-        if (active && !wasActive && PlaybackNetworkStateStore.current.connected && repository.canManagePlaylists()) {
-            refresh(force = false)
+        if (active && !wasActive) {
+            database?.let { db ->
+                scope.launch { db.refreshWeeklyExplorationPlaylist(repository, GlobalYouTube.client) }
+            }
+            if (PlaybackNetworkStateStore.current.connected && repository.canManagePlaylists()) {
+                refresh(force = false)
+            }
         }
         if (!active) {
             searchPageJob?.cancel()
