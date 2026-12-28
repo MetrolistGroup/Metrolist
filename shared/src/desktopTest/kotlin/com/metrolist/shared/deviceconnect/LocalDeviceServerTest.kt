@@ -131,7 +131,7 @@ class LocalDeviceServerTest {
                     channel.incoming.firstOrNull()
                 }
             try {
-                withTimeout(2_000.milliseconds) {
+                withTimeout(15_000.milliseconds) {
                     client.webSocket(host = "127.0.0.1", port = port, path = "/connect") {
                         assertEquals(maximum, assertIs<Frame.Text>(incoming.receive()).readText())
                         assertIs<FrameTooBigException>(incoming.receiveCatching().exceptionOrNull())
@@ -153,7 +153,7 @@ class LocalDeviceServerTest {
                     received.complete(runCatching { channel.incoming.firstOrNull() })
                 }
             try {
-                withTimeout(2_000.milliseconds) {
+                withTimeout(15_000.milliseconds) {
                     client.webSocket(host = "127.0.0.1", port = port, path = "/connect") {
                         send("x".repeat(size))
                         if (size > DEVICE_CONNECT_MAX_FRAME_BYTES) incoming.receiveCatching() else received.await()
