@@ -125,6 +125,9 @@ interface PlayerPlatformServices {
 
     val artworkVisible: Flow<Boolean> get() = flowOf(true)
 
+    /** Changes when the user clears the cached clips, because loaded songs may still point at them. */
+    val animatedArtworkCacheGeneration: Flow<Int> get() = flowOf(0)
+
     suspend fun extractArtworkColors(
         songId: String,
         thumbnailUrl: String,
@@ -143,6 +146,7 @@ interface PlayerPlatformServices {
         album: String?,
         durationMs: Long?,
         primaryArtist: String?,
+        videoId: String?,
     ): String?
 
     fun musicVideoCanvasHints(
@@ -501,7 +505,8 @@ class PlayerViewModel(
                     )
                 },
                 PlaybackNetworkStateStore.state,
-            ) { options, network -> options + Settings.shared.isAnimatedArtworkAllowedOnNetwork(network) },
+                platform.animatedArtworkCacheGeneration,
+            ) { options, network, generation -> options + Settings.shared.isAnimatedArtworkAllowedOnNetwork(network) + generation },
         ) { queue, current, repeat, visible, options ->
             if (preloadOptions != options) {
                 canvasPreloader.clear()
@@ -614,7 +619,8 @@ class PlayerViewModel(
                 )
             },
             PlaybackNetworkStateStore.state,
-        ) { options, network -> options to Settings.shared.isAnimatedArtworkAllowedOnNetwork(network) }
+            platform.animatedArtworkCacheGeneration,
+        ) { options, network, generation -> (options + generation) to Settings.shared.isAnimatedArtworkAllowedOnNetwork(network) }
             .distinctUntilChanged()
             .onEach { (_, allowed) ->
                 val current = _uiState.value.currentSong ?: return@onEach
@@ -632,6 +638,8 @@ class PlayerViewModel(
                                 pendingCanvasSources = emptySet(),
                             ),
                     )
+                // The preloader may have remembered the song with its old URLs just before this reset.
+                canvasPreloader.forget(current.id)
                 if (Settings.shared.isAnimatedArtworkOrCanvasEnabled && allowed) {
                     playerConnection.currentSong.value?.let(::fetchAnimatedCover)
                     playerConnection.currentSong.value?.let(::fetchMusicVideoCanvas)
@@ -970,6 +978,7 @@ class PlayerViewModel(
                                     album = song.album?.name,
                                     durationMs = song.duration.toDurationMillis(),
                                     primaryArtist = song.artists.firstOrNull()?.name,
+                                    videoId = songId.takeUnless { song.isLocal || song.isUploaded },
                                 )
                         }
                     }

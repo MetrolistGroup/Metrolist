@@ -156,10 +156,10 @@ private fun stripStandardEdition(album: String): String {
     return if (base.isBlank()) album else base + album.substring(withoutRelease.length)
 }
 
-private fun hasNonLatinLetter(text: String): Boolean = text.any { it.isLetter() && it > '\u024F' }
+internal fun hasNonLatinLetter(text: String): Boolean = text.any { it.isLetter() && it > '\u024F' }
 
 /** The names to try for an artist, best first. YouTube Music writes some artists in two scripts, such as "五月天 (Mayday)". */
-private fun artistNameCandidates(name: String): List<String> {
+internal fun artistNameCandidates(name: String): List<String> {
     val (base, alias) = artistAliasRegex.find(name)?.destructured ?: return listOf(name)
     return if (hasNonLatinLetter(base) != hasNonLatinLetter(alias)) listOf(name, base, alias.trim()) else listOf(name)
 }

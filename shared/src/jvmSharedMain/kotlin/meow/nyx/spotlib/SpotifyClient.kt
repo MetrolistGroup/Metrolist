@@ -95,13 +95,22 @@ class SpotifyClient internal constructor(
         operation: String,
         hash: String,
         variables: JsonObject,
+        acceptLanguage: String? = null,
     ): JsonObject =
         try {
-            query(operation, hash, variables, 256 * 1024, transientRetries = 0, suppressSessionExpired = true)
+            query(
+                operation,
+                hash,
+                variables,
+                256 * 1024,
+                transientRetries = 0,
+                suppressSessionExpired = true,
+                acceptLanguage = acceptLanguage,
+            )
         } catch (error: SpotifySessionExpiredException) {
             if (!currentSession.hasLoginCookie && !config.allowAnonymous) throw error
             attachSession(currentSession.copy(accessToken = null, clientToken = null))
-            query(operation, hash, variables, 256 * 1024, transientRetries = 0)
+            query(operation, hash, variables, 256 * 1024, transientRetries = 0, acceptLanguage = acceptLanguage)
         }
 
     suspend fun query(
@@ -111,6 +120,7 @@ class SpotifyClient internal constructor(
         maxResponseBytes: Int = 2 * 1024 * 1024,
         transientRetries: Int = TRANSIENT_RETRIES,
         suppressSessionExpired: Boolean = false,
+        acceptLanguage: String? = null,
     ): JsonObject {
         val body =
             buildJsonObject {
@@ -146,7 +156,7 @@ class SpotifyClient internal constructor(
                 if (expectedStatusCodes.isNotEmpty()) attributes.put(ExpectedHttpFailureStatusCodes, expectedStatusCodes)
                 headers {
                     append(HttpHeaders.Accept, "application/json")
-                    config.acceptLanguage?.let { append(HttpHeaders.AcceptLanguage, it) }
+                    acceptLanguage?.let { append(HttpHeaders.AcceptLanguage, it) }
                     append(HttpHeaders.ContentType, "application/json;charset=UTF-8")
                     append(HttpHeaders.Origin, "https://open.spotify.com")
                     append(HttpHeaders.Referrer, "https://open.spotify.com/")
