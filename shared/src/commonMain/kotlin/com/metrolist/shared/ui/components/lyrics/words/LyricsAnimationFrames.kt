@@ -52,14 +52,38 @@ internal suspend fun animateLyricsFrames(
 
 private const val LYRICS_FRAME_INTERVAL_MS = 16L
 
-// Desktop repaints the whole window per frame, so lyrics motion steps on the 16 ms position grid
-// instead of every vsync (a 180 Hz panel otherwise triples the rendering work).
+// Three frames within this time mean a display above about 83 Hz. A single short gap can follow a late frame.
+private const val FAST_DISPLAY_TWO_GAPS_NANOS = 24_000_000L
+
+// Desktop repaints the whole window per frame, so on fast displays lyrics motion steps on the 16 ms position grid
+// instead of every vsync (a 180 Hz panel otherwise triples the rendering work). Slower displays step on every vsync,
+// because also waiting for the grid would miss some of them.
 private class PacedLyricsFrameClock(
     private val parent: MonotonicFrameClock,
 ) : MonotonicFrameClock {
+    private var fastDisplay = false
+    private var previousFrameNanos: Long? = null
+    private var lastFrameNanos: Long? = null
+    private var lastFrameMs = 0L
+
     override suspend fun <R> withFrameNanos(onFrame: (frameTimeNanos: Long) -> R): R {
-        delay(playbackAnimationDelayMillis(playbackAnimationOrigin.elapsedNow().inWholeMilliseconds, LYRICS_FRAME_INTERVAL_MS))
-        return parent.withFrameNanos(onFrame)
+        if (fastDisplay) {
+            // Count from the last frame: a busy UI thread resumes this late, and a wait counted from now would skip a frame.
+            val nextStepMs = lastFrameMs + playbackAnimationDelayMillis(lastFrameMs, LYRICS_FRAME_INTERVAL_MS)
+            delay(nextStepMs - playbackAnimationOrigin.elapsedNow().inWholeMilliseconds)
+        }
+        return parent.withFrameNanos { frameTimeNanos ->
+            // Animations started in the same block share this clock and arrive here in the same frame.
+            if (frameTimeNanos != lastFrameNanos) recordFrame(frameTimeNanos)
+            onFrame(frameTimeNanos)
+        }
+    }
+
+    private fun recordFrame(frameTimeNanos: Long) {
+        previousFrameNanos?.let { if (frameTimeNanos - it < FAST_DISPLAY_TWO_GAPS_NANOS) fastDisplay = true }
+        previousFrameNanos = lastFrameNanos
+        lastFrameNanos = frameTimeNanos
+        lastFrameMs = playbackAnimationOrigin.elapsedNow().inWholeMilliseconds
     }
 }
 
