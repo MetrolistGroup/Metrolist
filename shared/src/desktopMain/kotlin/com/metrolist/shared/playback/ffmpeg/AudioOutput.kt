@@ -1,6 +1,7 @@
 package com.metrolist.shared.playback.ffmpeg
 
 import com.metrolist.shared.playback.AudioOutputDevice
+import com.metrolist.shared.utils.OsUtil
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import com.sun.jna.NativeLibrary
@@ -144,7 +145,10 @@ internal fun openAudioLine(
                         AudioSystem.getLine(info)
                     }
                 }
-            line as SourceDataLine
+            (line as SourceDataLine).apply {
+                // Line events arrive on Java Sound's own thread, which silences the part of the DirectSound ring that has played.
+                if (OsUtil.isWindows) addLineListener { WindowsAudioScheduling.prioritizeCurrentThread() }
+            }
         },
         Thread::sleep,
         { target?.let { id -> javaSoundOutputs().firstOrNull { (device, _) -> device.id == id }?.second } },
