@@ -38,6 +38,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
 import kotlin.test.assertIs
+import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
@@ -322,6 +323,8 @@ class PlaylistCopyImportTest {
                 remaining.set(Int.MAX_VALUE)
                 searches.set(0)
                 val continuation = UnifiedPlaylistImporter.checkForDuplicate(database, "Big", newPlaylist)?.continuation
+                val synced = PlaylistImportManager.Destination.NewSynced
+                assertNull(assertNotNull(UnifiedPlaylistImporter.checkForDuplicate(database, "Big", synced)).continuation)
                 val second =
                     UnifiedPlaylistImporter
                         .executeImport(manager, "Big", tracks, requireNotNull(continuation), provider) {}

@@ -510,7 +510,7 @@ class PlaylistImportManager(
                             val counts = remoteSongCountsOrNull(remoteId) ?: return recordFailure(result.exceptionOrNull())
                             remoteCounts.clear()
                             remoteCounts.putAll(counts)
-                            missing.removeAll { remoteCounts.getOrElse(it.song.id) { 0 } >= it.number }
+                            if (missing.removeAll { remoteCounts.getOrElse(it.song.id) { 0 } >= it.number }) failuresInARow = 0
                         }
                         for (occurrence in missing.toList()) {
                             if (!canSend()) return

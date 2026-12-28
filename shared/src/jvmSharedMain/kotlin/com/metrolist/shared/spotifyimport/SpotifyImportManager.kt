@@ -5,6 +5,7 @@ import com.metrolist.shared.playlistimport.ImportErrorKey
 import com.metrolist.shared.playlistimport.ImportException
 import com.metrolist.shared.playlistimport.ImportedPlaylistData
 import com.metrolist.shared.playlistimport.PlaylistImportManager
+import com.metrolist.shared.playlistimport.importErrorMessage
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import kotlinx.coroutines.CancellationException
@@ -136,7 +137,8 @@ class SpotifyImportManager(
             } catch (error: Exception) {
                 failedCount++
                 if (error is ImportException) incompleteSource = error
-                failures += PlaylistFailure(playlist.name, error.message ?: error::class.simpleName.orEmpty())
+                val reason = if (error is ImportException) importErrorMessage(error) else error.message ?: error::class.simpleName.orEmpty()
+                failures += PlaylistFailure(playlist.name, reason)
                 onError?.invoke(playlist, error)
             }
             if (loadedPlaylists.sumOf { it.tracks.size } > PlaylistImportManager.MAX_PLAYLIST_TRACKS) {
