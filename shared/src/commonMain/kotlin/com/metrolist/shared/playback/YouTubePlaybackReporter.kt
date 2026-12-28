@@ -48,6 +48,7 @@ class YouTubePlaybackReporter internal constructor(
     private val replayDelay: suspend (Long) -> Unit = { delay(it) },
     private val retryDelay: suspend (Long) -> Unit = { delay(it) },
     private val onPingResult: (PlaybackReporterPingResult) -> Unit = {},
+    private val startBackgroundDrain: Boolean = true,
 ) {
     internal sealed interface Ping {
         data class Start(
@@ -102,7 +103,7 @@ class YouTubePlaybackReporter internal constructor(
     private val consumerJobs = mutableSetOf<Job>()
 
     init {
-        startPendingDrain()
+        if (startBackgroundDrain) startPendingDrain()
     }
 
     fun setReportingEnabled(enabled: Boolean) {
@@ -851,7 +852,12 @@ class YouTubePlaybackReporter internal constructor(
         suspend fun drainPendingOnce(
             scope: CoroutineScope,
             repository: YouTubeRepository,
-        ): Long? = create(scope, repository).drainPending()
+        ): Long? =
+            YouTubePlaybackReporter(
+                scope = CoroutineScope(scope.coroutineContext + Dispatchers.IO),
+                repository = repository,
+                startBackgroundDrain = false,
+            ).drainPending()
 
         private val monotonicTimeOrigin = TimeSource.Monotonic.markNow()
         private const val REPORTING_TAG = "YouTubeReporter"
