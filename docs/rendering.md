@@ -20,7 +20,7 @@ During a Mix blend the shared player hides the animated cover and closes its dec
 
 Artwork lookups reject title, artist or album fields longer than 4,096 characters before normalization. Album suffix parsing is iterative and does not use recursive regular-expression matching.
 
-In portrait full-screen mode, every static cover uses artwork bleed. Covers wider than tall, such as video thumbnails, are cropped to a centered square first. Zero-width or zero-height viewports skip artwork rendering until both dimensions are positive.
+In the Full screen style, the player crops wide still images to a centered square before filling the artwork pane. This keeps black side bars out of landscape and wide desktop layouts. Swipe previews and crossfades use the same video thumbnail as the current track. Portrait covers use artwork bleed and skip rendering until both viewport dimensions are positive.
 
 Fullscreen continuation buffers use at most 1080 pixels on their longest side, including the cover used to generate them. The original artwork draws at display resolution; the cache retains only the continuation bitmaps. Blur generation is serialized across crossfading covers to bound temporary allocations during track changes.
 
