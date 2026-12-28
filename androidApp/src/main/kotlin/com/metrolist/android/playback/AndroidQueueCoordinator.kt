@@ -116,6 +116,7 @@ internal class AndroidQueueCoordinator(
     var recommendationBootstrapJob: Job? = null
         private set
     private var radioAfterCurrentJob: Job? = null
+    private val playlistPageEntryKeys = mutableSetOf<Long>()
 
     @Volatile private var pendingRadioBootstrapSeedId: String? = null
     private var autoLoadMoreJob: Job? = null
@@ -581,7 +582,13 @@ internal class AndroidQueueCoordinator(
     }
 
     private fun appendPlaylistSongs(songs: List<SongItem>) {
+        val previousKeys =
+            player.queueState.value.entries
+                .mapTo(mutableSetOf()) { it.key }
         player.appendPlaylistSongs(songs)
+        playlistPageEntryKeys +=
+            player.queueState.value.entries
+                .map { it.key } - previousKeys
         queuedSongIds.addAll(songs.map(SongItem::id))
         onSave()
     }
@@ -693,6 +700,7 @@ internal class AndroidQueueCoordinator(
         if (isSongBlocked(seed)) return
         val generation = PlaybackSelections.current
         val sessionId = queueSessionId
+        playlistPageEntryKeys.clear()
         val queued = queuedByUser()
         radioAfterCurrentJob?.cancel()
         radioAfterCurrentJob =
@@ -704,8 +712,10 @@ internal class AndroidQueueCoordinator(
             }
     }
 
+    // Playlist pages keep loading on their own, so they are not edits.
     private fun queuedByUser(): List<String> =
         player.queueState.value.entries
+            .filterNot { it.key in playlistPageEntryKeys }
             .map { it.song }
             .userQueuedIds()
 
