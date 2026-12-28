@@ -123,6 +123,8 @@ import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.isHistoryPlaylistId
 import com.metrolist.shared.deviceconnect.DeviceConnectManager
 import com.metrolist.shared.deviceconnect.DeviceConnectPairingHost
+import com.metrolist.shared.deviceconnect.LocalFollowedDeviceName
+import com.metrolist.shared.deviceconnect.rememberFollowedDeviceName
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.account
 import com.metrolist.shared.generated.resources.action_login
@@ -2300,6 +2302,7 @@ fun MobileApp(
                         LocalContentObscured provides false,
                         LocalPlayerSession provides playerSession,
                         LocalPlayerPlatform provides playerPlatform,
+                        LocalFollowedDeviceName provides rememberFollowedDeviceName(deviceConnectManager),
                     ) {
                         BottomSheet(
                             state = sheetState,

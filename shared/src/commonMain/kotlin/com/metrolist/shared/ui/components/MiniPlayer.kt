@@ -82,6 +82,7 @@ import androidx.lifecycle.compose.currentStateAsState
 import com.metrolist.shared.constants.ModernMiniPlayerHorizontalPadding
 import com.metrolist.shared.constants.classicMiniPlayerHeight
 import com.metrolist.shared.constants.modernMiniPlayerHeight
+import com.metrolist.shared.deviceconnect.miniPlayerSubtitle
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.loading
 import com.metrolist.shared.generated.resources.next
@@ -406,7 +407,7 @@ fun MiniPlayer(
                         )
 
                         Text(
-                            text = song.artists.displayNames(),
+                            text = miniPlayerSubtitle(song.artists.displayNames()),
                             color = secondaryContentColor,
                             fontSize = 11.sp,
                             lineHeight = 14.sp,
@@ -460,7 +461,7 @@ fun MiniPlayer(
                             modifier = marqueeModifier,
                         )
                         Text(
-                            text = song.artists.displayNames(),
+                            text = miniPlayerSubtitle(song.artists.displayNames()),
                             color = secondaryContentColor,
                             fontSize = 11.sp,
                             lineHeight = 14.sp,

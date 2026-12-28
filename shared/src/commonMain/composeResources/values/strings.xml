@@ -2083,6 +2083,10 @@
     <string name="device_connect_device_type_ios">iOS</string>
     <string name="device_connect_device_type_unknown">Unknown device</string>
     <string name="device_connect_device_type_and_model">%1$s · %2$s</string>
+    <!-- Translators: Desktop strip and mini player text naming the device that plays the audio. The strip opens the list of devices. %1$s is that device's name. -->
+    <string name="device_connect_playing_on">Playing on %1$s</string>
+    <!-- Translators: Mini player text below the song title. %1$s is the name of the device that plays the audio; %2$s is the artist names. -->
+    <string name="device_connect_playing_on_with_artists">Playing on %1$s · %2$s</string>
     <string name="device_connect_picker_title">Connect to a device</string>
     <string name="device_connect_available">Available</string>
     <string name="device_connect_server_port_label">Fixed server port</string>

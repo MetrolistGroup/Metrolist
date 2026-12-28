@@ -191,6 +191,8 @@ import com.metrolist.shared.auth.YouTubeSessionState
 import com.metrolist.shared.crash.redactCrashReport
 import com.metrolist.shared.db.DatabaseDowngradeException
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.deviceconnect.LocalFollowedDeviceName
+import com.metrolist.shared.deviceconnect.rememberFollowedDeviceName
 import com.metrolist.shared.discord.DiscordRpcManager
 import com.metrolist.shared.discord.observeDiscordInitialization
 import com.metrolist.shared.generated.resources.Res
@@ -1969,7 +1971,10 @@ private fun runDesktopApp(args: Array<String>) {
                             darkTheme = areWeInDarkMode.value,
                             state = windowState,
                         ) { _, contentInset, onMaximized, toggleFullscreen ->
-                            CompositionLocalProvider(LocalCaptionBarInsets provides contentInset) {
+                            CompositionLocalProvider(
+                                LocalCaptionBarInsets provides contentInset,
+                                LocalFollowedDeviceName provides rememberFollowedDeviceName(DesktopDeviceConnect.manager),
+                            ) {
                                 App(
                                     navigator = navigator,
                                     playbackController = appPlaybackController,

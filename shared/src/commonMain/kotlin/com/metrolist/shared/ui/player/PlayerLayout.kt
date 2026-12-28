@@ -117,6 +117,7 @@ import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.cast.CastState
+import com.metrolist.shared.deviceconnect.FollowedDeviceButton
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.album_art
@@ -678,6 +679,7 @@ internal fun TabletPlayerContent(
                                         )
                                     }
                                 }
+                                FollowedDeviceButton(Modifier.padding(top = 4.dp))
                             }
                         }
                     }
@@ -1243,6 +1245,7 @@ internal fun LandscapePlayerContent(
                         modifier = Modifier.width(LandscapeOverlayTransportWidth),
                     )
                 }
+                if (controlsVisible) FollowedDeviceButton(color = Color.White)
             }
         }
         val bottomControls: @Composable () -> Unit = {
@@ -1924,6 +1927,7 @@ internal fun LandscapePlayerContent(
                                     }
                                 }
                             }
+                            if (controlsVisible) FollowedDeviceButton(Modifier.padding(top = 4.dp))
                             if (!isTv && !centerControls) Spacer(Modifier.weight(1f))
                         }
                         if (isTv) {
