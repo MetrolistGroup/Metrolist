@@ -346,7 +346,7 @@ private fun FullscreenSwipePreviewArtwork(url: String) {
         AsyncImage(
             url = url,
             contentDescription = null,
-            contentScale = ContentScale.Crop,
+            contentScale = PlayerArtworkCrop,
             modifier = Modifier.fillMaxSize(),
         )
         Box(
@@ -2885,7 +2885,7 @@ fun PlayerScreen(
                                                                 AsyncImage(
                                                                     url = it,
                                                                     contentDescription = null,
-                                                                    contentScale = ContentScale.Crop,
+                                                                    contentScale = PlayerArtworkCrop,
                                                                     modifier = artworkModifier.fillMaxSize(),
                                                                 )
                                                             }

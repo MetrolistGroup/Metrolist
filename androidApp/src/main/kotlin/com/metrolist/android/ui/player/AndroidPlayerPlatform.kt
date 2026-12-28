@@ -73,6 +73,7 @@ import com.metrolist.shared.generated.resources.share_song_to_story
 import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
+import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerMenuAction
@@ -145,9 +146,9 @@ class AndroidPlayerPlatform(
                     null
                 } else if (transition.nextSong.id == currentSongId) {
                     // A blend ends on the incoming cover, so nothing is left to fade out.
-                    transition.outgoingSong?.thumbnail.takeUnless { transition.isMix }
+                    transition.outgoingSong?.previewThumbnailUrl.takeUnless { transition.isMix }
                 } else {
-                    transition.nextSong.thumbnail
+                    transition.nextSong.previewThumbnailUrl
                 }
             }
         }
@@ -245,7 +246,7 @@ class AndroidPlayerPlatform(
         val song by playerConnection.currentSong.collectAsState()
         MusicVideoSurface(
             player = if (isConnected) playerConnection.videoPlayer else null,
-            artworkUrl = song?.thumbnail,
+            artworkUrl = song?.previewThumbnailUrl,
             modifier = modifier,
             cornerRadius = cornerRadius,
             fillContainer = fillContainer,

@@ -392,7 +392,7 @@ class PlayerViewModel(
         val artworkVisible = platform.artworkVisible.stateIn(viewModelScope, SharingStarted.Eagerly, false)
         viewModelScope.launch {
             combine(
-                playerConnection.currentSong.map { it?.id to it?.thumbnail }.distinctUntilChanged(),
+                playerConnection.currentSong.map { it?.id to it?.previewThumbnailUrl }.distinctUntilChanged(),
                 snapshotFlow { Settings.shared.playerBackgroundStyle },
             ) { (id, thumbnail), style ->
                 id to
@@ -413,7 +413,7 @@ class PlayerViewModel(
                         .asSequence()
                         .drop(queue.currentIndex + 1)
                         .take(QUEUE_PRELOAD_COUNT)
-                        .mapNotNull { it.song.thumbnail }
+                        .mapNotNull { it.song.previewThumbnailUrl }
                         .toList()
                 } else {
                     emptyList()
@@ -1112,7 +1112,7 @@ class PlayerViewModel(
             gradientColorsCache[thumbnailUrl] = colors
             while (gradientColorsCache.size > 32) gradientColorsCache.remove(gradientColorsCache.keys.first())
         }
-        if (playerConnection.currentSong.value?.let { it.id == songId && it.thumbnail == thumbnailUrl } != true) return
+        if (playerConnection.currentSong.value?.let { it.id == songId && it.previewThumbnailUrl == thumbnailUrl } != true) return
         _uiState.value =
             _uiState.value.copy(
                 dominantColor = colors?.dominant ?: DefaultThemeColor,
@@ -2293,7 +2293,7 @@ class PlayerViewModel(
                 id = id,
                 title = title,
                 artists = artists.joinToString(", ") { it.name }.ifBlank { getString(Res.string.unknown) },
-                thumbnail = thumbnail,
+                thumbnail = previewThumbnailUrl,
                 duration = duration.toDurationMillis(),
                 isExplicit = isExplicit,
                 isLiked = false,
