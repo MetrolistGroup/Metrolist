@@ -2376,6 +2376,7 @@
     <string name="import_duplicate_playlist_title">재생목록이 이미 있습니다</string>
     <string name="import_duplicate_playlist_message">이름이 “%1$s”인 재생목록(%2$d곡)이 이미 있습니다. 그래도 가져올까요?</string>
     <string name="import_duplicate_playlist_import_anyway">그래도 가져오기</string>
+    <string name="import_duplicate_playlist_add_missing">빠진 노래만 추가</string>
     <string name="import_duplicate_playlist_skip">건너뛰기</string>
     <string name="import_action_start">가져오기 시작</string>
     <string name="import_action_choose_file">파일 선택</string>
