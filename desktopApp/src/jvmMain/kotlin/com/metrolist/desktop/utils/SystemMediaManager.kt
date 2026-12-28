@@ -64,7 +64,7 @@ object SystemMediaManager {
                                     MediaControlService.attach { event ->
                                         scope.launch(Dispatchers.Main) { handle(event) }
                                     }
-                                    logWindowsMediaControlFailure()
+                                    logWindowsMediaControlStatus()
                                 }
                             }
                             true
@@ -138,6 +138,10 @@ object SystemMediaManager {
     }
 
     private fun handle(event: MediaControlEvent) {
+        // Dragging a slider sends a stream of these, and they say nothing about lost button presses.
+        if (event !is MediaControlEvent.SetVolume && event !is MediaControlEvent.SetPosition) {
+            AppLogger.info("SystemMediaManager", "Received ${event::class.simpleName}, playing=${PlayerState.isPlaying}")
+        }
         val guest = PlayerState.isListenTogetherGuest()
         when (event) {
             MediaControlEvent.Play -> {
