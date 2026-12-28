@@ -11,6 +11,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import com.metrolist.shared.BuildConfig
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.playback.PlaybackController
@@ -43,6 +44,8 @@ object RemoteApiStatus {
 fun RemoteApiHost(
     database: MusicDatabase,
     playbackController: PlaybackController,
+    downloads: ApiDownloads,
+    lyrics: LyricsRepository,
 ) {
     if (!remoteApiSupported) return
     val settings = Settings.shared
@@ -58,7 +61,9 @@ fun RemoteApiHost(
     val allowNetwork = settings.remoteApiAllowNetwork
     val port = settings.remoteApiPort
     val operations =
-        remember(database, playbackController) { RemoteApi(database, GlobalYouTubeRepository.instance, playbackController).operations }
+        remember(database, playbackController, downloads, lyrics) {
+            RemoteApi(database, GlobalYouTubeRepository.instance, playbackController, downloads, lyrics).operations
+        }
     val clients = remember { ApiClientStore(settings) }
     val service =
         remember(operations, clients) {

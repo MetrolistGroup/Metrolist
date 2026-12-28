@@ -2,11 +2,23 @@ package com.metrolist.shared.backup
 
 import androidx.sqlite.SQLiteConnection
 import androidx.sqlite.execSQL
+import com.metrolist.shared.auth.invalidateYouTubeSession
 import com.metrolist.shared.db.JdbcSQLiteDriver
+import com.metrolist.shared.db.cacheRemotePlaylist
 import com.metrolist.shared.db.createHistoricalLibrary
 import com.metrolist.shared.db.getDatabaseBuilder
+import com.metrolist.shared.model.PlaylistItem
+import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.scrobble.PendingScrobble
 import com.metrolist.shared.scrobble.ScrobbleProvider
+import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.GlobalInnerTube
+import com.metrolist.shared.viewmodels.LibraryViewModel
+import com.russhwolf.settings.MapSettings
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.cancelAndJoin
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.runBlocking
 import java.nio.file.Files
@@ -44,6 +56,72 @@ class LegacyBackupConversionTest {
                     assertEquals(listOf("1"), connection.texts("SELECT COUNT(*) FROM song WHERE id = 'remote' AND customArtist IS NULL"))
                 }
             } finally {
+                directory.deleteRecursively()
+            }
+        }
+
+    @Test
+    fun restoredPlaylistMissingFromTheAccountStaysSavedAfterSync() =
+        runBlocking {
+            val directory = Files.createTempDirectory("saved-playlist-conversion").toFile()
+            Settings.replaceSharedForTest(Settings(MapSettings()))
+            try {
+                val legacy = directory.resolve("legacy.db")
+                val current = directory.resolve("current.db")
+                createHistoricalLibrary(legacy.path, 38, JdbcSQLiteDriver())
+                var database = getDatabaseBuilder(current).build()
+                try {
+                    database.dao().eventCount().first()
+                } finally {
+                    database.close()
+                }
+                JdbcSQLiteDriver().open(legacy.path).use { connection ->
+                    listOf(
+                        "INSERT INTO playlist (id, name, browseId, isEditable, bookmarkedAt) VALUES ('LPrenamed1', 'My name', 'PLrenamed', 1, 1000)",
+                        "INSERT INTO playlist_song_map (playlistId, songId, position) VALUES ('LPrenamed1', 'song', 0)",
+                    ).forEach(connection::execSQL)
+                }
+                JdbcSQLiteDriver().open(current.path).use { copyLegacyBackupTables(it, legacy.path, 38) }
+
+                database = getDatabaseBuilder(current).build()
+                val libraryJob = Job()
+                try {
+                    val renamed = PlaylistItem("PLrenamed", "YouTube name", null, songCount = "1")
+                    val onAccount = PlaylistItem("PLaccount", "On the account", null)
+                    val library = LibraryViewModel(CoroutineScope(Dispatchers.Default + libraryJob), database)
+
+                    suspend fun sync(vararg playlists: PlaylistItem) =
+                        library.synchronizeRemote(database, playlists.toList(), emptyList(), emptyList(), reconcile = true)
+
+                    suspend fun saved() =
+                        database
+                            .dao()
+                            .allPlaylists()
+                            .first()
+                            .filter { it.browseId != null && it.bookmarkedAt != null }
+                            .map { it.id }
+
+                    sync(onAccount)
+                    sync(onAccount)
+                    val accountId = checkNotNull(database.dao().findPlaylistEntity(onAccount.id)).id
+                    assertEquals(setOf("LPrenamed1", accountId), saved().toSet())
+
+                    database.cacheRemotePlaylist(renamed.id, renamed, listOf(SongItem("song", "Song", null, emptyList(), null)))
+                    sync(onAccount)
+                    assertEquals(setOf("LPrenamed1", accountId), saved().toSet())
+                    assertEquals(1, database.dao().findRemotePlaylistEntities(renamed.id).size)
+                    assertEquals(1, database.dao().localPlaylistSongCount("LPrenamed1"))
+
+                    // Playlists of the previous account must still leave the library after an account switch.
+                    invalidateYouTubeSession(GlobalInnerTube.instance)
+                    sync()
+                    assertEquals(listOf("LPrenamed1"), saved())
+                } finally {
+                    libraryJob.cancelAndJoin()
+                    database.close()
+                }
+            } finally {
+                Settings.replaceSharedForTest(null)
                 directory.deleteRecursively()
             }
         }

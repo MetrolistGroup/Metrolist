@@ -76,6 +76,7 @@ import com.metrolist.shared.discord.DiscordTokenStore
 import com.metrolist.shared.discord.observeDiscordInitialization
 import com.metrolist.shared.equalizer.EqualizerProfiles
 import com.metrolist.shared.listentogether.network.isAllowedListenTogetherServerUrl
+import com.metrolist.shared.network.cancelCallsInOfflineMode
 import com.metrolist.shared.playlist.PendingPlaylistAdds
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.BlockedContent
@@ -218,6 +219,7 @@ class App :
                     Settings.shared.androidLastStorageAudit = 0L
                     Settings.shared.androidLastTrackedPlaylistSync = 0L
                 }
+                PlaybackNetworkStateStore.setOfflineMode(Settings.shared.offlineMode)
                 prepareSettings()
             }
         CoroutineScope(Dispatchers.Main.immediate).launch(start = CoroutineStart.UNDISPATCHED) {
@@ -226,6 +228,7 @@ class App :
                     restore = { preparation.await() },
                     start = {
                         finishInfrastructure()
+                        get<CoroutineScope>().launch(Dispatchers.IO) { cancelCallsInOfflineMode() }
                         withContext(Dispatchers.IO) {
                             playbackNetworkMonitor.start()
                             AppUpdateManager.ensureNotificationChannel(this@App)
@@ -286,6 +289,11 @@ class App :
                     refreshInstalledWidgetsTheme()
                 }
         }
+        // Both registrations wait on system services that can be slow while the app starts.
+        get<CoroutineScope>().launch(Dispatchers.IO) { registerSystemThemeListeners() }
+    }
+
+    private fun registerSystemThemeListeners() {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.UPSIDE_DOWN_CAKE) {
             getSystemService(UiModeManager::class.java)?.addContrastChangeListener(mainExecutor) {
                 get<CoroutineScope>().launch { refreshInstalledWidgetsTheme() }
@@ -344,6 +352,7 @@ class App :
             accountEmail
             accountChannelHandle
             accountThumbnail
+            listenTogetherDesktopSession
         }
 
         val koinStart = SystemClock.elapsedRealtime()

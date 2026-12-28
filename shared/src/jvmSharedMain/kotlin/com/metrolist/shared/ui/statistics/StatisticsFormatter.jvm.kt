@@ -22,6 +22,8 @@ internal actual class StatisticsFormatter actual constructor(
 
     actual fun number(value: Long): String = numbers.format(value)
 
+    actual fun compactNumber(value: Long): String = formatCompactNumber(value, locale)
+
     actual fun date(value: LocalDate): String = dates.format(value.toJavaLocalDate())
 
     actual fun weekday(value: LocalDate): String = value.toJavaLocalDate().dayOfWeek.getDisplayName(TextStyle.SHORT, locale)
@@ -30,5 +32,13 @@ internal actual class StatisticsFormatter actual constructor(
 
     actual fun hour(value: Int): String = hours.format(LocalTime.of(value, 0))
 }
+
+internal const val COMPACT_NUMBER_DIGITS = 3
+
+/** Android has no compact format in `java.text` below API 36, and desktop has no `android.icu`. */
+internal expect fun formatCompactNumber(
+    value: Long,
+    locale: Locale,
+): String
 
 internal actual fun statisticsFirstDayOfWeek(): DayOfWeek = DayOfWeek.entries[WeekFields.of(Locale.getDefault()).firstDayOfWeek.value - 1]

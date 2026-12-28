@@ -14,6 +14,8 @@ import com.metrolist.shared.cast.CastProtocol
 import com.metrolist.shared.cast.MdnsCastDiscovery
 import com.metrolist.shared.cast.mdnsCastDevice
 import com.metrolist.shared.cast.mdnsCastDeviceId
+import com.metrolist.shared.cast.mdnsLocationKey
+import com.metrolist.shared.cast.mdnsNameKey
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
 import java.util.ArrayDeque
@@ -71,6 +73,8 @@ class AndroidMdnsCastDiscovery(
             discover(FCAST_TYPE, CastProtocol.FCAST)
             discover(GOOGLE_CAST_TYPE, CastProtocol.GOOGLE_CAST)
             discover(SONOS_TYPE, CastProtocol.SONOS)
+            discover(SENDSPIN_TYPE, CastProtocol.SENDSPIN)
+            discover(SENDSPIN_SERVER_TYPE, CastProtocol.SENDSPIN_SERVER)
         }
     }
 
@@ -209,8 +213,8 @@ class AndroidMdnsCastDiscovery(
                             service.serviceName,
                             addresses,
                             serviceInfo.port,
-                            serviceInfo.attributes["fn"]?.toString(Charsets.UTF_8),
-                            serviceInfo.attributes["location"]?.toString(Charsets.UTF_8),
+                            serviceInfo.attributes[protocol.mdnsNameKey()]?.toString(Charsets.UTF_8),
+                            serviceInfo.attributes[protocol.mdnsLocationKey()]?.toString(Charsets.UTF_8),
                         )?.let { onDeviceFound?.invoke(it) }
                         finishResolution(this)
                     }
@@ -296,5 +300,7 @@ class AndroidMdnsCastDiscovery(
         const val SONOS_TYPE = "_sonos._tcp."
         const val FCAST_TYPE = "_fcast._tcp."
         const val GOOGLE_CAST_TYPE = "_googlecast._tcp."
+        const val SENDSPIN_TYPE = "_sendspin._tcp."
+        const val SENDSPIN_SERVER_TYPE = "_sendspin-server._tcp."
     }
 }

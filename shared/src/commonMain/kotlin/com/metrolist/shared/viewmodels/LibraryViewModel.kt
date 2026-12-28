@@ -4,6 +4,7 @@ import androidx.compose.runtime.snapshotFlow
 import com.metrolist.shared.api.YouTubeRepository
 import com.metrolist.shared.auth.YouTubeSyncState
 import com.metrolist.shared.constants.AlbumFilter
+import com.metrolist.shared.constants.ArtistFilter
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.daos.DatabaseDao
 import com.metrolist.shared.db.daos.SongSearchRow
@@ -18,6 +19,7 @@ import com.metrolist.shared.db.repairRemotePlaylistMembership
 import com.metrolist.shared.db.syncRemoteLibraryItems
 import com.metrolist.shared.db.syncRemotePlaylists
 import com.metrolist.shared.db.synchronizeUploadedSongs
+import com.metrolist.shared.db.toLibraryArtistItems
 import com.metrolist.shared.db.withDatabaseTransaction
 import com.metrolist.shared.model.AlbumItem
 import com.metrolist.shared.model.ArtistItem
@@ -161,6 +163,8 @@ private fun YTItem.withLibraryMetadata(local: YTItem?): YTItem =
 
         this is PlaylistItem && local is PlaylistItem -> {
             copy(
+                // Every refresh stores the remote name, so a different stored name is from a later rename.
+                title = local.title,
                 thumbnail = local.customThumbnail ?: thumbnail ?: local.thumbnail,
                 isLocal = local.isLocal,
                 artworkThumbnails = local.artworkThumbnails,
@@ -212,12 +216,15 @@ class LibraryViewModel(
     private var localDownloadedAlbumSongIds = emptyMap<String, List<String>>()
     private var localDownloadedPlaylistSongIds = emptyMap<String, List<String>>()
     private var localItemsAccountKey: String? = null
+    private var loggedPlaylistCounts: String? = null
     private var localItemsPageId: String? = null
     private var localItemsDeletionVersion = -1L
     private var localItemsRemoteRevision = -1L
     private var localItemsBookmarkSnapshot: LibraryBookmarkSnapshot? = null
     private var lastLoadedAlbumFilter: AlbumFilter? = null
     private var cachedAlbumPageItems = emptyList<AlbumItem>()
+    private var lastLoadedArtistFilter: ArtistFilter? = null
+    private var cachedSongArtists = emptyList<ArtistItem>()
 
     private fun markLocalDirty(collections: Set<LocalLibraryCollection> = LocalLibraryCollection.entries.toSet()) {
         if (LocalLibraryCollection.SONGS in collections) {
@@ -244,7 +251,8 @@ class LibraryViewModel(
             localItemsDeletionVersion != playlistDeletionVersion ||
             localItemsRemoteRevision != cachedRemoteRevision ||
             localItemsBookmarkSnapshot != LibraryBookmarkMutations.capture() ||
-            lastLoadedAlbumFilter != Settings.shared.albumFilter
+            lastLoadedAlbumFilter != Settings.shared.albumFilter ||
+            lastLoadedArtistFilter != Settings.shared.artistFilter
 
     private var reconciliationFilter: LibraryReconciliationFilter? = null
 
@@ -365,6 +373,7 @@ class LibraryViewModel(
             current.copy(
                 items = current.items.filterNot { libraryItemKey(it) == key },
                 albums = current.albums.filterNot { libraryItemKey(it) == key },
+                artists = current.artists.filterNot { libraryItemKey(it) == key },
             )
         }
     }
@@ -456,7 +465,7 @@ class LibraryViewModel(
                 .collect { markLocalDirty(setOf(LocalLibraryCollection.PLAYLISTS)) }
         }
         scope.launch {
-            snapshotFlow { Settings.shared.albumFilter }
+            snapshotFlow { Settings.shared.albumFilter to Settings.shared.artistFilter }
                 .drop(1)
                 .collect { markLocalDirty(emptySet()) }
         }
@@ -536,6 +545,7 @@ class LibraryViewModel(
                 state.copy(
                     items = state.items.filter { it is PlaylistItem && it.isLocal },
                     albums = emptyList(),
+                    artists = emptyList(),
                     isLoading = true,
                     isRefreshing = false,
                 )
@@ -637,10 +647,7 @@ class LibraryViewModel(
                 cachedBookmarkSnapshot = bookmarkSnapshot
                 cachedRemoteRevision++
                 if (canReconcile && completeRefresh) {
-                    val trackedKeys =
-                        runCatching {
-                            Json.decodeFromString<Set<String>>(Settings.shared.lastRemoteLibraryItemKeysJson)
-                        }.getOrDefault(emptySet())
+                    val trackedKeys = lastRemoteLibraryItemKeys()
                     reconciliationFilter =
                         LibraryReconciliationFilter(
                             accountKey,
@@ -650,9 +657,12 @@ class LibraryViewModel(
                             bookmarkSnapshot,
                         )
                 }
+                val remotePlaylists = musicItems.filterIsInstance<PlaylistItem>()
                 YtLogger.w(
                     "LibrarySync",
-                    "Refresh complete=$completeRefresh music=${musicResult.items.size} " +
+                    "Refresh complete=$completeRefresh music=${musicResult.items.size} playlists=${remotePlaylists.size} " +
+                        "editablePlaylists=${remotePlaylists.count { it.isEditable }} " +
+                        "unresolvedPlaylists=${musicResult.unresolvedPlaylistEditabilityIds.size} " +
                         "musicComplete=${musicResult.complete} podcastsOk=${podcastsResult.isSuccess} " +
                         "episodesOk=${episodesResult.isSuccess}" +
                         listOfNotNull(podcastsResult.exceptionOrNull(), episodesResult.exceptionOrNull())
@@ -801,9 +811,12 @@ class LibraryViewModel(
         val items: List<YTItem>,
         val albums: List<AlbumItem>,
         val rawAlbums: List<AlbumItem>,
+        val artists: List<ArtistItem>,
+        val songArtists: List<ArtistItem>,
         val downloadedSongs: List<SongItem>,
         val downloadedAlbums: List<AlbumItem>,
         val downloadedCollectionSongIds: Map<String, List<String>>,
+        val playlistCounts: String,
     )
 
     private suspend fun loadLocal(requested: Set<LocalLibraryCollection>) {
@@ -812,6 +825,7 @@ class LibraryViewModel(
         val accountKey = currentLibraryAccountKey()
         val pageId = currentLibraryPageId()
         val albumFilter = Settings.shared.albumFilter
+        val artistFilter = Settings.shared.artistFilter
         val useStoredPlaylists =
             (Settings.shared.lastLibraryRefreshAccount == accountKey && observedPageId == pageId) ||
                 (!repository.canManagePlaylists() && Settings.shared.innerTubeCookie.isBlank())
@@ -845,6 +859,8 @@ class LibraryViewModel(
                         localReadSnapshot != localItemsBookmarkSnapshot
                 )
         val previousAlbumPageItems = cachedAlbumPageItems
+        val previousSongArtists = cachedSongArtists
+        val needSongArtists = LocalLibraryCollection.ARTISTS in collections || artistFilter != lastLoadedArtistFilter
         val result =
             try {
                 withContext(Dispatchers.Default) {
@@ -910,15 +926,49 @@ class LibraryViewModel(
                         } else {
                             previousAlbumPageItems
                         }
+                    val visibleItems = LibraryDeletionTracker.filterDeleted(mergedItems)
+                    val songArtists =
+                        when {
+                            artistFilter == ArtistFilter.LIKED -> {
+                                emptyList()
+                            }
+
+                            needSongArtists -> {
+                                database
+                                    ?.dao()
+                                    ?.librarySongArtists()
+                                    ?.toLibraryArtistItems()
+                                    .orEmpty()
+                            }
+
+                            else -> {
+                                previousSongArtists
+                            }
+                        }
+
+                    fun List<YTItem>.playlistCount() = count { it is PlaylistItem }
+                    val playlistCounts =
+                        "Stored playlists=${updatedLocalItems[LocalLibraryCollection.PLAYLISTS].orEmpty().size} " +
+                            "notDeleted=${loadedLocal.playlistCount()} notRemoved=${reconciled.playlistCount()} " +
+                            "confirmed=${local.playlistCount()} account=${accountRemoteItems.playlistCount()} " +
+                            "shown=${visibleItems.playlistCount()} synced=$useStoredPlaylists"
                     LocalLoadResult(
                         localItems = updatedLocalItems,
                         // Likes and playlist membership survive removal of an individual song save.
-                        items = (LibraryDeletionTracker.filterDeleted(mergedItems) + localCollectionSongs).distinctBy(::libraryItemKey),
+                        items = (visibleItems + localCollectionSongs).distinctBy(::libraryItemKey),
                         albums = LibraryDeletionTracker.filterDeleted(rawAlbums).filterIsInstance<AlbumItem>(),
                         rawAlbums = rawAlbums,
+                        // Unsubscribing removes an artist from the bookmarks, but its saved songs still count.
+                        artists =
+                            when (artistFilter) {
+                                ArtistFilter.LIKED -> visibleItems.filterIsInstance<ArtistItem>()
+                                ArtistFilter.LIBRARY -> songArtists
+                            },
+                        songArtists = songArtists,
                         downloadedSongs = localDownloadedSongs,
                         downloadedAlbums = LibraryDeletionTracker.filterDeleted(localDownloadedAlbums).filterIsInstance<AlbumItem>(),
                         downloadedCollectionSongIds = localDownloadedAlbumSongIds + localDownloadedPlaylistSongIds,
+                        playlistCounts = playlistCounts,
                     )
                 }
             } catch (e: CancellationException) {
@@ -939,11 +989,18 @@ class LibraryViewModel(
         localItemsBookmarkSnapshot = localReadSnapshot
         lastLoadedAlbumFilter = albumFilter
         cachedAlbumPageItems = result.rawAlbums
+        lastLoadedArtistFilter = artistFilter
+        cachedSongArtists = result.songArtists
+        if (result.playlistCounts != loggedPlaylistCounts) {
+            loggedPlaylistCounts = result.playlistCounts
+            YtLogger.w("LibrarySync", result.playlistCounts)
+        }
         hasLoadedLocal = true
         _uiState.update {
             it.copy(
                 items = result.items,
                 albums = result.albums,
+                artists = result.artists,
                 downloadedSongs = result.downloadedSongs,
                 downloadedAlbums = result.downloadedAlbums,
                 downloadedCollectionSongIds = result.downloadedCollectionSongIds,
@@ -1285,10 +1342,7 @@ class LibraryViewModel(
             if (reconcile) {
                 val librarySongs = dao.songsByCreateDateAsc().first()
                 val uploadedKeys = librarySongs.filter { it.song.isUploaded && !it.song.isLocal }.map { "song:${it.song.id}" }
-                val previousRemoteKeys =
-                    runCatching {
-                        Json.decodeFromString<Set<String>>(Settings.shared.lastRemoteLibraryItemKeysJson)
-                    }.getOrDefault(emptySet()) + uploadedKeys
+                val previousRemoteKeys = lastRemoteLibraryItemKeys() + uploadedKeys
                 val previousPendingRemovals =
                     runCatching {
                         Json.decodeFromString<Set<String>>(Settings.shared.pendingRemoteLibraryRemovalKeysJson)
@@ -1300,14 +1354,17 @@ class LibraryViewModel(
                     }
                 val absentRemoteKeys = previousRemoteKeys - currentRemoteKeys
                 val confirmedRemovals = absentRemoteKeys intersect previousPendingRemovals
-                val remotePlaylistIds = items.filterIsInstance<PlaylistItem>().mapTo(mutableSetOf()) { it.id.removePrefix("VL") }
+                var unsavedPlaylists = 0
                 dao.allPlaylists().first().forEach { playlist ->
-                    val remoteId = playlist.browseId?.removePrefix("VL")
-                    if (!playlist.isLocal && playlist.bookmarkedAt != null && remoteId != null &&
-                        remoteId !in remotePlaylistIds && "playlist:$remoteId" !in newerChoices
-                    ) {
+                    val key = playlist.browseId?.let(::playlistLibraryKey)
+                    // A playlist the account never listed was saved while signed out or restored from a backup, so its absence is no removal.
+                    if (!playlist.isLocal && playlist.bookmarkedAt != null && key in absentRemoteKeys && key !in newerChoices) {
                         dao.update(playlist.copy(bookmarkedAt = null))
+                        unsavedPlaylists++
                     }
+                }
+                if (unsavedPlaylists > 0) {
+                    YtLogger.w("LibrarySync", "Unsaved playlists removed from the account=$unsavedPlaylists")
                 }
 
                 val remoteSongIds = items.filterIsInstance<SongItem>().mapTo(mutableSetOf()) { it.id }
@@ -1353,6 +1410,7 @@ class LibraryViewModel(
     data class LibraryUiState(
         val items: List<YTItem> = emptyList(),
         val albums: List<AlbumItem> = emptyList(),
+        val artists: List<ArtistItem> = emptyList(),
         val downloadedSongs: List<SongItem> = emptyList(),
         val downloadedAlbums: List<AlbumItem> = emptyList(),
         val downloadedCollectionSongIds: Map<String, List<String>> = emptyMap(),
@@ -1402,6 +1460,16 @@ internal fun currentLibraryAccountKey(): String =
         Settings.shared.accountEmail,
         Settings.shared.innerTubeAuthUser,
     )
+
+private fun lastRemoteLibraryItemKeys(): Set<String> =
+    runCatching { Json.decodeFromString<Set<String>>(Settings.shared.lastRemoteLibraryItemKeysJson) }.getOrDefault(emptySet())
+
+/** Keeps the playlist keys, so the next account's first sync can still tell the previous account's playlists from ones saved here. */
+internal fun forgetRemoteLibraryAccount() {
+    Settings.shared.lastRemoteLibraryItemKeysJson =
+        Json.encodeToString(lastRemoteLibraryItemKeys().filterTo(mutableSetOf()) { it.startsWith("playlist:") })
+    Settings.shared.pendingRemoteLibraryRemovalKeysJson = "[]"
+}
 
 private fun currentLibraryPageId(): String? = GlobalYouTube.innerTube.sessionSnapshot().delegatedSessionId
 

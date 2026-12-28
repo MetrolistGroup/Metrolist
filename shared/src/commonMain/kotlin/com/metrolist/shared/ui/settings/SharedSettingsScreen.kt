@@ -94,6 +94,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
+import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
@@ -256,6 +257,7 @@ internal fun SharedSettingsRegistryScreen(
                     SettingsNavigationPane(
                         registry = registry,
                         selectedPageId = registry.pages.firstOrNull { it.id.name == pageStack.firstOrNull() }?.id ?: detailPageId,
+                        updateAvailable = host.updateAvailable,
                         bottomContentPadding = host.bottomContentPadding,
                         onPageSelected = { openPage(it) },
                         onSearchResultSelected = { pageId, itemId ->
@@ -437,6 +439,7 @@ private fun CompactSettingsHome(
         Box(if (isTv) Modifier.focusRequester(contentFocusRequester).focusRestorer().focusGroup() else Modifier) {
             SettingsHomeList(
                 registry = registry,
+                updateAvailable = host.updateAvailable,
                 listState = listState,
                 customPageIcons = host.customPageIcons,
                 onPageSelected = onPageSelected,
@@ -557,6 +560,7 @@ private fun CompactSettingsDetail(
 private fun SettingsNavigationPane(
     registry: SettingsUiRegistry,
     selectedPageId: SettingsPageId?,
+    updateAvailable: Boolean,
     bottomContentPadding: Dp,
     onPageSelected: (SettingsPageId) -> Unit,
     onSearchResultSelected: (SettingsPageId, String?) -> Unit,
@@ -567,8 +571,14 @@ private fun SettingsNavigationPane(
         SettingsSearchField(query = query, onQueryChange = { query = it })
         Spacer(Modifier.height(16.dp))
         if (query.isBlank()) {
+            // Outside the list, so a check that finishes while settings are open cannot add it above the visible rows.
+            if (updateAvailable && registry[SettingsPageId.UPDATES] != null) {
+                UpdateAvailableRow(onClick = { onPageSelected(SettingsPageId.UPDATES) })
+                Spacer(Modifier.height(8.dp))
+            }
             val navigationListState = rememberLazyListState()
             DragScrollableColumn(
+                desktopScrollbar = true,
                 state = navigationListState,
                 modifier = Modifier.fillMaxSize().desktopArrowScroll(navigationListState),
                 contentPadding = PaddingValues(bottom = bottomContentPadding),
@@ -612,6 +622,7 @@ private fun SettingsNavigationPane(
 @Composable
 private fun SettingsHomeList(
     registry: SettingsUiRegistry,
+    updateAvailable: Boolean,
     listState: LazyListState,
     customPageIcons: Map<SettingsPageId, @Composable (Color) -> Unit>,
     onPageSelected: (SettingsPageId) -> Unit,
@@ -621,6 +632,7 @@ private fun SettingsHomeList(
     var query by rememberSaveable { mutableStateOf("") }
     val searchResults = rememberSettingsSearchResults(registry, query)
     DragScrollableColumn(
+        desktopScrollbar = true,
         state = listState,
         modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
         contentPadding = contentPadding,
@@ -634,6 +646,14 @@ private fun SettingsHomeList(
             )
         }
         if (query.isBlank()) {
+            if (updateAvailable && registry[SettingsPageId.UPDATES] != null) {
+                item("updateAvailable") {
+                    UpdateAvailableRow(
+                        onClick = { onPageSelected(SettingsPageId.UPDATES) },
+                        modifier = Modifier.padding(horizontal = 16.dp),
+                    )
+                }
+            }
             registry.rootGroups.filter { it.pages.isNotEmpty() }.forEach { group ->
                 item(group.title) {
                     SettingsRootGroup(group, registry, customPageIcons, onPageSelected)
@@ -873,6 +893,7 @@ private fun SettingsPageList(
                 )
             } else {
                 DragScrollableColumn(
+                    desktopScrollbar = true,
                     state = listState,
                     modifier = Modifier.weight(1f).fillMaxWidth().desktopArrowScroll(listState),
                     contentPadding =
@@ -962,12 +983,32 @@ private fun SettingsPullToRefreshPageList(
         modifier = Modifier.fillMaxSize(),
     ) {
         DragScrollableColumn(
+            desktopScrollbar = true,
             state = listState,
             modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
             contentPadding = contentPadding,
             content = content,
         )
     }
+}
+
+@Composable
+private fun UpdateAvailableRow(
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    val colorScheme = MaterialTheme.colorScheme
+    SettingsNavigationRow(
+        title = stringResource(Res.string.settings_updates_available_description),
+        icon = MetrolistIcons.Filled.NewReleases,
+        first = true,
+        last = true,
+        onClick = onClick,
+        modifier = modifier.semantics { role = Role.Button },
+        iconTint = colorScheme.onPrimaryContainer,
+        titleColor = colorScheme.onPrimaryContainer,
+        containerColor = colorScheme.primaryContainer,
+    )
 }
 
 @Composable
@@ -1019,6 +1060,8 @@ internal fun SettingsNavigationRow(
     iconSize: Dp = 24.dp,
     iconTint: Color? = null,
     titleFontSize: TextUnit = TextUnit.Unspecified,
+    titleColor: Color = Color.Unspecified,
+    containerColor: Color? = null,
     trailingContent: (@Composable () -> Unit)? = {
         Icon(MetrolistIcons.Outlined.ChevronRight, null, tint = iconTint ?: MaterialTheme.colorScheme.onSurfaceVariant)
     },
@@ -1027,8 +1070,9 @@ internal fun SettingsNavigationRow(
     val interactionSource = remember { MutableInteractionSource() }
     val pressed by interactionSource.collectIsPressedAsState()
     val shape = segmentedGroupShape(first, last, pressed)
-    val containerColor by animateColorAsState(
-        if (pressed) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainer,
+    val rowColor by animateColorAsState(
+        containerColor
+            ?: if (pressed) MaterialTheme.colorScheme.surfaceContainerHighest else MaterialTheme.colorScheme.surfaceContainer,
         label = "settingsRootRow",
     )
     Row(
@@ -1038,7 +1082,7 @@ internal fun SettingsNavigationRow(
                 .heightIn(min = 72.dp)
                 .then(focusModifier(shape))
                 .clip(shape)
-                .background(containerColor)
+                .background(rowColor)
                 .focusOutline(shape)
                 .clickable(interactionSource = interactionSource, indication = ripple(enableFocusIndication = false), onClick = onClick)
                 .padding(horizontal = 16.dp, vertical = 16.dp),
@@ -1060,6 +1104,7 @@ internal fun SettingsNavigationRow(
             Text(
                 title,
                 style = MaterialTheme.typography.bodyLarge,
+                color = titleColor,
                 fontSize = titleFontSize,
             )
             subtitle?.let {

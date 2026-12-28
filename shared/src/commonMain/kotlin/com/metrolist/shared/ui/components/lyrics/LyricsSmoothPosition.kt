@@ -51,6 +51,7 @@ fun rememberSmoothLyricsPositionState(
     enabled: Boolean = true,
     positionReader: (() -> Long)? = null,
     compensateDisplayLatency: Boolean = true,
+    logsClock: Boolean = true,
 ): LongState {
     val boundedMaxPosition = maxPosition.coerceAtLeast(0L)
     val visibility = LocalVisualWorkActive.current
@@ -109,6 +110,7 @@ fun rememberSmoothLyricsPositionState(
                 frameInterval = frameInterval,
                 positionReader = effectiveReader,
                 songId = songId,
+                logsClock = logsClock,
             ).collect { smoothPosition.longValue = it }
             return@LaunchedEffect
         }
@@ -162,7 +164,7 @@ fun rememberSmoothLyricsPositionState(
                             }
                         val position = clock.positionMs(effectiveReader, leadMs)
                         smoothPosition.longValue = position
-                        if (effectiveReader != null &&
+                        if (logsClock && effectiveReader != null &&
                             (logMark == null || logMark!!.elapsedNow().inWholeMilliseconds >= 5_000L)
                         ) {
                             logMark = timeSource.markNow()
@@ -202,6 +204,7 @@ internal fun smoothLyricsPositions(
     frameInterval: Duration = DEFAULT_LYRICS_FRAME_INTERVAL,
     positionReader: (() -> Long)? = null,
     songId: String? = null,
+    logsClock: Boolean = true,
     timeSource: TimeSource = TimeSource.Monotonic,
     tickOrigin: TimeMark = playbackAnimationOrigin,
 ): Flow<Long> =
@@ -236,7 +239,10 @@ internal fun smoothLyricsPositions(
                     lyricsPositionTicks(frameInterval, tickOrigin).collect {
                         val position = clock.positionMs(effectiveReader)
                         send(position)
-                        if (effectiveReader != null && (logMark == null || logMark!!.elapsedNow().inWholeMilliseconds >= 5_000L)) {
+                        if (logsClock &&
+                            effectiveReader != null &&
+                            (logMark == null || logMark!!.elapsedNow().inWholeMilliseconds >= 5_000L)
+                        ) {
                             logMark = timeSource.markNow()
                             PlaybackEventLog.debug(
                                 PlaybackEventKind.PLAYER,

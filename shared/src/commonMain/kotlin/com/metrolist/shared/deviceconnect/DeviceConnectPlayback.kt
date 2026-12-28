@@ -57,6 +57,7 @@ data class DcPlaybackCommand(
     val successorIndex: Int? = null,
     val recommendationsLocked: Boolean = false,
     val preventDuplicates: Boolean = false,
+    val addBeforeUpcoming: Boolean = true,
     val songsOnly: Boolean = false,
     val promoteSuggestion: Boolean = false,
     val preservePlaying: Boolean = false,
@@ -133,11 +134,15 @@ interface DeviceConnectPlaybackPort {
 
     suspend fun snapshot(): DcLocalPlaybackState
 
+    /** Throws when the selected track cannot be loaded. */
     suspend fun apply(
         snapshot: DcPlaybackSnapshot,
         positionMs: Long,
         shouldCommit: () -> Boolean,
     )
+
+    /** Whether this target's settings let playback move on after [apply] failed with [error]. */
+    suspend fun skipsFailedTrack(error: Throwable): Boolean = false
 
     suspend fun setControllerPlayback(
         playback: DcLocalPlaybackState?,

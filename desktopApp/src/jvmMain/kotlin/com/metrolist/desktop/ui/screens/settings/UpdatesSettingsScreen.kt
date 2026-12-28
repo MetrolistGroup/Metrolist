@@ -30,6 +30,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
+import com.metrolist.desktop.ui.components.DesktopScrollableBox
 import com.metrolist.desktop.update.DesktopUpdateManager
 import com.metrolist.desktop.update.GitHubDesktopRelease
 import com.metrolist.shared.BuildConfig
@@ -88,10 +89,8 @@ fun UpdatesSettingsScreen(colorScheme: ColorScheme) {
     LaunchedEffect(Unit) {
         if (!UiState.hasCheckedForUpdates) AppState.checkForUpdates()
     }
-    Column(
-        modifier = Modifier.fillMaxSize().verticalScrollWithDrag(rememberScrollState()).padding(vertical = 28.dp),
-        verticalArrangement = Arrangement.spacedBy(16.dp),
-    ) {
+    val scrollState = rememberScrollState()
+    val settingsContent: @Composable () -> Unit = {
         Material3SettingsGroup(
             colorScheme = colorScheme,
             items =
@@ -228,6 +227,14 @@ fun UpdatesSettingsScreen(colorScheme: ColorScheme) {
                         )
                     },
             )
+        }
+    }
+    DesktopScrollableBox(scrollState, Modifier.fillMaxSize()) {
+        Column(
+            modifier = Modifier.fillMaxSize().verticalScrollWithDrag(scrollState).padding(vertical = 28.dp),
+            verticalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            settingsContent()
         }
     }
     PopupContent(expandedRelease) { release ->

@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
@@ -143,6 +142,8 @@ import com.metrolist.shared.generated.resources.import_provider_youtube_desc
 import com.metrolist.shared.generated.resources.import_tracks_found
 import com.metrolist.shared.generated.resources.local_playlist
 import com.metrolist.shared.generated.resources.menu_paste
+import com.metrolist.shared.generated.resources.metrolist_merge_desc
+import com.metrolist.shared.generated.resources.metrolist_merge_title
 import com.metrolist.shared.generated.resources.n_song
 import com.metrolist.shared.generated.resources.or
 import com.metrolist.shared.generated.resources.or_choose_existing_playlist
@@ -396,6 +397,36 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
         }
     }
 
+    fun importLibrary() {
+        if (isBusy) return
+        isBusy = true
+        scope.launch {
+            try {
+                val file =
+                    runCatching {
+                        pickDesktopFile(restorePickerTitle)
+                    }.onFailure {
+                        status = getString(Res.string.could_not_open_file_picker, it.message ?: "")
+                    }.getOrNull() ?: return@launch
+                val result =
+                    withContext(Dispatchers.IO) {
+                        runCatching {
+                            file.inputStream().use { input ->
+                                database.importForeignBackup(
+                                    input,
+                                    File(XdgUtils.getXdgCacheHome(), "metrolist/foreign-import"),
+                                    JdbcSQLiteDriver(),
+                                )
+                            }
+                        }
+                    }
+                status = result.foreignImportMessage()
+            } finally {
+                isBusy = false
+            }
+        }
+    }
+
     @OptIn(DelicateCoroutinesApi::class)
     fun startUnifiedImport(
         data: ImportedPlaylistData,
@@ -640,40 +671,18 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                             },
                         ),
                         Material3SettingsItem(
+                            title = { Text(stringResource(Res.string.metrolist_merge_title)) },
+                            description = { Text(stringResource(Res.string.metrolist_merge_desc)) },
+                            enabled = !isBusy,
+                            onClick = ::importLibrary,
+                        ),
+                        Material3SettingsItem(
                             title = { Text(stringResource(Res.string.foreign_import_title)) },
                             description = {
                                 Text(stringResource(if (isBusy) Res.string.backup_restore_busy else Res.string.foreign_import_desc))
                             },
                             enabled = !isBusy,
-                            onClick = {
-                                if (isBusy) return@Material3SettingsItem
-                                isBusy = true
-                                scope.launch {
-                                    try {
-                                        val file =
-                                            runCatching {
-                                                pickDesktopFile(restorePickerTitle)
-                                            }.onFailure {
-                                                status = getString(Res.string.could_not_open_file_picker, it.message ?: "")
-                                            }.getOrNull() ?: return@launch
-                                        val result =
-                                            withContext(Dispatchers.IO) {
-                                                runCatching {
-                                                    file.inputStream().use { input ->
-                                                        database.importForeignBackup(
-                                                            input,
-                                                            File(XdgUtils.getXdgCacheHome(), "metrolist/foreign-import"),
-                                                            JdbcSQLiteDriver(),
-                                                        )
-                                                    }
-                                                }
-                                            }
-                                        status = result.foreignImportMessage()
-                                    } finally {
-                                        isBusy = false
-                                    }
-                                }
-                            },
+                            onClick = ::importLibrary,
                         ),
                     ),
             )
@@ -877,7 +886,7 @@ fun BackupRestoreSettingsScreen(colorScheme: ColorScheme) {
                 if (automaticBackups.isEmpty()) {
                     Text(stringResource(Res.string.automatic_backup_restore_empty))
                 } else {
-                    LazyColumn(modifier = Modifier.heightIn(max = 320.dp)) {
+                    DragScrollableColumn(modifier = Modifier.heightIn(max = 320.dp)) {
                         items(automaticBackups) { file ->
                             TextButton(
                                 modifier = Modifier.fillMaxWidth(),

@@ -121,6 +121,7 @@ import androidx.compose.ui.unit.sp
 import com.metrolist.shared.constants.CarouselItemCornerRadius
 import com.metrolist.shared.constants.CarouselItemSize
 import com.metrolist.shared.constants.CarouselItemSpacing
+import com.metrolist.shared.db.entities.ArtistEntity
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.action_like
 import com.metrolist.shared.generated.resources.artist_about_title
@@ -160,12 +161,14 @@ import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayNames
 import com.metrolist.shared.settings.displayTitle
+import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.BlurredArtworkBackground
 import com.metrolist.shared.ui.components.CollectionPreviews
 import com.metrolist.shared.ui.components.ExplicitBadge
 import com.metrolist.shared.ui.components.FittingText
 import com.metrolist.shared.ui.components.ItemStatusBadges
+import com.metrolist.shared.ui.components.LikedBadge
 import com.metrolist.shared.ui.components.ListItemTitle
 import com.metrolist.shared.ui.components.RefreshIndicator
 import com.metrolist.shared.ui.components.SectionTitle
@@ -178,6 +181,7 @@ import com.metrolist.shared.ui.components.animatedCurrentSongArtworkShape
 import com.metrolist.shared.ui.components.carouselArtworkShape
 import com.metrolist.shared.ui.components.currentSongSemantics
 import com.metrolist.shared.ui.components.images.AsyncImage
+import com.metrolist.shared.ui.components.isLikedAsState
 import com.metrolist.shared.ui.components.loadingShimmer
 import com.metrolist.shared.ui.components.rememberCurrentSongArtworkRotation
 import com.metrolist.shared.ui.components.squareArtworkSlot
@@ -197,6 +201,7 @@ import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.ui.utils.desktopArrowScroll
+import com.metrolist.shared.ui.utils.measureAtLookaheadSize
 import com.metrolist.shared.ui.utils.rememberGalleryFlingBehavior
 import com.metrolist.shared.ui.utils.turn
 import com.metrolist.shared.utils.formatDuration
@@ -304,7 +309,7 @@ fun ArtistScreen(
                 headerWindowInsets = headerWindowInsets,
                 isSubscribed = isSubscribed,
                 subscribeSuccessCount = subscribeSuccessCount,
-                showSubscribe = showSubscribe,
+                showSubscribe = showSubscribe && !ArtistEntity.isUnlinkedId(artistId),
                 onSubscribeClick = onSubscribeClick,
                 onUnblockClick = onUnblockClick,
                 description = description,
@@ -551,6 +556,7 @@ private fun ArtistScreenContent(
                     ),
         )
         DragScrollableColumn(
+            desktopScrollbar = true,
             state = listState,
             modifier =
                 Modifier
@@ -1282,7 +1288,7 @@ private fun ArtistHeader(
                     } else {
                         ButtonGroup(
                             overflowIndicator = { ButtonGroupDefaults.OverflowIndicator(it) },
-                            modifier = Modifier.weight(1f, fill = false),
+                            modifier = Modifier.weight(1f, fill = false).measureAtLookaheadSize(),
                             horizontalArrangement = Arrangement.spacedBy(ButtonGroupDefaults.ConnectedSpaceBetween),
                             verticalAlignment = Alignment.CenterVertically,
                         ) {
@@ -1686,6 +1692,7 @@ private fun ArtistSectionContent(
                         overflow = TextOverflow.Ellipsis,
                     )
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        if (AlbumLikeState.isLikedAsState(release.id)) LikedBadge()
                         if (release.isExplicit) ExplicitBadge()
                         listOfNotNull(release.type, release.year).joinToString(" • ").takeIf(String::isNotBlank)?.let {
                             Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1973,11 +1980,13 @@ private fun ArtistWideSpotlightSection(
                         ) {
                             Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
                                 val meta = artistMetadata(latestRelease.type, latestRelease.year)
-                                if (latestRelease.isExplicit || meta.isNotBlank()) {
+                                val isLiked = AlbumLikeState.isLikedAsState(latestRelease.id)
+                                if (isLiked || latestRelease.isExplicit || meta.isNotBlank()) {
                                     Row(
                                         verticalAlignment = Alignment.CenterVertically,
                                         horizontalArrangement = Arrangement.spacedBy(4.dp),
                                     ) {
+                                        if (isLiked) LikedBadge()
                                         if (latestRelease.isExplicit) ExplicitBadge()
                                         Text(
                                             text = meta,

@@ -120,6 +120,7 @@ import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.settings.displayName
 import com.metrolist.shared.settings.displayTitle
+import com.metrolist.shared.state.AlbumLikeState
 import com.metrolist.shared.state.SongMetadataState
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.images.AsyncImage
@@ -761,7 +762,8 @@ fun YTGridItem(
 
             // Checked outside the subtitle guard so songs without artist metadata still get labeled.
             val aiLabeled = (displayedSong ?: item).isAiLabeled()
-            if (useRichArtistSubtitle || plainSubtitle.isNotEmpty() || aiLabeled) {
+            val albumLiked = item is AlbumItem && AlbumLikeState.isLikedAsState(item.id)
+            if (useRichArtistSubtitle || plainSubtitle.isNotEmpty() || aiLabeled || albumLiked) {
                 Row(
                     modifier = Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.Top,

@@ -30,7 +30,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -80,6 +79,7 @@ import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.liveRegion
+import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
@@ -116,6 +116,9 @@ import com.metrolist.shared.ui.components.images.AsyncImage
 import com.metrolist.shared.ui.components.loadingShimmer
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.navigation.ContentMaxWidth
+import com.metrolist.shared.ui.statistics.StatisticsFormatter
+import com.metrolist.shared.ui.statistics.rememberStatisticsFormatter
+import com.metrolist.shared.ui.utils.DragScrollableColumn
 import com.metrolist.shared.ui.utils.carouselScroll
 import com.metrolist.shared.utils.Logger
 import com.metrolist.shared.utils.parseAudienceCount
@@ -125,6 +128,7 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.launch
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -146,6 +150,14 @@ fun AboutArtistContent(
         if (!navigating) galleryPhotos = availablePhotos
     }
     val data = uiState.lastFmData
+    val formatter = rememberStatisticsFormatter()
+    val lastFmStats =
+        remember(data, formatter) {
+            listOfNotNull(
+                lastFmStat(Res.string.artist_lastfm_listeners, data?.listeners, formatter),
+                lastFmStat(Res.string.artist_lastfm_scrobbles, data?.scrobbles, formatter),
+            )
+        }
     val loading = uiState.isLoading && uiState.lastFmData == null
     val galleryState = rememberCarouselState { galleryPhotos.size }
     val context = LocalPlatformContext.current
@@ -402,12 +414,13 @@ fun AboutArtistContent(
             val monthlyAudience = parseAudienceCount(info?.monthlyListeners)
             val subscribers = parseAudienceCount(info?.subscribers)
             val stats =
-                listOf(
-                    Res.string.artist_lastfm_listeners to data?.listeners,
-                    Res.string.artist_lastfm_scrobbles to data?.scrobbles,
-                    Res.string.artist_monthly_audience.takeIf { monthlyAudience?.isCountOnly == true } to monthlyAudience?.text,
-                    Res.string.subscribers.takeIf { subscribers?.isCountOnly == true } to subscribers?.text,
-                ).filter { !it.second.isNullOrBlank() }
+                lastFmStats +
+                    listOfNotNull(
+                        monthlyAudience?.let { count ->
+                            ArtistStat(Res.string.artist_monthly_audience.takeIf { count.isCountOnly }, count.text)
+                        },
+                        subscribers?.let { count -> ArtistStat(Res.string.subscribers.takeIf { count.isCountOnly }, count.text) },
+                    )
             if (stats.isNotEmpty()) {
                 item(key = "stats", contentType = "stats") {
                     Column(
@@ -416,9 +429,14 @@ fun AboutArtistContent(
                     ) {
                         stats.chunked(2).forEach { row ->
                             Row(horizontalArrangement = Arrangement.spacedBy(32.dp)) {
-                                row.forEach { (label, count) ->
+                                row.forEach { (label, count, spokenCount) ->
                                     Column(Modifier.weight(1f)) {
-                                        Text(count.orEmpty(), style = MaterialTheme.typography.headlineMedium, fontWeight = FontWeight.Bold)
+                                        Text(
+                                            count,
+                                            modifier = Modifier.semantics { spokenCount?.let { contentDescription = it } },
+                                            style = MaterialTheme.typography.headlineMedium,
+                                            fontWeight = FontWeight.Bold,
+                                        )
                                         if (label != null) {
                                             Text(
                                                 stringResource(label),
@@ -544,7 +562,7 @@ fun AboutArtistContent(
                         val galleryHeight = maxHeight - 32.dp - bottomContentPadding
                         Row(Modifier.widthIn(max = ContentMaxWidth).fillMaxSize()) {
                             Column(Modifier.width(GALLERY_MAX_WIDTH).padding(vertical = 16.dp)) { Gallery(galleryHeight) }
-                            LazyColumn(
+                            DragScrollableColumn(
                                 Modifier.weight(1f).fillMaxHeight(),
                                 contentPadding = PaddingValues(bottom = 32.dp + bottomContentPadding),
                                 userScrollEnabled = galleryInteractive,
@@ -553,7 +571,7 @@ fun AboutArtistContent(
                             }
                         }
                     } else {
-                        LazyColumn(
+                        DragScrollableColumn(
                             Modifier.fillMaxSize(),
                             contentPadding = PaddingValues(bottom = 32.dp + bottomContentPadding),
                             userScrollEnabled = galleryInteractive,
@@ -623,6 +641,26 @@ private fun SharedTransitionScope.ArtistGalleryHero(
 }
 
 private const val TAG = "AboutArtist"
+
+private data class ArtistStat(
+    val label: StringResource?,
+    val count: String,
+    /** The exact count, for screen readers, when [count] is shortened. */
+    val spokenCount: String? = null,
+)
+
+private fun lastFmStat(
+    label: StringResource,
+    raw: String?,
+    formatter: StatisticsFormatter,
+): ArtistStat? {
+    if (raw.isNullOrBlank()) return null
+    // The Last.fm API returns plain digits; its web page groups them.
+    val count = raw.replace(DIGIT_GROUPING_REGEX, "").toLongOrNull() ?: return ArtistStat(label, raw)
+    return ArtistStat(label, formatter.compactNumber(count), formatter.number(count))
+}
+
+private val DIGIT_GROUPING_REGEX = Regex("""[\s.,]""")
 private const val GALLERY_PREFETCH_COUNT = 2
 private val GALLERY_MAX_WIDTH = 520.dp
 private val WIDE_LAYOUT_WIDTH = 960.dp

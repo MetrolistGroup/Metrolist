@@ -1,20 +1,25 @@
 package com.metrolist.shared.ui.components
 
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.derivedStateOf
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.hapticfeedback.HapticFeedback
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalHapticFeedback
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.add_to_queue
@@ -27,10 +32,21 @@ import com.metrolist.shared.ui.haptics.HapticEvent
 import com.metrolist.shared.ui.haptics.rememberMetrolistHaptics
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.LocalPlaybackController
-import com.metrolist.shared.ui.theme.ComponentShapes
+import com.metrolist.shared.ui.theme.gridCellShape
 import me.saket.swipe.SwipeAction
 import me.saket.swipe.SwipeableActionsBox
+import me.saket.swipe.rememberSwipeableActionsState
 import org.jetbrains.compose.resources.stringResource
+import kotlin.math.abs
+import kotlin.math.sign
+
+private val SwipeThreshold = 64.dp
+
+/** Shape of the row being swiped. Grouped lists override it because it depends on the row's position. */
+internal val LocalSwipeRowShape = compositionLocalOf<Shape> { gridCellShape() }
+
+/** Color a row without its own background paints while it is swiped, so the action does not show through it. */
+internal val LocalSwipeRowColor = compositionLocalOf { Color.Transparent }
 
 @Composable
 fun SwipeGestureHandler(
@@ -41,7 +57,6 @@ fun SwipeGestureHandler(
     enabled: Boolean = true,
     removeOnSwipeLeft: Boolean = false,
     enableSwipeRight: Boolean = true,
-    shape: Shape = ComponentShapes.CardShape,
     content: @Composable () -> Unit,
 ) {
     // A remote cannot swipe, and changing containers when selection starts would drop the row's focus.
@@ -76,48 +91,67 @@ fun SwipeGestureHandler(
         label?.let(currentOnFeedback)
     }
 
-    val startBackground = MaterialTheme.colorScheme.primaryContainer
-    val endBackground = MaterialTheme.colorScheme.secondaryContainer
+    // SwipeActionBackground draws the actions, because the library cannot draw them behind the row's corners.
     val startAction =
-        remember(playNext, startBackground, haptics) {
+        remember(playNext, haptics) {
             SwipeAction(
                 onSwipe = { commit(currentOnSwipeRight, playNext) },
-                icon = {
-                    Icon(
-                        MetrolistIcons.AutoMirrored.Filled.PlaylistPlay,
-                        contentDescription = playNext,
-                        modifier = Modifier.padding(16.dp),
-                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
-                    )
-                },
-                background = startBackground,
+                icon = {},
+                background = Color.Transparent,
             )
         }
     val endAction =
-        remember(leftAction, removeOnSwipeLeft, endBackground, haptics) {
+        remember(leftAction, removeOnSwipeLeft, haptics) {
             SwipeAction(
                 onSwipe = { commit(currentOnSwipeLeft, if (removeOnSwipeLeft) null else leftAction) },
-                icon = {
-                    Icon(
-                        if (removeOnSwipeLeft) MetrolistIcons.Outlined.Delete else MetrolistIcons.AutoMirrored.Filled.QueueMusic,
-                        contentDescription = leftAction,
-                        modifier = Modifier.padding(16.dp),
-                        tint = MaterialTheme.colorScheme.onSecondaryContainer,
-                    )
-                },
-                background = endBackground,
+                icon = {},
+                background = Color.Transparent,
             )
         }
 
-    CompositionLocalProvider(LocalHapticFeedback provides thresholdHaptics) {
-        SwipeableActionsBox(
-            modifier = modifier.clip(shape),
-            swipeThreshold = 64.dp,
-            backgroundUntilSwipeThreshold = MaterialTheme.colorScheme.surfaceContainerHigh,
-            startActions = if (enableSwipeRight) listOf(startAction) else emptyList(),
-            endActions = listOf(endAction),
-        ) {
-            CompositionLocalProvider(LocalHapticFeedback provides inheritedFeedback) { content() }
+    val swipeState = rememberSwipeableActionsState()
+    val thresholdPx = with(LocalDensity.current) { SwipeThreshold.toPx() }
+    val direction by remember(swipeState) { derivedStateOf { sign(swipeState.offset.value) } }
+    val isThresholdReached by remember(swipeState, thresholdPx) {
+        derivedStateOf { swipeState.isResettingOnRelease || abs(swipeState.offset.value) > thresholdPx }
+    }
+    // The offset is absolute, so a positive one uncovers the end action in right-to-left layouts.
+    val isStartAction = (direction > 0f) == (LocalLayoutDirection.current == LayoutDirection.Ltr)
+    val isActionVisible = direction != 0f && (enableSwipeRight || !isStartAction)
+    val isRemoveAction = removeOnSwipeLeft && !isStartAction
+    val colorScheme = MaterialTheme.colorScheme
+
+    Box(modifier.clip(LocalSwipeRowShape.current)) {
+        if (isActionVisible) {
+            SwipeActionBackground(
+                icon =
+                    when {
+                        isStartAction -> MetrolistIcons.AutoMirrored.Filled.PlaylistPlay
+                        isRemoveAction -> MetrolistIcons.Outlined.Delete
+                        else -> MetrolistIcons.AutoMirrored.Filled.QueueMusic
+                    },
+                contentDescription = if (isStartAction) playNext else leftAction,
+                alignment = if (isStartAction) Alignment.CenterStart else Alignment.CenterEnd,
+                isThresholdReached = isThresholdReached,
+                // The current song's row is primaryContainer, so no action uses that color.
+                containerColor = if (isRemoveAction) colorScheme.errorContainer else colorScheme.secondaryContainer,
+                contentColor = if (isRemoveAction) colorScheme.onErrorContainer else colorScheme.onSecondaryContainer,
+                modifier = Modifier.matchParentSize(),
+            )
+        }
+        CompositionLocalProvider(LocalHapticFeedback provides thresholdHaptics) {
+            SwipeableActionsBox(
+                state = swipeState,
+                swipeThreshold = SwipeThreshold,
+                backgroundUntilSwipeThreshold = Color.Transparent,
+                startActions = if (enableSwipeRight) listOf(startAction) else emptyList(),
+                endActions = listOf(endAction),
+            ) {
+                CompositionLocalProvider(
+                    LocalHapticFeedback provides inheritedFeedback,
+                    LocalSwipeRowColor provides if (isActionVisible) colorScheme.surfaceContainer else Color.Transparent,
+                ) { content() }
+            }
         }
     }
 }
@@ -127,7 +161,6 @@ fun SongSwipeActions(
     song: SongItem,
     onFeedback: (String) -> Unit,
     enabled: Boolean = true,
-    shape: Shape = ComponentShapes.CardShape,
     onRemoveFromPlaylist: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
@@ -140,7 +173,6 @@ fun SongSwipeActions(
         enabled = enabled && (removeFromPlaylist != null || Settings.shared.swipeToSong),
         removeOnSwipeLeft = removeFromPlaylist != null,
         enableSwipeRight = Settings.shared.swipeToSong,
-        shape = shape,
         content = content,
     )
 }

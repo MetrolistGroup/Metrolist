@@ -686,6 +686,7 @@ private fun WindowsCaptionOverlay(
             isActive = procedure.isWindowActive,
             darkTheme = darkTheme,
             onCloseRequest = onCloseRequest,
+            buttonHeight = captionHeight,
             modifier =
                 Modifier
                     .align(Alignment.Top)
@@ -752,6 +753,7 @@ fun CaptionButtonRow(
     isActive: Boolean,
     darkTheme: Boolean,
     onCloseRequest: () -> Unit,
+    buttonHeight: Dp,
     modifier: Modifier = Modifier,
     toggleFullscreen: () -> Unit,
     onMaximizeButtonRectUpdate: (Rect) -> Unit,
@@ -772,7 +774,7 @@ fun CaptionButtonRow(
             isCloseButton = false,
             darkTheme = darkTheme,
             modifier =
-                Modifier.onGloballyPositioned {
+                Modifier.height(buttonHeight).onGloballyPositioned {
                     onMinimizeButtonRectUpdate(it.boundsInWindow())
                 },
         )
@@ -811,7 +813,7 @@ fun CaptionButtonRow(
             isActive = isActive,
             isCloseButton = false,
             modifier =
-                Modifier.onGloballyPositioned {
+                Modifier.height(buttonHeight).onGloballyPositioned {
                     onMaximizeButtonRectUpdate(it.boundsInWindow())
                 },
         )
@@ -822,7 +824,7 @@ fun CaptionButtonRow(
             darkTheme = darkTheme,
             isCloseButton = true,
             modifier =
-                Modifier.onGloballyPositioned {
+                Modifier.height(buttonHeight).onGloballyPositioned {
                     onCloseButtonRectUpdate(it.boundsInWindow())
                 },
         )

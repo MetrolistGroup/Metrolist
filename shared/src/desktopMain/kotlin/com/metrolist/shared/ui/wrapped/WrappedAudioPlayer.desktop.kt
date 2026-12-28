@@ -2,6 +2,7 @@ package com.metrolist.shared.ui.wrapped
 
 import com.metrolist.shared.playback.ffmpeg.AudioPlayer
 import com.metrolist.shared.playback.ffmpeg.isAudioOutputUnavailable
+import com.metrolist.shared.settings.Settings
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -54,7 +55,10 @@ private class DesktopWrappedAudioPlayer(
                     if (error.isAudioOutputUnavailable()) onInterrupted() else onFailure()
                 }
             },
-        ).apply { setVolume(initialVolume) }
+        ).apply {
+            setVolume(initialVolume)
+            setPreferredDevice(Settings.shared.audioOutputDevice.ifEmpty { null })
+        }
 
     override fun setVolume(volume: Float) {
         player.setVolume(volume)

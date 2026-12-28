@@ -313,6 +313,7 @@ fun HistoryContent(
                         val listState = rememberLazyListState()
                         val listModifier = if (isWide) Modifier.widthIn(max = 840.dp) else Modifier.fillMaxWidth()
                         DragScrollableColumn(
+                            desktopScrollbar = true,
                             state = listState,
                             modifier = listModifier.desktopArrowScroll(listState),
                             contentPadding =

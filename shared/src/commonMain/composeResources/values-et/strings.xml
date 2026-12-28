@@ -126,12 +126,10 @@
     <string name="select_songs">Vali laulud</string>
     <string name="edit_song">Muuda lugu</string>
     <string name="song_title">Loo pealkiri</string>
-    <string name="song_artists">Loo esitaja</string>
     <string name="save">Salvesta</string>
     <string name="edit_playlist">Muuda esitusloendit</string>
     <string name="edit_playlist_cover">Muuda esitusloendi kaant</string>
     <string name="edit_playlist_cover_note">Teie konta peab olema sõlmitud telefoni numbriga ja kinnitatud Youtube Music'is et vahetada esitusloendi kaant</string>
-    <string name="edit_playlist_cover_note_wait">Pärast pildi valimist, oodake moment et uus kaan ilmuks teie esitusloendis</string>
     <string name="choose_from_library">Vali kogust</string>
     <string name="remove_custom_image">Eemalda kohandatud kaas</string>
     <string name="playlist_cover_update_failed">Ei saanud kaanepilti uuendada</string>
@@ -401,8 +399,6 @@
     <string name="artist">Esitaja järgi</string>
     <string name="artist_latest_release">Uusim väljalase</string>
     <string name="error_occurred">Ilmnes viga</string>
-    <string name="lyrics_romanization_enable">Laulusõnad ladina tähtedega</string>
-    <string name="lyrics_romanization_enable_description">Näita ladina tähtedega, kuidas kõlavad laulusõnad näiteks jaapani, korea või vene keeles</string>
     <string name="remove_from_favorites">Eemalda lemmikutest</string>
     <string name="start_typing_to_search_music">Alusta kirjutamist, et otsida YouTube Musicust</string>
     <string name="subscribers">Tellijad</string>
@@ -519,7 +515,6 @@
     <string name="imported_playlist">Imporditud esitusloend</string>
     <!-- Playlist Imports -->
     <string name="import_notification_progress_channel_name">Esitusloendi importimise edenemine</string>
-    <string name="startup_error_title">Metrolisti käivitamise viga</string>
     <!-- Player control button labels -->
     <!-- Video stats for nerds labels -->
     <!-- Album / item type fallbacks -->
@@ -536,7 +531,6 @@
     <string name="available_devices">Saadaolevad seadmed</string>
     <string name="no_device_connected">Ühtegi seadet pole ühendatud</string>
     <string name="no_device_found">Ühtegi seadet ei leitud</string>
-    <string name="no_compatible_devices">Ühtegi Google Casti, FCasti, DLNA või Metrolistiga ühilduvat seadet ei leitud.</string>
     <string name="show_player_cast_button">Kuva ülekandenupp</string>
     <string name="show_player_video_button">Kuva heli ja video valik</string>
     <string name="onboarding_language_lyrics_description">Vali rakenduse keel ja laulusõnade kuvamise viis.</string>

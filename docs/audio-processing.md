@@ -38,6 +38,8 @@ Recovery budgets span replacement players. Preparing a candidate does not reset 
 
 Android Bluetooth recovery observes the actual AudioTrack route and available output signals. Pauses, buffering, muted output and transitions defer recovery. Do not infer audible failure from source silence or missing Bluetooth permission. Validate route recovery on real hardware.
 
+With the screen off, Android drops the volume keys unless a media session reports playback or the music stream is active. When "Pause when media is muted" pauses playback, `keepVolumeKeysActive` therefore loops a silent static AudioTrack for up to 10 minutes while the session stays paused. A playback command, audio focus loss, unplugged headphones, or a cast, Device Connect or guest session ends the loop and cancels the resume. After 10 minutes only the loop ends, so raising the volume with the screen on still resumes playback.
+
 ## Meter
 
 The shared 18-band meter captures PCM only while the MetroEQ page is visible. Analysis runs outside the audio callback. Hiding the page or its window stops capture and analysis and clears display state. While paused, levels decay to zero and the update loop stops. Playback and visibility changes restart updates immediately. Preserve stereo energy when combining channels.

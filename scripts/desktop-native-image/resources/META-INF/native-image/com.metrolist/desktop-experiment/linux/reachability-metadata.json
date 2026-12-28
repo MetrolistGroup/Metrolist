@@ -22,6 +22,26 @@
       "allDeclaredMethods": true
     },
     {
+      "type": "com.metrolist.shared.playback.ffmpeg.PipeWireGlobalCallback",
+      "jniAccessible": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.metrolist.shared.playback.ffmpeg.PipeWireGlobalRemoveCallback",
+      "jniAccessible": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.metrolist.shared.playback.ffmpeg.PipeWireDoneCallback",
+      "jniAccessible": true,
+      "allDeclaredMethods": true
+    },
+    {
+      "type": "com.metrolist.shared.playback.ffmpeg.PipeWireErrorCallback",
+      "jniAccessible": true,
+      "allDeclaredMethods": true
+    },
+    {
       "type": "com.metrolist.desktop.input.LinuxPhysicalKeyCapture$callback$1",
       "methods": [
         {
@@ -214,6 +234,34 @@
           "com.metrolist.desktop.crash.WaylandFailure$Gtk"
         ]
       }
+    },
+    {
+      "type": "com.metrolist.desktop.utils.LinuxPortalStartup$Gio",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.metrolist.desktop.utils.LinuxPortalStartup$Gio"
+        ]
+      }
+    },
+    {
+      "type": "com.metrolist.desktop.utils.LinuxPortalStartup$MessageFilter",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": "com.metrolist.desktop.utils.LinuxPortalStartup$GtkInhibitFilter",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
     },
     {
       "type": "com.metrolist.desktop.utils.WaylandScale$Gtk",
@@ -716,6 +764,69 @@
       ]
     },
     {
+      "type": "com.metrolist.desktop.input.GtkScrollSource$GObject",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.metrolist.desktop.input.GtkScrollSource$GObject"
+        ]
+      }
+    },
+    {
+      "type": "com.metrolist.desktop.input.GtkScrollSource$Gtk",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.metrolist.desktop.input.GtkScrollSource$Gtk"
+        ]
+      }
+    },
+    {
+      "type": "com.metrolist.desktop.input.GtkScrollSource$Gdk",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.metrolist.desktop.input.GtkScrollSource$Gdk"
+        ]
+      }
+    },
+    {
+      "type": "com.metrolist.desktop.input.GtkScrollSource$SignalEmissionHook",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": "com.metrolist.desktop.input.GtkScrollSource$ScrollHook",
+      "methods": [
+        {
+          "name": "invoke",
+          "parameterTypes": [
+            "com.sun.jna.Pointer",
+            "int",
+            "com.sun.jna.Pointer",
+            "com.sun.jna.Pointer"
+          ]
+        }
+      ]
+    },
+    {
       "type": "org.freedesktop.dbus.interfaces.Properties",
       "allDeclaredMethods": true
     },
@@ -794,6 +905,29 @@
           "parameterTypes": []
         }
       ]
+    },
+    {
+      "type": "androidx.compose.ui.input.pointer.AwtCursor",
+      "methods": [
+        {
+          "name": "getCursor",
+          "parameterTypes": []
+        }
+      ]
+    },
+    {
+      "type": "com.metrolist.desktop.ui.components.GdkCursor$Gdk",
+      "jniAccessible": true,
+      "allDeclaredFields": true,
+      "allDeclaredMethods": true,
+      "allDeclaredConstructors": true
+    },
+    {
+      "type": {
+        "proxy": [
+          "com.metrolist.desktop.ui.components.GdkCursor$Gdk"
+        ]
+      }
     }
   ],
   "resources": [

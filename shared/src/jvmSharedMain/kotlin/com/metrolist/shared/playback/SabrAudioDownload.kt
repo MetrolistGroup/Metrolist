@@ -2,6 +2,7 @@ package com.metrolist.shared.playback
 
 import com.metrolist.innertubex.extraction.AudioQuality
 import com.metrolist.innertubex.extraction.ContentHints
+import com.metrolist.innertubex.extraction.StreamResolveException
 import com.metrolist.innertubex.sabr.ExperimentalSabrApi
 import com.metrolist.innertubex.sabr.SabrChunk
 import com.metrolist.innertubex.sabr.SabrFailureKind
@@ -9,6 +10,7 @@ import com.metrolist.innertubex.sabr.SabrProtocolException
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.youtube.logging.MetrolistInnerTubeLogger
+import com.metrolist.shared.youtube.logging.YtLogger
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.sabrAudioPlaybackChunks
 import kotlinx.coroutines.Dispatchers
@@ -30,10 +32,12 @@ suspend fun downloadSabrAudio(
     val quality =
         audioQuality
             ?: playbackAudioQuality()
+    var active = resource
     val chunks =
         renewingSabrDownload(
             resource,
             openStream = { current, positionMs ->
+                active = current
                 sabrAudioPlaybackChunks(
                     httpClient = GlobalYouTube.client,
                     bootstrap = checkNotNull(current.sabrBootstrap),
@@ -49,16 +53,21 @@ suspend fun downloadSabrAudio(
                 val resolver =
                     GlobalYouTubeRepository.streamResolver
                         ?: throw IncompleteAudioDownloadException("SABR download renewal is unavailable")
-                resolver.resolveRemote(
-                    current.videoId,
-                    ContentHints(
-                        wantVideo = false,
-                        sabrFirst = true,
-                        playbackClientOverrideId = current.profileId.removeSuffix("__nopo").removeSuffix("__po"),
-                    ).withStreamCapabilities(allowHls = false, allowSabr = true, allowBoundedRange = true),
-                    quality,
-                    refresh = true,
-                )
+                try {
+                    resolver.resolveRemote(
+                        current.videoId,
+                        ContentHints(
+                            wantVideo = false,
+                            sabrFirst = true,
+                            playbackClientOverrideId = current.profileId.removeSuffix("__nopo").removeSuffix("__po"),
+                        ).withStreamCapabilities(allowHls = false, allowSabr = true, allowBoundedRange = true),
+                        quality,
+                        refresh = true,
+                    )
+                } catch (error: StreamResolveException) {
+                    YtLogger.w("SabrAudioDownload", "stream renewal failed reason=${error.reason}; reading on from the current stream")
+                    null
+                }
             },
         )
     try {
@@ -74,6 +83,8 @@ suspend fun downloadSabrAudio(
         )
     } catch (error: SabrProtocolException) {
         if (error.kind == SabrFailureKind.ATTESTATION_REQUIRED) {
+            // The stream reports its own rejection only when it had a token. Without this, a retry would pick the same client.
+            active.onSabrAttestationPending?.invoke()
             GlobalYouTubeRepository.streamResolver?.invalidateAttestation()
         }
         throw error

@@ -95,8 +95,6 @@ import com.metrolist.desktop.deviceconnect.DesktopDeviceConnect
 import com.metrolist.desktop.di.composeStateModule
 import com.metrolist.desktop.history.HistoryRepository
 import com.metrolist.desktop.input.DesktopShortcutLayer
-import com.metrolist.desktop.input.desktopScrollConfig
-import com.metrolist.desktop.input.desktopSmoothWheelStep
 import com.metrolist.desktop.input.initializeLinuxX11Threading
 import com.metrolist.desktop.state.DesktopLocaleManager
 import com.metrolist.desktop.state.app.AppState
@@ -110,12 +108,14 @@ import com.metrolist.desktop.state.playback.DesktopPlaybackController
 import com.metrolist.desktop.state.playback.ListenTogetherState
 import com.metrolist.desktop.state.playback.LyricsState
 import com.metrolist.desktop.state.playback.PlayerState
+import com.metrolist.desktop.storage.DesktopApiDownloads
 import com.metrolist.desktop.storage.DownloadManager
 import com.metrolist.desktop.storage.DownloadState
 import com.metrolist.desktop.storage.SongCacheManager
 import com.metrolist.desktop.ui.DesktopDensityProvider
 import com.metrolist.desktop.ui.components.DesktopMenuBar
 import com.metrolist.desktop.ui.components.DesktopPlayerVisibility
+import com.metrolist.desktop.ui.components.DesktopScrollableBox
 import com.metrolist.desktop.ui.components.DesktopTitleBarHeight
 import com.metrolist.desktop.ui.components.FloatingSearchOverlay
 import com.metrolist.desktop.ui.components.FullscreenPlayerView
@@ -143,6 +143,7 @@ import com.metrolist.desktop.utils.DesktopNativeCrashRecovery
 import com.metrolist.desktop.utils.DesktopSingleInstance
 import com.metrolist.desktop.utils.DesktopStartup
 import com.metrolist.desktop.utils.DesktopUrlHandler
+import com.metrolist.desktop.utils.LinuxPortalStartup
 import com.metrolist.desktop.utils.MINIMIZED_ARGUMENT
 import com.metrolist.desktop.utils.MacDockIcon
 import com.metrolist.desktop.utils.MatugenColors
@@ -214,9 +215,12 @@ import com.metrolist.shared.generated.resources.technical_information
 import com.metrolist.shared.generated.resources.window_title_now_playing
 import com.metrolist.shared.generated.resources.youtube_session_expired_message
 import com.metrolist.shared.generated.resources.youtube_session_expired_title
+import com.metrolist.shared.network.SystemProxySelector
 import com.metrolist.shared.network.WindowsTrustStore
+import com.metrolist.shared.network.cancelCallsInOfflineMode
 import com.metrolist.shared.playlist.PendingPlaylistAdds
 import com.metrolist.shared.remoteapi.RemoteApiHost
+import com.metrolist.shared.repository.LyricsRepository
 import com.metrolist.shared.scrobble.ScrobbleSessions
 import com.metrolist.shared.settings.AppLayout
 import com.metrolist.shared.settings.LibraryFilterType
@@ -246,6 +250,7 @@ import com.metrolist.shared.ui.components.HomeLoadingPlaceholder
 import com.metrolist.shared.ui.components.LoadingScreen
 import com.metrolist.shared.ui.components.LocalDownloadedSongIds
 import com.metrolist.shared.ui.components.LocalVisualWorkActive
+import com.metrolist.shared.ui.components.PlaylistCollaborationDialogs
 import com.metrolist.shared.ui.components.PlaylistSaveFeedback
 import com.metrolist.shared.ui.components.PlaylistSnackbarHost
 import com.metrolist.shared.ui.components.PopupVisibility
@@ -258,8 +263,8 @@ import com.metrolist.shared.ui.navigation.rememberNavigationState
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.screens.SupportPrompt
 import com.metrolist.shared.ui.settings.SettingsPageId
+import com.metrolist.shared.ui.utils.LocalDesktopScrollableBox
 import com.metrolist.shared.ui.utils.LocalMouseScrollFactors
-import com.metrolist.shared.ui.utils.LocalSmoothWheelStep
 import com.metrolist.shared.ui.utils.desktopMouseScrollFactors
 import com.metrolist.shared.ui.utils.softwareRendering
 import com.metrolist.shared.ui.utils.verticalScrollWithDrag
@@ -268,6 +273,7 @@ import com.metrolist.shared.utils.PortableMode
 import com.metrolist.shared.utils.XdgUtils
 import com.metrolist.shared.utils.isCrashReportingAvailable
 import com.metrolist.shared.youtube.di.sharedModule
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import dev.nucleusframework.core.runtime.NucleusApp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CompletableDeferred
@@ -333,9 +339,10 @@ fun DesktopWindowScope.App(
         LocalNavigationContainerState provides navigator.state.containers,
         LocalPlaybackController provides playbackController,
         LocalDownloadedSongIds provides downloadedSongIds,
+        LocalDesktopScrollableBox provides { state, modifier, scrollbarPadding, content ->
+            DesktopScrollableBox(state, modifier, scrollbarPadding, content)
+        },
         LocalMouseScrollFactors provides desktopMouseScrollFactors(LocalDensity.current),
-        desktopScrollConfig(),
-        LocalSmoothWheelStep provides desktopSmoothWheelStep(),
     ) {
         AppContent(navigator, onMaximized, toggleWindowFullscreen, checkDarkMode, isLinux)
     }
@@ -705,6 +712,7 @@ private fun DesktopWindowScope.AppContent(
                 SettingsOverlay(colorScheme)
             }
             YouTubeSyncSnackbar(AppState.snackbarHostState)
+            PlaylistCollaborationDialogs(remember { GlobalContext.get().get() })
             val snackbarScheme = rememberUpdatedState(colorScheme)
             PlaylistSaveFeedback(AppState.snackbarHostState)
             PlaylistSnackbarHost(AppState.snackbarHostState, modifier = Modifier.align(Alignment.BottomCenter)) { data ->
@@ -765,6 +773,7 @@ private val uiDisposed = CompletableDeferred<Unit>()
 private val startup = DesktopStartup()
 private var startupJob: Job? = null
 private const val UI_DISPOSE_TIMEOUT_MS = 500L
+private const val BACKGROUND_STOP_TIMEOUT_MS = 5_000L
 
 private fun showStartupErrorDialog(
     message: String,
@@ -840,8 +849,13 @@ private fun shutdownApp(onComplete: () -> Unit) {
                 withContext(Dispatchers.Main) { uiVisible = false }
                 uiDisposed.await()
             }
-            startupJob?.cancelAndJoin()
-            val _ = runCatching { applicationScope.coroutineContext[Job]?.cancelAndJoin() }
+            // Bounded: work that never ends would keep this process and its instance lock, and the next launch would only signal it.
+            val stopped =
+                withTimeoutOrNull(BACKGROUND_STOP_TIMEOUT_MS) {
+                    startupJob?.cancelAndJoin()
+                    val _ = runCatching { applicationScope.coroutineContext[Job]?.cancelAndJoin() }
+                }
+            if (stopped == null) AppLogger.warning("Main", "Background work did not stop in time")
             if (startup.initialized) {
                 val deviceConnectRelease = launch { val _ = runCatching { DesktopDeviceConnect.manager.release() } }
                 val _ = runCatching { PlayerState.release() }
@@ -977,6 +991,7 @@ private fun explainWaylandFailure(error: Throwable) {
 }
 
 fun main(args: Array<String>) {
+    if (OsUtil.isLinux) LinuxPortalStartup.useLocalResourceEnvironment()
     if (WaylandFailure.ARGUMENT in args) {
         WaylandFailure.showDialog()
         exitProcess(1)
@@ -988,7 +1003,10 @@ fun main(args: Array<String>) {
         // Xlib must enter thread-safe mode before AWT can initialize it on Linux/X11.
         if (OsUtil.isLinux && !WaylandScale.configureNativeWaylandBackend()) initializeLinuxX11Threading()
         // The JDK reads this once when its default proxy selector initializes.
-        if (OsUtil.isWindows) System.getProperties().putIfAbsent("java.net.useSystemProxies", "true")
+        if (OsUtil.isWindows) {
+            System.getProperties().putIfAbsent("java.net.useSystemProxies", "true")
+            SystemProxySelector.install()
+        }
         val _ = runCatching { System.getProperty("metrolist.cds.cache")?.let { File(it).mkdirs() } }
         startup.trace("main")
         if (recoveryIndex >= 0 || pendingReport != null) {
@@ -1106,6 +1124,7 @@ private fun runDesktopApp(args: Array<String>) {
     DesktopBackupRestoreManager
         .applyPendingRestore(Settings.shared)
     val settings = Settings.shared
+    PlaybackNetworkStateStore.setOfflineMode(settings.offlineMode)
     desktopRenderApiOverride(
         choice = settings.desktopRenderBackend,
         osName = OsUtil.name,
@@ -1375,6 +1394,7 @@ private fun runDesktopApp(args: Array<String>) {
             applicationScope.launch(Dispatchers.Default) { DesktopDeviceConnect.manager.restoreIfEnabled(Unit) }
         }
 
+        applicationScope.launch(Dispatchers.IO) { cancelCallsInOfflineMode() }
         backendReady = true
         if (ComposeTrayManager.isHiddenAtStart) startup.frameDrawn(backendReady = true)
         startup.appFrame.await()
@@ -1428,7 +1448,12 @@ private fun runDesktopApp(args: Array<String>) {
         // Integrations live outside the main window so they also run while a --minimized launch keeps it hidden.
         val playbackController = remember(backendReady) { if (backendReady) DesktopPlaybackController(AppState.scope) else null }
         if (playbackController != null) {
-            RemoteApiHost(remember { GlobalContext.get().get<MusicDatabase>() }, playbackController)
+            RemoteApiHost(
+                remember { GlobalContext.get().get<MusicDatabase>() },
+                playbackController,
+                DesktopApiDownloads,
+                remember { GlobalContext.get().get<LyricsRepository>() },
+            )
             // Windows hosts the token WebView in its own native window, so it needs no Compose window.
             if (OsUtil.isWindows) DesktopPageBoundTokenHost(GlobalContext.get().get<DesktopPageBoundTokenRuntime>())
         }

@@ -43,6 +43,7 @@ import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
 import com.metrolist.shared.model.toSongItem
+import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.state.GlobalYouTubeRepository
 import com.metrolist.shared.ui.menu.contextMenuAnchor
 import com.metrolist.shared.ui.menu.rememberCursorContextMenuState
@@ -127,7 +128,8 @@ fun SearchResultsList(
                         GlobalYouTubeRepository.instance
                             .startArtistRadio(
                                 item.id,
-                            ).takeIf { it.isNotEmpty() }
+                            ).fromPlaylist(id = null, title = item.title)
+                            .takeIf { it.isNotEmpty() }
                             ?.let {
                                 PlayerState.playTrack(it.first(), it)
                             }

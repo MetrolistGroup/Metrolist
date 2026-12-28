@@ -10,13 +10,17 @@ import com.metrolist.shared.generated.resources.playback_error_explicit_signed_i
 import com.metrolist.shared.generated.resources.playback_error_network
 import com.metrolist.shared.generated.resources.playback_error_no_music_video
 import com.metrolist.shared.generated.resources.playback_error_no_playable_stream
+import com.metrolist.shared.generated.resources.playback_error_offline_mode
 import com.metrolist.shared.generated.resources.playback_error_sabr_attestation
 import com.metrolist.shared.generated.resources.playback_error_track_unavailable
 import com.metrolist.shared.generated.resources.playback_error_unknown
 import com.metrolist.shared.generated.resources.playback_error_unknown_resolution
+import com.metrolist.shared.generated.resources.playback_error_youtube_blocked
+import com.metrolist.shared.generated.resources.playback_error_youtube_server
 import org.jetbrains.compose.resources.StringResource
 
 fun Throwable.playbackErrorResource(signedIn: Boolean): StringResource {
+    if (PlaybackNetworkStateStore.blocked.value) return Res.string.playback_error_offline_mode
     if (findSabrProtocolException()?.kind == SabrFailureKind.ATTESTATION_REQUIRED) return Res.string.playback_error_sabr_attestation
     val failure =
         generateSequence(this) { it.cause?.takeUnless { cause -> cause === it } }
@@ -44,7 +48,11 @@ fun Throwable.playbackErrorResource(signedIn: Boolean): StringResource {
         }
 
         StreamResolveException.Reason.NETWORK -> {
-            Res.string.playback_error_network
+            when {
+                failure.cause is YouTubeRefusedNetworkException -> Res.string.playback_error_youtube_blocked
+                failure.innerTubeFailure() != null -> Res.string.playback_error_youtube_server
+                else -> Res.string.playback_error_network
+            }
         }
 
         StreamResolveException.Reason.UNKNOWN -> {

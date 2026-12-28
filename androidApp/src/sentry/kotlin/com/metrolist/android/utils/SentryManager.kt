@@ -15,6 +15,7 @@ import com.metrolist.shared.utils.isCrashReportingAvailable
 import com.metrolist.shared.utils.sanitizeBreadcrumb
 import com.metrolist.shared.utils.sanitizeSentryEvent
 import com.metrolist.shared.utils.sendPlaybackClientStats
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import io.sentry.Sentry
 import io.sentry.SentryOptions
 import io.sentry.android.core.SentryAndroid
@@ -68,11 +69,12 @@ object SentryManager {
 
     private fun initializeSdk() {
         SentryAndroid.init(application) { options ->
-            options.dsn = "https://fe4474514a54a507252b26c60e229016@o4511744603193344.ingest.de.sentry.io/4511744608436304"
+            options.dsn = BuildConfig.SENTRY_DSN
             options.release = androidSentryRelease(BuildConfig.APP_VERSION)
             options.sampleRate = 1.0
             options.tracesSampleRate = 0.0
             options.isDebug = false
+            options.setTransportGate { PlaybackNetworkStateStore.current.connected }
             options.environment = "production"
             options.isAttachServerName = false
             options.isEnableUncaughtExceptionHandler = true
@@ -94,8 +96,11 @@ object SentryManager {
                     sanitizeBreadcrumb(breadcrumb)
                 }
             options.beforeSend =
-                SentryOptions.BeforeSendCallback { event, _ ->
-                    event.takeUnless { !consented || it.getTag("playback.recovered") == "true" }?.let(::sanitizeSentryEvent)
+                SentryOptions.BeforeSendCallback { event, hint ->
+                    event
+                        .takeUnless { !consented || it.getTag("playback.recovered") == "true" }
+                        ?.let(::sanitizeSentryEvent)
+                        ?.also { tagAnrReason(application, it, hint) }
                 }
         }
     }

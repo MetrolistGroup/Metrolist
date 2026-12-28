@@ -8,6 +8,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import com.metrolist.shared.api.podcastLoadErrorMessage
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.saved_to_library
@@ -60,7 +61,7 @@ internal fun rememberPodcastSearchActions(podcast: PodcastItem): PodcastSearchAc
                         throw cancelled
                     } catch (failure: Exception) {
                         Logger.w("Search", "Podcast playback loading failed", failure)
-                        snackbar.showSnackbar(getString(Res.string.unable_to_load_podcast))
+                        snackbar.showSnackbar(getString(failure.podcastLoadErrorMessage))
                     } finally {
                         isLoading = false
                     }

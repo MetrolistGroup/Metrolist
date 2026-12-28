@@ -49,6 +49,10 @@ interface PlayerPlatform {
     @Composable
     fun rememberCastDialogLauncher(onShowCastDialog: () -> Unit): () -> Unit
 
+    /** Whether hiding the system bars removes them, so the immersive player may lay out as if they were gone. */
+    @Composable
+    fun canHideSystemBars(): Boolean = false
+
     @Composable
     fun PlayerWindowEffects(
         hideSystemBars: Boolean,
@@ -74,6 +78,7 @@ interface PlayerPlatform {
         cacheKey: String?,
         videoBytes: ByteArray?,
         clips: List<YouTubeCanvasClip>,
+        cropLetterbox: Boolean,
         playing: Boolean,
         onError: (() -> Unit)?,
         onReadyChanged: ((Boolean) -> Unit)?,
@@ -101,6 +106,10 @@ interface PlayerPlatform {
 
     @Composable
     fun lyricsShareAction(viewModel: PlayerViewModel): ((String) -> Unit)? = null
+
+    /** The returned function opens the file picker. [onPicked] gets null for a file that cannot be read, and no call on cancel. */
+    @Composable
+    fun rememberLyricsFilePicker(onPicked: (ByteArray?) -> Unit): () -> Unit
 
     @Composable
     fun LyricsMenu(
@@ -166,6 +175,7 @@ internal fun AnimatedCoverVideo(
     cacheKey: String? = null,
     videoBytes: ByteArray? = null,
     clips: List<YouTubeCanvasClip> = emptyList(),
+    cropLetterbox: Boolean = false,
     playing: Boolean = true,
     onError: (() -> Unit)? = null,
     onReadyChanged: ((Boolean) -> Unit)? = null,
@@ -178,6 +188,7 @@ internal fun AnimatedCoverVideo(
         cacheKey = cacheKey,
         videoBytes = videoBytes,
         clips = clips,
+        cropLetterbox = cropLetterbox,
         playing = playing && LocalPlayerContentActive.current,
         onError = onError,
         onReadyChanged = onReadyChanged,

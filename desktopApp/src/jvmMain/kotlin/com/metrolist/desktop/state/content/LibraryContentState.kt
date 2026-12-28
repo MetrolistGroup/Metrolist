@@ -9,6 +9,7 @@ import com.metrolist.desktop.storage.DownloadState
 import com.metrolist.shared.db.MusicDatabase
 import com.metrolist.shared.db.entities.PlaylistEntity
 import com.metrolist.shared.model.AlbumItem
+import com.metrolist.shared.model.ArtistItem
 import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.YTItem
@@ -49,6 +50,8 @@ object LibraryContentState {
         private set
     var libraryAlbums by mutableStateOf<List<AlbumItem>>(emptyList())
         private set
+    var libraryArtists by mutableStateOf<List<ArtistItem>>(emptyList())
+        private set
     var downloadedSongs by mutableStateOf<List<SongItem>>(emptyList())
         private set
     var downloadedAlbums by mutableStateOf<List<AlbumItem>>(emptyList())
@@ -67,6 +70,7 @@ object LibraryContentState {
             libraryViewModel.uiState.collect { state ->
                 libraryItems = state.items
                 libraryAlbums = state.albums
+                libraryArtists = state.artists
                 downloadedSongs = state.downloadedSongs
                 downloadedAlbums = state.downloadedAlbums
                 downloadedCollectionSongIds = state.downloadedCollectionSongIds

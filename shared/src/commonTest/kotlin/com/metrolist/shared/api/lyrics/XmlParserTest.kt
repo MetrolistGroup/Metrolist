@@ -3,13 +3,13 @@ package com.metrolist.shared.api.lyrics
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
-import kotlin.test.assertTrue
+import kotlin.test.assertFalse
 
 class XmlParserTest {
     @Test
     fun commentsCannotHideNestingFromParserLimits() {
         val xml = "<a><!-- ></a> -->".repeat(2000) + "<!-- ><a> --></a>".repeat(2000)
-        assertTrue(isTtmlWithinLimits(xml))
+        assertFalse(isTtmlWithinLimits(xml))
         assertFailsWith<IllegalArgumentException> { parseXml(xml) }
         assertEquals("", parseTtmlToMlx(xml, "Title", "Artist", "test"))
     }

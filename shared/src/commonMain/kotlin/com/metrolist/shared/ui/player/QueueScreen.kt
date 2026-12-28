@@ -8,7 +8,6 @@
 package com.metrolist.shared.ui.player
 
 import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.expandHorizontally
@@ -34,12 +33,10 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
-import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -172,6 +169,7 @@ import com.metrolist.shared.ui.components.ContainedLoadingIndicator
 import com.metrolist.shared.ui.components.LocalPlayerAppColorScheme
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.ReorderMenu
+import com.metrolist.shared.ui.components.SwipeActionBackground
 import com.metrolist.shared.ui.components.aiLabeledIds
 import com.metrolist.shared.ui.components.animateCurrentSongColors
 import com.metrolist.shared.ui.components.animatedCurrentSongArtworkShape
@@ -194,6 +192,7 @@ import com.metrolist.shared.ui.tv.TvReorderScrollTarget
 import com.metrolist.shared.ui.tv.tvFocusHighlight
 import com.metrolist.shared.ui.tv.tvRowActions
 import com.metrolist.shared.ui.utils.DragScrollableColumn
+import com.metrolist.shared.ui.utils.derivedInset
 import com.metrolist.shared.ui.utils.queueVerticalBlur
 import com.metrolist.shared.ui.utils.turn
 import com.metrolist.shared.utils.Logger
@@ -465,7 +464,8 @@ fun QueueScreen(
     }
     val canControlPlayback = state.canControlPlayback && !isListenTogetherGuest
     val showReorderHandleSpace = !isTv && isUnlocked && canControlPlayback
-    val navigationBarBottomPadding = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+    val systemBars = playerSystemBars()
+    val navigationBarBottomPadding = derivedInset(systemBars) { systemBars.getBottom(this).toDp() }
     val allTracks = remember(state.tracks, state.suggestedTracks) { state.tracks + state.suggestedTracks }
     val queueSelectionActions =
         if (hasSelection) {
@@ -1369,52 +1369,15 @@ private fun QueueTrackSwipeToDismissBox(
                         SwipeToDismissBoxValue.EndToStart -> Alignment.CenterEnd
                         SwipeToDismissBoxValue.Settled -> Alignment.Center
                     }
-                val backgroundColor by animateColorAsState(
-                    targetValue =
-                        if (isThresholdReached) {
-                            MaterialTheme.colorScheme.errorContainer
-                        } else {
-                            MaterialTheme.colorScheme.errorContainer.copy(alpha = 0.5f)
-                        },
-                    animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                    label = "swipeBackgroundColor",
+                SwipeActionBackground(
+                    icon = MetrolistIcons.Outlined.Delete,
+                    contentDescription = stringResource(Res.string.delete),
+                    alignment = alignment,
+                    isThresholdReached = isThresholdReached,
+                    containerColor = MaterialTheme.colorScheme.errorContainer,
+                    contentColor = MaterialTheme.colorScheme.onErrorContainer,
+                    modifier = Modifier.fillMaxSize(),
                 )
-                val iconColor by animateColorAsState(
-                    targetValue =
-                        if (isThresholdReached) {
-                            MaterialTheme.colorScheme.onErrorContainer
-                        } else {
-                            MaterialTheme.colorScheme.onErrorContainer.copy(alpha = 0.7f)
-                        },
-                    animationSpec = MaterialTheme.motionScheme.defaultEffectsSpec(),
-                    label = "swipeIconColor",
-                )
-                val iconScaleState =
-                    animateFloatAsState(
-                        targetValue = if (isThresholdReached) 1.2f else 0.9f,
-                        animationSpec = MaterialTheme.motionScheme.defaultSpatialSpec(),
-                        label = "swipeIconScale",
-                    )
-                Box(
-                    modifier =
-                        Modifier
-                            .fillMaxSize()
-                            .background(backgroundColor)
-                            .padding(horizontal = 20.dp),
-                    contentAlignment = alignment,
-                ) {
-                    Icon(
-                        imageVector = MetrolistIcons.Outlined.Delete,
-                        contentDescription = stringResource(Res.string.delete),
-                        tint = iconColor,
-                        modifier =
-                            Modifier.graphicsLayer {
-                                val scale = iconScaleState.value
-                                scaleX = scale
-                                scaleY = scale
-                            },
-                    )
-                }
             }
         },
         enableDismissFromStartToEnd = enableStartToEnd,

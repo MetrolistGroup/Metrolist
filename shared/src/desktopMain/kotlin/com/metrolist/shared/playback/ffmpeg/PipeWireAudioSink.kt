@@ -53,6 +53,22 @@ internal interface PipeWireLibrary : Library {
         wait: Int,
     )
 
+    fun pw_context_new(
+        loop: Pointer,
+        props: Pointer?,
+        userDataSize: NativeLong,
+    ): Pointer?
+
+    fun pw_context_connect(
+        context: Pointer,
+        props: Pointer?,
+        userDataSize: NativeLong,
+    ): Pointer?
+
+    fun pw_context_destroy(context: Pointer)
+
+    fun pw_core_disconnect(core: Pointer): Int
+
     fun pw_properties_new_string(properties: String): Pointer?
 
     fun pw_properties_set(
@@ -106,14 +122,17 @@ internal interface PipeWireLibrary : Library {
     fun pw_stream_destroy(stream: Pointer)
 }
 
-private object PipeWireRuntime {
+internal object PipeWireRuntime {
     val library: PipeWireLibrary by lazy {
-        Native.load("libpipewire-0.3.so.0", PipeWireLibrary::class.java).also {
+        Native.load("libpipewire-0.3.so.0", PipeWireLibrary::class.java).also { it.pw_init(null, null) }
+    }
+
+    val playbackLibrary: PipeWireLibrary by lazy {
+        library.also {
             // Older versions do not refresh EARLY_PROCESS requests when RT_PROCESS buffers are recycled.
             if (it.pw_check_library_version(1, 2, 7) == 0.toByte()) {
                 throw LineUnavailableException("PipeWire 1.2.7 or newer is required")
             }
-            it.pw_init(null, null)
         }
     }
 }
@@ -140,7 +159,7 @@ internal class PipeWireAudioSink(
     requestedBufferSize: Int,
     target: String?,
 ) : AudioSink {
-    private val api = PipeWireRuntime.library
+    private val api = PipeWireRuntime.playbackLibrary
     private val frameSize = format.frameSize
     override val bufferSize = requestedBufferSize / frameSize * frameSize
 

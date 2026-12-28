@@ -38,6 +38,8 @@ import com.metrolist.shared.model.isVideoType
 import com.metrolist.shared.model.matchesSongQuery
 import com.metrolist.shared.playback.MusicQueueEntry
 import com.metrolist.shared.playback.fromPlaylist
+import com.metrolist.shared.playback.queuePlaylist
+import com.metrolist.shared.playback.spreadShuffled
 import com.metrolist.shared.settings.ArtistNameAliases
 import com.metrolist.shared.settings.AutomotiveAutoPlaylist
 import com.metrolist.shared.settings.AutomotivePinnedPlaylist
@@ -97,6 +99,8 @@ internal object AutomotiveMediaIds {
     const val YOUTUBE_PLAYLISTS = "auto:youtube-playlists"
     const val PODCASTS = "auto:podcasts"
     const val PINNED_PLAYLISTS = "auto:pinned-playlists"
+
+    val autoPlaylists = setOf(LIKED, DOWNLOADS, TOP, CACHED, UPLOADED, PODCASTS)
 
     private const val SHUFFLE_SUFFIX = "/__shuffle__"
 
@@ -246,6 +250,9 @@ internal data class AutomotivePinnedPlaylistQueue(
     val remotePlaylistId: String?,
     val playlistPage: PlaylistPage? = null,
 )
+
+internal fun List<SongItem>.withPlaylistTitle(title: String?): List<SongItem> =
+    if (title.isNullOrBlank()) this else map { it.fromPlaylist(queuePlaylist(it.queuePlaylist?.id, title)) }
 
 internal data class AutomotiveVoiceQueue(
     val songs: List<SongItem>,
@@ -856,16 +863,22 @@ internal class AutomotiveMediaLibrary(
     }
 
     // Names a queue started from a browsed folder after that folder, as the app does for a collection it plays.
-    fun queueTitle(mediaItem: MediaItem): String? {
-        val parent =
-            AutomotiveMediaIds.shuffleParent(mediaItem.mediaId)
-                ?: AutomotiveMediaIds
-                    .browseSong(mediaItem.mediaId)
-                    ?.parentId
-                    ?.takeUnless { it.startsWith("auto:search:") }
-                ?: return null
-        return folderTitles[parent]
-    }
+    fun queueTitle(mediaItem: MediaItem): String? = queueFolder(mediaItem)?.let { folderTitles[it] }
+
+    /** The [queueTitle] when the folder is a playlist rather than an album, an artist or a browse section. */
+    fun playlistTitle(mediaItem: MediaItem): String? =
+        queueFolder(mediaItem)
+            ?.takeIf {
+                it in AutomotiveMediaIds.autoPlaylists || AutomotiveMediaIds.localPlaylistId(it) != null ||
+                    AutomotiveMediaIds.youtubePlaylistId(it) != null
+            }?.let { folderTitles[it] }
+
+    private fun queueFolder(mediaItem: MediaItem): String? =
+        AutomotiveMediaIds.shuffleParent(mediaItem.mediaId)
+            ?: AutomotiveMediaIds
+                .browseSong(mediaItem.mediaId)
+                ?.parentId
+                ?.takeUnless { it.startsWith("auto:search:") }
 
     suspend fun search(
         query: String,
@@ -1168,7 +1181,7 @@ internal class AutomotiveMediaLibrary(
                 .first()
                 .map { it.toSongItem() }
                 .let(::filterSongs)
-                .shuffled()
+                .spreadShuffled()
                 .let(::AutomotiveVoiceQueue)
         }
         if (request.focus == VoiceSearchFocus.ANY || request.focus == VoiceSearchFocus.PLAYLIST) {
@@ -1188,7 +1201,8 @@ internal class AutomotiveMediaLibrary(
                     PlaylistItem(type.id, title, null)
                 }
             request.bestMatch(collections)?.let { collection ->
-                val songs = autoPlaylistSongs(checkNotNull(AutomotiveAutoPlaylist.fromId(collection.id)))
+                val songs =
+                    autoPlaylistSongs(checkNotNull(AutomotiveAutoPlaylist.fromId(collection.id))).withPlaylistTitle(collection.title)
                 if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs)
             }
             val playlists = database.dao().playlistsByNameAsc().first()
@@ -1202,7 +1216,7 @@ internal class AutomotiveMediaLibrary(
             val local = playlists.firstOrNull { it.id == match?.id }
             if (local != null) {
                 if (!local.playlist.isLocal && local.playlist.browseId != null) {
-                    val queue = remoteVoicePlaylist(local.playlist.browseId!!)
+                    val queue = remoteVoicePlaylist(local.playlist.browseId!!, match?.title)
                     if (queue.songs.isNotEmpty()) return queue
                 }
                 val songs =
@@ -1216,7 +1230,7 @@ internal class AutomotiveMediaLibrary(
                     } else {
                         emptyList()
                     }.let(::filterSongs)
-                if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs.fromPlaylist(local.id))
+                if (songs.isNotEmpty()) return AutomotiveVoiceQueue(songs.fromPlaylist(local.id, match?.title))
             }
         }
         var voiceSongs: List<SongItem> = emptyList()
@@ -1507,7 +1521,7 @@ internal class AutomotiveMediaLibrary(
             }
 
             is PlaylistItem -> {
-                return remoteVoicePlaylist(match.id)
+                return remoteVoicePlaylist(match.id, match.title)
             }
 
             else -> {
@@ -1581,10 +1595,13 @@ internal class AutomotiveMediaLibrary(
             }
         }
 
-    private suspend fun remoteVoicePlaylist(id: String): AutomotiveVoiceQueue {
-        if (!isNetworkConnected()) return AutomotiveVoiceQueue(playlistSongs(id, null).let(::filterSongs))
+    private suspend fun remoteVoicePlaylist(
+        id: String,
+        title: String?,
+    ): AutomotiveVoiceQueue {
+        if (!isNetworkConnected()) return AutomotiveVoiceQueue(playlistSongs(id, null).let(::filterSongs).withPlaylistTitle(title))
         val page = repository.getPlaylistPages(id, applyContentFilters = false).first { filterSongs(it.songs).isNotEmpty() || !it.hasMore }
-        return AutomotiveVoiceQueue(filterSongs(page.songs).fromPlaylist(id), page)
+        return AutomotiveVoiceQueue(filterSongs(page.songs).fromPlaylist(id, title), page)
     }
 
     suspend fun resolvePinnedPlaylist(mediaItem: MediaItem): AutomotivePinnedPlaylistQueue? {
@@ -1634,9 +1651,10 @@ internal class AutomotiveMediaLibrary(
                     null
                 }
             }
+        val title = pinnedPlaylistTitle(pinned)
         return AutomotivePinnedPlaylistQueue(
-            title = pinnedPlaylistTitle(pinned),
-            songs = songs,
+            title = title,
+            songs = songs.withPlaylistTitle(title),
             shuffle = shuffle,
             remotePlaylistId = remoteId,
             playlistPage =
@@ -1652,7 +1670,7 @@ internal class AutomotiveMediaLibrary(
         resolvePinnedPlaylist(mediaItem)?.let { pinned ->
             var page = pinned.playlistPage
             while (page?.hasMore == true) page = repository.continuePlaylistPage(page, applyContentFilters = false)
-            page?.songs?.let(::filterSongs)?.fromPlaylist(pinned.remotePlaylistId) ?: pinned.songs
+            page?.songs?.let(::filterSongs)?.fromPlaylist(pinned.remotePlaylistId, pinned.title) ?: pinned.songs
         } ?: listOfNotNull(resolveSong(mediaItem))
 
     fun playableItem(song: SongItem): MediaItem = song(song)
@@ -1849,7 +1867,7 @@ internal class AutomotiveMediaLibrary(
                 .playlistSongs(playlistId)
                 .first()
                 .map { it.song.toSongItem() }
-        if (remoteId == null || !isNetworkConnected()) return stored.fromPlaylist(remoteId ?: playlistId)
+        if (remoteId == null || !isNetworkConnected()) return stored.fromPlaylist(remoteId ?: playlistId, title = null)
         return try {
             loadRemotePlaylistSongs(remoteId, requiredCount, refresh)
         } catch (error: CancellationException) {
@@ -1861,7 +1879,7 @@ internal class AutomotiveMediaLibrary(
                 ?.toList()
                 .orEmpty()
                 .ifEmpty { stored }
-        }.fromPlaylist(remoteId)
+        }.fromPlaylist(remoteId, title = null)
     }
 
     private suspend fun autoPlaylistSongs(type: AutomotiveAutoPlaylist): List<SongItem> =
@@ -1991,7 +2009,7 @@ internal class AutomotiveMediaLibrary(
         ) {
             storedPlaylistSongs(stored.id, requiredCount, refresh)
         } else {
-            loadRemotePlaylistSongs(playlistId, requiredCount, refresh).fromPlaylist(playlistId)
+            loadRemotePlaylistSongs(playlistId, requiredCount, refresh).fromPlaylist(playlistId, title = null)
         }
     }
 
@@ -2297,7 +2315,7 @@ internal class AutomotiveMediaLibrary(
             ).build()
             .also { item ->
                 // A later standalone request can reuse this song ID outside the playlist.
-                val cached = if (song.queuePlaylistId == null) item else item.buildUpon().setTag(song.copy(queuePlaylistId = null)).build()
+                val cached = if (song.queuePlaylist == null) item else item.buildUpon().setTag(song.copy(queuePlaylist = null)).build()
                 cacheMediaItem(cached)
             }
     }

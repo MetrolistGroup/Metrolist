@@ -2,6 +2,8 @@
 
 package com.metrolist.shared.ui.components.lyrics
 
+import androidx.compose.foundation.gestures.Orientation
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -12,9 +14,12 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.input.OutputTransformation
+import androidx.compose.foundation.text.input.TextFieldLineLimits
 import androidx.compose.foundation.text.input.TextFieldState
+import androidx.compose.foundation.text.input.clearText
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.BottomAppBar
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -22,6 +27,7 @@ import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -61,16 +67,22 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleEventObserver
 import androidx.lifecycle.compose.LocalLifecycleOwner
 import com.metrolist.shared.api.lyrics.LyricsEditor
+import com.metrolist.shared.api.lyrics.LyricsEditorSnapshot
+import com.metrolist.shared.api.lyrics.parseLyricsFile
+import com.metrolist.shared.api.lyrics.parseLyricsImport
 import com.metrolist.shared.generated.resources.Res
+import com.metrolist.shared.generated.resources.action_import
 import com.metrolist.shared.generated.resources.back
 import com.metrolist.shared.generated.resources.cancel
 import com.metrolist.shared.generated.resources.copy
 import com.metrolist.shared.generated.resources.delete
+import com.metrolist.shared.generated.resources.import_action_choose_file
 import com.metrolist.shared.generated.resources.lyrics_editor_delete_line
 import com.metrolist.shared.generated.resources.lyrics_editor_earlier
 import com.metrolist.shared.generated.resources.lyrics_editor_export
 import com.metrolist.shared.generated.resources.lyrics_editor_import
 import com.metrolist.shared.generated.resources.lyrics_editor_import_error
+import com.metrolist.shared.generated.resources.lyrics_editor_import_paste
 import com.metrolist.shared.generated.resources.lyrics_editor_invalid_timestamp
 import com.metrolist.shared.generated.resources.lyrics_editor_later
 import com.metrolist.shared.generated.resources.lyrics_editor_limit_error
@@ -94,14 +106,21 @@ import com.metrolist.shared.ui.components.PopupVisibility
 import com.metrolist.shared.ui.icons.MetrolistIcons
 import com.metrolist.shared.ui.playback.LocalPlaybackController
 import com.metrolist.shared.ui.utils.setText
+import com.metrolist.shared.ui.utils.smoothWheelScroll
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 import org.jetbrains.compose.resources.stringResource
 import org.koin.mp.KoinPlatform
 
+private class PickedLyricsFile(
+    val bytes: ByteArray?,
+)
+
+/** [rememberFilePicker] reports a file it cannot read as null, and nothing when the user cancels. */
 @Composable
 fun LyricsEditorScreen(
     songId: String,
@@ -109,6 +128,7 @@ fun LyricsEditorScreen(
     rawLyrics: String,
     onChanged: () -> Unit,
     onDismiss: () -> Unit,
+    rememberFilePicker: @Composable (onPicked: (ByteArray?) -> Unit) -> () -> Unit,
 ) {
     val repository = remember { KoinPlatform.getKoin().get<LyricsRepository>() }
     val scope = remember(songId) { CoroutineScope(SupervisorJob() + Dispatchers.Main) }
@@ -122,9 +142,9 @@ fun LyricsEditorScreen(
     var importing by remember { mutableStateOf(false) }
     var exporting by remember { mutableStateOf(false) }
     var reverting by remember { mutableStateOf(false) }
+    var pickedFile by remember { mutableStateOf<PickedLyricsFile?>(null) }
     val importText = remember { TextFieldState() }
-    var rejectedImportText by remember { mutableStateOf<String?>(null) }
-    val importError = rejectedImportText != null
+    var importError by remember { mutableStateOf(false) }
     val textState = remember(songId) { LyricsEditorTextState(editor) }
     val textFieldState = textState.field
     val failed by autosave.failed.collectAsState()
@@ -133,9 +153,7 @@ fun LyricsEditorScreen(
     val lifecycle = LocalLifecycleOwner.current.lifecycle
 
     LaunchedEffect(importText) {
-        snapshotFlow { importText.text.toString() }.collect {
-            if (importText.text.toString() != rejectedImportText) rejectedImportText = null
-        }
+        snapshotFlow { importText.text.toString() }.collect { importError = false }
     }
 
     fun syncInput() {
@@ -177,6 +195,36 @@ fun LyricsEditorScreen(
         textState.resetInput()
         revision++
         if (before.text != editor.current.text || before.document != editor.current.document) autosave.changed(editor.current)
+    }
+
+    fun importLyrics(parse: () -> LyricsEditorSnapshot?) {
+        if (busy) return
+        busy = true
+        importError = false
+        scope.launch {
+            val imported = withContext(Dispatchers.Default) { parse() }
+            if (imported == null) {
+                importError = true
+            } else {
+                update { editor.import(imported) }
+                importing = false
+                importText.clearText()
+            }
+            busy = false
+        }
+    }
+    val pickFile =
+        rememberFilePicker { bytes ->
+            // The picker can return before the editor has loaded the draft it is about to replace.
+            pickedFile = PickedLyricsFile(bytes)
+        }
+    LaunchedEffect(pickedFile, ready) {
+        val file = pickedFile
+        if (file != null && ready) {
+            pickedFile = null
+            // A slow file can arrive after the user cancelled the import.
+            if (importing) importLyrics { file.bytes?.let(::parseLyricsFile) }
+        }
     }
 
     fun close() {
@@ -305,7 +353,7 @@ fun LyricsEditorScreen(
                             }, enabled = current.isValid, onClick = {
                                 more =
                                     false
-                                ; update { editor.shift(-500, all = true) }
+                                update { editor.shift(-500, all = true) }
                             })
                             DropdownMenuItem(text = {
                                 Text(
@@ -314,7 +362,7 @@ fun LyricsEditorScreen(
                             }, enabled = current.isValid, onClick = {
                                 more =
                                     false
-                                ; update { editor.shift(500, all = true) }
+                                update { editor.shift(500, all = true) }
                             })
                             DropdownMenuItem(text = { Text(stringResource(Res.string.lyrics_editor_sync)) }, onClick = {
                                 more = false
@@ -332,13 +380,13 @@ fun LyricsEditorScreen(
                             }, enabled = current.isValid, onClick = {
                                 more =
                                     false
-                                ; syncInput()
+                                syncInput()
                                 exporting = true
                             })
                             DropdownMenuItem(text = { Text(stringResource(Res.string.lyrics_editor_import)) }, onClick = {
                                 more = false
-                                importing =
-                                    true
+                                importError = false
+                                importing = true
                             })
                         }
                     }
@@ -368,6 +416,7 @@ fun LyricsEditorScreen(
                         )
                     }
                     if (invalidMessage != null) Text(invalidMessage, color = errorColor, modifier = Modifier.padding(horizontal = 16.dp))
+                    val editorScroll = rememberScrollState()
                     BasicTextField(
                         state = textFieldState,
                         enabled = !busy,
@@ -378,7 +427,12 @@ fun LyricsEditorScreen(
                             ),
                         cursorBrush = SolidColor(MaterialTheme.colorScheme.primary),
                         outputTransformation = outputTransformation,
-                        modifier = Modifier.fillMaxSize().padding(horizontal = 16.dp).verticalScroll(rememberScrollState()),
+                        modifier =
+                            Modifier
+                                .fillMaxSize()
+                                .padding(horizontal = 16.dp)
+                                .smoothWheelScroll(editorScroll, Orientation.Vertical)
+                                .verticalScroll(editorScroll),
                     )
                 }
             }
@@ -386,35 +440,34 @@ fun LyricsEditorScreen(
     }
     PopupVisibility(visible = importing) {
         AlertDialog(
-            onDismissRequest = { importing = false },
+            onDismissRequest = { if (!busy) importing = false },
             title = { Text(stringResource(Res.string.lyrics_editor_import)) },
             text = {
-                Column {
-                    OutlinedTextField(state = importText, modifier = Modifier.fillMaxWidth(), isError = importError)
+                Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+                    OutlinedButton(
+                        onClick = pickFile,
+                        enabled = !busy,
+                        shapes = ButtonDefaults.shapes(),
+                        modifier = Modifier.fillMaxWidth(),
+                    ) { Text(stringResource(Res.string.import_action_choose_file)) }
+                    OutlinedTextField(
+                        state = importText,
+                        enabled = !busy,
+                        label = { Text(stringResource(Res.string.lyrics_editor_import_paste)) },
+                        lineLimits = TextFieldLineLimits.MultiLine(minHeightInLines = 3, maxHeightInLines = 8),
+                        modifier = Modifier.fillMaxWidth(),
+                        isError = importError,
+                    )
                     if (importError) Text(stringResource(Res.string.lyrics_editor_import_error), color = errorColor)
                 }
             },
             confirmButton = {
-                TextButton(enabled = importText.text.isNotBlank(), onClick = {
-                    syncInput()
-                    val before = editor.current
+                TextButton(enabled = !busy && importText.text.isNotBlank(), onClick = {
                     val submitted = importText.text.toString()
-                    if (editor.import(submitted)) {
-                        rejectedImportText = null
-                        textState.resetInput()
-                        revision++
-                        if (before.text != editor.current.text ||
-                            before.document != editor.current.document
-                        ) {
-                            autosave.changed(editor.current)
-                        }
-                        importing = false
-                    } else {
-                        rejectedImportText = submitted
-                    }
-                }) { Text(stringResource(Res.string.lyrics_editor_import)) }
+                    importLyrics { parseLyricsImport(submitted) }
+                }) { Text(stringResource(Res.string.action_import)) }
             },
-            dismissButton = { TextButton(onClick = { importing = false }) { Text(stringResource(Res.string.cancel)) } },
+            dismissButton = { TextButton(enabled = !busy, onClick = { importing = false }) { Text(stringResource(Res.string.cancel)) } },
         )
     }
     PopupVisibility(visible = exporting) {

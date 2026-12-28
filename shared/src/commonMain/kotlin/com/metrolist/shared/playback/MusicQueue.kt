@@ -6,7 +6,6 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.Transient
-import kotlin.random.Random
 
 data class MusicQueueEntry(
     val key: Long,
@@ -23,6 +22,13 @@ data class MusicQueueState(
         val song = entries.getOrNull(index)?.song ?: return null
         if (index <= currentIndex || !song.queueSourceTitle.isRecommendedQueueSource()) return null
         return song.asManuallyAddedQueueItem()
+    }
+
+    fun addToQueueIndex(beforeUpcoming: Boolean): Int {
+        val songs = entries.map { it.song }
+        if (beforeUpcoming && currentIndex in songs.indices) return songs.queuedSongsEnd(currentIndex)
+        return songs.indices.firstOrNull { it > currentIndex && songs[it].queueSourceTitle.isRecommendationGeneratedQueueSource() }
+            ?: songs.size
     }
 }
 
@@ -193,10 +199,11 @@ class MusicQueue {
         originalEntries = originalEntries + entries
         displayedEntries =
             if (isShuffled) {
-                // Inserting each song at a random upcoming position keeps later pages mixed with the loaded ones.
+                // Inserting each song behind the queued songs keeps later pages mixed with the loaded ones.
+                val firstUpcoming = _items.value.queuedSongsEnd(_currentIndex.value)
+                val lastExplicit = _items.value.indexOfLast { !it.queueSourceTitle.isRecommendationGeneratedQueueSource() }
                 displayedEntries.toMutableList().apply {
-                    val firstUpcoming = (_currentIndex.value + 1).coerceIn(0, size)
-                    entries.forEach { add(Random.nextInt(firstUpcoming, size + 1), it) }
+                    insertSpread(entries, firstUpcoming..maxOf(firstUpcoming, lastExplicit + 1)) { it.song }
                 }
             } else {
                 displayedEntries + entries
@@ -221,6 +228,9 @@ class MusicQueue {
         val newSongs = if (preventDuplicates) playableSongs.distinctBy { it.id }.filterNot { it.id == currentId } else playableSongs
         if (newSongs.isEmpty()) return
         val entries = newSongs.map { Entry(nextEntryKey++, it) }
+        if (isShuffled && insertAt < displayedEntries.size && insertAt == _items.value.queuedSongsEnd(_currentIndex.value)) {
+            keepQueuedSongsTogether(insertAt)
+        }
         val originalInsertAt =
             if (!isShuffled) {
                 insertAt
@@ -455,18 +465,43 @@ class MusicQueue {
                 listOfNotNull(displayedEntries.getOrNull(_currentIndex.value))
             }
         val retained = prefix.toSet()
-        val upcoming = originalEntries.filterNot { it in retained }
+        val remaining = originalEntries.filterNot { it in retained }
+        val queued = queuedAhead(remaining)
+        val (first, upcoming) = remaining.partition { it in queued }
         isShuffled = !isShuffled
         displayedEntries =
-            prefix +
             if (isShuffled) {
                 val (recommendations, explicit) = upcoming.partition { it.song.queueSourceTitle.isRecommendationGeneratedQueueSource() }
-                explicit.shuffled() + recommendations
+                val shuffledFirst = first.spreadShuffled(after = prefix.lastOrNull()?.song) { it.song }
+                val beforeExplicit = shuffledFirst.lastOrNull() ?: prefix.lastOrNull()
+                prefix + shuffledFirst + explicit.spreadShuffled(after = beforeExplicit?.song) { it.song } + recommendations
             } else {
-                upcoming
+                prefix + first + upcoming
             }
         if (!isShuffled) originalEntries = displayedEntries
         publishItems(prefix.lastIndex)
+    }
+
+    /** Moves the songs queued before [end] behind the current one in the unshuffled order, so new additions keep their place with them. */
+    private fun keepQueuedSongsTogether(end: Int) {
+        val current = displayedEntries.getOrNull(_currentIndex.value) ?: return
+        val queued = displayedEntries.subList(_currentIndex.value + 1, end).toSet()
+        val (group, others) = originalEntries.partition { it in queued }
+        originalEntries = others.toMutableList().apply { addAll(indexOf(current) + 1, group) }
+    }
+
+    /** Songs the user queued behind the current one. They stay ahead of other [upcoming] songs when shuffle changes. */
+    private fun queuedAhead(upcoming: List<Entry>): Set<Entry> {
+        val index = _currentIndex.value
+        val current = displayedEntries.getOrNull(index) ?: return emptySet()
+        val block = originalEntries.slice(originalEntries.map { it.song }.queuedBlock(originalEntries.indexOf(current))).toSet()
+        val queued = displayedEntries.subList(index + 1, _items.value.queuedSongsEnd(index)).filterTo(mutableSetOf()) { it in block }
+        val hasOtherSongs =
+            upcoming.any {
+                val source = it.song.queueSourceTitle
+                source != QUEUE_SOURCE_ADDED_MANUALLY && !source.isRecommendationGeneratedQueueSource()
+            }
+        return if (hasOtherSongs) queued else emptySet()
     }
 
     private fun publishItems(index: Int = _currentIndex.value) {
@@ -529,7 +564,10 @@ data class MusicQueueSnapshot(
             }
         val index = currentIndex.coerceIn(-1, displayedItems.lastIndex)
         if (!rememberShuffle && isShuffled && displayedItems.isNotEmpty()) {
-            val prefix = indices.take(index + 1)
+            // Songs queued behind the current one stay ahead of the rest, as in toggleShuffle.
+            val block = canonical.queuedBlock(indices.getOrElse(index) { -1 })
+            val queued = indices.subList(index + 1, displayedItems.queuedSongsEnd(index)).filter { it in block }.sorted()
+            val prefix = indices.take(index + 1) + queued
             val retained = prefix.toSet()
             val orderedIndices = prefix + canonical.indices.filterNot { it in retained }
             val ordered = orderedIndices.map(canonical::get)
