@@ -3045,12 +3045,23 @@ fun PlayerScreen(
                                             enter = expandHorizontally(clip = false) + fadeIn(),
                                             exit = shrinkHorizontally(clip = false) + fadeOut(),
                                         ) {
-                                            val hideCanvasModifier =
-                                                if (onHideCanvas != null) {
+                                            // In short windows this is the only cover, so it also brings the canvas back.
+                                            val onSmallCoverClick = onHideCanvas ?: onShowCanvas.takeIf { artworkBesideTitle }
+                                            val smallCoverModifier =
+                                                if (onSmallCoverClick != null) {
                                                     Modifier.clickable(
-                                                        onClickLabel = stringResource(Res.string.show_album_art),
+                                                        onClickLabel =
+                                                            stringResource(
+                                                                if (onHideCanvas !=
+                                                                    null
+                                                                ) {
+                                                                    Res.string.show_album_art
+                                                                } else {
+                                                                    Res.string.show_canvas
+                                                                },
+                                                            ),
                                                         role = Role.Button,
-                                                        onClick = onHideCanvas,
+                                                        onClick = onSmallCoverClick,
                                                     )
                                                 } else {
                                                     Modifier
@@ -3067,7 +3078,7 @@ fun PlayerScreen(
                                                             Modifier
                                                                 .size(48.dp)
                                                                 .clip(smallAlbumArtShape)
-                                                                .then(hideCanvasModifier),
+                                                                .then(smallCoverModifier),
                                                         contentScale = ContentScale.Crop,
                                                     )
                                                 } else {
@@ -3088,7 +3099,7 @@ fun PlayerScreen(
                                                                             ),
                                                                     ).size(48.dp)
                                                                     .clip(smallAlbumArtShape)
-                                                                    .then(hideCanvasModifier),
+                                                                    .then(smallCoverModifier),
                                                         ) {
                                                             CrossfadeArtwork(
                                                                 animate = LocalPlayerContentActive.current,
