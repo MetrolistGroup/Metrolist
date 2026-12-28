@@ -33,8 +33,8 @@ import com.metrolist.shared.playback.fromPlaylist
 import com.metrolist.shared.playback.isAutoMixQueueSource
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.isRecommendedQueueSource
+import com.metrolist.shared.playback.notAlreadyPlayed
 import com.metrolist.shared.playback.radioUpcoming
-import com.metrolist.shared.playback.userQueuedIds
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -116,7 +116,10 @@ internal class AndroidQueueCoordinator(
     var recommendationBootstrapJob: Job? = null
         private set
     private var radioAfterCurrentJob: Job? = null
-    private var radioQueueBaseline: List<String>? = null
+    private var radioQueueBaseline: List<Long>? = null
+
+    // Replacements that keep the queue session, so a fetch started before one cannot land after it.
+    private var keptSessionReplacements = 0
 
     @Volatile private var pendingRadioBootstrapSeedId: String? = null
     private var autoLoadMoreJob: Job? = null
@@ -456,6 +459,7 @@ internal class AndroidQueueCoordinator(
         synchronized(queueSessionLock) {
             resetQueueSession(seed.id, queueTitle, finite, sessionId = queueSessionId.takeIf { keepSession })
             if (keepSession) {
+                keptSessionReplacements++
                 recommendationLockedSessionId = null
                 radioSeedLockedSessionId = null
             }
@@ -703,20 +707,26 @@ internal class AndroidQueueCoordinator(
         val generation = PlaybackSelections.current
         val sessionId = queueSessionId
         radioQueueBaseline = queuedByUser()
+        val occurrence = currentOccurrence()
         radioAfterCurrentJob?.cancel()
         radioAfterCurrentJob =
             scope.launch {
-                val upcoming = withContext(Dispatchers.IO) { radioUpcoming(seed) }
-                if (radioQueueBaseline == queuedByUser() && generation == PlaybackSelections.current && sessionId == queueSessionId) {
+                val upcoming = withContext(Dispatchers.IO) { radioUpcoming(seed).songs }
+                if (radioQueueBaseline == queuedByUser() && occurrence == currentOccurrence() &&
+                    generation == PlaybackSelections.current && sessionId == queueSessionId
+                ) {
                     queueRadioAfterCurrent(seed, upcoming)
                 }
             }
     }
 
-    private fun queuedByUser(): List<String> =
+    private fun currentOccurrence(): Long? = player.queueState.value.let { it.entries.getOrNull(it.currentIndex)?.key }
+
+    // Entry keys, so moving one of two copies of a song also counts.
+    private fun queuedByUser(): List<Long> =
         player.queueState.value.entries
-            .map { it.song }
-            .userQueuedIds()
+            .filterNot { it.song.queueSourceTitle.isRecommendationGeneratedQueueSource() }
+            .map { it.key }
 
     private fun queueRadioAfterCurrent(
         seed: SongItem,
@@ -725,9 +735,9 @@ internal class AndroidQueueCoordinator(
         if (AndroidListenTogetherManager.isGuestPlaybackLocked) return
         val state = player.queueState.value
         val current = state.entries.getOrNull(state.currentIndex)?.song ?: return
-        val songs = upcoming.filterNot { it.id == current.id || isSongBlocked(it) }
-        if (songs.isEmpty()) return
         val history = state.entries.take(state.currentIndex + 1).map { it.song }
+        val songs = upcoming.notAlreadyPlayed(history).filterNot(::isSongBlocked)
+        if (songs.isEmpty()) return
         val title = context.getString(R.string.song_mix_title, seed.title)
         if (AndroidDeviceConnect.intercept(
                 DcPlaybackCommand(
@@ -741,6 +751,7 @@ internal class AndroidQueueCoordinator(
                     expectedTrackRevision = AndroidDeviceConnect.manager.remote.trackRevision,
                     radioSeedId = seed.id,
                 ),
+                expectedQueue = player.queueSnapshot(),
                 // Queueing must not move playback to the default device.
                 requireActiveSession = true,
             )
@@ -1276,6 +1287,7 @@ internal class AndroidQueueCoordinator(
     ): Boolean {
         val continuation = currentModeContinuation()
         val requestClassic = Settings.shared.classicRecommendations
+        val replacements = keptSessionReplacements
 
         var page: RadioQueuePage? = null
         if (continuation != null) {
@@ -1323,6 +1335,7 @@ internal class AndroidQueueCoordinator(
         }
 
         if (!PlaybackNetworkStateStore.current.connected || page == null || sessionId != queueSessionId ||
+            replacements != keptSessionReplacements ||
             repeatMode.value != Player.REPEAT_MODE_OFF
         ) {
             return false
@@ -1332,8 +1345,10 @@ internal class AndroidQueueCoordinator(
             (radioQueueExplicitFeed || requestClassic == Settings.shared.classicRecommendations) &&
                 PlaybackNetworkStateStore.current.connected && sessionId == queueSessionId &&
                 repeatMode.value == Player.REPEAT_MODE_OFF && canBootstrapRecommendations() &&
+                replacements == keptSessionReplacements &&
                 !AndroidDeviceConnect.manager.remote.isFollowing && !AndroidListenTogetherManager.isGuestPlaybackLocked
         }, requestClassic = requestClassic) ?: return false
+        if (replacements != keptSessionReplacements) return false
 
         val currentQueue = player.songQueue.value
         val retainedIds = currentQueue.mapTo(linkedSetOf(), SongItem::id)

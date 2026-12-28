@@ -39,16 +39,31 @@ internal class DesktopQueueRadio(
     private var pendingClassicSongs: List<SongItem> = emptyList()
     private var radioClassicMode: Boolean = Settings.shared.classicRecommendations
 
+    /** The picked song this queue's radio follows, when that is not the song playing. */
+    var followedSeedId: String? = null
+        private set
+    private var pendingSeedId: String? = null
+
+    fun follow(seedId: String?) {
+        if (seedId == followedSeedId) return
+        if (seedId != null) reset()
+        followedSeedId = seedId
+        pendingSeedId = seedId
+    }
+
     fun reset() {
         cancelPrefetch()
         continuation = null
         pendingPage = null
         pendingClassicSongs = emptyList()
+        followedSeedId = null
+        pendingSeedId = null
     }
 
     fun acceptBootstrap(bootstrap: DesktopRadioBootstrap) {
         cancelPrefetch()
         continuation = bootstrap.page.continuation
+        pendingSeedId = null
         pendingPage = null
         radioClassicMode = bootstrap.classic
         pendingClassicSongs = emptyList()
@@ -129,7 +144,7 @@ internal class DesktopQueueRadio(
                     val token = continuation
                     val firstPage =
                         try {
-                            if (token == null) radio(seed.id) else continueRadio(token)
+                            if (token == null) radio(pendingSeedId ?: seed.id) else continueRadio(token)
                         } catch (cancelled: CancellationException) {
                             throw cancelled
                         } catch (error: Exception) {
@@ -167,7 +182,10 @@ internal class DesktopQueueRadio(
                     if (!acceptCandidate(candidate.snapshot()) || !canLoad() || queue.snapshots.value != current) return@withLock null
                 }
                 pendingPage = null
-                if (page != null) continuation = page.continuation
+                if (page != null) {
+                    continuation = page.continuation
+                    pendingSeedId = null
+                }
                 pendingClassicSongs = if (classic) available.drop(limit) else emptyList()
                 var changed = false
                 for (song in candidates) {

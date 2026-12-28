@@ -52,6 +52,7 @@ import com.metrolist.shared.model.selectRadioQueueChip
 import com.metrolist.shared.playback.QUEUE_SOURCE_AUTO_MIX
 import com.metrolist.shared.playback.sponsorblock.observeSponsorBlockSkipping
 import com.metrolist.shared.scrobble.ScrobbleManager
+import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.ResumeOnOpenMode
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -320,6 +321,7 @@ internal class IosPlaybackController(
     private var explicitDeviceRadio by explicitRadioState::value
     private var deviceRecommendationsLocked = false
     private var pendingExplicitDeviceRadio = false
+    private var deviceRadioSeedId: String? = null
     private val canLoadDeviceRecommendations: Boolean
         get() =
             deviceAudioOutputEnabled && !guestLocked && !inListenTogether && !castOwnsPlayback &&
@@ -373,6 +375,7 @@ internal class IosPlaybackController(
                         scrobbleSession = scrobbleManager.session(),
                         volume = player.volume.value,
                         explicitRadioQueue = explicitDeviceRadio,
+                        radioSeedId = deviceRadioSeedId?.takeIf { it == currentRadioSeedId },
                         recommendationsLocked = deviceRecommendationsLocked,
                         canExtendQueue =
                             canLoadDeviceRecommendations && activeSong?.startsRadio == true &&
@@ -450,11 +453,15 @@ internal class IosPlaybackController(
                     appliedDeviceSession = snapshot.sessionId
                     appliedDeviceTrackRevision = snapshot.trackRevision
                     setPlayingFromListenTogether(playback.playing)
+                    val seedId = playback.radioSeedId
+                    deviceRadioSeedId = seedId
+                    val wantsRadio =
+                        pendingExplicitDeviceRadio || (suggestedTracks.value.isEmpty() && radioJob?.isActive != true)
                     if (!deviceRecommendationsLocked &&
-                        (pendingExplicitDeviceRadio || (suggestedTracks.value.isEmpty() && radioJob?.isActive != true)) && song.startsRadio
+                        ((seedId != null && seedId != currentRadioSeedId) || (wantsRadio && song.startsRadio))
                     ) {
                         pendingExplicitDeviceRadio = false
-                        bootstrapRecommendations(song.id)
+                        bootstrapRecommendations(seedId ?: song.id)
                     }
                     savePlaybackState()
                 }
@@ -2387,23 +2394,26 @@ internal class IosPlaybackController(
     }
 
     override fun startRadioAfterCurrent(song: SongItem) {
-        if (guestLocked) return
+        if (guestLocked || BlockedContent.filterPlayableSongs(listOf(song), BlockedContent.snapshot()).isEmpty()) return
         val currentId = activeSong?.id
         if (currentId == null || currentId == song.id) return startRadio(song)
         // Earlier playlist requests still loading must not replace the queue after this.
         val generation = reserveExplicitPlaybackGeneration()
         val queued = connectedQueue().displayedItems.userQueuedIds()
+        val occurrence = currentOccurrence()
         radioAfterCurrentJob?.cancel()
         radioAfterCurrentJob =
             scope.launch {
-                val upcoming = radioUpcoming(song)
+                val upcoming = radioUpcoming(song).songs
                 val title = getString(Res.string.song_mix_title, song.title)
                 val unchanged = queued == connectedQueue().displayedItems.userQueuedIds()
-                if (unchanged && generation == explicitPlaybackGeneration && !guestLocked) {
+                if (unchanged && occurrence == currentOccurrence() && generation == explicitPlaybackGeneration && !guestLocked) {
                     queueRadioAfterCurrent(song, upcoming, title)
                 }
             }
     }
+
+    private fun currentOccurrence(): Long? = player.queueState.value.let { it.entries.getOrNull(it.currentIndex)?.key }
 
     private fun queueRadioAfterCurrent(
         seed: SongItem,
@@ -2412,13 +2422,13 @@ internal class IosPlaybackController(
     ) {
         if (guestLocked) return
         val queue = connectedQueue()
-        val current = queue.displayedItems.getOrNull(queue.currentIndex) ?: return
-        val songs = upcoming.filterNot { it.id == current.id }
-        if (songs.isEmpty()) return
+        val history = queue.displayedItems.take(queue.currentIndex + 1)
+        val songs = upcoming.notAlreadyPlayed(history)
+        if (history.isEmpty() || songs.isEmpty()) return
         if (interceptDeviceCommand(
                 DcPlaybackCommand(
                     DcPlaybackAction.REPLACE_QUEUE,
-                    songs = queue.displayedItems.take(queue.currentIndex + 1) + songs,
+                    songs = history + songs,
                     index = queue.currentIndex,
                     title = title,
                     finite = false,
@@ -2439,10 +2449,11 @@ internal class IosPlaybackController(
         player.cancelCrossfadeTransition()
         // Cancelling a queued crossfade can move on to the next song, which may be the picked one.
         val settled = connectedQueue()
-        val settledId = settled.displayedItems.getOrNull(settled.currentIndex)?.id
+        val settledHistory = settled.displayedItems.take(settled.currentIndex + 1)
         clearRadioState()
         setQueueSource(title, explicitRadio = false)
-        editQueue { replaceUpcomingQueue(upcoming.filterNot { it.id == settledId }) }
+        editQueue { replaceUpcomingQueue(upcoming.notAlreadyPlayed(settledHistory)) }
+        deviceRadioSeedId = seed.id
         bootstrapRecommendations(seed.id)
     }
 

@@ -227,7 +227,7 @@ class DeviceConnectRemote(
                     return@enqueue
                 }
                 pendingDefaultPlayback = null
-                if (command.isQueueIndexed()) {
+                if (command.isQueueIndexed() || command.replacesAroundTrack()) {
                     val displayed = (expectedQueue ?: port?.snapshot()?.queue)?.forDeviceConnect()
                     val current = canonical?.playback?.queue
                     if (displayed == null || current == null || !sameDcQueue(displayed, current) ||
@@ -892,10 +892,7 @@ class DeviceConnectRemote(
         allowExtend: Boolean = true,
     ) {
         val current = canonical ?: return
-        // A queue rebuilt around the current track would drop edits the sender has not seen.
-        val replacesAroundTrack =
-            command.action == DcPlaybackAction.REPLACE_QUEUE && command.expectedTrackRevision != null
-        if (((command.isQueueIndexed() || replacesAroundTrack) && expectedQueue != current.queueRevision) ||
+        if (((command.isQueueIndexed() || command.replacesAroundTrack()) && expectedQueue != current.queueRevision) ||
             (command.action == DcPlaybackAction.REPLACE_CURRENT && command.expectedTrackRevision == null) ||
             (command.expectedTrackRevision != null && command.expectedTrackRevision != current.trackRevision)
         ) {

@@ -62,6 +62,7 @@ import com.metrolist.shared.model.AlbumTiny
 import com.metrolist.shared.model.ArtistTiny
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_LIVE
 import com.metrolist.shared.model.MUSIC_VIDEO_TYPE_VIDEO
+import com.metrolist.shared.model.RadioQueuePage
 import com.metrolist.shared.model.RadioRecommendationHistory
 import com.metrolist.shared.model.RepeatMode
 import com.metrolist.shared.model.SongItem
@@ -109,6 +110,7 @@ import com.metrolist.shared.playback.isMixingTransition
 import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.mixingPair
 import com.metrolist.shared.playback.nextOfflineQueueIndex
+import com.metrolist.shared.playback.notAlreadyPlayed
 import com.metrolist.shared.playback.observePlaybackCheckpoints
 import com.metrolist.shared.playback.playbackAudioQuality
 import com.metrolist.shared.playback.playbackCrossfadeDurationMs
@@ -637,6 +639,7 @@ object PlayerState {
                                 (!deviceConnect.isActive || syncSession.ready),
                         finite = syncSession.finite,
                         explicitRadioQueue = syncSession.explicitRadioQueue,
+                        radioSeedId = radio.followedSeedId,
                         recommendationsLocked = syncSession.recommendationsLocked,
                         canExtendQueue = currentTrack?.let(::canLoadRecommendations) == true,
                         scrobbleSession = scrobbleManager.session(),
@@ -3080,6 +3083,7 @@ object PlayerState {
             if (deviceRadioBootstrapPending) {
                 startPendingExplicitRadioBootstrap(track, snapshot.sessionId)
             } else {
+                radio.follow(state.radioSeedId)
                 maybePrefetchRecommendationsForCurrentQueue(track)
             }
         }
@@ -5082,42 +5086,52 @@ object PlayerState {
         // Earlier playlist requests still loading must not replace the queue after this.
         val generation = _playbackReplacementGeneration.incrementAndGet()
         _explicitPlaybackGeneration.updateAndGet { it + 1 }
-        // A radio still loading for the current song must not land on top of this one.
-        supersededRadioGeneration = playbackTransitionGeneration
-        initialRecommendationsGeneration = null
+        val occurrence = currentOccurrence()
+        val classic = Settings.shared.classicRecommendations
         val queued = queue.items.value.userQueuedIds()
         radioAfterCurrentJob?.cancel()
         radioAfterCurrentJob =
             scope.launch {
-                val upcoming = withContext(Dispatchers.IO) { radioUpcoming(song) }
+                val upcoming = withContext(Dispatchers.IO) { radioUpcoming(song, classic) }
                 val title = getString(Res.string.song_mix_title, song.title)
-                if (generation == playbackReplacementGeneration && queued == queue.items.value.userQueuedIds()) {
-                    queueRadioAfterCurrent(upcoming, title)
+                if (generation == playbackReplacementGeneration && occurrence == currentOccurrence() &&
+                    queued == queue.items.value.userQueuedIds()
+                ) {
+                    queueRadioAfterCurrent(upcoming, classic, title)
                 }
             }
     }
 
+    private fun currentOccurrence(): Long? = queue.state.value.let { it.entries.getOrNull(it.currentIndex)?.key }
+
     private fun queueRadioAfterCurrent(
-        upcoming: List<SongItem>,
+        upcoming: RadioQueuePage,
+        classic: Boolean,
         title: String,
     ) {
         if (isListenTogetherGuest()) return
         val index = queue.currentIndex.value
-        val current = queue.currentItem() ?: return
-        val songs = BlockedContent.filterPlayableSongs(upcoming.filterNot { it.id == current.id }, BlockedContent.snapshot())
+        val history = queue.items.value.take(index + 1)
+        if (history.isEmpty()) return
+        val songs = BlockedContent.filterPlayableSongs(upcoming.songs.notAlreadyPlayed(history), BlockedContent.snapshot())
         if (songs.isEmpty()) return
+        val seedId = upcoming.songs.first().id
+        // A radio still loading for the current song must not land on top of this one.
+        supersededRadioGeneration = playbackTransitionGeneration
+        initialRecommendationsGeneration = null
         if (deviceConnect.intercept(
                 DcPlaybackCommand(
                     DcPlaybackAction.REPLACE_QUEUE,
-                    songs = queue.items.value.take(index + 1) + songs,
+                    songs = history + songs,
                     index = index,
                     title = title,
                     finite = false,
                     preserveCurrentTrack = true,
                     // The target rejects this if it has moved on, instead of going back to the old song.
                     expectedTrackRevision = deviceConnect.trackRevision,
-                    radioSeedId = upcoming.firstOrNull()?.id,
+                    radioSeedId = seedId,
                 ),
+                expectedQueue = queue.snapshots.value,
                 // Queueing must not move playback to the default device.
                 requireActiveSession = true,
             )
@@ -5131,6 +5145,8 @@ object PlayerState {
         syncSession.setPersistedQueueFlags(finite = false, explicitRadioQueue = false, recommendationsLocked = false, title = title)
         queue.replaceUpcomingQueue(songs)
         queueChanged()
+        radio.follow(seedId)
+        if (upcoming.continuation != null) radio.acceptBootstrap(DesktopRadioBootstrap(upcoming, classic))
     }
 
     private fun startRadio(

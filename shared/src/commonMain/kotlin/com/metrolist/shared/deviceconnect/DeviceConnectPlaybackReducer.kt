@@ -77,6 +77,9 @@ internal fun MusicQueueSnapshot.forDeviceConnect(): MusicQueueSnapshot =
 
 private fun SongItem.forDeviceConnect(): SongItem = copy(libraryAddToken = null, libraryRemoveToken = null)
 
+/** A queue rebuilt around the current track, which would drop whatever its sender has not seen. */
+internal fun DcPlaybackCommand.replacesAroundTrack(): Boolean = action == DcPlaybackAction.REPLACE_QUEUE && expectedTrackRevision != null
+
 internal fun DcPlaybackCommand.isQueueIndexed(): Boolean =
     action in
         setOf(
@@ -229,7 +232,7 @@ internal fun reduceDcPlayback(
                     title = command.title,
                     finite = command.finite,
                     explicitRadioQueue = command.explicitRadioQueue,
-                    radioSeedId = command.radioSeedId,
+                    radioSeedId = command.radioSeedId?.takeIf { id -> command.songs.any { it.id == id } },
                     recommendationsLocked = command.recommendationsLocked,
                     repeatMode = command.repeatMode ?: next.repeatMode,
                 )
@@ -353,7 +356,8 @@ internal fun reduceDcPlayback(
             }
         }
     }
-    return DcPlaybackChange(next.copy(queue = queue.snapshot()), trackChanged)
+    val seedId = next.radioSeedId.takeIf { queue.items.value.isNotEmpty() }
+    return DcPlaybackChange(next.copy(queue = queue.snapshot(), radioSeedId = seedId), trackChanged)
 }
 
 internal fun sameDcQueue(
