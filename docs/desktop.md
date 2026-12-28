@@ -326,7 +326,7 @@ After a crash, restart the app once so the previous-exit diagnostic is written. 
 
 If Windows media controls do not appear, look for `SystemMediaManager` warnings in `app.log`. They name the Windows call that failed and its error code. Nucleus itself reports nothing.
 
-If the controls appear but their buttons do nothing, enable logging, restart, press a button and look for `SystemMediaManager` in `app.log`. `Windows media controls started` means that the setup calls succeed and the callback was registered in the multithreaded apartment. Each button press that reaches the app adds a `Received` line with the command and the play state at that moment. Without that line, the command was lost in Windows or Nucleus before it reached Metrolist.
+If the controls appear but their buttons do nothing, enable logging, restart, press a button and look for `SystemMediaManager` in `app.log`. `Windows media controls started` means that the setup calls succeed and the callback was registered in the multithreaded apartment. Each button press that the app handles adds a `Received` line with the command and the play state at that moment. If the line is missing in an exported log and the window still responded, the command did not get through Windows or Nucleus. Windows also drops commands that do not fit the reported state, such as pause while paused, even though it reports them as accepted to the caller.
 
 Windows delivers media commands to the COM apartment of the thread that registered the callback. `SystemMediaManager` registers from a new thread, because on a pooled thread left in a single-threaded apartment Windows accepts the commands and they never arrive.
 
