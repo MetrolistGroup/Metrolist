@@ -895,9 +895,13 @@ class MusicService :
                 }
         }
         serviceScope.launch {
-            AndroidListenTogetherManager.isGuestPlaybackLockedFlow
-                .collect { locked ->
-                    if (locked && sleepTimerController.isAutomatic) {
+            combine(
+                AndroidListenTogetherManager.isGuestPlaybackLockedFlow,
+                AndroidDeviceConnect.manager.remote.state
+                    .map { AndroidDeviceConnect.manager.remote.isFollowing },
+            ) { guestLocked, following -> guestLocked || following }
+                .collect { remote ->
+                    if (remote && sleepTimerController.isAutomatic) {
                         sleepTimerController.cancel()
                     }
                 }
