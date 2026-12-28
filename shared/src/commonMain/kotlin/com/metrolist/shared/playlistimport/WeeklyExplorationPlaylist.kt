@@ -20,7 +20,6 @@ import com.metrolist.shared.utils.runCatchingCancellable
 import io.ktor.client.HttpClient
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.datetime.TimeZone
-import kotlinx.datetime.toInstant
 import kotlinx.datetime.toLocalDateTime
 import org.jetbrains.compose.resources.getString
 import kotlin.time.Clock
@@ -46,10 +45,10 @@ private val searchLimits = SearchLimits()
 suspend fun MusicDatabase.refreshWeeklyExplorationPlaylist(
     repository: YouTubeRepository,
     httpClient: HttpClient,
-    nowMs: Long = Clock.System.now().toEpochMilliseconds(),
 ) {
     syncMutex.lock()
     try {
+        val nowMs = Clock.System.now().toEpochMilliseconds()
         val settings = Settings.shared
         val token = settings.listenBrainzToken
         val username = settings.listenBrainzUsername
@@ -92,14 +91,10 @@ private suspend fun MusicDatabase.syncWeeklyExplorationPlaylist(
         return
     }
     val modifiedMs = exploration.lastModifiedAt?.let(::parseListenBrainzInstant)?.toEpochMilliseconds()
-    val sourceKey = "$apiRoot|$username|${exploration.mbid}"
+    // The stored key carries the remote revision, so local edits to lastUpdateTime cannot mask a remote update.
+    val sourceKey = "$apiRoot|$username|${exploration.mbid}|${modifiedMs ?: "none"}"
     val existing = dao().findPlaylistEntity(PlaylistEntity.WEEKLY_EXPLORATION_PLAYLIST_ID)
-    val storedMs = existing?.lastUpdateTime?.toInstant(TimeZone.UTC)?.toEpochMilliseconds()
-    val unchanged =
-        existing != null &&
-            Settings.shared.listenBrainzWeeklyExplorationSource == sourceKey &&
-            modifiedMs != null && storedMs != null && storedMs >= modifiedMs
-    if (unchanged) return
+    if (existing != null && Settings.shared.listenBrainzWeeklyExplorationSource == sourceKey) return
     val matched =
         runCatchingCancellable { matchExplorationTracks(repository, httpClient, token, apiRoot, exploration.mbid) }.getOrElse { error ->
             Logger.w(LOG_TAG, "Could not refresh Weekly Exploration", error)
@@ -116,7 +111,7 @@ private suspend fun MusicDatabase.syncWeeklyExplorationPlaylist(
         return
     }
     runCatchingCancellable {
-        writeWeeklyExplorationPlaylist(matched, modifiedMs, sourceKey, existing, nowMs)
+        writeWeeklyExplorationPlaylist(matched, sourceKey, nowMs)
         PlaylistChanges.notifyChanged(PlaylistEntity.WEEKLY_EXPLORATION_PLAYLIST_ID)
     }.onFailure { error ->
         Logger.w(LOG_TAG, "Could not save Weekly Exploration", error)
@@ -158,26 +153,26 @@ private suspend fun matchExplorationTracks(
 
 private suspend fun MusicDatabase.writeWeeklyExplorationPlaylist(
     songs: List<SongItem>,
-    modifiedMs: Long?,
     sourceKey: String,
-    existing: PlaylistEntity?,
     nowMs: Long,
 ) {
     val id = PlaylistEntity.WEEKLY_EXPLORATION_PLAYLIST_ID
     val now = Instant.fromEpochMilliseconds(nowMs).toLocalDateTime(TimeZone.UTC)
     withDatabaseTransaction {
         val dao = dao()
+        // Re-read inside the transaction: cover edits made while matching runs must survive the refresh.
+        val current = dao.findPlaylistEntity(id)
         val entity =
             PlaylistEntity(
                 id = id,
                 name = getString(Res.string.weekly_exploration_playlist),
                 browseId = null,
-                createdAt = existing?.createdAt ?: now,
-                lastUpdateTime = modifiedMs?.let { Instant.fromEpochMilliseconds(it).toLocalDateTime(TimeZone.UTC) } ?: now,
+                createdAt = current?.createdAt ?: now,
+                lastUpdateTime = now,
                 isEditable = false,
-                bookmarkedAt = existing?.bookmarkedAt ?: now,
+                bookmarkedAt = current?.bookmarkedAt ?: now,
                 isLocal = true,
-                customThumbnailUrl = existing?.customThumbnailUrl,
+                customThumbnailUrl = current?.customThumbnailUrl,
             )
         dao.upsert(entity)
         dao.clearPlaylist(id)
