@@ -991,7 +991,7 @@ object PlayerState {
         }
     var isSubtitleActive by mutableStateOf(false)
 
-    private val video =
+    private val video: DesktopVideoLifecycle =
         DesktopVideoLifecycle(
             scope,
             player,
@@ -1001,6 +1001,7 @@ object PlayerState {
                     currentTrack,
                     playbackTransitionGeneration,
                     ::keepsCanonicalMedia,
+                    ::isInListenTogetherRoom,
                     isPlaying,
                     volume,
                     syncSession.audioOutputEnabled,
@@ -1008,9 +1009,20 @@ object PlayerState {
                 )
             },
             onUnavailable = {
-                val manualRequestFailed = manualVideoSongId == currentTrack?.id && manualVideoSongId != null
+                val song = currentTrack
+                val manualRequestFailed = manualVideoSongId == song?.id && manualVideoSongId != null
+                // Without a position map the picture would not match the song, so a host makes the video the room's track.
+                val unmappedVideoId =
+                    video.mvVideoId?.takeIf {
+                        manualRequestFailed && video.mvPositionMap == null && song != null && video.keepsRoomAudio(song) &&
+                            !isListenTogetherGuest()
+                    }
                 markVideoUnavailable()
-                if (manualRequestFailed) {
+                if (song != null && unmappedVideoId != null) {
+                    UiState.showVideoViewer = false
+                    UiState.showVideoFullscreen = false
+                    selectVideoMode(song, playbackTransitionGeneration, MusicVideoResult.Found(unmappedVideoId))
+                } else if (manualRequestFailed) {
                     UiState.showVideoViewer = false
                     UiState.showVideoFullscreen = false
                     scope.launch {
@@ -1021,7 +1033,21 @@ object PlayerState {
             fetchSource = { song, wantVideo ->
                 fetchPlaybackResource(song.id, song.toContentHints().copy(wantVideo = wantVideo), song = song)
             },
+            fetchPicture = { videoId, video, refresh ->
+                (video ?: GlobalYouTubeRepository.instance.getSongMetadata(videoId))?.let { target ->
+                    val hints = target.toContentHints(wantVideo = true)
+                    if (refresh) {
+                        GlobalYouTubeRepository.streamResolver?.refresh(target.id, hints, sourceSong = target)
+                    } else {
+                        fetchPlaybackResource(target.id, hints, song = target)
+                    }
+                }
+            },
         )
+
+    /** True while the room's own audio plays and any counterpart video is only a picture. */
+    val keepsRoomAudio: Boolean
+        get() = video.showsPicture || currentTrack?.let(video::keepsRoomAudio) == true
     val videoFrame: VideoFrame? get() = video.videoFrame
     val isVideoAvailable: Boolean get() = video.isVideoAvailable
     val isVideoResolving: Boolean get() = video.isVideoResolving
@@ -1075,7 +1101,11 @@ object PlayerState {
         UiState.showVideoViewer = true
         scope.launch {
             val attached =
-                if (shouldSwitchToCounterpartAudio(song.id, resource)) {
+                if (video.showsPicture) {
+                    true
+                } else if (video.keepsRoomAudio(song)) {
+                    video.adoptPicture(song, resource)
+                } else if (shouldSwitchToCounterpartAudio(song.id, resource)) {
                     video.switchToVideoAudio(song, resource)
                 } else if (player.currentPlaybackResource.value?.hasVideo == true) {
                     true
@@ -1114,7 +1144,7 @@ object PlayerState {
             toggleVideoViewer()
             return
         }
-        if (keepsCanonicalMedia()) {
+        if (keepsCanonicalMedia() && !video.keepsRoomAudio(song)) {
             selectVideoMode(song, playbackTransitionGeneration)
         } else {
             manualVideoSongId = song.id
@@ -1129,7 +1159,22 @@ object PlayerState {
         attachBackgroundVideoResource(song, playbackTransitionGeneration)
     }
 
-    internal fun keepsCanonicalMedia(): Boolean = deviceConnect.isActive || ListenTogetherState.listenTogetherManager.isInRoom.value
+    internal fun keepsCanonicalMedia(): Boolean = deviceConnect.isActive || isInListenTogetherRoom()
+
+    // Device Connect shares playback with other devices, which switch to the video together.
+    private fun isInListenTogetherRoom(): Boolean = !deviceConnect.isActive && ListenTogetherState.listenTogetherManager.isInRoom.value
+
+    private fun onListenTogetherRoomEntered() {
+        val song = currentTrack ?: return
+        val resource = player.currentPlaybackResource.value ?: return
+        val hasUnmappedVideo =
+            shouldSwitchToCounterpartAudio(song.id, resource) && video.mvPositionMap == null && resource.musicVideoPositionMap == null
+        if (hasUnmappedVideo && UiState.showVideoViewer && video.keepsRoomAudio(song) && !isListenTogetherGuest()) {
+            selectVideoMode(song, playbackTransitionGeneration, MusicVideoResult.Found(checkNotNull(resource.musicVideoId)))
+        } else {
+            video.onRoomEntered()
+        }
+    }
 
     internal suspend fun resolveVideoCounterpartForLyrics(song: SongItem): Pair<String?, CounterpartPositionMap?> =
         video.resolveCounterpartForLyrics(song)
@@ -1259,6 +1304,7 @@ object PlayerState {
         stopVideo()
         LyricsState.restoreOriginalLyricsIfRetimed()
         video.restoreOriginalAudioSource()
+        video.releasePicture()
     }
 
     private suspend fun onTrackPlaybackStarted(
@@ -1285,7 +1331,7 @@ object PlayerState {
                 }
             }
         } else {
-            if (resource.isSabr) {
+            if (resource.isSabr && !video.keepsRoomAudio(song)) {
                 withContext(Dispatchers.Main) { markVideoUnavailable() }
             } else {
                 attachBackgroundVideoResource(song, generation)
@@ -1635,6 +1681,9 @@ object PlayerState {
         UiState.showVideoViewer
         scope.launch {
             snapshotFlow { isVideoPresented }.collect { video.updateVisibility() }
+        }
+        scope.launch {
+            ListenTogetherState.listenTogetherManager.isInRoom.collect { if (it) onListenTogetherRoomEntered() }
         }
         scope.launch {
             snapshotFlow {
@@ -2575,7 +2624,8 @@ object PlayerState {
                 playbackDuration,
                 snapshotFlow { isVideoPresented to video.videoFrame?.timestampMs?.div(1000L) },
             ) { audioBuf, duration, (presented, _) ->
-                val videoBuf = if (presented && duration > 0L) video.bufferedPositionMs(duration) else 0L
+                // A picture runs on its own timeline and never holds up the audio.
+                val videoBuf = if (presented && duration > 0L && !video.showsPicture) video.bufferedPositionMs(duration) else 0L
                 val combinedBuf =
                     when {
                         !presented || duration <= 0L -> 0L
@@ -4064,7 +4114,7 @@ object PlayerState {
                             }
                         }
                     } else {
-                        if (resource.isSabr) {
+                        if (resource.isSabr && !video.keepsRoomAudio(playableTrack)) {
                             withContext(Dispatchers.Main) { markVideoUnavailable() }
                         } else {
                             attachBackgroundVideoResource(playableTrack, generation)

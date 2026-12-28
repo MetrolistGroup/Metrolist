@@ -39,6 +39,9 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.onEach
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -46,6 +49,7 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import org.koin.core.context.GlobalContext
 import java.net.URI
+import kotlin.math.abs
 import kotlin.time.Duration.Companion.milliseconds
 
 internal fun isCurrentDesktopVideoLoad(
@@ -72,11 +76,24 @@ internal data class DesktopVideoPlaybackStatus(
     val song: SongItem?,
     val generation: Long,
     val canonicalMedia: () -> Boolean,
+    val inRoom: () -> Boolean,
     val playing: Boolean,
     val volume: Float,
     val audioOutputEnabled: Boolean,
     val videoVisible: Boolean,
 )
+
+/** A counterpart video shown without its audio, following the audio of [songId] through [positionMap]. */
+private data class CounterpartPicture(
+    val songId: String,
+    val resource: PlaybackResource,
+    val positionMap: CounterpartPositionMap,
+)
+
+/** How far the counterpart runs ahead of the source around [positionMs]. */
+private fun CounterpartPositionMap.offsetAt(positionMs: Long): Long =
+    (segments.firstOrNull { positionMs < it.sourceStartMs + it.durationMs } ?: segments.lastOrNull())
+        ?.let { it.targetStartMs - it.sourceStartMs } ?: 0L
 
 internal class DesktopVideoLifecycle(
     private val scope: CoroutineScope,
@@ -85,12 +102,16 @@ internal class DesktopVideoLifecycle(
     private val status: () -> DesktopVideoPlaybackStatus,
     private val onUnavailable: () -> Unit,
     private val fetchSource: suspend (SongItem, Boolean) -> PlaybackResource?,
+    private val fetchPicture: suspend (videoId: String, video: SongItem?, refresh: Boolean) -> PlaybackResource?,
     private val retimeLyrics: () -> Unit = { LyricsState.retimeCurrentLyricsIfPossible() },
+    private val restoreLyrics: () -> Unit = { LyricsState.restoreOriginalLyricsIfRetimed() },
 ) {
     private companion object {
         const val VIDEO_FIRST_FRAME_WAIT_MS = 6_000L
         const val MAX_VIDEO_RECOVERY_ATTEMPTS = 3
         const val VIDEO_STALL_TIMEOUT_MS = 8_000L
+        const val VIDEO_END_TOLERANCE_MS = 8_000L
+        const val PICTURE_SEEK_THRESHOLD_MS = 500L
     }
 
     private val musicVideoResolver by lazy { GlobalContext.get().get<MusicVideoResolver>() }
@@ -129,7 +150,8 @@ internal class DesktopVideoLifecycle(
                 }
             }
         }
-        videoPlayer.audioPtsProvider = { player.currentAudioPtsMs() }
+        // A picture comes from another recording, so the audio stream's timestamps say nothing about it.
+        videoPlayer.audioPtsProvider = { if (activePicture() == null) player.currentAudioPtsMs() else null }
     }
 
     private var decodedFrame by mutableStateOf<VideoFrame?>(null, policy = neverEqualPolicy())
@@ -161,6 +183,59 @@ internal class DesktopVideoLifecycle(
     )
 
     private var originalAudioPlayback: OriginalAudioPlayback? = null
+
+    @Volatile
+    private var picture: CounterpartPicture? = null
+
+    private fun activePicture(): CounterpartPicture? =
+        picture?.takeIf { it.songId == player.currentSong.value?.id && player.currentPlaybackResource.value?.musicVideoId == null }
+
+    val showsPicture: Boolean
+        get() = activePicture() != null
+
+    private fun activeVideoResource(): PlaybackResource? = activePicture()?.resource ?: player.currentPlaybackResource.value
+
+    private fun videoPositionMs(audioPositionMs: Long = player.currentPlaybackPositionMs()): Long =
+        activePicture()?.positionMap?.mapPosition(audioPositionMs) ?: audioPositionMs
+
+    /** The audio has reached a part the counterpart does not have, so the picture waits on a frame. */
+    private fun isPictureHeld(audioPositionMs: Long): Boolean =
+        activePicture()?.positionMap?.containsSourcePosition(audioPositionMs) == false
+
+    /**
+     * A Listen Together room shares the exact track and position, so [song] must keep its own audio there.
+     * Its counterpart video can only be a local picture.
+     */
+    fun keepsRoomAudio(song: SongItem): Boolean = status().inRoom() && !song.isVideoSong && !song.isPodcast
+
+    /** Shows the video of [resource], which was loaded for [song], without its audio. */
+    fun adoptPicture(
+        song: SongItem,
+        resource: PlaybackResource,
+    ): Boolean {
+        val positionMap = mvPositionMap ?: resource.musicVideoPositionMap ?: return false
+        if (!resource.hasVideo || !shouldSwitchToCounterpartAudio(song.id, resource)) return false
+        picture = CounterpartPicture(song.id, resource, positionMap)
+        return true
+    }
+
+    fun onRoomEntered() {
+        val song = player.currentSong.value ?: return
+        val resource = player.currentPlaybackResource.value ?: return
+        if (!keepsRoomAudio(song) || !shouldSwitchToCounterpartAudio(song.id, resource)) return
+        if (originalAudioPlayback?.songId == song.id) {
+            restoreOriginalAudioSource()
+        } else {
+            retainOriginalAudioForCounterpart(song, resource)
+        }
+    }
+
+    /** Outside a room the video plays with its own audio again the next time it opens. */
+    fun releasePicture() {
+        if (picture == null || status().inRoom()) return
+        picture = null
+        videoPlaybackResource = null
+    }
 
     fun setAvailability(available: Boolean) {
         isVideoAvailable = available
@@ -226,7 +301,8 @@ internal class DesktopVideoLifecycle(
         backgroundResourceJob = null
         if (!canPlayVideo) return
         if (!UiState.showVideoViewer && !UiState.showVideoFullscreen && !isVideoActive) return
-        if (song.id.startsWith("local_") || (status().canonicalMedia() && !song.isVideoSong)) return
+        val pictureOnly = keepsRoomAudio(song)
+        if (song.id.startsWith("local_") || (status().canonicalMedia() && !song.isVideoSong && !pictureOnly)) return
         var instanceId = player.currentPlaybackInstanceId
 
         backgroundResourceJob =
@@ -243,6 +319,10 @@ internal class DesktopVideoLifecycle(
                         )
                 try {
                     if (!current()) return@launch
+                    if (pictureOnly) {
+                        attachPicture(song, ::current)
+                        return@launch
+                    }
                     var resource: PlaybackResource? = null
                     if (song.isVideoSong) {
                         resource = fetchSource(song, true)
@@ -310,8 +390,46 @@ internal class DesktopVideoLifecycle(
             }
     }
 
+    private suspend fun attachPicture(
+        song: SongItem,
+        current: () -> Boolean,
+    ) {
+        val resolved = musicVideoResolver.resolveMusicVideo(song) as? MusicVideoResult.Found
+        if (!current()) return
+        val positionMap = resolved?.positionMap
+        val resource = positionMap?.let { loadPicture(resolved.videoId, resolved.targetSong, refresh = false) }
+        withContext(Dispatchers.Main) {
+            if (!current()) return@withContext
+            mvVideoId = resolved?.videoId
+            mvPositionMap = positionMap
+            if (positionMap == null || resource == null) {
+                onUnavailable()
+                return@withContext
+            }
+            picture = CounterpartPicture(song.id, resource, positionMap)
+            videoPlaybackResource = resource
+            isVideoAvailable = true
+            startVideo(force = true)
+        }
+    }
+
+    private suspend fun loadPicture(
+        videoId: String,
+        video: SongItem?,
+        refresh: Boolean,
+    ): PlaybackResource? =
+        try {
+            fetchPicture(videoId, video, refresh)?.takeIf { it.hasVideo && (it.musicVideoId ?: it.videoId) == videoId }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Logger.w("PlayerState", "Counterpart video resolution failed", error)
+            null
+        }
+
     fun discardSource() {
         cancelBackgroundResolution()
+        picture = null
         videoPlaybackResource = null
         originalAudioPlayback = null
     }
@@ -319,6 +437,7 @@ internal class DesktopVideoLifecycle(
     fun markUnavailable() {
         resetCrashRecovery()
         isVideoAvailable = false
+        picture = null
         videoPlaybackResource = null
         if (originalAudioPlayback?.songId == status().song?.id) {
             restoreOriginalAudioSource()
@@ -383,7 +502,8 @@ internal class DesktopVideoLifecycle(
         val original = originalAudioPlayback ?: return
         val song = player.currentSong.value?.takeIf { it.id == original.songId } ?: return
         val playbackInstanceId = player.currentPlaybackInstanceId
-        val positionMap = mvPositionMap
+        val counterpart = player.currentPlaybackResource.value
+        val positionMap = mvPositionMap ?: original.positionMap ?: counterpart?.musicVideoPositionMap
         val resumePlayback = player.wantsPlayback
         scope.launch(Dispatchers.IO) {
             val restored =
@@ -395,11 +515,28 @@ internal class DesktopVideoLifecycle(
                     handoffPosition = { position -> counterpartPlaybackPosition(position, positionMap, switchToVideo = false) },
                     shouldCommit = {
                         status().song?.id == original.songId &&
-                            (!isVideoAvailable || (!UiState.showVideoViewer && !UiState.showVideoFullscreen))
+                            (!isVideoAvailable || (!UiState.showVideoViewer && !UiState.showVideoFullscreen) || keepsRoomAudio(song))
                     },
                     recoveryPlaybackInstanceId = playbackInstanceId,
                 )
-            if (restored && originalAudioPlayback === original) originalAudioPlayback = null
+            if (!restored) return@launch
+            if (originalAudioPlayback === original) originalAudioPlayback = null
+            if (keepsRoomAudio(song)) withContext(Dispatchers.Main) { continueAsPicture(song, counterpart) }
+        }
+    }
+
+    private fun continueAsPicture(
+        song: SongItem,
+        counterpart: PlaybackResource?,
+    ) {
+        if (player.currentSong.value?.id != song.id) return
+        restoreLyrics()
+        val adopted = counterpart != null && adoptPicture(song, counterpart)
+        if (adopted && isVideoActive) {
+            videoPlayer.seekTo(videoPositionMs())
+        } else {
+            pendingVideoUrl = null
+            updateVisibility()
         }
     }
 
@@ -441,7 +578,7 @@ internal class DesktopVideoLifecycle(
                         mvVideoId = it.videoId
                         mvPositionMap = it.positionMap
                     }
-                    if (!UiState.showVideoViewer && !UiState.showVideoFullscreen) {
+                    if ((!UiState.showVideoViewer && !UiState.showVideoFullscreen) || keepsRoomAudio(song)) {
                         restoreOriginalAudioSource()
                     } else {
                         retimeLyrics()
@@ -467,6 +604,7 @@ internal class DesktopVideoLifecycle(
     private var pendingVideoUrl: String? = null
     private var videoRecoveryStartMs: Long? = null
     private var videoStallWatchdogJob: Job? = null
+    private var pictureFollowJob: Job? = null
 
     @Volatile
     private var lastVideoFrameMs = 0L
@@ -482,7 +620,7 @@ internal class DesktopVideoLifecycle(
             return
         }
         val song = status().song ?: return
-        if (player.currentPlaybackResource.value?.hasVideo == true) {
+        if (activeVideoResource()?.hasVideo == true) {
             startVideo()
         } else {
             attachBackgroundResource(song, status().generation)
@@ -517,7 +655,8 @@ internal class DesktopVideoLifecycle(
         if (!canPlayVideo || !isVideoActive) return
         isVideoResolving = true
         videoSeekTimeoutJob?.cancel()
-        if (status().playing && !videoPlayer.hasOwnAudio) {
+        // Waiting for the video would pull this client out of sync with its room.
+        if (status().playing && !videoPlayer.hasOwnAudio && !status().inRoom()) {
             audioPausedForVideo = true
             player.pause()
             videoSeekTimeoutJob =
@@ -530,7 +669,7 @@ internal class DesktopVideoLifecycle(
                     }
                 }
         }
-        videoPlayer.seekTo(positionMs)
+        videoPlayer.seekTo(videoPositionMs(positionMs))
     }
 
     fun resetSeek() {
@@ -549,6 +688,8 @@ internal class DesktopVideoLifecycle(
         videoSeekTimeoutJob?.cancel()
         videoStallWatchdogJob?.cancel()
         videoStallWatchdogJob = null
+        pictureFollowJob?.cancel()
+        pictureFollowJob = null
         videoPlaybackJob?.cancel()
         videoPlaybackJob = null
         pendingVideoUrl = null
@@ -572,7 +713,14 @@ internal class DesktopVideoLifecycle(
         val totalMs = player.duration.value
         val isAudioStillPlaying = player.isPlaying.value
 
-        val isNearEnd = totalMs > 0 && currentMs >= totalMs - 8000L
+        val pictureEndMs =
+            activePicture()
+                ?.positionMap
+                ?.segments
+                ?.lastOrNull()
+                ?.let { it.sourceStartMs + it.durationMs }
+        val endMs = pictureEndMs ?: totalMs
+        val isNearEnd = endMs > 0 && currentMs >= endMs - VIDEO_END_TOLERANCE_MS
 
         Logger.i(
             "PlayerState",
@@ -586,7 +734,7 @@ internal class DesktopVideoLifecycle(
             (UiState.showVideoViewer || UiState.showVideoFullscreen)
         ) {
             recoverVideo(
-                player.currentPlaybackPositionMs(),
+                videoPositionMs(),
                 reportProfile = !isNearEnd,
             )
         } else {
@@ -610,7 +758,7 @@ internal class DesktopVideoLifecycle(
         videoRecoveryActive = true
         videoRecoveryAttempts++
         val generation = status().generation
-        val resume = resumeMs.takeIf { it > 0 } ?: player.currentPlaybackPositionMs()
+        val resume = resumeMs.takeIf { it > 0 } ?: videoPositionMs()
         videoRecoveryJob =
             scope.launch(start = CoroutineStart.LAZY) {
                 try {
@@ -645,6 +793,7 @@ internal class DesktopVideoLifecycle(
 
     private suspend fun refreshVideoResource(): PlaybackResource? {
         if (!canPlayVideo) return null
+        activePicture()?.let { return refreshPicture(it) }
         val song = queue.currentItem() ?: status().song ?: return null
         val generation = status().generation
         val playbackInstanceId = player.currentPlaybackInstanceId
@@ -657,8 +806,16 @@ internal class DesktopVideoLifecycle(
         }
     }
 
+    private suspend fun refreshPicture(expired: CounterpartPicture): PlaybackResource? {
+        val fresh = loadPicture(expired.resource.musicVideoId ?: expired.resource.videoId, video = null, refresh = true) ?: return null
+        if (!canPlayVideo || activePicture() !== expired) return null
+        picture = expired.copy(resource = fresh)
+        videoPlaybackResource = fresh
+        return fresh
+    }
+
     private suspend fun reportVideoProfileFailure(statusCode: Int?) {
-        val resource = player.currentPlaybackResource.value ?: return
+        val resource = activeVideoResource() ?: return
         val track = status().song ?: return
         val resolver = GlobalYouTubeRepository.streamResolver ?: return
         val category =
@@ -715,7 +872,7 @@ internal class DesktopVideoLifecycle(
                                 )
                             ) {
                                 Logger.w("PlayerState", "Video stall watchdog triggered (no frame for ${timeout}ms)")
-                                recoverVideo(player.currentPlaybackPositionMs())
+                                recoverVideo(videoPositionMs())
                                 return@collectLatest
                             }
                         }
@@ -723,12 +880,26 @@ internal class DesktopVideoLifecycle(
             }
     }
 
+    /** The counterpart can cut or insert scenes, and the decoder only reaches the other side of a cut by seeking. */
+    private fun startPictureFollower() {
+        pictureFollowJob?.cancel()
+        pictureFollowJob =
+            scope.launch {
+                player.currentPosition
+                    .onEach { if (isPictureHeld(it)) lastVideoFrameMs = System.currentTimeMillis() }
+                    .map { activePicture()?.positionMap?.offsetAt(it) ?: 0L }
+                    .distinctUntilChanged { old, new -> abs(new - old) < PICTURE_SEEK_THRESHOLD_MS }
+                    .drop(1)
+                    .collect { if (canPlayVideo && isVideoActive) videoPlayer.seekTo(videoPositionMs()) }
+            }
+    }
+
     fun getVideoStats(): VideoPlayerStats {
         val stats = videoPlayer.getStats()
         val song = status().song
         val vid = stats.videoId.ifBlank { song?.id ?: "" }
-        val pos = player.currentPlaybackPositionMs()
-        val res = player.currentPlaybackResource.value
+        val pos = videoPositionMs()
+        val res = activeVideoResource()
         val isSabr = res?.hasSabrVideo == true
         val resolvedSource =
             if (stats.streamSource.isNotBlank()) {
@@ -743,7 +914,7 @@ internal class DesktopVideoLifecycle(
         val activeAudioClock = if (videoPlayer.hasOwnAudio) stats.audioClockMs else pos
         val syncOffset = activeAudioClock - stats.videoPtsMs
         val counterpart = res?.counterpartSource ?: ""
-        val mvVid = res?.musicVideoId
+        val mvVid = res?.musicVideoId ?: res?.videoId?.takeIf { showsPicture }
         val displayVid = if (!mvVid.isNullOrBlank() && mvVid != vid) "$vid (MV: $mvVid)" else vid
         return stats.copy(
             videoId = displayVid,
@@ -814,7 +985,7 @@ internal class DesktopVideoLifecycle(
     ) {
         if (!canPlayVideo) return
         if (!UiState.showVideoViewer && !UiState.showVideoFullscreen) return
-        val targetUrl = player.currentPlaybackResource.value?.videoUrl
+        val targetUrl = activeVideoResource()?.videoUrl
         if (!force && pendingVideoUrl == targetUrl && targetUrl != null) {
             return
         }
@@ -831,12 +1002,15 @@ internal class DesktopVideoLifecycle(
 
                 isVideoResolving = true
                 try {
-                    var resource = player.currentPlaybackResource.value
+                    val picture = activePicture()
+                    val resource = picture?.resource ?: player.currentPlaybackResource.value
                     if (resource == null) {
                         pendingVideoUrl = null
                         return@launch
                     }
-                    if (status().canonicalMedia() && (resource.musicVideoId ?: resource.videoId) != queue.currentItem()?.id) {
+                    if (picture == null && status().canonicalMedia() &&
+                        (resource.musicVideoId ?: resource.videoId) != queue.currentItem()?.id
+                    ) {
                         pendingVideoUrl = null
                         return@launch
                     }
@@ -858,7 +1032,7 @@ internal class DesktopVideoLifecycle(
                         return@launch
                     }
 
-                    val positionProvider: () -> Long = { videoRecoveryStartMs ?: player.currentPlaybackPositionMs() }
+                    val positionProvider: () -> Long = { videoRecoveryStartMs ?: videoPositionMs() }
 
                     val loaded =
                         videoLoadMutex.withLock {
@@ -892,7 +1066,8 @@ internal class DesktopVideoLifecycle(
                                             loadedInner =
                                                 withContext(Dispatchers.IO) {
                                                     if (!current()) return@withContext false
-                                                    if (!canUseDesktopVideoResource(
+                                                    if (picture == null &&
+                                                        !canUseDesktopVideoResource(
                                                             queue.currentItem(),
                                                             freshResource,
                                                             status().canonicalMedia(),
@@ -952,6 +1127,7 @@ internal class DesktopVideoLifecycle(
                     videoRecoveryStartMs = null
                     updateVideoAudioRouting()
                     startVideoStallWatchdog()
+                    startPictureFollower()
                     waitForFirstVideoFrame()
                     if (current() && status().playing) {
                         videoPlayer.resume()
@@ -991,6 +1167,7 @@ internal class DesktopVideoLifecycle(
         cancelBackgroundResolution()
         videoSeekTimeoutJob?.cancel()
         videoStallWatchdogJob?.cancel()
+        pictureFollowJob?.cancel()
         videoPlaybackJob?.cancel()
         videoPlayer.dispose()
     }

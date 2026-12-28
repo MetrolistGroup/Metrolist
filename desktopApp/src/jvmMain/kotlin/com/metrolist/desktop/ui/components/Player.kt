@@ -1121,7 +1121,6 @@ private fun StandardBottomPlayerControls(
 
 internal fun shouldShowVideoButton(): Boolean {
     val track = PlayerState.currentTrack
-    if (PlayerState.isListenTogetherGuest()) return false
     if (Settings.shared.hideVideoSongs || !Settings.shared.musicVideoPlaybackEnabled) return false
     if (track == null) return false
     if (track.id.startsWith("local_")) return false

@@ -55,7 +55,8 @@ open class DesktopLyricsState internal constructor(
     private val scope: CoroutineScope = AppState.scope,
     private val currentTrack: () -> SongItem? = { PlayerState.currentTrack },
     private val videoActive: () -> Boolean = {
-        PlayerState.isVideoActive || UiState.showVideoViewer || UiState.showVideoFullscreen
+        !PlayerState.keepsRoomAudio &&
+            (PlayerState.isVideoActive || UiState.showVideoViewer || UiState.showVideoFullscreen)
     },
     private val counterpartVideoId: () -> String? = { PlayerState.mvVideoId },
     private val resolveCounterpart: suspend (SongItem) -> Pair<String?, CounterpartPositionMap?> =
