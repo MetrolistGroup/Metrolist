@@ -386,6 +386,7 @@ object MlxParser {
         val result = mutableListOf<LyricsEntry>()
         val lineStarts =
             joinedLines
+                .filterNot { it.trimStart().startsWith("//") }
                 .flatMap {
                     LINE_HEADER
                         .findAll(it)
