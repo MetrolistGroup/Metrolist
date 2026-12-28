@@ -1033,6 +1033,12 @@ object PlayerState {
             fetchSource = { song, wantVideo ->
                 fetchPlaybackResource(song.id, song.toContentHints().copy(wantVideo = wantVideo), song = song)
             },
+            refreshAudio = { song ->
+                GlobalYouTubeRepository.streamResolver?.refresh(song.id, song.toContentHints(), sourceSong = song)
+            },
+            onAudioUnavailable = { song ->
+                scope.launch { failTrackPlayback(song, failure = null) }
+            },
             fetchPicture = { videoId, video, refresh ->
                 (video ?: GlobalYouTubeRepository.instance.getSongMetadata(videoId))?.let { target ->
                     val hints = target.toContentHints(wantVideo = true)
@@ -1467,6 +1473,19 @@ object PlayerState {
         }
     }
 
+    private suspend fun failTrackPlayback(
+        song: SongItem,
+        failure: Throwable?,
+    ) {
+        player.beginPendingPlayback(song)
+        updateCurrentTrack(song, startArtworkFetch = true)
+        reportPlayerError(
+            failure?.let { playbackFetchErrorMessage(it) } ?: getString(Res.string.playback_error_track_unavailable),
+            failure,
+        )
+        handleTerminalPlaybackFailure(PlaybackFailureClassifier.fromThrowable(failure))
+    }
+
     private suspend fun fetchSelectedPlaybackResource(
         song: SongItem,
         generation: Long,
@@ -1496,15 +1515,7 @@ object PlayerState {
             }
         if (resource == null) {
             withContext(Dispatchers.Main) {
-                if (isCurrentPlaybackTransition(generation) && canCommit()) {
-                    player.beginPendingPlayback(song)
-                    updateCurrentTrack(song, startArtworkFetch = true)
-                    reportPlayerError(
-                        failure?.let { playbackFetchErrorMessage(it) } ?: getString(Res.string.playback_error_track_unavailable),
-                        failure,
-                    )
-                    handleTerminalPlaybackFailure(PlaybackFailureClassifier.fromThrowable(failure))
-                }
+                if (isCurrentPlaybackTransition(generation) && canCommit()) failTrackPlayback(song, failure)
             }
         }
         return resource
@@ -5319,12 +5330,25 @@ object PlayerState {
                                 null
                             }
                         }
+                    val metadata =
+                        async(Dispatchers.IO) {
+                            try {
+                                GlobalYouTubeRepository.instance.getSongMetadata(videoId)
+                            } catch (error: CancellationException) {
+                                throw error
+                            } catch (_: Exception) {
+                                null
+                            }
+                        }
                     val playerInfo =
                         withContext(Dispatchers.IO) {
                             GlobalYouTubeRepository.instance.getSongPlayerInformation(videoId)
                         }
+                    // Player information often has no type, and guessing one would treat a song as a video.
                     val target =
-                        playerInfo?.let { info ->
+                        metadata.await()?.let { song ->
+                            if (playerInfo?.isLive == true) song.copy(musicVideoType = MUSIC_VIDEO_TYPE_LIVE, duration = null) else song
+                        } ?: playerInfo?.let { info ->
                             val title = info.title?.takeIf(String::isNotBlank) ?: return@let null
                             SongItem(
                                 id = videoId,
@@ -5341,7 +5365,6 @@ object PlayerState {
                                     },
                             )
                         }
-                            ?: withContext(Dispatchers.IO) { GlobalYouTubeRepository.instance.getSongMetadata(videoId) }
                             ?: recommendations
                                 .await()
                                 ?.page

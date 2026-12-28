@@ -59,7 +59,7 @@ If the server does not answer a tracked ping for 45 seconds, reconnect through t
 
 A room shares one track ID and position, and a song's music video has another ID and often another length. Desktop and iOS therefore keep the shared track's audio and show the video as a silent local picture that follows it through the counterpart position map. Opening or closing it is a local choice for hosts and guests. It never pauses, seeks or replaces what the room hears, and lyrics stay timed to the audio.
 
-On desktop, a host who already plays a song with its video's audio returns to the song's own audio when the room starts, and the picture continues. YouTube omits the map for some songs, and recordings of equal length can still be more than a second apart. A desktop host then shows the video by making it the room's track, and a guest gets an error. Tracks that are videos themselves need no map. The mobile player still hides the video switch for guests.
+On desktop, a host who already plays a song with its video's audio returns to the song's own audio when the room starts, and the picture continues. If that audio cannot be loaded, even from a fresh source, the song stops with the normal playback error. YouTube omits the map for some songs, and recordings of equal length can still be more than a second apart. A desktop host then shows the video by making it the room's track, and a guest gets an error. Tracks that are videos themselves need no map. The mobile player still hides the video switch for guests.
 
 ## Integration setting
 

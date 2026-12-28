@@ -95,6 +95,9 @@ private fun CounterpartPositionMap.offsetAt(positionMs: Long): Long =
     (segments.firstOrNull { positionMs < it.sourceStartMs + it.durationMs } ?: segments.lastOrNull())
         ?.let { it.targetStartMs - it.sourceStartMs } ?: 0L
 
+private val CounterpartPositionMap.sourceEndMs: Long
+    get() = segments.lastOrNull()?.let { it.sourceStartMs + it.durationMs } ?: 0L
+
 internal class DesktopVideoLifecycle(
     private val scope: CoroutineScope,
     private val player: MusicPlayer,
@@ -102,6 +105,8 @@ internal class DesktopVideoLifecycle(
     private val status: () -> DesktopVideoPlaybackStatus,
     private val onUnavailable: () -> Unit,
     private val fetchSource: suspend (SongItem, Boolean) -> PlaybackResource?,
+    private val refreshAudio: suspend (SongItem) -> PlaybackResource?,
+    private val onAudioUnavailable: (SongItem) -> Unit,
     private val fetchPicture: suspend (videoId: String, video: SongItem?, refresh: Boolean) -> PlaybackResource?,
     private val retimeLyrics: () -> Unit = { LyricsState.retimeCurrentLyricsIfPossible() },
     private val restoreLyrics: () -> Unit = {
@@ -518,7 +523,7 @@ internal class DesktopVideoLifecycle(
         }
     }
 
-    fun restoreOriginalAudioSource() {
+    fun restoreOriginalAudioSource(retry: Boolean = true) {
         val original = originalAudioPlayback ?: return
         val song = player.currentSong.value?.takeIf { it.id == original.songId } ?: return
         val playbackInstanceId = player.currentPlaybackInstanceId
@@ -539,11 +544,48 @@ internal class DesktopVideoLifecycle(
                     },
                     recoveryPlaybackInstanceId = playbackInstanceId,
                 )
-            if (!restored) return@launch
+            if (!restored) {
+                if (keepsRoomAudio(song) && originalAudioPlayback === original && player.currentPlaybackInstanceId == playbackInstanceId) {
+                    replaceFailedRoomAudio(song, playbackInstanceId, original.takeIf { retry })
+                }
+                return@launch
+            }
             if (originalAudioPlayback === original) originalAudioPlayback = null
             if (keepsRoomAudio(song)) withContext(Dispatchers.Main) { continueAsPicture(song, counterpart) }
         }
     }
+
+    /** The room plays [song], so its host must not stay on the video's audio when the song's own source fails. */
+    private suspend fun replaceFailedRoomAudio(
+        song: SongItem,
+        playbackInstanceId: Long,
+        expired: OriginalAudioPlayback?,
+    ) {
+        val fresh = expired?.let { loadFreshAudio(song) }
+        withContext(Dispatchers.Main) {
+            if (!keepsRoomAudio(song) || status().song?.id != song.id || player.currentPlaybackInstanceId != playbackInstanceId) {
+                return@withContext
+            }
+            if (fresh != null) {
+                originalAudioPlayback = expired.copy(resource = fresh)
+                restoreOriginalAudioSource(retry = false)
+            } else {
+                originalAudioPlayback = null
+                markUnavailable()
+                onAudioUnavailable(song)
+            }
+        }
+    }
+
+    private suspend fun loadFreshAudio(song: SongItem): PlaybackResource? =
+        try {
+            originalAudioResource(song.id, refreshAudio(song))
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (error: Exception) {
+            Logger.w("PlayerState", "Song audio resolution failed", error)
+            null
+        }
 
     private fun continueAsPicture(
         song: SongItem,
@@ -584,7 +626,12 @@ internal class DesktopVideoLifecycle(
                 if (!current()) return@launch
                 val resolvedVideo = musicVideoResolver.resolveMusicVideo(song) as? MusicVideoResult.Found
                 if (!current()) return@launch
-                val original = originalAudioResource(song.id, fetchSource(song, false)) ?: return@launch
+                val original =
+                    originalAudioResource(song.id, fetchSource(song, false)) ?: if (keepsRoomAudio(song)) loadFreshAudio(song) else null
+                if (original == null) {
+                    if (current() && keepsRoomAudio(song)) replaceFailedRoomAudio(song, playbackInstanceId, expired = null)
+                    return@launch
+                }
                 withContext(Dispatchers.Main) {
                     if (!current() || player.currentPlaybackInstanceId != playbackInstanceId ||
                         player.currentSong.value?.id != song.id ||
@@ -675,9 +722,11 @@ internal class DesktopVideoLifecycle(
         if (!canPlayVideo) return
         if (!isVideoActive) {
             // A picture can end before its song does, so seeking back has to load it again.
-            val ended = endedPicture?.takeIf { it === activePicture() && it.positionMap.containsSourcePosition(positionMs) } ?: return
+            val ended = endedPicture?.takeIf { it === activePicture() } ?: return
+            if (positionMs >= ended.positionMap.sourceEndMs) return
             endedPicture = null
-            startVideo(force = true, startMs = ended.positionMap.mapPosition(positionMs))
+            // Without a fixed start, the picture opens where the audio is once it has loaded, even after another seek.
+            startVideo(force = true)
             return
         }
         isVideoResolving = true
@@ -740,13 +789,7 @@ internal class DesktopVideoLifecycle(
         val totalMs = player.duration.value
         val isAudioStillPlaying = player.isPlaying.value
 
-        val pictureEndMs =
-            activePicture()
-                ?.positionMap
-                ?.segments
-                ?.lastOrNull()
-                ?.let { it.sourceStartMs + it.durationMs }
-        val endMs = pictureEndMs ?: totalMs
+        val endMs = activePicture()?.positionMap?.sourceEndMs ?: totalMs
         val isNearEnd = endMs > 0 && currentMs >= endMs - VIDEO_END_TOLERANCE_MS
 
         Logger.i(
