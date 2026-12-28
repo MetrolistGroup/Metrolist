@@ -502,9 +502,6 @@ class PlayerViewModel(
                         Settings.shared.canvasEnabledSources,
                         Settings.shared.musicVideoPlaybackEnabled,
                         Settings.shared.youtubeCanvasQuality,
-                        Settings.shared.showPlayerVideoButton,
-                        Settings.shared.hideVideoSongs,
-                        isListenTogetherGuest,
                         Settings.shared.animatedCoverResolution,
                         Settings.shared.playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN,
                         Settings.shared.disableAnimatedArtworkOnMobileData,
@@ -662,6 +659,7 @@ class PlayerViewModel(
             )
         }.distinctUntilChanged()
             .onEach {
+                canvasPreloader.refresh()
                 val current = _uiState.value.currentSong ?: return@onEach
                 musicVideoCanvasFetch.invalidate()
                 _uiState.value =

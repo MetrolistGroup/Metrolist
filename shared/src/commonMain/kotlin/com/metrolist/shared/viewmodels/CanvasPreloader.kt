@@ -11,7 +11,9 @@ internal class CanvasPreloader<T>(
 ) {
     val ready = MutableStateFlow<Map<String, T>>(emptyMap())
     private var currentId: String? = null
+    private var targets = emptyList<SongItem>()
     private var targetIds = emptyList<String>()
+    private val stale = mutableSetOf<String>()
     private var job: Job? = null
     private var generation = 0
 
@@ -30,16 +32,30 @@ internal class CanvasPreloader<T>(
             return
         }
         if (targetIds == ids) return
+        this.targets = targets
+        targetIds = ids
+        loadTargets()
+    }
+
+    // Loads the targets again while their earlier results stay usable.
+    fun refresh() {
+        stale.addAll(ready.value.keys)
+        if (targetIds.isNotEmpty()) loadTargets()
+    }
+
+    private fun loadTargets() {
         job?.cancel()
         val request = ++generation
-        targetIds = ids
         job =
             scope.launchCanvasFetch {
                 for (song in targets) {
-                    if (song.id in ready.value) continue
+                    if (song.id in ready.value && song.id !in stale) continue
                     launchCanvasFetch {
                         val result = load(song)
-                        if (request == generation) ready.value = ready.value + (song.id to result)
+                        if (request == generation) {
+                            stale.remove(song.id)
+                            ready.value = ready.value + (song.id to result)
+                        }
                     }
                 }
             }
@@ -55,7 +71,9 @@ internal class CanvasPreloader<T>(
         id: String,
         value: T,
     ) {
-        if (id == currentId) ready.value = ready.value + (id to value)
+        if (id != currentId) return
+        stale.remove(id)
+        ready.value = ready.value + (id to value)
     }
 
     fun forget(id: String) {
@@ -67,6 +85,7 @@ internal class CanvasPreloader<T>(
         job?.cancel()
         currentId = null
         targetIds = emptyList()
+        stale.clear()
         ready.value = emptyMap()
     }
 }
