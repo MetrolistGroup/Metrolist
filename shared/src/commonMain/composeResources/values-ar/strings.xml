@@ -1545,13 +1545,51 @@
     <string name="connect">اتصال</string>
     <string name="approve">موافقة</string>
     <string name="reject">رفض</string>
+    <string name="clear">مسح</string>
+    <string name="copy">نسخ</string>
+    <string name="not_set">غير معيّن</string>
+    <string name="suggest_to_host">اقتراح على المضيف</string>
+    <string name="kick_user">طرد</string>
+    <string name="listen_together_blocked_users">المستخدمون المحظورون</string>
+    <string name="listen_together_no_blocked_users">لا مستخدمين محظورين</string>
+    <string name="unblock">إلغاء الحظر</string>
     <!-- AI Lyrics Translation -->
+    <string name="ai_provider">المزوّد</string>
+    <string name="ai_base_url">الرابط الأساسي</string>
+    <string name="ai_translation_model">نموذج الترجمة</string>
+    <string name="ai_target_language">اللغة الهدف</string>
+    <string name="ai_deepl_formality">درجة الرسمية</string>
     <string name="ai_deepl_formality_default">الافتراضي</string>
+    <string name="ai_deepl_formality_more">أكثر رسمية</string>
+    <string name="ai_deepl_formality_less">أقل رسمية</string>
     <!-- Crash Handler -->
     <!-- Music Recognition -->
+    <string name="recognize_music">التعرّف على الموسيقى</string>
+    <string name="listening">جارٍ الاستماع…</string>
+    <string name="recognition_history">سجل التعرّف</string>
+    <string name="recognition_notification_no_match">لا توجد مطابقة</string>
+    <string name="continue_action">متابعة</string>
     <!-- Discord Integration Redesign -->
+    <string name="discord_button_1">الزر 1</string>
+    <string name="discord_button_2">الزر 2</string>
+    <string name="discord_activity_type">نوع النشاط</string>
+    <string name="discord_activity_playing">يُشغّل</string>
+    <string name="discord_activity_listening">يستمع</string>
+    <string name="discord_activity_watching">يشاهد</string>
+    <string name="discord_activity_competing">يتنافس</string>
+    <string name="discord_activity_name">اسم النشاط</string>
+    <string name="discord_advanced_mode">الوضع المتقدم</string>
+    <string name="speed_dial">الاتصال السريع</string>
+    <string name="pin_to_speed_dial">تثبيت في الاتصال السريع</string>
+    <string name="unpin_from_speed_dial">إلغاء التثبيت من الاتصال السريع</string>
+    <string name="view_podcast">عرض البودكاست</string>
+    <string name="auto_playlist">قائمة تشغيل تلقائية</string>
     <!-- Restore confirmation dialog -->
+    <string name="restore_confirm_title">استعادة النسخة الاحتياطية؟</string>
+    <string name="restore_confirm_message">سيؤدي هذا إلى استعادة بيانات تطبيقك من النسخة الاحتياطية.</string>
     <!-- Upload songs -->
+    <string name="uploading">جارٍ الرفع…</string>
+    <string name="upload_failed">فشل الرفع</string>
     <!-- Temporary onboarding design lab -->
     <string name="onboarding_welcome_description">اضبط الخصوصية وأذونات النظام قبل الاستماع للمرة الأولى.</string>
     <string name="onboarding_welcome_privacy_description">اضبط تفضيلات الخصوصية قبل الاستماع لأول مرة.</string>
@@ -1574,19 +1612,55 @@
     <string name="onboarding_step_of">الخطوة %1$d من %2$d</string>
     <string name="onboarding_finish_title">كل شيء جاهز</string>
     <string name="onboarding_finish_description">اكتمل الإعداد. ابدأ الاستماع، أو انقل حسابك وبياناتك أولًا.</string>
+    <string name="finish">إنهاء</string>
     <string name="onboarding_restore_backup">استعادة من نسخة احتياطية</string>
     <string name="onboarding_settings_hint">افتح الإعدادات من القائمة في أعلى اليمين لتخصيص Metrolist.</string>
     <string name="onboarding_no_saved_accounts">لم يُعثر على حسابات مرتبطة.</string>
     <string name="onboarding_account_picture">صورة الملف الشخصي لـ %1$s</string>
+    <string name="migrated">تم الترحيل</string>
+    <string name="ready_to_migrate">جاهز للترحيل</string>
     <!-- Discord Rich Presence (Gateway) -->
+    <string name="discord_logout">تسجيل الخروج</string>
     <string name="discord_logout_message">سيتم تسجيل خروجك من Discord وسيتوقف تحديث الحضور الغني.</string>
     <!-- Last.fm Activity -->
+    <string name="new_episodes">حلقات جديدة</string>
+    <string name="episodes_for_later">حلقات للمشاهدة لاحقًا</string>
+    <string name="downloaded_episodes">الحلقات المنزّلة</string>
+    <string name="no_subscribed_channels">لا قنوات مشترك بها</string>
+    <string name="no_downloaded_episodes">لا حلقات منزّلة</string>
     <string name="filter_episodes">الحلقات</string>
+    <string name="filter_channels">القنوات</string>
     <!-- Shared desktop strings -->
     <string name="app_language">لغة التطبيق</string>
+    <string name="app_language_system">افتراضي النظام</string>
+    <string name="search_placeholder">البحث عن موسيقى…</string>
+    <string name="action_import">استيراد</string>
+    <string name="account_user_icon">المستخدم</string>
+    <string name="account_logout_confirm">تسجيل الخروج؟</string>
     <string name="account_logout_message">سيتم تسجيل خروجك من حساب YouTube Music على هذا الجهاز. سيبقى المحتوى المنزّل والمحلي متاحًا.</string>
+    <string name="account_sign_in">تسجيل الدخول</string>
+    <string name="account_logout_webview_failed">تم تسجيل الخروج، لكن تعذّر حذف ملف تعريف الدخول في WebView.</string>
+    <string name="account_webview_remove_failed">تعذّر حذف ملف تعريف الدخول في WebView.</string>
+    <string name="account_retry_cleanup">إعادة محاولة التنظيف</string>
+    <string name="account_login_with_token">الدخول بالرمز</string>
+    <string name="account_login_with_token_hint">اضغط لعرض الرموز أو تعديلها</string>
+    <string name="account_downloading_update">جارٍ تنزيل v%1$s</string>
     <string name="account_downloading_nightly_update">جارٍ تنزيل التحديث الليلي</string>
+    <string name="account_update_available">‏v%1$s متاح</string>
     <string name="account_nightly_update_available">تحديث ليلي جديد متاح</string>
+    <string name="cd_playback_position">موضع التشغيل</string>
+    <string name="cd_account_menu">قائمة الحساب</string>
+    <string name="playback_error">خطأ في التشغيل</string>
+    <string name="spotify_login_title">تسجيل الدخول إلى Spotify</string>
+    <string name="spotify_login_unavailable">تسجيل الدخول إلى Spotify غير متاح</string>
+    <string name="webview_runtime_unavailable">تعذّر تشغيل المتصفح المضمّن. ثبّت Microsoft Edge WebView2 Runtime أو أصلحه، ثم أعد تشغيل Metrolist.</string>
+    <string name="spotify_session_read_failed">تعذّر قراءة جلسة Spotify.</string>
+    <string name="spotify_session_sign_in">سجّل الدخول إلى Spotify للمتابعة</string>
+    <string name="spotify_login_sign_in">تسجيل الدخول إلى Spotify</string>
+    <string name="spotify_login_ready">جاهز لفتح تسجيل الدخول إلى Spotify.</string>
+    <string name="spotify_login_waiting">في انتظار تسجيل الدخول إلى Spotify…</string>
+    <string name="spotify_login_open">نافذة الدخول مفتوحة</string>
+    <string name="spotify_login_button">فتح تسجيل الدخول إلى Spotify</string>
     <!-- Shared settings UI -->
     <!-- macOS Application Menu Bar strings -->
     <string name="menu_controls">عناصر التحكم</string>
