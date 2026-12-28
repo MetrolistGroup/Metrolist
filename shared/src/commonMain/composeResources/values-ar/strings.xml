@@ -1474,10 +1474,35 @@
     <string name="cache_size_warning_message">حد التخزين المؤقت الجديد أصغر من الاستخدام الحالي (%1$s). قد يحذف التطبيق بعض الملفات من %2$s للوصول إلى الحد الجديد. هل تريد المتابعة؟</string>
     <!-- Lyrics Animation Styles -->
     <string name="lyrics_animation_style">أسلوب تحريك الكلمات كلمة بكلمة</string>
+    <string name="none">بلا</string>
+    <string name="expressive_style">تعبيري</string>
+    <string name="simple_style">بسيط</string>
+    <string name="lyrics_text_color">لون نص الكلمات</string>
+    <string name="lyrics_color_follow_theme">اتباع السمة</string>
+    <string name="lyrics_text_size">حجم نص الكلمات</string>
+    <string name="lyrics_line_spacing">تباعد أسطر الكلمات</string>
+    <string name="subtitle_text_size">حجم نص ترجمة الفيديو</string>
     <string name="lyrics_always_show_background_lines">إظهار الأصوات الخلفية دائمًا</string>
     <string name="lyrics_always_show_background_lines_description">أبقِ الأصوات الخلفية ظاهرة عندما يكون سطرها الرئيسي غير نشط</string>
+    <string name="error_title">خطأ</string>
     <!-- Widget strings -->
+    <string name="album_art">صورة الألبوم</string>
+    <string name="previous">السابق</string>
+    <string name="play_pause">تشغيل/إيقاف مؤقت</string>
+    <string name="next">التالي</string>
+    <string name="not_playing">لا أغنية قيد التشغيل</string>
+    <string name="tap_to_play">اضغط لفتح Metrolist</string>
+    <string name="widget_description">أداة مشغّل الموسيقى مع أزرار التشغيل</string>
+    <string name="turntable_widget_description">أداة صورة دائرية مع أزرار التشغيل</string>
     <string name="widget_music_player">مشغل الموسيقى</string>
+    <string name="widget_expressive_player">مشغّل تعبيري</string>
+    <string name="widget_expressive_description">غلاف بشكل حبة دواء مع أدوات تحكم مموّجة</string>
+    <string name="widget_duration_hours">%1$s:%2$s:%3$s</string>
+    <string name="widget_duration_minutes">%1$s:%2$s</string>
+    <string name="widget_time_pair">%1$s / %2$s</string>
+    <string name="widget_track_description">%1$s، %2$s</string>
+    <string name="widget_play_item">تشغيل %1$s</string>
+    <string name="widget_turntable">أسطوانة</string>
     <string name="widget_recognizer_name">التعرف على الموسيقى</string>
     <string name="widget_recognizer_description">حدد الأغاني التي يتم تشغيلها من حولك مباشرة من شاشتك الرئيسية</string>
     <string name="widget_recognizer_tap_to_search">انقر لتحديد الأغنية</string>
@@ -1488,6 +1513,38 @@
     <string name="widget_recognizer_channel_desc">يعرض إشعارًا أثناء تحديد أغنية من الأداة</string>
     <string name="widget_recognizer_notification_text">تسجيل الصوت لتحديد الأغنية…</string>
     <!-- Listen Together -->
+    <string name="listen_together">الاستماع معًا</string>
+    <string name="listen_together_server_url">رابط الخادم</string>
+    <string name="listen_together_invalid_server_url">أدخل عنوان wss://، أو عنوان ws:// على شبكتك المحلية</string>
+    <string name="listen_together_insecure_server_title">استخدام اتصال غير مشفّر؟</string>
+    <string name="listen_together_insecure_server_message">من يستطيع مراقبة حركة الشبكة أو تغييرها يمكنه الانضمام إلى غرفتك باسمك وتغيير التشغيل. استخدم هذا الخادم فقط على شبكة تثق بها.</string>
+    <string name="listen_together_server_name">اسم الخادم</string>
+    <string name="listen_together_server_maintainer">المشرف</string>
+    <string name="listen_together_location_poland">بولندا</string>
+    <string name="listen_together_location_custom">مخصّص</string>
+    <string name="listen_together_custom_server_name">خادم مخصّص</string>
+    <string name="listen_together_custom_server_maintainer">المستخدم</string>
+    <string name="listen_together_edit_server">تعديل تفاصيل الخادم</string>
+    <string name="listen_together_connected">متصل</string>
+    <string name="listen_together_reconnecting">جارٍ إعادة الاتصال…</string>
+    <string name="listen_together_disconnected">غير متصل</string>
+    <string name="listen_together_error">خطأ في الاتصال</string>
+    <string name="listen_together_room_code">رمز الغرفة</string>
+    <string name="mute">كتم</string>
+    <string name="unmute">إلغاء الكتم</string>
+    <string name="listen_together_logs">سجلات الاتصال</string>
+    <string name="listen_together_no_logs">لا سجلات بعد</string>
+    <string name="listen_together_auto_approval_joins">الموافقة التلقائية على طلبات الانضمام</string>
+    <string name="listen_together_auto_approval_suggestions">الموافقة التلقائية على اقتراحات الأغاني</string>
+    <string name="listen_together_auto_approval_suggestions_desc">الموافقة تلقائيًا على اقتراحات الأغاني من الضيوف وإضافتها إلى قائمة التشغيل</string>
+    <string name="listen_together_sync_volume">مزامنة صوت المضيف</string>
+    <string name="listen_together_sync_volume_desc">يتبع الضيوف مستوى صوت المضيف</string>
+    <string name="listen_together_not_configured">«الاستماع معًا» غير مهيّأ. عيّن رابط الخادم في الإعدادات، ضمن التكاملات، ثم الاستماع معًا.</string>
+    <string name="listen_together_room_created">أُنشئت الغرفة: %1$s</string>
+    <string name="invalid_room_code">رمز غرفة غير صالح</string>
+    <string name="connect">اتصال</string>
+    <string name="approve">موافقة</string>
+    <string name="reject">رفض</string>
     <!-- AI Lyrics Translation -->
     <string name="ai_deepl_formality_default">الافتراضي</string>
     <!-- Crash Handler -->
