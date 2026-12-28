@@ -116,7 +116,7 @@ internal class AndroidQueueCoordinator(
     var recommendationBootstrapJob: Job? = null
         private set
     private var radioAfterCurrentJob: Job? = null
-    private val playlistPageEntryKeys = mutableSetOf<Long>()
+    private var radioQueueBaseline: List<String>? = null
 
     @Volatile private var pendingRadioBootstrapSeedId: String? = null
     private var autoLoadMoreJob: Job? = null
@@ -449,11 +449,16 @@ internal class AndroidQueueCoordinator(
         finite: Boolean,
         playlistPage: PlaylistPage? = null,
         radioQueue: Boolean = false,
+        keepSession: Boolean = false,
         replacement: () -> Unit,
     ) {
         val seed = songs.getOrNull(startIndex) ?: return
         synchronized(queueSessionLock) {
-            resetQueueSession(seed.id, queueTitle, finite)
+            resetQueueSession(seed.id, queueTitle, finite, sessionId = queueSessionId.takeIf { keepSession })
+            if (keepSession) {
+                recommendationLockedSessionId = null
+                radioSeedLockedSessionId = null
+            }
             isRadioQueue = radioQueue
             explicitRadioQueueState.value = radioQueue
             this.playlistPage = playlistPage
@@ -582,13 +587,10 @@ internal class AndroidQueueCoordinator(
     }
 
     private fun appendPlaylistSongs(songs: List<SongItem>) {
-        val previousKeys =
-            player.queueState.value.entries
-                .mapTo(mutableSetOf()) { it.key }
+        // Playlist pages load on their own, so they move the baseline unless the queue was already edited.
+        val unedited = radioQueueBaseline == queuedByUser()
         player.appendPlaylistSongs(songs)
-        playlistPageEntryKeys +=
-            player.queueState.value.entries
-                .map { it.key } - previousKeys
+        if (unedited) radioQueueBaseline = queuedByUser()
         queuedSongIds.addAll(songs.map(SongItem::id))
         onSave()
     }
@@ -700,22 +702,19 @@ internal class AndroidQueueCoordinator(
         if (isSongBlocked(seed)) return
         val generation = PlaybackSelections.current
         val sessionId = queueSessionId
-        playlistPageEntryKeys.clear()
-        val queued = queuedByUser()
+        radioQueueBaseline = queuedByUser()
         radioAfterCurrentJob?.cancel()
         radioAfterCurrentJob =
             scope.launch {
                 val upcoming = withContext(Dispatchers.IO) { radioUpcoming(seed) }
-                if (queued == queuedByUser() && generation == PlaybackSelections.current && sessionId == queueSessionId) {
+                if (radioQueueBaseline == queuedByUser() && generation == PlaybackSelections.current && sessionId == queueSessionId) {
                     queueRadioAfterCurrent(seed, upcoming)
                 }
             }
     }
 
-    // Playlist pages keep loading on their own, so they are not edits.
     private fun queuedByUser(): List<String> =
         player.queueState.value.entries
-            .filterNot { it.key in playlistPageEntryKeys }
             .map { it.song }
             .userQueuedIds()
 
@@ -740,15 +739,20 @@ internal class AndroidQueueCoordinator(
                     // The target rejects this if it has moved on, instead of going back to the old song.
                     expectedTrackRevision = AndroidDeviceConnect.manager.remote.trackRevision,
                 ),
+                // Queueing must not move playback to the default device.
+                requireActiveSession = true,
             )
         ) {
             return
         }
-        replaceQueueSession(history + songs, history.size, title, finite = false) {
+        // The session stays, so a current song that is still loading is not dropped.
+        replaceQueueSession(history + songs, history.size, title, finite = false, radioQueue = true, keepSession = true) {
             player.mixingOrigin = null
             player.replaceUpcomingQueue(songs)
         }
-        bootstrapRecommendations(seed.id)
+        radioQueuePlaylistId = "RDAMVM${seed.id}"
+        radioQueueParams = null
+        bootstrapRecommendations(seed.id, allowRepeatMode = true)
     }
 
     // A single song starts its own radio so repeat mode or the similar-songs setting cannot leave it alone in the queue.

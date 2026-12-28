@@ -215,8 +215,10 @@ internal fun reduceDcPlayback(
             ) {
                 return null
             }
+            // An edit tied to a track revision only changes what comes next, so a track that is not ready stays as it is.
             val preserveCurrent =
-                command.preserveCurrentTrack && state.ready && queue.currentItem()?.id == command.songs[command.index].id
+                command.preserveCurrentTrack && (state.ready || command.expectedTrackRevision != null) &&
+                    queue.currentItem()?.id == command.songs[command.index].id
             queue.setQueue(command.songs, command.index, recommendationsSongsOnly = command.songsOnly)
             if (command.enabled == true) queue.toggleShuffle(command.preserveHistory, legacyShuffle)
             if (!preserveCurrent) {

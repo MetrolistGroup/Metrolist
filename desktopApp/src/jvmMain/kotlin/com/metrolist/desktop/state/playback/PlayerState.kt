@@ -5073,6 +5073,7 @@ object PlayerState {
         startRadio(song, title = runBlocking { getString(Res.string.song_mix_title, song.title) }, startPlaying = true)
 
     private var radioAfterCurrentJob: Job? = null
+    private var supersededRadioGeneration: Long? = null
 
     fun startRadioAfterCurrent(song: SongItem) {
         val currentId = currentTrack?.id
@@ -5081,6 +5082,9 @@ object PlayerState {
         // Earlier playlist requests still loading must not replace the queue after this.
         val generation = _playbackReplacementGeneration.incrementAndGet()
         _explicitPlaybackGeneration.updateAndGet { it + 1 }
+        // A radio still loading for the current song must not land on top of this one.
+        supersededRadioGeneration = playbackTransitionGeneration
+        initialRecommendationsGeneration = null
         val queued = queue.items.value.userQueuedIds()
         radioAfterCurrentJob?.cancel()
         radioAfterCurrentJob =
@@ -5112,6 +5116,8 @@ object PlayerState {
                     // The target rejects this if it has moved on, instead of going back to the old song.
                     expectedTrackRevision = deviceConnect.trackRevision,
                 ),
+                // Queueing must not move playback to the default device.
+                requireActiveSession = true,
             )
         ) {
             return
@@ -5184,7 +5190,7 @@ object PlayerState {
         bootstrap: DesktopRadioBootstrap?,
         generation: Long,
     ): Boolean {
-        if (!isCurrentPlaybackTransition(generation)) return false
+        if (!isCurrentPlaybackTransition(generation) || generation == supersededRadioGeneration) return false
         initialRecommendationsGeneration = null
         if (bootstrap == null) return false
         radio.acceptBootstrap(bootstrap)

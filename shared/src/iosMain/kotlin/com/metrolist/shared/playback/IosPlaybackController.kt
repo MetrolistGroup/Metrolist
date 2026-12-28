@@ -2425,6 +2425,8 @@ internal class IosPlaybackController(
                     // The target rejects this if it has moved on, instead of going back to the old song.
                     expectedTrackRevision = deviceConnectRemote?.trackRevision,
                 ),
+                // Queueing must not move playback to the default device.
+                requireActiveSession = true,
             )
         ) {
             return
@@ -2433,9 +2435,12 @@ internal class IosPlaybackController(
         preResolveJob?.cancel()
         preResolveKey = null
         player.cancelCrossfadeTransition()
+        // Cancelling a queued crossfade can move on to the next song, which may be the picked one.
+        val settled = connectedQueue()
+        val settledId = settled.displayedItems.getOrNull(settled.currentIndex)?.id
         clearRadioState()
         setQueueSource(title, explicitRadio = false)
-        editQueue { replaceUpcomingQueue(songs) }
+        editQueue { replaceUpcomingQueue(upcoming.filterNot { it.id == settledId }) }
         bootstrapRecommendations(seed.id)
     }
 
