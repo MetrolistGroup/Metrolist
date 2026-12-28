@@ -227,7 +227,10 @@ half4 main(float2 coord) {
 }
 """
 
-internal const val PROGRESSIVE_BLUR_VERTICAL_H_SKSL = """
+// The lyrics blur. Its horizontal and vertical passes differ only in taps(), which moves and clamps a single axis.
+// Up to a radius of 10 px the ten samples per side are at most one pixel apart, so bilinear filtering lets five
+// samples placed between neighbors stand in for them. That halves the texture reads and keeps the kernel's shape.
+private const val VERTICAL_EDGE_BLUR_SKSL = """
 uniform shader content;
 uniform float blurRadius;
 uniform float4 crop;
@@ -250,90 +253,55 @@ float getIntensity(float y) {
     return max(top, bottom);
 }
 
-float4 tapH(float2 coord, float dx, float weight) {
-    return (content.eval(clamp(coord - float2(dx, 0.0), crop.xy, crop.zw)) +
-        content.eval(clamp(coord + float2(dx, 0.0), crop.xy, crop.zw))) * weight;
-}
+float4 taps(float2 coord, float offset);
 
-float4 blurH(float2 coord, float radius) {
+float4 blur(float2 coord, float radius) {
     if (radius <= 0.001) {
         return content.eval(coord);
     }
 
     float4 result = content.eval(coord);
-    float s = radius * 0.1;
-    result += tapH(coord, s * 1.0, 0.9659666);
-    result += tapH(coord, s * 2.0, 0.8706600);
-    result += tapH(coord, s * 3.0, 0.7322481);
-    result += tapH(coord, s * 4.0, 0.5746368);
-    result += tapH(coord, s * 5.0, 0.4207764);
-    result += tapH(coord, s * 6.0, 0.2874969);
-    result += tapH(coord, s * 7.0, 0.1832919);
-    result += tapH(coord, s * 8.0, 0.1090364);
-    result += tapH(coord, s * 9.0, 0.0605249);
-    result += tapH(coord, s * 10.0, 0.0313479);
+    if (radius <= 10.0) {
+        result += taps(coord, radius * 0.1474054) * 1.8366266;
+        result += taps(coord, radius * 0.3439700) * 1.3068849;
+        result += taps(coord, radius * 0.5405912) * 0.7082733;
+        result += taps(coord, radius * 0.7372993) * 0.2923283;
+        result += taps(coord, radius * 0.9341210) * 0.0918728;
+        return result * 0.10557455;
+    }
+
+    result += taps(coord, radius * 0.1) * 0.9659666;
+    result += taps(coord, radius * 0.2) * 0.8706600;
+    result += taps(coord, radius * 0.3) * 0.7322481;
+    result += taps(coord, radius * 0.4) * 0.5746368;
+    result += taps(coord, radius * 0.5) * 0.4207764;
+    result += taps(coord, radius * 0.6) * 0.2874969;
+    result += taps(coord, radius * 0.7) * 0.1832919;
+    result += taps(coord, radius * 0.8) * 0.1090364;
+    result += taps(coord, radius * 0.9) * 0.0605249;
+    result += taps(coord, radius * 1.0) * 0.0313479;
 
     return result * 0.10557455;
 }
 
 half4 main(float2 coord) {
-    float radius = blurRadius * getIntensity(coord.y);
-    return half4(blurH(coord, radius));
+    return half4(blur(coord, blurRadius * getIntensity(coord.y)));
 }
 """
 
-internal const val PROGRESSIVE_BLUR_VERTICAL_V_SKSL = """
-uniform shader content;
-uniform float blurRadius;
-uniform float4 crop;
-uniform float topStartY;
-uniform float topEndY;
-uniform float bottomStartY;
-uniform float bottomEndY;
-
-float getIntensity(float y) {
-    float top = 0.0;
-    if (topEndY > topStartY) {
-        float f = clamp((topEndY - y) / max(topEndY - topStartY, 1.0), 0.0, 1.0);
-        top = f * f * (3.0 - 2.0 * f);
-    }
-    float bottom = 0.0;
-    if (bottomEndY > bottomStartY) {
-        float f = clamp((y - bottomStartY) / max(bottomEndY - bottomStartY, 1.0), 0.0, 1.0);
-        bottom = f * f * (3.0 - 2.0 * f);
-    }
-    return max(top, bottom);
+internal const val PROGRESSIVE_BLUR_VERTICAL_H_SKSL =
+    VERTICAL_EDGE_BLUR_SKSL + """
+float4 taps(float2 coord, float offset) {
+    return content.eval(float2(max(coord.x - offset, crop.x), coord.y)) +
+        content.eval(float2(min(coord.x + offset, crop.z), coord.y));
 }
+"""
 
-float4 tapV(float2 coord, float dy, float weight) {
-    return (content.eval(clamp(coord - float2(0.0, dy), crop.xy, crop.zw)) +
-        content.eval(clamp(coord + float2(0.0, dy), crop.xy, crop.zw))) * weight;
-}
-
-float4 blurV(float2 coord, float radius) {
-    if (radius <= 0.001) {
-        return content.eval(coord);
-    }
-
-    float4 result = content.eval(coord);
-    float s = radius * 0.1;
-    result += tapV(coord, s * 1.0, 0.9659666);
-    result += tapV(coord, s * 2.0, 0.8706600);
-    result += tapV(coord, s * 3.0, 0.7322481);
-    result += tapV(coord, s * 4.0, 0.5746368);
-    result += tapV(coord, s * 5.0, 0.4207764);
-    result += tapV(coord, s * 6.0, 0.2874969);
-    result += tapV(coord, s * 7.0, 0.1832919);
-    result += tapV(coord, s * 8.0, 0.1090364);
-    result += tapV(coord, s * 9.0, 0.0605249);
-    result += tapV(coord, s * 10.0, 0.0313479);
-
-    return result * 0.10557455;
-}
-
-half4 main(float2 coord) {
-    float radius = blurRadius * getIntensity(coord.y);
-    return half4(blurV(coord, radius));
+internal const val PROGRESSIVE_BLUR_VERTICAL_V_SKSL =
+    VERTICAL_EDGE_BLUR_SKSL + """
+float4 taps(float2 coord, float offset) {
+    return content.eval(float2(coord.x, max(coord.y - offset, crop.y))) +
+        content.eval(float2(coord.x, min(coord.y + offset, crop.w)));
 }
 """
 

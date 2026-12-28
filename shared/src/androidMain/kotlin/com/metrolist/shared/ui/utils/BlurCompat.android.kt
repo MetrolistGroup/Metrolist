@@ -176,8 +176,6 @@ actual fun Modifier.artworkVerticalProgressiveBlur(
     maxRadius: Dp,
     enabled: Boolean,
 ): Modifier {
-    if (!enabled) return this
-
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
         return artworkVerticalProgressiveBlurTiramisu(
             topStartFraction,
@@ -185,8 +183,11 @@ actual fun Modifier.artworkVerticalProgressiveBlur(
             bottomStartFraction,
             bottomEndFraction,
             maxRadius,
+            enabled,
         )
     }
+
+    if (!enabled) return this
 
     return this.blur {
         val h = size.height
@@ -225,17 +226,27 @@ private fun Modifier.artworkVerticalProgressiveBlurTiramisu(
     bottomStartFraction: () -> Float,
     bottomEndFraction: () -> Float,
     maxRadius: Dp,
+    enabled: Boolean,
 ): Modifier {
     val density = LocalDensity.current
-    val shaderH = remember { runCatching { RuntimeShader(PROGRESSIVE_BLUR_VERTICAL_H_SKSL) }.getOrNull() }
-    val shaderV = remember { runCatching { RuntimeShader(PROGRESSIVE_BLUR_VERTICAL_V_SKSL) }.getOrNull() }
-
-    if (shaderH == null || shaderV == null) {
-        return this
-    }
-
-    val effect =
-        remember(shaderH, shaderV) { ProgressiveBlurEffect(shaderH, shaderV, "topStartY", "topEndY", "bottomStartY", "bottomEndY") }
+    // Manual scrolling turns the blur off for a moment, so the compiled shaders are kept while it is disabled.
+    val lazyEffect =
+        remember {
+            lazy(LazyThreadSafetyMode.NONE) {
+                runCatching {
+                    ProgressiveBlurEffect(
+                        RuntimeShader(PROGRESSIVE_BLUR_VERTICAL_H_SKSL),
+                        RuntimeShader(PROGRESSIVE_BLUR_VERTICAL_V_SKSL),
+                        "topStartY",
+                        "topEndY",
+                        "bottomStartY",
+                        "bottomEndY",
+                    )
+                }.getOrNull()
+            }
+        }
+    if (!enabled) return this
+    val effect = lazyEffect.value ?: return this
     return this.graphicsLayer {
         val w = size.width
         val h = size.height
