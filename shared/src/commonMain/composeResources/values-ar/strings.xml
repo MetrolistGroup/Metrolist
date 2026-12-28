@@ -1788,23 +1788,95 @@
     <string name="menu_add_to_queue">إضافة إلى قائمة التشغيل</string>
     <string name="menu_show_artist_in_library">عرض الفنان في المكتبة</string>
     <string name="menu_show_album_in_library">عرض الألبوم في المكتبة</string>
+    <string name="menu_show_in_youtube_music">العرض في YouTube Music</string>
+    <string name="menu_love_song">إضافة إلى الأغاني المعجب بها</string>
+    <string name="menu_unlove_song">إزالة من الأغاني المعجب بها</string>
+    <string name="menu_download">تنزيل</string>
+    <string name="menu_remove_download">إزالة التنزيل</string>
+    <string name="menu_history">السجل</string>
     <!-- Desktop: player / sleep timer -->
+    <string name="sleep_timer_end_of_song">نهاية الأغنية</string>
+    <string name="sign_in_to_add_playlists">سجّل الدخول للإضافة إلى قوائم التشغيل</string>
+    <string name="sign_in">تسجيل الدخول</string>
+    <string name="stats_for_nerds">إحصاءات للمهتمين بالتفاصيل</string>
+    <string name="copy_debug_info">نسخ معلومات التصحيح</string>
+    <string name="copy_url_at_current_time">نسخ الرابط عند الوقت الحالي</string>
+    <string name="offset_ms">%1$d مللي ثانية</string>
+    <string name="retry_cleanup">إعادة محاولة التنظيف</string>
+    <string name="windows_login_helper">مساعد تسجيل الدخول في Windows</string>
+    <string name="start_login_process">بدء عملية الدخول</string>
+    <string name="complete_sign_in">إكمال تسجيل الدخول</string>
+    <string name="youtube_login_webview_unwritable">تعذّر بدء الدخول إلى YouTube لأن مجلد بيانات WebView غير قابل للكتابة.</string>
+    <string name="discord_login_webview_unwritable">تعذّر بدء الدخول إلى Discord لأن مجلد بيانات WebView غير قابل للكتابة.</string>
+    <string name="confirm_delete_stored_audio">ستُحذف ملفات الصوت المخزّنة المحدّدة.</string>
+    <string name="clear_collection_confirm">مسح %1$s؟</string>
+    <string name="confirm_clear_collection">ستُحذف كل ملفات الصوت المخزّنة في هذه المجموعة.</string>
+    <string name="logout">تسجيل الخروج</string>
+    <string name="library">المكتبة</string>
+    <string name="lyrics">الكلمات</string>
+    <string name="error">خطأ</string>
+    <string name="start">بدء</string>
     <!-- Desktop: integrations overlay (Discord / ListenBrainz) -->
     <!-- Desktop: Listen Together settings -->
+    <string name="server_logs">سجلات الخادم</string>
+    <string name="server_logs_desc">سجلات التصحيح والاتصال</string>
+    <string name="username_to_block">اسم المستخدم المراد حظره</string>
     <!-- Desktop: storage settings -->
+    <string name="enable_song_cache">ذاكرة الأغاني المؤقتة</string>
+    <string name="enable_song_cache_desc">تخزين الأغاني مؤقتًا تلقائيًا أثناء التشغيل</string>
     <!-- Desktop: application logs -->
+    <string name="app_logs">سجلات التطبيق</string>
+    <string name="no_logs_available">لا سجلات متاحة</string>
+    <string name="export_logs">تصدير السجلات</string>
     <!-- Desktop: backup & restore -->
+    <string name="create_backup">إنشاء نسخة احتياطية</string>
+    <string name="create_backup_desc">تصدير كل الإعدادات والحسابات وبيانات الاعتماد وبيانات المكتبة</string>
+    <string name="restore_backup">استعادة نسخة احتياطية</string>
+    <string name="restore_backup_desc">استيراد نسخة احتياطية من Metrolist لنظام أندرويد أو سطح المكتب وإعادة التشغيل</string>
+    <string name="sensitive_backup">نسخة احتياطية حساسة</string>
+    <string name="restore_backup_confirm">استعادة النسخة الاحتياطية؟</string>
+    <string name="restore">استعادة</string>
+    <string name="restoring_backup">جارٍ استعادة نسختك الاحتياطية…\nستُعاد Metrolist تلقائيًا.</string>
     <!-- Desktop: history -->
     <!-- Desktop: library -->
+    <string name="hidden_items_count">العناصر المخفية (%1$d)</string>
+    <string name="hidden_library_items">عناصر المكتبة المخفية</string>
+    <string name="delete_playlist_confirm">حذف قائمة التشغيل؟</string>
     <!-- Desktop: Listen Together -->
+    <string name="join_room">الانضمام إلى الغرفة</string>
     <!-- Desktop: onboarding -->
+    <string name="privacy_policy">اقرأ سياسة الخصوصية</string>
+    <string name="log_in">تسجيل الدخول</string>
+    <string name="restore_from_backup">الاستعادة من نسخة احتياطية</string>
     <string name="onboarding_backup_picker_title">استعادة نسخة Metrolist الاحتياطية</string>
     <string name="onboarding_backup_picker_error">تعذر فتح أداة اختيار النسخة الاحتياطية: %1$s</string>
     <string name="onboarding_backup_restore_failed">فشلت الاستعادة: %1$s</string>
     <!-- Desktop: misc -->
     <!-- Desktop: ui/components internationalization -->
     <!-- Product name used for the compact desktop navigation destination. -->
+    <string name="edit_sidebar">تعديل الشريط الجانبي</string>
+    <string name="exit_fullscreen">الخروج من ملء الشاشة</string>
+    <string name="fullscreen">ملء الشاشة</string>
+    <string name="go_back">رجوع</string>
+    <string name="go_forward">تقدّم</string>
+    <string name="search_music">البحث عن موسيقى</string>
+    <string name="clear_search">مسح البحث</string>
+    <string name="remove_from_search_history">إزالة %1$s من سجل البحث</string>
     <string name="downloading">يتم التنزيل</string>
+    <string name="downloading_count">جارٍ التنزيل (%1$d)</string>
+    <string name="queued">في قائمة التشغيل</string>
+    <string name="stop_downloading">إيقاف التنزيل</string>
+    <string name="drag_to_reorder_x">اسحب لإعادة ترتيب %1$s</string>
+    <string name="close_fullscreen_player">إغلاق مشغّل ملء الشاشة</string>
+    <string name="exit_expanded_mode">الخروج من الوضع الموسّع</string>
+    <string name="close_search">إغلاق البحث</string>
+    <string name="search_for_music">ابحث عن موسيقى…</string>
+    <string name="close_video_fullscreen">إغلاق ملء شاشة الفيديو</string>
+    <string name="switch_to_audio">التبديل إلى الصوت</string>
+    <string name="switch_to_video">التبديل إلى الفيديو</string>
+    <string name="prefer_word_synced_lyrics">تفضيل الكلمات المتزامنة كلمة بكلمة</string>
+    <string name="prefer_word_synced_lyrics_description">البحث في المصادر المفعّلة عن توقيتات الكلمات قبل استخدام الكلمات المتزامنة سطريًا أو العادية</string>
+    <string name="thumbnail">صورة مصغّرة</string>
     <!-- Desktop: keyboard shortcuts sheet -->
     <!-- Desktop player & lyrics menu -->
     <string name="remove_from_playlist">امسح من قائمة الأغاني</string>
