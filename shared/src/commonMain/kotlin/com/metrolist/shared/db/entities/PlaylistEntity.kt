@@ -45,6 +45,7 @@ data class PlaylistEntity(
         const val DOWNLOADED_PLAYLIST_ID = "LP_DOWNLOADED"
         const val WEEKLY_MOST_PLAYLIST_ID = "LP_WEEKLY_MOST"
         const val MONTHLY_MOST_PLAYLIST_ID = "LP_MONTHLY_MOST"
+        const val WEEKLY_EXPLORATION_PLAYLIST_ID = "LP_WEEKLY_EXPLORATION"
 
         fun generatePlaylistId(): String {
             val charPool: List<Char> = ('a'..'z') + ('A'..'Z') + ('0'..'9')

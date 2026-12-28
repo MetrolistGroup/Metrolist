@@ -16,7 +16,10 @@ import io.ktor.http.ContentType
 import io.ktor.http.HttpHeaders
 import io.ktor.http.URLProtocol
 import io.ktor.http.Url
+import io.ktor.http.encodeURLParameter
+import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -27,6 +30,69 @@ import kotlinx.serialization.json.put
 @Serializable
 data class ListenBrainzUser(
     val username: String,
+)
+
+@Serializable
+internal data class JspfAlgorithmMetadata(
+    @SerialName("source_patch") val sourcePatch: String? = null,
+)
+
+@Serializable
+internal data class JspfAdditionalMetadata(
+    @SerialName("algorithm_metadata") val algorithmMetadata: JspfAlgorithmMetadata? = null,
+)
+
+@Serializable
+internal data class JspfPlaylistExtension(
+    @SerialName("last_modified_at") val lastModifiedAt: String? = null,
+    @SerialName("additional_metadata") val additionalMetadata: JspfAdditionalMetadata? = null,
+)
+
+@Serializable
+internal data class JspfTrack(
+    val title: String? = null,
+    val creator: String? = null,
+    val album: String? = null,
+    val duration: Long? = null,
+)
+
+@Serializable
+internal data class JspfPlaylist(
+    val title: String? = null,
+    val identifier: String? = null,
+    val track: List<JspfTrack> = emptyList(),
+    val extension: Map<String, JspfPlaylistExtension> = emptyMap(),
+)
+
+@Serializable
+internal data class JspfPlaylistEntry(
+    val playlist: JspfPlaylist = JspfPlaylist(),
+)
+
+@Serializable
+internal data class JspfPlaylistPage(
+    val playlists: List<JspfPlaylistEntry> = emptyList(),
+)
+
+@Serializable
+internal data class JspfPlaylistResponse(
+    val playlist: JspfPlaylist = JspfPlaylist(),
+)
+
+/** A playlist ListenBrainz generated for the connected user, without its tracks. */
+data class ListenBrainzPlaylistRef(
+    val mbid: String,
+    val title: String,
+    val lastModifiedAt: String?,
+    val sourcePatch: String?,
+)
+
+/** One track of a ListenBrainz playlist, as JSPF names it. */
+data class ListenBrainzPlaylistTrack(
+    val title: String,
+    val artist: String,
+    val album: String,
+    val durationMs: Long?,
 )
 
 object ListenBrainz {
@@ -136,6 +202,68 @@ object ListenBrainz {
             if (body["status"]?.jsonPrimitive?.content != "ok") {
                 throw ScrobbleApiException("ListenBrainz rejected the listen", ScrobbleFailureDisposition.PERMANENT)
             }
+        }
+
+    /** Playlists ListenBrainz generated for [username]; the response carries metadata only, no tracks. */
+    suspend fun createdForPlaylists(
+        httpClient: HttpClient,
+        token: String,
+        username: String,
+        apiRoot: String = apiRoot(),
+    ): Result<List<ListenBrainzPlaylistRef>> =
+        runCatchingCancellable {
+            check(username.isNotBlank()) { "ListenBrainz username is empty" }
+            val response =
+                httpClient
+                    .prepareGet("$apiRoot/user/${username.encodeURLParameter()}/playlists/createdfor") {
+                        if (token.isNotBlank()) header(HttpHeaders.Authorization, "Token $token")
+                    }.readTextLimited(MAX_RESPONSE_BYTES)
+            val text = response.body.orEmpty()
+            parseResponse(response.status.value, text)
+            parseCreatedForPlaylists(text)
+        }
+
+    /** The tracks of one ListenBrainz playlist, in JSPF order. */
+    suspend fun playlistTracks(
+        httpClient: HttpClient,
+        token: String,
+        mbid: String,
+        apiRoot: String = apiRoot(),
+    ): Result<List<ListenBrainzPlaylistTrack>> =
+        runCatchingCancellable {
+            check(mbid.isNotBlank()) { "ListenBrainz playlist id is empty" }
+            val response =
+                httpClient
+                    .prepareGet("$apiRoot/playlist/$mbid") {
+                        if (token.isNotBlank()) header(HttpHeaders.Authorization, "Token $token")
+                    }.readTextLimited(MAX_RESPONSE_BYTES)
+            val text = response.body.orEmpty()
+            parseResponse(response.status.value, text)
+            parsePlaylistTracks(text)
+        }
+
+    internal fun parseCreatedForPlaylists(body: String): List<ListenBrainzPlaylistRef> =
+        json.decodeFromString<JspfPlaylistPage>(body).playlists.mapNotNull { entry ->
+            val playlist = entry.playlist
+            val mbid = playlist.identifier?.substringAfterLast('/')?.takeIf(String::isNotBlank) ?: return@mapNotNull null
+            val extension = playlist.extension.values.firstOrNull()
+            ListenBrainzPlaylistRef(
+                mbid = mbid,
+                title = playlist.title.orEmpty(),
+                lastModifiedAt = extension?.lastModifiedAt,
+                sourcePatch = extension?.additionalMetadata?.algorithmMetadata?.sourcePatch,
+            )
+        }
+
+    internal fun parsePlaylistTracks(body: String): List<ListenBrainzPlaylistTrack> =
+        json.decodeFromString<JspfPlaylistResponse>(body).playlist.track.mapNotNull { track ->
+            val title = track.title?.takeIf(String::isNotBlank) ?: return@mapNotNull null
+            ListenBrainzPlaylistTrack(
+                title = title,
+                artist = track.creator.orEmpty(),
+                album = track.album.orEmpty(),
+                durationMs = track.duration,
+            )
         }
 
     private fun parseResponse(

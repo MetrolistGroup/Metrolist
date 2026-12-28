@@ -136,7 +136,7 @@ private suspend fun MusicDatabase.writeHistoryPlaylist(
     }
 }
 
-private suspend fun DatabaseDao.withThumbnail(playlist: PlaylistEntity): PlaylistEntity {
+internal suspend fun DatabaseDao.withThumbnail(playlist: PlaylistEntity): PlaylistEntity {
     if (!playlist.thumbnailUrl.isNullOrBlank()) return playlist
     val thumbnail = playlistPreviewThumbnails(playlist.id).firstOrNull() ?: return playlist
     return playlist.copy(thumbnailUrl = thumbnail)

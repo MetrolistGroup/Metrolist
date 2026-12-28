@@ -40,6 +40,7 @@ import com.metrolist.shared.network.isHttpTransportException
 import com.metrolist.shared.playlist.LibraryBookmarkMutations
 import com.metrolist.shared.playlist.LibraryBookmarkSnapshot
 import com.metrolist.shared.playlist.LibraryDeletionTracker
+import com.metrolist.shared.playlistimport.refreshWeeklyExplorationPlaylist
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTube
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -866,7 +867,10 @@ class LibraryViewModel(
                 withContext(Dispatchers.Default) {
                     val updatedLocalItems =
                         if (database != null && collections.isNotEmpty()) {
-                            if (LocalLibraryCollection.PLAYLISTS in collections) database.refreshHistoryPlaylists()
+                            if (LocalLibraryCollection.PLAYLISTS in collections) {
+                                database.refreshHistoryPlaylists()
+                                scope.launch { database.refreshWeeklyExplorationPlaylist(repository, GlobalYouTube.client) }
+                            }
                             val loaded = loadLocalItems(database, collections)
                             val grouped =
                                 loaded.groupBy { item ->

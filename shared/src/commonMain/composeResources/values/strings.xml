@@ -698,6 +698,8 @@
     <string name="history_playlist_weekly">Weekly top songs</string>
     <!-- Translators: Name of the auto-generated playlist with the most played songs of the last 30 days. -->
     <string name="history_playlist_monthly">Monthly top songs</string>
+    <!-- Translators: Name of the auto-generated playlist of new music ListenBrainz picks for the user each week. -->
+    <string name="weekly_exploration_playlist">Weekly Exploration</string>
     <!-- Translators: Label for YouTube history when offline in the playback queue. -->
     <string name="queue_youtube_history_when_offline">Queue YouTube history while offline</string>
     <!-- Translators: Supporting text beneath the YouTube history when offline option in the playback queue. -->
