@@ -5,11 +5,15 @@
 
 package com.metrolist.android.utils
 
+import android.app.ActivityManager
+import android.app.ActivityManager.RunningAppProcessInfo
 import android.content.ComponentName
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.annotation.DrawableRes
+import com.metrolist.android.MainActivity
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.ui.settings.AppIcon
 
@@ -53,6 +57,8 @@ object IconUtils {
                 }
             }
         if (changes.isEmpty()) return
+        val disabled = changes.filter { (_, state) -> state == PackageManager.COMPONENT_ENABLED_STATE_DISABLED }
+        detachTaskFromAliases(context, disabled.mapTo(mutableSetOf()) { (component, _) -> component })
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             // One atomic change, so the launcher never sees two icons.
             pm.setComponentEnabledSettings(
@@ -65,6 +71,23 @@ object IconUtils {
                 pm.setComponentEnabledSetting(component, state, PackageManager.DONT_KILL_APP)
             }
         }
+    }
+
+    /**
+     * Android removes a task when the alias that opened it is disabled, which closes the app under the user.
+     * MainActivity is a singleTask activity that relinquishes the task identity, so an intent for its own name
+     * replaces the alias in the running task without restarting anything.
+     */
+    private fun detachTaskFromAliases(
+        context: Context,
+        disabledAliases: Set<ComponentName>,
+    ) {
+        val process = RunningAppProcessInfo().also(ActivityManager::getMyMemoryState)
+        // Starting an activity from the background would bring the app to the front.
+        if (process.importance > RunningAppProcessInfo.IMPORTANCE_FOREGROUND) return
+        val tasks = context.getSystemService(ActivityManager::class.java).appTasks
+        if (tasks.none { it.taskInfo?.baseIntent?.component in disabledAliases }) return
+        context.startActivity(Intent(context, MainActivity::class.java).addFlags(Intent.FLAG_ACTIVITY_NEW_TASK))
     }
 
     /** The icon the launcher shows for [icon], including while its alias is disabled. */
