@@ -3258,7 +3258,9 @@ class ExoPlaybackPlayer(
                     if (recoveryPlaybackInstanceId != null) "recovery" else "queue_restore",
                     mapOf("reason" to if (freshAudioSession) "fresh_audio_session" else "prepare"),
                 )
-            val initialTargetPosition = if (recoveryPlaybackInstanceId != null) getRealtimePositionMs() else positionMs.coerceAtLeast(0L)
+
+            fun recoveryPosition(): Long = positionAcrossStreams(previousResource, preparedResource, getRealtimePositionMs())
+            val initialTargetPosition = if (recoveryPlaybackInstanceId != null) recoveryPosition() else positionMs.coerceAtLeast(0L)
 
             val targetPlaying =
                 playbackIntentForPreparation(
@@ -3272,7 +3274,7 @@ class ExoPlaybackPlayer(
 
             fun currentTargetPosition(): Long =
                 if (recoveryPlaybackInstanceId != null) {
-                    getRealtimePositionMs()
+                    recoveryPosition()
                 } else {
                     positionMsProvider?.invoke()?.coerceAtLeast(0L)
                         ?: catchUpPlaybackPosition(
@@ -3838,7 +3840,11 @@ class ExoPlaybackPlayer(
                             ),
                 )
                 minimumPositionMs =
-                    if (recoveryPlaybackInstanceId != null) maxOf(minimumPositionMs, committedPosition) else committedPosition
+                    if (recoveryPlaybackInstanceId != null && previousResource?.musicVideoId == preparedResource.musicVideoId) {
+                        maxOf(minimumPositionMs, committedPosition)
+                    } else {
+                        committedPosition
+                    }
                 queueTrackChangePending = false
                 if (prepareInBackground) {
                     _isPlaying.value = candidate.isPlaying

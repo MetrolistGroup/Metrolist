@@ -307,13 +307,13 @@ internal class AndroidQueueTransitions(
         }
 
         scope.launch {
-            snapshotFlow {
-                listOf(
-                    Settings.shared.videoViewerVisible,
-                    Settings.shared.crossfadeEnabled,
-                    Settings.shared.crossfadeGapless,
-                )
-            }.distinctUntilChanged()
+            combine(
+                snapshotFlow {
+                    Triple(Settings.shared.videoViewerVisible, Settings.shared.crossfadeEnabled, Settings.shared.crossfadeGapless)
+                },
+                AndroidListenTogetherManager.playbackRequired,
+            ) { settings, inRoom -> settings to (settings.first && inRoom) }
+                .distinctUntilChanged()
                 .collect { cancelNextTrackPreload(reason = "a playback setting changed") }
         }
 
@@ -483,14 +483,7 @@ internal class AndroidQueueTransitions(
                 ?.takeIf { it.id == trigger.nextVideoId } ?: return
         if (SoundProof.matches(nextSong)) return
         val sourceSong = SongMetadataState.apply(nextSong)
-        val wantNextVideo =
-            shouldRequestQueueVideo(
-                isVideoSong = nextSong.isVideoSong,
-                isVideoModeActive = Settings.shared.videoViewerVisible,
-                isLocal = nextSong.isLocal || nextSong.id.startsWith("local_"),
-                isPodcast = nextSong.isPodcast,
-                videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
-            )
+        val wantNextVideo = nextSong.wantsQueueVideo()
         val attempt = NextTrackPreloadAttempt(trigger.currentPlaybackInstanceId, nextSong.id, wantNextVideo)
         if (nextTrackPreloadAttempt == attempt) return
         cancelNextTrackPreload(resetAttempt = false)
@@ -1111,12 +1104,7 @@ internal class AndroidQueueTransitions(
         val sourceSong = nextTrackPreloadSourceSong ?: return false
         if (SoundProof.matches(sourceSong) || nextTrackPreloadSong?.let { SoundProof.matches(it) } == true) return false
         val attempt = nextTrackPreloadAttempt ?: return false
-        return isQueuePlaybackModeCurrent(
-            song = sourceSong,
-            requestedWantVideo = attempt.wantVideo,
-            currentVideoViewerVisible = Settings.shared.videoViewerVisible,
-            videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
-        )
+        return sourceSong.wantsQueueVideo() == attempt.wantVideo
     }
 
     private fun preloadedQueueSongForPromotion(): SongItem? {
@@ -1146,13 +1134,7 @@ internal class AndroidQueueTransitions(
             player.songQueue.value
                 .getOrNull(player.currentMediaItemIndex.value + 1)
                 ?.id == nextSong.id &&
-            shouldRequestQueueVideo(
-                isVideoSong = nextSong.isVideoSong,
-                isVideoModeActive = Settings.shared.videoViewerVisible,
-                isLocal = nextSong.isLocal || nextSong.id.startsWith("local_"),
-                isPodcast = nextSong.isPodcast,
-                videoPlaybackEnabled = Settings.shared.musicVideoPlaybackEnabled,
-            ) == wantVideo
+            nextSong.wantsQueueVideo() == wantVideo
 
     private class ArmedAutomix(
         val token: AndroidPlaybackPlayer.PlaybackPreloadToken,

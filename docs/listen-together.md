@@ -51,6 +51,8 @@ Pending joins can be canceled and resubmitted after reconnect. Keep approval row
 
 Notify hosts of automatic approvals only after confirmation. Rejection, manual decisions, leaving or host-role loss discard pending automatic feedback. Guest volume and mute are local; Sync host volume controls whether host volume overrides them.
 
+On Android, a song in a room plays its own audio even while the video viewer is open, because its music video is a different recording under the same song ID. A song that already plays its music video's audio when a room starts moves to its own audio at the matching position. The viewer setting stays, so videos return with the next song after the room ends. A host who switches to video replaces the room track with the video, and queue entries that are videos keep their picture.
+
 Leaving unlocks local playback. Retry after connection exhaustion resumes transport; Leave Room exits it. Reconcile disconnected queue/volume edits before republishing. Changing servers cancels pending requests and clears the old room/session rather than transferring it.
 
 If the server does not answer a tracked ping for 45 seconds, reconnect through the normal retry path and retain the room session. A matching pong confirms transport liveness even when its timing sample is unsuitable for clock calibration.

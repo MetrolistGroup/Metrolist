@@ -34,6 +34,7 @@ import com.metrolist.shared.youtube.extraction.models.automaticVideoMaxHeight
 import com.metrolist.shared.youtube.playback.PlaybackBandwidthMeter
 import com.metrolist.shared.youtube.playback.PlaybackEventKind
 import com.metrolist.shared.youtube.playback.PlaybackEventLog
+import com.metrolist.shared.youtube.playback.PlaybackNetworkStateStore
 import com.metrolist.shared.youtube.playback.PlaybackResource
 import com.metrolist.shared.youtube.playback.StreamResolver
 import kotlinx.coroutines.CancellationException
@@ -46,10 +47,13 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
@@ -67,6 +71,7 @@ internal class AndroidVideoModeController(
     private val fetchPlaybackResource: suspend (SongItem, Boolean) -> PlaybackResource?,
     private val onError: (String) -> Unit,
     private val hasCachedAudio: suspend (String) -> Boolean,
+    private val remotePlaybackActive: Flow<Boolean>,
 ) {
     companion object {
         private const val MUSIC_VIDEO_TAG = "MusicVideo"
@@ -76,6 +81,8 @@ internal class AndroidVideoModeController(
         private const val UPSWITCH_BACKOFF_MS = 60_000L
         private const val MAX_UPSWITCH_BACKOFF_MS = 600_000L
         private const val SEEK_JUMP_MS = 5_000L
+        private const val ROOM_AUDIO_RETRY_MS = 5_000L
+        private const val MAX_ROOM_AUDIO_RETRY_MS = 60_000L
     }
 
     private val _isVideoModeActive = MutableStateFlow(false)
@@ -93,6 +100,50 @@ internal class AndroidVideoModeController(
 
     init {
         scope.launch { runSabrAutoQuality() }
+        scope.launch { keepRoomAudio() }
+    }
+
+    /**
+     * A song that plays its music video's audio when a room starts moves to its own audio at the matching position.
+     * The viewer preference stays, so videos return with the next song after the room ends.
+     */
+    private suspend fun keepRoomAudio() {
+        combine(
+            player.currentPlaybackResource,
+            AndroidListenTogetherManager.playbackRequired,
+            remotePlaybackActive,
+        ) { resource, inRoom, remote -> resource?.takeIf { inRoom && !remote && it.musicVideoId != null } }
+            .distinctUntilChanged { old, new -> old === new }
+            .collectLatest { counterpart ->
+                if (counterpart == null) return@collectLatest
+                var retryMs = ROOM_AUDIO_RETRY_MS
+                // Until the switch commits, this client is out of step with its room.
+                while (player.currentPlaybackResource.value === counterpart && !switchToOwnAudio(counterpart)) {
+                    delay(retryMs)
+                    retryMs = (retryMs * 2).coerceAtMost(MAX_ROOM_AUDIO_RETRY_MS)
+                    PlaybackNetworkStateStore.state.first { it.connected }
+                }
+            }
+    }
+
+    private suspend fun switchToOwnAudio(counterpart: PlaybackResource): Boolean {
+        val song = player.currentSong.value?.takeIf { it.id == counterpart.videoId } ?: return false
+        val audio = fetchPlaybackResource(song, false)?.takeIf { it.musicVideoId == null } ?: return false
+
+        fun songPosition(): Long = clampToDuration(song, positionAcrossStreams(counterpart, audio, player.getRealtimePositionMs()))
+        val switched =
+            player.prepareAndPlay(
+                seekSource = PlaybackSeekSource("replacement", mapOf("reason" to "listen_together")),
+                song = song,
+                resource = audio,
+                positionMs = songPosition(),
+                resumePlayback = player.wantsPlayback,
+                shouldCommit = { player.currentPlaybackResource.value === counterpart && song.keepsRoomAudio() },
+                positionMsProvider = ::songPosition,
+                playWhenReadyProvider = { player.wantsPlayback },
+            )
+        if (switched) onQueuePlaybackStarted(song, hasVideo = false, resource = audio)
+        return switched
     }
 
     private suspend fun runSabrAutoQuality() {
