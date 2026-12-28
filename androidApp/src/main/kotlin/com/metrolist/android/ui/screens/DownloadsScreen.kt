@@ -48,6 +48,7 @@ import com.metrolist.android.ui.screens.settings.SettingsSubScreen
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.continue_action
 import com.metrolist.shared.generated.resources.dismiss
+import com.metrolist.shared.generated.resources.download_again
 import com.metrolist.shared.generated.resources.download_cancel_all
 import com.metrolist.shared.generated.resources.download_cancel_all_confirmation
 import com.metrolist.shared.generated.resources.download_error_generic
@@ -64,6 +65,8 @@ import com.metrolist.shared.generated.resources.downloads
 import com.metrolist.shared.generated.resources.downloads_empty
 import com.metrolist.shared.generated.resources.downloads_empty_hint
 import com.metrolist.shared.generated.resources.downloads_failed_banner
+import com.metrolist.shared.generated.resources.downloads_missing_description
+import com.metrolist.shared.generated.resources.downloads_missing_title
 import com.metrolist.shared.generated.resources.error
 import com.metrolist.shared.generated.resources.pause
 import com.metrolist.shared.generated.resources.queued
@@ -263,6 +266,47 @@ internal fun DownloadQueuePanel(
                         ) { Text(stringResource(Res.string.download_resume_all)) }
                     }
                 }
+            }
+        }
+    }
+}
+
+/** Lists songs the user downloaded whose files are gone, so they never leave the Downloaded playlist unannounced. */
+@Composable
+internal fun MissingDownloadsPanel(
+    manager: SongDownloadManager,
+    missingIds: Set<String>,
+    onDownloadAgain: (Set<String>) -> Unit,
+    onRemove: (Set<String>) -> Unit,
+    modifier: Modifier = Modifier,
+) {
+    if (missingIds.isEmpty()) return
+    val requests by manager.requests.collectAsStateWithLifecycle()
+    // The download queue panel already shows songs that were requested again.
+    val missing = remember(missingIds, requests) { missingIds - requests.filter { it.isPending }.mapTo(mutableSetOf()) { it.song.id } }
+    if (missing.isEmpty()) return
+    Surface(
+        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+        shape = MaterialTheme.shapes.medium,
+        modifier = modifier.fillMaxWidth(),
+    ) {
+        Column(Modifier.padding(start = 16.dp, top = 12.dp, end = 4.dp, bottom = 4.dp)) {
+            Text(
+                pluralStringResource(Res.plurals.downloads_missing_title, missing.size, missing.size),
+                style = MaterialTheme.typography.titleSmall,
+            )
+            Text(
+                stringResource(Res.string.downloads_missing_description),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 2.dp, end = 12.dp),
+            )
+            Row(Modifier.align(Alignment.End)) {
+                TextButton(onClick = { onRemove(missing) }, shapes = ButtonDefaults.shapes()) { Text(stringResource(Res.string.remove)) }
+                TextButton(
+                    onClick = { onDownloadAgain(missing) },
+                    shapes = ButtonDefaults.shapes(),
+                ) { Text(stringResource(Res.string.download_again)) }
             }
         }
     }

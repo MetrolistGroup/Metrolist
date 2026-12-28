@@ -22,7 +22,10 @@ data class CachedAudioEntity(
     val lastAccessedAt: Long,
     val cacheLocation: String,
     val kind: String = KIND_CACHE,
-)
+) {
+    /** A download whose file is gone keeps its record with no size, so it is listed but does not count as downloaded. */
+    val fileMissing: Boolean get() = kind == KIND_DOWNLOAD && fileSize <= 0L
+}
 
 const val KIND_CACHE = "CACHE"
 const val KIND_DOWNLOAD = "DOWNLOAD"

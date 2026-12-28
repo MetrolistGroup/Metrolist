@@ -211,12 +211,15 @@ fun StorageSettingsScreen(
         migrationFailed = false
         migrationInProgress = true
         coroutineScope.launch {
-            runCatching { audioCacheManager.migrateDownloadsToConfiguredLocation() }
-                .onFailure {
-                    if (it is CancellationException) throw it
-                    migrationFailed = true
-                    Timber.w(it, "Failed to migrate downloads")
-                }
+            runCatching {
+                // Picking the folder of an earlier installation makes its downloads readable again.
+                audioCacheManager.reconcileDownloads(missingOnly = true)
+                audioCacheManager.migrateDownloadsToConfiguredLocation()
+            }.onFailure {
+                if (it is CancellationException) throw it
+                migrationFailed = true
+                Timber.w(it, "Failed to migrate downloads")
+            }
             migrationInProgress = false
             downloadSize = audioCacheManager.getDownloadSizeBytes()
         }

@@ -558,7 +558,10 @@ class App :
             val settings = Settings.shared
             val location = Json.encodeToString(listOf(settings.audioCacheLocation, settings.downloadLocation, settings.customDownloadPath))
             val now = System.currentTimeMillis()
+            // Android can restore the settings and database of an earlier installation without its audio files.
+            val installedAt = packageManager.getPackageInfo(packageName, 0).firstInstallTime
             if (get<AudioCacheManager>().needsLegacyAudioImport() ||
+                settings.androidLastStorageAudit < installedAt ||
                 startupMaintenanceDue(settings.androidLastStorageAudit, now, STORAGE_AUDIT_INTERVAL_MS) ||
                 settings.androidStorageAuditLocation != location
             ) {
@@ -570,6 +573,8 @@ class App :
                     },
                     onFailure = { Timber.tag(TAG).w(it, "Startup storage audit failed; retrying on next startup") },
                 )
+            } else {
+                get<AudioCacheManager>().reconcileDownloads(missingOnly = true)
             }
         }
         get<CoroutineScope>().launch {

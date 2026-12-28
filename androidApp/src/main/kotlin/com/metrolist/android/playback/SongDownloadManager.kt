@@ -23,6 +23,7 @@ import com.metrolist.innertubex.extraction.ContentHints
 import com.metrolist.innertubex.extraction.StreamResolveException
 import com.metrolist.innertubex.sabr.SabrProtocolException
 import com.metrolist.shared.db.MusicDatabase
+import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.network.OfflineModeException
 import com.metrolist.shared.playback.IncompleteAudioDownloadException
@@ -303,6 +304,7 @@ class SongDownloadManager(
             }
             val song = request.song
             var transferStarted = false
+            var previousDownload: Long? = null
             try {
                 val currentState = queuedRequests().firstOrNull { it.song.id == song.id }?.state
                 if (currentState == null || currentState == DownloadQueueState.CANCELLED || currentState == DownloadQueueState.PAUSED) {
@@ -314,6 +316,7 @@ class SongDownloadManager(
                 }
                 showAggregateNotification(force = true)
                 PlaybackEventLog.info(PlaybackEventKind.OTHER, "Starting queued audio download.", videoId = song.id)
+                previousDownload = downloadedAt(song.id)
                 transferStarted = true
                 val onProgress: (Long, Long?) -> Unit = { downloadedBytes, totalBytes ->
                     task.downloadedBytes = downloadedBytes
@@ -393,7 +396,11 @@ class SongDownloadManager(
             } finally {
                 val removeCancelledDownload =
                     synchronized(queueLock) {
-                        if (transferStarted && task.control.isCancelled) {
+                        // Pausing also cancels the transfer, but never discards a finished download.
+                        val request = readQueue().firstOrNull { it.song.id == song.id }
+                        if (transferStarted && task.control.isCancelled &&
+                            (request == null || request.state == DownloadQueueState.CANCELLED)
+                        ) {
                             true
                         } else {
                             activeDownloads.remove(song.id, task)
@@ -403,7 +410,10 @@ class SongDownloadManager(
                     }
                 if (removeCancelledDownload) {
                     try {
-                        withContext(NonCancellable) { audioCacheManager.removeDownload(song.id) }
+                        withContext(NonCancellable) {
+                            // An older download that this transfer did not replace stays.
+                            if (downloadedAt(song.id) != previousDownload) audioCacheManager.removeDownload(song.id)
+                        }
                     } finally {
                         synchronized(queueLock) {
                             activeDownloads.remove(song.id, task)
@@ -414,6 +424,13 @@ class SongDownloadManager(
             }
             true
         }
+
+    private suspend fun downloadedAt(songId: String): Long? =
+        database
+            .dao()
+            .cachedAudio(songId)
+            ?.takeIf { it.kind == KIND_DOWNLOAD }
+            ?.cachedAt
 
     fun retryFailed() = retryFailed(null)
 

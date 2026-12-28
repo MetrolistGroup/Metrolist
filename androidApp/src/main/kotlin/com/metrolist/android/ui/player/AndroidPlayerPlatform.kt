@@ -63,7 +63,6 @@ import com.metrolist.shared.api.artwork.YouTubeCanvasClip
 import com.metrolist.shared.api.lyrics.LyricsUtils
 import com.metrolist.shared.api.lyrics.MAX_LYRICS_FILE_BYTES
 import com.metrolist.shared.db.MusicDatabase
-import com.metrolist.shared.db.entities.KIND_DOWNLOAD
 import com.metrolist.shared.generated.resources.Res
 import com.metrolist.shared.generated.resources.cast_permission_required
 import com.metrolist.shared.generated.resources.copied
@@ -74,6 +73,7 @@ import com.metrolist.shared.listentogether.ListenTogetherManager
 import com.metrolist.shared.listentogether.ListenTogetherRoomRole
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.settings.Settings
+import com.metrolist.shared.state.observeDownloadedSongIds
 import com.metrolist.shared.ui.LocalIsTv
 import com.metrolist.shared.ui.components.PlayerMenuAction
 import com.metrolist.shared.ui.components.PopupContent
@@ -483,8 +483,8 @@ class AndroidPlayerPlatform(
     @Composable
     override fun downloadedSongIds(): Set<String> {
         val database: MusicDatabase = koinInject()
-        val downloaded by remember(database) { database.dao().cachedAudioByKind(KIND_DOWNLOAD) }.collectAsState(initial = emptyList())
-        return remember(downloaded) { downloaded.mapTo(mutableSetOf()) { it.songId } }
+        val downloaded by remember(database) { database.observeDownloadedSongIds() }.collectAsState(initial = emptyList())
+        return remember(downloaded) { downloaded.toSet() }
     }
 
     @Composable
