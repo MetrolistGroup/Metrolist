@@ -1,17 +1,11 @@
 package com.metrolist.desktop.ui.screens
 
-import androidx.compose.foundation.hoverable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
-import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
@@ -25,7 +19,6 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.content.ArtistState
@@ -34,7 +27,6 @@ import com.metrolist.desktop.state.content.PlaylistAlbumState
 import com.metrolist.desktop.state.content.PodcastState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.components.AlbumContextMenu
-import com.metrolist.desktop.ui.components.DesktopVerticalScrollbar
 import com.metrolist.desktop.ui.components.SongContextMenu
 import com.metrolist.desktop.ui.layouts.LayoutUtils
 import com.metrolist.shared.generated.resources.Res
@@ -67,9 +59,6 @@ fun BrowseScreen(section: Screen.HomeSection? = null) {
     val menu = rememberCursorContextMenuState()
     val selectedSong = remember { mutableStateOf<SongItem?>(null) }
     val selectedAlbum = remember { mutableStateOf<AlbumItem?>(null) }
-    val gridState = rememberLazyGridState()
-    val scrollbarInteraction = remember { MutableInteractionSource() }
-    val scrollbarAreaHovered by scrollbarInteraction.collectIsHoveredAsState()
 
     val scope = rememberCoroutineScope()
     val sectionModel =
@@ -97,7 +86,7 @@ fun BrowseScreen(section: Screen.HomeSection? = null) {
     val showSongActions = section != null && songs.isNotEmpty() && visiblePage.sections.all { shelf -> shelf.items.all { it is SongItem } }
     val loadError = stringResource(Res.string.error)
 
-    Box(Modifier.fillMaxSize().hoverable(scrollbarInteraction).cursorContextMenu(menu, openOnSecondaryClick = false)) {
+    Box(Modifier.fillMaxSize().cursorContextMenu(menu, openOnSecondaryClick = false)) {
         BrowseContent(
             page = visiblePage,
             browseId = if (section == null) BrowseState.selectedBrowseId else section.section?.browseId,
@@ -157,12 +146,6 @@ fun BrowseScreen(section: Screen.HomeSection? = null) {
                 },
             currentSongId = remember { derivedStateOf { PlayerState.currentTrack?.id } },
             isPlaying = remember { derivedStateOf { PlayerState.isPlaying } },
-            gridState = gridState,
-        )
-        DesktopVerticalScrollbar(
-            adapter = rememberScrollbarAdapter(gridState),
-            visible = scrollbarAreaHovered,
-            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(top = 8.dp, bottom = 8.dp, end = 2.dp),
         )
         selectedAlbum.value?.let { album ->
             AlbumContextMenu(

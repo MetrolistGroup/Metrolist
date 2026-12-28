@@ -110,11 +110,6 @@ import com.metrolist.shared.ui.settings.SettingsHostChoice
 import com.metrolist.shared.ui.settings.SettingsPageId
 import com.metrolist.shared.ui.settings.SettingsPlatform
 import com.metrolist.shared.ui.settings.SharedSettingsHost
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.rememberScrollbarAdapter
-import androidx.compose.foundation.layout.padding
-import androidx.compose.ui.Alignment
-import com.metrolist.desktop.ui.components.DesktopVerticalScrollbar
 import com.metrolist.shared.ui.settings.SharedSettingsScreen
 import com.metrolist.shared.ui.settings.settingsHomeSections
 import com.metrolist.shared.ui.settings.settingsPageSubtitle
@@ -410,13 +405,6 @@ fun SettingsOverlay(colorScheme: ColorScheme) {
         ) {
             val audioOutputDevices by remember { audioOutputDevices() }.collectAsState(emptyList())
             SharedSettingsScreen(
-                pageScrollbar = { listState, hovered ->
-                    DesktopVerticalScrollbar(
-                        adapter = rememberScrollbarAdapter(listState),
-                        visible = hovered,
-                        modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(top = 4.dp, bottom = 4.dp, end = 2.dp),
-                    )
-                },
                 host =
                     SharedSettingsHost(
                         platform = SettingsPlatform.DESKTOP,

@@ -23,13 +23,9 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.hoverable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.ButtonDefaults
@@ -67,7 +63,6 @@ import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.storage.DownloadManager
 import com.metrolist.desktop.storage.DownloadState
 import com.metrolist.desktop.ui.components.AlbumContextMenu
-import com.metrolist.desktop.ui.components.DesktopVerticalScrollbar
 import com.metrolist.desktop.ui.components.RetryableError
 import com.metrolist.desktop.ui.components.SongContextMenu
 import com.metrolist.desktop.ui.components.SongSwipeActions
@@ -216,12 +211,9 @@ fun AlbumScreen(albumId: String) {
 
     fun occurrenceKey(song: SongItem): String = occurrenceKeys[song] ?: song.id
 
-    val scrollbarInteraction = remember { MutableInteractionSource() }
-    val scrollbarAreaHovered by scrollbarInteraction.collectIsHoveredAsState()
     Box(
         Modifier
             .fillMaxSize()
-            .hoverable(scrollbarInteraction)
             .cursorContextMenu(
                 songMenu,
                 openOnSecondaryClick = false,
@@ -334,10 +326,5 @@ fun AlbumScreen(albumId: String) {
                 onDismiss = songMenu::dismiss,
             )
         }
-        DesktopVerticalScrollbar(
-            adapter = rememberScrollbarAdapter(listState),
-            visible = scrollbarAreaHovered,
-            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(top = 8.dp, bottom = 8.dp, end = 2.dp),
-        )
     }
 }

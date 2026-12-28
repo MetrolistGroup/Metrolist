@@ -1,14 +1,6 @@
 package com.metrolist.desktop.ui.screens
 
-import androidx.compose.foundation.hoverable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
-import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.WindowInsets
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.layout.fillMaxSize
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -18,9 +10,7 @@ import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.AppState
 import com.metrolist.desktop.state.app.UiState
 import com.metrolist.desktop.state.content.ArtistState
@@ -31,7 +21,6 @@ import com.metrolist.desktop.state.content.PodcastState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.components.AlbumContextMenu
 import com.metrolist.desktop.ui.components.AnimatedCover
-import com.metrolist.desktop.ui.components.DesktopVerticalScrollbar
 import com.metrolist.desktop.ui.components.ArtistContextMenu
 import com.metrolist.desktop.ui.components.EpisodeContextMenu
 import com.metrolist.desktop.ui.components.PlaylistContextMenu
@@ -147,10 +136,7 @@ fun ArtistScreenHost() {
             SongLikeState.likedSongsForDisplay.mapTo(hashSetOf()) { it.id }
         },
     )
-    val scrollbarInteraction = remember { MutableInteractionSource() }
-    val scrollbarAreaHovered by scrollbarInteraction.collectIsHoveredAsState()
-    Box(Modifier.fillMaxSize().hoverable(scrollbarInteraction)) {
-        ArtistScreen(
+    ArtistScreen(
         artist = displayArtist,
         artistId = artistId,
         currentSongId = PlayerState.currentTrack?.id,
@@ -290,14 +276,6 @@ fun ArtistScreenHost() {
             }
         },
     )
-        listState?.let { state ->
-            DesktopVerticalScrollbar(
-                adapter = rememberScrollbarAdapter(state),
-                visible = scrollbarAreaHovered,
-                modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(top = 8.dp, bottom = 8.dp, end = 2.dp),
-            )
-        }
-    }
 }
 
 private fun openArtistItem(

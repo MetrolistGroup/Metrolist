@@ -2,13 +2,9 @@
 
 package com.metrolist.desktop.ui.screens
 
-import androidx.compose.foundation.hoverable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -16,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.ExperimentalMaterial3ExpressiveApi
 import androidx.compose.material3.Text
@@ -43,7 +38,6 @@ import com.metrolist.desktop.state.content.PodcastState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.components.AlbumContextMenu
 import com.metrolist.desktop.ui.components.ArtistContextMenu
-import com.metrolist.desktop.ui.components.DesktopVerticalScrollbar
 import com.metrolist.desktop.ui.components.EpisodeContextMenu
 import com.metrolist.desktop.ui.components.PlaylistContextMenu
 import com.metrolist.desktop.ui.components.PodcastContextMenu
@@ -111,12 +105,9 @@ fun HomeScreen() {
         return
     }
 
-    val scrollbarInteraction = remember { MutableInteractionSource() }
-    val scrollbarAreaHovered by scrollbarInteraction.collectIsHoveredAsState()
     Box(
         Modifier
             .fillMaxSize()
-            .hoverable(scrollbarInteraction)
             .contextMenuAnchor(contextMenu),
     ) {
         HomeContent(
@@ -279,11 +270,6 @@ fun HomeScreen() {
                     ),
             )
         }
-        DesktopVerticalScrollbar(
-            adapter = rememberScrollbarAdapter(listState),
-            visible = scrollbarAreaHovered,
-            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(top = 8.dp, bottom = 8.dp, end = 2.dp),
-        )
     }
 }
 

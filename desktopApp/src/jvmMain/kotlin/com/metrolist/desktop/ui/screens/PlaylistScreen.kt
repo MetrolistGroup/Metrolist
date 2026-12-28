@@ -8,13 +8,8 @@
 package com.metrolist.desktop.ui.screens
 
 import androidx.compose.foundation.Image
-import androidx.compose.foundation.hoverable
-import androidx.compose.foundation.interaction.MutableInteractionSource
-import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.fillMaxHeight
-import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -61,7 +56,6 @@ import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.storage.DownloadManager
 import com.metrolist.desktop.storage.DownloadState
 import com.metrolist.desktop.ui.components.AddSongDialog
-import com.metrolist.desktop.ui.components.DesktopVerticalScrollbar
 import com.metrolist.desktop.ui.components.PlaylistContextMenu
 import com.metrolist.desktop.ui.components.SongContextMenu
 import com.metrolist.desktop.ui.components.SongSwipeActions
@@ -525,12 +519,9 @@ fun PlaylistScreen(
         queue.firstOrNull { !it.isUnavailable }?.let { PlayerState.playTrack(it, queue, mixingOrigin = origin) }
     }
 
-    val scrollbarInteraction = remember { MutableInteractionSource() }
-    val scrollbarAreaHovered by scrollbarInteraction.collectIsHoveredAsState()
     Box(
         Modifier
             .fillMaxSize()
-            .hoverable(scrollbarInteraction)
             .cursorContextMenu(playlistMenu, openOnSecondaryClick = false)
             .contextMenuAnchor(playlistActionsMenu),
     ) {
@@ -734,12 +725,6 @@ fun PlaylistScreen(
                         },
                 )
             },
-        )
-
-        DesktopVerticalScrollbar(
-            adapter = rememberScrollbarAdapter(listState),
-            visible = scrollbarAreaHovered,
-            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(top = 8.dp, bottom = 8.dp, end = 2.dp),
         )
 
         menuSong?.let { (song, queuePlaylist) ->
