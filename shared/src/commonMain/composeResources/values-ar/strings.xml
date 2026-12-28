@@ -1877,7 +1877,37 @@
     <string name="prefer_word_synced_lyrics">تفضيل الكلمات المتزامنة كلمة بكلمة</string>
     <string name="prefer_word_synced_lyrics_description">البحث في المصادر المفعّلة عن توقيتات الكلمات قبل استخدام الكلمات المتزامنة سطريًا أو العادية</string>
     <string name="thumbnail">صورة مصغّرة</string>
+    <string name="miniplayer">مشغّل صغير</string>
+    <string name="pin_miniplayer_on_hyprland">إبقاء المشغّل الصغير ظاهرًا في كل مساحات العمل</string>
+    <string name="pin_miniplayer_on_hyprland_description">تثبيت النافذة العائمة على Hyprland في المرة القادمة التي تفتح فيها المشغّل الصغير</string>
+    <string name="no_track_playing">لا تشغيل</string>
+    <string name="enter_focus_mode">الدخول إلى وضع التركيز</string>
+    <string name="close_miniplayer">إغلاق المشغّل الصغير</string>
+    <string name="exit_focus_mode">الخروج من وضع التركيز</string>
+    <string name="more_options_for">خيارات إضافية لـ%1$s</string>
+    <string name="keyboard_shortcuts_sheet">جدول اختصارات لوحة المفاتيح</string>
+    <string name="keyboard_shortcuts">اختصارات لوحة المفاتيح</string>
+    <string name="press_x_or_esc_to_dismiss">اضغط %1$s أو Esc للإغلاق</string>
+    <string name="search_shortcuts">ابحث في الاختصارات…</string>
+    <string name="no_shortcuts_matching">لا اختصارات تطابق "%1$s"</string>
+    <string name="or">أو</string>
+    <string name="no_lyrics_for_this_track">لا كلمات لهذا المقطع</string>
     <!-- Desktop: keyboard shortcuts sheet -->
+    <string name="shortcuts_playback">التشغيل</string>
+    <string name="shortcuts_volume">الصوت</string>
+    <string name="shortcuts_music_video">فيديو موسيقي</string>
+    <string name="shortcuts_navigation_interface">التنقل والواجهة</string>
+    <string name="shortcut_play_pause">تشغيل / إيقاف مؤقت</string>
+    <string name="shortcut_seek_backward_forward">تقديم / إرجاع 5 ثوانٍ</string>
+    <string name="shortcut_jump_percent" formatted="false">الانتقال إلى 0\u0025 – 90\u0025</string>
+    <string name="shortcut_next_track">المقطع التالي</string>
+    <string name="shortcut_previous_track">المقطع السابق</string>
+    <string name="shortcut_toggle_shuffle">تبديل الخلط</string>
+    <string name="shortcut_cycle_repeat">تبديل وضع التكرار</string>
+    <string name="shortcut_volume_up_down">رفع / خفض الصوت 10\u0025</string>
+    <string name="shortcut_volume_step">زيادة / خفض الصوت خطوة</string>
+    <string name="shortcut_mute_unmute">كتم / إلغاء الكتم</string>
+    <string name="shortcut_toggle_video">تبديل وضع الفيديو / العارض</string>
     <!-- Desktop player & lyrics menu -->
     <string name="remove_from_playlist">امسح من قائمة الأغاني</string>
     <string name="unsubscribe">إلغاء الاشتراك</string>
