@@ -511,7 +511,12 @@ object MlxParser {
                         text = mainText,
                         words = allWords,
                         agent = agentId,
-                        endTime = endMs,
+                        endTime =
+                            header
+                                ?.groups
+                                ?.get(2)
+                                ?.value
+                                ?.let(::tsToMs),
                         isBackground = isBackground,
                         backgroundText = bgContent?.let { parseContent(it, explicitStart, endMs).first },
                         songPart = currentSongPart,
