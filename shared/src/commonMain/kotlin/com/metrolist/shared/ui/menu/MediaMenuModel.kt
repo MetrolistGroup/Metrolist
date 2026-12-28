@@ -80,6 +80,7 @@ import com.metrolist.shared.model.PlaylistItem
 import com.metrolist.shared.model.PodcastItem
 import com.metrolist.shared.model.SongItem
 import com.metrolist.shared.model.canEdit
+import com.metrolist.shared.model.isPodcast
 import com.metrolist.shared.model.previewAspectRatio
 import com.metrolist.shared.model.previewThumbnailUrl
 import com.metrolist.shared.playlist.PlaylistCollaboration
@@ -296,9 +297,11 @@ fun songMediaMenuModel(
             playback.state.value.currentSong
                 ?.id,
         )
+    // Local songs and podcasts have no radio, so there would be nothing to start after the current song.
+    val hasRadio = !song.isPodcast && !song.isLocal && !song.id.startsWith("local_")
     // With nothing else playing this would do the same as "Start radio".
     val radioAfterCurrentAction =
-        if (onStartRadio != null && currentSongId != null && currentSongId != song.id) {
+        if (onStartRadio != null && hasRadio && currentSongId != null && currentSongId != song.id) {
             action(
                 MetrolistIcons.Outlined.Sensors,
                 stringResource(Res.string.start_radio_after_current),
