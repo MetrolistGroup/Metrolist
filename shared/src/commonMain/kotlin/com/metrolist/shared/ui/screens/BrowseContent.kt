@@ -20,6 +20,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.itemsIndexed
+import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Button
@@ -114,6 +115,7 @@ fun BrowseContent(
     isItemEnabled: (YTItem) -> Boolean = { true },
     headerContent: (@Composable () -> Unit)? = null,
     songContainer: @Composable (SongItem, @Composable () -> Unit) -> Unit = { _, content -> content() },
+    gridState: LazyGridState = rememberLazyGridState(),
 ) {
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior()
     val layoutDirection = LocalLayoutDirection.current
@@ -270,7 +272,7 @@ fun BrowseContent(
                             categoryInset * 2
                     val categoryColumns =
                         if (fitCategories) ((categoryWidth + GridTileSpacing) / (240.dp + GridTileSpacing)).toInt().coerceAtLeast(1) else 2
-                    val gridState = rememberLazyGridState()
+                    // gridState provided by caller
                     DragScrollableGrid(
                         state = gridState,
                         columns = if (sectionPage) SectionGridCells else currentGridCells(),

@@ -6,9 +6,10 @@
 
 package com.metrolist.desktop.ui.screens
 
-import androidx.compose.foundation.VerticalScrollbar
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.defaultScrollbarStyle
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -65,6 +66,7 @@ import com.metrolist.desktop.state.content.PodcastState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.components.AlbumContextMenu
 import com.metrolist.desktop.ui.components.ArtistContextMenu
+import com.metrolist.desktop.ui.components.DesktopVerticalScrollbar
 import com.metrolist.desktop.ui.components.EpisodeContextMenu
 import com.metrolist.desktop.ui.components.LibraryItemContextMenu
 import com.metrolist.desktop.ui.components.PlaylistContextMenu
@@ -227,7 +229,9 @@ fun LibraryScreen(
     val hiddenItems = remember(hiddenItemVersion) { HiddenLibraryItems.all() }
     val autoPlaylists = libraryAutoPlaylists()
 
-    Box(Modifier.fillMaxSize()) {
+    val scrollbarInteraction = remember { MutableInteractionSource() }
+    val scrollbarAreaHovered by scrollbarInteraction.collectIsHoveredAsState()
+    Box(Modifier.fillMaxSize().hoverable(scrollbarInteraction)) {
         Column(Modifier.fillMaxSize()) {
             LibraryContent(
                 presentation = LibraryContentState.presentation,
@@ -432,15 +436,10 @@ fun LibraryScreen(
                 },
             )
         }
-        VerticalScrollbar(
+        DesktopVerticalScrollbar(
             adapter = rememberScrollbarAdapter(activeLibraryGridState),
-            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(vertical = 8.dp, horizontal = 4.dp),
-            style =
-                defaultScrollbarStyle().copy(
-                    minimalHeight = 32.dp,
-                    unhoverColor = colorScheme.onSurfaceVariant.copy(alpha = 0.65f),
-                    hoverColor = colorScheme.onSurfaceVariant,
-                ),
+            visible = scrollbarAreaHovered,
+            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(top = 8.dp, bottom = 8.dp, end = 2.dp),
         )
         ScrollingAddButton(
             label = stringResource(Res.string.new_playlist),

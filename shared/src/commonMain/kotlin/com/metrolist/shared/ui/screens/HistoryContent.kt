@@ -21,6 +21,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.text.input.TextFieldState
@@ -172,6 +173,7 @@ fun HistoryContent(
     onLoadMore: (() -> Unit)? = null,
     headerActions: @Composable () -> Unit = {},
     selectedHasRemoteEntries: Boolean = entries.any { it.id in selectedIds && !it.remoteFeedbackToken.isNullOrBlank() },
+    listState: LazyListState = rememberLazyListState(),
 ) {
     var editingEntry by remember { mutableStateOf<HistoryEntryUi?>(null) }
     var deletingEntry by remember { mutableStateOf<HistoryEntryUi?>(null) }
@@ -310,7 +312,6 @@ fun HistoryContent(
                 else -> {
                     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
                         val isWide = maxWidth.widthBreakpoint >= AdaptiveWidthBreakpoint.MEDIUM
-                        val listState = rememberLazyListState()
                         val listModifier = if (isWide) Modifier.widthIn(max = 840.dp) else Modifier.fillMaxWidth()
                         DragScrollableColumn(
                             state = listState,

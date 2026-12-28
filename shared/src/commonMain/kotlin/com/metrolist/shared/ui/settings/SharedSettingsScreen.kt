@@ -21,10 +21,13 @@ import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusGroup
+import androidx.compose.foundation.hoverable
 import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxScope
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -139,6 +142,7 @@ import kotlin.time.Duration.Companion.milliseconds
 fun SharedSettingsScreen(
     host: SharedSettingsHost,
     modifier: Modifier = Modifier,
+    pageScrollbar: (@Composable BoxScope.(LazyListState, Boolean) -> Unit)? = null,
 ) {
     val openedForAiSetup = rememberSaveable { host.initialPage == SettingsPageId.LYRICS_AI_SETUP }
     val settingsHost =
@@ -160,7 +164,7 @@ fun SharedSettingsScreen(
                 }
             },
         )
-    SharedSettingsRegistryScreen(settingsHost, modifier) { settingsRevision ->
+    SharedSettingsRegistryScreen(settingsHost, modifier, pageScrollbar) { settingsRevision ->
         rememberMetrolistSettingsRegistry(settingsHost, settingsRevision)
     }
 }
@@ -184,6 +188,7 @@ fun rememberSettingsPageScrollBehavior(compactTopBar: Boolean = false): TopAppBa
 internal fun SharedSettingsRegistryScreen(
     host: SharedSettingsHost,
     modifier: Modifier = Modifier,
+    pageScrollbar: (@Composable BoxScope.(LazyListState, Boolean) -> Unit)? = null,
     registryFactory: @Composable (Int) -> SettingsUiRegistry,
 ) {
     var settingsRevision by remember { mutableIntStateOf(0) }
@@ -322,6 +327,7 @@ internal fun SharedSettingsRegistryScreen(
                                             highlightedItemId = highlightedItemId,
                                             onNavigate = { openPage(it, parentPageId = page.id) },
                                             onSettingValueChanged = { settingsRevision++ },
+                                            scrollbar = { hovered -> pageScrollbar?.invoke(this, pageListStates.getValue(page.id), hovered) },
                                         )
                                     }
                                 }
@@ -341,6 +347,7 @@ internal fun SharedSettingsRegistryScreen(
                         onSearchResultSelected = { resultPageId, resultItemId ->
                             openPage(resultPageId, highlightedId = resultItemId)
                         },
+                        scrollbar = { hovered -> pageScrollbar?.invoke(this, homeListState, hovered) },
                     )
                 } else {
                     registry[pageId]?.let { page ->
@@ -395,6 +402,7 @@ private fun CompactSettingsHome(
     host: SharedSettingsHost,
     onPageSelected: (SettingsPageId) -> Unit,
     onSearchResultSelected: (SettingsPageId, String?) -> Unit,
+    scrollbar: (@Composable BoxScope.(Boolean) -> Unit)? = null,
 ) {
     val isTv = LocalIsTv.current
     val contentFocusRequester = remember { FocusRequester() }
@@ -449,6 +457,7 @@ private fun CompactSettingsHome(
                         top = padding.calculateTopPadding() + 12.dp,
                         bottom = 24.dp + host.bottomContentPadding,
                     ),
+                scrollbar = scrollbar,
             )
         }
     }
@@ -627,15 +636,19 @@ private fun SettingsHomeList(
     onPageSelected: (SettingsPageId) -> Unit,
     onSearchResultSelected: (SettingsPageId, String?) -> Unit,
     contentPadding: PaddingValues,
+    scrollbar: (@Composable BoxScope.(Boolean) -> Unit)? = null,
 ) {
     var query by rememberSaveable { mutableStateOf("") }
     val searchResults = rememberSettingsSearchResults(registry, query)
-    DragScrollableColumn(
-        state = listState,
-        modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
-        contentPadding = contentPadding,
-        verticalArrangement = Arrangement.spacedBy(if (query.isBlank()) 16.dp else 4.dp),
-    ) {
+    val scrollbarInteraction = remember { MutableInteractionSource() }
+    val scrollbarAreaHovered by scrollbarInteraction.collectIsHoveredAsState()
+    Box(Modifier.fillMaxSize().hoverable(scrollbarInteraction)) {
+        DragScrollableColumn(
+            state = listState,
+            modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
+            contentPadding = contentPadding,
+            verticalArrangement = Arrangement.spacedBy(if (query.isBlank()) 16.dp else 4.dp),
+        ) {
         item("search") {
             SettingsSearchField(
                 query = query,
@@ -672,7 +685,9 @@ private fun SettingsHomeList(
                     modifier = Modifier.padding(horizontal = 16.dp),
                 )
             }
+            }
         }
+        scrollbar?.invoke(this, scrollbarAreaHovered)
     }
 }
 
@@ -685,6 +700,7 @@ private fun SettingsDetailPane(
     highlightedItemId: String?,
     onNavigate: (SettingsPageId) -> Unit,
     onSettingValueChanged: () -> Unit,
+    scrollbar: (@Composable BoxScope.(Boolean) -> Unit)? = null,
 ) {
     if (page.custom) {
         Box(Modifier.fillMaxSize()) {
@@ -705,6 +721,7 @@ private fun SettingsDetailPane(
             onSettingValueChanged = onSettingValueChanged,
             contentPadding = PaddingValues(top = 28.dp, bottom = 28.dp + host.bottomContentPadding),
             onRefresh = host.pageRefresh(page.id),
+            scrollbar = scrollbar,
         )
     }
 }
@@ -719,6 +736,7 @@ private fun SettingsPageList(
     onSettingValueChanged: () -> Unit,
     contentPadding: PaddingValues,
     onRefresh: (() -> Unit)? = null,
+    scrollbar: (@Composable BoxScope.(Boolean) -> Unit)? = null,
 ) {
     var dialogItem by remember { mutableStateOf<SettingsItemRegistration?>(null) }
     val groups = page.groups.filter { it.items.isNotEmpty() }
@@ -887,22 +905,28 @@ private fun SettingsPageList(
                         } else {
                             contentPadding
                         },
+                    scrollbar = scrollbar,
                     content = listContent,
                 )
             } else {
-                DragScrollableColumn(
-                    state = listState,
-                    modifier = Modifier.weight(1f).fillMaxWidth().desktopArrowScroll(listState),
-                    contentPadding =
-                        if (fixedPreview) {
-                            PaddingValues(
-                                bottom = contentPadding.calculateBottomPadding(),
-                            )
-                        } else {
-                            contentPadding
-                        },
-                    content = listContent,
-                )
+                val scrollbarInteraction = remember { MutableInteractionSource() }
+                val scrollbarAreaHovered by scrollbarInteraction.collectIsHoveredAsState()
+                Box(Modifier.weight(1f).fillMaxWidth().hoverable(scrollbarInteraction)) {
+                    DragScrollableColumn(
+                        state = listState,
+                        modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
+                        contentPadding =
+                            if (fixedPreview) {
+                                PaddingValues(
+                                    bottom = contentPadding.calculateBottomPadding(),
+                                )
+                            } else {
+                                contentPadding
+                            },
+                        content = listContent,
+                    )
+                    scrollbar?.invoke(this, scrollbarAreaHovered)
+                }
             }
         }
     }
@@ -953,6 +977,7 @@ private fun SettingsPullToRefreshPageList(
     onRefresh: () -> Unit,
     listState: LazyListState,
     contentPadding: PaddingValues,
+    scrollbar: (@Composable BoxScope.(Boolean) -> Unit)? = null,
     content: LazyListScope.() -> Unit,
 ) {
     val pullToRefreshState = rememberPullToRefreshState()
@@ -979,12 +1004,17 @@ private fun SettingsPullToRefreshPageList(
         },
         modifier = Modifier.fillMaxSize(),
     ) {
-        DragScrollableColumn(
-            state = listState,
-            modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
-            contentPadding = contentPadding,
-            content = content,
-        )
+        val scrollbarInteraction = remember { MutableInteractionSource() }
+        val scrollbarAreaHovered by scrollbarInteraction.collectIsHoveredAsState()
+        Box(Modifier.fillMaxSize().hoverable(scrollbarInteraction)) {
+            DragScrollableColumn(
+                state = listState,
+                modifier = Modifier.fillMaxSize().desktopArrowScroll(listState),
+                contentPadding = contentPadding,
+                content = content,
+            )
+            scrollbar?.invoke(this, scrollbarAreaHovered)
+        }
     }
 }
 

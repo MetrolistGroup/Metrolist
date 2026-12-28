@@ -5,14 +5,22 @@
 
 package com.metrolist.desktop.ui.screens
 
+import androidx.compose.foundation.hoverable
+import androidx.compose.foundation.interaction.MutableInteractionSource
+import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.rememberScrollbarAdapter
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import com.metrolist.desktop.state.app.AppState
@@ -23,6 +31,7 @@ import com.metrolist.desktop.state.content.SearchState
 import com.metrolist.desktop.state.playback.PlayerState
 import com.metrolist.desktop.ui.components.AlbumContextMenu
 import com.metrolist.desktop.ui.components.ArtistContextMenu
+import com.metrolist.desktop.ui.components.DesktopVerticalScrollbar
 import com.metrolist.desktop.ui.components.EpisodeContextMenu
 import com.metrolist.desktop.ui.components.PlaylistContextMenu
 import com.metrolist.desktop.ui.components.PodcastContextMenu
@@ -62,11 +71,15 @@ fun SearchResultsList(
     val keyFocus = LocalPlaybackKeyFocus.current
     var selectedItemForMenu by remember { mutableStateOf<YTItem?>(null) }
     val menuAnchor = rememberCursorContextMenuState()
+    val listState = rememberLazyListState()
+    val scrollbarInteraction = remember { MutableInteractionSource() }
+    val scrollbarAreaHovered by scrollbarInteraction.collectIsHoveredAsState()
 
     Box(
         modifier =
             Modifier
                 .fillMaxSize()
+                .hoverable(scrollbarInteraction)
                 .contextMenuAnchor(menuAnchor),
     ) {
         SearchScreen(
@@ -139,6 +152,12 @@ fun SearchResultsList(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(bottom = 32.dp),
             showSearchBar = false,
+            listState = listState,
+        )
+        DesktopVerticalScrollbar(
+            adapter = rememberScrollbarAdapter(listState),
+            visible = scrollbarAreaHovered,
+            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(top = 8.dp, bottom = 8.dp, end = 2.dp),
         )
 
         selectedItemForMenu?.let { item ->
