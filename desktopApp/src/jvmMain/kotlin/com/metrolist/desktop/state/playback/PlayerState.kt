@@ -5102,7 +5102,7 @@ object PlayerState {
             }
     }
 
-    private fun currentOccurrence(): Long? = queue.state.value.let { it.entries.getOrNull(it.currentIndex)?.key }
+    private fun currentOccurrence(): Pair<Int, String?> = queue.currentIndex.value to queue.currentItem()?.id
 
     private fun queueRadioAfterCurrent(
         upcoming: RadioQueuePage,

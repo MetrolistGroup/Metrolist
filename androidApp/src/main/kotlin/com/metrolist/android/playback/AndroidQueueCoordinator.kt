@@ -35,6 +35,7 @@ import com.metrolist.shared.playback.isRecommendationGeneratedQueueSource
 import com.metrolist.shared.playback.isRecommendedQueueSource
 import com.metrolist.shared.playback.notAlreadyPlayed
 import com.metrolist.shared.playback.radioUpcoming
+import com.metrolist.shared.playback.userQueuedIds
 import com.metrolist.shared.settings.BlockedContent
 import com.metrolist.shared.settings.Settings
 import com.metrolist.shared.state.GlobalYouTubeRepository
@@ -116,7 +117,7 @@ internal class AndroidQueueCoordinator(
     var recommendationBootstrapJob: Job? = null
         private set
     private var radioAfterCurrentJob: Job? = null
-    private var radioQueueBaseline: List<Long>? = null
+    private var radioQueueBaseline: List<String>? = null
 
     // Replacements that keep the queue session, so a fetch started before one cannot land after it.
     private var keptSessionReplacements = 0
@@ -720,13 +721,20 @@ internal class AndroidQueueCoordinator(
             }
     }
 
-    private fun currentOccurrence(): Long? = player.queueState.value.let { it.entries.getOrNull(it.currentIndex)?.key }
+    // Not the entry key: applying a remote state numbers the entries again.
+    private fun currentOccurrence(): Pair<Int, String?> =
+        player.queueState.value.let {
+            it.currentIndex to
+                it.entries
+                    .getOrNull(it.currentIndex)
+                    ?.song
+                    ?.id
+        }
 
-    // Entry keys, so moving one of two copies of a song also counts.
-    private fun queuedByUser(): List<Long> =
+    private fun queuedByUser(): List<String> =
         player.queueState.value.entries
-            .filterNot { it.song.queueSourceTitle.isRecommendationGeneratedQueueSource() }
-            .map { it.key }
+            .map { it.song }
+            .userQueuedIds()
 
     private fun queueRadioAfterCurrent(
         seed: SongItem,

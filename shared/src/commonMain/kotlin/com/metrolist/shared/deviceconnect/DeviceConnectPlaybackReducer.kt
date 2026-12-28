@@ -222,8 +222,13 @@ internal fun reduceDcPlayback(
             val preserveCurrent =
                 command.preserveCurrentTrack && (state.ready || command.expectedTrackRevision != null) &&
                     queue.currentItem()?.id == command.songs[command.index].id
-            queue.setQueue(command.songs, command.index, recommendationsSongsOnly = command.songsOnly)
-            if (command.enabled == true) queue.toggleShuffle(command.preserveHistory, legacyShuffle)
+            // Replacing only what comes next leaves shuffle and the history as they are.
+            if (preserveCurrent && command.replacesAroundTrack() && queue.currentIndex.value == command.index) {
+                queue.replaceUpcomingQueue(command.songs.drop(command.index + 1))
+            } else {
+                queue.setQueue(command.songs, command.index, recommendationsSongsOnly = command.songsOnly)
+                if (command.enabled == true) queue.toggleShuffle(command.preserveHistory, legacyShuffle)
+            }
             if (!preserveCurrent) {
                 select(queue.currentIndex.value, if (command.preserveCurrentTrack) 0L else command.positionMs, command.startPlaying ?: true)
             }

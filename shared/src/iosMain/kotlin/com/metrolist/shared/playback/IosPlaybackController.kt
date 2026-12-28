@@ -2413,7 +2413,15 @@ internal class IosPlaybackController(
             }
     }
 
-    private fun currentOccurrence(): Long? = player.queueState.value.let { it.entries.getOrNull(it.currentIndex)?.key }
+    // Not the entry key: applying a remote state numbers the entries again.
+    private fun currentOccurrence(): Pair<Int, String?> =
+        player.queueState.value.let {
+            it.currentIndex to
+                it.entries
+                    .getOrNull(it.currentIndex)
+                    ?.song
+                    ?.id
+        }
 
     private fun queueRadioAfterCurrent(
         seed: SongItem,
