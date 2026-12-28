@@ -1298,10 +1298,10 @@ fun PlayerScreen(
             (bottomSheetState.isExpanded && (isImmersive || uiState.isLyricsExpanded))
 
     val playerType = Settings.shared.playerType
-    val onCollapse = onClose.takeIf { showCollapseButton }
     val onTopCollapse = onClose.takeIf { showTopCollapseButton }
     // Opt-in layout that moves the top bar actions into the bottom controls.
     val playerActionsAtBottom = Settings.shared.playerActionsAtBottom && playerType != PlayerType.CLASSIC
+    val onBottomCollapse = onClose.takeIf { playerActionsAtBottom && (showCollapseButton || showTopCollapseButton) }
     val usesFullscreenThumbnail = playerThumbnailStyle == PlayerThumbnailStyle.FULLSCREEN
     val prefersTallCover = usesFullscreenThumbnail && !isLandscape
     val playbackNetwork by PlaybackNetworkStateStore.state.collectAsState()
@@ -3470,7 +3470,7 @@ fun PlayerScreen(
                                                     },
                                                 isVideoActive = isVideoModeActive,
                                                 isVideoEnabled = !isVideoModeResolving,
-                                                onCollapse = onCollapse?.takeIf { playerActionsAtBottom },
+                                                onCollapse = onBottomCollapse,
                                                 showSleepTimerButton = !playerActionsAtBottom,
                                                 compactHandleSpace = usesCompactQueuePeek,
                                             )
