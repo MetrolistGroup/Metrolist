@@ -71,6 +71,7 @@ import com.metrolist.shared.generated.resources.concerts_load_failed
 import com.metrolist.shared.generated.resources.concerts_no_artists
 import com.metrolist.shared.generated.resources.concerts_postponed
 import com.metrolist.shared.generated.resources.concerts_rescheduled
+import com.metrolist.shared.generated.resources.concerts_save_failed
 import com.metrolist.shared.generated.resources.concerts_setup_description
 import com.metrolist.shared.generated.resources.concerts_source
 import com.metrolist.shared.generated.resources.refresh
@@ -245,6 +246,7 @@ private fun ConcertsSetup(
     val country = rememberTextFieldState(concertCountryCode())
     val city = rememberTextFieldState(Settings.shared.concertsCity)
     val countryCode = country.text.toString().uppercase()
+    var saveFailed by remember { mutableStateOf(false) }
 
     Column(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
         Text(stringResource(Res.string.concerts_setup_description))
@@ -270,13 +272,20 @@ private fun ConcertsSetup(
             lineLimits = TextFieldLineLimits.SingleLine,
             modifier = Modifier.fillMaxWidth(),
         )
+        if (saveFailed) {
+            Text(stringResource(Res.string.concerts_save_failed), color = MaterialTheme.colorScheme.error)
+        }
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Button(
                 onClick = {
-                    Settings.shared.ticketmasterApiKey = apiKey.text.toString().trim()
-                    Settings.shared.concertsCountry = countryCode
-                    Settings.shared.concertsCity = city.text.toString().trim()
-                    onSaved()
+                    // Desktop throws when the credential store cannot be written.
+                    saveFailed =
+                        runCatching { Settings.shared.ticketmasterApiKey = apiKey.text.toString().trim() }.isFailure
+                    if (!saveFailed) {
+                        Settings.shared.concertsCountry = countryCode
+                        Settings.shared.concertsCity = city.text.toString().trim()
+                        onSaved()
+                    }
                 },
                 enabled = apiKey.text.isNotBlank() && countryCode.length == 2 && countryCode.all(Char::isLetter),
                 shapes = ButtonDefaults.shapes(),

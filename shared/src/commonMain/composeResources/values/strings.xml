@@ -6340,6 +6340,7 @@
     <string name="concerts_no_artists">Subscribe to artists to see their concerts here</string>
     <string name="concerts_postponed">Postponed</string>
     <string name="concerts_rescheduled">Rescheduled</string>
+    <string name="concerts_save_failed">Couldn't save the API key</string>
     <string name="concerts_setup_description">Concerts come from Ticketmaster and need your own free API key. The names of your subscribed artists are sent to Ticketmaster to search for them.</string>
     <string name="concerts_source">Event data from Ticketmaster. Coverage varies by country.</string>
 </resources>
