@@ -82,15 +82,17 @@ internal class DesktopCastPlayback(
         transitions.begin(handoff = true)
         onStarted()
         return scope.launch {
-            val entry = queue.state.value.let { it.entries.getOrNull(it.currentIndex) }
-            // The cast resolver reuses the current or stored file when the receiver can play it.
-            val resource = resolve(song, device.protocol)
+            var resource: PlaybackResource? = null
             var handedOff = false
             var connected = false
             try {
+                val entry = queue.state.value.let { it.entries.getOrNull(it.currentIndex) }
+                // The cast resolver reuses the current or stored file when the receiver can play it.
+                val resolved = resolve(song, device.protocol)
+                resource = resolved
                 disconnectJob?.join()
                 if (request != transitions.disconnectGeneration) return@launch
-                if (resource == null) {
+                if (resolved == null) {
                     manager.showError(CastError.UNSUPPORTED_STREAM)
                     return@launch
                 }
@@ -105,7 +107,7 @@ internal class DesktopCastPlayback(
                         CastMedia(
                             song,
                             latest.artwork,
-                            resource,
+                            resolved,
                             latest.durationMs,
                             entry,
                         ),

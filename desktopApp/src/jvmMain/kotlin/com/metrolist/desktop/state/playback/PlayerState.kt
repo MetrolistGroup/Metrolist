@@ -3193,13 +3193,15 @@ object PlayerState {
         revision: Long,
         handoffGeneration: Long,
     ) {
-        if (playbackTransitionGeneration != handoffGeneration || sleepTimerRevision != revision) return
+        if (sleepTimerRevision != revision) return
         if (castManager.state.value.isConnected || deviceConnect.isFollowing || isListenTogetherGuest()) return
+        val cancelTransition = playbackTransitionGeneration == handoffGeneration
         if (snapshot.stopAfterCurrentSong) {
             startSleepTimer(
                 0L,
                 stopAfterCurrentSong = true,
                 fadeOut = snapshot.fadeOut,
+                cancelTransition = cancelTransition,
                 automatic = true,
             )
             return
@@ -3222,6 +3224,7 @@ object PlayerState {
                     0L,
                     stopAfterCurrentSong = true,
                     fadeOut = snapshot.fadeOut,
+                    cancelTransition = cancelTransition,
                     automatic = true,
                 )
             }
