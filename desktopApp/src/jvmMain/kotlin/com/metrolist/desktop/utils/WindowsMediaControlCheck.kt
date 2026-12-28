@@ -25,17 +25,33 @@ private const val RELEASE = 2
 private const val INTEROP_GET_FOR_WINDOW = 6
 private const val CONTROLS_GET_IS_ENABLED = 10
 
-/** Nucleus discards every Windows media control error, so repeat its setup calls and log the one that fails. */
-internal fun logWindowsMediaControlFailure() {
+private const val APTTYPE_MTA = 1
+
+/**
+ * Nucleus discards every Windows media control error, so repeat its setup calls and log the one that fails.
+ * Call this on the thread that registered the media command callback, because it also checks that thread's COM apartment.
+ */
+internal fun logWindowsMediaControlStatus() {
     if (!OsUtil.isWindows) return
     runCatching { windowsMediaControlFailure() }
-        .onSuccess { failure -> failure?.let { AppLogger.warning("SystemMediaManager", "Windows media controls failed to start: $it") } }
-        .onFailure { AppLogger.warning("SystemMediaManager", "Unable to check the Windows media controls", it) }
+        .onSuccess { failure ->
+            if (failure == null) {
+                AppLogger.info("SystemMediaManager", "Windows media controls started")
+            } else {
+                AppLogger.warning("SystemMediaManager", "Windows media controls failed to start: $failure")
+            }
+        }.onFailure { AppLogger.warning("SystemMediaManager", "Unable to check the Windows media controls", it) }
 }
 
 private fun windowsMediaControlFailure(): String? {
     val window = findBridgeWindow() ?: return "the media control window is missing"
     val combase = NativeLibrary.getInstance("combase")
+    val apartment = IntByReference()
+    combase
+        .getFunction("CoGetApartmentType")
+        .invokeInt(arrayOf(apartment, IntByReference()))
+        .let { if (it < 0) return hresult("CoGetApartmentType", it) }
+    if (apartment.value != APTTYPE_MTA) return "the callback was registered in COM apartment type ${apartment.value}"
     val className = PointerByReference()
     combase
         .getFunction("WindowsCreateString")
