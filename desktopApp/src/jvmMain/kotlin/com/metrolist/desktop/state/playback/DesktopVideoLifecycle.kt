@@ -230,7 +230,11 @@ internal class DesktopVideoLifecycle(
         if (!keepsRoomAudio(song)) return
         // The lyrics can already follow a video that is still loading.
         restoreLyrics()
-        if (!shouldSwitchToCounterpartAudio(song.id, resource)) return
+        if (!shouldSwitchToCounterpartAudio(song.id, resource)) {
+            // A lookup that started outside the room stops at its next check, so an open viewer needs a new one.
+            if (activePicture() == null) attachBackgroundResource(song, status().generation)
+            return
+        }
         if (originalAudioPlayback?.songId == song.id) {
             restoreOriginalAudioSource()
         } else {
