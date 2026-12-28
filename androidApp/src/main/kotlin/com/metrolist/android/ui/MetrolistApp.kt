@@ -1439,18 +1439,23 @@ fun MetrolistApp(
                         }
                     }
 
+                    var closedOpenPlayer by remember { mutableStateOf(false) }
                     LaunchedEffect(currentSong?.id) {
                         when {
                             !hasMedia -> {
+                                closedOpenPlayer = playerBottomSheetState.targetAnchor == EXPANDED_ANCHOR
                                 playerBottomSheetState.dismiss()
                             }
 
-                            else -> {
-                                if (hasMedia && !playerBottomSheetState.isExpanded &&
-                                    playerBottomSheetState.targetAnchor != EXPANDED_ANCHOR
-                                ) {
-                                    playerBottomSheetState.collapseSoft()
-                                }
+                            // The song can be missing for a moment, such as while playback moves between devices.
+                            // Reopen the player if it is still closing; otherwise it would end up hidden with a song loaded.
+                            closedOpenPlayer && playerBottomSheetState.targetAnchor == DISMISSED_ANCHOR &&
+                                !playerBottomSheetState.isDismissed -> {
+                                playerBottomSheetState.expandSoft()
+                            }
+
+                            playerBottomSheetState.targetAnchor != EXPANDED_ANCHOR -> {
+                                playerBottomSheetState.collapseSoft()
                             }
                         }
                     }
