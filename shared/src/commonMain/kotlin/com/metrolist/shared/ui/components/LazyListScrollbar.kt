@@ -45,7 +45,7 @@ internal fun ScrollableListBox(
 ) {
     val container = LocalDesktopScrollableBox.current
     if (container != null) {
-        container(state, modifier, content)
+        container(state, modifier, scrollbarPadding, content)
     } else {
         Box(modifier) {
             content()

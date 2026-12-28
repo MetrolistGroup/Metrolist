@@ -55,7 +55,7 @@ fun Modifier.verticalScrollWithDrag(
             .verticalScroll(state, enabled, resolvedFlingBehavior, reverseScrolling)
     }
 
-typealias DesktopScrollableContainer = @Composable (ScrollableState, Modifier, @Composable () -> Unit) -> Unit
+typealias DesktopScrollableContainer = @Composable (ScrollableState, Modifier, PaddingValues, @Composable () -> Unit) -> Unit
 
 val LocalDesktopScrollableBox = staticCompositionLocalOf<DesktopScrollableContainer?> { null }
 
@@ -64,13 +64,16 @@ private fun WithDesktopScrollbar(
     enabled: Boolean,
     state: ScrollableState,
     modifier: Modifier,
+    contentPadding: PaddingValues,
     content: @Composable (Modifier) -> Unit,
 ) {
     val container = if (enabled) LocalDesktopScrollableBox.current else null
     if (container == null) {
         content(modifier)
     } else {
-        container(state, modifier) { content(Modifier.fillMaxSize()) }
+        // Lists draw behind the top bar. Bottom padding can be extra space after the last item.
+        val scrollbarPadding = PaddingValues(top = contentPadding.calculateTopPadding())
+        container(state, modifier, scrollbarPadding) { content(Modifier.fillMaxSize()) }
     }
 }
 
@@ -87,7 +90,7 @@ fun DragScrollableColumn(
     content: LazyListScope.() -> Unit,
 ) {
     val flingBehavior = ScrollableDefaults.flingBehavior()
-    WithDesktopScrollbar(desktopScrollbar && userScrollEnabled, state, modifier) { listModifier ->
+    WithDesktopScrollbar(desktopScrollbar && userScrollEnabled, state, modifier, contentPadding) { listModifier ->
         LazyColumn(
             modifier = listModifier.tvFocusRestorer().verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),
             state = state,
@@ -115,7 +118,7 @@ fun DragScrollableGrid(
     content: LazyGridScope.() -> Unit,
 ) {
     val flingBehavior = ScrollableDefaults.flingBehavior()
-    WithDesktopScrollbar(desktopScrollbar && userScrollEnabled, state, modifier) { listModifier ->
+    WithDesktopScrollbar(desktopScrollbar && userScrollEnabled, state, modifier, contentPadding) { listModifier ->
         LazyVerticalGrid(
             columns = columns,
             modifier = listModifier.tvFocusRestorer().verticalMouseDragScroll(state, userScrollEnabled, flingBehavior),

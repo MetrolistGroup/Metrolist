@@ -339,7 +339,9 @@ fun DesktopWindowScope.App(
         LocalNavigationContainerState provides navigator.state.containers,
         LocalPlaybackController provides playbackController,
         LocalDownloadedSongIds provides downloadedSongIds,
-        LocalDesktopScrollableBox provides { state, modifier, content -> DesktopScrollableBox(state, modifier, content) },
+        LocalDesktopScrollableBox provides { state, modifier, scrollbarPadding, content ->
+            DesktopScrollableBox(state, modifier, scrollbarPadding, content)
+        },
         LocalMouseScrollFactors provides desktopMouseScrollFactors(LocalDensity.current),
     ) {
         AppContent(navigator, onMaximized, toggleWindowFullscreen, checkDarkMode, isLinux)

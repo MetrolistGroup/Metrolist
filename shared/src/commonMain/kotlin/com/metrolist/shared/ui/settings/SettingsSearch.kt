@@ -208,6 +208,7 @@ internal fun SettingsSearchResults(
     if (compact) {
         val listState = rememberLazyListState()
         DragScrollableColumn(
+            desktopScrollbar = true,
             state = listState,
             modifier = modifier.fillMaxSize().desktopArrowScroll(listState),
             contentPadding = contentPadding,

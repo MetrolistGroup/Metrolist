@@ -9,6 +9,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsDraggedAsState
 import androidx.compose.foundation.interaction.collectIsHoveredAsState
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListState
@@ -27,6 +28,7 @@ import androidx.compose.ui.unit.dp
 internal fun DesktopScrollableBox(
     state: ScrollableState,
     modifier: Modifier = Modifier,
+    scrollbarPadding: PaddingValues = PaddingValues(0.dp),
     content: @Composable () -> Unit,
 ) {
     val areaInteraction = remember { MutableInteractionSource() }
@@ -35,7 +37,12 @@ internal fun DesktopScrollableBox(
         DesktopVerticalScrollbar(
             state = state,
             areaInteraction = areaInteraction,
-            modifier = Modifier.align(Alignment.CenterEnd).fillMaxHeight().padding(top = 4.dp, bottom = 4.dp, end = 2.dp),
+            modifier =
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .fillMaxHeight()
+                    .padding(scrollbarPadding)
+                    .padding(top = 4.dp, bottom = 4.dp, end = 2.dp),
         )
     }
 }
